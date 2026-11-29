@@ -23,7 +23,8 @@
   import { catalogEntries, catalogText } from '@base/features/pipeline/presentation/presenters/catalog.presenter.ts';
   import PaletteDragGhost from './palette-drag/PaletteDragGhost.svelte';
   import { createPaletteDrag } from './palette-drag/palette-drag.state.svelte.ts';
-  import { nodePositionAt } from './canvas/nodes/node-appearances.registry.ts';
+  import { NODE_APPEARANCE_VIEWS, nodePositionAt } from './canvas/nodes/node-appearances.registry.ts';
+  import { nearestFreeSpot } from '@base/features/pipeline/presentation/presenters/blueprint-geometry.presenter.ts';
   import BlueprintSidePanel from './side-panel/BlueprintSidePanel.svelte';
   import { pipelineMessages } from '@base/features/pipeline/presentation/messages/pipeline.messages.ts';
   import { firstProposal } from '@base/features/pipeline/presentation/presenters/fragment.presenter.ts';
@@ -129,13 +130,23 @@
   const quickAdd = createQuickAdd({
     entries: () => entries,
     resolve: catalogText,
-    onPick: (entry, request) =>
+    onPick: (entry, request) => {
+      const { anchor } = NODE_APPEARANCE_VIEWS[appearance.current];
       blueprint.inspect(
         blueprint.addNode(entry.nodeId, entry.definition, {
           ...request.link,
-          position: nodePositionAt(appearance.current, request.flow),
+          position: nearestFreeSpot(
+            blueprint.flowNodes.map(({ position, measured }) => ({
+              ...position,
+              width: measured?.width ?? 0,
+              height: measured?.height ?? 0,
+            })),
+            nodePositionAt(appearance.current, request.flow),
+            { width: anchor.x * 2, height: anchor.y * 2 },
+          ),
         }),
-      ),
+      );
+    },
   });
 </script>
 

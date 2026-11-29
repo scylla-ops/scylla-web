@@ -46,6 +46,7 @@
   import {
     DETAILED_NODE,
     MINIMAL_NODE,
+    nearestFreeSpot,
   } from '@base/features/pipeline/presentation/presenters/blueprint-geometry.presenter.ts';
   import { acceptPaletteDrop } from '../palette-drag/palette-drag.attachments.ts';
   import { isFragment, type PaletteDrag, type PaletteEntry } from '../palette-drag/palette-drag.state.svelte.ts';
@@ -132,6 +133,12 @@
     })),
   );
 
+  /** The position of a new node near `position`: on a free spot, so it overlaps no node. */
+  const freeSpotNear = (position: XYPosition): XYPosition => {
+    const { anchor } = NODE_APPEARANCE_VIEWS[appearance.current];
+    return nearestFreeSpot(dropNodes, position, { width: anchor.x * 2, height: anchor.y * 2 });
+  };
+
   /** The one choice of the preview and of the drop: on an edge, inside it; else after the nearest node before it. */
   const linkAt = (position: XYPosition, edgeId: string | undefined): DropLink => {
     const { anchor } = NODE_APPEARANCE_VIEWS[appearance.current];
@@ -191,7 +198,7 @@
   const spot = $derived.by(() => {
     if (drag.spot) return drag.spot;
     const point = linkDropPoint(connection.current);
-    return point && nodePositionAt(appearance.current, point);
+    return point && freeSpotNear(nodePositionAt(appearance.current, point));
   });
 </script>
 
@@ -204,7 +211,7 @@
   {@attach acceptPaletteDrop(() => ({
     drag,
     // The middle of the node lands on the pointer: the dragged icon is in the middle of the outline.
-    positionAt: client => nodePositionAt(appearance.current, screenToFlowPosition(client)),
+    positionAt: client => freeSpotNear(nodePositionAt(appearance.current, screenToFlowPosition(client))),
     linkAt,
     drop: dropEntry,
   }))}

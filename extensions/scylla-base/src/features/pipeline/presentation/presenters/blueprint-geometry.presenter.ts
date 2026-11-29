@@ -77,3 +77,60 @@ export const linkDropPoint = (connection: ConnectionState): XYPosition | null =>
   connection.inProgress && connection.fromHandle.type === 'source' && !connection.toNode
     ? connection.to
     : null;
+
+/** The space kept free around a new node, in graph points. */
+export const FREE_SPOT_GAP = 16;
+/** The step of the search for a free spot: a coarse grid keeps the result stable under the pointer. */
+const FREE_SPOT_STEP = 8;
+/** The search stops here: a canvas with no free place in this reach keeps the first position. */
+const FREE_SPOT_REACH = 1200;
+
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+const overlaps = (a: Box, b: Box, gap: number) =>
+  a.x < b.x + b.width + gap &&
+  b.x < a.x + a.width + gap &&
+  a.y < b.y + b.height + gap &&
+  b.y < a.y + a.height + gap;
+
+/**
+ * The nearest position to `position` where a node of `size` overlaps no node of `nodes`. Other
+ * nodes never move: only the new one slides to the free spot. A free `position` is kept as it is.
+ */
+export const nearestFreeSpot = (
+  nodes: readonly Box[],
+  position: XYPosition,
+  size: { width: number; height: number },
+  gap = FREE_SPOT_GAP,
+): XYPosition => {
+  const isFree = (x: number, y: number) =>
+    !nodes.some(node => overlaps({ x, y, ...size }, node, gap));
+  if (isFree(position.x, position.y)) return position;
+
+  let best: { x: number; y: number; distance: number } | undefined;
+  for (let ring = 1; ring * FREE_SPOT_STEP <= FREE_SPOT_REACH; ring++) {
+    if (best && ring * FREE_SPOT_STEP > best.distance) break;
+    const offset = ring * FREE_SPOT_STEP;
+    for (let i = -ring; i <= ring; i++) {
+      const along = i * FREE_SPOT_STEP;
+      // Right first, then left, below, above: a tie goes to the flow direction.
+      for (const [dx, dy] of [
+        [offset, along],
+        [-offset, along],
+        [along, offset],
+        [along, -offset],
+      ] as const) {
+        const distance = Math.hypot(dx, dy);
+        if (best && distance >= best.distance) continue;
+        if (isFree(position.x + dx, position.y + dy))
+          best = { x: position.x + dx, y: position.y + dy, distance };
+      }
+    }
+  }
+  return best ? { x: best.x, y: best.y } : position;
+};
