@@ -34,6 +34,31 @@ describe('glyphSvg', () => {
     expect(svg).toContain('fill="#5d9972"');
   });
 
+  it.each(['variant05', 'variant06'])(
+    'paints the straight line %s with a gradient in the units of the drawing',
+    shape => {
+      const svg = glyphSvg({
+        ...SCYLLA_GLYPH_AVATAR,
+        shape,
+        glyph: { colors: ['#f97316', '#ec4899'], fill: 'linear', angle: 45 },
+      });
+
+      expect(svg).toMatch(/stroke="url\(#glyph-color-[\w-]+-line\)"/);
+      expect(svg).toContain('gradientUnits="userSpaceOnUse"');
+      expect(svg).toContain('rotate(45, 27.16, 18.665)');
+    },
+  );
+
+  it('keeps the gradient of the box for a shape that has an area', () => {
+    const svg = glyphSvg({
+      ...SCYLLA_GLYPH_AVATAR,
+      shape: 'variant07',
+      glyph: { colors: ['#f97316', '#ec4899'], fill: 'linear', angle: 0 },
+    });
+
+    expect(svg).not.toContain('userSpaceOnUse');
+  });
+
   it('gives an image URL that holds the whole SVG', () => {
     const uri = glyphDataUri(SCYLLA_GLYPH_AVATAR);
 

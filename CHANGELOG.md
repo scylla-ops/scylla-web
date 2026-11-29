@@ -15,6 +15,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 - A node that you drop on the canvas of the pipeline editor now goes to the nearest free spot. It no
   longer overlaps other nodes.
+- The glyph avatar editor shows the straight-line shapes when the glyph uses a gradient, and the
+  shape tiles change color with a smooth fade.
 
 ## [0.7.3] - 2026-11-27
 

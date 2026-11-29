@@ -4,8 +4,10 @@
   import {
     GLYPH_SHAPES,
     SCYLLA_SHAPE,
+    glyphAvatarKey,
     type GlyphAvatar,
   } from '../../structs/glyph-avatar.struct.ts';
+  import { swapIn, swapOut } from '../../motion/swap.ts';
   import { cn } from '../../utils/index.ts';
   import { glyphDataUri } from './glyph-avatar.ts';
   import { glyphAvatarMessages as m } from './glyph-avatar.messages.ts';
@@ -45,12 +47,19 @@
       )}
       onclick={() => onchange(shape)}
     >
-      <img
-        src={glyphDataUri({ ...avatar, shape })}
-        alt=""
-        draggable="false"
-        class="size-full rounded-md"
-      />
+      <!-- A change of paint crossfades: the old image fades out over the new one, in one cell. -->
+      <span class="grid size-full place-items-center overflow-hidden rounded-md">
+        {#key glyphAvatarKey({ ...avatar, shape })}
+          <img
+            src={glyphDataUri({ ...avatar, shape })}
+            alt=""
+            draggable="false"
+            class="col-start-1 row-start-1 size-full"
+            in:swapIn
+            out:swapOut
+          />
+        {/key}
+      </span>
       {#if special}
         <span
           aria-hidden="true"
