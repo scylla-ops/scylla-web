@@ -307,13 +307,18 @@ export const pipelineMutations = {
     mutationOptions({
       mutationFn: (pipeline: UpdatePipelineInput) =>
         save({ ...pipeline, workspaceId: contextStore.getState().workspace.id ?? undefined }),
-      onSuccess: (detached, { id, projectId, links }) => {
+      onSuccess: (detached, { id, projectId, name, links }) => {
         const queryClient = getQueryClient();
+        // The crumb and the search bar read the stored name: show the new one at once.
+        const { pipeline, setPipeline } = contextStore.getState();
+        if (pipeline.id === id) setPipeline(id, name);
         if (links) {
           void queryClient.invalidateQueries({ queryKey: FRAGMENT_LINKS_QUERY_KEY(id) });
           // The library counts the pipelines that use each fragment.
           void queryClient.invalidateQueries({ queryKey: FRAGMENTS_QUERY_ROOT });
         }
+        // Every list of the pipelines (project, workspace, summaries) shows the new name.
+        void queryClient.invalidateQueries({ queryKey: PIPELINES_QUERY_ROOT });
         void queryClient.invalidateQueries({ queryKey: PROJECT_PIPELINES_QUERY_ROOT(projectId) });
         void queryClient.invalidateQueries({ queryKey: PIPELINE_QUERY_KEY(id) });
         toast.success(i18n._(ToastMessages.PIPELINE_UPDATE));

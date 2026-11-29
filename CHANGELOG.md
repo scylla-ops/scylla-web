@@ -17,6 +17,7 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   longer overlaps other nodes.
 - The glyph avatar editor shows the straight-line shapes when the glyph uses a gradient, and the
   shape tiles change color with a smooth fade.
+- The breadcrumb shows the new name of a pipeline at once after you rename it.
 
 ## [0.7.3] - 2026-11-27
 

@@ -348,6 +348,22 @@ describe('pipelineMutations.update', () => {
     expect(repository.edit).not.toHaveBeenCalled();
   });
 
+  it('writes the new name into the context at once, for the crumb', () => {
+    contextStore.setState({ pipeline: { id: 'pipeline-1', name: 'old' } });
+
+    runOnSuccess(pipelineMutations.update(), [], { ...edited, name: 'renamed' });
+
+    expect(contextStore.getState().pipeline).toEqual({ id: 'pipeline-1', name: 'renamed' });
+  });
+
+  it('keeps the context of another pipeline', () => {
+    contextStore.setState({ pipeline: { id: 'other', name: 'other' } });
+
+    runOnSuccess(pipelineMutations.update(), [], { ...edited, name: 'renamed' });
+
+    expect(contextStore.getState().pipeline).toEqual({ id: 'other', name: 'other' });
+  });
+
   it('invalidates the project list and the single-pipeline entry, and leaves the return to the editor', () => {
     contextStore.setState({ project: { id: 'project-1', name: 'web' } });
     const invalidate = vi.spyOn(cache.queryClient, 'invalidateQueries');
