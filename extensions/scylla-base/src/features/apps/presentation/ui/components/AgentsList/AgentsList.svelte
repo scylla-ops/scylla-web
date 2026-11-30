@@ -45,6 +45,9 @@
   import AgentCard from './AgentCard.svelte';
   import AgentStatCards from './AgentStatCards.svelte';
   import AgentStatusCell from './AgentStatusCell.svelte';
+  import AgentUninstallBoxes from '../AgentUninstallBoxes.svelte';
+  import { uninstallCommands } from '@base/features/apps/presentation/agent-uninstall.ts';
+  import { agentPageMessages } from '@base/features/apps/presentation/messages/agent-page.messages.ts';
   import AppRowMenu from '../AppRowMenu/AppRowMenu.svelte';
   import { agentsListMessages as messages } from '@base/features/apps/presentation/messages/agents-list.messages.ts';
 
@@ -65,12 +68,14 @@
 
   const disable = createMutation(() => appMutations.disable());
   const enable = createMutation(() => appMutations.enable());
-  const remove = createMutation(() => appMutations.remove('agent'));
 
   let filter = $state<AgentFilter>('all');
   let search = $state('');
   let disabling = $state<AppEntity | null>(null);
   let deleting = $state<AppEntity | null>(null);
+  const remove = createMutation(() =>
+    appMutations.remove('agent', undefined, deleting?.host?.os),
+  );
 
   const all = $derived(agents.data ?? []);
   const counts = $derived(countByFilter(all));
@@ -128,6 +133,15 @@
   const connect = (agent: AppEntity) =>
     scyllaNavigate.goToWorkspaceRoute(`/agents/${agent.id}/connect`);
 </script>
+
+{#snippet uninstallBoxes()}
+  {#if uninstallCommands(deleting?.host?.os).script}
+    <div class="flex flex-col gap-2">
+      <p class="text-sm text-muted-foreground">{t(agentPageMessages.deleteUninstallHint)}</p>
+      <AgentUninstallBoxes os={deleting?.host?.os} />
+    </div>
+  {/if}
+{/snippet}
 
 {#snippet blurb()}
   <p class="text-sm text-muted-foreground">{t(messages.blurb)}</p>
@@ -319,6 +333,7 @@
   description={t(messages.deleteBody)}
   continueLabel={t(messages.delete)}
   isLoading={remove.isPending}
+  body={uninstallBoxes}
   onContinue={() => {
     if (deleting) remove.mutate(deleting.id, { onSuccess: () => (deleting = null) });
   }}

@@ -10,12 +10,14 @@
     onOpenChange: (open: boolean) => void;
     appId: string;
     appName: string;
+    /** The system of the machine of the agent. */
+    os?: string;
     onDeleted: () => void;
     /** The texts of another app. */
     app?: boolean;
   }
 
-  let { open, onOpenChange, appId, appName, onDeleted, app = false }: Props = $props();
+  let { open, onOpenChange, appId, appName, os, onDeleted, app = false }: Props = $props();
 </script>
 
 <!-- The danger zone and the menu of the header open it. The form starts empty at each opening. -->
@@ -30,6 +32,7 @@
     {appId}
     {appName}
     {app}
+    {os}
     close={() => onOpenChange(false)}
     onDeleted={() => {
       onOpenChange(false);

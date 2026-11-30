@@ -19,6 +19,7 @@ import type { PipelineFileFormat } from '../domain/structs/pipeline-file-format.
 import { mergeLayouts, type PipelineLayout } from '../domain/structs/pipeline-layout.struct.ts';
 import {
   InvalidPipelineError,
+  type SavedPipeline,
   type SavePipelineInput,
 } from '../domain/use-cases/save-pipeline.use-case.ts';
 import type { NodeTemplateEntity } from '../domain/entities/node-template.entity.ts';
@@ -234,7 +235,7 @@ export const nodeTemplateQueries = {
 };
 
 /** A pipeline the domain refuses gets the error toast of the app, in the language of the user. */
-const save = async (input: SavePipelineInput): Promise<string[]> => {
+const save = async (input: SavePipelineInput): Promise<SavedPipeline> => {
   try {
     return await savePipeline().execute(input);
   } catch (error) {
@@ -307,13 +308,18 @@ export const pipelineMutations = {
     mutationOptions({
       mutationFn: (pipeline: UpdatePipelineInput) =>
         save({ ...pipeline, workspaceId: contextStore.getState().workspace.id ?? undefined }),
-      onSuccess: (detached, { id, projectId, links }) => {
+      onSuccess: ({ detached }, { id, projectId, name, links }) => {
         const queryClient = getQueryClient();
+        // The crumb and the search bar read the stored name: show the new one at once.
+        const { pipeline, setPipeline } = contextStore.getState();
+        if (pipeline.id === id) setPipeline(id, name);
         if (links) {
           void queryClient.invalidateQueries({ queryKey: FRAGMENT_LINKS_QUERY_KEY(id) });
           // The library counts the pipelines that use each fragment.
           void queryClient.invalidateQueries({ queryKey: FRAGMENTS_QUERY_ROOT });
         }
+        // Every list of the pipelines (project, workspace, summaries) shows the new name.
+        void queryClient.invalidateQueries({ queryKey: PIPELINES_QUERY_ROOT });
         void queryClient.invalidateQueries({ queryKey: PROJECT_PIPELINES_QUERY_ROOT(projectId) });
         void queryClient.invalidateQueries({ queryKey: PIPELINE_QUERY_KEY(id) });
         toast.success(i18n._(ToastMessages.PIPELINE_UPDATE));

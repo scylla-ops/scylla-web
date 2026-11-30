@@ -6,6 +6,7 @@
   import type { FragmentLink } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
   import type { PipelineNodeEntity } from '@base/features/pipeline/domain/entities/pipeline-node.entity.ts';
   import type { PipelineLayout } from '@base/features/pipeline/domain/structs/pipeline-layout.struct.ts';
+  import type { PipelineStarterId } from '@base/features/pipeline/domain/structs/pipeline-starter.struct.ts';
   import { createNodePlaces } from './blueprint/node-places.state.svelte.ts';
   import {
     createPipelineDocument,
@@ -63,6 +64,11 @@
     agentLabels?: readonly string[];
     /** A new pipeline: the labels change in the page, and Create sends them. */
     onAgentLabelsChange?: (labels: string[]) => void;
+    /** A new pipeline: the header offers the starters. */
+    starter?: {
+      current: PipelineStarterId | null;
+      onPick: (starter: PipelineStarterId | null, dirty: boolean) => void;
+    };
     isSubmitPending?: boolean;
     /** The last save failed: the header shows it until the next edit or save. */
     submitError?: Error | null;
@@ -87,6 +93,7 @@
     exportIssue,
     agentLabels,
     onAgentLabelsChange,
+    starter,
     isSubmitPending = false,
     submitError,
     missing,
@@ -183,6 +190,7 @@
       {pipelineId}
       {agentLabels}
       {onAgentLabelsChange}
+      {starter}
     />
   </div>
 

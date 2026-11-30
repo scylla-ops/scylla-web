@@ -38,9 +38,44 @@ export const glyphOptions = (avatar: GlyphAvatar): Record<string, unknown> => ({
   scale: avatar.scale / 100,
 });
 
+/** The box of the shape, in the units of its own drawing. */
+const SHAPE_BOX = { width: 54.32, height: 37.33 } as const;
+
+/** The shapes that are one straight line: their box has no width or no height. */
+const LINE_SHAPES: ReadonlySet<string> = new Set(['variant05', 'variant06']);
+
+/**
+ * A gradient in the units of the box of a shape paints nothing on a straight line, because the
+ * box has no area, so the glyph would vanish. The stroke of a line takes a copy of the gradient in
+ * the units of the drawing instead, over the box that the shape has for all the others.
+ */
+const lineGradient = (svg: string): string => {
+  const stroke = /stroke="url\(#(glyph-color-[\w-]+)\)"/.exec(svg);
+  const id = stroke?.[1];
+  if (!id) return svg;
+  const gradient = new RegExp(
+    String.raw`<(linear|radial)Gradient id="${id}"([^>]*)>([\s\S]*?)</\1Gradient>`,
+  ).exec(svg);
+  if (!gradient) return svg;
+  const [whole, kind = 'linear', attributes = '', stops = ''] = gradient;
+  const { width, height } = SHAPE_BOX;
+  const [cx, cy] = [width / 2, height / 2];
+  const space =
+    kind === 'linear'
+      ? `x1="0" y1="${cy}" x2="${width}" y2="${cy}"`
+      : `cx="${cx}" cy="${cy}" r="${Math.max(width, height) / 2}"`;
+  const turn = attributes.replace(/rotate\(([-\d.]+), 0\.5, 0\.5\)/, `rotate($1, ${cx}, ${cy})`);
+  const copy = `<${kind}Gradient id="${id}-line" gradientUnits="userSpaceOnUse" ${space}${turn}>${stops}</${kind}Gradient>`;
+  return svg
+    .replace(whole, whole + copy)
+    .replace(`stroke="url(#${id})"`, `stroke="url(#${id}-line)"`);
+};
+
 /** The SVG of a glyph avatar, drawn in the browser: no request leaves the app. */
-export const glyphSvg = (avatar: GlyphAvatar): string =>
-  new Avatar(style, glyphOptions(avatar)).toString();
+export const glyphSvg = (avatar: GlyphAvatar): string => {
+  const svg = new Avatar(style, glyphOptions(avatar)).toString();
+  return LINE_SHAPES.has(avatar.shape) && avatar.glyph.fill !== 'solid' ? lineGradient(svg) : svg;
+};
 
 /** The SVG as a URL for an `img`: each image is its own document, so its ids never clash. */
 export const glyphDataUri = (avatar: GlyphAvatar): string =>

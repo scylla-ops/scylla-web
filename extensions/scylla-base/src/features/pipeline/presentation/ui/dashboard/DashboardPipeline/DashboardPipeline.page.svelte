@@ -15,6 +15,7 @@
   import RunPipelineDialog from '@base/features/pipeline/presentation/ui/RunPipelineDialog/RunPipelineDialog.svelte';
   import { pipelineMessages } from '@base/features/pipeline/presentation/messages/pipeline.messages.ts';
   import PipelineDashboardHeader from './PipelineDashboardHeader.svelte';
+  import StarterCards from './StarterCards.svelte';
   import PipelineTable from '../PipelineTable/PipelineTable.svelte';
 
   interface Props {
@@ -71,7 +72,11 @@
                 onSelect: () => scyllaNavigate.goToCreatePipeline(),
               }
             : undefined}
-        />
+        >
+          {#if canCreate && projectId}
+            <StarterCards {projectId} />
+          {/if}
+        </EmptyState>
       {/if}
     </div>
   </div>

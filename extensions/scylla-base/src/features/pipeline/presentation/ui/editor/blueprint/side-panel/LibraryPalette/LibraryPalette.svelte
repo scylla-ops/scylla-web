@@ -66,7 +66,7 @@
       {/each}
     {:else}
       <p class="px-2 py-4 text-sm text-muted-foreground">
-        {t(fragments.length ? libraryMessages.noFragment : libraryMessages.emptyLibrary)}
+        {t(fragments.length ? libraryMessages.noFragment : libraryMessages.emptyPalette)}
       </p>
     {/each}
   </div>

@@ -251,6 +251,17 @@ describe('newPipeline', () => {
   it('can be saved as it is', () => {
     expect(pipelineIssue(newPipeline('p'))).toBeNull();
   });
+
+  it('starts from the name and the nodes of a starter, in the project', () => {
+    const tests = newPipeline('p', 'tests');
+
+    expect(tests.projectId).toBe('p');
+    expect(tests.name).toBe('tests');
+    expect(tests.nodes.map(({ id, deps }) => ({ id, deps }))).toEqual([
+      { id: 'install', deps: [] },
+      { id: 'test', deps: needs(['install']) },
+    ]);
+  });
 });
 
 const script = (id: string, deps: string[] = []): PipelineNodeEntity => ({

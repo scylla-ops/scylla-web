@@ -152,9 +152,10 @@ describe('DefaultPipelineRepository', () => {
     } as unknown as IPipelineServiceClient;
     const repository = new DefaultPipelineRepository(client);
 
-    await repository.create({ projectId: 'project-1', name: 'p', nodes: [] }, layout);
+    const created = await repository.create({ projectId: 'project-1', name: 'p', nodes: [] }, layout);
     await repository.edit('p', [], 'p', { nodes: layout.nodes });
 
+    expect(created).toBe('p');
     expect(client.createPipeline).toHaveBeenCalledWith(expect.objectContaining({ layout }));
     expect(client.updatePipeline).toHaveBeenCalledWith(
       expect.objectContaining({ layout: { nodes: layout.nodes } }),

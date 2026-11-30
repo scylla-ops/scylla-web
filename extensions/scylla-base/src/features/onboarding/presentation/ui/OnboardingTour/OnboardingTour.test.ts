@@ -70,9 +70,14 @@ afterEach(() => {
 });
 
 describe('OnboardingTour', () => {
-  it('welcomes a new user with the key features, then the choice of a tour', async () => {
+  it('welcomes a new user with the use cases, the key features, then a tour', async () => {
     setUp();
 
+    expect(await screen.findByText('Automate what you do by hand')).toBeInTheDocument();
+    expect(screen.getByText('Tests at each push')).toBeInTheDocument();
+    expect(screen.getByText('Docker image')).toBeInTheDocument();
+    expect(screen.getByText('Deploy')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(await screen.findByText('Your machines run the jobs')).toBeInTheDocument();
     for (let slide = 0; slide < 3; slide += 1) {
       await userEvent.click(screen.getByRole('button', { name: 'Next' }));
@@ -88,7 +93,7 @@ describe('OnboardingTour', () => {
 
   it('starts the recommended tour from the welcome dialog', async () => {
     const { saveStatus } = setUp();
-    for (let slide = 0; slide < 3; slide += 1) {
+    for (let slide = 0; slide < 4; slide += 1) {
       await userEvent.click(await screen.findByRole('button', { name: 'Next' }));
     }
     await userEvent.click(screen.getByRole('button', { name: 'Choose a tour' }));
@@ -109,7 +114,7 @@ describe('OnboardingTour', () => {
 
     await new Promise(resolve => setTimeout(resolve, 20));
 
-    expect(screen.queryByText('Your machines run the jobs')).not.toBeInTheDocument();
+    expect(screen.queryByText('Automate what you do by hand')).not.toBeInTheDocument();
     expect(saveStatus).not.toHaveBeenCalled();
   });
 
@@ -141,7 +146,7 @@ describe('OnboardingTour', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Continue the tour' }));
 
     await waitFor(() => expect(screen.queryByText('Skip the tour?')).not.toBeInTheDocument());
-    expect(screen.getByText('Your machines run the jobs')).toBeInTheDocument();
+    expect(screen.getByText('Automate what you do by hand')).toBeInTheDocument();
     expect(saveStatus).not.toHaveBeenCalled();
   });
 
@@ -404,7 +409,7 @@ describe('OnboardingTour', () => {
   it('lets the welcome dialog go first on the page of a tour', async () => {
     setUp({ kind: 'not-started' }, '/acme/agents');
 
-    expect(await screen.findByText('Your machines run the jobs')).toBeInTheDocument();
+    expect(await screen.findByText('Automate what you do by hand')).toBeInTheDocument();
     expect(screen.queryByText('First time here?')).not.toBeInTheDocument();
   });
 

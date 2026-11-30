@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, onTestFinished } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
@@ -7,7 +7,7 @@ import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { installTestNavigator } from '@test/navigator.ts';
 import { fakePollTimers } from '@test/queries.ts';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
 import NewAgentPage from './NewAgent.page.svelte';
 
@@ -415,6 +415,38 @@ describe('the page of a new agent', () => {
     expect(screen.getByText(/--group-add/)).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent(/control the Docker of this machine/);
     expect(screen.getByText('Runs shell steps and container steps.')).toBeInTheDocument();
+  });
+
+  it('tells on Linux that the script gives the docker group to its user, and that None skips it', async () => {
+    // The note folds out with a transition: with reduced motion, at once.
+    const media = window.matchMedia;
+    window.matchMedia = vi.fn((query: string) => ({
+      ...media(query),
+      matches: query === '(prefers-reduced-motion: reduce)',
+    }));
+    onTestFinished(() => {
+      window.matchMedia = media;
+    });
+    const { apps } = setUp();
+    const user = await createAgent(apps);
+    await screen.findByText(/-- JOIN-42 --url/);
+    const warning = /adds the user scylla-agent to the docker group.*--container-runtime none\)/;
+    const skipped = /does not add scylla-agent to the docker group/;
+
+    expect(screen.getByText(warning)).not.toHaveAttribute('aria-hidden');
+    expect(screen.getByText(skipped)).toHaveAttribute('aria-hidden', 'true');
+
+    await user.click(screen.getByRole('combobox', { name: 'Container runtime' }));
+    await user.click(await findFloating('option', 'None: no container step'));
+
+    expect(screen.getByText(/--container-runtime none$/)).toBeInTheDocument();
+    expect(screen.getByText(skipped)).not.toHaveAttribute('aria-hidden');
+    expect(screen.getByText(warning)).toHaveAttribute('aria-hidden', 'true');
+
+    for (const way of [/macOS/, /Windows/, /Docker/]) {
+      await user.click(screen.getByRole('button', { name: way }));
+      await waitFor(() => expect(screen.queryByText(/docker group/)).not.toBeInTheDocument());
+    }
   });
 
   it('installs by hand with a real link to the binary of the version', async () => {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { i18n } from '@lingui/core';
+  import { i18n, type MessageDescriptor } from '@lingui/core';
   import XIcon from '@lucide/svelte/icons/x';
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import {
@@ -12,7 +12,7 @@
   import { projectQueries } from '@base/features/project';
   import { missingPermissionIds, roleQueries, roleName } from '@base/features/roles';
   import type { UserSummary } from '@base/features/user';
-  import { ScyllaDialog, SearchSelect } from '@scylla/ui';
+  import { FieldMessage, ScyllaDialog, SearchSelect } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
     Button,
@@ -30,6 +30,7 @@
     addCount,
     membersAdded,
     addTitle,
+    inviteEmail,
     membershipMessages,
     morePeople,
   } from '../../../messages/membership.messages.ts';
@@ -61,6 +62,7 @@
   const uid = $props.id();
   /** A long directory stays quick to open: the text narrows the rest. */
   const MAX_SUGGESTIONS = 50;
+  const INVITE_PREFIX = 'invite:';
 
   type Chip = { user: UserSummary } | { email: string };
   interface ProjectRow {
@@ -97,6 +99,8 @@
   let showAll = $state(false);
 
   const peopleListId = `${uid}-people`;
+  const peopleHintId = `${uid}-people-hint`;
+  const peopleErrorId = `${uid}-people-error`;
   let peopleAnchor = $state<HTMLElement | null>(null);
   let peopleOpen = $state(false);
   /** Empty after each pick: the field adds a chip, it does not hold a value. */
@@ -110,8 +114,20 @@
   );
   const suggestions = $derived(matches.slice(0, MAX_SUGGESTIONS));
   const hiddenMatches = $derived(matches.length - suggestions.length);
-  const showSuggestions = $derived(peopleOpen && suggestions.length > 0);
-  const hasEmails = $derived(chips.some(chip => 'email' in chip));
+  const typed = $derived(text.trim().replace(/[,;]$/, ''));
+  const typedKnown = $derived(
+    candidates.find(user => user.email === typed || user.username === typed),
+  );
+  /** A valid email typed and not yet a chip: it counts at once. */
+  const typedEmail = $derived(
+    typed && !typedKnown && !checkEmail(typed) && !chosen.has(typed) ? typed : undefined,
+  );
+  const showSuggestions = $derived(
+    peopleOpen && (suggestions.length > 0 || typedEmail !== undefined),
+  );
+  const pendingCount = $derived(chips.length + (typedEmail || typedKnown ? 1 : 0));
+  let typeError = $state<MessageDescriptor | undefined>();
+  const hasEmails = $derived(typedEmail !== undefined || chips.some(chip => 'email' in chip));
 
   /** An invitation carries one built-in role of the workspace, and not the role owner. */
   const inviteRole = $derived(
@@ -139,7 +155,7 @@
   });
 
   const canSubmit = $derived(
-    chips.length > 0 &&
+    pendingCount > 0 &&
       workspaceRoles.length > 0 &&
       workspaceRoles.every(role => role && !isLocked(role)) &&
       projectRows.every(row => row.projectId && row.role && !isLocked(row.role)) &&
@@ -165,31 +181,63 @@
     peopleOpen = false;
   };
 
-  const addFromText = () => {
-    const value = text.trim().replace(/,$/, '');
-    if (!value) return;
-    const known = candidates.find(user => user.email === value || user.username === value);
-    if (known) addChip({ user: known });
-    else if (!checkEmail(value)) addChip({ email: value });
+  /** One chip per valid piece of the text. An invalid piece stays in the field, with its reason. */
+  const addFromText = (raw: string = text) => {
+    typeError = undefined;
+    const pieces = raw.split(/[\s,;]+/).filter(Boolean);
+    const rest: string[] = [];
+    for (const value of pieces) {
+      const known = candidates.find(user => user.email === value || user.username === value);
+      const taken = chips.some(chip => ('user' in chip ? chip.user.id === known?.id : chip.email === value));
+      if (known) {
+        if (!taken) chips = [...chips, { user: known }];
+      } else if (!checkEmail(value)) {
+        if (!taken) chips = [...chips, { email: value }];
+      } else {
+        rest.push(value);
+        typeError = checkEmail(value);
+      }
+    }
+    text = rest.join(' ');
+    peopleOpen = false;
   };
 
   const pickPerson = (id: string) => {
     const user = candidates.find(one => one.id === id);
     if (user) addChip({ user });
+    else if (id.startsWith(INVITE_PREFIX)) addChip({ email: id.slice(INVITE_PREFIX.length) });
     pickedPerson = '';
   };
 
   // Enter on an open list picks the highlighted row: bits-ui does it.
   const onKeydown = (event: KeyboardEvent) => {
-    if (event.key === ',' || (event.key === 'Enter' && !showSuggestions)) {
+    const complete = typedEmail !== undefined || typedKnown !== undefined;
+    if (event.key === ',' || event.key === ' ' || event.key === ';') {
+      if (!typed) return event.preventDefault();
       event.preventDefault();
       addFromText();
+    } else if (event.key === 'Enter' && (complete || !showSuggestions)) {
+      event.preventDefault();
+      addFromText();
+    } else if (event.key === 'Tab' && typed) {
+      // Tab keeps its move of the focus: the text becomes chips first.
+      addFromText();
     }
+  };
+  const onPaste = (event: ClipboardEvent) => {
+    const pasted = event.clipboardData?.getData('text') ?? '';
+    if (!/[\s,;]/.test(pasted.trim())) return;
+    event.preventDefault();
+    addFromText(`${text} ${pasted}`);
+  };
+  const onBlur = () => {
+    if (typed) addFromText();
   };
 
   const reset = () => {
     chips = [];
     text = '';
+    typeError = undefined;
     workspaceRoles = ['member'];
     projectRows = [];
     showAll = false;
@@ -271,12 +319,16 @@
             value={text}
             aria-haspopup="listbox"
             aria-controls={showSuggestions ? peopleListId : undefined}
+            aria-describedby={typeError ? `${peopleErrorId} ${peopleHintId}` : peopleHintId}
             onclick={() => (peopleOpen = true)}
             oninput={event => {
               text = event.currentTarget.value;
+              typeError = undefined;
               peopleOpen = true;
             }}
             onkeydown={onKeydown}
+            onpaste={onPaste}
+            onblur={onBlur}
           />
         </div>
         <ComboboxContent id={peopleListId} customAnchor={peopleAnchor}>
@@ -290,14 +342,20 @@
               </span>
             </ComboboxItem>
           {/each}
+          {#if typedEmail !== undefined}
+            <ComboboxItem value={`${INVITE_PREFIX}${typedEmail}`} label={t(inviteEmail(typedEmail))}>
+              {t(inviteEmail(typedEmail))}
+            </ComboboxItem>
+          {/if}
           {#if hiddenMatches > 0}
             <p class="px-2 py-1.5 text-xs text-muted-foreground">{t(morePeople(hiddenMatches))}</p>
           {/if}
         </ComboboxContent>
       </Combobox>
-      {#if !canBrowse}
-        <p class="text-xs text-muted-foreground">{t(membershipMessages.emailOnlyHint)}</p>
-      {/if}
+      <FieldMessage id={peopleErrorId} message={typeError && t(typeError)} />
+      <p id={peopleHintId} class="text-xs text-muted-foreground">
+        {canBrowse ? t(membershipMessages.addPeopleHint) : t(membershipMessages.emailOnlyHint)}
+      </p>
     </div>
 
     <div class="flex flex-col gap-2">
@@ -415,7 +473,7 @@
       </Button>
       <span class="contents" data-tour="members-submit">
         <Button disabled={!canSubmit} onclick={() => void submit()}>
-          {t(addCount(chips.length))}
+          {t(addCount(pendingCount))}
         </Button>
       </span>
     </div>

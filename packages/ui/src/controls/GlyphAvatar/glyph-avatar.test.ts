@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import {
+  GLYPH_SCALE,
   GLYPH_SHAPES,
   SCYLLA_GLYPH_AVATAR,
   glyphAvatarKey,
@@ -33,6 +34,45 @@ describe('glyphSvg', () => {
     expect(svg.match(/<circle /g)).toHaveLength(4);
     expect(svg).toContain('fill="#5d9972"');
   });
+
+  it.each(['variant05', 'variant06'])(
+    'paints the straight line %s with a gradient in the units of the drawing',
+    shape => {
+      const svg = glyphSvg({
+        ...SCYLLA_GLYPH_AVATAR,
+        shape,
+        glyph: { colors: ['#f97316', '#ec4899'], fill: 'linear', angle: 45 },
+      });
+
+      expect(svg).toMatch(/stroke="url\(#glyph-color-[\w-]+-line\)"/);
+      expect(svg).toContain('gradientUnits="userSpaceOnUse"');
+      expect(svg).toContain('rotate(45, 27.16, 18.665)');
+    },
+  );
+
+  it('keeps the gradient of the box for a shape that has an area', () => {
+    const svg = glyphSvg({
+      ...SCYLLA_GLYPH_AVATAR,
+      shape: 'variant07',
+      glyph: { colors: ['#f97316', '#ec4899'], fill: 'linear', angle: 0 },
+    });
+
+    expect(svg).not.toContain('userSpaceOnUse');
+  });
+
+  it.each([GLYPH_SCALE.min, GLYPH_SCALE.default])(
+    'lets the tint and the shoulders overflow the frame, so a rotation at %i%% fills the corners',
+    scale => {
+      const svg = glyphSvg({ ...SCYLLA_GLYPH_AVATAR, rotate: 45, scale });
+      const [, x = '', y = '', side = ''] =
+        /opacity="\.2" d="M(-?[\d.]+) (-?[\d.]+)h([\d.]+)v/.exec(svg) ?? [];
+      const half = Number(side) / 2;
+
+      expect(svg).not.toContain('mask');
+      expect([Number(x) + half, Number(y) + half]).toEqual([36, 36]);
+      expect((half * scale) / 100).toBeGreaterThanOrEqual(Math.hypot(36, 36));
+    },
+  );
 
   it('gives an image URL that holds the whole SVG', () => {
     const uri = glyphDataUri(SCYLLA_GLYPH_AVATAR);

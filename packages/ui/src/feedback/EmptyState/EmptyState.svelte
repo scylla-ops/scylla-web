@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import type { LucideIcon } from '../../icon.ts';
   import { enter } from '../../motion/enter.ts';
@@ -12,10 +13,12 @@
     description?: string;
     /** Unset for a person who may not do it: an empty state shows no button that never works. */
     action?: EmptyStateAction;
+    /** Other ways to begin, under the action: for example ready-made items. */
+    children?: Snippet;
     class?: string;
   }
 
-  let { icon: Icon, title, description, action, class: className }: Props = $props();
+  let { icon: Icon, title, description, action, children, class: className }: Props = $props();
 
   const ActionIcon = $derived(action?.icon ?? PlusIcon);
 </script>
@@ -48,5 +51,6 @@
         {action.label}
       </Button>
     {/if}
+    {@render children?.()}
   </div>
 </section>

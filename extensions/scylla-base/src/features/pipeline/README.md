@@ -146,6 +146,17 @@ CodeMirror is the clearest legitimate use of Svelte `$effect` in this module: it
 outside the framework that has to be synchronized imperatively. That licence stops at the
 editor's edge: the rest of the module derives during render with Runes.
 
+## Starters: a pipeline for a common case
+
+A tester of the first review said that each feature worked, but did not see in which project a
+CI/CD service helps. A new pipeline can thus start from one of 3 common cases: run the tests at
+each push, build and push a Docker image, deploy an app. A starter is a real pipeline of the
+editor, with the nodes and their scripts: the user fills the values (the image, the server) and
+adds the secrets that its env names. The starters are a table of the domain, not a call to the
+server: the create API already takes the nodes. It takes no trigger, so the tests starter opens
+the form of a push trigger after Create. The welcome dialog shows the same 3 cases, in the same
+order, and the empty list, the search bar and the header of the create page open them.
+
 ## The library of fragments
 
 A fragment is some nodes of a pipeline, saved in the library of the workspace. In the blueprint,
@@ -240,7 +251,7 @@ export their key factories instead of writing arrays inline.
 | Path | Permission | What |
 |---|---|---|
 | project index | `LIST_PIPELINES_BY_PROJECT` | the pipeline dashboard |
-| `create` | `CREATE_PIPELINE` | new pipeline |
+| `create` | `CREATE_PIPELINE` | new pipeline, blank or from a starter (`?starter=`) |
 | `edit/:pipelineId` | `UPDATE_PIPELINE` | editor |
 | `pipelines/:pipelineId` | `READ_PIPELINE` | a file pipeline, read only |
 | `pipelines/:pipelineId/jobs` | `LIST_JOBS_BY_PIPELINE` | runs, with Run |

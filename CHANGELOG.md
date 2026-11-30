@@ -11,6 +11,27 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Fixed
+
+- A node that you drop on the canvas of the pipeline editor now goes to the nearest free spot. It no
+  longer overlaps other nodes.
+- The glyph avatar editor shows the straight-line shapes when the glyph uses a gradient, and the
+  shape tiles change color with a smooth fade.
+- The breadcrumb shows the new name of a pipeline at once after you rename it.
+- The Add members dialog accepts a typed email at once: the Add button turns on, an Invite row
+  shows, and Enter, comma, space, Tab, paste or leaving the field make a chip.
+- The empty library now has an Open a pipeline button, and the empty marketplace tab links to the
+  marketplace. The empty palette of the editor tells how to save nodes to the library.
+- The delete dialog of an agent shows the command that removes the agent from its machine. The
+  "Agent deleted" message has a button that copies this command.
+- The welcome dialog now starts with 3 use cases of the CI/CD: tests at each push, a Docker image, a
+  deploy. New pipeline offers each of them as a starter with its steps, its variables and its named
+  secrets, and the empty Pipelines page and the command palette open them. After Create, the tests
+  starter opens the form of its push trigger.
+- A glyph avatar with a rotation or a size below 100% now fills its corners. The tint and the
+  shoulders go to the edges of the avatar, so the plain background color no longer shows in a
+  corner. An avatar with no rotation and a size of 100% or more keeps its look.
+
 ## [0.7.3] - 2026-11-27
 
 ### Added

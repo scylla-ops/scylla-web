@@ -1,5 +1,9 @@
 <script lang="ts">
-  import { ErrorState, ListSkeleton } from '@scylla/ui';
+  import StoreIcon from '@lucide/svelte/icons/store';
+  import WorkflowIcon from '@lucide/svelte/icons/workflow';
+  import { scyllaNavigate } from '@platform/context';
+  import { enter, ErrorState, ListSkeleton } from '@scylla/ui';
+  import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { communityMessages } from '@base/features/pipeline/presentation/messages/community.messages.ts';
   import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
@@ -25,9 +29,22 @@
     <LibraryToolbar {library} />
     <LibraryFilters {library} />
     {#if library.isEmpty}
-      <p class="py-16 text-center text-sm text-muted-foreground">
-        {t(library.tab === 'community' ? communityMessages.noCommunity : libraryMessages.emptyLibrary)}
-      </p>
+      <div in:enter class="flex flex-col items-center gap-4 py-16 text-center">
+        <p class="max-w-md text-sm text-muted-foreground">
+          {t(library.tab === 'community' ? communityMessages.noCommunity : libraryMessages.emptyLibrary)}
+        </p>
+        {#if library.tab === 'community'}
+          <Button onclick={() => scyllaNavigate.goToWorkspaceRoute('marketplace')}>
+            <StoreIcon class="size-4" />
+            {t(communityMessages.browseMarketplace)}
+          </Button>
+        {:else}
+          <Button onclick={() => scyllaNavigate.goToWorkspaceRoute('projects')}>
+            <WorkflowIcon class="size-4" />
+            {t(libraryMessages.openPipeline)}
+          </Button>
+        {/if}
+      </div>
     {:else if !library.shown.length}
       <p class="py-16 text-center text-sm text-muted-foreground">{t(libraryMessages.noFragment)}</p>
     {:else}

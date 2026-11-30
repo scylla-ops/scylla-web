@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { onboardingMessages as m } from '@base/features/onboarding/presentation/messages/onboarding.messages.ts';
 
-export type IntroSlideKind = 'agents' | 'pipelines' | 'triggers' | 'jobs';
+export type IntroSlideKind = 'use-cases' | 'agents' | 'pipelines' | 'triggers' | 'jobs';
 
 export interface IntroSlide {
   kind: IntroSlideKind;
@@ -10,8 +10,14 @@ export interface IntroSlide {
   docs: MessageDescriptor;
 }
 
-/** The key features that the welcome dialog shows before it offers a tour. */
+/** What Scylla is for, then its key features: the welcome dialog shows them before it offers a tour. */
 export const introSlides: readonly IntroSlide[] = [
+  {
+    kind: 'use-cases',
+    title: m.useCasesSlideTitle,
+    body: m.useCasesSlideBody,
+    docs: m.useCasesDocs,
+  },
   { kind: 'agents', title: m.agentsSlideTitle, body: m.agentsSlideBody, docs: m.agentsDocs },
   {
     kind: 'pipelines',

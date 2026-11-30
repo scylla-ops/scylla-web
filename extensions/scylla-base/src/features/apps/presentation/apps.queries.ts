@@ -1,7 +1,8 @@
 import { getModuleDomain, getQueryClient, mutationOptions, queryOptions } from '@scylla/core-sdk';
 import { i18n } from '@lingui/core';
 import { Permission, authorizationReady, can } from '@platform/authz';
-import { toast } from '@scylla/ui/utils';
+import { copyToClipboard, toast } from '@scylla/ui/utils';
+import { uninstallCommands } from './agent-uninstall.ts';
 import type { CustomIconChange } from '@shared/domain/structs/custom-icon.struct.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { AppsModule } from '../apps.module.ts';
@@ -257,13 +258,25 @@ export const appMutations = {
       onSuccess: () => invalidateApps(),
     }),
 
-  /** With a `name`, the toast names the app. */
-  remove: (kind: 'app' | 'agent' = 'app', name?: string) =>
+  /**
+   * With a `name`, the toast names the app. With the system `os` of an agent, the toast has a
+   * button that copies the command that removes the agent from its machine.
+   */
+  remove: (kind: 'app' | 'agent' = 'app', name?: string, os?: string) =>
     mutationOptions({
       mutationFn: (appId: string) => repository().deleteApp(appId),
       onSuccess: (_result, appId) => {
         const deleted = kind === 'agent' ? appsMessages.agentDeleted : appsMessages.deleted;
-        toast.success(i18n._(name ? appsMessages.namedDeleted(name) : deleted));
+        const message = i18n._(name ? appsMessages.namedDeleted(name) : deleted);
+        const command = uninstallCommands(os).script;
+        if (kind === 'agent' && command) {
+          toast.success(message, {
+            action: {
+              label: i18n._(appsMessages.copyUninstall),
+              onClick: () => void copyToClipboard(command),
+            },
+          });
+        } else toast.success(message);
         removeQueriesOfApp(appId);
         return invalidateApps();
       },

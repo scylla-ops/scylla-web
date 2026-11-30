@@ -36,7 +36,8 @@ export interface PipelineRepository {
   run(id: string, ref?: CommitRef): Promise<PipelineRun>;
   /** The file of a file pipeline at a commit. No ref: the head of the default branch. */
   getFile(id: string, ref?: CommitRef): Promise<PipelineFile>;
-  create(pipeline: Omit<PipelineEntity, 'id'>, layout?: PipelineLayout): Promise<void>;
+  /** The id of the new pipeline. */
+  create(pipeline: Omit<PipelineEntity, 'id'>, layout?: PipelineLayout): Promise<string>;
   getById(id: string): Promise<PipelineEntity>;
   getWithLayout(id: string): Promise<PipelineWithLayout>;
   edit(

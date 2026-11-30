@@ -55,6 +55,8 @@ export const addAgentMessages = {
   dockerContainers: msg`Run container steps (Linux only)`,
   dockerSocketWarning: msg`A job can then control the Docker of this machine, with root rights. Use this only for pipelines that you trust.`,
   dockerLocalHint: msg`On Linux, replace host.docker.internal with 127.0.0.1 and add --network host.`,
+  dockerGroupWarning: msg`The script adds the user scylla-agent to the docker group, if this group exists. This group gives root rights on this machine. To skip it, choose None as the container runtime (--container-runtime none).`,
+  dockerGroupSkipped: msg`With no container runtime, the script does not add scylla-agent to the docker group.`,
   expiresIn: (time: string) => msg`The code expires in ${time}.`,
   expiresShort: (time: string) => msg`Expires in ${time}`,
   expired: msg`The code expired.`,

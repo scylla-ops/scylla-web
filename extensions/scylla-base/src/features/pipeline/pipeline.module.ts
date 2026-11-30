@@ -78,7 +78,7 @@ export const PipelineModule = {
         path: 'create',
         permission: Permission.CREATE_PIPELINE,
         breadcrumb: () => ({ label: msg`Create` }),
-        page: () => import('./presentation/ui/editor/PipelineCreation.page.svelte'),
+        page: () => import('./presentation/ui/editor/PipelineCreation/PipelineCreation.page.svelte'),
       },
       {
         path: 'edit/:pipelineId',

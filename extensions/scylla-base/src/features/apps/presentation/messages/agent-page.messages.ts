@@ -132,6 +132,7 @@ export const agentPageMessages = {
   dangerBody: msg`Its keys and access go. The jobs that it ran stay.`,
   uninstallHint: msg`To remove the agent from its machine, run this on the machine:`,
   deleteAgent: msg`Delete agent`,
+  deleteUninstallHint: msg`Then remove the agent from its machine. Run this on the machine:`,
   deleteTitle: (name: string) => msg`Delete ${name}?`,
   deleteBody: msg`Its keys and access go. The jobs that it ran stay. You cannot undo this.`,
   typeToConfirm: (name: string) => msg`Type ${name} to confirm`,

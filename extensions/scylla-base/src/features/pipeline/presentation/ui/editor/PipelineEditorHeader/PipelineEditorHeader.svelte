@@ -10,11 +10,13 @@
   import { GatedButton, StableLabel } from '@scylla/ui';
   import { cn } from '@scylla/ui/utils';
   import { t } from '@scylla/ui/i18n';
+  import type { PipelineStarterId } from '@base/features/pipeline/domain/structs/pipeline-starter.struct.ts';
   import { exportMessages } from '@base/features/pipeline/presentation/messages/export.messages.ts';
   import { pipelineMessages } from '@base/features/pipeline/presentation/messages/pipeline.messages.ts';
   import type { MissingDocument } from '../pipeline-document.state.svelte.ts';
   import PipelineLabelsButton from './PipelineLabelsButton.svelte';
   import PipelineNameField from './PipelineNameField.svelte';
+  import StarterMenu from './StarterMenu.svelte';
 
   interface Props {
     onSubmit: () => void;
@@ -48,6 +50,11 @@
     agentLabels?: readonly string[];
     /** A new pipeline: the header shows its agent labels, which Create sends. */
     onAgentLabelsChange?: (labels: string[]) => void;
+    /** A new pipeline: the menu of the starters. `dirty`: the draft has changes that a starter replaces. */
+    starter?: {
+      current: PipelineStarterId | null;
+      onPick: (starter: PipelineStarterId | null, dirty: boolean) => void;
+    };
   }
 
   let {
@@ -70,6 +77,7 @@
     pipelineId,
     agentLabels,
     onAgentLabelsChange,
+    starter,
   }: Props = $props();
 
   type SaveStatus = 'draft' | 'saving' | 'error' | 'dirty' | 'saved';
@@ -176,6 +184,14 @@
         {/key}
         <span class="sr-only">{statusText}</span>
       </span>
+    {/if}
+
+    {#if starter}
+      <StarterMenu
+        current={starter.current}
+        onPick={next => starter.onPick(next, isDirty)}
+        disabled={!!missing}
+      />
     {/if}
 
     {#if agentLabels && (pipelineId || onAgentLabelsChange)}

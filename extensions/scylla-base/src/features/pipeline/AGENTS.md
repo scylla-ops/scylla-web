@@ -46,7 +46,7 @@ not through the barrel.
 | `getById(id)` | `PipelineEntity` (full, with nodes) |
 | `getWithLayout(id)` | `PipelineWithLayout`: the entity, the places of its nodes and its `origin` |
 | `saveLayout(id, layout)` | `void`: the places only, with no new version of the pipeline |
-| `create(pipeline, layout?)` | `void`. The agent labels of the pipeline go with it (`agent`) |
+| `create(pipeline, layout?)` | `string`: the id of the new pipeline. The agent labels of the pipeline go with it (`agent`) |
 | `edit(id, nodes, name?, layout?)` | `PipelineEntity` |
 | `setAgentLabels(id, labels)` | `PipelineEntity`: the agent labels only, with a new version. The nodes stay |
 | `deleteById(id)` | `void` |
@@ -112,7 +112,7 @@ presentation/pipeline.points.ts              pipelinePoints: the zones of the st
                                              startPanel) that another module fills
 domain/
   entities/pipeline.entity.ts                PipelineEntity, PipelineIdentity, PipelineMetadata, the
-                                             root of its nodes: newPipeline,
+                                             root of its nodes: newPipeline (blank, or from a starter),
                                              pipelineIssue (can it be saved), nodeIssues (the issue of
                                              each node in its pipeline), repeatedNodeIds, and the
                                              graph of the nodes: addNode, updateNode, renameNode,
@@ -143,10 +143,14 @@ domain/
   structs/pipeline-file.struct.ts            PipelineFile, FileError, FileRules, CheckoutSettings,
                                              blockingErrors (a warning keeps a file valid)
   structs/commit-ref.struct.ts               CommitRef (branch, tag, SHA), commitShaIssue (7 to 40 hex)
+  structs/pipeline-starter.struct.ts         PipelineStarterId, PIPELINE_STARTERS (the pipelines of the
+                                             common cases: tests at each push, Docker image, deploy),
+                                             starterIdOf (the parameter of the URL)
   structs/pipeline-key.struct.ts             PipelineFileKey, pipelineKey (the key rule of the server),
                                              fileWithKeyOf (the file that has the key of a name),
                                              fileKeyOf (the key of a path)
-  use-cases/save-pipeline.use-case.ts        SavePipelineUseCase: the rules of the server, then create or edit
+  use-cases/save-pipeline.use-case.ts        SavePipelineUseCase: the rules of the server, then create or
+                                             edit; SavedPipeline (the id, the detached blocks)
   repository/pipeline.repository.ts
   repository/node-template.repository.ts
   repository/fragment.repository.ts
@@ -160,14 +164,15 @@ infrastructure/
   grpc-pipeline-file.mapper.ts               PipelineFile ↔ the proto, refToProto
   grpc-pipeline-summary.mapper.ts            ListPipelineSummaries → PipelineSummaryList, healthOf
 presentation/
-  pipeline.commands.ts                       create, jobs and edit, for the search bar
+  pipeline.commands.ts                       create (blank and from each starter), jobs and edit, for
+                                             the search bar
   pipeline.queries.ts                        TanStack Query options factories (`ofProjects`: the
                                              pipelines of a batch of project cards, in one call)
   fragment.queries.ts                        the library: fragmentQueries, fragmentMutations,
                                              (the links go with pipelineMutations.update)
   pipeline.query-keys.ts                     Query key factories (exported publicly)
   messages/                                  pipeline, blueprint, scripting, node, export, file, run,
-                                             git-events (.messages.ts)
+                                             git-events, starter (.messages.ts)
   presenters/                                domain data → what a view shows (plain TS, tested)
     node-summary.presenter.ts                summarize (what a node shows), nodePreview, envCounts
     node-kind.presenter.ts                   icon and colours of each kind of node
@@ -196,6 +201,8 @@ presentation/
     job-filter.presenter.ts                  the rows of the branch filter, the names of the events
     fragment.presenter.ts                    a block (blockSummary, firstProposal), the search, the
                                              tags and the order of the library
+    pipeline-starter.presenter.ts            the icon, the title and the text of each starter
+                                             (STARTER_VIEWS) and of the blank pipeline
   mappers/                                   a view format ↔ the domain, both ways (plain TS, tested)
     pipeline-document.mapper.ts              the JSON text of the editor ↔ the nodes (toDocument writes it)
     blueprint-flow.mapper.ts                 the nodes ↔ the nodes and edges of xyflow; placesOf
@@ -221,13 +228,17 @@ presentation/
                                              FilePanel: FileSettings (the file), FileNodePanel
                                              (one node, with FileNodeConditions) or StartPanel
     dashboard/
-      DashboardPipeline/                     the page, its header, pipeline-dashboard.state.svelte.ts
+      DashboardPipeline/                     the page, its header, pipeline-dashboard.state.svelte.ts,
+                                             StarterCards (the starters in the empty list)
       PipelineTable/                         the table, pipeline-table.columns.ts, bar-capacity.state.svelte.ts,
                                              and the cells only it renders (PipelineActions, PipelineChart,
                                              PipelineStatus, PipelineStatsCard). Each bar of
                                              PipelineChart is a JobRunMark of `@shared/presentation/ui`
     editor/
-      PipelineCreation.page.svelte, PipelineEditor.svelte
+      PipelineEditor.svelte
+      PipelineCreation/                      the create page: pipeline-creation.state.svelte.ts (the
+                                             starter of `?starter=`, its draft, the question before it
+                                             replaces changes, the page after Create)
       PipelineUpdate/                        the edit page (and its test)
       pipeline-key-check.state.svelte.ts     createPipelineKeyCheck: the file that has the key of a name,
                                              in a project of files
@@ -238,7 +249,8 @@ presentation/
                                              name; the version that a save sends
       fragment-links.state.svelte.ts         the links of the edited pipeline, and their dirty check
       PipelineEditorHeader/                  the header, with the name field, the agent labels
-                                             (PipelineLabelsButton) and Export
+                                             (PipelineLabelsButton), Export, and the starters of a
+                                             new pipeline (StarterMenu)
       ExportPipelineDialog/                  the export as a file: one tab per format, copy, download
                                              (export-pipeline.state.svelte.ts)
       controls/                              what the tabs share: SearchField and
@@ -319,7 +331,7 @@ presentation/
 | Mount | Path | Permission | Component |
 |---|---|---|---|
 | `project` | (the mount's own path) | `LIST_PIPELINES_BY_PROJECT` | `DashboardPipelinePage` |
-| `project` | `create` | `CREATE_PIPELINE` | `PipelineCreationPage` |
+| `project` | `create` (`?starter=`) | `CREATE_PIPELINE` | `PipelineCreationPage` |
 | `project` | `edit/:pipelineId` | `UPDATE_PIPELINE` | `PipelineUpdatePage` |
 | `project` | `pipelines/:pipelineId` | `READ_PIPELINE` | `FilePipelinePage` |
 | `project` | `pipelines/:pipelineId/jobs` | `LIST_JOBS_BY_PIPELINE` | `PipelineJobsPage` |
@@ -433,7 +445,8 @@ the page.
 - **A save that succeeds makes the sent version the saved one at once** (`createUnsavedChanges`:
   `send()`, then `markSaved` on the document and the links), before the server sends it back. The
   page calls `done` in the `onSuccess` of `mutate`, and the editor then calls `onSaved`. The create
-  page goes back to the project (`returnToProject`); the update page stays on the editor. `pipelineMutations.create` and `update` do not navigate:
+  page goes back to the project (`returnToProject`), or to the form of a push trigger after a
+  starter that runs at each push (see "Starters"); the update page stays on the editor. `pipelineMutations.create` and `update` do not navigate:
   their `onSuccess` runs before `done`, and the leave guard would hold the navigation. The guard
   reads the dirty state at each navigation, not at the last run of its effect. A failed save marks
   nothing: the guard stays. A name that is typed and not applied yet is an unsaved change too.
@@ -681,6 +694,23 @@ the page.
   saved nodes have one (`hasConditionalNodes`), Export is inert and says why (`exportIssue`), and
   nothing is sent. The draft does not count: the file has the saved version.
 
+- **Starters: a new pipeline can start from a common case** (`PIPELINE_STARTERS`): `tests` (the
+  dependencies, then the tests), `docker-image` (`docker build`, then `docker login` and
+  `docker push`) and `deploy` (the tests, then a command on a server over SSH). Each step runs on
+  the agent, with no container, and the code comes from the checkout of the linked repository.
+  A secret is named in the env of a node (`REGISTRY_USER`, `REGISTRY_TOKEN`, `SSH_PRIVATE_KEY`)
+  but not created: a run with a missing secret is refused, and the user adds it to the secrets of
+  the project. The starter is in the URL (`create?starter=tests`): the empty list of the
+  pipelines (`StarterCards`), the search bar (`pipeline.create.<starter>`) and the header of the
+  create page (`StarterMenu`) open it. The create page keys the editor on the starter: a new
+  starter is a new draft, in one frame. Before a starter replaces a draft with changes, the page
+  asks (`createPipelineCreation`: `pick`, `confirm`, `cancel`); the question is outside the
+  `{#key}`, so it closes with its motion. The create API takes no trigger: after Create, a starter
+  with `trigger: 'push'` opens the form of a new push trigger of the new pipeline
+  (`goToTriggers(id, name, { newKind: 'push' })`, thus `?kind=push`), for a member with
+  `MANAGE_TRIGGERS` in a project whose link is not known to be absent. Else the page goes back to
+  the project. Keep the order of the starters: it is the order of the use cases of the welcome
+  dialog (`features/onboarding`).
 - **The agent labels of an editor pipeline save at once, apart from the nodes**
   (`PipelineLabelsButton`, a popover of the header of the edit page, `UPDATE_PIPELINE`).
   `pipelineMutations.setAgentLabels` sends only `agent` with the version of the repository, and

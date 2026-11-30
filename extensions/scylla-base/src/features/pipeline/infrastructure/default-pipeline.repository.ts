@@ -130,7 +130,7 @@ export class DefaultPipelineRepository implements PipelineRepository {
     return grpcPipelineFile.fileToDomain(required(file, 'pipeline file'));
   }
 
-  public async create(pipeline: Omit<PipelineEntity, 'id'>, layout?: PipelineLayout): Promise<void> {
+  public async create(pipeline: Omit<PipelineEntity, 'id'>, layout?: PipelineLayout): Promise<string> {
     const response = await this.client.createPipeline({
       name: pipeline.name,
       projectId: wrapId(pipeline.projectId),
@@ -139,7 +139,7 @@ export class DefaultPipelineRepository implements PipelineRepository {
       ...(layout && { layout: grpcPipeline.layoutFromDomain(layout) }),
       ...(pipeline.agentLabels?.length && { agent: { labels: [...pipeline.agentLabels] } }),
     }).response;
-    this.keep(response.pipeline);
+    return this.keep(response.pipeline).id;
   }
 
   public async getById(id: string): Promise<PipelineEntity> {

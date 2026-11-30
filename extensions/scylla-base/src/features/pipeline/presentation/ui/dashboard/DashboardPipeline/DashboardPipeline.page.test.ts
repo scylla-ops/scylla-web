@@ -156,6 +156,21 @@ describe('DashboardPipelinePage', () => {
     expect(navigator.navigate).toHaveBeenCalledWith('/acme/projects/project-1/create', undefined);
   });
 
+  it('offers the three starters in the empty list, each in the editor of this project', async () => {
+    setUp(() => Promise.resolve(page([])));
+    const empty = (await screen.findByText('No pipeline found')).closest('[data-slot="empty-state"]');
+    const starters = within(empty as HTMLElement).getAllByRole('link');
+
+    expect(starters.map(link => link.getAttribute('href'))).toEqual([
+      '/acme/projects/project-1/create?starter=tests',
+      '/acme/projects/project-1/create?starter=docker-image',
+      '/acme/projects/project-1/create?starter=deploy',
+    ]);
+    expect(starters[0]).toHaveTextContent('Run the tests at each push');
+    expect(starters[1]).toHaveTextContent('Build and push a Docker image');
+    expect(starters[2]).toHaveTextContent('Deploy an app');
+  });
+
   it('shows no "New pipeline" in the empty list to a person who may not create one', async () => {
     permissionsStore.setState({
       permissions: {
@@ -172,6 +187,7 @@ describe('DashboardPipelinePage', () => {
     const empty = (await screen.findByText('No pipeline found')).closest('[data-slot="empty-state"]');
 
     expect(within(empty as HTMLElement).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(empty as HTMLElement).queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('shows the error of the backend when the list fails', async () => {

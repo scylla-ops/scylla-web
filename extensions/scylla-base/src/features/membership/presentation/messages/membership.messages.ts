@@ -14,7 +14,8 @@ export const membershipMessages = {
   removeChip: msg`Remove this person`,
   removeRow: msg`Remove`,
   addPeoplePlaceholder: msg`Add a name or an email`,
-  emailOnlyHint: msg`You cannot browse the users of the server. Type an email to send an invitation.`,
+  emailOnlyHint: msg`You cannot browse the users of the server. Type an email to send an invitation. Press Enter, comma or space to add it.`,
+  addPeopleHint: msg`Press Enter, comma or space to add an email. You can paste a list.`,
   workspaceRole: msg`Workspace role`,
   addWorkspaceRole: msg`+ Add another workspace role`,
   projectRoles: msg`Project roles`,
@@ -82,6 +83,7 @@ export const lockedRole = (names: string) =>
 export const addTitle = (workspace: string) => msg`Add members to ${workspace}`;
 export const morePeople = (count: number) =>
   msg`${plural(count, { one: '# more person. Type to narrow the list.', other: '# more people. Type to narrow the list.' })}`;
+export const inviteEmail = (email: string) => msg`Invite ${email}`;
 export const addCount = (count: number) =>
   msg`${plural(count, { 0: 'Add members', one: 'Add # member', other: 'Add # members' })}`;
 export const membersAdded = (count: number) =>

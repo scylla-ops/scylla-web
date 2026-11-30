@@ -16,7 +16,7 @@ const node = (id: string): PipelineNodeEntity => ({
 });
 
 const repositoryWith = () => {
-  const create = vi.fn().mockResolvedValue(undefined);
+  const create = vi.fn().mockResolvedValue('p-new');
   const edit = vi
     .fn()
     .mockResolvedValue({ id: 'p1', projectId: 'proj', name: 'nightly', nodes: [] });
@@ -47,6 +47,18 @@ describe('SavePipelineUseCase', () => {
     );
     expect(edit).not.toHaveBeenCalled();
     expect(issue).toBeNull();
+  });
+
+  it('gives the id of the new pipeline, for the page after Create', async () => {
+    const { repository } = repositoryWith();
+
+    const saved = await new SavePipelineUseCase(repository).execute({
+      projectId: 'proj',
+      name: 'nightly',
+      nodes: [node('build')],
+    });
+
+    expect(saved).toEqual({ id: 'p-new', detached: [] });
   });
 
   it('creates a pipeline with its agent labels, so its first job asks them', async () => {
@@ -203,14 +215,16 @@ describe('SavePipelineUseCase: the links of the blocks', () => {
     ({ getById: vi.fn(getById) }) as unknown as FragmentRepository;
   const save = (nodes: PipelineNodeEntity[], repo: FragmentRepository) => {
     const { edit, repository } = repositoryWith();
-    const detached = new SavePipelineUseCase(repository, repo).execute({
-      id: 'p1',
-      projectId: 'proj',
-      name: 'nightly',
-      nodes,
-      links: [link],
-      workspaceId: 'ws',
-    });
+    const detached = new SavePipelineUseCase(repository, repo)
+      .execute({
+        id: 'p1',
+        projectId: 'proj',
+        name: 'nightly',
+        nodes,
+        links: [link],
+        workspaceId: 'ws',
+      })
+      .then(saved => saved.detached);
     return { edit, detached };
   };
 
