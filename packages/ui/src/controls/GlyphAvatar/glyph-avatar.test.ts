@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import {
+  GLYPH_SCALE,
   GLYPH_SHAPES,
   SCYLLA_GLYPH_AVATAR,
   glyphAvatarKey,
@@ -58,6 +59,20 @@ describe('glyphSvg', () => {
 
     expect(svg).not.toContain('userSpaceOnUse');
   });
+
+  it.each([GLYPH_SCALE.min, GLYPH_SCALE.default])(
+    'lets the tint and the shoulders overflow the frame, so a rotation at %i%% fills the corners',
+    scale => {
+      const svg = glyphSvg({ ...SCYLLA_GLYPH_AVATAR, rotate: 45, scale });
+      const [, x = '', y = '', side = ''] =
+        /opacity="\.2" d="M(-?[\d.]+) (-?[\d.]+)h([\d.]+)v/.exec(svg) ?? [];
+      const half = Number(side) / 2;
+
+      expect(svg).not.toContain('mask');
+      expect([Number(x) + half, Number(y) + half]).toEqual([36, 36]);
+      expect((half * scale) / 100).toBeGreaterThanOrEqual(Math.hypot(36, 36));
+    },
+  );
 
   it('gives an image URL that holds the whole SVG', () => {
     const uri = glyphDataUri(SCYLLA_GLYPH_AVATAR);

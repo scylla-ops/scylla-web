@@ -28,6 +28,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   deploy. New pipeline offers each of them as a starter with its steps, its variables and its named
   secrets, and the empty Pipelines page and the command palette open them. After Create, the tests
   starter opens the form of its push trigger.
+- A glyph avatar with a rotation or a size below 100% now fills its corners. The tint and the
+  shoulders go to the edges of the avatar, so the plain background color no longer shows in a
+  corner. An avatar with no rotation and a size of 100% or more keeps its look.
 
 ## [0.7.3] - 2026-11-27
 
