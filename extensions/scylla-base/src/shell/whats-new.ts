@@ -19,6 +19,7 @@ import Store from '@lucide/svelte/icons/store';
 import Tags from '@lucide/svelte/icons/tags';
 import TextSearch from '@lucide/svelte/icons/text-search';
 import Workflow from '@lucide/svelte/icons/workflow';
+import Wrench from '@lucide/svelte/icons/wrench';
 import { Permission } from '@platform/authz';
 import type { LucideIcon } from '@scylla/ui';
 
@@ -27,7 +28,7 @@ export const HIGHLIGHT_VERSIONS = ['0.7.0', '0.7.2', '0.7.3'] as const;
 export type HighlightVersion = (typeof HIGHLIGHT_VERSIONS)[number];
 
 /** The versions that have a tab in the dialog. */
-export type TabVersion = '0.7.0' | '0.7.1' | '0.7.2' | '0.7.3';
+export type TabVersion = '0.7.0' | '0.7.1' | '0.7.2' | '0.7.3' | '0.7.4';
 
 /** What a click on a highlight does: opens a page of the workspace, or runs an action. */
 export type HighlightTarget =
@@ -70,8 +71,18 @@ export interface Release {
 export const WHATS_NEW = {
   line: '0.7',
   version: '0.7.3',
-  tabs: ['0.7.3', '0.7.2', '0.7.1', '0.7.0'],
+  tabs: ['0.7.4', '0.7.3', '0.7.2', '0.7.1', '0.7.0'],
   highlights: [
+    {
+      // A minor release: no flag of its own. It keeps the flag of 0.7.3, so the dialog does not
+      // open again and no sidebar badge shows.
+      id: 'minor-fixes-074',
+      since: '0.7.3',
+      version: '0.7.4',
+      title: msg`Minor fixes and improvements`,
+      description: msg`Easier invitations, pipeline starters for common use cases and glyph avatars that render better.`,
+      icon: Wrench,
+    },
     {
       id: 'projects-page',
       since: '0.7.3',

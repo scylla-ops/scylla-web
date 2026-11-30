@@ -11,31 +11,41 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Added
+
+- The welcome dialog now starts with 3 use cases of the CI/CD: tests at each push, a Docker image, a
+  deploy. New pipeline offers each of them as a starter with its steps, its variables and its named
+  secrets, and the empty Pipelines page and the command palette open them. After Create, the tests
+  starter opens the form of its push trigger. The empty list box fits its content, and the starter
+  cards line up.
+- The delete dialog of an agent shows the command that removes the agent from its machine. The
+  "Agent deleted" message has a button that copies this command.
+- The empty library now has an Open a pipeline button, and the empty marketplace tab links to the
+  marketplace. The empty palette of the editor tells how to save nodes to the library.
+
+### Changed
+
+- The install step of a new agent now says, under the Linux command, that the script adds its
+  service user to the docker group. With the runtime None, the line says that the script does not
+  add it.
+- CONTRIBUTING describes feature branches into main, and a release cut from main: the version bump
+  in the release commit, and the tag on that commit.
+
 ### Fixed
 
+- The Add members dialog accepts a typed email at once: the Add button turns on, an Invite row
+  shows, and Enter, comma, space, Tab, paste or leaving the field make a chip. A click on Cancel or
+  Add works when an email is typed: the email becomes a chip after the click, so the buttons do not
+  move. With an empty field, the button reads Add members with no number and stays off. The dialog
+  opens clean after Cancel, Close or Escape.
 - A node that you drop on the canvas of the pipeline editor now goes to the nearest free spot. It no
   longer overlaps other nodes.
 - The glyph avatar editor shows the straight-line shapes when the glyph uses a gradient, and the
   shape tiles change color with a smooth fade.
-- The breadcrumb shows the new name of a pipeline at once after you rename it.
-- The Add members dialog accepts a typed email at once: the Add button turns on, an Invite row
-  shows, and Enter, comma, space, Tab, paste or leaving the field make a chip.
-- The empty library now has an Open a pipeline button, and the empty marketplace tab links to the
-  marketplace. The empty palette of the editor tells how to save nodes to the library.
-- The delete dialog of an agent shows the command that removes the agent from its machine. The
-  "Agent deleted" message has a button that copies this command.
-- The welcome dialog now starts with 3 use cases of the CI/CD: tests at each push, a Docker image, a
-  deploy. New pipeline offers each of them as a starter with its steps, its variables and its named
-  secrets, and the empty Pipelines page and the command palette open them. After Create, the tests
-  starter opens the form of its push trigger.
 - A glyph avatar with a rotation or a size below 100% now fills its corners. The tint and the
   shoulders go to the edges of the avatar, so the plain background color no longer shows in a
   corner. An avatar with no rotation and a size of 100% or more keeps its look.
-- A click on Cancel or Add in the Add members dialog now works when an email is typed. The email
-  becomes a chip after the click, so the buttons do not move.
-- The empty list box no longer stretches to the full page height, and the starter cards of an empty
-  Pipelines page line up.
-- The Add members dialog now opens clean after Cancel, Close or Escape.
+- The breadcrumb shows the new name of a pipeline at once after you rename it.
 
 ## [0.7.3] - 2026-11-27
 

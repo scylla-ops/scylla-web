@@ -195,7 +195,7 @@ describe('the new highlights of the dialog', () => {
     expect(WHATS_NEW.tabs.every(tabHasNew)).toBe(true);
   });
 
-  it('are only the 0.7.3 ones for a user who dismissed the 0.7.2 dialog', () => {
+  it('are only the 0.7.3 and 0.7.4 ones for a user who dismissed the 0.7.2 dialog', () => {
     localStorage.setItem('whats-new-seen:0.7.2:release', '1');
 
     expect(isNewInRelease(find('projects-page'))).toBe(true);
@@ -205,7 +205,16 @@ describe('the new highlights of the dialog', () => {
     expect(isNewInRelease(find('command-bar-search'))).toBe(false);
     expect(isNewInRelease(find('log-viewer'))).toBe(false);
     expect(isNewInRelease(find('new-look'))).toBe(false);
-    expect(WHATS_NEW.tabs.filter(tabHasNew)).toEqual(['0.7.3']);
+    expect(WHATS_NEW.tabs.filter(tabHasNew)).toEqual(['0.7.4', '0.7.3']);
+  });
+
+  it('keep the 0.7.4 minor fixes seen for a user who dismissed the 0.7.3 dialog', () => {
+    localStorage.setItem('whats-new-seen:0.7.3:release', '1');
+
+    expect(isNewInRelease(find('minor-fixes-074'))).toBe(false);
+    expect(tabHasNew('0.7.4')).toBe(false);
+    expect(WHATS_NEW.version).toBe('0.7.3');
+    expect(unseenRelease()).toBeNull();
   });
 
   it('are all seen once the 0.7.3 dialog is dismissed', () => {

@@ -32,6 +32,9 @@ const grant = (permissions: Permission[]) => {
   contextStore.setState({ workspace: { id: 'ws-1', name: 'acme', slug: 'acme' } });
 };
 
+const openTab = async (version: string) =>
+  userEvent.click(await screen.findByRole('tab', { name: new RegExp(`^${version}`) }));
+
 const title = `What's new in Scylla ${WHATS_NEW.line}`;
 
 beforeEach(() => {
@@ -63,20 +66,34 @@ describe('WhatsNewDialog', () => {
 
     const tabs = await screen.findAllByRole('tab');
     expect(tabs.map(tab => tab.textContent?.replace('New', '').trim())).toEqual([
+      '0.7.4',
       '0.7.3',
       '0.7.2',
       '0.7.1',
       '0.7.0',
     ]);
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText('A new Projects page')).toBeInTheDocument();
+    expect(screen.getByText('Minor fixes and improvements')).toBeVisible();
     expect(screen.getByText('A new look')).not.toBeVisible();
+  });
+
+  it('shows one minor fixes item in the 0.7.4 tab, with no link', async () => {
+    render(WhatsNewDialog);
+
+    const panel = (await screen.findAllByRole('tabpanel'))[0];
+    expect(
+      within(panel)
+        .getAllByRole('heading', { level: 4 })
+        .map(heading => heading.textContent),
+    ).toEqual(['Minor fixes and improvements']);
+    expect(within(panel).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('shows the main features of 0.7.3 in its tab, in order', async () => {
     render(WhatsNewDialog);
 
-    const panel = (await screen.findAllByRole('tabpanel'))[0];
+    await userEvent.click(await screen.findByRole('tab', { name: /^0.7.3/ }));
+    const panel = screen.getAllByRole('tabpanel')[0];
     const titles = within(panel)
       .getAllByRole('heading', { level: 4 })
       .map(heading => heading.textContent);
@@ -106,12 +123,12 @@ describe('WhatsNewDialog', () => {
     expect(screen.queryByText('Sign-up mail')).not.toBeInTheDocument();
   });
 
-  it('puts a dot on each tab at first, and keeps only the new tab for a user of 0.7.2', async () => {
+  it('puts a dot on each tab at first, and keeps only the new tabs for a user of 0.7.2', async () => {
     localStorage.setItem('whats-new-seen:0.7.2:release', '1');
     render(WhatsNewDialog);
 
     const tabs = await screen.findAllByRole('tab');
-    expect(tabs.map(tab => tab.textContent?.includes('New'))).toEqual([true, false, false, false]);
+    expect(tabs.map(tab => tab.textContent?.includes('New'))).toEqual([true, true, false, false, false]);
   });
 
   it('shows a dot on every tab for a new user', async () => {
@@ -134,6 +151,7 @@ describe('WhatsNewDialog targets', () => {
     grant([Permission.READ_WORKSPACE]);
     render(WhatsNewDialog);
 
+    await openTab('0.7.3');
     await userEvent.click(await screen.findByRole('button', { name: /A new Projects page/ }));
 
     expect(navigate.goToWorkspaceRoute).toHaveBeenCalledWith('projects');
@@ -145,6 +163,7 @@ describe('WhatsNewDialog targets', () => {
     grant([Permission.READ_WORKSPACE]);
     render(WhatsNewDialog);
 
+    await openTab('0.7.3');
     const item = await screen.findByRole('button', { name: /A new Projects page/ });
     item.focus();
     await userEvent.keyboard('{Enter}');
@@ -156,6 +175,7 @@ describe('WhatsNewDialog targets', () => {
     render(WhatsNewDialog);
     const before = commandBarRequests();
 
+    await openTab('0.7.3');
     await userEvent.click(await screen.findByRole('button', { name: /Ctrl K finds even more/ }));
 
     await waitFor(() => expect(commandBarRequests()).toBe(before + 1));
@@ -174,7 +194,7 @@ describe('WhatsNewDialog targets', () => {
     grant([]);
     render(WhatsNewDialog);
 
-    await screen.findAllByRole('tab');
+    await openTab('0.7.3');
     expect(screen.getByText('A new Projects page')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /A new Projects page/ })).not.toBeInTheDocument();
   });
@@ -182,12 +202,13 @@ describe('WhatsNewDialog targets', () => {
   it('does not make a clickable item of a highlight with no target', async () => {
     render(WhatsNewDialog);
 
-    await screen.findAllByRole('tab');
+    await openTab('0.7.3');
     expect(screen.queryByRole('button', { name: /A smoother interface/ })).not.toBeInTheDocument();
   });
 
   it('stops the autoplay when an item is opened', async () => {
     render(WhatsNewDialog);
+    await openTab('0.7.3');
     await userEvent.click(await screen.findByRole('button', { name: /Ctrl K finds even more/ }));
 
     expect(screen.queryByTestId('whats-new-progress')).not.toBeInTheDocument();
@@ -229,7 +250,7 @@ describe('WhatsNewDialog autoplay', () => {
   it('moves to the next tab by itself and loops back after the last one', async () => {
     render(WhatsNewDialog);
     await screen.findAllByRole('tab');
-    expect(selected()).toBe('0.7.3');
+    expect(selected()).toBe('0.7.4');
 
     // The shortest tab lasts 4.4 s: steps of 500 ms keep the test fast on a slow CI agent.
     const seen = [selected()];
@@ -237,7 +258,7 @@ describe('WhatsNewDialog autoplay', () => {
       await advance(500);
       if (selected() !== seen[seen.length - 1]) seen.push(selected());
     }
-    expect(seen).toEqual(['0.7.3', '0.7.2', '0.7.1', '0.7.0', '0.7.3', '0.7.2']);
+    expect(seen).toEqual(['0.7.4', '0.7.3', '0.7.2', '0.7.1', '0.7.0', '0.7.4']);
   });
 
   it('fills the progress bar while it plays', async () => {
@@ -265,7 +286,7 @@ describe('WhatsNewDialog autoplay', () => {
 
   it('waits while an item of the list has the focus', async () => {
     render(WhatsNewDialog);
-    await screen.findAllByRole('tab');
+    await openTab('0.7.3');
     await act(() => screen.getByRole('button', { name: /Ctrl K finds even more/ }).focus());
     await advance(30000);
     expect(selected()).toBe('0.7.3');
@@ -276,11 +297,11 @@ describe('WhatsNewDialog autoplay', () => {
     await screen.findAllByRole('tab');
     await userEvent.click(screen.getByRole('button', { name: 'Pause the tour' }));
     await advance(30000);
-    expect(selected()).toBe('0.7.3');
+    expect(selected()).toBe('0.7.4');
 
     await userEvent.click(screen.getByRole('button', { name: 'Resume the tour' }));
     await advance(2000 + 8000);
-    expect(selected()).toBe('0.7.2');
+    expect(selected()).toBe('0.7.3');
   });
 
   it('restarts the bar when the user picks a tab', async () => {
@@ -298,7 +319,7 @@ describe('WhatsNewDialog autoplay', () => {
     await screen.findAllByRole('tab');
     Object.defineProperty(document, 'hidden', { value: true, configurable: true });
     await advance(40000);
-    expect(selected()).toBe('0.7.3');
+    expect(selected()).toBe('0.7.4');
   });
 
   it('does not play with reduced motion', async () => {
@@ -307,12 +328,13 @@ describe('WhatsNewDialog autoplay', () => {
     await screen.findAllByRole('tab');
     await advance(40000);
 
-    expect(selected()).toBe('0.7.3');
+    expect(selected()).toBe('0.7.4');
     expect(screen.queryByRole('button', { name: 'Pause the tour' })).not.toBeInTheDocument();
   });
 
   it('scrolls the panel only when the content overflows', async () => {
     render(WhatsNewDialog);
+    await openTab('0.7.3');
     const panel = (await screen.findAllByRole('tabpanel'))[0];
     Object.defineProperty(panel, 'scrollHeight', { value: 100, configurable: true });
     Object.defineProperty(panel, 'clientHeight', { value: 100, configurable: true });
