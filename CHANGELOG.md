@@ -11,6 +11,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-11-30
+
 ### Added
 
 - The welcome dialog now starts with 3 use cases of the CI/CD: tests at each push, a Docker image, a
@@ -757,7 +759,8 @@ Changed.
 - The tab title shows the version of the app. It said 0.4: the title now comes from the
   version of `apps/web/package.json`.
 
-[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.7.3...HEAD
+[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.7.4...HEAD
+[0.7.4]: https://github.com/scylla-ops/scylla-web/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/scylla-ops/scylla-web/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/scylla-ops/scylla-web/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/scylla-ops/scylla-web/compare/v0.7.0...v0.7.1
