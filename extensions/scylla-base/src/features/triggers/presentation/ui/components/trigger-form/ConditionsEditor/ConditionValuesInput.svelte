@@ -1,6 +1,7 @@
 <script lang="ts">
   import XIcon from '@lucide/svelte/icons/x';
   import { t } from '@scylla/ui/i18n';
+  import { afterPress } from '@scylla/ui/utils';
   import {
     conditionValueIssue,
     type ConditionValueIssue,
@@ -95,8 +96,10 @@
     }}
     {onkeydown}
     onblur={() => {
-      commit();
-      onblur?.();
+      afterPress(() => {
+        commit();
+        onblur?.();
+      });
     }}
   />
 </div>

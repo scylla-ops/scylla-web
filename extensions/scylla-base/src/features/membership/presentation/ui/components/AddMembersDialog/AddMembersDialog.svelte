@@ -22,7 +22,7 @@
     ComboboxItem,
     Label,
   } from '@scylla/ui/primitives';
-  import { matchesSearch, toast } from '@scylla/ui/utils';
+  import { afterPress, matchesSearch, toast } from '@scylla/ui/utils';
   import { checkEmail } from '@shared/utils/account-validation.ts';
   import { Identity, userName } from '@shared/presentation/ui';
   import { summaryLines } from '../../../presenters/add-members.presenter.ts';
@@ -230,8 +230,9 @@
     event.preventDefault();
     addFromText(`${text} ${pasted}`);
   };
+  // A press on a button blurs the field: the chip waits for the click, so the buttons stay still.
   const onBlur = () => {
-    if (typed) addFromText();
+    if (typed) afterPress(() => open && typed && addFromText());
   };
 
   const reset = () => {

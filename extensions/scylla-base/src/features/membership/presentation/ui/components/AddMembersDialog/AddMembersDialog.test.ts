@@ -198,6 +198,20 @@ describe('AddMembersDialog', () => {
     expect(screen.getByText('b@acme.dev')).toBeInTheDocument();
   });
 
+  it('keeps the layout still on a press: the chip comes after the click', async () => {
+    open(['pipelines.edit', 'pipelines.view']);
+    await ready();
+
+    await userEvent.type(screen.getByLabelText('People'), 'a@acme.dev');
+    const add = screen.getByRole('button', { name: 'Add 1 member' });
+    let chipAtClick = true;
+    add.addEventListener('mouseup', () => (chipAtClick = !!screen.queryByText('a@acme.dev')));
+    await userEvent.pointer([{ keys: '[MouseLeft>]', target: add }, { keys: '[/MouseLeft]' }]);
+
+    expect(chipAtClick).toBe(false);
+    await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
+  });
+
   it('does not put the role owner in an invitation', async () => {
     open(
       ['pipelines.edit', 'pipelines.view'],

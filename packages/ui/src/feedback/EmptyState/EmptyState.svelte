@@ -23,16 +23,16 @@
   const ActionIcon = $derived(action?.icon ?? PlusIcon);
 </script>
 
-<!-- The title stays in its row: a long text or a button under it does not move it. -->
+<!-- The box fits its content and keeps a minimum height: no blank space above the icon. -->
 <section
   in:enter
   data-slot="empty-state"
   class={cn(
-    'grid min-h-72 flex-1 grid-rows-[2fr_auto_3fr] justify-items-center gap-3 rounded-xl border p-8 text-center',
+    'grid min-h-72 content-center justify-items-center gap-3 rounded-xl border p-8 text-center',
     className,
   )}
 >
-  <div class="row-start-2 flex flex-col items-center gap-3">
+  <div class="flex flex-col items-center gap-3">
     <span
       class="flex size-12 items-center justify-center rounded-full bg-muted text-primary"
       aria-hidden="true"
@@ -41,7 +41,7 @@
     </span>
     <h2 class="text-xl">{title}</h2>
   </div>
-  <div class="row-start-3 flex flex-col items-center gap-3">
+  <div class="flex flex-col items-center gap-3">
     {#if description}
       <p class="max-w-md text-sm text-muted-foreground">{description}</p>
     {/if}

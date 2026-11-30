@@ -12,17 +12,18 @@
 </script>
 
 <!-- The starters of "New pipeline", as links: a middle click opens the editor in a new tab. -->
-<div class="flex w-full max-w-2xl flex-col items-center gap-3 pt-3">
+<div class="flex w-full max-w-3xl flex-col items-center gap-3 pt-3">
   <p class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
     {t(m.orStartFrom)}
   </p>
-  <ul class="grid w-full gap-3 sm:grid-cols-3">
+  <!-- On a wide screen each card shares 3 rows: the icons, the titles and the texts line up. -->
+  <ul class="grid w-full gap-3 sm:grid-cols-3 sm:grid-rows-[auto_auto_1fr]">
     {#each STARTER_VIEWS as starter (starter.id)}
-      <li class="flex">
+      <li class="flex sm:row-span-3 sm:grid sm:grid-rows-subgrid">
         <a
           href={`${scyllaHref.project(projectId)}/create?starter=${starter.id}`}
           data-starter={starter.id}
-          class="flex w-full flex-col items-center justify-center gap-2 rounded-lg border bg-card p-4 text-center transition-colors hover:border-primary/50 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          class="flex w-full flex-col items-center justify-start gap-2 rounded-lg sm:row-span-3 sm:grid sm:grid-rows-subgrid sm:justify-items-center border bg-card p-4 text-center transition-colors hover:border-primary/50 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <span
             class="flex size-9 items-center justify-center rounded-full bg-muted text-primary"
@@ -30,7 +31,7 @@
           >
             <starter.icon class="size-4" />
           </span>
-          <span class="text-sm font-medium">{t(starter.title)}</span>
+          <span class="text-sm font-medium sm:self-start">{t(starter.title)}</span>
           <span class="text-xs text-muted-foreground">{t(starter.description)}</span>
         </a>
       </li>
