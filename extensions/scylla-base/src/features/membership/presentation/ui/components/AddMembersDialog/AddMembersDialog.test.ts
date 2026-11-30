@@ -156,6 +156,48 @@ describe('AddMembersDialog', () => {
     expect(grant).not.toHaveBeenCalled();
   });
 
+  it('turns the Add button on with a typed email, and shows an Invite row', async () => {
+    open(['pipelines.edit', 'pipelines.view']);
+    await ready();
+
+    await userEvent.type(screen.getByLabelText('People'), 'new@acme.dev');
+
+    expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeEnabled();
+    await findPerson('Invite new@acme.dev');
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 member' }));
+
+    await vi.waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+  });
+
+  it('makes one chip per valid email of a paste, and says why for an invalid one', async () => {
+    open(['pipelines.edit', 'pipelines.view']);
+    await ready();
+
+    await userEvent.click(screen.getByLabelText('People'));
+    await userEvent.paste('a@acme.dev, b@acme.dev bad');
+
+    expect(screen.getByText('a@acme.dev')).toBeInTheDocument();
+    expect(screen.getByText('b@acme.dev')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add 2 members' })).toBeEnabled();
+    expect(screen.getByLabelText<HTMLInputElement>('People').value).toBe('bad');
+    expect(screen.getByText('Enter a valid email address.')).toBeInTheDocument();
+    expect(screen.getByLabelText('People')).toHaveAccessibleDescription(
+      /Enter a valid email address\. .*Press Enter, comma or space/,
+    );
+  });
+
+  it('makes a chip with a space and when the field loses the focus', async () => {
+    open(['pipelines.edit', 'pipelines.view']);
+    await ready();
+
+    await userEvent.type(screen.getByLabelText('People'), 'a@acme.dev ');
+    expect(screen.getByText('a@acme.dev')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('People'), 'b@acme.dev');
+    await userEvent.tab();
+
+    expect(screen.getByText('b@acme.dev')).toBeInTheDocument();
+  });
+
   it('does not put the role owner in an invitation', async () => {
     open(
       ['pipelines.edit', 'pipelines.view'],
@@ -221,8 +263,7 @@ describe('AddMembersDialog', () => {
 
   describe('the people field', () => {
     const people = () => screen.getByRole<HTMLInputElement>('combobox', { name: 'People' });
-    const rows = () =>
-      screen.queryAllByRole('option', { hidden: true }).map(spokenText);
+    const rows = () => screen.queryAllByRole('option', { hidden: true }).map(spokenText);
 
     it('shows the directory on a click, before any text', async () => {
       open(['pipelines.edit'], null, [lina, omar]);
