@@ -35,6 +35,7 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   becomes a chip after the click, so the buttons do not move.
 - The empty list box no longer stretches to the full page height, and the starter cards of an empty
   Pipelines page line up.
+- The Add members dialog now opens clean after Cancel, Close or Escape.
 
 ## [0.7.3] - 2026-11-27
 

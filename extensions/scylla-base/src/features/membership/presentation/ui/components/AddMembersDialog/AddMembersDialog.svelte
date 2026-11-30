@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { i18n, type MessageDescriptor } from '@lingui/core';
   import XIcon from '@lucide/svelte/icons/x';
   import { createMutation, createQuery } from '@scylla/core-sdk';
@@ -115,9 +116,10 @@
   const suggestions = $derived(matches.slice(0, MAX_SUGGESTIONS));
   const hiddenMatches = $derived(matches.length - suggestions.length);
   const typed = $derived(text.trim().replace(/[,;]$/, ''));
-  const typedKnown = $derived(
-    candidates.find(user => user.email === typed || user.username === typed),
-  );
+  /** An empty text matches no one: a user can have an empty username. */
+  const findKnown = (value: string) =>
+    value ? candidates.find(user => user.email === value || user.username === value) : undefined;
+  const typedKnown = $derived(findKnown(typed));
   /** A valid email typed and not yet a chip: it counts at once. */
   const typedEmail = $derived(
     typed && !typedKnown && !checkEmail(typed) && !chosen.has(typed) ? typed : undefined,
@@ -187,7 +189,7 @@
     const pieces = raw.split(/[\s,;]+/).filter(Boolean);
     const rest: string[] = [];
     for (const value of pieces) {
-      const known = candidates.find(user => user.email === value || user.username === value);
+      const known = findKnown(value);
       const taken = chips.some(chip => ('user' in chip ? chip.user.id === known?.id : chip.email === value));
       if (known) {
         if (!taken) chips = [...chips, { user: known }];
@@ -243,6 +245,12 @@
     projectRows = [];
     showAll = false;
   };
+
+  // A close of any kind (Cancel, Close, Escape, a click outside) drops the draft: it opens clean.
+  // The reset runs at the open, so the content stays still while the dialog fades out.
+  $effect(() => {
+    if (open) untrack(reset);
+  });
 
   /** The workspace roles first: a person needs one before a role on a project. */
   const submit = async () => {

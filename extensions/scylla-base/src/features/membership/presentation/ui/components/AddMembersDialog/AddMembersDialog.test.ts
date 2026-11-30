@@ -71,7 +71,7 @@ const open = (
     },
   });
   teardown = [cache.restore, restore];
-  render(AddMembersDialog, {
+  return render(AddMembersDialog, {
     open: true,
     onOpenChange: vi.fn(),
     workspaceId: 'w-1',
@@ -119,6 +119,40 @@ afterEach(() => {
 });
 
 describe('AddMembersDialog', () => {
+  it('says "Add members", disabled, while no person is chosen', async () => {
+    open(['pipelines.edit']);
+    await ready();
+
+    expect(screen.getByRole('button', { name: 'Add members' })).toBeDisabled();
+
+    await userEvent.type(screen.getByLabelText('People'), 'new@acme.dev');
+    expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeEnabled();
+  });
+
+  it('does not match a candidate with an empty username on an empty field', async () => {
+    open(['pipelines.edit'], null, [{ ...lina, username: '' }]);
+    await ready();
+
+    expect(screen.getByRole('button', { name: 'Add members' })).toBeDisabled();
+  });
+
+  it('opens clean after a close', async () => {
+    const view = open(['pipelines.edit']);
+    await ready();
+    const props = { workspaceId: 'w-1', workspaceName: 'acme', candidates: [lina], canBrowse: true, onAdded: vi.fn(), onOpenChange: vi.fn() };
+
+    await userEvent.type(screen.getByLabelText('People'), 'first@acme.dev{Enter}second@acme.dev');
+    expect(screen.getByRole('button', { name: 'Add 2 members' })).toBeEnabled();
+
+    await view.rerender({ ...props, open: false });
+    await view.rerender({ ...props, open: true });
+    await screen.findByDisplayValue('Workspace member');
+
+    expect(screen.queryByText('first@acme.dev')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('People')).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Add members' })).toBeDisabled();
+  });
+
   it('says that only an email adds someone to a caller who cannot browse', () => {
     open(['pipelines.edit'], { canBrowse: false });
 
