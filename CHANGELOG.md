@@ -33,6 +33,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   corner. An avatar with no rotation and a size of 100% or more keeps its look.
 - A click on Cancel or Add in the Add members dialog now works when an email is typed. The email
   becomes a chip after the click, so the buttons do not move.
+- The empty list box no longer stretches to the full page height, and the starter cards of an empty
+  Pipelines page line up.
 
 ## [0.7.3] - 2026-11-27
 
