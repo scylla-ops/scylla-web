@@ -12,6 +12,8 @@ export const libraryMessages = {
   searchFragments: msg`Search fragments, nodes, tags…`,
   noFragment: msg`No fragment matches this search.`,
   emptyLibrary: msg`The library is empty. Select nodes in a pipeline, then save them to the library.`,
+  emptyPalette: msg`The library is empty. Select nodes on the canvas, then choose Save to library.`,
+  openPipeline: msg`Open a pipeline`,
   favorites: msg`Favorites`,
   organization: msg`Workspace`,
   community: msg`Community`,

@@ -131,5 +131,6 @@ describe('FragmentLibraryPage', () => {
     renderPage([]);
 
     expect(await screen.findByText(/The library is empty/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open a pipeline' })).toBeInTheDocument();
   });
 });

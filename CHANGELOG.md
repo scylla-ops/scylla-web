@@ -20,6 +20,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - The breadcrumb shows the new name of a pipeline at once after you rename it.
 - The Add members dialog accepts a typed email at once: the Add button turns on, an Invite row
   shows, and Enter, comma, space, Tab, paste or leaving the field make a chip.
+- The empty library now has an Open a pipeline button, and the empty marketplace tab links to the
+  marketplace. The empty palette of the editor tells how to save nodes to the library.
 
 ## [0.7.3] - 2026-11-27
 
