@@ -3,6 +3,7 @@
   import XIcon from '@lucide/svelte/icons/x';
   import { Label } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { afterPress } from '@scylla/ui/utils';
   import {
     gitGlobIssue,
     type GitGlobIssue,
@@ -88,7 +89,7 @@
         issue = null;
       }}
       {onkeydown}
-      onblur={commit}
+      onblur={() => afterPress(commit)}
     />
   </div>
   <FieldMessage id={`${id}-hint`} message={issueText && t(issueText)} />

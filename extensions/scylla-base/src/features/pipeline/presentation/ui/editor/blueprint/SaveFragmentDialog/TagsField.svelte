@@ -3,6 +3,7 @@
   import { IconButton } from '@scylla/ui';
   import { Label } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { afterPress } from '@scylla/ui/utils';
   import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
   import type { SaveFragment } from './save-fragment.state.svelte.ts';
 
@@ -48,10 +49,11 @@
       id="fragment-tags"
       bind:value={typed}
       onkeydown={onKeyDown}
-      onblur={() => {
-        draft.addTag(typed);
-        typed = '';
-      }}
+      onblur={() =>
+        afterPress(() => {
+          draft.addTag(typed);
+          typed = '';
+        })}
       placeholder={t(libraryMessages.addTag)}
       class="min-w-16 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground"
     />

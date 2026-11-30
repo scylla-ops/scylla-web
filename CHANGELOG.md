@@ -31,6 +31,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - A glyph avatar with a rotation or a size below 100% now fills its corners. The tint and the
   shoulders go to the edges of the avatar, so the plain background color no longer shows in a
   corner. An avatar with no rotation and a size of 100% or more keeps its look.
+- A click on Cancel or Add in the Add members dialog now works when an email is typed. The email
+  becomes a chip after the click, so the buttons do not move.
 
 ## [0.7.3] - 2026-11-27
 
