@@ -79,7 +79,7 @@ beforeEach(() => {
     getSummaries: vi.fn().mockResolvedValue({ items: [], total: 0, green: 0 }),
     deleteById: vi.fn().mockResolvedValue(undefined),
     run: vi.fn().mockResolvedValue(undefined),
-    create: vi.fn().mockResolvedValue(undefined),
+    create: vi.fn().mockResolvedValue('pipeline-new'),
     getById: vi.fn().mockResolvedValue(pipeline()),
     getWithLayout: vi.fn().mockResolvedValue({ pipeline: pipeline(), layout: null }),
     edit: vi.fn().mockResolvedValue(pipeline()),
@@ -300,7 +300,7 @@ describe('pipelineMutations.create', () => {
     contextStore.setState({ project: { id: 'project-1', name: 'web' } });
     const invalidate = vi.spyOn(cache.queryClient, 'invalidateQueries');
 
-    runOnSuccess(pipelineMutations.create(), [], {
+    runOnSuccess(pipelineMutations.create(), { id: 'pipeline-new', detached: [] }, {
       projectId: 'project-1',
       name: 'ci',
       nodes: [],
@@ -351,7 +351,11 @@ describe('pipelineMutations.update', () => {
   it('writes the new name into the context at once, for the crumb', () => {
     contextStore.setState({ pipeline: { id: 'pipeline-1', name: 'old' } });
 
-    runOnSuccess(pipelineMutations.update(), [], { ...edited, name: 'renamed' });
+    runOnSuccess(
+      pipelineMutations.update(),
+      { id: 'pipeline-1', detached: [] },
+      { ...edited, name: 'renamed' },
+    );
 
     expect(contextStore.getState().pipeline).toEqual({ id: 'pipeline-1', name: 'renamed' });
   });
@@ -359,7 +363,11 @@ describe('pipelineMutations.update', () => {
   it('keeps the context of another pipeline', () => {
     contextStore.setState({ pipeline: { id: 'other', name: 'other' } });
 
-    runOnSuccess(pipelineMutations.update(), [], { ...edited, name: 'renamed' });
+    runOnSuccess(
+      pipelineMutations.update(),
+      { id: 'pipeline-1', detached: [] },
+      { ...edited, name: 'renamed' },
+    );
 
     expect(contextStore.getState().pipeline).toEqual({ id: 'other', name: 'other' });
   });
@@ -368,7 +376,7 @@ describe('pipelineMutations.update', () => {
     contextStore.setState({ project: { id: 'project-1', name: 'web' } });
     const invalidate = vi.spyOn(cache.queryClient, 'invalidateQueries');
 
-    runOnSuccess(pipelineMutations.update(), [], edited);
+    runOnSuccess(pipelineMutations.update(), { id: 'pipeline-1', detached: [] }, edited);
 
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['pipelines', 'project-1'] });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['pipeline', 'pipeline-1'] });

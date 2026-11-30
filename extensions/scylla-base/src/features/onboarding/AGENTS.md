@@ -1,7 +1,8 @@
 # `features/onboarding` — agent guide
 
-The welcome dialog and the guided tours. The dialog shows 4 key features, then offers the 3 main
-tours. A tour is a card that moves across the app and points at the element the user must use
+The welcome dialog and the guided tours. The dialog shows 3 use cases (the starters of a new
+pipeline: tests at each push, a Docker image, a deploy), then 4 key features, then offers the 3
+main tours. A tour is a card that moves across the app and points at the element the user must use
 next. Each tour has 6 steps or fewer.
 
 **Layer** `features/` · **id** `onboarding` · **DI key** `onboardingRepository`
@@ -67,7 +68,8 @@ presentation/
   onboarding.queries.ts              status query + save mutation (optimistic)
   messages/onboarding.messages.ts    every string (tour-steps.registry.ts uses them)
   presenters/tour.presenter.ts             what the overlay shows (tourView), step count, offline agent
-  presenters/intro.presenter.ts            the key feature slides, the tours a user can start
+  presenters/intro.presenter.ts            the slides (the use cases, then the key features), the
+                                           tours a user can start
   presenters/tour-placement.presenter.ts   card placement, dim path, connector path
   ui/OnboardingTour/                 root (loaded by the shell) + its test, and its parts:
     tour-steps.registry.ts                    THE tours (TOURS) and their steps: text, anchors,

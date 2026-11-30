@@ -27,8 +27,12 @@ const goToProject = (id: string, name: string) => {
   contextStore.getState().setProject(id, name);
 };
 
-const goToCreatePipeline = () => {
-  navigateTo(`${getWorkspacePrefix()}/projects/${contextStore.getState().project.id}/create`);
+/** `starter`: the new pipeline opens with the nodes of a starter (`?starter=tests`). */
+const goToCreatePipeline = (starter?: string) => {
+  const query = starter ? `?starter=${encodeURIComponent(starter)}` : '';
+  navigateTo(
+    `${getWorkspacePrefix()}/projects/${contextStore.getState().project.id}/create${query}`,
+  );
 };
 
 /** `exportFile`: the editor opens with the export of the pipeline as a file (`?export=file`). */
@@ -68,9 +72,11 @@ const goToJobDetails = (
   if (options.pipelineName) contextStore.getState().setPipeline(pipelineId, options.pipelineName);
 };
 
-const goToTriggers = (id: string, name: string) => {
+/** `newKind`: the form of a new trigger, on that kind (`/new?kind=push`). */
+const goToTriggers = (id: string, name: string, options: { newKind?: string } = {}) => {
   const projectId = contextStore.getState().project.id;
-  navigateTo(`${getWorkspacePrefix()}/projects/${projectId}/pipelines/${id}/triggers`);
+  const page = options.newKind ? `/new?kind=${encodeURIComponent(options.newKind)}` : '';
+  navigateTo(`${getWorkspacePrefix()}/projects/${projectId}/pipelines/${id}/triggers${page}`);
   contextStore.getState().setPipeline(id, name);
 };
 

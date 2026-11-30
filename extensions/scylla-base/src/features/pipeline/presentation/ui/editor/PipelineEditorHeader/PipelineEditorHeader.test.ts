@@ -39,6 +39,49 @@ describe('PipelineEditorHeader', () => {
     expect(screen.getByText('Draft: not created yet')).toBeInTheDocument();
   });
 
+  it('offers the starters of a new pipeline, and gives a pick with the state of the draft', async () => {
+    const onPick = vi.fn();
+    grantOnly(Permission.CREATE_PIPELINE);
+    renderHeader({
+      mode: 'create',
+      submitLabel: 'Create',
+      isDirty: true,
+      starter: { current: 'tests', onPick },
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Starters' }));
+    const items = await screen.findAllByRole('menuitemradio', { hidden: true });
+
+    expect(items.map(item => item.textContent)).toEqual([
+      expect.stringContaining('Blank pipeline'),
+      expect.stringContaining('Run the tests at each push'),
+      expect.stringContaining('Build and push a Docker image'),
+      expect.stringContaining('Deploy an app'),
+    ]);
+    expect(items[1]).toHaveAttribute('aria-checked', 'true');
+    await userEvent.click(items[3]);
+    expect(onPick).toHaveBeenCalledExactlyOnceWith('deploy', true);
+  });
+
+  it('gives no pick for the starter that the draft already has', async () => {
+    const onPick = vi.fn();
+    grantOnly(Permission.CREATE_PIPELINE);
+    renderHeader({ mode: 'create', submitLabel: 'Create', starter: { current: null, onPick } });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Starters' }));
+    const [blank] = await screen.findAllByRole('menuitemradio', { hidden: true });
+    await userEvent.click(blank);
+
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it('offers no starter to a saved pipeline', () => {
+    grantOnly(Permission.UPDATE_PIPELINE);
+    renderHeader();
+
+    expect(screen.queryByRole('button', { name: 'Starters' })).not.toBeInTheDocument();
+  });
+
   it('gives the agent labels of a new pipeline to the page, which sends them with Create', async () => {
     const onAgentLabelsChange = vi.fn();
     grantOnly(Permission.CREATE_PIPELINE);

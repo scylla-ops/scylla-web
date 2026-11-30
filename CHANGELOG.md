@@ -24,6 +24,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   marketplace. The empty palette of the editor tells how to save nodes to the library.
 - The delete dialog of an agent shows the command that removes the agent from its machine. The
   "Agent deleted" message has a button that copies this command.
+- The welcome dialog now starts with 3 use cases of the CI/CD: tests at each push, a Docker image, a
+  deploy. New pipeline offers each of them as a starter with its steps, its variables and its named
+  secrets, and the empty Pipelines page and the command palette open them. After Create, the tests
+  starter opens the form of its push trigger.
 
 ## [0.7.3] - 2026-11-27
 

@@ -23,6 +23,14 @@ export interface SavePipelineInput {
   agentLabels?: readonly string[];
 }
 
+/** What a save gives back. */
+export interface SavedPipeline {
+  /** The pipeline: the new one after a creation. */
+  id: string;
+  /** The blocks that the save detached from their fragment. */
+  detached: string[];
+}
+
 /** The pipeline breaks a rule of the domain: nothing was sent to the server. */
 export class InvalidPipelineError extends ScyllaError {
   constructor(public readonly issue: PipelineIssue) {
@@ -34,7 +42,7 @@ export class InvalidPipelineError extends ScyllaError {
  * Applies the rules of the server before it is called: a name of one word, node ids, switches and
  * needs that it accepts. Drops the link of a block whose nodes were edited outside it (the
  * scripting tab): they no longer run its version. Then creates the pipeline, or edits it, and
- * returns the blocks that it detached.
+ * returns its id and the blocks that it detached.
  */
 export class SavePipelineUseCase {
   constructor(
@@ -51,18 +59,19 @@ export class SavePipelineUseCase {
     links,
     workspaceId,
     agentLabels,
-  }: SavePipelineInput): Promise<string[]> {
+  }: SavePipelineInput): Promise<SavedPipeline> {
     const issue = pipelineIssue({ name, nodes });
     if (issue) throw new InvalidPipelineError(issue);
 
     if (!id) {
       const labels = agentLabels?.length ? { agentLabels: [...agentLabels] } : {};
-      await this._repository.create({ projectId, name, nodes, ...labels }, layout);
-      return [];
+      const created = await this._repository.create({ projectId, name, nodes, ...labels }, layout);
+      return { id: created, detached: [] };
     }
     const kept = links && workspaceId ? await this.heldLinks(links, nodes, workspaceId) : links;
     await this._repository.edit(id, nodes, name, layout, kept);
-    return (links ?? []).filter(link => !kept?.includes(link)).map(link => link.blockId);
+    const detached = (links ?? []).filter(link => !kept?.includes(link)).map(link => link.blockId);
+    return { id, detached };
   }
 
   /** A link whose version cannot be read (a deleted fragment, the network) stays as it is. */

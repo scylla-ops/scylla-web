@@ -2,6 +2,7 @@ import { pipelineNameIssue, type PipelineNameIssue } from '../structs/pipeline-n
 import { nodeIdIssue, type NodeId } from '../structs/node-id.struct.ts';
 import type { PortName } from '../structs/port-name.struct.ts';
 import type { PipelineLayout } from '../structs/pipeline-layout.struct.ts';
+import { PIPELINE_STARTERS, type PipelineStarterId } from '../structs/pipeline-starter.struct.ts';
 import {
   nodeIssue,
   portsOf,
@@ -94,8 +95,8 @@ export interface PipelineEntity extends PipelineIdentity {
 
 export const DEFAULT_PIPELINE_NAME = 'my-pipeline';
 
-/** What a new pipeline starts from: two nodes, the second waiting for the first. No id before it is saved. */
-export const newPipeline = (projectId: string): Omit<PipelineEntity, 'id'> => ({
+/** Two nodes, the second waiting for the first. */
+const blankPipeline = (projectId: string): Omit<PipelineEntity, 'id'> => ({
   projectId,
   name: DEFAULT_PIPELINE_NAME,
   nodes: [
@@ -117,6 +118,21 @@ export const newPipeline = (projectId: string): Omit<PipelineEntity, 'id'> => ({
     },
   ],
 });
+
+/**
+ * What a new pipeline starts from: the nodes of a starter, else a blank pipeline. No id before it
+ * is saved.
+ */
+export const newPipeline = (
+  projectId: string,
+  starter: PipelineStarterId | null = null,
+): Omit<PipelineEntity, 'id'> => {
+  if (starter) {
+    const { name, nodes } = PIPELINE_STARTERS[starter];
+    return { projectId, name, nodes };
+  }
+  return blankPipeline(projectId);
+};
 
 /** The nodes of a pipeline: what the operations on its graph take and give back. */
 export type PipelineNodes = PipelineEntity['nodes'];

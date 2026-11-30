@@ -415,6 +415,10 @@ msgstr "before the first node, depth {depth}"
 msgid "before the first node, full history"
 msgstr "before the first node, full history"
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:7
+msgid "Blank pipeline"
+msgstr "Blank pipeline"
+
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:47
 msgid "Blueprint"
 msgstr "Blueprint"
@@ -443,6 +447,14 @@ msgstr "Browse the whole library"
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:115
 msgid "Build"
 msgstr "Build"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:11
+msgid "Build and push a Docker image"
+msgstr "Build and push a Docker image"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:12
+msgid "Builds the image of the repository on the agent and pushes it to your registry."
+msgstr "Builds the image of the repository on the agent and pushes it to your registry."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/file.messages.ts:39
 msgid "Built in"
@@ -606,7 +618,7 @@ msgstr "Create"
 msgid "Create a pipeline"
 msgstr "Create a pipeline"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:26
+#: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:61
 msgid "create add workflow"
 msgstr "create add workflow"
 
@@ -674,6 +686,10 @@ msgstr "Dependencies"
 msgid "Deploy"
 msgstr "Deploy"
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:13
+msgid "Deploy an app"
+msgstr "Deploy an app"
+
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:102
 msgid "Deprecate v{number}"
 msgstr "Deprecate v{number}"
@@ -726,6 +742,10 @@ msgstr "Discard changes"
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:59
 msgid "Dismiss"
 msgstr "Dismiss"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:38
+msgid "docker registry starter template example ci"
+msgstr "docker registry starter template example ci"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:105
 msgid "does not contain"
@@ -804,11 +824,11 @@ msgstr "Edit"
 msgid "Edit pipeline"
 msgstr "Edit pipeline"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:48
+#: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:84
 msgid "Edit this pipeline"
 msgstr "Edit this pipeline"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:49
+#: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:85
 msgid "editor change nodes"
 msgstr "editor change nodes"
 
@@ -1029,6 +1049,10 @@ msgstr "Insert a node here"
 msgid "Installs"
 msgstr "Installs"
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:10
+msgid "Installs the dependencies and runs the tests. After Create, you add its push trigger."
+msgstr "Installs the dependencies and runs the tests. After Create, you add its push trigger."
+
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/file.messages.ts:32
 msgid "into {branches}"
 msgstr "into {branches}"
@@ -1105,7 +1129,7 @@ msgstr "Job waiting for approval for {duration}"
 msgid "Jobs"
 msgstr "Jobs"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:37
+#: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:73
 msgid "Jobs of this pipeline"
 msgstr "Jobs of this pipeline"
 
@@ -1290,9 +1314,21 @@ msgid "New parameter: {key}"
 msgstr "New parameter: {key}"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:10
-#: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:25
+#: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:60
 msgid "New pipeline"
 msgstr "New pipeline"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:37
+msgid "New pipeline: build and push a container image"
+msgstr "New pipeline: build and push a container image"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:40
+msgid "New pipeline: deploy an app"
+msgstr "New pipeline: deploy an app"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:35
+msgid "New pipeline: run the tests at each push"
+msgstr "New pipeline: run the tests at each push"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/file.messages.ts:49
 msgid "New runs fail with \"Invalid pipeline file\" until the file is valid."
@@ -1512,6 +1548,10 @@ msgstr "Open the port of each case that matches"
 msgid "Open to the side"
 msgstr "Open to the side"
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:18
+msgid "Or start from a common case"
+msgstr "Or start from a common case"
+
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:94
 msgid "Organizations"
 msgstr "Organizations"
@@ -1710,9 +1750,17 @@ msgstr "Removed node: {id}"
 msgid "Removed parameter: {key}"
 msgstr "Removed parameter: {key}"
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:17
+msgid "Replace"
+msgstr "Replace"
+
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:87
 msgid "Replace the selection with the linked block"
 msgstr "Replace the selection with the linked block"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:15
+msgid "Replace this pipeline?"
+msgstr "Replace this pipeline?"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/scripting.messages.ts:39
 msgid "Required by"
@@ -1755,13 +1803,21 @@ msgstr "Run {name}"
 msgid "Run the pipeline"
 msgstr "Run the pipeline"
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:9
+msgid "Run the tests at each push"
+msgstr "Run the tests at each push"
+
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:9
 msgid "Runs first"
 msgstr "Runs first"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:38
+#: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:74
 msgid "runs history logs"
 msgstr "runs history logs"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:14
+msgid "Runs the tests, then runs your deploy command on your server over SSH."
+msgstr "Runs the tests, then runs your deploy command on your server over SSH."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:81
 msgid "Same ID as another node"
@@ -1943,6 +1999,18 @@ msgstr "Stage {number}"
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:95
 msgid "Stars"
 msgstr "Stars"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:6
+msgid "Start from"
+msgstr "Start from"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:25
+msgid "starter template example ci"
+msgstr "starter template example ci"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:5
+msgid "Starters"
+msgstr "Starters"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:106
 msgid "starts with"
@@ -2130,6 +2198,10 @@ msgstr "The saved pipeline has a switch, a merge or a node linked to an error ou
 msgid "The script is empty."
 msgstr "The script is empty."
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:16
+msgid "The starter replaces the steps and the name of the pipeline. Your changes are lost."
+msgstr "The starter replaces the steps and the name of the pipeline. Your changes are lost."
+
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:68
 msgid "The two versions run the same nodes with the same parameters."
 msgstr "The two versions run the same nodes with the same parameters."
@@ -2207,6 +2279,10 @@ msgstr "Triggers · from on"
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/export.messages.ts:14
 msgid "Try again"
 msgstr "Try again"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:8
+msgid "Two example steps that you replace with your own."
+msgstr "Two example steps that you replace with your own."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:80
 msgid "Two nodes or more have the ID {ids}. Give each node its own ID before you save."

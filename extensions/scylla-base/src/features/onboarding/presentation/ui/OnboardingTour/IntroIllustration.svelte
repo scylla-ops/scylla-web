@@ -1,10 +1,15 @@
 <script lang="ts">
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
   import ClockIcon from '@lucide/svelte/icons/clock';
+  import ContainerIcon from '@lucide/svelte/icons/container';
+  import FlaskConicalIcon from '@lucide/svelte/icons/flask-conical';
   import GitBranchIcon from '@lucide/svelte/icons/git-branch';
+  import RocketIcon from '@lucide/svelte/icons/rocket';
   import ServerIcon from '@lucide/svelte/icons/server';
   import WebhookIcon from '@lucide/svelte/icons/webhook';
   import WorkflowIcon from '@lucide/svelte/icons/workflow';
+  import { t } from '@scylla/ui/i18n';
+  import { onboardingMessages as m } from '@base/features/onboarding/presentation/messages/onboarding.messages.ts';
   import type { IntroSlideKind } from '@base/features/onboarding/presentation/presenters/intro.presenter.ts';
 
   interface Props {
@@ -13,6 +18,12 @@
 
   let { kind }: Props = $props();
 
+  // The starters of "New pipeline", with the command that each one runs.
+  const useCases = [
+    { icon: FlaskConicalIcon, title: m.useCaseTests, run: 'npm test' },
+    { icon: ContainerIcon, title: m.useCaseDockerImage, run: 'docker push' },
+    { icon: RocketIcon, title: m.useCaseDeploy, run: 'ssh deploy' },
+  ];
   const agents = [
     { name: 'build-01', host: 'ava-dev', dot: 'bg-success' },
     { name: 'build-02', host: 'mac-mini', dot: 'bg-success' },
@@ -34,7 +45,21 @@
   class="flex h-40 items-center justify-center overflow-hidden rounded-xl border bg-muted/30 p-4"
   aria-hidden="true"
 >
-  {#if kind === 'agents'}
+  {#if kind === 'use-cases'}
+    <div class="grid w-full max-w-md grid-cols-3 gap-2">
+      {#each useCases as useCase (useCase.run)}
+        <div
+          class="flex flex-col items-center justify-center gap-2 rounded-lg border bg-card px-2 py-3 text-center"
+        >
+          <span class="flex size-8 items-center justify-center rounded-full bg-muted text-primary">
+            <useCase.icon class="size-4" />
+          </span>
+          <span class="text-xs font-semibold">{t(useCase.title)}</span>
+          <span class="font-mono text-[11px] text-muted-foreground">{useCase.run}</span>
+        </div>
+      {/each}
+    </div>
+  {:else if kind === 'agents'}
     <div class="flex w-full max-w-sm flex-col gap-2">
       {#each agents as agent (agent.name)}
         <div class="flex items-center gap-3 rounded-lg border bg-card px-3 py-2">
