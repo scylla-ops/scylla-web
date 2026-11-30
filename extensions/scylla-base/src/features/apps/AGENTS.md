@@ -41,6 +41,11 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   rights). The Windows card shows the two ways to open PowerShell apart. An expired code is faded,
   with "New code" over it. The options row has the jobs at once, the runtime (or, for Docker, the
   socket of the machine) and "Install by hand". Linux and macOS have the same command.
+  Under the Linux command, a line tells that `install.sh` adds the user `scylla-agent` to the group
+  `docker` (root rights), and that the runtime None (`--container-runtime none`) skips it. With
+  None, the line tells that the script does not add it. The line has the size of its longer text
+  (`StableLabel`), thus the options row does not move when the runtime changes. The scripts of
+  macOS and Windows change no group, and the Docker tile runs no script: they show no line.
   The commands name the server with `--url` or `-Url`, so the address in the command wins over the
   address in the script. The Docker tile uses the image of the server (`appQueries.server`, from
   `GetCapabilities`), replaces a loopback host with `host.docker.internal`, and has no runtime

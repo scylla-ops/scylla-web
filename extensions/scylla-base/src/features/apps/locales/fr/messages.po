@@ -1673,6 +1673,10 @@ msgstr "La même commande. La façon d'ouvrir PowerShell décide :"
 msgid "The same picker as for the projects: an icon and a color (swatches or free color), an image, or a glyph avatar."
 msgstr "Le même sélecteur que pour les projets : une icône et une couleur (pastilles ou couleur libre), une image ou un avatar glyphe."
 
+#: extensions/scylla-base/src/features/apps/presentation/messages/add-agent.messages.ts:58
+msgid "The script adds the user scylla-agent to the docker group, if this group exists. This group gives root rights on this machine. To skip it, choose None as the container runtime (--container-runtime none)."
+msgstr "Le script ajoute l'utilisateur scylla-agent au groupe docker, si ce groupe existe. Ce groupe donne les droits root sur cette machine. Pour l'éviter, choisissez Aucun comme moteur de conteneurs (--container-runtime none)."
+
 #: extensions/scylla-base/src/features/apps/presentation/messages/credentials.messages.ts:41
 msgid "The server makes its key pair and joins with this one-time code. The private key stays on the server."
 msgstr "Le serveur crée sa paire de clés et se rattache avec ce code à usage unique. La clé privée reste sur le serveur."
@@ -1752,6 +1756,10 @@ msgstr "Windows"
 #: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:10
 msgid "With {credential}."
 msgstr "Avec {credential}."
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/add-agent.messages.ts:59
+msgid "With no container runtime, the script does not add scylla-agent to the docker group."
+msgstr "Sans moteur de conteneurs, le script n'ajoute pas scylla-agent au groupe docker."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-agent.messages.ts:52
 msgid "Works once. A new code stops the old one."
