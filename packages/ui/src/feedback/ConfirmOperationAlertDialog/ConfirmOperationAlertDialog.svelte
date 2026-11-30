@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import {
     AlertDialog,
     AlertDialogAction,
@@ -25,6 +26,8 @@
     /** `default`: an action that takes nothing away, e.g. "Reactivate". */
     variant?: 'destructive' | 'default';
     isLoading?: boolean;
+    /** More content between the description and the buttons, e.g. a command to copy. */
+    body?: Snippet;
   }
 
   let {
@@ -37,6 +40,7 @@
     cancelLabel,
     variant = 'destructive',
     isLoading = false,
+    body,
   }: Props = $props();
 </script>
 
@@ -49,6 +53,7 @@
         {description ?? t(confirmOperationMessages.description)}
       </AlertDialogDescription>
     </AlertDialogHeader>
+    {@render body?.()}
     <AlertDialogFooter>
       <AlertDialogCancel onclick={() => onOpenChange(false)} disabled={isLoading}>
         {cancelLabel ?? t(confirmOperationMessages.cancel)}

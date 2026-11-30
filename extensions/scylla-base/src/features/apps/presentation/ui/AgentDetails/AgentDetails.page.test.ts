@@ -787,6 +787,8 @@ describe('AgentDetails', () => {
     await focusSettled();
     const confirm = within(dialog).getByRole('button', { name: 'Delete' });
     expect(confirm).toBeDisabled();
+    expect(within(dialog).getByText(/Then remove the agent from its machine/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/sh -s -- --uninstall/)).toBeInTheDocument();
     await user.type(
       within(dialog).getByLabelText('Type build-linux-01 to confirm'),
       'build-linux-01',
@@ -794,7 +796,14 @@ describe('AgentDetails', () => {
     await user.click(confirm);
 
     await waitFor(() => expect(apps.deleteApp).toHaveBeenCalledWith('01JBX7AAAAAAAAAAAAAAAAK2M'));
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Agent deleted'));
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith(
+        'Agent deleted',
+        expect.objectContaining({
+          action: expect.objectContaining({ label: 'Copy uninstall command' }),
+        }),
+      ),
+    );
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/acme/agents', undefined));
   });
 

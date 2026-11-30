@@ -22,6 +22,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   shows, and Enter, comma, space, Tab, paste or leaving the field make a chip.
 - The empty library now has an Open a pipeline button, and the empty marketplace tab links to the
   marketplace. The empty palette of the editor tells how to save nodes to the library.
+- The delete dialog of an agent shows the command that removes the agent from its machine. The
+  "Agent deleted" message has a button that copies this command.
 
 ## [0.7.3] - 2026-11-27
 

@@ -170,6 +170,7 @@
     onOpenChange={open => (page.deleting = open)}
     appId={agent.id}
     appName={agent.name}
+    os={agent.host?.os}
     onDeleted={() => scyllaNavigate.goToWorkspaceRoute('/agents')}
   />
 
