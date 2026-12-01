@@ -43,7 +43,7 @@ presentation/
     last-workspace.ts                   the key `last-workspace` of `platform/user-state`
     AdminRedirect.wrapper.svelte        `/admin` → its first page that the person may open
                                         (admin-redirect.effect.svelte.ts)
-    AdminColumn.wrapper.svelte          wrapper of the `admin` mount: the column of `max-w-3xl` of its pages
+    AdminColumn.wrapper.svelte          wrapper of the `admin` mount: the full-width column of its pages
     ContextCleaner.wrapper.svelte       URL project → context store, drops stale project/pipeline context,
                                         names the pipeline of the URL (context-cleaner.effect.svelte.ts)
     NotFound/                           the fallback for a URL that no route matches: a text and a link to /. Inside a workspace
@@ -349,7 +349,7 @@ page-level rule (every page in the shell declares a `permission`) is in
   their links in the section `instance`, under the headings of `ADMIN_NAV_HEADINGS`
   (`shared/presentation/admin-nav.ts`). The core draws the frame of the space: no rail, no
   brand, no crumbs, no search, no bell and no switcher. `AdminColumnWrapper` gives the pages a
-  centered column of `max-w-3xl`, so a page of the administration sets no width of its own.
+  column as wide as the frame, so a page of the administration sets no width of its own.
 - **The administration has two ways in and one way out.** The rail item and "Instance
   administration" in the user menu (only with one of its pages) open `/admin`, which goes to its
   first page that the person may open. "Back to <workspace>", in the bar and in the same place
