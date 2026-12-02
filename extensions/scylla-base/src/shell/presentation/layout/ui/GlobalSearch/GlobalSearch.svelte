@@ -3,7 +3,7 @@
   import type { CommandForm } from '@scylla/core-sdk';
   import { t } from '@scylla/ui/i18n';
   import { layoutMessages } from '@base/shell/presentation/layout/messages/layout.messages.ts';
-  import { commandBarRequests } from '@base/shell/presentation/layout/command-bar-request.state.svelte.ts';
+  import { commandBarRequests } from '@shared/presentation/command-bar-request.state.svelte.ts';
   import { modifierKey } from './modifier-key.ts';
 
   let open = $state(false);

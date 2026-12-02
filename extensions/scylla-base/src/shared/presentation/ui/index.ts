@@ -27,3 +27,5 @@ export { default as FragmentIcon } from './data-display/FragmentIcon.svelte';
 export { default as VersionBadge } from './data-display/VersionBadge.svelte';
 export { default as AgentLabels } from './data-display/AgentLabels/AgentLabels.svelte';
 export { default as AgentLabelsField } from './forms/AgentLabelsField/AgentLabelsField.svelte';
+export { default as HighlightCard } from './data-display/HighlightCard/HighlightCard.svelte';
+export { default as MarkedText } from './data-display/MarkedText.svelte';

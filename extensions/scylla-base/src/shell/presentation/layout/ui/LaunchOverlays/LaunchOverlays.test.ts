@@ -2,14 +2,18 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { render } from '@test/render.ts';
-import { WHATS_NEW } from '@base/shell/whats-new.ts';
+import type * as Onboarding from '@base/features/onboarding';
+import { ANNOUNCED_VERSION, LATEST_RELEASE } from '@base/features/onboarding';
 import LaunchOverlays from './LaunchOverlays.svelte';
 import Tour from './Tour.fixture.svelte';
 
 const loadOnboardingTour = vi.hoisted(() => vi.fn());
-vi.mock('@base/features/onboarding', () => ({ loadOnboardingTour }));
+vi.mock('@base/features/onboarding', async importOriginal => ({
+  ...(await importOriginal<typeof Onboarding>()),
+  loadOnboardingTour,
+}));
 
-const whatsNew = `What's new in Scylla ${WHATS_NEW.line}`;
+const whatsNew = `What's new in Scylla ${LATEST_RELEASE.version}`;
 
 beforeEach(() => {
   localStorage.clear();
@@ -34,7 +38,7 @@ describe('LaunchOverlays', () => {
   });
 
   it('shows the tour at once when the release was already seen', async () => {
-    localStorage.setItem(`whats-new-seen:${WHATS_NEW.version}:release`, '1');
+    localStorage.setItem(`whats-new-seen:${ANNOUNCED_VERSION}:release`, '1');
     render(LaunchOverlays);
 
     expect(await screen.findByText('tour')).toBeInTheDocument();

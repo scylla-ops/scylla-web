@@ -1,9 +1,11 @@
 # `features/onboarding` — agent guide
 
-The welcome dialog and the guided tours. The dialog shows 3 use cases (the starters of a new
-pipeline: tests at each push, a Docker image, a deploy), then 4 key features, then offers the 3
-main tours. A tour is a card that moves across the app and points at the element the user must use
-next. Each tour has 6 steps or fewer.
+The welcome dialog, the guided tours and the release notes. The dialog shows 3 use cases (the
+starters of a new pipeline: tests at each push, a Docker image, a deploy), then 4 key features,
+then offers the 3 main tours. A tour is a card that moves across the app and points at the element
+the user must use next. Each tour has 6 steps or fewer. The release notes are the text of each
+version (`presentation/release-notes.ts`): the page `/<workspace>/help/changelog` shows them all,
+and the "What's new" dialog of the shell shows the highlights of the latest one.
 
 **Layer** `features/` · **id** `onboarding` · **DI key** `onboardingRepository`
 
@@ -17,13 +19,23 @@ next. Each tour has 6 steps or fewer.
 
 ```typescript
 loadOnboardingTour   // loader of OnboardingTour.svelte
-startTourById        // starts a tour at its first step from anywhere (the notes of a release)
+startTourById        // starts a tour at its first step from anywhere
+RELEASE_NOTES        // the notes of each version, the newest first
+LATEST_RELEASE       // RELEASE_NOTES[0]: the "What's new" dialog, the hint of its menu entry
+ANNOUNCED_VERSION    // the version of the flag of the dialog: bump it to open the dialog again
+ReleaseNote, ReleaseHighlight
+highlightAction      // reactive: what the link of a highlight does, or null for a user who may not use it
+releaseDate          // the day of a release in the language of the interface (the description of the dialog)
 ```
 
 The shell mounts `OnboardingTour` in `LaunchOverlays`, **after** the "What's new" dialog. Never
 show both. The module adds the page `/<workspace>/help/tours` (`HelpPage/Help.page.svelte`): the
 tours, the welcome dialog again and the docs. Its link is in the `help` nav section of the shell,
 and "Help & tours" in the user menu opens it.
+The module also adds `/<workspace>/help/changelog` and `/<workspace>/help/changelog/:version`
+(the same page, scrolled to one version), the link "Release notes" of the `help` section, and one
+row of the command bar per version (`release-notes.commands.ts`). The pages need no permission:
+they call no backend. A link of a highlight that needs a permission hides for a user who lacks it.
 Never add: `onboarding.module.ts`, a component.
 
 ## Data contract
@@ -66,6 +78,15 @@ infrastructure/
   stored-onboarding.mapper.ts            JSON ↔ status, tolerant
 presentation/
   onboarding.queries.ts              status query + save mutation (optimistic)
+  release-notes.ts                   THE notes: each version, its highlights (the cards) and its
+                                     changes by area (the lines). ANNOUNCED_VERSION
+  highlight-target.ts                highlightAction: a page, the administration, the command bar,
+                                     the search tour or a new pipeline, and who may use it
+  release-notes.commands.ts          the rows of the command bar: one per version
+  messages/release-notes.messages.ts the texts of the release notes page
+  presenters/release-notes.presenter.ts   releaseNotesView (the kind filter and the search: the
+                                     cards, the lines, the counts), searchSummary, releaseDate,
+                                     versionLabel, the badges of a line
   messages/onboarding.messages.ts    every string (tour-steps.registry.ts uses them)
   presenters/tour.presenter.ts             what the overlay shows (tourView), step count, offline agent
   presenters/intro.presenter.ts            the slides (the use cases, then the key features), the
@@ -86,7 +107,35 @@ presentation/
     TourOffer.svelte                 the offer of a tour on the first visit of its page
   ui/HelpPage/Help.page.svelte       the help page: every tour (Start / Restart), the welcome
                                      dialog again, the docs
+  ui/ReleaseNotes/                   the release notes page and its test:
+    release-notes-page.state.svelte.ts   ViewModel: `?q=` and `?type=` in the URL, the version
+                                         that the reader is in
+    reveal-version.attachments.ts    a link to a version: the scroll, and the highlight of its header
+    VersionIndex.svelte              the versions on the left (followSections of @scylla/ui)
+    PhoneFilters.svelte              below 56rem: the versions and the kinds as two Selects
+    VersionSection.svelte, VersionHeader.svelte, ChangeRow.svelte, ReleaseSearchField.svelte
 ```
+
+## Release notes
+
+- **A new version is a new entry at the top of `RELEASE_NOTES`**: its day, title, summary, the
+  highlights (2 to 4 cards, a `cta` when a page or an action shows the feature) and the changes by
+  area (`added`, `changed`, `fixed`). The text is the natural French product voice in the French
+  catalog. The page, the index, the counts, the command bar and the dialog follow.
+- **A highlight keeps its `id` and its `since` for ever**: they are the key of its "seen" flag
+  (`whats-new-seen:<since>:<id>`, in the shell). A highlight with `navUrl` puts a "New" badge on
+  that sidebar link until the user opens it.
+- **The dialog opens again at launch only when `ANNOUNCED_VERSION` changes.** A minor version
+  keeps it (0.7.4 and 0.7.5 keep 0.7.3): a person who dismissed the dialog sees it again only from
+  the user menu or the command bar, and the new highlights get no sidebar badge.
+- **A kind filter shows lines only**: the cards tell the story of a version, not a kind of change.
+  The search reads the cards (the text of the link only when the user sees it) and the lines. It
+  also reads the title and the summary of a version: a version that matches there and nowhere else
+  shows whole.
+- **A jump keeps the page still.** A click in the index or in the list of a phone scrolls to the
+  version, writes it in the URL (`replace`, the query stays) and in the breadcrumb, and the index
+  stays on it until the scroll ends (`hold`). `:version` is an `inPageParams` param: the page
+  stays mounted. A click with Ctrl, Cmd, Shift or Alt is left to the browser.
 
 ## How a step moves on
 

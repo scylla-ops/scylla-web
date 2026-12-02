@@ -145,6 +145,21 @@ describe('ShareLinkButton', () => {
     expect(writeText).toHaveBeenCalled();
   });
 
+  it('names itself with the labels of its item, when a page has several links to copy', async () => {
+    render(ShareLinkButton, {
+      url: () => 'https://scylla.test/acme/help/changelog/0.7.5',
+      variant: 'ghost',
+      labels: { copy: 'Copy the link of 0.7.5', share: 'Share the link of 0.7.5' },
+    });
+    const button = screen.getByRole('button', { name: 'Copy the link of 0.7.5' });
+
+    await userEvent.click(button);
+
+    expect(button).toHaveAttribute('data-variant', 'ghost');
+    expect(writeText).toHaveBeenCalledWith('https://scylla.test/acme/help/changelog/0.7.5');
+    expect(toastSuccess).toHaveBeenCalledWith('Link copied');
+  });
+
   it('has no button while the page gives no link', () => {
     render(ShareLinkButton, { url: () => null });
 

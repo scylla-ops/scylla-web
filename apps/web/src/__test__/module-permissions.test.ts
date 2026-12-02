@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { compileRoutes, loadExtensions } from '@scylla/core';
+import { RELEASE_NOTES } from '@scylla/base-sdk';
 import { extensions } from '../extensions.ts';
 
 /**
@@ -41,6 +42,11 @@ const UNGATED_PAGES: Readonly<Record<string, string>> = {
     'The guided tours of the signed-in user: the page calls no backend, it reads and writes the ' +
     'progress of the tours in the browser. It lists only the tours whose permissions the user ' +
     'holds.',
+  '/:workspaceSlug/help/changelog':
+    'The release notes of the app: the page calls no backend, its text is in the build. A link ' +
+    'that needs a permission hides for a user who lacks it.',
+  '/:workspaceSlug/help/changelog/:version':
+    'The same release notes, open at one version (a link to share): no backend, no data.',
   '/:workspaceSlug/notifications/:view':
     'The inbox of the signed-in user: each call of the page acts on the caller, which needs no ' +
     'grant, and no route takes a person.',
@@ -72,6 +78,13 @@ const UNGATED_COMMANDS: Readonly<Record<string, string>> = {
   'notifications.open': 'The inbox of the caller, which needs no grant.',
   'notifications.mark-all-read': 'It acts on the inbox of the caller, which needs no grant.',
   'shell.whats-new': 'It opens the notes of the release, which are the same for all users.',
+  // One row per version: a new version adds its row, with the same reason.
+  ...Object.fromEntries(
+    RELEASE_NOTES.map(note => [
+      `onboarding.release-notes.${note.version}`,
+      'It opens the release notes at one version: text of the build, the same for all users.',
+    ]),
+  ),
   'user.glyph-avatar': 'It opens the own profile photo, which needs no grant.',
 };
 

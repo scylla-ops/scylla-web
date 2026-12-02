@@ -79,4 +79,5 @@ fills the zones that `pipeline` owns, because `pipeline` cannot import this modu
 - [pipeline](../pipeline/README.md) — what a trigger starts, and the start node that shows the
   triggers (`pipelinePoints`).
 - [jobs](../jobs/README.md) — the runs it produces.
-- [shell](../../shell/README.md) — the shell, and `whats-new.ts` where a release is announced.
+- [shell](../../shell/README.md) — the shell and its "What's new" dialog.
+- [onboarding](../onboarding/README.md) — `release-notes.ts`, where a release is announced.

@@ -21,7 +21,6 @@ the core renders. The generic frame (sidebar, top bar, breadcrumbs, theme, langu
 modules.ts                              THE list of feature modules, in sidebar order
 shell.module.ts                         ShellModule: mounts, routes of the shell, nav sections,
                                         access, shell parts, onQueryError, onQueryRetry, fallback
-whats-new.ts                            THE release announcement
 __test__/feature-permissions.test.ts    conformance: features gate, shared queries check
 __test__/destructive-actions.test.ts    conformance: an action that deletes, removes, revokes or
                                         disables has the destructive variant (`@scylla/ui`, "Destructive actions")
@@ -63,8 +62,9 @@ presentation/
                                         group or project. Each
                                         group and « No group » has a "+" (a new project there) for
                                         a person with CREATE_PROJECT
-    command-bar-request.state.svelte.ts       requestCommandBar: GlobalSearch opens the bar (an action target of a highlight)
-    whats-new.state.svelte.ts                 seen flags (reactive, key `whats-new-seen` of `platform/user-state`), markNavSeen
+    whats-new.state.svelte.ts                 seen flags (reactive, key `whats-new-seen` of `platform/user-state`), markNavSeen,
+                                              unseenRelease: the latest version of `RELEASE_NOTES` (features/onboarding)
+    whats-new.commands.ts                     "What's new" in the command bar, with the latest version
     ui/WorkspaceGate/                loading screen / first workspace / the pages
       FirstWorkspace.svelte          welcome screen when the user has no workspace
     ui/context-selector/                WorkspaceSelector: the switcher at the right end of the top bar (topBarEnd)
@@ -76,7 +76,8 @@ presentation/
     ui/CommandBar/                      the command bar: see "The command bar"
     ui/NotificationsMenu/               the bell of the top bar: the badge and the popover. The panel is in features/notifications
     ui/AdminBar/                        the bar of the administration (space.bar): the host, "Back to <workspace>"
-    ui/NavUser/                         who is signed in (userQueries.me), Account, Help & tours, Legal and privacy
+    ui/NavUser/                         who is signed in (userQueries.me), Account, Help & tours, What's new (with the
+                                        latest version: it opens the dialog), Legal and privacy
                                         (a submenu of the documents that are on, no entry while none is on; on a
                                         phone it opens under its entry), Cookie settings
                                         (while one tracker needs consent), Instance administration, or
@@ -84,7 +85,9 @@ presentation/
                                         (sidebar footer); green on the rail while the URL is on the account or the help page
     ui/SessionLine/                     "Signed in as … · Account · Sign out", one centered line, outside the sidebar
     ui/NewBadge.svelte                  "New" pill of a sidebar link (navBadge)
-    ui/WhatsNewDialog/                  first-launch release announcement; an item with a `target` (page or action) is a button that closes the dialog, marks the highlight seen, stops the autoplay, then goes there
+    ui/WhatsNewDialog/                  first-launch release announcement: the highlights of the latest version
+                                        (HighlightCard), "All the release notes" (the page of features/onboarding) and
+                                        "Got it". The link of a card closes the dialog, marks the highlight seen, then goes there
     ui/LaunchOverlays/                  THE overlay: the announcement first, then the onboarding tour
     ui/ConsentHost/                     over each page, public too (appOverlays): the banner and the cookie
                                         settings of `platform/consent`, while one tracker needs consent
@@ -368,9 +371,11 @@ page-level rule (every page in the shell declares a `permission`) is in
 - `locale` and `last-workspace` have `upload: false`: the load of a page writes these local values,
   so a local value does not prove a choice of the person. Only `chooseLocale` and
   `rememberWorkspace` send them.
-- **Announcing a new feature is editing `whats-new.ts`, nothing else.** Add a highlight (`id`,
-  `title`, `description`, `icon`, and `navUrl` when it is a page); the dialog and the sidebar
-  badge follow. Give it a `since` (its version, never changed after) and a `version` (its tab in the dialog, which can differ from `since`) and keep the older highlights: a flag is keyed by the `since` of its highlight, and `WHATS_NEW.version` keys the flag of the dialog: bump it to show the dialog again.
+- **Announcing a new feature is editing `RELEASE_NOTES` of `features/onboarding`, nothing else**
+  (see its `AGENTS.md`, "Release notes"). The release notes page, the dialog, the hint of the
+  user menu, the command bar and the sidebar badges follow. A highlight keeps its `id` and its
+  `since`: they key its flag. `ANNOUNCED_VERSION` keys the flag of the dialog: bump it to show the
+  dialog again at launch.
 - The shell may read a feature's queries, but must not own business logic.
 - After moving a component in or out of `shell/`, run `node scripts/restore-translations.mjs`.
 

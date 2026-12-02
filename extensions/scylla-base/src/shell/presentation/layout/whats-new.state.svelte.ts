@@ -1,22 +1,20 @@
 import { userState } from '@platform/user-state';
 import {
-  HIGHLIGHT_VERSIONS,
-  WHATS_NEW,
-  type Release,
-  type ReleaseHighlight,
-  type TabVersion,
-} from '@base/shell/whats-new.ts';
+  ANNOUNCED_VERSION,
+  LATEST_RELEASE,
+  RELEASE_NOTES,
+  type ReleaseNote,
+} from '@base/features/onboarding';
 
 const RELEASE_ID = 'release';
 
-const SEEN_IDS: readonly string[] = [
-  RELEASE_ID,
-  ...WHATS_NEW.highlights.map(highlight => highlight.id),
-];
+const HIGHLIGHTS = RELEASE_NOTES.flatMap(note => note.highlights);
+
+const SEEN_IDS: readonly string[] = [RELEASE_ID, ...HIGHLIGHTS.map(highlight => highlight.id)];
 
 /** The version of a flag: a highlight keeps the version that announced it. */
 const versionOf = (id: string): string =>
-  WHATS_NEW.highlights.find(highlight => highlight.id === id)?.since ?? WHATS_NEW.version;
+  HIGHLIGHTS.find(highlight => highlight.id === id)?.since ?? ANNOUNCED_VERSION;
 
 const seenKey = (id: string) => `whats-new-seen:${versionOf(id)}:${id}`;
 
@@ -30,7 +28,7 @@ const hasFlag = (id: string) => localStorage.getItem(seenKey(id)) !== null;
 let revision = $state(0);
 
 const flags = (seen: (id: string) => boolean): SeenFlags => ({
-  version: WHATS_NEW.version,
+  version: ANNOUNCED_VERSION,
   seen: SEEN_IDS.filter(seen),
 });
 
@@ -41,7 +39,7 @@ const seenFlags = userState.define<SeenFlags>({
   decode: value => {
     const { version, seen } = (value ?? {}) as Partial<SeenFlags>;
     if (typeof version !== 'string' || !Array.isArray(seen)) return null;
-    const current = version === WHATS_NEW.version;
+    const current = version === ANNOUNCED_VERSION;
     return flags(id => seen.includes(id) && (current || versionOf(id) === version));
   },
   readLocal: () => {
@@ -69,27 +67,8 @@ export const isUnseen = (id: string): boolean => {
   return !hasFlag(id);
 };
 
-/**
- * Reactive. A highlight is new in the dialog until the user dismissed a dialog of its version or
- * of a later one, or opened its page. A user who saw 0.7.2 sees only the 0.7.3 highlights as new.
- */
-export const isNewInRelease = (highlight: ReleaseHighlight): boolean => {
-  void revision;
-  if (hasFlag(highlight.id)) return false;
-  const from = HIGHLIGHT_VERSIONS.indexOf(highlight.since);
-  return !HIGHLIGHT_VERSIONS.slice(from).some(
-    version => localStorage.getItem(`whats-new-seen:${version}:${RELEASE_ID}`) !== null,
-  );
-};
-
-/** Reactive. The tab of a version gets a dot while one of its highlights is new. */
-export const tabHasNew = (version: TabVersion): boolean =>
-  WHATS_NEW.highlights.some(
-    highlight => highlight.version === version && isNewInRelease(highlight),
-  );
-
 export const highlightIdForNav = (navUrl: string): string | undefined =>
-  WHATS_NEW.highlights.find(highlight => highlight.navUrl === navUrl)?.id;
+  HIGHLIGHTS.find(highlight => highlight.navUrl === navUrl)?.id;
 
 /** The user opened a sidebar link: its "New" badge goes away. */
 export const markNavSeen = (navUrl: string): void => {
@@ -97,16 +76,20 @@ export const markNavSeen = (navUrl: string): void => {
   if (id) markSeen(id);
 };
 
-/** The user asked for the announcement again, from the menu. */
+/** The user asked for the announcement again, from the menu or the command bar. */
 let reopened = $state(false);
 
 export const reopenRelease = (): void => {
   reopened = true;
 };
 
-/** Reactive. */
-export const unseenRelease = (): Release | null =>
-  reopened || isUnseen(RELEASE_ID) ? WHATS_NEW : null;
+/**
+ * Reactive. The notes of the latest version while the announcement is not dismissed, or opened
+ * again. A minor version keeps the flag of `ANNOUNCED_VERSION`: the dialog does not open again by
+ * itself for a person who dismissed it.
+ */
+export const unseenRelease = (): ReleaseNote | null =>
+  reopened || isUnseen(RELEASE_ID) ? LATEST_RELEASE : null;
 
 export const dismissRelease = (): void => {
   reopened = false;

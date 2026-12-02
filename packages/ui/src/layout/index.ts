@@ -3,6 +3,7 @@ export { default as DangerZone } from './DangerZone/DangerZone.svelte';
 export { default as FeatureHeader } from './FeatureHeader/FeatureHeader.svelte';
 export { default as PageTransition } from './PageTransition/PageTransition.svelte';
 export { default as ScyllaLoadingScreen } from './ScyllaLoadingScreen.svelte';
+export { followSections } from './follow-sections.attachments.ts';
 export { keepFitted } from './keep-fitted.attachments.ts';
 export { default as PreviewBlock } from './PreviewBlock.svelte';
 export { default as ScreenStack } from './ScreenStack/ScreenStack.svelte';

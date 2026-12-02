@@ -6,7 +6,7 @@
   import LogoScylla from '@scylla/ui/assets/logo_scylla.svg';
   import LogoScyllaDark from '@scylla/ui/assets/logo_scylla_dark.svg';
   import { createQuery } from '@scylla/core-sdk';
-  import { ErrorState, ListSkeleton } from '@scylla/ui';
+  import { ErrorState, ListSkeleton, followSections } from '@scylla/ui';
   import { activeLocale, setAppLocale, t, type SupportedLocale } from '@scylla/ui/i18n';
   import {
     Button,
@@ -25,7 +25,6 @@
     legalPage,
   } from '@base/features/legal/presentation/presenters/legal-page.presenter.ts';
   import MarkdownView from '../MarkdownView/MarkdownView.svelte';
-  import { followSections } from './contents.attachments.ts';
 
   let { kind }: { kind?: string } = $props();
 

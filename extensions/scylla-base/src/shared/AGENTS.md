@@ -51,7 +51,12 @@ presentation/ui/index.ts             `@shared/presentation/ui`
                                      of an agent, a pipeline or a job; the labels of the machine
                                      in outline, after the others), WorkspaceIcon (the icon of a
                                      workspace in each place that names one; a caller gives
-                                     `imageUrl`, because shared cannot import platform)
+                                     `imageUrl`, because shared cannot import platform),
+                                     HighlightCard (a highlight of a release: the tile of its
+                                     icon, the title, the text and a link that the whole card
+                                     opens; the release notes page and the What's new dialog),
+                                     MarkedText (a text with the words of a search underlined,
+                                     as in the command bar)
   forms/                             TokenForm, ApiAccessCard, AgentLabelsField (a list of labels
                                      to change: add with Enter or Add, remove with the x of a
                                      label, the issue of `agentLabelIssue` under the field;
@@ -63,6 +68,12 @@ presentation/presenters/job-run.presenter.ts  JobRun, jobShortId: the job of a J
                                      of a JobRunMark, the jobs table, the project card, the
                                      pipeline panel and the palette show it
 presentation/presenters/workspace-icon.presenter.ts  workspaceIconProps, the default glyph and color
+presentation/presenters/search-marks.presenter.ts  searchWords, matchesWords, markParts: the words
+                                     of a search (the case and the accents do not count), and the
+                                     parts of a text that MarkedText underlines
+presentation/command-bar-request.state.svelte.ts  requestCommandBar, commandBarRequests: a part
+                                     out of the top bar (a highlight of a release) opens the
+                                     command bar; GlobalSearch of the shell reads the count
 presentation/ui/layout/AuthLayout.svelte  the frame of the public pages; import it by path
 presentation/ui/layout/LogoMark/     LogoMark: the four dots of the mark, with a state (idle, waiting, lit)
 locales/                             the catalog of these files

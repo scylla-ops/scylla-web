@@ -172,7 +172,9 @@ module gives an access policy.
   the parts at the top of the page, and their `in:` transitions play at the first paint. The
   test "plays no enter transition of a part of the page at its first paint" fails without it.
 - **A change of pathname mounts the page again, with its wrappers.** A change of the query
-  string does not.
+  string does not, nor a change of an `inPageParams` param. A child route that adds that param to
+  a parent with the same `page` keeps the page too (`changelog` and `changelog/:version`):
+  `RoutePage` keys the page by its loader and the URL less those params.
 - **A page that fails, fails alone.** `RouteEntry` renders the page inside a `<svelte:boundary>`,
   and its `{#await}` has a `:catch`: a render that throws and a chunk that cannot be loaded both
   show an error in place with a "Try again" button (`route-entry.messages.ts`), which resets the

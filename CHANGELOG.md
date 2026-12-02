@@ -20,6 +20,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the project card, the pipeline panel and the command palette. The notifications and the activity
   show the new `pipeline.queue_full` event.
 - The What's new dialog has a 0.7.5 tab, "Minor fixes and improvements", with no new badge.
+- A "Release notes" page in Help shows the changes of each 0.7 version: the highlights, then each
+  new feature, improvement and fix. You can filter by type of change, search the notes, copy a link
+  to a version and open each version from the command palette. The What's new dialog now shows only
+  the highlights of the latest version, with a link to this page.
 
 ### Changed
 
