@@ -105,6 +105,8 @@ export interface CommandRow {
   projectId?: string;
   /** The order in the group, before the score: 0 first. */
   rank?: number;
+  /** The order among the rows that match as well, after the recent picks: 0 first. Unset: 0. */
+  order?: number;
   /** Shows with the results of its group, also when the text does not match it. */
   pinned?: boolean;
   /**

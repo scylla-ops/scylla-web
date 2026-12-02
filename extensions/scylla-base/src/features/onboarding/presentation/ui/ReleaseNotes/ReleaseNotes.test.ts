@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { tick } from 'svelte';
+import { fromStore, writable } from 'svelte/store';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { setAppNavigator } from '@scylla/core-sdk';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render } from '@test/render.ts';
 import { SEARCH_DELAY_MS } from './release-notes-page.state.svelte.ts';
@@ -28,11 +30,50 @@ const open = (options: { version?: string; search?: string } = {}) => {
   const navigator = installTestNavigator({
     pathname: `/acme/help/changelog${options.version ? `/${options.version}` : ''}`,
     search: options.search,
+    params: { workspaceSlug: 'acme', ...(options.version && { version: options.version }) },
   });
   restore = navigator.restore;
   render(ReleaseNotesPage, { workspaceSlug: 'acme', version: options.version });
   return navigator;
 };
+
+/**
+ * The page under a router that it follows: `go` is a link from outside the page (the command bar,
+ * the dialog, Back), and a navigation of the page changes the address too.
+ */
+const openRouted = (url: string) => {
+  const address = writable(url);
+  const current = fromStore(address);
+  const pathname = () => current.current.split('?')[0] ?? '';
+  const navigate = vi.fn((to: string) => address.set(to));
+  setAppNavigator({
+    navigate,
+    back: vi.fn(),
+    pathname,
+    search: () => current.current.slice(pathname().length),
+    params: () => {
+      const version = pathname().split('/changelog/')[1];
+      return { workspaceSlug: 'acme', ...(version && { version }) };
+    },
+    trail: () => [],
+  });
+  restore = () => setAppNavigator(null);
+  render(ReleaseNotesPage, { workspaceSlug: 'acme', version: pathname().split('/changelog/')[1] });
+  return { navigate, go: (to: string) => address.set(to) };
+};
+
+/** The stub of the setup of the tests. */
+const scrolls = () => vi.mocked(Element.prototype.scrollIntoView);
+/** The element of the last scroll. */
+const scrolled = () => scrolls().mock.contexts.at(-1) as HTMLElement | undefined;
+const settle = async () => {
+  await tick();
+  await tick();
+};
+const indexCurrent = () =>
+  within(screen.getByRole('navigation', { name: 'Versions' })).getByRole('link', {
+    current: 'location',
+  });
 
 const versionHeadings = () =>
   screen.getAllByRole('heading', { level: 2 }).map(heading => heading.textContent?.trim());
@@ -202,6 +243,71 @@ describe('ReleaseNotes page', () => {
 
     expect(versionHeadings()).toHaveLength(6);
     expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  describe('a link from outside the page, which stays mounted', () => {
+    it('scrolls to its version, marks it in the index, and keeps the kind', async () => {
+      const { navigate, go } = openRouted('/acme/help/changelog/0.7.3?type=added');
+      await settle();
+      scrolls().mockClear();
+
+      go('/acme/help/changelog/0.7.4');
+      await settle();
+
+      expect(scrolls()).toHaveBeenCalledOnce();
+      expect(scrolled()).toHaveAttribute('id', 'v0.7.4');
+      expect(indexCurrent()).toHaveTextContent('0.7.4');
+      expect(navigate).toHaveBeenLastCalledWith('/acme/help/changelog/0.7.4?type=added', {
+        replace: true,
+      });
+      expect(screen.getByRole('radio', { name: /New features/ })).toHaveAttribute(
+        'aria-checked',
+        'true',
+      );
+    });
+
+    it('clears a kind that hides its version', async () => {
+      const { navigate, go } = openRouted('/acme/help/changelog/0.7.3?type=fixed');
+      await settle();
+      scrolls().mockClear();
+
+      // 0.7.5 fixes nothing.
+      go('/acme/help/changelog/0.7.5');
+      await settle();
+
+      expect(navigate).toHaveBeenLastCalledWith('/acme/help/changelog/0.7.5', { replace: true });
+      expect(screen.getByRole('radio', { name: /All/ })).toHaveAttribute('aria-checked', 'true');
+      expect(scrolled()).toHaveAttribute('id', 'v0.7.5');
+    });
+
+    it('scrolls to the top for the page with no version', async () => {
+      const { go } = openRouted('/acme/help/changelog/0.7.3');
+      await settle();
+      scrolls().mockClear();
+
+      go('/acme/help/changelog');
+      await settle();
+
+      expect(scrolled()).toContainElement(screen.getByRole('heading', { level: 1 }));
+      expect(indexCurrent()).toHaveTextContent('0.7.5');
+    });
+
+    it('does not scroll a second time for the address that a jump of the index writes', async () => {
+      const { navigate } = openRouted('/acme/help/changelog/0.7.3');
+      await settle();
+      scrolls().mockClear();
+
+      await userEvent.click(
+        within(screen.getByRole('navigation', { name: 'Versions' })).getByRole('link', {
+          name: /0\.7\.5/,
+        }),
+      );
+      await settle();
+
+      expect(navigate).toHaveBeenLastCalledWith('/acme/help/changelog/0.7.5', { replace: true });
+      expect(scrolls()).toHaveBeenCalledOnce();
+      expect(scrolled()).toHaveAttribute('id', 'v0.7.5');
+    });
   });
 
   it('gives a link to a highlight only to a user who may use it', () => {

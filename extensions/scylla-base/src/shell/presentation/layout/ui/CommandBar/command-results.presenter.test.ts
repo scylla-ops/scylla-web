@@ -338,6 +338,32 @@ describe('the order in a group', () => {
     expect(ids(search(rows, 'depl'))).toEqual(['short', 'long']);
   });
 
+  it('keeps the order of the commands before the names, as the newest version first', () => {
+    const rows = ['0.7.0', '0.7.1', '0.7.2', '0.7.3', '0.7.4', '0.7.5'].map((version, index) =>
+      row(version, 'pages', `Release notes ${version}`, { order: 5 - index }),
+    );
+
+    expect(ids(search(rows, '0.7'))).toEqual(['0.7.5', '0.7.4', '0.7.3', '0.7.2', 'more:pages']);
+  });
+
+  it('puts the row that holds the text as it is before the order of the commands', () => {
+    const rows = ['0.7.5', '0.7.4', '0.7.3', '0.7.2', '0.7.1', '0.7.0'].map((version, index) =>
+      row(version, 'pages', `Release notes ${version}`, { order: index }),
+    );
+
+    expect(ids(search(rows, '0.7.0'))[0]).toBe('0.7.0');
+    expect(ids(search(rows, 'relaese notes 0.7.0'))[0]).toBe('0.7.0');
+  });
+
+  it('puts a recent pick before the order of the commands', () => {
+    const rows = [
+      row('new', 'pages', 'Release notes 0.7.5', { order: 0 }),
+      row('old', 'pages', 'Release notes 0.7.0', { order: 1 }),
+    ];
+
+    expect(ids(search(rows, '0.7', { recent: ['old'] }))).toEqual(['old', 'new']);
+  });
+
   it('puts the active choice last, even with the best score', () => {
     const rows = [
       row('dark', 'preferences', 'Dark', { verb: undefined }),

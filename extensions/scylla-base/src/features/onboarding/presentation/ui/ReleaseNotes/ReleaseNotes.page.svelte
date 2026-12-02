@@ -25,13 +25,20 @@
   import PhoneFilters from './PhoneFilters.svelte';
   import ReleaseSearchField from './ReleaseSearchField.svelte';
   import { createReleaseNotesPage } from './release-notes-page.state.svelte.ts';
-  import { revealVersion, scrollToVersion } from './reveal-version.attachments.ts';
+  import { revealVersion, scrollToVersion } from './reveal-version.attachments.svelte.ts';
+  import { followVersionLink } from './version-link.effect.svelte.ts';
   import VersionIndex from './VersionIndex.svelte';
   import VersionSection from './VersionSection.svelte';
 
   let { workspaceSlug, version }: { workspaceSlug?: string; version?: string } = $props();
 
   const page = createReleaseNotesPage(version);
+  // The links from outside the page: the command bar, the What's new dialog, Back and Forward.
+  const address = followVersionLink(
+    workspaceUrl(workspaceSlug ?? '', 'help/changelog'),
+    version,
+    page.arrive,
+  );
   const versions = $derived(page.view.versions);
   const latest = $derived(versions[0]?.note.version);
   const oldest = $derived(versions[versions.length - 1]?.note.version ?? '');
@@ -53,6 +60,7 @@
    * breadcrumb name it, so a copy of the URL opens it again. The page stays mounted.
    */
   const jump = (item: string) => {
+    address.jumped(item);
     page.hold(versionAnchor(item));
     scrollToVersion(item);
     navigateTo(`${href(item)}${currentSearch()}`, { replace: true });
@@ -65,7 +73,10 @@
     top?.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'start' });
 </script>
 
-<div class="@container/page mx-auto flex w-full max-w-5xl flex-col gap-6 pb-12">
+<div
+  class="@container/page mx-auto flex w-full max-w-5xl scroll-mt-8 flex-col gap-6 pb-12"
+  {@attach revealVersion(() => address.link, page.hold)}
+>
   <header bind:this={top} class="flex scroll-mt-8 flex-col gap-2">
     <h1>{t(m.releaseNotes)}</h1>
     <p class="text-sm text-muted-foreground">{t(m.subtitle)}</p>
@@ -117,7 +128,6 @@
     <article
       class="@container/article flex min-w-0 flex-col"
       {@attach followSections(page.follow)}
-      {@attach revealVersion(version, page.hold)}
     >
       <!-- Always in the page, so that a reader of the screen hears each new count, and the
            empty state. -->
