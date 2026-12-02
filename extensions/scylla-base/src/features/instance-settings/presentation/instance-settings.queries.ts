@@ -43,6 +43,15 @@ export const instanceSettingsMutations = {
         getQueryClient().setQueryData(INSTANCE_SETTINGS_QUERY_KEY(), settings);
       },
     }),
+
+  setPendingJobsLimit: () =>
+    mutationOptions({
+      mutationFn: (limit: number) => repository().setPendingJobsLimit(limit),
+      onSuccess: settings => {
+        toast.success(i18n._(messages.pendingJobsLimitSaved));
+        getQueryClient().setQueryData(INSTANCE_SETTINGS_QUERY_KEY(), settings);
+      },
+    }),
 };
 
 export const mailSettingsQueries = {

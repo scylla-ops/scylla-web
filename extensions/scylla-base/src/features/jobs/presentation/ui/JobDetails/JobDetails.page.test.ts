@@ -230,6 +230,25 @@ describe('JobDetailsPage', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('tells a job that a full queue dropped with a neutral note, not as a failure', async () => {
+    await renderPage(
+      job({
+        status: 'cancelled',
+        startedAt: undefined,
+        cancelReason: 'QUEUE_FULL',
+        error: 'Dropped: the queue of the pipeline is full',
+      }),
+    );
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('The queue of the pipeline was full')).toBeInTheDocument();
+    const note = screen
+      .getByText('Scylla cancelled this job before an agent took it')
+      .closest('[role="status"]');
+    expect(note).toHaveTextContent('Scylla deletes this job 24 hours after its end.');
+    expect(screen.queryByText('Dropped: the queue of the pipeline is full')).not.toBeInTheDocument();
+  });
+
   it('says why a node did not run in place of its log', async () => {
     await renderPage(
       job({

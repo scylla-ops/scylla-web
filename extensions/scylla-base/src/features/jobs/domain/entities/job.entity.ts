@@ -40,6 +40,11 @@ export interface JobEntity {
   unfitAgents?: UnfitAgent[];
   /** The trigger that started the job. Unset for a job that a person, the API or a rerun started. */
   triggerId?: string;
+  /**
+   * Why the server cancelled the job, as a stable code: `QUEUE_FULL` when newer jobs of its
+   * pipeline waited past the limit of the instance. Unset for another job.
+   */
+  cancelReason?: string;
 }
 
 /**

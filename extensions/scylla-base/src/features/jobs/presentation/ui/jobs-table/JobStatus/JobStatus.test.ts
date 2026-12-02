@@ -43,6 +43,18 @@ describe('JobStatus', () => {
     }
   });
 
+  it('says why the server cancelled a job, and nothing for a job that a person cancelled', () => {
+    const { unmount } = render(JobStatus, {
+      job: job('cancelled', { cancelReason: 'QUEUE_FULL' }),
+    });
+    expect(screen.getByText('The queue of the pipeline was full')).toBeInTheDocument();
+    unmount();
+
+    render(JobStatus, { job: job('cancelled') });
+    expect(screen.getByText('Cancelled')).toBeInTheDocument();
+    expect(screen.queryByText('The queue of the pipeline was full')).not.toBeInTheDocument();
+  });
+
   it('shows a status newer than this build as unknown, without the pending hint', () => {
     // A status this build does not know is not "queued".
     render(JobStatus, { job: job('unknown') });

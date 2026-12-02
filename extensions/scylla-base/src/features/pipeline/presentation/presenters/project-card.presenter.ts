@@ -38,6 +38,8 @@ export interface CardPipelineRow {
   state: StatusState;
   /** The branch of its last job. Empty: a tag, no source, or no job. */
   branch: string;
+  /** Why the server cancelled its last job: `QUEUE_FULL`. Unset with a live job, or another job. */
+  cancelReason?: string;
   time: RowTime | null;
 }
 
@@ -91,6 +93,7 @@ const rowOf = (summary: PipelineSummary): CardPipelineRow => ({
   status: statusOf(summary),
   state: toStatusState(statusOf(summary) ?? undefined),
   branch: summary.recent[0]?.branch ?? '',
+  cancelReason: summary.live ? undefined : summary.recent[0]?.cancelReason,
   time: timeOf(summary),
 });
 

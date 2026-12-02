@@ -61,6 +61,7 @@ const recentToDomain = (job: RecentJob): RecentRun => ({
   createdAt: timestampToIso(job.createdAt),
   startedAt: timestampToIsoOpt(job.startedAt),
   finishedAt: timestampToIsoOpt(job.finishedAt),
+  cancelReason: job.cancelReason || undefined,
 });
 
 export const toDomain = (summary: GrpcPipelineSummary): PipelineSummary => ({

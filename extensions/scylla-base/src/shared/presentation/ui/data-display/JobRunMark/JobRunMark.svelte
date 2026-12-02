@@ -9,7 +9,11 @@
   import { toStatusState } from '@shared/utils/job-status.utils.ts';
   import { getStatusConfig } from '@shared/utils/status-config.ts';
   import { jobRunMessages as messages } from '@base/shared/presentation/messages/job-run.messages.ts';
-  import { jobShortId, type JobRun } from '@shared/presentation/presenters/job-run.presenter.ts';
+  import {
+    cancelReasonOf,
+    jobShortId,
+    type JobRun,
+  } from '@shared/presentation/presenters/job-run.presenter.ts';
 
   type Props = Omit<HTMLAttributes<HTMLElement>, 'children' | 'onclick'> & {
     run: JobRun;
@@ -28,6 +32,11 @@
 
   const config = $derived(getStatusConfig(run.status));
   const status = $derived(t(config.label));
+  const reason = $derived(cancelReasonOf(run.cancelReason));
+  /** The name of the mark: the status, and why the server cancelled the job. */
+  const label = $derived(
+    t(messages.jobMark(jobShortId(run.id), reason ? `${status} · ${t(reason.text)}` : status)),
+  );
   const markClass = $derived(
     cn(
       'shrink-0 cursor-pointer transition-[scale] duration-150 outline-none hover:scale-y-110 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-card',
@@ -44,7 +53,7 @@
           {...props}
           {...rest}
           {href}
-          aria-label={t(messages.jobMark(jobShortId(run.id), status))}
+          aria-label={label}
           data-item-id={run.id}
           onclick={event => {
             (props.onclick as ((event: MouseEvent) => void) | undefined)?.(event);
@@ -59,7 +68,7 @@
           {...props}
           {...rest}
           type="button"
-          aria-label={t(messages.jobMark(jobShortId(run.id), status))}
+          aria-label={label}
           data-item-id={run.id}
           onclick={event => {
             (props.onclick as ((event: MouseEvent) => void) | undefined)?.(event);
@@ -90,6 +99,11 @@
         <StatusShape state={toStatusState(run.status)} label={status} size={16} />
         <span class={cn('font-semibold', config.textClassName)}>{status}</span>
       </div>
+      {#if reason}
+        <span class="text-pretty text-muted-foreground" data-part="cancel-reason">
+          {t(reason.text)}
+        </span>
+      {/if}
       {#if run.title}
         <span class="truncate text-muted-foreground">{run.title}</span>
       {/if}

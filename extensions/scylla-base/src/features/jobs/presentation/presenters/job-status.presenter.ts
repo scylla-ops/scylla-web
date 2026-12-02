@@ -1,4 +1,5 @@
 import type { MessageDescriptor } from '@lingui/core';
+import { cancelReasonOf } from '@shared/presentation/presenters/job-run.presenter.ts';
 import { getStatusConfig, type StatusConfig } from '@shared/utils/status-config.ts';
 import type { JobEntity } from '@base/features/jobs/domain/entities/job.entity.ts';
 import { jobGitMessages } from '@base/features/jobs/presentation/messages/job-git.messages.ts';
@@ -26,6 +27,8 @@ export const statusHintOf = (job: JobEntity): MessageDescriptor | null => {
       return jobGitMessages.waitingForEditor;
     case 'orphaned':
       return jobsMessages.orphanedHint;
+    case 'cancelled':
+      return cancelReasonOf(job.cancelReason)?.text ?? null;
     default:
       return null;
   }

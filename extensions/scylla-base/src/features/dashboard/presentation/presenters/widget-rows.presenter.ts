@@ -100,6 +100,7 @@ export const runMark = (
     createdAt: job.createdAt,
     startedAt: job.startedAt,
     finishedAt: job.finishedAt,
+    cancelReason: job.cancelReason,
   },
   seconds: runSeconds(job),
 });

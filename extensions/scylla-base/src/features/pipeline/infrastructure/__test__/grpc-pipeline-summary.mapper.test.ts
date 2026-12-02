@@ -19,8 +19,15 @@ const summary = (overrides: Partial<PipelineSummary> = {}): PipelineSummary => (
       createdAt: { seconds: 1763380800n, nanos: 0 },
       startedAt: { seconds: 1763380810n, nanos: 0 },
       finishedAt: { seconds: 1763381000n, nanos: 0 },
+      cancelReason: '',
     },
-    { id: { value: 'job-1' }, status: 99 as JobStatus, branch: '', createdAt: { seconds: 1763377200n, nanos: 0 } },
+    {
+      id: { value: 'job-1' },
+      status: 99 as JobStatus,
+      branch: '',
+      createdAt: { seconds: 1763377200n, nanos: 0 },
+      cancelReason: '',
+    },
   ],
   completed: 17,
   failed: 3,
@@ -71,6 +78,27 @@ describe('listToDomain', () => {
       triggerKinds: ['push'],
       nextFire: null,
     });
+  });
+
+  it('keeps why the server cancelled a recent job', () => {
+    const dropped = {
+      id: { value: 'job-3' },
+      status: JobStatus.CANCELLED,
+      branch: 'main',
+      createdAt: { seconds: 1763384400n, nanos: 0 },
+      cancelReason: 'QUEUE_FULL',
+    };
+    const list = listToDomain({
+      pipelines: [summary({ recent: [dropped, ...summary().recent] })],
+      total: 1,
+      green: 0,
+    });
+
+    expect(list.items[0]?.recent.map(run => run.cancelReason)).toEqual([
+      'QUEUE_FULL',
+      undefined,
+      undefined,
+    ]);
   });
 
   it('gives no median when no recent job completed', () => {

@@ -3,37 +3,22 @@
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import { ConfirmOperationAlertDialog, ErrorState, ListSkeleton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Button, Input, Label } from '@scylla/ui/primitives';
   import { ApiAccessCard } from '@shared/presentation/ui';
   import {
     instanceSettingsMutations,
     instanceSettingsQueries,
   } from '@base/features/instance-settings/presentation/instance-settings.queries.ts';
   import { instanceSettingsMessages as messages } from '@base/features/instance-settings/presentation/messages/instance-settings.messages.ts';
+  import LimitSetting from './LimitSetting.svelte';
 
   const settings = createQuery(() => instanceSettingsQueries.get());
   const update = createMutation(() => instanceSettingsMutations.setPersonalTokens());
   const updateLimit = createMutation(() => instanceSettingsMutations.setWorkspaceLimit());
+  const updateJobsLimit = createMutation(() => instanceSettingsMutations.setPendingJobsLimit());
 
   const canManage = $derived(can(Permission.MANAGE_INSTANCE_SETTINGS));
 
   let confirming = $state(false);
-
-  /** What the user typed. `null`: the value of the server. */
-  let limitText = $state<string | null>(null);
-  const shownLimit = $derived(limitText ?? String(settings.data?.workspaceLimit ?? ''));
-  const typedLimit = $derived(/^\d{1,9}$/.test(shownLimit) ? Number(shownLimit) : null);
-  const canSaveLimit = $derived(
-    canManage &&
-      typedLimit !== null &&
-      typedLimit !== settings.data?.workspaceLimit &&
-      !updateLimit.isPending,
-  );
-
-  const saveLimit = () => {
-    if (typedLimit === null) return;
-    updateLimit.mutate(typedLimit, { onSuccess: () => (limitText = null) });
-  };
 
   const toggle = (next: boolean) => {
     if (next) update.mutate(true);
@@ -60,29 +45,26 @@
       onToggle={toggle}
     />
     <p class="text-xs text-muted-foreground">{t(messages.hint)}</p>
-    <section class="flex flex-col gap-3 rounded-xl border bg-card p-5">
-      <div>
-        <Label for="workspace-limit" class="text-base font-semibold">
-          {t(messages.workspaceLimit)}
-        </Label>
-        <p class="mt-1 text-sm text-muted-foreground">{t(messages.workspaceLimitBody)}</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <Input
-          id="workspace-limit"
-          class="w-28"
-          type="number"
-          min="0"
-          max="999999999"
-          value={shownLimit}
-          disabled={!canManage}
-          oninput={event => (limitText = event.currentTarget.value)}
-        />
-        <Button disabled={!canSaveLimit} onclick={saveLimit}>
-          {t(messages.workspaceLimitSave)}
-        </Button>
-      </div>
-    </section>
+    <LimitSetting
+      id="workspace-limit"
+      label={t(messages.workspaceLimit)}
+      description={t(messages.workspaceLimitBody)}
+      saveLabel={t(messages.workspaceLimitSave)}
+      value={settings.data.workspaceLimit}
+      disabled={!canManage}
+      saving={updateLimit.isPending}
+      onSave={(limit, done) => updateLimit.mutate(limit, { onSuccess: done })}
+    />
+    <LimitSetting
+      id="pending-jobs-limit"
+      label={t(messages.pendingJobsLimit)}
+      description={t(messages.pendingJobsLimitBody)}
+      saveLabel={t(messages.workspaceLimitSave)}
+      value={settings.data.pendingJobsLimit}
+      disabled={!canManage}
+      saving={updateJobsLimit.isPending}
+      onSave={(limit, done) => updateJobsLimit.mutate(limit, { onSuccess: done })}
+    />
   {/if}
 </div>
 

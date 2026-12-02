@@ -7,6 +7,7 @@ export type {
   TriggerKind,
   WorkspaceTrigger,
 } from './domain/entities/trigger.entity.ts';
+export { skipReasonText } from './presentation/presenters/fire-reason.presenter.ts';
 export {
   triggerQueries,
   CREATE_TRIGGER_MUTATION_KEY,

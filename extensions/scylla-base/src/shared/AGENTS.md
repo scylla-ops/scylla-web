@@ -57,7 +57,11 @@ presentation/ui/index.ts             `@shared/presentation/ui`
                                      label, the issue of `agentLabelIssue` under the field;
                                      `autofocus` in a dialog or a popover puts the caret in the
                                      field, not on the x of the first label)
-presentation/presenters/job-run.presenter.ts  JobRun, jobShortId: the job of a JobRunMark
+presentation/presenters/job-run.presenter.ts  JobRun, jobShortId: the job of a JobRunMark;
+                                     cancelReasonOf: why the server cancelled a job
+                                     (`QUEUE_FULL`), as a sentence and a short tag. The tooltip
+                                     of a JobRunMark, the jobs table, the project card, the
+                                     pipeline panel and the palette show it
 presentation/presenters/workspace-icon.presenter.ts  workspaceIconProps, the default glyph and color
 presentation/ui/layout/AuthLayout.svelte  the frame of the public pages; import it by path
 presentation/ui/layout/LogoMark/     LogoMark: the four dots of the mark, with a state (idle, waiting, lit)

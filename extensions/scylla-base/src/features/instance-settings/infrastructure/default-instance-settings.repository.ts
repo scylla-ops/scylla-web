@@ -5,11 +5,11 @@ import type { InstanceSettings } from '@base/features/instance-settings/domain/e
 import type { InstanceSettingsRepository } from '@base/features/instance-settings/domain/repository/instance-settings.repository.ts';
 
 const toDomain = (settings: GrpcSettings | undefined): InstanceSettings => {
-  const { personalTokensEnabled, activePersonalTokens, workspaceLimit } = required(
+  const { personalTokensEnabled, activePersonalTokens, workspaceLimit, pendingJobsLimit } = required(
     settings,
     'settings',
   );
-  return { personalTokensEnabled, activePersonalTokens, workspaceLimit };
+  return { personalTokensEnabled, activePersonalTokens, workspaceLimit, pendingJobsLimit };
 };
 
 export class DefaultInstanceSettingsRepository implements InstanceSettingsRepository {
@@ -30,6 +30,13 @@ export class DefaultInstanceSettingsRepository implements InstanceSettingsReposi
   public async setWorkspaceLimit(limit: number): Promise<InstanceSettings> {
     const { settings } = await this.client.updateInstanceSettings({
       workspaceLimit: limit,
+    }).response;
+    return toDomain(settings);
+  }
+
+  public async setPendingJobsLimit(limit: number): Promise<InstanceSettings> {
+    const { settings } = await this.client.updateInstanceSettings({
+      pendingJobsLimit: limit,
     }).response;
     return toDomain(settings);
   }

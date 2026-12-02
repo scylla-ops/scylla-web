@@ -2,6 +2,7 @@ import BellIcon from '@lucide/svelte/icons/bell';
 import ClockExclamationIcon from '@lucide/svelte/icons/clock-exclamation-point';
 import KeyRoundIcon from '@lucide/svelte/icons/key-round';
 import LinkIcon from '@lucide/svelte/icons/link';
+import ListXIcon from '@lucide/svelte/icons/list-x';
 import LockIcon from '@lucide/svelte/icons/lock';
 import MailIcon from '@lucide/svelte/icons/mail';
 import ShieldAlertIcon from '@lucide/svelte/icons/shield-alert';
@@ -98,6 +99,15 @@ const security = (
 /** The page of the Git connections of the workspace of a row. */
 const integrationsPage = (row: NotificationEntity): string | null =>
   row.workspaceSlug ? workspaceUrl(row.workspaceSlug, 'settings/integrations') : null;
+
+/** The jobs of the pipeline of a row. */
+const pipelineJobsPage = (row: NotificationEntity): string | null =>
+  row.workspaceSlug && row.projectId && row.params.pipeline_id
+    ? workspaceUrl(
+        row.workspaceSlug,
+        `projects/${row.projectId}/pipelines/${row.params.pipeline_id}/jobs`,
+      )
+    : null;
 
 /** The name of a Git provider, from its key. */
 const providerName = (row: NotificationEntity): string =>
@@ -205,6 +215,13 @@ const CORE_KINDS: readonly KindView[] = [
     text: row => messages.tokenExpiring(row.params.account ?? '', row.params.expires_at ?? ''),
     detail: () => t(messages.tokenExpiringDetail),
     href: integrationsPage,
+  },
+  {
+    kind: 'pipeline.queue_full',
+    icon: ListXIcon,
+    text: row => messages.queueFull(row.params.pipeline ?? '', placeOf(row)),
+    detail: row => t(messages.queueFullDetail(row.params.limit ?? '')),
+    href: pipelineJobsPage,
   },
 ];
 

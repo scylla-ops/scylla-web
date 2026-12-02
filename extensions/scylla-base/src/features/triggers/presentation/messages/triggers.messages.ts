@@ -35,6 +35,7 @@ export const triggersMessages = {
   ok: msg`OK`,
   unknown: msg`Unknown`,
   skipped: msg`Skipped`,
+  stillWaits: msg`A run of this trigger still waits for an agent`,
   disabledWebhook: msg`disabled: URL returns 404`,
   disabled: msg`disabled`,
   next: msg`next`,

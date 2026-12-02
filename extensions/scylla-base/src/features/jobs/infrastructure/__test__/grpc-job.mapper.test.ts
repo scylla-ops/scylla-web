@@ -60,6 +60,7 @@ const baseJob = (overrides: Partial<Job> = {}): Job => ({
   createdAt: TS,
   fileErrors: [],
   waitingReason: '',
+  cancelReason: '',
   unfitAgents: [],
   origin: JobOrigin.UNSPECIFIED,
   agentLabels: [],
@@ -273,6 +274,15 @@ describe('grpcJob.toDomain', () => {
       expect(
         grpcJob.toDomain(baseJob({ waitingReason: 'NO_AGENT_WITH_CHECKOUT' })).waitingReason,
       ).toBe('NO_AGENT_WITH_CHECKOUT');
+    });
+
+    it('keeps why the server cancelled a job, and no reason for another job', () => {
+      const dropped = grpcJob.toDomain(
+        baseJob({ status: JobStatus.CANCELLED, cancelReason: 'QUEUE_FULL' }),
+      );
+
+      expect(dropped.cancelReason).toBe('QUEUE_FULL');
+      expect(grpcJob.toDomain(baseJob()).cancelReason).toBeUndefined();
     });
 
     it('keeps the labels that the job asks, and none for a job of any agent', () => {

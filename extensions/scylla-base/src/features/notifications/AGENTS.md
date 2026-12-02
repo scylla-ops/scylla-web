@@ -43,6 +43,9 @@ The inbox of the signed-in user (`scylla.notifications.v1.NotificationService`).
   `vcs.token_expiring` with the day `expires_at`) are in the category `integrations`. This category
   has no link, so their rows stay in "Inbox". Their link opens `settings/integrations`. An admin
   of the workspace gets them with the reason `workspace_admin`.
+- `pipeline.queue_full` (category `jobs`, at most one row each hour for a pipeline) tells that
+  the queue of a pipeline was full and that the server cancelled its oldest waiting jobs. Its
+  parameters are `pipeline`, `pipeline_id` and `limit`; its link opens the jobs of the pipeline.
 - The view "Failed runs" is on the page, not in the panel, only for a caller with
   `LIST_JOBS_BY_WORKSPACE`. It reads the last 100 jobs of the workspace. It goes when the server has
   a kind for a failed job. Until then, the bell shows no failed run.

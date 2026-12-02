@@ -12,6 +12,7 @@ import { convertCronToLocal } from '@base/features/triggers/presentation/mappers
 import { triggerPanelMessages } from '@base/features/triggers/presentation/messages/trigger-panel.messages.ts';
 import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
 import { describeCron } from './cron.presenter.ts';
+import { skipReasonText } from './fire-reason.presenter.ts';
 import { gitKindLabel, gitSourceSummary } from './trigger-source.presenter.ts';
 
 /** The triggers of the `on` table of a pipeline file, apart from the ones that Scylla keeps. */
@@ -72,7 +73,7 @@ export const lastRun = (trigger: TriggerEntity): LastRun | null => {
         state: 'skipped',
         result: t(triggersMessages.skipped),
         text,
-        title: `${date} · ${outcome.reason}`,
+        title: `${date} · ${skipReasonText(outcome.reason)}`,
       };
     default:
       // An outcome newer than this build, or none: do not claim a success.

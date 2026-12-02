@@ -66,6 +66,7 @@ describe('WhatsNewDialog', () => {
 
     const tabs = await screen.findAllByRole('tab');
     expect(tabs.map(tab => tab.textContent?.replace('New', '').trim())).toEqual([
+      '0.7.5',
       '0.7.4',
       '0.7.3',
       '0.7.2',
@@ -73,11 +74,11 @@ describe('WhatsNewDialog', () => {
       '0.7.0',
     ]);
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText('Minor fixes and improvements')).toBeVisible();
+    expect(screen.getAllByText('Minor fixes and improvements')[0]).toBeVisible();
     expect(screen.getByText('A new look')).not.toBeVisible();
   });
 
-  it('shows one minor fixes item in the 0.7.4 tab, with no link', async () => {
+  it('shows one minor fixes item in the 0.7.5 tab, with no link', async () => {
     render(WhatsNewDialog);
 
     const panel = (await screen.findAllByRole('tabpanel'))[0];
@@ -128,7 +129,14 @@ describe('WhatsNewDialog', () => {
     render(WhatsNewDialog);
 
     const tabs = await screen.findAllByRole('tab');
-    expect(tabs.map(tab => tab.textContent?.includes('New'))).toEqual([true, true, false, false, false]);
+    expect(tabs.map(tab => tab.textContent?.includes('New'))).toEqual([
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]);
   });
 
   it('shows a dot on every tab for a new user', async () => {
@@ -250,15 +258,15 @@ describe('WhatsNewDialog autoplay', () => {
   it('moves to the next tab by itself and loops back after the last one', async () => {
     render(WhatsNewDialog);
     await screen.findAllByRole('tab');
-    expect(selected()).toBe('0.7.4');
+    expect(selected()).toBe('0.7.5');
 
     // The shortest tab lasts 4.4 s: steps of 500 ms keep the test fast on a slow CI agent.
     const seen = [selected()];
-    for (let i = 0; i < 100 && seen.length < 6; i += 1) {
+    for (let i = 0; i < 100 && seen.length < 7; i += 1) {
       await advance(500);
       if (selected() !== seen[seen.length - 1]) seen.push(selected());
     }
-    expect(seen).toEqual(['0.7.4', '0.7.3', '0.7.2', '0.7.1', '0.7.0', '0.7.4']);
+    expect(seen).toEqual(['0.7.5', '0.7.4', '0.7.3', '0.7.2', '0.7.1', '0.7.0', '0.7.5']);
   });
 
   it('fills the progress bar while it plays', async () => {
@@ -297,11 +305,11 @@ describe('WhatsNewDialog autoplay', () => {
     await screen.findAllByRole('tab');
     await userEvent.click(screen.getByRole('button', { name: 'Pause the tour' }));
     await advance(30000);
-    expect(selected()).toBe('0.7.4');
+    expect(selected()).toBe('0.7.5');
 
     await userEvent.click(screen.getByRole('button', { name: 'Resume the tour' }));
     await advance(2000 + 8000);
-    expect(selected()).toBe('0.7.3');
+    expect(selected()).toBe('0.7.4');
   });
 
   it('restarts the bar when the user picks a tab', async () => {
@@ -319,7 +327,7 @@ describe('WhatsNewDialog autoplay', () => {
     await screen.findAllByRole('tab');
     Object.defineProperty(document, 'hidden', { value: true, configurable: true });
     await advance(40000);
-    expect(selected()).toBe('0.7.4');
+    expect(selected()).toBe('0.7.5');
   });
 
   it('does not play with reduced motion', async () => {
@@ -328,7 +336,7 @@ describe('WhatsNewDialog autoplay', () => {
     await screen.findAllByRole('tab');
     await advance(40000);
 
-    expect(selected()).toBe('0.7.4');
+    expect(selected()).toBe('0.7.5');
     expect(screen.queryByRole('button', { name: 'Pause the tour' })).not.toBeInTheDocument();
   });
 

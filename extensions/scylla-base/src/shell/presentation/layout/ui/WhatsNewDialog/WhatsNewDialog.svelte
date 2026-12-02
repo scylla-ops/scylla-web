@@ -99,6 +99,14 @@
     if (current) current.scrollTop = 0;
   });
 
+  /** On a narrow screen the tab strip scrolls: the tab that plays stays in view. */
+  $effect(() => {
+    if (!active) return;
+    root
+      ?.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
+      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+  });
+
   const tick = () => {
     if (!release) return;
     const running =

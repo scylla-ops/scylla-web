@@ -163,12 +163,12 @@ msgctxt "schedules"
 msgid "{count} problems"
 msgstr "{count, plural, one {{count} problème} other {{count} problèmes}}"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:37
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:39
 msgctxt "activity"
 msgid "{count} repositories added"
 msgstr "{count, plural, one {{count} dépôt ajouté} other {{count} dépôts ajoutés}}"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:38
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:40
 msgctxt "activity"
 msgid "{count} repositories removed"
 msgstr "{count, plural, one {{count} dépôt retiré} other {{count} dépôts retirés}}"
@@ -177,7 +177,7 @@ msgstr "{count, plural, one {{count} dépôt retiré} other {{count} dépôts re
 msgid "{count} running"
 msgstr "{count} en cours"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:40
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:42
 msgctxt "activity"
 msgid "{count} slots"
 msgstr "{count, plural, one {{count} créneau} other {{count} créneaux}}"
@@ -413,7 +413,7 @@ msgstr "Actions de {name}"
 msgid "Activity"
 msgstr "Activité"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/schedules.messages.ts:19
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/schedules.messages.ts:20
 msgctxt "schedules"
 msgid "Add a cron trigger to a pipeline to see its next fires here."
 msgstr "Ajoutez un déclencheur cron à une pipeline pour voir ici ses prochains déclenchements."
@@ -443,17 +443,17 @@ msgstr "Ajouter le widget"
 msgid "add widgets yourself"
 msgstr "ajoutez vous-même les widgets"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:41
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:43
 msgctxt "activity"
 msgid "added by {name}"
 msgstr "ajouté par {name}"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:27
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:29
 msgctxt "activity"
 msgid "added the secret {name}"
 msgstr "a ajouté le secret {name}"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:22
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:24
 msgctxt "activity"
 msgid "added the trigger {name}"
 msgstr "a ajouté le déclencheur {name}"
@@ -591,7 +591,7 @@ msgstr "Vue bento"
 msgid "Blank"
 msgstr "Vide"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:36
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:38
 msgctxt "activity"
 msgid "broken: {reason}"
 msgstr "en panne : {reason}"
@@ -615,7 +615,7 @@ msgctxt "capacity"
 msgid "Busy slots · last 24 h"
 msgstr "Créneaux occupés · 24 dernières h"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:39
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:41
 msgctxt "activity"
 msgid "by {name}"
 msgstr "par {name}"
@@ -666,7 +666,7 @@ msgctxt "capacity"
 msgid "Capacity"
 msgstr "Capacité"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:23
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:25
 msgctxt "activity"
 msgid "changed the trigger {name}"
 msgstr "a modifié le déclencheur {name}"
@@ -712,7 +712,7 @@ msgctxt "webhooks"
 msgid "Connect GitHub or GitLab, or add a webhook trigger, to see the deliveries here."
 msgstr "Connectez GitHub ou GitLab, ou ajoutez un déclencheur webhook, pour voir les livraisons ici."
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:34
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:36
 msgctxt "activity"
 msgid "connected"
 msgstr "connecté"
@@ -802,12 +802,12 @@ msgstr "Supprimer"
 msgid "Delete dashboard"
 msgstr "Supprimer le tableau de bord"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:29
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:31
 msgctxt "activity"
 msgid "deleted the secret {name}"
 msgstr "a supprimé le secret {name}"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:24
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:26
 msgctxt "activity"
 msgid "deleted the trigger {name}"
 msgstr "a supprimé le déclencheur {name}"
@@ -840,7 +840,7 @@ msgstr "Pas déclenché · {when}"
 msgid "Discard and leave"
 msgstr "Abandonner et quitter"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:35
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:37
 msgctxt "activity"
 msgid "disconnected"
 msgstr "déconnecté"
@@ -973,7 +973,7 @@ msgstr "en échec d’abord"
 msgid "Finished runs that completed"
 msgstr "Exécutions terminées avec succès"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/schedules.messages.ts:17
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/schedules.messages.ts:18
 msgctxt "schedules"
 msgid "Fire {name} now"
 msgstr "Déclencher {name}"
@@ -1012,7 +1012,7 @@ msgstr "déclenché"
 msgid "First day"
 msgstr "Premier jour"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:32
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:34
 msgctxt "activity"
 msgid "gave the role {role} to {name}"
 msgstr "a donné le rôle {role} à {name}"
@@ -1047,7 +1047,7 @@ msgstr "Intégrations"
 msgid "Invite a member"
 msgstr "Inviter un membre"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:31
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:33
 msgctxt "activity"
 msgid "invited by {name}"
 msgstr "invité par {name}"
@@ -1103,7 +1103,7 @@ msgstr "jobs · {period}"
 msgid "Jobs per bucket, by end"
 msgstr "Jobs par période, par issue"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:30
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:32
 msgctxt "activity"
 msgid "joined the workspace"
 msgstr "a rejoint le workspace"
@@ -1385,7 +1385,7 @@ msgctxt "capacity"
 msgid "no container runtime"
 msgstr "sans moteur de conteneurs"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/schedules.messages.ts:18
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/schedules.messages.ts:19
 msgctxt "schedules"
 msgid "No cron trigger"
 msgstr "Aucun déclencheur cron"
@@ -1818,6 +1818,11 @@ msgstr "pull request"
 msgid "push"
 msgstr "push"
 
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:23
+msgctxt "activity"
+msgid "queue full at {limit} waiting jobs: the oldest ones were cancelled"
+msgstr "file pleine à {limit} jobs en attente : les plus anciens ont été annulés"
+
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/catalog.messages.ts:29
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets.messages.ts:11
 msgid "Quick actions"
@@ -1916,7 +1921,7 @@ msgstr "Examiner"
 msgid "Right now"
 msgstr "En ce moment"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:28
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:30
 msgctxt "activity"
 msgid "rotated the secret {name}"
 msgstr "a renouvelé le secret {name}"
@@ -2174,6 +2179,11 @@ msgstr "Taille"
 msgid "Size of {title}"
 msgstr "Taille de {title}"
 
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/schedules.messages.ts:17
+msgctxt "schedules"
+msgid "skipped"
+msgstr "ignoré"
+
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:14
 msgctxt "capacity"
 msgid "Slots"
@@ -2324,7 +2334,7 @@ msgstr "Les fins les plus récentes de la période"
 msgid "The next fires"
 msgstr "Les prochains déclenchements"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/schedules.messages.ts:20
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/schedules.messages.ts:21
 msgctxt "schedules"
 msgid "The next fires and the failed ones"
 msgstr "Les prochains déclenchements et les échecs"
@@ -2415,7 +2425,7 @@ msgstr "Heures en UTC"
 msgid "today"
 msgstr "aujourd’hui"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:33
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:35
 msgctxt "activity"
 msgid "took the role {role} from {name}"
 msgstr "a retiré le rôle {role} à {name}"
@@ -2428,12 +2438,12 @@ msgstr "Déclencheur"
 msgid "Triggers"
 msgstr "Déclencheurs"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:26
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:28
 msgctxt "activity"
 msgid "turned off the trigger {name}"
 msgstr "a désactivé le déclencheur {name}"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:25
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:27
 msgctxt "activity"
 msgid "turned on the trigger {name}"
 msgstr "a activé le déclencheur {name}"

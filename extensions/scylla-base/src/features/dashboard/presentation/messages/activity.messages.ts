@@ -19,6 +19,8 @@ export const activityMessages = {
   nothingText: msg({ context: 'activity', message: 'The changes of the jobs, triggers, secrets, members, connections and agents show here.' }),
   fireFailed: msg({ context: 'activity', message: 'fire failed' }),
   timeMissed: msg({ context: 'activity', message: 'time missed' }),
+  queueFull: (limit: string) =>
+    msg({ context: 'activity', message: `queue full at ${limit} waiting jobs: the oldest ones were cancelled` }),
   triggerCreated: (name: string) => msg({ context: 'activity', message: `added the trigger ${name}` }),
   triggerUpdated: (name: string) => msg({ context: 'activity', message: `changed the trigger ${name}` }),
   triggerDeleted: (name: string) => msg({ context: 'activity', message: `deleted the trigger ${name}` }),

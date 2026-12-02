@@ -183,6 +183,10 @@ msgstr "Marquer comme lue"
 msgid "Mark as unread"
 msgstr "Marquer comme non lue"
 
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:107
+msgid "More than {limit} jobs waited for an agent. Scylla cancelled the oldest ones."
+msgstr "Plus de {limit} jobs attendaient un agent. Scylla a annulé les plus anciens."
+
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:19
 msgid "Needs action"
 msgstr "Action requise"
@@ -297,6 +301,10 @@ msgstr "Le token GitLab de {account} expire le {date}."
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:60
 msgid "The invitation to {workspace} ended. Ask {actor} for a new one."
 msgstr "L'invitation à {workspace} a pris fin. Demandez-en une nouvelle à {actor}."
+
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:105
+msgid "The queue of the pipeline {pipeline} in {place} is full."
+msgstr "La file d'attente de la pipeline {pipeline} dans {place} est pleine."
 
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:87
 msgid "There were too many failed sign-ins."

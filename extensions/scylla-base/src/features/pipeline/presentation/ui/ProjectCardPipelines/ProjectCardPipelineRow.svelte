@@ -8,6 +8,7 @@
     formatUpcomingTime,
     getRelativeTime,
   } from '@shared/utils/date-utils.ts';
+  import { cancelReasonOf } from '@shared/presentation/presenters/job-run.presenter.ts';
   import { getStatusConfig } from '@shared/utils/status-config.ts';
   import type { CardPipelineRow } from '../../presenters/project-card.presenter.ts';
   import { projectCardMessages } from '../../messages/project-card.messages.ts';
@@ -26,9 +27,12 @@
 
   let { row, projectId, now, onRun, running, onOpen }: Props = $props();
 
-  const statusLabel = $derived(
-    t(row.status ? getStatusConfig(row.status).label : pipelineMessages.noRunYet),
-  );
+  /** Why the server cancelled the last job: the label and the time tell it. */
+  const reason = $derived(cancelReasonOf(row.cancelReason));
+  const statusLabel = $derived.by(() => {
+    const status = t(row.status ? getStatusConfig(row.status).label : pipelineMessages.noRunYet);
+    return reason ? `${status} · ${t(reason.text)}` : status;
+  });
 
   const time = $derived.by(() => {
     switch (row.time?.kind) {
@@ -41,7 +45,9 @@
       case 'next':
         return t(projectCardMessages.nextAt(formatUpcomingTime(row.time.at, now)));
       case 'last':
-        return getRelativeTime(row.time.at, now);
+        return reason
+          ? `${t(reason.tag)} · ${getRelativeTime(row.time.at, now)}`
+          : getRelativeTime(row.time.at, now);
       default:
         return '';
     }
