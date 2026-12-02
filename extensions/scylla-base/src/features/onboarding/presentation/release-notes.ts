@@ -169,6 +169,15 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
           },
         ],
       },
+      {
+        area: area.agents,
+        changes: [
+          {
+            kind: 'fixed',
+            text: msg`An agent behind a proxy no longer drops its connection every 30 minutes.`,
+          },
+        ],
+      },
     ],
   },
   {
