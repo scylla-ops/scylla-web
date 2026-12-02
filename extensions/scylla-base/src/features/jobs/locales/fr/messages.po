@@ -718,7 +718,7 @@ msgstr "Horodatages"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:50
 msgid "Too many jobs of this pipeline waited for an agent, and this job was the oldest one. The instance admin sets this limit. Scylla deletes this job 24 hours after its end."
-msgstr "Trop de jobs de ce pipeline attendaient un agent, et ce job était le plus ancien. L'administrateur de l'instance fixe cette limite. Scylla supprime ce job 24 heures après sa fin."
+msgstr "Trop de jobs de cette pipeline attendaient un agent, et ce job était le plus ancien. L'administrateur de l'instance fixe cette limite. Scylla supprime ce job 24 heures après sa fin."
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:31
 msgid "Trigger of Scylla"

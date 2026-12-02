@@ -304,7 +304,7 @@ msgstr "L'invitation à {workspace} a pris fin. Demandez-en une nouvelle à {act
 
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:105
 msgid "The queue of the pipeline {pipeline} in {place} is full."
-msgstr "La file d'attente du pipeline {pipeline} dans {place} est pleine."
+msgstr "La file d'attente de la pipeline {pipeline} dans {place} est pleine."
 
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:87
 msgid "There were too many failed sign-ins."

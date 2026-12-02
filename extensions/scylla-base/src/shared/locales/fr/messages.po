@@ -479,7 +479,7 @@ msgstr "Le mot de passe doit contenir de 8 à 128 caractères."
 
 #: extensions/scylla-base/src/shared/presentation/messages/job-run.messages.ts:8
 msgid "The queue of the pipeline was full"
-msgstr "La file d'attente du pipeline était pleine"
+msgstr "La file d'attente de la pipeline était pleine"
 
 #: extensions/scylla-base/src/shared/utils/error-reasons.ts:39
 msgid "The server has no key to encrypt secrets"
