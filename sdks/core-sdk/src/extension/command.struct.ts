@@ -19,6 +19,11 @@ interface CommandBase {
   here?: () => boolean;
   /** Reactive. What the row acts on, e.g. the name of the open project. */
   place?: () => MessageDescriptor | string | undefined;
+  /**
+   * Among the rows that match as well, the lower `order` comes first, e.g. the newest version of
+   * the release notes. Unset: 0.
+   */
+  order?: number;
 }
 
 /** Enter opens a page that has no sidebar link. */

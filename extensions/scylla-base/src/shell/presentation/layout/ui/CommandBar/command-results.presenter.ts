@@ -7,6 +7,7 @@ import {
   type FuzzyMatch,
   type FuzzyQuery,
   type FuzzyRange,
+  type FuzzyText,
 } from '@scylla/ui/utils';
 import { commandBarMessages as messages } from '@base/shell/presentation/layout/messages/command-bar.messages.ts';
 import type { CommandGroupId, CommandRow } from './command-rows.presenter.ts';
@@ -236,6 +237,8 @@ export interface ResultOrder {
 interface Scored {
   row: CommandRow;
   match: FuzzyMatch;
+  /** The most words of the text that the name holds as they are, one after the other. */
+  run?: number;
 }
 
 const noMatch: FuzzyMatch = { score: 0, typo: false, ranges: [] };
@@ -249,8 +252,28 @@ const recentRank = (order: ResultOrder, id: string): number => {
 };
 
 /**
+ * The most words of the text that the name holds as they are, one after the other: `0.7.0` finds
+ * "Release notes 0.7.0" before the newer versions, whose names also hold `0` and `7`.
+ */
+const wordRun = (words: readonly string[], name: FuzzyText): number => {
+  const own = name.words.map(word => word.text);
+  let best = 0;
+  words.forEach((_, from) => {
+    own.forEach((__, at) => {
+      let length = 0;
+      while (words[from + length] !== undefined && words[from + length] === own[at + length]) {
+        length++;
+      }
+      best = Math.max(best, length);
+    });
+  });
+  return best;
+};
+
+/**
  * The active choice is last, because Enter does nothing on it. Scores that are near count as
- * equal: then the open project, the recent picks and the shorter name decide.
+ * equal: then the open project, the recent picks, the most words of the text as they are, the
+ * order of the commands and the shorter name decide.
  */
 const compareScored =
   (order: ResultOrder) =>
@@ -261,6 +284,8 @@ const compareScored =
     Number(!!b.row.projectId && b.row.projectId === order.openProject) -
       Number(!!a.row.projectId && a.row.projectId === order.openProject) ||
     recentRank(order, a.row.id) - recentRank(order, b.row.id) ||
+    (b.run ?? 0) - (a.run ?? 0) ||
+    (a.row.order ?? 0) - (b.row.order ?? 0) ||
     a.row.name.length - b.row.name.length ||
     a.row.name.localeCompare(b.row.name);
 
@@ -351,7 +376,7 @@ export const searchCommandRows = (
     .filter(row => row.gate !== 'run' || runWord || row.here);
   const matched = kept.flatMap((row): Scored[] => {
     const match = fuzzyMatch(query, row.fields) ?? (row.found ? noMatch : null);
-    return match ? [{ row, match }] : [];
+    return match ? [{ row, match, run: wordRun(query.words, row.fields.name) }] : [];
   });
   // A pinned row follows the results of its group, e.g. the list of all the workspaces.
   const hit = new Set(matched.map(({ row }) => row.group));

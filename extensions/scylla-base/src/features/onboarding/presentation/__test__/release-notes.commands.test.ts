@@ -22,6 +22,10 @@ describe('releaseNotesCommands', () => {
     expect(new Set(commands.map(command => command.id)).size).toBe(commands.length);
   });
 
+  it('puts the newest version first in the command bar, as on the page', () => {
+    expect(releaseNotesCommands.map(command => command.order)).toEqual([0, 1, 2, 3, 4, 5]);
+  });
+
   it('names the title of each version, then "Latest" or its day', () => {
     const [latest, previous] = releaseNotesCommands;
 

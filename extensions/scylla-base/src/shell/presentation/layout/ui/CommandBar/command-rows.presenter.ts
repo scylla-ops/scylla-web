@@ -192,6 +192,7 @@ const commandDrafts = (input: RowsInput): Draft[] =>
       icon: command.icon,
       effect: { kind: 'go', href: '' },
       here: command.here?.(),
+      order: command.order,
       say: messages.sayPage,
       keywords: [
         command.keywords && t(command.keywords),

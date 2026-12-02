@@ -16,13 +16,19 @@ const versionPlace = (note: ReleaseNote) => (): string =>
     note === LATEST_RELEASE ? t(releaseNotesMessages.latest) : releaseDate(note.date, 'short')
   }`;
 
-/** One row per version in the command bar: it opens the release notes at that version. */
-export const releaseNotesCommands: readonly CommandDefinition[] = RELEASE_NOTES.map(note => ({
-  id: `onboarding.release-notes.${note.version}`,
-  kind: 'go',
-  title: releaseNotesMessages.versionCommand(note.version),
-  keywords: releaseNotesMessages.keywords,
-  icon: NewspaperIcon,
-  place: versionPlace(note),
-  path: versionPath(note.version),
-}));
+/**
+ * One row per version in the command bar: it opens the release notes at that version. The newest
+ * version comes first, as on the page (`order`).
+ */
+export const releaseNotesCommands: readonly CommandDefinition[] = RELEASE_NOTES.map(
+  (note, index) => ({
+    id: `onboarding.release-notes.${note.version}`,
+    kind: 'go',
+    title: releaseNotesMessages.versionCommand(note.version),
+    keywords: releaseNotesMessages.keywords,
+    icon: NewspaperIcon,
+    place: versionPlace(note),
+    order: index,
+    path: versionPath(note.version),
+  }),
+);

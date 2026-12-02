@@ -23,8 +23,9 @@ const hasLink = (highlight: ReleaseHighlight): boolean =>
 
 /**
  * The state of the release notes page. The search (`?q=`) and the kind of change (`?type=`) are
- * in the URL: a copied link or a reload opens the same view. `version` is the version of a link
- * (`/help/changelog/0.7.3`): the index marks it until the page scrolls.
+ * in the URL: a copied link or a reload opens the same view. The page reads them when it opens,
+ * then keeps them: a link from outside the page has neither (`arrive`). `version` is the version
+ * of a link (`/help/changelog/0.7.3`): the index marks it until the page scrolls.
  */
 export const createReleaseNotesPage = (version: string | undefined) => {
   const params = createSearchParams(['q', 'type'] as const);
@@ -34,7 +35,7 @@ export const createReleaseNotesPage = (version: string | undefined) => {
   let timer: ReturnType<typeof setTimeout> | undefined;
   $effect(() => () => clearTimeout(timer));
 
-  const kind = $derived(kindFilterOf(params.values.type));
+  let kind = $state(kindFilterOf(params.values.type));
   const view = $derived(releaseNotesView(RELEASE_NOTES, { kind, query: text, hasLink }));
   const shown = $derived(view.versions.filter(item => item.results > 0));
   const searching = $derived(view.words.length > 0);
@@ -93,7 +94,21 @@ export const createReleaseNotesPage = (version: string | undefined) => {
       params.write({ q: '' });
     },
     filter(next: KindFilter) {
+      kind = next;
       params.write({ type: next === 'all' ? '' : next });
+    },
+    /**
+     * A link from outside the page: the command bar, the What's new dialog, Back and Forward. Its
+     * address has no search and no kind: the page keeps them, and writes them back. When they hide
+     * the version of the link, they go, so that the version shows.
+     */
+    arrive(next: string | undefined) {
+      if (view.versions.some(item => item.note.version === next && item.results === 0)) {
+        text = '';
+        kind = 'all';
+      }
+      clearTimeout(timer);
+      params.write({ q: text, type: kind === 'all' ? '' : kind });
     },
     /** The section that the scroll reached, or `''` at the top of the page. */
     follow(anchor: string) {

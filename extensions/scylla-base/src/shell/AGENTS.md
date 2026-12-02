@@ -202,6 +202,10 @@ Rules:
   own ones (`rank`), with the role "Instance admin", then the row "All workspaces…".
 - A `pinned` row shows with the results of its group, also when the text does not match it. It does
   not show alone.
+- In a group, the rows that match as well keep the `order` of their commands (the versions of the
+  release notes, the newest first). Before it come the open project, the recent picks and the
+  row whose name holds the most words of the text as they are, one after the other (`0.7.0` finds
+  0.7.0 first, though the newer versions also hold `0` and `7`). The shorter name comes after it.
 - **The server search** (`command-search.state.svelte.ts`) finds the jobs (by the number `#<short id>`,
   the branch, the pipeline or the project), the triggers, the secrets of each project (names only),
   the users of the instance and the packages of the marketplace. It uses the list RPCs of the

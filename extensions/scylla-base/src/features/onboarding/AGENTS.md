@@ -110,7 +110,9 @@ presentation/
   ui/ReleaseNotes/                   the release notes page and its test:
     release-notes-page.state.svelte.ts   ViewModel: `?q=` and `?type=` in the URL, the version
                                          that the reader is in
-    reveal-version.attachments.ts    a link to a version: the scroll, and the highlight of its header
+    version-link.effect.svelte.ts    the version of the address: each link from outside the page
+    reveal-version.attachments.svelte.ts  a link to a version: the scroll, and the highlight of its
+                                         header
     VersionIndex.svelte              the versions on the left (followSections of @scylla/ui)
     PhoneFilters.svelte              below 56rem: the versions and the kinds as two Selects
     VersionSection.svelte, VersionHeader.svelte, ChangeRow.svelte, ReleaseSearchField.svelte
@@ -136,6 +138,13 @@ presentation/
   version, writes it in the URL (`replace`, the query stays) and in the breadcrumb, and the index
   stays on it until the scroll ends (`hold`). `:version` is an `inPageParams` param: the page
   stays mounted. A click with Ctrl, Cmd, Shift or Alt is left to the browser.
+- **A link from outside the page acts as a link that opens it.** The command bar, the dialog, Back
+  and Forward change `:version` while the page shows: `followVersionLink` sees it, and the page
+  scrolls to the version with the highlight and the `hold` of a jump (to the top with no version).
+  The address that a jump writes is not a link: the page does not scroll twice. The search and the
+  kind stay, and go back in the URL; they go only when they hide the version of the link. A link
+  to the version that the address names already does not scroll: the router sees no change.
+- **The command bar lists the versions from the newest**, as the page (`order` of a command).
 
 ## How a step moves on
 

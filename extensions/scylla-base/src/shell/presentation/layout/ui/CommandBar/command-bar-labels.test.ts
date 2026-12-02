@@ -363,6 +363,16 @@ describe('the command bar on the real labels', () => {
     expect(shown(rowsIn('fr'), 'dark').slice(0, 3)).toContain(COMMAND.dark);
   });
 
+  it('lists the versions of the release notes from the newest, and finds each by its number', () => {
+    const version = (id: string) => `command:onboarding.release-notes.${id}`;
+    const rows = rowsIn('en');
+
+    expect(shown(rows, '0.7').slice(0, 4)).toEqual(
+      ['0.7.5', '0.7.4', '0.7.3', '0.7.2'].map(version),
+    );
+    expect(shown(rows, '0.7.0')[0]).toBe(version('0.7.0'));
+  });
+
   it('goes to the page of the theme and to the theme with two different rows', () => {
     const rows = rowsIn('en');
     const [light, appearance] = [COMMAND.light, PAGE.appearance].map(id =>
