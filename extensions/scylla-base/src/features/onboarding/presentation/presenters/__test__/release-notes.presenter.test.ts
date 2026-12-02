@@ -38,7 +38,7 @@ describe('the release notes of 0.7', () => {
   });
 
   it('count the lines of each kind for the filter', () => {
-    expect(view('all').counts).toEqual({ all: 54, added: 29, changed: 12, fixed: 13 });
+    expect(view('all').counts).toEqual({ all: 55, added: 29, changed: 12, fixed: 14 });
   });
 });
 
@@ -55,9 +55,9 @@ describe('releaseNotesView', () => {
 
     expect(versions.flatMap(item => item.highlights)).toEqual([]);
     const lines = versions.flatMap(item => item.groups.flatMap(group => group.changes));
-    expect(lines).toHaveLength(13);
+    expect(lines).toHaveLength(14);
     expect(lines.every(change => change.kind === 'fixed')).toBe(true);
-    expect(counts.all).toBe(54);
+    expect(counts.all).toBe(55);
   });
 
   it('keeps the cards and the lines that hold each word of the search', () => {

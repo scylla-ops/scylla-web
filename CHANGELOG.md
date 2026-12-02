@@ -24,6 +24,7 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 ### Fixed
 
 - Fixed a French text of the onboarding that had a normal space before a colon.
+- Add the agent proxy fix to the 0.7.6 release notes.
 
 ## [0.7.5] - 2026-12-02
 
