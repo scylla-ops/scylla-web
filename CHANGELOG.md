@@ -11,6 +11,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+## [0.7.6] - 2026-12-02
+
 ### Added
 
 - A "Release notes" page in Help shows the changes of each 0.7 version: the highlights, then each
@@ -19,12 +21,6 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the highlights of the latest version, with a link to this page.
 - A command of `@scylla/core-sdk` can set `order`: in the command palette, among the rows that match
   as well, the lower order comes first.
-- The release notes now list version 0.7.6.
-
-### Fixed
-
-- Fixed a French text of the onboarding that had a normal space before a colon.
-- Add the agent proxy fix to the 0.7.6 release notes.
 
 ## [0.7.5] - 2026-12-02
 
@@ -798,7 +794,8 @@ Changed.
 - The tab title shows the version of the app. It said 0.4: the title now comes from the
   version of `apps/web/package.json`.
 
-[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.7.5...HEAD
+[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.7.6...HEAD
+[0.7.6]: https://github.com/scylla-ops/scylla-web/compare/v0.7.5...v0.7.6
 [0.7.5]: https://github.com/scylla-ops/scylla-web/compare/v0.7.4...v0.7.5
 [0.7.4]: https://github.com/scylla-ops/scylla-web/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/scylla-ops/scylla-web/compare/v0.7.2...v0.7.3
