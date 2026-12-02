@@ -11,10 +11,24 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Added
+
+- The instance settings page has a "Waiting jobs per pipeline" field. It sets how many jobs a pipeline
+  can keep waiting for an agent (30 by default, 0 for no cap).
+- A job that the server dropped because the queue of its pipeline was full shows as cancelled with
+  the reason "queue full" in the jobs table, the job page, the run tooltips, the dashboard widgets,
+  the project card, the pipeline panel and the command palette. The notifications and the activity
+  show the new `pipeline.queue_full` event.
+- The What's new dialog has a 0.7.5 tab, "Minor fixes and improvements", with no new badge.
+
 ### Changed
 
 - A skipped fire of a cron trigger shows as skipped, with its reason in your language, in the
   triggers list, the pipeline panel and the Schedules widget.
+
+### Fixed
+
+- On a narrow screen, the What's new dialog scrolls its tab strip to the tab that plays.
 
 ## [0.7.4] - 2026-11-30
 

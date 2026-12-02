@@ -6,6 +6,7 @@ import Feather from '@lucide/svelte/icons/feather';
 import FolderKanban from '@lucide/svelte/icons/folder-kanban';
 import GitBranch from '@lucide/svelte/icons/git-branch';
 import GitMerge from '@lucide/svelte/icons/git-merge';
+import Hourglass from '@lucide/svelte/icons/hourglass';
 import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 import LibraryBig from '@lucide/svelte/icons/library-big';
 import Link from '@lucide/svelte/icons/link';
@@ -28,7 +29,7 @@ export const HIGHLIGHT_VERSIONS = ['0.7.0', '0.7.2', '0.7.3'] as const;
 export type HighlightVersion = (typeof HIGHLIGHT_VERSIONS)[number];
 
 /** The versions that have a tab in the dialog. */
-export type TabVersion = '0.7.0' | '0.7.1' | '0.7.2' | '0.7.3' | '0.7.4';
+export type TabVersion = '0.7.0' | '0.7.1' | '0.7.2' | '0.7.3' | '0.7.4' | '0.7.5';
 
 /** What a click on a highlight does: opens a page of the workspace, or runs an action. */
 export type HighlightTarget =
@@ -71,11 +72,20 @@ export interface Release {
 export const WHATS_NEW = {
   line: '0.7',
   version: '0.7.3',
-  tabs: ['0.7.4', '0.7.3', '0.7.2', '0.7.1', '0.7.0'],
+  tabs: ['0.7.5', '0.7.4', '0.7.3', '0.7.2', '0.7.1', '0.7.0'],
   highlights: [
     {
       // A minor release: no flag of its own. It keeps the flag of 0.7.3, so the dialog does not
       // open again and no sidebar badge shows.
+      id: 'minor-fixes-075',
+      since: '0.7.3',
+      version: '0.7.5',
+      title: msg`Minor fixes and improvements`,
+      description: msg`The waiting queues of your pipelines now stay under control.`,
+      icon: Hourglass,
+    },
+    {
+      // Same as 0.7.5: it keeps the flag of 0.7.3.
       id: 'minor-fixes-074',
       since: '0.7.3',
       version: '0.7.4',
