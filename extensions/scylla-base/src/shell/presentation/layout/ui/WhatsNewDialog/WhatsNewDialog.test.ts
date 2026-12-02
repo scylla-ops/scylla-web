@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { render } from '@test/render.ts';
 import { setNavLinks, type AppNavLink } from '@scylla/core-sdk';
 import type * as PlatformContext from '@platform/context';
-import { ANNOUNCED_VERSION, LATEST_RELEASE } from '@base/features/onboarding';
+import { ANNOUNCED_VERSION, LATEST_RELEASE, RELEASE_NOTES } from '@base/features/onboarding';
 import { reopenRelease } from '@base/shell/presentation/layout/whats-new.state.svelte.ts';
 import WhatsNewDialog from './WhatsNewDialog.svelte';
 
@@ -31,6 +31,16 @@ beforeEach(() => {
   navigate.navigateTo.mockClear();
 });
 afterEach(() => setNavLinks(() => []));
+
+/** The dialog shows the latest version only: this puts the highlights of an older one in its place. */
+const showHighlightsOf = (version: string) => {
+  const latest = LATEST_RELEASE as { highlights: unknown };
+  const original = latest.highlights;
+  latest.highlights = RELEASE_NOTES.find(note => note.version === version)!.highlights;
+  return () => {
+    latest.highlights = original;
+  };
+};
 
 describe('WhatsNewDialog', () => {
   it('announces the latest version once, until the user dismisses it', async () => {
@@ -77,9 +87,8 @@ describe('WhatsNewDialog', () => {
         .getAllByRole('heading', { level: 3 })
         .map(heading => heading.textContent?.trim()),
     ).toEqual([
-      'Waiting queues under control',
-      'A cron that no longer piles up',
-      'The administration at full width',
+      'The release notes page',
+      "A shorter What's new",
     ]);
     expect(within(dialog).queryByRole('tab')).not.toBeInTheDocument();
     expect(within(dialog).queryByText('A new look')).not.toBeInTheDocument();
@@ -100,14 +109,15 @@ describe('WhatsNewDialog', () => {
   it('opens the page of a highlight, closes the dialog and marks the highlight seen', async () => {
     render(WhatsNewDialog);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Open the inbox' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Open the release notes' }));
 
-    expect(navigate.goToWorkspaceRoute).toHaveBeenCalledWith('notifications');
+    expect(navigate.goToWorkspaceRoute).toHaveBeenCalledWith('help/changelog');
     await waitFor(() => expect(screen.queryByText(title)).not.toBeInTheDocument());
-    expect(localStorage.getItem('whats-new-seen:0.7.3:pending-job-limit')).toBe('1');
+    expect(localStorage.getItem('whats-new-seen:0.7.3:release-notes-page')).toBe('1');
   });
 
   it('gives the administration link only to a person who may open the administration', async () => {
+    const restore = showHighlightsOf('0.7.5');
     const { unmount } = render(WhatsNewDialog);
     expect(await screen.findByText('The administration at full width')).toBeInTheDocument();
     expect(
@@ -120,13 +130,16 @@ describe('WhatsNewDialog', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Open the administration' }));
 
     expect(navigate.navigateTo).toHaveBeenCalledWith('/admin/settings');
+    restore();
   });
 
   it('gives no link to a highlight with no target', async () => {
+    const restore = showHighlightsOf('0.7.5');
     render(WhatsNewDialog);
 
     const card = (await screen.findByText('A cron that no longer piles up')).closest('li');
     expect(card).not.toBeNull();
     expect(within(card as HTMLElement).queryByRole('button')).not.toBeInTheDocument();
+    restore();
   });
 });

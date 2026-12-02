@@ -12,6 +12,7 @@ describe('releaseNotesCommands', () => {
     const commands = releaseNotesCommands as readonly GoCommand[];
 
     expect(commands.map(command => command.path())).toEqual([
+      '/acme/help/changelog/0.7.6',
       '/acme/help/changelog/0.7.5',
       '/acme/help/changelog/0.7.4',
       '/acme/help/changelog/0.7.3',
@@ -23,14 +24,14 @@ describe('releaseNotesCommands', () => {
   });
 
   it('puts the newest version first in the command bar, as on the page', () => {
-    expect(releaseNotesCommands.map(command => command.order)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(releaseNotesCommands.map(command => command.order)).toEqual([0, 1, 2, 3, 4, 5, 6]);
   });
 
   it('names the title of each version, then "Latest" or its day', () => {
     const [latest, previous] = releaseNotesCommands;
 
     expect(latest?.place?.()).toBe('Minor fixes and improvements · Latest');
-    expect(previous?.place?.()).toBe('Minor fixes and improvements · Nov 30');
+    expect(previous?.place?.()).toBe('Minor fixes and improvements · Dec 2');
   });
 
   it('hides the rows out of a workspace', () => {
