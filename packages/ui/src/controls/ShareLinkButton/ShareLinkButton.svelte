@@ -1,6 +1,7 @@
 <script lang="ts">
   import CheckIcon from '@lucide/svelte/icons/check';
   import LinkIcon from '@lucide/svelte/icons/link';
+  import { swapIn, swapOut } from '../../motion/swap.ts';
   import { Button, Tooltip, TooltipContent, TooltipTrigger } from '../../primitives/index.ts';
   import { cn } from '../../utils/index.ts';
   import { t } from '../../i18n/lingui.adapter.svelte.ts';
@@ -12,14 +13,26 @@
     url?: () => string | null;
     /** The second line of the toast, e.g. who can open the link. */
     hint?: string;
+    /** `ghost` in a list of items, where an outline on each item is too heavy. */
+    variant?: 'outline' | 'ghost';
+    /** The names of the button when it is one of several on a page ("Copy the link of 0.7.5"). */
+    labels?: { copy: string; share: string };
     class?: string;
   }
 
-  let { url = () => window.location.href, hint, class: className }: Props = $props();
+  let {
+    url = () => window.location.href,
+    hint,
+    variant = 'outline',
+    labels,
+    class: className,
+  }: Props = $props();
 
-  const label = $derived(
-    t(sharesWithSystem() ? shareLinkButtonMessages.shareLink : shareLinkButtonMessages.copyLink),
-  );
+  const label = $derived.by(() => {
+    const shares = sharesWithSystem();
+    if (labels) return shares ? labels.share : labels.copy;
+    return t(shares ? shareLinkButtonMessages.shareLink : shareLinkButtonMessages.copyLink);
+  });
 
   let done = $state(false);
   let resetTimer: ReturnType<typeof setTimeout> | undefined;
@@ -40,17 +53,24 @@
       {#snippet child({ props })}
         <Button
           {...props}
-          variant="outline"
+          {variant}
           size="icon"
           class={cn('size-8 shrink-0 rounded-lg', className)}
           aria-label={label}
           data-done={done || undefined}
         >
-          {#if done}
-            <CheckIcon class="size-4 text-status-passed" aria-hidden="true" />
-          {:else}
-            <LinkIcon class="size-4" aria-hidden="true" />
-          {/if}
+          <!-- The check takes the place of the link in one grid cell: the button keeps its size. -->
+          <span class="grid place-items-center" aria-hidden="true">
+            {#key done}
+              <span class="col-start-1 row-start-1 flex" in:swapIn out:swapOut>
+                {#if done}
+                  <CheckIcon class="size-4 text-status-passed" />
+                {:else}
+                  <LinkIcon class="size-4" />
+                {/if}
+              </span>
+            {/key}
+          </span>
         </Button>
       {/snippet}
     </TooltipTrigger>

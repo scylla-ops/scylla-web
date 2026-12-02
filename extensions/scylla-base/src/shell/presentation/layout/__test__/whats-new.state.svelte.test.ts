@@ -1,15 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { flushSync } from 'svelte';
 import { userState } from '@platform/user-state';
-import { WHATS_NEW } from '@base/shell/whats-new.ts';
+import { ANNOUNCED_VERSION, LATEST_RELEASE, RELEASE_NOTES } from '@base/features/onboarding';
 import {
   dismissRelease,
   highlightIdForNav,
-  isNewInRelease,
   isUnseen,
   markNavSeen,
   markSeen,
-  tabHasNew,
+  reopenRelease,
   unseenRelease,
 } from '../whats-new.state.svelte.ts';
 import type * as UserStateModule from '@platform/user-state';
@@ -50,7 +49,7 @@ describe('isUnseen', () => {
   });
 
   it('reads the seen flag of the current release version', () => {
-    localStorage.setItem(`whats-new-seen:${WHATS_NEW.version}:dashboard`, '1');
+    localStorage.setItem(`whats-new-seen:${ANNOUNCED_VERSION}:dashboard`, '1');
     expect(isUnseen('dashboard')).toBe(false);
   });
 
@@ -97,12 +96,29 @@ describe('markNavSeen', () => {
 });
 
 describe('the release announcement', () => {
-  it('is the current release while the user did not dismiss it', () => {
-    expect(unseenRelease()).toBe(WHATS_NEW);
+  it('is the latest version while the user did not dismiss it', () => {
+    expect(unseenRelease()).toBe(LATEST_RELEASE);
+    expect(LATEST_RELEASE).toBe(RELEASE_NOTES[0]);
   });
 
   it('is null after the user dismisses it', () => {
     dismissRelease();
+    expect(unseenRelease()).toBeNull();
+  });
+
+  it('shows the latest version again from the menu, then closes', () => {
+    dismissRelease();
+    reopenRelease();
+    expect(unseenRelease()).toBe(LATEST_RELEASE);
+
+    dismissRelease();
+    expect(unseenRelease()).toBeNull();
+  });
+
+  it('does not open again by itself for a user who dismissed the 0.7.3 dialog', () => {
+    localStorage.setItem('whats-new-seen:0.7.3:release', '1');
+
+    expect(ANNOUNCED_VERSION).toBe('0.7.3');
     expect(unseenRelease()).toBeNull();
   });
 });
@@ -123,7 +139,7 @@ describe('the flags of 0.7.0', () => {
 
   it('do not hide the dialog: its flag has the version of the release', () => {
     localStorage.setItem('whats-new-seen:0.7.0:release', '1');
-    expect(unseenRelease()).toBe(WHATS_NEW);
+    expect(unseenRelease()).toBe(LATEST_RELEASE);
   });
 
   it('are kept from a server entry of 0.7.0', async () => {
@@ -149,17 +165,18 @@ describe('the flags of 0.7.0', () => {
 });
 
 describe('the flags on the server', () => {
-  const known = WHATS_NEW.highlights[0]?.id ?? '';
-  const other = WHATS_NEW.highlights[1]?.id ?? '';
+  const highlights = RELEASE_NOTES.flatMap(note => note.highlights);
+  const known = highlights[0]?.id ?? '';
+  const other = highlights[1]?.id ?? '';
 
   it('merges the flags of the two sides, and tells the readers', async () => {
-    localStorage.setItem(`whats-new-seen:${WHATS_NEW.version}:${other}`, '1');
+    localStorage.setItem(`whats-new-seen:${ANNOUNCED_VERSION}:${other}`, '1');
     server.getUserState.mockReturnValue({
       response: Promise.resolve({
         entries: [
           {
             key: 'whats-new-seen',
-            valueJson: JSON.stringify({ version: WHATS_NEW.version, seen: ['release', known] }),
+            valueJson: JSON.stringify({ version: ANNOUNCED_VERSION, seen: ['release', known] }),
             version: 1n,
           },
         ],
@@ -174,7 +191,7 @@ describe('the flags on the server', () => {
     expect(isUnseen(known)).toBe(false);
     expect(server.putUserStateEntry).toHaveBeenCalledWith({
       key: 'whats-new-seen',
-      valueJson: JSON.stringify({ version: WHATS_NEW.version, seen: ['release', known, other] }),
+      valueJson: JSON.stringify({ version: ANNOUNCED_VERSION, seen: ['release', known, other] }),
       expectedVersion: 1n,
     });
   });
@@ -188,51 +205,18 @@ describe('the flags on the server', () => {
   });
 });
 
-describe('the new highlights of the dialog', () => {
-  const find = (id: string) => WHATS_NEW.highlights.find(highlight => highlight.id === id)!;
+describe('the highlights of the minor versions', () => {
+  it('put no new badge in the sidebar: they have no link of the sidebar', () => {
+    const minor = RELEASE_NOTES.filter(note => ['0.7.4', '0.7.5'].includes(note.version));
 
-  it('are all new for a user who saw nothing', () => {
-    expect(WHATS_NEW.tabs.every(tabHasNew)).toBe(true);
+    expect(minor.flatMap(note => note.highlights).filter(highlight => highlight.navUrl)).toEqual(
+      [],
+    );
   });
 
-  it('are only the 0.7.3, 0.7.4 and 0.7.5 ones for a user who dismissed the 0.7.2 dialog', () => {
-    localStorage.setItem('whats-new-seen:0.7.2:release', '1');
+  it('keep the flag of the announced version, so that a person who saw 0.7.3 is not asked again', () => {
+    const minor = RELEASE_NOTES.filter(note => ['0.7.4', '0.7.5'].includes(note.version));
 
-    expect(isNewInRelease(find('projects-page'))).toBe(true);
-    expect(isNewInRelease(find('custom-icons'))).toBe(true);
-    expect(isNewInRelease(find('command-bar-more'))).toBe(true);
-    expect(isNewInRelease(find('smooth-ui'))).toBe(true);
-    expect(isNewInRelease(find('command-bar-search'))).toBe(false);
-    expect(isNewInRelease(find('log-viewer'))).toBe(false);
-    expect(isNewInRelease(find('new-look'))).toBe(false);
-    expect(WHATS_NEW.tabs.filter(tabHasNew)).toEqual(['0.7.5', '0.7.4', '0.7.3']);
-  });
-
-  it('keep the 0.7.4 and 0.7.5 minor fixes seen for a user who dismissed the 0.7.3 dialog', () => {
-    localStorage.setItem('whats-new-seen:0.7.3:release', '1');
-
-    expect(isNewInRelease(find('minor-fixes-074'))).toBe(false);
-    expect(isNewInRelease(find('minor-fixes-075'))).toBe(false);
-    expect(tabHasNew('0.7.4')).toBe(false);
-    expect(tabHasNew('0.7.5')).toBe(false);
-    expect(WHATS_NEW.version).toBe('0.7.3');
-    expect(unseenRelease()).toBeNull();
-  });
-
-  it('are all seen once the 0.7.3 dialog is dismissed', () => {
-    dismissRelease();
-
-    expect(WHATS_NEW.tabs.filter(tabHasNew)).toEqual([]);
-  });
-
-  it('drop the new flag of a highlight whose link the user opened', () => {
-    markNavSeen('projects');
-
-    expect(isNewInRelease(find('projects-page'))).toBe(false);
-    expect(tabHasNew('0.7.3')).toBe(true);
-  });
-
-  it('do not include the deleted sign-up mail highlight', () => {
-    expect(WHATS_NEW.highlights.some(highlight => highlight.id === 'verify-email')).toBe(false);
+    expect(minor.flatMap(note => note.highlights).every(item => item.since === '0.7.3')).toBe(true);
   });
 });

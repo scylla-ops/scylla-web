@@ -55,6 +55,6 @@ presentation/presenters/markdown.presenter.ts     Markdown → blocks, table of 
 presentation/presenters/legal-page.presenter.ts   what the page of a kind shows
 presentation/mappers/document-draft.mapper.ts     a document ↔ its form
 presentation/ui/MarkdownView/
-presentation/ui/LegalDocument/                    the public page, contents.attachments.ts
+presentation/ui/LegalDocument/                    the public page (its table of contents: followSections of @scylla/ui)
 presentation/ui/LegalSettings/                    the admin page and its cards
 ```

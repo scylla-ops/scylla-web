@@ -37,10 +37,24 @@ The tour progress lives in `localStorage`, per user, and `platform/user-state` k
 server, so a new device does not show the welcome again. It is behind `OnboardingRepository`, so
 the presentation does not know where the status comes from.
 
+## Why the release notes are a page
+
+The "What's new" dialog once held every version of the line in tabs that played by themselves.
+It grew with each version, and a person could not search it, filter it or send a link to one
+version. The release notes are now a page of the help section, `Help › Release notes`: every
+version from the newest, the highlights as cards with a link that tries the feature, the details
+by area with a badge (New, Improved, Fixed), a filter by kind, a search that underlines its words
+as the command bar does, an index that follows the scroll, and a link to each version. The dialog
+stays, short: the highlights of the latest version and a link to the page. The design is the page
+"Notes de version · page 0.7" of the Scylla Figma file.
+
+The notes are data in the build, not a service: they change with the code of a version, in the
+same review, and a page with no backend call opens at once and needs no permission.
+
 ## Related modules
 
 - [shell](../../shell/README.md) — mounts the tour after the release announcement. Its user menu
-  opens the help page.
+  opens the help page, and the dialog of the latest version, which reads the notes from here.
 - [apps](../apps/README.md), [project](../project/README.md), [pipeline](../pipeline/README.md),
   [jobs](../jobs/README.md), [triggers](../triggers/README.md), [secret](../secret/README.md),
   roles, [membership](../membership/README.md) — the pages the tours point

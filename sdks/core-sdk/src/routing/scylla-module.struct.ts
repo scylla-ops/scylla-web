@@ -72,7 +72,8 @@ export interface ModuleRoute {
   /**
    * The params whose change stays inside the page, e.g. the section of a page of tabs: a new
    * value keeps the page mounted, with no transition. The page reads them with `routeParams()`.
-   * Any other change of the URL mounts the page again.
+   * A child route that adds the param to a parent with the same `page` keeps it mounted too
+   * (`changelog` and `changelog/:version`). Any other change of the URL mounts the page again.
    */
   inPageParams?: readonly string[];
   /** The share button of the top bar, on this page only: a child route declares its own. */

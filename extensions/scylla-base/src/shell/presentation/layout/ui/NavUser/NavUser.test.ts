@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type * as Login from '@base/features/login';
+import { LATEST_RELEASE } from '@base/features/onboarding';
 import { screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { msg } from '@lingui/core/macro';
@@ -209,7 +210,7 @@ describe('NavUser', () => {
       'RL Ravenne Lee ravenne@example.com',
       'Account',
       'Help & tours',
-      "What's new",
+      `What's new ${LATEST_RELEASE.version}`,
       'Sign out',
       'English',
       'Français',

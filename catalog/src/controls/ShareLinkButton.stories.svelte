@@ -23,3 +23,16 @@
     <Specimen label="focus" state="focus"><ShareLinkButton hint={HINT} /></Specimen>
   </div>
 </Story>
+
+<!-- In a list of items (the versions of the release notes), each item names its own link. -->
+<Story name="Ghost" asChild>
+  <div class="flex flex-wrap items-end gap-8">
+    <Specimen label="default">
+      <ShareLinkButton
+        variant="ghost"
+        labels={{ copy: 'Copy the link of 0.7.5', share: 'Share the link of 0.7.5' }}
+      />
+    </Specimen>
+    <Specimen label="hover" state="hover"><ShareLinkButton variant="ghost" /></Specimen>
+  </div>
+</Story>

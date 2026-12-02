@@ -50,7 +50,9 @@ src/
   layout/                  FeatureHeader, ContextItem, DangerZone, PageTransition,
                            ScyllaLoadingScreen, ScreenStack (a second screen that slides over
                            the main one), PreviewBlock (a large centered preview with its
-                           actions), keepFitted (an attachment: fits a view again at each resize)
+                           actions), keepFitted (an attachment: fits a view again at each resize),
+                           followSections (an attachment: the section of an article that the
+                           reader is in, for a table of contents)
   widget/                  Widget, WidgetGrid, WidgetState: the frame of a dashboard widget
   motion/                  page transitions, reduced motion, a spring easing, enter and exit
                            (fade and rise), fold and unfold (height and fade), a box that moves
@@ -115,7 +117,8 @@ they use the language of the browser or no language.
 | A row of statuses in time (the last runs) | `StatusTrail`: one dot per item, oldest first, linked by lines; the last dot is a little bigger. Each dot has `data-item-id`; with `onSelect` it is a button |
 | A password field | `PasswordInput`: an `Input` with a show / hide button (`aria-pressed`), hidden again after a submit. `ScyllaForm` uses it for `inputType: 'password'`. Never `<Input type="password">` |
 | An action the user may not use | `GatedButton` with `allowed={can(…)}` |
-| Give the link of a page to another person | `ShareLinkButton` (`url`, `hint`). The top bar of the core renders it for a route with `share`: a page does not render it |
+| Give the link of a page to another person | `ShareLinkButton` (`url`, `hint`). The top bar of the core renders it for a route with `share`: a page does not render it. The link of one item of a page (a version of the release notes): `variant="ghost"` and `labels` |
+| A table of contents that marks the section the reader is in | `{@attach followSections(onActive)}` on the article: it follows its `[data-section]` elements (also the ones that come later) in the nearest scroll container, and gives `''` at the top |
 | The icon of an entity (a project, an agent): a glyph in a color, or an image | `EntityIcon` (`icon`, `color`, `image`, `size` 16, 20, 24, 32, 36, 48 or 72). A free color `#RRGGBB` goes through `iconColors` (`utils/color.ts`): under 3:1 with the card of the theme, the tile is solid with a white or near-black glyph. The glyphs of a picker are `ENTITY_GLYPHS` |
 | An item of a dense grid: a smaller card | `CompactCard` (`title`, `icon`, `badge`, `subtitle`, `actions`, `footer`, `selected`, `interactive`): the icon, the title and the actions on one line, centered, then the footer. The cards of a row have the same height |
 | An item of a list, one row each | `ListRow` (`title`, `icon`, `badge`, `subtitle`, `meta`, `actions`, `stacked`, `selected`, `interactive`): 48 px, each part centered on one line. `stacked` (a phone) puts the subtitle and `meta` on a second line, and the icon and the actions stay centered on the row |
@@ -501,12 +504,15 @@ slash. Its accessible name is `label`; `data-state` gives the state to a test.
 
 The button of the top bar that gives the link of the page: outline, 32 px, a `Link` icon, a
 tooltip below it. `url` gives the link (default: the address of the page at the click); `null`
-hides the button. `hint` is the second line of the toast, e.g. who can open the link.
+hides the button. `hint` is the second line of the toast, e.g. who can open the link. In a list
+of items that each have a link (the versions of the release notes), use `variant="ghost"` and
+give `labels` (`copy`, `share`) that name the item: the buttons then do not have the same name.
 
 - **A computer copies, a phone shares.** With a coarse pointer and `navigator.share`, the label is
   "Share link" and a click opens the share sheet of the system. Else the label is "Copy link" and
   a click writes the clipboard. A computer can have `navigator.share`: it still copies.
-- A copy or a share shows the check (`text-status-passed`) for 2 s and a toast ("Link copied",
+- A copy or a share swaps the link icon for the check (`text-status-passed`, `swapIn` and
+  `swapOut`) for 2 s and a toast ("Link copied",
   "Link shared") with `hint`. A refused copy shows the error of `copyToClipboard` and tells to
   copy the address from the address bar. A cancelled share sheet (`AbortError`) tells nothing;
   a share that fails for another reason copies.

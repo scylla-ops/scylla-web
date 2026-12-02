@@ -53,22 +53,6 @@ msgstr "↑ ↓ move · Enter open · Tab filter · Esc close"
 msgid "> actions · / pages · # projects, pipelines and jobs · @ members"
 msgstr "> actions · / pages · # projects, pipelines and jobs · @ members"
 
-#: extensions/scylla-base/src/shell/whats-new.ts:189
-msgid "A button in the top bar now copies the page link in one click."
-msgstr "A button in the top bar now copies the page link in one click."
-
-#: extensions/scylla-base/src/shell/whats-new.ts:170
-msgid "A clearer command bar"
-msgstr "A clearer command bar"
-
-#: extensions/scylla-base/src/shell/whats-new.ts:228
-msgid "A command bar"
-msgstr "A command bar"
-
-#: extensions/scylla-base/src/shell/whats-new.ts:111
-msgid "A glyph in any color or your own image for your projects, workspaces, agents and apps. And for you: a profile photo, imported from GitHub in one click, or an avatar you design yourself, Scylla head included."
-msgstr "A glyph in any color or your own image for your projects, workspaces, agents and apps. And for you: a profile photo, imported from GitHub in one click, or an avatar you design yourself, Scylla head included."
-
 #: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:20
 msgid "A job is pending"
 msgstr "A job is pending"
@@ -77,33 +61,9 @@ msgstr "A job is pending"
 msgid "A job runs"
 msgstr "A job runs"
 
-#: extensions/scylla-base/src/shell/whats-new.ts:204
-msgid "A library of fragments"
-msgstr "A library of fragments"
-
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:99
 msgid "A new job starts now."
 msgstr "A new job starts now."
-
-#: extensions/scylla-base/src/shell/whats-new.ts:153
-msgid "A new log viewer"
-msgstr "A new log viewer"
-
-#: extensions/scylla-base/src/shell/whats-new.ts:269
-msgid "A new look"
-msgstr "A new look"
-
-#: extensions/scylla-base/src/shell/whats-new.ts:100
-msgid "A new Projects page"
-msgstr "A new Projects page"
-
-#: extensions/scylla-base/src/shell/whats-new.ts:270
-msgid "A resizable double sidebar, new colors and fonts. Your theme and language now follow you on all your devices."
-msgstr "A resizable double sidebar, new colors and fonts. Your theme and language now follow you on all your devices."
-
-#: extensions/scylla-base/src/shell/whats-new.ts:128
-msgid "A smoother interface"
-msgstr "A smoother interface"
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:7
 msgid "Access"
@@ -134,25 +94,17 @@ msgstr "Agent"
 msgid "All"
 msgstr "All"
 
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:50
+msgid "All the release notes"
+msgstr "All the release notes"
+
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:77
 msgid "All workspaces…"
 msgstr "All workspaces…"
 
-#: extensions/scylla-base/src/shell/whats-new.ts:238
-msgid "All your notifications behind the bell: accept an invitation in one click and follow the failed runs of your workspace."
-msgstr "All your notifications behind the bell: accept an invitation in one click and follow the failed runs of your workspace."
-
-#: extensions/scylla-base/src/shell/whats-new.ts:237
-msgid "An inbox"
-msgstr "An inbox"
-
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:39
 msgid "App"
 msgstr "App"
-
-#: extensions/scylla-base/src/shell/whats-new.ts:247
-msgid "Apps and agents"
-msgstr "Apps and agents"
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:37
 msgid "Back"
@@ -178,26 +130,6 @@ msgstr "Cancel"
 msgid "Change your photo"
 msgstr "Change your photo"
 
-#: extensions/scylla-base/src/shell/whats-new.ts:180
-msgid "Click a pipeline, a run or an agent in a widget to open its page."
-msgstr "Click a pipeline, a run or an agent in a widget to open its page."
-
-#: extensions/scylla-base/src/shell/whats-new.ts:146
-msgid "Click the start node of a pipeline to see, add and edit its triggers."
-msgstr "Click the start node of a pipeline to see, add and edit its triggers."
-
-#: extensions/scylla-base/src/shell/whats-new.ts:154
-msgid "Colors, search, jump to errors, link to a line, full screen and live follow."
-msgstr "Colors, search, jump to errors, link to a line, full screen and live follow."
-
-#: extensions/scylla-base/src/shell/whats-new.ts:196
-msgid "Conditions in your pipelines"
-msgstr "Conditions in your pipelines"
-
-#: extensions/scylla-base/src/shell/whats-new.ts:248
-msgid "Connect an agent in three steps. For your apps, pick the access type: token, CI identity or key pair, and see their last use at a glance."
-msgstr "Connect an agent in three steps. For your apps, pick the access type: token, CI identity or key pair, and see their last use at a glance."
-
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:60
 msgid "Copy"
 msgstr "Copy"
@@ -222,18 +154,6 @@ msgstr "Create a workspace"
 msgid "Create…"
 msgstr "Create…"
 
-#: extensions/scylla-base/src/shell/whats-new.ts:119
-msgid "Ctrl K finds even more"
-msgstr "Ctrl K finds even more"
-
-#: extensions/scylla-base/src/shell/whats-new.ts:229
-msgid "Ctrl K finds everything: pages, projects, pipelines, agents or people, even with a typo. Run a pipeline or switch theme without leaving the keyboard."
-msgstr "Ctrl K finds everything: pages, projects, pipelines, agents or people, even with a typo. Run a pipeline or switch theme without leaving the keyboard."
-
-#: extensions/scylla-base/src/shell/whats-new.ts:171
-msgid "Ctrl K now highlights what matches your search, and a short tour shows you how to use it."
-msgstr "Ctrl K now highlights what matches your search, and a short tour shows you how to use it."
-
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:61
 msgid "Current"
 msgstr "Current"
@@ -246,13 +166,10 @@ msgstr "Dashboard"
 msgid "Dashboards"
 msgstr "Dashboards"
 
-#: extensions/scylla-base/src/shell/whats-new.ts:179
-msgid "Dashboards you can click"
-msgstr "Dashboards you can click"
-
-#: extensions/scylla-base/src/shell/whats-new.ts:129
-msgid "Dialogs, tabs, lists and sections now open and close smoothly. Nothing jumps under your click anymore, and a dialog keeps its size from one tab to the next. Prefer less motion? Scylla follows your system setting."
-msgstr "Dialogs, tabs, lists and sections now open and close smoothly. Nothing jumps under your click anymore, and a dialog keeps its size from one tab to the next. Prefer less motion? Scylla follows your system setting."
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:49
+msgctxt "command-bar"
+msgid "Dialog"
+msgstr "Dialog"
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:102
 msgid "Disable {name}"
@@ -279,14 +196,6 @@ msgstr "Disabled"
 msgctxt "user"
 msgid "Disabled"
 msgstr "Disabled"
-
-#: extensions/scylla-base/src/shell/whats-new.ts:215
-msgid "Discover fragments published by other teams and add them to your library: linked to follow their updates, or copied to edit freely."
-msgstr "Discover fragments published by other teams and add them to your library: linked to follow their updates, or copied to edit freely."
-
-#: extensions/scylla-base/src/shell/whats-new.ts:93
-msgid "Easier invitations, pipeline starters for common use cases and glyph avatars that render better."
-msgstr "Easier invitations, pipeline starters for common use cases and glyph avatars that render better."
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:59
 msgid "Enable"
@@ -336,10 +245,6 @@ msgstr "Français"
 #: extensions/scylla-base/src/shell/presentation/layout/language.commands.ts:26
 msgid "french language"
 msgstr "french language"
-
-#: extensions/scylla-base/src/shell/whats-new.ts:256
-msgid "GitHub and GitLab"
-msgstr "GitHub and GitLab"
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:49
 msgid "Go to"
@@ -405,7 +310,7 @@ msgstr "Go to the trigger {name}."
 msgid "Go to the user {name} in the administration."
 msgstr "Go to the user {name} in the administration."
 
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:48
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:51
 msgid "Got it"
 msgstr "Got it"
 
@@ -425,10 +330,6 @@ msgstr "Help"
 #: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:25
 msgid "Help & tours"
 msgstr "Help & tours"
-
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:47
-msgid "Here is what landed in this version."
-msgstr "Here is what landed in this version."
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:133
 msgid "In {name}"
@@ -454,14 +355,6 @@ msgstr "Job"
 msgid "Jobs"
 msgstr "Jobs"
 
-#: extensions/scylla-base/src/shell/whats-new.ts:162
-msgid "Label your agents and choose where each pipeline runs. A waiting job now tells you why."
-msgstr "Label your agents and choose where each pipeline runs. A waiting job now tells you why."
-
-#: extensions/scylla-base/src/shell/whats-new.ts:161
-msgid "Labels for your agents"
-msgstr "Labels for your agents"
-
 #: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:22
 msgid "Language"
 msgstr "Language"
@@ -469,10 +362,6 @@ msgstr "Language"
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:28
 msgid "Library"
 msgstr "Library"
-
-#: extensions/scylla-base/src/shell/whats-new.ts:257
-msgid "Link a repository to your project, run a pipeline straight from a file of the repository, and export your pipelines as TOML, YAML or JSON."
-msgstr "Link a repository to your project, run a pipeline straight from a file of the repository, and export your pipelines as TOML, YAML or JSON."
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:115
 msgid "Linked"
@@ -482,10 +371,6 @@ msgstr "Linked"
 msgid "Machines"
 msgstr "Machines"
 
-#: extensions/scylla-base/src/shell/whats-new.ts:110
-msgid "Make it yours"
-msgstr "Make it yours"
-
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:40
 msgid "Member"
 msgstr "Member"
@@ -493,11 +378,6 @@ msgstr "Member"
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:18
 msgid "Members"
 msgstr "Members"
-
-#: extensions/scylla-base/src/shell/whats-new.ts:83
-#: extensions/scylla-base/src/shell/whats-new.ts:92
-msgid "Minor fixes and improvements"
-msgstr "Minor fixes and improvements"
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:107
 msgid "Name copied: {name}"
@@ -547,7 +427,7 @@ msgstr "Now using: {name}"
 msgid "On this pipeline"
 msgstr "On this pipeline"
 
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:52
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:53
 msgid "Only members of {workspace} with access can open it."
 msgstr "Only members of {workspace} with access can open it."
 
@@ -591,10 +471,6 @@ msgstr "Page not found"
 msgid "Pages"
 msgstr "Pages"
 
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:49
-msgid "Pause the tour"
-msgstr "Pause the tour"
-
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:111
 msgctxt "dashboard"
 msgid "Personal"
@@ -621,10 +497,6 @@ msgstr "Preferences"
 msgid "Project"
 msgstr "Project"
 
-#: extensions/scylla-base/src/shell/whats-new.ts:120
-msgid "Project groups, dashboards, fragments, jobs, triggers, secrets and members: you now find them all from the keyboard. Rerun a failed job or turn off a trigger right from the bar."
-msgstr "Project groups, dashboards, fragments, jobs, triggers, secrets and members: you now find them all from the keyboard. Rerun a failed job or turn off a trigger right from the bar."
-
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:121
 msgid "Project scope"
 msgstr "Project scope"
@@ -641,9 +513,9 @@ msgstr "Reading the lists…"
 msgid "Recent"
 msgstr "Recent"
 
-#: extensions/scylla-base/src/shell/presentation/layout/whats-new.commands.ts:13
-msgid "release notes changelog news version updates"
-msgstr "release notes changelog news version updates"
+#: extensions/scylla-base/src/shell/presentation/layout/whats-new.commands.ts:14
+msgid "release notes changelog news version updates what's new"
+msgstr "release notes changelog news version updates what's new"
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:100
 msgid "Rerun {name}"
@@ -664,10 +536,6 @@ msgstr "Rerun…"
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:132
 msgid "Results: {count}"
 msgstr "Results: {count}"
-
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:50
-msgid "Resume the tour"
-msgstr "Resume the tour"
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:41
 msgid "Role"
@@ -697,11 +565,7 @@ msgstr "Run the pipeline {name}: you confirm in the next step."
 msgid "Run…"
 msgstr "Run…"
 
-#: extensions/scylla-base/src/shell/whats-new.ts:136
-msgid "Scylla pipelines and file pipelines, together"
-msgstr "Scylla pipelines and file pipelines, together"
-
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:51
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:52
 msgid "Scylla: open the dashboard"
 msgstr "Scylla: open the dashboard"
 
@@ -725,6 +589,11 @@ msgstr "Secret"
 msgid "Secrets"
 msgstr "Secrets"
 
+#. placeholder {0}: String(version)
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:47
+msgid "See what's new in {0} again"
+msgstr "See what's new in {0} again"
+
 #: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:11
 msgid "Select Workspace"
 msgstr "Select Workspace"
@@ -732,10 +601,6 @@ msgstr "Select Workspace"
 #: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:4
 msgid "Service unavailable, we'll be right back."
 msgstr "Service unavailable, we'll be right back."
-
-#: extensions/scylla-base/src/shell/whats-new.ts:188
-msgid "Share any page"
-msgstr "Share any page"
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:112
 msgctxt "dashboard"
@@ -778,10 +643,6 @@ msgstr "Team default"
 msgid "The last job failed"
 msgstr "The last job failed"
 
-#: extensions/scylla-base/src/shell/whats-new.ts:214
-msgid "The marketplace"
-msgstr "The marketplace"
-
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:108
 msgid "The name could not be copied."
 msgstr "The name could not be copied."
@@ -793,10 +654,6 @@ msgstr "The server does not answer"
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:104
 msgid "The trigger starts no job until you enable it again."
 msgstr "The trigger starts no job until you enable it again."
-
-#: extensions/scylla-base/src/shell/whats-new.ts:84
-msgid "The waiting queues of your pipelines now stay under control."
-msgstr "The waiting queues of your pipelines now stay under control."
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:131
 msgid "These lists could not be read: {lists}."
@@ -818,10 +675,6 @@ msgstr "Trigger"
 msgid "Triggers"
 msgstr "Triggers"
 
-#: extensions/scylla-base/src/shell/whats-new.ts:145
-msgid "Triggers from the start node"
-msgstr "Triggers from the start node"
-
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:141
 msgid "Try a search"
 msgstr "Try a search"
@@ -829,10 +682,6 @@ msgstr "Try a search"
 #: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:40
 msgid "Try again"
 msgstr "Try again"
-
-#: extensions/scylla-base/src/shell/whats-new.ts:205
-msgid "Turn a group of nodes into a fragment and reuse it in every pipeline of your workspace. Updates are offered, never forced."
-msgstr "Turn a group of nodes into a fragment and reuse it in every pipeline of your workspace. Updates are offered, never forced."
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:53
 msgid "Turn off"
@@ -887,10 +736,6 @@ msgstr "What's new"
 msgid "What's new in Scylla {0}"
 msgstr "What's new in Scylla {0}"
 
-#: extensions/scylla-base/src/shell/whats-new.ts:197
-msgid "With the If, Switch and Merge nodes, a pipeline now takes a different path based on a value or the result of a node. Errors can have their own path too."
-msgstr "With the If, Switch and Merge nodes, a pipeline now takes a different path based on a value or the result of a node. Errors can have their own path too."
-
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:43
 #: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:5
 msgid "Workspace"
@@ -912,11 +757,3 @@ msgstr "You are not a member of a workspace yet. Ask an administrator to add you
 #: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:39
 msgid "You are still signed in. This page tries again by itself."
 msgstr "You are still signed in. This page tries again by itself."
-
-#: extensions/scylla-base/src/shell/whats-new.ts:101
-msgid "Your projects as cards with their pipelines, with search, filters and sort. Put them in colored groups, pin your favorites, drag them into your own order and pick a display: cards, list or tiles. Your groups also show in the sidebar."
-msgstr "Your projects as cards with their pipelines, with search, filters and sort. Put them in colored groups, pin your favorites, drag them into your own order and pick a display: cards, list or tiles. Your groups also show in the sidebar."
-
-#: extensions/scylla-base/src/shell/whats-new.ts:137
-msgid "Your Scylla pipelines and file pipelines can now live side by side in one project, each with its badge. If an admin allows it, a Scylla pipeline can also start on a push, a PR or a tag."
-msgstr "Your Scylla pipelines and file pipelines can now live side by side in one project, each with its badge. If an admin allows it, a Scylla pipeline can also start on a push, a PR or a tag."

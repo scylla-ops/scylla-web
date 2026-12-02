@@ -32,6 +32,7 @@
   import { activeLocale, t, type SupportedLocale } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { signOut } from '@base/features/login';
+  import { LATEST_RELEASE } from '@base/features/onboarding';
   import { openProfilePhoto, userQueries } from '@base/features/user';
   import {
     userName,
@@ -160,6 +161,10 @@
       <DropdownMenuItem class="text-foreground hover:bg-accent" onSelect={reopenRelease}>
         <SparklesIcon />
         {t(layoutMessages.whatsNewMenu)}
+        <!-- The version of the notes that the dialog shows. -->
+        <span class="ml-auto text-xs text-muted-foreground tabular-nums">
+          {LATEST_RELEASE.version}
+        </span>
       </DropdownMenuItem>
       <!-- The documents that the operator turned on, in a new tab: the app stays open. -->
       {#if legal.length > 0}

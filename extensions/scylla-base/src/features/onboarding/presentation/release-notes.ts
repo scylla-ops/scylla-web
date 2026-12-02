@@ -1,0 +1,695 @@
+import { msg } from '@lingui/core/macro';
+import type { MessageDescriptor } from '@lingui/core';
+import Bell from '@lucide/svelte/icons/bell';
+import CalendarClock from '@lucide/svelte/icons/calendar-clock';
+import Command from '@lucide/svelte/icons/command';
+import Feather from '@lucide/svelte/icons/feather';
+import FolderKanban from '@lucide/svelte/icons/folder-kanban';
+import GitBranch from '@lucide/svelte/icons/git-branch';
+import GitMerge from '@lucide/svelte/icons/git-merge';
+import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
+import LayoutTemplate from '@lucide/svelte/icons/layout-template';
+import LibraryBig from '@lucide/svelte/icons/library-big';
+import Link from '@lucide/svelte/icons/link';
+import ListOrdered from '@lucide/svelte/icons/list-ordered';
+import Maximize2 from '@lucide/svelte/icons/maximize-2';
+import Palette from '@lucide/svelte/icons/palette';
+import ScrollText from '@lucide/svelte/icons/scroll-text';
+import Search from '@lucide/svelte/icons/search';
+import Server from '@lucide/svelte/icons/server';
+import SmilePlus from '@lucide/svelte/icons/smile-plus';
+import Sparkles from '@lucide/svelte/icons/sparkles';
+import Split from '@lucide/svelte/icons/split';
+import Store from '@lucide/svelte/icons/store';
+import Tags from '@lucide/svelte/icons/tags';
+import TextSearch from '@lucide/svelte/icons/text-search';
+import UserPlus from '@lucide/svelte/icons/user-plus';
+import Workflow from '@lucide/svelte/icons/workflow';
+import { Permission } from '@platform/authz';
+import type { LucideIcon } from '@scylla/ui';
+
+/**
+ * The version of the flag of the What's new dialog: bump it to open the dialog at the next launch.
+ * A minor release keeps the flag of the last major one, so the dialog does not open again.
+ */
+export const ANNOUNCED_VERSION = '0.7.3';
+
+/** The versions that announced a highlight: the version of its "seen" flag. */
+export const HIGHLIGHT_VERSIONS = ['0.7.0', '0.7.2', '0.7.3'] as const;
+export type HighlightVersion = (typeof HIGHLIGHT_VERSIONS)[number];
+
+/** What the link of a highlight does: opens a page, or runs an action. */
+export type HighlightTarget =
+  | {
+      kind: 'page';
+      /** A path in the active workspace, with or without the first slash. */
+      url: string;
+      /** The user who lacks it does not see the link: the page would refuse them. */
+      permission?: Permission;
+    }
+  /** The first page of the administration that the person may open: only for its admins. */
+  | { kind: 'admin' }
+  | { kind: 'action'; id: 'open-command-bar' | 'start-search-tour' | 'new-pipeline' };
+
+export interface ReleaseHighlight {
+  /** Also the key of its "seen" flag in `localStorage`. */
+  id: string;
+  /** Never change it: the people who saw the highlight keep their flag. */
+  since: HighlightVersion;
+  title: MessageDescriptor;
+  description: MessageDescriptor;
+  icon: LucideIcon;
+  /** The sidebar entry that shows a "New" badge until the user opens it. */
+  navUrl?: string;
+  /** The link of the card. A highlight with no link has none. */
+  cta?: { label: MessageDescriptor; target: HighlightTarget };
+}
+
+export type ChangeKind = 'added' | 'changed' | 'fixed';
+
+export interface ReleaseChange {
+  kind: ChangeKind;
+  text: MessageDescriptor;
+}
+
+/** The changes of one part of the app, under its name. */
+export interface ReleaseChangeGroup {
+  area: MessageDescriptor;
+  changes: readonly ReleaseChange[];
+}
+
+export interface ReleaseNote {
+  version: string;
+  /** The day of the release: `YYYY-MM-DD`. */
+  date: string;
+  title: MessageDescriptor;
+  summary: MessageDescriptor;
+  /** The first version of a line. */
+  major?: boolean;
+  highlights: readonly ReleaseHighlight[];
+  groups: readonly ReleaseChangeGroup[];
+}
+
+const area = {
+  pipelines: msg({ context: 'release-notes', message: 'Pipelines' }),
+  administration: msg({ context: 'release-notes', message: 'Administration' }),
+  agents: msg({ context: 'release-notes', message: 'Agents' }),
+  libraryAndMembers: msg({ context: 'release-notes', message: 'Library and members' }),
+  projects: msg({ context: 'release-notes', message: 'Projects' }),
+  iconsAndAvatars: msg({ context: 'release-notes', message: 'Icons and avatars' }),
+  interface: msg({ context: 'release-notes', message: 'Interface' }),
+  pipelinesAndTriggers: msg({ context: 'release-notes', message: 'Pipelines and triggers' }),
+  jobsAndLogs: msg({ context: 'release-notes', message: 'Jobs and logs' }),
+  accounts: msg({ context: 'release-notes', message: 'Accounts' }),
+  gitProviders: msg({ context: 'release-notes', message: 'GitHub and GitLab' }),
+  accessAndAccounts: msg({ context: 'release-notes', message: 'Access and accounts' }),
+};
+
+const minorFixes = msg`Minor fixes and improvements`;
+
+const cta = {
+  inbox: msg`Open the inbox`,
+  projects: msg`Open the projects`,
+  agents: msg`Open the agents`,
+  commandBar: msg`Open the command bar`,
+};
+
+const target = {
+  inbox: { kind: 'page', url: 'notifications' },
+  projects: { kind: 'page', url: 'projects', permission: Permission.READ_WORKSPACE },
+  agents: { kind: 'page', url: 'agents', permission: Permission.LIST_APPS_BY_WORKSPACE },
+  profile: { kind: 'page', url: 'account/profile' },
+  commandBar: { kind: 'action', id: 'open-command-bar' },
+} satisfies Record<string, HighlightTarget>;
+
+/** The notes of each version, the newest first. The first one is the latest version. */
+export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    version: '0.7.5',
+    date: '2026-12-02',
+    title: minorFixes,
+    summary: msg`Your waiting queues stay under control, cron triggers no longer pile up and the administration takes the full width.`,
+    highlights: [
+      {
+        id: 'pending-job-limit',
+        since: '0.7.3',
+        icon: ListOrdered,
+        title: msg`Waiting queues under control`,
+        description: msg`A pipeline now keeps at most 30 waiting jobs. Past that, Scylla cancels the oldest ones and tells you.`,
+        cta: { label: cta.inbox, target: target.inbox },
+      },
+      {
+        id: 'cron-skip',
+        since: '0.7.3',
+        icon: CalendarClock,
+        title: msg`A cron that no longer piles up`,
+        description: msg`If the previous run still waits, the next fire is skipped, with its reason in your language.`,
+      },
+      {
+        id: 'admin-full-width',
+        since: '0.7.3',
+        icon: Maximize2,
+        title: msg`The administration at full width`,
+        description: msg`The administration pages of the server now use the full width of the screen.`,
+        cta: { label: msg`Open the administration`, target: { kind: 'admin' } },
+      },
+    ],
+    groups: [
+      {
+        area: area.pipelines,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`A queue of 30 jobs at most for each pipeline: the oldest ones are cancelled.`,
+          },
+          {
+            kind: 'added',
+            text: msg`A notification tells you when the queue of a pipeline is full, at most once an hour.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`A skipped cron fire shows as such, with its reason, in the list of triggers.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`The panel of the pipeline and the Schedules widget also show the skipped fires.`,
+          },
+        ],
+      },
+      {
+        area: area.administration,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`The administration pages take the full width of the screen.`,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: '0.7.4',
+    date: '2026-11-30',
+    title: minorFixes,
+    summary: msg`Pipeline templates to start fast, simpler invitations and avatars that render better.`,
+    highlights: [
+      {
+        id: 'pipeline-templates',
+        since: '0.7.3',
+        icon: LayoutTemplate,
+        title: msg`Pipeline templates`,
+        description: msg`Tests at each push, a Docker image or a deploy: start from a template with its steps, its variables and its secrets.`,
+        cta: { label: msg`Create a pipeline`, target: { kind: 'action', id: 'new-pipeline' } },
+      },
+      {
+        id: 'easier-invitations',
+        since: '0.7.3',
+        icon: UserPlus,
+        title: msg`Simpler invitations`,
+        description: msg`Type an email address and invite at once: Enter, a comma, a space or a paste creates the invitation.`,
+        cta: {
+          label: msg`Add members`,
+          target: {
+            kind: 'page',
+            url: 'access/members',
+            permission: Permission.LIST_WORKSPACE_MEMBERS,
+          },
+        },
+      },
+      {
+        id: 'better-avatars',
+        since: '0.7.3',
+        icon: SmilePlus,
+        title: msg`Avatars that render better`,
+        description: msg`Straight shapes keep their gradient, and a rotated or smaller avatar now fills its corners.`,
+        cta: { label: msg`Edit my avatar`, target: target.profile },
+      },
+    ],
+    groups: [
+      {
+        area: area.pipelines,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`The Tests, Docker image and Deploy templates in New pipeline and in the command bar.`,
+          },
+          {
+            kind: 'added',
+            text: msg`The Tests template opens the form of its push trigger at once.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`A node dropped on the canvas goes to the nearest free place, over no other node.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`The breadcrumb shows the new name of a renamed pipeline at once.`,
+          },
+        ],
+      },
+      {
+        area: area.agents,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`Deleting an agent shows the command that removes it from its machine, to copy in one click.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`The Linux install tells that the script adds its user to the docker group.`,
+          },
+        ],
+      },
+      {
+        area: area.libraryAndMembers,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`An empty library offers to open a pipeline, and an empty Marketplace leads to the marketplace.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`The Add members window takes a typed address with no wait.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`Rotated or smaller glyph avatars fill their corners.`,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: '0.7.3',
+    date: '2026-11-27',
+    title: msg`Projects, icons and avatars`,
+    summary: msg`A new Projects page, an icon for each thing, a command bar that finds everything and a smoother interface.`,
+    highlights: [
+      {
+        id: 'projects-page',
+        since: '0.7.3',
+        icon: FolderKanban,
+        title: msg`A new Projects page`,
+        description: msg`Your projects as cards with their pipelines, in colored groups, pinned and put in order with drag and drop.`,
+        navUrl: 'projects',
+        cta: { label: cta.projects, target: target.projects },
+      },
+      {
+        id: 'custom-icons',
+        since: '0.7.3',
+        icon: Sparkles,
+        title: msg`Make Scylla yours`,
+        description: msg`A colored glyph or your own image for your projects, workspaces, agents and apps, and a photo or an avatar for you.`,
+        cta: { label: msg`Edit my profile`, target: target.profile },
+      },
+      {
+        id: 'command-bar-more',
+        since: '0.7.3',
+        icon: TextSearch,
+        title: msg`Ctrl K finds even more`,
+        description: msg`Groups, dashboards, fragments, jobs, triggers, secrets and members: you find them all from the keyboard.`,
+        cta: { label: cta.commandBar, target: target.commandBar },
+      },
+      {
+        id: 'smooth-ui',
+        since: '0.7.3',
+        icon: Feather,
+        title: msg`A smoother interface`,
+        description: msg`Windows, tabs and sections open smoothly, and nothing jumps under your click anymore.`,
+      },
+    ],
+    groups: [
+      {
+        area: area.projects,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`Colored groups, pins and your own order, to change with drag and drop.`,
+          },
+          {
+            kind: 'added',
+            text: msg`Four displays for each section: cards, compact cards, list or tiles.`,
+          },
+          {
+            kind: 'added',
+            text: msg`A search, the All, Failing and Running filters, and a sort, kept in the URL.`,
+          },
+        ],
+      },
+      {
+        area: area.iconsAndAvatars,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`An icon for each project, workspace, agent and app: a glyph or an image.`,
+          },
+          {
+            kind: 'added',
+            text: msg`A profile photo, imported from GitHub in one click, or a glyph avatar that you design.`,
+          },
+        ],
+      },
+      {
+        area: area.administration,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`A Mail page sets the SMTP relay with no restart, with a test mail.`,
+          },
+          {
+            kind: 'added',
+            text: msg`Administration › Workspaces lists all the workspaces of the instance.`,
+          },
+        ],
+      },
+      {
+        area: area.interface,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`Windows, tabs, lists and sections move smoothly; Scylla follows your system setting.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`The page of an agent has five tabs: Overview, Jobs, Activity, Settings and Machine.`,
+          },
+          { kind: 'added', text: msg`A button shows or hides the password that you type.` },
+          {
+            kind: 'fixed',
+            text: msg`A job that waits for an agent shows as “pending”, no longer as “running”.`,
+          },
+          { kind: 'fixed', text: msg`The title line of a job wraps on a small screen.` },
+        ],
+      },
+    ],
+  },
+  {
+    version: '0.7.2',
+    date: '2026-11-25',
+    title: msg`File pipelines, triggers and logs`,
+    summary: msg`Your two kinds of pipelines in one project, triggers one click away and a new log viewer.`,
+    highlights: [
+      {
+        id: 'pipelines-together',
+        since: '0.7.2',
+        icon: GitMerge,
+        title: msg`Scylla pipelines and file pipelines, together`,
+        description: msg`They live side by side in one project, each with its badge. An admin can allow push, PR and tag.`,
+        cta: { label: cta.projects, target: target.projects },
+      },
+      {
+        id: 'start-node-triggers',
+        since: '0.7.2',
+        icon: Workflow,
+        title: msg`Triggers from the start node`,
+        description: msg`Click the start node of a pipeline to see, add and edit its triggers.`,
+      },
+      {
+        id: 'log-viewer',
+        since: '0.7.2',
+        icon: ScrollText,
+        title: msg`A new log viewer`,
+        description: msg`Colors, search, jump to errors, link to a line, full screen and live follow.`,
+      },
+      {
+        id: 'command-bar-search',
+        since: '0.7.2',
+        icon: Search,
+        title: msg`A clearer command bar`,
+        description: msg`Ctrl K highlights what matches your search, and a short tour shows you how to use it.`,
+        cta: { label: msg`Start the tour`, target: { kind: 'action', id: 'start-search-tour' } },
+      },
+      {
+        id: 'dashboard-links',
+        since: '0.7.2',
+        icon: LayoutDashboard,
+        title: msg`Dashboards you can click`,
+        description: msg`Click a pipeline, a run or an agent in a widget to open its page.`,
+        cta: {
+          label: msg`Open the dashboard`,
+          target: { kind: 'page', url: 'dashboard', permission: Permission.READ_WORKSPACE },
+        },
+      },
+      {
+        id: 'copy-link',
+        since: '0.7.2',
+        icon: Link,
+        title: msg`Share any page`,
+        description: msg`A button in the top bar copies the link of the page in one click.`,
+      },
+    ],
+    groups: [
+      {
+        area: area.pipelinesAndTriggers,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`The Triggers panel shows the last and the next run of each trigger.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`The editor takes a pipeline name with spaces, as the server does.`,
+          },
+          { kind: 'fixed', text: msg`Save no longer leaves the pipeline editor.` },
+        ],
+      },
+      {
+        area: area.jobsAndLogs,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`The log keeps the colors of the terminal; E and Shift+E go from error to error, F opens the full screen.`,
+          },
+          { kind: 'changed', text: msg`The text size of the log goes from 10 to 32 px.` },
+        ],
+      },
+      {
+        area: area.accounts,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`“Send the link again” for an email address that is not verified yet.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`The page after the sign-up repeats the address that you typed and tells you to look in your spam.`,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: '0.7.1',
+    date: '2026-11-24',
+    // Plural in French ("d'agents"), unlike the button of the editor: its own context.
+    title: msg({ context: 'release-title', message: 'Agent labels' }),
+    summary: msg`Choose where each pipeline runs, and know why a job waits.`,
+    highlights: [
+      {
+        id: 'agent-labels',
+        since: '0.7.2',
+        icon: Tags,
+        title: msg`Labels for your agents`,
+        description: msg`Label your agents and choose where each pipeline runs. A waiting job now tells you why.`,
+        cta: { label: cta.agents, target: target.agents },
+      },
+    ],
+    groups: [
+      {
+        area: area.agents,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`Automatic labels (system, architecture, container) and the labels of your admins.`,
+          },
+          {
+            kind: 'added',
+            text: msg`The Agent labels button of the editor chooses the agents of a pipeline.`,
+          },
+        ],
+      },
+      {
+        area: area.interface,
+        changes: [
+          { kind: 'fixed', text: msg`The pipeline editor works on a phone and on a tablet.` },
+          {
+            kind: 'fixed',
+            text: msg`One “Service unavailable” banner only, and the page loads again as soon as the server answers.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`The deletion of an account with no password no longer asks for a password.`,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: '0.7.0',
+    date: '2026-11-24',
+    title: msg`The new Scylla`,
+    summary: msg`A new server, a new API, a new agent and a new web app. Here is what changes for you.`,
+    major: true,
+    highlights: [
+      {
+        id: 'conditional-nodes',
+        since: '0.7.0',
+        icon: Split,
+        title: msg`Conditions in your pipelines`,
+        description: msg`With the If, Switch and Merge nodes, a pipeline takes a different path based on a value or a result.`,
+      },
+      {
+        id: 'library',
+        since: '0.7.0',
+        icon: LibraryBig,
+        title: msg`A library of fragments`,
+        description: msg`Turn a group of nodes into a fragment and use it again in all the pipelines of your workspace.`,
+        navUrl: 'library',
+        cta: {
+          label: msg`Open the library`,
+          target: {
+            kind: 'page',
+            url: 'library',
+            permission: Permission.LIST_PIPELINES_BY_WORKSPACE,
+          },
+        },
+      },
+      {
+        id: 'marketplace',
+        since: '0.7.0',
+        icon: Store,
+        title: msg`The marketplace`,
+        description: msg`Find the fragments that other teams publish: linked to follow their updates, or copied.`,
+        navUrl: 'marketplace',
+        cta: {
+          label: msg`Open the marketplace`,
+          target: {
+            kind: 'page',
+            url: 'marketplace',
+            permission: Permission.LIST_PIPELINES_BY_WORKSPACE,
+          },
+        },
+      },
+      {
+        id: 'command-bar',
+        since: '0.7.0',
+        icon: Command,
+        title: msg`A command bar`,
+        description: msg`Ctrl K finds everything, even with a typo, and acts with no need for the mouse.`,
+        cta: { label: cta.commandBar, target: target.commandBar },
+      },
+      {
+        id: 'notifications-inbox',
+        since: '0.7.0',
+        icon: Bell,
+        title: msg`An inbox`,
+        description: msg`All your notifications behind the bell: invitations in one click and failed runs.`,
+        navUrl: 'notifications',
+        cta: { label: cta.inbox, target: target.inbox },
+      },
+      {
+        id: 'machines',
+        since: '0.7.0',
+        icon: Server,
+        title: msg`Apps and agents`,
+        description: msg`Connect an agent in three steps, and give your apps a token, a CI identity or a key pair.`,
+        cta: { label: cta.agents, target: target.agents },
+      },
+      {
+        id: 'git-integrations',
+        since: '0.7.0',
+        icon: GitBranch,
+        title: msg`GitHub and GitLab`,
+        description: msg`Link a repository, run a pipeline from a file of the repository and export it as TOML, YAML or JSON.`,
+        cta: {
+          label: msg`Open the integrations`,
+          target: {
+            kind: 'page',
+            url: 'settings/integrations',
+            permission: Permission.VIEW_INTEGRATIONS,
+          },
+        },
+      },
+      {
+        id: 'new-look',
+        since: '0.7.0',
+        icon: Palette,
+        title: msg`A new look`,
+        description: msg`A double sidebar that you can resize, new colors and fonts. Your theme follows you everywhere.`,
+      },
+    ],
+    groups: [
+      {
+        area: area.pipelines,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`The If, Switch and Merge nodes, and an error port on each node.`,
+          },
+          {
+            kind: 'added',
+            text: msg`The place of the nodes is part of the pipeline: everyone sees the same canvas.`,
+          },
+          {
+            kind: 'added',
+            text: msg`The export of a pipeline as TOML, YAML or JSON, to copy or to download.`,
+          },
+        ],
+      },
+      {
+        area: area.gitProviders,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`An Integrations page to connect GitHub, with the Scylla app, or GitLab.com.`,
+          },
+          {
+            kind: 'added',
+            text: msg`The Push, Pull request and Tag triggers, and conditions on the webhooks.`,
+          },
+          {
+            kind: 'added',
+            text: msg`Block the merge of a pull request until a pipeline passes.`,
+          },
+        ],
+      },
+      {
+        area: area.accessAndAccounts,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`Custom roles, with a tab for each level and “Copy from a role”.`,
+          },
+          {
+            kind: 'added',
+            text: msg`Invitations by email, to accept or decline in the inbox.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`Your theme, your language and your tours follow you on all your devices.`,
+          },
+        ],
+      },
+      {
+        area: area.interface,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`The actions that delete are red, and last in the menus.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`Dates, numbers and durations follow the language of the interface: “33 min ago”, “89%”.`,
+          },
+          { kind: 'fixed', text: msg`The first click after a window closes works.` },
+        ],
+      },
+    ],
+  },
+];
+
+/** The newest version: the What's new dialog and the user menu show it. */
+export const LATEST_RELEASE: ReleaseNote = RELEASE_NOTES[0];
+
+/** The line of the versions on the page, e.g. `0.7`. */
+export const releaseLine = (version: string): string => version.split('.').slice(0, 2).join('.');

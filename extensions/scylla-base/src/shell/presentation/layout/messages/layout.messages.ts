@@ -44,10 +44,11 @@ export const layoutMessages = {
   newBadge: msg`New`,
   whatsNew: (version: string) => msg`What's new in Scylla ${String(version)}`,
   whatsNewMenu: msg`What's new`,
-  whatsNewDescription: msg`Here is what landed in this version.`,
+  whatsNewAgain: (version: string) => msg`See what's new in ${String(version)} again`,
+  /** What the row of the command bar opens: the dialog, not a page. */
+  whatsNewPlace: msg({ context: 'command-bar', message: 'Dialog' }),
+  allReleaseNotes: msg`All the release notes`,
   gotIt: msg`Got it`,
-  pauseAutoplay: msg`Pause the tour`,
-  playAutoplay: msg`Resume the tour`,
   openDashboard: msg`Scylla: open the dashboard`,
   shareHint: (workspace: string) => msg`Only members of ${workspace} with access can open it.`,
 };

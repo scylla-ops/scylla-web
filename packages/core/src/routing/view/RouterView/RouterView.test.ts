@@ -75,6 +75,18 @@ const config: AppRouterConfig = {
           },
           { path: 'open', breadcrumb: () => ({ label: msg`Open` }), page: otherPage },
           { path: 'tabs/:tab', inPageParams: ['tab'], page },
+          // The same page with and without its in-page param, as the release notes.
+          {
+            path: 'notes',
+            page,
+            children: [{ path: ':note', inPageParams: ['note'], page }],
+          },
+          // Another page under the in-page param: a new mount.
+          {
+            path: 'files',
+            page: otherPage,
+            children: [{ path: ':file', inPageParams: ['file'], page }],
+          },
           { path: 'broken', page: brokenPage },
           { path: 'enter', page: enterPage },
           { path: 'stale', page: stalePage },
@@ -161,6 +173,25 @@ describe('the app router', () => {
 
     // The same element: no new mount, no transition. The page reads the tab from the route.
     expect(screen.getByTestId('page')).toBe(mounted);
+  });
+
+  it('keeps the page mounted when its in-page param comes on the URL of the same page', async () => {
+    await renderAt('/acme/notes');
+    const mounted = await screen.findByTestId('page');
+
+    navigateTo('/acme/notes/one', { replace: true });
+    await expect.poll(() => routePathname()).toBe('/acme/notes/one');
+
+    expect(screen.getByTestId('page')).toBe(mounted);
+  });
+
+  it('mounts the page of an in-page param when the route without it shows another page', async () => {
+    await renderAt('/acme/files');
+    await screen.findByTestId('other-page');
+
+    navigateTo('/acme/files/one', { replace: true });
+
+    expect(await screen.findByTestId('page')).toBeInTheDocument();
   });
 
   it('mounts the page again when another param changes', async () => {
