@@ -19,6 +19,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the highlights of the latest version, with a link to this page.
 - A command of `@scylla/core-sdk` can set `order`: in the command palette, among the rows that match
   as well, the lower order comes first.
+- The release notes now list version 0.7.6.
+
+### Fixed
+
+- Fixed a French text of the onboarding that had a normal space before a colon.
 
 ## [0.7.5] - 2026-12-02
 

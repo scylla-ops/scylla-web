@@ -110,7 +110,7 @@ describe('ReleaseNotes page', () => {
   it('shows every version from the newest, the latest one marked', () => {
     open();
 
-    expect(versionHeadings()).toEqual(['0.7.5', '0.7.4', '0.7.3', '0.7.2', '0.7.1', '0.7.0']);
+    expect(versionHeadings()).toEqual(['0.7.6', '0.7.5', '0.7.4', '0.7.3', '0.7.2', '0.7.1', '0.7.0']);
     expect(screen.getByText('Latest version')).toBeInTheDocument();
     expect(screen.getByText('Major version')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /All/ })).toHaveAttribute('aria-checked', 'true');
@@ -183,7 +183,7 @@ describe('ReleaseNotes page', () => {
     const [, action] = screen.getAllByRole('button', { name: 'Clear the search' });
     await userEvent.click(action);
 
-    expect(versionHeadings()).toHaveLength(6);
+    expect(versionHeadings()).toHaveLength(7);
   });
 
   it('names the kind of change when only the other kinds match, and shows them all', async () => {
@@ -241,7 +241,7 @@ describe('ReleaseNotes page', () => {
     open({ version: '"]' });
     await tick();
 
-    expect(versionHeadings()).toHaveLength(6);
+    expect(versionHeadings()).toHaveLength(7);
     expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
   });
 
@@ -289,7 +289,7 @@ describe('ReleaseNotes page', () => {
       await settle();
 
       expect(scrolled()).toContainElement(screen.getByRole('heading', { level: 1 }));
-      expect(indexCurrent()).toHaveTextContent('0.7.5');
+      expect(indexCurrent()).toHaveTextContent('0.7.6');
     });
 
     it('does not scroll a second time for the address that a jump of the index writes', async () => {

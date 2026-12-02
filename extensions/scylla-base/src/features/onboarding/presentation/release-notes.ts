@@ -103,6 +103,7 @@ const area = {
   accounts: msg({ context: 'release-notes', message: 'Accounts' }),
   gitProviders: msg({ context: 'release-notes', message: 'GitHub and GitLab' }),
   accessAndAccounts: msg({ context: 'release-notes', message: 'Access and accounts' }),
+  help: msg({ context: 'release-notes', message: 'Help' }),
 };
 
 const minorFixes = msg`Minor fixes and improvements`;
@@ -124,6 +125,52 @@ const target = {
 
 /** The notes of each version, the newest first. The first one is the latest version. */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    version: '0.7.6',
+    date: '2026-12-02',
+    title: minorFixes,
+    summary: msg`A release notes page in Help, and a What's new dialog that shows only the highlights of the latest version.`,
+    highlights: [
+      {
+        id: 'release-notes-page',
+        since: '0.7.3',
+        icon: ScrollText,
+        title: msg`The release notes page`,
+        description: msg`Help now lists the changes of each version. Filter them by type, search in them and copy the link of a version.`,
+        cta: { label: msg`Open the release notes`, target: { kind: 'page', url: 'help/changelog' } },
+      },
+      {
+        id: 'whats-new-latest',
+        since: '0.7.3',
+        icon: Sparkles,
+        title: msg`A shorter What's new`,
+        description: msg`The dialog now shows only the highlights of the latest version, with a link to all the release notes.`,
+      },
+    ],
+    groups: [
+      {
+        area: area.help,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`A Release notes page in Help: the highlights of each version, then its new features, improvements and fixes.`,
+          },
+          {
+            kind: 'added',
+            text: msg`A filter by type of change, a search in the notes and a link to copy for each version.`,
+          },
+          {
+            kind: 'added',
+            text: msg`Each version is in the command palette.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`The What's new dialog shows only the highlights of the latest version, with a link to the release notes page.`,
+          },
+        ],
+      },
+    ],
+  },
   {
     version: '0.7.5',
     date: '2026-12-02',

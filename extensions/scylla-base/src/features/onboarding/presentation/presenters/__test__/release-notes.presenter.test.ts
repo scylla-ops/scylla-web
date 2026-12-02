@@ -19,6 +19,7 @@ const view = (kind: string, query = '', hasLink = withLink) =>
 describe('the release notes of 0.7', () => {
   it('list the versions from the newest, each with its day', () => {
     expect(RELEASE_NOTES.map(note => note.version)).toEqual([
+      '0.7.6',
       '0.7.5',
       '0.7.4',
       '0.7.3',
@@ -37,7 +38,7 @@ describe('the release notes of 0.7', () => {
   });
 
   it('count the lines of each kind for the filter', () => {
-    expect(view('all').counts).toEqual({ all: 50, added: 26, changed: 11, fixed: 13 });
+    expect(view('all').counts).toEqual({ all: 54, added: 29, changed: 12, fixed: 13 });
   });
 });
 
@@ -46,7 +47,7 @@ describe('releaseNotesView', () => {
     const { versions } = view('all');
 
     expect(versions.every(item => item.shown === item.total)).toBe(true);
-    expect(versions.reduce((sum, item) => sum + item.highlights.length, 0)).toBe(25);
+    expect(versions.reduce((sum, item) => sum + item.highlights.length, 0)).toBe(27);
   });
 
   it('keeps only the lines of a kind, and no card', () => {
@@ -56,7 +57,7 @@ describe('releaseNotesView', () => {
     const lines = versions.flatMap(item => item.groups.flatMap(group => group.changes));
     expect(lines).toHaveLength(13);
     expect(lines.every(change => change.kind === 'fixed')).toBe(true);
-    expect(counts.all).toBe(50);
+    expect(counts.all).toBe(54);
   });
 
   it('keeps the cards and the lines that hold each word of the search', () => {
@@ -69,7 +70,7 @@ describe('releaseNotesView', () => {
     expect(result.words).toEqual(['cron']);
     expect(texts.length).toBeGreaterThan(0);
     expect(texts.every(text => text.toLowerCase().includes('cron'))).toBe(true);
-    expect(result.counts.all).toBeLessThan(50);
+    expect(result.counts.all).toBeLessThan(54);
     expect(result.versions.some(item => item.results === 0)).toBe(true);
   });
 
@@ -91,7 +92,7 @@ describe('releaseNotesView', () => {
 
   it('searches the text of a link only when the user sees the link', () => {
     const inbox = (hasLink: (highlight: ReleaseHighlight) => boolean) =>
-      view('all', 'inbox', hasLink).versions[0]?.highlights.map(highlight => highlight.id);
+      view('all', 'inbox', hasLink).versions[1]?.highlights.map(highlight => highlight.id);
 
     expect(inbox(withLink)).toContain('pending-job-limit');
     expect(inbox(noLink)).not.toContain('pending-job-limit');
@@ -125,8 +126,8 @@ describe('the parts of the page', () => {
   it('names a version in the list of a phone by its day, or its results', () => {
     const [latest, previous] = view('all').versions;
 
-    expect(versionLabel(latest, { latest: true, searching: false })).toBe('0.7.5 · Latest');
-    expect(versionLabel(previous, { latest: false, searching: false })).toBe('0.7.4 · Nov 30');
+    expect(versionLabel(latest, { latest: true, searching: false })).toBe('0.7.6 · Latest');
+    expect(versionLabel(previous, { latest: false, searching: false })).toBe('0.7.5 · Dec 2');
     const searched = view('all', 'avatar').versions.find(item => item.results === 0)!;
     expect(versionLabel(searched, { latest: false, searching: true })).toMatch(/ · —$/);
   });
