@@ -14,6 +14,7 @@ export const scheduleMessages = {
   fired: msg({ context: 'schedules', message: 'fired' }),
   fireFailed: msg({ context: 'schedules', message: 'fire failed' }),
   timeMissed: msg({ context: 'schedules', message: 'time missed' }),
+  fireSkipped: msg({ context: 'schedules', message: 'skipped' }),
   fireNow: (name: string) => msg({ context: 'schedules', message: `Fire ${name} now` }),
   noSchedule: msg({ context: 'schedules', message: 'No cron trigger' }),
   noScheduleText: msg({ context: 'schedules', message: 'Add a cron trigger to a pipeline to see its next fires here.' }),

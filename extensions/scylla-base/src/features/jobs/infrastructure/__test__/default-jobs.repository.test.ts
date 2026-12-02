@@ -51,6 +51,7 @@ const job = (id: string, seconds: number): Job => ({
   createdAt: { seconds: BigInt(seconds), nanos: 0 },
   fileErrors: [],
   waitingReason: '',
+  cancelReason: '',
   unfitAgents: [],
   agentLabels: [],
   origin: JobOrigin.UNSPECIFIED,

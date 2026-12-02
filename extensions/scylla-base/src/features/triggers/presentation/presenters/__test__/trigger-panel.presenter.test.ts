@@ -86,6 +86,14 @@ describe('the rows of the triggers panel', () => {
     expect(
       lastRun(trigger({ lastFiredAt: '2026-11-25T11:00:00Z', lastResult: { kind: 'succeeded' } })),
     ).toMatchObject({ state: 'success', result: 'OK' });
+    const skipped = lastRun(
+      trigger({
+        lastFiredAt: '2026-11-25T11:00:00Z',
+        lastResult: { kind: 'skipped', reason: 'A run of this trigger still waits for an agent' },
+      }),
+    );
+    expect(skipped).toMatchObject({ state: 'skipped', result: 'Skipped' });
+    expect(skipped?.title).toContain('A run of this trigger still waits for an agent');
     // An outcome newer than this build does not claim a success.
     expect(
       lastRun(trigger({ lastFiredAt: '2026-11-25T11:00:00Z', lastResult: { kind: 'unknown' } })),

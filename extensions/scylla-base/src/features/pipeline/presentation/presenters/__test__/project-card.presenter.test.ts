@@ -109,6 +109,21 @@ describe('cardPipelinesOf', () => {
     });
   });
 
+  it('keeps why the server cancelled the last job, and no reason while a job is live', () => {
+    const dropped = run({ status: 'cancelled', cancelReason: 'QUEUE_FULL' });
+    const [last, live] = cardPipelinesOf(
+      [
+        summary({ recent: [dropped] }),
+        summary({ id: 'pipe-2', live: 'pending', recent: [run({ status: 'pending' }), dropped] }),
+      ],
+      'web',
+    ).rows;
+
+    expect(last).toMatchObject({ status: 'cancelled', cancelReason: 'QUEUE_FULL' });
+    expect(live?.status).toBe('pending');
+    expect(live?.cancelReason).toBeUndefined();
+  });
+
   it('shows an orphaned last job as orphaned, never as running', () => {
     const [row] = cardPipelinesOf(
       [summary({ health: 'red', recent: [run({ status: 'orphaned' })] })],

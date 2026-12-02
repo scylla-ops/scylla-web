@@ -124,7 +124,7 @@ export type CommandWorkspace = Pick<WorkspaceEntity, 'id' | 'name' | 'slug'> &
 /** A job that the server search found. */
 export type CommandJob = Pick<
   JobEntity,
-  'id' | 'pipelineId' | 'status' | 'createdAt' | 'triggerId'
+  'id' | 'pipelineId' | 'status' | 'createdAt' | 'triggerId' | 'cancelReason'
 > & {
   source?: Pick<NonNullable<JobEntity['source']>, 'branch' | 'tag' | 'title'>;
 };

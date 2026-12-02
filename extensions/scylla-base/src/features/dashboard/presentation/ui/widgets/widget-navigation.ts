@@ -168,8 +168,8 @@ const titled = (link: LinkTarget | null, title: string): LinkTarget | null =>
   link && { ...link, title };
 
 /**
- * The page of the subject of an event of the activity: the job, the triggers of the pipeline,
- * the agent, or the Integrations page. `null`: the event has no page, or its pipeline is not in
+ * The page of the subject of an event of the activity: the job, the triggers or the jobs of the
+ * pipeline, the agent, or the Integrations page. `null`: the event has no page, or its pipeline is not in
  * the pipelines that the dashboard knows.
  */
 export const activityLink = (
@@ -192,6 +192,9 @@ export const activityLink = (
       place: pipelinePlace(pipeline),
       title: t(linkMessages.openJob),
     };
+  }
+  if (area === 'pipeline') {
+    return titled(pipelineJobsLink(pipelines.get(event.subjectId)), t(linkMessages.openJobs));
   }
   if (area === 'agent' && event.subjectId) {
     return titled(agentLink(event.subjectId), t(linkMessages.openAgent));

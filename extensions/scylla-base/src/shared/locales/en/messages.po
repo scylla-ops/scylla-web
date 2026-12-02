@@ -336,6 +336,10 @@ msgstr "Projects: {names}"
 msgid "Projects: all projects"
 msgstr "Projects: all projects"
 
+#: extensions/scylla-base/src/shared/presentation/messages/job-run.messages.ts:9
+msgid "queue full"
+msgstr "queue full"
+
 #: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:25
 msgid "Read"
 msgstr "Read"
@@ -472,6 +476,10 @@ msgstr "The password cannot be only spaces."
 #: extensions/scylla-base/src/shared/utils/account-validation.messages.ts:5
 msgid "The password must have 8 to 128 characters."
 msgstr "The password must have 8 to 128 characters."
+
+#: extensions/scylla-base/src/shared/presentation/messages/job-run.messages.ts:8
+msgid "The queue of the pipeline was full"
+msgstr "The queue of the pipeline was full"
 
 #: extensions/scylla-base/src/shared/utils/error-reasons.ts:39
 msgid "The server has no key to encrypt secrets"

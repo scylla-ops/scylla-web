@@ -101,4 +101,8 @@ export const notificationMessages = {
   tokenExpiring: (account: string, date: string) =>
     msg`The GitLab token of ${account} expires on ${date}.`,
   tokenExpiringDetail: msg`Replace the token before this date.`,
+  queueFull: (pipeline: string, place: string) =>
+    msg`The queue of the pipeline ${pipeline} in ${place} is full.`,
+  queueFullDetail: (limit: string) =>
+    msg`More than ${limit} jobs waited for an agent. Scylla cancelled the oldest ones.`,
 };

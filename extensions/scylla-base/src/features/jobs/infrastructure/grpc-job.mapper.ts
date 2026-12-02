@@ -277,6 +277,7 @@ export function toDomain(job: Job): JobEntity {
     checkout: checkoutToDomain(job.checkout),
     agentLabels: job.agentLabels.length > 0 ? [...job.agentLabels] : undefined,
     waitingReason: job.waitingReason || undefined,
+    cancelReason: job.cancelReason || undefined,
     unfitAgents: job.unfitAgents.length > 0 ? job.unfitAgents.map(unfitAgentToDomain) : undefined,
     triggerId: job.triggerId ? idValue(job.triggerId) : undefined,
   };

@@ -188,7 +188,8 @@ presentation/
     git-events.presenter.ts                  gitEventsState: does the pipeline need the opt-in, and has it
     pipeline-feed.presenter.ts               asPipelineFeed
     project-card.presenter.ts                the pipelines of one project card: its rows (status,
-                                             branch, time), the others, the failing ones, its footer
+                                             branch, cancel reason, time), the others, the failing
+                                             ones, its footer
     pipeline-file.presenter.ts               a file pipeline: the rows of `on` and of the checkout,
                                              the place of an error, the note of a row of the list
                                              (originNote: a badge, its full text in a tooltip),

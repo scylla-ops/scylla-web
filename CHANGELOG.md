@@ -11,6 +11,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Changed
+
+- A skipped fire of a cron trigger shows as skipped, with its reason in your language, in the
+  triggers list, the pipeline panel and the Schedules widget.
+
 ## [0.7.4] - 2026-11-30
 
 ### Added

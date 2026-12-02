@@ -17,6 +17,7 @@ describe('the kinds of the core', () => {
       'invitation.received',
       'owner.added',
       'owner.removed',
+      'pipeline.queue_full',
       'role.granted',
       'role.revoked',
       'security.account_locked',
@@ -29,6 +30,36 @@ describe('the kinds of the core', () => {
       'vcs.connection_broken',
       'vcs.token_expiring',
     ]);
+  });
+});
+
+describe('the full queue of a pipeline', () => {
+  it('names the pipeline, its place and its limit, with the jobs of the pipeline', () => {
+    const view = viewOfRow(
+      row({
+        kind: 'pipeline.queue_full',
+        category: 'jobs',
+        reason: 'owner',
+        workspaceSlug: 'acme',
+        projectId: 'project-1',
+        projectName: 'backend',
+        params: { pipeline: 'build-api', pipeline_id: 'pipeline-1', limit: '30' },
+      }),
+      null,
+    );
+
+    expect(view.text).toBe('The queue of the pipeline build-api in backend is full.');
+    expect(view.detail).toBe('More than 30 jobs waited for an agent. Scylla cancelled the oldest ones.');
+    expect(view.href).toBe('/acme/projects/project-1/pipelines/pipeline-1/jobs');
+  });
+
+  it('gives no link without the pipeline', () => {
+    const view = viewOfRow(
+      row({ kind: 'pipeline.queue_full', workspaceSlug: 'acme', projectId: 'project-1' }),
+      null,
+    );
+
+    expect(view.href).toBeNull();
   });
 });
 

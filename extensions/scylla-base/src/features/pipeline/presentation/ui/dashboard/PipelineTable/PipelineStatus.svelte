@@ -16,6 +16,7 @@
   import { createNow } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { formatCoarseDuration, formatDuration, getRelativeTime } from '@shared/utils/date-utils.ts';
+  import { cancelReasonOf } from '@shared/presentation/presenters/job-run.presenter.ts';
   import { toStatusState } from '@shared/utils/job-status.utils.ts';
   import { getStatusConfig } from '@shared/utils/status-config.ts';
   import type {
@@ -60,6 +61,10 @@
   const statusLabel = $derived(
     lastJob ? t(getStatusConfig(lastJob.status).label) : t(pipelineMessages.noRunYet),
   );
+  /** Why the server cancelled the last job: the tooltip and the line under the name tell it. */
+  const reason = $derived(
+    lastJob?.status === 'cancelled' ? cancelReasonOf(lastJob.cancelReason) : null,
+  );
 </script>
 
 <div class="flex w-full items-center gap-3">
@@ -67,11 +72,18 @@
     <TooltipTrigger>
       {#snippet child({ props })}
         <span {...props} class="flex size-16 shrink-0 items-center justify-center">
-          <StatusShape state={toStatusState(lastJob?.status)} label={statusLabel} size={64} />
+          <StatusShape
+            state={toStatusState(lastJob?.status)}
+            label={reason ? `${statusLabel} · ${t(reason.text)}` : statusLabel}
+            size={64}
+          />
         </span>
       {/snippet}
     </TooltipTrigger>
-    <TooltipContent><p>{statusLabel}</p></TooltipContent>
+    <TooltipContent>
+      <p>{statusLabel}</p>
+      {#if reason}<p>{t(reason.text)}</p>{/if}
+    </TooltipContent>
   </Tooltip>
 
   <HoverCard openDelay={300} closeDelay={150}>
@@ -136,7 +148,8 @@
             </span>
           {:else if lastJob}
             <span class="max-w-full truncate text-xs text-muted-foreground">
-              {t(pipelineMessages.lastRunAt(getRelativeTime(lastJob.updatedAt)))}
+              {t(pipelineMessages.lastRunAt(getRelativeTime(lastJob.updatedAt)))}{#if reason}
+                · {t(reason.tag)}{/if}
             </span>
           {/if}
           <CopyableText

@@ -18,6 +18,8 @@ export interface RecentRun {
   createdAt: string;
   startedAt?: string;
   finishedAt?: string;
+  /** Why the server cancelled the job, as a stable code: `QUEUE_FULL`. Unset for another job. */
+  cancelReason?: string;
 }
 
 /** A pipeline with its last jobs and its health, as the server computes them for the dashboard. */

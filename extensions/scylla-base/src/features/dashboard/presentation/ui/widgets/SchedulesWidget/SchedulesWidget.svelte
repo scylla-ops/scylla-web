@@ -8,7 +8,7 @@
   import { ChartDot, ChartLegendItem, Widget, type ChartTone, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
-  import { triggerMutations } from '@base/features/triggers';
+  import { skipReasonText, triggerMutations } from '@base/features/triggers';
   import { scheduleMessages as messages } from '@base/features/dashboard/presentation/messages/schedules.messages.ts';
   import type { FireState, ScheduleFire, ScheduleTrigger } from '@base/features/dashboard/domain/structs/schedule.struct.ts';
   import { shortJobId, statusTone } from '@base/features/dashboard/presentation/presenters/job-figures.presenter.ts';
@@ -36,7 +36,9 @@
   const DAY_MS = 24 * 60 * 60 * 1000;
   const ROWS = 4;
   const FIRE_ROWS = 5;
-  const TONES: Readonly<Record<FireState, ChartTone>> = { ok: 'passed', error: 'warning', missed: 'skipped', none: 'muted' };
+  // A skipped fire is not a problem: a run of the trigger still waited for an agent.
+  const TONES: Readonly<Record<FireState, ChartTone>> = { ok: 'passed', error: 'warning', missed: 'skipped', skipped: 'muted', none: 'muted' };
+  const VERBS = { ok: messages.fired, error: messages.fireFailed, missed: messages.timeMissed, skipped: messages.fireSkipped, none: messages.fired } as const;
 
   const data = $derived(widgets.schedules.data);
   const triggers = $derived(data?.triggers ?? []);
@@ -72,8 +74,7 @@
   };
   const left = (at: string) => Math.min(100, Math.max(0, ((Date.parse(at) - start) / DAY_MS) * 100));
   const fireName = (fire: ScheduleFire) => names.get(fire.triggerId) ?? widgets.pipelines.get(fire.pipelineId)?.name ?? fire.triggerName;
-  const verb = (fire: ScheduleFire) =>
-    t(fire.state === 'error' ? messages.fireFailed : fire.state === 'missed' ? messages.timeMissed : messages.fired);
+  const verb = (fire: ScheduleFire) => t(VERBS[fire.state]);
   const jobStatusText = (fire: ScheduleFire) =>
     fire.jobStatus === 'completed'
       ? t(widgetMessages.oneCompleted)
@@ -205,7 +206,7 @@
                       {jobStatusText(fire)}
                     </span>
                   {:else}
-                    <span class="truncate text-muted-foreground">{fire.error}</span>
+                    <span class="truncate text-muted-foreground">{fire.state === 'skipped' ? skipReasonText(fire.error) : fire.error}</span>
                   {/if}
                 </li>
               {/each}

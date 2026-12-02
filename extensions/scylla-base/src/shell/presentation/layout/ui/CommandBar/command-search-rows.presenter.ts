@@ -19,7 +19,7 @@ import { workspaceUrl } from '@platform/context';
 import type { LucideIcon } from '@scylla/ui';
 import { t } from '@scylla/ui/i18n';
 import type { TriggerKind } from '@base/features/triggers';
-import { jobShortId } from '@shared/presentation/presenters/job-run.presenter.ts';
+import { cancelReasonOf, jobShortId } from '@shared/presentation/presenters/job-run.presenter.ts';
 import { getRelativeTime } from '@shared/utils/date-utils.ts';
 import { toStatusState } from '@shared/utils/job-status.utils.ts';
 import { getStatusConfig } from '@shared/utils/status-config.ts';
@@ -56,7 +56,16 @@ export const memberPlace = (
   return `${first.roleName} · ${first.scopeName}`;
 };
 
-/** A job shows the shape of its status, its number, its pipeline and project, and its start. */
+/** Why the server cancelled a job, as a short tag. `undefined` for another job. */
+const reasonTag = (job: { cancelReason?: string }): string | undefined => {
+  const reason = cancelReasonOf(job.cancelReason);
+  return reason ? t(reason.tag) : undefined;
+};
+
+/**
+ * A job shows the shape of its status, its number, its pipeline and project, why the server
+ * cancelled it, and its start.
+ */
 const jobDrafts = (input: RowsInput, slug: string): Draft[] => {
   const { jobs = [], pipelines, projects, can, workspaceId, actions, now = Date.now() } = input;
   return jobs.flatMap((job): Draft[] => {
@@ -79,7 +88,7 @@ const jobDrafts = (input: RowsInput, slug: string): Draft[] => {
       name: number,
       type: t(messages.typeJob),
       place,
-      facts: present([origin, getRelativeTime(job.createdAt, now)]).join(' · '),
+      facts: present([origin, reasonTag(job), getRelativeTime(job.createdAt, now)]).join(' · '),
       verb: t(messages.verbGo),
       icon: PlayIcon,
       look: {

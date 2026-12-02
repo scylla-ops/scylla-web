@@ -107,7 +107,9 @@ presentation/
     JobDetailsGroup.svelte                 a group of Details: its title, then its items on one line
     JobDetailsFact.svelte                  a fact of a group: its label and its value on one line
     JobRunFacts.svelte                     the group Run: status, duration, times, agent, labels
-    JobAlerts.svelte                       the approval, the unfit agents, the invalid file or the error
+    JobAlerts.svelte                       the approval, the unfit agents, the invalid file, the
+                                           neutral note of a job that a full queue dropped, or
+                                           the error
     job-agent.state.svelte.ts              the name, the icon and the link of the agent of a job
     job-log-place.state.svelte.ts          the node of the log and the full screen, in the URL
     JobLogWorkspace/                       the split view: the list of the nodes (or its select under
@@ -130,7 +132,7 @@ presentation/
   presenters/job-run-times.presenter.ts  runTimes: the times of a run, only the hour on the day of
                                          the creation
   presenters/job-status.presenter.ts     the label and the hint of a status (invalid file,
-                                         waiting reason, approval)
+                                         waiting reason, approval, cancel reason)
   presenters/job-steps.presenter.ts      the steps of the page: the checkout, then the nodes
   presenters/job-file.presenter.ts       `path:line:column` of a file error
   presenters/jobs-summary.presenter.ts   JobsSummary, summarizeJobs
@@ -318,6 +320,11 @@ paths.
   The group Run of Details shows them (`AgentLabels` of `@shared/presentation/ui`). A
   pending job with `NO_AGENT_WITH_LABELS` names them in its status hint: no online agent has
   each of them.
+- **A full queue drops the oldest waiting job** (`cancelReason` `QUEUE_FULL`): when more jobs of
+  a pipeline wait for an agent than the limit of the instance, the server cancels the oldest one
+  and deletes it 24 hours after its end. It is not a failure: its status hint gives the reason,
+  and the job page shows a neutral note (`role="status"`) in place of "The job failed" and of
+  the error of the server.
 - **The reports come from `integrations`** (`vcsReportQueries.byJobs`), only for the jobs with a
   commit: no call for a job or a page with none. "Retry now" needs `UPDATE_JOB` (`retry_job_report`
   is in `jobs.edit`); "Fix the connection" opens the Integrations page with `VIEW_INTEGRATIONS`.

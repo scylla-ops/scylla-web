@@ -260,7 +260,12 @@ narrower permission without moving that redirect target too.
   hours. Each mark is a `JobRunMark` of `@shared/presentation/ui`, with a `RunMark` of
   `widget-rows.presenter.ts` (`runMark`, `recentRuns`, `jobMarks`), and `jobMarkLink` gives its
   `href` and the click that sets the project first. Never draw a mark with no click for a job:
-  use `JobRunMark`.
+  use `JobRunMark`. A `RunMark` keeps the `cancelReason` of its job: the tooltip tells a job
+  that a full queue dropped.
+- **A skipped fire of Schedules is not a problem** (`FireState` `skipped`): a job of the trigger
+  still waited for an agent, and the fire made no job. Its dot is muted, and the row gives the
+  reason with `skipReasonText` of `features/triggers`. The event `pipeline.queue_full` of
+  Activity opens the jobs of its pipeline.
 - **What looks clickable opens a page, with a real link.** A name, a count or a bar of a widget
   is an `<a href>` (`WidgetLink`, `JobRunMark` with `href`, `BarTip` with `href`, `Button` with
   `href`), so a middle click opens a new tab. Its `title` tells what a click opens. The URLs come

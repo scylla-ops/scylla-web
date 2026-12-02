@@ -5,6 +5,7 @@
   import { t } from '@scylla/ui/i18n';
   import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
   import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
+  import { skipReasonText } from '@base/features/triggers/presentation/presenters/fire-reason.presenter.ts';
 
   interface Props {
     trigger: TriggerEntity;
@@ -32,7 +33,8 @@
   {:else if result?.kind === 'succeeded'}
     {@render outcome('success', t(triggersMessages.ok))}
   {:else if result?.kind === 'skipped'}
-    <!-- Not a failure: the delivery did not match the conditions, and the tooltip tells why. -->
+    <!-- Not a failure: a delivery did not match the conditions, or a run of the cron still waited
+         for an agent. The tooltip tells why. -->
     <Tooltip>
       <TooltipTrigger
         type="button"
@@ -41,7 +43,7 @@
         <StatusShape state="skipped" label={t(triggersMessages.skipped)} size={20} />
         <span aria-hidden="true">{t(triggersMessages.skipped)}</span>
       </TooltipTrigger>
-      <TooltipContent><p>{result.reason}</p></TooltipContent>
+      <TooltipContent><p>{skipReasonText(result.reason)}</p></TooltipContent>
     </Tooltip>
   {:else}
     <!-- An outcome arm newer than this build: do not claim success. -->

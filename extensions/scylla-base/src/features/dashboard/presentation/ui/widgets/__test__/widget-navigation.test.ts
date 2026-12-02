@@ -242,6 +242,17 @@ describe('activityLink', () => {
     });
   });
 
+  it('opens the jobs of the pipeline of a full queue, and no page for an unknown pipeline', () => {
+    const full = { kind: 'pipeline.queue_full', subjectKind: 'pipeline', subjectId: 'pipeline-1' };
+
+    expect(activityLink(event(full), PIPELINES)).toEqual({
+      href: '/acme/projects/project-1/pipelines/pipeline-1/jobs',
+      place: PLACE,
+      title: 'Open the jobs of this pipeline',
+    });
+    expect(activityLink(event({ ...full, subjectId: 'gone' }), PIPELINES)).toBeNull();
+  });
+
   it('opens the agent of an agent event, and the integrations for a connection event', () => {
     expect(
       activityLink(

@@ -83,6 +83,16 @@ describe('the rows of the server search', () => {
     });
   });
 
+  it('tells why the server cancelled a job, between its branch and its age', () => {
+    const rows = buildCommandRows(
+      input({ jobs: [{ ...job(), status: 'cancelled', cancelReason: 'QUEUE_FULL' }] }),
+    );
+
+    expect(ofGroup(rows, 'jobs').map(row => row.facts)).toEqual([
+      'feature/deploy · queue full · 3 min. ago',
+    ]);
+  });
+
   it('names the trigger of a job with no branch, and skips a job of an unknown pipeline', () => {
     const rows = buildCommandRows(
       input({

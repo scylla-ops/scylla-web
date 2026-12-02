@@ -69,6 +69,13 @@ export const activityLine = (event: ActivityEvent): ActivityLine => {
       };
     case 'trigger.fire_failed':
       return { ...base, mark: { kind: 'dot', tone: 'warning' }, title: p.pipeline || p.name, detail: joined(t(m.fireFailed), project, p.schedule) };
+    case 'pipeline.queue_full':
+      return {
+        ...base,
+        mark: { kind: 'dot', tone: 'warning' },
+        title: p.pipeline || event.subjectId.slice(-8),
+        detail: joined(t(m.queueFull(p.limit ?? '')), project),
+      };
     case 'trigger.time_missed':
       return { ...base, mark: { kind: 'dot', tone: 'skipped' }, title: p.pipeline || p.name, detail: joined(t(m.timeMissed), project, p.schedule) };
     case 'trigger.created':

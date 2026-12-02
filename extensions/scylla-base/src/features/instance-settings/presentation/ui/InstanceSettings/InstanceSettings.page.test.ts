@@ -25,9 +25,23 @@ const setUp = (
       personalTokensEnabled,
       activePersonalTokens,
       workspaceLimit: 1,
+      pendingJobsLimit: 30,
     }),
     setWorkspaceLimit: vi.fn((workspaceLimit: number) =>
-      Promise.resolve({ personalTokensEnabled, activePersonalTokens, workspaceLimit }),
+      Promise.resolve({
+        personalTokensEnabled,
+        activePersonalTokens,
+        workspaceLimit,
+        pendingJobsLimit: 30,
+      }),
+    ),
+    setPendingJobsLimit: vi.fn((pendingJobsLimit: number) =>
+      Promise.resolve({
+        personalTokensEnabled,
+        activePersonalTokens,
+        workspaceLimit: 1,
+        pendingJobsLimit,
+      }),
     ),
     setPersonalTokens: vi.fn((enabled: boolean) =>
       Promise.resolve({ personalTokensEnabled: enabled, activePersonalTokens }),
@@ -46,6 +60,9 @@ const setUp = (
 
 const theSwitch = () => screen.findByRole('switch', { name: 'Personal tokens' });
 
+/** The section of a limit, found by the label of its number field. */
+const limitSection = async (name: string) => within(await screen.findByRole('region', { name }));
+
 beforeEach(() => vi.clearAllMocks());
 afterEach(() => {
   teardown.forEach(restore => restore());
@@ -57,8 +74,9 @@ describe('InstanceSettingsPage', () => {
     setUp(true);
     const user = userEvent.setup();
 
-    const input = await screen.findByLabelText('Workspaces per user');
-    const save = screen.getByRole('button', { name: 'Save' });
+    const section = await limitSection('Workspaces per user');
+    const input = section.getByLabelText('Workspaces per user');
+    const save = section.getByRole('button', { name: 'Save' });
     expect(input).toHaveValue(1);
     expect(save).toBeDisabled();
 
@@ -68,6 +86,27 @@ describe('InstanceSettingsPage', () => {
 
     await waitFor(() => expect(repository.setWorkspaceLimit).toHaveBeenCalledWith(3));
     await waitFor(() => expect(save).toBeDisabled());
+    expect(repository.setPendingJobsLimit).not.toHaveBeenCalled();
+  });
+
+  it('saves the limit of the waiting jobs of a pipeline, 0 included', async () => {
+    setUp(true);
+    const user = userEvent.setup();
+
+    const section = await limitSection('Waiting jobs per pipeline');
+    const input = section.getByLabelText('Waiting jobs per pipeline');
+    const save = section.getByRole('button', { name: 'Save' });
+    expect(input).toHaveValue(30);
+    expect(save).toBeDisabled();
+
+    await user.clear(input);
+    await user.type(input, '0');
+    await user.click(save);
+
+    await waitFor(() => expect(repository.setPendingJobsLimit).toHaveBeenCalledWith(0));
+    await waitFor(() => expect(input).toHaveValue(0));
+    expect(save).toBeDisabled();
+    expect(repository.setWorkspaceLimit).not.toHaveBeenCalled();
   });
 
   it('shows the state of the personal tokens', async () => {

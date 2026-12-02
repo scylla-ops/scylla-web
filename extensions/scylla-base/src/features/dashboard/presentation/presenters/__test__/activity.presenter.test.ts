@@ -118,6 +118,27 @@ describe('activityLook', () => {
     });
   });
 
+  it('tells the full queue of a pipeline, with its limit, as a warning', () => {
+    const line = activityLine(
+      event({
+        kind: 'pipeline.queue_full',
+        area: 'jobs',
+        actorId: undefined,
+        actorName: '',
+        projectName: 'backend',
+        subjectKind: 'pipeline',
+        subjectId: 'pipeline-1',
+        params: { pipeline: 'build-api', limit: '30' },
+      }),
+    );
+
+    expect(line).toMatchObject({
+      mark: { kind: 'dot', tone: 'warning' },
+      title: 'build-api',
+      detail: 'queue full at 30 waiting jobs: the oldest ones were cancelled · backend',
+    });
+  });
+
   it('shows no avatar for a job line: its mark is the status', () => {
     expect(
       lookOf({ kind: 'job.ended', area: 'jobs', params: { status: 'completed' } }),

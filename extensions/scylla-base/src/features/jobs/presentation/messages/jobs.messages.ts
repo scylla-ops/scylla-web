@@ -46,6 +46,8 @@ export const jobsMessages = {
   nodeFinished: (time: string) => msg`Finished: ${time}`,
   nodeDuration: (duration: string) => msg`Duration: ${duration}`,
   jobFailed: msg`The job failed`,
+  queueFullTitle: msg`Scylla cancelled this job before an agent took it`,
+  queueFullBody: msg`Too many jobs of this pipeline waited for an agent, and this job was the oldest one. The instance admin sets this limit. Scylla deletes this job 24 hours after its end.`,
   attempt: (attempt: number, maxAttempts: number) => msg`Attempt ${attempt}/${maxAttempts}`,
   groupLabel: (count: number, status: string) => msg`${count} ${status} nodes`,
   groupShare: (count: number, total: number, percent: number) =>
