@@ -21,6 +21,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   as well, the lower order comes first.
 - The release notes now list version 0.7.6.
 
+### Fixed
+
+- Fixed a French text of the onboarding that had a normal space before a colon.
+
 ## [0.7.5] - 2026-12-02
 
 ### Added

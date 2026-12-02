@@ -159,7 +159,7 @@ msgstr "Une page de notes de version dans l'aide, et une fenêtre Nouveautés qu
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:156
 msgid "A Release notes page in Help: the highlights of each version, then its new features, improvements and fixes."
-msgstr "Une page Notes de version dans l'aide : les points forts de chaque version, puis ses nouveautés, ses améliorations et ses correctifs."
+msgstr "Une page Notes de version dans l'aide : les points forts de chaque version, puis ses nouveautés, ses améliorations et ses correctifs."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:382
 msgid "A search, the All, Failing and Running filters, and a sort, kept in the URL."
