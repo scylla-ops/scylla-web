@@ -13,6 +13,15 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ### Added
 
+- A "Release notes" page in Help shows the changes of each 0.7 version: the highlights, then each
+  new feature, improvement and fix. You can filter by type of change, search the notes, copy a link
+  to a version and open each version from the command palette. The What's new dialog now shows only
+  the highlights of the latest version, with a link to this page.
+
+## [0.7.5] - 2026-12-02
+
+### Added
+
 - The instance settings page has a "Waiting jobs per pipeline" field. It sets how many jobs a pipeline
   can keep waiting for an agent (30 by default, 0 for no cap).
 - A job that the server dropped because the queue of its pipeline was full shows as cancelled with
@@ -20,15 +29,14 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the project card, the pipeline panel and the command palette. The notifications and the activity
   show the new `pipeline.queue_full` event.
 - The What's new dialog has a 0.7.5 tab, "Minor fixes and improvements", with no new badge.
-- A "Release notes" page in Help shows the changes of each 0.7 version: the highlights, then each
-  new feature, improvement and fix. You can filter by type of change, search the notes, copy a link
-  to a version and open each version from the command palette. The What's new dialog now shows only
-  the highlights of the latest version, with a link to this page.
 
 ### Changed
 
 - A skipped fire of a cron trigger shows as skipped, with its reason in your language, in the
   triggers list, the pipeline panel and the Schedules widget.
+- The admin pages now use the full width of the frame. The permission grid of the role editor no
+  longer cuts its last column, and the hint text under each title keeps a readable width (PR #196 by
+  RemFdz).
 
 ### Fixed
 
@@ -782,7 +790,8 @@ Changed.
 - The tab title shows the version of the app. It said 0.4: the title now comes from the
   version of `apps/web/package.json`.
 
-[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.7.4...HEAD
+[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.7.5...HEAD
+[0.7.5]: https://github.com/scylla-ops/scylla-web/compare/v0.7.4...v0.7.5
 [0.7.4]: https://github.com/scylla-ops/scylla-web/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/scylla-ops/scylla-web/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/scylla-ops/scylla-web/compare/v0.7.1...v0.7.2
