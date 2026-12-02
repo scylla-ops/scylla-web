@@ -11,6 +11,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+## [0.7.5] - 2026-12-02
+
 ### Added
 
 - The instance settings page has a "Waiting jobs per pipeline" field. It sets how many jobs a pipeline
@@ -25,6 +27,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 - A skipped fire of a cron trigger shows as skipped, with its reason in your language, in the
   triggers list, the pipeline panel and the Schedules widget.
+- The admin pages now use the full width of the frame. The permission grid of the role editor no
+  longer cuts its last column, and the hint text under each title keeps a readable width (PR #196 by
+  RemFdz).
 
 ### Fixed
 
@@ -778,7 +783,8 @@ Changed.
 - The tab title shows the version of the app. It said 0.4: the title now comes from the
   version of `apps/web/package.json`.
 
-[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.7.4...HEAD
+[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.7.5...HEAD
+[0.7.5]: https://github.com/scylla-ops/scylla-web/compare/v0.7.4...v0.7.5
 [0.7.4]: https://github.com/scylla-ops/scylla-web/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/scylla-ops/scylla-web/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/scylla-ops/scylla-web/compare/v0.7.1...v0.7.2
