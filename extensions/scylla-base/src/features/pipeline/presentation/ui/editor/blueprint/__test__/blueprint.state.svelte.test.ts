@@ -189,6 +189,35 @@ describe('createBlueprint', () => {
     });
   });
 
+  it('slides a dropped node off the nodes it overlaps once its real size is measured', () => {
+    withState([execNode('build')], state => {
+      const measure = (height: number) =>
+        (state.flowNodes = state.flowNodes.map(flowNode => ({
+          ...flowNode,
+          measured: { width: 220, height },
+        })));
+      measure(86);
+      flushSync();
+      const build = state.flowNodes.find(flowNode => flowNode.id === 'build')!;
+      // Free for a node of 86 px, but the new node is 130 px tall.
+      const dropped = { x: build.position.x, y: build.position.y - 86 - 20 };
+
+      state.addNode('lint', definition, { position: dropped });
+      measure(130);
+      flushSync();
+
+      const lint = state.flowNodes.find(flowNode => flowNode.id === 'lint')!;
+      expect(lint.position).not.toEqual(dropped);
+      const bottom = lint.position.y + 130;
+      const apart =
+        bottom <= build.position.y ||
+        lint.position.y >= build.position.y + 86 ||
+        lint.position.x + 220 <= build.position.x ||
+        lint.position.x >= build.position.x + 220;
+      expect(apart).toBe(true);
+    });
+  });
+
   it('splits an edge around an inserted node', () => {
     withState([execNode('build'), execNode('test', ['build'])], (state, onNodesChange) => {
       state.addNode('lint', definition, { replacing: 'build->test' });

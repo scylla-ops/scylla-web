@@ -23,6 +23,7 @@ import {
   layoutNodes,
   positionAfter,
 } from '@base/features/pipeline/presentation/presenters/blueprint-layout.presenter.ts';
+import { nearestFreeSpot } from '@base/features/pipeline/presentation/presenters/blueprint-geometry.presenter.ts';
 import { dependencyText } from '@base/features/pipeline/presentation/mappers/pipeline-document.mapper.ts';
 import { nodeMessages } from '@base/features/pipeline/presentation/messages/node.messages.ts';
 import { scriptingMessages } from '@base/features/pipeline/presentation/messages/scripting.messages.ts';
@@ -99,6 +100,9 @@ export const createBlueprint = (params: BlueprintParams) => {
   /** Bumped when an "Undo" puts a node back: the inspector builds its draft again. */
   let revision = $state(0);
   const errorOutputs = new SvelteSet<string>();
+  /** Nodes put at a point (a drop, a pick) that xyflow has not measured yet. */
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- read by the effect below, which `flowNodes` already re-runs
+  const unsettled = new Set<string>();
 
   let lastEmitted = '';
 
@@ -234,6 +238,34 @@ export const createBlueprint = (params: BlueprintParams) => {
     edges.some(edge => edge.source === id && edge.sourceHandle === ERROR_PORT);
 
   params.places?.connect(() => flowNodes);
+
+  // The spot of a drop is chosen for a node of the default size; the node is often taller (env,
+  // ports, a detached row). Once xyflow measures it, it slides off the nodes it overlaps.
+  $effect(() => {
+    const current = flowNodes;
+    if (unsettled.size === 0) return;
+    const measured = current.filter(
+      flowNode => unsettled.has(flowNode.id) && flowNode.measured?.width && flowNode.measured?.height,
+    );
+    if (measured.length === 0) return;
+
+    let next = current;
+    for (const node of measured) {
+      unsettled.delete(node.id);
+      const others = next
+        .filter(other => other.id !== node.id)
+        .map(({ position, measured: size }) => ({
+          ...position,
+          width: size?.width ?? 0,
+          height: size?.height ?? 0,
+        }));
+      const size = { width: node.measured?.width ?? 0, height: node.measured?.height ?? 0 };
+      const position = nearestFreeSpot(others, node.position, size);
+      if (position !== node.position)
+        next = next.map(other => (other.id === node.id ? { ...other, position } : other));
+    }
+    if (next !== current) flowNodes = next;
+  });
 
   /**
    * Writes back what an operation of the pipeline changed in the nodes. The edges are the
@@ -423,6 +455,7 @@ export const createBlueprint = (params: BlueprintParams) => {
         data: { node: { id, deps: [], ...value } },
       };
 
+      if (placement.position) unsettled.add(id);
       flowNodes = [...flowNodes, flowNode];
       edges = [
         ...edges.filter(edge => edge !== replaced),
@@ -463,6 +496,7 @@ export const createBlueprint = (params: BlueprintParams) => {
       const after = 'after' in placement ? placement.after : undefined;
       const position = placement.position ?? positionAfter(flowNodes, replaced?.source ?? after);
 
+      if (placement.position) unsettled.add(blockId);
       flowNodes = [...flowNodes, blockNode(blockId, content, position)];
       edges = [
         ...edges.filter(edge => edge !== replaced),
