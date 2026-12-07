@@ -81,14 +81,14 @@ describe('WhatsNewDialog', () => {
     render(WhatsNewDialog);
 
     const dialog = await screen.findByRole('dialog');
-    expect(dialog).toHaveAccessibleDescription('Minor fixes and improvements · December 2, 2026');
+    expect(dialog).toHaveAccessibleDescription('Minor fixes and improvements · December 7, 2026');
     expect(
       within(dialog)
         .getAllByRole('heading', { level: 3 })
         .map(heading => heading.textContent?.trim()),
     ).toEqual([
-      'The release notes page',
-      "A shorter What's new",
+      'Every node in its place',
+      'The Community server as a Docker image',
     ]);
     expect(within(dialog).queryByRole('tab')).not.toBeInTheDocument();
     expect(within(dialog).queryByText('A new look')).not.toBeInTheDocument();
@@ -107,6 +107,7 @@ describe('WhatsNewDialog', () => {
   });
 
   it('opens the page of a highlight, closes the dialog and marks the highlight seen', async () => {
+    const restore = showHighlightsOf('0.7.6');
     render(WhatsNewDialog);
 
     await userEvent.click(await screen.findByRole('button', { name: 'Open the release notes' }));
@@ -114,6 +115,7 @@ describe('WhatsNewDialog', () => {
     expect(navigate.goToWorkspaceRoute).toHaveBeenCalledWith('help/changelog');
     await waitFor(() => expect(screen.queryByText(title)).not.toBeInTheDocument());
     expect(localStorage.getItem('whats-new-seen:0.7.3:release-notes-page')).toBe('1');
+    restore();
   });
 
   it('gives the administration link only to a person who may open the administration', async () => {

@@ -3,6 +3,7 @@ import type { MessageDescriptor } from '@lingui/core';
 import Bell from '@lucide/svelte/icons/bell';
 import CalendarClock from '@lucide/svelte/icons/calendar-clock';
 import Command from '@lucide/svelte/icons/command';
+import Container from '@lucide/svelte/icons/container';
 import Feather from '@lucide/svelte/icons/feather';
 import FolderKanban from '@lucide/svelte/icons/folder-kanban';
 import GitBranch from '@lucide/svelte/icons/git-branch';
@@ -13,6 +14,7 @@ import LibraryBig from '@lucide/svelte/icons/library-big';
 import Link from '@lucide/svelte/icons/link';
 import ListOrdered from '@lucide/svelte/icons/list-ordered';
 import Maximize2 from '@lucide/svelte/icons/maximize-2';
+import Move from '@lucide/svelte/icons/move';
 import Palette from '@lucide/svelte/icons/palette';
 import ScrollText from '@lucide/svelte/icons/scroll-text';
 import Search from '@lucide/svelte/icons/search';
@@ -104,6 +106,7 @@ const area = {
   gitProviders: msg({ context: 'release-notes', message: 'GitHub and GitLab' }),
   accessAndAccounts: msg({ context: 'release-notes', message: 'Access and accounts' }),
   help: msg({ context: 'release-notes', message: 'Help' }),
+  selfHosting: msg({ context: 'release-notes', message: 'Self-hosting' }),
 };
 
 const minorFixes = msg`Minor fixes and improvements`;
@@ -125,6 +128,56 @@ const target = {
 
 /** The notes of each version, the newest first. The first one is the latest version. */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    version: '0.7.7',
+    date: '2026-12-07',
+    title: minorFixes,
+    summary: msg`A node dropped on the canvas no longer covers the node below it, and the Community server now has a public Docker image.`,
+    highlights: [
+      {
+        id: 'drop-real-size',
+        since: '0.7.3',
+        icon: Move,
+        title: msg`Every node in its place`,
+        description: msg`A node with variables, ports or a detached row is taller. Once dropped, it now moves to the nearest free spot for its real size.`,
+      },
+      {
+        id: 'community-image',
+        since: '0.7.3',
+        icon: Container,
+        title: msg`The Community server as a Docker image`,
+        description: msg`Run the Community server with its public image, for amd64 and arm64, and the compose file of its repository.`,
+      },
+    ],
+    groups: [
+      {
+        area: area.pipelines,
+        changes: [
+          {
+            kind: 'fixed',
+            text: msg`A taller node (variables, ports or a detached row) dropped on the canvas no longer covers the node below it.`,
+          },
+        ],
+      },
+      {
+        area: area.selfHosting,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`A public Docker image of the Community server, for amd64 and arm64: ghcr.io/scylla-ops/scylla-ce.`,
+          },
+          {
+            kind: 'added',
+            text: msg`A compose file that runs the server with its database, SpiceDB and a daily backup.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`scylla-ce --version now gives the name of the server.`,
+          },
+        ],
+      },
+    ],
+  },
   {
     version: '0.7.6',
     date: '2026-12-02',

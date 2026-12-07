@@ -11,6 +11,16 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Added
+
+- The license of the code: the Functional Source License 1.1, ALv2 Future License (`LICENSE`).
+  Each version becomes Apache-2.0 two years after its release.
+
+### Fixed
+
+- A taller node (variables, ports or a detached row) dropped on the canvas no longer covers the
+  node below it: once measured, it moves to the nearest free spot for its real size.
+
 ## [0.7.6] - 2026-12-02
 
 ### Added
