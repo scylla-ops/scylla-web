@@ -11,6 +11,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+## [0.7.7] - 2026-12-07
+
 ### Added
 
 - The license of the code: the Functional Source License 1.1, ALv2 Future License (`LICENSE`).
@@ -804,7 +806,8 @@ Changed.
 - The tab title shows the version of the app. It said 0.4: the title now comes from the
   version of `apps/web/package.json`.
 
-[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.7.6...HEAD
+[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.7.7...HEAD
+[0.7.7]: https://github.com/scylla-ops/scylla-web/compare/v0.7.6...v0.7.7
 [0.7.6]: https://github.com/scylla-ops/scylla-web/compare/v0.7.5...v0.7.6
 [0.7.5]: https://github.com/scylla-ops/scylla-web/compare/v0.7.4...v0.7.5
 [0.7.4]: https://github.com/scylla-ops/scylla-web/compare/v0.7.3...v0.7.4
