@@ -207,7 +207,9 @@ describe('the flags on the server', () => {
 
 describe('the highlights of the minor versions', () => {
   it('put no new badge in the sidebar: they have no link of the sidebar', () => {
-    const minor = RELEASE_NOTES.filter(note => ['0.7.4', '0.7.5', '0.7.6'].includes(note.version));
+    const minor = RELEASE_NOTES.filter(note =>
+      ['0.7.4', '0.7.5', '0.7.6', '0.7.7'].includes(note.version),
+    );
 
     expect(minor.flatMap(note => note.highlights).filter(highlight => highlight.navUrl)).toEqual(
       [],
@@ -215,7 +217,9 @@ describe('the highlights of the minor versions', () => {
   });
 
   it('keep the flag of the announced version, so that a person who saw 0.7.3 is not asked again', () => {
-    const minor = RELEASE_NOTES.filter(note => ['0.7.4', '0.7.5', '0.7.6'].includes(note.version));
+    const minor = RELEASE_NOTES.filter(note =>
+      ['0.7.4', '0.7.5', '0.7.6', '0.7.7'].includes(note.version),
+    );
 
     expect(minor.flatMap(note => note.highlights).every(item => item.since === '0.7.3')).toBe(true);
   });

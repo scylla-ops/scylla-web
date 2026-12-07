@@ -368,7 +368,7 @@ describe('the command bar on the real labels', () => {
     const rows = rowsIn('en');
 
     expect(shown(rows, '0.7').slice(0, 4)).toEqual(
-      ['0.7.6', '0.7.5', '0.7.4', '0.7.3'].map(version),
+      ['0.7.7', '0.7.6', '0.7.5', '0.7.4'].map(version),
     );
     expect(shown(rows, '0.7.0')[0]).toBe(version('0.7.0'));
   });
