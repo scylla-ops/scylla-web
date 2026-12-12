@@ -12,7 +12,7 @@ import type {
   NodeExecutionState,
   PipelineFileError,
   PipelineFileRef,
-  UnfitAgent,
+  UnfitRunner,
 } from '@base/features/jobs/domain/entities/job.entity.ts';
 import type { JobFilter as GrpcJobFilter } from '@base/generated/scylla/pipelines/v1/job_service.ts';
 import {
@@ -33,7 +33,7 @@ import {
   LogStream,
   NodeStatus,
   type NodeRun,
-  type UnfitAgent as GrpcUnfitAgent,
+  type UnfitAgent as GrpcUnfitRunner,
   UnfitReason,
 } from '@base/generated/scylla/pipelines/v1/job.ts';
 import type { Node } from '@base/generated/scylla/pipelines/v1/pipeline.ts';
@@ -241,16 +241,16 @@ function checkoutToDomain(checkout: CheckoutRun | undefined): JobCheckout | unde
 }
 
 /** A reason newer than this build: `unknown`. */
-const UNFIT_REASONS: Partial<Record<UnfitReason, UnfitAgent['reason']>> = {
-  [UnfitReason.UPDATE_AGENT]: 'update-agent',
+const UNFIT_REASONS: Partial<Record<UnfitReason, UnfitRunner['reason']>> = {
+  [UnfitReason.UPDATE_AGENT]: 'update-runner',
   [UnfitReason.INSTALL_GIT]: 'install-git',
 };
 
-const unfitAgentToDomain = (agent: GrpcUnfitAgent): UnfitAgent => ({
-  id: idValue(agent.id),
-  name: agent.name,
-  version: agent.version,
-  reason: UNFIT_REASONS[agent.reason] ?? 'unknown',
+const unfitRunnerToDomain = (runner: GrpcUnfitRunner): UnfitRunner => ({
+  id: idValue(runner.id),
+  name: runner.name,
+  version: runner.version,
+  reason: UNFIT_REASONS[runner.reason] ?? 'unknown',
 });
 
 export function toDomain(job: Job): JobEntity {
@@ -269,16 +269,16 @@ export function toDomain(job: Job): JobEntity {
     startedAt,
     finishedAt,
     error: job.error || undefined,
-    agentId: job.agentId ? idValue(job.agentId) : undefined,
+    runnerId: job.agentId ? idValue(job.agentId) : undefined,
     source: sourceToDomain(job.source),
     approval: approvalToDomain(job.approval),
     pipelineFile: pipelineFileToDomain(job.pipelineFile),
     fileErrors: job.fileErrors.length > 0 ? job.fileErrors.map(fileErrorToDomain) : undefined,
     checkout: checkoutToDomain(job.checkout),
-    agentLabels: job.agentLabels.length > 0 ? [...job.agentLabels] : undefined,
+    runnerLabels: job.agentLabels.length > 0 ? [...job.agentLabels] : undefined,
     waitingReason: job.waitingReason || undefined,
     cancelReason: job.cancelReason || undefined,
-    unfitAgents: job.unfitAgents.length > 0 ? job.unfitAgents.map(unfitAgentToDomain) : undefined,
+    unfitRunners: job.unfitAgents.length > 0 ? job.unfitAgents.map(unfitRunnerToDomain) : undefined,
     triggerId: job.triggerId ? idValue(job.triggerId) : undefined,
   };
 }

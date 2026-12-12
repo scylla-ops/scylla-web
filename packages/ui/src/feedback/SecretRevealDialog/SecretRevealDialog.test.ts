@@ -6,10 +6,10 @@ import SecretRevealDialog from './SecretRevealDialog.svelte';
 
 const props = {
   open: true,
-  title: 'Agent created',
+  title: 'Runner created',
   description: 'Copy the secret now.',
   secret: 'sk-super-secret',
-  secretLabel: 'agent-1',
+  secretLabel: 'runner-1',
   onClose: vi.fn(),
 };
 

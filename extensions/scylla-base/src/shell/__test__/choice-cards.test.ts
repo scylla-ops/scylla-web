@@ -106,7 +106,7 @@ const placedOnFirstLine = [...sources].flatMap(([path, source]) =>
 );
 
 describe('a choice in a label', () => {
-  it('is searched in every component, the cards of the projects of a new agent included', () => {
+  it('is searched in every component, the cards of the projects of a new runner included', () => {
     expect(choices.map(choice => choice.at).join('\n')).toContain('ProjectChooser.svelte');
   });
 

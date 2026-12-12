@@ -103,7 +103,7 @@ packages/ui                the design system — imports no other package
 
 | Module | What it owns |
 |--------|--------------|
-| [apps](extensions/scylla-base/src/features/apps/README.md) | Machine identities, the agents that pick up jobs, their install and their run statistics |
+| [apps](extensions/scylla-base/src/features/apps/README.md) | Machine identities, the runners that pick up jobs, their install and their run statistics |
 | [dashboard](extensions/scylla-base/src/features/dashboard/README.md) | The workspace landing page — a composite view owning no data |
 | [extensions](extensions/scylla-base/src/features/extensions/README.md) | The page that lists the extensions the app runs |
 | [integrations](extensions/scylla-base/src/features/integrations/README.md) | The connections of a workspace to GitHub and GitLab, the repository of a project, and the data layer of the Git integration |

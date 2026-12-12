@@ -21,7 +21,7 @@
     isJobsLoading?: boolean;
     isJobsError?: boolean;
     canListJobs?: boolean;
-    /** Shared with the header: one agent subscription, one set of running ids. */
+    /** Shared with the header: one runner subscription, one set of running ids. */
     runPipeline: RunPipeline;
     /** Asks for a commit first when the project has a linked repository. */
     runRequest: RunRequest;

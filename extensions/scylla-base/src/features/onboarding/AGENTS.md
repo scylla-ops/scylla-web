@@ -49,7 +49,7 @@ Never add: `onboarding.module.ts`, a component.
 
 `OnboardingStatus` (`domain/structs/`): `not-started` (the welcome dialog shows) ·
 `in-progress` (`tour` id, `step` id) · `finished` (the end dialog of `tour` shows) · `completed`
-· `skipped`. Every status but `not-started` can hold `subject` (the agent, the project and the
+· `skipped`. Every status but `not-started` can hold `subject` (the runner, the project and the
 pipeline that a tour created). Every status can hold `done` (the ids of the finished tours) and
 `declined` (the ids of the tours whose page offer the user turned down). All of them carry over
 from one tour to the next. A status saved before the tours has no `tour`: the state finds the tour
@@ -88,7 +88,7 @@ presentation/
                                      cards, the lines, the counts), searchSummary, releaseDate,
                                      versionLabel, the badges of a line
   messages/onboarding.messages.ts    every string (tour-steps.registry.ts uses them)
-  presenters/tour.presenter.ts             what the overlay shows (tourView), step count, offline agent
+  presenters/tour.presenter.ts             what the overlay shows (tourView), step count, offline runner
   presenters/intro.presenter.ts            the slides (the use cases, then the key features), the
                                            tours a user can start
   presenters/tour-placement.presenter.ts   card placement, dim path, connector path
@@ -163,14 +163,14 @@ one) and its `advance`:
 step that asks for a click on a real button, never on a card, a row or a run square. The copy
 reads the label (`aria-label`, else the text) and the disabled state of the real button on each
 frame, and a click on it calls `click()` on the real button, so the step moves on as if the user
-clicked the page. `action.label` replaces the label (the agent step says “Agent”).
+clicked the page. `action.label` replaces the label (the runner step says “Runner”).
 `action.ready` replaces the title and the body once the real button is enabled. `action.absent`
 replaces the body while the real button is not on the page (below 1280 px, Run and Triggers are in
 the actions menu). Without an `action`, the card shows Next (Finish on the last step) when the step
 moves on with Next.
 
 `nextWhen` shows a disabled Next until its condition is met; the user still clicks Next (the
-agent step does not move on by itself when the agent comes online). An `appear` condition works
+runner step does not move on by itself when the runner comes online). An `appear` condition works
 in the two directions: Next goes off again when the element goes (a name that the user clears, with
 `filled(selector)`). The step's `waiting` line shows only while Next is disabled. `fallback` names
 the step to go back to when the first target stays absent (a dialog the user closed). It can be a
@@ -182,15 +182,15 @@ Three flags change the card and the page (`picked` is a fourth field, see **Hold
 | Flag | Effect |
 |---|---|
 | `holdsDialog` | the step lives in a dialog: only Skip leaves it (see **Hold**), and Previous lands on the `fallback` of the step before, because no action opens a dialog again |
-| `noPrevious` | Previous is off, because the step before made something that the user must not make again (the agent) |
+| `noPrevious` | Previous is off, because the step before made something that the user must not make again (the runner) |
 | `keepClear` | an anchor inside the target that the user must reach: the card stays off it (the name field, on a phone) |
 
 ## Anchors
 
 Anchors are attributes on the real elements, never CSS classes:
 
-- `data-tour="…"` in the features: `agents`, `agent-details`, `agent-status` (+ `data-online`),
-  `add-agent-page`, `add-agent-form`, `app-join-code`, `agent-open` (the "Open agent" button), `projects`,
+- `data-tour="…"` in the features: `runners`, `runner-details`, `runner-status` (+ `data-online`),
+  `add-runner-page`, `add-runner-form`, `app-join-code`, `runner-open` (the "Open runner" button), `projects`,
   `regular-project` (the card of a regular project on `/projects/new`), `add-project-form` (the form
   of `/projects/new/regular`), `project-card` (+ `data-project-id`), `pipelines` (+ `data-project-id`), `pipeline-editor`,
   `pipeline-submit`, `pipeline-triggers`, `pipeline-history` / `pipeline-actions` (+ `data-pipeline-id`,
@@ -208,12 +208,12 @@ Anchors are attributes on the real elements, never CSS classes:
 - The step "Name your project" points at the card of a regular project on `/projects/new`, then at
   the form of `/projects/new/regular`: one step for the two pages keeps the tour at six steps. While
   the card shows, `action.absent` tells the user to click it.
-- The agent steps use the agents page (`/agents`, `data-tour="agents"`) and the page of a new
-  agent (`/agents/new`: its form `add-agent-form`, then `/agents/<id>/connect`). The run-command
-  step points at the whole page (`add-agent-page`): the join code goes away when the agent
+- The runner steps use the runners page (`/runners`, `data-tour="runners"`) and the page of a new
+  runner (`/runners/new`: its form `add-runner-form`, then `/runners/<id>/connect`). The run-command
+  step points at the whole page (`add-runner-page`): the join code goes away when the runner
   connects, and a step that points at it gets lost. While no machine joined, a navigation away
-  asks to keep or delete the agent (`features/apps`). The
-  "Agents" link is in the group "Machines", which can be folded: the step points at the group
+  asks to keep or delete the runner (`features/apps`). The
+  "Runners" link is in the group "Machines", which can be folded: the step points at the group
   until the link shows. On a phone the sidebar is a sheet: the step points at the menu button of
   the top bar (`data-sidebar="trigger"`) until the sheet shows the group.
 
@@ -287,11 +287,11 @@ the run is `{ pipelineId, ref? }`: the step reads `pipelineId` from it.
   step is on another page" with a "Go back to it" button that opens `step.page(subject)`. On the
   page of the step, it says that the page does not show what the step needs. A page change
   restarts the clock. The tour never jumps forward on its own: a step skipped by hand would lose
-  what the next ones need (the agent, the project, the pipeline).
-- **Agent offline.** `needsAgent` steps (run the pipeline, wait for the job) watch
-  `agentQueries.byWorkspace`: the agent that the tour created (`subject.agentId`, from the
-  create-agent mutation) or else any agent. While it is offline the card says so and offers to
-  open it; the notice goes away by itself when the agent is back.
+  what the next ones need (the runner, the project, the pipeline).
+- **Runner offline.** `needsRunner` steps (run the pipeline, wait for the job) watch
+  `runnerQueries.byWorkspace`: the runner that the tour created (`subject.agentId`, from the
+  create-agent mutation) or else any runner. While it is offline the card says so and offers to
+  open it; the notice goes away by itself when the runner is back.
 - **Hint.** `step.hint` shows only when `when` still holds `afterMs` after the step began, and
   hides again when it stops holding (the wait step: the job is still pending after 5 s).
 
@@ -308,10 +308,10 @@ the run is `{ pipelineId, ref? }`: the step reads `pipelineId` from it.
 - `holdPointer` stops `pointerdown` on the dim and the cards: without it, a click on the card
   closes the dialog the step points at (bits-ui sees a click outside).
 - A tour shows only if the user holds its `permissions`. The automatic welcome needs
-  `CREATE_AGENT` and `CREATE_PROJECT`. A tour in progress keeps
+  `CREATE_RUNNER` and `CREATE_PROJECT`. A tour in progress keeps
   showing while the permissions reload.
 - Every string goes in `onboarding.messages.ts`. `Start`, `Skip`, `Next`, `Previous`, `Finish`,
-  `Done`, `Run` and `Agent` carry the `onboarding` context to stay apart from the same words
+  `Done`, `Run` and `Runner` carry the `onboarding` context to stay apart from the same words
   elsewhere.
 
 ## Before done

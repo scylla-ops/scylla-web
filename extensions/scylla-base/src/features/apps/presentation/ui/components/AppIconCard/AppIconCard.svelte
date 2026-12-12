@@ -15,9 +15,9 @@
   import { IdentityAvatar } from '@shared/presentation/ui';
   import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
   import { appMutations } from '@base/features/apps/presentation/apps.queries.ts';
-  import { agentPageMessages as messages } from '@base/features/apps/presentation/messages/agent-page.messages.ts';
+  import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
   import { appPageMessages } from '@base/features/apps/presentation/messages/app-page.messages.ts';
-  import { agentProfile } from '@base/features/apps/presentation/presenters/agent-icon.presenter.ts';
+  import { runnerProfile } from '@base/features/apps/presentation/presenters/runner-icon.presenter.ts';
 
   interface Props {
     /** Only the admins of the workspace see the card: `set_app_icon`. */
@@ -48,8 +48,8 @@
       {#key iconKey}
         <span class="col-start-1 row-start-1 flex" in:swapIn out:swapOut>
           <IdentityAvatar
-            profile={agentProfile(app)}
-            kind={app.runner ? 'agent' : 'app'}
+            profile={runnerProfile(app)}
+            kind={app.runner ? 'runner' : 'app'}
             size={48}
           />
         </span>

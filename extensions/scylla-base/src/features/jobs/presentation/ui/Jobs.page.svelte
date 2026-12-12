@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import ListChecksIcon from '@lucide/svelte/icons/list-checks';
   import PlayIcon from '@lucide/svelte/icons/play';
-  import { loadNoAgentsBanner } from '@base/features/apps';
+  import { loadNoRunnersBanner } from '@base/features/apps';
   import { can, Permission } from '@platform/authz';
   import { createQuery } from '@scylla/core-sdk';
   import { EmptyState, ErrorState, ListSkeleton, PaginationSlot } from '@scylla/ui';
@@ -76,7 +76,7 @@
     {@render toolbar?.()}
 
     <!-- A loader from the barrel. Nothing shows until it loads: the banner is advisory. -->
-    {#await loadNoAgentsBanner() then banner}
+    {#await loadNoRunnersBanner() then banner}
       <banner.default hasPendingJobs={jobs?.some(job => job.status === 'pending') ?? false} />
     {/await}
 

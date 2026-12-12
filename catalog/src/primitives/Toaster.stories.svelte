@@ -10,7 +10,7 @@
   const KINDS = {
     success: (options?: Options) => toast.success('The pipeline is saved.', options),
     info: (options?: Options) => toast.info('A new version is ready.', options),
-    warning: (options?: Options) => toast.warning('The agent is offline.', options),
+    warning: (options?: Options) => toast.warning('The runner is offline.', options),
     error: (options?: Options) => toast.error('The server does not answer.', options),
     loading: (options?: Options) => toast.loading('Saving…', options),
     description: (options?: Options) =>

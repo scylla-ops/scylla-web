@@ -28,7 +28,7 @@
 
   let { widgets, size = 'm', editing }: Props = $props();
 
-  type ActionId = 'run' | 'fire' | 'agent' | 'invite' | 'secret';
+  type ActionId = 'run' | 'fire' | 'runner' | 'invite' | 'secret';
 
   interface Action {
     id: ActionId;
@@ -52,7 +52,7 @@
       [
         can(Permission.RUN_PIPELINE) && widgets.canReadPipelines && { id: 'run', label: t(messages.runPipeline), icon: PlayIcon },
         can(Permission.MANAGE_TRIGGERS) && { id: 'fire', label: t(quickActionMessages.fireTrigger), icon: ZapIcon },
-        can(Permission.CREATE_APP) && { id: 'agent', label: t(messages.addAgent), icon: ServerIcon },
+        can(Permission.CREATE_APP) && { id: 'runner', label: t(messages.addRunner), icon: ServerIcon },
         can(Permission.ADD_WORKSPACE_MEMBER) && { id: 'invite', label: t(messages.inviteMember), icon: UserPlusIcon },
         can(Permission.CREATE_SECRET) && { id: 'secret', label: t(quickActionMessages.addSecret), icon: KeyRoundIcon },
       ] as (Action | false)[]
@@ -61,7 +61,7 @@
   const shown = $derived(size === 's' ? actions.slice(0, SMALL_ACTIONS) : actions);
 
   const go = (id: ActionId) => {
-    if (id === 'agent') scyllaNavigate.goToWorkspaceRoute('/agents/new');
+    if (id === 'runner') scyllaNavigate.goToWorkspaceRoute('/runners/new');
     if (id === 'invite') scyllaNavigate.goToWorkspaceRoute('/members');
     if (id === 'secret') scyllaNavigate.goToWorkspaceRoute('/secrets');
   };

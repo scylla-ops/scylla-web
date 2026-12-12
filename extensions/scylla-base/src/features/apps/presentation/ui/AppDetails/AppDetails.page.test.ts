@@ -230,7 +230,7 @@ describe('AppDetails', () => {
     expect(within(header).queryByRole('button', { name: 'Change the icon…' })).toBeNull();
   });
 
-  it('gives the icon of the app to an admin of the workspace, as for an agent', async () => {
+  it('gives the icon of the app to an admin of the workspace, as for a runner', async () => {
     setUp([...ALL, Permission.SET_APP_ICON]);
     const user = userEvent.setup();
 

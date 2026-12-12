@@ -46,9 +46,9 @@ not through the barrel.
 | `getById(id)` | `PipelineEntity` (full, with nodes) |
 | `getWithLayout(id)` | `PipelineWithLayout`: the entity, the places of its nodes and its `origin` |
 | `saveLayout(id, layout)` | `void`: the places only, with no new version of the pipeline |
-| `create(pipeline, layout?)` | `string`: the id of the new pipeline. The agent labels of the pipeline go with it (`agent`) |
+| `create(pipeline, layout?)` | `string`: the id of the new pipeline. The runner labels of the pipeline go with it (`agent`) |
 | `edit(id, nodes, name?, layout?)` | `PipelineEntity` |
-| `setAgentLabels(id, labels)` | `PipelineEntity`: the agent labels only, with a new version. The nodes stay |
+| `setRunnerLabels(id, labels)` | `PipelineEntity`: the runner labels only, with a new version. The nodes stay |
 | `deleteById(id)` | `void` |
 | `run(id, ref?)` | `PipelineRun`. A `CommitRef` (branch, tag or SHA) of the linked repository; none: an editor pipeline runs with no commit, a file pipeline at the head of the default branch |
 | `getFile(id, ref?)` | `PipelineFile`: the file of a file pipeline at the ref (none: the default branch), its nodes, its rules of `on`, its checkout, the labels of its key `agent` and its errors |
@@ -249,7 +249,7 @@ presentation/
       unsaved-changes.state.svelte.ts        createUnsavedChanges: the document, the links and a typed
                                              name; the version that a save sends
       fragment-links.state.svelte.ts         the links of the edited pipeline, and their dirty check
-      PipelineEditorHeader/                  the header, with the name field, the agent labels
+      PipelineEditorHeader/                  the header, with the name field, the runner labels
                                              (PipelineLabelsButton), Export, and the starters of a
                                              new pipeline (StarterMenu)
       ExportPipelineDialog/                  the export as a file: one tab per format, copy, download
@@ -698,7 +698,7 @@ the page.
 - **Starters: a new pipeline can start from a common case** (`PIPELINE_STARTERS`): `tests` (the
   dependencies, then the tests), `docker-image` (`docker build`, then `docker login` and
   `docker push`) and `deploy` (the tests, then a command on a server over SSH). Each step runs on
-  the agent, with no container, and the code comes from the checkout of the linked repository.
+  the runner, with no container, and the code comes from the checkout of the linked repository.
   A secret is named in the env of a node (`REGISTRY_USER`, `REGISTRY_TOKEN`, `SSH_PRIVATE_KEY`)
   but not created: a run with a missing secret is refused, and the user adds it to the secrets of
   the project. The starter is in the URL (`create?starter=tests`): the empty list of the
@@ -712,15 +712,15 @@ the page.
   `MANAGE_TRIGGERS` in a project whose link is not known to be absent. Else the page goes back to
   the project. Keep the order of the starters: it is the order of the use cases of the welcome
   dialog (`features/onboarding`).
-- **The agent labels of an editor pipeline save at once, apart from the nodes**
+- **The runner labels of an editor pipeline save at once, apart from the nodes**
   (`PipelineLabelsButton`, a popover of the header of the edit page, `UPDATE_PIPELINE`).
-  `pipelineMutations.setAgentLabels` sends only `agent` with the version of the repository, and
+  `pipelineMutations.setRunnerLabels` sends only `agent` with the version of the repository, and
   sets the labels in the cached pipeline with `setQueryData`: an invalidation would read the
   document again. The repository keeps the new version, so the next save of the nodes is not a
-  conflict. Only an agent with each label runs the jobs; a job keeps the labels of its creation.
+  conflict. Only a runner with each label runs the jobs; a job keeps the labels of its creation.
   A file pipeline asks its labels with the key `agent` of its file: `FilePanel` shows them.
   The create page has the same popover (`CREATE_PIPELINE`), with no Save labels: the page keeps
-  the labels, and Create sends them with the nodes (`SavePipelineInput.agentLabels`). Thus the
+  the labels, and Create sends them with the nodes (`SavePipelineInput.runnerLabels`). Thus the
   pipeline has its labels before its first job. The JSON document of the editor holds the name
   and the nodes only; Export writes the labels in the key `agent` of the file.
 - **A file pipeline is read only, on a page of its own** (`pipelines/:pipelineId`, `READ_PIPELINE`:
@@ -732,7 +732,7 @@ the page.
   is the editor page with no edit: `PipelineBlueprint` gets `locked` (the blueprint is
   `readOnly`: a click opens a node, a drag or Arrange saves the places), a `notice` in place of
   the notice of the repeated ids, and a `sidePanel(blueprint)` in place of the palette
-  (`FilePanel`: `FileSettings` with the rules of `on`, the checkout, the agent, the list of the
+  (`FilePanel`: `FileSettings` with the rules of `on`, the checkout, the runner, the list of the
   nodes, or the errors of the file; `FileNodePanel` for an inspected node, each field from
   `nodeDetails`, with a Copy of its script and a way back). The Scripting tab shows the text of the file with the colors of its
   format, read only. The branch picker reads the file at another ref

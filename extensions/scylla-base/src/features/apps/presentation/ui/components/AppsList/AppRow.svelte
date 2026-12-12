@@ -19,7 +19,7 @@
     type HeldRole,
   } from '@base/features/apps/domain/structs/app-list.struct.ts';
   import { credentialQueries } from '@base/features/apps/presentation/app-credentials.queries.ts';
-  import { agentProfile } from '@base/features/apps/presentation/presenters/agent-icon.presenter.ts';
+  import { runnerProfile } from '@base/features/apps/presentation/presenters/runner-icon.presenter.ts';
   import { credentialSummary } from '@base/features/apps/presentation/presenters/credential-labels.presenter.ts';
   import { appsListMessages as messages } from '@base/features/apps/presentation/messages/apps-list.messages.ts';
   import AppRowMenu from '../AppRowMenu/AppRowMenu.svelte';
@@ -114,7 +114,7 @@
   <article class="flex flex-col gap-2 rounded-xl border p-4 text-sm">
     <div class="flex items-center justify-between gap-2">
       <span class="flex min-w-0 items-center gap-2">
-        <IdentityAvatar profile={agentProfile(app)} kind="app" size={24} />
+        <IdentityAvatar profile={runnerProfile(app)} kind="app" size={24} />
         <button
           type="button"
           class="min-w-0 truncate text-left font-mono font-medium hover:underline"
@@ -139,7 +139,7 @@
 <TableRow>
   <TableCell>
     <span class="flex items-center gap-2">
-      <IdentityAvatar profile={agentProfile(app)} kind="app" />
+      <IdentityAvatar profile={runnerProfile(app)} kind="app" />
       <button type="button" class="font-mono font-medium hover:underline" onclick={onOpen}>
         {app.name}
       </button>

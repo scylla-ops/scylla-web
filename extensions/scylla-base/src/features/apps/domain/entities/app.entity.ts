@@ -2,7 +2,7 @@ import type { CustomIcon } from '@shared/domain/structs/custom-icon.struct.ts';
 import type { JobStatus } from '@shared/domain/structs/job-status.struct.ts';
 
 /**
- * The machine identity of a workspace. An agent is an app that runs jobs (`runner`); a CI or a
+ * The machine identity of a workspace. A runner is an app that runs jobs (`runner`); a CI or a
  * script is an app that does not. An app proves who it is with a key pair: the private key never
  * leaves its machine.
  */
@@ -10,29 +10,29 @@ export interface AppEntity {
   id: string;
   workspaceId: string;
   name: string;
-  /** Runs the jobs of the pipelines: an agent. */
+  /** Runs the jobs of the pipelines: a runner. */
   runner: boolean;
-  /** An agent with an open stream now. */
+  /** A runner with an open stream now. */
   connected: boolean;
   /** Empty if it never connected. */
   lastSeenAt: string;
-  /** `null` until an agent said hello. */
+  /** `null` until a runner said hello. */
   host: AppHost | null;
-  /** The last use of the machine of the agent. `null` before its first sample. */
+  /** The last use of the machine of the runner. `null` before its first sample. */
   lastSample?: AppSample | null;
   /** The actor that created the app. The server lets it manage the app with no other role. */
   createdBy: string;
   createdAt: string;
-  /** The jobs that the agent holds now: taken and not ended. */
+  /** The jobs that the runner holds now: taken and not ended. */
   runningJobs: number;
   /** Empty while the app is enabled. A disabled app gets no token and no job. */
   disabledAt: string;
-  /** How the agent fits the server, from the protocol of its last hello. */
-  compatibility: AgentCompatibility;
-  /** The features that the server can need and that the agent does not tell, e.g. `checkout`. */
+  /** How the runner fits the server, from the protocol of its last hello. */
+  compatibility: RunnerCompatibility;
+  /** The features that the server can need and that the runner does not tell, e.g. `checkout`. */
   missingFeatures: string[];
   /**
-   * The labels that an admin gave. A pipeline that asks labels runs its jobs only on an agent
+   * The labels that an admin gave. A pipeline that asks labels runs its jobs only on a runner
    * with each of them, from an admin or from its machine.
    */
   labels: string[];
@@ -46,29 +46,29 @@ export interface AppEntity {
 }
 
 /**
- * `outdated`: the agent connects and gets only the jobs that it can run. `unsupported`: the
- * server refuses it. `unknown`: not an agent, no hello yet, or a value newer than this build.
+ * `outdated`: the runner connects and gets only the jobs that it can run. `unsupported`: the
+ * server refuses it. `unknown`: not a runner, no hello yet, or a value newer than this build.
  */
-export type AgentCompatibility = 'compatible' | 'outdated' | 'unsupported' | 'unknown';
+export type RunnerCompatibility = 'compatible' | 'outdated' | 'unsupported' | 'unknown';
 
-/** The first agent protocol that gets the code of a job. */
+/** The first runner protocol that gets the code of a job. */
 export const CHECKOUT_PROTOCOL = 2;
 
-/** The agent must be updated to run each job of the server. */
+/** The runner must be updated to run each job of the server. */
 export const needsUpdate = (app: Pick<AppEntity, 'compatibility'>): boolean =>
   app.compatibility === 'outdated' || app.compatibility === 'unsupported';
 
 /**
- * What gives a missing feature to the agent: a new agent, or, for `checkout` on an agent with
+ * What gives a missing feature to the runner: a new runner, or, for `checkout` on a runner with
  * the protocol, git on its machine.
  */
 export const featureFixOf = (
   host: Pick<AppHost, 'protocol'>,
   feature: string,
-): 'update-agent' | 'install-git' =>
-  feature === 'checkout' && host.protocol >= CHECKOUT_PROTOCOL ? 'install-git' : 'update-agent';
+): 'update-runner' | 'install-git' =>
+  feature === 'checkout' && host.protocol >= CHECKOUT_PROTOCOL ? 'install-git' : 'update-runner';
 
-/** A sample of the use of the machine of an agent. */
+/** A sample of the use of the machine of a runner. */
 export interface AppSample {
   at: string;
   /** 0 to 100, for all the CPUs of the machine. */
@@ -81,18 +81,18 @@ export interface AppHost {
   os: string;
   arch: string;
   hostname: string;
-  /** `null` when the agent could not read it. */
+  /** `null` when the runner could not read it. */
   cpuCount: number | null;
   totalMemoryMb: number | null;
-  /** The jobs that the agent runs at once. */
+  /** The jobs that the runner runs at once. */
   capacity: number;
   /** `docker` or `podman`, or empty: then the nodes with a container do not go to it. */
   containerRuntime: string;
-  /** The protocol level of the agent, separate from its version. 0 for an agent before it. */
+  /** The protocol level of the runner, separate from its version. 0 for a runner before it. */
   protocol: number;
-  /** The commit of the build of the agent. Empty when the build has none. */
+  /** The commit of the build of the runner. Empty when the build has none. */
   build: string;
-  /** What the agent can do, e.g. `checkout`. */
+  /** What the runner can do, e.g. `checkout`. */
   features: string[];
 }
 
@@ -117,7 +117,7 @@ export interface JoinCode {
 export interface CreatedApp {
   app: AppEntity;
   joinCode: JoinCode;
-  /** `false`: the app exists, but a role `runner` could not be given. The agent takes no job. */
+  /** `false`: the app exists, but a role `runner` could not be given. The runner takes no job. */
   accessGranted: boolean;
 }
 
@@ -126,7 +126,7 @@ export interface AppDetails {
   keys: AppKeyEntity[];
 }
 
-/** `never`: no machine joined yet. `offline`: an agent with no open stream. */
+/** `never`: no machine joined yet. `offline`: a runner with no open stream. */
 export type AppState = 'online' | 'offline' | 'never';
 
 export const appStateOf = (
@@ -137,7 +137,7 @@ export const appStateOf = (
   return app.runner ? 'offline' : 'online';
 };
 
-/** A job that the server placed on an agent, as the recent jobs show it. */
+/** A job that the server placed on a runner, as the recent jobs show it. */
 export interface AppJob {
   id: string;
   pipelineId: string;
@@ -148,7 +148,7 @@ export interface AppJob {
   finishedAt?: string;
 }
 
-/** The jobs of an agent that match each field that is set. */
+/** The jobs of a runner that match each field that is set. */
 export interface AppJobsQuery {
   /** The size of the list. The server gives at most 100 jobs in one page. */
   limit: number;
@@ -161,7 +161,7 @@ export interface AppJobsQuery {
   text?: string;
 }
 
-/** The newest jobs of an agent that match a query, newest first. */
+/** The newest jobs of a runner that match a query, newest first. */
 export interface AppJobPage {
   jobs: AppJob[];
   /** The server has more jobs that match. */

@@ -47,14 +47,14 @@ afterEach(() => {
 describe('createAdminExit', () => {
   it('goes back to the last page of the active workspace', async () => {
     contextStore.setState({ workspace: { id: 'org-1', name: 'Acme', slug: 'acme' } });
-    rememberWorkspacePage('acme', '/acme/agents?status=online');
+    rememberWorkspacePage('acme', '/acme/runners?status=online');
 
-    expect(await exitNow()).toEqual({ label: 'Back to Acme', href: '/acme/agents?status=online' });
+    expect(await exitNow()).toEqual({ label: 'Back to Acme', href: '/acme/runners?status=online' });
   });
 
   it('goes to the dashboard of the active workspace when its last page is of another one', async () => {
     contextStore.setState({ workspace: { id: 'org-2', name: 'Globex', slug: 'globex' } });
-    rememberWorkspacePage('acme', '/acme/agents');
+    rememberWorkspacePage('acme', '/acme/runners');
 
     expect(await exitNow()).toEqual({ label: 'Back to Globex', href: '/globex/dashboard' });
   });

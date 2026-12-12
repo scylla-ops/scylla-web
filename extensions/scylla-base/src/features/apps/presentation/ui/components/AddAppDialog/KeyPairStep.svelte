@@ -3,10 +3,10 @@
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { JoinCode } from '@base/features/apps/domain/entities/app.entity.ts';
-  import { formatCountdown, secondsLeft } from '@base/features/apps/domain/structs/agent-install.struct.ts';
+  import { formatCountdown, secondsLeft } from '@base/features/apps/domain/structs/runner-install.struct.ts';
   import { JOIN_METHOD } from '@base/features/apps/domain/structs/app-snippets.struct.ts';
   import { CopyBox } from '@shared/presentation/ui';
-  import { addAgentMessages } from '@base/features/apps/presentation/messages/add-agent.messages.ts';
+  import { addRunnerMessages } from '@base/features/apps/presentation/messages/add-runner.messages.ts';
   import { credentialsMessages as messages } from '@base/features/apps/presentation/messages/credentials.messages.ts';
 
   interface Props {
@@ -34,8 +34,8 @@
     <ClockIcon class="size-3.5" aria-hidden="true" />
     <span>
       {left > 0
-        ? t(addAgentMessages.expiresIn(formatCountdown(left)))
-        : t(addAgentMessages.expired)}
+        ? t(addRunnerMessages.expiresIn(formatCountdown(left)))
+        : t(addRunnerMessages.expired)}
     </span>
     <Button
       type="button"
@@ -45,7 +45,7 @@
       disabled={renewing}
       onclick={onNewCode}
     >
-      {t(addAgentMessages.newCode)}
+      {t(addRunnerMessages.newCode)}
     </Button>
   </p>
   <p class="text-xs text-muted-foreground">{t(messages.joinWith(JOIN_METHOD))}</p>

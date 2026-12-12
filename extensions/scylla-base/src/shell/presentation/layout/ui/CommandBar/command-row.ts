@@ -80,7 +80,7 @@ export interface CommandRow {
   /** The full text of what Enter does, for the footer and for a screen reader. */
   sentence: string;
   icon: LucideIcon;
-  /** A person, an agent, an app or a project shows as everywhere else: its photo or its icon. */
+  /** A person, a runner, an app or a project shows as everywhere else: its photo or its icon. */
   look?: RowLook;
   /** The color of `icon`, e.g. the folder of a group. Unset: grey. */
   iconColor?: string;

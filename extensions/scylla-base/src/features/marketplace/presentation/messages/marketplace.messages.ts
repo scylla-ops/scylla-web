@@ -23,7 +23,7 @@ export const marketplaceMessages = {
   officialOnly: msg`Official · Scylla`,
   categoryHeading: msg`Category`,
   stackHeading: msg`Stack`,
-  runsOnYourAgents: msg`Fragments run on your own agents. Check the steps and required secrets before adding one.`,
+  runsOnYourRunners: msg`Fragments run on your own runners. Check the steps and required secrets before adding one.`,
   /** A title, as in `FeatureHeader`: "3 Fragments" in English, "3 fragments" in French. */
   fragmentCount: (count: number) =>
     msg`${plural(count, { one: '# Fragment', other: '# Fragments' })}`,
@@ -73,12 +73,12 @@ export const marketplaceMessages = {
 
   beforeYouAdd: msg`Before you add it`,
   secretRequirement: msg`Secret you provide in each pipeline`,
-  agentRequirement: msg`Installed on the agent`,
+  runnerRequirement: msg`Installed on the runner`,
   networkRequirement: msg`Network`,
   secretTag: msg`secret`,
-  agentTag: msg`agent`,
+  runnerTag: msg`runner`,
   networkTag: msg`net`,
-  nothingRequired: msg`No secret, no tool beyond the shell of the agent.`,
+  nothingRequired: msg`No secret, no tool beyond the shell of the runner.`,
 
   addTitle: (name: string, workspace: string) => msg`Add ${name} to the ${workspace} library`,
   addDescription: (handle: string, workspace: string) =>

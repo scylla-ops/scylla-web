@@ -10,22 +10,22 @@ afterEach(() => i18n.activate('en'));
 
 describe('the reason of a job that waits for labels', () => {
   it('says "label" for one label and "labels" for more, in English', () => {
-    expect(i18n._(jobsMessages.noAgentWithLabels(1, 'gpu'))).toBe(
-      'Waiting for an agent with the label gpu',
+    expect(i18n._(jobsMessages.noRunnerWithLabels(1, 'gpu'))).toBe(
+      'Waiting for a runner with the label gpu',
     );
-    expect(i18n._(jobsMessages.noAgentWithLabels(2, 'gpu, arm64'))).toBe(
-      'Waiting for an agent with the labels gpu, arm64',
+    expect(i18n._(jobsMessages.noRunnerWithLabels(2, 'gpu, arm64'))).toBe(
+      'Waiting for a runner with the labels gpu, arm64',
     );
   });
 
   it('says it in French', () => {
     i18n.activate('fr');
 
-    expect(i18n._(jobsMessages.noAgentWithLabels(1, 'gpu'))).toBe(
-      "En attente d'un agent avec l'étiquette gpu",
+    expect(i18n._(jobsMessages.noRunnerWithLabels(1, 'gpu'))).toBe(
+      "En attente d'un runner avec l'étiquette gpu",
     );
-    expect(i18n._(jobsMessages.noAgentWithLabels(2, 'gpu, arm64'))).toBe(
-      "En attente d'un agent avec les étiquettes gpu, arm64",
+    expect(i18n._(jobsMessages.noRunnerWithLabels(2, 'gpu, arm64'))).toBe(
+      "En attente d'un runner avec les étiquettes gpu, arm64",
     );
   });
 });

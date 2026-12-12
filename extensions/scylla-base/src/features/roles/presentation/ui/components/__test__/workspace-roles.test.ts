@@ -98,7 +98,7 @@ describe('WorkspaceRolesList', () => {
       total: 5,
       holders: [
         holder('u-1', 'Lina'),
-        holder('a-1', 'build-agent-01', { actorKind: 'app', handle: '', runner: true }),
+        holder('a-1', 'build-runner-01', { actorKind: 'app', handle: '', runner: true }),
         holder('u-1', 'Lina', { scopeKind: 'project', scopeId: 'p-1', scopeName: 'web' }),
         holder('a-2', 'github-ci', { actorKind: 'app', handle: '' }),
         holder('u-2', 'Omar'),
@@ -110,7 +110,7 @@ describe('WorkspaceRolesList', () => {
     const stack = container.querySelector('[data-slot="holder-stack"]');
     expect(
       [...(stack?.querySelectorAll('[data-kind]') ?? [])].map(one => one.getAttribute('data-kind')),
-    ).toEqual(['person', 'agent', 'app']);
+    ).toEqual(['person', 'runner', 'app']);
     expect(screen.getByText('5 holders')).toBeInTheDocument();
     expect(holders).toHaveBeenCalledWith('workspace-member', 'w-1');
   });

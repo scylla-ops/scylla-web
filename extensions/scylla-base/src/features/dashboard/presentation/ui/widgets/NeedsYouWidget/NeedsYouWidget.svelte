@@ -51,7 +51,7 @@
   let sheetOpen = $state(false);
 
   const key = (item: AttentionItem, index: number) =>
-    `${item.kind}-${item.job?.id ?? item.fire?.id ?? item.agent?.id ?? index}`;
+    `${item.kind}-${item.job?.id ?? item.fire?.id ?? item.runner?.id ?? index}`;
 </script>
 
 {#snippet aside()}

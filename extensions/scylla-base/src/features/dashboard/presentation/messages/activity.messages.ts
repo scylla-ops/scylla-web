@@ -16,7 +16,7 @@ export const activityMessages = {
   readable: msg({ context: 'activity', message: 'You see the events of the projects and areas that you can read.' }),
   seeAll: msg({ context: 'activity', message: 'See all' }),
   nothing: msg({ context: 'activity', message: 'No activity yet' }),
-  nothingText: msg({ context: 'activity', message: 'The changes of the jobs, triggers, secrets, members, connections and agents show here.' }),
+  nothingText: msg({ context: 'activity', message: 'The changes of the jobs, triggers, secrets, members, connections and runners show here.' }),
   fireFailed: msg({ context: 'activity', message: 'fire failed' }),
   timeMissed: msg({ context: 'activity', message: 'time missed' }),
   queueFull: (limit: string) =>

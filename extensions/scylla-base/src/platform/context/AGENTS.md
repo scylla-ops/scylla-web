@@ -18,7 +18,7 @@ contextStore
 scyllaNavigate, type ScyllaNavigate       context-aware navigation (goToUser, goToAccount, …)
 workspaceUrl(name, path = 'dashboard') the URL of a page of any workspace, for a link
 scyllaHref                                the URL of a page of the active workspace, for a link:
-                                          project, jobs, job (with a node), triggers, agents, agent
+                                          project, jobs, job (with a node), triggers, runners, runner
 navigateTo, navigateBack                  plain navigation
 currentPathname, currentSearch            the current URL
 createSearchParams(names)                 parameters of the query string as state of a page

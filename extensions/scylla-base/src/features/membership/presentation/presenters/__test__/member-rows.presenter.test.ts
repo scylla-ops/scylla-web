@@ -45,7 +45,7 @@ describe('buildMemberRows', () => {
     expect(buildMemberRows([member([role({})])])[0]?.addedAt).toBeUndefined();
   });
 
-  it('tells a person, an agent and another app apart', () => {
+  it('tells a person, a runner and another app apart', () => {
     const rows = buildMemberRows([
       member([]),
       { ...member([], 'app'), runner: true },
@@ -54,7 +54,7 @@ describe('buildMemberRows', () => {
 
     expect(rows.map(row => [row.tab, row.kind])).toEqual([
       ['people', 'person'],
-      ['apps', 'agent'],
+      ['apps', 'runner'],
       ['apps', 'app'],
     ]);
   });
@@ -99,7 +99,7 @@ describe('memberProfile', () => {
     const [row] = buildMemberRows([
       { ...member([role({})]), avatarUrl: '/images/img-1', avatarColor: 'chart-4' },
     ]);
-    const [agent] = buildProjectMemberRows([
+    const [runner] = buildProjectMemberRows([
       { ...member([project], 'app'), avatarGlyph: 'server', avatarColor: 'chart-3' },
     ]);
 
@@ -109,7 +109,7 @@ describe('memberProfile', () => {
       avatarUrl: '/images/img-1',
       avatarColor: 'chart-4',
     });
-    expect(memberProfile(agent)).toEqual({
+    expect(memberProfile(runner)).toEqual({
       displayName: 'Lina',
       username: 'lina',
       avatarGlyph: 'server',

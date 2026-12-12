@@ -14,7 +14,7 @@
   import { MAIN_TOUR_IDS, TOURS } from './tour-steps.registry.ts';
 
   const tour = createOnboardingTour(
-    () => authorizationReady() && can(Permission.CREATE_AGENT) && can(Permission.CREATE_PROJECT),
+    () => authorizationReady() && can(Permission.CREATE_RUNNER) && can(Permission.CREATE_PROJECT),
   );
 
   const mainTours = $derived(startableTours(TOURS, MAIN_TOUR_IDS, can));

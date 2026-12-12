@@ -9,4 +9,4 @@ export const showCommandHints = (recentCount: number, searching: boolean, tourin
   !searching && (touring || recentCount < HINTS_UNTIL_PICKS);
 
 /** The searches that the empty bar offers to try: a prefix, a typing error, a person. */
-export const HINT_EXAMPLES: readonly string[] = ['> new', 'agnts', '@'];
+export const HINT_EXAMPLES: readonly string[] = ['> new', 'runnrs', '@'];

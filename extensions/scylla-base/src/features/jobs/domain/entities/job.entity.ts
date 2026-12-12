@@ -14,8 +14,8 @@ export interface JobEntity {
   finishedAt?: string;
   /** Why the job failed. Unset for another job. */
   error?: string;
-  /** The agent that the server gave the job to. Unset before that, or after its delete. */
-  agentId?: string;
+  /** The runner that the server gave the job to. Unset before that, or after its delete. */
+  runnerId?: string;
   /** The commit and the event of the job. Unset for a job with no code. */
   source?: JobSource;
   /** Only a job from a fork has one. */
@@ -27,17 +27,17 @@ export interface JobEntity {
   /** The checkout of the code before the first node. Unset for a job with no checkout. */
   checkout?: JobCheckout;
   /**
-   * The labels that the agent of the job must have, each of them: the labels of its pipeline at
-   * the creation of the job. Unset: any agent.
+   * The labels that the runner of the job must have, each of them: the labels of its pipeline at
+   * the creation of the job. Unset: any runner.
    */
-  agentLabels?: string[];
+  runnerLabels?: string[];
   /**
    * Why a pending job waits, as a stable code: `NO_AGENT_WITH_CHECKOUT`, or
-   * `NO_AGENT_WITH_LABELS` when no online agent has each label of `agentLabels`.
+   * `NO_AGENT_WITH_LABELS` when no online runner has each label of `runnerLabels`.
    */
   waitingReason?: string;
-  /** With `NO_AGENT_WITH_CHECKOUT`: the online agents that cannot get the code. Unset if none. */
-  unfitAgents?: UnfitAgent[];
+  /** With `NO_AGENT_WITH_CHECKOUT`: the online runners that cannot get the code. Unset if none. */
+  unfitRunners?: UnfitRunner[];
   /** The trigger that started the job. Unset for a job that a person, the API or a rerun started. */
   triggerId?: string;
   /**
@@ -48,14 +48,14 @@ export interface JobEntity {
 }
 
 /**
- * An online agent that cannot run a pending job. `update-agent`: its protocol is too old.
+ * An online runner that cannot run a pending job. `update-runner`: its protocol is too old.
  * `install-git`: git does not run on its machine. `unknown`: a reason newer than this build.
  */
-export interface UnfitAgent {
+export interface UnfitRunner {
   id: string;
   name: string;
   version: string;
-  reason: 'update-agent' | 'install-git' | 'unknown';
+  reason: 'update-runner' | 'install-git' | 'unknown';
 }
 
 export type GitProvider = 'github' | 'gitlab';

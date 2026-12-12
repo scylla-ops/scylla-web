@@ -1,7 +1,7 @@
 # Git providers
 
 This document tells how to set up GitHub and GitLab for a Scylla server. With a Git provider,
-Scylla starts the pipelines on pushes, pull requests and tags, checks out the code on the agent,
+Scylla starts the pipelines on pushes, pull requests and tags, checks out the code on the runner,
 reports the result on each commit, and can block a merge.
 
 | Provider | What the server needs | What a workspace does |

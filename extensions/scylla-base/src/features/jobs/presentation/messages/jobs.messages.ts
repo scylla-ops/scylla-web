@@ -21,14 +21,14 @@ export const jobsMessages = {
   created: msg`Created`,
   actions: msg`Actions`,
   copyId: msg`Copy ID`,
-  queuedHint: msg`queued: waiting for an agent`,
-  noAgentWithLabels: (count: number, labels: string) =>
+  queuedHint: msg`queued: waiting for a runner`,
+  noRunnerWithLabels: (count: number, labels: string) =>
     msg`${plural(count, {
-      one: `Waiting for an agent with the label ${labels}`,
-      other: `Waiting for an agent with the labels ${labels}`,
+      one: `Waiting for a runner with the label ${labels}`,
+      other: `Waiting for a runner with the labels ${labels}`,
     })}`,
-  agentLabels: msg`Labels`,
-  orphanedHint: msg`agent disconnected mid-run`,
+  runnerLabels: msg`Labels`,
+  orphanedHint: msg`runner disconnected mid-run`,
   view: msg`View`,
   cancel: msg`Cancel the job`,
   rerun: msg`Re-run`,
@@ -46,8 +46,8 @@ export const jobsMessages = {
   nodeFinished: (time: string) => msg`Finished: ${time}`,
   nodeDuration: (duration: string) => msg`Duration: ${duration}`,
   jobFailed: msg`The job failed`,
-  queueFullTitle: msg`Scylla cancelled this job before an agent took it`,
-  queueFullBody: msg`Too many jobs of this pipeline waited for an agent, and this job was the oldest one. The instance admin sets this limit. Scylla deletes this job 24 hours after its end.`,
+  queueFullTitle: msg`Scylla cancelled this job before a runner took it`,
+  queueFullBody: msg`Too many jobs of this pipeline waited for a runner, and this job was the oldest one. The instance admin sets this limit. Scylla deletes this job 24 hours after its end.`,
   attempt: (attempt: number, maxAttempts: number) => msg`Attempt ${attempt}/${maxAttempts}`,
   groupLabel: (count: number, status: string) => msg`${count} ${status} nodes`,
   groupShare: (count: number, total: number, percent: number) =>
@@ -84,6 +84,6 @@ export const jobsMessages = {
   errorBranch: (nodes: string) => msg`The failure went to the error output: ${nodes}.`,
   jobGraph: msg`Graph of the job`,
   openLogsOf: (id: string) => msg`Open the logs of ${id}`,
-  agent: msg`Agent`,
+  runner: msg`Runner`,
   liveTailStopped: msg`The live tail stopped. The lines above were read before it broke.`,
 };

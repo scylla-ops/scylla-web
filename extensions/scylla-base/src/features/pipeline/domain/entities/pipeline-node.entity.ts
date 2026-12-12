@@ -33,7 +33,7 @@ interface StepFields {
   env: EnvEntry[];
   timeoutSeconds?: number;
   retries?: number;
-  /** The image of the container of the node, e.g. `rust:1.97`. None runs it on the agent. */
+  /** The image of the container of the node, e.g. `rust:1.97`. None runs it on the runner. */
   image?: string;
 }
 
@@ -94,7 +94,7 @@ export interface SwitchCase {
 }
 
 /**
- * A node with no process: the agent checks its cases in order and opens the port of the first
+ * A node with no process: the runner checks its cases in order and opens the port of the first
  * one that matches (of each one with `allMatches`), else `otherwise`, else no port.
  */
 export interface SwitchPipelineNodeEntity extends PipelineNodeBase {

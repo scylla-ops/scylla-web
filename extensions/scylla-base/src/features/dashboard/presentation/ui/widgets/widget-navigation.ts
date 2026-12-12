@@ -103,9 +103,9 @@ export const triggersLink = (trigger: {
       }
     : null;
 
-export const agentLink = (agentId: string): LinkTarget => ({ href: scyllaHref.agent(agentId) });
+export const runnerLink = (runnerId: string): LinkTarget => ({ href: scyllaHref.runner(runnerId) });
 
-export const agentsLink = (): LinkTarget => ({ href: scyllaHref.agents() });
+export const runnersLink = (): LinkTarget => ({ href: scyllaHref.runners() });
 
 export const projectLink = (projectId: string, projectName: string): LinkTarget => ({
   href: scyllaHref.project(projectId),
@@ -118,10 +118,10 @@ export interface AddLink {
   label: string;
 }
 
-/** The setup of a new agent. `null` without the right to add one: the empty widget has no button. */
-export const newAgentLink = (): AddLink | null =>
+/** The setup of a new runner. `null` without the right to add one: the empty widget has no button. */
+export const newRunnerLink = (): AddLink | null =>
   can(Permission.CREATE_APP)
-    ? { href: `${scyllaHref.agents()}/new`, label: t(widgetMessages.addAgent) }
+    ? { href: `${scyllaHref.runners()}/new`, label: t(widgetMessages.addRunner) }
     : null;
 
 /**
@@ -144,11 +144,11 @@ export const integrationsLink = (): LinkTarget => ({
   href: integrationsUrl(activeWorkspaceSlug() ?? ''),
 });
 
-/** The page of an item of Needs you: its job, the triggers of its pipeline, or its agent. */
+/** The page of an item of Needs you: its job, the triggers of its pipeline, or its runner. */
 export const attentionLink = (item: AttentionItem): LinkTarget | null => {
   if (item.job) return jobLink({ ...item, jobId: item.job.id });
   if (item.fire) return triggersLink(item);
-  return item.agent ? agentLink(item.agent.id) : null;
+  return item.runner ? runnerLink(item.runner.id) : null;
 };
 
 /** An event names its pipeline, not its id: the one pipeline of this name in the project. */
@@ -169,7 +169,7 @@ const titled = (link: LinkTarget | null, title: string): LinkTarget | null =>
 
 /**
  * The page of the subject of an event of the activity: the job, the triggers or the jobs of the
- * pipeline, the agent, or the Integrations page. `null`: the event has no page, or its pipeline is not in
+ * pipeline, the runner, or the Integrations page. `null`: the event has no page, or its pipeline is not in
  * the pipelines that the dashboard knows.
  */
 export const activityLink = (
@@ -197,7 +197,7 @@ export const activityLink = (
     return titled(pipelineJobsLink(pipelines.get(event.subjectId)), t(linkMessages.openJobs));
   }
   if (area === 'agent' && event.subjectId) {
-    return titled(agentLink(event.subjectId), t(linkMessages.openAgent));
+    return titled(runnerLink(event.subjectId), t(linkMessages.openRunner));
   }
   if (area === 'connection') return titled(integrationsLink(), t(linkMessages.openIntegrations));
   return null;

@@ -4,7 +4,7 @@ export interface JobOutcomes {
   failed: number;
   /** A user cancelled the job. */
   cancelled: number;
-  /** The agent of the job went away or was disabled. */
+  /** The runner of the job went away or was disabled. */
   orphaned: number;
 }
 
@@ -16,7 +16,7 @@ export interface JobFigures {
   /** From the start to the end of the jobs that started and ended. */
   p50Duration: number | null;
   p95Duration: number | null;
-  /** The wait for an agent of the jobs that started. */
+  /** The wait for a runner of the jobs that started. */
   p50Queue: number | null;
   p95Queue: number | null;
   /** The sum of the durations: the run time. */
@@ -30,7 +30,7 @@ export interface JobBucket {
   figures: JobFigures;
 }
 
-/** The jobs of one project, pipeline or agent. */
+/** The jobs of one project, pipeline or runner. */
 export interface JobGroup {
   id: string;
   figures: JobFigures;
@@ -52,7 +52,7 @@ export interface JobStats {
 
 export type JobStatsBucketSize = 'hour' | 'day' | 'week';
 
-export type JobStatsGroupBy = 'project' | 'pipeline' | 'agent';
+export type JobStatsGroupBy = 'project' | 'pipeline' | 'runner';
 
 /** The largest value first. */
 export type JobStatsOrder = 'count' | 'failed' | 'p50-duration' | 'run-time';

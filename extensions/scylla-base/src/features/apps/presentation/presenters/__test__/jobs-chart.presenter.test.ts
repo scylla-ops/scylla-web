@@ -80,14 +80,14 @@ describe('jobsChart', () => {
     expect(weekly.bars[16]).toMatchObject({ from: '2026-11-03', to: '2026-11-09', total: 12 });
   });
 
-  it('hatches the days before the creation of the agent', () => {
+  it('hatches the days before the creation of the runner', () => {
     const chart = jobsChart({ period: LAST_30, days: [], joined: '2026-11-07', disabled: null });
 
     expect(chart.notJoined).toEqual({ start: 0, end: 27 });
     expect(chart.disabled).toBeNull();
   });
 
-  it('hatches the days after the agent was disabled', () => {
+  it('hatches the days after the runner was disabled', () => {
     const chart = jobsChart({
       period: LAST_30,
       days: [],

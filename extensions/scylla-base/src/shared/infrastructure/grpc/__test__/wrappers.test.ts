@@ -83,16 +83,16 @@ describe('timestampToIsoOpt', () => {
 
 describe('required', () => {
   it('gives the entity back when the server filled it', () => {
-    expect(required({ id: 'a' }, 'agent')).toEqual({ id: 'a' });
+    expect(required({ id: 'a' }, 'runner')).toEqual({ id: 'a' });
   });
 
   it('is a MALFORMED_RESPONSE, raw, named after what is missing, when the server left it out', () => {
-    expect(() => required(undefined, 'agent')).toThrow(
+    expect(() => required(undefined, 'runner')).toThrow(
       expect.objectContaining({
         name: 'ScyllaError',
         code: 'MALFORMED_RESPONSE',
         raw: true,
-        message: 'The server response carried no agent.',
+        message: 'The server response carried no runner.',
       }),
     );
   });

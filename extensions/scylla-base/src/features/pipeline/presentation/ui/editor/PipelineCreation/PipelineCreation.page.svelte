@@ -18,7 +18,7 @@
   const creation = createPipelineCreation(() => projectId);
 
   /** Sent with the creation: the first job of the pipeline already asks them. */
-  let agentLabels = $state<string[]>([]);
+  let runnerLabels = $state<string[]>([]);
 
   /** The pipeline that Create made, for the page after it. */
   const created = { id: '', name: '' };
@@ -35,12 +35,12 @@
         submitLabel={t(pipelineMessages.create)}
         {projectId}
         initialScript={creation.initialScript}
-        {agentLabels}
-        onAgentLabelsChange={labels => (agentLabels = labels)}
+        {runnerLabels}
+        onRunnerLabelsChange={labels => (runnerLabels = labels)}
         starter={{ current: creation.starter, onPick: creation.pick }}
         onSubmit={(values, done) =>
           createPipeline.mutate(
-            { projectId, ...values, agentLabels },
+            { projectId, ...values, runnerLabels },
             {
               onSuccess: ({ id }) => {
                 Object.assign(created, { id, name: values.name });

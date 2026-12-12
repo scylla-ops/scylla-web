@@ -94,8 +94,8 @@ msgid "A push to a matching branch starts a run."
 msgstr "Un push sur une branche correspondante lance une exécution."
 
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:38
-msgid "A run of this trigger still waits for an agent"
-msgstr "Une exécution de ce déclencheur attend encore un agent"
+msgid "A run of this trigger still waits for a runner"
+msgstr "Une exécution de ce déclencheur attend encore un runner"
 
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:49
 msgid "A trigger starts a run of this pipeline automatically."

@@ -34,7 +34,7 @@
     {@render outcome('success', t(triggersMessages.ok))}
   {:else if result?.kind === 'skipped'}
     <!-- Not a failure: a delivery did not match the conditions, or a run of the cron still waited
-         for an agent. The tooltip tells why. -->
+         for a runner. The tooltip tells why. -->
     <Tooltip>
       <TooltipTrigger
         type="button"

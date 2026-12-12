@@ -9,7 +9,7 @@
  * pages. When the loser is a real translation and the winner is empty (an
  * untranslated entry compiles to its English source), the UI simply shows
  * English with every catalog looking perfectly translated. That is how
- * "Start your agent" survived next to a filled-in "Démarrez votre agent".
+ * "Start your runner" survived next to a filled-in "Démarrez votre runner".
  *
  * Two ways out of a collision, both fine:
  *   - unify the wording, when the two uses genuinely mean the same thing;

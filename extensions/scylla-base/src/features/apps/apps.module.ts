@@ -22,35 +22,35 @@ const appsRepository = new DefaultAppsRepository(
   new CapabilityServiceClient(transport),
 );
 
-/** The agents and the other apps fold under one item of the sidebar. */
+/** The runners and the other apps fold under one item of the sidebar. */
 const MACHINES: NavGroup = { id: 'machines', title: msg`Machines`, icon: ServerIcon };
 
-/** The page of an agent, under its list. */
-const agentDetails = {
+/** The page of a runner, under its list. */
+const runnerDetails = {
   path: ':appId',
   permission: Permission.READ_APP,
   // '' when the id has a wrong form: no crumb for an entity that cannot exist.
-  breadcrumb: ({ appId }: BreadcrumbParams) => (appId === '' ? null : { label: appCrumbName() ?? msg`Agent` }),
-  page: () => import('./presentation/ui/AgentDetails/AgentDetails.page.svelte'),
+  breadcrumb: ({ appId }: BreadcrumbParams) => (appId === '' ? null : { label: appCrumbName() ?? msg`Runner` }),
+  page: () => import('./presentation/ui/RunnerDetails/RunnerDetails.page.svelte'),
   share: true as const,
 };
 
-/** The page of a new agent: name and access, install, connected. */
-const newAgentPage = () => import('./presentation/ui/NewAgent/NewAgent.page.svelte');
+/** The page of a new runner: name and access, install, connected. */
+const newRunnerPage = () => import('./presentation/ui/NewRunner/NewRunner.page.svelte');
 
-const newAgent = {
+const newRunner = {
   path: 'new',
   permission: Permission.CREATE_APP,
-  breadcrumb: () => ({ label: msg`New agent` }),
-  page: newAgentPage,
+  breadcrumb: () => ({ label: msg`New runner` }),
+  page: newRunnerPage,
 };
 
-/** The same page at its install step, for an agent that exists: a reload, or "Finish setup". */
-const connectAgent = {
+/** The same page at its install step, for a runner that exists: a reload, or "Finish setup". */
+const connectRunner = {
   path: ':appId/connect',
   permission: Permission.READ_APP,
-  breadcrumb: () => ({ label: msg`New agent` }),
-  page: newAgentPage,
+  breadcrumb: () => ({ label: msg`New runner` }),
+  page: newRunnerPage,
 };
 
 /** The page of another app, under its list. */
@@ -62,7 +62,7 @@ const appDetails = {
   share: true as const,
 };
 
-/** Two lists of the apps of a workspace: the agents, which run jobs, and the other apps. */
+/** Two lists of the apps of a workspace: the runners, which run jobs, and the other apps. */
 export const AppsModule = {
   id: 'apps',
   domain: {
@@ -72,19 +72,28 @@ export const AppsModule = {
   routes: {
     workspace: [
       {
-        path: 'agents',
+        path: 'runners',
         permission: Permission.LIST_APPS_BY_WORKSPACE,
-        breadcrumb: () => ({ label: msg`Agents` }),
-        page: () => import('./presentation/ui/Agents/Agents.page.svelte'),
+        breadcrumb: () => ({ label: msg`Runners` }),
+        page: () => import('./presentation/ui/Runners/Runners.page.svelte'),
         nav: {
           section: 'workspace',
-          title: msg`Agents`,
+          title: msg`Runners`,
           keywords: msg`runner machine`,
           icon: ServerIcon,
           order: 40,
           group: MACHINES,
         },
-        children: [newAgent, agentDetails, connectAgent],
+        children: [newRunner, runnerDetails, connectRunner],
+      },
+      {
+        path: 'agents',
+        redirect: '/:workspaceSlug/runners',
+        children: [
+          { path: 'new', redirect: '/:workspaceSlug/runners/new' },
+          { path: ':appId', redirect: '/:workspaceSlug/runners/:appId' },
+          { path: ':appId/connect', redirect: '/:workspaceSlug/runners/:appId/connect' },
+        ],
       },
       {
         path: 'apps',

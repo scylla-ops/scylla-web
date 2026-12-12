@@ -201,7 +201,7 @@ describe('ReleaseNotes page', () => {
     open({ search: '?q=know%20why' });
 
     expect(versionHeadings()).toContain('0.7.1');
-    expect(screen.getByText('Labels for your agents')).toBeInTheDocument();
+    expect(screen.getByText('Labels for your runners')).toBeInTheDocument();
   });
 
   it('writes the version of an index click in the address, and keeps the query', async () => {

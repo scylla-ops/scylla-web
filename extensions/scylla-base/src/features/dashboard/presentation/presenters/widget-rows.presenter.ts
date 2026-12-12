@@ -35,7 +35,7 @@ export interface RunningRow extends JobPlace {
   progress: number | null;
   /** "2× the median", when the job runs longer than the median. */
   overrun: string | null;
-  agentId?: string;
+  runnerId?: string;
   /** The node that runs now. */
   step?: string;
   attempt?: number;
@@ -43,7 +43,7 @@ export interface RunningRow extends JobPlace {
 }
 
 export interface WaitingRow extends JobPlace {
-  reason: 'agent' | 'approval';
+  reason: 'runner' | 'approval';
   waited: string;
 }
 
@@ -169,7 +169,7 @@ export const pipelinesById = (
 
 /**
  * The jobs that run, with their time against the median of their pipeline, and the jobs that
- * wait for an agent or an approval, the longest wait first.
+ * wait for a runner or an approval, the longest wait first.
  */
 export const liveJobs = (
   jobs: readonly JobEntity[],
@@ -185,7 +185,7 @@ export const liveJobs = (
       const node = job.nodeExecutions.find(item => item.state === 'running') ?? job.nodeExecutions.at(-1);
       return {
         ...placeOf(job, pipelines),
-        agentId: job.agentId,
+        runnerId: job.runnerId,
         step: node?.id,
         attempt: node?.attempts,
         maxAttempts: node?.maxAttempts,
@@ -204,7 +204,7 @@ export const liveJobs = (
     .map(
       (job): WaitingRow => ({
         ...placeOf(job, pipelines),
-        reason: job.status === 'awaiting_approval' ? 'approval' : 'agent',
+        reason: job.status === 'awaiting_approval' ? 'approval' : 'runner',
         waited: durationText(secondsBetween(job.createdAt, now)),
       }),
     );

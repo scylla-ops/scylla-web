@@ -3,7 +3,7 @@ export interface ActivityEvent {
   id: string;
   /** `<subject>.<action>`, for example `job.ended`. The list is open. */
   kind: string;
-  /** jobs, triggers, secrets, members, integrations or agents. */
+  /** jobs, triggers, secrets, members, integrations or runners. */
   area: string;
   /** The user or the app of the change. Absent if the change has no actor. */
   actorId?: string;

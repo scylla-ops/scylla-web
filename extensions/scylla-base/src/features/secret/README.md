@@ -22,7 +22,7 @@ Four operations:
 
 A new value is destructive: the old value is lost. So before the UI sends it, a warning lists
 the pipelines that use the secret (`ListProjectPipelines` with `secret_ref`). These pipelines
-and the jobs that wait for an agent get the new value; the running jobs keep the old one. A
+and the jobs that wait for a runner get the new value; the running jobs keep the old one. A
 description change has no effect on a run, so it shows no warning. The last write wins: the
 backend keeps no version of a secret.
 

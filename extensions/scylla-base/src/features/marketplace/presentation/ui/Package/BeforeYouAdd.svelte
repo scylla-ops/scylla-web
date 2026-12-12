@@ -13,7 +13,7 @@
 
   let { pkg }: { pkg: MarketPackage } = $props();
 
-  /** The secrets of the latest version first, then what the agent needs. */
+  /** The secrets of the latest version first, then what the runner needs. */
   const rows = $derived([
     ...secretKeys(latestPackageVersion(pkg)).map(key => ({
       icon: KeyRoundIcon,
@@ -22,12 +22,12 @@
       tag: t(marketplaceMessages.secretTag),
     })),
     ...pkg.requirements.map(requirement =>
-      requirement.kind === 'agent'
+      requirement.kind === 'runner'
         ? {
             icon: WrenchIcon,
             name: requirement.tool,
-            detail: t(marketplaceMessages.agentRequirement),
-            tag: t(marketplaceMessages.agentTag),
+            detail: t(marketplaceMessages.runnerRequirement),
+            tag: t(marketplaceMessages.runnerTag),
           }
         : {
             icon: NetworkIcon,

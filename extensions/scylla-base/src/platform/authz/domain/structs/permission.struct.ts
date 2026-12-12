@@ -55,8 +55,8 @@ export enum Permission {
   READ_APP_STATS = 49,
   DELETE_APP = 50,
   LIST_APPS_BY_WORKSPACE = 51,
-  CREATE_AGENT = 52,
-  LIST_AGENTS = 53,
+  CREATE_RUNNER = 52,
+  LIST_RUNNERS = 53,
   MANAGE_SYSTEM_GRANTS = 54,
   MANAGE_WORKSPACE_GRANTS = 55,
   MANAGE_PROJECT_GRANTS = 56,
@@ -83,14 +83,14 @@ export enum Permission {
   MANAGE_REPOSITORY_LINK = 76,
   APPROVE_JOB = 77,
   MANAGE_GIT_PROVIDERS = 78,
-  /** Give the labels of an agent: the admins of the workspace, not the creator of the agent. */
+  /** Give the labels of a runner: the admins of the workspace, not the creator of the runner. */
   SET_APP_LABELS = 79,
   /**
    * Let the Git events start an editor pipeline in a project of files: the admins of the
    * workspace only.
    */
   SET_PIPELINE_GIT_EVENTS = 80,
-  /** Give the icon of an agent: the admins of the workspace, not the creator of the agent. */
+  /** Give the icon of a runner: the admins of the workspace, not the creator of the runner. */
   SET_APP_ICON = 81,
   /** Open the list of each workspace of the instance, in the administration. */
   LIST_ALL_WORKSPACES = 82,
@@ -140,8 +140,8 @@ const WORKSPACE_LEVEL = new Set<Permission>([
   Permission.SET_APP_LABELS,
   Permission.SET_APP_ICON,
   Permission.LIST_APPS_BY_WORKSPACE,
-  Permission.CREATE_AGENT,
-  Permission.LIST_AGENTS,
+  Permission.CREATE_RUNNER,
+  Permission.LIST_RUNNERS,
   Permission.MANAGE_WORKSPACE_GRANTS,
   Permission.MANAGE_WORKSPACE_ROLES,
   Permission.LIST_WORKSPACE_ROLES,

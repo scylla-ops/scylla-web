@@ -3,7 +3,7 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
-  const COMMAND = 'scylla agent run --token sk_live_51H8x2dLkq9 --server https://scylla.example.com';
+  const COMMAND = 'scylla runner run --token sk_live_51H8x2dLkq9 --server https://scylla.example.com';
   const VARIANTS = ['default', 'dark', 'warning'] as const;
 
   const { Story } = defineMeta({ title: 'Primitives/CodeSnippet', component: CodeSnippet });

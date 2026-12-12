@@ -30,7 +30,7 @@ const BUCKETS: Record<JobStatsBucketSize, JobStatsBucket> = {
 const GROUPS: Record<JobStatsGroupBy, JobStatsGroup> = {
   project: JobStatsGroup.PROJECT,
   pipeline: JobStatsGroup.PIPELINE,
-  agent: JobStatsGroup.AGENT,
+  runner: JobStatsGroup.AGENT,
 };
 
 const ORDERS: Record<JobStatsOrder, GrpcJobStatsOrder> = {

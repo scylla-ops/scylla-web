@@ -14,7 +14,7 @@ the mail server of the instance (`scylla.platform.v1.MailSettingsService`).
 ## What it does
 
 - The page `/admin/settings` has the limit of the workspaces that one user creates, the limit
-  of the jobs of one pipeline that wait for an agent (`pendingJobsLimit`, 30 by default, 0: no
+  of the jobs of one pipeline that wait for a runner (`pendingJobsLimit`, 30 by default, 0: no
   limit; past it, a new job cancels the oldest waiting job), each in a `LimitSetting`, and
   Security, with the switch of the personal
   tokens. Turning it off asks for a confirmation that gives the number of active tokens

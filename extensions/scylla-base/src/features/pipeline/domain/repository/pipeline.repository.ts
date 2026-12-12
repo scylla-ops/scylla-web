@@ -49,10 +49,10 @@ export interface PipelineRepository {
     links?: FragmentLink[],
   ): Promise<PipelineEntity>;
   /**
-   * Replaces the labels that the agent of a job must have, with a new version of the pipeline.
+   * Replaces the labels that the runner of a job must have, with a new version of the pipeline.
    * An empty list removes them. The nodes stay.
    */
-  setAgentLabels(id: string, labels: readonly string[]): Promise<PipelineEntity>;
+  setRunnerLabels(id: string, labels: readonly string[]): Promise<PipelineEntity>;
   /** Only the places that changed: the others stay. The version of the pipeline does not change. */
   saveLayout(id: string, layout: PipelineLayout): Promise<void>;
   /** The saved version, as a file to put in the repository. */

@@ -89,7 +89,7 @@ describe('liveJobs', () => {
 
     expect(waiting.map(row => [row.jobId, row.reason, row.waited])).toEqual([
       ['b', 'approval', '12m 0s'],
-      ['a', 'agent', '2m 9s'],
+      ['a', 'runner', '2m 9s'],
     ]);
   });
 
@@ -120,7 +120,7 @@ describe('attentionItems', () => {
         }),
         summary({
           id: 'p-orphaned',
-          name: 'release-agent',
+          name: 'release-runner',
           health: 'red',
           recent: [run('j-orphaned', 'orphaned', '2026-11-17T08:00:00Z')],
         }),
@@ -132,7 +132,7 @@ describe('attentionItems', () => {
     expect(items.map(item => [item.kind, item.jobId, item.pipelineName])).toEqual([
       ['approval', 'j-approval', 'build-api'],
       ['failed', 'j-failed', 'deploy-web'],
-      ['orphaned', 'j-orphaned', 'release-agent'],
+      ['orphaned', 'j-orphaned', 'release-runner'],
     ]);
     expect(attentionCounts(items)).toEqual([
       { kind: 'failed', count: 1 },

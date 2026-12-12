@@ -4,7 +4,7 @@
 > [agent guide](./AGENTS.md) · [architecture](../../../../docs/architecture.md)
 
 What the Scylla features share and what has a meaning only for Scylla: the error type of the
-backend calls, the presentation of a run status, the instructions to start an agent, how a
+backend calls, the presentation of a run status, the instructions to start a runner, how a
 person shows, and the account rules checked before a call.
 
 The generic parts — tables, forms, dialogs, the primitives — are in
@@ -39,7 +39,7 @@ instead of throwing it to that toast, which would show the same message a second
 ## A person shows one way
 
 `Identity` shows a person in every place the app names one: the user menu, the lists of
-users and members, the holders of a role. It also shows an agent and another app, with an avatar
+users and members, the holders of a role. It also shows a runner and another app, with an avatar
 of another shape, so that a name such as "test" tells if it is a person or a machine. The same initials, the same name (the display name,
 else the username), the same second line (the email, else `@username`) make one person
 recognizable from page to page. A user that no list knows any more shows as "Deleted user": an

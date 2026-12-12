@@ -55,8 +55,8 @@ const refused = (message: string) => new ScyllaError(message, { code: 'FAILED_PR
 const serverInfo = {
   edition: 'enterprise',
   version: '0.7.0-rc.1+240da00',
-  agentImage: 'ghcr.io/scylla-ops/scylla-agent:0.7.0-rc.1',
-  agentProtocol: { min: 1, current: 2 },
+  runnerImage: 'ghcr.io/scylla-ops/scylla-runner:0.7.0-rc.1',
+  runnerProtocol: { min: 1, current: 2 },
 };
 
 let teardown: Array<() => void> = [];

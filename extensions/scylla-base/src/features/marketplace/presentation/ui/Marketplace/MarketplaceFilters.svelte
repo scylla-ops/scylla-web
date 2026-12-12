@@ -57,5 +57,5 @@
     {/each}
   </section>
 
-  <p class="text-xs text-muted-foreground">{t(marketplaceMessages.runsOnYourAgents)}</p>
+  <p class="text-xs text-muted-foreground">{t(marketplaceMessages.runsOnYourRunners)}</p>
 </aside>

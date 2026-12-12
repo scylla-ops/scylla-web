@@ -70,11 +70,11 @@ describe('the app navigator', () => {
   });
 
   it('asks the router for a page, and has none without a router', () => {
-    expect(hasPage('/acme/agents')).toBe(false);
+    expect(hasPage('/acme/runners')).toBe(false);
 
-    setAppNavigator({ ...fake(), hasPage: pathname => pathname === '/acme/agents' });
+    setAppNavigator({ ...fake(), hasPage: pathname => pathname === '/acme/runners' });
 
-    expect(hasPage('/acme/agents')).toBe(true);
+    expect(hasPage('/acme/runners')).toBe(true);
     expect(hasPage('/acme/nothing')).toBe(false);
   });
 

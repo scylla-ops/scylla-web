@@ -8,7 +8,7 @@ export interface LogLine {
   stream: string;
   /** ISO 8601. Empty when the server does not tell. */
   timestamp: string;
-  /** The text as the agent read it, with its escape codes: the raw download. */
+  /** The text as the runner read it, with its escape codes: the raw download. */
   raw: string;
   text: string;
   spans: AnsiSpan[];
@@ -17,7 +17,7 @@ export interface LogLine {
 
 /**
  * A line that tells of an error: it starts with the word, it has a `…Error:` or `error:` part, or
- * it is a known form (npm, Rust, Python, GitHub Actions, the retry of the agent).
+ * it is a known form (npm, Rust, Python, GitHub Actions, the retry of the runner).
  */
 const ERROR_PATTERNS: readonly RegExp[] = [
   /^\W*(error|fatal|failure|failed|fail|panic)\b/i,

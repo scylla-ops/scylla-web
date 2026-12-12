@@ -99,13 +99,13 @@ describe('ShareLinkButton', () => {
 
   it('opens the share sheet of the system on a phone, in place of a copy', async () => {
     const share = onPhone(() => Promise.resolve());
-    render(ShareLinkButton, { url: () => 'https://scylla.test/acme/agents/app-1', hint: HINT });
+    render(ShareLinkButton, { url: () => 'https://scylla.test/acme/runners/app-1', hint: HINT });
 
     await userEvent.click(screen.getByRole('button', { name: 'Share link' }));
 
     expect(share).toHaveBeenCalledWith({
       title: document.title,
-      url: 'https://scylla.test/acme/agents/app-1',
+      url: 'https://scylla.test/acme/runners/app-1',
     });
     expect(toastSuccess).toHaveBeenCalledWith('Link shared', { description: HINT });
     expect(writeText).not.toHaveBeenCalled();

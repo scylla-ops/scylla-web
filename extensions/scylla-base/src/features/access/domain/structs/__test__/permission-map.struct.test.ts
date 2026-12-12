@@ -192,7 +192,7 @@ describe('the permission map', () => {
 
   it('gives each permission that a shared name stands for', () => {
     expect(permissionsFrom('workspace', new Set(['create_app']))).toEqual(
-      expect.arrayContaining([Permission.CREATE_APP, Permission.CREATE_AGENT]),
+      expect.arrayContaining([Permission.CREATE_APP, Permission.CREATE_RUNNER]),
     );
   });
 });

@@ -6,12 +6,12 @@
   import { keepRecentColor, recentColors } from '@base/features/project';
   import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
   import { appMutations } from '@base/features/apps/presentation/apps.queries.ts';
-  import { agentPageMessages as messages } from '@base/features/apps/presentation/messages/agent-page.messages.ts';
+  import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
   import {
-    agentIconChange,
-    agentIconChoice,
+    runnerIconChange,
+    runnerIconChoice,
     defaultAppIcon,
-  } from '@base/features/apps/presentation/presenters/agent-icon.presenter.ts';
+  } from '@base/features/apps/presentation/presenters/runner-icon.presenter.ts';
 
   interface Props {
     app: Pick<AppEntity, 'id' | 'name' | 'icon' | 'runner'>;
@@ -25,7 +25,7 @@
   const setIcon = createMutation(() => appMutations.setIcon());
   const defaults = $derived(defaultAppIcon(app.runner));
   // svelte-ignore state_referenced_locally
-  const opening = agentIconChoice(app.icon, defaultAppIcon(app.runner).color);
+  const opening = runnerIconChoice(app.icon, defaultAppIcon(app.runner).color);
   // svelte-ignore state_referenced_locally
   let choice = $state<IconChoice>(
     avatar && opening.kind !== 'avatar' ? { kind: 'avatar', avatar: randomGlyphAvatar() } : opening,
@@ -33,7 +33,7 @@
   const recent = recentColors();
 
   const save = async () => {
-    const icon = await agentIconChange(choice, app.icon);
+    const icon = await runnerIconChange(choice, app.icon);
     if (!icon) return close();
     setIcon.mutate(
       { appId: app.id, icon },

@@ -62,24 +62,24 @@ A module declares a page one time. The router, the sidebar link, the breadcrumbs
 permission check all come from this declaration:
 
 ```typescript
-export const AgentsModule = {
-  id: 'agents',
-  domain: { agentsRepository },
+export const RunnersModule = {
+  id: 'runners',
+  domain: { runnersRepository },
   routes: {
     workspace: [
       {
-        path: 'agents',
-        permission: Permission.LIST_AGENTS,
-        breadcrumb: () => ({ label: msg`Agents` }),
-        page: () => import('./presentation/ui/Agents/Agents.page.svelte'),
-        nav: { section: 'workspace', title: msg`Agents`, icon: HardDriveIcon, order: 40 },
+        path: 'runners',
+        permission: Permission.LIST_RUNNERS,
+        breadcrumb: () => ({ label: msg`Runners` }),
+        page: () => import('./presentation/ui/Runners/Runners.page.svelte'),
+        nav: { section: 'workspace', title: msg`Runners`, icon: HardDriveIcon, order: 40 },
       },
     ],
   },
 } satisfies ScyllaModule;
 ```
 
-When the URL matches `/:workspaceSlug/agents`, the core renders these layers, from the
+When the URL matches `/:workspaceSlug/runners`, the core renders these layers, from the
 outside to the inside:
 
 ```

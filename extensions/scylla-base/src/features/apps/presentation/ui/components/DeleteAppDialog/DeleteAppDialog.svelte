@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ScyllaDialog } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { agentPageMessages as messages } from '@base/features/apps/presentation/messages/agent-page.messages.ts';
+  import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
   import { appPageMessages } from '@base/features/apps/presentation/messages/app-page.messages.ts';
   import DeleteAppForm from './DeleteAppForm.svelte';
 
@@ -10,7 +10,7 @@
     onOpenChange: (open: boolean) => void;
     appId: string;
     appName: string;
-    /** The system of the machine of the agent. */
+    /** The system of the machine of the runner. */
     os?: string;
     onDeleted: () => void;
     /** The texts of another app. */

@@ -3,9 +3,9 @@ import type { EntityIconProps, LucideIcon } from '@scylla/ui';
 
 export interface NavItem {
   title: string;
-  /** The URL the link opens, e.g. `/acme/agents`. */
+  /** The URL the link opens, e.g. `/acme/runners`. */
   href: string;
-  /** The path of the link in its mount, e.g. `agents`: what `navBadge` and `onNavOpen` receive. */
+  /** The path of the link in its mount, e.g. `runners`: what `navBadge` and `onNavOpen` receive. */
   url: string;
   icon?: LucideIcon;
   /** The icon of the entity that the link opens, in place of `icon`: a tile of 20 px. */
@@ -24,7 +24,7 @@ export interface NavItem {
   status?: SecondSidebarStatus;
 }
 
-/** A folding item with the links of one `NavGroup`, e.g. the agents and the apps. */
+/** A folding item with the links of one `NavGroup`, e.g. the runners and the apps. */
 export interface NavGroupItem {
   id: string;
   title: string;

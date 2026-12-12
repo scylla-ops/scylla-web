@@ -15,7 +15,7 @@ describe('searchWords', () => {
 describe('matchesWords', () => {
   it('needs each word, in one of the texts', () => {
     expect(matchesWords(['cron', 'file'], ['A cron trigger', 'Waits in the file'])).toBe(true);
-    expect(matchesWords(['cron', 'agent'], ['A cron trigger', 'Waits in the file'])).toBe(false);
+    expect(matchesWords(['cron', 'runner'], ['A cron trigger', 'Waits in the file'])).toBe(false);
   });
 
   it('keeps all texts with no word', () => {

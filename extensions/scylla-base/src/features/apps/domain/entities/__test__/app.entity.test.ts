@@ -7,7 +7,7 @@ describe('appStateOf', () => {
     expect(appStateOf({ runner: true, connected: true, lastSeenAt: '' })).toBe('online');
   });
 
-  it('is offline for an agent seen before, with no stream now', () => {
+  it('is offline for a runner seen before, with no stream now', () => {
     expect(appStateOf({ runner: true, connected: false, lastSeenAt: '2026-01-01' })).toBe(
       'offline',
     );
@@ -25,7 +25,7 @@ describe('appStateOf', () => {
 });
 
 describe('needsUpdate', () => {
-  it('asks to update an outdated or an unsupported agent only', () => {
+  it('asks to update an outdated or an unsupported runner only', () => {
     expect(needsUpdate({ compatibility: 'outdated' })).toBe(true);
     expect(needsUpdate({ compatibility: 'unsupported' })).toBe(true);
     expect(needsUpdate({ compatibility: 'compatible' })).toBe(false);
@@ -34,9 +34,9 @@ describe('needsUpdate', () => {
 });
 
 describe('featureFixOf', () => {
-  it('asks for git on an agent with the protocol of the checkout, else for a new agent', () => {
+  it('asks for git on a runner with the protocol of the checkout, else for a new runner', () => {
     expect(featureFixOf({ protocol: 2 }, 'checkout')).toBe('install-git');
-    expect(featureFixOf({ protocol: 0 }, 'checkout')).toBe('update-agent');
-    expect(featureFixOf({ protocol: 2 }, 'cache')).toBe('update-agent');
+    expect(featureFixOf({ protocol: 0 }, 'checkout')).toBe('update-runner');
+    expect(featureFixOf({ protocol: 2 }, 'cache')).toBe('update-runner');
   });
 });

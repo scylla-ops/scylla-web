@@ -17,10 +17,6 @@ msgstr ""
 msgid "{area} · All actions"
 msgstr "{area} · All actions"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:46
-msgid "{count, plural, one {# agent} other {# agents}}"
-msgstr "{count, plural, one {# agent} other {# agents}}"
-
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:49
 msgid "{count, plural, one {# app} other {# apps}}"
 msgstr "{count, plural, one {# app} other {# apps}}"
@@ -48,6 +44,10 @@ msgstr "{count, plural, one {# person} other {# people}}"
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:52
 msgid "{count, plural, one {# project} other {# projects}}"
 msgstr "{count, plural, one {# project} other {# projects}}"
+
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:46
+msgid "{count, plural, one {# runner} other {# runners}}"
+msgstr "{count, plural, one {# runner} other {# runners}}"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:55
 msgid "{count, plural, one {# workspace} other {# workspaces}}"
@@ -84,18 +84,6 @@ msgstr "About this role"
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:96
 msgid "Admins of this workspace make and change them."
 msgstr "Admins of this workspace make and change them."
-
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:326
-msgid "Agent"
-msgstr "Agent"
-
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:255
-msgid "Agents"
-msgstr "Agents"
-
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:255
-msgid "Agents that run the jobs"
-msgstr "Agents that run the jobs"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:213
 msgid "All"
@@ -200,8 +188,8 @@ msgid "Create role"
 msgstr "Create role"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:318
-msgid "Creates apps and agents. Give it with another role."
-msgstr "Creates apps and agents. Give it with another role."
+msgid "Creates apps and runners. Give it with another role."
+msgstr "Creates apps and runners. Give it with another role."
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:119
 msgid "Custom"
@@ -404,8 +392,8 @@ msgid "Machine identities and their credentials"
 msgstr "Machine identities and their credentials"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:209
-msgid "Machine identities only, for example an agent or a CI."
-msgstr "Machine identities only, for example an agent or a CI."
+msgid "Machine identities only, for example a runner or a CI."
+msgstr "Machine identities only, for example a runner or a CI."
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:224
 msgid "Machine roles"
@@ -526,8 +514,8 @@ msgid "On the workspace where the role is granted. The Project tab covers every 
 msgstr "On the workspace where the role is granted. The Project tab covers every project of the workspace."
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:231
-msgid "Only for apps. An agent needs one to take jobs"
-msgstr "Only for apps. An agent needs one to take jobs"
+msgid "Only for apps. A runner needs one to take jobs"
+msgstr "Only for apps. A runner needs one to take jobs"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:146
 msgid "Only in instance roles"
@@ -579,10 +567,6 @@ msgstr "Project"
 msgid "Project admin"
 msgstr "Project admin"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:327
-msgid "Project agent"
-msgstr "Project agent"
-
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:322
 msgid "Project editor"
 msgstr "Project editor"
@@ -594,6 +578,10 @@ msgstr "Project members"
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:223
 msgid "Project roles"
 msgstr "Project roles"
+
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:327
+msgid "Project runner"
+msgstr "Project runner"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:325
 msgid "Project viewer"
@@ -657,6 +645,18 @@ msgstr "Run"
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:264
 msgid "Run takes a job. Edit reports its state"
 msgstr "Run takes a job. Edit reports its state"
+
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:326
+msgid "Runner"
+msgstr "Runner"
+
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:255
+msgid "Runners"
+msgstr "Runners"
+
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:255
+msgid "Runners that run the jobs"
+msgstr "Runners that run the jobs"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:127
 msgid "Save"

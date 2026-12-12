@@ -27,7 +27,7 @@ describe('stats period', () => {
     expect(periodDays({ from: '2026-09-09', to: '2026-09-29' })).toBe(21);
   });
 
-  it('starts the bounds at the creation of the agent and ends them today', () => {
+  it('starts the bounds at the creation of the runner and ends them today', () => {
     expect(periodBounds('2026-07-14T15:00:00Z', NOW)).toEqual(BOUNDS);
   });
 
@@ -38,7 +38,7 @@ describe('stats period', () => {
     expect(periodDays(bounds)).toBe(366);
   });
 
-  it('gives the last 30 days, also before the creation of the agent', () => {
+  it('gives the last 30 days, also before the creation of the runner', () => {
     expect(recentPeriod(NOW)).toEqual({ from: '2026-10-11', to: '2026-11-09' });
   });
 
@@ -49,7 +49,7 @@ describe('stats period', () => {
     expect(presetPeriod('all', BOUNDS)).toEqual(BOUNDS);
   });
 
-  it('starts a preset longer than the life of the agent at its creation', () => {
+  it('starts a preset longer than the life of the runner at its creation', () => {
     const young = { from: '2026-10-20', to: '2026-11-09' };
 
     expect(presetPeriod('30d', young)).toEqual(young);

@@ -72,7 +72,7 @@ describe('MembersTable, the Project roles column', () => {
   it.each([
     ['workspace-member', 'Workspace member', 'All projects · Project editor'],
     ['workspace-viewer', 'Workspace viewer', 'All projects · Project viewer'],
-    ['agent', 'Agent', 'All projects · Project agent'],
+    ['agent', 'Runner', 'All projects · Project runner'],
   ])('tells the access of %s on all projects', (roleKey, roleName, pill) => {
     expect(pills(projectRolesCell(workspaceRole(roleKey, roleName)))).toEqual([pill]);
   });

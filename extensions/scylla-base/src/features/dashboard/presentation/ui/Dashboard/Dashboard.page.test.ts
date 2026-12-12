@@ -74,7 +74,7 @@ const attentionItem = (overrides: Record<string, unknown> = {}) => ({
   projectName: 'Acme project',
   pipelineId: 'pipeline-1',
   pipelineName: 'deploy-web',
-  job: { id: 'job-0000failed', error: 'push-image: denied', branch: 'main', agentName: '', nodeId: 'push', nodeError: '' },
+  job: { id: 'job-0000failed', error: 'push-image: denied', branch: 'main', runnerName: '', nodeId: 'push', nodeError: '' },
   ...overrides,
 });
 
@@ -326,13 +326,13 @@ describe('Needs you', () => {
           fire: { id: 'fire-1', triggerId: 'trigger-1', triggerName: 'nightly', schedule: '0 2 * * *', error: '' },
         }),
         attentionItem({
-          kind: 'agent-offline',
+          kind: 'runner-offline',
           projectId: '',
           projectName: '',
           pipelineId: '',
           pipelineName: '',
           job: undefined,
-          agent: { id: 'agent-1', name: 'runner-us-1', lastSeenAt: '2026-01-01T00:00:00.000Z' },
+          runner: { id: 'runner-1', name: 'runner-us-1', lastSeenAt: '2026-01-01T00:00:00.000Z' },
         }),
       ],
       openCount: 5,
@@ -349,7 +349,7 @@ describe('Needs you', () => {
     expect(within(widget).getByText('time missed')).toBeInTheDocument();
     expect(within(widget).getByText('The trigger nightly made no job.')).toBeInTheDocument();
     expect(within(widget).getByText('runner-us-1')).toBeInTheDocument();
-    expect(within(widget).getByText('The agent is not connected.')).toBeInTheDocument();
+    expect(within(widget).getByText('The runner is not connected.')).toBeInTheDocument();
     expect(screen.getByText('5 things')).toBeInTheDocument();
   });
 

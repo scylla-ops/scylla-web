@@ -19,9 +19,9 @@ export const statusConfigOf = (job: JobEntity): StatusConfig => {
 export const statusHintOf = (job: JobEntity): MessageDescriptor | null => {
   switch (job.status) {
     case 'pending':
-      if (job.waitingReason === 'NO_AGENT_WITH_CHECKOUT') return jobGitMessages.noAgentWithCheckout;
-      if (job.waitingReason === 'NO_AGENT_WITH_LABELS' && job.agentLabels?.length)
-        return jobsMessages.noAgentWithLabels(job.agentLabels.length, job.agentLabels.join(', '));
+      if (job.waitingReason === 'NO_AGENT_WITH_CHECKOUT') return jobGitMessages.noRunnerWithCheckout;
+      if (job.waitingReason === 'NO_AGENT_WITH_LABELS' && job.runnerLabels?.length)
+        return jobsMessages.noRunnerWithLabels(job.runnerLabels.length, job.runnerLabels.join(', '));
       return jobsMessages.queuedHint;
     case 'awaiting_approval':
       return jobGitMessages.waitingForEditor;

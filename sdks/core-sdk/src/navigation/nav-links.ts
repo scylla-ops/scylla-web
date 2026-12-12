@@ -5,7 +5,7 @@ import type { LucideIcon } from '@scylla/ui';
 export interface AppNavLink {
   /** The URL, with the parameters of the current page. */
   href: string;
-  /** The path of the link in its mount, e.g. `agents`. */
+  /** The path of the link in its mount, e.g. `runners`. */
   url: string;
   title: MessageDescriptor;
   keywords?: MessageDescriptor;

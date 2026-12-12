@@ -33,11 +33,11 @@ describe('ActivityRow', () => {
     );
   });
 
-  it('shows the icon of an agent, with its online dot', () => {
+  it('shows the icon of a runner, with its online dot', () => {
     const { container } = render(ActivityRow, {
-      line: line({ kind: 'agent', online: true }),
+      line: line({ kind: 'runner', online: true }),
       look: {
-        kind: 'agent',
+        kind: 'runner',
         profile: { username: '', displayName: 'prod-runner', avatarGlyph: 'cpu' },
         self: false,
       },
@@ -45,7 +45,7 @@ describe('ActivityRow', () => {
       timeZone: 'UTC',
     });
 
-    expect(avatar(container)).toHaveAttribute('data-kind', 'agent');
+    expect(avatar(container)).toHaveAttribute('data-kind', 'runner');
     expect(container.querySelector('[data-slot="online"]')).toBeInTheDocument();
   });
 

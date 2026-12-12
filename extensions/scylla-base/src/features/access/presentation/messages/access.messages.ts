@@ -18,5 +18,5 @@ export const roleDescriptions: Record<string, MessageDescriptor> = {
   member: msg`Creates and changes projects and pipelines.`,
   editor: msg`Changes the pipelines of the project.`,
   viewer: msg`Reads only.`,
-  runner: msg`Runs the jobs: for an agent.`,
+  runner: msg`Runs the jobs: for a runner.`,
 };

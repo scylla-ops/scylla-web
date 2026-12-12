@@ -13,7 +13,7 @@
   } from '@base/features/apps/domain/structs/app-credentials.struct.ts';
   import { appMutations, appQueries } from '@base/features/apps/presentation/apps.queries.ts';
   import { credentialQueries } from '@base/features/apps/presentation/app-credentials.queries.ts';
-  import AgentDangerZone from '../AgentDetails/AgentDangerZone.svelte';
+  import RunnerDangerZone from '../RunnerDetails/RunnerDangerZone.svelte';
   import AppHeader from './AppHeader.svelte';
   import AppRolesCard from './AppRolesCard.svelte';
   import AppActivityCard from './AppActivityCard.svelte';
@@ -23,7 +23,7 @@
   import AppIconDialog from '../components/AppIconCard/AppIconDialog.svelte';
   import DeleteAppDialog from '../components/DeleteAppDialog/DeleteAppDialog.svelte';
   import DisabledBanner from '../components/DisabledBanner.svelte';
-  import { agentPageMessages } from '@base/features/apps/presentation/messages/agent-page.messages.ts';
+  import { runnerPageMessages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
 
   let { appId = '' }: { appId?: string } = $props();
 
@@ -117,7 +117,7 @@
     />
 
     {#if canManage}
-      <AgentDangerZone app onDelete={() => (deleting = true)} />
+      <RunnerDangerZone app onDelete={() => (deleting = true)} />
     {/if}
   </div>
 
@@ -152,9 +152,9 @@
   <ConfirmOperationAlertDialog
     open={disabling}
     onOpenChange={open => (disabling = open)}
-    title={t(agentPageMessages.disableTitle(app.name))}
-    description={t(agentPageMessages.disableBody)}
-    continueLabel={t(agentPageMessages.disable)}
+    title={t(runnerPageMessages.disableTitle(app.name))}
+    description={t(runnerPageMessages.disableBody)}
+    continueLabel={t(runnerPageMessages.disable)}
     isLoading={disable.isPending}
     onContinue={() => disable.mutate(app.id, { onSuccess: () => (disabling = false) })}
   />

@@ -36,6 +36,6 @@ export interface WorkspaceRepository {
   setPersonalTokens: (workspaceId: string, enabled: boolean) => Promise<WorkspaceEntity>;
   /** An IANA name. INVALID_ARGUMENT on `time_zone` for an unknown name. */
   setTimeZone: (workspaceId: string, timeZone: string) => Promise<WorkspaceEntity>;
-  /** FAILED_PRECONDITION with WORKSPACE_NOT_EMPTY while it holds projects or agents. */
+  /** FAILED_PRECONDITION with WORKSPACE_NOT_EMPTY while it holds projects or runners. */
   delete: (workspaceId: string) => Promise<void>;
 }

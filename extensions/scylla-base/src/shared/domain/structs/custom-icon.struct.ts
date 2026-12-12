@@ -1,7 +1,7 @@
 import type { GlyphAvatar } from '@scylla/ui/structs';
 
 /**
- * The custom icon that an admin gives to a thing of a workspace, for example an agent: a glyph
+ * The custom icon that an admin gives to a thing of a workspace, for example a runner: a glyph
  * (a name of `ENTITY_GLYPHS`) in a color of the theme or a free color, or an uploaded image. A
  * thing with no custom icon shows the default icon of its kind. `glyph` holds the options of an
  * image that the server drew as a glyph avatar (an App only), for a new edit.

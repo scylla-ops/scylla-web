@@ -59,28 +59,28 @@ describe('flattenModuleRoutes', () => {
   it('gives each child the path of its parents', () => {
     const flat = flattenModuleRoutes([
       {
-        id: 'agents',
+        id: 'runners',
         routes: {
-          workspace: [{ path: 'agents', page, children: [{ path: ':agentId/logs', page }] }],
+          workspace: [{ path: 'runners', page, children: [{ path: ':runnerId/logs', page }] }],
         },
       },
     ]);
 
-    expect(flat.map(route => joinPath(route.path))).toEqual(['/agents', '/agents/:agentId/logs']);
+    expect(flat.map(route => joinPath(route.path))).toEqual(['/runners', '/runners/:runnerId/logs']);
   });
 
   it("makes a child without a path its parent's own page", () => {
     const flat = flattenModuleRoutes([
       {
-        id: 'agents',
+        id: 'runners',
         routes: {
-          workspace: [{ path: 'agents', breadcrumb: crumb('Agents'), children: [{ page }] }],
+          workspace: [{ path: 'runners', breadcrumb: crumb('Runners'), children: [{ page }] }],
         },
       },
     ]);
 
     expect(flat).toHaveLength(1);
-    expect(flat[0]).toMatchObject({ path: ['agents'], page });
+    expect(flat[0]).toMatchObject({ path: ['runners'], page });
     expect(flat[0].breadcrumb).toBeDefined();
   });
 
@@ -137,10 +137,10 @@ describe('compileRoutes', () => {
     expect(
       paths({
         public: [{ path: 'login', page }],
-        workspace: [{ path: 'agents', page }],
+        workspace: [{ path: 'runners', page }],
         project: [{ path: 'secrets', page }],
       }),
-    ).toEqual(['/login', '/:workspaceSlug/agents', '/:workspaceSlug/projects/:projectId/secrets']);
+    ).toEqual(['/login', '/:workspaceSlug/runners', '/:workspaceSlug/projects/:projectId/secrets']);
   });
 
   it('keeps only the routes that render something: a page or a redirect', () => {
@@ -241,17 +241,17 @@ describe('compileRoutes', () => {
     const routes = {
       workspace: [
         {
-          path: 'agents',
+          path: 'runners',
           page,
           share: true as const,
-          children: [{ path: ':agentId', page }],
+          children: [{ path: ':runnerId', page }],
         },
         { path: 'dashboard', page, share: link },
       ],
     };
 
-    expect(routeAt('/:workspaceSlug/agents', routes)?.share).toBe(true);
-    expect(routeAt('/:workspaceSlug/agents/:agentId', routes)?.share).toBeUndefined();
+    expect(routeAt('/:workspaceSlug/runners', routes)?.share).toBe(true);
+    expect(routeAt('/:workspaceSlug/runners/:runnerId', routes)?.share).toBeUndefined();
     expect(routeAt('/:workspaceSlug/dashboard', routes)?.share).toBe(link);
   });
 
@@ -281,9 +281,9 @@ describe('compileRoutes', () => {
     });
 
     it('skips the crumbs of paths the page is not under', () => {
-      const route = routeAt('/:workspaceSlug/agents', {
+      const route = routeAt('/:workspaceSlug/runners', {
         workspace: [
-          { path: 'agents', page },
+          { path: 'runners', page },
           { path: 'users', breadcrumb: crumb('Users') },
         ],
       });

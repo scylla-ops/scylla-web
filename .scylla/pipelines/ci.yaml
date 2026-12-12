@@ -1,14 +1,14 @@
-# The checks of scylla-web, run by the CI agent of the workspace Scylla Ops (scylla-ops/scylla-ci).
+# The checks of scylla-web, run by the CI runner of the workspace Scylla Ops (scylla-ops/scylla-ci).
 # GitHub shows the result as the check run `scylla/ci`. The nodes run one after the other: the CI
-# agent has 4 CPUs and 8 GB, and the lint alone needs about 8 GB. The label `linux` keeps these jobs
-# off the Windows agent of the workspace.
+# runner has 4 CPUs and 8 GB, and the lint alone needs about 8 GB. The label `linux` keeps these jobs
+# off the Windows runner of the workspace.
 version: 1
 name: CI
 on:
   push:
     branches: [main]
   pull_request: {}
-agent:
+runner:
   labels: [linux]
 checkout:
   depth: 0
@@ -57,7 +57,7 @@ nodes:
       set -eu
       . /usr/local/lib/scylla-ci/env.sh
       # The coverage thresholds apply to the pushes of main. The coverage makes the tests slower,
-      # and the whole suite runs on one agent: the CPU-heavy tests (the command bar on the real
+      # and the whole suite runs on one runner: the CPU-heavy tests (the command bar on the real
       # labels) need more than the default 5 s.
       if [ "${SCYLLA_EVENT:-}" = pull_request ]; then
         pnpm exec vitest run --maxWorkers=3 --reporter=dot

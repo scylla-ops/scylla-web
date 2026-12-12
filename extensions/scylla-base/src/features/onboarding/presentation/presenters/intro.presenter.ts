@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { onboardingMessages as m } from '@base/features/onboarding/presentation/messages/onboarding.messages.ts';
 
-export type IntroSlideKind = 'use-cases' | 'agents' | 'pipelines' | 'triggers' | 'jobs';
+export type IntroSlideKind = 'use-cases' | 'runners' | 'pipelines' | 'triggers' | 'jobs';
 
 export interface IntroSlide {
   kind: IntroSlideKind;
@@ -18,7 +18,7 @@ export const introSlides: readonly IntroSlide[] = [
     body: m.useCasesSlideBody,
     docs: m.useCasesDocs,
   },
-  { kind: 'agents', title: m.agentsSlideTitle, body: m.agentsSlideBody, docs: m.agentsDocs },
+  { kind: 'runners', title: m.runnersSlideTitle, body: m.runnersSlideBody, docs: m.runnersDocs },
   {
     kind: 'pipelines',
     title: m.pipelinesSlideTitle,

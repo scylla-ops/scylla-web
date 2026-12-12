@@ -53,10 +53,6 @@ msgstr "Add v{version} to library"
 msgid "Added to {workspace} · {count}"
 msgstr "Added to {workspace} · {count}"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:79
-msgid "agent"
-msgstr "agent"
-
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:103
 msgid "Asked when the fragment is dropped in a pipeline, like any parameter. Secret values never leave {workspace}."
 msgstr "Asked when the fragment is dropped in a pipeline, like any parameter. Secret values never leave {workspace}."
@@ -114,8 +110,8 @@ msgid "Forked in {workspace} as {name}"
 msgstr "Forked in {workspace} as {name}"
 
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:26
-msgid "Fragments run on your own agents. Check the steps and required secrets before adding one."
-msgstr "Fragments run on your own agents. Check the steps and required secrets before adding one."
+msgid "Fragments run on your own runners. Check the steps and required secrets before adding one."
+msgstr "Fragments run on your own runners. Check the steps and required secrets before adding one."
 
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:86
 msgid "How should {workspace} use it?"
@@ -134,8 +130,8 @@ msgid "In the {workspace} library · linked v{version}"
 msgstr "In the {workspace} library · linked v{version}"
 
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:76
-msgid "Installed on the agent"
-msgstr "Installed on the agent"
+msgid "Installed on the runner"
+msgstr "Installed on the runner"
 
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:68
 msgid "Its versions, stars and adoption are followed on its page in the library."
@@ -188,8 +184,8 @@ msgid "No fragment matches these filters."
 msgstr "No fragment matches these filters."
 
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:81
-msgid "No secret, no tool beyond the shell of the agent."
-msgstr "No secret, no tool beyond the shell of the agent."
+msgid "No secret, no tool beyond the shell of the runner."
+msgstr "No secret, no tool beyond the shell of the runner."
 
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:59
 msgid "Not in the {workspace} library yet"
@@ -254,6 +250,10 @@ msgstr "Recently updated"
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:88
 msgid "Recommended"
 msgstr "Recommended"
+
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:79
+msgid "runner"
+msgstr "runner"
 
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:8
 msgid "Search fragments, steps, publishers…"

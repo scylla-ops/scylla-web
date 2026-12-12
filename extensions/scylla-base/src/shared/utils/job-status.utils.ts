@@ -2,7 +2,7 @@ import type { StatusState } from '@scylla/ui';
 
 /**
  * The shape of each status of a job or of a node, as the server gives it. A job that waits, for
- * an agent or for an approval, is `pending`: never `running`.
+ * a runner or for an approval, is `pending`: never `running`.
  */
 const JOB_STATUS_MAP: Record<string, StatusState> = {
   pending: 'pending',

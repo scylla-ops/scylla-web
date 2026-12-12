@@ -4,7 +4,7 @@ import type { AppEntity } from '@base/features/apps';
 import type { JobEntity } from '@base/features/jobs';
 import { t } from '@scylla/ui/i18n';
 import { viewMessages } from '@base/features/dashboard/presentation/messages/widgets-view.messages.ts';
-import { loadText } from '../agent-widget.presenter.ts';
+import { loadText } from '../runner-widget.presenter.ts';
 import { durationText } from '../job-figures.presenter.ts';
 import {
   capacityOf,
@@ -15,9 +15,9 @@ import {
   timelineTicks,
 } from '../view-figures.presenter.ts';
 
-const agent = (overrides: Partial<AppEntity>): AppEntity =>
+const runner = (overrides: Partial<AppEntity>): AppEntity =>
   ({
-    id: 'agent',
+    id: 'runner',
     name: 'runner',
     runner: true,
     connected: true,
@@ -31,11 +31,11 @@ const job = (overrides: Partial<JobEntity>): JobEntity =>
   ({ id: 'job', pipelineId: 'p', status: 'completed', createdAt: '', updatedAt: '', nodes: [], nodeExecutions: [], ...overrides });
 
 describe('view figures', () => {
-  it('counts the slots of the connected agents, and marks the slots of the others offline', () => {
+  it('counts the slots of the connected runners, and marks the slots of the others offline', () => {
     const capacity = capacityOf([
-      agent({ id: 'a', runningJobs: 1 }),
-      agent({ id: 'b', name: 'runner-us-1', connected: false }),
-      agent({ id: 'c', disabledAt: '2026-01-01T00:00:00Z' }),
+      runner({ id: 'a', runningJobs: 1 }),
+      runner({ id: 'b', name: 'runner-us-1', connected: false }),
+      runner({ id: 'c', disabledAt: '2026-01-01T00:00:00Z' }),
     ]);
 
     expect(capacity).toMatchObject({ online: 1, total: 2, busy: 1, slots: 2, offline: 'runner-us-1' });

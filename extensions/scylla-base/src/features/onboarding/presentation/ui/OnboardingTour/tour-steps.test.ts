@@ -99,13 +99,13 @@ describe('TOURS', () => {
     ]);
   });
 
-  it('labels the button of the agent step “Agent”, and enables it once the agent is online', () => {
+  it('labels the button of the runner step “Runner”, and enables it once the runner is online', () => {
     const { action } = spot('run-command');
 
-    expect(action?.label?.message).toBe('Agent');
-    document.body.innerHTML = '<div data-tour="add-agent-page"></div>';
+    expect(action?.label?.message).toBe('Runner');
+    document.body.innerHTML = '<div data-tour="add-runner-page"></div>';
     expect(action?.anchor(document, {})).toBeNull();
-    document.body.innerHTML = '<button data-tour="agent-open" id="open"></button>';
+    document.body.innerHTML = '<button data-tour="runner-open" id="open"></button>';
     expect(action?.anchor(document, {})?.id).toBe('open');
   });
 });
@@ -198,12 +198,12 @@ describe('the way back from another page', () => {
     expect(withoutPage).toEqual(['new-trigger', 'trigger-kind', 'trigger-when', 'trigger-done', 'search-find', 'search-prefix', 'search-open', 'search-keys']);
   });
 
-  it('leads back to the agent and the project the tour created', () => {
+  it('leads back to the runner and the project the tour created', () => {
     const subject = { agentId: 'a-1', projectId: 'p-1' };
 
-    expect(spot('agent-page').page?.(subject)).toBe('/agents/a-1');
-    expect(spot('run-command').page?.(subject)).toBe('/agents/a-1/connect');
-    expect(spot('run-command').page?.({})).toBe('/agents/new');
+    expect(spot('agent-page').page?.(subject)).toBe('/runners/a-1');
+    expect(spot('run-command').page?.(subject)).toBe('/runners/a-1/connect');
+    expect(spot('run-command').page?.({})).toBe('/runners/new');
     expect(spot('create-pipeline').page?.(subject)).toBe('/projects/p-1/create');
     expect(spot('new-secret').page?.(subject)).toBe('/projects/p-1/secrets');
     expect(spot('wait-job').page?.(subject)).toBe('/projects/p-1');
@@ -215,9 +215,9 @@ describe('the way back from another page', () => {
   });
 });
 
-describe('the steps that depend on the agent', () => {
+describe('the steps that depend on the runner', () => {
   it('are the run and the wait for the job', () => {
-    expect(ALL_STEPS.filter(step => step.needsAgent).map(step => step.id)).toEqual([
+    expect(ALL_STEPS.filter(step => step.needsRunner).map(step => step.id)).toEqual([
       'run-pipeline',
       'wait-job',
     ]);
@@ -308,7 +308,7 @@ describe('the anchors of the dialog steps', () => {
     ]);
   });
 
-  it('send a reload of the install step to the agent that exists, not to a second agent', () => {
+  it('send a reload of the install step to the runner that exists, not to a second runner', () => {
     const { fallback } = spot('run-command');
     if (typeof fallback !== 'function') throw new Error('no fallback function');
 
@@ -324,17 +324,17 @@ describe('the anchors of the dialog steps', () => {
     expect(advance.anchor(document, {})?.id).toBe('dialog');
   });
 
-  it('points at the folded Machines group until its Agents link shows', () => {
-    const [agents] = spot('open-agents').targets;
+  it('points at the folded Machines group until its Runners link shows', () => {
+    const [runners] = spot('open-agents').targets;
 
     document.body.innerHTML = '<button data-nav-group="machines" id="group"></button>';
-    expect(agents(document, {})?.id).toBe('group');
+    expect(runners(document, {})?.id).toBe('group');
     expect(conditionOf(spot('open-agents'))(document, {})).toBeNull();
 
     document.body.innerHTML = `
       <button data-nav-group="machines" id="group"></button>
-      <a data-nav-url="agents" id="link"></a>`;
-    expect(agents(document, {})?.id).toBe('link');
+      <a data-nav-url="runners" id="link"></a>`;
+    expect(runners(document, {})?.id).toBe('link');
     expect(conditionOf(spot('open-agents'))(document, {})?.id).toBe('link');
   });
 });
@@ -441,11 +441,11 @@ describe('the anchors of the page of a new project', () => {
   });
 });
 
-describe('the anchors of the page of a new agent', () => {
+describe('the anchors of the page of a new runner', () => {
   it('point at its form, and repeat its submit button', () => {
     document.body.innerHTML = `
       <div data-slot="dialog-content"><form><button type="submit" id="other"></button></form></div>
-      <form data-tour="add-agent-form" id="form"><button type="submit" id="add"></button></form>`;
+      <form data-tour="add-runner-form" id="form"><button type="submit" id="add"></button></form>`;
 
     const [form] = spot('create-agent').targets;
 
@@ -453,20 +453,20 @@ describe('the anchors of the page of a new agent', () => {
     expect(spot('create-agent').action?.anchor(document, {})?.id).toBe('add');
   });
 
-  it('move on once the new agent shows its join code', () => {
+  it('move on once the new runner shows its join code', () => {
     const shown = conditionOf(spot('create-agent'));
 
-    document.body.innerHTML = '<form data-tour="add-agent-form"></form>';
+    document.body.innerHTML = '<form data-tour="add-runner-form"></form>';
     expect(shown(document, {})).toBeNull();
 
     document.body.innerHTML = '<div data-tour="app-join-code"><button>Copy</button></div>';
     expect(shown(document, {})).not.toBeNull();
   });
 
-  it('point at the whole page, which stays when the agent comes online', () => {
+  it('point at the whole page, which stays when the runner comes online', () => {
     document.body.innerHTML = `
-      <div data-tour="add-agent-page" id="page">
-        <button data-tour="agent-open" id="open"></button>
+      <div data-tour="add-runner-page" id="page">
+        <button data-tour="runner-open" id="open"></button>
       </div>`;
 
     const [page] = spot('run-command').targets;
@@ -481,7 +481,7 @@ describe('the search tour', () => {
     const tour = TOURS.find(({ id }) => id === 'search');
     expect(tour?.permissions).toEqual([]);
     expect(tour?.offer?.path.test('/dashboard')).toBe(true);
-    expect(tour?.offer?.path.test('/agents')).toBe(false);
+    expect(tour?.offer?.path.test('/runners')).toBe(false);
 
     document.body.innerHTML = '<button data-tour="command-bar-trigger"></button>';
     expect(tour?.offer?.needs?.(document, {})).not.toBeNull();

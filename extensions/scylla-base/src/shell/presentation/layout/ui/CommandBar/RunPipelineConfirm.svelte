@@ -13,7 +13,7 @@
 
   let { pipelineId, question, detail, verb, onCancel, onDone }: Props = $props();
 
-  // Here, not in the bar: it reads the agents, which only a run needs.
+  // Here, not in the bar: it reads the runners, which only a run needs.
   const runner = createRunPipeline();
 </script>
 
