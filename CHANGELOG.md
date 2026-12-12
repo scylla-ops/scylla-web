@@ -11,6 +11,15 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Fixed
+
+- The contrast of the buttons reaches the RGAA thresholds in the two themes. A hovered green or red
+  button takes a darker color instead of a transparency, which dropped its text under 4.5:1. The
+  focus ring of a button is solid and set off from it (3:1 at least against the page, against 2:1
+  before). In the dark theme, the red is lighter (`--destructive`: 4.5:1 for a red text on the page
+  and on a card) and a red fill or badge takes a dark text, as a green one does. New token:
+  `--destructive-hover`.
+
 ## [0.7.7] - 2026-12-07
 
 ### Added
