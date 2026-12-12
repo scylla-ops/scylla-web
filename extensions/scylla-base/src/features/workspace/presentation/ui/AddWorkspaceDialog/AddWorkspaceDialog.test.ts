@@ -67,7 +67,7 @@ describe('AddWorkspaceDialog', () => {
     await focusSettled();
 
     await user.type(screen.getByLabelText('Workspace name'), '  Acme Corp  ');
-    await user.type(screen.getByLabelText('Address'), 'a real one');
+    await user.type(screen.getByLabelText('Address (optional)'), 'a real one');
     await user.click(screen.getByRole('button', { name: 'Create Workspace' }));
 
     await waitFor(() => expect(create).toHaveBeenCalledWith('Acme Corp', 'a real one'));
@@ -82,7 +82,7 @@ describe('AddWorkspaceDialog', () => {
     await focusSettled();
 
     await user.type(screen.getByLabelText('Workspace name'), 'Acme');
-    await user.type(screen.getByLabelText('Address'), '  a real one  ');
+    await user.type(screen.getByLabelText('Address (optional)'), '  a real one  ');
     await user.click(screen.getByRole('button', { name: 'Create Workspace' }));
 
     await waitFor(() => expect(create).toHaveBeenCalledWith('Acme', 'a real one'));

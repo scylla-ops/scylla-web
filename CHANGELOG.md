@@ -11,6 +11,13 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Fixed
+
+- A form says which fields are required (RGAA 11.10): a line before the fields says that all of
+  them are, except those marked "(optional)" in their label, and a screen reader announces each
+  required field as required. Every form built on `ScyllaForm`: sign-in and sign-up, password,
+  profile, projects, workspaces, secrets, users.
+
 ## [0.7.7] - 2026-12-07
 
 ### Added

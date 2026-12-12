@@ -41,7 +41,7 @@ describe('AddUserDialog', () => {
   it('asks for an email, a username and a password', () => {
     expect(screen.getByText('Enter an email, a username and a password.')).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toHaveAttribute('autocomplete', 'email');
-    expect(screen.getByLabelText('Display name')).toHaveAttribute('autocomplete', 'name');
+    expect(screen.getByLabelText('Display name (optional)')).toHaveAttribute('autocomplete', 'name');
     expect(screen.getByLabelText('Password')).toHaveAttribute('autocomplete', 'new-password');
     expect(screen.getByLabelText('Confirm password')).toHaveAttribute(
       'autocomplete',
@@ -50,7 +50,7 @@ describe('AddUserDialog', () => {
   });
 
   it('sends the email and the display name, and closes once the user exists', async () => {
-    await fill({ ...valid, 'Display name': ' Grace Hopper ' });
+    await fill({ ...valid, 'Display name (optional)': ' Grace Hopper ' });
 
     await waitFor(() =>
       expect(create).toHaveBeenCalledWith({
@@ -86,7 +86,7 @@ describe('AddUserDialog', () => {
   });
 
   it('refuses a username with "@" and a display name over 100 characters', async () => {
-    await fill({ ...valid, Username: '@grace', 'Display name': 'g'.repeat(101) });
+    await fill({ ...valid, Username: '@grace', 'Display name (optional)': 'g'.repeat(101) });
 
     expect(screen.getByText('A username cannot contain "@".')).toBeInTheDocument();
     expect(

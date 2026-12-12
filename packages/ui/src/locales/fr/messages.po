@@ -13,6 +13,10 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#: packages/ui/src/forms/ScyllaForm/scylla-form.messages.ts:7
+msgid "(optional)"
+msgstr "(facultatif)"
+
 #: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:12
 msgid "{selectedCount, plural, one {# item deleted} other {# items deleted}}"
 msgstr "{selectedCount, plural, one {# élément supprimé} other {# éléments supprimés}}"
@@ -36,6 +40,14 @@ msgstr "{value}°"
 #: packages/ui/src/widget/WidgetState/widget-state.messages.ts:10
 msgid "All clear"
 msgstr "Tout va bien"
+
+#: packages/ui/src/forms/ScyllaForm/scylla-form.messages.ts:6
+msgid "All fields are required, except those marked (optional)."
+msgstr "Tous les champs sont obligatoires, sauf ceux marqués (facultatif)."
+
+#: packages/ui/src/forms/ScyllaForm/scylla-form.messages.ts:5
+msgid "All fields are required."
+msgstr "Tous les champs sont obligatoires."
 
 #: packages/ui/src/feedback/ErrorState/error-state.messages.ts:5
 msgid "An error occurred"

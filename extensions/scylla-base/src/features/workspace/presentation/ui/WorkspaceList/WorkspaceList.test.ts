@@ -145,7 +145,7 @@ describe('WorkspaceList', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
 
-    expect(await screen.findByLabelText('Address')).toHaveAttribute('placeholder', 'globex-inc');
+    expect(await screen.findByLabelText('Address (optional)')).toHaveAttribute('placeholder', 'globex-inc');
     expect(screen.getAllByRole('button', { name: 'Delete', hidden: true })).toHaveLength(1);
   });
 
@@ -180,7 +180,7 @@ describe('WorkspaceList', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
 
-    expect(await screen.findByLabelText('Address')).toHaveAttribute('placeholder', 'acme-corp');
+    expect(await screen.findByLabelText('Address (optional)')).toHaveAttribute('placeholder', 'acme-corp');
     expect(screen.queryByRole('button', { name: 'Delete', hidden: true })).not.toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Members', hidden: true })).toHaveLength(1);
   });

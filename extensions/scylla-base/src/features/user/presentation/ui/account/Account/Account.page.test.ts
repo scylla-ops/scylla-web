@@ -241,7 +241,7 @@ describe('AccountPage', () => {
       setUp('profile');
       const user = userEvent.setup();
 
-      const displayName = await screen.findByLabelText('Display name');
+      const displayName = await screen.findByLabelText('Display name (optional)');
       await user.clear(displayName);
       await user.type(displayName, 'Ada King');
       await user.click(within(section('Profile')).getByRole('button', { name: 'Save' }));
@@ -258,7 +258,7 @@ describe('AccountPage', () => {
       setUp('profile');
       const user = userEvent.setup();
 
-      await screen.findByLabelText('Display name');
+      await screen.findByLabelText('Display name (optional)');
       await user.click(within(section('Profile')).getByRole('button', { name: 'Save' }));
 
       expect(repository.update).not.toHaveBeenCalled();
