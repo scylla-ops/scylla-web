@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
   pull_request: {}
-runner:
+agent:
   labels: [linux]
 checkout:
   depth: 0
