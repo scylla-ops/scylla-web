@@ -193,10 +193,10 @@ describe('ScyllaError', () => {
       vi.stubEnv('DEV', false);
       const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-      new ScyllaError('no agent', { code: 'MALFORMED_RESPONSE', raw: true }).log();
+      new ScyllaError('no runner', { code: 'MALFORMED_RESPONSE', raw: true }).log();
       new ScyllaError('new arm', { code: 'UNSUPPORTED_RESPONSE', raw: true }).log();
 
-      expect(error).toHaveBeenCalledWith('[ScyllaError] MALFORMED_RESPONSE: no agent');
+      expect(error).toHaveBeenCalledWith('[ScyllaError] MALFORMED_RESPONSE: no runner');
       expect(error).toHaveBeenCalledWith('[ScyllaError] UNSUPPORTED_RESPONSE: new arm');
     });
 

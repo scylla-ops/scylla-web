@@ -9,7 +9,7 @@ const dashboard = { id: { value: 'd1' }, name: 'Ops', version: 3n, visibility: D
 describe('widgets_json', () => {
   it('writes the target of a dedicated widget and reads it back, in schema version 1', () => {
     const widgets: LayoutWidget[] = [
-      { id: 'a', data: 'agent', size: 'l', target: 'agent-1' },
+      { id: 'a', data: 'agent', size: 'l', target: 'runner-1' },
       { id: 'b', data: 'pipeline', size: 'm', target: 'pipeline-1' },
       { id: 'c', data: 'runs-by-hour', size: 's' },
     ];

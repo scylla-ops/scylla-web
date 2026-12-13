@@ -173,7 +173,7 @@ Rules:
 - **The bar reads the cached lists of the features, never a list of its own.** The lists: the pages
   (`navLinks()`), the commands, the projects (`projectQueries.lookup`), the project groups
   (`projectGroupQueries.list`), the pipelines, the fragments of the library (`fragmentQueries.list`),
-  the dashboards (`dashboardQueries.list`), the apps and agents, the members, the roles, the secrets
+  the dashboards (`dashboardQueries.list`), the apps and runners, the members, the roles, the secrets
   of the open project (names only, never a value) and the workspaces. No list reads at each key: a
   list that can be too big for the browser needs a server search, with a pause after the typing.
 - **Opening the bar never writes data.** A list of the bar only reads: with no dashboard on the
@@ -189,7 +189,7 @@ Rules:
   a group also finds its projects (by their place), and the group must stay in the first rows. The
   fragments show with the chip of the pipelines.
 - A form stays open after the bar closes, so `GlobalSearch` keeps it, not the bar.
-- A row of a person, an agent, an app or a project shows its `look`, as everywhere else: the photo or
+- A row of a person, a runner, an app or a project shows its `look`, as everywhere else: the photo or
   the initials color (`IdentityAvatar`, solid for the reader), or the icon (`EntityIcon`), at 20 px.
 - « New project in <group> » is a row of each group of the projects, for a person with
   `CREATE_PROJECT`: it opens `projects/new?group=<id>`. The groups read only for this person.

@@ -65,6 +65,26 @@ describe('jobNodeRows', () => {
     expect(rows[0].bar).toEqual({ start: 0, width: 10 });
   });
 
+  it('puts the runner step after the checkout, as a built-in step, only when the log has its lines', () => {
+    const withCheckout = job({
+      status: 'running',
+      finishedAt: undefined,
+      checkout: { state: 'completed', startedAt: at(0), finishedAt: at(10) },
+    });
+
+    expect(jobNodeRows(withCheckout, T0).map(row => row.id)).not.toContain('.runner');
+    const rows = jobNodeRows(withCheckout, T0 + 50_000, true);
+    expect(rows.map(row => [row.id, row.builtIn])).toEqual([
+      ['.checkout', true],
+      ['.runner', true],
+      ['build', false],
+      ['test', false],
+      ['deploy', false],
+    ]);
+    expect(rows[1].execution.state).toBe('running');
+    expect(rows[1].execution.startedAt).toBe(at(0));
+  });
+
   it('counts a running node, and the job, until now', () => {
     const rows = jobNodeRows(
       job({

@@ -18,7 +18,7 @@
   let { icon, class: className }: Props = $props();
 
   const ICONS = {
-    agent: ServerIcon,
+    runner: ServerIcon,
     pipeline: WorkflowIcon,
     run: PlayIcon,
     trigger: ZapIcon,

@@ -271,23 +271,23 @@ export const pipelineMutations = {
     }),
 
   /**
-   * Saves the labels of the agents at once, apart from the nodes. The editor keeps its document:
+   * Saves the labels of the runners at once, apart from the nodes. The editor keeps its document:
    * only the labels of the read pipeline change.
    */
-  setAgentLabels: (pipelineId: string) =>
+  setRunnerLabels: (pipelineId: string) =>
     mutationOptions({
       mutationFn: (labels: readonly string[]) =>
-        repository().setAgentLabels(pipelineId, labels),
+        repository().setRunnerLabels(pipelineId, labels),
       onSuccess: pipeline => {
         getQueryClient().setQueryData<PipelineWithLayout>(
           PIPELINE_QUERY_KEY(pipelineId),
           saved =>
             saved && {
               ...saved,
-              pipeline: { ...saved.pipeline, agentLabels: pipeline.agentLabels },
+              pipeline: { ...saved.pipeline, runnerLabels: pipeline.runnerLabels },
             },
         );
-        toast.success(i18n._(pipelineMessages.agentLabelsSaved));
+        toast.success(i18n._(pipelineMessages.runnerLabelsSaved));
       },
     }),
 
@@ -359,7 +359,7 @@ export const pipelineMutations = {
       },
     }),
 
-  /** No toast here: `run-pipeline.state.svelte.ts` decides it from the agents. */
+  /** No toast here: `run-pipeline.state.svelte.ts` decides it from the runners. */
   run: () =>
     mutationOptions({
       mutationKey: RUN_PIPELINE_MUTATION_KEY,

@@ -4,7 +4,7 @@ import { msg } from '@lingui/core/macro';
 export const runMessages = {
   title: (name: string) => msg`Run ${name}`,
   titleUnnamed: msg`Run the pipeline`,
-  description: msg`Choose the code to run. Scylla checks it out on the agent and reports on its commit.`,
+  description: msg`Choose the code to run. Scylla checks it out on the runner and reports on its commit.`,
   target: msg`Branch, tag or commit`,
   searchRefs: msg`Search a branch or a tag`,
   noRefs: msg`No branch or tag`,

@@ -66,13 +66,13 @@ const logLine = (line: string, nodeId: string): JobLog => ({
   timestamp: '2026-01-01T00:00:00.000Z',
 });
 
-/** The agent of the job, as the apps give it, with the icon that an admin chose. */
-const agentDetails = (icon?: CustomIcon) => ({
-  app: { id: 'agent-1', name: 'pc-windows', runner: true, labels: [], icon },
+/** The runner of the job, as the apps give it, with the icon that an admin chose. */
+const runnerDetails = (icon?: CustomIcon) => ({
+  app: { id: 'runner-1', name: 'pc-windows', runner: true, labels: [], icon },
   keys: [],
 });
-/** The avatar of the agent in a part of the page. */
-const agentAvatar = (scope: HTMLElement) => scope.querySelector('[data-kind="agent"]');
+/** The avatar of the runner in a part of the page. */
+const runnerAvatar = (scope: HTMLElement) => scope.querySelector('[data-kind="runner"]');
 
 /** The node of the log that the page shows. */
 const shownNode = () => screen.queryByTestId('job-log-node')?.textContent?.trim();
@@ -102,7 +102,7 @@ const renderPage = async (
   result: unknown,
   search = '',
   logs: JobLog[] = [],
-  agent?: ReturnType<typeof agentDetails>,
+  runner?: ReturnType<typeof runnerDetails>,
 ) => {
   rerun = vi.fn().mockResolvedValue('job-2');
   tailLogs = vi.fn(() => ({
@@ -120,7 +120,7 @@ const renderPage = async (
         tailLogs,
       } as unknown as JobsRepository,
     },
-    ...(agent && { apps: { appsRepository: { getApp: vi.fn().mockResolvedValue(agent) } } }),
+    ...(runner && { apps: { appsRepository: { getApp: vi.fn().mockResolvedValue(runner) } } }),
   });
   navigator = installTestNavigator({ pathname: PATHNAME, search });
 
@@ -160,11 +160,11 @@ describe('JobDetailsPage', () => {
       matches: query === '(prefers-reduced-motion: reduce)',
       media: query,
     }));
-    await renderPage(job({ agentId: 'agent-1' }));
+    await renderPage(job({ runnerId: 'runner-1' }));
 
     const facts = screen.getByRole('list', { name: 'Facts of the job' });
     expect(within(facts).getByText('Duration')).toHaveClass('sr-only');
-    expect(within(facts).getByRole('link', { name: 'agent-1' })).toBeInTheDocument();
+    expect(within(facts).getByRole('link', { name: 'runner-1' })).toBeInTheDocument();
 
     const details = screen.getByRole('button', { name: 'Details' });
     expect(details).toHaveAttribute('aria-expanded', 'false');
@@ -182,7 +182,7 @@ describe('JobDetailsPage', () => {
       ['Created', expect.stringContaining('2026')],
       ['Started', expect.not.stringContaining('2026')],
       ['Finished', expect.not.stringContaining('2026')],
-      ['Agent', 'agent-1'],
+      ['Runner', 'runner-1'],
     ]);
 
     await userEvent.click(details);
@@ -243,7 +243,7 @@ describe('JobDetailsPage', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByText('The queue of the pipeline was full')).toBeInTheDocument();
     const note = screen
-      .getByText('Scylla cancelled this job before an agent took it')
+      .getByText('Scylla cancelled this job before a runner took it')
       .closest('[role="status"]');
     expect(note).toHaveTextContent('Scylla deletes this job 24 hours after its end.');
     expect(screen.queryByText('Dropped: the queue of the pipeline is full')).not.toBeInTheDocument();
@@ -267,16 +267,16 @@ describe('JobDetailsPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('links to the agent of the job, by its id until its name arrives', async () => {
-    await renderPage(job({ agentId: 'agent-1' }));
+  it('links to the runner of the job, by its id until its name arrives', async () => {
+    await renderPage(job({ runnerId: 'runner-1' }));
 
-    expect(screen.getByRole('link', { name: 'agent-1' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'runner-1' })).toHaveAttribute(
       'href',
-      expect.stringContaining('/agents/agent-1'),
+      expect.stringContaining('/runners/runner-1'),
     );
   });
 
-  it('shows the agent of the job with no link to a user who may not read the apps', async () => {
+  it('shows the runner of the job with no link to a user who may not read the apps', async () => {
     permissionsStore.setState({
       permissions: {
         scopes: [
@@ -289,19 +289,19 @@ describe('JobDetailsPage', () => {
       },
     });
 
-    await renderPage(job({ agentId: 'agent-1' }));
+    await renderPage(job({ runnerId: 'runner-1' }));
 
-    expect(screen.getByText('agent-1')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'agent-1' })).not.toBeInTheDocument();
-    expect(agentAvatar(document.body)?.querySelector('svg')).toHaveClass('lucide-bot');
+    expect(screen.getByText('runner-1')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'runner-1' })).not.toBeInTheDocument();
+    expect(runnerAvatar(document.body)?.querySelector('svg')).toHaveClass('lucide-bot');
   });
 
-  it('shows the icon that an admin chose for the agent, in the facts and in the details', async () => {
+  it('shows the icon that an admin chose for the runner, in the facts and in the details', async () => {
     await renderPage(
-      job({ agentId: 'agent-1' }),
+      job({ runnerId: 'runner-1' }),
       '',
       [],
-      agentDetails({ kind: 'glyph', name: 'server', color: 'chart-3' }),
+      runnerDetails({ kind: 'glyph', name: 'server', color: 'chart-3' }),
     );
 
     const facts = screen.getByRole('list', { name: 'Facts of the job' });
@@ -309,62 +309,62 @@ describe('JobDetailsPage', () => {
     // The chosen icon cross-fades with the default one, which leaves at the end of its fade.
     endTransitions();
     await vi.waitFor(() =>
-      expect(agentAvatar(facts)?.querySelector('svg')).toHaveClass('lucide-server'),
+      expect(runnerAvatar(facts)?.querySelector('svg')).toHaveClass('lucide-server'),
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'Details' }));
 
     const run = screen.getByRole('region', { name: 'Run' });
-    expect(agentAvatar(run)?.querySelector('svg')).toHaveClass('lucide-server');
+    expect(runnerAvatar(run)?.querySelector('svg')).toHaveClass('lucide-server');
   });
 
-  it('shows the image that an admin chose for the agent', async () => {
+  it('shows the image that an admin chose for the runner', async () => {
     await renderPage(
-      job({ agentId: 'agent-1' }),
+      job({ runnerId: 'runner-1' }),
       '',
       [],
-      agentDetails({ kind: 'image', imageId: 'img-1' }),
+      runnerDetails({ kind: 'image', imageId: 'img-1' }),
     );
 
     const facts = screen.getByRole('list', { name: 'Facts of the job' });
     await within(facts).findByRole('link', { name: 'pc-windows' });
-    expect(agentAvatar(facts)?.querySelector('img')).toHaveAttribute(
+    expect(runnerAvatar(facts)?.querySelector('img')).toHaveAttribute(
       'src',
       expect.stringContaining('/images/img-1'),
     );
   });
 
-  it('shows the default icon of an agent, not a server, for an agent with no icon', async () => {
-    await renderPage(job({ agentId: 'agent-1' }), '', [], agentDetails());
+  it('shows the default icon of a runner, not a server, for a runner with no icon', async () => {
+    await renderPage(job({ runnerId: 'runner-1' }), '', [], runnerDetails());
 
     const facts = screen.getByRole('list', { name: 'Facts of the job' });
     await within(facts).findByRole('link', { name: 'pc-windows' });
-    expect(agentAvatar(facts)?.querySelector('svg')).toHaveClass('lucide-bot');
+    expect(runnerAvatar(facts)?.querySelector('svg')).toHaveClass('lucide-bot');
     expect(facts.querySelector('.lucide-server')).not.toBeInTheDocument();
   });
 
-  it('names the online agents that cannot get the code of a waiting job, with a link', async () => {
+  it('names the online runners that cannot get the code of a waiting job, with a link', async () => {
     await renderPage(
       job({
         status: 'pending',
         startedAt: undefined,
         finishedAt: undefined,
         waitingReason: 'NO_AGENT_WITH_CHECKOUT',
-        unfitAgents: [
-          { id: 'a-old', name: 'build-old', version: '0.7.0-rc.1', reason: 'update-agent' },
+        unfitRunners: [
+          { id: 'a-old', name: 'build-old', version: '0.7.0-rc.1', reason: 'update-runner' },
           { id: 'a-nogit', name: 'build-nogit', version: '0.7.0', reason: 'install-git' },
         ],
       }),
     );
 
     expect(
-      screen.getByText('These online agents cannot get the code of this job'),
+      screen.getByText('These online runners cannot get the code of this job'),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'build-old' })).toHaveAttribute(
       'href',
-      expect.stringContaining('/agents/a-old'),
+      expect.stringContaining('/runners/a-old'),
     );
-    expect(screen.getByText('Update the agent')).toBeInTheDocument();
+    expect(screen.getByText('Update the runner')).toBeInTheDocument();
     expect(screen.getByText('Install Git on its machine')).toBeInTheDocument();
   });
 
@@ -374,13 +374,13 @@ describe('JobDetailsPage', () => {
         status: 'pending',
         startedAt: undefined,
         finishedAt: undefined,
-        agentLabels: ['deploy', 'linux'],
+        runnerLabels: ['deploy', 'linux'],
         waitingReason: 'NO_AGENT_WITH_LABELS',
       }),
     );
 
     expect(
-      screen.getByText('Waiting for an agent with the labels deploy, linux'),
+      screen.getByText('Waiting for a runner with the labels deploy, linux'),
     ).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Details' }));
@@ -419,6 +419,8 @@ describe('JobDetailsPage', () => {
       await renderPage(job(), '?node=ghost');
 
       expect(shownNode()).toBe('whole job');
+      expect(screen.getByRole('region', { name: 'Whole job' })).toBeInTheDocument();
+      expect(nodeRow(/Whole job/)).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('shows the log of the node picked in the list, and writes it in the URL', async () => {
@@ -429,6 +431,44 @@ describe('JobDetailsPage', () => {
       await waitFor(() => expect(shownNode()).toBe('build'));
       expect(lastUrl()).toBe(`${PATHNAME}?node=build`);
       expect(nodeRow(/build/)).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('shows the lines of the runner as a built-in step only when the log has some, and opens them', async () => {
+      await renderPage(job(), '', [logLine('hook starts', '.runner'), logLine('compile', 'build')]);
+
+      expect(
+        await within(nodeList()).findByRole('button', { name: /runner built in/ }),
+      ).toBeInTheDocument();
+      await userEvent.click(nodeRow(/runner built in/));
+
+      await waitFor(() => expect(shownNode()).toBe('.runner'));
+      expect(lastUrl()).toBe(`${PATHNAME}?node=.runner`);
+      expect(screen.getByRole('region', { name: 'runner' })).toBeInTheDocument();
+    });
+
+    it('shows no runner step for a job whose log has no line of the runner', async () => {
+      await renderPage(job(), '', [logLine('error: no cache', 'build')]);
+
+      expect(await within(nodeRow(/build/)).findByText('1 error')).toBeInTheDocument();
+      expect(within(nodeList()).queryByRole('button', { name: /runner/ })).not.toBeInTheDocument();
+    });
+
+    it('shows the whole job for a link to the runner lines of a job that has none', async () => {
+      await renderPage(job(), '?node=.runner', [logLine('error: no cache', 'build')]);
+
+      expect(await within(nodeRow(/build/)).findByText('1 error')).toBeInTheDocument();
+      expect(shownNode()).toBe('whole job');
+      expect(screen.getByRole('region', { name: 'Whole job' })).toBeInTheDocument();
+      expect(nodeRow(/Whole job/)).toHaveAttribute('aria-pressed', 'true');
+      expect(within(nodeList()).queryByRole('button', { name: /runner/ })).not.toBeInTheDocument();
+    });
+
+    it('opens a link to the runner lines once the log has them', async () => {
+      await renderPage(job(), '?node=.runner', [logLine('hook starts', '.runner')]);
+
+      await waitFor(() => expect(shownNode()).toBe('.runner'));
+      expect(screen.getByRole('region', { name: 'runner' })).toBeInTheDocument();
+      expect(nodeRow(/runner built in/)).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('comes back to the whole job from its row', async () => {

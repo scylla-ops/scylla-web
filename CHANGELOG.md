@@ -11,6 +11,13 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Changed
+
+- The app calls an agent a runner: the pages, the texts in English and in French, and the
+  commands (`scylla-runner`, `ghcr.io/scylla-ops/scylla-runner`, `SCYLLA_RUNNER_*`). The pages
+  move to `/runners`, and an old `/agents` URL redirects to its new URL with the same id and query.
+- A redirect of the router keeps the query of the URL.
+
 ## [0.7.7] - 2026-12-07
 
 ### Added

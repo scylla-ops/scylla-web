@@ -11,7 +11,7 @@ export type ProjectOrder = 'position' | 'name' | 'last-job' | 'failed-first';
 /**
  * A filter by health. `failed`: a pipeline of the project has a last ended job that did not
  * complete. `running`: a job of the project runs. `pending`: a job of the project waits for an
- * agent or for an approval.
+ * runner or for an approval.
  */
 export type ProjectHealth = 'all' | 'failed' | 'running' | 'pending';
 
@@ -24,7 +24,7 @@ export interface ProjectCounts {
   failed: number;
   /** The projects with a job that runs. */
   running: number;
-  /** The projects with a job that waits for an agent or for an approval. */
+  /** The projects with a job that waits for a runner or for an approval. */
   pending: number;
   /** The pipelines of these projects. */
   pipelines: number;

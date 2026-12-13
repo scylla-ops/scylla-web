@@ -39,7 +39,7 @@ const secretsArea = {
   permissions: [{ id: 'secrets.delete', action: 'delete', level: 'workspace', holders: ['people'] }],
 };
 
-const agent = roleOption('agent', { name: 'Agent', holder: 'apps', grantName: 'runner', builtin: true });
+const runner = roleOption('agent', { name: 'Runner', holder: 'apps', grantName: 'runner', builtin: true });
 const deployer = roleOption('deployer', { holder: 'apps' });
 
 let grant: ReturnType<typeof vi.fn>;
@@ -215,10 +215,10 @@ describe('ChangeRolesDialog', () => {
 
   describe('a change', () => {
     it('gives the role with one click', async () => {
-      setUp([agent]);
+      setUp([runner]);
       render(ChangeRolesDialog, { ...baseProps, actorId: 'app-1', holder: 'apps' });
 
-      await userEvent.click(await box('Agent'));
+      await userEvent.click(await box('Runner'));
 
       await vi.waitFor(() =>
         expect(grant).toHaveBeenCalledWith({ kind: 'workspace', id: 'w-1' }, 'runner', 'app-1'),
@@ -237,12 +237,12 @@ describe('ChangeRolesDialog', () => {
     });
 
     it('ticks the row at once, and ignores another click until the reload ends', async () => {
-      setUp([agent, deployer]);
+      setUp([runner, deployer]);
       let reloaded = () => {};
       const onChanged = vi.fn(() => new Promise<void>(resolve => (reloaded = resolve)));
       render(ChangeRolesDialog, { ...baseProps, actorId: 'app-1', holder: 'apps', onChanged });
 
-      const first = await box('Agent');
+      const first = await box('Runner');
       const second = await box('deployer');
       await userEvent.click(first);
       await vi.waitFor(() => expect(onChanged).toHaveBeenCalled());
@@ -260,11 +260,11 @@ describe('ChangeRolesDialog', () => {
 
     it('shows no toast: the row shows the change', async () => {
       const success = vi.spyOn(toast, 'success');
-      setUp([agent]);
+      setUp([runner]);
       const onChanged = vi.fn();
       render(ChangeRolesDialog, { ...baseProps, actorId: 'app-1', holder: 'apps', onChanged });
 
-      await userEvent.click(await box('Agent'));
+      await userEvent.click(await box('Runner'));
       await vi.waitFor(() => expect(onChanged).toHaveBeenCalled());
 
       expect(success).not.toHaveBeenCalled();
@@ -275,10 +275,10 @@ describe('ChangeRolesDialog', () => {
   describe('a refusal', () => {
     it('puts the row back, and shows the reason of the server on it', async () => {
       grant = vi.fn().mockRejectedValue(refused());
-      setUp([agent]);
+      setUp([runner]);
       render(ChangeRolesDialog, { ...baseProps, actorId: 'app-1', holder: 'apps' });
 
-      const row = await box('Agent');
+      const row = await box('Runner');
       await userEvent.click(row);
 
       const alert = await screen.findByRole('alert');
@@ -288,10 +288,10 @@ describe('ChangeRolesDialog', () => {
 
     it('lets the user try again', async () => {
       grant = vi.fn().mockRejectedValueOnce(refused()).mockResolvedValue(undefined);
-      setUp([agent]);
+      setUp([runner]);
       render(ChangeRolesDialog, { ...baseProps, actorId: 'app-1', holder: 'apps' });
 
-      const row = await box('Agent');
+      const row = await box('Runner');
       await userEvent.click(row);
       await screen.findByRole('alert');
       await userEvent.click(row);
@@ -302,19 +302,19 @@ describe('ChangeRolesDialog', () => {
 
     it('does not stay for the next opening', async () => {
       grant = vi.fn().mockRejectedValue(refused());
-      setUp([agent]);
+      setUp([runner]);
       const { rerender } = render(ChangeRolesDialog, {
         ...baseProps,
         actorId: 'app-1',
         holder: 'apps',
       });
 
-      await userEvent.click(await box('Agent'));
+      await userEvent.click(await box('Runner'));
       await screen.findByRole('alert');
       await rerender({ actorId: undefined });
       await rerender({ actorId: 'app-2' });
 
-      await box('Agent');
+      await box('Runner');
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
@@ -327,10 +327,10 @@ describe('ChangeRolesDialog', () => {
           raw: true,
         }),
       );
-      setUp([agent]);
+      setUp([runner]);
       render(ChangeRolesDialog, { ...baseProps, actorId: 'app-1', holder: 'apps', onOutside });
 
-      await userEvent.click(await box('Agent'));
+      await userEvent.click(await box('Runner'));
 
       await vi.waitFor(() => expect(onOutside).toHaveBeenCalled());
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -340,14 +340,14 @@ describe('ChangeRolesDialog', () => {
       const error = vi.spyOn(toast, 'error');
       let refuse = (_reason: unknown) => {};
       grant = vi.fn(() => new Promise((_resolve, reject) => (refuse = reject)));
-      setUp([agent]);
+      setUp([runner]);
       const { unmount } = render(ChangeRolesDialog, {
         ...baseProps,
         actorId: 'app-1',
         holder: 'apps',
       });
 
-      await userEvent.click(await box('Agent'));
+      await userEvent.click(await box('Runner'));
       await vi.waitFor(() => expect(grant).toHaveBeenCalled());
       unmount();
       refuse(refused());

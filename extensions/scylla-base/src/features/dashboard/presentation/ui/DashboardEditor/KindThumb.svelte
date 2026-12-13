@@ -143,7 +143,7 @@
       <rect x="26" y="6.8" width="9" height="1.6" rx="0.8" class="fill-foreground/45" />
       <rect x="7" y="15.8" width="9" height="1.6" rx="0.8" class="fill-foreground/45" />
       <rect x="26" y="15.8" width="9" height="1.6" rx="0.8" class="fill-foreground/45" />
-    {:else if kind === 'agent'}
+    {:else if kind === 'runner'}
       <rect x="4" y="5" width="12" height="12" rx="3" class="fill-primary/15 stroke-primary" stroke-width="1" />
       <rect x="7.5" y="9" width="5" height="4.5" rx="1" class="fill-primary" />
       <circle cx="15" cy="16" r="2" class="fill-status-passed stroke-background" stroke-width="1" />

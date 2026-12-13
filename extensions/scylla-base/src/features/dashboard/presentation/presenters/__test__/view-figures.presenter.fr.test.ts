@@ -4,7 +4,7 @@ import { t } from '@scylla/ui/i18n';
 import { withLocale } from '@test/i18n.ts';
 import { viewMessages } from '@base/features/dashboard/presentation/messages/widgets-view.messages.ts';
 import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
-import { loadText } from '../agent-widget.presenter.ts';
+import { loadText } from '../runner-widget.presenter.ts';
 import { durationChange, durationText, rateText } from '../job-figures.presenter.ts';
 import { weekdayNames } from '../heatmap.presenter.ts';
 import { countText, dateLine, perBucketText } from '../view-figures.presenter.ts';

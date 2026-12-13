@@ -71,7 +71,7 @@ export const ENTITY_GLYPHS: readonly EntityGlyph[] = [
   { name: 'play', icon: PlayIcon, keywords: 'lancer exécuter run' },
   { name: 'calendar-clock', icon: CalendarClockIcon, keywords: 'calendrier planning cron' },
   { name: 'clock', icon: ClockIcon, keywords: 'horloge heure temps' },
-  { name: 'bot', icon: BotIcon, keywords: 'robot agent' },
+  { name: 'bot', icon: BotIcon, keywords: 'robot runner' },
   { name: 'blocks', icon: BlocksIcon, keywords: 'app application blocs module' },
   { name: 'palette', icon: PaletteIcon, keywords: 'couleur design' },
   { name: 'search', icon: SearchIcon, keywords: 'recherche loupe' },

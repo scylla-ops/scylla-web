@@ -24,9 +24,9 @@ export interface PipelineIdentity {
   name: string;
 }
 
-/** What a new job asks from the agents. */
+/** What a new job asks from the runners. */
 export interface PipelineRun {
-  /** A node runs in a container: only an agent with a container runtime takes the job. */
+  /** A node runs in a container: only a runner with a container runtime takes the job. */
   needsContainer: boolean;
 }
 
@@ -87,10 +87,10 @@ export interface PipelineMetadata extends PipelineIdentity {
 export interface PipelineEntity extends PipelineIdentity {
   nodes: PipelineNodeEntity[];
   /**
-   * The labels that the agent of a job must have, each of them. A job keeps them at its
-   * creation. Unset: any agent of the project.
+   * The labels that the runner of a job must have, each of them. A job keeps them at its
+   * creation. Unset: any runner of the project.
    */
-  agentLabels?: string[];
+  runnerLabels?: string[];
 }
 
 export const DEFAULT_PIPELINE_NAME = 'my-pipeline';

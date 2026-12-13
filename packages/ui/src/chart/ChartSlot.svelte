@@ -2,7 +2,7 @@
   import { cn } from '../utils/index.ts';
 
   interface Props {
-    /** `offline`: a slot of an agent that is not connected. */
+    /** `offline`: a slot of a runner that is not connected. */
     state: 'busy' | 'free' | 'offline';
     class?: string;
   }

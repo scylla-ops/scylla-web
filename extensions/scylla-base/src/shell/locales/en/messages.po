@@ -86,10 +86,6 @@ msgctxt "user"
 msgid "Active"
 msgstr "Active"
 
-#: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:38
-msgid "Agent"
-msgstr "Agent"
-
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:27
 msgid "All"
 msgstr "All"
@@ -250,10 +246,6 @@ msgstr "french language"
 msgid "Go to"
 msgstr "Go to"
 
-#: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:69
-msgid "Go to the agent {name}."
-msgstr "Go to the agent {name}."
-
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:70
 msgid "Go to the app {name}."
 msgstr "Go to the app {name}."
@@ -297,6 +289,10 @@ msgstr "Go to the project {name}."
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:72
 msgid "Go to the role {name}."
 msgstr "Go to the role {name}."
+
+#: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:69
+msgid "Go to the runner {name}."
+msgstr "Go to the runner {name}."
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:73
 msgid "Go to the secrets page, at {name}. The value stays hidden."
@@ -564,6 +560,10 @@ msgstr "Run the pipeline {name}: you confirm in the next step."
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:55
 msgid "Run…"
 msgstr "Run…"
+
+#: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:38
+msgid "Runner"
+msgstr "Runner"
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:52
 msgid "Scylla: open the dashboard"

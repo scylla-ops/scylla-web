@@ -14,17 +14,17 @@ const route = (path: string): CompiledRoute => ({
 
 const routes = [
   route('/login'),
-  route('/:slug/agents'),
-  route('/:slug/agents/:agentId'),
+  route('/:slug/runners'),
+  route('/:slug/runners/:runnerId'),
   route('/:slug'),
 ];
 
 describe('matchRoute', () => {
   it('finds the route whose segments fit, and reads its parameters', () => {
-    const match = matchRoute(routes, '/acme/agents/agent-1');
+    const match = matchRoute(routes, '/acme/runners/runner-1');
 
     expect(match?.route).toBe(routes[2]);
-    expect(match?.params).toEqual({ slug: 'acme', agentId: 'agent-1' });
+    expect(match?.params).toEqual({ slug: 'acme', runnerId: 'runner-1' });
   });
 
   it('takes the first fit, which the compiled order makes the most specific', () => {
@@ -32,16 +32,16 @@ describe('matchRoute', () => {
   });
 
   it('needs every segment to fit, no more and no fewer', () => {
-    expect(matchRoute(routes, '/acme/agents/agent-1/logs')).toBeNull();
+    expect(matchRoute(routes, '/acme/runners/runner-1/logs')).toBeNull();
     expect(matchRoute(routes, '/')).toBeNull();
   });
 
   it('ignores a trailing slash', () => {
-    expect(matchRoute(routes, '/acme/agents/')?.route).toBe(routes[1]);
+    expect(matchRoute(routes, '/acme/runners/')?.route).toBe(routes[1]);
   });
 
   it('decodes a parameter, and keeps one that is not valid encoding as it is', () => {
-    expect(matchRoute(routes, '/acme/agents/a%20b')?.params.agentId).toBe('a b');
-    expect(matchRoute(routes, '/acme/agents/100%')?.params.agentId).toBe('100%');
+    expect(matchRoute(routes, '/acme/runners/a%20b')?.params.runnerId).toBe('a b');
+    expect(matchRoute(routes, '/acme/runners/100%')?.params.runnerId).toBe('100%');
   });
 });

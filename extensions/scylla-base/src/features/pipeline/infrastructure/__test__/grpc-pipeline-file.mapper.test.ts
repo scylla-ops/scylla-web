@@ -51,9 +51,9 @@ describe('grpcPipelineFile.fileToDomain', () => {
 
   it('reads the labels of the key agent, and none for a file with no key agent', () => {
     expect(
-      grpcPipelineFile.fileToDomain(file({ agent: { labels: ['deploy', 'linux'] } })).agentLabels,
+      grpcPipelineFile.fileToDomain(file({ agent: { labels: ['deploy', 'linux'] } })).runnerLabels,
     ).toEqual(['deploy', 'linux']);
-    expect(grpcPipelineFile.fileToDomain(file())).not.toHaveProperty('agentLabels');
+    expect(grpcPipelineFile.fileToDomain(file())).not.toHaveProperty('runnerLabels');
   });
 
   it('names the pipeline after its key when the file has no name', () => {

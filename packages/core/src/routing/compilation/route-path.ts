@@ -1,15 +1,15 @@
 import type { RouteParams } from '@scylla/core-sdk';
 
 /**
- * A route path as a list of segments: `/:workspaceSlug/agents` is
- * `[':workspaceSlug', 'agents']`. A segment that starts with `:` is a parameter.
+ * A route path as a list of segments: `/:workspaceSlug/runners` is
+ * `[':workspaceSlug', 'runners']`. A segment that starts with `:` is a parameter.
  */
 export type RoutePath = readonly string[];
 
-/** `'agents/:agentId'` → `['agents', ':agentId']`. Empty segments are dropped. */
+/** `'runners/:runnerId'` → `['runners', ':runnerId']`. Empty segments are dropped. */
 export const splitPath = (path = ''): string[] => path.split('/').filter(Boolean);
 
-/** `['agents', ':agentId']` → `'/agents/:agentId'`. */
+/** `['runners', ':runnerId']` → `'/runners/:runnerId'`. */
 export const joinPath = (path: RoutePath): string => `/${path.join('/')}`;
 
 export const isParam = (segment: string): boolean => segment.startsWith(':');
@@ -39,7 +39,7 @@ export const bySpecificity = (a: RoutePath, b: RoutePath): number => {
   return a.length - b.length;
 };
 
-/** `[':workspaceSlug', 'agents']` with `{ workspaceSlug: 'acme' }` → `/acme/agents`. `null` when a parameter has no value. */
+/** `[':workspaceSlug', 'runners']` with `{ workspaceSlug: 'acme' }` → `/acme/runners`. `null` when a parameter has no value. */
 export const fillPath = (pattern: RoutePath, params: RouteParams): string | null => {
   const segments: string[] = [];
   for (const segment of pattern) {

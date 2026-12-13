@@ -50,8 +50,8 @@ msgid "Runner"
 msgstr "Runner"
 
 #: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:21
-msgid "Runs the jobs: for an agent."
-msgstr "Exécute les jobs : pour un agent."
+msgid "Runs the jobs: for a runner."
+msgstr "Exécute les jobs : pour un runner."
 
 #: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:10
 msgid "Viewer"

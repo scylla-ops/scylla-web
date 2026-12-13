@@ -198,7 +198,7 @@ build them on the canvas, in the inspector and in the JSON tab.
 A need names a node and, as an option, one of its ports. On the canvas a port is a handle: an edge
 that leaves from it is a need on that port, so the graph stays the only picture of the needs and
 no list of links lives beside it. The handles of a switch are its ports, in the order of the cases,
-because the order is the order in which the agent checks them.
+because the order is the order in which the runner checks them.
 
 The error output of a node has no field on the server: a need on `error` is what exists. The
 toggle in the inspector only shows the handle, so that there is something to link from; it lasts

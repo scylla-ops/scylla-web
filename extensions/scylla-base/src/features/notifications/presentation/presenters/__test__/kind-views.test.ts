@@ -49,7 +49,7 @@ describe('the full queue of a pipeline', () => {
     );
 
     expect(view.text).toBe('The queue of the pipeline build-api in backend is full.');
-    expect(view.detail).toBe('More than 30 jobs waited for an agent. Scylla cancelled the oldest ones.');
+    expect(view.detail).toBe('More than 30 jobs waited for a runner. Scylla cancelled the oldest ones.');
     expect(view.href).toBe('/acme/projects/project-1/pipelines/pipeline-1/jobs');
   });
 

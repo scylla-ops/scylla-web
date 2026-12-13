@@ -39,7 +39,7 @@ export interface PipelineSummary {
   health: PipelineHealth;
   /**
    * The state of the jobs that run or wait, as the server gives it: `running` when a job runs,
-   * else `pending` when a job waits for an agent, else `awaiting_approval`. `null`: no job runs
+   * else `pending` when a job waits for a runner, else `awaiting_approval`. `null`: no job runs
    * or waits.
    */
   live: JobStatus | null;

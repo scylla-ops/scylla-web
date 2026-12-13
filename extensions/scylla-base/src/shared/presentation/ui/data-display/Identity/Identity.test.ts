@@ -46,15 +46,15 @@ describe('Identity', () => {
     expect(screen.queryByText('Deleted user')).not.toBeInTheDocument();
   });
 
-  it('names an agent as an agent, with the avatar of a machine and no handle', () => {
+  it('names a runner as a runner, with the avatar of a machine and no handle', () => {
     const { container } = render(Identity, {
-      profile: { username: '', displayName: 'build-agent-01' },
-      kind: 'agent',
+      profile: { username: '', displayName: 'build-runner-01' },
+      kind: 'runner',
     });
 
-    expect(screen.getByText('build-agent-01')).toBeInTheDocument();
-    expect(screen.getByText('Agent')).toBeInTheDocument();
-    expect(avatarOf(container)).toHaveAttribute('data-kind', 'agent');
+    expect(screen.getByText('build-runner-01')).toBeInTheDocument();
+    expect(screen.getByText('Runner')).toBeInTheDocument();
+    expect(avatarOf(container)).toHaveAttribute('data-kind', 'runner');
     expect(avatarOf(container)).not.toHaveTextContent('B');
   });
 
@@ -97,26 +97,26 @@ describe('Identity in a sentence and in a chip', () => {
 
   it('shows the machine in a sentence with its own avatar', () => {
     const { container } = render(Identity, {
-      profile: { username: '', displayName: 'build-agent-01' },
-      kind: 'agent',
+      profile: { username: '', displayName: 'build-runner-01' },
+      kind: 'runner',
       format: 'mention',
     });
 
-    expect(screen.getByText('build-agent-01')).toBeInTheDocument();
-    expect(avatarOf(container)).toHaveAttribute('data-kind', 'agent');
+    expect(screen.getByText('build-runner-01')).toBeInTheDocument();
+    expect(avatarOf(container)).toHaveAttribute('data-kind', 'runner');
   });
 
   it('removes a chip with its button, named after the actor', async () => {
     const onRemove = vi.fn();
     const { container } = render(Identity, {
-      profile: { username: '', displayName: 'build-agent-01' },
-      kind: 'agent',
+      profile: { username: '', displayName: 'build-runner-01' },
+      kind: 'runner',
       format: 'chip',
       onRemove,
     });
 
-    expect(avatarOf(container)).toHaveAttribute('data-kind', 'agent');
-    await userEvent.click(screen.getByRole('button', { name: 'Remove build-agent-01' }));
+    expect(avatarOf(container)).toHaveAttribute('data-kind', 'runner');
+    await userEvent.click(screen.getByRole('button', { name: 'Remove build-runner-01' }));
 
     expect(onRemove).toHaveBeenCalledOnce();
   });
@@ -142,16 +142,16 @@ describe('Identity as the header of a page', () => {
     expect(avatarOf(container)).toHaveClass('size-12');
   });
 
-  it('names an agent as an agent in its badge', () => {
+  it('names a runner as a runner in its badge', () => {
     const { container } = render(Identity, {
-      profile: { username: '', displayName: 'build-agent-01' },
-      kind: 'agent',
+      profile: { username: '', displayName: 'build-runner-01' },
+      kind: 'runner',
       format: 'header',
     });
 
-    expect(screen.getByRole('heading', { level: 1, name: 'build-agent-01' })).toBeInTheDocument();
-    expect(screen.getByText('Agent')).toBeInTheDocument();
-    expect(avatarOf(container)).toHaveAttribute('data-kind', 'agent');
+    expect(screen.getByRole('heading', { level: 1, name: 'build-runner-01' })).toBeInTheDocument();
+    expect(screen.getByText('Runner')).toBeInTheDocument();
+    expect(avatarOf(container)).toHaveAttribute('data-kind', 'runner');
   });
 
   it('marks the reader with "You" in place of the handle', () => {

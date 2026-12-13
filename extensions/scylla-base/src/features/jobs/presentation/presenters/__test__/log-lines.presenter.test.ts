@@ -36,7 +36,7 @@ describe('isErrorLine', () => {
     "thread 'main' panicked at src/main.rs:2:5",
     'Traceback (most recent call last):',
     '##[error]Process completed with exit code 1.',
-    'scylla-agent: attempt 2 failed: exit status 1',
+    'scylla-runner: attempt 2 failed: exit status 1',
     '  failed to fetch the repository',
   ])('finds the error in %j', text => {
     expect(isErrorLine({ text, stream: 'stdout', spans: [] })).toBe(true);

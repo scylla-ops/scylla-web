@@ -39,7 +39,7 @@
         <WidgetState state="error" size="m" retrySeconds={60} action={actionOf('error')} />
       </Widget>
       <Widget size="m" title="Capacity">
-        <WidgetState state="locked" size="m" permission="Agents · View" />
+        <WidgetState state="locked" size="m" permission="Runners · View" />
       </Widget>
     </WidgetGrid>
   </Specimen>
@@ -67,8 +67,8 @@
         <WidgetState
           state="empty"
           size="m"
-          title="No agent"
-          action={{ label: 'Add an agent', icon: PlusIcon, onSelect: () => {} }}
+          title="No runner"
+          action={{ label: 'Add a runner', icon: PlusIcon, onSelect: () => {} }}
         />
       </Widget>
     </WidgetGrid>

@@ -1,6 +1,6 @@
 import type { ChartTone } from '@scylla/ui';
 import { t } from '@scylla/ui/i18n';
-import { agentProfile, type AppEntity } from '@base/features/apps';
+import { runnerProfile, type AppEntity } from '@base/features/apps';
 import type { ActivityEvent } from '@base/features/dashboard/domain/structs/activity.struct.ts';
 import { activityMessages as m } from '@base/features/dashboard/presentation/messages/activity.messages.ts';
 import { shortJobId } from '@base/features/dashboard/presentation/presenters/job-figures.presenter.ts';
@@ -21,17 +21,17 @@ const statusText = (status: string): string => {
   return status;
 };
 
-/** How a row starts: a status dot, the initial of a person, an agent or a connection. */
+/** How a row starts: a status dot, the initial of a person, a runner or a connection. */
 export type ActivityMark =
   | { kind: 'dot'; tone: ChartTone }
   | { kind: 'person'; initial: string }
-  | { kind: 'agent'; online: boolean }
+  | { kind: 'runner'; online: boolean }
   | { kind: 'connection' };
 
 export interface ActivityLine {
   id: string;
   mark: ActivityMark;
-  /** The bold name at the start: the pipeline, the person, the agent or the connection. */
+  /** The bold name at the start: the pipeline, the person, the runner or the connection. */
   title: string;
   /** The last 8 characters of a job id, in mono. */
   job: string;
@@ -111,12 +111,12 @@ export const activityLine = (event: ActivityEvent): ActivityLine => {
     case 'agent.connected':
       return {
         ...base,
-        mark: { kind: 'agent', online: true },
+        mark: { kind: 'runner', online: true },
         title: p.name,
         detail: joined(t(m.connected), p.slots ? t(m.slots(p.slots)) : undefined, p.added_by ? t(m.addedBy(p.added_by)) : undefined),
       };
     case 'agent.disconnected':
-      return { ...base, mark: { kind: 'agent', online: false }, title: p.name, detail: t(m.disconnected) };
+      return { ...base, mark: { kind: 'runner', online: false }, title: p.name, detail: t(m.disconnected) };
     case 'connection.connected':
     case 'connection.disconnected':
     case 'connection.broken':
@@ -140,7 +140,7 @@ export const activityLine = (event: ActivityEvent): ActivityLine => {
   }
 };
 
-/** The actor of a line, as it shows everywhere else: the photo of a person, the icon of an agent. */
+/** The actor of a line, as it shows everywhere else: the photo of a person, the icon of a runner. */
 export interface ActivityLook {
   kind: IdentityKind;
   profile: UserIdentityProfile;
@@ -150,7 +150,7 @@ export interface ActivityLook {
 
 /** What the dashboard knows of the actors: each list is empty without its permission. */
 export interface ActivityActors {
-  agents: readonly Pick<AppEntity, 'id' | 'name' | 'icon'>[];
+  runners: readonly Pick<AppEntity, 'id' | 'name' | 'icon'>[];
   members: readonly ({
     actorId: string;
     actorKind: string;
@@ -163,7 +163,7 @@ export interface ActivityActors {
 }
 
 /**
- * The avatar of the actor of a line: an agent is the subject of its events, a person is the actor.
+ * The avatar of the actor of a line: a runner is the subject of its events, a person is the actor.
  * Undefined when the dashboard does not know the actor: the line keeps its initial.
  */
 export const activityLook = (
@@ -171,9 +171,9 @@ export const activityLook = (
   mark: ActivityMark,
   actors: ActivityActors,
 ): ActivityLook | undefined => {
-  if (mark.kind === 'agent') {
-    const agent = actors.agents.find(item => item.id === event.subjectId);
-    return agent && { kind: 'agent', profile: agentProfile(agent), self: false };
+  if (mark.kind === 'runner') {
+    const runner = actors.runners.find(item => item.id === event.subjectId);
+    return runner && { kind: 'runner', profile: runnerProfile(runner), self: false };
   }
   if (mark.kind !== 'person') return undefined;
   // A change with no actor is a change of Scylla itself.

@@ -99,35 +99,35 @@ export const timelineAxis = (): string[] => [
   t(widgetMessages.now),
 ];
 
-/** The agents and their job slots. A slot of an agent that is not connected is offline. */
+/** The runners and their job slots. A slot of a runner that is not connected is offline. */
 export interface Capacity {
   online: number;
   total: number;
   busy: number;
   slots: number;
   states: ('busy' | 'free' | 'offline')[];
-  /** The first agent that is not connected. */
+  /** The first runner that is not connected. */
   offline: string | null;
 }
 
-export const capacityOf = (agents: readonly AppEntity[]): Capacity => {
-  const enabled = agents.filter(agent => !agent.disabledAt);
+export const capacityOf = (runners: readonly AppEntity[]): Capacity => {
+  const enabled = runners.filter(runner => !runner.disabledAt);
   const states: Capacity['states'] = [];
-  for (const agent of enabled) {
-    const slots = Math.max(1, agent.host?.capacity ?? 1);
-    const busy = agent.connected ? Math.min(slots, agent.runningJobs) : 0;
+  for (const runner of enabled) {
+    const slots = Math.max(1, runner.host?.capacity ?? 1);
+    const busy = runner.connected ? Math.min(slots, runner.runningJobs) : 0;
     for (let index = 0; index < slots; index += 1) {
-      states.push(!agent.connected ? 'offline' : index < busy ? 'busy' : 'free');
+      states.push(!runner.connected ? 'offline' : index < busy ? 'busy' : 'free');
     }
   }
-  const online = enabled.filter(agent => agent.connected);
+  const online = enabled.filter(runner => runner.connected);
   return {
     online: online.length,
     total: enabled.length,
     busy: states.filter(state => state === 'busy').length,
-    slots: online.reduce((sum, agent) => sum + Math.max(1, agent.host?.capacity ?? 1), 0),
+    slots: online.reduce((sum, runner) => sum + Math.max(1, runner.host?.capacity ?? 1), 0),
     states,
-    offline: enabled.find(agent => !agent.connected)?.name ?? null,
+    offline: enabled.find(runner => !runner.connected)?.name ?? null,
   };
 };
 

@@ -21,7 +21,7 @@ const STATES: Readonly<Record<FireStatus, FireState>> = {
   [FireStatus.OK]: 'ok',
   [FireStatus.ERROR]: 'error',
   [FireStatus.MISSED]: 'missed',
-  // A cron skips a time while a job of its trigger waits for an agent.
+  // A cron skips a time while a job of its trigger waits for a runner.
   [FireStatus.SKIPPED]: 'skipped',
 };
 

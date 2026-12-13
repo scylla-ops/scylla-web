@@ -47,7 +47,7 @@ else: a figure never goes through it.
   one). The days of a period are the days of the workspace, so that two people in two
   countries see the same bars.
 - **The widgets** — a sentence of what needs you, the last 24 hours, Right now, Needs you,
-  Success rate, Agents, Pipelines, Runs per day and four small figures, on the grid of 8
+  Success rate, Runners, Pipelines, Runs per day and four small figures, on the grid of 8
   columns of `@scylla/ui`. The figures of a period follow the panel, and the period stays in
   the URL, so a link shows the same figures.
 

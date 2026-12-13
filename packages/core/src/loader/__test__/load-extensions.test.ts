@@ -31,16 +31,16 @@ const frame: ScyllaModule = {
   fallback: Fallback,
 };
 
-const agents: ScyllaModule = {
-  id: 'agents',
-  domain: { agentsRepository: {} },
+const runners: ScyllaModule = {
+  id: 'runners',
+  domain: { runnersRepository: {} },
   routes: {
     workspace: [
       {
-        path: 'agents',
+        path: 'runners',
         page,
-        permission: testPermission('LIST_AGENTS'),
-        nav: { section: 'main', title: msg`Agents` },
+        permission: testPermission('LIST_RUNNERS'),
+        nav: { section: 'main', title: msg`Runners` },
       },
     ],
   },
@@ -55,7 +55,7 @@ const billing = (overrides: Partial<ScyllaModule> = {}): ScyllaModule => ({
   ...overrides,
 });
 
-const Base = extension({ id: 'base', name: 'Base', version: '1.0.0', modules: [frame, agents] });
+const Base = extension({ id: 'base', name: 'Base', version: '1.0.0', modules: [frame, runners] });
 
 const addOn = (modules: ScyllaModule[] = [billing()], overrides: Partial<ExtensionManifest> = {}) =>
   extension({
@@ -88,7 +88,7 @@ describe('loadExtensions', () => {
     const app = loadExtensions([Base, addOn()]);
 
     expect(app.shell.entries.map(entry => entry.pattern.join('/'))).toEqual([
-      ':slug/agents',
+      ':slug/runners',
       ':slug/billing',
     ]);
   });
@@ -96,7 +96,7 @@ describe('loadExtensions', () => {
   it('registers the domain of every module of every extension, by module id', () => {
     const app = loadExtensions([Base, addOn()]);
 
-    expect(Object.keys(app.dependencies)).toEqual(['frame', 'agents', 'billing']);
+    expect(Object.keys(app.dependencies)).toEqual(['frame', 'runners', 'billing']);
   });
 
   it("gives the router the access policy's guard and the fallback page", () => {
@@ -142,8 +142,8 @@ describe('loadExtensions', () => {
   });
 
   it('refuses two modules with one id, which would share one DI entry', () => {
-    expect(() => loadExtensions([Base, addOn([billing({ id: 'agents' })])])).toThrow(
-      /Two modules have the id "agents"/,
+    expect(() => loadExtensions([Base, addOn([billing({ id: 'runners' })])])).toThrow(
+      /Two modules have the id "runners"/,
     );
   });
 

@@ -9,7 +9,7 @@ export const starterMessages = {
   testsTitle: msg`Run the tests at each push`,
   testsDescription: msg`Installs the dependencies and runs the tests. After Create, you add its push trigger.`,
   dockerImageTitle: msg`Build and push a Docker image`,
-  dockerImageDescription: msg`Builds the image of the repository on the agent and pushes it to your registry.`,
+  dockerImageDescription: msg`Builds the image of the repository on the runner and pushes it to your registry.`,
   deployTitle: msg`Deploy an app`,
   deployDescription: msg`Runs the tests, then runs your deploy command on your server over SSH.`,
   replaceTitle: msg`Replace this pipeline?`,

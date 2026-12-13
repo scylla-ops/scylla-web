@@ -23,7 +23,7 @@ export interface FileRules {
   tag?: { patterns: string[] };
 }
 
-/** How the agent gets the code. Absent from a file: the default, on with the last commit only. */
+/** How the runner gets the code. Absent from a file: the default, on with the last commit only. */
 export interface CheckoutSettings {
   enabled: boolean;
   /** 0: the full history. */
@@ -48,8 +48,8 @@ export interface PipelineFile {
   /** Empty when the file has an error. */
   nodes: PipelineNodeEntity[];
   checkout?: CheckoutSettings;
-  /** The labels of the key `agent`: the agent of a job must have each of them. Absent: any agent. */
-  agentLabels?: string[];
+  /** The labels of the key `runner`: the runner of a job must have each of them. Absent: any runner. */
+  runnerLabels?: string[];
   rules: FileRules;
   errors: FileError[];
 }

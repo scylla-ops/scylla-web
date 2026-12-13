@@ -9,7 +9,10 @@
   import { jobMutations, jobQueries } from '@base/features/jobs/presentation/jobs.queries.ts';
   import { createLogDisplay } from '@base/features/jobs/presentation/ui/jobs-log/log-display-settings.state.svelte.ts';
   import { nodeIdOf } from '@base/features/jobs/presentation/presenters/job-timeline.presenter.ts';
-  import { stepsOf } from '@base/features/jobs/presentation/presenters/job-steps.presenter.ts';
+  import {
+    RUNNER_STEP_ID,
+    stepsOf,
+  } from '@base/features/jobs/presentation/presenters/job-steps.presenter.ts';
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
   import { createJobLogPlace } from './job-log-place.state.svelte.ts';
   import JobAlerts from './JobAlerts.svelte';
@@ -36,7 +39,9 @@
   const canViewLogs = $derived(can(Permission.READ_JOB_LOGS));
 
   // A getter: the nodes arrive with the job. The checkout is a step before them.
-  const place = createJobLogPlace(() => (job ? stepsOf(job).map(nodeIdOf) : []));
+  const place = createJobLogPlace(() =>
+    job ? [...stepsOf(job).map(nodeIdOf), RUNNER_STEP_ID] : [],
+  );
   const display = createLogDisplay();
 
   const resourceError = createResourceError({

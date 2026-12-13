@@ -137,7 +137,7 @@ const clients = () => {
       return unaryCall({});
     }),
   } as unknown as IAccessServiceClient;
-  const agents = {
+  const runners = {
     getAgentStats: vi.fn(() =>
       unaryCall({
         stats: {
@@ -155,30 +155,30 @@ const clients = () => {
         edition: 'community',
         capabilities: [],
         version: '0.7.0',
-        agentImage: 'ghcr.io/scylla-ops/scylla-agent:0.7.0',
+        agentImage: 'ghcr.io/scylla-ops/scylla-runner:0.7.0',
         agentProtocol: { min: 0, current: 2 },
       }),
     ),
   } as unknown as ICapabilityServiceClient;
-  const repository = new DefaultAppsRepository(apps, jobs, access, agents, capabilities);
-  return { apps, jobs, access, agents, repository, order };
+  const repository = new DefaultAppsRepository(apps, jobs, access, runners, capabilities);
+  return { apps, jobs, access, runners, repository, order };
 };
 
 describe('getServerInfo', () => {
-  it('reads the edition, the version, the image and the agent protocols from the capabilities', async () => {
+  it('reads the edition, the version, the image and the runner protocols from the capabilities', async () => {
     const { repository } = clients();
 
     await expect(repository.getServerInfo()).resolves.toEqual({
       edition: 'community',
       version: '0.7.0',
-      agentImage: 'ghcr.io/scylla-ops/scylla-agent:0.7.0',
-      agentProtocol: { min: 0, current: 2 },
+      runnerImage: 'ghcr.io/scylla-ops/scylla-runner:0.7.0',
+      runnerProtocol: { min: 0, current: 2 },
     });
   });
 });
 
 describe('grpcApp.toDomain', () => {
-  it('has no host before the hello of the agent', () => {
+  it('has no host before the hello of the runner', () => {
     expect(toDomain(wireApp())).toEqual({
       id: 'app-1',
       workspaceId: 'ws-1',
@@ -199,7 +199,7 @@ describe('grpcApp.toDomain', () => {
     });
   });
 
-  it('gives the protocol, the features and the compatibility of an agent', () => {
+  it('gives the protocol, the features and the compatibility of a runner', () => {
     const app = toDomain(
       wireApp({
         host: {
@@ -214,6 +214,9 @@ describe('grpcApp.toDomain', () => {
           features: [],
           protocol: 0,
           build: '',
+          program: '',
+          programVersion: '',
+          suggestedLabels: [],
         },
         compatibility: AgentCompatibility.OUTDATED,
         missingFeatures: ['checkout'],
@@ -240,11 +243,43 @@ describe('grpcApp.toDomain', () => {
           features: [],
           protocol: 2,
           build: '',
+          program: '',
+          programVersion: '',
+          suggestedLabels: [],
         },
       }),
     );
 
     expect(app.host).toMatchObject({ cpuCount: null, totalMemoryMb: 2048, capacity: 2 });
+  });
+
+  it('gives the program, its version and the suggested labels of a runner', () => {
+    const app = toDomain(
+      wireApp({
+        host: {
+          version: '0.7.7',
+          os: 'linux',
+          arch: 'x86_64',
+          hostname: 'ci-1',
+          cpuCount: 2,
+          memoryBytes: 0n,
+          capacity: 1,
+          containerRuntime: '',
+          features: [],
+          protocol: 2,
+          build: '',
+          program: 'acme-runner',
+          programVersion: '1.2.0',
+          suggestedLabels: ['gpu', 'acme'],
+        },
+      }),
+    );
+
+    expect(app.host).toMatchObject({
+      program: 'acme-runner',
+      programVersion: '1.2.0',
+      suggestedLabels: ['gpu', 'acme'],
+    });
   });
 });
 
@@ -287,7 +322,7 @@ describe('DefaultAppsRepository', () => {
     expect(app.labels).toEqual(['deploy', 'gpu']);
   });
 
-  it('reads every page, with the filter on the agents', async () => {
+  it('reads every page, with the filter on the runners', async () => {
     const { apps, repository } = clients();
 
     const list = await repository.listApps('ws-1', true);
@@ -304,7 +339,7 @@ describe('DefaultAppsRepository', () => {
     expect(apps.listApps).toHaveBeenCalledWith(expect.not.objectContaining({ runner: true }));
   });
 
-  it('gives the first join code of a new agent, and the runner role', async () => {
+  it('gives the first join code of a new runner, and the runner role', async () => {
     const { access, repository } = clients();
 
     await expect(repository.createApp('ws-1', 'builder', true)).resolves.toMatchObject({
@@ -336,7 +371,7 @@ describe('DefaultAppsRepository', () => {
     ]);
   });
 
-  it('reads the jobs of the agent, newest first', async () => {
+  it('reads the jobs of the runner, newest first', async () => {
     const { jobs, repository } = clients();
 
     const list = await repository.listJobs('ws-1', 'app-1', 50);
@@ -353,7 +388,7 @@ describe('DefaultAppsRepository', () => {
     expect(list[0].status).toBe('running');
   });
 
-  it('reads a page of the jobs of the agent that match a filter, page after page up to the limit', async () => {
+  it('reads a page of the jobs of the runner that match a filter, page after page up to the limit', async () => {
     const { jobs, repository } = clients();
     const wireJob = (id: string) => ({
       id: { value: id },
@@ -404,7 +439,7 @@ describe('DefaultAppsRepository', () => {
     );
   });
 
-  it('tells that the agent has no more jobs when the server gives no next page', async () => {
+  it('tells that the runner has no more jobs when the server gives no next page', async () => {
     const { repository } = clients();
 
     const page = await repository.listJobPage('ws-1', 'app-1', { limit: 10 });
@@ -429,7 +464,7 @@ describe('DefaultAppsRepository, the stats and the credentials', () => {
   it('reads the stats of the server, with the durations in milliseconds', async () => {
     const { repository } = clients();
 
-    const stats = await repository.getAgentStats('app-1');
+    const stats = await repository.getRunnerStats('app-1');
 
     expect(stats.medianMs).toBe(2500);
     expect(stats.p95Ms).toBeNull();
@@ -439,24 +474,24 @@ describe('DefaultAppsRepository, the stats and the credentials', () => {
   });
 
   it('asks for no period by default, and for the start of each UTC day of a period', async () => {
-    const { agents, repository } = clients();
+    const { runners, repository } = clients();
 
-    await repository.getAgentStats('app-1');
-    await repository.getAgentStats('app-1', { from: '2026-10-11', to: '2026-11-09' });
+    await repository.getRunnerStats('app-1');
+    await repository.getRunnerStats('app-1', { from: '2026-10-11', to: '2026-11-09' });
 
-    expect(agents.getAgentStats).toHaveBeenNthCalledWith(1, {
+    expect(runners.getAgentStats).toHaveBeenNthCalledWith(1, {
       agentId: { value: 'app-1' },
       from: undefined,
       to: undefined,
     });
-    expect(agents.getAgentStats).toHaveBeenNthCalledWith(2, {
+    expect(runners.getAgentStats).toHaveBeenNthCalledWith(2, {
       agentId: { value: 'app-1' },
       from: { seconds: BigInt(Date.UTC(2026, 9, 11) / 1000), nanos: 0 },
       to: { seconds: BigInt(Date.UTC(2026, 10, 9) / 1000), nanos: 0 },
     });
   });
 
-  it('gives an agent of some projects the runner role on each project', async () => {
+  it('gives a runner of some projects the runner role on each project', async () => {
     const { access, repository } = clients();
 
     await repository.createApp('ws-1', 'builder', true, ['p-1', 'p-2']);
@@ -469,7 +504,7 @@ describe('DefaultAppsRepository, the stats and the credentials', () => {
     });
   });
 
-  it('keeps the new agent and says so when its role cannot be given', async () => {
+  it('keeps the new runner and says so when its role cannot be given', async () => {
     const { access, repository } = clients();
     vi.mocked(access.grant).mockImplementationOnce(() => {
       throw new Error('PERMISSION_DENIED');
@@ -481,7 +516,7 @@ describe('DefaultAppsRepository, the stats and the credentials', () => {
     expect(created.accessGranted).toBe(false);
   });
 
-  it('changes the runner roles of an agent in the given order', async () => {
+  it('changes the runner roles of a runner in the given order', async () => {
     const { access, repository, order } = clients();
 
     await repository.changeRunner('ws-1', 'app-1', [

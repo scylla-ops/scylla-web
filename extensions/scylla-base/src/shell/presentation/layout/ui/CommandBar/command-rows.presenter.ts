@@ -28,7 +28,7 @@ import type {
 } from '@scylla/core-sdk';
 import { t } from '@scylla/ui/i18n';
 import { prepareFuzzyText } from '@scylla/ui/utils';
-import { agentProfile } from '@base/features/apps';
+import { runnerProfile } from '@base/features/apps';
 import { newProjectPath, projectIconProps } from '@base/features/project';
 import { roleName, type RoleEntity } from '@base/features/roles';
 import {
@@ -483,12 +483,12 @@ const entityDrafts = (input: RowsInput): Draft[] => {
       uid: id,
       group: 'machines',
       name,
-      type: t(runner ? messages.typeAgent : messages.typeApp),
+      type: t(runner ? messages.typeRunner : messages.typeApp),
       verb: t(messages.verbGo),
       icon: runner ? ServerIcon : BlocksIcon,
-      look: { kind: runner ? 'agent' : 'app', profile: agentProfile({ name, icon }) },
-      effect: { kind: 'go', href: workspaceUrl(slug, `${runner ? 'agents' : 'apps'}/${id}`) },
-      say: runner ? messages.sayAgent : messages.sayApp,
+      look: { kind: runner ? 'runner' : 'app', profile: runnerProfile({ name, icon }) },
+      effect: { kind: 'go', href: workspaceUrl(slug, `${runner ? 'runners' : 'apps'}/${id}`) },
+      say: runner ? messages.sayRunner : messages.sayApp,
     })),
     ...input.members
       .filter(member => member.actorKind === 'user')

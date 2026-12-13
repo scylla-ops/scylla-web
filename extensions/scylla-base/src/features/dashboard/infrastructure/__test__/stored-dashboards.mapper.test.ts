@@ -40,12 +40,12 @@ describe('stored dashboards', () => {
   it('keeps the target of a dedicated widget, and drops a target that is not a text', () => {
     expect(
       toWidgetList([
-        { id: 'w1', data: 'agent', size: 's', target: 'agent-1' },
+        { id: 'w1', data: 'agent', size: 's', target: 'runner-1' },
         { id: 'w2', data: 'pipeline', size: 'm', target: '' },
         { id: 'w3', data: 'pipeline', size: 'm', target: 42 },
       ]),
     ).toEqual([
-      { id: 'w1', data: 'agent', size: 's', target: 'agent-1' },
+      { id: 'w1', data: 'agent', size: 's', target: 'runner-1' },
       { id: 'w2', data: 'pipeline', size: 'm' },
       { id: 'w3', data: 'pipeline', size: 'm' },
     ]);

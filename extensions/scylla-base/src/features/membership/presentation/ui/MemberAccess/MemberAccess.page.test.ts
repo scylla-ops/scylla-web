@@ -136,13 +136,13 @@ describe('MemberAccess header', () => {
     expect(screen.getByText('@bob')).toBeInTheDocument();
   });
 
-  it('shows an agent with the avatar and the badge of an agent', async () => {
-    current = { ...bob, actorKind: 'app', displayName: 'build-agent-01', handle: '', runner: true };
+  it('shows a runner with the avatar and the badge of a runner', async () => {
+    current = { ...bob, actorKind: 'app', displayName: 'build-runner-01', handle: '', runner: true };
     const { container } = render(MemberAccessPage);
 
-    const title = await screen.findByRole('heading', { level: 1, name: 'build-agent-01' });
-    expect(title.parentElement).toHaveTextContent('Agent');
-    expect(container.querySelector('header [data-kind]')).toHaveAttribute('data-kind', 'agent');
+    const title = await screen.findByRole('heading', { level: 1, name: 'build-runner-01' });
+    expect(title.parentElement).toHaveTextContent('Runner');
+    expect(container.querySelector('header [data-kind]')).toHaveAttribute('data-kind', 'runner');
   });
 
   it('marks the reader with "You"', async () => {

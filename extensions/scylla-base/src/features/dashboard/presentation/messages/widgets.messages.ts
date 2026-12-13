@@ -54,7 +54,7 @@ export const widgetMessages = {
   waitingCount: (count: number) => msg`Waiting · ${count}`,
   elapsedMedian: msg`elapsed · median`,
   waits: msg`waits`,
-  waitsForAgent: msg`agent`,
+  waitsForRunner: msg`runner`,
   waitsForApproval: msg`approval`,
   timesTheMedian: (factor: string) => msg`${factor}× the median`,
   nothingRuns: msg`Nothing runs`,
@@ -68,7 +68,7 @@ export const widgetMessages = {
   rerun: msg`Rerun`,
   fireNow: msg({ context: 'attention', message: 'Fire now' }),
   trigger: msg`Trigger`,
-  agent: msg`Agent`,
+  runner: msg`Runner`,
   review: msg`Review`,
 
   jobEnds: msg`job ends`,
@@ -82,7 +82,7 @@ export const widgetMessages = {
   oneOrphaned: msg({ context: 'one job', message: 'orphaned' }),
 
   runPipeline: msg`Run pipeline`,
-  addAgent: msg`Add an agent`,
+  addRunner: msg`Add a runner`,
   inviteMember: msg`Invite a member`,
   choosePipeline: msg`Choose a pipeline`,
   noActionAllowed: msg`You have no permission for these actions.`,

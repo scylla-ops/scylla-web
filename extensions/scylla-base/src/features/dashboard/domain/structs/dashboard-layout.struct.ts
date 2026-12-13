@@ -52,7 +52,7 @@ export interface LayoutWidget {
   id: string;
   data: WidgetData;
   size: LayoutSize;
-  /** The id of the agent or of the pipeline that a dedicated widget shows. */
+  /** The id of the runner or of the pipeline that a dedicated widget shows. */
   target?: string;
 }
 

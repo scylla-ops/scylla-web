@@ -12,36 +12,36 @@ import type { CommitRef } from '@base/features/pipeline/domain/structs/commit-re
 import { pipelineMutations } from '../pipeline.queries.ts';
 
 /**
- * Runs a pipeline and warns when no agent is connected (the job would wait).
- * Without `LIST_AGENTS`, connectivity is unknown: the message says to check the agents.
+ * Runs a pipeline and warns when no runner is connected (the job would wait).
+ * Without `LIST_RUNNERS`, connectivity is unknown: the message says to check the runners.
  */
 export const createRunPipeline = () => {
   const context = toRune(contextStore);
   const workspaceId = $derived(context().workspace.id ?? '');
 
-  const canListAgents = $derived(can(Permission.LIST_AGENTS, { workspaceId }));
-  const agentsQuery = createQuery(() => appQueries.runners(workspaceId));
+  const canListRunners = $derived(can(Permission.LIST_RUNNERS, { workspaceId }));
+  const runnersQuery = createQuery(() => appQueries.runners(workspaceId));
   const runPipeline = createMutation(() => pipelineMutations.run());
 
   const inFlight = new SvelteSet<string>();
 
   const warn = (message: MessageDescriptor) =>
     toast.warning(i18n._(message), {
-      action: { label: 'Agents', onClick: () => scyllaNavigate.goToWorkspaceRoute('/agents') },
+      action: { label: 'Runners', onClick: () => scyllaNavigate.goToWorkspaceRoute('/runners') },
     });
 
   const announce = ({ needsContainer }: PipelineRun) => {
-    if (!canListAgents) {
-      toast.success(i18n._(ToastMessages.PIPELINE_RUN_CHECK_AGENTS));
+    if (!canListRunners) {
+      toast.success(i18n._(ToastMessages.PIPELINE_RUN_CHECK_RUNNERS));
       return;
     }
 
-    const connected = (agentsQuery.data ?? []).filter(agent => agent.connected);
+    const connected = (runnersQuery.data ?? []).filter(runner => runner.connected);
     if (connected.length === 0) {
       warn(ToastMessages.PIPELINE_JOB_QUEUED_WARNING);
       return;
     }
-    if (needsContainer && !connected.some(agent => agent.host?.containerRuntime)) {
+    if (needsContainer && !connected.some(runner => runner.host?.containerRuntime)) {
       warn(ToastMessages.PIPELINE_NO_CONTAINER_RUNTIME);
       return;
     }

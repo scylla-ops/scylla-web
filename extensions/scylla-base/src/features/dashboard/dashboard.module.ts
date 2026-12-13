@@ -11,7 +11,7 @@ import { VcsConnectionServiceClient } from '@base/generated/scylla/integrations/
 import { GrpcAttentionRepository } from './infrastructure/grpc-attention.repository.ts';
 import { GrpcDashboardLayoutRepository } from './infrastructure/grpc-dashboard-layout.repository.ts';
 import { GrpcSlotUsageRepository } from './infrastructure/grpc-slot-usage.repository.ts';
-import { GrpcAgentMetricsRepository } from './infrastructure/grpc-agent-metrics.repository.ts';
+import { GrpcRunnerMetricsRepository } from './infrastructure/grpc-runner-metrics.repository.ts';
 import { GrpcSchedulesRepository } from './infrastructure/grpc-schedules.repository.ts';
 import { GrpcActivityRepository } from './infrastructure/grpc-activity.repository.ts';
 import { GrpcDeliveryStatsRepository } from './infrastructure/grpc-delivery-stats.repository.ts';
@@ -30,9 +30,9 @@ const deliveryStatsRepository = new GrpcDeliveryStatsRepository(
   new VcsConnectionServiceClient(grpcTransport.getTransport()),
   triggerClient,
 );
-const agentClient = new AgentServiceClient(grpcTransport.getTransport());
-const slotUsageRepository = new GrpcSlotUsageRepository(agentClient);
-const agentMetricsRepository = new GrpcAgentMetricsRepository(agentClient);
+const runnerClient = new AgentServiceClient(grpcTransport.getTransport());
+const slotUsageRepository = new GrpcSlotUsageRepository(runnerClient);
+const runnerMetricsRepository = new GrpcRunnerMetricsRepository(runnerClient);
 
 const page = () => import('./presentation/ui/Dashboard/Dashboard.page.svelte');
 
@@ -46,7 +46,7 @@ export const DashboardModule = {
     dashboardPreferences,
     attentionRepository,
     slotUsageRepository,
-    agentMetricsRepository,
+    runnerMetricsRepository,
     schedulesRepository,
     activityRepository,
     deliveryStatsRepository,

@@ -15,7 +15,7 @@ export type FixedRole = WorkspaceRole | ProjectRole;
 export const rolesOf = (kind: ObjectKind): readonly FixedRole[] => {
   switch (kind) {
     case 'workspace':
-      // `runner` is for the agents: a person does not run jobs.
+      // `runner` is for the runners: a person does not run jobs.
       return WORKSPACE_ROLES.filter(role => role !== 'runner');
     case 'project':
       return PROJECT_ROLES;

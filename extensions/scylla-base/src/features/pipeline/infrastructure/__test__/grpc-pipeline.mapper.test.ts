@@ -59,12 +59,12 @@ describe('grpcPipeline.toDomain', () => {
     });
   });
 
-  it('gives the agent labels, and none for a pipeline of any agent', () => {
+  it('gives the runner labels, and none for a pipeline of any runner', () => {
     const labelled = grpcPipeline.toDomain(basePipeline({ agent: { labels: ['deploy', 'linux'] } }));
 
-    expect(labelled.agentLabels).toEqual(['deploy', 'linux']);
+    expect(labelled.runnerLabels).toEqual(['deploy', 'linux']);
     expect(grpcPipeline.toDomain(basePipeline({ agent: { labels: [] } }))).not.toHaveProperty(
-      'agentLabels',
+      'runnerLabels',
     );
   });
 
@@ -96,7 +96,7 @@ describe('grpcPipeline.toDomain', () => {
     ).toMatchObject({ kind: 'script', script: 'make', shell: 'bash' });
   });
 
-  it('reads SHELL_SH and SHELL_UNSPECIFIED as "sh", as the agent does', () => {
+  it('reads SHELL_SH and SHELL_UNSPECIFIED as "sh", as the runner does', () => {
     for (const shell of [Shell.SH, Shell.UNSPECIFIED]) {
       expect(
         nodeOf(execNode({ step: { oneofKind: 'script', script: { source: '', shell } } })),

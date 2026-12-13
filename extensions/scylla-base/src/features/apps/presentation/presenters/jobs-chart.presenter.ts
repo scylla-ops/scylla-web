@@ -3,7 +3,7 @@ import {
   sumOutcomes,
   type DayOutcomes,
   type JobOutcomes,
-} from '@base/features/apps/domain/structs/agent-stats.struct.ts';
+} from '@base/features/apps/domain/structs/runner-stats.struct.ts';
 import {
   addDays,
   dayOf,
@@ -49,9 +49,9 @@ export interface JobsChart {
 export interface JobsChartInput {
   period: StatsPeriod;
   days: readonly DayOutcomes[];
-  /** The day of the creation of the agent. */
+  /** The day of the creation of the runner. */
   joined: Day;
-  /** The day that the agent was disabled. */
+  /** The day that the runner was disabled. */
   disabled: Day | null;
 }
 

@@ -71,7 +71,7 @@ describe('the pointer drag of the edit mode', () => {
 
   it('adds a kind of the palette where it lands, and nothing out of the grid', () => {
     dashboardEditor.start('d-1', WIDGETS);
-    const kind = { from: 'palette', data: 'agents', size: 's', label: 'Agents' } as const;
+    const kind = { from: 'palette', data: 'agents', size: 's', label: 'Runners' } as const;
     dashboardEditor.pick(kind);
 
     expect(dashboardEditor.over).toBeNull();
@@ -82,7 +82,7 @@ describe('the pointer drag of the edit mode', () => {
     dashboardEditor.pick(kind);
     dashboardEditor.setOver(1);
 
-    expect(news()).toBe('“Agents”: place 2 of 4');
+    expect(news()).toBe('“Runners”: place 2 of 4');
 
     const id = dashboardEditor.drop();
 

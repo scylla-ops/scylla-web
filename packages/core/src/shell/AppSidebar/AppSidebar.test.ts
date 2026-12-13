@@ -31,9 +31,9 @@ const MACHINES = { id: 'machines', title: msg`Machines` };
 
 const groupEntries: NavEntry[] = [
   entry({
-    title: msg`Agents`,
-    url: 'agents',
-    pattern: [':workspaceSlug', 'agents'],
+    title: msg`Runners`,
+    url: 'runners',
+    pattern: [':workspaceSlug', 'runners'],
     permission: undefined,
     group: MACHINES,
   }),
@@ -129,11 +129,11 @@ describe('the rail', () => {
     render(AppSidebarFixture, { config: configWith({ entries: groupEntries }) });
 
     const rail = within(railOf());
-    expect(rail.queryByRole('button', { name: /Agents/ })).not.toBeInTheDocument();
+    expect(rail.queryByRole('button', { name: /Runners/ })).not.toBeInTheDocument();
 
     await userEvent.click(rail.getByRole('button', { name: /Machines/ }));
 
-    expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/agents', undefined);
+    expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/runners', undefined);
   });
 
   it('tells the extensions which page the user opened, by its path in the mount', async () => {
@@ -152,7 +152,7 @@ describe('the rail', () => {
     render(AppSidebarFixture, { config: configWith({ entries: groupEntries }) });
 
     const machines = within(railOf()).getByRole('button', { name: /Machines/ });
-    expect(machines).toHaveAttribute('data-nav-url', 'agents');
+    expect(machines).toHaveAttribute('data-nav-url', 'runners');
     expect(machines).toHaveAttribute('data-nav-group', 'machines');
   });
 
@@ -411,7 +411,7 @@ describe('the second sidebar', () => {
 
     const aside = within(secondSidebar());
     expect(aside.getByRole('heading', { name: 'Machines' })).toBeInTheDocument();
-    expect(aside.getByRole('button', { name: /Agents/ })).toBeInTheDocument();
+    expect(aside.getByRole('button', { name: /Runners/ })).toBeInTheDocument();
     expect(aside.getByRole('button', { name: /Apps/ })).toHaveAttribute('aria-current', 'page');
   });
 
@@ -436,9 +436,9 @@ describe('the second sidebar', () => {
   it('opens a page', async () => {
     render(AppSidebarFixture, { config: configWith({ entries: groupEntries }) });
 
-    await userEvent.click(within(secondSidebar()).getByRole('button', { name: /Agents/ }));
+    await userEvent.click(within(secondSidebar()).getByRole('button', { name: /Runners/ }));
 
-    expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/agents', undefined);
+    expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/runners', undefined);
   });
 
   it('renders the badge of an extension on each page', () => {
@@ -447,7 +447,7 @@ describe('the second sidebar', () => {
     ];
     render(AppSidebarFixture, { config: configWith({ entries: groupEntries, contributions }) });
 
-    expect(screen.getByText('badge:agents')).toBeInTheDocument();
+    expect(screen.getByText('badge:runners')).toBeInTheDocument();
     expect(screen.getByText('badge:apps')).toBeInTheDocument();
   });
 
@@ -475,8 +475,8 @@ describe('the second sidebar', () => {
       (shown: () => string | undefined) => (): { title: string; href: string }[] =>
         shown() === 'machines'
           ? [
-              { title: 'runner-1', href: '/acme-corp/agents/1' },
-              { title: 'runner-2', href: '/acme-corp/agents/2' },
+              { title: 'runner-1', href: '/acme-corp/runners/1' },
+              { title: 'runner-2', href: '/acme-corp/runners/2' },
             ]
           : [];
 
@@ -492,7 +492,7 @@ describe('the second sidebar', () => {
       const names = within(secondSidebar())
         .getAllByRole('button')
         .map(button => button.textContent?.trim());
-      expect(names).toEqual(['Agents', 'Apps', 'runner-1', 'runner-2']);
+      expect(names).toEqual(['Runners', 'Apps', 'runner-1', 'runner-2']);
       const first = within(secondSidebar()).getByRole('button', { name: 'runner-1' });
       expect(first.closest('li')).toHaveClass('border-t');
       expect(
@@ -509,7 +509,7 @@ describe('the second sidebar', () => {
               ? [
                   {
                     title: 'runner-1',
-                    href: '/acme-corp/agents/1',
+                    href: '/acme-corp/runners/1',
                     entityIcon: { image: '/images/1' },
                   },
                 ]
@@ -539,11 +539,11 @@ describe('the second sidebar', () => {
           secondSidebarLinks: shown => () =>
             shown() === 'machines'
               ? [
-                  { title: 'runner-1', href: '/acme-corp/agents/1', section: section('g-1', 'Build') },
-                  { title: 'runner-2', href: '/acme-corp/agents/2', section: section('g-1', 'Build') },
+                  { title: 'runner-1', href: '/acme-corp/runners/1', section: section('g-1', 'Build') },
+                  { title: 'runner-2', href: '/acme-corp/runners/2', section: section('g-1', 'Build') },
                   {
                     title: 'runner-3',
-                    href: '/acme-corp/agents/3',
+                    href: '/acme-corp/runners/3',
                     section: section('g-2', 'Deploy'),
                     status: { tone: 'running' as const, label: 'A job runs' },
                   },
@@ -586,10 +586,10 @@ describe('the second sidebar', () => {
               ? [
                   {
                     title: 'runner-1',
-                    href: '/acme-corp/agents/1',
-                    section: section('g-1', 'Build', '/acme-corp/agents/new?group=g-1'),
+                    href: '/acme-corp/runners/1',
+                    section: section('g-1', 'Build', '/acme-corp/runners/new?group=g-1'),
                   },
-                  { title: 'runner-2', href: '/acme-corp/agents/2', section: section('g-2', 'Deploy') },
+                  { title: 'runner-2', href: '/acme-corp/runners/2', section: section('g-2', 'Deploy') },
                 ]
               : [],
         },
@@ -605,7 +605,7 @@ describe('the second sidebar', () => {
 
       await userEvent.click(add);
 
-      expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/agents/new?group=g-1', undefined);
+      expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/runners/new?group=g-1', undefined);
       expect(within(secondSidebar()).getByRole('button', { name: 'Build' })).toHaveAttribute(
         'aria-expanded',
         'true',
@@ -619,7 +619,7 @@ describe('the second sidebar', () => {
 
       await userEvent.click(within(secondSidebar()).getByRole('button', { name: 'runner-2' }));
 
-      expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/agents/2', undefined);
+      expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/runners/2', undefined);
     });
 
     it('filters them with the search field of the module', async () => {
@@ -631,8 +631,8 @@ describe('the second sidebar', () => {
           secondSidebarLinks: shown => () =>
             shown() === 'machines'
               ? [
-                  { title: 'runner-1', href: '/acme-corp/agents/1' },
-                  { title: 'builder', href: '/acme-corp/agents/2' },
+                  { title: 'runner-1', href: '/acme-corp/runners/1' },
+                  { title: 'builder', href: '/acme-corp/runners/2' },
                 ].filter(link => link.title.includes(query()))
               : [],
           secondSidebarSearch: shown => () =>
@@ -708,12 +708,12 @@ describe('the second sidebar', () => {
               ? [
                   {
                     title: 'runner-1',
-                    href: '/acme-corp/agents/1',
+                    href: '/acme-corp/runners/1',
                     status: { tone: 'failed' as const, label: 'The last job failed' },
                   },
                   {
                     title: 'runner-2',
-                    href: '/acme-corp/agents/2',
+                    href: '/acme-corp/runners/2',
                     status: { tone: 'running' as const, label: 'A job runs' },
                   },
                 ]
@@ -746,17 +746,17 @@ describe('the second sidebar', () => {
               ? [
                   {
                     title: 'runner-1',
-                    href: '/acme-corp/agents/1',
+                    href: '/acme-corp/runners/1',
                     section,
                     status: { tone: 'running' as const, label: 'A job runs' },
                   },
                   {
                     title: 'runner-2',
-                    href: '/acme-corp/agents/2',
+                    href: '/acme-corp/runners/2',
                     section,
                     status: { tone: 'failed' as const, label: 'The last job failed' },
                   },
-                  { title: 'runner-3', href: '/acme-corp/agents/3', section },
+                  { title: 'runner-3', href: '/acme-corp/runners/3', section },
                 ]
               : [],
         },
@@ -802,7 +802,7 @@ describe('the second sidebar', () => {
       };
 
       it('shows them, as the second sidebar does, in a card after the section of the URL', async () => {
-        await openSheet('/acme-corp/agents');
+        await openSheet('/acme-corp/runners');
 
         const runner = await screen.findByRole('button', { name: 'runner-1' });
         const card = runner.closest<HTMLElement>('[data-part="sheet-module-links"]');
@@ -813,11 +813,11 @@ describe('the second sidebar', () => {
       });
 
       it('opens a link and closes the sheet', async () => {
-        await openSheet('/acme-corp/agents');
+        await openSheet('/acme-corp/runners');
 
         await userEvent.click(await screen.findByRole('button', { name: 'runner-2' }));
 
-        expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/agents/2', undefined);
+        expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/runners/2', undefined);
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
       });
 
@@ -1009,7 +1009,7 @@ describe('the handle of the second sidebar', () => {
   it('gives the full text of a link in its title, because a narrow second sidebar cuts it', () => {
     renderOnPage();
 
-    expect(within(secondSidebar()).getByTitle('Agents')).toHaveClass('truncate');
+    expect(within(secondSidebar()).getByTitle('Runners')).toHaveClass('truncate');
   });
 
   it('keeps the width after a page load', async () => {

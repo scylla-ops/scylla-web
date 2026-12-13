@@ -36,7 +36,7 @@
     recent?: readonly string[];
     /** The glyph of the default icon. */
     defaultGlyph?: string;
-    /** The color of the default icon, e.g. `info` for an agent. */
+    /** The color of the default icon, e.g. `info` for a runner. */
     defaultColor?: string;
     /** Off in a field that shows the preview and Reset itself (`IconField`). */
     header?: boolean;

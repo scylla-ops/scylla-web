@@ -36,7 +36,7 @@ export const nodeMessages = {
   retries: msg`Retries`,
   timeout: msg`Timeout`,
   containerImage: msg`Container image`,
-  noContainer: msg`None: the node runs on the agent`,
+  noContainer: msg`None: the node runs on the runner`,
   retriesRange: msg`Enter a whole number from 0 to 10.`,
   envKeyPlaceholder: msg`KEY`,
   envValuePlaceholder: msg`value`,

@@ -7,8 +7,8 @@ export const linkMessages = {
   openJob: msg({ context: 'widget link', message: 'Open the job' }),
   openJobs: msg({ context: 'widget link', message: 'Open the jobs of this pipeline' }),
   openTriggers: msg({ context: 'widget link', message: 'Open the triggers of this pipeline' }),
-  openAgent: msg({ context: 'widget link', message: 'Open the agent' }),
-  openAgents: msg({ context: 'widget link', message: 'Open the agents' }),
+  openRunner: msg({ context: 'widget link', message: 'Open the runner' }),
+  openRunners: msg({ context: 'widget link', message: 'Open the runners' }),
   openProject: msg({ context: 'widget link', message: 'Open the project' }),
   openIntegrations: msg({ context: 'widget link', message: 'Open the integrations' }),
   openNode: (node: string) =>

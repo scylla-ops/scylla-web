@@ -15,14 +15,14 @@ const inWorkspace = (path: string): string | null => {
 
 export const appsCommands: readonly CreateCommand[] = [
   {
-    id: 'apps.create-agent',
+    id: 'apps.create-runner',
     kind: 'create',
-    title: msg`New agent`,
+    title: msg`New runner`,
     keywords: msg`create add connect runner machine`,
     icon: ServerIcon,
     permission: Permission.CREATE_APP,
     available: () => !!context().workspace.id,
-    form: { path: () => inWorkspace('agents/new') },
+    form: { path: () => inWorkspace('runners/new') },
   },
   {
     id: 'apps.create-app',

@@ -24,7 +24,7 @@
     { icon: ContainerIcon, title: m.useCaseDockerImage, run: 'docker push' },
     { icon: RocketIcon, title: m.useCaseDeploy, run: 'ssh deploy' },
   ];
-  const agents = [
+  const runners = [
     { name: 'build-01', host: 'ava-dev', dot: 'bg-success' },
     { name: 'build-02', host: 'mac-mini', dot: 'bg-success' },
     { name: 'gpu-01', host: 'rig', dot: 'bg-muted-foreground' },
@@ -59,15 +59,15 @@
         </div>
       {/each}
     </div>
-  {:else if kind === 'agents'}
+  {:else if kind === 'runners'}
     <div class="flex w-full max-w-sm flex-col gap-2">
-      {#each agents as agent (agent.name)}
+      {#each runners as runner (runner.name)}
         <div class="flex items-center gap-3 rounded-lg border bg-card px-3 py-2">
           <ServerIcon class="size-4 text-primary" />
-          <span class="font-mono text-xs">{agent.name}</span>
-          <span class="text-xs text-muted-foreground">{agent.host}</span>
+          <span class="font-mono text-xs">{runner.name}</span>
+          <span class="text-xs text-muted-foreground">{runner.host}</span>
           <span class="flex-1"></span>
-          <span class="size-2 rounded-full {agent.dot}"></span>
+          <span class="size-2 rounded-full {runner.dot}"></span>
         </div>
       {/each}
     </div>

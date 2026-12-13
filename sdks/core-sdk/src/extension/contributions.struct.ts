@@ -97,7 +97,7 @@ export interface SecondSidebarSectionAction {
 
 /**
  * A small live mark of a link: the status shape of the tone, with its accessible name. `pending`:
- * a job waits, for an agent or for an approval.
+ * a job waits, for a runner or for an approval.
  */
 export interface SecondSidebarStatus {
   tone: 'running' | 'pending' | 'failed';

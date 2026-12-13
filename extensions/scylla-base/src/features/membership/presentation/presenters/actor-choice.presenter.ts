@@ -37,5 +37,5 @@ export const memberChoice = (
 export const appChoice = (app: Pick<AppEntity, 'id' | 'name' | 'runner'>): ActorChoice => ({
   id: app.id,
   name: app.name,
-  kind: app.runner ? 'agent' : 'app',
+  kind: app.runner ? 'runner' : 'app',
 });

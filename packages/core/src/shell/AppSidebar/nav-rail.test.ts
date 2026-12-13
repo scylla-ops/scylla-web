@@ -19,7 +19,7 @@ const sections: NavSection[] = [
     title: 'Main',
     items: [
       page('dashboard'),
-      { id: 'machines', title: 'Machines', items: [page('agents'), page('apps')] },
+      { id: 'machines', title: 'Machines', items: [page('runners'), page('apps')] },
     ],
   },
   {
@@ -50,7 +50,7 @@ describe('railFor', () => {
   it('keeps the pages of a group on its item, and names the group', () => {
     const machines = railFor(sections).main[1];
 
-    expect(machines?.pages.map(item => item.url)).toEqual(['agents', 'apps']);
+    expect(machines?.pages.map(item => item.url)).toEqual(['runners', 'apps']);
     expect(machines?.group).toBe('machines');
   });
 
@@ -103,7 +103,7 @@ describe('activePageOf', () => {
   });
 
   it('finds nothing for a URL of another section', () => {
-    expect(activePageOf([page('agents')], '/acme/apps')).toBeUndefined();
+    expect(activePageOf([page('runners')], '/acme/apps')).toBeUndefined();
   });
 });
 

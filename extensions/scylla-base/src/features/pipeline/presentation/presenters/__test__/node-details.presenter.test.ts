@@ -33,7 +33,7 @@ describe('nodeDetails', () => {
     ]);
   });
 
-  it('says what a node without a setting does: on the agent, with no timeout and no retry', () => {
+  it('says what a node without a setting does: on the runner, with no timeout and no retry', () => {
     const details = nodeDetails({
       id: 'build',
       deps: [],
@@ -48,7 +48,7 @@ describe('nodeDetails', () => {
       text: `cargo build --features 'a b' 'it'"'"'s'`,
     });
     expect(details.rows).toEqual([
-      { label: 'Container image', value: 'None: the node runs on the agent' },
+      { label: 'Container image', value: 'None: the node runs on the runner' },
       { label: 'Timeout', value: 'No timeout' },
       { label: 'Retries', value: '0' },
     ]);

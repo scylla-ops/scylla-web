@@ -24,20 +24,20 @@ describe('JobStatus', () => {
 
   it('adds a "queued" hint only for a pending job', () => {
     render(JobStatus, { job: job('pending') });
-    expect(screen.getByText('queued: waiting for an agent')).toBeInTheDocument();
+    expect(screen.getByText('queued: waiting for a runner')).toBeInTheDocument();
   });
 
   it('adds a "disconnected" hint only for an orphaned job', () => {
     render(JobStatus, { job: job('orphaned') });
-    expect(screen.getByText('agent disconnected mid-run')).toBeInTheDocument();
+    expect(screen.getByText('runner disconnected mid-run')).toBeInTheDocument();
   });
 
   it('shows no extra hint for a running, completed or failed job', () => {
     for (const status of ['running', 'completed', 'failed'] as const) {
       const { unmount } = render(JobStatus, { job: job(status) });
 
-      expect(screen.queryByText('queued: waiting for an agent')).not.toBeInTheDocument();
-      expect(screen.queryByText('agent disconnected mid-run')).not.toBeInTheDocument();
+      expect(screen.queryByText('queued: waiting for a runner')).not.toBeInTheDocument();
+      expect(screen.queryByText('runner disconnected mid-run')).not.toBeInTheDocument();
 
       unmount();
     }
@@ -60,7 +60,7 @@ describe('JobStatus', () => {
     render(JobStatus, { job: job('unknown') });
 
     expect(screen.getByText('Unknown')).toBeInTheDocument();
-    expect(screen.queryByText('queued: waiting for an agent')).not.toBeInTheDocument();
+    expect(screen.queryByText('queued: waiting for a runner')).not.toBeInTheDocument();
   });
 
   it('shows a job from a fork that waits, and who it waits for', () => {
@@ -70,35 +70,35 @@ describe('JobStatus', () => {
     expect(screen.getByText('waiting for a project editor')).toBeInTheDocument();
   });
 
-  it('says that no agent can get the code of a job that waits for one', () => {
+  it('says that no runner can get the code of a job that waits for one', () => {
     render(JobStatus, { job: job('pending', { waitingReason: 'NO_AGENT_WITH_CHECKOUT' }) });
 
     expect(
-      screen.getByText('no agent with Git and checkout support is online'),
+      screen.getByText('no runner with Git and checkout support is online'),
     ).toBeInTheDocument();
-    expect(screen.queryByText('queued: waiting for an agent')).not.toBeInTheDocument();
+    expect(screen.queryByText('queued: waiting for a runner')).not.toBeInTheDocument();
   });
 
-  it('names the labels of a job that no online agent has', () => {
+  it('names the labels of a job that no online runner has', () => {
     render(JobStatus, {
       job: job('pending', {
         waitingReason: 'NO_AGENT_WITH_LABELS',
-        agentLabels: ['deploy', 'linux'],
+        runnerLabels: ['deploy', 'linux'],
       }),
     });
 
     expect(
-      screen.getByText('Waiting for an agent with the labels deploy, linux'),
+      screen.getByText('Waiting for a runner with the labels deploy, linux'),
     ).toBeInTheDocument();
-    expect(screen.queryByText('queued: waiting for an agent')).not.toBeInTheDocument();
+    expect(screen.queryByText('queued: waiting for a runner')).not.toBeInTheDocument();
   });
 
   it('says "label" for a single label', () => {
     render(JobStatus, {
-      job: job('pending', { waitingReason: 'NO_AGENT_WITH_LABELS', agentLabels: ['gpu'] }),
+      job: job('pending', { waitingReason: 'NO_AGENT_WITH_LABELS', runnerLabels: ['gpu'] }),
     });
 
-    expect(screen.getByText('Waiting for an agent with the label gpu')).toBeInTheDocument();
+    expect(screen.getByText('Waiting for a runner with the label gpu')).toBeInTheDocument();
   });
 
   it('shows a job that failed on its pipeline file as an invalid pipeline file', () => {

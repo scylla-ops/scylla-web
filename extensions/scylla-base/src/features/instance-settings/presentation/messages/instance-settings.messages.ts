@@ -7,7 +7,7 @@ export const instanceSettingsMessages = {
   workspaceLimitSave: msg`Save`,
   workspaceLimitSaved: msg`The limit of the workspaces is saved`,
   pendingJobsLimit: msg`Waiting jobs per pipeline`,
-  pendingJobsLimitBody: msg`The number of jobs of one pipeline that wait for an agent. A new job past this number cancels the oldest waiting job of the pipeline, and Scylla deletes that job after 24 hours. 0 means no limit.`,
+  pendingJobsLimitBody: msg`The number of jobs of one pipeline that wait for a runner. A new job past this number cancels the oldest waiting job of the pipeline, and Scylla deletes that job after 24 hours. 0 means no limit.`,
   pendingJobsLimitSaved: msg`The limit of the waiting jobs is saved`,
   description: msg`Settings of this Scylla server. Only instance admins see this page.`,
   personalTokens: msg`Personal tokens`,

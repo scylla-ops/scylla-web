@@ -49,7 +49,7 @@
   const targetKind = $derived(data ? DATA[data].target : undefined);
   const target = $derived.by(() => {
     if (!targetKind) return undefined;
-    const options = targetOptions(targetKind, widgets.agents.data ?? [], widgets.summaries.data?.items ?? []);
+    const options = targetOptions(targetKind, widgets.runners.data ?? [], widgets.summaries.data?.items ?? []);
     return options.some(option => option.id === picked) ? picked : options[0]?.id;
   });
 

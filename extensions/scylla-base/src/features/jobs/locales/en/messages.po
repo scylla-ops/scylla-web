@@ -30,8 +30,8 @@ msgid "{count, plural, one {# new line} other {# new lines}}"
 msgstr "{count, plural, one {# new line} other {# new lines}}"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:26
-msgid "{count, plural, one {Waiting for an agent with the label {labels}} other {Waiting for an agent with the labels {labels}}}"
-msgstr "{count, plural, one {Waiting for an agent with the label {labels}} other {Waiting for an agent with the labels {labels}}}"
+msgid "{count, plural, one {Waiting for a runner with the label {labels}} other {Waiting for a runner with the labels {labels}}}"
+msgstr "{count, plural, one {Waiting for a runner with the label {labels}} other {Waiting for a runner with the labels {labels}}}"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:52
 msgid "{count} {status} nodes"
@@ -56,14 +56,6 @@ msgstr "{state} sent at {time}"
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:22
 msgid "Actions"
 msgstr "Actions"
-
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:87
-msgid "Agent"
-msgstr "Agent"
-
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:31
-msgid "agent disconnected mid-run"
-msgstr "agent disconnected mid-run"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:29
 msgid "ANSI colors"
@@ -377,10 +369,6 @@ msgstr "Next error"
 msgid "Next match"
 msgstr "Next match"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:55
-msgid "no agent with Git and checkout support is online"
-msgstr "no agent with Git and checkout support is online"
-
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:83
 msgid "No case matched: the switch opened no port."
 msgstr "No case matched: the switch opened no port."
@@ -404,6 +392,10 @@ msgstr "No nodes"
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:78
 msgid "No repository linked."
 msgstr "No repository linked."
+
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:55
+msgid "no runner with Git and checkout support is online"
+msgstr "no runner with Git and checkout support is online"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:43
 msgid "Node {nodeId}"
@@ -498,8 +490,8 @@ msgid "Push of the tag {tag}"
 msgstr "Push of the tag {tag}"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:24
-msgid "queued: waiting for an agent"
-msgstr "queued: waiting for an agent"
+msgid "queued: waiting for a runner"
+msgstr "queued: waiting for a runner"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:42
 msgid "Raw, with the ANSI codes"
@@ -590,13 +582,25 @@ msgstr "Run"
 msgid "Run your pipeline to create the first job"
 msgstr "Run your pipeline to create the first job"
 
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:88
+msgid "runner"
+msgstr "runner"
+
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:87
+msgid "Runner"
+msgstr "Runner"
+
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:31
+msgid "runner disconnected mid-run"
+msgstr "runner disconnected mid-run"
+
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:34
 msgid "S"
 msgstr "S"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:49
-msgid "Scylla cancelled this job before an agent took it"
-msgstr "Scylla cancelled this job before an agent took it"
+msgid "Scylla cancelled this job before a runner took it"
+msgstr "Scylla cancelled this job before a runner took it"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:15
 msgid "Search"
@@ -680,7 +684,7 @@ msgstr "The failure went to the error output: {nodes}."
 msgid "The job failed"
 msgstr "The job failed"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:88
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:89
 msgid "The live tail stopped. The lines above were read before it broke."
 msgstr "The live tail stopped. The lines above were read before it broke."
 
@@ -693,8 +697,8 @@ msgid "The run gets no secrets. Only the editors of the project can approve it."
 msgstr "The run gets no secrets. Only the editors of the project can approve it."
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:56
-msgid "These online agents cannot get the code of this job"
-msgstr "These online agents cannot get the code of this job"
+msgid "These online runners cannot get the code of this job"
+msgstr "These online runners cannot get the code of this job"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:35
 msgid "This pull request changes a pipeline file in .scylla/."
@@ -717,8 +721,8 @@ msgid "Timestamps"
 msgstr "Timestamps"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:50
-msgid "Too many jobs of this pipeline waited for an agent, and this job was the oldest one. The instance admin sets this limit. Scylla deletes this job 24 hours after its end."
-msgstr "Too many jobs of this pipeline waited for an agent, and this job was the oldest one. The instance admin sets this limit. Scylla deletes this job 24 hours after its end."
+msgid "Too many jobs of this pipeline waited for a runner, and this job was the oldest one. The instance admin sets this limit. Scylla deletes this job 24 hours after its end."
+msgstr "Too many jobs of this pipeline waited for a runner, and this job was the oldest one. The instance admin sets this limit. Scylla deletes this job 24 hours after its end."
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:31
 msgid "Trigger of Scylla"
@@ -733,8 +737,8 @@ msgid "Unable to load this job"
 msgstr "Unable to load this job"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:57
-msgid "Update the agent"
-msgstr "Update the agent"
+msgid "Update the runner"
+msgstr "Update the runner"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:32
 msgid "View"

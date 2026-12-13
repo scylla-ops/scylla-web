@@ -125,7 +125,7 @@ const PAGE = {
   members: 'page:workspace/members',
   roles: 'page:workspace/roles',
   instanceRoles: 'page:instance/roles',
-  agents: 'page:workspace/agents',
+  runners: 'page:workspace/runners',
   apps: 'page:workspace/apps',
   browse: 'page:workspace/marketplace',
   general: 'page:workspace/settings',
@@ -148,7 +148,7 @@ const COMMAND = {
   signOut: 'command:login.sign-out',
   newProject: 'command:project.create',
   newPipeline: 'command:pipeline.create',
-  newAgent: 'command:apps.create-agent',
+  newRunner: 'command:apps.create-runner',
   newSecret: 'command:secret.create',
   newWorkspace: 'command:workspace.create',
 };
@@ -169,7 +169,7 @@ const ENGLISH: readonly (readonly [string, readonly string[]])[] = [
   ['seting', SETTINGS], ['settigns', SETTINGS], ['stetings', SETTINGS], ['sttings', SETTINGS],
   ['membres', MEMBERS], ['memebrs', MEMBERS], ['menbers', MEMBERS], ['mebers', MEMBERS],
   ['rolse', ROLES], ['rols', ROLES],
-  ['agnets', [PAGE.agents]], ['agets', [PAGE.agents]], ['agentz', [PAGE.agents]],
+  ['runnres', [PAGE.runners]], ['rnuners', [PAGE.runners]], ['runnerz', [PAGE.runners]],
   ['aps', [PAGE.apps]], ['appps', [PAGE.apps]],
   ['secrest', [PAGE.secrets, COMMAND.newSecret, 'secret:p1:DATABASE_URL']],
   ['secerts', [PAGE.secrets]], ['sercets', [PAGE.secrets]],
@@ -195,7 +195,7 @@ const ENGLISH: readonly (readonly [string, readonly string[]])[] = [
   ['depoly web', ['pipeline:l1']], ['deploy mobile', ['pipeline:l2']],
   ['biuld', ['pipeline:l3']], ['build wbe', ['pipeline:l3']], ['bw', ['pipeline:l3']],
   ['nighlty', ['pipeline:l4']], ['nightly test', ['pipeline:l4']],
-  ['prdo runner', ['app:a1']], ['runer', ['app:a1', PAGE.agents]],
+  ['prdo runner', ['app:a1']], ['runer', ['app:a1', PAGE.runners]],
   ['marie dubio', ['member:u2']], ['dubios', ['member:u2']],
   ['databse url', ['secret:p1:DATABASE_URL']], ['database_ulr', ['secret:p1:DATABASE_URL']],
   ['bakend services', ['group:g1']], ['backend srevices', ['group:g1']],
@@ -216,7 +216,7 @@ const FRENCH: readonly (readonly [string, readonly string[]])[] = [
   ['profile', [PAGE.profile]],
   ['deconnecter', [COMMAND.signOut]], ['déconecter', [COMMAND.signOut]], ['se deconecte', [COMMAND.signOut]],
   ['nouveau projte', [COMMAND.newProject]], ['nouvo projet', [COMMAND.newProject]],
-  ['nouvel agnet', [COMMAND.newAgent]],
+  ['nouveau runer', [COMMAND.newRunner]],
   ['inviter un memrbe', [PAGE.members]],
   ['espace de travial', [COMMAND.newWorkspace, PAGE.general, 'workspace:w1']],
   ['tableu de bord', [PAGE.dashboard]],
@@ -298,7 +298,7 @@ const measure = (locale: SupportedLocale, errors: number): number => {
   return found / total;
 };
 
-// The generated tests scan every real label: a busy CI agent can pass the default 5 s.
+// The generated tests scan every real label: a busy CI runner can pass the default 5 s.
 const GENERATED_TIMEOUT = 60_000;
 
 describe('the command bar on the real labels', () => {

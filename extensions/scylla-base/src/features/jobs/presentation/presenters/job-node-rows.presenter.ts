@@ -3,7 +3,7 @@ import type {
   JobNodeExecution,
 } from '@base/features/jobs/domain/entities/job.entity.ts';
 import { nodeIdOf } from './job-timeline.presenter.ts';
-import { isCheckoutStep, stepsOf } from './job-steps.presenter.ts';
+import { isBuiltInStep, stepsOf } from './job-steps.presenter.ts';
 
 /** The place of a node on the timeline of the job, in percent of the time of the job. */
 export interface TimelineBar {
@@ -14,7 +14,7 @@ export interface TimelineBar {
 /** A row of the list of the nodes of a job page. */
 export interface JobNodeRow {
   id: string;
-  /** The built-in checkout: its name is a text of the app. */
+  /** The built-in checkout or the lines of the runner: its name is a text of the app. */
   builtIn: boolean;
   execution: JobNodeExecution;
   /** In seconds. `null` before the start. A running node counts until `now`. */
@@ -33,8 +33,8 @@ const time = (iso: string | undefined): number | null => {
  * The steps of the job (the checkout, then the nodes), each with its duration and its bar on the
  * timeline of the job: from the first start to the end of the job, or to `now` while it runs.
  */
-export const jobNodeRows = (job: JobEntity, now: number): JobNodeRow[] => {
-  const steps = stepsOf(job);
+export const jobNodeRows = (job: JobEntity, now: number, runnerLog = false): JobNodeRow[] => {
+  const steps = stepsOf(job, runnerLog);
   const spans = steps.map(step => {
     const start = time(step.startedAt);
     return start === null ? null : { start, end: Math.max(start, time(step.finishedAt) ?? now) };
@@ -60,7 +60,7 @@ export const jobNodeRows = (job: JobEntity, now: number): JobNodeRow[] => {
           : null;
     return {
       id,
-      builtIn: isCheckoutStep(id),
+      builtIn: isBuiltInStep(id),
       execution,
       duration: span ? Math.floor((span.end - span.start) / 1000) : null,
       bar,

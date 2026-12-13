@@ -69,10 +69,10 @@ describe('WidgetState', () => {
     render(WidgetState, {
       state: 'empty',
       size: 's',
-      action: { label: 'Add an agent', onSelect: vi.fn(), icon: PlusIcon },
+      action: { label: 'Add a runner', onSelect: vi.fn(), icon: PlusIcon },
     });
 
-    expect(screen.getByRole('button', { name: 'Add an agent' }).querySelector('svg')).toHaveClass(
+    expect(screen.getByRole('button', { name: 'Add a runner' }).querySelector('svg')).toHaveClass(
       'lucide-plus',
     );
   });
