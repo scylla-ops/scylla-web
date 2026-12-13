@@ -171,6 +171,7 @@
     appId={runner.id}
     appName={runner.name}
     os={runner.host?.os}
+    program={runner.host?.program}
     onDeleted={() => scyllaNavigate.goToWorkspaceRoute('/runners')}
   />
 

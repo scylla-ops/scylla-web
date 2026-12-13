@@ -56,6 +56,9 @@ function hostToDomain(host: Host | undefined): AppHost | null {
     protocol: host.protocol,
     build: host.build,
     features: [...host.features],
+    program: host.program,
+    programVersion: host.programVersion,
+    suggestedLabels: [...host.suggestedLabels],
   };
 }
 

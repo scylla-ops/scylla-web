@@ -214,6 +214,9 @@ describe('grpcApp.toDomain', () => {
           features: [],
           protocol: 0,
           build: '',
+          program: '',
+          programVersion: '',
+          suggestedLabels: [],
         },
         compatibility: AgentCompatibility.OUTDATED,
         missingFeatures: ['checkout'],
@@ -240,11 +243,43 @@ describe('grpcApp.toDomain', () => {
           features: [],
           protocol: 2,
           build: '',
+          program: '',
+          programVersion: '',
+          suggestedLabels: [],
         },
       }),
     );
 
     expect(app.host).toMatchObject({ cpuCount: null, totalMemoryMb: 2048, capacity: 2 });
+  });
+
+  it('gives the program, its version and the suggested labels of a runner', () => {
+    const app = toDomain(
+      wireApp({
+        host: {
+          version: '0.7.7',
+          os: 'linux',
+          arch: 'x86_64',
+          hostname: 'ci-1',
+          cpuCount: 2,
+          memoryBytes: 0n,
+          capacity: 1,
+          containerRuntime: '',
+          features: [],
+          protocol: 2,
+          build: '',
+          program: 'acme-runner',
+          programVersion: '1.2.0',
+          suggestedLabels: ['gpu', 'acme'],
+        },
+      }),
+    );
+
+    expect(app.host).toMatchObject({
+      program: 'acme-runner',
+      programVersion: '1.2.0',
+      suggestedLabels: ['gpu', 'acme'],
+    });
   });
 });
 

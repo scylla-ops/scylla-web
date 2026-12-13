@@ -94,7 +94,15 @@ export interface AppHost {
   build: string;
   /** What the runner can do, e.g. `checkout`. */
   features: string[];
+  program: string;
+  programVersion: string;
+  suggestedLabels: string[];
 }
+
+export const OFFICIAL_RUNNER_PROGRAM = 'scylla-runner';
+
+export const isOfficialRunner = (host: Pick<AppHost, 'program'>): boolean =>
+  !host.program || host.program === OFFICIAL_RUNNER_PROGRAM;
 
 /** A public key of an app. A revoked key signs nothing any more. */
 export interface AppKeyEntity {

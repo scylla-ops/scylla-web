@@ -419,6 +419,8 @@ describe('JobDetailsPage', () => {
       await renderPage(job(), '?node=ghost');
 
       expect(shownNode()).toBe('whole job');
+      expect(screen.getByRole('region', { name: 'Whole job' })).toBeInTheDocument();
+      expect(nodeRow(/Whole job/)).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('shows the log of the node picked in the list, and writes it in the URL', async () => {
@@ -429,6 +431,44 @@ describe('JobDetailsPage', () => {
       await waitFor(() => expect(shownNode()).toBe('build'));
       expect(lastUrl()).toBe(`${PATHNAME}?node=build`);
       expect(nodeRow(/build/)).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('shows the lines of the runner as a built-in step only when the log has some, and opens them', async () => {
+      await renderPage(job(), '', [logLine('hook starts', '.runner'), logLine('compile', 'build')]);
+
+      expect(
+        await within(nodeList()).findByRole('button', { name: /runner built in/ }),
+      ).toBeInTheDocument();
+      await userEvent.click(nodeRow(/runner built in/));
+
+      await waitFor(() => expect(shownNode()).toBe('.runner'));
+      expect(lastUrl()).toBe(`${PATHNAME}?node=.runner`);
+      expect(screen.getByRole('region', { name: 'runner' })).toBeInTheDocument();
+    });
+
+    it('shows no runner step for a job whose log has no line of the runner', async () => {
+      await renderPage(job(), '', [logLine('error: no cache', 'build')]);
+
+      expect(await within(nodeRow(/build/)).findByText('1 error')).toBeInTheDocument();
+      expect(within(nodeList()).queryByRole('button', { name: /runner/ })).not.toBeInTheDocument();
+    });
+
+    it('shows the whole job for a link to the runner lines of a job that has none', async () => {
+      await renderPage(job(), '?node=.runner', [logLine('error: no cache', 'build')]);
+
+      expect(await within(nodeRow(/build/)).findByText('1 error')).toBeInTheDocument();
+      expect(shownNode()).toBe('whole job');
+      expect(screen.getByRole('region', { name: 'Whole job' })).toBeInTheDocument();
+      expect(nodeRow(/Whole job/)).toHaveAttribute('aria-pressed', 'true');
+      expect(within(nodeList()).queryByRole('button', { name: /runner/ })).not.toBeInTheDocument();
+    });
+
+    it('opens a link to the runner lines once the log has them', async () => {
+      await renderPage(job(), '?node=.runner', [logLine('hook starts', '.runner')]);
+
+      await waitFor(() => expect(shownNode()).toBe('.runner'));
+      expect(screen.getByRole('region', { name: 'runner' })).toBeInTheDocument();
+      expect(nodeRow(/runner built in/)).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('comes back to the whole job from its row', async () => {

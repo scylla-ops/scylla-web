@@ -8,6 +8,7 @@
   import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
   import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
   import { memoryText } from '@base/features/apps/presentation/presenters/runner-figures.presenter.ts';
+  import { programText } from '@base/features/apps/presentation/presenters/runner-host.presenter.ts';
 
   interface Props {
     runner: AppEntity;
@@ -53,6 +54,7 @@
       <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2.5 text-xs">
         {@render fact(messages.hostname, host.hostname)}
         {@render fact(messages.system, `${host.os} / ${host.arch}`)}
+        {@render fact(messages.program, programText(host))}
         {@render fact(messages.runnerVersion, host.version)}
         {@render fact(messages.cpus, host.cpuCount === null ? '–' : String(host.cpuCount))}
         {@render fact(

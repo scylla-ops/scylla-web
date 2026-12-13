@@ -20,6 +20,6 @@
     canRevoke={page.canRevoke}
   />
   {#if runner.host?.os}
-    <RunnerUninstallCard os={runner.host.os} />
+    <RunnerUninstallCard os={runner.host.os} program={runner.host.program} />
   {/if}
 </div>

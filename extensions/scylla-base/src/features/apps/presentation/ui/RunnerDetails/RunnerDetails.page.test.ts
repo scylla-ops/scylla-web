@@ -29,6 +29,9 @@ const host = {
   protocol: 2,
   build: '0123abcdef',
   features: ['checkout'],
+  program: '',
+  programVersion: '',
+  suggestedLabels: [] as string[],
 };
 
 const runner = (patch: Record<string, unknown> = {}) => ({
@@ -556,6 +559,50 @@ describe('RunnerDetails', () => {
     expect(machineValue('Features')).toHaveTextContent('None');
   });
 
+  it('shows the program of the runner and its version on the machine tab', async () => {
+    setUp(
+      runner({ host: { ...host, program: 'acme-runner', programVersion: '1.2.0' } }),
+      ALL,
+      DEFAULT_KEYS,
+      true,
+      MACHINE,
+    );
+
+    expect(await screen.findByText('Program', { selector: 'dt' })).toBeInTheDocument();
+    expect(machineValue('Program')).toHaveTextContent('acme-runner 1.2.0');
+    expect(machineValue('Runner version')).toHaveTextContent('0.7.0');
+  });
+
+  it('shows scylla-runner as the program of a runner that gives none, also on the overview', async () => {
+    setUp();
+
+    expect(await screen.findByText('Program', { selector: 'dt' })).toBeInTheDocument();
+    expect(machineValue('Program')).toHaveTextContent('scylla-runner 0.7.0');
+  });
+
+  it('gives no official update command to a runner with another program, and names the program', async () => {
+    setUp(
+      runner({
+        host: { ...host, version: '0.6.0', program: 'acme-runner', programVersion: '1.2.0' },
+      }),
+      ALL,
+      DEFAULT_KEYS,
+      true,
+      MACHINE,
+    );
+
+    expect(
+      await screen.findByText(
+        'To update it, install a new version of this program on its machine. The official update command does not apply to it.',
+      ),
+    ).toBeInTheDocument();
+    const name = screen.getAllByText('acme-runner', { selector: 'code' });
+    expect(name.length).toBeGreaterThan(0);
+    expect(name[0].parentElement).toHaveTextContent('This runner runs another program: acme-runner');
+    expect(screen.queryByText(/sh -s -- --update/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/scylla-runner:0\.7\.0$/)).not.toBeInTheDocument();
+  });
+
   it('gives no update command to a runner with the version of the server', async () => {
     setUp(runner(), ALL, DEFAULT_KEYS, true, MACHINE);
 
@@ -569,6 +616,27 @@ describe('RunnerDetails', () => {
 
     expect(await screen.findByText(/install\.ps1\)\)\) -Uninstall/)).toBeInTheDocument();
     expect(screen.queryByText(/docker volume rm/)).not.toBeInTheDocument();
+  });
+
+  it('gives no official uninstall command to a runner with another program, and names the program', async () => {
+    setUp(
+      runner({ host: { ...host, program: 'acme-runner', programVersion: '1.2.0' } }),
+      ALL,
+      DEFAULT_KEYS,
+      true,
+      MACHINE,
+    );
+
+    expect(
+      await screen.findByText(
+        'To remove it from its machine, use the uninstall steps of this program. The official uninstall command does not apply to it.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText('acme-runner', { selector: 'code' })).toBeInTheDocument();
+    expect(screen.queryByText(/--uninstall|docker volume rm/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('To remove the runner from its machine, run this on the machine:'),
+    ).not.toBeInTheDocument();
   });
 
   it('gives the Docker uninstall command also on Linux, because a container reports Linux', async () => {
@@ -665,6 +733,70 @@ describe('RunnerDetails', () => {
     await waitFor(() =>
       expect(apps.setLabels).toHaveBeenCalledWith('01JBX7AAAAAAAAAAAAAAAAK2M', ['gpu']),
     );
+  });
+
+  it('shows the labels that the runner suggests apart, with no label that it already has, and adds one', async () => {
+    setUp(
+      runner({
+        labels: ['deploy'],
+        automaticLabels: ['linux', 'x64'],
+        host: { ...host, suggestedLabels: ['gpu', 'deploy', 'linux', 'cuda'] },
+      }),
+      [...ALL, Permission.SET_APP_LABELS],
+      DEFAULT_KEYS,
+      true,
+      SETTINGS,
+    );
+    const user = userEvent.setup();
+
+    const suggested = await screen.findByRole('list', { name: 'Suggested by the runner' });
+    expect(
+      within(suggested).getAllByRole('listitem').map(item => item.textContent?.trim()),
+    ).toEqual(['gpu', 'cuda']);
+    expect(
+      screen.getByText(
+        'The runner suggests these labels. A suggested label places no job until an admin adds it.',
+      ),
+    ).toBeInTheDocument();
+    await user.click(within(suggested).getByRole('button', { name: 'Add the label gpu' }));
+
+    await waitFor(() =>
+      expect(apps.setLabels).toHaveBeenCalledWith('01JBX7AAAAAAAAAAAAAAAAK2M', ['deploy', 'gpu']),
+    );
+  });
+
+  it('disables the suggested labels of a runner at the limit of labels, and tells why', async () => {
+    const labels = Array.from({ length: 16 }, (_, index) => `l${index}`);
+    setUp(
+      runner({ labels, host: { ...host, suggestedLabels: ['gpu'] } }),
+      [...ALL, Permission.SET_APP_LABELS],
+      DEFAULT_KEYS,
+      true,
+      SETTINGS,
+    );
+    const user = userEvent.setup();
+
+    const add = await screen.findByRole('button', { name: 'Add the label gpu' });
+    expect(add).toBeDisabled();
+    expect(
+      screen.getByText('A runner has at most 16 labels. Remove one to add a suggestion.'),
+    ).toBeInTheDocument();
+    await user.click(add);
+    expect(apps.setLabels).not.toHaveBeenCalled();
+  });
+
+  it('shows the suggested labels with no action to a user who may not change the labels', async () => {
+    setUp(
+      runner({ host: { ...host, suggestedLabels: ['gpu'] } }),
+      ALL,
+      DEFAULT_KEYS,
+      true,
+      SETTINGS,
+    );
+
+    const suggested = await screen.findByRole('list', { name: 'Suggested by the runner' });
+    expect(within(suggested).getByText('gpu')).toBeInTheDocument();
+    expect(within(suggested).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('gives the change of the labels only to an admin of the workspace', async () => {
@@ -805,6 +937,29 @@ describe('RunnerDetails', () => {
       ),
     );
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/acme/runners', undefined));
+  });
+
+  it('gives no official uninstall command on the delete of a runner with another program', async () => {
+    setUp(runner({ host: { ...host, program: 'acme-runner', programVersion: '1.2.0' } }));
+    const user = userEvent.setup();
+
+    await openMenu(user);
+    await user.click(await findFloating('menuitem', 'Delete the runner…'));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    expect(
+      within(dialog).queryByText(/Then remove the runner from its machine/),
+    ).not.toBeInTheDocument();
+    expect(within(dialog).queryByText(/--uninstall|docker volume rm/)).not.toBeInTheDocument();
+    expect(within(dialog).getByText('acme-runner', { selector: 'code' })).toBeInTheDocument();
+    await user.type(
+      within(dialog).getByLabelText('Type build-linux-01 to confirm'),
+      'build-linux-01',
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Runner deleted'));
+    expect(toast.success).not.toHaveBeenCalledWith('Runner deleted', expect.anything());
   });
 
   it('asks nothing more about the runner after its delete from the settings: the server would refuse', async () => {

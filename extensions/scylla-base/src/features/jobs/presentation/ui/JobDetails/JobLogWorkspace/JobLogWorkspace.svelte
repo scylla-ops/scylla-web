@@ -45,7 +45,7 @@
 {#snippet viewer()}
   <JobLogViewer
     tail={workspace.tail}
-    nodeId={place.nodeId}
+    nodeId={workspace.nodeId}
     title={workspace.title}
     {display}
     isLive={isActiveStatus(job.status)}
@@ -61,7 +61,7 @@
   <JobNodeList
     {job}
     items={workspace.items}
-    selectedId={place.nodeId}
+    selectedId={workspace.nodeId}
     errorCount={workspace.tail.errorCount}
     onSelect={place.select}
     {display}
@@ -84,7 +84,7 @@
   {#if layout.isCompact}
     <JobNodeSelect
       items={workspace.items}
-      selectedId={place.nodeId}
+      selectedId={workspace.nodeId}
       errorCount={workspace.tail.errorCount}
       onSelect={place.select}
     />

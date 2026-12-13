@@ -14,6 +14,7 @@
     TooltipTrigger,
   } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { cn } from '@scylla/ui/utils';
   import { formatTime } from '@shared/utils/date-utils.ts';
   import { type AppEntity, needsUpdate } from '@base/features/apps/domain/entities/app.entity.ts';
   import { releaseOf } from '@base/features/apps/domain/structs/runner-install.struct.ts';
@@ -21,6 +22,7 @@
   import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
   import { runnersListMessages } from '@base/features/apps/presentation/messages/runners-list.messages.ts';
   import { memoryText } from '@base/features/apps/presentation/presenters/runner-figures.presenter.ts';
+  import { programText } from '@base/features/apps/presentation/presenters/runner-host.presenter.ts';
   import FeatureBadges from './FeatureBadges.svelte';
   import UpdateCommands from './UpdateCommands.svelte';
 
@@ -41,9 +43,11 @@
   <span class="[text-box:trim-both_cap_alphabetic]">{value}</span>
 {/snippet}
 
-{#snippet fact(label: MessageDescriptor, value: string, mono = false)}
+{#snippet fact(label: MessageDescriptor, value: string, mono = false, wide = false)}
   <dt class="text-muted-foreground">{t(label)}</dt>
-  <dd class="min-w-0 text-right break-words {mono ? 'font-mono' : ''}">{value}</dd>
+  <dd class={cn('min-w-0 text-right break-words', mono && 'font-mono', wide && 'sm:col-span-3')}>
+    {value}
+  </dd>
 {/snippet}
 
 <Card class="h-full">
@@ -64,6 +68,7 @@
       >
         {@render fact(messages.hostname, host.hostname)}
         {@render fact(messages.system, `${host.os} / ${host.arch}`)}
+        {@render fact(messages.program, programText(host), true, true)}
         {#if outdated}
           <dt class="text-muted-foreground">{t(messages.runnerVersion)}</dt>
           <dd class="flex items-center justify-end">

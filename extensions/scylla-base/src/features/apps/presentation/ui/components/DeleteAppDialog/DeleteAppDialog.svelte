@@ -12,12 +12,14 @@
     appName: string;
     /** The system of the machine of the runner. */
     os?: string;
+    program?: string;
     onDeleted: () => void;
     /** The texts of another app. */
     app?: boolean;
   }
 
-  let { open, onOpenChange, appId, appName, os, onDeleted, app = false }: Props = $props();
+  let { open, onOpenChange, appId, appName, os, program, onDeleted, app = false }: Props =
+    $props();
 </script>
 
 <!-- The danger zone and the menu of the header open it. The form starts empty at each opening. -->
@@ -33,6 +35,7 @@
     {appName}
     {app}
     {os}
+    {program}
     close={() => onOpenChange(false)}
     onDeleted={() => {
       onOpenChange(false);

@@ -35,6 +35,9 @@ const app = (connected: boolean, patch: Partial<AppEntity> = {}): AppEntity => (
         protocol: 2,
         build: '',
         features: ['checkout'],
+        program: '',
+        programVersion: '',
+        suggestedLabels: [],
       }
     : null,
   createdBy: 'u-1',

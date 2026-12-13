@@ -133,7 +133,8 @@ presentation/
                                          the creation
   presenters/job-status.presenter.ts     the label and the hint of a status (invalid file,
                                          waiting reason, approval, cancel reason)
-  presenters/job-steps.presenter.ts      the steps of the page: the checkout, then the nodes
+  presenters/job-steps.presenter.ts      the steps of the page: the checkout, the runner lines,
+                                         then the nodes
   presenters/job-file.presenter.ts       `path:line:column` of a file error
   presenters/jobs-summary.presenter.ts   JobsSummary, summarizeJobs
   presenters/job-timeline.presenter.ts   segment geometry, pure and tested in node
@@ -311,6 +312,9 @@ paths.
 - **The checkout is a step, not a node.** `stepsOf` puts it first in the timeline and the log
   list, with "built in". Its log lines have the node id `.checkout`, so `?node=.checkout` opens
   it. `job.nodeExecutions` stays the nodes of the pipeline: the lists and the dashboard read it.
+- **The runner lines are a step too.** The hooks and the session of an SDK runner write on the node
+  id `.runner`. The step "runner" comes after the checkout, with "built in", only when the log has
+  a line on `.runner`. It has the span and the status of the job. `?node=.runner` always opens it.
 - **`awaiting_approval` is a status of `@shared`**: neither active nor finished. "Approve and
   run" and "Reject" need `APPROVE_JOB`; a reader sees who can decide. The answer of the server
   replaces the job in the cache.

@@ -28,7 +28,10 @@
   import { t } from '@scylla/ui/i18n';
   import { RunnerLabels, IdentityAvatar } from '@shared/presentation/ui';
   import { runnerProfile } from '@base/features/apps/presentation/presenters/runner-icon.presenter.ts';
-  import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
+  import {
+    type AppEntity,
+    isOfficialRunner,
+  } from '@base/features/apps/domain/entities/app.entity.ts';
   import {
     RUNNER_FILTERS,
     countByFilter,
@@ -74,7 +77,11 @@
   let disabling = $state<AppEntity | null>(null);
   let deleting = $state<AppEntity | null>(null);
   const remove = createMutation(() =>
-    appMutations.remove('runner', undefined, deleting?.host?.os),
+    appMutations.remove(
+      'runner',
+      undefined,
+      isOfficialRunner({ program: deleting?.host?.program ?? '' }) ? deleting?.host?.os : undefined,
+    ),
   );
 
   const all = $derived(runners.data ?? []);
@@ -137,8 +144,10 @@
 {#snippet uninstallBoxes()}
   {#if uninstallCommands(deleting?.host?.os).script}
     <div class="flex flex-col gap-2">
-      <p class="text-sm text-muted-foreground">{t(runnerPageMessages.deleteUninstallHint)}</p>
-      <RunnerUninstallBoxes os={deleting?.host?.os} />
+      {#if isOfficialRunner({ program: deleting?.host?.program ?? '' })}
+        <p class="text-sm text-muted-foreground">{t(runnerPageMessages.deleteUninstallHint)}</p>
+      {/if}
+      <RunnerUninstallBoxes os={deleting?.host?.os} program={deleting?.host?.program} />
     </div>
   {/if}
 {/snippet}

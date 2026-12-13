@@ -85,5 +85,6 @@ export const jobsMessages = {
   jobGraph: msg`Graph of the job`,
   openLogsOf: (id: string) => msg`Open the logs of ${id}`,
   runner: msg`Runner`,
+  runnerStep: msg`runner`,
   liveTailStopped: msg`The live tail stopped. The lines above were read before it broke.`,
 };

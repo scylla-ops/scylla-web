@@ -1,6 +1,8 @@
 <script lang="ts">
+  import PlusIcon from '@lucide/svelte/icons/plus';
   import { createMutation } from '@scylla/core-sdk';
   import {
+    Badge,
     Button,
     Card,
     CardContent,
@@ -14,15 +16,19 @@
     DialogTitle,
   } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
-  import { sameRunnerLabels } from '@shared/domain/structs/runner-label.struct.ts';
+  import {
+    MAX_RUNNER_LABELS,
+    sameRunnerLabels,
+  } from '@shared/domain/structs/runner-label.struct.ts';
   import { runnerLabelsMessages } from '@shared/presentation/messages/runner-labels.messages.ts';
   import { RunnerLabels, RunnerLabelsField } from '@shared/presentation/ui';
   import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
   import { appMutations } from '@base/features/apps/presentation/apps.queries.ts';
   import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
+  import { suggestedLabelsOf } from '@base/features/apps/presentation/presenters/runner-host.presenter.ts';
 
   interface Props {
-    runner: Pick<AppEntity, 'id' | 'labels' | 'automaticLabels'>;
+    runner: Pick<AppEntity, 'id' | 'labels' | 'automaticLabels' | 'host'>;
     /** `set_app_labels`: the admins of the workspace. */
     canChange: boolean;
   }
@@ -30,6 +36,12 @@
   let { runner, canChange }: Props = $props();
 
   const change = createMutation(() => appMutations.setLabels());
+
+  const suggested = $derived(suggestedLabelsOf(runner));
+  const full = $derived(runner.labels.length >= MAX_RUNNER_LABELS);
+
+  const accept = (label: string) =>
+    change.mutate({ appId: runner.id, labels: [...runner.labels, label] });
 
   let open = $state(false);
   let draft = $state<string[]>([]);
@@ -82,6 +94,38 @@
       runner.automaticLabels,
       t(messages.noMachineLabel),
     )}
+    {#if suggested.length}
+      <div class="flex flex-col gap-1.5">
+        <h3 class="text-xs text-muted-foreground">{t(messages.suggestedLabels)}</h3>
+        <ul class="flex flex-wrap items-center gap-1" aria-label={t(messages.suggestedLabels)}>
+          {#each suggested as label (label)}
+            <li class="flex">
+              {#if canChange}
+                <Button
+                  variant="outline"
+                  size="xs"
+                  class="h-4.5 rounded-full border-dashed font-mono"
+                  aria-label={t(messages.addSuggestedLabel(label))}
+                  disabled={full || change.isPending}
+                  onclick={() => accept(label)}
+                >
+                  <PlusIcon aria-hidden="true" />
+                  {label}
+                </Button>
+              {:else}
+                <Badge variant="outline" class="h-4.5 border-dashed font-mono text-muted-foreground">
+                  <span class="[text-box:trim-both_cap_alphabetic]">{label}</span>
+                </Badge>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+        <p class="text-xs text-muted-foreground">{t(messages.suggestedLabelsHint)}</p>
+        {#if canChange && full}
+          <p class="text-xs text-muted-foreground">{t(messages.labelLimit(MAX_RUNNER_LABELS))}</p>
+        {/if}
+      </div>
+    {/if}
     <p class="text-xs text-muted-foreground">{t(messages.labelsHint)}</p>
   </CardContent>
 </Card>

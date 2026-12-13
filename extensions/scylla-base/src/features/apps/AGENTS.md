@@ -122,12 +122,19 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   protocol 2 needs Git, else a new runner). It shows the update commands (`UpdateCommands`) when the
   runner needs an update, or when the releases of the two versions differ (`releaseOf`: a build
   that is not a release adds its commit as build metadata, `0.7.0-rc.1+240da00` or
-  `0.7.0-rc.1+dev`, and downloads the same release).
+  `0.7.0-rc.1+dev`, and downloads the same release). The card and the overview summary show the
+  program of the runner and its version (`programText` in `presenters/runner-host.presenter.ts`):
+  `scylla-runner` (`OFFICIAL_RUNNER_PROGRAM`) with the runner version when the hello gives no
+  program. The official update commands show only for `scylla-runner` (`isOfficialRunner`).
+  Another program gets a text that tells to update that program.
   The labels card (`RunnerLabelsCard`, under the access card) shows the labels of an admin
   (`labels`) apart from the labels of the machine (`automaticLabels`: the system, the
   architecture and `container`, from the last hello). Only `SET_APP_LABELS` (`set_app_labels`,
   the admins of the workspace, not the creator of the runner) changes the labels of an admin, in
-  a dialog (`RunnerLabelsField` of `@shared/presentation/ui`). The runner never chooses its labels.
+  a dialog (`RunnerLabelsField` of `@shared/presentation/ui`). The runner never chooses its labels:
+  it only suggests some (`host.suggestedLabels`). The card shows the suggestions apart, without a
+  label that the runner already has (`suggestedLabelsOf`). With `SET_APP_LABELS`, one button adds a
+  suggestion through `setLabels` (the current labels plus the new one). A suggestion places no job.
   The list shows both kinds in a Labels column, the labels of an admin first.
   The icon card (`components/AppIconCard/`, under the labels card) shows only with
   `SET_APP_ICON` (`set_app_icon`, the admins of the workspace). It opens the `IconPicker` of the
