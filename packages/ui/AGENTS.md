@@ -25,7 +25,7 @@ the stores, i18n rendering and the theme tokens. **No business meaning.**
 | `@scylla/ui/i18n` | `t`, `activeLocale`, `intlLocale` (the locale for `Intl`, `en` before the first activation), `formatNumber` (a decimal, a percent or a large number in the language of the UI), `setAppLocale` (writes nothing in the browser), `chooseAppLocale` (the choice of the person: it writes `scylla-locale`), `registerCatalogs`, `readCatalogs` (the messages of a locale, not activated), `plainMessage` |
 | `@scylla/ui/utils` | `cn`, `toast`, `copyToClipboard` (writes, then toasts the result, with an optional second line), `matchesSearch` (case and accents do not count), `fuzzyMatch`, `prepareFuzzyText`, `prepareFuzzyQuery`, `normalizeText` (a search with typing errors) |
 | `@scylla/ui/dnd` | the drag and drop of the app: `dragWithPointer`, `dragWithKeys`, `createDragGhost`, `pulseDrop`, the geometry (`zoneAt`, `insertIndex`, `edgeScroll`, `layoutBox`) and the motion of a drag. See "Drag and drop" |
-| `@scylla/ui/structs` | `PaginationParams`, `PaginationInfo`, `PaginatedList`, `GlyphAvatar` and its constants (`GLYPH_SHAPES`, `SCYLLA_GLYPH_AVATAR`, `glyphAvatarKey`) — plain shapes, the only part a `domain/` may import |
+| `@scylla/ui/structs` | `PaginationParams`, `PaginationInfo`, `PaginatedList`, `pageOf` (one page of a list held whole), `GlyphAvatar` and its constants (`GLYPH_SHAPES`, `SCYLLA_GLYPH_AVATAR`, `glyphAvatarKey`) — plain shapes, the only part a `domain/` may import |
 | `@scylla/ui/styles.css` | Tailwind, the theme tokens, the `@source` of every package — imported once, by `apps/web` |
 | `@scylla/ui/assets/*` | the logos |
 
@@ -108,7 +108,7 @@ they use the language of the browser or no language.
 | Selection for a list header | `createFeatureSelection(key, () => ids, { deleteItem })` → `headerProps` for `FeatureHeader` |
 | List header (count, clear, delete, new) | `FeatureHeader` |
 | A form | `FormItem[]` → `ScyllaForm`; `FormDialog` wraps it; `createFormState(() => items)` owns values/validation. Declare the ids in the item type (`readonly FormItem<'name' \| 'description'>[]`) and `onSubmit` receives a typed `FormValues` record — never re-index the values by hand. A field that is not text or a choice (an `IconField`) goes in the `leading` snippet of `ScyllaForm`, before the items, or in `trailing`, after them (a group picker); the owner keeps its value and sends it with the values |
-| Pagination | `createPagination(options)` — local page merged with server `totalCount`/`totalPages`; `responsive: true` sizes the page to the container |
+| Pagination | `createPagination(options)` — local page merged with server `totalCount`/`totalPages`; `responsive: true` sizes the page to the container and its rows. The state is the first row shown: a new size keeps it on screen. A list that the client reads whole is cut with `pageOf`, so a resize sends no call |
 | How much room the layout left a component | `createMeasuredHeight()` → `{ height, measure }`, and `{@attach measure}` on a container sized by the layout, never by its content |
 | A table | `DataTable` (+ `createPagination`) — row keys are business ids, never indices. Give each column `meta.card` (see "`DataTable` on a phone") |
 | A table that `DataTable` cannot express (rows of groups, a matrix) | `TableFrame` + `Table` + `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`. Never a `<table>` by hand. Inside a card that has its own border: no `TableFrame`, a `relative overflow-x-auto p-1.5` box |
@@ -473,8 +473,11 @@ them. A row with `onclick` is `bg-muted/40` on hover; a selected row (`data-stat
 - A cell does not wrap (`whitespace-nowrap`). A cell with long text writes `whitespace-normal`.
 - A column that hides at a breakpoint leaves the row without its `last:` corner: the cell before
   it writes `max-md:rounded-r-[10px]`.
-- The header of `DataTable` sticks. `computePageSize` counts a row as 58 px and the frame as 48 px
-  (`state/responsive-page-size.ts`): keep them in step with these classes.
+- The header of `DataTable` sticks. `computePageSize` counts the frame as 48 px
+  (`state/responsive-page-size.ts`): keep it in step with these classes. The height of a row
+  comes from its content, thus `createPagination` reads it from the rows on screen
+  (`measured-row-height.state.svelte.ts`: the tallest row and the gap, a value that only grows).
+  `rowHeight` is the estimate until a row is on screen.
 
 ## `StatusShape`
 

@@ -37,7 +37,7 @@ import {
   UnfitReason,
 } from '@base/generated/scylla/pipelines/v1/job.ts';
 import type { Node } from '@base/generated/scylla/pipelines/v1/pipeline.ts';
-import type { PaginatedList, PaginationParams } from '@scylla/ui/structs';
+import { pageOf, type PaginatedList, type PaginationParams } from '@scylla/ui/structs';
 import {
   idValue,
   timestampToIso,
@@ -287,24 +287,9 @@ export function toDomain(job: Job): JobEntity {
  * One page of the whole list, most recent first. The server pages with tokens and has no
  * count: the list is read whole, then cut here, so that the page numbers of the UI stay.
  */
-export function toDomainPage(
-  jobs: Job[],
-  { page, pageSize }: PaginationParams,
-): PaginatedList<JobEntity> {
+export function toDomainPage(jobs: Job[], pagination: PaginationParams): PaginatedList<JobEntity> {
   const sorted = jobs.map(toDomain).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
-  const start = (page - 1) * pageSize;
-  return {
-    items: sorted.slice(start, start + pageSize),
-    pagination: {
-      totalCount: sorted.length,
-      page,
-      pageSize,
-      totalPages,
-      hasNext: page < totalPages,
-      hasPrevious: page > 1,
-    },
-  };
+  return pageOf(sorted, pagination);
 }
 
 /** The lines of one answer of the stream. A line has no id: its cursor and its place give one. */

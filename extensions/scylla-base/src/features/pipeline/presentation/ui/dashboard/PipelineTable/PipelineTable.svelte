@@ -44,6 +44,10 @@
 
   const jobsOf = (pipelineId: string) => historyByPipelineId.get(pipelineId)?.jobs ?? [];
 
+  // Per row: a row that comes in (a new page, a taller window) loads alone, the others keep their bars.
+  const isHistoryLoading = (pipelineId: string) =>
+    isJobsLoading && !historyByPipelineId.has(pipelineId);
+
   // A project of files also has editor pipelines: each row names its source.
   const mixed = $derived(runRequest.link?.pipelineSource === 'file');
 
@@ -75,7 +79,7 @@
       jobs={jobsOf(pipeline.id)}
       count={capacity.count}
       measure={capacity.measure}
-      isLoading={isJobsLoading}
+      isLoading={isHistoryLoading(pipeline.id)}
       isError={isJobsError}
       isForbidden={canListJobs === false}
       onSelectJob={jobId =>

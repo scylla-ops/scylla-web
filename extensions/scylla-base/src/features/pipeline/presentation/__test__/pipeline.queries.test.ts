@@ -125,30 +125,29 @@ afterEach(() => {
 });
 
 describe('pipelineQueries.byProject', () => {
-  it('asks for the page it was given', async () => {
-    const options = pipelineQueries.byProject('project-1', { page: 2, pageSize: 5 });
+  it('reads the whole list of the project, the page cuts it', async () => {
+    const options = pipelineQueries.byProject('project-1');
 
-    await expect(runQueryFn(options)).resolves.toEqual(paginated([metadata()]));
+    await expect(runQueryFn(options)).resolves.toEqual([metadata()]);
     expect(repository.getMetadataByProjectId).toHaveBeenCalledWith('project-1', {
-      page: 2,
-      pageSize: 5,
+      page: 1,
+      pageSize: Number.MAX_SAFE_INTEGER,
     });
   });
 
-  it('stays disabled until the caller says its container has been measured', () => {
-    const pending = pipelineQueries.byProject(
-      'project-1',
-      { page: 1, pageSize: 5 },
-      { enabled: false },
+  it('has no page size in its key: a resize does not read the list again', () => {
+    expect(pipelineQueries.byProject('project-1').queryKey).toEqual(
+      pipelineQueries.byProject('project-1').queryKey,
     );
-    expect(pending.enabled).toBe(false);
-
-    const ready = pipelineQueries.byProject('project-1', { page: 1, pageSize: 5 });
-    expect(ready.enabled).toBe(true);
+    expect(pipelineQueries.byProject('project-1').queryKey).toEqual([
+      'pipelines',
+      'project-1',
+      undefined,
+    ]);
   });
 
   it('does not query without a project', () => {
-    expect(pipelineQueries.byProject('', { page: 1, pageSize: 5 }).enabled).toBe(false);
+    expect(pipelineQueries.byProject('').enabled).toBe(false);
   });
 });
 
