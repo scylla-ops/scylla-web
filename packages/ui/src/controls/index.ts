@@ -41,3 +41,11 @@ export {
 export { default as GhostItem } from './GhostItem/GhostItem.svelte';
 export { GHOST_ITEM_SHAPES, type GhostItemShape } from './GhostItem/ghost-item.ts';
 export { default as Chip } from './Chip/Chip.svelte';
+export { default as ContextMenu } from './ContextMenu/ContextMenu.svelte';
+export {
+  CONTEXT_MENU_TARGET,
+  type ContextMenuAction,
+  type ContextMenuGroup,
+  type ContextMenuItem,
+  type ContextMenuSubmenu,
+} from './ContextMenu/context-menu.ts';

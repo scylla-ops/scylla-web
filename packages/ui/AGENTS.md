@@ -38,7 +38,7 @@ src/
                            ChartSlot, ChartRing: the marks of the charts of a widget
   controls/                IconButton, GatedButton, PasswordInput, SearchSelect, SegmentedControl,
                            ShareLinkButton, StableLabel, ColorPicker, ColorSwatches, IconPicker,
-                           IconField,
+                           IconField, ContextMenu,
                            GhostItem, Chip, GlyphAvatarEditor, GlyphAvatarDialog,
                            GlyphAvatarCredit
   data-display/            DataTable, Pagination, PaginationSlot, StatusShape, StatusTrail,
@@ -139,6 +139,7 @@ they use the language of the browser or no language.
 | One choice out of a few: a filter, a mode, a period | `SegmentedControl`, with `options` as data (a count, a dot, an icon). `fill` for equal columns over the full width, `size="sm"` in a toolbar. See "`SegmentedControl`". Not for real tabs (`Tabs`) or for a choice of several (`ToggleGroup type="multiple"`) |
 | A text that changes with a state in a button or a row ("Save" → "Saving...", "Close" → "Reopen"), or a spinner in place of a label | `StableLabel` (`text`, `reserve`: the other texts of the place, `busy`): all the texts in one grid cell, the others invisible, thus the place has the width of the longest and nothing beside it moves. `busy` shows a spinner in place of the text, which stays the name of the button. See "Layout shifts" |
 | A modal | `ScyllaDialog` (`open`, `onOpenChange`, `title`, `dismissible`, `screens`, and `data-*` attributes, which go on its content). `screens` puts the content in a `ScreenStack`: an `IconField` in it opens its editor over the whole dialog, and Escape goes back first (not with `stable`). Every `ScyllaDialog` keeps its top edge at one place (10% of the screen) and the body scrolls under a sticky footer: only the bottom moves when the content changes. `stable` (the height of the largest state, in rem) is for a dialog with tabs between known sizes: it keeps that height and is centered for it. `IconPicker` `bodyClass` gives each tab a fixed height with a scroll. Never `Dialog` + `DialogContent` directly: `ScyllaDialog` rebuilds its content at each opening without recreating `DialogContent`, which is what keeps it closable |
+| The menu of a right click on a row, a card or an item | `ContextMenu` (`groups`, `target`, `label`). See "`ContextMenu`" |
 | Confirm a destructive action | `ConfirmOperationAlertDialog`; give it a `continueLabel` that says what the action does ("Deactivate"), else it says "Continue". Its button is destructive; `variant="default"` for an action that takes nothing away ("Reactivate") |
 | An action that deletes, removes, revokes, disables or deactivates | The destructive variant, never a red class. See "Destructive actions" |
 | The section of a settings page with the actions that cannot be undone | `DangerZone` (`title`, `description`, `action`: the destructive button, centered on the text or under it in a narrow card, `children`) |
@@ -679,6 +680,36 @@ selected, "Select all", "Clear" and Delete go into a bar fixed at the bottom of 
 A mode that takes no selection turns "Select all" off in its place (`selectDisabled`), and "New"
 off with `canNew` and its reason: the buttons do not move.
 
+## `ContextMenu`
+
+The menu of a right click. Put `<ContextMenu {groups} />` inside the element that opens it: a row
+of a table, a card. It finds the nearest ancestor that matches `target`, by default
+`CONTEXT_MENU_TARGET`: a `TableRow`, a row or a card of `DataTable`, or an element with
+`data-context-menu-target`. Give the actions of the buttons and of the kebab menu of the row,
+with the same handlers: the menu adds no action of its own.
+
+- **`groups` is data.** A group is a list of items, and a separator goes between two groups. A
+  falsy item is left out: write `canRun && { … }`. An item is an action (`label`, `icon`,
+  `onSelect`, `variant`, `disabled`, `shortcut`, `dialog`, `checked`) or a submenu (`label`,
+  `icon`, `value`, `groups`), one level deep. `dialog: true` adds the ellipsis of an action that
+  asks for a confirmation first.
+- **The menu sorts the destructive actions.** They go last, after a separator, wherever the
+  caller puts them.
+- **The browser keeps its menu** on a field, on a text that the user selected in the element, and
+  when no item is left (no permission).
+- **The keyboard:** Shift+F10 and the Menu key open the menu of the row that has the focus,
+  under the start of the row. The arrows, Home, End, Enter and Space move and select (bits-ui).
+  ArrowRight opens a submenu and ArrowLeft closes it. Escape and Tab close the menu, and the
+  focus goes back to the element that had it, unless an action gave it to a dialog.
+- **The position:** the menu opens at the pointer (`pointerAnchor`) or under the row
+  (`elementAnchor`), a point inside the viewport. floating-ui then flips and shifts the menu to
+  keep it on the screen.
+- **It closes** on a click outside, on a right click out of its element, on a scroll, on a
+  resize and on a move of the history. A route change unmounts it. While it is open, the element
+  has `data-context-menu="open"`: `TableRow` and the cards of `DataTable` keep the look of a
+  hovered row.
+- `shortcut` is a hint only. The menu does not bind the key.
+
 ## Destructive actions
 
 An action that deletes, removes, revokes, disables or deactivates something has one look in all
@@ -687,6 +718,7 @@ the app: red, and the red comes from a variant.
 | Where | Use |
 |---|---|
 | A menu | `DropdownMenuItem variant="destructive"`. The destructive items are the last items, after a `DropdownMenuSeparator` |
+| A context menu | `variant: 'destructive'` on the action. `ContextMenu` puts the destructive actions last, after a separator |
 | A button that stands alone: in a header, a settings section, a `DangerZone`, the footer of a dialog | `Button variant="destructive"` |
 | An action on each row of a table or a list, or in a side panel | `IconButton variant="destructive"`, or `Button variant="ghost-destructive"` |
 | The confirmation | `ConfirmOperationAlertDialog`: its button is destructive |
