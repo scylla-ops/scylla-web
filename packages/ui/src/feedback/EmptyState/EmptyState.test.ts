@@ -58,7 +58,10 @@ describe('EmptyState', () => {
     expect(box).not.toHaveClass('border');
     expect(box).not.toHaveClass('min-h-72');
     expect(screen.getByRole('heading', { level: 3, name: 'Title' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Clear' })).toHaveAttribute('data-variant', 'outline');
+    expect(screen.getByRole('button', { name: 'Clear' })).toHaveAttribute(
+      'data-variant',
+      'outline',
+    );
   });
 
   it('uses the title tag of the caller over the default of the form', () => {

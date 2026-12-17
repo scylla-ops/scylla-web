@@ -1,19 +1,82 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
+  import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
+  import RotateCwIcon from '@lucide/svelte/icons/rotate-cw';
+  import StableLabel from '../../controls/StableLabel/StableLabel.svelte';
   import { t } from '../../i18n/lingui.adapter.svelte.ts';
   import { enter } from '../../motion/enter.ts';
+  import { Button } from '../../primitives/index.ts';
+  import { cn } from '../../utils/index.ts';
   import { errorStateMessages } from './error-state.messages.ts';
 
   interface Props {
     title?: string;
     message?: string;
+    /** `compact` in a container that has its own frame: a card, a table body, a panel. */
+    size?: 'default' | 'compact';
+    /** Shows "Try again". Set it only when a new try can give another answer (a query in error). */
+    onRetry?: () => void;
+    /** The new try runs: the button shows a spinner, keeps its size and is disabled. */
+    retrying?: boolean;
+    /** Under the action: a detail of the error, or another way out. */
+    children?: Snippet;
+    class?: string;
   }
 
-  let { title, message }: Props = $props();
+  let {
+    title,
+    message,
+    size = 'default',
+    onRetry,
+    retrying = false,
+    children,
+    class: className,
+  }: Props = $props();
+
+  const compact = $derived(size === 'compact');
 </script>
 
-<div class="flex h-full items-center justify-center" in:enter>
-  <div class="space-y-2 text-center">
-    <h2 class="text-lg text-destructive">{title ?? t(errorStateMessages.title)}</h2>
-    <p class="text-sm text-muted-foreground">{message ?? t(errorStateMessages.message)}</p>
-  </div>
+<!-- The anatomy of `EmptyState`, with the tone of an error on the tile only. -->
+<div
+  in:enter
+  role="alert"
+  data-slot="error-state"
+  data-size={size}
+  class={cn(
+    'flex flex-col items-center text-center',
+    compact ? 'gap-1 px-4 py-6' : 'h-full min-h-72 justify-center gap-3 p-8',
+    className,
+  )}
+>
+  <span
+    class={cn(
+      'flex items-center justify-center rounded-full bg-destructive-subtle text-destructive',
+      compact ? 'mb-1 size-8' : 'size-12',
+    )}
+    aria-hidden="true"
+  >
+    <CircleAlertIcon class={compact ? 'size-4' : 'size-5'} />
+  </span>
+  {#if compact}
+    <h3 class="text-[15px]">{title ?? t(errorStateMessages.title)}</h3>
+  {:else}
+    <h2 class="text-xl">{title ?? t(errorStateMessages.title)}</h2>
+  {/if}
+  <p class={cn('text-sm text-muted-foreground', compact ? 'max-w-sm' : 'max-w-md')}>
+    {message ?? t(errorStateMessages.message)}
+  </p>
+  {#if onRetry}
+    <Button
+      variant="outline"
+      size={compact ? 'sm' : 'default'}
+      class={compact ? 'mt-2' : undefined}
+      disabled={retrying}
+      onclick={onRetry}
+      data-part="error-state-action"
+    >
+      <RotateCwIcon class="size-4" aria-hidden="true" />
+      <StableLabel text={t(errorStateMessages.tryAgain)} busy={retrying} />
+    </Button>
+  {/if}
+  {@render children?.()}
 </div>

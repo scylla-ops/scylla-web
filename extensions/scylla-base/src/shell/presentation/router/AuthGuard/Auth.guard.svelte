@@ -5,7 +5,6 @@
   import { createQuery, routePathname } from '@scylla/core-sdk';
   import { ErrorState } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Button } from '@scylla/ui/primitives';
   import {
     hasSession,
     loadTermsStep,
@@ -75,8 +74,10 @@
     {@render children()}
   {/if}
 {:else if unreachable}
-  <div class="flex min-h-svh flex-col items-center justify-center gap-4 p-4">
-    <ErrorState title={t(layoutMessages.serverDown)} message={t(layoutMessages.serverDownBody)} />
-    <Button variant="outline" onclick={() => (attempt += 1)}>{t(layoutMessages.tryAgain)}</Button>
-  </div>
+  <ErrorState
+    class="min-h-svh p-4"
+    title={t(layoutMessages.serverDown)}
+    message={t(layoutMessages.serverDownBody)}
+    onRetry={() => (attempt += 1)}
+  />
 {/if}

@@ -49,10 +49,6 @@ msgstr "Tous les champs sont obligatoires, sauf ceux marqués (facultatif)."
 msgid "All fields are required."
 msgstr "Tous les champs sont obligatoires."
 
-#: packages/ui/src/feedback/ErrorState/error-state.messages.ts:5
-msgid "An error occurred"
-msgstr "Une erreur s'est produite"
-
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:15
 msgid "Angle"
 msgstr "Angle"
@@ -203,10 +199,6 @@ msgstr "Terminé"
 #: packages/ui/src/controls/IconPicker/icon-picker.messages.ts:11
 msgid "Drop an image here, or"
 msgstr "Glissez une image ici, ou"
-
-#: packages/ui/src/feedback/ErrorState/error-state.messages.ts:4
-msgid "Error"
-msgstr "Erreur"
 
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:7
 msgid "Figure color"
@@ -472,6 +464,10 @@ msgstr "Taille"
 msgid "Solid"
 msgstr "Unie"
 
+#: packages/ui/src/feedback/ErrorState/error-state.messages.ts:4
+msgid "Something went wrong"
+msgstr "Une erreur s'est produite"
+
 #: packages/ui/src/utils/clipboard.messages.ts:5
 msgid "The browser did not let the page write to the clipboard."
 msgstr "Le navigateur n'a pas autorisé la page à écrire dans le presse-papiers."
@@ -488,6 +484,10 @@ msgstr "Le serveur n'a pas répondu. Scylla réessaie dans {time}."
 msgid "This action cannot be undone."
 msgstr "Cette action ne peut pas être annulée."
 
+#: packages/ui/src/feedback/ErrorState/error-state.messages.ts:5
+msgid "This content could not be loaded."
+msgstr "Impossible de charger ce contenu."
+
 #: packages/ui/src/controls/IconPicker/icon-picker.messages.ts:14
 msgid "This file is too large: 1 MB max."
 msgstr "Ce fichier est trop lourd : 1 Mo max."
@@ -499,6 +499,10 @@ msgstr "Cet élément n'existe plus"
 #: packages/ui/src/controls/IconPicker/icon-picker.messages.ts:15
 msgid "This type of file is not accepted: use PNG, JPEG or WebP."
 msgstr "Ce type de fichier n'est pas accepté : utilisez PNG, JPEG ou WebP."
+
+#: packages/ui/src/feedback/ErrorState/error-state.messages.ts:6
+msgid "Try again"
+msgstr "Réessayer"
 
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:20
 msgid "Vertical"
