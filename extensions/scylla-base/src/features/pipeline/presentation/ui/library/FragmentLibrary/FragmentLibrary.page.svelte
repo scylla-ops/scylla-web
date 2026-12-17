@@ -48,7 +48,12 @@
         }}
       />
     {:else if library.isEmpty && library.tab === 'favorites'}
-      <EmptyState size="compact" icon={StarIcon} title={t(libraryMessages.noFavorite)} />
+      <EmptyState
+        size="compact"
+        icon={StarIcon}
+        title={t(libraryMessages.noFavorite)}
+        description={t(libraryMessages.noFavoriteHint)}
+      />
     {:else if library.isEmpty}
       <EmptyState
         icon={LibraryBigIcon}

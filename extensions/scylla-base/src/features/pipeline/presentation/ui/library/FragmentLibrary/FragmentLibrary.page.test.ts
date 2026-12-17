@@ -147,7 +147,7 @@ describe('FragmentLibraryPage', () => {
     expect(within(state).getByRole('button', { name: 'Browse marketplace' })).toBeInTheDocument();
   });
 
-  it('tells that no fragment is a favorite, with no action', async () => {
+  it('tells that no fragment is a favorite and how to get one, with no action', async () => {
     renderPage([fragment('f2', 'docker-publish', ['docker'])]);
     await screen.findByRole('link', { name: 'docker-publish' });
 
@@ -156,6 +156,9 @@ describe('FragmentLibraryPage', () => {
     const heading = screen.getByRole('heading', { name: 'No favorite yet' });
     const state = heading.closest<HTMLElement>('[data-slot="empty-state"]')!;
     expect(state).toHaveAttribute('data-size', 'compact');
+    expect(
+      within(state).getByText('Select the star of a fragment to keep it here.'),
+    ).toBeInTheDocument();
     expect(within(state).queryByRole('button')).toBeNull();
   });
 

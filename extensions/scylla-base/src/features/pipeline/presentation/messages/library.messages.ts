@@ -17,6 +17,7 @@ export const libraryMessages = {
   emptyLibrary: msg`The library is empty`,
   emptyLibraryHint: msg`Select nodes in a pipeline, then save them to the library.`,
   noFavorite: msg`No favorite yet`,
+  noFavoriteHint: msg`Select the star of a fragment to keep it here.`,
   emptyPalette: msg`The library is empty. Select nodes on the canvas, then choose Save to library.`,
   openPipeline: msg`Open a pipeline`,
   favorites: msg`Favorites`,
