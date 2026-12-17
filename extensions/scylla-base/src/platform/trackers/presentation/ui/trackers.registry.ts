@@ -162,6 +162,15 @@ export const SCYLLA_TRACKERS: readonly Tracker[] = [
     exempt: true,
   },
   {
+    name: 'scylla.pipelines.page-size',
+    type: 'local-storage',
+    provider: 'Scylla',
+    owner: `${BASE}/features/pipeline/presentation/pipeline-page-size.user-state.ts`,
+    purpose: msg`Keeps the number of rows per page that you chose for the list of the pipelines.`,
+    lifetime: lifetimes.untilSignOut,
+    exempt: true,
+  },
+  {
     name: 'paneforge:scylla.blueprint.side-panel',
     type: 'local-storage',
     provider: 'Scylla',
