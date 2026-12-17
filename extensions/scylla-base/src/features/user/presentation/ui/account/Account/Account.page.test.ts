@@ -108,6 +108,25 @@ afterEach(() => {
 });
 
 describe('AccountPage', () => {
+  it('keeps the load error on screen while "Try again" runs, then shows the account', async () => {
+    let answer!: (value: typeof me) => void;
+    const getMe = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('down'))
+      .mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+    setUp('profile', { getMe });
+    const alert = await screen.findByRole('alert');
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toBeDisabled();
+    answer(me);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Ada Lovelace' }),
+    ).toBeInTheDocument();
+  });
+
   it('shows who is signed in, from the account of the session', async () => {
     setUp('profile');
 

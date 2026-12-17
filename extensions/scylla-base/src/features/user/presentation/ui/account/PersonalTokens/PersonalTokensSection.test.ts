@@ -32,12 +32,15 @@ const TOKENS = [
 let teardown: Array<() => void> = [];
 let users: Record<string, ReturnType<typeof vi.fn>>;
 
-const setUp = (state: Record<string, unknown> = {}) => {
+/** `list`: the read of the tokens, when the test drives its answers. */
+const setUp = (state: Record<string, unknown> = {}, list?: ReturnType<typeof vi.fn>) => {
   contextStore.setState({ workspace: { id: 'ws-1', name: 'acme', slug: 'acme' } });
   users = {
-    listPersonalTokens: vi
-      .fn()
-      .mockResolvedValue({ tokens: TOKENS, enabled: true, refusedWorkspaceIds: [], ...state }),
+    listPersonalTokens:
+      list ??
+      vi
+        .fn()
+        .mockResolvedValue({ tokens: TOKENS, enabled: true, refusedWorkspaceIds: [], ...state }),
     createPersonalToken: vi.fn().mockResolvedValue({
       token: token('nightly', 90),
       secret: 'scyp_SECRET',
@@ -157,6 +160,24 @@ describe('PersonalTokensSection', () => {
     expect(
       screen.queryByText('Personal tokens are turned off in this workspace'),
     ).not.toBeInTheDocument();
+  });
+
+  it('shows a compact error in the section, and keeps it in place while "Try again" runs', async () => {
+    let answer!: (value: unknown) => void;
+    const list = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('down'))
+      .mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+    setUp({}, list);
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'compact');
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toBeDisabled();
+    answer({ tokens: TOKENS, enabled: true, refusedWorkspaceIds: [] });
+    expect(await screen.findByText('laptop-cli')).toBeInTheDocument();
   });
 
   it('says so when there is no token yet', async () => {
