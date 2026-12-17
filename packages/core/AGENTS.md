@@ -208,6 +208,12 @@ module gives an access policy.
   - a selected row: the row (no crumb when it has the text of the title), then the route crumbs
     below its page, by segments;
   - no selected row: the route crumbs after the last one with the text of the title.
+  Known limit: the selected row is found by a prefix of the URL (`activePageOf`, the rule of the
+  sidebar), and the route crumbs below it by segments (`isBelow` of `breadcrumbs.ts`). A page
+  `/acme/runners-archive` with no row of its own selects the row of `/acme/runners`, and no route
+  crumb is below it: the top bar shows the row alone. No pair of routes of today has this
+  shape. A fix goes in `isNavItemActive`, as a separate task, because it also changes the
+  selected row of the sidebar.
   A page can have no crumb: the top bar keeps its height, and its end does not move. The crumbs
   do not change when the rail opens. With no double sidebar (a phone), and on a page with no
   second sidebar, the rule of before stays: the title of the selected rail item, then the route

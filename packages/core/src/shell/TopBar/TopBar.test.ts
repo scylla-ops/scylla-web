@@ -118,6 +118,15 @@ describe('the crumbs of the top bar', () => {
     expect(animated()).not.toContain(nav());
   });
 
+  it('gives a link crumb the focus ring of the design system, with no change of its box', () => {
+    render(TopBarFixture, { config, shownSidebar: holder(runners) });
+    const link = within(nav() as HTMLElement).getByRole('link', { name: 'Runners' });
+
+    expect(link).toHaveClass('outline-hidden', 'focus-visible:ring-2', 'focus-visible:ring-ring');
+    // A ring is a shadow: it adds no padding, margin or border that moves the crumbs.
+    expect([...link.classList].filter(name => /^-?(p|m)[trblxy]?-|^border/.test(name))).toEqual([]);
+  });
+
   it('plays no fade after the skeleton with reduced motion', async () => {
     const matchMedia = window.matchMedia.bind(window);
     window.matchMedia = vi.fn((query: string) => ({

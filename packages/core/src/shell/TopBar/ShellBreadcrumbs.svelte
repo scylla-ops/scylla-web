@@ -44,7 +44,8 @@
     if (sidebar?.root) return sidebarCrumbs(sidebar.root, trail, routePathname());
     return leading && trail[0]?.label !== leading.label ? [leading, ...trail] : trail;
   });
-  // The crumbs fade in with the second sidebar, after the skeleton and on a change of section.
+  // The crumbs fade in with the second sidebar: after the skeleton, and when a crumb comes on a
+  // page that had none.
   const fadeMs = $derived(sidebar && !prefersReducedMotion() ? SECTION_FADE_MS : 0);
 </script>
 
@@ -112,7 +113,7 @@
             <a
               data-slot="breadcrumb-link"
               href={crumb.pathname}
-              class="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none"
+              class="flex items-center gap-1 rounded-sm text-sm text-muted-foreground outline-hidden transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
             >
               {@render content(crumb, false)}
             </a>
