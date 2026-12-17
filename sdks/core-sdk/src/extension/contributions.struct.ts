@@ -120,7 +120,9 @@ export interface ShellContributions {
   /**
    * Below the sidebar links, e.g. the user menu. In the rail, it is in a container named `rail`
    * as wide as a row of the open rail: a label that must keep its open width while the rail
-   * moves reads it with the `@min-[0px]/rail:` variant and `100cqw`.
+   * moves reads it with the `@min-[0px]/rail:` variant and `100cqw`. This container is also the
+   * reference of a child with `position: fixed`: render a menu or a tooltip in a portal, out of
+   * the rail.
    */
   sidebarFooter?: readonly Component[];
   /**
