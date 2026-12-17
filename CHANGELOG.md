@@ -79,9 +79,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 - Each page, section and card that cannot load offers "Try again". During the new try, the error
   state stays in place with a busy button: no skeleton comes back, and the state does not fade
-  out and in again. A try that fails too keeps the same state; a try that succeeds shows the data.
-  The roles show their load error in the same error state as the other pages, with the trace of
-  the request under it. The page of a new runner that cannot read its runner says so, with
+  out and in again. The busy button keeps the keyboard focus. A try that fails too keeps the same
+  state; a try that succeeds shows the data. The roles show their load error in the same error
+  state as the other pages, with the trace of the request under it: the roles and the catalog of
+  the permissions have one error state, and one click reads again each part that failed. The page of a new runner that cannot read its runner says so, with
   "Back to runners" and no retry. The two error screens of the shell keep their place during a
   retry that the person starts. In a narrow table of the roles or the runners, the state of a
   search with no match is centered. New in `@scylla/core-sdk`: `isRetrying(query)`, true while a
