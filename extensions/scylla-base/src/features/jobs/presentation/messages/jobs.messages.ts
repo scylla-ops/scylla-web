@@ -87,4 +87,5 @@ export const jobsMessages = {
   runner: msg`Runner`,
   runnerStep: msg`runner`,
   liveTailStopped: msg`The live tail stopped. The lines above were read before it broke.`,
+  loading: msg`Loading…`,
 };

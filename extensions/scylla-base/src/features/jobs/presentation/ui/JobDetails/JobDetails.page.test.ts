@@ -147,6 +147,24 @@ afterEach(() => {
 });
 
 describe('JobDetailsPage', () => {
+  it('shapes the loading state as the page: the header, the nodes, then the log', () => {
+    restoreRegistry = withRegistry({
+      jobs: {
+        jobsRepository: {
+          getById: vi.fn().mockReturnValue(new Promise(() => {})),
+        } as unknown as JobsRepository,
+      },
+    });
+    navigator = installTestNavigator({ pathname: PATHNAME });
+    render(JobDetailsPage, { jobId: 'job-1' });
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    // Two lines of the header (2 + 3 bars, then 4 bars), six nodes and the log.
+    expect(skeleton.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(16);
+    expect(skeleton.querySelector('.rounded-xl')).toHaveClass('flex-1');
+  });
+
   it('shows the job status and id', async () => {
     await renderPage(job());
 
