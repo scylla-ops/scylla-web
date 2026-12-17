@@ -77,6 +77,15 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ### Fixed
 
+- Each page, section and card that cannot load offers "Try again". During the new try, the error
+  state stays in place with a busy button: no skeleton comes back, and the state does not fade
+  out and in again. A try that fails too keeps the same state; a try that succeeds shows the data.
+  The roles show their load error in the same error state as the other pages, with the trace of
+  the request under it. The page of a new runner that cannot read its runner says so, with
+  "Back to runners" and no retry. The two error screens of the shell keep their place during a
+  retry that the person starts. In a narrow table of the roles or the runners, the state of a
+  search with no match is centered. New in `@scylla/core-sdk`: `isRetrying(query)`, true while a
+  query that failed is read again.
 - On the pages Users, Workspaces, Roles, Members and Runners, the search does not shrink to a few
   letters next to the filter on a medium screen. It goes to a second row when the row is too narrow.
 - The contrast of the buttons reaches the RGAA thresholds in the two themes. A hovered green or red
