@@ -190,14 +190,11 @@ describe('ShellFrame', () => {
       pattern: [':workspaceSlug', url],
       group: MACHINES,
     });
-    const crumb = (label: string, pathname: string, highlight?: string): TrailCrumb => ({
-      breadcrumb: () => ({ label, highlight }),
+    const crumb = (label: string, pathname: string): TrailCrumb => ({
+      breadcrumb: () => ({ label }),
       pathname,
     });
-    const runnerTrail = [
-      crumb('Runners', '/acme/runners'),
-      crumb('Runner', '/acme/runners/1', 'builder-1'),
-    ];
+    const runnerTrail = [crumb('Runners', '/acme/runners'), crumb('builder-1', '/acme/runners/1')];
 
     const onPage = (
       pathname: string,
@@ -216,23 +213,26 @@ describe('ShellFrame', () => {
 
     /** The label of each crumb, in order. */
     const labels = () =>
-      [...document.querySelectorAll('[data-slot="breadcrumb-item"]')].map(
-        item => item.querySelector('span[title]')?.getAttribute('title'),
+      [...document.querySelectorAll('[data-slot="breadcrumb-item"]')].map(item =>
+        item.textContent?.trim(),
       );
+    const trailNav = () => document.querySelector<HTMLElement>('[data-slot="breadcrumb"]');
     const currentRow = () =>
       document.querySelector('aside[data-slot="sidebar"] [aria-current="page"]');
 
-    it('start at the selected row of the second sidebar on a large screen, as a link on a deeper page', () => {
+    it('start at the rail item, then the selected row of the second sidebar, as links on a deeper page', () => {
       onPage('/acme/runners/1', runnerTrail);
 
-      expect(labels()).toEqual(['Runners', 'Runner']);
-      expect(screen.getByRole('link', { name: 'Runners' })).toHaveAttribute('href', '/acme/runners');
+      expect(labels()).toEqual(['Machines', 'Runners', 'builder-1']);
+      const trail = within(trailNav() as HTMLElement);
+      expect(trail.getByRole('link', { name: 'Machines' })).toHaveAttribute('href', '/acme/runners');
+      expect(trail.getByRole('link', { name: 'Runners' })).toHaveAttribute('href', '/acme/runners');
       expect(screen.getByRole('heading', { name: 'Machines' })).toBeInTheDocument();
     });
 
     it('start at the row that the second sidebar marks', () => {
       onPage('/acme/apps', [crumb('Apps', '/acme/apps')]);
-      expect(labels()).toEqual(['Apps']);
+      expect(labels()).toEqual(['Machines', 'Apps']);
       expect(currentRow()).toHaveTextContent('Apps');
     });
 
@@ -244,25 +244,26 @@ describe('ShellFrame', () => {
       onPage('/acme/runners/1', runnerTrail, [links]);
 
       expect(currentRow()).toHaveTextContent('builder-1');
-      expect(labels()).toEqual(['builder-1']);
+      expect(labels()).toEqual(['Machines', 'builder-1']);
     });
 
-    it('show the name that a panel gives as the one crumb, and none while it is not known', () => {
+    it('show the name that a panel gives after the root, and the root alone while it is not known', () => {
       let name: string | undefined = 'Ops overview';
       const panel: ShellContributions = {
         secondSidebarPanels: { machines: Stub },
         secondSidebarPanelCrumbs: { machines: () => name },
       };
       const { unmount } = onPage('/acme/runners/1', runnerTrail, [panel]);
-      expect(labels()).toEqual(['Ops overview']);
+      expect(labels()).toEqual(['Machines', 'Ops overview']);
       unmount();
 
       name = undefined;
       onPage('/acme/runners/1', runnerTrail, [panel]);
-      expect(document.querySelector('[data-slot="breadcrumb"]')).toBeNull();
+      expect(labels()).toEqual(['Machines']);
+      expect(within(trailNav() as HTMLElement).getByRole('link', { name: 'Machines' })).toBeInTheDocument();
     });
 
-    it('keep the title of the rail item, then the route trail, on a phone, also with the crumb of a panel', () => {
+    it('are the same on a phone, with the crumb of a panel', () => {
       onPhone();
       onPage('/acme/runners/1', runnerTrail, [
         {
@@ -271,14 +272,15 @@ describe('ShellFrame', () => {
         },
       ]);
 
-      expect(labels()).toEqual(['Machines', 'Runners', 'Runner']);
+      expect(labels()).toEqual(['Machines', 'Ops overview']);
     });
 
-    it('keep the crumbs of the route on a page with no second sidebar', () => {
+    it('are not on a page with no rail item, and the bar keeps its height', () => {
       onPage('/acme/lost', [crumb('Lost', '/acme/lost')]);
 
       expect(document.querySelector('aside[data-slot="sidebar"]')).toBeNull();
-      expect(labels()).toEqual(['Lost']);
+      expect(trailNav()).toBeNull();
+      expect(screen.getByRole('banner')).toHaveClass('h-14', 'md:h-17');
     });
 
     it('stay the same after the rail opens', async () => {
@@ -291,7 +293,7 @@ describe('ShellFrame', () => {
         'data-state',
         'expanded',
       );
-      expect(labels()).toEqual(['Runners', 'Runner']);
+      expect(labels()).toEqual(['Machines', 'Runners', 'builder-1']);
     });
   });
 

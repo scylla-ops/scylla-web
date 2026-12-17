@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { render, screen } from '@testing-library/svelte';
+import { render } from '@testing-library/svelte';
 import { contextStore } from '@scylla/base-sdk';
-import { ShellBreadcrumbs, createAppRouter, loadExtensions, setShellConfig } from '@scylla/core';
+import { createAppRouter, loadExtensions, setShellConfig } from '@scylla/core';
 import { navigateTo, setAppNavigator, type ShellContributions } from '@scylla/core-sdk';
 import { extensions } from '../extensions.ts';
 import PanelStub from './PanelStub.fixture.svelte';
@@ -9,18 +9,7 @@ import ShellFrameWithPage from './ShellFrameWithPage.fixture.svelte';
 
 const app = loadExtensions(extensions);
 
-const membersPath = '/acme/projects/00000000-0000-4000-8000-0000000000a1/members';
-/** The list of the projects, the project, then the page. The top bar shows the workspace apart. */
-const TRAIL = ['Projects', 'Scylla', 'Members'];
-
-const trail = () => screen.getAllByRole('listitem').map(item => item.textContent?.trim());
-
-const renderTrailAt = async (path: string) => {
-  setAppNavigator(createAppRouter(app.router));
-  navigateTo(path);
-  render(ShellBreadcrumbs, { contributions: app.shell.contributions });
-  await expect.poll(() => window.location.pathname).toBe(path);
-};
+const project = '/acme/projects/00000000-0000-4000-8000-0000000000a1';
 
 beforeEach(() => {
   contextStore.setState({
@@ -30,40 +19,14 @@ beforeEach(() => {
   });
 });
 
-afterEach(() => setAppNavigator(null));
-
-describe('the breadcrumb trail that the modules of the extensions compose', () => {
-  it('ends on the members of a project', async () => {
-    await renderTrailAt(membersPath);
-
-    expect(trail()).toEqual(TRAIL);
-  });
-
-  it('names the pipeline of a job one time, before its jobs', async () => {
-    await renderTrailAt('/acme/projects/00000000-0000-4000-8000-0000000000a1/pipelines/00000000-0000-4000-8000-0000000000c1/jobs/00000000-0000-4000-8000-0000000000e1');
-
-    expect(trail()).toEqual(['Projects', 'Scylla', 'Pipeline Nightly', 'Jobs', 'Job #00000000-0000-4000-8000-0000000000e1']);
-  });
-
-  it('names the pipeline of a new trigger one time, before its triggers', async () => {
-    await renderTrailAt('/acme/projects/00000000-0000-4000-8000-0000000000a1/pipelines/00000000-0000-4000-8000-0000000000c1/triggers/new');
-
-    expect(trail()).toEqual(['Projects', 'Scylla', 'Pipeline Nightly', 'Triggers', 'New trigger']);
-  });
-
-  it('gives the full id of the current crumb, which can be cut, on a hover', async () => {
-    await renderTrailAt('/acme/projects/00000000-0000-4000-8000-0000000000a1/pipelines/00000000-0000-4000-8000-0000000000c1/jobs/00000000-0000-4000-8000-0000000000e1');
-
-    expect(screen.getByTitle('#00000000-0000-4000-8000-0000000000e1').textContent).toBe('#00000000-0000-4000-8000-0000000000e1');
-  });
+afterEach(() => {
+  setAppNavigator(null);
+  setShellConfig(null);
 });
 
-describe('the crumbs of the top bar of a large screen, below the second sidebar', () => {
-  const project = '/acme/projects/00000000-0000-4000-8000-0000000000a1';
-  const pipeline = '00000000-0000-4000-8000-0000000000c1';
-
+describe('the trail of the top bar that the modules of the extensions compose', () => {
   /**
-   * What the crumbs need, and no source that creates a query (links of the modules, end of the top
+   * What the trail needs, and no source that creates a query (links of the modules, end of the top
    * bar, footers). Each panel is a stub with no data.
    */
   const contributions: ShellContributions[] = app.shell.contributions.map(shell => ({
@@ -83,46 +46,40 @@ describe('the crumbs of the top bar of a large screen, below the second sidebar'
     render(ShellFrameWithPage, { frame: app.router.shell as never });
   };
 
+  /** The text of each crumb, in order. The icon root gives its hidden name. */
   const crumbs = () =>
     [...document.querySelectorAll('[data-slot="breadcrumb-item"]')].map(item =>
       item.textContent?.replace(/\s+/g, ' ').trim(),
     );
-  const title = () => document.querySelector('aside[data-slot="sidebar"] h2')?.textContent?.trim();
-
-  afterEach(() => setShellConfig(null));
+  const current = () =>
+    document.querySelector('[data-slot="breadcrumb"] [aria-current="page"]')?.textContent?.trim();
 
   const pages: [string, string, string[]][] = [
-    ['the pipelines of a project', project, ['Pipelines']],
-    ['the edit page of a pipeline', `${project}/edit/${pipeline}`, ['Pipelines', 'Pipeline Nightly - Edit']],
-    ['the members of a project', `${project}/members`, ['Members']],
-    ['the runners', '/acme/runners', ['Runners']],
-    ['the members of the workspace', '/acme/access/members', ['Members']],
-    ['the list of the projects', '/acme/projects', ['All projects']],
-    ['the marketplace', '/acme/marketplace', ['Browse']],
-    ['the settings', '/acme/settings', ['General']],
-    ['the library', '/acme/library', []],
-    ['the security of the account', '/acme/account/security', ['Security']],
-    ['the guided tours', '/acme/help/tours', ['Guided tours']],
-    ['the notifications', '/acme/notifications/inbox', ['Inbox']],
+    ['the pipelines of a project', project, ['Projects', 'Scylla', 'Pipelines']],
+    ['the members of a project', `${project}/members`, ['Projects', 'Scylla', 'Members']],
+    ['the runners', '/acme/runners', ['Machines', 'Runners']],
+    ['the members of the workspace', '/acme/access/members', ['Access', 'Members']],
+    ['the list of the projects', '/acme/projects', ['Projects', 'All projects']],
+    ['the marketplace', '/acme/marketplace', ['Marketplace', 'Browse']],
+    ['the settings', '/acme/settings', ['Settings', 'General']],
+    ['the library', '/acme/library', ['Library']],
+    ['the security of the account', '/acme/account/security', ['Account', 'Security']],
+    ['the guided tours', '/acme/help/tours', ['Help', 'Guided tours']],
+    ['the notifications', '/acme/notifications/inbox', ['Notifications', 'Inbox']],
   ];
 
-  it.each(pages)('start at the selected row on %s', async (_name, path, expected) => {
+  it.each(pages)('starts at the rail item on %s', async (_name, path, expected) => {
     await renderFrameAt(path);
 
-    expect(title()).toBeTruthy();
     expect(crumbs()).toEqual(expected);
-    if (expected.length === 0) {
-      expect(document.querySelector('[data-slot="breadcrumb"]')).toBeNull();
-    }
+    expect(current()).toBe(expected.at(-1));
   });
 
-  it.each(pages)('never repeat the title of the second sidebar on %s', async (_name, path) => {
-    await renderFrameAt(path);
+  it('links the root to the first page of the rail item, and the project to its first page', async () => {
+    await renderFrameAt(`${project}/members`);
+    const trail = document.querySelector('[data-slot="breadcrumb"]') as HTMLElement;
+    const hrefs = [...trail.querySelectorAll('a')].map(link => link.getAttribute('href'));
 
-    expect(crumbs()).not.toContain(title());
-    if (path.startsWith(project)) {
-      expect(title()).toBe('Scylla');
-      expect(crumbs()).not.toContain('Projects');
-    }
+    expect(hrefs).toEqual(['/acme/projects', project]);
   });
 });

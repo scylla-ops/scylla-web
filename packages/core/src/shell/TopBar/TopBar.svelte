@@ -2,16 +2,24 @@
   import { routePathname, routeShare } from '@scylla/core-sdk';
   import { ShareLinkButton } from '@scylla/ui';
   import { getSidebar } from '@scylla/ui/primitives';
-  import { railFor, selectedRailItem } from '../AppSidebar/nav-rail.ts';
+  import {
+    railFor,
+    secondSidebarFor,
+    selectedRailItem,
+    trailSourceOf,
+  } from '../AppSidebar/nav-rail.ts';
   import { reactiveNavSections } from '../AppSidebar/nav-sections.svelte.ts';
   import type { ShownSidebarHolder } from '../AppSidebar/shown-sidebar.state.svelte.ts';
-  import type { ShellConfig } from '../shell-config.ts';
+  import { mergeParams, type ShellConfig } from '../shell-config.ts';
   import ShellBreadcrumbs from './ShellBreadcrumbs.svelte';
   import SidebarTrigger from './SidebarTrigger.svelte';
 
   interface Props {
     config: ShellConfig;
-    /** What the double sidebar of the frame shows. Absent or empty: the crumbs of the route. */
+    /**
+     * What the double sidebar of the frame shows. Absent or empty (a phone): the trail comes from
+     * the nav model, with the same rules.
+     */
     shownSidebar?: ShownSidebarHolder;
   }
 
@@ -25,10 +33,21 @@
   );
 
   const navSections = reactiveNavSections(() => config);
-  const section = $derived(selectedRailItem(railFor(navSections()), routePathname()));
-  const leading = $derived(
-    section?.pages[0] && { label: section.title, pathname: section.pages[0].href },
+  const titleParams = $derived(
+    mergeParams(config.contributions.map(shell => shell.breadcrumbParams)),
   );
+  // A phone has no second sidebar: the same source, from the nav model (as its sheet).
+  const phoneSource = $derived.by(() => {
+    const sections = navSections();
+    const pathname = routePathname();
+    const selected = selectedRailItem(railFor(sections), pathname);
+    if (!selected) return undefined;
+    const content = secondSidebarFor(selected, sections, titleParams);
+    return trailSourceOf(selected, content, pathname, config.contributions);
+  });
+  const shown = $derived(shownSidebar?.current);
+  const source = $derived(shown ? shown.source : phoneSource);
+  const ready = $derived(shown ? shown.ready : (config.access?.ready() ?? true));
 </script>
 
 <header
@@ -38,11 +57,7 @@
     <SidebarTrigger />
   {/if}
   <div class="min-w-0 flex-1">
-    <ShellBreadcrumbs
-      contributions={config.contributions}
-      {leading}
-      sidebar={shownSidebar?.current}
-    />
+    <ShellBreadcrumbs contributions={config.contributions} {source} {ready} />
   </div>
   {#if share}
     <ShareLinkButton url={share === true ? undefined : share.url} hint={shareHint?.()} />

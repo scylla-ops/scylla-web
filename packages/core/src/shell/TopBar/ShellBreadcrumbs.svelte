@@ -7,78 +7,139 @@
     routeTrail,
     type ShellContributions,
   } from '@scylla/core-sdk';
-  import { prefersReducedMotion } from '@scylla/ui';
+  import { EntityIcon, prefersReducedMotion, type EntityIconProps } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Skeleton } from '@scylla/ui/primitives';
+  import { Skeleton, Tooltip, TooltipContent, TooltipTrigger } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import {
     breadcrumbsFor,
-    sidebarCrumbs,
-    type BreadcrumbItem,
-    type ShownSidebar,
+    currentIndex,
+    trailFor,
+    type TrailItem,
+    type TrailSource,
   } from './breadcrumbs.ts';
   import { mergeParams } from '../shell-config.ts';
   import { SECTION_FADE_MS } from '../shell-motion.ts';
 
   interface Props {
     contributions: readonly ShellContributions[];
-    /** Before the crumbs of the route, unless the first one has the same name. */
-    leading?: BreadcrumbItem;
-    /**
-     * What the double sidebar shows (a wide screen). Its title is on the line of the top bar,
-     * thus the crumbs start below it. Absent (a phone): the crumbs of the route after `leading`.
-     */
-    sidebar?: ShownSidebar;
+    /** Where the trail starts: the rail item of the URL and what the second sidebar selects. */
+    source: TrailSource | undefined;
+    /** False while the access policy is not ready: a skeleton shows in place of the trail. */
+    ready: boolean;
   }
 
-  let { contributions, leading, sidebar }: Props = $props();
+  let { contributions, source, ready }: Props = $props();
 
-  const trail = $derived(
+  const routeItems = $derived(
     breadcrumbsFor(
       routeTrail(),
       mergeParams([routeParams, ...contributions.map(shell => shell.breadcrumbParams)]),
       t,
     ),
   );
-  const crumbs = $derived.by(() => {
-    if (sidebar?.root) return sidebarCrumbs(sidebar.root, trail, routePathname());
-    return leading && trail[0]?.label !== leading.label ? [leading, ...trail] : trail;
-  });
-  // The crumbs fade in with the second sidebar: after the skeleton, and when a crumb comes on a
-  // page that had none.
-  const fadeMs = $derived(sidebar && !prefersReducedMotion() ? SECTION_FADE_MS : 0);
+  const trail = $derived(source ? trailFor(source, routeItems, routePathname()) : []);
+  const current = $derived(source ? currentIndex(source, trail) : -1);
+  // A crumb that comes on a navigation fades in. A crumb that goes leaves at once: an exit
+  // transition keeps it in the row and moves the others.
+  const fadeMs = $derived(prefersReducedMotion() ? 0 : SECTION_FADE_MS);
+
+  const LINK_CLASS =
+    'rounded-sm text-muted-foreground outline-hidden transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none';
 </script>
 
-<!--
-  One line. The highlight of the current crumb shrinks first, down to one character: it takes the
-  room that the label and the detail leave. Only a bar narrower than the current crumb shrinks its
-  label too.
--->
-{#snippet content(crumb: BreadcrumbItem, current: boolean)}
-  <span class={cn('max-w-48 truncate', current ? 'min-w-0' : 'shrink-0')} title={crumb.label}
-    >{crumb.label}</span
+<!-- The 16 px box of the icon of an entity: a skeleton until the icon is known, thus the name does not move. -->
+{#snippet entityIcon(props: EntityIconProps | undefined)}
+  <span class="relative size-4 shrink-0" data-slot="breadcrumb-entity-icon">
+    {#if props}
+      <span class="absolute inset-0 flex" in:fade={{ duration: fadeMs }}>
+        <EntityIcon {...props} size={16} />
+      </span>
+    {:else}
+      <Skeleton class="absolute inset-0 size-4 rounded-[4px]" />
+    {/if}
+  </span>
+{/snippet}
+
+{#snippet label(item: TrailItem, isCurrent: boolean)}
+  {#if item.entityIcon}
+    {@render entityIcon(item.entityIcon())}
+  {/if}
+  <!-- A crumb with a tooltip has no `title`: the two would show together. -->
+  <span
+    class={cn('max-w-48 truncate', isCurrent ? 'min-w-0' : 'shrink-0')}
+    title={item.tooltip === undefined ? item.label : undefined}>{item.label}</span
   >
-  {#if crumb.highlight}
+{/snippet}
+
+{#snippet textCrumb(item: TrailItem, isCurrent: boolean, props: Record<string, unknown> = {})}
+  {#if isCurrent}
     <span
-      class={cn(
-        'text-primary',
-        current ? 'line-clamp-1 min-w-5 grow basis-0 break-all' : 'max-w-40 truncate',
-      )}
-      title={crumb.highlight}>{crumb.highlight}</span
+      {...props}
+      tabindex={undefined}
+      data-slot="breadcrumb-page"
+      role="link"
+      aria-disabled="true"
+      aria-current="page"
+      class="flex min-w-0 items-center gap-1.5 text-sm text-foreground"
     >
+      {@render label(item, true)}
+    </span>
+  {:else}
+    <a
+      {...props}
+      data-slot="breadcrumb-link"
+      href={item.pathname}
+      class={cn('flex items-center gap-1.5 text-sm', LINK_CLASS)}
+    >
+      {@render label(item, false)}
+    </a>
   {/if}
-  {#if crumb.detail}
-    <span class="shrink-0 whitespace-nowrap">- {crumb.detail}</span>
-  {/if}
+{/snippet}
+
+<!-- The icon root (a 24 px box, the glyph centered): its name is a tooltip and a `sr-only` text. -->
+{#snippet rootCrumb(item: TrailItem & { icon: NonNullable<TrailItem['icon']> }, isCurrent: boolean)}
+  <Tooltip ignoreNonKeyboardFocus>
+    <TooltipTrigger>
+      {#snippet child({ props })}
+        {#if isCurrent}
+          <span
+            {...props}
+            tabindex={undefined}
+            data-slot="breadcrumb-page"
+            role="link"
+            aria-disabled="true"
+            aria-current="page"
+            class="-mx-1 flex size-6 items-center justify-center rounded-sm text-foreground"
+          >
+            <item.icon class="size-4" aria-hidden="true" />
+            <span class="sr-only">{item.label}</span>
+          </span>
+        {:else}
+          <a
+            {...props}
+            data-slot="breadcrumb-link"
+            href={item.pathname}
+            class={cn('-mx-1 flex size-6 items-center justify-center', LINK_CLASS)}
+          >
+            <item.icon class="size-4" aria-hidden="true" />
+            <span class="sr-only">{item.label}</span>
+          </a>
+        {/if}
+      {/snippet}
+    </TooltipTrigger>
+    <TooltipContent side="bottom">{item.label}</TooltipContent>
+  </Tooltip>
 {/snippet}
 
 <!--
   One `{#if}` chain: a local transition plays only when its own block changes, and an `{:else if}`
-  is a part of its `{#if}`. Thus the `nav` fades in after the skeleton, not at the first paint.
+  is a part of its `{#if}`. Thus the `nav` fades in after the skeleton, not at the first paint, and
+  a crumb fades in only when it comes after the first paint of the trail.
 -->
-{#if sidebar && !sidebar.ready}
+{#if !ready}
   <Skeleton class="h-4 w-32" />
-{:else if crumbs.length > 0}
+{:else if trail.length > 0}
   <!--
     Too narrow for the crumbs before the current one: they go out at the left edge, in a fade. The
     current crumb is at most as wide as the bar (`100cqw` of the `nav`), so it never goes out.
@@ -93,42 +154,42 @@
       data-slot="breadcrumb-list"
       class="flex w-full min-w-min items-center gap-2 text-sm text-muted-foreground sm:gap-2.5"
     >
-      {#each crumbs as crumb, index (index)}
-        {@const current = index === crumbs.length - 1}
+      <!--
+        A crumb that stays (same link, same label) keeps its node and does not play. A crumb comes
+        with the separator before it, thus the two fade in together. The first crumb (the root)
+        has no separator: its separator is `hidden`, and the root never changes its place.
+      -->
+      {#each trail as item, index (`${item.kind} ${item.pathname} ${item.label}`)}
+        {@const isCurrent = index === current}
         <li
-          data-slot="breadcrumb-item"
-          class={cn('flex items-center', current ? 'max-w-[100cqw] min-w-0' : 'shrink-0')}
+          in:fade={{ duration: fadeMs }}
+          data-slot="breadcrumb-separator"
+          role="presentation"
+          aria-hidden="true"
+          class={cn('shrink-0', index === 0 && 'hidden')}
         >
-          {#if current}
-            <span
-              data-slot="breadcrumb-page"
-              role="link"
-              aria-disabled="true"
-              aria-current="page"
-              class="flex min-w-0 items-center gap-1 text-sm text-foreground"
-            >
-              {@render content(crumb, true)}
-            </span>
+          <ChevronRightIcon class="h-4 w-4 text-muted-foreground" />
+        </li>
+        <li
+          in:fade={{ duration: fadeMs }}
+          data-slot="breadcrumb-item"
+          class={cn('flex items-center', isCurrent ? 'max-w-[100cqw] min-w-0' : 'shrink-0')}
+        >
+          {#if item.kind === 'root' && item.icon}
+            {@render rootCrumb({ ...item, icon: item.icon }, isCurrent)}
+          {:else if item.tooltip !== undefined}
+            <Tooltip ignoreNonKeyboardFocus>
+              <TooltipTrigger>
+                {#snippet child({ props })}
+                  {@render textCrumb(item, isCurrent, props)}
+                {/snippet}
+              </TooltipTrigger>
+              <TooltipContent side="bottom">{item.tooltip}</TooltipContent>
+            </Tooltip>
           {:else}
-            <a
-              data-slot="breadcrumb-link"
-              href={crumb.pathname}
-              class="flex items-center gap-1 rounded-sm text-sm text-muted-foreground outline-hidden transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-            >
-              {@render content(crumb, false)}
-            </a>
+            {@render textCrumb(item, isCurrent)}
           {/if}
         </li>
-        {#if !current}
-          <li
-            data-slot="breadcrumb-separator"
-            role="presentation"
-            aria-hidden="true"
-            class="shrink-0"
-          >
-            <ChevronRightIcon class="h-4 w-4 text-muted-foreground" />
-          </li>
-        {/if}
       {/each}
     </ol>
   </nav>
