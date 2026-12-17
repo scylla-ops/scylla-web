@@ -22,7 +22,13 @@ const grantManage = () =>
     },
   });
 
-const handlers = () => ({ onFire: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn() });
+const handlers = () => ({
+  triggerId: 'trigger-1',
+  triggerName: 'nightly',
+  onFire: vi.fn(),
+  onEdit: vi.fn(),
+  onDelete: vi.fn(),
+});
 
 beforeEach(() => {
   notify = null;
