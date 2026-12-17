@@ -1,18 +1,37 @@
 <script lang="ts">
+  import { fade } from 'svelte/transition';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-  import { routeParams, routeTrail, type ShellContributions } from '@scylla/core-sdk';
+  import {
+    routeParams,
+    routePathname,
+    routeTrail,
+    type ShellContributions,
+  } from '@scylla/core-sdk';
+  import { prefersReducedMotion } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { Skeleton } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
-  import { breadcrumbsFor, type BreadcrumbItem } from './breadcrumbs.ts';
+  import {
+    breadcrumbsFor,
+    sidebarCrumbs,
+    type BreadcrumbItem,
+    type ShownSidebar,
+  } from './breadcrumbs.ts';
   import { mergeParams } from '../shell-config.ts';
+  import { SECTION_FADE_MS } from '../shell-motion.ts';
 
   interface Props {
     contributions: readonly ShellContributions[];
     /** Before the crumbs of the route, unless the first one has the same name. */
     leading?: BreadcrumbItem;
+    /**
+     * What the double sidebar shows (a wide screen). Its title is on the line of the top bar,
+     * thus the crumbs start below it. Absent (a phone): the crumbs of the route after `leading`.
+     */
+    sidebar?: ShownSidebar;
   }
 
-  let { contributions, leading }: Props = $props();
+  let { contributions, leading, sidebar }: Props = $props();
 
   const trail = $derived(
     breadcrumbsFor(
@@ -21,9 +40,13 @@
       t,
     ),
   );
-  const crumbs = $derived(
-    leading && trail[0]?.label !== leading.label ? [leading, ...trail] : trail,
-  );
+  const crumbs = $derived.by(() => {
+    if (sidebar?.root) return sidebarCrumbs(sidebar.root, trail, routePathname());
+    return leading && trail[0]?.label !== leading.label ? [leading, ...trail] : trail;
+  });
+  // The crumbs fade in with the second sidebar: after the skeleton, and when a crumb comes on a
+  // page that had none.
+  const fadeMs = $derived(sidebar && !prefersReducedMotion() ? SECTION_FADE_MS : 0);
 </script>
 
 <!--
@@ -49,12 +72,19 @@
   {/if}
 {/snippet}
 
-{#if crumbs.length > 0}
+<!--
+  One `{#if}` chain: a local transition plays only when its own block changes, and an `{:else if}`
+  is a part of its `{#if}`. Thus the `nav` fades in after the skeleton, not at the first paint.
+-->
+{#if sidebar && !sidebar.ready}
+  <Skeleton class="h-4 w-32" />
+{:else if crumbs.length > 0}
   <!--
     Too narrow for the crumbs before the current one: they go out at the left edge, in a fade. The
     current crumb is at most as wide as the bar (`100cqw` of the `nav`), so it never goes out.
   -->
   <nav
+    in:fade={{ duration: fadeMs }}
     aria-label="breadcrumb"
     data-slot="breadcrumb"
     class="@container -my-1 -ml-3 flex justify-end overflow-x-clip py-1 pl-3 mask-l-from-[calc(100%-0.75rem)]"
@@ -83,7 +113,7 @@
             <a
               data-slot="breadcrumb-link"
               href={crumb.pathname}
-              class="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none"
+              class="flex items-center gap-1 rounded-sm text-sm text-muted-foreground outline-hidden transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
             >
               {@render content(crumb, false)}
             </a>

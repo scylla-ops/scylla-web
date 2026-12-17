@@ -109,7 +109,9 @@ presentation/
                                         pointer, the flight into the slot, the pulse
   presenters/widget-drag.presenter.ts   the text of the live region of a drag
   ui/DashboardPanel/                    ViewPanel (dashboards, period, scope, Edit dashboard) and
-                                        EditPanel (the palette, the changes, Cancel, Save layout)
+                                        EditPanel (the palette, the changes, Cancel, Save layout).
+                                        DashboardPanel draws the title row: one `h2` for the two
+                                        modes, and the name of the edited dashboard below it
   ui/Dashboard/MobileBar.svelte         the controls of the page on a phone
   ui/DashboardEditor/                   DashboardWidget (data → component), EditableWidget (handles,
                                         toolbar, resize), AddWidgetDialog, WidgetDrawer,
@@ -127,6 +129,7 @@ presentation/
   ui/PeriodPicker/CustomPeriodForm.svelte   the form of a custom period
   ui/DashboardPanel/                    the panel of the second sidebar: dashboards, period, scope
   ui/dashboard-view.state.svelte.ts     what the page and the panel share: the period, the project
+                                        (and `name`: the name of the open dashboard, for the top bar)
   presenters/view-figures.presenter.ts  capacity, ticks of 24 h, shares, counts — pure, node-tested
   messages/widgets-view.messages.ts     the strings of the widgets of the view mode
   ui/widgets/dashboard-widgets.state.svelte.ts   the queries of the widgets, with the period
@@ -157,6 +160,13 @@ No `domain/`, no `infrastructure/` — correct for this module, do not add them.
 Sidebar: section `workspace`, order `10`, icon `LayoutDashboard`. The rail item `dashboard`
 shows `DashboardPanel` (`shell.secondSidebarPanels`), not links. An unknown id opens
 `/dashboard`.
+
+The module gives the name of the open dashboard to the top bar
+(`shell.secondSidebarPanelCrumbs`, `dashboardView.name`): on a wide screen it is the one crumb.
+It shows only while the set of the dashboards is known (`known`: the data of the query, which
+stays true after a failed refetch; `loaded` does not). Before the first load the set is a
+placeholder ("Ops overview"), which is not a crumb. The route crumb stays "Dashboard", for a
+phone.
 
 The two routes have the share button of the top bar. Its link is `dashboardView.shareUrl`:
 `/<workspace>/dashboards/<id>` and the query string (the period), never `/dashboard`, which
@@ -219,6 +229,9 @@ narrower permission without moving that redirect target too.
 - **The page has no header.** The Figma page "Dashboard" (`695:13437`, frame `1524:6327`) puts
   the list of dashboards, the period, the time zone and the scope in the second sidebar. The
   module gives `DashboardPanel` in `shell.secondSidebarPanels` for the rail item `dashboard`.
+  The title of the panel is in a row of 68 px (`h-17`), with its center on the line of the top
+  bar. The start of the edit mode changes its text and does not move it: the name of the edited
+  dashboard is out of the flow, below it.
 - **The page and the panel share one period.** The page creates it and attaches it to
   `dashboardView`; the panel reads it there. Never create a second `createDashboardPeriod`: it
   would not see the writes of the other one.

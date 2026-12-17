@@ -51,18 +51,24 @@ src/
     SpaceFrame/                                the frame of a space: its title and `bar` above one column of
                                                its links, with the `sidebarFooter`, and the page
     AppSidebar/                                the sidebars, built from the nav entries
-                                               DoubleSidebar: the brand band, Rail, SecondSidebar
-                                               (nav-rail.ts: the rail of the sections,
-                                               rail-tile.attachments.svelte.ts: the tile of the active row)
+                                               DoubleSidebar: Rail (with the brand cell at its top), SecondSidebar
+                                               (nav-rail.ts: the rail of the sections, `sidebarRootOf`: what
+                                               the second sidebar shows, for the crumbs,
+                                               rail-tile.attachments.svelte.ts: the tile of the active row,
+                                               shown-sidebar.state.svelte.ts: what the double sidebar shows,
+                                               for the top bar of the same frame)
                                                SecondSidebarHandle: the edge that the user moves
                                                (second-sidebar-width.state.svelte.ts: the width, its limits, the drag,
                                                second-sidebar-handle.attachments.ts: the drag and the keys)
                                                Below `md`, the sheet: NavMain, where a NavGroup folds its links
                                                (nav-groups.state.svelte.ts keeps which groups are open),
                                                and SheetModuleLinks: the links of the modules
-    TopBar/                                    the crumbs of the route trail, after the name of the section, the share
+    TopBar/                                    the crumbs below the row that the second sidebar selects (on a
+                                               phone: the route trail after the name of the section), the share
                                                button of a page with `share`, and `topBarEnd`
-                                               (ShellBreadcrumbs, breadcrumbs.ts; SidebarTrigger on a phone only)
+                                               (ShellBreadcrumbs, with the skeleton of the crumbs; breadcrumbs.ts;
+                                               SidebarTrigger on a phone only)
+    shell-motion.ts                            SECTION_FADE_MS: the fade of a section and after the skeletons
     nav-links.ts                               the sidebar links for `navLinks` of the SDK
     shell-config.ts                            ShellConfig, set once by startCore
   locales/                                     the catalog of the shell (tests excluded)
@@ -195,6 +201,37 @@ module gives an access policy.
   route declares its own. `share: true` gives the address of the page, with its query and its
   hash; `share: { url }` gives another link, or `null` to hide the button. The second line of the
   toast is `shareHint` of the last module that gives it. A space has no button.
+- **The crumbs start at the row that the second sidebar selects.** On a wide screen the title of
+  the second sidebar is on the line of the top bar, thus it is never a crumb (`sidebarCrumbs`):
+  - a panel: the name that it gives (`shell.secondSidebarPanelCrumbs`, same key as the panel) is
+    the one crumb, and no crumb while the name is not known;
+  - a selected row: the row (no crumb when it has the text of the title), then the route crumbs
+    below its page, by segments;
+  - no selected row: the route crumbs after the last one with the text of the title.
+  Known limit: the selected row is found by a prefix of the URL (`activePageOf`, the rule of the
+  sidebar), and the route crumbs below it by segments (`isBelow` of `breadcrumbs.ts`). A page
+  `/acme/runners-archive` with no row of its own selects the row of `/acme/runners`, and no route
+  crumb is below it: the top bar shows the row alone. No pair of routes of today has this
+  shape. A fix goes in `isNavItemActive`, as a separate task, because it also changes the
+  selected row of the sidebar.
+  A page can have no crumb: the top bar keeps its height, and its end does not move. The crumbs
+  do not change when the rail opens. With no double sidebar (a phone), and on a page with no
+  second sidebar, the rule of before stays: the title of the selected rail item, then the route
+  trail. `DoubleSidebar` gives what it shows to the top bar (`createShownSidebar` of
+  `ShellFrame`), because it creates the sources of the links of the modules one time: the top bar
+  does not create them again.
+- **The frame fades in after its skeletons.** While the access is not ready, a wide screen shows
+  skeletons in place of the rows of the rail, of the content of the second sidebar and of the
+  crumbs. When it is ready, the three fade in together (`fade`, `SECTION_FADE_MS`). A local
+  transition of Svelte plays only when its own block changes. Thus: the skeleton and the `nav` of
+  the crumbs are one `{#if}` chain in `ShellBreadcrumbs` (do not move the skeleton to `TopBar`);
+  the second sidebar has one `{#key sectionFadeKey(…)}` around all its states, out of its `{#if}`
+  chain; the rows of the rail are in a `{#key ready}`. No fade at the first paint and none with
+  reduced motion. A space and the sheet of a phone (`untitled`) have no fade after the skeleton:
+  their key is the id of the section only. A change of section, also between a panel and a list
+  of links, has the same fade. This fade is opacity only: the frame does not use `in:enter` of
+  `packages/ui/AGENTS.md` for the content that replaces a skeleton, because its rise of 4 px moves
+  the title of the second sidebar off the line of the top bar.
 - **The crumbs stay on one line in the top bar.** The top bar has a fixed height, so a second
   line goes out of the window. Only the current crumb shrinks: first its highlight (`line-clamp-1`
   and `break-all`), down to one character and the ellipsis. The crumbs before it do not shrink:
@@ -251,29 +288,35 @@ module gives an access policy.
   value and filters its own links. It returns `undefined` while it has no field.
 - **A module can replace the second sidebar of a rail item** (`shell.secondSidebarPanels`, keyed
   by the id of the rail item, e.g. the controls of the dashboard). The panel replaces the title
-  and the links. The sheet of a phone still shows the links.
+  and the links. The panel draws its own title in a row of 68 px (`h-17`, `px-4`), on the line of
+  the top bar. It names its selected row for the crumbs with `shell.secondSidebarPanelCrumbs`,
+  with the same key. The sheet of a phone still shows the links.
 - **The sheet of a phone shows a section with `noRailItem` on its pages only** (`sheetSections`).
   A click on a link closes the sheet. `NavMain` does this, because a link that changes only an
   in-page param mounts nothing.
-- **The double sidebar is darker than the page, but the band of the brand is not.** The rail has
+- **The double sidebar is darker than the page, from the top of the window.** The rail has
   `bg-rail` and the second sidebar `bg-second-sidebar`. The tokens are in `@scylla/ui/styles.css`,
-  for each theme. Do not give them `bg-background`. The band of the brand
-  (`data-slot="sidebar-brand"`) has one color above the two columns: `bg-background`, the color
-  of the top bar.
+  for each theme. Do not give them `bg-background`. The brand cell has no background of its own.
+- **The brand is the first cell of the rail** (`data-slot="sidebar-brand"`, 56 x 68 px). It is
+  always there, also while the access policy is not ready and with no `brand` contribution, so
+  the rows stay at their place. The `brand` contribution gets no prop: it follows the open state
+  of the rail through the `group` data attributes and `SIDEBAR_FADE`. The empty part of the cell
+  is not a part of the bar.
 - **One light line marks the right edge of the double sidebar**, from the top to the bottom: on
-  the band, then on the second sidebar, or on the open rail that covers it. All these parts have
+  the second sidebar, or on the open rail that covers it. All these parts have
   `sidebar-border`, the open and the closed rail too. The handle shows its line only on a hover, a
   focus or a drag, thus it does not hide this line.
-- **One light line goes below the band and the top bar**, across the full width, and it meets the
-  line of the right edge at one corner. The two are at the same height (`h-17`), thus they make one
-  straight line. The band has `sidebar-border` and the top bar has `border`: the two tokens have
-  the same value in each theme, and all the lines are 1 px, thus the two directions look the same.
+- **One light line goes below the top bar only** (`border`). It starts at the right line of the
+  double sidebar and meets it in a T. No horizontal line is in the rail or in the second sidebar.
+- **The title of the second sidebar is on the line of the top bar**: a cell of 68 px (`h-17`),
+  then `pt-2`, so the first link is at the height of the first rail row. `untitled` (a space, the
+  sheet of a phone) only removes the cell.
 - **Do not give the lines of the shell `input`.** Its contrast is much higher than the contrast of
   `border`, thus a 1 px line of `input` looks thick. Version 0.7.0 tried it and removed it.
 - **The rail does not move the page.** It has a fixed slot of 56px and it opens in an absolute
   layer, by a CSS transition of its width, so the page has no layout work and a second click in
   the middle reverses it from where it is. The open rail has the width of the slot and the second
-  sidebar, to the same edge as the band: at each width it covers all the second sidebar, and
+  sidebar, to the right edge of the second sidebar: at each width it covers all the second sidebar, and
   never the page. Inside it, the rows keep the width of the open rail while it moves.
 - **A closed rail shows only the icons, thus a row has a tooltip with its title.** The tooltip
   shows while the pointer is on the row, and on a focus from the keyboard (`:focus-visible`,
@@ -299,12 +342,12 @@ module gives an access policy.
   them does nothing and the cursor does not change: a click that misses a row by a few pixels does
   not open the rail. The separator is the way for the keyboard. On the open rail, each click that
   is not on the bar or on the handle closes it: a row (it also opens its page), a gap between the
-  rows, the logo of the band, a footer, the page. A press outside and Escape also close it. While
+  rows, the logo, the empty part of the brand cell, a footer, the page. A press outside and Escape also close it. While
   one of its menus is open, the rail stays open: the click that opens the menu does not close it,
   and a choice in the menu closes the menu, then the rail. Thus `closeOnClick` reads the menus
   after the handlers of the click, in a microtask.
 - **The user sets the width of the second sidebar, not of the rail.** The handle
-  (`SecondSidebarHandle`) is on the right edge of the second sidebar, below the band, and the page
+  (`SecondSidebarHandle`) is on the right edge of the second sidebar, from the top to the bottom, and the page
   follows the width. A drag moves it, and a double click gives the default width. The handle has the
   `separator` role: the arrow keys move it by 16 px, Home and End go to the limits, and Enter gives
   the default width. It is not on a page with no second sidebar, not while the access policy is not
@@ -317,8 +360,9 @@ module gives an access policy.
 - **The width is in pixels, thus `ResizablePaneGroup` does not fit.** Its sizes are percent of the
   group, thus a minimum in percent gives a different width for each window, and the group must
   also hold the page.
-- **The width stays between 140 px and 400 px, and the default is 200 px.** At 140 px the logo (109 px
-  wide), the section titles and the headings fit on one line, and no English link is cut. Below this,
+- **The width stays between 140 px and 400 px, and the default is 200 px.** At 140 px the open rail
+  is 196 px wide: the logo link (124 px), the section titles and the headings fit on one line, and
+  no English link is cut. Below this,
   the English links and then the titles are cut. A longer link, for example in French, is cut with an
   ellipsis, and its `title` gives the full text. At 200 px the longest link ("Exécutions en échec")
   has 14 px of free room. A resize above the default keeps 704 px for the page: a table of 640 px

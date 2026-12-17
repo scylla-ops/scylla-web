@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, tick } from 'svelte';
 import { screen } from '@testing-library/svelte';
 import { contextStore } from '@platform/context';
+import { SIDEBAR_FADE } from '@scylla/ui/primitives';
 import { arrival } from '@base/features/login';
 import { render } from '@test/render.ts';
+import ShellBrandInRail from './ShellBrand.fixture.svelte';
 import ShellBrand from './ShellBrand.svelte';
 
 const logoLink = () => screen.getByRole('link', { name: 'Scylla: open the dashboard' });
@@ -47,23 +49,58 @@ describe('ShellBrand', () => {
     expect(logoLink()).toHaveAttribute('href', '/');
   });
 
-  it('shows the wordmark when the second sidebar is there', () => {
-    const { container } = render(ShellBrand);
+  it('keeps one mark of 18 px, the same node, when the rail opens and closes', async () => {
+    const { container, rerender } = render(ShellBrandInRail, { open: false });
+    const mark = container.querySelector('[data-slot="brand-mark"]');
+    expect(mark).toHaveClass('size-4.5', 'shrink-0');
+    expect(mark).toHaveAttribute('alt', 'Scylla');
 
-    expect(container.querySelector('[data-slot="brand-wordmark"]')).not.toBeNull();
-    expect(container.querySelector('[data-slot="brand-mark"]')).toBeNull();
-    expect(container.querySelector('img')).toHaveClass('h-11');
+    await rerender({ open: true });
+    expect(container.querySelector('[data-slot="brand-mark"]')).toBe(mark);
+    await rerender({ open: false });
+    expect(container.querySelector('[data-slot="brand-mark"]')).toBe(mark);
+    expect(container.querySelectorAll('[data-slot="brand-mark"]')).toHaveLength(1);
   });
 
-  it('shows the mark alone, centered, when only the rail column is there', () => {
-    const { container } = render(ShellBrand, { collapsed: true });
+  it('fades the wordmark with the labels of the rail rows, out of the flow, with no pointer event', () => {
+    const { container } = render(ShellBrandInRail);
 
-    const mark = container.querySelector('[data-slot="brand-mark"]');
-    expect(mark).not.toBeNull();
-    expect(mark).toHaveClass('items-center', 'justify-center');
-    expect(mark?.querySelector('img')).toHaveClass('size-9');
-    expect(logoLink()).toHaveClass('place-items-center');
-    expect(container.querySelector('[data-slot="brand-wordmark"]')).toBeNull();
+    const wordmark = container.querySelector('[data-slot="brand-wordmark"]');
+    expect(wordmark).toHaveClass(...SIDEBAR_FADE.split(' '));
+    expect(wordmark).toHaveClass('pointer-events-none', 'absolute');
+    // The mark of the lockup is cut: the dots show once.
+    expect(wordmark).toHaveClass('[clip-path:inset(0_0_0_22px)]');
+  });
+
+  it('makes the link wider on the open rail only, and keeps the mark at its place in it', () => {
+    render(ShellBrandInRail);
+
+    expect(logoLink()).toHaveClass('h-8', 'w-8', 'pl-[7px]', 'group-data-[state=expanded]:w-31');
+    expect(logoLink()).not.toHaveClass('justify-center');
+    expect(logoLink().className).not.toMatch(/transition-\[?width|transition-all/);
+  });
+
+  it('keeps the lockup in the DOM on the closed rail, where the mark of the sign-in lands', () => {
+    const { container } = render(ShellBrandInRail, { open: false });
+
+    const [light, dark] = [...container.querySelectorAll('[data-slot="brand-wordmark"] img')];
+    expect(light).toBeInTheDocument();
+    expect(dark).toHaveClass('hidden', 'dark:block');
+    const lockupBox = new DOMRect(19, 13, 109.5, 36);
+    const markBox = new DOMRect(19, 25, 18, 18);
+    light.getBoundingClientRect = () => lockupBox;
+    container.querySelector('[data-slot="brand-mark"]')!.getBoundingClientRect = () => markBox;
+
+    expect(arrival.targetBox).toBe(lockupBox);
+  });
+
+  it('names the link once: the images of the lockup have no name', () => {
+    const { container } = render(ShellBrandInRail);
+
+    for (const image of container.querySelectorAll('[data-slot="brand-wordmark"] img')) {
+      expect(image).toHaveAttribute('alt', '');
+    }
+    expect(logoLink()).toHaveAccessibleName('Scylla: open the dashboard');
   });
 
   it('hides the logo until the mark of the sign-in lands on it', () => {

@@ -351,7 +351,8 @@ parameter.
 **One nav entry**, Library, in the workspace section. Pipelines are the project index, reached
 by entering a project. While it shows, the second sidebar lists the fragments of the library
 (`shell.secondSidebarLinks: fragmentLinks`), under a search field that filters them by name
-(`shell.secondSidebarSearch: fragmentSearch`).
+(`shell.secondSidebarSearch: fragmentSearch`). On a wide screen the Library list has no crumb
+(its row has the text of the title), and the crumb of a fragment is its name.
 
 The jobs **list** route is owned here, not by [`jobs`](../jobs/AGENTS.md): the page needs a
 **Run** action, which is a pipeline operation. `PipelineJobsPage` renders `JobsPage` (imported

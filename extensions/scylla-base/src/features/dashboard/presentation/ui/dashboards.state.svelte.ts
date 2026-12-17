@@ -67,6 +67,13 @@ export const createDashboards = () => {
     get loaded() {
       return query.isSuccess;
     },
+    /**
+     * True while `set` is the data of the query, not the placeholder of the first load. It stays
+     * true when a later refetch fails (`loaded` is then false).
+     */
+    get known() {
+      return query.data !== undefined;
+    },
     /** `null`: the default dashboard. `undefined` when no dashboard has the id. */
     dashboardOf: (id: string | null): DashboardLayout | undefined => dashboardOf(set, id),
     isDefault: (id: string) => set.defaultId === id,

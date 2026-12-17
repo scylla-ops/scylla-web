@@ -13,6 +13,7 @@ import {
   type RailItem,
   type SecondSidebarContent,
 } from '../structs/nav-section.struct.ts';
+import type { SidebarRoot } from '../TopBar/breadcrumbs.ts';
 
 const pagesOfNode = (node: NavNode): NavItem[] => (isNavGroup(node) ? node.items : [node]);
 
@@ -174,3 +175,33 @@ export const pageRuns = (pages: readonly NavItem[]): PageRun[] => {
   }
   return runs;
 };
+
+/**
+ * What the second sidebar shows, for the crumbs of the top bar. `content` has the links of the
+ * modules. `panel`: a panel replaces the rows; `crumb` is its source of the name, if it has one.
+ */
+export const sidebarRootOf = (
+  content: SecondSidebarContent | undefined,
+  pathname: string,
+  panel?: { crumb?: () => string | undefined },
+): SidebarRoot | undefined => {
+  if (!content) return undefined;
+  const { title } = content;
+  if (panel) return panel.crumb ? { title, panel: { name: panel.crumb() } } : { title };
+  const row = activePageOf(content.pages, pathname);
+  return { title, row: row && { title: row.title, href: row.href } };
+};
+
+/** The key of the loading state of the second sidebar: no section id can be equal to it. */
+const LOADING = Symbol('loading');
+
+/**
+ * The key of the fade of the second sidebar: its content fades in when the key changes.
+ * `untitled` (a space, the sheet of a phone): the id of the section only, as before. Else the
+ * loading state has a key of its own, so the content also fades in after the skeleton.
+ */
+export const sectionFadeKey = (
+  content: SecondSidebarContent | undefined,
+  ready: boolean,
+  untitled: boolean,
+): string | symbol | undefined => (untitled || ready ? content?.id : LOADING);
