@@ -79,8 +79,9 @@ describe('the panel of the bell', () => {
 
     panel();
 
-    await screen.findByText('No notifications yet.');
-    expect(screen.queryByText(/all is well/i)).toBeNull();
+    await screen.findByRole('heading', { name: 'No notification' });
+    expect(screen.getByText('New notifications show up here.')).toBeInTheDocument();
+    expect(screen.queryByText(/all is well|caught up|up to date/i)).toBeNull();
   });
 
   it('opens with one skeleton row per unread row, so it does not open large and then shrink', async () => {
@@ -442,21 +443,27 @@ describe('the full page', () => {
     );
   });
 
-  it('goes to the inbox from an empty quick filter', async () => {
+  it('goes to the inbox from an empty quick filter, and gives the focus to the workspace select', async () => {
     lists();
     render(Notifications, { view: 'unread' });
 
-    await screen.findByText('No notification matches this filter.');
+    await screen.findByRole('heading', { name: 'No notification matches' });
     await userEvent.click(screen.getByRole('button', { name: 'Clear filter' }));
 
     expect(navigator.navigate).toHaveBeenCalledWith('/notifications/inbox', undefined);
+    expect(screen.getByRole('combobox', { name: 'Workspace' })).toHaveFocus();
   });
 
   it('says that the done list is empty, with no filter to clear and nothing to select', async () => {
     lists();
     render(Notifications, { view: 'done' });
 
-    await screen.findByText('No notifications yet.');
+    await screen.findByRole('heading', { name: 'No notification marked as done' });
+    // This view lists the handled notifications: a new notification does not come here.
+    expect(
+      screen.getByText('Notifications that you mark as done show up here.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('New notifications show up here.')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Clear filter' })).toBeNull();
     expect(screen.queryByRole('checkbox', { name: 'Select all' })).toBeNull();
   });
@@ -482,7 +489,7 @@ describe('the full page', () => {
     lists();
     render(Notifications, { view: 'inbox', workspaceSlug: 'acme' });
 
-    await screen.findByText('No notifications yet.');
+    await screen.findByRole('heading', { name: 'No notification' });
     expect(screen.queryByRole('navigation', { name: 'Notifications' })).toBeNull();
   });
 });
@@ -549,6 +556,33 @@ describe('the failed runs of the page', () => {
       '/acme/projects/pr1/pipelines/p1/jobs/job-0',
       undefined,
     );
+  });
+
+  it('tells that none of the runs of the window failed', async () => {
+    allow([Permission.LIST_JOBS_BY_WORKSPACE, Permission.LIST_PIPELINES_BY_WORKSPACE]);
+    jobs.getByWorkspaceId.mockResolvedValue({ items: [] });
+    pipelines.getMetadataByWorkspaceId.mockResolvedValue({ items: [] });
+
+    failedRuns();
+
+    expect(await screen.findByRole('heading', { name: 'No failed run' })).toBeInTheDocument();
+    expect(
+      screen.getByText('None of the last 100 runs of this workspace failed.'),
+    ).toBeInTheDocument();
+  });
+
+  it('reads the failed runs again from the error state', async () => {
+    allow([Permission.LIST_JOBS_BY_WORKSPACE, Permission.LIST_PIPELINES_BY_WORKSPACE]);
+    jobs.getByWorkspaceId.mockRejectedValueOnce(new ScyllaError('down', { code: 'INTERNAL' }));
+    jobs.getByWorkspaceId.mockResolvedValue({ items: [] });
+    pipelines.getMetadataByWorkspaceId.mockResolvedValue({ items: [] });
+
+    failedRuns();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'compact');
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { name: 'No failed run' })).toBeInTheDocument();
   });
 
   it('never says that no run failed when the read fails', async () => {

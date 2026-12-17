@@ -17,35 +17,39 @@ msgstr ""
 msgid "{count, plural, one {# Fragment} other {# Fragments}}"
 msgstr "{count, plural, one {# Fragment} other {# Fragments}}"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:101
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:105
 msgid "{count, plural, one {Needs # secret: {keys}} other {Needs # secrets: {keys}}}"
 msgstr "{count, plural, one {Needs # secret: {keys}} other {Needs # secrets: {keys}}}"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:40
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:44
 msgid "{count} stars"
 msgstr "{count} stars"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:35
-msgid "{workspace} has not added a fragment yet. Add one linked to receive its new versions, or fork it."
-msgstr "{workspace} has not added a fragment yet. Add one linked to receive its new versions, or fork it."
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:36
+msgid "{workspace} has not added a fragment yet"
+msgstr "{workspace} has not added a fragment yet"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:37
-msgid "{workspace} has not published a fragment yet. Publish one from its page in the library."
-msgstr "{workspace} has not published a fragment yet. Publish one from its page in the library."
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:39
+msgid "{workspace} has not published a fragment yet"
+msgstr "{workspace} has not published a fragment yet"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:83
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:87
 msgid "Add {name} to the {workspace} library"
 msgstr "Add {name} to the {workspace} library"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:61
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:65
 msgid "Add it linked to receive new versions, or fork it into an editable copy owned by {workspace}."
 msgstr "Add it linked to receive new versions, or fork it into an editable copy owned by {workspace}."
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:53
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:37
+msgid "Add one linked to receive its new versions, or fork it."
+msgstr "Add one linked to receive its new versions, or fork it."
+
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:57
 msgid "Add to library"
 msgstr "Add to library"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:104
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:108
 msgid "Add v{version} to library"
 msgstr "Add v{version} to library"
 
@@ -53,11 +57,11 @@ msgstr "Add v{version} to library"
 msgid "Added to {workspace} · {count}"
 msgstr "Added to {workspace} · {count}"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:103
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:107
 msgid "Asked when the fragment is dropped in a pipeline, like any parameter. Secret values never leave {workspace}."
 msgstr "Asked when the fragment is dropped in a pipeline, like any parameter. Secret values never leave {workspace}."
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:74
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:78
 msgid "Before you add it"
 msgstr "Before you add it"
 
@@ -65,15 +69,15 @@ msgstr "Before you add it"
 msgid "Browse"
 msgstr "Browse"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:49
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:53
 msgid "by @{handle}"
 msgstr "by @{handle}"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:85
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:89
 msgid "By @{handle}. Once added, everyone in {workspace} can drop it in a pipeline."
 msgstr "By @{handle}. Once added, everyone in {workspace} can drop it in a pipeline."
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:105
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:109
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -85,11 +89,11 @@ msgstr "Category"
 msgid "Clear filters"
 msgstr "Clear filters"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:71
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:75
 msgid "deprecated"
 msgstr "deprecated"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:92
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:96
 msgid "Editable copy owned by {workspace}, published as {workspace} versions (v1, v2…). Upstream releases are shown for information, never applied."
 msgstr "Editable copy owned by {workspace}, published as {workspace} versions (v1, v2…). Upstream releases are shown for information, never applied."
 
@@ -97,11 +101,15 @@ msgstr "Editable copy owned by {workspace}, published as {workspace} versions (v
 msgid "Explore"
 msgstr "Explore"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:52
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:38
+msgid "Explore the marketplace"
+msgstr "Explore the marketplace"
+
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:56
 msgid "Fork"
 msgstr "Fork"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:65
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:69
 msgid "Forked in {workspace} as {name}"
 msgstr "Forked in {workspace} as {name}"
 
@@ -109,31 +117,35 @@ msgstr "Forked in {workspace} as {name}"
 msgid "Fragments run on your own runners. Check the steps and required secrets before adding one."
 msgstr "Fragments run on your own runners. Check the steps and required secrets before adding one."
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:86
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:35
+msgid "Fragments that workspaces publish show up here."
+msgstr "Fragments that workspaces publish show up here."
+
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:90
 msgid "How should {workspace} use it?"
 msgstr "How should {workspace} use it?"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:41
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:45
 msgid "In library"
 msgstr "In library"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:42
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:46
 msgid "In library · v{version}"
 msgstr "In library · v{version}"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:63
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:67
 msgid "In the {workspace} library · linked v{version}"
 msgstr "In the {workspace} library · linked v{version}"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:76
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:80
 msgid "Installed on the runner"
 msgstr "Installed on the runner"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:68
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:72
 msgid "Its versions, stars and adoption are followed on its page in the library."
 msgstr "Its versions, stars and adoption are followed on its page in the library."
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:87
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:91
 msgid "Linked"
 msgstr "Linked"
 
@@ -151,43 +163,43 @@ msgstr "Most starred"
 msgid "Name"
 msgstr "Name"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:97
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:101
 msgid "Name in the library"
 msgstr "Name in the library"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:80
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:84
 msgid "net"
 msgstr "net"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:77
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:81
 msgid "Network"
 msgstr "Network"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:44
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:48
 msgid "New"
 msgstr "New"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:64
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:68
 msgid "New versions of the publisher wait for an admin in the library."
 msgstr "New versions of the publisher wait for an admin in the library."
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:33
-msgid "No fragment is published in the marketplace yet."
-msgstr "No fragment is published in the marketplace yet."
-
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:32
-msgid "No fragment matches these filters."
-msgstr "No fragment matches these filters."
+msgid "No fragment matches"
+msgstr "No fragment matches"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:81
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:34
+msgid "No fragment published yet"
+msgstr "No fragment published yet"
+
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:85
 msgid "No secret, no tool beyond the shell of the runner."
 msgstr "No secret, no tool beyond the shell of the runner."
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:59
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:63
 msgid "Not in the {workspace} library yet"
 msgstr "Not in the {workspace} library yet"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:43
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:47
 msgid "Official"
 msgstr "Official"
 
@@ -195,15 +207,19 @@ msgstr "Official"
 msgid "Official · Scylla"
 msgstr "Official · Scylla"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:96
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:100
 msgid "Older versions stay available."
 msgstr "Older versions stay available."
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:54
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:58
 msgid "Open in library"
 msgstr "Open in library"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:55
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:41
+msgid "Open the library"
+msgstr "Open the library"
+
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:59
 msgid "Overview"
 msgstr "Overview"
 
@@ -219,7 +235,11 @@ msgstr "Pipeline fragments shared by the Scylla community."
 msgid "Publish a fragment"
 msgstr "Publish a fragment"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:67
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:40
+msgid "Publish one from its page in the library."
+msgstr "Publish one from its page in the library."
+
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:71
 msgid "Published by {workspace}"
 msgstr "Published by {workspace}"
 
@@ -231,11 +251,11 @@ msgstr "Published by {workspace} · {count}"
 msgid "Publisher"
 msgstr "Publisher"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:90
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:94
 msgid "Read-only in {workspace}. New versions from @{handle} appear in the library, an admin accepts them, then each pipeline chooses when to switch."
 msgstr "Read-only in {workspace}. New versions from @{handle} appear in the library, an admin accepts them, then each pipeline chooses when to switch."
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:57
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:61
 msgid "Readme"
 msgstr "Readme"
 
@@ -243,11 +263,11 @@ msgstr "Readme"
 msgid "Recently updated"
 msgstr "Recently updated"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:88
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:92
 msgid "Recommended"
 msgstr "Recommended"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:79
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:83
 msgid "runner"
 msgstr "runner"
 
@@ -255,15 +275,15 @@ msgstr "runner"
 msgid "Search fragments, steps, publishers…"
 msgstr "Search fragments, steps, publishers…"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:78
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:82
 msgid "secret"
 msgstr "secret"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:75
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:79
 msgid "Secret you provide in each pipeline"
 msgstr "Secret you provide in each pipeline"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:98
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:102
 msgid "Shown as {name} · @{handle}."
 msgstr "Shown as {name} · @{handle}."
 
@@ -275,39 +295,43 @@ msgstr "Sort by"
 msgid "Stack"
 msgstr "Stack"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:50
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:54
 msgid "Star · {count}"
 msgstr "Star · {count}"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:51
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:55
 msgid "Starred · {count}"
 msgstr "Starred · {count}"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:66
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:70
 msgid "The fork is an editable copy: releases of the publisher are shown on its page, never applied."
 msgstr "The fork is an editable copy: releases of the publisher are shown on its page, never applied."
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:99
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:103
 msgid "The library already has a fragment named {name}."
 msgstr "The library already has a fragment named {name}."
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:38
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:42
 msgid "The marketplace could not be loaded."
 msgstr "The marketplace could not be loaded."
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:48
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:52
 msgid "This package does not exist, or is no longer in the marketplace."
 msgstr "This package does not exist, or is no longer in the marketplace."
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:45
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:33
+msgid "Try other filters or another search."
+msgstr "Try other filters or another search."
+
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:49
 msgid "Updated {date}"
 msgstr "Updated {date}"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:95
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:99
 msgid "v{version}"
 msgstr "v{version}"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:94
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:98
 msgid "v{version} · latest"
 msgstr "v{version} · latest"
 
@@ -315,7 +339,7 @@ msgstr "v{version} · latest"
 msgid "Verified only"
 msgstr "Verified only"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:46
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:50
 msgid "Verified publisher"
 msgstr "Verified publisher"
 
@@ -323,18 +347,18 @@ msgstr "Verified publisher"
 msgid "verified publishers"
 msgstr "verified publishers"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:93
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:97
 msgid "Version"
 msgstr "Version"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:70
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:74
 msgid "Versions"
 msgstr "Versions"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:56
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:60
 msgid "Versions · {count}"
 msgstr "Versions · {count}"
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:72
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:76
 msgid "Versions are immutable. Your library decides when to move to a new one."
 msgstr "Versions are immutable. Your library decides when to move to a new one."

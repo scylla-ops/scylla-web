@@ -1,8 +1,9 @@
 <script lang="ts">
   import ArrowDownIcon from '@lucide/svelte/icons/arrow-down';
+  import ScrollTextIcon from '@lucide/svelte/icons/scroll-text';
   import type { Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
-  import { renderCodeMirror } from '@scylla/ui';
+  import { EmptyState, ErrorState, renderCodeMirror } from '@scylla/ui';
   import { Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
@@ -93,9 +94,12 @@
 
   <div class="relative min-h-0 flex-1">
     {#if unavailable}
-      <p class="flex h-full items-center justify-center p-4 text-center text-sm text-muted-foreground">
-        {unavailable}
-      </p>
+      <EmptyState
+        size="compact"
+        class="h-full justify-center"
+        icon={ScrollTextIcon}
+        title={unavailable}
+      />
     {:else if tail.isLoading}
       <div class="flex flex-col gap-1.5 p-3" role="status" aria-busy="true">
         {#each ['w-3/4', 'w-1/2', 'w-2/3', 'w-1/3'] as width (width)}
@@ -103,13 +107,14 @@
         {/each}
       </div>
     {:else if tail.isError}
-      <p class="flex h-full items-center justify-center p-4 text-center text-sm text-destructive">
-        {t(jobsMessages.logsError)}
-      </p>
+      <ErrorState size="compact" class="h-full justify-center" message={t(jobsMessages.logsError)} />
     {:else if tail.isEnded && !hasLines}
-      <p class="flex h-full items-center justify-center p-4 text-center text-sm text-muted-foreground">
-        {t(jobsMessages.noLogs)}
-      </p>
+      <EmptyState
+        size="compact"
+        class="h-full justify-center"
+        icon={ScrollTextIcon}
+        title={t(jobsMessages.noLogs)}
+      />
     {:else}
       <div
         class="absolute inset-0"

@@ -1,24 +1,35 @@
 <script lang="ts">
-  import { ErrorState, ListSkeleton } from '@scylla/ui';
+  import LibraryBigIcon from '@lucide/svelte/icons/library-big';
+  import PackagePlusIcon from '@lucide/svelte/icons/package-plus';
+  import SearchXIcon from '@lucide/svelte/icons/search-x';
+  import StoreIcon from '@lucide/svelte/icons/store';
+  import UploadIcon from '@lucide/svelte/icons/upload';
+  import XIcon from '@lucide/svelte/icons/x';
+  import { can, Permission } from '@platform/authz';
+  import { scyllaNavigate } from '@platform/context';
+  import { EmptyState, ErrorState, ListSkeleton } from '@scylla/ui';
   import { Tabs, TabsList, TabsTrigger } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { marketplaceMessages } from '@base/features/marketplace/presentation/messages/marketplace.messages.ts';
   import MarketplaceFilters from './MarketplaceFilters.svelte';
   import MarketplaceHeader from './MarketplaceHeader.svelte';
   import PackageCard from './PackageCard.svelte';
-  import { createMarketplace, type MarketplaceTab } from './marketplace.state.svelte.ts';
+  import {
+    createMarketplace,
+    MARKETPLACE_SEARCH_ID,
+    type MarketplaceTab,
+  } from './marketplace.state.svelte.ts';
 
   const marketplace = createMarketplace();
 
-  const empty = $derived(
-    marketplace.tab === 'added'
-      ? marketplaceMessages.noneAdded(marketplace.workspaceName)
-      : marketplace.tab === 'published'
-        ? marketplaceMessages.nonePublished(marketplace.workspaceName)
-        : marketplace.hasPackages
-          ? marketplaceMessages.noMatch
-          : marketplaceMessages.noneYet,
-  );
+  /** The library is where a fragment goes public: the empty tabs lead there when the person can. */
+  const canOpenLibrary = $derived(can(Permission.LIST_PIPELINES_BY_WORKSPACE));
+  const openLibrary = () => scyllaNavigate.goToWorkspaceRoute('library');
+
+  const clearFilters = () => {
+    marketplace.clear();
+    document.getElementById(MARKETPLACE_SEARCH_ID)?.focus();
+  };
 </script>
 
 {#if marketplace.isLoading}
@@ -72,8 +83,55 @@
               <li><PackageCard {pkg} status={marketplace.statusOf(pkg.id)} /></li>
             {/each}
           </ul>
+        {:else if marketplace.tabHasPackages}
+          <EmptyState
+            size="compact"
+            icon={SearchXIcon}
+            title={t(marketplaceMessages.noMatch)}
+            description={t(marketplaceMessages.noMatchHint)}
+            action={{
+              label: t(marketplaceMessages.clearFilters),
+              icon: XIcon,
+              onSelect: clearFilters,
+            }}
+          />
+        {:else if marketplace.tab === 'added'}
+          <EmptyState
+            icon={PackagePlusIcon}
+            title={t(marketplaceMessages.noneAdded(marketplace.workspaceName))}
+            description={t(marketplaceMessages.noneAddedHint)}
+            action={{
+              label: t(marketplaceMessages.exploreMarketplace),
+              icon: StoreIcon,
+              onSelect: () => (marketplace.tab = 'explore'),
+            }}
+          />
+        {:else if marketplace.tab === 'published'}
+          <EmptyState
+            icon={UploadIcon}
+            title={t(marketplaceMessages.nonePublished(marketplace.workspaceName))}
+            description={t(marketplaceMessages.nonePublishedHint)}
+            action={canOpenLibrary
+              ? {
+                  label: t(marketplaceMessages.openLibrary),
+                  icon: LibraryBigIcon,
+                  onSelect: openLibrary,
+                }
+              : undefined}
+          />
         {:else}
-          <p class="py-16 text-center text-sm text-muted-foreground">{t(empty)}</p>
+          <EmptyState
+            icon={StoreIcon}
+            title={t(marketplaceMessages.noneYet)}
+            description={t(marketplaceMessages.noneYetHint)}
+            action={canOpenLibrary
+              ? {
+                  label: t(marketplaceMessages.publishFragment),
+                  icon: UploadIcon,
+                  onSelect: openLibrary,
+                }
+              : undefined}
+          />
         {/if}
       </section>
     </div>

@@ -1,12 +1,13 @@
 <script lang="ts">
-  import { jobQueries } from '@base/features/jobs';
+  import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
+  import { jobQueries, WORKSPACE_JOBS_WINDOW } from '@base/features/jobs';
   import { pipelineQueries } from '@base/features/pipeline';
   import { can, Permission } from '@platform/authz';
   import { navigateTo, workspaceUrl } from '@platform/context';
   import { createQuery } from '@scylla/core-sdk';
-  import { StatusShape } from '@scylla/ui';
+  import { EmptyState, enter, ErrorState, StatusShape } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Button, Skeleton } from '@scylla/ui/primitives';
+  import { Skeleton } from '@scylla/ui/primitives';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
   import { getStatusConfig } from '@shared/utils/status-config.ts';
   import { notificationMessages as messages } from '../../messages/notifications.messages.ts';
@@ -46,19 +47,33 @@
   };
 </script>
 
+<!-- The skeleton has the rows of the list: a status of 18 px, the name, the time. -->
 {#if jobs.isLoading || pipelines.isLoading}
-  <div class="flex flex-col gap-3" role="status">
+  <div class="flex flex-col" role="status" aria-busy="true">
     {#each { length: SKELETON_ROWS }, index (index)}
-      <Skeleton class="h-8 w-full" />
+      <div class="flex h-8 items-center gap-2 px-2">
+        <Skeleton class="size-[18px] shrink-0 rounded-full" />
+        <Skeleton class="h-4 flex-1" />
+        <Skeleton class="h-3 w-10 shrink-0" />
+      </div>
     {/each}
   </div>
 {:else if jobs.isError || pipelines.isError}
-  <div class="flex flex-col items-center gap-2 py-6 text-center text-sm">
-    <p class="text-muted-foreground">{t(messages.loadRunsFailed)}</p>
-    <Button variant="outline" size="sm" onclick={retry}>{t(messages.tryAgain)}</Button>
-  </div>
+  <ErrorState
+    size="compact"
+    message={t(messages.loadRunsFailed)}
+    onRetry={retry}
+    retrying={jobs.isFetching || pipelines.isFetching}
+  />
+{:else if failed.length === 0}
+  <EmptyState
+    size="compact"
+    icon={CircleCheckIcon}
+    title={t(messages.noFailedRun)}
+    description={t(messages.noFailedRunHint(WORKSPACE_JOBS_WINDOW.pageSize))}
+  />
 {:else}
-  <ul class="flex flex-col">
+  <ul class="flex flex-col" in:enter>
     {#each failed as job (job.id)}
       <li>
         <button
@@ -70,10 +85,6 @@
           <span class="min-w-0 flex-1 truncate">{pipelineOf(job.pipelineId)?.name}</span>
           <span class="shrink-0 text-xs text-muted-foreground">{getRelativeTime(job.createdAt)}</span>
         </button>
-      </li>
-    {:else}
-      <li class="px-2 py-6 text-center text-sm text-muted-foreground">
-        {t(messages.noFailedRun)}
       </li>
     {/each}
   </ul>

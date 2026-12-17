@@ -16,6 +16,9 @@ const context = toRune(contextStore);
 
 export type LibraryTab = Exclude<LibraryScope, 'all'>;
 
+/** The id of the search field: "Clear search" gives it the focus. */
+export const LIBRARY_SEARCH_ID = 'library-search';
+
 /**
  * The library page: the fragments of the workspace, or those of the marketplace (the community
  * tab), searched, narrowed by a tag or by their source, and sorted.
@@ -35,6 +38,7 @@ export const createFragmentLibrary = () => {
   const shown = $derived(filterFragments(fragments, { query, scope: tab, tag, source, order }));
   const counts = $derived({
     organization: countInScope(fragments, 'organization'),
+    favorites: countInScope(fragments, 'favorites'),
     community: countInScope(fragments, 'community'),
     ...sourceCounts(fragments),
   });
@@ -51,7 +55,7 @@ export const createFragmentLibrary = () => {
     },
     /** The tab has no fragment at all, whatever the search. */
     get isEmpty() {
-      return tab !== 'favorites' && counts[tab] === 0;
+      return counts[tab] === 0;
     },
     get counts() {
       return counts;
@@ -93,6 +97,12 @@ export const createFragmentLibrary = () => {
     },
     set order(next: FragmentOrder) {
       order = next;
+    },
+    /** The search, the tag and the source go; the tab and the order stay. */
+    clear() {
+      query = '';
+      tag = null;
+      source = 'all';
     },
   };
 };

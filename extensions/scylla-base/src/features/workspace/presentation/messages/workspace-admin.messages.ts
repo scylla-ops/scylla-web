@@ -21,5 +21,7 @@ export const workspaceAdminMessages = {
   openWorkspace: (name: string) => msg`Open the workspace ${name}`,
 
   loadError: msg`The workspaces did not load.`,
-  noWorkspace: msg`No workspace matches this search.`,
+  noWorkspace: msg`No workspace matches`,
+  noWorkspaceHint: msg`Try another search.`,
+  clearSearch: msg`Clear search`,
 };

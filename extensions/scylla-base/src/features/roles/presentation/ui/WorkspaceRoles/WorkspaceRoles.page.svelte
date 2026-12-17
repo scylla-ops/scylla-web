@@ -15,6 +15,8 @@
   const canManage = $derived(
     workspaceId ? can(Permission.MANAGE_WORKSPACE_ROLES, { workspaceId }) : false,
   );
+
+  const newRole = () => navigateTo(`${routePathname()}/new`);
 </script>
 
 {#if workspaceId && !canManage}
@@ -29,13 +31,13 @@
         </p>
       </div>
       <span class="contents" data-tour="role-new">
-        <Button onclick={() => navigateTo(`${routePathname()}/new`)}>
+        <Button onclick={newRole}>
           {t(rolesMessages.newRole)}
         </Button>
       </span>
     </header>
     <div class="contents" data-tour="roles-list">
-      <WorkspaceRolesList {workspaceId} {workspaceName} />
+      <WorkspaceRolesList {workspaceId} {workspaceName} onNew={canManage ? newRole : undefined} />
     </div>
   </div>
 {/if}

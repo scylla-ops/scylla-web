@@ -1,9 +1,17 @@
 <script lang="ts">
+  import LayoutDashboardIcon from '@lucide/svelte/icons/layout-dashboard';
+  import PencilIcon from '@lucide/svelte/icons/pencil';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import { onDestroy } from 'svelte';
   import { scyllaNavigate } from '@platform/context';
   import { guardLeave, routeParams } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog, reflow, WidgetGrid, widgetSpanStyle } from '@scylla/ui';
+  import {
+    ConfirmOperationAlertDialog,
+    EmptyState,
+    reflow,
+    WidgetGrid,
+    widgetSpanStyle,
+  } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import type { LayoutWidget } from '@base/features/dashboard/domain/structs/dashboard-layout.struct.ts';
@@ -81,6 +89,10 @@
     };
   });
 
+  const startEdit = () => {
+    if (dashboard) dashboardEditor.start(dashboard.id, dashboard.widgets);
+  };
+
   const discardAndLeave = () => {
     const leave = leaving;
     leaving = null;
@@ -131,10 +143,17 @@
   {/if}
 
   {#if dashboard && items.length === 0 && !editing}
-    <div class="flex flex-col items-center gap-1 rounded-2xl border border-dashed border-border px-4 py-16 text-center">
-      <p class="text-sm">{t(editorMessages.emptyDashboard)}</p>
-      <p class="text-sm text-muted-foreground">{t(editorMessages.emptyDashboardHint)}</p>
-    </div>
+    <!-- The action of the panel, here too: the edit mode adds the first widget. -->
+    <EmptyState
+      icon={LayoutDashboardIcon}
+      title={t(editorMessages.emptyDashboard)}
+      description={t(editorMessages.emptyDashboardHint)}
+      action={{
+        label: t(editorMessages.editDashboard),
+        icon: PencilIcon,
+        onSelect: startEdit,
+      }}
+    />
   {:else if dashboard}
     <div bind:clientWidth={gridWidth} {@attach dragWidgets}>
     <!--

@@ -15,16 +15,23 @@ export const notificationMessages = {
   unread: msg`Unread`,
   failedRuns: msg`Failed runs`,
   loadRunsFailed: msg`Cannot load the failed runs.`,
-  noFailedRun: msg`No failed run in the last 100 runs of this workspace.`,
+  noFailedRun: msg`No failed run`,
+  noFailedRunHint: (count: number) =>
+    msg`${plural(count, {
+      one: 'The last run of this workspace did not fail.',
+      other: 'None of the last # runs of this workspace failed.',
+    })}`,
   needsAction: msg`Needs action`,
   sectionToday: msg`Today`,
   sectionWeek: msg`This week`,
   sectionEarlier: msg`Earlier`,
-  empty: msg`No notifications yet.`,
-  emptyFilter: msg`No notification matches this filter.`,
+  empty: msg`No notification`,
+  emptyHint: msg`New notifications show up here.`,
+  emptyDone: msg`No notification marked as done`,
+  emptyDoneHint: msg`Notifications that you mark as done show up here.`,
+  emptyFilter: msg`No notification matches`,
   clearFilter: msg`Clear filter`,
   loadFailed: msg`Cannot load notifications.`,
-  tryAgain: msg`Try again`,
   inbox: msg`Inbox`,
   done: msg({ context: 'notifications', message: 'Done' }),
   workspace: msg`Workspace`,
@@ -54,8 +61,7 @@ export const notificationMessages = {
   invitationReceived: (actor: string, workspace: string, role: string) =>
     msg`${actor} invited you to ${workspace} as ${role}.`,
   invitationEnds: (date: string) => msg`Ends on ${date}.`,
-  invitationJoined: (workspace: string, role: string) =>
-    msg`You joined ${workspace} as ${role}.`,
+  invitationJoined: (workspace: string, role: string) => msg`You joined ${workspace} as ${role}.`,
   invitationEnded: (workspace: string, actor: string) =>
     msg`The invitation to ${workspace} ended. Ask ${actor} for a new one.`,
   invitationOtherEmail: msg`This invitation is for another email. Verify this email first.`,

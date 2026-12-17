@@ -42,6 +42,10 @@ msgstr "Annuler"
 msgid "Change the icon…"
 msgstr "Changer l'icône…"
 
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:26
+msgid "Clear search"
+msgstr "Effacer la recherche"
+
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:9
 msgid "Create a new workspace"
 msgstr "Créer un nouvel espace de travail"
@@ -167,6 +171,9 @@ msgid "No owner"
 msgstr "Aucun propriétaire"
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:24
+msgid "No workspace matches"
+msgstr "Aucun espace de travail ne correspond"
+
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:28
 msgid "No workspace matches this search."
 msgstr "Aucun espace de travail ne correspond à cette recherche."
@@ -260,6 +267,10 @@ msgstr "Fuseau horaire de {workspace}"
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:24
 msgid "Time zone saved"
 msgstr "Fuseau horaire enregistré"
+
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:25
+msgid "Try another search."
+msgstr "Essayez une autre recherche."
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:15
 msgid "Turn off"

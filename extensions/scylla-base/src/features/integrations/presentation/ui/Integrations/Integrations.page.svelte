@@ -3,7 +3,7 @@
   import PlugIcon from '@lucide/svelte/icons/plug';
   import UnplugIcon from '@lucide/svelte/icons/unplug';
   import { scyllaNavigate } from '@platform/context';
-  import { ConfirmOperationAlertDialog, ErrorState, ListSkeleton } from '@scylla/ui';
+  import { ConfirmOperationAlertDialog, EmptyState, ErrorState, ListSkeleton } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { VcsProvider } from '@base/features/integrations/domain/structs/vcs-provider.struct.ts';
@@ -12,6 +12,7 @@
     repairActionOf,
     repositoriesLabel,
     stateReasonText,
+    unavailableText,
   } from '@base/features/integrations/presentation/presenters/connection.presenter.ts';
   import ConnectGitHubDialog from '../ConnectGitHubDialog/ConnectGitHubDialog.svelte';
   import ConnectGitLabDialog from '../ConnectGitLabDialog/ConnectGitLabDialog.svelte';
@@ -23,6 +24,18 @@
   const page = createIntegrationsPage();
 
   const connect = (provider: VcsProvider) => page.open({ kind: provider });
+
+  /**
+   * The providers the empty list offers: none without the right, none that the server lacks, and
+   * none before the server tells which it has, so no button goes after it shows.
+   */
+  const connectable = $derived(
+    page.canManage && !page.providers.isPending
+      ? (['github', 'gitlab'] as const).filter(
+          provider => !unavailableText(page.providerInfo(provider)),
+        )
+      : [],
+  );
   const closeDialog = (open: boolean) => {
     if (!open) page.close();
   };
@@ -89,18 +102,22 @@
     {:else if page.connections.isPending}
       <ListSkeleton rows={2} rowClass="h-16 w-full rounded-xl" />
     {:else if page.all.length === 0}
-      <div
-        class="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl border p-8 text-center"
+      <EmptyState
+        icon={PlugIcon}
+        titleTag="h3"
+        title={t(messages.emptyTitle)}
+        description={t(page.canManage ? messages.emptyBody : messages.onlyAdmins)}
       >
-        <span
-          class="flex size-12 items-center justify-center rounded-full bg-muted text-primary"
-          aria-hidden="true"
-        >
-          <PlugIcon class="size-5" />
-        </span>
-        <h3 class="text-xl">{t(messages.emptyTitle)}</h3>
-        <p class="max-w-md text-sm text-muted-foreground">{t(messages.emptyBody)}</p>
-      </div>
+        {#if connectable.length}
+          <div class="flex flex-wrap justify-center gap-2">
+            {#each connectable as provider (provider)}
+              <Button variant="outline" onclick={() => connect(provider)}>
+                {t(provider === 'github' ? messages.connectGitHub : messages.connectGitLab)}
+              </Button>
+            {/each}
+          </div>
+        {/if}
+      </EmptyState>
     {:else}
       <ConnectionTable
         connections={page.all}

@@ -75,9 +75,9 @@ export const jobsMessages = {
   wholeJob: msg`Whole job`,
 
   logsError: msg`Error loading logs...`,
-  noLogs: msg`No log was written.`,
-  nodeSkipped: msg`It did not run, because another node of the job failed first.`,
-  nodeNotTaken: msg`Not taken: the path did not reach it.`,
+  noLogs: msg`No log was written`,
+  nodeSkipped: msg`It did not run, because another node of the job failed first`,
+  nodeNotTaken: msg`Not taken: the path did not reach it`,
   notTaken: msg`Not taken`,
   portsChosen: (ports: string) => msg`Ports chosen: ${ports}`,
   noPortChosen: msg`No case matched: the switch opened no port.`,

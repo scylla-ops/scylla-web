@@ -59,6 +59,17 @@ describe('ExtensionsPage', () => {
     expect(screen.queryByText('No dependency')).not.toBeInTheDocument();
   });
 
+  it('shows the shared empty state when no extension is installed', async () => {
+    getInstalledExtensions.mockResolvedValue([]);
+
+    render(ExtensionsPage);
+
+    expect(
+      await screen.findByRole('heading', { name: 'No extension installed' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Extensions come with the build of this server.')).toBeInTheDocument();
+  });
+
   it('shows the error state when the extensions cannot be read', async () => {
     getInstalledExtensions.mockRejectedValue(new ScyllaError('boom'));
 

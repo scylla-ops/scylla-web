@@ -13,20 +13,20 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:12
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:13
 msgid "{count, plural, one {# module} other {# modules}}"
 msgstr "{count, plural, one {# module} other {# modules}}"
 
-#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:13
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:14
 msgid "{count, plural, one {# page} other {# pages}}"
 msgstr "{count, plural, one {# page} other {# pages}}"
 
-#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:9
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:10
 msgctxt "feminine"
 msgid "Active"
 msgstr "Active"
 
-#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:10
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:11
 msgid "Depends on"
 msgstr "Depends on"
 
@@ -40,13 +40,17 @@ msgstr "Extension"
 msgid "Extensions"
 msgstr "Extensions"
 
-#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:11
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:9
+msgid "Extensions come with the build of this server."
+msgstr "Extensions come with the build of this server."
+
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:12
 msgid "No dependency"
 msgstr "No dependency"
 
 #: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:8
-msgid "No extension is installed."
-msgstr "No extension is installed."
+msgid "No extension installed"
+msgstr "No extension installed"
 
 #: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:4
 msgid "Platform"

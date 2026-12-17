@@ -225,6 +225,44 @@ describe('RunnersList', () => {
     expect(screen.queryByText('mac-mini-office')).not.toBeInTheDocument();
   });
 
+  it('keeps the table on a search with no match, then clears the filter and the search', async () => {
+    setUp(ALL);
+    const user = userEvent.setup();
+    await screen.findByText('build-linux-01');
+
+    await user.click(screen.getByRole('radio', { name: /Offline/ }));
+    await user.type(screen.getByRole('searchbox', { name: 'Search by name or host' }), 'nothing');
+
+    const table = within(screen.getByRole('table'));
+    expect(table.getAllByRole('columnheader').length).toBeGreaterThan(0);
+    expect(table.getByRole('heading', { name: 'No runner matches' })).toBeInTheDocument();
+    expect(table.getByText('Try another filter or another search.')).toBeInTheDocument();
+    await user.click(table.getByRole('button', { name: 'Clear filters' }));
+
+    expect(screen.getByText('build-linux-01')).toBeInTheDocument();
+    const search = screen.getByRole('searchbox', { name: 'Search by name or host' });
+    expect(search).toHaveValue('');
+    expect(search).toHaveFocus();
+    expect(screen.getByRole('radio', { name: /All/ })).toBeChecked();
+  });
+
+  it('shows the no-match state with one fade, in the width of the frame that scrolls the table', async () => {
+    setUp(ALL);
+    const user = userEvent.setup();
+    await screen.findByText('build-linux-01');
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search by name or host' }), 'nothing');
+
+    const heading = screen.getByRole('heading', { name: 'No runner matches' });
+    const state = heading.closest<HTMLElement>('[data-slot="empty-state"]')!;
+    // A `TableRow` fades in too: the row of the state is a plain row.
+    expect(state.closest('tr')).not.toHaveAttribute('data-slot', 'table-row');
+    // jsdom has no layout. The frame is the container, and the state has its width and sticks
+    // to its left edge: a frame narrower than the table does not cut the state.
+    expect(screen.getByRole('table').closest('[data-slot="table-frame"]')).toHaveClass('@container');
+    expect(state.parentElement).toHaveClass('sticky', 'left-1.5', 'w-[100cqw]');
+  });
+
   it('counts the runners of each state in the filter, a running runner as online', async () => {
     setUp(ALL);
     await screen.findByText('build-linux-01');
@@ -350,6 +388,19 @@ describe('RunnersList on a phone', () => {
     expect(screen.getByText('2 of 5 online · 2 jobs running')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /^Never/ })).toHaveTextContent('Never');
     expect(screen.queryByRole('radio', { name: /Never connected/ })).not.toBeInTheDocument();
+  });
+
+  it('shows the shared state under the cards on a search with no match', async () => {
+    onAPhone();
+    setUp(ALL);
+    const user = userEvent.setup();
+    await screen.findByRole('button', { name: 'build-linux-01' });
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search by name or host' }), 'nothing');
+
+    expect(screen.getByRole('heading', { name: 'No runner matches' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(screen.getByRole('button', { name: 'build-linux-01' })).toBeInTheDocument();
   });
 
   it('offers the disabled filter only when a runner is disabled', async () => {

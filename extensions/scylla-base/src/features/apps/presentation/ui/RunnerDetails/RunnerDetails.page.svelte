@@ -1,9 +1,12 @@
 <script lang="ts">
   import ActivityIcon from '@lucide/svelte/icons/activity';
+  import FolderIcon from '@lucide/svelte/icons/folder';
   import LayoutDashboardIcon from '@lucide/svelte/icons/layout-dashboard';
   import ListChecksIcon from '@lucide/svelte/icons/list-checks';
   import ServerIcon from '@lucide/svelte/icons/server';
   import SlidersHorizontalIcon from '@lucide/svelte/icons/sliders-horizontal';
+  import TerminalIcon from '@lucide/svelte/icons/terminal';
+  import WorkflowIcon from '@lucide/svelte/icons/workflow';
   import { scyllaNavigate } from '@platform/context';
   import { ConfirmOperationAlertDialog, ErrorState, type LucideIcon } from '@scylla/ui';
   import {
@@ -51,11 +54,16 @@
   /** The next step of a runner with no job: connect it, give it access, or run a pipeline. */
   const emptyAction = $derived(
     page.never && page.canNewCode
-      ? { label: t(runnersListMessages.finishSetup), onSelect: page.connect }
+      ? { label: t(runnersListMessages.finishSetup), icon: TerminalIcon, onSelect: page.connect }
       : page.access?.kind === 'none' && page.canChangeAccess
-        ? { label: t(messages.giveAccess), onSelect: () => page.tab.select('settings') }
+        ? {
+            label: t(messages.giveAccess),
+            icon: FolderIcon,
+            onSelect: () => page.tab.select('settings'),
+          }
         : {
             label: t(messages.openProjects),
+            icon: WorkflowIcon,
             onSelect: () => scyllaNavigate.goToWorkspaceRoute('/projects'),
           },
   );

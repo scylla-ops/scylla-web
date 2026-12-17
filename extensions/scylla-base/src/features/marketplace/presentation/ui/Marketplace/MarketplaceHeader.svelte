@@ -15,7 +15,7 @@
     PACKAGE_ORDERS,
     type PackageOrder,
   } from '@base/features/marketplace/presentation/presenters/package-filter.presenter.ts';
-  import type { Marketplace } from './marketplace.state.svelte.ts';
+  import { MARKETPLACE_SEARCH_ID, type Marketplace } from './marketplace.state.svelte.ts';
 
   let { marketplace }: { marketplace: Marketplace } = $props();
 </script>
@@ -26,6 +26,7 @@
     <p class="text-sm text-muted-foreground">{t(marketplaceMessages.subtitle)}</p>
   </div>
   <Input
+    id={MARKETPLACE_SEARCH_ID}
     type="search"
     value={marketplace.filter.query}
     oninput={event => (marketplace.query = event.currentTarget.value)}

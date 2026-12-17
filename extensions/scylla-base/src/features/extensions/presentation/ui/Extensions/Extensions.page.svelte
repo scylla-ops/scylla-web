@@ -1,6 +1,7 @@
 <script lang="ts">
+  import PuzzleIcon from '@lucide/svelte/icons/puzzle';
   import { createQuery } from '@scylla/core-sdk';
-  import { ErrorState, FeatureHeader, enter } from '@scylla/ui';
+  import { EmptyState, ErrorState, FeatureHeader } from '@scylla/ui';
   import { Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { extensionQueries } from '@base/features/extensions/presentation/extensions.queries.ts';
@@ -33,12 +34,12 @@
         {/each}
       </div>
     {:else if extensions.length === 0}
-      <p
-        class="m-2 rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground"
-        in:enter
-      >
-        {t(extensionsMessages.noExtensions)}
-      </p>
+      <EmptyState
+        class="m-2"
+        icon={PuzzleIcon}
+        title={t(extensionsMessages.noExtensions)}
+        description={t(extensionsMessages.noExtensionsHint)}
+      />
     {:else}
       <div class="relative grid gap-3 overflow-y-auto p-2 sm:grid-cols-2 lg:grid-cols-3">
         {#each extensions as extension (extension.id)}

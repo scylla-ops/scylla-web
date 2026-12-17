@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { contextStore } from '@platform/context';
 import { installTestNavigator } from '@test/navigator.ts';
@@ -144,11 +144,44 @@ describe('WorkspaceAdmin', () => {
     expect(navigator.navigate).toHaveBeenCalledWith('/personal-ws-1/dashboard', undefined);
   });
 
-  it('tells when no workspace matches the search', async () => {
+  it('keeps the table when no workspace matches, then clears the search and focuses it', async () => {
     listAll.mockResolvedValue({ items: [], nextToken: '', total: 0 });
     setUp('?q=nobody');
 
-    expect(await screen.findByText('No workspace matches this search.')).toBeInTheDocument();
+    const table = within(await screen.findByRole('table'));
+    expect(table.getAllByRole('columnheader').length).toBeGreaterThan(0);
+    expect(await table.findByRole('heading', { name: 'No workspace matches' })).toBeInTheDocument();
+    expect(table.getByText('Try another search.')).toBeInTheDocument();
     expect(screen.queryByLabelText('Go to next page')).not.toBeInTheDocument();
+
+    await userEvent.click(table.getByRole('button', { name: 'Clear search' }));
+
+    const search = screen.getByRole('searchbox', { name: 'Find a workspace or an owner' });
+    expect(search).toHaveValue('');
+    expect(search).toHaveFocus();
+    await waitFor(() => expect(lastSearch()?.query).toBe(''));
+  });
+
+  it('keeps the action of the state until the list of the cleared search comes', async () => {
+    listAll.mockResolvedValue({ items: [], nextToken: '', total: 0 });
+    setUp('?q=nobody');
+    const table = within(await screen.findByRole('table'));
+    await table.findByRole('heading', { name: 'No workspace matches' });
+
+    await userEvent.click(table.getByRole('button', { name: 'Clear search' }));
+
+    // The list still has the old search for the pause of the search: the state does not change.
+    expect(lastSearch()?.query).toBe('nobody');
+    expect(table.getByRole('button', { name: 'Clear search' })).toBeInTheDocument();
+    await waitFor(() => expect(lastSearch()?.query).toBe(''));
+  });
+
+  it('offers no action when the list is empty with no search', async () => {
+    listAll.mockResolvedValue({ items: [], nextToken: '', total: 0 });
+    setUp();
+
+    const heading = await screen.findByRole('heading', { name: 'No workspace matches' });
+    const state = heading.closest<HTMLElement>('[data-slot="empty-state"]')!;
+    expect(within(state).queryByRole('button')).toBeNull();
   });
 });

@@ -1,6 +1,11 @@
 <script lang="ts">
   import ChartColumnIcon from '@lucide/svelte/icons/chart-column';
-  import { SegmentedControl, type SegmentedOption } from '@scylla/ui';
+  import {
+    EmptyState,
+    SegmentedControl,
+    type EmptyStateAction,
+    type SegmentedOption,
+  } from '@scylla/ui';
   import { Button, Card, Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { formatUtcDay } from '@shared/utils/date-utils.ts';
@@ -22,7 +27,7 @@
     /** Opens the Jobs tab. */
     onShowJobs: () => void;
     /** The next step of a runner with no ended job. */
-    emptyAction?: { label: string; onSelect: () => void };
+    emptyAction?: EmptyStateAction;
   }
 
   let { stats, lastRunAt, onShowJobs, emptyAction }: Props = $props();
@@ -45,20 +50,15 @@
 
 {#if stats.level === 'none'}
   <!-- No ended job: one short block, with the next step. -->
-  <Card class="items-center gap-3 px-6 py-8 text-center">
-    <span
-      class="flex size-10 items-center justify-center rounded-full bg-muted text-primary"
-      aria-hidden="true"
-    >
-      <ChartColumnIcon class="size-5" />
-    </span>
-    <h2 class="text-base">{t(messages.noActivity)}</h2>
-    <p class="max-w-md text-sm text-muted-foreground">{t(messages.noActivityBody)}</p>
-    {#if emptyAction}
-      <Button variant="outline" size="sm" onclick={emptyAction.onSelect}>
-        {emptyAction.label}
-      </Button>
-    {/if}
+  <Card class="py-0">
+    <EmptyState
+      size="compact"
+      titleTag="h2"
+      icon={ChartColumnIcon}
+      title={t(messages.noActivity)}
+      description={t(messages.noActivityBody)}
+      action={emptyAction}
+    />
   </Card>
 {:else if timeline && !timeline.stats}
   <Skeleton class="h-[30rem] w-full rounded-xl" />

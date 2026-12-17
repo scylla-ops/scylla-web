@@ -61,6 +61,7 @@
         skeletonRows={panelSkeletonRows(summary.data)}
         isError={list.isError}
         onRetry={() => list.refetch()}
+        retrying={list.isFetching}
         slug={workspace.slug}
         {onNavigate}
         compact

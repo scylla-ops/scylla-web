@@ -13,7 +13,7 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:24
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:25
 msgid "Create an account"
 msgstr "Create an account"
 
@@ -21,7 +21,7 @@ msgstr "Create an account"
 msgid "Email"
 msgstr "Email"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:16
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:17
 msgid "Expires {date}"
 msgstr "Expires {date}"
 
@@ -33,6 +33,10 @@ msgstr "Invitation revoked"
 msgid "Invitation sent to {email}"
 msgstr "Invitation sent to {email}"
 
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:16
+msgid "Invitations that wait for an answer show up here."
+msgstr "Invitations that wait for an answer show up here."
+
 #: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:5
 msgid "Invite a person"
 msgstr "Invite a person"
@@ -41,15 +45,15 @@ msgstr "Invite a person"
 msgid "Invite by email"
 msgstr "Invite by email"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:17
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:18
 msgid "Invited by {name}"
 msgstr "Invited by {name}"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:20
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:21
 msgid "Join a workspace"
 msgstr "Join a workspace"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:21
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:22
 msgid "Joining the workspace…"
 msgstr "Joining the workspace…"
 
@@ -58,14 +62,14 @@ msgid "name@example.com"
 msgstr "name@example.com"
 
 #: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:15
-msgid "No open invitation."
-msgstr "No open invitation."
+msgid "No open invitation"
+msgstr "No open invitation"
 
 #: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:13
 msgid "Open invitations"
 msgstr "Open invitations"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:19
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:20
 msgid "Revoke"
 msgstr "Revoke"
 
@@ -73,7 +77,7 @@ msgstr "Revoke"
 msgid "Role"
 msgstr "Role"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:18
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:19
 msgid "Send again"
 msgstr "Send again"
 
@@ -81,11 +85,11 @@ msgstr "Send again"
 msgid "Send the invitation"
 msgstr "Send the invitation"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:23
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:24
 msgid "Sign in"
 msgstr "Sign in"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:22
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:23
 msgid "Sign in or create an account to accept the invitation."
 msgstr "Sign in or create an account to accept the invitation."
 
@@ -93,7 +97,7 @@ msgstr "Sign in or create an account to accept the invitation."
 msgid "The people who have a link and have not joined yet."
 msgstr "The people who have a link and have not joined yet."
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:25
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:26
 msgid "This invitation is not valid any more. Ask for a new one."
 msgstr "This invitation is not valid any more. Ask for a new one."
 

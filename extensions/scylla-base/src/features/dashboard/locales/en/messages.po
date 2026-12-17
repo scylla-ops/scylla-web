@@ -2368,8 +2368,8 @@ msgid "This dashboard changed in another tab or for another person. The page sho
 msgstr "This dashboard changed in another tab or for another person. The page shows the new version now."
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:43
-msgid "This dashboard has no widget yet."
-msgstr "This dashboard has no widget yet."
+msgid "This dashboard has no widget yet"
+msgstr "This dashboard has no widget yet"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/minutes.messages.ts:7
 msgctxt "minutes"

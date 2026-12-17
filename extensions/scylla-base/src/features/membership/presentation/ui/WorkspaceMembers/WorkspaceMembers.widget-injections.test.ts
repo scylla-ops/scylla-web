@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
-import { screen } from '@testing-library/svelte';
+import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
@@ -15,6 +15,7 @@ beforeAll(async () => {
 });
 
 let listMembers: ReturnType<typeof vi.fn>;
+let listInvitations: ReturnType<typeof vi.fn>;
 let teardown: Array<() => void> = [];
 
 const grant = (permissions: Permission[] | 'all') =>
@@ -42,25 +43,21 @@ beforeEach(() => {
     { actorId: 'user-2', actorKind: 'user', displayName: 'bob', handle: 'bob', roles: [] },
   ]);
 
+  listInvitations = vi.fn().mockResolvedValue([
+    {
+      id: 'i-1',
+      workspaceId: 'org-1',
+      email: 'lina@acme.dev',
+      role: 'member',
+      invitedBy: 'user-1',
+      expiresAt: '2099-01-01T00:00:00.000Z',
+      sentAt: '2098-12-01T00:00:00.000Z',
+    },
+  ]);
+
   const cache = withQueryClient();
   const restoreRegistry = withRegistry({
-    invitation: {
-      invitationRepository: {
-        list: vi
-          .fn()
-          .mockResolvedValue([
-            {
-              id: 'i-1',
-              workspaceId: 'org-1',
-              email: 'lina@acme.dev',
-              role: 'member',
-              invitedBy: 'user-1',
-              expiresAt: '2099-01-01T00:00:00.000Z',
-              sentAt: '2098-12-01T00:00:00.000Z',
-            },
-          ]),
-      },
-    },
+    invitation: { invitationRepository: { list: listInvitations } },
     user: {
       userRepository: {
         getAll: vi.fn().mockResolvedValue({ items: [] }),
@@ -144,6 +141,25 @@ describe('WorkspaceMembers.page with widget injections', () => {
     await screen.findByText('alice');
 
     expect(screen.queryByRole('button', { name: 'Add members' })).not.toBeInTheDocument();
+  });
+
+  it('gives the empty card of the invitations no button when "Add members" is hidden', async () => {
+    grant([
+      Permission.MANAGE_WORKSPACE_GRANTS,
+      Permission.LIST_WORKSPACE_MEMBERS,
+      Permission.ADD_WORKSPACE_MEMBER,
+    ]);
+    listInvitations.mockResolvedValue([]);
+    setUp([
+      membershipPoints.workspaceAddMember.patch(action => ({
+        ...action,
+        withoutDirectory: 'hide',
+      })),
+    ]);
+
+    const heading = await screen.findByRole('heading', { name: 'No open invitation' });
+    const card = heading.closest<HTMLElement>('[data-slot="empty-state"]')!;
+    expect(within(card).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('keeps "Add members" usable with LIST_USERS, as an outline button', async () => {

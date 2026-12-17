@@ -40,7 +40,7 @@ export const editorMessages = {
   widgetDropped: (title: string, place: number, count: number) =>
     msg`“${title}” is now at place ${place} of ${count}`,
   widgetBack: (title: string) => msg`“${title}” is back at its place`,
-  emptyDashboard: msg`This dashboard has no widget yet.`,
+  emptyDashboard: msg`This dashboard has no widget yet`,
   emptyDashboardHint: msg`Select Edit dashboard, then drag a kind from the list.`,
 
   addWidget: msg`Add a widget`,

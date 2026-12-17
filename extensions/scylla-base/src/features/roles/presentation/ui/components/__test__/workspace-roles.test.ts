@@ -133,11 +133,25 @@ describe('WorkspaceRolesList', () => {
     expect(holders).not.toHaveBeenCalled();
   });
 
-  it('says so when the workspace has no custom role', async () => {
+  it('says so when the workspace has no custom role, with no action without onNew', async () => {
     list.mockResolvedValue([role({})]);
     render(WorkspaceRolesList, { workspaceId: 'w-1', workspaceName: 'acme' });
 
-    expect(await screen.findByText('No custom roles yet')).toBeInTheDocument();
+    const heading = await screen.findByRole('heading', { name: 'No custom roles yet' });
+    const state = heading.closest<HTMLElement>('[data-slot="empty-state"]')!;
+    expect(state).toHaveAttribute('data-size', 'compact');
+    expect(within(state).queryByRole('button')).toBeNull();
+  });
+
+  it('offers a new role in the empty section, as the button of the page', async () => {
+    list.mockResolvedValue([role({})]);
+    const onNew = vi.fn();
+    render(WorkspaceRolesList, { workspaceId: 'w-1', workspaceName: 'acme', onNew });
+
+    const heading = await screen.findByRole('heading', { name: 'No custom roles yet' });
+    const state = heading.closest<HTMLElement>('[data-slot="empty-state"]')!;
+    await userEvent.click(within(state).getByRole('button', { name: 'New role' }));
+    expect(onNew).toHaveBeenCalledOnce();
   });
 
   it('sorts the rows by name on a click on Role: A to Z, Z to A, then the default order', async () => {

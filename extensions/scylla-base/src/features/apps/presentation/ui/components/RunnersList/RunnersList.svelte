@@ -2,6 +2,8 @@
   import { MediaQuery } from 'svelte/reactivity';
   import BotIcon from '@lucide/svelte/icons/bot';
   import SearchIcon from '@lucide/svelte/icons/search';
+  import SearchXIcon from '@lucide/svelte/icons/search-x';
+  import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
   import { contextStore, scyllaNavigate } from '@platform/context';
   import { createMutation, createQuery } from '@scylla/core-sdk';
@@ -139,6 +141,13 @@
   /** A new join code, and the install step of the page of a new runner. */
   const connect = (runner: AppEntity) =>
     scyllaNavigate.goToWorkspaceRoute(`/runners/${runner.id}/connect`);
+
+  const SEARCH_ID = 'runners-search';
+  const clearFilters = () => {
+    filter = 'all';
+    search = '';
+    document.getElementById(SEARCH_ID)?.focus();
+  };
 </script>
 
 {#snippet uninstallBoxes()}
@@ -150,6 +159,16 @@
       <RunnerUninstallBoxes os={deleting?.host?.os} program={deleting?.host?.program} />
     </div>
   {/if}
+{/snippet}
+
+{#snippet noMatch()}
+  <EmptyState
+    size="compact"
+    icon={SearchXIcon}
+    title={t(messages.noMatch)}
+    description={t(messages.noMatchHint)}
+    action={{ label: t(messages.clearFilters), icon: XIcon, onSelect: clearFilters }}
+  />
 {/snippet}
 
 {#snippet blurb()}
@@ -203,6 +222,7 @@
           aria-hidden="true"
         />
         <Input
+          id={SEARCH_ID}
           type="search"
           class="pl-9"
           placeholder={t(messages.search)}
@@ -225,11 +245,11 @@
             onFinishSetup={canCreate ? () => connect(runner) : undefined}
           />
         {:else}
-          <p class="py-8 text-center text-sm text-muted-foreground">{t(messages.noMatch)}</p>
+          {@render noMatch()}
         {/each}
       </div>
     {:else}
-    <TableFrame>
+    <TableFrame class="@container">
       <Table>
         <TableHeader>
           <TableRow>
@@ -306,11 +326,13 @@
               </TableCell>
             </TableRow>
           {:else}
-            <TableRow>
-              <TableCell colspan={canReadAccess ? 6 : 5} class="px-6 py-8 text-center text-muted-foreground">
-                {t(messages.noMatch)}
+            <!-- A plain row: only the state fades in. The state has the width of the frame (a
+              container), and stays in view when the narrow frame scrolls the table. -->
+            <tr>
+              <TableCell colspan={canReadAccess ? 6 : 5} class="p-0 whitespace-normal">
+                <div class="sticky left-1.5 w-[100cqw]">{@render noMatch()}</div>
               </TableCell>
-            </TableRow>
+            </tr>
           {/each}
         </TableBody>
       </Table>

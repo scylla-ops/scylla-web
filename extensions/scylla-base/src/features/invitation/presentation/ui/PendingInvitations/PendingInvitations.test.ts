@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { screen, waitFor } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import PendingInvitations from './PendingInvitations.svelte';
 
 vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -29,9 +30,15 @@ const inviter = {
   avatarColor: 'chart-2',
 };
 
-const setUp = (canManage = true) => {
+const setUp = (
+  canManage = true,
+  {
+    list = vi.fn().mockResolvedValue([invitation]),
+    onInvite,
+  }: { list?: ReturnType<typeof vi.fn>; onInvite?: () => void } = {},
+) => {
   const repository = {
-    list: vi.fn().mockResolvedValue([invitation]),
+    list,
     resend: vi.fn().mockResolvedValue(invitation),
     revoke: vi.fn().mockResolvedValue(undefined),
   };
@@ -59,7 +66,7 @@ const setUp = (canManage = true) => {
     }),
     () => permissionsStore.setState({ permissions: null }),
   ];
-  render(PendingInvitations, { workspaceId: 'ws-1' });
+  render(PendingInvitations, { workspaceId: 'ws-1', onInvite });
   return repository;
 };
 
@@ -93,6 +100,42 @@ describe('PendingInvitations', () => {
 
     await user.click(screen.getByRole('button', { name: 'Revoke ada@example.com' }));
     await waitFor(() => expect(repository.revoke).toHaveBeenCalledWith('ws-1', 'inv-1'));
+  });
+
+  it('offers to invite by email in the empty card, with the action of the page', async () => {
+    const onInvite = vi.fn();
+    setUp(true, { list: vi.fn().mockResolvedValue([]), onInvite });
+
+    const heading = await screen.findByRole('heading', { name: 'No open invitation' });
+    const state = within(heading.closest<HTMLElement>('[data-slot="empty-state"]')!);
+    expect(
+      state.getByText('Invitations that wait for an answer show up here.'),
+    ).toBeInTheDocument();
+    await userEvent.click(state.getByRole('button', { name: 'Invite by email' }));
+    expect(onInvite).toHaveBeenCalledOnce();
+  });
+
+  it('shows no button in the empty card without an action of the page', async () => {
+    setUp(true, { list: vi.fn().mockResolvedValue([]) });
+
+    const heading = await screen.findByRole('heading', { name: 'No open invitation' });
+    const state = heading.closest<HTMLElement>('[data-slot="empty-state"]')!;
+    expect(within(state).queryByRole('button')).toBeNull();
+  });
+
+  it('shows the error state, not the empty card, when the invitations cannot be read', async () => {
+    const list = vi
+      .fn()
+      .mockRejectedValueOnce(new ScyllaError('down', { code: 'INTERNAL' }))
+      .mockResolvedValue([invitation]);
+    setUp(true, { list });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'compact');
+    expect(screen.queryByText('No open invitation')).not.toBeInTheDocument();
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('ada@example.com')).toBeInTheDocument();
   });
 
   it('shows and reads nothing without the right to manage the workspace', () => {

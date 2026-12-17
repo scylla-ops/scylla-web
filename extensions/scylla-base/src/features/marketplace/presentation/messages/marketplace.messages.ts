@@ -29,12 +29,16 @@ export const marketplaceMessages = {
     msg`${plural(count, { one: '# Fragment', other: '# Fragments' })}`,
   verifiedPublishers: msg`verified publishers`,
   clearFilters: msg`Clear filters`,
-  noMatch: msg`No fragment matches these filters.`,
-  noneYet: msg`No fragment is published in the marketplace yet.`,
-  noneAdded: (workspace: string) =>
-    msg`${workspace} has not added a fragment yet. Add one linked to receive its new versions, or fork it.`,
-  nonePublished: (workspace: string) =>
-    msg`${workspace} has not published a fragment yet. Publish one from its page in the library.`,
+  noMatch: msg`No fragment matches`,
+  noMatchHint: msg`Try other filters or another search.`,
+  noneYet: msg`No fragment published yet`,
+  noneYetHint: msg`Fragments that workspaces publish show up here.`,
+  noneAdded: (workspace: string) => msg`${workspace} has not added a fragment yet`,
+  noneAddedHint: msg`Add one linked to receive its new versions, or fork it.`,
+  exploreMarketplace: msg`Explore the marketplace`,
+  nonePublished: (workspace: string) => msg`${workspace} has not published a fragment yet`,
+  nonePublishedHint: msg`Publish one from its page in the library.`,
+  openLibrary: msg`Open the library`,
   loadError: msg`The marketplace could not be loaded.`,
 
   stars: (count: string) => msg`${count} stars`,

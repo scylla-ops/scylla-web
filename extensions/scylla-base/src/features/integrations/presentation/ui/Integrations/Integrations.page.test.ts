@@ -48,7 +48,14 @@ const setUp = (
     connections = [] as VcsConnectionEntity[],
     providers = PROVIDERS,
     search = '',
-  }: { connections?: VcsConnectionEntity[]; providers?: VcsProviderInfo[]; search?: string } = {},
+    providersLoad,
+  }: {
+    connections?: VcsConnectionEntity[];
+    providers?: VcsProviderInfo[];
+    search?: string;
+    /** The answer of the server for the providers, when the test holds it. */
+    providersLoad?: Promise<VcsProviderInfo[]>;
+  } = {},
 ) => {
   permissionsStore.setState({
     permissions: {
@@ -63,7 +70,9 @@ const setUp = (
   });
   contextStore.setState({ workspace: { id: 'ws-1', name: 'Acme', slug: 'acme' } });
   repository = {
-    getProviders: vi.fn().mockResolvedValue(providers),
+    getProviders: providersLoad
+      ? vi.fn().mockReturnValue(providersLoad)
+      : vi.fn().mockResolvedValue(providers),
     listByWorkspace: vi.fn().mockResolvedValue(connections),
     startGitHubInstall: vi.fn().mockResolvedValue({
       installUrl: 'https://github.com/apps/scylla/installations/new?state=s-1',
@@ -99,10 +108,11 @@ describe('Integrations page', () => {
     setUp(ADMIN);
 
     expect(await screen.findByText('No Git provider connected')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Connect GitHub' })).not.toHaveAttribute(
+    const cards = within(screen.getByRole('region', { name: 'Providers' }));
+    expect(cards.getByRole('button', { name: 'Connect GitHub' })).not.toHaveAttribute(
       'aria-disabled',
     );
-    expect(screen.getByRole('button', { name: 'Connect GitLab' })).not.toHaveAttribute(
+    expect(cards.getByRole('button', { name: 'Connect GitLab' })).not.toHaveAttribute(
       'aria-disabled',
     );
     expect(screen.getByText('GitHub Enterprise Server')).toBeInTheDocument();
@@ -111,6 +121,54 @@ describe('Integrations page', () => {
     for (const button of screen.getAllByRole('button', { name: 'Not available yet' })) {
       expect(button).toBeDisabled();
     }
+  });
+
+  it('offers each available provider in the empty list of an admin, and opens its dialog', async () => {
+    setUp(ADMIN, {
+      providers: [
+        { ...PROVIDERS[0], available: false, unavailableReason: 'APP_MISSING' },
+        PROVIDERS[1],
+      ],
+    });
+    const connections = within(screen.getByRole('region', { name: 'Connections' }));
+
+    const heading = await connections.findByRole('heading', { name: 'No Git provider connected' });
+    const state = within(heading.closest<HTMLElement>('[data-slot="empty-state"]')!);
+    expect(
+      state.getByText(
+        'Connect GitHub or GitLab, then link a repository to a project in the project settings.',
+      ),
+    ).toBeInTheDocument();
+    await userEvent.click(await state.findByRole('button', { name: 'Connect GitLab' }));
+    expect(state.queryByRole('button', { name: 'Connect GitHub' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('offers no provider in the empty list before the server tells which it has', async () => {
+    let answer = (_providers: VcsProviderInfo[]) => {};
+    setUp(ADMIN, { providersLoad: new Promise(resolve => (answer = resolve)) });
+    const connections = within(screen.getByRole('region', { name: 'Connections' }));
+
+    const heading = await connections.findByRole('heading', { name: 'No Git provider connected' });
+    const state = within(heading.closest<HTMLElement>('[data-slot="empty-state"]')!);
+    expect(state.queryByRole('button')).not.toBeInTheDocument();
+
+    answer([{ ...PROVIDERS[0], available: false, unavailableReason: 'APP_MISSING' }, PROVIDERS[1]]);
+
+    expect(await state.findByRole('button', { name: 'Connect GitLab' })).toBeInTheDocument();
+    expect(state.queryByRole('button', { name: 'Connect GitHub' })).not.toBeInTheDocument();
+  });
+
+  it('tells a reader who may not connect a provider, with no button in the empty list', async () => {
+    setUp(VIEWER);
+    const connections = within(screen.getByRole('region', { name: 'Connections' }));
+
+    const heading = await connections.findByRole('heading', { name: 'No Git provider connected' });
+    const state = within(heading.closest<HTMLElement>('[data-slot="empty-state"]')!);
+    expect(
+      state.getByText('Only the admins of the workspace can connect a Git provider.'),
+    ).toBeInTheDocument();
+    expect(state.queryByRole('button')).toBeNull();
   });
 
   it('keeps the connect buttons inert for a reader who cannot manage the connections', async () => {
@@ -136,7 +194,8 @@ describe('Integrations page', () => {
       ],
     });
 
-    const button = await screen.findByRole('button', { name: 'Connect GitHub' });
+    const cards = within(screen.getByRole('region', { name: 'Providers' }));
+    const button = await cards.findByRole('button', { name: 'Connect GitHub' });
     await waitFor(() => expect(button).toHaveAttribute('aria-disabled', 'true'));
     expect(button).toHaveAccessibleDescription(
       'This server has no GitHub App. An admin of the instance must create it.',
