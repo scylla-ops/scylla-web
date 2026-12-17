@@ -6,7 +6,7 @@
   import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
   import { contextStore, scyllaNavigate } from '@platform/context';
-  import { createMutation, createQuery } from '@scylla/core-sdk';
+  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
     EmptyState,
@@ -67,6 +67,7 @@
   const canReadAccess = $derived(can(Permission.LIST_WORKSPACE_MEMBERS, target));
 
   const runners = createQuery(() => appQueries.list(workspaceId, 'runners'));
+  const retrying = $derived(isRetrying(runners));
   const stats = createQuery(() => appQueries.runnerStats(workspaceId));
   const runnerIds = $derived((runners.data ?? []).map(runner => runner.id));
   const access = createQuery(() => appQueries.runnerAccess(workspaceId, runnerIds, canReadAccess));
@@ -187,8 +188,12 @@
     newDeniedReason={t(messages.onlyAdmins)}
   />
 
-  {#if runners.isError}
-    <ErrorState message={runners.error?.message} />
+  {#if runners.isError || retrying}
+    <ErrorState
+      message={runners.error?.message}
+      onRetry={() => void runners.refetch()}
+      {retrying}
+    />
   {:else if runners.isPending}
     <ListSkeleton rows={4} rowClass="h-16 w-full rounded-xl" />
   {:else if all.length === 0}
