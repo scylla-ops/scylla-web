@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { tick } from 'svelte';
+import { flushSync, tick } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
@@ -190,14 +190,11 @@ describe('ShellFrame', () => {
       pattern: [':workspaceSlug', url],
       group: MACHINES,
     });
-    const crumb = (label: string, pathname: string, highlight?: string): TrailCrumb => ({
-      breadcrumb: () => ({ label, highlight }),
+    const crumb = (label: string, pathname: string): TrailCrumb => ({
+      breadcrumb: () => ({ label }),
       pathname,
     });
-    const runnerTrail = [
-      crumb('Runners', '/acme/runners'),
-      crumb('Runner', '/acme/runners/1', 'builder-1'),
-    ];
+    const runnerTrail = [crumb('Runners', '/acme/runners'), crumb('builder-1', '/acme/runners/1')];
 
     const onPage = (
       pathname: string,
@@ -216,23 +213,26 @@ describe('ShellFrame', () => {
 
     /** The label of each crumb, in order. */
     const labels = () =>
-      [...document.querySelectorAll('[data-slot="breadcrumb-item"]')].map(
-        item => item.querySelector('span[title]')?.getAttribute('title'),
+      [...document.querySelectorAll('[data-slot="breadcrumb-item"]')].map(item =>
+        item.textContent?.trim(),
       );
+    const trailNav = () => document.querySelector<HTMLElement>('[data-slot="breadcrumb"]');
     const currentRow = () =>
       document.querySelector('aside[data-slot="sidebar"] [aria-current="page"]');
 
-    it('start at the selected row of the second sidebar on a large screen, as a link on a deeper page', () => {
+    it('start at the rail item, then the selected row of the second sidebar, as links on a deeper page', () => {
       onPage('/acme/runners/1', runnerTrail);
 
-      expect(labels()).toEqual(['Runners', 'Runner']);
-      expect(screen.getByRole('link', { name: 'Runners' })).toHaveAttribute('href', '/acme/runners');
+      expect(labels()).toEqual(['Machines', 'Runners', 'builder-1']);
+      const trail = within(trailNav() as HTMLElement);
+      expect(trail.getByRole('link', { name: 'Machines' })).toHaveAttribute('href', '/acme/runners');
+      expect(trail.getByRole('link', { name: 'Runners' })).toHaveAttribute('href', '/acme/runners');
       expect(screen.getByRole('heading', { name: 'Machines' })).toBeInTheDocument();
     });
 
     it('start at the row that the second sidebar marks', () => {
       onPage('/acme/apps', [crumb('Apps', '/acme/apps')]);
-      expect(labels()).toEqual(['Apps']);
+      expect(labels()).toEqual(['Machines', 'Apps']);
       expect(currentRow()).toHaveTextContent('Apps');
     });
 
@@ -244,25 +244,26 @@ describe('ShellFrame', () => {
       onPage('/acme/runners/1', runnerTrail, [links]);
 
       expect(currentRow()).toHaveTextContent('builder-1');
-      expect(labels()).toEqual(['builder-1']);
+      expect(labels()).toEqual(['Machines', 'builder-1']);
     });
 
-    it('show the name that a panel gives as the one crumb, and none while it is not known', () => {
+    it('show the name that a panel gives after the root, and the root alone while it is not known', () => {
       let name: string | undefined = 'Ops overview';
       const panel: ShellContributions = {
         secondSidebarPanels: { machines: Stub },
         secondSidebarPanelCrumbs: { machines: () => name },
       };
       const { unmount } = onPage('/acme/runners/1', runnerTrail, [panel]);
-      expect(labels()).toEqual(['Ops overview']);
+      expect(labels()).toEqual(['Machines', 'Ops overview']);
       unmount();
 
       name = undefined;
       onPage('/acme/runners/1', runnerTrail, [panel]);
-      expect(document.querySelector('[data-slot="breadcrumb"]')).toBeNull();
+      expect(labels()).toEqual(['Machines']);
+      expect(within(trailNav() as HTMLElement).getByRole('link', { name: 'Machines' })).toBeInTheDocument();
     });
 
-    it('keep the title of the rail item, then the route trail, on a phone, also with the crumb of a panel', () => {
+    it('are the same on a phone, with the crumb of a panel', () => {
       onPhone();
       onPage('/acme/runners/1', runnerTrail, [
         {
@@ -271,14 +272,15 @@ describe('ShellFrame', () => {
         },
       ]);
 
-      expect(labels()).toEqual(['Machines', 'Runners', 'Runner']);
+      expect(labels()).toEqual(['Machines', 'Ops overview']);
     });
 
-    it('keep the crumbs of the route on a page with no second sidebar', () => {
+    it('are not on a page with no rail item, and the bar keeps its height', () => {
       onPage('/acme/lost', [crumb('Lost', '/acme/lost')]);
 
       expect(document.querySelector('aside[data-slot="sidebar"]')).toBeNull();
-      expect(labels()).toEqual(['Lost']);
+      expect(trailNav()).toBeNull();
+      expect(screen.getByRole('banner')).toHaveClass('h-14', 'md:h-17');
     });
 
     it('stay the same after the rail opens', async () => {
@@ -291,7 +293,98 @@ describe('ShellFrame', () => {
         'data-state',
         'expanded',
       );
-      expect(labels()).toEqual(['Runners', 'Runner']);
+      expect(labels()).toEqual(['Machines', 'Runners', 'builder-1']);
+    });
+
+    describe('folded around the name of a project', () => {
+      const names = new SvelteMap<string, string>();
+      const inProjects = (
+        section: string,
+        title: string,
+        url: string,
+        pattern: string[],
+      ): NavEntry => ({
+        section,
+        title: { id: title, message: title },
+        mount: 'workspace',
+        url,
+        pattern,
+      });
+
+      beforeEach(() => {
+        names.set('project', 'customer-facing-pa');
+        navigator.restore();
+        navigator = installTestNavigator({
+          pathname: '/acme/projects/p1/pipelines/d1/jobs/j1',
+          params: { workspaceSlug: 'acme', projectId: 'p1' },
+          trail: [
+            crumb('Pipelines', '/acme/projects/p1'),
+            crumb('deploy', '/acme/projects/p1/pipelines/d1'),
+            crumb('Jobs', '/acme/projects/p1/pipelines/d1/jobs'),
+            crumb('#j1', '/acme/projects/p1/pipelines/d1/jobs/j1'),
+          ],
+        });
+        setShellConfig({
+          entries: [
+            inProjects('projects', 'All projects', 'projects', [':workspaceSlug', 'projects']),
+            inProjects('project', 'Pipelines', '', [':workspaceSlug', 'projects', ':projectId']),
+          ],
+          sections: [
+            { id: 'projects', title: msg`Projects`, railItem: { icon: ShieldCheckIcon } },
+            {
+              id: 'project',
+              title: msg`Project`,
+              within: { railItem: 'projects', titleParam: 'projectName' },
+            },
+          ],
+          contributions: [
+            {
+              linkParams: () => ({ workspaceSlug: 'acme' }),
+              breadcrumbParams: () => ({ projectName: names.get('project') ?? '' }),
+            },
+          ],
+        });
+        // The root 16 px, each other crumb 50 px, a separator and the fold button 16 px, the row
+        // 90 px: the trail folds to `… › #j1`, and the project is in the middle of the hidden run.
+        vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+          this: Element,
+        ) {
+          const crumbs = [
+            ...(this.parentElement?.querySelectorAll('[data-measure="crumb"]') ?? []),
+          ];
+          const width = this.matches('[data-slot="breadcrumb-list"]')
+            ? 90
+            : this.matches('[data-measure="separator"], [data-measure="fold"]')
+              ? 16
+              : this.matches('[data-measure="crumb"]')
+                ? crumbs.indexOf(this) === 0
+                  ? 16
+                  : 50
+                : 0;
+          return new DOMRect(0, 0, width, 0);
+        });
+      });
+
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+
+      it('show the name of the project of the URL in the second sidebar when it comes', () => {
+        render(ShellFrameFixture);
+        const ellipsis = () => document.querySelectorAll('[data-slot="breadcrumb-ellipsis"]');
+        expect(ellipsis()).toHaveLength(1);
+        expect(labels()).toEqual(['#j1']);
+
+        names.set('project', 'storefront');
+        flushSync();
+
+        expect(ellipsis()).toHaveLength(1);
+        expect(labels()).toEqual(['#j1']);
+        const aside = document.querySelector<HTMLElement>('aside[data-slot="sidebar"]');
+        expect(
+          within(aside as HTMLElement).getByRole('heading', { name: 'storefront' }),
+        ).toBeInTheDocument();
+      });
     });
   });
 
@@ -340,12 +433,11 @@ describe('ShellFrame', () => {
       expect(within(column).getByText('stub')).toBeInTheDocument();
     });
 
-    it('has no rail, no brand, no crumbs and no end of the top bar', () => {
+    it('has no rail, no brand and no end of the top bar', () => {
       const { container } = render(ShellFrameFixture, { space: 'admin' });
 
       expect(container.querySelector('[data-slot="sidebar-rail-panel"]')).not.toBeInTheDocument();
       expect(container.querySelector('[data-slot="sidebar-brand"]')).not.toBeInTheDocument();
-      expect(container.querySelector('[data-slot="breadcrumb"]')).not.toBeInTheDocument();
       expect(screen.getAllByText('bar')).toHaveLength(1);
     });
 

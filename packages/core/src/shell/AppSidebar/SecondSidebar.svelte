@@ -73,8 +73,10 @@
   const SUMMARY_STATUS_PX = 12;
 </script>
 
-{#snippet row(page: NavItem)}
-  {@const current = page.href === active?.href}
+<!-- `selectable: false`: a row that is never the selected one, e.g. the row back to the list. It has
+     no `data-nav-url` and no badge: a tour and a badge find the row of the page itself. -->
+{#snippet row(page: NavItem, selectable = true)}
+  {@const current = selectable && page.href === active?.href}
   <button
     type="button"
     class={cn(
@@ -83,7 +85,7 @@
       page.danger && 'text-destructive',
     )}
     aria-current={current ? 'page' : undefined}
-    data-nav-url={page.url}
+    data-nav-url={selectable ? page.url : undefined}
     onclick={() => onOpenPage(page)}
   >
     {#if page.entityIcon}
@@ -105,9 +107,11 @@
         <StatusShape state={page.status.tone} label={page.status.label} size={STATUS_PX} />
       </span>
     {/if}
-    {#each badges as Badge, index (index)}
-      <Badge url={page.url} />
-    {/each}
+    {#if selectable}
+      {#each badges as Badge, index (index)}
+        <Badge url={page.url} />
+      {/each}
+    {/if}
   </button>
 {/snippet}
 
@@ -199,6 +203,13 @@
           )}
           {@attach overscrollGlow({ edges: 'bottom', size: 'sidebar' })}
         >
+          {#if content.back}
+            <!-- The row back to the list of the rail item, e.g. "All projects": 6 px apart from
+                 the pages. It comes with the fade of the content, with no motion of its own. -->
+            <li class="mb-1.5" data-part="second-sidebar-back">
+              {@render row(content.back, false)}
+            </li>
+          {/if}
           {#if search?.empty}
             <li class="px-2 py-3 text-center text-sm text-muted-foreground">{search.empty}</li>
           {/if}

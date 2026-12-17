@@ -11,6 +11,7 @@
   import PackageHeader from './PackageHeader.svelte';
   import PackageVersions from './PackageVersions.svelte';
   import { createPackagePage } from './package-page.state.svelte.ts';
+  import { setPackageCrumbName } from '@base/features/marketplace/presentation/package-crumb.state.svelte.ts';
 
   interface Props {
     packageId?: string;
@@ -21,6 +22,11 @@
   const page = createPackagePage(() => packageId ?? '');
   const pkg = $derived(page.pkg);
   const latest = $derived(pkg && latestPackageVersion(pkg));
+  // The name of the package is its crumb in the trail of the top bar.
+  $effect(() => {
+    setPackageCrumbName(pkg?.name || undefined);
+    return () => setPackageCrumbName(undefined);
+  });
 
   /** The versions card of the overview shows the latest ones; its tab shows them all. */
   const SHOWN_VERSIONS = 3;

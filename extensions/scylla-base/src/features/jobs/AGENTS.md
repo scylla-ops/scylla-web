@@ -176,8 +176,9 @@ the controls of the filter, rendered under the header. A job with no commit matc
 The empty list of a pipeline with no job has Run (`EmptyState`), for a person with `run_pipeline`: the owner of the route gives `onRun`. With a filter that matches no job, the empty list does not tell the user to run the pipeline, and has no Run.
 
 One job needs nothing from `pipeline`, so its route lives here, with its full path. Its page
-shows the crumbs "Pipeline #name" and "Jobs" of `pipeline`, because its path starts with their
-paths.
+shows the crumbs `<pipeline name>` and "Jobs" of `pipeline`, because its path starts with their
+paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `shortJobId`), with
+`Job #<full id>` in a tooltip.
 
 ## Rules that bite here
 

@@ -91,7 +91,7 @@ export const navSectionsFor = ({
   translate,
 }: NavSectionsInput): NavSection[] =>
   sections
-    .map(({ id, title, railItem, within, noRailItem }) => {
+    .map(({ id, title, railItem, within, noRailItem, icon }) => {
       const openable = openableEntries({ entries, hrefOf, can }, id);
       const headings = headingsOf(entries, id, new Set(openable.map(({ entry }) => entry)));
       const links = openable.map(({ entry, href }): Link => {
@@ -114,6 +114,7 @@ export const navSectionsFor = ({
         railItem,
         within,
         noRailItem,
+        icon,
         items: grouped(links, translate),
       };
     })

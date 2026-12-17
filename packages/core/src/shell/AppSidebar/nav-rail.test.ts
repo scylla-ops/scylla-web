@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
+import type { ShellContributions } from '@scylla/core-sdk';
+import type { LucideIcon } from '@scylla/ui';
+import Stub from '../__test__/Stub.fixture.svelte';
 import type { NavItem, NavSection } from '../structs/nav-section.struct.ts';
 import {
   activePageOf,
@@ -10,10 +14,11 @@ import {
   selectedRailItem,
   sheetHolderOf,
   sheetSections,
-  sidebarRootOf,
+  trailSourceOf,
 } from './nav-rail.ts';
 
 const page = (url: string, href = `/acme/${url}`): NavItem => ({ title: url, href, url });
+const UserGlyph = (() => null) as unknown as LucideIcon;
 
 const sections: NavSection[] = [
   {
@@ -40,6 +45,7 @@ const sections: NavSection[] = [
     id: 'account',
     title: 'Account',
     noRailItem: true,
+    icon: UserGlyph,
     items: [page('account/profile'), page('account/tokens')],
   },
 ];
@@ -75,6 +81,10 @@ describe('a section with noRailItem', () => {
     const { main, end } = railFor(sections);
 
     expect([...main, ...end].map(item => item.id)).not.toContain('account');
+  });
+
+  it('gives its rail item the icon of the section, for the root of the trail', () => {
+    expect(railFor(sections).hidden[0]?.icon).toBe(UserGlyph);
   });
 
   it('is selected by a URL of its pages, with all its pages', () => {
@@ -123,10 +133,24 @@ describe('selectedRailItem', () => {
 describe('secondSidebarFor', () => {
   const projects = { id: 'projects', title: 'Projects', pages: [page('projects')] };
 
-  it('shows the pages of the rail item', () => {
+  it('shows the pages of the rail item, with no row back', () => {
     const content = secondSidebarFor(projects, [], {});
 
     expect(content).toEqual({ id: 'projects', title: 'Projects', pages: projects.pages });
+    expect(content.back).toBeUndefined();
+  });
+
+  it('gives the section within the item a row back to the first page of the item, apart from its pages', () => {
+    const content = secondSidebarFor(projects, sections, { projectName: 'api' });
+
+    expect(content.back).toEqual({
+      title: 'projects',
+      href: '/acme/projects',
+      url: 'projects',
+      icon: ChevronLeftIcon,
+    });
+    expect(content.pages.map(item => item.href)).not.toContain('/acme/projects');
+    expect(activePageOf(content.pages, '/acme/projects/1/secrets')?.url).toBe('secrets');
   });
 
   it('shows the section within the item, with the name from the parameters', () => {
@@ -204,7 +228,14 @@ describe('sheetHolderOf', () => {
   });
 });
 
-describe('sidebarRootOf', () => {
+describe('trailSourceOf', () => {
+  const MachinesGlyph = (() => null) as unknown as LucideIcon;
+  const machines = {
+    id: 'machines',
+    title: 'Machines',
+    icon: MachinesGlyph,
+    pages: [page('runners'), page('apps')],
+  };
   const content = {
     id: 'machines',
     title: 'Machines',
@@ -215,41 +246,55 @@ describe('sidebarRootOf', () => {
     ],
   };
 
-  it('gives nothing with no second sidebar', () => {
-    expect(sidebarRootOf(undefined, '/acme/runners')).toBeUndefined();
-  });
-
-  it('gives the title and the longest matching row, also a link of a module', () => {
-    expect(sidebarRootOf(content, '/acme/runners')).toEqual({
-      title: 'Machines',
-      row: { title: 'runners', href: '/acme/runners' },
-    });
-    expect(sidebarRootOf(content, '/acme/runners/a1/logs')).toEqual({
-      title: 'Machines',
+  it('gives the rail item as the root, with its glyph and its first page, and the longest matching row', () => {
+    expect(trailSourceOf(machines, content, '/acme/runners/a1/logs', [])).toEqual({
+      root: { title: 'Machines', href: '/acme/runners', icon: MachinesGlyph },
       row: { title: 'runners/a1', href: '/acme/runners/a1' },
     });
   });
 
   it('never selects a placeholder row', () => {
-    expect(sidebarRootOf(content, '/acme/runners/new')?.row).toEqual({
+    expect(trailSourceOf(machines, content, '/acme/runners/new', []).row).toEqual({
       title: 'runners',
       href: '/acme/runners',
     });
   });
 
+  it('gives the entity of a section with within, its first page and the icon of a module', () => {
+    const projects = { id: 'projects', title: 'Projects', pages: [page('projects')] };
+    const nested = secondSidebarFor(projects, sections, { projectName: 'api' });
+    const icon = () => ({ color: 'primary' });
+    const contributions: ShellContributions[] = [{ trailEntityIcons: { inner: icon } }];
+
+    expect(trailSourceOf(projects, nested, '/acme/projects/1/secrets', contributions)).toEqual({
+      root: { title: 'Projects', href: '/acme/projects' },
+      entity: { title: 'api', href: '/acme/projects/1', icon },
+      row: { title: 'secrets', href: '/acme/projects/1/secrets' },
+    });
+    expect(trailSourceOf(projects, nested, '/acme/projects/1', []).entity?.icon).toBeUndefined();
+  });
+
   it('gives the name of a panel with a source, and no row', () => {
-    expect(sidebarRootOf(content, '/acme/runners', { crumb: () => 'Ops overview' })).toEqual({
-      title: 'Machines',
+    const panel = (name: string | undefined): ShellContributions => ({
+      secondSidebarPanels: { machines: Stub },
+      secondSidebarPanelCrumbs: { machines: () => name },
+    });
+
+    expect(trailSourceOf(machines, content, '/acme/runners', [panel('Ops overview')])).toEqual({
+      root: { title: 'Machines', href: '/acme/runners', icon: MachinesGlyph },
       panel: { name: 'Ops overview' },
     });
-    expect(sidebarRootOf(content, '/acme/runners', { crumb: () => undefined })).toEqual({
-      title: 'Machines',
-      panel: { name: undefined },
+    expect(trailSourceOf(machines, content, '/acme/runners', [panel(undefined)]).panel).toEqual({
+      name: undefined,
     });
   });
 
-  it('gives the title only for a panel with no source', () => {
-    expect(sidebarRootOf(content, '/acme/runners', {})).toEqual({ title: 'Machines' });
+  it('gives no row and no panel for a panel with no source of a name', () => {
+    const source = trailSourceOf(machines, content, '/acme/runners', [
+      { secondSidebarPanels: { machines: Stub } },
+    ]);
+
+    expect(source).toEqual({ root: { title: 'Machines', href: '/acme/runners', icon: MachinesGlyph } });
   });
 });
 

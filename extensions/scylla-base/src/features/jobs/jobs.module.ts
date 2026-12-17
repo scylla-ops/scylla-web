@@ -21,8 +21,9 @@ export const JobsModule = {
         path: 'pipelines/:pipelineId/jobs/:jobId',
         permission: Permission.READ_JOB,
         // '' when the id has a wrong form: no crumb for a job that cannot exist.
-        breadcrumb: ({ jobId }) =>
-          jobId === '' ? null : { label: msg`Job`, highlight: `#${jobId}` },
+        // The short id (the rule of `shortJobId`), and the full id in a tooltip.
+        breadcrumb: ({ jobId = '' }) =>
+          jobId === '' ? null : { label: `#${jobId.slice(-8)}`, tooltip: msg`Job #${jobId}` },
         page: () => import('./presentation/ui/JobDetails/JobDetails.page.svelte'),
         share: true,
       },

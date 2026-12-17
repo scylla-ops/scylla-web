@@ -76,6 +76,15 @@ describe('RoleDetail', () => {
     expect(screen.getByDisplayValue('Unsaved draft')).toBeInTheDocument();
   });
 
+  it('starts a built-in role with its header, with no link back to the list', async () => {
+    get.mockResolvedValue({ ...role, name: 'Viewer', builtin: true });
+    render(RoleDetail, {});
+
+    const title = await screen.findByRole('heading', { level: 1, name: 'Viewer' });
+    expect(title.closest('header')?.parentElement?.firstElementChild?.tagName).toBe('HEADER');
+    expect(screen.queryByRole('button', { name: 'Roles' })).not.toBeInTheDocument();
+  });
+
   it('tells if each holder of a built-in role is a person, a runner or another app', async () => {
     get.mockResolvedValue({ ...role, name: 'Runner pool', builtin: true, holder: 'apps' });
     const holder = (actorId: string, displayName: string, actorKind: string, runner: boolean) => ({

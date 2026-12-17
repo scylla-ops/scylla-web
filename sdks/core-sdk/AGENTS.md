@@ -204,6 +204,17 @@ two augmentations with different types do not compile.
   time: the modules load before `startCore` installs it.
 - `routeParams()` and `routeTrail()` are empty until a router is installed; `currentPathname()`
   falls back to `window.location`.
+- **A `Crumb` gives one name.** `label` is the name of the page or of its entity (a pipeline, a
+  job), never "Pipeline" with a name after it. `tooltip` adds a text on hover and on focus, e.g.
+  the full id of a job when `label` is a short id. `replacesParent: true` takes the place of the
+  route crumb before it, e.g. a second step of a page that keeps the trail of its first step. The
+  core builds the trail of the top bar from the rail, the second sidebar and these crumbs
+  (`packages/core/AGENTS.md`).
+- **The trail has its own parts in `ShellContributions`.** `NavSectionDefinition.icon` is the root
+  of the trail for a section with `noRailItem` (the icon of the control that opens it).
+  `trailEntityIcons` gives the icon of the entity crumb of a section with `within`, keyed by the id
+  of that section: `undefined` while it is not known (a skeleton shows). `secondSidebarPanelCrumbs`
+  names the selected row of a panel, on a wide screen and on a phone.
 
 ## Failure modes
 

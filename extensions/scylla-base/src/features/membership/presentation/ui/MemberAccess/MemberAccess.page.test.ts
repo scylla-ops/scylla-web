@@ -104,6 +104,15 @@ describe('MemberAccessPage', () => {
     expect(container.firstElementChild).toHaveClass('pb-20');
   });
 
+  it('starts with the header of the member, with no link back to the list', async () => {
+    const { container } = render(MemberAccessPage);
+
+    await screen.findByRole('button', { name: 'Change roles' });
+
+    expect(container.firstElementChild?.firstElementChild?.tagName).toBe('HEADER');
+    expect(screen.queryByRole('button', { name: 'Members' })).not.toBeInTheDocument();
+  });
+
   it('keeps the dialog open when the last role goes, and goes to the list on close', async () => {
     render(MemberAccessPage);
 

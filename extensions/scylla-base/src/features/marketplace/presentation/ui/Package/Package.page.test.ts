@@ -11,6 +11,7 @@ import {
   marketPackage,
 } from '@base/features/marketplace/presentation/presenters/__test__/package-test-data.ts';
 import PackagePage from './Package.page.svelte';
+import { packageCrumbName } from '@base/features/marketplace/presentation/package-crumb.state.svelte.ts';
 
 const grant = (permissions: Permission[]) =>
   permissionsStore.setState({
@@ -47,8 +48,8 @@ const renderPage = (fragments: FragmentEntity[] = []) => {
       },
     }),
   ];
-  render(PackagePage, { packageId: 'pnpm.node-ci' });
-  return { fragmentRepository, marketplaceRepository };
+  const { unmount } = render(PackagePage, { packageId: 'pnpm.node-ci' });
+  return { fragmentRepository, marketplaceRepository, unmount };
 };
 
 beforeEach(() => {
@@ -59,6 +60,14 @@ beforeEach(() => {
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('PackagePage', () => {
+  it('names the package in the trail of the top bar, and forgets the name when it leaves', async () => {
+    const { unmount } = renderPage();
+
+    await vi.waitFor(() => expect(packageCrumbName()).toBe('node-ci'));
+    unmount();
+    expect(packageCrumbName()).toBeUndefined();
+  });
+
   it('tells what the package needs before it is added', async () => {
     renderPage();
 

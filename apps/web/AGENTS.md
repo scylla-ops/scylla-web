@@ -13,7 +13,7 @@ src/
   main.ts                         imports @scylla/ui/styles.css, calls startCore
   extensions.ts                   THE list of extension classes of this build
   __test__/module-permissions.test.ts   every page in the shell declares a permission
-  __test__/breadcrumb-trail.test.ts     the crumbs that the modules compose
+  __test__/breadcrumb-trail.test.ts     the trail of the top bar that the modules compose
   __test__/share-pages.test.ts          the pages with the share button of the top bar
 ```
 

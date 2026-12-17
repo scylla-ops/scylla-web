@@ -87,6 +87,22 @@ const open = async (entity: RoleEntity) => {
 };
 
 describe('RoleEditor', () => {
+  it('starts with its header, with no link back to the list: the trail of the top bar has it', async () => {
+    await open(role({}));
+
+    const column = screen.getByRole('heading', { level: 1 }).closest('header')?.parentElement;
+    expect(column?.firstElementChild?.tagName).toBe('HEADER');
+    expect(screen.queryByRole('button', { name: 'Roles' })).not.toBeInTheDocument();
+  });
+
+  it('still opens the list on Cancel', async () => {
+    await open(role({}));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(navigator.navigate).toHaveBeenCalledWith('/admin/roles', undefined);
+  });
+
   it('sends the new level of a role with no holder, with the permissions of that level', async () => {
     await open(role({}));
 

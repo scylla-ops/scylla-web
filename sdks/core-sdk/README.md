@@ -89,9 +89,9 @@ frame around the pages. An app usually has them in one module (in `scylla-base`:
 | `domain` | The objects the module's code gets with `getModuleDomain` (e.g. its repositories). |
 | `routes` | Route trees, grouped by mount. |
 | `mounts` | Places where routes attach: `parent`, `path`, `layout`, `wrapper`, `breadcrumb`, `shell`. |
-| `navSections` | The sidebar sections, with an optional component in place of the title. |
+| `navSections` | The sidebar sections, with an optional component in place of the title, and an optional `icon`: the root of the trail for a section with no rail item. |
 | `access` | The access policy: `can`, `ready`, `guard`. At most one module in the app. |
-| `shell` | Parts of the frame: sidebar footer, overlays and the band they cover (`bottomInset`), link badge, breadcrumb and link parameters, the crumb of a panel. |
+| `shell` | Parts of the frame: sidebar footer, overlays and the band they cover (`bottomInset`), link badge, breadcrumb and link parameters, the crumb of a panel, the icon of the entity crumb (`trailEntityIcons`). |
 | `onQueryError` | Receives each query and mutation error. |
 | `fallback` | The page when no route matches. Exactly one module in the app. |
 

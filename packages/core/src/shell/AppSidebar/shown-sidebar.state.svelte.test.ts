@@ -5,9 +5,15 @@ import { createShownSidebar, type ShownSidebarHolder } from './shown-sidebar.sta
 
 const machines: ShownSidebar = {
   ready: true,
-  root: { title: 'Machines', row: { title: 'Runners', href: '/acme/runners' } },
+  source: {
+    root: { title: 'Machines', href: '/acme/runners' },
+    row: { title: 'Runners', href: '/acme/runners' },
+  },
 };
-const library: ShownSidebar = { ready: true, root: { title: 'Library' } };
+const library: ShownSidebar = {
+  ready: true,
+  source: { root: { title: 'Library', href: '/acme/library' } },
+};
 
 let cleanup = () => {};
 
