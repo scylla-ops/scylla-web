@@ -5,12 +5,13 @@ import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { pipelineQueries } from '@base/features/pipeline';
 import { workspaceQueries } from '@base/features/workspace';
-import { projectQueries, type ProjectEntity } from '@base/features/project';
+import { projectIconProps, projectQueries, type ProjectEntity } from '@base/features/project';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { textSnippet, withQueryClient, withRegistry } from '@test/render.ts';
 import { cleanContext, namePipeline } from '../context-cleaner.effect.svelte.ts';
 import ContextCleaner from '../ContextCleaner.wrapper.svelte';
+import { projectCrumbIcon, setProjectCrumbIcon } from '../project-crumb.state.svelte.ts';
 
 const web: ProjectEntity = {
   id: '00000000-0000-4000-8000-0000000000a1',
@@ -368,6 +369,65 @@ describe('cleanContext', () => {
     expect(contextStore.getState().pipeline).toEqual({
       id: '00000000-0000-4000-8000-0000000000c1',
       name: 'ci',
+    });
+  });
+
+  describe('the icon of the entity crumb of the top bar', () => {
+    const a1 = '00000000-0000-4000-8000-0000000000a1';
+    const a2 = '00000000-0000-4000-8000-0000000000a2';
+
+    beforeEach(() => setProjectCrumbIcon(undefined));
+
+    it('is not known before the server answers', () => {
+      repository.getById.mockReturnValue(new Promise(() => {}));
+
+      mount(a1);
+
+      expect(projectCrumbIcon()).toBeUndefined();
+    });
+
+    it('is the icon of the project of the URL once the server answers', async () => {
+      const icon = { kind: 'glyph' as const, name: 'rocket', color: '#e879f9' };
+      repository.getById.mockResolvedValue({ ...web, icon });
+
+      await run(a1);
+
+      expect(projectCrumbIcon()).toEqual(projectIconProps(icon));
+    });
+
+    it('is never the icon of another project than the one of the URL', async () => {
+      await run(a1);
+      expect(projectCrumbIcon()).toEqual(projectIconProps(undefined));
+
+      navigator.restore();
+      navigator = installTestNavigator({ pathname: `/acme/projects/${a2}`, params: { projectId: a2 } });
+
+      expect(projectCrumbIcon()).toBeUndefined();
+    });
+
+    it('is cleared when the project is gone', async () => {
+      setProjectCrumbIcon({ id: '00000000-0000-4000-8000-0000000000d1', props: { color: 'primary' } });
+      repository.getById.mockResolvedValue(null);
+
+      await run('00000000-0000-4000-8000-0000000000d1');
+
+      expect(projectCrumbIcon()).toBeUndefined();
+    });
+
+    it('is forgotten when the wrapper leaves after the URL left the project, and kept on a remount', async () => {
+      await run(a1);
+      // A new wrapper of the same project, then the old one leaves: the URL is still on it.
+      cleanups.shift()?.();
+      expect(projectCrumbIcon()).toEqual(projectIconProps(undefined));
+
+      await run(a1);
+      navigator.restore();
+      navigator = installTestNavigator({ pathname: `/acme/projects/${a2}`, params: { projectId: a2 } });
+      cleanups.shift()?.();
+      navigator.restore();
+      navigator = installTestNavigator({ pathname: `/acme/projects/${a1}`, params: { projectId: a1 } });
+
+      expect(projectCrumbIcon()).toBeUndefined();
     });
   });
 });

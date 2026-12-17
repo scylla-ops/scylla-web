@@ -162,11 +162,11 @@ shows `DashboardPanel` (`shell.secondSidebarPanels`), not links. An unknown id o
 `/dashboard`.
 
 The module gives the name of the open dashboard to the top bar
-(`shell.secondSidebarPanelCrumbs`, `dashboardView.name`): on a wide screen it is the one crumb.
-It shows only while the set of the dashboards is known (`known`: the data of the query, which
-stays true after a failed refetch; `loaded` does not). Before the first load the set is a
-placeholder ("Ops overview"), which is not a crumb. The route crumb stays "Dashboard", for a
-phone.
+(`shell.secondSidebarPanelCrumbs`, `dashboardView.name`): it is the crumb after the root of the
+trail, on a wide screen and on a phone. It shows only while the set of the dashboards is known
+(`known`: the data of the query, which stays true after a failed refetch; `loaded` does not).
+Before the first load the set is a placeholder ("Ops overview"), which is not a crumb: the trail
+then shows the root alone, as a link. The route crumb "Dashboard" does not show.
 
 The two routes have the share button of the top bar. Its link is `dashboardView.shareUrl`:
 `/<workspace>/dashboards/<id>` and the query string (the period), never `/dashboard`, which

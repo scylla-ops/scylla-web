@@ -351,8 +351,8 @@ parameter.
 **One nav entry**, Library, in the workspace section. Pipelines are the project index, reached
 by entering a project. While it shows, the second sidebar lists the fragments of the library
 (`shell.secondSidebarLinks: fragmentLinks`), under a search field that filters them by name
-(`shell.secondSidebarSearch: fragmentSearch`). On a wide screen the Library list has no crumb
-(its row has the text of the title), and the crumb of a fragment is its name.
+(`shell.secondSidebarSearch: fragmentSearch`). On the Library list the trail is the root alone,
+the current crumb (its row has the title of the root), and the crumb of a fragment is its name.
 
 The jobs **list** route is owned here, not by [`jobs`](../jobs/AGENTS.md): the page needs a
 **Run** action, which is a pipeline operation. `PipelineJobsPage` renders `JobsPage` (imported
@@ -733,7 +733,8 @@ the page.
   with View (`goToFilePipeline`), and the edit page of a file pipeline redirects to it. For an
   editor pipeline, this page redirects to the edit page: the crumb of the pipeline on the pages
   under `pipelines/:pipelineId` (jobs, a job, triggers) links here for each source. It is the
-  only crumb that names the pipeline there: the crumb of the jobs is "Jobs" only. The page
+  only crumb that names the pipeline there, with the name only (the id while the name is not
+  known): the crumb of the jobs is "Jobs" only. The crumb of `create` is "New pipeline". The page
   is the editor page with no edit: `PipelineBlueprint` gets `locked` (the blueprint is
   `readOnly`: a click opens a node, a drag or Arrange saves the places), a `notice` in place of
   the notice of the repeated ids, and a `sidePanel(blueprint)` in place of the palette

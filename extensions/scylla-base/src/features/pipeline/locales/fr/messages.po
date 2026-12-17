@@ -597,7 +597,6 @@ msgstr "Copier le nœud"
 msgid "Couldn't load the pipeline"
 msgstr "Impossible de charger la pipeline"
 
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:81
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:43
 msgid "Create"
 msgstr "Créer"
@@ -803,7 +802,6 @@ msgstr "chaque branche"
 msgid "each tag"
 msgstr "chaque tag"
 
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:91
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:21
 msgid "Edit"
 msgstr "Modifier"
@@ -1113,7 +1111,7 @@ msgstr "Job en cours depuis {duration}"
 msgid "Job waiting for approval for {duration}"
 msgstr "Job en attente d'approbation depuis {duration}"
 
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:113
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:107
 msgid "Jobs"
 msgstr "Jobs"
 
@@ -1301,6 +1299,7 @@ msgstr "Nouveau nœud : {id}"
 msgid "New parameter: {key}"
 msgstr "Nouveau paramètre : {key}"
 
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:81
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:10
 #: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:60
 msgid "New pipeline"
@@ -1569,7 +1568,7 @@ msgid "pins {key}={value}"
 msgstr "fixe {key}={value}"
 
 #: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:89
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:102
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:98
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:8
 msgid "Pipeline"
 msgstr "Pipeline"

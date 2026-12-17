@@ -1,6 +1,9 @@
 import type { ScyllaModule } from '@scylla/core-sdk';
 import { RequirePermission, authorizationReady, can } from '@platform/authz';
+import BellIcon from '@lucide/svelte/icons/bell';
+import LifeBuoyIcon from '@lucide/svelte/icons/life-buoy';
 import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
+import UserRoundIcon from '@lucide/svelte/icons/user-round';
 import WorkspaceSelector from './presentation/layout/ui/context-selector/WorkspaceSelector/WorkspaceSelector.svelte';
 import LaunchOverlays from './presentation/layout/ui/LaunchOverlays/LaunchOverlays.svelte';
 import ServiceBanner from './presentation/layout/ui/ServiceBanner/ServiceBanner.svelte';
@@ -22,6 +25,7 @@ import { retryQueryError } from './presentation/retry-query-error.ts';
 import AdminColumnWrapper from './presentation/router/AdminColumn.wrapper.svelte';
 import AppLayout from './presentation/router/AppLayout.svelte';
 import ContextCleanerWrapper from './presentation/router/ContextCleaner.wrapper.svelte';
+import { projectCrumbIcon } from './presentation/router/project-crumb.state.svelte.ts';
 import NotFoundPage from './presentation/router/NotFound/NotFound.page.svelte';
 import WorkspaceSyncWrapper from './presentation/router/WorkspaceSync.wrapper.svelte';
 import PersonalLayout from './presentation/router/PersonalLayout/PersonalLayout.svelte';
@@ -99,12 +103,13 @@ export const ShellModule = {
       railItem: { icon: ShieldCheckIcon },
       space: { icon: ShieldCheckIcon, bar: AdminBar },
     },
-    // The user menu opens it: the avatar of the rail is its item.
-    { id: 'account', title: layoutMessages.account, noRailItem: true },
+    // The user menu opens it: the avatar of the rail is its item. The icon (the root of the trail)
+    // is the icon of its entry in the user menu.
+    { id: 'account', title: layoutMessages.account, noRailItem: true, icon: UserRoundIcon },
     // The user menu opens it too: the guided tours and the docs.
-    { id: 'help', title: layoutMessages.help, noRailItem: true },
+    { id: 'help', title: layoutMessages.help, noRailItem: true, icon: LifeBuoyIcon },
     // The bell opens it.
-    { id: 'notifications', title: layoutMessages.notifications, noRailItem: true },
+    { id: 'notifications', title: layoutMessages.notifications, noRailItem: true, icon: BellIcon },
   ],
   access: {
     can: permission => can(permission),
@@ -121,6 +126,7 @@ export const ShellModule = {
     onNavOpen: markNavSeen,
     secondSidebarLinks: projectLinks,
     breadcrumbParams,
+    trailEntityIcons: { project: projectCrumbIcon },
     linkParams,
     shareHint,
   },

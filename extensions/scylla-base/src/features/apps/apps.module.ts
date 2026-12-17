@@ -45,11 +45,14 @@ const newRunner = {
   page: newRunnerPage,
 };
 
-/** The same page at its install step, for a runner that exists: a reload, or "Finish setup". */
+/**
+ * The same page at its install step, for a runner that exists: a reload, or "Finish setup". Its
+ * crumb takes the place of the runner crumb: the trail stays the same between the two steps.
+ */
 const connectRunner = {
   path: ':appId/connect',
   permission: Permission.READ_APP,
-  breadcrumb: () => ({ label: msg`New runner` }),
+  breadcrumb: () => ({ label: msg`New runner`, replacesParent: true }),
   page: newRunnerPage,
 };
 

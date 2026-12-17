@@ -292,10 +292,13 @@ msgstr "Invalid pipeline file"
 msgid "It did not run, because another node of the job failed first."
 msgstr "It did not run, because another node of the job failed first."
 
-#: extensions/scylla-base/src/features/jobs/jobs.module.ts:25
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:9
 msgid "Job"
 msgstr "Job"
+
+#: extensions/scylla-base/src/features/jobs/jobs.module.ts:26
+msgid "Job #{jobId}"
+msgstr "Job #{jobId}"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:36
 msgid "Job actions"

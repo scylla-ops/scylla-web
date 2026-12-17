@@ -202,7 +202,8 @@ presentation/
 | `workspace` | `projects/new/regular` | `CREATE_PROJECT` | `NewRegularProjectPage` |
 
 Sidebar: section `workspace`, order `20`, icon `WorkflowIcon`. The route also declares the
-"Projects" crumb, which shows on every project page.
+"Projects" crumb. The trail of the top bar does not show it: on a project page the trail starts
+at the rail item "Projects", then the project (`[R] › [p] name › page`).
 
 `READ_WORKSPACE` is the real gate — listing projects *is* reading the workspace. Deeper
 project routes (the `project` mount) are declared by the modules that own them

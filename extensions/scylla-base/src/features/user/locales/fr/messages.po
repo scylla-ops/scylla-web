@@ -66,8 +66,8 @@ msgid "Accepted on {date}"
 msgstr "Acceptées le {date}"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:59
-#: extensions/scylla-base/src/features/user/user.module.ts:61
-#: extensions/scylla-base/src/features/user/user.module.ts:68
+#: extensions/scylla-base/src/features/user/user.module.ts:62
+#: extensions/scylla-base/src/features/user/user.module.ts:69
 msgid "Account"
 msgstr "Compte"
 
@@ -289,10 +289,6 @@ msgstr "Supprimer l'utilisateur"
 #: extensions/scylla-base/src/features/user/presentation/messages/privacy.messages.ts:42
 msgid "Deleted at once"
 msgstr "Supprimé tout de suite"
-
-#: extensions/scylla-base/src/features/user/user.module.ts:51
-msgid "Detail"
-msgstr "Détail"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:46
 msgid "Display name"
@@ -908,7 +904,7 @@ msgid "Use your initials instead?"
 msgstr "Utiliser vos initiales à la place ?"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:4
-#: extensions/scylla-base/src/features/user/user.module.ts:51
+#: extensions/scylla-base/src/features/user/user.module.ts:52
 msgid "User"
 msgstr "Utilisateur"
 
@@ -921,8 +917,8 @@ msgid "Username"
 msgstr "Nom d'utilisateur"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:5
-#: extensions/scylla-base/src/features/user/user.module.ts:36
-#: extensions/scylla-base/src/features/user/user.module.ts:40
+#: extensions/scylla-base/src/features/user/user.module.ts:37
+#: extensions/scylla-base/src/features/user/user.module.ts:41
 msgid "Users"
 msgstr "Utilisateurs"
 
