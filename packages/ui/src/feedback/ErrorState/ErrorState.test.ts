@@ -58,6 +58,19 @@ describe('ErrorState', () => {
     expect(button.querySelector('svg.animate-spin')).toBeInTheDocument();
   });
 
+  it('shows one busy sign while the retry runs: the icon keeps its place, hidden, and one spinner takes the center', async () => {
+    const { rerender } = render(ErrorState, { onRetry: vi.fn() });
+
+    await rerender({ onRetry: vi.fn(), retrying: true });
+
+    const button = screen.getByRole('button', { name: 'Try again' });
+    expect(button.querySelector('svg.lucide-rotate-cw')).toHaveClass('invisible');
+    const spinners = button.querySelectorAll('svg.animate-spin');
+    expect(spinners).toHaveLength(1);
+    expect(spinners[0]).toHaveClass('absolute', 'inset-0', 'm-auto');
+    expect(button).toHaveClass('relative');
+  });
+
   it('gives the compact form an h3 and a small button, with no minimum height', () => {
     render(ErrorState, { size: 'compact', onRetry: vi.fn() });
 

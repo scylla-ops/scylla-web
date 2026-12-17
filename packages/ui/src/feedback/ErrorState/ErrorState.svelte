@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
+  import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
   import RotateCwIcon from '@lucide/svelte/icons/rotate-cw';
   import StableLabel from '../../controls/StableLabel/StableLabel.svelte';
   import { t } from '../../i18n/lingui.adapter.svelte.ts';
@@ -66,16 +67,25 @@
     {message ?? t(errorStateMessages.message)}
   </p>
   {#if onRetry}
+    <!-- While the retry runs, one spinner in the center of the button: the icon and the label
+      keep their room, the label stays the name of the button. -->
     <Button
       variant="outline"
       size={compact ? 'sm' : 'default'}
-      class={compact ? 'mt-2' : undefined}
+      class={cn('relative', compact && 'mt-2')}
       disabled={retrying}
       onclick={onRetry}
       data-part="error-state-action"
     >
-      <RotateCwIcon class="size-4" aria-hidden="true" />
-      <StableLabel text={t(errorStateMessages.tryAgain)} busy={retrying} />
+      <RotateCwIcon class={cn('size-4', retrying && 'invisible')} aria-hidden="true" />
+      <StableLabel text={t(errorStateMessages.tryAgain)} class={cn(retrying && 'opacity-0')} />
+      {#if retrying}
+        <LoaderCircleIcon
+          class="absolute inset-0 m-auto size-4 animate-spin"
+          aria-hidden="true"
+          data-part="error-state-spinner"
+        />
+      {/if}
     </Button>
   {/if}
   {@render children?.()}
