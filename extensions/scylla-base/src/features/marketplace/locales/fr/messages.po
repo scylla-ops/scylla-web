@@ -149,6 +149,10 @@ msgstr "Ses versions, étoiles et son adoption se suivent sur sa page dans la bi
 msgid "Linked"
 msgstr "Lié"
 
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:110
+msgid "Loading…"
+msgstr "Chargement…"
+
 #: extensions/scylla-base/src/features/marketplace/marketplace.module.ts:28
 #: extensions/scylla-base/src/features/marketplace/marketplace.module.ts:35
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:6
