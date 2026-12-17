@@ -1,4 +1,4 @@
-import { createQuery } from '@scylla/core-sdk';
+import { createQuery, isRetrying } from '@scylla/core-sdk';
 import { toRune } from '@scylla/ui/stores';
 import { contextStore } from '@platform/context';
 import { fragmentQueries } from '@base/features/pipeline/presentation/fragment.queries.ts';
@@ -26,6 +26,8 @@ export const LIBRARY_SEARCH_ID = 'library-search';
 export const createFragmentLibrary = () => {
   const workspace = $derived(context().workspace);
   const fragmentsQuery = createQuery(() => fragmentQueries.list(workspace.id));
+  // The error of the library stays on screen while its new try runs.
+  const retrying = $derived(isRetrying(fragmentsQuery));
 
   let query = $state('');
   let tab = $state<LibraryTab>('organization');
@@ -48,10 +50,16 @@ export const createFragmentLibrary = () => {
       return workspace.name ?? '';
     },
     get isLoading() {
-      return fragmentsQuery.isLoading;
+      return fragmentsQuery.isLoading && !retrying;
     },
     get isError() {
-      return fragmentsQuery.isError;
+      return fragmentsQuery.isError || retrying;
+    },
+    get isRetrying() {
+      return retrying;
+    },
+    retry() {
+      void fragmentsQuery.refetch();
     },
     /** The tab has no fragment at all, whatever the search. */
     get isEmpty() {

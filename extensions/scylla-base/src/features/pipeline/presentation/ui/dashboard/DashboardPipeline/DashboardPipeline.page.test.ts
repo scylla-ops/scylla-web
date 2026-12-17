@@ -197,6 +197,25 @@ describe('DashboardPipelinePage', () => {
     expect(screen.queryByText('nightly')).not.toBeInTheDocument();
   });
 
+  it('shows a compact error in the frame of the table, and keeps it in place while "Try again" runs', async () => {
+    let answer!: (value: unknown) => void;
+    const list = vi
+      .fn<() => Promise<unknown>>()
+      .mockRejectedValueOnce(new ScyllaError('backend is down'))
+      .mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+    setUp(list);
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'compact');
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toBeDisabled();
+    expect(within(alert).getByText('backend is down')).toBeInTheDocument();
+    answer(page(pipelines));
+    expect(await screen.findByText('nightly')).toBeInTheDocument();
+  });
+
   it('calls the list once when it fails in a frame taller than the smallest page', async () => {
     const frame = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(800);
     let calls = 0;
