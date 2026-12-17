@@ -1,8 +1,28 @@
 <script lang="ts">
+  import MailIcon from '@lucide/svelte/icons/mail';
+  import MailPlusIcon from '@lucide/svelte/icons/mail-plus';
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import { can, Permission } from '@platform/authz';
-  import { ListSkeleton, enter, fold, reflow, unfold } from '@scylla/ui';
-  import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@scylla/ui/primitives';
+  import {
+    EmptyState,
+    ErrorState,
+    MORPH_BOX_CLASS,
+    enter,
+    exit,
+    fold,
+    morphHeight,
+    reflow,
+    unfold,
+  } from '@scylla/ui';
+  import {
+    Button,
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+    Skeleton,
+  } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { accessQueries, roleLabel, workspaceRef } from '@base/features/access';
   import { identityKindOf, IdentityAvatar } from '@shared/presentation/ui';
@@ -15,9 +35,11 @@
 
   interface Props {
     workspaceId: string;
+    /** Opens the dialog of the page that invites people. Unset: the empty card has no action. */
+    onInvite?: () => void;
   }
 
-  let { workspaceId }: Props = $props();
+  let { workspaceId, onInvite }: Props = $props();
 
   /** `list_invitations` needs the same right as a grant: the admins of the workspace. */
   const canManage = $derived(can(Permission.ADD_WORKSPACE_MEMBER, { workspaceId: workspaceId }));
@@ -54,13 +76,43 @@
       <CardTitle><h2>{t(invitationMessages.pending)}</h2></CardTitle>
       <CardDescription>{t(invitationMessages.pendingDescription)}</CardDescription>
     </CardHeader>
-    <CardContent>
+    <!-- The skeleton, the states and the list take the place of each other in one box, which
+      moves its height once: the parts below the card move once. -->
+    <CardContent class={MORPH_BOX_CLASS} {@attach morphHeight}>
       {#if invitations.isPending}
-        <ListSkeleton rows={2} rowClass="h-10 w-full" />
+        <!-- The rows of the list: 36 px of text and the padding of a row. -->
+        <div class="flex flex-col" role="status" aria-busy="true" out:exit>
+          {#each { length: 2 }, index (index)}
+            <div class="py-2"><Skeleton class="h-9 w-full rounded-lg" /></div>
+          {/each}
+        </div>
+      {:else if invitations.isError && !invitations.data}
+        <div out:exit>
+          <ErrorState
+            size="compact"
+            onRetry={() => void invitations.refetch()}
+            retrying={invitations.isFetching}
+          />
+        </div>
       {:else if (invitations.data ?? []).length === 0}
-        <p class="text-sm text-muted-foreground" in:enter>{t(invitationMessages.noPending)}</p>
+        <div out:exit>
+          <EmptyState
+            size="compact"
+            icon={MailPlusIcon}
+            title={t(invitationMessages.noPending)}
+            description={t(invitationMessages.noPendingHint)}
+            action={onInvite
+              ? { label: t(invitationMessages.invite), icon: MailIcon, onSelect: onInvite }
+              : undefined}
+          />
+        </div>
       {:else}
-        <ul class="flex flex-col divide-y" aria-label={t(invitationMessages.pending)}>
+        <ul
+          class="flex flex-col divide-y"
+          aria-label={t(invitationMessages.pending)}
+          in:enter
+          out:exit
+        >
           {#each invitations.data ?? [] as invitation (invitation.id)}
             {@const inviter = inviterOf(invitation.invitedBy)}
             <li class="flex items-center gap-3 py-2" in:unfold out:fold animate:reflow>

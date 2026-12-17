@@ -1,17 +1,17 @@
 <script lang="ts">
-  import { fade } from 'svelte/transition';
+  import InboxIcon from '@lucide/svelte/icons/inbox';
+  import SearchXIcon from '@lucide/svelte/icons/search-x';
+  import XIcon from '@lucide/svelte/icons/x';
   import { createQuery } from '@scylla/core-sdk';
   import { workspaceQueries } from '@base/features/workspace';
+  import { EmptyState, enter, ErrorState, exit } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Button, Skeleton } from '@scylla/ui/primitives';
+  import { Skeleton } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import type { NotificationEntity } from '../../../domain/entities/notification.entity.ts';
   import { notificationMessages as messages } from '../../messages/notifications.messages.ts';
   import { compactSectionsOf, sectionsOf } from '../../presenters/sections.ts';
   import NotificationRow from './NotificationRow.svelte';
-
-  /** Only the opacity changes, so a reduced motion keeps it. */
-  const FADE = { duration: 150 };
 
   interface Props {
     rows: readonly NotificationEntity[];
@@ -20,6 +20,8 @@
     skeletonRows?: number;
     isError: boolean;
     onRetry: () => void;
+    /** The new try of a failed read runs: "Try again" is busy. */
+    retrying?: boolean;
     /** `true` if a filter can hide rows. */
     filtered?: boolean;
     onClearFilter?: () => void;
@@ -40,6 +42,7 @@
     skeletonRows = 4,
     isError,
     onRetry,
+    retrying = false,
     filtered = false,
     onClearFilter,
     slug,
@@ -58,7 +61,7 @@
 <!-- One grid cell: the leaving skeleton and the arriving list cross-fade in place. -->
 <div class="grid grid-cols-1 *:col-start-1 *:row-start-1">
   {#if isLoading}
-    <div class="flex flex-col" role="status" out:fade={FADE}>
+    <div class="flex flex-col" role="status" out:exit>
       {#each { length: skeletonRows }, index (index)}
         <div data-testid="notification-skeleton" class="flex items-center gap-2">
           {#if onToggleSelect}
@@ -74,21 +77,25 @@
       {/each}
     </div>
   {:else if isError}
-    <div class="flex flex-col items-center gap-2 px-2 py-6 text-center text-sm" in:fade={FADE}>
-      <p class="text-muted-foreground">{t(messages.loadFailed)}</p>
-      <Button variant="outline" size="sm" onclick={onRetry}>{t(messages.tryAgain)}</Button>
-    </div>
+    <ErrorState size="compact" message={t(messages.loadFailed)} {onRetry} {retrying} />
+  {:else if rows.length === 0 && filtered}
+    <EmptyState
+      size="compact"
+      icon={SearchXIcon}
+      title={t(messages.emptyFilter)}
+      action={onClearFilter
+        ? { label: t(messages.clearFilter), icon: XIcon, onSelect: onClearFilter }
+        : undefined}
+    />
   {:else if rows.length === 0}
-    <div class="flex flex-col items-center gap-2 px-2 py-6 text-center text-sm" in:fade={FADE}>
-      {#if filtered}
-        <p class="text-muted-foreground">{t(messages.emptyFilter)}</p>
-        <Button variant="outline" size="sm" onclick={onClearFilter}>{t(messages.clearFilter)}</Button>
-      {:else}
-        <p class="text-muted-foreground">{t(messages.empty)}</p>
-      {/if}
-    </div>
+    <EmptyState
+      size="compact"
+      icon={InboxIcon}
+      title={t(messages.empty)}
+      description={t(messages.emptyHint)}
+    />
   {:else}
-    <div class="flex flex-col gap-2" in:fade={FADE}>
+    <div class="flex flex-col gap-2" in:enter>
       {#each sections as section, index (section.id)}
         <section>
           {#if section.title}

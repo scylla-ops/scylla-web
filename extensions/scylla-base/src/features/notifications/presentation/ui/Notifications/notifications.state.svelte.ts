@@ -49,6 +49,11 @@ export class NotificationsPageState {
     return this.list.isError;
   }
 
+  /** The list is read again: after "Try again", the button is busy. */
+  get isRetrying(): boolean {
+    return this.list.isFetching;
+  }
+
   get hasPrevious(): boolean {
     return this.tokens.length > 1;
   }

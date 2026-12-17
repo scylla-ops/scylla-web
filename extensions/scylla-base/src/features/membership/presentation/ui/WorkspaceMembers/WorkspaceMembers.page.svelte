@@ -147,6 +147,9 @@
     else addOpen = true;
   };
 
+  /** The empty card of the invitations opens the dialog of the people, on each tab. */
+  const invite = $derived(showAdd && canManage ? () => (addOpen = true) : undefined);
+
   // `?add` (the "Add members" of the search bar) opens the dialog, for a person who can add.
   if (linkSearch.has('add')) addOpen = untrack(() => showAdd && canManage);
 
@@ -240,7 +243,7 @@
     />
 
     {#await loadPendingInvitations() then { default: PendingInvitations }}
-      <PendingInvitations {workspaceId} />
+      <PendingInvitations {workspaceId} onInvite={invite} />
     {/await}
 
     <WidgetZone point={membershipPoints.workspaceSection} context={zoneContext} />

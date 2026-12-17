@@ -48,6 +48,7 @@
   isLoading={page.isLoading}
   isError={page.isError}
   onRetry={page.retry}
+  retrying={page.isRetrying}
   filtered={filterHidesRows(filter)}
   {onClearFilter}
   {slug}
