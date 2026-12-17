@@ -1,7 +1,7 @@
 <script lang="ts">
   import SearchXIcon from '@lucide/svelte/icons/search-x';
   import XIcon from '@lucide/svelte/icons/x';
-  import { createQuery, navigateTo, routePathname } from '@scylla/core-sdk';
+  import { createQuery, isRetrying, navigateTo, routePathname } from '@scylla/core-sdk';
   import { EmptyState, ErrorState, ListSkeleton, SegmentedControl } from '@scylla/ui';
   import RolesLoadError from './RolesLoadError.svelte';
   import { t } from '@scylla/ui/i18n';
@@ -37,6 +37,8 @@
     retry: false,
   }));
   const catalogQuery = createQuery(() => roleQueries.catalog());
+  const rolesRetrying = $derived(isRetrying(rolesQuery));
+  const catalogRetrying = $derived(isRetrying(catalogQuery));
 
   let filter = $state<RoleFilter>('all');
   let search = $state('');
@@ -64,12 +66,20 @@
   };
 </script>
 
-{#if rolesQuery.isLoading || catalogQuery.isLoading}
+{#if (rolesQuery.isLoading || catalogQuery.isLoading) && !rolesRetrying && !catalogRetrying}
   <ListSkeleton header rows={8} rowClass="h-14 w-full" />
-{:else if rolesQuery.isError}
-  <RolesLoadError error={rolesQuery.error} onRetry={() => void rolesQuery.refetch()} />
-{:else if catalogQuery.isError}
-  <ErrorState message={t(rolesMessages.loadError)} />
+{:else if rolesQuery.isError || rolesRetrying}
+  <RolesLoadError
+    error={rolesQuery.error}
+    onRetry={() => void rolesQuery.refetch()}
+    retrying={rolesRetrying}
+  />
+{:else if catalogQuery.isError || catalogRetrying}
+  <ErrorState
+    message={t(rolesMessages.loadError)}
+    onRetry={() => void catalogQuery.refetch()}
+    retrying={catalogRetrying}
+  />
 {:else}
   <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
     <SegmentedControl

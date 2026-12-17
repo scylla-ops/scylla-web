@@ -295,6 +295,19 @@ describe('the page of a new runner', () => {
     expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
   });
 
+  it('says that the runner could not be loaded, with no retry and a way back to the runners', async () => {
+    const { apps } = setUp({ pathname: '/acme/runners/a1/connect' });
+    apps.getApp.mockRejectedValue(new Error('down'));
+
+    render(NewRunnerPage, { appId: 'a1' });
+
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getByText('This runner could not be loaded.')).toBeInTheDocument();
+    expect(within(alert).queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+    await userEvent.click(within(alert).getByRole('button', { name: 'Back to runners' }));
+    expect(navigator.navigate).toHaveBeenCalledWith('/acme/runners', undefined);
+  });
+
   it('gives the runner page back to a user who may not make a code', async () => {
     const { apps } = setUp({ pathname: '/acme/runners/a1/connect' });
     permissionsStore.setState({

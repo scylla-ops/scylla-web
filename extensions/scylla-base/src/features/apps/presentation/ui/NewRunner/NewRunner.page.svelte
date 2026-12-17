@@ -69,7 +69,10 @@
   </header>
 
   {#if page.failed}
-    <ErrorState />
+    <!-- The read of the runner was rejected: no retry, the way out is the list. -->
+    <ErrorState message={t(messages.runnerLoadError)}>
+      <Button variant="outline" onclick={toRunners}>{t(messages.backToRunners)}</Button>
+    </ErrorState>
   {:else}
     <ol class="flex flex-col">
       <RunnerStep

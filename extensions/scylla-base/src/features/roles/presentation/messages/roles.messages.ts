@@ -114,7 +114,6 @@ export const rolesMessages = {
   inTheProject: msg`in the project`,
   notSaved: msg`The role was not saved`,
   lockedCell: msg`You do not have it, or not at this level`,
-  retry: msg`Try again`,
   level: msg`Level`,
   holders: msg`Holders`,
   permissions: msg`Permissions`,
