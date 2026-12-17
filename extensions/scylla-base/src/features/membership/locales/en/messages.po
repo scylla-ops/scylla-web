@@ -13,43 +13,43 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:88
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:89
 msgid "{count, plural, =0 {Add members} one {Add # member} other {Add # members}}"
 msgstr "{count, plural, =0 {Add members} one {Add # member} other {Add # members}}"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:90
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:91
 msgid "{count, plural, one {# member added} other {# members added}}"
 msgstr "{count, plural, one {# member added} other {# members added}}"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:85
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:86
 msgid "{count, plural, one {# more person. Type to narrow the list.} other {# more people. Type to narrow the list.}}"
 msgstr "{count, plural, one {# more person. Type to narrow the list.} other {# more people. Type to narrow the list.}}"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:130
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:131
 msgid "{name} belongs to another workspace. An app gets roles only in its own workspace. Make a new app in {workspace} instead."
 msgstr "{name} belongs to another workspace. An app gets roles only in its own workspace. Make a new app in {workspace} instead."
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:126
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:127
 msgid "{name} is the last owner of {workspace}. A workspace must always have one. Make another person an owner first."
 msgstr "{name} is the last owner of {workspace}. A workspace must always have one. Make another person an owner first."
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:99
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:100
 msgid "{name} removed from {workspace}"
 msgstr "{name} removed from {workspace}"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:121
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:122
 msgid "{permission} in {scope}"
 msgstr "{permission} in {scope}"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:95
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:96
 msgid "{role} adds {count} in {project}."
 msgstr "{role} adds {count} in {project}."
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:97
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:98
 msgid "{role} adds nothing in {project}, because the workspace role covers it."
 msgstr "{role} adds nothing in {project}, because the workspace role covers it."
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:93
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:94
 msgid "{role} in {workspace}: {count} permissions in every project."
 msgstr "{role} in {workspace}: {count} permissions in every project."
 
@@ -61,11 +61,11 @@ msgstr "+ Add a project role"
 msgid "+ Add another workspace role"
 msgstr "+ Add another workspace role"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:103
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:104
 msgid "A project role needs a role in {workspace}"
 msgstr "A project role needs a role in {workspace}"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:112
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:113
 msgid "A project role needs a role in {workspace} first"
 msgstr "A project role needs a role in {workspace} first"
 
@@ -82,7 +82,7 @@ msgstr "Add a name or an email"
 msgid "Add members"
 msgstr "Add members"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:83
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:84
 msgid "Add members to {workspace}"
 msgstr "Add members to {workspace}"
 
@@ -94,7 +94,7 @@ msgstr "Add members to this project"
 msgid "Add the person in Access › Members, then give the project role. An app gets roles only in the workspace that owns it."
 msgstr "Add the person in Access › Members, then give the project role. An app gets roles only in the workspace that owns it."
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:123
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:124
 msgid "Add to {project}"
 msgstr "Add to {project}"
 
@@ -102,7 +102,7 @@ msgstr "Add to {project}"
 msgid "Added"
 msgstr "Added"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:91
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:92
 msgid "All projects · {role}"
 msgstr "All projects · {role}"
 
@@ -122,7 +122,7 @@ msgstr "Apps"
 msgid "Cancel"
 msgstr "Cancel"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:110
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:111
 msgid "Change in {scope}"
 msgstr "Change in {scope}"
 
@@ -130,7 +130,7 @@ msgstr "Change in {scope}"
 msgid "Change roles"
 msgstr "Change roles"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:104
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:105
 msgid "Change the roles of {name}"
 msgstr "Change the roles of {name}"
 
@@ -166,7 +166,7 @@ msgstr "Direct"
 msgid "Each change applies at once."
 msgstr "Each change applies at once."
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:118
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:119
 msgid "Each permission in {scope}, from all of the roles"
 msgstr "Each permission in {scope}, from all of the roles"
 
@@ -190,7 +190,7 @@ msgstr "From a role above"
 msgid "From a role here"
 msgstr "From a role here"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:86
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:87
 msgid "Invite {email}"
 msgstr "Invite {email}"
 
@@ -210,7 +210,11 @@ msgstr "invite people user team workspace role"
 msgid "Keep"
 msgstr "Keep"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:82
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:79
+msgid "Loading…"
+msgstr "Loading…"
+
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:83
 msgid "Locked. You do not have {names}, so you cannot give it."
 msgstr "Locked. You do not have {names}, so you cannot give it."
 
@@ -231,11 +235,11 @@ msgstr "Member actions"
 msgid "Members"
 msgstr "Members"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:109
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:110
 msgid "Members of {project}"
 msgstr "Members of {project}"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:131
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:132
 msgid "New app in {workspace}"
 msgstr "New app in {workspace}"
 
@@ -283,7 +287,7 @@ msgstr "On the workspace and on its projects"
 msgid "Only an owner can take back the role Workspace owner. This role stays."
 msgstr "Only an owner can take back the role Workspace owner. This role stays."
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:122
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:123
 msgid "Open {role}"
 msgstr "Open {role}"
 
@@ -295,7 +299,7 @@ msgstr "optional"
 msgid "People"
 msgstr "People"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:114
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:115
 msgid "People and apps with a role in {workspace}. A workspace role covers every project of {again}. A project role adds power on one project."
 msgstr "People and apps with a role in {workspace}. A workspace role covers every project of {again}. A project role adds power on one project."
 
@@ -307,7 +311,7 @@ msgstr "Press Enter, comma or space to add an email. You can paste a list."
 msgid "Project"
 msgstr "Project"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:119
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:120
 msgid "Project · {project}"
 msgstr "Project · {project}"
 
@@ -319,11 +323,11 @@ msgstr "Project roles"
 msgid "Remove"
 msgstr "Remove"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:101
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:102
 msgid "Remove {name} from {workspace}?"
 msgstr "Remove {name} from {workspace}?"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:106
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:107
 msgid "Remove from {scope}"
 msgstr "Remove from {scope}"
 
@@ -352,7 +356,7 @@ msgstr "Roles from the workspace"
 msgid "Roles here"
 msgstr "Roles here"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:105
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:106
 msgid "Roles in {scope}"
 msgstr "Roles in {scope}"
 
@@ -388,11 +392,11 @@ msgstr "The scope of the access"
 msgid "They get the workspace role, and a role in each project that you choose."
 msgstr "They get the workspace role, and a role in each project that you choose."
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:132
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:133
 msgid "This app"
 msgstr "This app"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:108
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:109
 msgid "This is the last role of {name} in {workspace}. This person leaves the workspace and loses the roles on its projects."
 msgstr "This is the last role of {name} in {workspace}. This person leaves the workspace and loses the roles on its projects."
 
@@ -408,7 +412,7 @@ msgstr "This member does not have it"
 msgid "This person loses all of the access in this workspace at once."
 msgstr "This person loses all of the access in this workspace at once."
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:116
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:117
 msgid "What {name} can do, and which role gives it. This page is read only. To change this access, change the roles."
 msgstr "What {name} can do, and which role gives it. This page is read only. To change this access, change the roles."
 
@@ -420,7 +424,7 @@ msgstr "What they get"
 msgid "Workspace"
 msgstr "Workspace"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:120
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:121
 msgid "Workspace · {workspace}"
 msgstr "Workspace · {workspace}"
 
@@ -436,7 +440,7 @@ msgstr "Workspace roles"
 msgid "Yes"
 msgstr "Yes"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:128
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:129
 msgid "You cannot add {name} to {workspace}"
 msgstr "You cannot add {name} to {workspace}"
 
@@ -444,7 +448,7 @@ msgstr "You cannot add {name} to {workspace}"
 msgid "You cannot browse the users of the server. Type an email to send an invitation. Press Enter, comma or space to add it."
 msgstr "You cannot browse the users of the server. Type an email to send an invitation. Press Enter, comma or space to add it."
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:124
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:125
 msgid "You cannot remove {name}"
 msgstr "You cannot remove {name}"
 

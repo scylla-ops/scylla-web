@@ -96,6 +96,17 @@ afterEach(() => {
 });
 
 describe('MemberAccessPage', () => {
+  it('shapes the loading state as the page: the header, the roles, then the table of the permissions', () => {
+    memberAccess.mockReturnValue(new Promise(() => {}));
+    render(MemberAccessPage);
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    // The table: its header, then eight rows of 56 px.
+    expect(skeleton.querySelectorAll('[data-slot="skeleton"].h-14')).toHaveLength(8);
+    expect(skeleton.querySelector('.h-\\[193px\\]')).toBeInTheDocument();
+  });
+
   it('ends with a space under the last card, above a floating button at the bottom right', async () => {
     const { container } = render(MemberAccessPage);
 

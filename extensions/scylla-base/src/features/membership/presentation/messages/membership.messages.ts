@@ -76,6 +76,7 @@ export const membershipMessages = {
   projectEmpty: msg`Nobody has access to this project yet.`,
   noMemberToAdd: msg`No member left to add`,
   addToProject: msg`Add a member to this project`,
+  loading: msg`Loading…`,
 };
 
 export const lockedRole = (names: string) =>

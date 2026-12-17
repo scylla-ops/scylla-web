@@ -17,7 +17,7 @@
   import { projectQueries } from '@base/features/project';
   import { roleQueries } from '@base/features/roles';
   import { userQueries } from '@base/features/user';
-  import { ErrorState, ListSkeleton, SearchSelect } from '@scylla/ui';
+  import { ErrorState, SearchSelect, enter } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Button } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
@@ -34,6 +34,7 @@
   import ChangeRolesDialog from '../components/ChangeRolesDialog/ChangeRolesDialog.svelte';
   import EffectiveAccessTable from '../components/EffectiveAccessTable/EffectiveAccessTable.svelte';
   import MemberRolesCard from '../components/MemberRolesCard/MemberRolesCard.svelte';
+  import MemberAccessSkeleton from './MemberAccessSkeleton.svelte';
 
   const context = toRune(contextStore);
   const workspaceId = $derived(context().workspace.id);
@@ -92,7 +93,7 @@
 
 <div class="flex w-full flex-col gap-6 pb-20">
   {#if (accessQuery.isLoading || catalogQuery.isLoading) && !retrying}
-    <ListSkeleton header rows={8} rowClass="h-12 w-full" />
+    <MemberAccessSkeleton />
   {:else if accessQuery.isError || retrying || !member}
     <!-- No retry when the read gave no member: a new read gives the same answer. -->
     <ErrorState
@@ -101,7 +102,7 @@
       {retrying}
     />
   {:else}
-    <header class="flex items-start justify-between gap-6">
+    <header class="flex items-start justify-between gap-6" in:enter>
       <div class="flex min-w-0 flex-col gap-3">
         <Identity
           format="header"
@@ -121,7 +122,7 @@
       {/if}
     </header>
 
-    <div class="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+    <div class="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]" in:enter>
       <MemberRolesCard roles={member.roles} workspaceId={workspaceId ?? undefined} {workspaceName} />
 
       <section class="overflow-hidden rounded-2xl border bg-card">
