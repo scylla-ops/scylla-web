@@ -60,7 +60,7 @@
 {:else if jobQuery.isLoading && !retrying}
   <Skeleton class="h-72 w-full rounded-xl" />
 {:else if jobQuery.isError || retrying || !job}
-  <!-- No retry for a job that is not there: a new read gives the same answer. -->
+  <!-- No retry when the read gave no job: a new read gives the same answer. -->
   <ErrorState
     message={t(jobsMessages.jobLoadError)}
     onRetry={jobQuery.isError || retrying ? () => void jobQuery.refetch() : undefined}

@@ -1,7 +1,13 @@
 <script lang="ts">
   import { can, Permission } from '@platform/authz';
   import { contextStore } from '@platform/context';
-  import { createQuery, navigateTo, routeParams, routePathname } from '@scylla/core-sdk';
+  import {
+    createQuery,
+    isRetrying,
+    navigateTo,
+    routeParams,
+    routePathname,
+  } from '@scylla/core-sdk';
   import {
     accessQueries,
     projectRef,
@@ -61,6 +67,7 @@
   const catalogQuery = createQuery(() => roleQueries.catalog());
   const meQuery = createQuery(() => userQueries.me());
   const member = $derived(accessQuery.data?.member);
+  const retrying = $derived(isRetrying(accessQuery));
 
   const name = $derived(member?.displayName ?? '');
   $effect(() => {
@@ -84,10 +91,15 @@
 </script>
 
 <div class="flex w-full flex-col gap-6 pb-20">
-  {#if accessQuery.isLoading || catalogQuery.isLoading}
+  {#if (accessQuery.isLoading || catalogQuery.isLoading) && !retrying}
     <ListSkeleton header rows={8} rowClass="h-12 w-full" />
-  {:else if accessQuery.isError || !member}
-    <ErrorState message={t(membershipMessages.memberNotFound)} />
+  {:else if accessQuery.isError || retrying || !member}
+    <!-- No retry when the read gave no member: a new read gives the same answer. -->
+    <ErrorState
+      message={t(membershipMessages.memberNotFound)}
+      onRetry={accessQuery.isError || retrying ? () => void accessQuery.refetch() : undefined}
+      {retrying}
+    />
   {:else}
     <header class="flex items-start justify-between gap-6">
       <div class="flex min-w-0 flex-col gap-3">
