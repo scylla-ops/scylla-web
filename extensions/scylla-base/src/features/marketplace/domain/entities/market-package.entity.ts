@@ -15,11 +15,11 @@ export const PACKAGE_STACKS = ['rust', 'node', 'go', 'python', 'docker'] as cons
 export type PackageStack = (typeof PACKAGE_STACKS)[number];
 
 /**
- * What a package needs besides its parameters: a tool on the agent, or a host that the agent
+ * What a package needs besides its parameters: a tool on the runner, or a host that the runner
  * reaches. The secrets are parameters of the version.
  */
 export type PackageRequirement =
-  | { kind: 'agent'; tool: string }
+  | { kind: 'runner'; tool: string }
   | { kind: 'network'; reaches: string };
 
 /** A version of a package is a version of a fragment, as the library of its publisher holds it. */

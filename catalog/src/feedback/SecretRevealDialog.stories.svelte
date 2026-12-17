@@ -15,7 +15,7 @@
 </script>
 
 {#snippet run()}
-  <CodeSnippet value="scylla agent run --token $SCYLLA_TOKEN" />
+  <CodeSnippet value="scylla runner run --token $SCYLLA_TOKEN" />
 {/snippet}
 
 {#snippet reopen()}
@@ -26,12 +26,12 @@
   {@render reopen()}
   <SecretRevealDialog
     {open}
-    title="Your agent is ready"
+    title="Your runner is ready"
     description="Copy the token now. You cannot see it again."
     secret="sk_live_51H8x2dLkq9Zr7"
-    secretLabel="agent-eu-1"
-    secondStep={{ title: 'Run the agent', content: run }}
-    footerNote="You can make a new token on the page of the agent."
+    secretLabel="runner-eu-1"
+    secondStep={{ title: 'Run the runner', content: run }}
+    footerNote="You can make a new token on the page of the runner."
     onClose={() => (open = false)}
   />
 </Story>

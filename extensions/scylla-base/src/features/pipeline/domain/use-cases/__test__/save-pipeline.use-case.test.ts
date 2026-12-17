@@ -61,18 +61,18 @@ describe('SavePipelineUseCase', () => {
     expect(saved).toEqual({ id: 'p-new', detached: [] });
   });
 
-  it('creates a pipeline with its agent labels, so its first job asks them', async () => {
+  it('creates a pipeline with its runner labels, so its first job asks them', async () => {
     const { create, repository } = repositoryWith();
 
     await new SavePipelineUseCase(repository).execute({
       projectId: 'proj',
       name: 'nightly',
       nodes: [node('build')],
-      agentLabels: ['deploy', 'linux'],
+      runnerLabels: ['deploy', 'linux'],
     });
 
     expect(create).toHaveBeenCalledWith(
-      { projectId: 'proj', name: 'nightly', nodes: [node('build')], agentLabels: ['deploy', 'linux'] },
+      { projectId: 'proj', name: 'nightly', nodes: [node('build')], runnerLabels: ['deploy', 'linux'] },
       undefined,
     );
   });

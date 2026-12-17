@@ -5,7 +5,7 @@
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { formatDay } from '@shared/utils/date-utils.ts';
-  import { agentPageMessages as messages } from '@base/features/apps/presentation/messages/agent-page.messages.ts';
+  import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
 
   interface Props {
     /** The time that the app was disabled. */

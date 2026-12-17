@@ -223,8 +223,8 @@ msgid "The mail was not sent"
 msgstr "The mail was not sent"
 
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:10
-msgid "The number of jobs of one pipeline that wait for an agent. A new job past this number cancels the oldest waiting job of the pipeline, and Scylla deletes that job after 24 hours. 0 means no limit."
-msgstr "The number of jobs of one pipeline that wait for an agent. A new job past this number cancels the oldest waiting job of the pipeline, and Scylla deletes that job after 24 hours. 0 means no limit."
+msgid "The number of jobs of one pipeline that wait for a runner. A new job past this number cancels the oldest waiting job of the pipeline, and Scylla deletes that job after 24 hours. 0 means no limit."
+msgstr "The number of jobs of one pipeline that wait for a runner. A new job past this number cancels the oldest waiting job of the pipeline, and Scylla deletes that job after 24 hours. 0 means no limit."
 
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:6
 msgid "The number of workspaces that one user can create. The personal workspace does not count, and an instance admin has no limit. A lower number removes no workspace."

@@ -1,60 +1,55 @@
 <script lang="ts">
   import { workspaceUrl } from '@platform/context';
   import { t } from '@scylla/ui/i18n';
+  import { SIDEBAR_FADE } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import LogoScylla from '@scylla/ui/assets/logo_lockup.svg';
   import LogoScyllaDark from '@scylla/ui/assets/logo_lockup_dark.svg';
   import LogoMark from '@scylla/ui/assets/logo_mark.svg';
-  import { swapIn, swapOut } from '@scylla/ui';
   import { arrival } from '@base/features/login';
   import { layoutMessages } from '@base/shell/presentation/layout/messages/layout.messages.ts';
   import { linkParams } from '@base/shell/presentation/shell-params.ts';
-
-  interface Props {
-    /** Only the 56 px rail column is there: the mark alone (36 px) fits in it, centered. The wordmark is 44 px high. */
-    collapsed?: boolean;
-  }
-
-  let { collapsed = false }: Props = $props();
 
   const slug = $derived(linkParams().workspaceSlug);
 </script>
 
 <!-- With no active workspace, `/` picks the workspace of the user. -->
-<!-- After a sign-in, the logo waits for the mark that flies to it, then the wordmark fades in. -->
-<!-- The mark and the wordmark share one grid cell and cross-fade, so the corner does not jump. -->
+<!-- After a sign-in, the logo waits for the mark that flies to it, then fades in. -->
+<!--
+  The box of a rail row: the open rail makes it wider, with no transition. The mark keeps its
+  place in each state, so it is not centered. The wordmark is the lockup of 36 px, over the mark:
+  7 px from the left and -5 px from the top put the mark of the lockup on the mark (7 = (32 - 18) / 2;
+  5 = 12 - 7, where 12 px is the top of the mark in the lockup at 36 px). The clip of its left
+  22 px removes the mark of the lockup (it ends at 17.9 px, the wordmark starts at 24.8 px).
+-->
 <a
   href={slug ? workspaceUrl(slug, 'dashboard') : '/'}
   aria-label={t(layoutMessages.openDashboard)}
-  data-collapsed={collapsed}
   class={cn(
-    'grid place-items-center rounded-lg outline-hidden transition-opacity duration-300 ease-out focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+    'relative flex h-8 w-8 shrink-0 items-center rounded-lg pl-[7px] outline-hidden transition-opacity duration-300 ease-out focus-visible:ring-2 focus-visible:ring-sidebar-ring group-data-[state=expanded]:w-31',
     arrival.hidesBrand && 'opacity-0',
   )}
 >
-  {#if collapsed}
-    <span
-      data-slot="brand-mark"
-      class="col-start-1 row-start-1 flex items-center justify-center"
-      in:swapIn
-      out:swapOut
-    >
-      <img {@attach arrival.target} src={LogoMark} alt="Scylla" class="size-9" />
-    </span>
-  {:else}
-    <span
-      data-slot="brand-wordmark"
-      class="col-start-1 row-start-1 flex items-center justify-center"
-      in:swapIn
-      out:swapOut
-    >
-      <img {@attach arrival.target} src={LogoScylla} alt="Scylla" class="h-11 w-auto dark:hidden" />
-      <img
-        {@attach arrival.target}
-        src={LogoScyllaDark}
-        alt="Scylla"
-        class="hidden h-11 w-auto dark:block"
-      />
-    </span>
-  {/if}
+  <img data-slot="brand-mark" src={LogoMark} alt="Scylla" class="size-4.5 shrink-0" />
+  <!-- Opacity only, never `hidden`: the arrival reads the box of the lockup on the closed rail. -->
+  <span
+    data-slot="brand-wordmark"
+    class={cn(
+      'pointer-events-none absolute top-[-5px] left-[7px] flex [clip-path:inset(0_0_0_22px)]',
+      SIDEBAR_FADE,
+    )}
+  >
+    <img
+      {@attach arrival.target}
+      src={LogoScylla}
+      alt=""
+      class="h-9 w-auto max-w-none dark:hidden"
+    />
+    <img
+      {@attach arrival.target}
+      src={LogoScyllaDark}
+      alt=""
+      class="hidden h-9 w-auto max-w-none dark:block"
+    />
+  </span>
 </a>

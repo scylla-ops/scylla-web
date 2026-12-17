@@ -10,9 +10,9 @@ import { isParam, type RoutePath } from './route-path.ts';
 
 export interface NavEntry extends NavLink {
   mount: RouteMount;
-  /** Relative to the mount, e.g. `agents`. */
+  /** Relative to the mount, e.g. `runners`. */
   url: string;
-  /** From the root, e.g. `[':workspaceSlug', 'agents']`. Its parameters are filled at render. */
+  /** From the root, e.g. `[':workspaceSlug', 'runners']`. Its parameters are filled at render. */
   pattern: RoutePath;
   /** The permission of the page. The link hides when the page would deny the user. */
   permission?: RoutePermission;

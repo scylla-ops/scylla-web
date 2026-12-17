@@ -13,7 +13,7 @@ const SHARED_PAGES = [
   '/:workspaceSlug/dashboard',
   '/:workspaceSlug/dashboards/:dashboardId',
   '/:workspaceSlug/library/:fragmentId',
-  '/:workspaceSlug/agents/:appId',
+  '/:workspaceSlug/runners/:appId',
   '/:workspaceSlug/apps/:appId',
   '/:workspaceSlug/marketplace/:packageId',
   '/:workspaceSlug/projects/:projectId',

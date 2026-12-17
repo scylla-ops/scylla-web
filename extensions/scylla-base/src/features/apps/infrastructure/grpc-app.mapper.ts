@@ -1,12 +1,12 @@
 import {
-  AgentCompatibility as GrpcAgentCompatibility,
+  AgentCompatibility as GrpcRunnerCompatibility,
   type App,
   type AppKey,
   type CiIdentity,
   CiProvider as GrpcCiProvider,
   type Host,
 } from '@base/generated/scylla/apps/v1/app.ts';
-import type { AgentStats as GrpcAgentStats } from '@base/generated/scylla/agents/v1/agent_stats.ts';
+import type { AgentStats as GrpcRunnerStats } from '@base/generated/scylla/agents/v1/agent_stats.ts';
 import type { JobOutcomes as GrpcJobOutcomes } from '@base/generated/scylla/pipelines/v1/job_stats.ts';
 import type { Duration } from '@base/generated/google/protobuf/duration.ts';
 import type { Timestamp } from '@base/generated/google/protobuf/timestamp.ts';
@@ -15,7 +15,7 @@ import { type Job, JobStatus as GrpcJobStatus } from '@base/generated/scylla/pip
 import { SourceEvent } from '@base/generated/scylla/pipelines/v1/source.ts';
 import type { JobFilter as GrpcJobFilter } from '@base/generated/scylla/pipelines/v1/job_service.ts';
 import type {
-  AgentCompatibility,
+  RunnerCompatibility,
   AppEntity,
   AppHost,
   AppJob,
@@ -27,9 +27,9 @@ import type {
   CiProvider,
 } from '@base/features/apps/domain/entities/ci-identity.entity.ts';
 import type {
-  AgentStats,
+  RunnerStats,
   JobOutcomes,
-} from '@base/features/apps/domain/structs/agent-stats.struct.ts';
+} from '@base/features/apps/domain/structs/runner-stats.struct.ts';
 import type { Day } from '@base/features/apps/domain/structs/stats-period.struct.ts';
 import type { JobStatus } from '@shared/domain/structs/job-status.struct.ts';
 import { limitsToDomain } from '@shared/infrastructure/grpc/api-token.mapper.ts';
@@ -41,7 +41,7 @@ import {
 
 const MB = 1024 * 1024;
 
-/** `null` before the hello of an agent: the server sends an empty host then. */
+/** `null` before the hello of a runner: the server sends an empty host then. */
 function hostToDomain(host: Host | undefined): AppHost | null {
   if (!host || (!host.version && !host.hostname)) return null;
   return {
@@ -56,14 +56,17 @@ function hostToDomain(host: Host | undefined): AppHost | null {
     protocol: host.protocol,
     build: host.build,
     features: [...host.features],
+    program: host.program,
+    programVersion: host.programVersion,
+    suggestedLabels: [...host.suggestedLabels],
   };
 }
 
 /** UNSPECIFIED or a value newer than this build: `unknown`. */
-const COMPATIBILITY: Partial<Record<GrpcAgentCompatibility, AgentCompatibility>> = {
-  [GrpcAgentCompatibility.COMPATIBLE]: 'compatible',
-  [GrpcAgentCompatibility.OUTDATED]: 'outdated',
-  [GrpcAgentCompatibility.UNSUPPORTED]: 'unsupported',
+const COMPATIBILITY: Partial<Record<GrpcRunnerCompatibility, RunnerCompatibility>> = {
+  [GrpcRunnerCompatibility.COMPATIBLE]: 'compatible',
+  [GrpcRunnerCompatibility.OUTDATED]: 'outdated',
+  [GrpcRunnerCompatibility.UNSUPPORTED]: 'unsupported',
 };
 
 export function toDomain(app: App): AppEntity {
@@ -126,7 +129,7 @@ const STATUS_TO_PROTO: Record<Exclude<JobStatus, 'unknown'>, GrpcJobStatus> = {
   awaiting_approval: GrpcJobStatus.AWAITING_APPROVAL,
 };
 
-/** The filter of a list of the jobs of an agent: only the states and the text. */
+/** The filter of a list of the jobs of a runner: only the states and the text. */
 export const jobFilterToProto = (query: AppJobsQuery): GrpcJobFilter => ({
   branch: '',
   event: SourceEvent.UNSPECIFIED,
@@ -166,9 +169,9 @@ export const dayToProto = (day: Day): Timestamp => ({
   nanos: 0,
 });
 
-export function statsToDomain(stats: GrpcAgentStats): AgentStats {
+export function statsToDomain(stats: GrpcRunnerStats): RunnerStats {
   return {
-    agentId: idValue(stats.agentId),
+    runnerId: idValue(stats.agentId),
     outcomes: outcomesToDomain(stats.outcomes),
     medianMs: durationMs(stats.medianDuration),
     p95Ms: durationMs(stats.p95Duration),

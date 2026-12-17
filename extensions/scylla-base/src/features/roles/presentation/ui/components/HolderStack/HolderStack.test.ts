@@ -37,7 +37,7 @@ const grant = (actorId: string, displayName: string, over: Partial<RoleHolderEnt
 
 const holders = [
   grant('u-1', 'Marie Dupont', { avatarColor: '#3366cc' }),
-  grant('a-1', 'build-agent-01', {
+  grant('a-1', 'build-runner-01', {
     actorKind: 'app',
     runner: true,
     scopeKind: 'project',
@@ -80,11 +80,11 @@ describe('HolderStack', () => {
 
     await userEvent.hover(await screen.findByRole('button', { name: /^\+6\s*9 holders$/ }));
 
-    expect(await findFloating('paragraph')).toHaveTextContent('6 people · 1 agent');
+    expect(await findFloating('paragraph')).toHaveTextContent('6 people · 1 runner');
     const links = await screen.findAllByRole('link', { hidden: true });
-    const agent = links.find(link => link.textContent?.includes('build-agent-01'));
-    expect(agent).toHaveTextContent(/Agent\s*api-gateway/);
-    expect(agent).toHaveAttribute('href', '/acme/access/members/a-1');
+    const runner = links.find(link => link.textContent?.includes('build-runner-01'));
+    expect(runner).toHaveTextContent(/Runner\s*api-gateway/);
+    expect(runner).toHaveAttribute('href', '/acme/access/members/a-1');
     expect(links).toHaveLength(7);
     expect(await findFloating('link', 'See all members')).toHaveAttribute(
       'href',
@@ -98,10 +98,10 @@ describe('HolderStack', () => {
     const { container } = render(HolderStack, { role, workspaceId: 'w-1', canSeeHolders: true });
 
     await screen.findByRole('button', { name: /^\+6\s*9 holders$/ });
-    const [marie, agent] = container.querySelectorAll<HTMLElement>('[data-kind]');
+    const [marie, runner] = container.querySelectorAll<HTMLElement>('[data-kind]');
     expect(marie).toHaveAttribute('data-kind', 'self');
     expect(marie.style.getPropertyValue('--avatar-tile')).toBe('#3366CC');
-    expect(agent).toHaveAttribute('data-kind', 'agent');
+    expect(runner).toHaveAttribute('data-kind', 'runner');
     localStorage.clear();
   });
 

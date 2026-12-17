@@ -45,6 +45,15 @@ describe('lockupMark', () => {
     expect(mark.centerX).toBeCloseTo(73 + 8.94, 2);
     expect(mark.centerY).toBeCloseTo(16 + 20.92, 2);
   });
+
+  it('finds the 18 px mark of the rail in the lockup of 36 px of the logo cell', () => {
+    // The lockup layer of the logo of the shell: 7 px into the link at x 12, 5 px above it at y 18.
+    const mark = lockupMark(new DOMRect(19, 13, 109.5, 36));
+
+    expect(Math.abs(mark.centerX - 28)).toBeLessThanOrEqual(1);
+    expect(Math.abs(mark.centerY - 34)).toBeLessThanOrEqual(1);
+    expect(Math.abs(mark.size - 18)).toBeLessThanOrEqual(1);
+  });
 });
 
 describe('rowsOf', () => {

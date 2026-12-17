@@ -15,7 +15,7 @@ const MOUNT_PATHS: Record<RouteMount, string> = {
 };
 const entriesFor = (modules: readonly RouteSource[]) =>
   navEntriesFor(modules, mount => splitPath(MOUNT_PATHS[mount]));
-const LIST_AGENTS = testPermission('LIST_AGENTS');
+const LIST_RUNNERS = testPermission('LIST_RUNNERS');
 
 describe('navEntriesFor', () => {
   it('makes one link per value of a parameter, in their order, with the parameter filled', () => {
@@ -25,7 +25,7 @@ describe('navEntriesFor', () => {
     }));
     const entries = entriesFor([
       moduleWith('account', {
-        workspace: [{ path: 'account/:section', permission: LIST_AGENTS, page, nav: links }],
+        workspace: [{ path: 'account/:section', permission: LIST_RUNNERS, page, nav: links }],
       }),
     ]);
 
@@ -33,7 +33,7 @@ describe('navEntriesFor', () => {
       ['account/profile', [':workspaceSlug', 'account', 'profile']],
       ['account/security', [':workspaceSlug', 'account', 'security']],
     ]);
-    expect(entries.every(entry => entry.permission === LIST_AGENTS)).toBe(true);
+    expect(entries.every(entry => entry.permission === LIST_RUNNERS)).toBe(true);
   });
 
   it('leaves a parameter of the mount for the render', () => {
@@ -47,11 +47,11 @@ describe('navEntriesFor', () => {
   });
 
   it('lets a link name its own permission, for a page with its own text for a refusal', () => {
-    const OTHER = testPermission('LIST_AGENTS_OTHER');
+    const OTHER = testPermission('LIST_RUNNERS_OTHER');
     const [entry] = entriesFor([
-      moduleWith('agents', {
+      moduleWith('runners', {
         workspace: [
-          { path: 'agents', permission: LIST_AGENTS, page, nav: { ...nav(), permission: OTHER } },
+          { path: 'runners', permission: LIST_RUNNERS, page, nav: { ...nav(), permission: OTHER } },
         ],
       }),
     ]);
@@ -61,11 +61,11 @@ describe('navEntriesFor', () => {
 
   it("takes the URL and the permission of the link's route", () => {
     const [entry] = entriesFor([
-      moduleWith('agents', {
+      moduleWith('runners', {
         workspace: [
           {
-            path: 'agents',
-            children: [{ permission: LIST_AGENTS, page, nav: nav() }],
+            path: 'runners',
+            children: [{ permission: LIST_RUNNERS, page, nav: nav() }],
           },
         ],
       }),
@@ -73,9 +73,9 @@ describe('navEntriesFor', () => {
 
     expect(entry).toMatchObject({
       mount: 'workspace',
-      url: 'agents',
-      pattern: [':workspaceSlug', 'agents'],
-      permission: LIST_AGENTS,
+      url: 'runners',
+      pattern: [':workspaceSlug', 'runners'],
+      permission: LIST_RUNNERS,
     });
   });
 

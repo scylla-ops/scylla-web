@@ -69,14 +69,14 @@ export const createPipelineWidget = (
       return stats.data?.totals.created ?? null;
     },
     get stages() {
-      return stageChips(newest.data?.items[0]);
+      return stageChips(newest.data?.[0]);
     },
     get newestShortId() {
-      const job = newest.data?.items[0];
+      const job = newest.data?.[0];
       return job ? shortJobId(job.id) : null;
     },
     get newestId(): string | null {
-      return newest.data?.items[0]?.id ?? null;
+      return newest.data?.[0]?.id ?? null;
     },
     /** The page of a job of this pipeline; with a node, on the logs of that node. */
     jobLink: (jobId: string, nodeId?: string): LinkTarget | null =>

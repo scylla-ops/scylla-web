@@ -104,5 +104,5 @@ export const notificationMessages = {
   queueFull: (pipeline: string, place: string) =>
     msg`The queue of the pipeline ${pipeline} in ${place} is full.`,
   queueFullDetail: (limit: string) =>
-    msg`More than ${limit} jobs waited for an agent. Scylla cancelled the oldest ones.`,
+    msg`More than ${limit} jobs waited for a runner. Scylla cancelled the oldest ones.`,
 };

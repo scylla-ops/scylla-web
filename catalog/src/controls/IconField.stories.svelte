@@ -37,7 +37,7 @@
 <script lang="ts">
   let glyph = $state<IconChoice>({ kind: 'glyph', name: 'rocket', color: '#E879F9' });
   let fallback = $state<IconChoice>({ kind: 'default' });
-  let agent = $state<IconChoice>({ kind: 'default' });
+  let runner = $state<IconChoice>({ kind: 'default' });
   let project = $state<IconChoice>({ kind: 'glyph', name: 'rocket', color: 'chart-2' });
   let workspace = $state<IconChoice>({ kind: 'glyph', name: 'key', color: 'chart-4' });
   let page = $state<IconChoice>({ kind: 'default' });
@@ -52,10 +52,10 @@
     <Specimen label="default icon" class="w-[464px]">
       <IconField value={fallback} onchange={choice => (fallback = choice)} />
     </Specimen>
-    <Specimen label="default icon of an agent" class="w-[464px]">
+    <Specimen label="default icon of a runner" class="w-[464px]">
       <IconField
-        value={agent}
-        onchange={choice => (agent = choice)}
+        value={runner}
+        onchange={choice => (runner = choice)}
         defaultGlyph="bot"
         defaultColor="info"
       />

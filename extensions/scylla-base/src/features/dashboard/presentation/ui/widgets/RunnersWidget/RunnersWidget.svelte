@@ -1,0 +1,245 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import PlusIcon from '@lucide/svelte/icons/plus';
+  import ServerIcon from '@lucide/svelte/icons/server';
+  import { scyllaNavigate } from '@platform/context';
+  import { ChartSegment, ChartSlot, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
+  import { t } from '@scylla/ui/i18n';
+  import { cn } from '@scylla/ui/utils';
+  import { runnerProfile, type AppEntity } from '@base/features/apps';
+  import { IdentityAvatar } from '@shared/presentation/ui';
+  import { capacityMessages as messages } from '@base/features/dashboard/presentation/messages/capacity.messages.ts';
+  import { durationText } from '@base/features/dashboard/presentation/presenters/job-figures.presenter.ts';
+  import { capacityOf } from '@base/features/dashboard/presentation/presenters/view-figures.presenter.ts';
+  import { loadText } from '@base/features/dashboard/presentation/presenters/runner-widget.presenter.ts';
+  import { shortAgo } from '@base/features/dashboard/presentation/presenters/attention.presenter.ts';
+  import { clockIn } from '@base/features/dashboard/presentation/presenters/zoned-day.presenter.ts';
+  import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
+  import type { DashboardWidgets } from '../dashboard-widgets.state.svelte.ts';
+  import { viewPermissionName } from '@base/features/dashboard/presentation/presenters/permission-name.presenter.ts';
+  import { linkMessages } from '@base/features/dashboard/presentation/messages/links.messages.ts';
+  import { runnerLink, runnersLink, newRunnerLink } from '../widget-navigation.ts';
+  import WidgetBody from '../parts/WidgetBody.svelte';
+  import WidgetLink from '../parts/WidgetLink.svelte';
+
+  interface Props {
+    widgets: DashboardWidgets;
+    size?: WidgetSize;
+    timeZone?: string;
+    /** The controls of the edit mode, over the card. */
+    editing?: Snippet;
+  }
+
+  let { widgets, size = 's', timeZone = 'UTC', editing }: Props = $props();
+
+  const XS_SLOTS = 8;
+  const HOT_CPU = 70;
+  const BYTES_IN_MB = 1024 * 1024;
+
+  const runners = $derived(
+    (widgets.runners.data ?? [])
+      .filter(runner => !runner.disabledAt)
+      .sort((a, b) => Number(b.connected) - Number(a.connected) || a.name.localeCompare(b.name)),
+  );
+  const capacity = $derived(capacityOf(runners));
+  const usage = $derived(widgets.slotUsage.data);
+  const hot = $derived(Math.max(1, (usage?.capacity ?? capacity.slots) - 1));
+  const highest = $derived(Math.max(1, usage?.capacity ?? 0, ...(usage?.buckets ?? []).map(item => item.average)));
+  const wait = $derived(widgets.stats.data?.totals.p50Queue ?? null);
+  const addRunner = $derived(newRunnerLink());
+
+  const slotsOf = (runner: AppEntity): ('busy' | 'free' | 'offline')[] => {
+    const slots = Math.max(1, runner.host?.capacity ?? 1);
+    const busy = runner.connected ? Math.min(slots, runner.runningJobs) : 0;
+    return Array.from({ length: runner.connected ? slots : 1 }, (_, index) =>
+      !runner.connected ? 'offline' : index < busy ? 'busy' : 'free',
+    );
+  };
+
+  const hostLine = (runner: AppEntity): string => {
+    const host = runner.host;
+    if (!host) return '';
+    const last = host.containerRuntime
+      ? host.cpuCount
+        ? t(messages.cpuCount(host.cpuCount))
+        : ''
+      : t(messages.noRuntime);
+    return [host.os, host.arch, last].filter(Boolean).join(' · ');
+  };
+
+  const cpu = (runner: AppEntity) => (runner.connected && runner.lastSample ? Math.round(runner.lastSample.cpuPercent) : null);
+  const ram = (runner: AppEntity) =>
+    runner.connected && runner.lastSample && runner.host?.totalMemoryMb
+      ? Math.round((runner.lastSample.memoryUsedBytes / (runner.host.totalMemoryMb * BYTES_IN_MB)) * 100)
+      : null;
+
+  const hourLabels = $derived.by(() => {
+    const buckets = usage?.buckets ?? [];
+    if (buckets.length < 2) return [];
+    const step = Math.floor((buckets.length - 1) / 4);
+    return [0, step, step * 2, step * 3].map(index => clockIn(new Date(buckets[index].start), timeZone)).concat(t(widgetMessages.now));
+  });
+</script>
+
+{#snippet runnerIcon(runner: AppEntity)}
+  <span class="flex size-4 shrink-0 items-center justify-center" aria-hidden="true">
+    <IdentityAvatar profile={runnerProfile(runner)} kind="runner" online={runner.connected} size={16} />
+  </span>
+{/snippet}
+
+{#snippet meter(value: number | null, warn: boolean)}
+  {#if value === null}
+    <span class="ml-auto text-muted-foreground">—</span>
+  {:else}
+    <span class="flex h-1 w-12 shrink-0 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+      <ChartSegment tone={warn ? 'warning' : 'passed'} class="h-full rounded-full" style="width: {Math.min(100, value)}%" />
+    </span>
+    <span class="ml-auto tabular-nums">{loadText(value)}</span>
+  {/if}
+{/snippet}
+
+{#snippet table()}
+  <table data-part="capacity-table" class="w-full table-fixed text-left text-xs">
+    <thead>
+      <tr class="text-muted-foreground">
+        <th class="w-6 pb-2 font-normal"><span class="sr-only">{t(messages.runner)}</span></th>
+        <th class="pb-2 font-normal">{t(messages.runner)}</th>
+        <th class="w-[78px] pb-2 font-normal">{t(messages.slots)}</th>
+        <th class="w-[92px] pb-2 font-normal">{t(messages.cpu)}</th>
+        <th class="w-[84px] pb-2 font-normal">{t(messages.ram)}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {#each runners as runner (runner.id)}
+        <tr class="h-6">
+          <td>{@render runnerIcon(runner)}</td>
+          <td class="pr-2">
+            <span class="flex min-w-0 items-baseline gap-1.5">
+              <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class={cn('shrink-0 font-mono text-[13px]', !runner.connected && 'text-muted-foreground')}>
+                {runner.name}
+              </WidgetLink>
+              <span class="truncate text-muted-foreground">
+                {runner.connected ? hostLine(runner) : t(messages.offlineFor(shortAgo(runner.lastSeenAt)))}
+              </span>
+            </span>
+          </td>
+          <td>
+            <span class="flex gap-[3px]">
+              {#each slotsOf(runner).slice(0, 4) as state, index (index)}<ChartSlot {state} />{/each}
+            </span>
+          </td>
+          <td><span class="flex items-center gap-1.5 pr-2">{@render meter(cpu(runner), (cpu(runner) ?? 0) >= HOT_CPU)}</span></td>
+          <td><span class="flex items-center gap-1.5">{@render meter(ram(runner), false)}</span></td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+{/snippet}
+
+{#snippet aside()}
+  {#if capacity.total > 0}
+    <WidgetLink link={runnersLink()} title={t(linkMessages.openRunners)}>
+      {size === 'xs' ? t(messages.runnersOf(capacity.online, capacity.total)) : t(messages.onlineOf(capacity.online, capacity.total))}
+    </WidgetLink>
+  {/if}
+{/snippet}
+
+<Widget
+  {size}
+  {editing}
+  title={t(messages.title)}
+  icon={ServerIcon as LucideIcon}
+  meta={size === 'xs' ? undefined : t(messages.runners)}
+  {aside}
+>
+  <WidgetBody
+    {size}
+    retrySeconds={15}
+    permission={viewPermissionName('agents')}
+    locked={!widgets.canReadRunners}
+    loading={widgets.runners.isPending && widgets.canReadRunners}
+    error={widgets.runners.isError}
+    onRetry={() => void widgets.runners.refetch()}
+    empty={capacity.total === 0}
+    emptyTitle={t(messages.noRunner)}
+    emptyAction={addRunner
+      ? { label: addRunner.label, icon: PlusIcon, onSelect: () => scyllaNavigate.navigate(addRunner.href) }
+      : undefined}
+  >
+    {#if size === 'xs'}
+      <div data-part="capacity" class="flex h-7 min-w-0 items-center gap-1.5">
+        <span class="font-display text-xl font-medium tabular-nums">{capacity.busy}/{capacity.slots}</span>
+        <span class="text-xs text-muted-foreground">{t(messages.slotsBusy)}</span>
+        <span class="ml-auto flex shrink-0 gap-[3px]" aria-hidden="true">
+          {#each capacity.states.filter(state => state !== 'offline').slice(0, XS_SLOTS) as state, index (index)}
+            <ChartSlot {state} />
+          {/each}
+        </span>
+      </div>
+    {:else if size === 's'}
+      <div data-part="capacity" class="flex min-h-0 flex-col gap-3">
+        <p class="flex items-baseline gap-1.5">
+          <span class="font-display text-[34px] leading-10 font-medium tabular-nums">{capacity.busy}</span>
+          <span class="text-[15px] text-muted-foreground">{t(messages.ofSlotsBusy(capacity.slots))}</span>
+        </p>
+        <ul class="flex flex-col gap-1.5">
+          {#each runners.slice(0, 4) as runner (runner.id)}
+            <li class="flex h-[18px] min-w-0 items-center gap-2">
+              {@render runnerIcon(runner)}
+              <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class={cn('truncate font-mono text-[13px]', !runner.connected && 'text-muted-foreground')}>
+                {runner.name}
+              </WidgetLink>
+              <span class="ml-auto flex shrink-0 gap-[3px]">
+                {#each slotsOf(runner).slice(0, 4) as state, index (index)}<ChartSlot {state} />{/each}
+              </span>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    {:else if size === 'm'}
+      <div data-part="capacity">{@render table()}</div>
+    {:else}
+      <div data-part="capacity" class="flex min-h-0 flex-1 flex-col gap-4">
+        <dl class="flex gap-8">
+          <div class="flex flex-col">
+            <dd class="font-display text-xl leading-7 font-medium tabular-nums">{capacity.busy} / {capacity.slots}</dd>
+            <dt class="text-xs text-muted-foreground">{t(messages.slotsBusy)}</dt>
+          </div>
+          <div class="flex flex-col">
+            <dd class="font-display text-xl leading-7 font-medium tabular-nums">{capacity.online} / {capacity.total}</dd>
+            <dt class="text-xs text-muted-foreground">{t(messages.runnersOnline)}</dt>
+          </div>
+          {#if wait !== null}
+            <div class="flex flex-col">
+              <dd class="font-display text-xl leading-7 font-medium tabular-nums">{durationText(wait)}</dd>
+              <dt class="text-xs text-muted-foreground">{t(messages.waitP50)}</dt>
+            </div>
+          {/if}
+        </dl>
+        {@render table()}
+        {#if usage}
+          <div class="mt-auto flex flex-col gap-1.5">
+            <p class="flex items-center text-xs">
+              <span>{t(messages.busyLastDay)}</span>
+              <span class="ml-auto text-muted-foreground">{t(messages.averagePerHour(usage.capacity))}</span>
+            </p>
+            <div class="flex h-[88px] items-end gap-1" role="img" aria-label={t(messages.busyLastDay)}>
+              {#each usage.buckets as bucket (bucket.start)}
+                <ChartSegment
+                  tone={bucket.average >= hot ? 'warning' : 'passed'}
+                  class="min-w-0 flex-1 rounded-[2px]"
+                  style="height: {Math.max(3, (bucket.average / highest) * 100)}%"
+                />
+              {/each}
+            </div>
+            {#if hourLabels.length}
+              <div class="flex justify-between text-xs text-muted-foreground tabular-nums">
+                {#each hourLabels as label, index (index)}<span>{label}</span>{/each}
+              </div>
+            {/if}
+          </div>
+        {/if}
+      </div>
+    {/if}
+  </WidgetBody>
+</Widget>

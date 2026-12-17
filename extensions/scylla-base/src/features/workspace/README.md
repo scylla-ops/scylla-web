@@ -3,7 +3,7 @@
 > [Scylla frontend](../../../../../README.md) › `features/` › **workspace** ·
 > [agent guide](./AGENTS.md) · [architecture](../../../../../docs/architecture.md)
 
-The workspace is Scylla's top-level tenant. Everything else — projects, pipelines, agents,
+The workspace is Scylla's top-level tenant. Everything else — projects, pipelines, runners,
 roles — lives inside one. Every authenticated URL starts with `/:workspaceSlug`, and this
 module owns the entity behind that segment.
 

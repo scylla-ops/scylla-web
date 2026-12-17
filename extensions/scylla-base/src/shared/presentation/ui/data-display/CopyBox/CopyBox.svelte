@@ -16,7 +16,7 @@
     revealed?: boolean;
     /** The eye button that sets `revealed`. Off when another box drives it. */
     toggle?: boolean;
-    /** A caption above the value, e.g. "Run on the agent machine". */
+    /** A caption above the value, e.g. "Run on the runner machine". */
     caption?: string;
     copyToast: string;
     /** `wrap` breaks a long value; `lines` keeps each line whole and scrolls it inside the box. */

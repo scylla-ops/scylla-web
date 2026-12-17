@@ -44,7 +44,7 @@ export interface TrailMark {
 /** A page or a redirect, with everything needed to render it. */
 export interface CompiledRoute {
   mount: RouteMount;
-  /** From the root, e.g. `[':workspaceSlug', 'agents']`. */
+  /** From the root, e.g. `[':workspaceSlug', 'runners']`. */
   path: RoutePath;
   page?: PageLoader;
   redirect?: string;
@@ -94,7 +94,7 @@ const mountCrumbs = (mounts: Mounts): FlatRoute[] =>
     return breadcrumb ? [{ mount, path: [], breadcrumb, declaredBy: [`mount "${mount}"`] }] : [];
   });
 
-/** Moves a route from its mount to the root: `agents` → `:workspaceSlug/agents`. */
+/** Moves a route from its mount to the root: `runners` → `:workspaceSlug/runners`. */
 const placeInMount = (route: FlatRoute, mounts: Mounts): FlatRoute => ({
   ...route,
   path: [...mountPath(route.mount, mounts), ...route.path],

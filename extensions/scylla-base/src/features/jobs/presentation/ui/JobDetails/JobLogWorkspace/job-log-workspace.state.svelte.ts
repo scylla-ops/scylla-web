@@ -9,6 +9,10 @@ import {
   jobNodeRows,
   type TimelineBar,
 } from '@base/features/jobs/presentation/presenters/job-node-rows.presenter.ts';
+import {
+  RUNNER_STEP_ID,
+  stepTitle,
+} from '@base/features/jobs/presentation/presenters/job-steps.presenter.ts';
 import { attemptOf } from '@base/features/jobs/presentation/presenters/node-attempt.presenter.ts';
 import { jobPath } from '@base/features/jobs/presentation/presenters/job-path.presenter.ts';
 import { createTailJobLogs } from '@base/features/jobs/presentation/ui/jobs-log/tail-job-logs.state.svelte.ts';
@@ -33,12 +37,14 @@ export const createJobLogWorkspace = (job: () => JobEntity, nodeId: () => string
 
   // The bars and the durations of a running job move with the clock.
   const now = createNow(() => isActiveStatus(job().status));
+  const runnerLog = $derived.by(() => {
+    void tail.version;
+    return tail.linesOf(RUNNER_STEP_ID).length > 0;
+  });
   const rows = $derived.by(() => {
     void now.value;
-    return jobNodeRows(job(), Date.now());
+    return jobNodeRows(job(), Date.now(), runnerLog);
   });
-
-  const nameOf = (id: string, builtIn: boolean) => (builtIn ? t(jobGitMessages.checkout) : id);
 
   const items = $derived.by((): NodeItem[] => {
     const current = job();
@@ -56,7 +62,7 @@ export const createJobLogWorkspace = (job: () => JobEntity, nodeId: () => string
         const attempt = attemptOf(row.execution);
         return {
           id: row.id,
-          name: nameOf(row.id, row.builtIn),
+          name: stepTitle(row.id),
           state: row.execution.state,
           extras: [
             row.builtIn ? t(jobGitMessages.builtIn) : '',
@@ -82,8 +88,11 @@ export const createJobLogWorkspace = (job: () => JobEntity, nodeId: () => string
     get selected() {
       return selected;
     },
+    get nodeId() {
+      return selected?.id ?? null;
+    },
     get title() {
-      return selected ? nameOf(selected.id, selected.builtIn) : t(jobsMessages.wholeJob);
+      return selected ? stepTitle(selected.id) : t(jobsMessages.wholeJob);
     },
     get path() {
       return path;

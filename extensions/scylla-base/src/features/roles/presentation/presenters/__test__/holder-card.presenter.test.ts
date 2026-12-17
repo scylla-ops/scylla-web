@@ -21,15 +21,15 @@ describe('holderCard', () => {
   it('counts the actors by kind in the heading', () => {
     const holders = [
       grant('marie'),
-      grant('build-agent', { actorKind: 'app', runner: true }),
+      grant('build-runner', { actorKind: 'app', runner: true }),
       grant('github-ci', { actorKind: 'app' }),
       grant('julie'),
     ];
 
     const card = holderCard({ holders, total: 4 }, { slug: 'acme', workspaceId: 'w-1' });
 
-    expect(card.heading).toBe('2 people · 1 agent · 1 app');
-    expect(card.rows.map(row => row.kind)).toEqual(['person', 'agent', 'app', 'person']);
+    expect(card.heading).toBe('2 people · 1 runner · 1 app');
+    expect(card.rows.map(row => row.kind)).toEqual(['person', 'runner', 'app', 'person']);
   });
 
   it('gives one row to an actor, with the workspace when it covers the projects', () => {
@@ -44,18 +44,18 @@ describe('holderCard', () => {
 
   it('names the one project of an actor, and counts several projects', () => {
     const holders = [
-      onProject('agent', 'api-gateway', { actorKind: 'app', runner: true }),
+      onProject('runner', 'api-gateway', { actorKind: 'app', runner: true }),
       onProject('ci', 'web', { actorKind: 'app' }),
       onProject('ci', 'api'),
       onProject('ci', 'docs'),
     ];
 
-    const [agent, ci] = holderCard(
+    const [runner, ci] = holderCard(
       { holders, total: 4 },
       { slug: 'acme', workspaceId: 'w-1' },
     ).rows;
 
-    expect(agent.scope).toBe('api-gateway');
+    expect(runner.scope).toBe('api-gateway');
     expect(ci.scope).toBe('3 projects');
   });
 

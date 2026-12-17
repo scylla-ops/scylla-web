@@ -18,7 +18,7 @@
     kind?: IdentityKind;
     /** The person who reads the page: a solid circle. */
     self?: boolean;
-    /** An agent with an open stream: a dot on the corner. */
+    /** A runner with an open stream: a dot on the corner. */
     online?: boolean;
     size?: 16 | 20 | 24 | 32 | 40 | 48 | 72;
     class?: string;
@@ -47,7 +47,7 @@
   const LOOKS = {
     person: 'rounded-full bg-primary/12 text-primary',
     self: 'rounded-full bg-primary text-primary-foreground',
-    agent: 'rounded-[25%] bg-info/14 text-info',
+    runner: 'rounded-[25%] bg-info/14 text-info',
     app: 'rounded-[25%] border bg-secondary text-muted-foreground',
     missing: 'rounded-full border border-dashed border-input text-muted-foreground',
   };
@@ -74,7 +74,7 @@
   // A new photo, initials or glyph cross-fades with the old one; a new color fades in CSS.
   const content = $derived(
     image ??
-      (look === 'agent' || look === 'app'
+      (look === 'runner' || look === 'app'
         ? `glyph:${profile?.avatarGlyph ?? ''}`
         : `text:${profile ? initials : '?'}`),
   );
@@ -108,7 +108,7 @@
           class="size-full rounded-[inherit] object-cover"
           onerror={() => (failedImage = image)}
         />
-      {:else if look === 'agent' || look === 'app'}
+      {:else if look === 'runner' || look === 'app'}
         <Glyph class={SIZES[size].icon} />
       {:else if profile}
         {initials}
@@ -117,7 +117,7 @@
       {/if}
     </span>
   {/key}
-  {#if look === 'agent' && online}
+  {#if look === 'runner' && online}
     <span
       data-slot="online"
       class={cn(

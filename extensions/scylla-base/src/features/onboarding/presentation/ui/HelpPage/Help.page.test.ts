@@ -41,7 +41,7 @@ const setUp = (stored: OnboardingStatus) => {
 beforeEach(() => {
   localStorage.clear();
   contextStore.setState({ workspace: { id: 'org-1', name: 'Acme', slug: 'acme' } });
-  grant(Permission.CREATE_AGENT, Permission.CREATE_PROJECT);
+  grant(Permission.CREATE_RUNNER, Permission.CREATE_PROJECT);
 });
 
 afterEach(() => {
@@ -59,7 +59,7 @@ describe('Help page', () => {
   it('lists the tours that the user may start, with the ones that are done', async () => {
     setUp({ kind: 'completed', done: ['agent'] });
 
-    expect(await screen.findByText('Connect an agent')).toBeInTheDocument();
+    expect(await screen.findByText('Connect a runner')).toBeInTheDocument();
     expect(screen.queryByText('Make a role')).not.toBeInTheDocument();
     expect(screen.getAllByText('1 of 6 done').length).toBeGreaterThan(0);
     expect(within(row('agent')).getByRole('button', { name: 'Restart' })).toBeInTheDocument();

@@ -35,8 +35,9 @@
 
   const routeId = $derived(routeParams().dashboardId ?? null);
   const dashboard = $derived(dashboards.dashboardOf(routeId));
-  // The share button of the top bar links to this dashboard.
-  onDestroy(dashboardView.show(() => dashboard));
+  // The share button and the crumb of the top bar read this dashboard. Not the placeholder of the
+  // first load: its name is not the name of a dashboard of the user.
+  onDestroy(dashboardView.show(() => (dashboards.known ? dashboard : undefined)));
   const editing = $derived(dashboardEditor.active && dashboardEditor.dashboardId === dashboard?.id);
   const items = $derived<readonly LayoutWidget[]>(editing ? dashboardEditor.widgets : (dashboard?.widgets ?? []));
   const drag = $derived(dashboardEditor.drag);

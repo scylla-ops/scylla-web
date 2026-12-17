@@ -52,9 +52,9 @@ export const jobGitMessages = {
   builtIn: msg`built in`,
 
   waitingForEditor: msg`waiting for a project editor`,
-  noAgentWithCheckout: msg`no agent with Git and checkout support is online`,
-  unfitTitle: msg`These online agents cannot get the code of this job`,
-  unfitUpdate: msg`Update the agent`,
+  noRunnerWithCheckout: msg`no runner with Git and checkout support is online`,
+  unfitTitle: msg`These online runners cannot get the code of this job`,
+  unfitUpdate: msg`Update the runner`,
   unfitInstallGit: msg`Install Git on its machine`,
   unfitUnknown: msg`Cannot run this job`,
 

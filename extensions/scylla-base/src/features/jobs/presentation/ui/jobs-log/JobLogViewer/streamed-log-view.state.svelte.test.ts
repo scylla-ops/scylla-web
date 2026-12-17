@@ -12,7 +12,7 @@ describe('createStreamedLogView', () => {
     const scrollIntoView = vi.spyOn(EditorView, 'scrollIntoView');
     const lines = linesOf(
       'first line',
-      'scylla-agent: git fetch --no-tags --depth=1 origin 054d6b539de355c9eb6e015b07ae7ce31fa604e1',
+      'scylla-runner: git fetch --no-tags --depth=1 origin 054d6b539de355c9eb6e015b07ae7ce31fa604e1',
     );
     const text = lines.map(line => line.text).join('\n');
     const view = new EditorView({ parent: document.body });

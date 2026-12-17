@@ -34,7 +34,7 @@ const link = (url: string, title: ReturnType<typeof msg>, extra: Partial<AppNavL
 });
 
 const LINKS: AppNavLink[] = [
-  link('agents', msg`Agents`, { group: MACHINES }),
+  link('runners', msg`Runners`, { group: MACHINES }),
   link('apps', msg`Apps`, { group: MACHINES }),
   link('account/appearance', msg`Appearance`, {
     keywords: msg`theme`,
@@ -403,27 +403,27 @@ describe('CommandBar', () => {
   describe('what a row says', () => {
     it('finds a page with a typing error, and goes to it', async () => {
       const input = await open();
-      await user().type(input, 'agnets{Enter}');
+      await user().type(input, 'runnres{Enter}');
 
-      await waitFor(() => expect(navigate).toHaveBeenCalledWith('/acme/agents', undefined));
+      await waitFor(() => expect(navigate).toHaveBeenCalledWith('/acme/runners', undefined));
       expect(onOpenChange).toHaveBeenCalledWith(false);
     });
 
     it('shows the name, the type, the place and the verb', async () => {
       const input = await open();
-      await user().type(input, 'agents');
+      await user().type(input, 'runners');
 
-      const row = await option('Go to the page Agents (Machines).');
+      const row = await option('Go to the page Runners (Machines).');
       expect(within(row).getByText('Page · Machines')).toBeInTheDocument();
       expect(within(row).getByText('Go to')).toBeInTheDocument();
     });
 
     it('underlines the letters that matched', async () => {
       const input = await open();
-      await user().type(input, 'age');
+      await user().type(input, 'run');
 
-      const row = await option('Go to the page Agents (Machines).');
-      expect(row.querySelector('.underline')).toHaveTextContent('Age');
+      const row = await option('Go to the page Runners (Machines).');
+      expect(row.querySelector('.underline')).toHaveTextContent('Run');
     });
 
     it('gives the full sentence of the highlighted row in the footer', async () => {
@@ -440,16 +440,16 @@ describe('CommandBar', () => {
 
     it('says that the results are not exact', async () => {
       const input = await open();
-      await user().type(input, 'agnets');
+      await user().type(input, 'runnres');
 
       expect(await screen.findByText('No exact match. Close results:')).toBeInTheDocument();
     });
 
     it('does not say it for an exact result', async () => {
       const input = await open();
-      await user().type(input, 'agents');
+      await user().type(input, 'runners');
 
-      await option('Go to the page Agents (Machines).');
+      await option('Go to the page Runners (Machines).');
       expect(screen.queryByText('No exact match. Close results:')).not.toBeInTheDocument();
     });
   });
@@ -507,8 +507,8 @@ describe('CommandBar', () => {
         '/acme/projects/p1/pipelines/l1/jobs',
       ));
 
-    it('goes to an agent', () =>
-      go('prod-runner', 'Go to the agent prod-runner.', '/acme/agents/a1'));
+    it('goes to a runner', () =>
+      go('prod-runner', 'Go to the runner prod-runner.', '/acme/runners/a1'));
 
     it('goes to an app', () => go('release-bot', 'Go to the app release-bot.', '/acme/apps/a2'));
 
@@ -603,9 +603,9 @@ describe('CommandBar', () => {
 
   it('shows a pointer on a row', async () => {
     const input = await open();
-    await user().type(input, 'agents');
+    await user().type(input, 'runners');
 
-    expect(await option('Go to the page Agents (Machines).')).toHaveClass('cursor-pointer');
+    expect(await option('Go to the page Runners (Machines).')).toHaveClass('cursor-pointer');
   });
 
   describe('a plain action', () => {
@@ -721,7 +721,7 @@ describe('CommandBar', () => {
 
     it('names the new tab key of the computer', async () => {
       const input = await open();
-      await user().type(input, 'agents');
+      await user().type(input, 'runners');
       expect(await screen.findByText('Ctrl ↵')).toBeInTheDocument();
     });
 
@@ -730,7 +730,7 @@ describe('CommandBar', () => {
       onTestFinished(() => agent.mockRestore());
 
       const input = await open();
-      await user().type(input, 'agents');
+      await user().type(input, 'runners');
 
       expect(await screen.findByText('⌘↵')).toBeInTheDocument();
     });
@@ -740,20 +740,20 @@ describe('CommandBar', () => {
       vi.stubGlobal('open', windowOpen);
       const input = await open();
       const typing = user();
-      await typing.type(input, 'agents');
-      await waitFor(() => expect(selected()).toMatch(/Agents/));
+      await typing.type(input, 'runners');
+      await waitFor(() => expect(selected()).toMatch(/Runners/));
 
       await fireEvent.keyDown(input, { key: 'Enter', metaKey: true });
 
-      expect(windowOpen).toHaveBeenCalledWith('/acme/agents', '_blank', 'noopener');
+      expect(windowOpen).toHaveBeenCalledWith('/acme/runners', '_blank', 'noopener');
       expect(navigate).not.toHaveBeenCalled();
     });
 
     it('does not open a row again while Enter stays down', async () => {
       const input = await open();
       const typing = user();
-      await typing.type(input, 'agents');
-      await waitFor(() => expect(selected()).toMatch(/Agents/));
+      await typing.type(input, 'runners');
+      await waitFor(() => expect(selected()).toMatch(/Runners/));
 
       await fireEvent.keyDown(input, { key: 'Enter', repeat: true });
 
@@ -763,8 +763,8 @@ describe('CommandBar', () => {
     it('does not pick a row while a text composes', async () => {
       const input = await open();
       const typing = user();
-      await typing.type(input, 'agents');
-      await waitFor(() => expect(selected()).toMatch(/Agents/));
+      await typing.type(input, 'runners');
+      await waitFor(() => expect(selected()).toMatch(/Runners/));
 
       await fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
 
@@ -811,9 +811,9 @@ describe('CommandBar', () => {
 
     it('announces the number of results', async () => {
       const input = await open();
-      await user().type(input, 'agents');
+      await user().type(input, 'runners');
 
-      await option(/Agents/);
+      await option(/Runners/);
       expect(screen.getByRole('status')).toHaveTextContent(/Results: \d+/);
     });
   });
@@ -832,7 +832,7 @@ describe('CommandBar', () => {
       await open();
       await fireEvent.click(chip('Pages'));
 
-      expect(await option(/Agents/)).toBeInTheDocument();
+      expect(await option(/Runners/)).toBeInTheDocument();
       expect(screen.queryByRole('option', { name: /New trigger/ })).not.toBeInTheDocument();
     });
 
@@ -845,10 +845,10 @@ describe('CommandBar', () => {
     });
 
     it.each([
-      ['>', 'Actions', /New trigger/, /Agents/],
-      ['/', 'Pages', /Agents/, /New trigger/],
-      ['#', 'Projects', /Go to the project web-api/, /Agents/],
-      ['@', 'Team & infra', /Marie Dubois/, /Agents/],
+      ['>', 'Actions', /New trigger/, /Runners/],
+      ['/', 'Pages', /Runners/, /New trigger/],
+      ['#', 'Projects', /Go to the project web-api/, /Runners/],
+      ['@', 'Team & infra', /Marie Dubois/, /Runners/],
     ])('gives %s the filter %s', async (prefix, name, shown, hidden) => {
       const input = await open();
       await user().type(input, prefix);
@@ -904,8 +904,8 @@ describe('CommandBar', () => {
       await waitFor(() => expect(chip('Library')).toBeInTheDocument());
       const typing = user();
 
-      await typing.type(input, 'agents');
-      await option(/Agents/);
+      await typing.type(input, 'runners');
+      await option(/Runners/);
       // The stub of `animate()` keeps running: end the fade out of the chip.
       await waitFor(() => {
         vi.mocked(Element.prototype.animate).mock.results.forEach(result =>
@@ -953,14 +953,14 @@ describe('CommandBar', () => {
     });
 
     it('puts first a row that is better than the others', async () => {
-      fakes.getByWorkspaceId.mockResolvedValue({ items: [{ id: 'p9', name: 'Agents' }] });
+      fakes.getByWorkspaceId.mockResolvedValue({ items: [{ id: 'p9', name: 'Runners' }] });
       contextStore.setState({ project: { id: null, name: null } });
-      setNavLinks(() => [link('agnts', msg`Agnets of the fleet`)]);
+      setNavLinks(() => [link('runnrs', msg`Runers of the fleet`)]);
       const input = await open();
-      await user().type(input, 'agents');
+      await user().type(input, 'runners');
 
       expect(await screen.findByText('Best match')).toBeInTheDocument();
-      await waitFor(() => expect(options()[0]).toHaveAccessibleName('Go to the project Agents.'));
+      await waitFor(() => expect(options()[0]).toHaveAccessibleName('Go to the project Runners.'));
     });
   });
 
@@ -984,12 +984,12 @@ describe('CommandBar', () => {
     it('shows the last pick, once', async () => {
       const first = await open();
       const typing = user();
-      await typing.type(first, 'agents');
-      await waitFor(() => expect(selected()).toMatch(/Agents/));
+      await typing.type(first, 'runners');
+      await waitFor(() => expect(selected()).toMatch(/Runners/));
       await typing.keyboard('{Enter}');
       await waitFor(() => expect(navigate).toHaveBeenCalled());
       expect(JSON.parse(localStorage.getItem('scylla-command-bar-recent:w1') ?? '[]')).toEqual([
-        'page:workspace/agents',
+        'page:workspace/runners',
       ]);
     });
 
@@ -997,9 +997,9 @@ describe('CommandBar', () => {
       const input = await open();
 
       expect(await screen.findByText('Try a search')).toBeInTheDocument();
-      await user().click(screen.getByRole('button', { name: 'agnts' }));
+      await user().click(screen.getByRole('button', { name: 'runnrs' }));
 
-      expect(input).toHaveValue('agnts');
+      expect(input).toHaveValue('runnrs');
       expect(screen.queryByText('Try a search')).not.toBeInTheDocument();
     });
 
@@ -1026,7 +1026,7 @@ describe('CommandBar', () => {
     it('stops the examples after three picks in this workspace', async () => {
       localStorage.setItem(
         'scylla-command-bar-recent:w1',
-        JSON.stringify(['page:workspace/agents', 'page:workspace/apps', 'page:account/appearance']),
+        JSON.stringify(['page:workspace/runners', 'page:workspace/apps', 'page:account/appearance']),
       );
       await open();
 
@@ -1038,19 +1038,19 @@ describe('CommandBar', () => {
       localStorage.setItem(
         'scylla-command-bar-recent:w1',
         JSON.stringify([
-          'page:workspace/agents',
+          'page:workspace/runners',
           'page:workspace/apps',
           'page:account/appearance',
-          'page:workspace/agents',
+          'page:workspace/runners',
         ]),
       );
       dialogHoldStore.setState({ held: true });
       onTestFinished(() => dialogHoldStore.setState({ held: false }));
       const input = await open();
 
-      await user().click(await screen.findByRole('button', { name: 'agnts' }));
+      await user().click(await screen.findByRole('button', { name: 'runnrs' }));
 
-      expect(input).toHaveValue('agnts');
+      expect(input).toHaveValue('runnrs');
     });
 
     it('keeps a group and a dashboard in the recent rows', async () => {
@@ -1079,12 +1079,12 @@ describe('CommandBar', () => {
     it('reads a recent row from the list of this workspace', async () => {
       localStorage.setItem(
         'scylla-command-bar-recent:w1',
-        JSON.stringify(['page:workspace/agents']),
+        JSON.stringify(['page:workspace/runners']),
       );
       await open();
 
       expect(await screen.findByText('Recent')).toBeInTheDocument();
-      expect(options()[0]).toHaveAccessibleName('Go to the page Agents (Machines).');
+      expect(options()[0]).toHaveAccessibleName('Go to the page Runners (Machines).');
     });
   });
 

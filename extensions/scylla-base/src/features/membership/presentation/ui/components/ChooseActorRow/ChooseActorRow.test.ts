@@ -45,13 +45,13 @@ describe('ChooseActorRow', () => {
     expect(first).toHaveTextContent('ada@acme.dev');
     expect(second).toHaveTextContent('@torvalds');
     expect(third).toHaveTextContent('ci-runner');
-    expect(third).toHaveTextContent('Agent');
+    expect(third).toHaveTextContent('Runner');
     expect(fourth).toHaveTextContent('github-ci');
     expect(fourth).toHaveTextContent('App');
     expect([first, second, third, fourth].map(kindOf)).toEqual([
       'person',
       'person',
-      'agent',
+      'runner',
       'app',
     ]);
   });
@@ -79,7 +79,7 @@ describe('ChooseActorRow', () => {
     await userEvent.type(field(), 'runner{Enter}');
 
     const remove = await screen.findByRole('button', { name: 'Remove ci-runner' });
-    expect(kindOf(remove.parentElement as HTMLElement)).toBe('agent');
+    expect(kindOf(remove.parentElement as HTMLElement)).toBe('runner');
     expect(field().value).toBe('');
     await userEvent.click(next);
 

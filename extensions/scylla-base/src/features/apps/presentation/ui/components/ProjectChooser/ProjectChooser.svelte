@@ -5,7 +5,7 @@
   import { t } from '@scylla/ui/i18n';
   import { cn, matchesSearch } from '@scylla/ui/utils';
   import { projectQueries } from '@base/features/project';
-  import { addAgentMessages as messages } from '@base/features/apps/presentation/messages/add-agent.messages.ts';
+  import { addRunnerMessages as messages } from '@base/features/apps/presentation/messages/add-runner.messages.ts';
 
   interface Props {
     workspaceId: string;

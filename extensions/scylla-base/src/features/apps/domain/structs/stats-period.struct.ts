@@ -1,13 +1,13 @@
 /** A day of the server, in UTC: `YYYY-MM-DD`. */
 export type Day = string;
 
-/** The days of the job stats of an agent, both included. */
+/** The days of the job stats of a runner, both included. */
 export interface StatsPeriod {
   from: Day;
   to: Day;
 }
 
-/** The ready-made periods: the last 7, 30 or 90 days, or all the days of the agent. */
+/** The ready-made periods: the last 7, 30 or 90 days, or all the days of the runner. */
 export type PeriodPreset = '7d' | '30d' | '90d' | 'all';
 
 export const PERIOD_PRESETS: readonly PeriodPreset[] = ['7d', '30d', '90d', 'all'];
@@ -42,7 +42,7 @@ const clampDay = (day: Day, bounds: StatsPeriod): Day => {
 };
 
 /**
- * The days that a period of an agent can cover: from the day of its creation to today, and at
+ * The days that a period of a runner can cover: from the day of its creation to today, and at
  * most `MAX_PERIOD_DAYS` days, as the server counts them.
  */
 export const periodBounds = (joinedAt: string, now: Date): StatsPeriod => {
@@ -53,7 +53,7 @@ export const periodBounds = (joinedAt: string, now: Date): StatsPeriod => {
   return { from: from > to ? to : from, to };
 };
 
-/** The last 30 days, today included, also the days before the creation of the agent. */
+/** The last 30 days, today included, also the days before the creation of the runner. */
 export const recentPeriod = (now: Date): StatsPeriod => {
   const to = dayOf(now);
   return { from: addDays(to, 1 - PRESET_DAYS['30d']), to };

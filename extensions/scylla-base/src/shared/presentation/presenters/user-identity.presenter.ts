@@ -84,19 +84,19 @@ export const userInitials = (user: UserIdentityProfile): string =>
     .join('')
     .toUpperCase();
 
-/** How an actor shows: a person, an App that runs jobs (an agent), or another App. */
-export type IdentityKind = 'person' | 'agent' | 'app';
+/** How an actor shows: a person, an App that runs jobs (a runner), or another App. */
+export type IdentityKind = 'person' | 'runner' | 'app';
 
-/** The server names a person `user`. Any other actor is an App, and `runner` makes it an agent. */
+/** The server names a person `user`. Any other actor is an App, and `runner` makes it a runner. */
 export const identityKindOf = (actor: { actorKind: string; runner: boolean }): IdentityKind => {
   if (actor.actorKind === 'user') return 'person';
-  return actor.runner ? 'agent' : 'app';
+  return actor.runner ? 'runner' : 'app';
 };
 
 /** The word that names a machine. A person has none: the name tells it. */
 export const identityKindLabel = (kind: IdentityKind): string | undefined => {
   if (kind === 'person') return undefined;
-  return t(kind === 'agent' ? userIdentityMessages.agent : userIdentityMessages.app);
+  return t(kind === 'runner' ? userIdentityMessages.runner : userIdentityMessages.app);
 };
 
 /** The second line of a row: the email or the handle of a person, the kind of a machine. */

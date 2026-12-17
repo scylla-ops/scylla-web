@@ -151,14 +151,14 @@ Sidebar: one entry only — section `workspace`, order `30`, icon `UsersRound`, 
   workspace members and grants before it lists anyone, so no name flashes. A name in a
   sentence (a confirmation, a toast, a select) is `userName(user)`.
 - **A row gives its `kind` to `Identity`**: `identityKindOf(member)` makes the `actorKind` and
-  the `runner` flag of the server into a person, an agent or another app. The workspace page
+  the `runner` flag of the server into a person, a runner or another app. The workspace page
   marks the reader with "You" (`selfId`, from `userQueries.me`).
 - **The page of a member starts with `Identity format="header"`**: the name is its `h1`, and
-  the badge tells "You", "Agent", "App" or the handle.
+  the badge tells "You", "Runner", "App" or the handle.
 - **A picker shows the identity too.** `ChooseActorRow` gives `SearchSelect` a `row` (an
   `Identity format="cell"`, then the email or the handle of a person) and a `chip` (the choice,
   as `Identity format="chip"` with its "x"). An app choice is `appChoice(app)`: `runner` makes
-  it an agent. The people field of `AddMembersDialog` shows a person of the directory the same
+  it a runner. The people field of `AddMembersDialog` shows a person of the directory the same
   way. An email chip has no avatar: it is an invitation, not an actor yet.
 - **`MemberRoleOrigin` is the load-bearing distinction.** `DIRECT` = granted at this scope;
   `INHERITED` = granted at the workspace and visible on the project. Only `DIRECT` roles are
@@ -170,7 +170,7 @@ Sidebar: one entry only — section `workspace`, order `30`, icon `UsersRound`, 
   `labelFor` names a role inherited from the workspace on a project page, never by its id. Do
   not bypass it and list every role from `roleQueries.catalog`: that list holds the roles of
   other workspaces too.
-- **A member is a person: a role for apps (`RoleKind.AGENT`) is never offered.**
+- **A member is a person: a role for apps (`RoleKind.RUNNER`) is never offered.**
   `assignableForPeople` drops them; the backend would refuse the grant anyway.
 - **The pickers group by owner.** `AddRoleSelect` and `RoleChecklist` render
   `groupAssignableRoles`: "<workspace> roles" first, then "Platform roles", an empty group left

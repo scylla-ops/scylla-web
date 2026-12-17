@@ -175,7 +175,7 @@ describe('WorkspaceMembersPage', () => {
     expect(screen.queryByText('Alice')).not.toBeInTheDocument();
   });
 
-  it('names an agent as an agent, and marks the reader with You', async () => {
+  it('names a runner as a runner, and marks the reader with You', async () => {
     render(WorkspaceMembersPage);
 
     const alice = (await screen.findByText('Alice')).closest('tr') as HTMLElement;
@@ -186,7 +186,7 @@ describe('WorkspaceMembersPage', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'Apps 1' }));
 
     const bot = (await screen.findByText('deploy-bot')).closest('td') as HTMLElement;
-    expect(within(bot).getByText('Agent')).toBeInTheDocument();
+    expect(within(bot).getByText('Runner')).toBeInTheDocument();
   });
 
   it('filters the list with the search', async () => {

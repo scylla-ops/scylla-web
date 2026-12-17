@@ -9,10 +9,10 @@ import type {
   JoinCode,
 } from '../entities/app.entity.ts';
 import type { CiIdentityEntity, CreateCiIdentityInput } from '../entities/ci-identity.entity.ts';
-import type { ServerInfo } from '../structs/agent-install.struct.ts';
-import type { AgentStats } from '../structs/agent-stats.struct.ts';
+import type { ServerInfo } from '../structs/runner-install.struct.ts';
+import type { RunnerStats } from '../structs/runner-stats.struct.ts';
 import type { StatsPeriod } from '../structs/stats-period.struct.ts';
-import type { RunnerChange } from '../structs/agent-access.struct.ts';
+import type { RunnerChange } from '../structs/runner-access.struct.ts';
 import type { RoleGrant } from '../structs/app-grants.struct.ts';
 import type { CustomIconChange } from '@shared/domain/structs/custom-icon.struct.ts';
 import type {
@@ -23,11 +23,11 @@ import type {
 
 export interface AppsRepository {
   getServerInfo(): Promise<ServerInfo>;
-  /** `runner`: only the agents, or only the other apps. Absent: every app. */
+  /** `runner`: only the runners, or only the other apps. Absent: every app. */
   listApps(workspaceId: string, runner?: boolean): Promise<AppEntity[]>;
   getApp(appId: string): Promise<AppDetails>;
   /**
-   * Gives the first join code of the app. An agent also gets the role `runner`: on the workspace,
+   * Gives the first join code of the app. A runner also gets the role `runner`: on the workspace,
    * or on each of `projectIds` when the list is not empty. With no role, it would take no job.
    */
   createApp(
@@ -37,24 +37,24 @@ export interface AppsRepository {
     projectIds?: readonly string[],
   ): Promise<CreatedApp>;
   deleteApp(appId: string): Promise<void>;
-  /** Gives and takes back the role `runner` of an agent, one change after the other. */
+  /** Gives and takes back the role `runner` of a runner, one change after the other. */
   changeRunner(workspaceId: string, appId: string, changes: readonly RunnerChange[]): Promise<void>;
   /** Gives roles to an app, one after the other. */
   grantRoles(workspaceId: string, appId: string, grants: readonly RoleGrant[]): Promise<void>;
   /** A new join code: one more machine, or the same machine with a new key. */
   createJoinCode(appId: string): Promise<JoinCode>;
   revokeKey(appId: string, keyId: string): Promise<void>;
-  /** The latest jobs that the server placed on the agent, newest first. */
+  /** The latest jobs that the server placed on the runner, newest first. */
   listJobs(workspaceId: string, appId: string, limit: number): Promise<AppJob[]>;
-  /** The newest jobs of the agent that match the query, in pages of 100 at most. */
+  /** The newest jobs of the runner that match the query, in pages of 100 at most. */
   listJobPage(workspaceId: string, appId: string, query: AppJobsQuery): Promise<AppJobPage>;
   /**
-   * The job stats of an agent for a period, from the server: by default the last 30 days. The
-   * server starts the period at the creation of the agent, and refuses a period that ends before.
+   * The job stats of a runner for a period, from the server: by default the last 30 days. The
+   * server starts the period at the creation of the runner, and refuses a period that ends before.
    */
-  getAgentStats(appId: string, period?: StatsPeriod): Promise<AgentStats>;
-  /** The job stats of each agent of a workspace with a job in the last 30 days. */
-  listAgentStats(workspaceId: string): Promise<AgentStats[]>;
+  getRunnerStats(appId: string, period?: StatsPeriod): Promise<RunnerStats>;
+  /** The job stats of each runner of a workspace with a job in the last 30 days. */
+  listRunnerStats(workspaceId: string): Promise<RunnerStats[]>;
   renameKey(appId: string, keyId: string, label: string): Promise<AppKeyEntity>;
   /** A disabled app gets no token and no job; its running jobs stop. */
   disableApp(appId: string): Promise<AppEntity>;

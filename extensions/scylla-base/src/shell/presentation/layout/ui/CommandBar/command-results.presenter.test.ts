@@ -93,7 +93,7 @@ describe('the chips', () => {
 
   describe('with a text', () => {
     const rows = [
-      row('page:a', 'pages', 'Agents'),
+      row('page:a', 'pages', 'Runners'),
       row('project:p', 'projects', 'web-api'),
       row('job:1', 'jobs', 'deploy'),
       row('user:1', 'users', 'marie'),
@@ -541,7 +541,7 @@ describe('the server search', () => {
   const other = row('job:2', 'jobs', '#11112222', { found: true });
 
   it('keeps a row that the server found, also when the letters do not match it', () => {
-    expect(ids(search([job, row('page:a', 'pages', 'Agents')], 'deploy'))).toEqual(['job:1']);
+    expect(ids(search([job, row('page:a', 'pages', 'Runners')], 'deploy'))).toEqual(['job:1']);
   });
 
   it('puts an action just after the row that it acts on', () => {
@@ -550,7 +550,7 @@ describe('the server search', () => {
   });
 
   it('never gives the best match to an action', () => {
-    const results = search([rerun, row('page:a', 'pages', 'Agents')], 'rerun');
+    const results = search([rerun, row('page:a', 'pages', 'Runners')], 'rerun');
 
     expect(results.sections.map(section => section.id)).toEqual(['jobs']);
   });
@@ -570,13 +570,13 @@ describe('the server search', () => {
   });
 
   it('gives # the jobs too', () => {
-    const rows = [job, row('project:p1', 'projects', 'web-api'), row('page:a', 'pages', 'Agents')];
+    const rows = [job, row('project:p1', 'projects', 'web-api'), row('page:a', 'pages', 'Runners')];
 
     expect(ids(commandResults(rows, '', 'work', ORDER))).toEqual(['project:p1', 'job:1']);
   });
 
   it('shows the chip of a kind that the reader can search, before its rows', () => {
-    const titles = commandChips([row('page:a', 'pages', 'Agents')], ['jobs', 'users']).map(
+    const titles = commandChips([row('page:a', 'pages', 'Runners')], ['jobs', 'users']).map(
       ({ title }) => title,
     );
 
@@ -584,7 +584,7 @@ describe('the server search', () => {
   });
 
   it('gives a stored row of the server search in the recent rows', () => {
-    const results = commandResults([row('page:a', 'pages', 'Agents')], '', null, {
+    const results = commandResults([row('page:a', 'pages', 'Runners')], '', null, {
       recent: ['job:1', 'page:a'],
       recentRows: [job],
     });

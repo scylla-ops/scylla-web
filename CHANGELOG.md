@@ -11,6 +11,25 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Changed
+
+- The app calls an agent a runner: the pages, the texts in English and in French, and the
+  commands (`scylla-runner`, `ghcr.io/scylla-ops/scylla-runner`, `SCYLLA_RUNNER_*`). The pages
+  move to `/runners`, and an old `/agents` URL redirects to its new URL with the same id and query.
+- A redirect of the router keeps the query of the URL.
+- The desktop shell has no brand band. The logo is the first cell of the rail: the mark on the
+  closed rail, and the mark with the wordmark on the open rail. The rail and the second sidebar
+  start at the top of the window, and the title of the second sidebar is on the line of the top
+  bar.
+- **Breaking:** the `brand` contribution of `@scylla/core-sdk` gets no `collapsed` prop. A brand
+  is rendered in the first cell of the rail and follows the rail with `SIDEBAR_FADE`.
+- On a wide screen the breadcrumb starts at the page that is selected in the second sidebar and
+  does not repeat its title: for example `Pipelines`, then `Pipelines > Pipeline deploy-staging`.
+  The Dashboard shows the name of the open dashboard. A phone keeps its breadcrumb. A module can
+  name the row of its panel with the new optional `shell.secondSidebarPanelCrumbs` of
+  `@scylla/core-sdk`. On a wide screen the rail, the second sidebar and the breadcrumb fade in
+  together after the load.
+
 ### Fixed
 
 - A form says which fields are required (RGAA 11.10): a line before the fields says that all of

@@ -24,7 +24,7 @@ export interface MemberEntity {
   actorKind: string;
   displayName: string;
   handle: string;
-  /** An app that runs jobs: an agent. */
+  /** An app that runs jobs: a runner. */
   runner: boolean;
   roles: MemberRoleEntity[];
   /** The URL of the photo of a person, or of the image of the icon of an app. */

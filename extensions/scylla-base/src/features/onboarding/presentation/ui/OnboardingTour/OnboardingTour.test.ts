@@ -48,7 +48,7 @@ const setUp = (
 beforeEach(() => {
   localStorage.clear();
   contextStore.setState({ workspace: { id: 'org-1', name: 'Acme', slug: null } });
-  grant(Permission.CREATE_AGENT, Permission.CREATE_PROJECT);
+  grant(Permission.CREATE_RUNNER, Permission.CREATE_PROJECT);
 });
 
 const pageElement = (html: string, selector: string) => {
@@ -87,7 +87,7 @@ describe('OnboardingTour', () => {
 
     expect(await screen.findByText('Start with a guided tour')).toBeInTheDocument();
     expect(screen.getByText('Recommended')).toBeInTheDocument();
-    expect(screen.getByText('Connect an agent')).toBeInTheDocument();
+    expect(screen.getByText('Connect a runner')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Start this tour' })).toBeInTheDocument();
   });
 
@@ -108,7 +108,7 @@ describe('OnboardingTour', () => {
     );
   });
 
-  it('stays away from a user who cannot create an agent', async () => {
+  it('stays away from a user who cannot create a runner', async () => {
     grant(Permission.CREATE_PROJECT);
     const { saveStatus } = setUp();
 
@@ -152,13 +152,13 @@ describe('OnboardingTour', () => {
 
   it('confirms before skipping a tour, and can go back to it', async () => {
     const { saveStatus } = setUp({ kind: 'in-progress', tour: 'agent', step: 'agent-page' });
-    pageElement('<div data-tour="agent-details"></div>', '[data-tour="agent-details"]');
+    pageElement('<div data-tour="runner-details"></div>', '[data-tour="runner-details"]');
     await userEvent.click(await screen.findByText('Skip'));
 
     expect(await screen.findByText('Skip the tour?')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Continue the tour' }));
 
-    expect(await screen.findByText('Your agent')).toBeInTheDocument();
+    expect(await screen.findByText('Your runner')).toBeInTheDocument();
     expect(saveStatus).not.toHaveBeenCalled();
   });
 
@@ -221,7 +221,7 @@ describe('OnboardingTour', () => {
   it('ends a tour on its own screen, which offers the next tour and completes', async () => {
     const { saveStatus } = setUp({ kind: 'finished', tour: 'agent', done: ['agent'] });
 
-    expect(await screen.findByText('Your agent is ready 🎉')).toBeInTheDocument();
+    expect(await screen.findByText('Your runner is ready 🎉')).toBeInTheDocument();
     const docs = screen.getByRole('link', { name: 'Read the docs ›' });
     expect(docs).toHaveAttribute('href', 'https://scylla-ops.com/docs');
     expect(docs).toHaveAttribute('target', '_blank');
@@ -236,9 +236,9 @@ describe('OnboardingTour', () => {
 
   it('shows the step number beside the title, Skip at the top and Previous at the bottom', async () => {
     setUp({ kind: 'in-progress', tour: 'agent', step: 'agent-page' });
-    pageElement('<div data-tour="agent-details"></div>', '[data-tour="agent-details"]');
+    pageElement('<div data-tour="runner-details"></div>', '[data-tour="runner-details"]');
 
-    const title = await screen.findByText('Your agent');
+    const title = await screen.findByText('Your runner');
     const card = title.closest('[data-tour-focus]') as HTMLElement;
     const header = title.parentElement as HTMLElement;
 
@@ -251,16 +251,16 @@ describe('OnboardingTour', () => {
   it('repeats the button of the page with its state, and clicks it', async () => {
     setUp({ kind: 'in-progress', tour: 'agent', step: 'new-agent' });
     const page = pageElement(
-      '<div data-tour="agents"><span data-part="feature-header-new"><button disabled>Add an agent</button></span></div>',
+      '<div data-tour="runners"><span data-part="feature-header-new"><button disabled>Add a runner</button></span></div>',
       '[data-part="feature-header-new"]',
     );
     const real = page.querySelector('button') as HTMLButtonElement;
     const clicked = vi.fn();
     real.addEventListener('click', clicked);
 
-    await screen.findByText('Add an agent', { selector: 'h2' });
+    await screen.findByText('Add a runner', { selector: 'h2' });
     const card = document.querySelector('[data-tour-focus]') as HTMLElement;
-    const copy = await within(card).findByText('Add an agent', { selector: 'button' });
+    const copy = await within(card).findByText('Add a runner', { selector: 'button' });
     expect(copy).toBeDisabled();
 
     real.disabled = false;
@@ -273,11 +273,11 @@ describe('OnboardingTour', () => {
   it('blocks the whole page, target included, on a step with Next', async () => {
     setUp({ kind: 'in-progress', tour: 'agent', step: 'agent-page' });
     const page = pageElement(
-      '<div data-tour="agent-details"><button>open</button></div>',
-      '[data-tour="agent-details"]',
+      '<div data-tour="runner-details"><button>open</button></div>',
+      '[data-tour="runner-details"]',
     );
 
-    expect(await screen.findByText('Your agent')).toBeInTheDocument();
+    expect(await screen.findByText('Your runner')).toBeInTheDocument();
     await waitFor(() => expect(page).toHaveAttribute('inert'));
     expect(document.querySelector('[data-tour-blocker]')).not.toBeNull();
   });
@@ -285,11 +285,11 @@ describe('OnboardingTour', () => {
   it('leaves the target usable on a step that the user finishes with a click', async () => {
     setUp({ kind: 'in-progress', tour: 'agent', step: 'open-agents' });
     const page = pageElement(
-      '<button data-nav-url="agents">Agents</button>',
-      '[data-nav-url="agents"]',
+      '<button data-nav-url="runners">Runners</button>',
+      '[data-nav-url="runners"]',
     );
 
-    expect(await screen.findByText('Open Agents')).toBeInTheDocument();
+    expect(await screen.findByText('Open Runners')).toBeInTheDocument();
     expect(page).not.toHaveAttribute('inert');
     expect(document.querySelector('[data-tour-blocker]')).toBeNull();
   });
@@ -355,7 +355,7 @@ describe('OnboardingTour', () => {
 
     expect(
       await screen.findByText(
-        'Open the ⋯ menu of the pipeline, then click Run. Your agent picks the job.',
+        'Open the ⋯ menu of the pipeline, then click Run. Your runner picks the job.',
       ),
     ).toBeInTheDocument();
     const card = document.querySelector('[data-tour-focus]') as HTMLElement;
@@ -364,17 +364,17 @@ describe('OnboardingTour', () => {
 
   it('marks the document while a step shows, for what shares the corner with the card', async () => {
     setUp({ kind: 'in-progress', tour: 'agent', step: 'agent-page' });
-    pageElement('<div data-tour="agent-details"></div>', '[data-tour="agent-details"]');
+    pageElement('<div data-tour="runner-details"></div>', '[data-tour="runner-details"]');
 
-    await screen.findByText('Your agent');
+    await screen.findByText('Your runner');
 
     expect(document.documentElement).toHaveAttribute('data-tour-active');
   });
 
   it('offers the tour of a page on a first visit, and starts it there', async () => {
-    const { saveStatus } = setUp({ kind: 'skipped', done: ['run'] }, '/acme/agents');
+    const { saveStatus } = setUp({ kind: 'skipped', done: ['run'] }, '/acme/runners');
 
-    const offer = await screen.findByRole('dialog', { name: 'Connect an agent' });
+    const offer = await screen.findByRole('dialog', { name: 'Connect a runner' });
     expect(within(offer).getByText('First time here?')).toBeInTheDocument();
     await userEvent.click(within(offer).getByRole('button', { name: 'Start' }));
 
@@ -407,7 +407,7 @@ describe('OnboardingTour', () => {
   });
 
   it('lets the welcome dialog go first on the page of a tour', async () => {
-    setUp({ kind: 'not-started' }, '/acme/agents');
+    setUp({ kind: 'not-started' }, '/acme/runners');
 
     expect(await screen.findByText('Automate what you do by hand')).toBeInTheDocument();
     expect(screen.queryByText('First time here?')).not.toBeInTheDocument();

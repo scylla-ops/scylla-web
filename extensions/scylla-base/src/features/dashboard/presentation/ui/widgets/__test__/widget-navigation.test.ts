@@ -6,15 +6,15 @@ import type { ActivityEvent } from '@base/features/dashboard/domain/structs/acti
 import type { AttentionItem } from '@base/features/dashboard/domain/structs/attention.struct.ts';
 import {
   activityLink,
-  agentLink,
-  agentsLink,
+  runnerLink,
+  runnersLink,
   attentionLink,
   enterPlace,
   firstPipelineLink,
   integrationsLink,
   jobLink,
   jobMarkLink,
-  newAgentLink,
+  newRunnerLink,
   pipelineJobsLink,
   projectLink,
   triggersLink,
@@ -163,9 +163,9 @@ describe('the links of the widgets', () => {
     expect(triggersLink(trigger)).toBeNull();
   });
 
-  it('opens an agent, the agents, a project and the integrations of the workspace', () => {
-    expect(agentLink('agent-1')).toEqual({ href: '/acme/agents/agent-1' });
-    expect(agentsLink()).toEqual({ href: '/acme/agents' });
+  it('opens a runner, the runners, a project and the integrations of the workspace', () => {
+    expect(runnerLink('runner-1')).toEqual({ href: '/acme/runners/runner-1' });
+    expect(runnersLink()).toEqual({ href: '/acme/runners' });
     expect(projectLink('project-2', 'frontend')).toEqual({
       href: '/acme/projects/project-2',
       place: { projectId: 'project-2', projectName: 'frontend' },
@@ -173,12 +173,12 @@ describe('the links of the widgets', () => {
     expect(integrationsLink()).toEqual({ href: '/acme/settings/integrations' });
   });
 
-  it('adds the first agent of an empty widget, for a person who can add one', () => {
+  it('adds the first runner of an empty widget, for a person who can add one', () => {
     grant([Permission.CREATE_APP]);
-    expect(newAgentLink()).toEqual({ href: '/acme/agents/new', label: 'Add an agent' });
+    expect(newRunnerLink()).toEqual({ href: '/acme/runners/new', label: 'Add a runner' });
 
     grant([Permission.LIST_APPS_BY_WORKSPACE]);
-    expect(newAgentLink()).toBeNull();
+    expect(newRunnerLink()).toBeNull();
   });
 
   it('adds the first pipeline in the project of the scope, else a new project', () => {
@@ -198,7 +198,7 @@ describe('the links of the widgets', () => {
   });
 
   it('opens the subject of an item of Needs you', () => {
-    const job = { id: 'job-1', error: '', branch: '', agentName: '', nodeId: '', nodeError: '' };
+    const job = { id: 'job-1', error: '', branch: '', runnerName: '', nodeId: '', nodeError: '' };
     const fire = {
       id: 'fire-1',
       triggerId: 't-1',
@@ -206,7 +206,7 @@ describe('the links of the widgets', () => {
       schedule: '',
       error: '',
     };
-    const agent = { id: 'agent-1', name: 'runner', lastSeenAt: '' };
+    const runner = { id: 'runner-1', name: 'runner', lastSeenAt: '' };
 
     expect(attentionLink(item({ job }))?.href).toBe(
       '/acme/projects/project-1/pipelines/pipeline-1/jobs/job-1',
@@ -215,8 +215,8 @@ describe('the links of the widgets', () => {
       '/acme/projects/project-1/pipelines/pipeline-1/triggers',
     );
     expect(
-      attentionLink(item({ kind: 'agent-offline', agent, projectId: '', pipelineId: '' }))?.href,
-    ).toBe('/acme/agents/agent-1');
+      attentionLink(item({ kind: 'runner-offline', runner, projectId: '', pipelineId: '' }))?.href,
+    ).toBe('/acme/runners/runner-1');
     expect(attentionLink(item())).toBeNull();
   });
 });
@@ -253,15 +253,15 @@ describe('activityLink', () => {
     expect(activityLink(event({ ...full, subjectId: 'gone' }), PIPELINES)).toBeNull();
   });
 
-  it('opens the agent of an agent event, and the integrations for a connection event', () => {
+  it('opens the runner of a runner event, and the integrations for a connection event', () => {
     expect(
       activityLink(
-        event({ kind: 'agent.registered', subjectId: 'agent-1', projectId: '' }),
+        event({ kind: 'agent.registered', subjectId: 'runner-1', projectId: '' }),
         PIPELINES,
       ),
     ).toEqual({
-      href: '/acme/agents/agent-1',
-      title: 'Open the agent',
+      href: '/acme/runners/runner-1',
+      title: 'Open the runner',
     });
     expect(
       activityLink(event({ kind: 'connection.added', subjectId: 'c-1', projectId: '' }), PIPELINES),

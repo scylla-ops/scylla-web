@@ -26,7 +26,7 @@ export type WidgetKind =
   | 'heatmap'
   | 'activity'
   | 'quick-actions'
-  | 'agent'
+  | 'runner'
   | 'pipeline'
   | 'triggers'
   | 'integrations';
@@ -47,11 +47,11 @@ export interface DataEntry {
   hint: MessageDescriptor;
   /** The sizes that the widget can show, the default first. */
   sizes: readonly LayoutSize[];
-  /** A dedicated widget shows one agent or one pipeline: the user picks it. */
+  /** A dedicated widget shows one runner or one pipeline: the user picks it. */
   target?: WidgetTarget;
 }
 
-export type WidgetTarget = 'agent' | 'pipeline';
+export type WidgetTarget = 'runner' | 'pipeline';
 
 const entry = (
   kind: WidgetKind,
@@ -78,7 +78,7 @@ export const KINDS: readonly KindEntry[] = [
   entry('activity', 'kinds', m.activity, m.activityText, ['activity']),
   entry('integrations', 'kinds', webhookMessages.title, webhookMessages.catalogHint, ['webhooks']),
   entry('quick-actions', 'kinds', m.quickActions, m.quickActionsText, ['quick-actions']),
-  entry('agent', 'dedicated', m.agent, m.agentText, ['agent']),
+  entry('runner', 'dedicated', m.runner, m.runnerText, ['agent']),
   entry('pipeline', 'dedicated', m.pipeline, m.pipelineText, ['pipeline']),
 ];
 
@@ -91,7 +91,7 @@ export const DATA: Readonly<Record<WidgetData, DataEntry>> = {
   'run-minutes': { data: 'run-minutes', kind: 'bars', title: m.runMinutes, hint: m.runMinutesHint, sizes: ['xs', 's', 'm', 'l'] },
   'run-duration': { data: 'run-duration', kind: 'line', title: m.runDuration, hint: m.runDurationHint, sizes: ['m', 'xs', 's', 'l'] },
   'right-now': { data: 'right-now', kind: 'status-band', title: m.rightNow, hint: m.rightNowHint, sizes: ['m', 'xs', 's', 'l'] },
-  agents: { data: 'agents', kind: 'capacity', title: m.agents, hint: m.agentsHint, sizes: ['s', 'xs', 'm', 'l'] },
+  agents: { data: 'agents', kind: 'capacity', title: m.runners, hint: m.runnersHint, sizes: ['s', 'xs', 'm', 'l'] },
   pipelines: { data: 'pipelines', kind: 'health', title: m.pipelines, hint: m.pipelinesHint, sizes: ['m', 'l', 's', 'xs'] },
   activity: { data: 'activity', kind: 'activity', title: m.activity, hint: m.activityText, sizes: ['m', 'l', 's', 'xs'] },
   schedules: { data: 'schedules', kind: 'triggers', title: scheduleMessages.title, hint: scheduleMessages.catalogHint, sizes: ['m', 'xs', 's', 'l'] },
@@ -100,7 +100,7 @@ export const DATA: Readonly<Record<WidgetData, DataEntry>> = {
   'slowest-pipelines': { data: 'slowest-pipelines', kind: 'ranking', title: m.slowestPipelines, hint: m.slowestPipelinesHint, sizes: ['m', 's', 'xs', 'l'] },
   'failing-pipelines': { data: 'failing-pipelines', kind: 'ranking', title: m.failingPipelines, hint: m.failingPipelinesHint, sizes: ['m', 's', 'xs', 'l'] },
   'runs-by-hour': { data: 'runs-by-hour', kind: 'heatmap', title: m.runsByHour, hint: m.runsByHourHint, sizes: ['m', 's', 'xs', 'l'] },
-  agent: { data: 'agent', kind: 'agent', title: m.agent, hint: m.oneAgentHint, sizes: ['s', 'xs', 'm', 'l'], target: 'agent' },
+  agent: { data: 'agent', kind: 'runner', title: m.runner, hint: m.oneRunnerHint, sizes: ['s', 'xs', 'm', 'l'], target: 'runner' },
   pipeline: { data: 'pipeline', kind: 'pipeline', title: m.pipeline, hint: m.onePipelineHint, sizes: ['m', 's', 'xs', 'l'], target: 'pipeline' },
 };
 
@@ -168,12 +168,12 @@ export interface TargetOption {
 
 export const targetOptions = (
   kind: WidgetTarget,
-  agents: readonly AppEntity[],
+  runners: readonly AppEntity[],
   pipelines: readonly PipelineSummary[],
 ): TargetOption[] => {
   const options =
-    kind === 'agent'
-      ? agents.filter(agent => !agent.disabledAt).map(agent => ({ id: agent.id, label: agent.name, detail: '' }))
+    kind === 'runner'
+      ? runners.filter(runner => !runner.disabledAt).map(runner => ({ id: runner.id, label: runner.name, detail: '' }))
       : pipelines.map(pipeline => ({ id: pipeline.id, label: pipeline.name, detail: pipeline.projectName }));
   return options.sort((a, b) => a.label.localeCompare(b.label) || a.detail.localeCompare(b.detail));
 };

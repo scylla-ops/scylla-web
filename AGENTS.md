@@ -288,9 +288,9 @@ the ViewModel of a page.
   - **An entity file** (`entities/<name>.entity.ts`) holds a thing that the feature manages and
     that the server designates by an id (`{Name}Entity`: `SecretEntity`, `JobEntity`), and
     **every type that exists only with it**: the types it holds (`JobNodeExecution`), its states
-    (`AgentState`), its inputs (`CreateSecretInput`, `CreateGrantInput`), its projections
+    (`RunnerState`), its inputs (`CreateSecretInput`, `CreateGrantInput`), its projections
     (`GrantableRole`, `UserSummary`), its list and result wrappers (`ProjectList`, `CreatedApp`),
-    what the server tells about it (`AgentStats`, `AppAccess`), and its pure behavior
+    what the server tells about it (`RunnerStats`, `AppAccess`), and its pure behavior
     (`updateRole`).
   - **A struct file** (`structs/<name>.struct.ts`) holds a concept that stands alone and that no
     entity of the feature owns. A struct is one of three things, and its file name says which:
@@ -310,7 +310,7 @@ the ViewModel of a page.
     of another module** (`Principal`: a kind and an id) are structs, even when they hold an id:
     the feature does not manage them.
   - **A vocabulary that two features share** goes to `shared/domain/structs/` when one of the two
-    features cannot import the other (`JobStatus`, read by `jobs` and `agents`).
+    features cannot import the other (`JobStatus`, read by `jobs` and `apps`).
 
   Only an entity takes the `Entity` suffix; the other types keep a plain PascalCase name. The
   identity field of an entity is `id` (not `userId`, not `sessionId`). The suffix also separates
@@ -891,7 +891,7 @@ turn a red run green. Generated proto code, compiled catalogs, `primitives/` (st
   imports.
 - Inside scylla-base, a relative import goes up one level at most (`./x`, `../x`). Above that,
   use the alias: `@platform/` for `platform/`, `@shared/` for `shared/`, `@base/` for the rest
-  (`@base/features/apps/domain/structs/agent-install.struct.ts`, not `../../../../domain/…`).
+  (`@base/features/apps/domain/structs/runner-install.struct.ts`, not `../../../../domain/…`).
 - Prettier: semicolons, single quotes (incl. JSX), 2-space tabs, trailing commas (all), printWidth 100, `arrowParens: avoid`. Match this style; don't reformat unrelated code.
 - Routing: written in the project, in `@scylla/core` (no router library); the declaration
   types are in `@scylla/core-sdk`. The mounts of scylla-base are in `ShellModule`

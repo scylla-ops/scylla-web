@@ -39,7 +39,7 @@ live here, in `project.queries.ts`:
 |---|---|---|
 | `projectQueries.byWorkspace` | other extensions, through `@scylla/base-sdk` | paginated |
 | `projectQueries.search` | this module's projects page | the first projects of a search, with counts |
-| `projectQueries.lookup` | [dashboard](../dashboard/README.md), [agents](../agents/README.md) | one page of every project |
+| `projectQueries.lookup` | [dashboard](../dashboard/README.md), [runners](../runners/README.md) | one page of every project |
 | `projectLookupQueries` | [roles](../roles/README.md) grant labels | batched lookup |
 
 It would be easy to let each consumer build its own query. The rule against it exists because

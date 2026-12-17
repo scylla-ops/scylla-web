@@ -52,7 +52,7 @@ const NOT_A_FIELD_ERROR = new Set([
   'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/scripting/NodeProperties/NodeProperties.svelte',
   // Other fixes move these to FieldMessage.
   'extensions/scylla-base/src/features/user/presentation/ui/components/UserAvatarCard/UserAvatarEditor.svelte',
-  'extensions/scylla-base/src/shared/presentation/ui/forms/AgentLabelsField/AgentLabelsField.svelte',
+  'extensions/scylla-base/src/shared/presentation/ui/forms/RunnerLabelsField/RunnerLabelsField.svelte',
 ]);
 
 describe('field errors', () => {

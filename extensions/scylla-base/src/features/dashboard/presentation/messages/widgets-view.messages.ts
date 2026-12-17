@@ -14,25 +14,25 @@ export const viewMessages = {
   needYou: msg`need you.`,
   allClear: msg`All clear.`,
   restIsFine: (running: number, waiting: number, green: number, total: number) =>
-    msg`The rest is fine: ${running} jobs run now, ${waiting} wait for an agent, and ${green} of ${total} pipelines are green.`,
+    msg`The rest is fine: ${running} jobs run now, ${waiting} wait for a runner, and ${green} of ${total} pipelines are green.`,
   allIsFine: (running: number, waiting: number, green: number, total: number) =>
-    msg`Nothing needs you: ${running} jobs run now, ${waiting} wait for an agent, and ${green} of ${total} pipelines are green.`,
+    msg`Nothing needs you: ${running} jobs run now, ${waiting} wait for a runner, and ${green} of ${total} pipelines are green.`,
 
   running: (count: number) => msg`${count} running`,
   waiting: (count: number) => msg`${count} waiting`,
-  agentsOnline: (online: number, total: number) => msg`${online} of ${total} agents online`,
-  agentsOf: (online: number, total: number) => msg`${online} of ${total} agents`,
+  runnersOnline: (online: number, total: number) => msg`${online} of ${total} runners online`,
+  runnersOf: (online: number, total: number) => msg`${online} of ${total} runners`,
   ofTotal: (part: number, total: number) => msg`${part} of ${total}`,
   longest: (duration: string) => msg`longest ${duration}`,
   offline: (name: string) => msg`${name} offline`,
   allOnline: msg`all online`,
   nothingRuns: msg`nothing runs`,
   nothingWaits: msg`nothing waits`,
-  noAgent: msg`No agent`,
+  noRunner: msg`No runner`,
 
-  agents: msg`Agents`,
+  runners: msg`Runners`,
   slotsBusy: (busy: number, total: number) => msg`${busy} of ${total} job slots busy`,
-  agentsOnlineLower: msg`agents online`,
+  runnersOnlineLower: msg`runners online`,
 
   pipelinesGreen: (green: number, total: number) => msg`${green} of ${total} green`,
 
@@ -50,14 +50,14 @@ export const viewMessages = {
   failedSentence: (name: string, when: string) =>
     msg({ context: 'attention', message: `${name} failed ${when}` }),
   orphanedSentence: (name: string, when: string) =>
-    msg({ context: 'attention', message: `${name} lost its agent ${when}` }),
+    msg({ context: 'attention', message: `${name} lost its runner ${when}` }),
   approvalSentence: (name: string) =>
     msg({ context: 'attention', message: `${name} waits for an approval` }),
   fireFailedSentence: (name: string, when: string) =>
     msg({ context: 'attention', message: `${name} did not fire ${when}` }),
   fireMissedSentence: (name: string, when: string) =>
     msg({ context: 'attention', message: `${name} missed a fire ${when}` }),
-  agentOfflineSentence: (name: string, when: string) =>
+  runnerOfflineSentence: (name: string, when: string) =>
     msg({ context: 'attention', message: `${name} went offline ${when}` }),
   perDay: (value: string) => msg`${value} per day`,
   perHour: (value: string) => msg`${value} per hour`,
@@ -76,13 +76,13 @@ export const viewMessages = {
   hours: (hours: number) => msg`${hours} h`,
   fireFailedAt: (when: string) => msg`Did not fire · ${when}`,
   timeMissedAt: (when: string) => msg`Time missed · ${when}`,
-  agentOfflineAt: (when: string) => msg`Agent offline · ${when}`,
+  runnerOfflineAt: (when: string) => msg`Runner offline · ${when}`,
   fireOf: (trigger: string) => msg`The trigger ${trigger} made no job.`,
-  agentAway: msg`The agent is not connected.`,
+  runnerAway: msg`The runner is not connected.`,
   openAndNew: (open: number, fresh: number) => msg`${open} open · ${fresh} new`,
   times: (count: number) => msg`${count} times`,
   newMark: msg({ context: 'attention', message: 'new' }),
   sinceLastVisit: msg`since your last visit`,
-  allClearText: msg`No job, fire or agent needs you now.`,
+  allClearText: msg`No job, fire or runner needs you now.`,
   moreItems: (count: number) => msg`+ ${count} more`,
 };

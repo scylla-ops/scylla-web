@@ -3,7 +3,7 @@ import { triggersMessages } from '@base/features/triggers/presentation/messages/
 
 /**
  * The reason of the server for a cron fire that made no job, because a job of its trigger still
- * waited for an agent (`FIRE_STATUS_SKIPPED`). The server writes it in English.
+ * waited for a runner (`FIRE_STATUS_SKIPPED`). The server writes it in English.
  */
 const STILL_WAITS = 'A run of this trigger still waits for an agent';
 

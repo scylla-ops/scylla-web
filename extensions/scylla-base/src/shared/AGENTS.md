@@ -24,14 +24,14 @@ utils/
                                      checkUsername, checkDisplayName (exported by @scylla/base-sdk)
   date-utils.ts, slug.ts, status-config.ts, job-status.utils.ts, toast-messages.ts
 domain/structs/job-status.struct.ts  JobStatus, isActiveStatus, isFinishedStatus: the status of a
-                                     job, which `jobs` and `agents` both read (`jobs` re-exports it)
+                                     job, which `jobs` and `apps` both read (`jobs` re-exports it)
 domain/structs/api-token.struct.ts   ApiToken, TokenLimits, TokenPreset, TokenExpiry, expiryStateOf:
                                      the API tokens of the apps and the personal tokens
 domain/structs/custom-icon.struct.ts CustomIcon, CustomIconChange: the icon that an admin gives
-                                     to a thing of a workspace (an agent); `glyph` of an image
+                                     to a thing of a workspace (a runner); `glyph` of an image
                                      and the change `avatar`: a glyph avatar (an App only)
-domain/structs/agent-label.struct.ts AGENT_LABEL_PATTERN, MAX_AGENT_LABELS, agentLabelIssue,
-                                     sameAgentLabels: the rule of a label of an agent, as the
+domain/structs/runner-label.struct.ts RUNNER_LABEL_PATTERN, MAX_RUNNER_LABELS, runnerLabelIssue,
+                                     sameRunnerLabels: the rule of a label of a runner, as the
                                      server checks it (`apps` and `pipeline` both use it)
 infrastructure/grpc/wrappers.ts      proto helpers, and `required`: the entity a response must carry
                                      (MALFORMED_RESPONSE when the server left it out)
@@ -47,8 +47,8 @@ presentation/ui/index.ts             `@shared/presentation/ui`
                                      IdentityAvatar shows them, the chosen color through CSS
                                      variables, so the class of a caller still wins),
                                      ProviderMark, JobRunMark, FragmentIcon, VersionBadge (the
-                                     library: pipeline and marketplace), AgentLabels (the labels
-                                     of an agent, a pipeline or a job; the labels of the machine
+                                     library: pipeline and marketplace), RunnerLabels (the labels
+                                     of a runner, a pipeline or a job; the labels of the machine
                                      in outline, after the others), WorkspaceIcon (the icon of a
                                      workspace in each place that names one; a caller gives
                                      `imageUrl`, because shared cannot import platform),
@@ -57,9 +57,9 @@ presentation/ui/index.ts             `@shared/presentation/ui`
                                      opens; the release notes page and the What's new dialog),
                                      MarkedText (a text with the words of a search underlined,
                                      as in the command bar)
-  forms/                             TokenForm, ApiAccessCard, AgentLabelsField (a list of labels
+  forms/                             TokenForm, ApiAccessCard, RunnerLabelsField (a list of labels
                                      to change: add with Enter or Add, remove with the x of a
-                                     label, the issue of `agentLabelIssue` under the field;
+                                     label, the issue of `runnerLabelIssue` under the field;
                                      `autofocus` in a dialog or a popover puts the caret in the
                                      field, not on the x of the first label)
 presentation/presenters/job-run.presenter.ts  JobRun, jobShortId: the job of a JobRunMark;
@@ -136,7 +136,7 @@ try {                                                           // a caller that
   (`shell/presentation/report-query-error.ts`, the `onQueryError` of `ShellModule`) already
   toasts every error, and you would double it.
 
-## `Identity`: one way to show a person, an agent or an app
+## `Identity`: one way to show a person, a runner or an app
 
 `Identity` shows an actor everywhere: the users list, the member lists, the holders of a role,
 the pages of a user. The `kind` (`IdentityKind`) shows in the avatar, so the reader sees who it
@@ -146,12 +146,12 @@ is before the name:
 |---|---|---|
 | `person` (the default) | circle, initials, primary tint | the email, else `@username` |
 | `person` with `self` | solid primary circle, and a "You" badge | the email, else `@username` |
-| `agent` | rounded square, bot icon, info tint | "Agent" |
+| `runner` | rounded square, bot icon, info tint | "Runner" |
 | `app` | rounded square, blocks icon, border | "App" |
 | `profile={undefined}` | dashed circle with "?" | none |
 
 `identityKindOf({ actorKind, runner })` gives the kind from the server: `user` is a person, an
-App with `runner` is an agent, and another App is an app. The name is the display name, else the
+App with `runner` is a runner, and another App is an app. The name is the display name, else the
 username. `profile={undefined}` is an actor that no list knows any more: it shows "Deleted user",
 never an id. `missing="unknown"` shows "Unknown user" instead, for a list that cannot name the
 user (a grant never outlives its user, so a holder that the page cannot look up is not deleted).
@@ -167,7 +167,7 @@ user (a grant never outlives its user, so a holder that the page cannot look up 
 
 `IdentityAvatar` is the avatar alone, at 16 (one letter), 20 (a row of the command bar), 24 (a
 stack of avatars), 32, 48 or 72 px (a card). A new photo, new initials or a new glyph cross-fades
-with the old one, and a new color fades in CSS. `online` puts a dot on an agent. The prop type, `UserIdentityProfile`, is structural: `shared/` cannot import
+with the old one, and a new color fades in CSS. `online` puts a dot on a runner. The prop type, `UserIdentityProfile`, is structural: `shared/` cannot import
 `features/user`, and a `UserSummary` or a `UserEntity` of that module fits it. An app gives its
 name as `displayName` and an empty `username`.
 
@@ -185,7 +185,7 @@ other extensions: keep their messages, the msgids are shared.
 
 `CopyBox` (`presentation/ui/data-display/`) shows a value to copy, also a secret that the user can
 reveal. `footer` adds a row under the value, `faded` shows a value that no longer works (no
-copy), and `overlay` puts an action over the value (the expired join code of a new agent). The
+copy), and `overlay` puts an action over the value (the expired join code of a new runner). The
 copy and eye buttons are centered vertically on the value, not on its first line, and not on the
 footer. `presenters/token-labels.presenter.ts` gives the words of the limits and of the expiry of a
 token; the apps and the personal tokens use it.

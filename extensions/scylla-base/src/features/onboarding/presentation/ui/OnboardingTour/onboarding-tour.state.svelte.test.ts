@@ -11,13 +11,13 @@ import { createOnboardingTour, type OnboardingTour } from './onboarding-tour.sta
 
 let teardown: Array<() => void> = [];
 
-let agents: { id: string; connected: boolean }[] = [];
-const listAgents = vi.fn(() => Promise.resolve(agents));
+let runners: { id: string; connected: boolean }[] = [];
+const listRunners = vi.fn(() => Promise.resolve(runners));
 
 const setUp = (
   stored: OnboardingStatus = { kind: 'not-started' },
   canStart = true,
-  pathname = '/acme/agents',
+  pathname = '/acme/runners',
 ) => {
   let current = stored;
   const repository = {
@@ -31,7 +31,7 @@ const setUp = (
   const navigator = installTestNavigator({ pathname });
   const restoreRegistry = withRegistry({
     onboarding: { onboardingRepository: repository },
-    apps: { appsRepository: { listApps: listAgents } },
+    apps: { appsRepository: { listApps: listRunners } },
   });
 
   let tour!: OnboardingTour;
@@ -57,19 +57,19 @@ beforeEach(() => {
 afterEach(() => {
   teardown.forEach(restore => restore());
   teardown = [];
-  agents = [];
-  listAgents.mockClear();
+  runners = [];
+  listRunners.mockClear();
   permissionsStore.setState({ permissions: null });
 });
 
-const grantListAgents = () =>
+const grantListRunners = () =>
   permissionsStore.setState({
     permissions: {
       scopes: [
         {
           scope: PermissionScope.SYSTEM,
           scopeId: '',
-          access: { kind: 'restricted', permissions: [Permission.LIST_AGENTS] },
+          access: { kind: 'restricted', permissions: [Permission.LIST_RUNNERS] },
         },
       ],
     },
@@ -83,7 +83,7 @@ describe('createOnboardingTour', () => {
     expect(repository.getStatus).toHaveBeenCalledWith('ada');
   });
 
-  it('stays hidden and saves nothing for a user who cannot create an agent and a project', async () => {
+  it('stays hidden and saves nothing for a user who cannot create a runner and a project', async () => {
     const { tour, repository } = setUp({ kind: 'not-started' }, false);
 
     await vi.waitFor(() => expect(repository.getStatus).toHaveBeenCalled());
@@ -224,7 +224,7 @@ describe('createOnboardingTour', () => {
     tour.previous();
 
     await onStep(tour, 'open-roles');
-    expect(navigator.navigate).toHaveBeenLastCalledWith('/acme/agents', undefined);
+    expect(navigator.navigate).toHaveBeenLastCalledWith('/acme/runners', undefined);
   });
 
   it('has no previous step at the start of a tour', async () => {
@@ -275,7 +275,7 @@ describe('createOnboardingTour', () => {
     const { tour } = setUp(
       { kind: 'in-progress', tour: 'agent', step: 'create-agent' },
       true,
-      '/acme/agents/new',
+      '/acme/runners/new',
     );
     await onStep(tour, 'create-agent');
 
@@ -323,11 +323,11 @@ describe('createOnboardingTour', () => {
     expect(repository.saveStatus).not.toHaveBeenCalled();
   });
 
-  it('rewinds the install step to the agent that exists', async () => {
+  it('rewinds the install step to the runner that exists', async () => {
     const { tour } = setUp(
       { kind: 'in-progress', tour: 'agent', step: 'run-command', subject: { agentId: 'a-1' } },
       true,
-      '/acme/agents/a-1/connect',
+      '/acme/runners/a-1/connect',
     );
     await onStep(tour, 'run-command');
 
@@ -487,7 +487,7 @@ describe('createOnboardingTour', () => {
     expect(tour.done).toEqual(['agent']);
   });
 
-  it('remembers the agent the user creates, to watch it later', async () => {
+  it('remembers the runner the user creates, to watch it later', async () => {
     const { tour, queryClient } = setUp({
       kind: 'in-progress',
       tour: 'agent',
@@ -500,42 +500,42 @@ describe('createOnboardingTour', () => {
       .build(queryClient, {
         mutationKey: CREATE_APP_MUTATION_KEY,
         mutationFn: () =>
-          Promise.resolve({ app: { id: 'agent-7' }, joinCode: { code: 'c', expiresAt: '' } }),
+          Promise.resolve({ app: { id: 'runner-7' }, joinCode: { code: 'c', expiresAt: '' } }),
       })
       .execute('runner');
 
-    await vi.waitFor(() => expect(tour.subject).toEqual({ agentId: 'agent-7' }));
+    await vi.waitFor(() => expect(tour.subject).toEqual({ agentId: 'runner-7' }));
     expect(tour.step?.id).toBe('create-agent');
   });
 
-  it('says so when the agent of the tour is offline at a step that needs it, and recovers', async () => {
-    grantListAgents();
-    agents = [{ id: 'agent-7', connected: false }];
+  it('says so when the runner of the tour is offline at a step that needs it, and recovers', async () => {
+    grantListRunners();
+    runners = [{ id: 'runner-7', connected: false }];
     const { tour, queryClient } = setUp({
       kind: 'in-progress',
       tour: 'run',
       step: 'wait-job',
-      subject: { agentId: 'agent-7' },
+      subject: { agentId: 'runner-7' },
     });
     await onStep(tour, 'wait-job');
 
-    await vi.waitFor(() => expect(tour.agentOffline).toBe(true));
+    await vi.waitFor(() => expect(tour.runnerOffline).toBe(true));
 
-    agents = [{ id: 'agent-7', connected: true }];
+    runners = [{ id: 'runner-7', connected: true }];
     await queryClient.invalidateQueries({ queryKey: ['apps'] });
 
-    await vi.waitFor(() => expect(tour.agentOffline).toBe(false));
+    await vi.waitFor(() => expect(tour.runnerOffline).toBe(false));
   });
 
-  it('does not watch the agents at a step that does not need one', async () => {
-    grantListAgents();
-    agents = [{ id: 'agent-7', connected: false }];
+  it('does not watch the runners at a step that does not need one', async () => {
+    grantListRunners();
+    runners = [{ id: 'runner-7', connected: false }];
     const { tour } = setUp({ kind: 'in-progress', tour: 'pipeline', step: 'new-project' });
     await onStep(tour, 'new-project');
     await new Promise(resolve => setTimeout(resolve, 0));
 
-    expect(tour.agentOffline).toBe(false);
-    expect(listAgents).not.toHaveBeenCalled();
+    expect(tour.runnerOffline).toBe(false);
+    expect(listRunners).not.toHaveBeenCalled();
   });
 
   it('opens the page of a lost step when the user asks to go back', async () => {
@@ -553,17 +553,17 @@ describe('createOnboardingTour', () => {
     expect(navigator.navigate).toHaveBeenCalledWith('/acme/projects/p-1/create', undefined);
   });
 
-  it('opens the agent of the tour from the offline notice', async () => {
+  it('opens the runner of the tour from the offline notice', async () => {
     const { tour, navigator } = setUp({
       kind: 'in-progress',
       tour: 'run',
       step: 'run-pipeline',
-      subject: { agentId: 'agent-7' },
+      subject: { agentId: 'runner-7' },
     });
     await onStep(tour, 'run-pipeline');
 
-    tour.openAgent();
+    tour.openRunner();
 
-    expect(navigator.navigate).toHaveBeenCalledWith('/acme/agents/agent-7', undefined);
+    expect(navigator.navigate).toHaveBeenCalledWith('/acme/runners/runner-7', undefined);
   });
 });

@@ -55,13 +55,13 @@ export const pipelineMessages = {
   leaveStay: msg`Stay`,
   leaveAnyway: msg`Leave without saving`,
   editDenied: msg`You don't have permission to edit this pipeline.`,
-  agentLabels: msg`Agent labels`,
-  agentLabelsHint: msg`Only an agent with each of these labels runs the jobs of this pipeline. With no label, any agent of the project runs them.`,
-  agentLabelsCount: (count: number) =>
-    msg`${plural(count, { one: '# agent label', other: '# agent labels' })}`,
+  runnerLabels: msg`Runner labels`,
+  runnerLabelsHint: msg`Only a runner with each of these labels runs the jobs of this pipeline. With no label, any runner of the project runs them.`,
+  runnerLabelsCount: (count: number) =>
+    msg`${plural(count, { one: '# runner label', other: '# runner labels' })}`,
   saveLabels: msg`Save labels`,
-  agentLabelsSaved: msg`Agent labels saved`,
-  agentLabelsWithCreate: msg`Create saves these labels with the pipeline.`,
+  runnerLabelsSaved: msg`Runner labels saved`,
+  runnerLabelsWithCreate: msg`Create saves these labels with the pipeline.`,
   gitEventsAllowed: msg`Git events allowed`,
   gitEventsStopped: msg`Git events stopped`,
 

@@ -121,7 +121,7 @@ describe('buildCommandRows', () => {
     expect(people[0].place).toBeUndefined();
   });
 
-  it('shows a person, an agent, an app and a project as everywhere else: its photo or its icon', () => {
+  it('shows a person, a runner, an app and a project as everywhere else: its photo or its icon', () => {
     const rows = buildCommandRows(
       input({
         projects: [{ id: 'p1', name: 'web-api', icon: { kind: 'glyph', name: 'rocket', color: '#3366cc' } }],
@@ -140,7 +140,7 @@ describe('buildCommandRows', () => {
 
     expect(look('project:p1')).toMatchObject({ kind: 'project', icon: { color: '#3366cc' } });
     expect(look('app:a1')).toMatchObject({
-      kind: 'agent',
+      kind: 'runner',
       profile: { displayName: 'prod-runner', avatarGlyph: 'cpu', avatarColor: 'chart-2' },
     });
     expect(look('app:a2')).toMatchObject({ kind: 'app', profile: { displayName: 'release-bot' } });
@@ -200,8 +200,8 @@ describe('buildCommandRows', () => {
           },
           {
             href: '/b',
-            url: 'agents',
-            title: msg`Agents`,
+            url: 'runners',
+            title: msg`Runners`,
             group: msg`Machines`,
             section: { id: 'workspace', title: msg`Workspace` },
           },
@@ -228,12 +228,12 @@ describe('buildCommandRows', () => {
     const [row] = buildCommandRows(
       input({
         projects: [],
-        other: message => (message?.id === msg`Agents`.id ? 'Machines de travail' : undefined),
+        other: message => (message?.id === msg`Runners`.id ? 'Machines de travail' : undefined),
         links: [
           {
             href: '/a',
-            url: 'agents',
-            title: msg`Agents`,
+            url: 'runners',
+            title: msg`Runners`,
             section: { id: 'workspace', title: msg`Workspace` },
           },
         ],

@@ -24,7 +24,7 @@
       <DialogDescription class="text-xs">{openCount} {t(messages.openNow(openCount))}</DialogDescription>
     </header>
     <ul class="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
-      {#each items as item, index (`${item.kind}-${item.job?.id ?? item.fire?.id ?? item.agent?.id ?? index}`)}
+      {#each items as item, index (`${item.kind}-${item.job?.id ?? item.fire?.id ?? item.runner?.id ?? index}`)}
         <AttentionRow {item} {timeZone} actions />
       {/each}
     </ul>

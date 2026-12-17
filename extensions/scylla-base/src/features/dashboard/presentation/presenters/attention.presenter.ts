@@ -18,7 +18,7 @@ export const ATTENTION_ORDER: readonly AttentionKind[] = [
   'fire-failed',
   'job-orphaned',
   'fire-missed',
-  'agent-offline',
+  'runner-offline',
   'approval-waiting',
 ];
 
@@ -27,7 +27,7 @@ export const ATTENTION_TONES: Readonly<Record<AttentionKind, ChartTone>> = {
   'fire-failed': 'warning',
   'job-orphaned': 'canceled',
   'fire-missed': 'skipped',
-  'agent-offline': 'queued',
+  'runner-offline': 'queued',
   'approval-waiting': 'info',
 };
 
@@ -36,19 +36,19 @@ const LABELS: Readonly<Record<AttentionKind, MessageDescriptor>> = {
   'fire-failed': m.fireFailed,
   'job-orphaned': m.orphaned,
   'fire-missed': m.timeMissed,
-  'agent-offline': m.agentOffline,
+  'runner-offline': m.runnerOffline,
   'approval-waiting': m.approval,
 };
 
 /** "failed", "fire failed", "time missed". */
 export const attentionLabel = (kind: AttentionKind): string => t(LABELS[kind]);
 
-/** The name of the row: the agent for an agent, else the pipeline. */
-export const attentionTitle = (item: AttentionItem): string => item.agent?.name || item.pipelineName;
+/** The name of the row: the runner for a runner, else the pipeline. */
+export const attentionTitle = (item: AttentionItem): string => item.runner?.name || item.pipelineName;
 
-/** What a click on the name of an item opens: its job, the triggers, or the agent. */
+/** What a click on the name of an item opens: its job, the triggers, or the runner. */
 export const attentionOpens = (item: AttentionItem): string =>
-  t(item.job ? linkMessages.openJob : item.fire ? linkMessages.openTriggers : linkMessages.openAgent);
+  t(item.job ? linkMessages.openJob : item.fire ? linkMessages.openTriggers : linkMessages.openRunner);
 
 /** The last 8 characters of the job id, or nothing. */
 export const attentionJob = (item: AttentionItem): string => (item.job ? shortJobId(item.job.id) : '');
@@ -57,7 +57,7 @@ export const attentionJob = (item: AttentionItem): string => (item.job ? shortJo
 export const attentionError = (item: AttentionItem): string => {
   if (item.job) return item.job.nodeError || item.job.error;
   if (item.fire) return item.fire.error || t(viewMessages.fireOf(item.fire.triggerName));
-  return item.agent ? t(viewMessages.agentAway) : '';
+  return item.runner ? t(viewMessages.runnerAway) : '';
 };
 
 const isFire = (item: AttentionItem) => item.kind === 'fire-failed' || item.kind === 'fire-missed';

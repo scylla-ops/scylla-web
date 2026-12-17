@@ -19,7 +19,7 @@
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
   import { jobGitMessages } from '@base/features/jobs/presentation/messages/job-git.messages.ts';
   import { refOf, shortSha } from '@base/features/jobs/presentation/presenters/job-source.presenter.ts';
-  import { createJobAgent } from './job-agent.state.svelte.ts';
+  import { createJobRunner } from './job-runner.state.svelte.ts';
 
   interface Props {
     job: JobEntity;
@@ -29,7 +29,7 @@
 
   // Ticks only while the job runs.
   const now = createNow(() => isActiveStatus(job.status));
-  const agent = createJobAgent(() => job.agentId);
+  const runner = createJobRunner(() => job.runnerId);
 
   const duration = $derived.by(() => {
     void now.value;
@@ -62,14 +62,14 @@
     )}
     <span class="font-mono">{formatDate(job.startedAt ?? job.createdAt)}</span>
   </li>
-  {#if job.agentId}
-    <li class="flex min-w-0 items-center gap-1.5" title={t(jobsMessages.agent)}>
-      <IdentityAvatar profile={agent.profile} kind="agent" size={16} />
-      <span class="sr-only">{t(jobsMessages.agent)}</span>
-      {#if agent.href}
-        <a class="truncate font-mono hover:underline" href={agent.href}>{agent.name}</a>
+  {#if job.runnerId}
+    <li class="flex min-w-0 items-center gap-1.5" title={t(jobsMessages.runner)}>
+      <IdentityAvatar profile={runner.profile} kind="runner" size={16} />
+      <span class="sr-only">{t(jobsMessages.runner)}</span>
+      {#if runner.href}
+        <a class="truncate font-mono hover:underline" href={runner.href}>{runner.name}</a>
       {:else}
-        <span class="truncate font-mono">{agent.name}</span>
+        <span class="truncate font-mono">{runner.name}</span>
       {/if}
     </li>
   {/if}

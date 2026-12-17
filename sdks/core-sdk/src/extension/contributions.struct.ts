@@ -97,7 +97,7 @@ export interface SecondSidebarSectionAction {
 
 /**
  * A small live mark of a link: the status shape of the tone, with its accessible name. `pending`:
- * a job waits, for an agent or for an approval.
+ * a job waits, for a runner or for an approval.
  */
 export interface SecondSidebarStatus {
   tone: 'running' | 'pending' | 'failed';
@@ -120,10 +120,12 @@ export interface ShellContributions {
   /** Below the sidebar links, e.g. the user menu. */
   sidebarFooter?: readonly Component[];
   /**
-   * Above the sidebars, e.g. the logo of the product. The last extension wins. `collapsed`: only the
-   * 56 px rail column is there (no second sidebar), so the brand shows its mark, not its wordmark.
+   * The first cell of the rail, e.g. the logo of the product: 56 x 68 px on the closed rail, as
+   * wide as the open rail when it opens. The last extension wins. It gets no prop. It is inside
+   * the `group` of the rail: a part that shows only on the open rail uses `SIDEBAR_FADE` or
+   * `group-data-[state=expanded]:`, as a part of `sidebarFooter` does.
    */
-  brand?: Component<{ collapsed: boolean }>;
+  brand?: Component;
   /** At the right end of the top bar, e.g. a context switcher. */
   topBarEnd?: readonly Component[];
   /** Rendered once over the shell, e.g. a dialog. */
@@ -158,6 +160,15 @@ export interface ShellContributions {
    * key is the id of the rail item: a `NavGroup`, a section or the path of a link.
    */
   secondSidebarPanels?: Readonly<Record<string, Component>>;
+  /**
+   * Reactive. The crumb of a panel of `secondSidebarPanels`, with the same key: the name of the
+   * row that the panel marks as selected, e.g. the open dashboard. On a wide screen it is the one
+   * crumb of the top bar while the panel shows: the crumbs of the route are not added to it.
+   * `undefined`: not known yet, the top bar shows no crumb. With no entry for a panel, the top
+   * bar shows the crumbs of the route after the title of the rail item. A phone has no panel and
+   * keeps the crumbs of the route.
+   */
+  secondSidebarPanelCrumbs?: Readonly<Record<string, () => string | undefined>>;
   /** Reactive. Values for the breadcrumbs, in addition to the route parameters. */
   breadcrumbParams?: () => BreadcrumbParams;
   /** Reactive. Parameters of the mount paths in sidebar links, in addition to the route's. */

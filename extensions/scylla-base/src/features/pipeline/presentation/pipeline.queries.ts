@@ -67,16 +67,16 @@ const PIPELINES_LOOKUP_PAGE: PaginationParams = { page: 1, pageSize: 100 };
 const ALL_PIPELINES: PaginationParams = { page: 1, pageSize: Number.MAX_SAFE_INTEGER };
 
 export const pipelineQueries = {
-  /** `enabled`: wait until the page size is measured, or the first page is fetched twice. */
-  byProject: (
-    projectId: string,
-    pagination: PaginationParams,
-    options: { enabled?: boolean } = {},
-  ) =>
-    queryOptions<PaginatedList<PipelineMetadata>>({
-      queryKey: PIPELINES_QUERY_KEY(projectId, pagination),
-      enabled: (options.enabled ?? true) && !!projectId,
-      queryFn: () => repository().getMetadataByProjectId(projectId, pagination),
+  /**
+   * The whole list of a project. The server has no page numbers: the list is read whole anyway,
+   * and the page cuts it, so a resize of the window changes the page without a request.
+   */
+  byProject: (projectId: string) =>
+    queryOptions<PipelineMetadata[]>({
+      queryKey: PIPELINES_QUERY_KEY(projectId),
+      enabled: !!projectId,
+      queryFn: async () =>
+        (await repository().getMetadataByProjectId(projectId, ALL_PIPELINES)).items,
       staleTime: 5_000,
     }),
 
@@ -271,23 +271,23 @@ export const pipelineMutations = {
     }),
 
   /**
-   * Saves the labels of the agents at once, apart from the nodes. The editor keeps its document:
+   * Saves the labels of the runners at once, apart from the nodes. The editor keeps its document:
    * only the labels of the read pipeline change.
    */
-  setAgentLabels: (pipelineId: string) =>
+  setRunnerLabels: (pipelineId: string) =>
     mutationOptions({
       mutationFn: (labels: readonly string[]) =>
-        repository().setAgentLabels(pipelineId, labels),
+        repository().setRunnerLabels(pipelineId, labels),
       onSuccess: pipeline => {
         getQueryClient().setQueryData<PipelineWithLayout>(
           PIPELINE_QUERY_KEY(pipelineId),
           saved =>
             saved && {
               ...saved,
-              pipeline: { ...saved.pipeline, agentLabels: pipeline.agentLabels },
+              pipeline: { ...saved.pipeline, runnerLabels: pipeline.runnerLabels },
             },
         );
-        toast.success(i18n._(pipelineMessages.agentLabelsSaved));
+        toast.success(i18n._(pipelineMessages.runnerLabelsSaved));
       },
     }),
 
@@ -359,7 +359,7 @@ export const pipelineMutations = {
       },
     }),
 
-  /** No toast here: `run-pipeline.state.svelte.ts` decides it from the agents. */
+  /** No toast here: `run-pipeline.state.svelte.ts` decides it from the runners. */
   run: () =>
     mutationOptions({
       mutationKey: RUN_PIPELINE_MUTATION_KEY,

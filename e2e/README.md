@@ -19,13 +19,13 @@ with no CORS setting.
 ## The run
 
 ```bash
-SCYLLA_AGENT_BIN=<backend>/ce/target/debug/scylla-agent pnpm e2e
+SCYLLA_RUNNER_BIN=<backend>/ce/target/debug/scylla-runner pnpm e2e
 ```
 
 | Variable             | Default                  |                                                                  |
 | -------------------- | ------------------------ | ---------------------------------------------------------------- |
 | `SCYLLA_E2E_URL`     | `http://127.0.0.1:3000`  | the CE server                                                    |
 | `SCYLLA_E2E_MAILPIT` | `http://127.0.0.1:51080` | the API of Mailpit (`docker-compose.yml` of the backend)         |
-| `SCYLLA_AGENT_BIN`   | none                     | the `scylla-agent` binary; without it, the agent spec is skipped |
+| `SCYLLA_RUNNER_BIN`   | none                     | the `scylla-runner` binary; without it, the runner spec is skipped |
 
 Each spec makes its own users, so a run needs no reset of the database.

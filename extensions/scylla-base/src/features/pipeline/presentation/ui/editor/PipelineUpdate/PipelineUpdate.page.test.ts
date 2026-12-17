@@ -36,12 +36,12 @@ const isInert = (element: Element) => {
 const renderPage = (
   getWithLayout: () => Promise<unknown>,
   edit: () => Promise<unknown> = () => new Promise(() => {}),
-  setAgentLabels: (id: string, labels: string[]) => Promise<unknown> = () => new Promise(() => {}),
+  setRunnerLabels: (id: string, labels: string[]) => Promise<unknown> = () => new Promise(() => {}),
   /** The link of the project, and more methods of the pipeline repository. */
   more: { link?: unknown; repository?: Record<string, unknown> } = {},
 ) => {
   const cache = withQueryClient();
-  const pipelineRepository = { getWithLayout, edit, setAgentLabels, ...more.repository };
+  const pipelineRepository = { getWithLayout, edit, setRunnerLabels, ...more.repository };
   teardown = [
     cache.restore,
     withRegistry({
@@ -340,16 +340,16 @@ describe('PipelineUpdatePage', () => {
     expect(await screen.findByRole('alertdialog')).toHaveTextContent('Leave without saving?');
   });
 
-  it('saves the agent labels at once, apart from the nodes', async () => {
-    const setAgentLabels = vi.fn((_id: string, labels: string[]) =>
-      Promise.resolve({ ...loaded.pipeline, agentLabels: labels }),
+  it('saves the runner labels at once, apart from the nodes', async () => {
+    const setRunnerLabels = vi.fn((_id: string, labels: string[]) =>
+      Promise.resolve({ ...loaded.pipeline, runnerLabels: labels }),
     );
-    const labelled = { ...loaded, pipeline: { ...loaded.pipeline, agentLabels: ['deploy'] } };
+    const labelled = { ...loaded, pipeline: { ...loaded.pipeline, runnerLabels: ['deploy'] } };
     const edit = vi.fn(() => new Promise(() => {}));
-    renderPage(() => Promise.resolve(labelled), edit, setAgentLabels);
+    renderPage(() => Promise.resolve(labelled), edit, setRunnerLabels);
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: /Agent labels/ }));
+    await user.click(await screen.findByRole('button', { name: /Runner labels/ }));
     // jsdom leaves the floating layer `visibility: hidden`, and a hidden field has no name.
     const field = await screen.findByPlaceholderText('deploy');
     // The caret goes to the new label, not to the remove button of the first label.
@@ -358,9 +358,9 @@ describe('PipelineUpdatePage', () => {
     await user.click(await findFloating('button', 'Save labels'));
 
     await waitFor(() =>
-      expect(setAgentLabels).toHaveBeenCalledWith('pipeline-1', ['deploy', 'linux']),
+      expect(setRunnerLabels).toHaveBeenCalledWith('pipeline-1', ['deploy', 'linux']),
     );
-    expect(await screen.findByRole('button', { name: /Agent labels 2/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Runner labels 2/ })).toBeInTheDocument();
     expect(edit).not.toHaveBeenCalled();
   });
 

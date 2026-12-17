@@ -3,12 +3,12 @@ import { formatUtcDay } from '@shared/utils/date-utils.ts';
 import {
   endedJobs,
   successRate,
-  type AgentStats,
-} from '@base/features/apps/domain/structs/agent-stats.struct.ts';
+  type RunnerStats,
+} from '@base/features/apps/domain/structs/runner-stats.struct.ts';
 import type { Day, StatsPeriod } from '@base/features/apps/domain/structs/stats-period.struct.ts';
 import type { ChartZone, JobsChart } from './jobs-chart.presenter.ts';
 import { periodRange } from './period-range.presenter.ts';
-import { agentPageMessages as messages } from '@base/features/apps/presentation/messages/agent-page.messages.ts';
+import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
 
 /** A hatched zone of the chart, with an optional pill. */
 export interface LabelledZone extends ChartZone {
@@ -16,13 +16,13 @@ export interface LabelledZone extends ChartZone {
 }
 
 export interface JobsCardInput {
-  stats: AgentStats | undefined;
+  stats: RunnerStats | undefined;
   chart: JobsChart;
   period: StatsPeriod;
   today: Day;
-  /** The day that the agent was disabled. */
+  /** The day that the runner was disabled. */
   disabled: Day | null;
-  /** The agent never connected. */
+  /** The runner never connected. */
   never: boolean;
   /** The page shows a timeline, with a window that the user can drag. */
   withTimeline: boolean;

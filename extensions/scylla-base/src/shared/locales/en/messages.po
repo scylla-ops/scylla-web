@@ -41,7 +41,7 @@ msgstr "Accept the current version of the terms of service"
 msgid "Access"
 msgstr "Access"
 
-#: extensions/scylla-base/src/shared/presentation/messages/agent-labels.messages.ts:6
+#: extensions/scylla-base/src/shared/presentation/messages/runner-labels.messages.ts:6
 msgid "Add"
 msgstr "Add"
 
@@ -56,14 +56,6 @@ msgstr "Advanced: choose the actions"
 #: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:18
 msgid "Advanced: custom actions (no preset)"
 msgstr "Advanced: custom actions (no preset)"
-
-#: extensions/scylla-base/src/shared/presentation/messages/user-identity.messages.ts:6
-msgid "Agent"
-msgstr "Agent"
-
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:33
-msgid "Agent id copied"
-msgstr "Agent id copied"
 
 #: extensions/scylla-base/src/shared/presentation/messages/token-labels.messages.ts:8
 msgid "all projects"
@@ -155,14 +147,14 @@ msgid "Custom"
 msgstr "Custom"
 
 #: extensions/scylla-base/src/shared/utils/error-reasons.ts:30
-msgid "Delete the projects and the agents of the workspace first"
-msgstr "Delete the projects and the agents of the workspace first"
+msgid "Delete the projects and the runners of the workspace first"
+msgstr "Delete the projects and the runners of the workspace first"
 
 #: extensions/scylla-base/src/shared/presentation/messages/user-identity.messages.ts:4
 msgid "Deleted user"
 msgstr "Deleted user"
 
-#: extensions/scylla-base/src/shared/presentation/messages/agent-labels.messages.ts:8
+#: extensions/scylla-base/src/shared/presentation/messages/runner-labels.messages.ts:8
 msgid "deploy"
 msgstr "deploy"
 
@@ -203,7 +195,7 @@ msgstr "Find a project"
 msgid "Finished {time}"
 msgstr "Finished {time}"
 
-#: extensions/scylla-base/src/shared/presentation/messages/agent-labels.messages.ts:4
+#: extensions/scylla-base/src/shared/presentation/messages/runner-labels.messages.ts:4
 msgid "From the machine"
 msgstr "From the machine"
 
@@ -229,12 +221,12 @@ msgid "Job {id}: {status}"
 msgstr "Job {id}: {status}"
 
 #: extensions/scylla-base/src/shared/utils/toast-messages.ts:28
-msgid "Job queued: it needs a container, and no connected agent has a container runtime"
-msgstr "Job queued: it needs a container, and no connected agent has a container runtime"
+msgid "Job queued: it needs a container, and no connected runner has a container runtime"
+msgstr "Job queued: it needs a container, and no connected runner has a container runtime"
 
 #: extensions/scylla-base/src/shared/utils/toast-messages.ts:27
-msgid "Job queued: no agent connected"
-msgstr "Job queued: no agent connected"
+msgid "Job queued: no runner connected"
+msgstr "Job queued: no runner connected"
 
 #: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:21
 msgid "Jobs"
@@ -248,7 +240,7 @@ msgstr "Limits"
 msgid "Manage"
 msgstr "Manage"
 
-#: extensions/scylla-base/src/shared/presentation/messages/agent-labels.messages.ts:7
+#: extensions/scylla-base/src/shared/presentation/messages/runner-labels.messages.ts:7
 msgid "New label"
 msgstr "New label"
 
@@ -301,8 +293,8 @@ msgid "Pipeline ran"
 msgstr "Pipeline ran"
 
 #: extensions/scylla-base/src/shared/utils/toast-messages.ts:29
-msgid "Pipeline ran: check that your agents are connected"
-msgstr "Pipeline ran: check that your agents are connected"
+msgid "Pipeline ran: check that your runners are connected"
+msgstr "Pipeline ran: check that your runners are connected"
 
 #: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:20
 msgid "Pipelines"
@@ -361,7 +353,7 @@ msgstr "Read-only"
 msgid "Reads projects, pipelines, jobs and logs."
 msgstr "Reads projects, pipelines, jobs and logs."
 
-#: extensions/scylla-base/src/shared/presentation/messages/agent-labels.messages.ts:9
+#: extensions/scylla-base/src/shared/presentation/messages/runner-labels.messages.ts:9
 msgid "Remove {label}"
 msgstr "Remove {label}"
 
@@ -376,6 +368,14 @@ msgstr "Revoked on {day}"
 #: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:28
 msgid "Run"
 msgstr "Run"
+
+#: extensions/scylla-base/src/shared/presentation/messages/user-identity.messages.ts:6
+msgid "Runner"
+msgstr "Runner"
+
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:33
+msgid "Runner id copied"
+msgstr "Runner id copied"
 
 #: extensions/scylla-base/src/shared/utils/status-config.ts:27
 msgid "Running"
@@ -461,13 +461,13 @@ msgstr "The limit is reached"
 msgid "The limit is reached ({used} of {limit})"
 msgstr "The limit is reached ({used} of {limit})"
 
-#: extensions/scylla-base/src/shared/presentation/messages/agent-labels.messages.ts:12
+#: extensions/scylla-base/src/shared/presentation/messages/runner-labels.messages.ts:12
 msgid "The list has 16 labels, the maximum."
 msgstr "The list has 16 labels, the maximum."
 
-#: extensions/scylla-base/src/shared/presentation/messages/agent-labels.messages.ts:5
-msgid "The machine of the agent gives this label at each connection."
-msgstr "The machine of the agent gives this label at each connection."
+#: extensions/scylla-base/src/shared/presentation/messages/runner-labels.messages.ts:5
+msgid "The machine of the runner gives this label at each connection."
+msgstr "The machine of the runner gives this label at each connection."
 
 #: extensions/scylla-base/src/shared/utils/account-validation.messages.ts:6
 msgid "The password cannot be only spaces."
@@ -517,7 +517,7 @@ msgstr "This identity is already linked to another account"
 msgid "This invitation is for another email address"
 msgstr "This invitation is for another email address"
 
-#: extensions/scylla-base/src/shared/presentation/messages/agent-labels.messages.ts:11
+#: extensions/scylla-base/src/shared/presentation/messages/runner-labels.messages.ts:11
 msgid "This label is already in the list."
 msgstr "This label is already in the list."
 
@@ -565,7 +565,7 @@ msgstr "Unknown"
 msgid "Unknown user"
 msgstr "Unknown user"
 
-#: extensions/scylla-base/src/shared/presentation/messages/agent-labels.messages.ts:10
+#: extensions/scylla-base/src/shared/presentation/messages/runner-labels.messages.ts:10
 msgid "Use 1 to 32 lower case letters, digits, dots, dashes or underscores. Start with a letter or a digit."
 msgstr "Use 1 to 32 lower case letters, digits, dots, dashes or underscores. Start with a letter or a digit."
 

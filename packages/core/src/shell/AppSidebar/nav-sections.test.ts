@@ -116,7 +116,7 @@ describe('navSectionsFor', () => {
     const group = { id: 'machines', title: msg`Machines` };
     const entries = [
       entry({ permission: undefined, title: msg`Dashboard`, url: 'dashboard' }),
-      entry({ permission: undefined, title: msg`Agents`, url: 'agents', group }),
+      entry({ permission: undefined, title: msg`Runners`, url: 'runners', group }),
       entry({ permission: undefined, title: msg`Secrets`, url: 'secrets' }),
       entry({ permission: undefined, title: msg`Apps`, url: 'apps', group }),
     ];
@@ -126,7 +126,7 @@ describe('navSectionsFor', () => {
     expect(section?.items.map(node => node.title)).toEqual(['Dashboard', 'Machines', 'Secrets']);
     const machines = section?.items[1];
     expect(machines && 'items' in machines ? machines.items.map(item => item.title) : []).toEqual([
-      'Agents',
+      'Runners',
       'Apps',
     ]);
   });

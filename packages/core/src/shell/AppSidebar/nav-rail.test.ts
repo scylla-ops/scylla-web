@@ -5,10 +5,12 @@ import {
   pageRuns,
   railFor,
   secondSidebarFor,
+  sectionFadeKey,
   sectionMarks,
   selectedRailItem,
   sheetHolderOf,
   sheetSections,
+  sidebarRootOf,
 } from './nav-rail.ts';
 
 const page = (url: string, href = `/acme/${url}`): NavItem => ({ title: url, href, url });
@@ -19,7 +21,7 @@ const sections: NavSection[] = [
     title: 'Main',
     items: [
       page('dashboard'),
-      { id: 'machines', title: 'Machines', items: [page('agents'), page('apps')] },
+      { id: 'machines', title: 'Machines', items: [page('runners'), page('apps')] },
     ],
   },
   {
@@ -50,7 +52,7 @@ describe('railFor', () => {
   it('keeps the pages of a group on its item, and names the group', () => {
     const machines = railFor(sections).main[1];
 
-    expect(machines?.pages.map(item => item.url)).toEqual(['agents', 'apps']);
+    expect(machines?.pages.map(item => item.url)).toEqual(['runners', 'apps']);
     expect(machines?.group).toBe('machines');
   });
 
@@ -103,7 +105,7 @@ describe('activePageOf', () => {
   });
 
   it('finds nothing for a URL of another section', () => {
-    expect(activePageOf([page('agents')], '/acme/apps')).toBeUndefined();
+    expect(activePageOf([page('runners')], '/acme/apps')).toBeUndefined();
   });
 });
 
@@ -199,5 +201,78 @@ describe('sheetHolderOf', () => {
     expect(sheetHolderOf(sections, 'dashboard')).toBe('main');
     expect(sheetHolderOf(sections, 'inner')).toBe('inner');
     expect(sheetHolderOf(sections, 'nothing')).toBeUndefined();
+  });
+});
+
+describe('sidebarRootOf', () => {
+  const content = {
+    id: 'machines',
+    title: 'Machines',
+    pages: [
+      page('runners'),
+      page('runners/a1'),
+      { ...page('runners/new'), placeholder: true },
+    ],
+  };
+
+  it('gives nothing with no second sidebar', () => {
+    expect(sidebarRootOf(undefined, '/acme/runners')).toBeUndefined();
+  });
+
+  it('gives the title and the longest matching row, also a link of a module', () => {
+    expect(sidebarRootOf(content, '/acme/runners')).toEqual({
+      title: 'Machines',
+      row: { title: 'runners', href: '/acme/runners' },
+    });
+    expect(sidebarRootOf(content, '/acme/runners/a1/logs')).toEqual({
+      title: 'Machines',
+      row: { title: 'runners/a1', href: '/acme/runners/a1' },
+    });
+  });
+
+  it('never selects a placeholder row', () => {
+    expect(sidebarRootOf(content, '/acme/runners/new')?.row).toEqual({
+      title: 'runners',
+      href: '/acme/runners',
+    });
+  });
+
+  it('gives the name of a panel with a source, and no row', () => {
+    expect(sidebarRootOf(content, '/acme/runners', { crumb: () => 'Ops overview' })).toEqual({
+      title: 'Machines',
+      panel: { name: 'Ops overview' },
+    });
+    expect(sidebarRootOf(content, '/acme/runners', { crumb: () => undefined })).toEqual({
+      title: 'Machines',
+      panel: { name: undefined },
+    });
+  });
+
+  it('gives the title only for a panel with no source', () => {
+    expect(sidebarRootOf(content, '/acme/runners', {})).toEqual({ title: 'Machines' });
+  });
+});
+
+describe('sectionFadeKey', () => {
+  const machines = { id: 'machines', title: 'Machines', pages: [] };
+  const access = { id: 'access', title: 'Access', pages: [] };
+
+  it('gives the loading state of a wide screen one key, which is not the key of a section', () => {
+    const loading = sectionFadeKey(machines, false, false);
+
+    expect(sectionFadeKey(access, false, false)).toBe(loading);
+    expect(sectionFadeKey(undefined, false, false)).toBe(loading);
+    expect(loading).not.toBe('machines');
+    expect(typeof loading).toBe('symbol');
+  });
+
+  it('gives a ready section its id, so two sections have two keys', () => {
+    expect(sectionFadeKey(machines, true, false)).toBe('machines');
+    expect(sectionFadeKey(access, true, false)).toBe('access');
+  });
+
+  it('gives an untitled column the id of its section, which does not change when the access is ready', () => {
+    expect(sectionFadeKey(machines, false, true)).toBe('machines');
+    expect(sectionFadeKey(machines, true, true)).toBe('machines');
   });
 });

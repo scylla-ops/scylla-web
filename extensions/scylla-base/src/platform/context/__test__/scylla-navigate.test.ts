@@ -71,8 +71,8 @@ describe('scyllaHref', () => {
     );
   });
 
-  it('gives the agents of the workspace', () => {
-    expect(scyllaHref.agents()).toBe('/acme/agents');
-    expect(scyllaHref.agent('agent-1')).toBe('/acme/agents/agent-1');
+  it('gives the runners of the workspace', () => {
+    expect(scyllaHref.runners()).toBe('/acme/runners');
+    expect(scyllaHref.runner('runner-1')).toBe('/acme/runners/runner-1');
   });
 });

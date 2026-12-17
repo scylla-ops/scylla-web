@@ -71,4 +71,4 @@ src/<group>/<Component>.stories.svelte
 - **`Identity` and `IdentityAvatar`** (scylla-base, `shared/presentation/ui/data-display/`). No
   entry point exports them: `@scylla/base-sdk` exports the platform and the features of
   scylla-base, not `shared/`. A story needs a deep import, which `sdk-is-the-door` forbids. They
-  have a business meaning (a person, an agent, an app), thus they do not go to `@scylla/ui`.
+  have a business meaning (a person, a runner, an app), thus they do not go to `@scylla/ui`.

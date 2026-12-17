@@ -25,7 +25,7 @@ export interface RoleHolderEntry {
   actorKind: string;
   displayName: string;
   handle: string;
-  /** An app that runs jobs: an agent. */
+  /** An app that runs jobs: a runner. */
   runner: boolean;
   /** The URL of the photo of a person, or of the image of the icon of an app. */
   avatarUrl?: string;

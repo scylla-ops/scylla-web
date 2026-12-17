@@ -42,8 +42,8 @@ export const holderCount = (count: number) =>
 export const peopleCount = (count: number) =>
   msg`${plural(count, { one: '# person', other: '# people' })}`;
 
-export const agentsCount = (count: number) =>
-  msg`${plural(count, { one: '# agent', other: '# agents' })}`;
+export const runnersCount = (count: number) =>
+  msg`${plural(count, { one: '# runner', other: '# runners' })}`;
 
 export const appsCount = (count: number) =>
   msg`${plural(count, { one: '# app', other: '# apps' })}`;
@@ -206,7 +206,7 @@ export const holderLabels: Record<RoleHolder, MessageDescriptor> = {
 
 export const holderHints: Record<RoleHolder, MessageDescriptor> = {
   people: msg`Members of the workspace.`,
-  apps: msg`Machine identities only, for example an agent or a CI.`,
+  apps: msg`Machine identities only, for example a runner or a CI.`,
 };
 
 export const filterLabels: Record<RoleFilter, MessageDescriptor> = {
@@ -228,7 +228,7 @@ export const groupHints: Record<RoleGroupId, MessageDescriptor> = {
   platform: msg`Granted on the whole server`,
   workspace: msg`Offered in every workspace. A grant covers the projects of the workspace`,
   project: msg`Offered in every project`,
-  machines: msg`Only for apps. An agent needs one to take jobs`,
+  machines: msg`Only for apps. A runner needs one to take jobs`,
 };
 
 export const actionLabels: Record<string, MessageDescriptor> = {
@@ -252,7 +252,7 @@ export const areaLabels: Record<string, { title: MessageDescriptor; hint: Messag
   members: { title: msg`Members`, hint: msg`People and apps of the workspace` },
   workspace_roles: { title: msg`Workspace roles`, hint: msg`Roles that the workspace owns` },
   apps: { title: msg`Apps`, hint: msg`Machine identities and their credentials` },
-  agents: { title: msg`Agents`, hint: msg`Agents that run the jobs` },
+  agents: { title: msg`Runners`, hint: msg`Runners that run the jobs` },
   projects: { title: msg`Projects`, hint: msg`New projects in the workspace` },
   dashboards: { title: msg`Dashboards`, hint: msg`Saved layouts of widgets, and the team default` },
   library: { title: msg`Library`, hint: msg`Reusable pipeline fragments of the workspace` },
@@ -315,7 +315,7 @@ export const builtinRoleLabels: Record<
   },
   'app-creator': {
     name: msg`App creator`,
-    hint: msg`Creates apps and agents. Give it with another role.`,
+    hint: msg`Creates apps and runners. Give it with another role.`,
   },
   'project-admin': { name: msg`Project admin`, hint: msg`Full control of one project.` },
   'project-editor': {
@@ -323,8 +323,8 @@ export const builtinRoleLabels: Record<
     hint: msg`Edits and runs pipelines of one project. Cannot manage its secrets.`,
   },
   'project-viewer': { name: msg`Project viewer`, hint: msg`Sees one project, its runs and logs.` },
-  agent: { name: msg`Agent`, hint: msg`Takes the jobs of every project of the workspace.` },
-  'project-agent': { name: msg`Project agent`, hint: msg`Takes the jobs of one project.` },
+  agent: { name: msg`Runner`, hint: msg`Takes the jobs of every project of the workspace.` },
+  'project-agent': { name: msg`Project runner`, hint: msg`Takes the jobs of one project.` },
 };
 
 /** "Delete secrets": the action and the area of a permission of the catalog. */

@@ -6,7 +6,7 @@ export const PIPELINE_STARTER_IDS = ['tests', 'docker-image', 'deploy'] as const
 export type PipelineStarterId = (typeof PIPELINE_STARTER_IDS)[number];
 
 /**
- * A pipeline that works on a Linux agent once the user fills its values. The code comes from the
+ * A pipeline that works on a Linux runner once the user fills its values. The code comes from the
  * checkout of the linked repository. A secret is named but not created: the user adds it to the
  * secrets of the project.
  */
