@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { msg } from '@lingui/core/macro';
 import {
   currentPathname,
+  currentSearch,
   navigateTo,
   routePathname,
   routeTrail,
@@ -72,6 +73,11 @@ const config: AppRouterConfig = {
               },
               { path: ':secretId', page },
             ],
+          },
+          {
+            path: 'vaults',
+            redirect: '/:slug/secrets',
+            children: [{ path: ':secretId', redirect: '/:slug/secrets/:secretId' }],
           },
           { path: 'open', breadcrumb: () => ({ label: msg`Open` }), page: otherPage },
           { path: 'tabs/:tab', inPageParams: ['tab'], page },
@@ -162,6 +168,19 @@ describe('the app router', () => {
 
     expect(await screen.findByTestId('page')).toHaveTextContent('slug=acme');
     expect(currentPathname()).toBe('/acme/secrets');
+  });
+
+  it('sends an old URL to its new URL, with the same id and query', async () => {
+    grantOnly(LIST_SECRETS);
+    const navigator = createAppRouter(config);
+    setAppNavigator(navigator);
+    navigator.navigate('/acme/vaults/secret-1?tab=keys', { replace: true });
+    await expect.poll(() => routePathname()).toBe('/acme/vaults/secret-1');
+    render(RouterView);
+
+    expect(await screen.findByTestId('page')).toHaveTextContent('slug=acme secretId=secret-1');
+    expect(currentPathname()).toBe('/acme/secrets/secret-1');
+    expect(currentSearch()).toBe('?tab=keys');
   });
 
   it('keeps the page mounted when only a param of `inPageParams` changes', async () => {

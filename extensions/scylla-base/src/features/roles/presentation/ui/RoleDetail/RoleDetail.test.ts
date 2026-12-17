@@ -76,7 +76,7 @@ describe('RoleDetail', () => {
     expect(screen.getByDisplayValue('Unsaved draft')).toBeInTheDocument();
   });
 
-  it('tells if each holder of a built-in role is a person, an agent or another app', async () => {
+  it('tells if each holder of a built-in role is a person, a runner or another app', async () => {
     get.mockResolvedValue({ ...role, name: 'Runner pool', builtin: true, holder: 'apps' });
     const holder = (actorId: string, displayName: string, actorKind: string, runner: boolean) => ({
       actorId,
@@ -90,7 +90,7 @@ describe('RoleDetail', () => {
     });
     holders.mockResolvedValue({
       holders: [
-        holder('a-1', 'build-agent-01', 'app', true),
+        holder('a-1', 'build-runner-01', 'app', true),
         holder('a-2', 'github-ci', 'app', false),
         holder('u-1', 'Ada Lovelace', 'user', false),
       ],
@@ -99,10 +99,10 @@ describe('RoleDetail', () => {
     render(RoleDetail, {});
 
     const row = async (name: string) => (await screen.findByText(name)).closest('li') as HTMLElement;
-    expect(within(await row('build-agent-01')).getByText('Agent')).toBeInTheDocument();
+    expect(within(await row('build-runner-01')).getByText('Runner')).toBeInTheDocument();
     expect(within(await row('github-ci')).getByText('App')).toBeInTheDocument();
     const person = await row('Ada Lovelace');
-    expect(within(person).queryByText('Agent')).not.toBeInTheDocument();
+    expect(within(person).queryByText('Runner')).not.toBeInTheDocument();
     expect(within(person).getByText('AL')).toBeInTheDocument();
   });
 });

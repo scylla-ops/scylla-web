@@ -110,10 +110,6 @@
     'flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-sm transition-colors outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring';
 </script>
 
-<div class="flex h-12 shrink-0 items-center px-4">
-  <h2 class="truncate text-base">{t(messages.dashboard)}</h2>
-</div>
-
 <div
   class="relative flex min-h-0 flex-1 flex-col overflow-y-auto"
   {@attach overscrollGlow({ edges: 'bottom', size: 'sidebar' })}

@@ -98,7 +98,7 @@ the same in words: the ports that a switch chose, "Not taken" for a node that th
 reach, and the nodes of the error branch of a failure.
 
 The server keeps one status for a node that did not run (`SKIPPED`), whatever the reason, so the
-page finds the reason itself (`job-path.presenter.ts`), with the run rule of the agent. A node is
+page finds the reason itself (`job-path.presenter.ts`), with the run rule of the runner. A node is
 skipped because a node failed, or because its path was closed; only the second is "not taken".
 
 The graph has its own types, mapping and layout, apart from the editor in `pipeline`:
@@ -116,7 +116,7 @@ breaks it.
 ## Related modules
 
 - [pipeline](../pipeline/README.md) — owns the route, the Run action, and what a job executes.
-- [agents](../agents/README.md) — the machines that pick jobs up.
+- [runners](../runners/README.md) — the machines that pick jobs up.
 - [dashboard](../dashboard/README.md) — reads `jobsQueries.byWorkspace` for the overview.
 
 ## Related shared pieces

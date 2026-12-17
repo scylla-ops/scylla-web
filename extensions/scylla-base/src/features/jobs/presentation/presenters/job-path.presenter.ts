@@ -31,7 +31,7 @@ export const needKey = (target: string, { node, port }: JobNeed) =>
 const ENDED = new Set(['completed', 'failed', 'skipped', 'cancelled']);
 
 /**
- * The path that the job took, with the run rule of the agent: a need with no port opens when its
+ * The path that the job took, with the run rule of the runner: a need with no port opens when its
  * node completed, a port of a switch when the switch chose it, `error` when the node failed after
  * its last attempt. A cancelled node opens nothing.
  */

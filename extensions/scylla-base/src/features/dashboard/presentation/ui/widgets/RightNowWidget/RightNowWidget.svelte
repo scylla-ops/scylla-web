@@ -30,7 +30,7 @@
 
   const ROWS: Readonly<Record<WidgetSize, number>> = { xs: 0, s: 4, m: 3, l: 3 };
 
-  const agentNames = $derived(new Map((widgets.agents.data ?? []).map(agent => [agent.id, agent.name])));
+  const runnerNames = $derived(new Map((widgets.runners.data ?? []).map(runner => [runner.id, runner.name])));
   const live = $derived(liveJobs(widgets.liveJobs, widgets.pipelines, now()));
   const running = $derived(live.running.slice(0, ROWS[size]));
   const waiting = $derived(live.waiting.slice(0, ROWS[size]));
@@ -41,7 +41,7 @@
 
   const detail = (row: RunningRow) =>
     [
-      row.agentId ? agentNames.get(row.agentId) : undefined,
+      row.runnerId ? runnerNames.get(row.runnerId) : undefined,
       row.step,
       row.attempt
         ? row.maxAttempts && row.maxAttempts > 1
@@ -156,7 +156,7 @@
                 <ChartDot tone="queued" />
                 <WidgetLink link={jobLink(row)} title={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
                 <span class="shrink-0 text-xs text-muted-foreground">
-                  {t(row.reason === 'approval' ? messages.reasonApproval : messages.reasonAgent)}
+                  {t(row.reason === 'approval' ? messages.reasonApproval : messages.reasonRunner)}
                 </span>
                 <span class="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums">{row.waited}</span>
               </li>
@@ -199,7 +199,7 @@
                 <WidgetLink link={jobLink(row)} title={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
                 <span class="shrink-0 text-xs text-muted-foreground">{row.projectName}</span>
                 <span class="truncate text-xs text-muted-foreground">
-                  {t(row.reason === 'approval' ? messages.waitsForApproval : messages.waitsForAgent)}
+                  {t(row.reason === 'approval' ? messages.waitsForApproval : messages.waitsForRunner)}
                 </span>
                 <span class="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums">{row.waited}</span>
                 <LiveWaitingActions {row} />

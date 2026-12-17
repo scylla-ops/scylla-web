@@ -62,24 +62,24 @@ A module declares a page one time. The router, the sidebar link, the breadcrumbs
 permission check all come from this declaration:
 
 ```typescript
-export const AgentsModule = {
-  id: 'agents',
-  domain: { agentsRepository },
+export const RunnersModule = {
+  id: 'runners',
+  domain: { runnersRepository },
   routes: {
     workspace: [
       {
-        path: 'agents',
-        permission: Permission.LIST_AGENTS,
-        breadcrumb: () => ({ label: msg`Agents` }),
-        page: () => import('./presentation/ui/Agents/Agents.page.svelte'),
-        nav: { section: 'workspace', title: msg`Agents`, icon: HardDriveIcon, order: 40 },
+        path: 'runners',
+        permission: Permission.LIST_RUNNERS,
+        breadcrumb: () => ({ label: msg`Runners` }),
+        page: () => import('./presentation/ui/Runners/Runners.page.svelte'),
+        nav: { section: 'workspace', title: msg`Runners`, icon: HardDriveIcon, order: 40 },
       },
     ],
   },
 } satisfies ScyllaModule;
 ```
 
-When the URL matches `/:workspaceSlug/agents`, the core renders these layers, from the
+When the URL matches `/:workspaceSlug/runners`, the core renders these layers, from the
 outside to the inside:
 
 ```
@@ -109,7 +109,8 @@ of another extension.
 **A tree to write, a flat table to match.** Modules write route trees, with `children`.
 `compileRoutes` changes all the trees into one table of full paths. Two modules can then
 contribute to the same path without an import between them. The breadcrumbs of a page are the
-breadcrumbs of each path that its path starts with.
+breadcrumbs of each path that its path starts with. On a wide screen, the top bar shows the part
+of this trail that is below the second sidebar.
 
 **A small router in the project, not a library.** The frame needs three things that a
 general-purpose router does not supply together: route parameters for the wrappers, the

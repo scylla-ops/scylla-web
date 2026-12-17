@@ -175,8 +175,8 @@ holding it that they are not split.
   right column, above Inputs. A field shows its error once it loses the focus, and Save stays off
   while a condition is not valid. A delivery that does not match makes no run: the server records
   it as `skipped` with the reason, and the status cell shows "Skipped" with the reason in a
-  tooltip. It is not a failure. A cron time also skips while a job of the trigger waits for an
-  agent: the server makes no new job. `skipReasonText` (exported) gives that reason in the
+  tooltip. It is not a failure. A cron time also skips while a job of the trigger waits for a
+  runner: the server makes no new job. `skipReasonText` (exported) gives that reason in the
   language of the reader, and any other reason as the server wrote it. `FireTriggerNow` does not read the conditions. A condition with a
   source or an operator newer than this build makes the webhook an `'unknown'` source, so the
   form never sends back a list it could not show.

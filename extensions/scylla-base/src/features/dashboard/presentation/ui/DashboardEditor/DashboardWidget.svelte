@@ -4,8 +4,8 @@
   import type { DashboardWidgets } from '@base/features/dashboard/presentation/ui/widgets/dashboard-widgets.state.svelte.ts';
   import { shownSize } from '@base/features/dashboard/presentation/presenters/widget-catalog.presenter.ts';
   import ActivityWidget from '../widgets/ActivityWidget/ActivityWidget.svelte';
-  import AgentWidget from '../widgets/AgentWidget/AgentWidget.svelte';
-  import AgentsWidget from '../widgets/AgentsWidget/AgentsWidget.svelte';
+  import RunnerWidget from '../widgets/RunnerWidget/RunnerWidget.svelte';
+  import RunnersWidget from '../widgets/RunnersWidget/RunnersWidget.svelte';
   import HeatmapWidget from '../widgets/HeatmapWidget/HeatmapWidget.svelte';
   import NeedsYouWidget from '../widgets/NeedsYouWidget/NeedsYouWidget.svelte';
   import PipelineWidget from '../widgets/PipelineWidget/PipelineWidget.svelte';
@@ -44,7 +44,7 @@
 {:else if item.data === 'success-rate'}
   <SuccessRateWidget {widgets} {period} {size} />
 {:else if item.data === 'agents'}
-  <AgentsWidget {widgets} {size} timeZone={period.timeZone ?? 'UTC'} />
+  <RunnersWidget {widgets} {size} timeZone={period.timeZone ?? 'UTC'} />
 {:else if item.data === 'pipelines'}
   <PipelinesWidget {widgets} timeZone={period.timeZone ?? 'UTC'} {size} />
 {:else if item.data === 'runs'}
@@ -68,7 +68,7 @@
 {:else if item.data === 'runs-by-hour'}
   <HeatmapWidget {widgets} {period} {size} />
 {:else if item.data === 'agent'}
-  <AgentWidget {widgets} {period} {size} target={item.target} />
+  <RunnerWidget {widgets} {period} {size} target={item.target} />
 {:else if item.data === 'pipeline'}
   <PipelineWidget {widgets} {period} {size} target={item.target} />
 {/if}

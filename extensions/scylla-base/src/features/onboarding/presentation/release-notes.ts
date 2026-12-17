@@ -95,7 +95,7 @@ export interface ReleaseNote {
 const area = {
   pipelines: msg({ context: 'release-notes', message: 'Pipelines' }),
   administration: msg({ context: 'release-notes', message: 'Administration' }),
-  agents: msg({ context: 'release-notes', message: 'Agents' }),
+  runners: msg({ context: 'release-notes', message: 'Runners' }),
   libraryAndMembers: msg({ context: 'release-notes', message: 'Library and members' }),
   projects: msg({ context: 'release-notes', message: 'Projects' }),
   iconsAndAvatars: msg({ context: 'release-notes', message: 'Icons and avatars' }),
@@ -114,14 +114,14 @@ const minorFixes = msg`Minor fixes and improvements`;
 const cta = {
   inbox: msg`Open the inbox`,
   projects: msg`Open the projects`,
-  agents: msg`Open the agents`,
+  runners: msg`Open the runners`,
   commandBar: msg`Open the command bar`,
 };
 
 const target = {
   inbox: { kind: 'page', url: 'notifications' },
   projects: { kind: 'page', url: 'projects', permission: Permission.READ_WORKSPACE },
-  agents: { kind: 'page', url: 'agents', permission: Permission.LIST_APPS_BY_WORKSPACE },
+  runners: { kind: 'page', url: 'runners', permission: Permission.LIST_APPS_BY_WORKSPACE },
   profile: { kind: 'page', url: 'account/profile' },
   commandBar: { kind: 'action', id: 'open-command-bar' },
 } satisfies Record<string, HighlightTarget>;
@@ -223,11 +223,11 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
         ],
       },
       {
-        area: area.agents,
+        area: area.runners,
         changes: [
           {
             kind: 'fixed',
-            text: msg`An agent behind a proxy no longer drops its connection every 30 minutes.`,
+            text: msg`A runner behind a proxy no longer drops its connection every 30 minutes.`,
           },
         ],
       },
@@ -357,11 +357,11 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
         ],
       },
       {
-        area: area.agents,
+        area: area.runners,
         changes: [
           {
             kind: 'added',
-            text: msg`Deleting an agent shows the command that removes it from its machine, to copy in one click.`,
+            text: msg`Deleting a runner shows the command that removes it from its machine, to copy in one click.`,
           },
           {
             kind: 'changed',
@@ -408,7 +408,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
         since: '0.7.3',
         icon: Sparkles,
         title: msg`Make Scylla yours`,
-        description: msg`A colored glyph or your own image for your projects, workspaces, agents and apps, and a photo or an avatar for you.`,
+        description: msg`A colored glyph or your own image for your projects, workspaces, runners and apps, and a photo or an avatar for you.`,
         cta: { label: msg`Edit my profile`, target: target.profile },
       },
       {
@@ -450,7 +450,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
         changes: [
           {
             kind: 'added',
-            text: msg`An icon for each project, workspace, agent and app: a glyph or an image.`,
+            text: msg`An icon for each project, workspace, runner and app: a glyph or an image.`,
           },
           {
             kind: 'added',
@@ -480,12 +480,12 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
           },
           {
             kind: 'changed',
-            text: msg`The page of an agent has five tabs: Overview, Jobs, Activity, Settings and Machine.`,
+            text: msg`The page of a runner has five tabs: Overview, Jobs, Activity, Settings and Machine.`,
           },
           { kind: 'added', text: msg`A button shows or hides the password that you type.` },
           {
             kind: 'fixed',
-            text: msg`A job that waits for an agent shows as “pending”, no longer as “running”.`,
+            text: msg`A job that waits for a runner shows as “pending”, no longer as “running”.`,
           },
           { kind: 'fixed', text: msg`The title line of a job wraps on a small screen.` },
         ],
@@ -533,7 +533,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
         since: '0.7.2',
         icon: LayoutDashboard,
         title: msg`Dashboards you can click`,
-        description: msg`Click a pipeline, a run or an agent in a widget to open its page.`,
+        description: msg`Click a pipeline, a run or a runner in a widget to open its page.`,
         cta: {
           label: msg`Open the dashboard`,
           target: { kind: 'page', url: 'dashboard', permission: Permission.READ_WORKSPACE },
@@ -590,22 +590,22 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
     version: '0.7.1',
     date: '2026-11-24',
-    // Plural in French ("d'agents"), unlike the button of the editor: its own context.
-    title: msg({ context: 'release-title', message: 'Agent labels' }),
+    // Plural in French ("de runners"), unlike the button of the editor: its own context.
+    title: msg({ context: 'release-title', message: 'Runner labels' }),
     summary: msg`Choose where each pipeline runs, and know why a job waits.`,
     highlights: [
       {
         id: 'agent-labels',
         since: '0.7.2',
         icon: Tags,
-        title: msg`Labels for your agents`,
-        description: msg`Label your agents and choose where each pipeline runs. A waiting job now tells you why.`,
-        cta: { label: cta.agents, target: target.agents },
+        title: msg`Labels for your runners`,
+        description: msg`Label your runners and choose where each pipeline runs. A waiting job now tells you why.`,
+        cta: { label: cta.runners, target: target.runners },
       },
     ],
     groups: [
       {
-        area: area.agents,
+        area: area.runners,
         changes: [
           {
             kind: 'added',
@@ -613,7 +613,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
           },
           {
             kind: 'added',
-            text: msg`The Agent labels button of the editor chooses the agents of a pipeline.`,
+            text: msg`The Runner labels button of the editor chooses the runners of a pipeline.`,
           },
         ],
       },
@@ -637,7 +637,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
     version: '0.7.0',
     date: '2026-11-24',
     title: msg`The new Scylla`,
-    summary: msg`A new server, a new API, a new agent and a new web app. Here is what changes for you.`,
+    summary: msg`A new server, a new API, a new runner and a new web app. Here is what changes for you.`,
     major: true,
     highlights: [
       {
@@ -700,9 +700,9 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
         id: 'machines',
         since: '0.7.0',
         icon: Server,
-        title: msg`Apps and agents`,
-        description: msg`Connect an agent in three steps, and give your apps a token, a CI identity or a key pair.`,
-        cta: { label: cta.agents, target: target.agents },
+        title: msg`Apps and runners`,
+        description: msg`Connect a runner in three steps, and give your apps a token, a CI identity or a key pair.`,
+        cta: { label: cta.runners, target: target.runners },
       },
       {
         id: 'git-integrations',

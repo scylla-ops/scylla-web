@@ -12,7 +12,7 @@ describe('resolveTarget', () => {
   });
 
   it('goes to the parent page for ..', () => {
-    expect(resolveTarget('..', '/acme/agents/agent-1').pathname).toBe('/acme/agents');
+    expect(resolveTarget('..', '/acme/runners/runner-1').pathname).toBe('/acme/runners');
   });
 
   it('goes to a child page for a relative segment', () => {
@@ -22,7 +22,7 @@ describe('resolveTarget', () => {
   });
 
   it('ignores a trailing slash on the current pathname', () => {
-    expect(resolveTarget('..', '/acme/agents/agent-1/').pathname).toBe('/acme/agents');
+    expect(resolveTarget('..', '/acme/runners/runner-1/').pathname).toBe('/acme/runners');
   });
 
   it('splits the query string and the hash from the pathname', () => {

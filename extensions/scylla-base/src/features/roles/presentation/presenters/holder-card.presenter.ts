@@ -12,7 +12,7 @@ import {
 } from '@shared/presentation/presenters/user-identity.presenter.ts';
 import type { RoleHolderEntry, RoleHolders, RoleLevel } from '../../domain/entities/role.entity.ts';
 import {
-  agentsCount,
+  runnersCount,
   appsCount,
   levelLabels,
   peopleCount,
@@ -35,7 +35,7 @@ export interface HolderCardRow {
 }
 
 export interface HolderCard {
-  /** "4 people · 2 agents · 1 app". */
+  /** "4 people · 2 runners · 1 app". */
   heading: string;
   rows: HolderCardRow[];
   /** The holders that have no row. */
@@ -71,7 +71,7 @@ const SCOPE_ICONS: Record<RoleLevel, LucideIcon> = {
 
 const KIND_COUNTS: [IdentityKind, (count: number) => MessageDescriptor][] = [
   ['person', peopleCount],
-  ['agent', agentsCount],
+  ['runner', runnersCount],
   ['app', appsCount],
 ];
 

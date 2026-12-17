@@ -123,10 +123,10 @@
         {@render row(GitBranchIcon, checkout.title, checkout.detail)}
       </ul>
     {/if}
-    {#if view.file.agentLabels?.length}
-      {@render group(t(fileMessages.agent))}
+    {#if view.file.runnerLabels?.length}
+      {@render group(t(fileMessages.runner))}
       <ul>
-        {@render row(TagsIcon, t(fileMessages.agentLabelsTitle), view.file.agentLabels.join(', '))}
+        {@render row(TagsIcon, t(fileMessages.runnerLabelsTitle), view.file.runnerLabels.join(', '))}
       </ul>
     {/if}
   {/if}

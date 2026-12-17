@@ -2,7 +2,7 @@ import type { JobStatus } from '@shared/domain/structs/job-status.struct.ts';
 
 /**
  * `error`: the fire ran and made no job ("fire failed"). `missed`: the server was down ("time
- * missed"). `skipped`: a job of the trigger still waited for an agent, and the fire made no job.
+ * missed"). `skipped`: a job of the trigger still waited for a runner, and the fire made no job.
  */
 export type FireState = 'ok' | 'error' | 'missed' | 'skipped' | 'none';
 

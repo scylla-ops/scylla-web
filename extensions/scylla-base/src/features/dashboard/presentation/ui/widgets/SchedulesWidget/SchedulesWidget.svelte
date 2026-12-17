@@ -36,7 +36,7 @@
   const DAY_MS = 24 * 60 * 60 * 1000;
   const ROWS = 4;
   const FIRE_ROWS = 5;
-  // A skipped fire is not a problem: a run of the trigger still waited for an agent.
+  // A skipped fire is not a problem: a run of the trigger still waited for a runner.
   const TONES: Readonly<Record<FireState, ChartTone>> = { ok: 'passed', error: 'warning', missed: 'skipped', skipped: 'muted', none: 'muted' };
   const VERBS = { ok: messages.fired, error: messages.fireFailed, missed: messages.timeMissed, skipped: messages.fireSkipped, none: messages.fired } as const;
 

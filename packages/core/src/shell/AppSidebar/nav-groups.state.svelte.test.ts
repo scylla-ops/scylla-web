@@ -22,7 +22,11 @@ import ShellFrame from '../ShellFrame/ShellFrame.svelte';
 import { setShellConfig } from '../shell-config.ts';
 import { resetNavGroups } from './nav-groups.state.svelte.ts';
 
-vi.mock('svelte/transition', () => ({ slide: () => ({ duration: 0 }) }));
+// The top bar of the frame fades its crumbs in: no motion in these tests.
+vi.mock('svelte/transition', () => ({
+  slide: () => ({ duration: 0 }),
+  fade: () => ({ duration: 0 }),
+}));
 
 vi.mock('./AppSidebar.svelte', async () => ({
   default: (await import('./NavGroups.fixture.svelte')).default,
@@ -45,9 +49,9 @@ const modules: readonly RouteSource[] = [
       workspace: [
         { path: 'dashboard', page, nav: nav({ title: msg`Dashboard`, order: 1 }) },
         {
-          path: 'agents',
+          path: 'runners',
           page,
-          nav: nav({ title: msg`Agents`, order: 2, group: MACHINES }),
+          nav: nav({ title: msg`Runners`, order: 2, group: MACHINES }),
           children: [{ path: ':appId', page }],
         },
         { path: 'apps', page, nav: nav({ title: msg`Apps`, order: 3, group: MACHINES }) },
@@ -89,12 +93,12 @@ const toggle = () => userEvent.click(machines());
 
 const expectOpen = () => {
   expect(machines()).toHaveAttribute('aria-expanded', 'true');
-  expect(screen.getByRole('button', { name: /Agents/ })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Runners/ })).toBeInTheDocument();
 };
 
 const expectClosed = () => {
   expect(machines()).toHaveAttribute('aria-expanded', 'false');
-  expect(screen.queryByRole('button', { name: /Agents/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Runners/ })).not.toBeInTheDocument();
 };
 
 beforeEach(() => {
@@ -127,7 +131,7 @@ describe('a folding group of the sidebar, when no user action changed it', () =>
   });
 
   it('is open on a page in the group', () => {
-    renderAt('/acme/agents');
+    renderAt('/acme/runners');
 
     expectOpen();
   });
@@ -135,15 +139,15 @@ describe('a folding group of the sidebar, when no user action changed it', () =>
   it('opens when the user goes to a page in the group', () => {
     renderAt('/acme/dashboard');
 
-    go('/acme/agents');
+    go('/acme/runners');
 
     expectOpen();
   });
 
   it('stays open between the pages in the group', () => {
-    renderAt('/acme/agents');
+    renderAt('/acme/runners');
 
-    go('/acme/agents/agent-1');
+    go('/acme/runners/runner-1');
     expectOpen();
 
     go('/acme/apps');
@@ -151,7 +155,7 @@ describe('a folding group of the sidebar, when no user action changed it', () =>
   });
 
   it('stays open when the user leaves the pages of the group', () => {
-    renderAt('/acme/agents');
+    renderAt('/acme/runners');
 
     go('/acme/dashboard');
     expectOpen();
@@ -162,7 +166,7 @@ describe('a folding group of the sidebar, when no user action changed it', () =>
 
   it('opens when the links arrive after the page', () => {
     access.held = false;
-    renderAt('/acme/agents');
+    renderAt('/acme/runners');
     expect(screen.queryByRole('button', { name: /Machines/ })).not.toBeInTheDocument();
 
     access.held = true;
@@ -184,7 +188,7 @@ describe('a folding group of the sidebar, after a user action', () => {
   });
 
   it('stays closed on the pages out of the group after the user closed it', async () => {
-    renderAt('/acme/agents');
+    renderAt('/acme/runners');
 
     await toggle();
     expectClosed();
@@ -202,31 +206,31 @@ describe('a folding group of the sidebar, after a user action', () => {
     await toggle();
     expectClosed();
 
-    go('/acme/agents');
+    go('/acme/runners');
 
     expectOpen();
   });
 
   it('opens on the next page in the group after the user closed it on a page in the group', async () => {
-    renderAt('/acme/agents');
+    renderAt('/acme/runners');
     await toggle();
 
-    go('/acme/agents/agent-1');
+    go('/acme/runners/runner-1');
 
     expectOpen();
   });
 
   it('stays closed on a page in the group when only the query string changes', async () => {
-    renderAt('/acme/agents');
+    renderAt('/acme/runners');
     await toggle();
 
-    go('/acme/agents?status=online');
+    go('/acme/runners?status=online');
 
     expectClosed();
   });
 
   it('stays closed on a page in the group when the links change and come back', async () => {
-    renderAt('/acme/agents');
+    renderAt('/acme/runners');
     await toggle();
 
     access.held = false;
@@ -251,7 +255,7 @@ describe('a folding group of the sidebar, when the sidebar mounts again', () => 
   });
 
   it('stays closed after a page with no sidebar, when the user closed it', async () => {
-    renderAt('/acme/agents');
+    renderAt('/acme/runners');
     await toggle();
 
     go('/no-sidebar');
@@ -261,11 +265,11 @@ describe('a folding group of the sidebar, when the sidebar mounts again', () => 
   });
 
   it('opens when the user comes back to a page in the group where the user closed it', async () => {
-    renderAt('/acme/agents');
+    renderAt('/acme/runners');
     await toggle();
 
     go('/no-sidebar');
-    go('/acme/agents');
+    go('/acme/runners');
 
     expectOpen();
   });
@@ -284,7 +288,7 @@ describe('a folding group of the sidebar, when the sidebar mounts again', () => 
   });
 
   it('stays closed on a page in the group while the permissions are not ready', async () => {
-    renderAt('/acme/agents');
+    renderAt('/acme/runners');
     await toggle();
 
     access.ready = false;

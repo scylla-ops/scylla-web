@@ -26,7 +26,7 @@ loginQueries.terms()                 // the terms of the user of the session (Ge
 TERMS_STATUS_QUERY_KEY               // ['me', 'terms']
 loadTermsStep                        // loader of the full-page terms step (props `status`, `onDecline`); the auth guard shows it
 type TermsStatus, TermsAcceptance
-arrival                              // the motion after a sign-in: ShellBrand hides its logo with it and gives it the target
+arrival                              // the motion after a sign-in: ShellBrand hides its logo with it and gives it the target (its lockup images)
 ```
 
 Never add: `login.module.ts`, a page. A state calls `getModuleDomain('login')` directly.
@@ -186,9 +186,10 @@ form, and after a sign-in with a provider (see below). A reload opens the app wi
    moves right (`leaving` of `AuthLayout`).
 4. At 1000 ms the page calls `go`: the router opens the app under the overlay (`stage`). The stage
    holds until the router shows a `main` and no query runs for 100 ms: 150 ms at least, 3 s at most.
-5. `landing` (600 ms): the mark flies onto the mark of the logo of the shell, the panel fades out,
-   the page settles from a scale of 1.03, and the widgets come up row by row.
-6. `arrived` (300 ms): the logo of the shell shows again, then the overlay goes.
+5. `landing` (600 ms): the mark flies onto the 18 px mark at the top of the rail, the panel fades
+   out, the page settles from a scale of 1.03, and the widgets come up row by row.
+6. `arrived` (300 ms): the logo of the shell shows again, then the overlay goes. With the rail
+   closed (the normal case), only the mark shows: no wordmark appears.
 
 - **Below `lg`, or with reduced motion, there is no curtain** (`mode` `fade`): a veil fades in for
   200 ms, the app opens under it, and the veil fades out for 200 ms.
@@ -196,8 +197,11 @@ form, and after a sign-in with a provider (see below). A reload opens the app wi
   the router, so it stays on the screen when the route changes, and the page is before it in the
   DOM.
 - **The mark lands on the `logo_lockup.svg` images of `ShellBrand`**: they register with
-  `arrival.target`. `LOCKUP` in `arrival.attachments.svelte.ts` holds the place of the mark in this
-  image. Change it when the image changes.
+  `arrival.target`. They are the images of the wordmark layer, which stays in the DOM with the
+  rail closed (opacity 0), and its mark is on the 18 px mark of the rail. `lockupMark` finds the
+  mark in them: `LOCKUP` in `arrival.attachments.svelte.ts` holds the place of the mark in this
+  image. Change it when the image changes. Do not register the mark image too: `targetBox` takes
+  the first element with a box and reads it as a lockup.
 - **The flight reads the box of the mark and the box of the logo before any motion starts, and the
   view hides its scrollbars while the page settles.** At a scale of 1.03 the page is larger than
   the view. A scrollbar makes the overlay smaller and moves its center: the mark then lands off the

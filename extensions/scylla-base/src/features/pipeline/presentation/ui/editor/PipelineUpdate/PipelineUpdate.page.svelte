@@ -56,7 +56,7 @@
       ? t(exportMessages.conditionalNodes)
       : undefined}
     {initialScript}
-    agentLabels={pipeline ? (pipeline.agentLabels ?? []) : undefined}
+    runnerLabels={pipeline ? (pipeline.runnerLabels ?? []) : undefined}
     initialLinks={linksQuery.data}
     {missing}
     onRetry={() => void pipelineQuery.refetch()}

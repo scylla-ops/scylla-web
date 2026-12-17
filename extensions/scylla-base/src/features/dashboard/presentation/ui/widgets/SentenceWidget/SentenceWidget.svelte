@@ -14,7 +14,7 @@
   import type { DashboardWidgets } from '../dashboard-widgets.state.svelte.ts';
   import { viewPermissionName } from '@base/features/dashboard/presentation/presenters/permission-name.presenter.ts';
   import { linkMessages } from '@base/features/dashboard/presentation/messages/links.messages.ts';
-  import { agentsLink, jobLink } from '../widget-navigation.ts';
+  import { runnersLink, jobLink } from '../widget-navigation.ts';
   import WidgetBody from '../parts/WidgetBody.svelte';
   import WidgetLink from '../parts/WidgetLink.svelte';
 
@@ -31,11 +31,11 @@
 
 
   const live = $derived(liveJobs(widgets.liveJobs, widgets.pipelines, now()));
-  const capacity = $derived(capacityOf(widgets.agents.data ?? []));
+  const capacity = $derived(capacityOf(widgets.runners.data ?? []));
   const green = $derived(widgets.pipelineItems.filter(item => item.health === 'green').length);
   const total = $derived(widgets.pipelineItems.length);
   const count = $derived(widgets.attention.data?.openCount ?? 0);
-  const waitingForAgent = $derived(live.waiting.filter(row => row.reason === 'agent'));
+  const waitingForRunner = $derived(live.waiting.filter(row => row.reason === 'runner'));
   const large = $derived(size === 'l');
   /** The first running job of each pipeline: its name opens it. */
   const firstOfEach = $derived(
@@ -77,7 +77,7 @@
         {t(
           (count > 0 ? messages.restIsFine : messages.allIsFine)(
             live.running.length,
-            waitingForAgent.length,
+            waitingForRunner.length,
             green,
             total,
           ),
@@ -104,8 +104,8 @@
           {#if capacity.total > 0}
             <li class="flex min-w-0 items-center gap-3">
               <ChartDot tone={capacity.online === capacity.total ? 'passed' : 'warning'} />
-              <WidgetLink link={agentsLink()} title={t(linkMessages.openAgents)} class="shrink-0 font-medium">
-                {t(messages.agentsOnline(capacity.online, capacity.total))}
+              <WidgetLink link={runnersLink()} title={t(linkMessages.openRunners)} class="shrink-0 font-medium">
+                {t(messages.runnersOnline(capacity.online, capacity.total))}
               </WidgetLink>
               <span class="truncate text-xs text-muted-foreground">
                 {capacity.offline ? t(messages.offline(capacity.offline)) : t(messages.allOnline)}

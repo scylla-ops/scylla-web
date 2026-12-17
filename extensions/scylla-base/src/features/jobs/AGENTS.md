@@ -7,7 +7,7 @@ Pipeline runs: their status, their logs, and the live tail of both.
 ## Import rules
 
 - May import: `@platform/*` barrels, `@shared/*`, other features' `index.ts` (`apps` for the
-  agent of a job and its icon, `integrations` for the reports of a job and the Integrations URL, `user` for
+  runner of a job and its icon, `integrations` for the reports of a job and the Integrations URL, `user` for
   the name of the person who approved a job).
 - Must never import: `shell/`, `@scylla/core`, another feature's internals.
 - Outside code reaches this module **only** through `index.ts`.
@@ -106,11 +106,11 @@ presentation/
     JobDetailsPanel.svelte                 Details: one row for each group (Run, Source, Report)
     JobDetailsGroup.svelte                 a group of Details: its title, then its items on one line
     JobDetailsFact.svelte                  a fact of a group: its label and its value on one line
-    JobRunFacts.svelte                     the group Run: status, duration, times, agent, labels
-    JobAlerts.svelte                       the approval, the unfit agents, the invalid file, the
+    JobRunFacts.svelte                     the group Run: status, duration, times, runner, labels
+    JobAlerts.svelte                       the approval, the unfit runners, the invalid file, the
                                            neutral note of a job that a full queue dropped, or
                                            the error
-    job-agent.state.svelte.ts              the name, the icon and the link of the agent of a job
+    job-runner.state.svelte.ts              the name, the icon and the link of the runner of a job
     job-log-place.state.svelte.ts          the node of the log and the full screen, in the URL
     JobLogWorkspace/                       the split view: the list of the nodes (or its select under
                                            768 px), the handle, the viewer; the full screen
@@ -120,7 +120,7 @@ presentation/
     JobReportsBand.svelte                  the group Report: a chip for each report, its state, its retry
     JobApprovalBlock.svelte                Approve and run / Reject of a job from a fork
     InvalidFileAlert.svelte                the errors of an invalid pipeline file
-    UnfitAgentsAlert.svelte                the online agents that cannot get the code of a waiting job
+    UnfitRunnersAlert.svelte                the online runners that cannot get the code of a waiting job
     JobGraph/                              the read-only xyflow graph, its node view, its context
   ui/jobs-table/JobSource/           the Source cell, two lines: author and title, then SHA with
                                      the report icon, ref, PRs
@@ -133,13 +133,14 @@ presentation/
                                          the creation
   presenters/job-status.presenter.ts     the label and the hint of a status (invalid file,
                                          waiting reason, approval, cancel reason)
-  presenters/job-steps.presenter.ts      the steps of the page: the checkout, then the nodes
+  presenters/job-steps.presenter.ts      the steps of the page: the checkout, the runner lines,
+                                         then the nodes
   presenters/job-file.presenter.ts       `path:line:column` of a file error
   presenters/jobs-summary.presenter.ts   JobsSummary, summarizeJobs
   presenters/job-timeline.presenter.ts   segment geometry, pure and tested in node
   presenters/node-attempt.presenter.ts   attemptOf: the `Attempt N/M` of a node
   presenters/job-path.presenter.ts       jobPath: the state of each need, why a node was skipped,
-                                         the error branches (the run rule of the agent)
+                                         the error branches (the run rule of the runner)
   presenters/job-graph.presenter.ts      jobGraph: the nodes and edges of the graph, in the
                                          column layout of the editor
   presenters/ansi.presenter.ts           parseAnsiLine: the clean text and the styles of a line
@@ -180,8 +181,8 @@ paths.
 
 ## Rules that bite here
 
-- **The reason of a failure has two places.** The page shows `job.error` in a box. The agent writes
-  each failed attempt in the logs of its node (`scylla-agent: attempt <n> failed: <reason>`), so
+- **The reason of a failure has two places.** The page shows `job.error` in a box. The runner writes
+  each failed attempt in the logs of its node (`scylla-runner: attempt <n> failed: <reason>`), so
   `run.error` is not mapped. A skipped node has no log: the viewer says why in place of the log.
 - **Query keys come from `jobs.query-keys.ts`.** Four exist; three (`JOBS_QUERY_KEY`,
   `WORKSPACE_JOBS_QUERY_KEY`, `JOBS_QUERY_ROOT`) are exported publicly so other modules
@@ -190,7 +191,7 @@ paths.
 - `JOBS_QUERY_ROOT` is the prefix for "invalidate everything jobs-related" after a run;
   `JOBS_QUERY_KEY(pipelineId)` is exact. Pick deliberately.
 - **`JobStatus`, `isActiveStatus` and `isFinishedStatus` are rules of the domain**, shared with
-  `agents`: they are in `@shared/domain/structs/job-status.struct.ts`, and this barrel
+  `runners`: they are in `@shared/domain/structs/job-status.struct.ts`, and this barrel
   re-exports them. `JobEntity.status` is a `JobStatus`: the mapper gives `unknown` for an arm
   newer than this build. `summarizeJobs` is a presenter. Status logic goes there, not into a component.
 - **Log tailing is a subscription to something outside the framework**, so it is a Svelte
@@ -214,11 +215,11 @@ paths.
 - **The page fills the viewport, and only the log scrolls.** The viewer takes the height of its
   pane (`h-full`, the editor `absolute inset-0`). Do not give the editor a fixed height.
 - Lists go through `DataTable` + pagination. Row keys are job ids, never indices.
-- **`jobQueries.byPipeline` keeps the rows while another page of the same pipeline loads**
-  (`placeholderData`; not across a change of `filter`). The page size comes from the height of the table area, and
-  `NoAgentsBanner`, above that area, reads the rows. Without the rows, the banner goes, the area
-  gets taller, and the page size changes again: the page sends more calls, and the browser
-  reports "ResizeObserver loop completed with undelivered notifications".
+- **`jobQueries.byPipeline` reads all the jobs of the pipeline, and the page cuts them**
+  (`pageOf`). The server has no page numbers, so the repository reads the whole list anyway. The
+  page size is not in the key: the height of the table area (and `NoRunnersBanner` above it)
+  changes the page with no call. `page` decides only the poll: the first page polls always,
+  another page only while a job of that page runs.
 - **Re-run is on an ended job only** (`isFinishedStatus`), in the jobs table and in the job
   details header, and only with `CREATE_JOB` (`rerun_job` on the server, not `run_pipeline`).
   The new job runs the nodes and the inputs of the old job, not the pipeline as it is now. `jobMutations.rerun` refreshes the list and opens the
@@ -242,8 +243,8 @@ paths.
   and its value on one line; a long value is cut, with the whole value in its `title`. A fact with
   no value is not shown. Under 640 px, each fact is on its own line. A new fact goes in a
   `JobDetailsFact` of its group.
-- **The agent of a job shows with its icon**, in the facts and in the group Run of Details:
-  `IdentityAvatar` at 16 px with `agentProfile` of `apps` (the icon of an admin, else `bot` on
+- **The runner of a job shows with its icon**, in the facts and in the group Run of Details:
+  `IdentityAvatar` at 16 px with `runnerProfile` of `apps` (the icon of an admin, else `bot` on
   `info`), never a generic server icon. The icon needs `READ_APP`, as the name: without it, the
   default icon.
 - **One node at a time.** The list (or the graph, as the display settings say) selects one node,
@@ -272,7 +273,7 @@ paths.
   a switch), its own proto mapping (`grpc-job.mapper.ts`) and its own column layout
   (`job-graph.presenter.ts`), with the rule of the editor: one column per stage, the targets of a
   switch in the order of its ports.
-- **The path of a job follows the run rule of the agent** (`jobPath`). A need with no port opens
+- **The path of a job follows the run rule of the runner** (`jobPath`). A need with no port opens
   when its node completed, a port of a switch when the switch chose it (`ports` of the run), `error`
   when a node that runs a step failed after its last attempt; a cancelled node opens nothing, and a
   node that has not ended leaves its needs `waiting`. A skipped node is `not-taken` when a closed
@@ -311,17 +312,20 @@ paths.
 - **The checkout is a step, not a node.** `stepsOf` puts it first in the timeline and the log
   list, with "built in". Its log lines have the node id `.checkout`, so `?node=.checkout` opens
   it. `job.nodeExecutions` stays the nodes of the pipeline: the lists and the dashboard read it.
+- **The runner lines are a step too.** The hooks and the session of an SDK runner write on the node
+  id `.runner`. The step "runner" comes after the checkout, with "built in", only when the log has
+  a line on `.runner`. It has the span and the status of the job. `?node=.runner` always opens it.
 - **`awaiting_approval` is a status of `@shared`**: neither active nor finished. "Approve and
   run" and "Reject" need `APPROVE_JOB`; a reader sees who can decide. The answer of the server
   replaces the job in the cache.
 - **A failed job with `fileErrors` is an invalid pipeline file**: its own status label, and the
   errors with their place replace the reason of the failure.
-- **A job keeps the labels of its pipeline** (`agentLabels`, from the server at its creation).
-  The group Run of Details shows them (`AgentLabels` of `@shared/presentation/ui`). A
-  pending job with `NO_AGENT_WITH_LABELS` names them in its status hint: no online agent has
+- **A job keeps the labels of its pipeline** (`runnerLabels`, from the server at its creation).
+  The group Run of Details shows them (`RunnerLabels` of `@shared/presentation/ui`). A
+  pending job with `NO_AGENT_WITH_LABELS` names them in its status hint: no online runner has
   each of them.
 - **A full queue drops the oldest waiting job** (`cancelReason` `QUEUE_FULL`): when more jobs of
-  a pipeline wait for an agent than the limit of the instance, the server cancels the oldest one
+  a pipeline wait for a runner than the limit of the instance, the server cancels the oldest one
   and deletes it 24 hours after its end. It is not a failure: its status hint gives the reason,
   and the job page shows a neutral note (`role="status"`) in place of "The job failed" and of
   the error of the server.

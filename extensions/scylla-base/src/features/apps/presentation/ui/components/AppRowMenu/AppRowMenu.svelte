@@ -18,13 +18,13 @@
   import { t } from '@scylla/ui/i18n';
   import { cn, copyToClipboard } from '@scylla/ui/utils';
   import { appStateOf, type AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
-  import { agentsListMessages as messages } from '@base/features/apps/presentation/messages/agents-list.messages.ts';
+  import { runnersListMessages as messages } from '@base/features/apps/presentation/messages/runners-list.messages.ts';
 
   interface Props {
     app: AppEntity;
     openLabel: string;
     onOpen: () => void;
-    /** A new join code on the page of a new agent. Absent: the user may not make one. */
+    /** A new join code on the page of a new runner. Absent: the user may not make one. */
     onConnect?: () => void;
     /** Absent: the user may not disable, enable or delete the app. */
     onDisable?: () => void;

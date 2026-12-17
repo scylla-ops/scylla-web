@@ -23,10 +23,10 @@ import type {
   CiIdentityEntity,
   CreateCiIdentityInput,
 } from '@base/features/apps/domain/entities/ci-identity.entity.ts';
-import type { ServerInfo } from '@base/features/apps/domain/structs/agent-install.struct.ts';
-import type { AgentStats } from '@base/features/apps/domain/structs/agent-stats.struct.ts';
+import type { ServerInfo } from '@base/features/apps/domain/structs/runner-install.struct.ts';
+import type { RunnerStats } from '@base/features/apps/domain/structs/runner-stats.struct.ts';
 import type { StatsPeriod } from '@base/features/apps/domain/structs/stats-period.struct.ts';
-import type { RunnerChange } from '@base/features/apps/domain/structs/agent-access.struct.ts';
+import type { RunnerChange } from '@base/features/apps/domain/structs/runner-access.struct.ts';
 import type { RoleGrant } from '@base/features/apps/domain/structs/app-grants.struct.ts';
 import type {
   ApiToken,
@@ -58,7 +58,7 @@ export class DefaultAppsRepository implements AppsRepository {
     private readonly client: IAppServiceClient,
     private readonly jobs: IJobServiceClient,
     private readonly access: IAccessServiceClient,
-    private readonly agents: IAgentServiceClient,
+    private readonly runners: IAgentServiceClient,
     private readonly capabilities: ICapabilityServiceClient,
   ) {}
 
@@ -68,24 +68,24 @@ export class DefaultAppsRepository implements AppsRepository {
     return {
       edition,
       version,
-      agentImage,
-      agentProtocol: agentProtocol ? { min: agentProtocol.min, current: agentProtocol.current } : null,
+      runnerImage: agentImage,
+      runnerProtocol: agentProtocol ? { min: agentProtocol.min, current: agentProtocol.current } : null,
     };
   }
 
-  public async getAgentStats(appId: string, period?: StatsPeriod): Promise<AgentStats> {
+  public async getRunnerStats(appId: string, period?: StatsPeriod): Promise<RunnerStats> {
     const request = {
       agentId: wrapId(appId),
       from: period && grpcApp.dayToProto(period.from),
       to: period && grpcApp.dayToProto(period.to),
     };
-    const response = await this.agents.getAgentStats(request).response;
+    const response = await this.runners.getAgentStats(request).response;
     return grpcApp.statsToDomain(required(response.stats, 'stats'));
   }
 
-  public async listAgentStats(workspaceId: string): Promise<AgentStats[]> {
+  public async listRunnerStats(workspaceId: string): Promise<RunnerStats[]> {
     const request = { workspaceId: wrapId(workspaceId) };
-    const response = await this.agents.listAgentStats(request).response;
+    const response = await this.runners.listAgentStats(request).response;
     return response.stats.map(grpcApp.statsToDomain);
   }
 

@@ -15,7 +15,7 @@ const KINDS: Readonly<Partial<Record<GrpcKind, AttentionKind>>> = {
   [GrpcKind.JOB_ORPHANED]: 'job-orphaned',
   [GrpcKind.FIRE_FAILED]: 'fire-failed',
   [GrpcKind.FIRE_MISSED]: 'fire-missed',
-  [GrpcKind.AGENT_OFFLINE]: 'agent-offline',
+  [GrpcKind.AGENT_OFFLINE]: 'runner-offline',
   [GrpcKind.APPROVAL_WAITING]: 'approval-waiting',
 };
 
@@ -38,7 +38,7 @@ export const toItem = (item: GrpcItem): AttentionItem | null => {
         id: idValue(subject.job.id),
         error: subject.job.error,
         branch: subject.job.branch,
-        agentName: subject.job.agentName,
+        runnerName: subject.job.agentName,
         nodeId: subject.job.node?.nodeId ?? '',
         nodeError: subject.job.node?.error ?? '',
       },
@@ -53,7 +53,7 @@ export const toItem = (item: GrpcItem): AttentionItem | null => {
       },
     }),
     ...(subject.oneofKind === 'agent' && {
-      agent: {
+      runner: {
         id: idValue(subject.agent.id),
         name: subject.agent.name,
         lastSeenAt: timestampToIso(subject.agent.lastSeenAt),

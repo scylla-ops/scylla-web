@@ -2,7 +2,7 @@
   import { ScyllaDialog } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
-  import { agentPageMessages as messages } from '@base/features/apps/presentation/messages/agent-page.messages.ts';
+  import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
   import { appPageMessages } from '@base/features/apps/presentation/messages/app-page.messages.ts';
   import AppIconForm from './AppIconForm.svelte';
 

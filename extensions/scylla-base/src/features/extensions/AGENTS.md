@@ -72,7 +72,7 @@ a user without `MANAGE_ROLES` does not see it.
   the list. The repository receives the function, not its result.
 - **`MANAGE_ROLES` is a temporary permission.** No extension permission exists yet. Replace it
   with the permission the backend enforces when installing or disabling an extension arrives.
-- `Active` has the `feminine` context: "une extension active", not "Actif" as for the agents.
+- `Active` has the `feminine` context: "une extension active", not "Actif" as for the runners.
 
 ## Before done
 

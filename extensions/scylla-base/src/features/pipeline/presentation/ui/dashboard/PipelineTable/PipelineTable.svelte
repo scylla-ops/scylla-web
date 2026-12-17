@@ -21,7 +21,7 @@
     isJobsLoading?: boolean;
     isJobsError?: boolean;
     canListJobs?: boolean;
-    /** Shared with the header: one agent subscription, one set of running ids. */
+    /** Shared with the header: one runner subscription, one set of running ids. */
     runPipeline: RunPipeline;
     /** Asks for a commit first when the project has a linked repository. */
     runRequest: RunRequest;
@@ -43,6 +43,10 @@
   const capacity = createBarCapacity();
 
   const jobsOf = (pipelineId: string) => historyByPipelineId.get(pipelineId)?.jobs ?? [];
+
+  // Per row: a row that comes in (a new page, a taller window) loads alone, the others keep their bars.
+  const isHistoryLoading = (pipelineId: string) =>
+    isJobsLoading && !historyByPipelineId.has(pipelineId);
 
   // A project of files also has editor pipelines: each row names its source.
   const mixed = $derived(runRequest.link?.pipelineSource === 'file');
@@ -75,7 +79,7 @@
       jobs={jobsOf(pipeline.id)}
       count={capacity.count}
       measure={capacity.measure}
-      isLoading={isJobsLoading}
+      isLoading={isHistoryLoading(pipeline.id)}
       isError={isJobsError}
       isForbidden={canListJobs === false}
       onSelectJob={jobId =>

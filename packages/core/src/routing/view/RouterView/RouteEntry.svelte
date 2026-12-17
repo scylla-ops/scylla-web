@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack, type Component } from 'svelte';
-  import { Redirect, type RouteParams } from '@scylla/core-sdk';
+  import { Redirect, currentSearch, type RouteParams } from '@scylla/core-sdk';
   import { ErrorState } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
@@ -43,7 +43,7 @@
 
 {#snippet content()}
   {#if route?.redirect !== undefined}
-    <Redirect to={fillTarget(route.redirect, params)} />
+    <Redirect to={fillTarget(route.redirect, params) + currentSearch()} />
   {:else if loading}
     {#await loading then module}
       {@const Page = module.default as Component<RouteParams>}

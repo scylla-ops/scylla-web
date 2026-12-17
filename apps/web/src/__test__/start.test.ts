@@ -47,7 +47,7 @@ describe('startCore with the extensions of this build', () => {
   it('sends a signed-out user from a page of the shell to /login', async () => {
     vi.stubGlobal('fetch', serverWithNoSession());
     localStorage.removeItem('token');
-    history.replaceState(null, '', '/acme/agents');
+    history.replaceState(null, '', '/acme/runners');
     const target = document.createElement('div');
     document.body.append(target);
 
@@ -62,14 +62,14 @@ describe('startCore with the extensions of this build', () => {
       'fetch',
       vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))),
     );
-    history.replaceState(null, '', '/acme/agents');
+    history.replaceState(null, '', '/acme/runners');
     const target = document.createElement('div');
     document.body.append(target);
 
     await startCore({ extensions, target });
 
     expect(await screen.findByText('The server does not answer')).toBeInTheDocument();
-    expect(window.location.pathname).toBe('/acme/agents');
+    expect(window.location.pathname).toBe('/acme/runners');
   });
 
   it('opens the public password reset pages without a session', async () => {

@@ -20,7 +20,7 @@ const event = (overrides: Partial<ActivityEvent> = {}): ActivityEvent => ({
 });
 
 const ACTORS: ActivityActors = {
-  agents: [
+  runners: [
     { id: 'a1', name: 'prod-runner', icon: { kind: 'glyph', name: 'cpu', color: '#3366cc' } },
   ],
   members: [
@@ -79,7 +79,7 @@ describe('activityLook', () => {
     });
   });
 
-  it('shows the icon of the agent of a connection', () => {
+  it('shows the icon of the runner of a connection', () => {
     expect(
       lookOf({
         kind: 'agent.connected',
@@ -90,7 +90,7 @@ describe('activityLook', () => {
         params: { name: 'prod-runner' },
       }),
     ).toEqual({
-      kind: 'agent',
+      kind: 'runner',
       profile: {
         username: '',
         displayName: 'prod-runner',
@@ -103,7 +103,7 @@ describe('activityLook', () => {
 
   it('keeps the initial for an actor that the dashboard does not know', () => {
     expect(lookOf({ actorId: 'u9' })).toBeUndefined();
-    expect(lookOf({}, { agents: [], members: [] })).toBeUndefined();
+    expect(lookOf({}, { runners: [], members: [] })).toBeUndefined();
   });
 
   it('shows the Scylla head for a change with no actor: Scylla made it', () => {

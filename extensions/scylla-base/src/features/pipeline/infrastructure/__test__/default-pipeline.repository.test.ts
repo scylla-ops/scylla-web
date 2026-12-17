@@ -64,7 +64,7 @@ describe('DefaultPipelineRepository', () => {
     expect(updatePipeline.mock.calls[1][0]).not.toHaveProperty('name');
   });
 
-  it('saves the agent labels with the version that it read and no nodes, and keeps the new one', async () => {
+  it('saves the runner labels with the version that it read and no nodes, and keeps the new one', async () => {
     const updatePipeline = vi.fn((input: { version: bigint; agent?: { labels: string[] } }) =>
       unaryCall({
         pipeline: { ...pipeline('p', input.version + 1n), agent: input.agent ?? { labels: [] } },
@@ -76,7 +76,7 @@ describe('DefaultPipelineRepository', () => {
     } as unknown as IPipelineServiceClient;
     const repository = new DefaultPipelineRepository(client);
 
-    const saved = await repository.setAgentLabels('p', ['deploy']);
+    const saved = await repository.setRunnerLabels('p', ['deploy']);
     await repository.edit('p', []);
 
     expect(updatePipeline).toHaveBeenNthCalledWith(1, {
@@ -84,7 +84,7 @@ describe('DefaultPipelineRepository', () => {
       version: 4n,
       agent: { labels: ['deploy'] },
     });
-    expect(saved.agentLabels).toEqual(['deploy']);
+    expect(saved.runnerLabels).toEqual(['deploy']);
     expect(updatePipeline.mock.calls[1][0]).toMatchObject({ version: 5n });
   });
 
@@ -162,7 +162,7 @@ describe('DefaultPipelineRepository', () => {
     );
   });
 
-  it('sends the agent labels with the create, and no agent settings with no label', async () => {
+  it('sends the runner labels with the create, and no runner settings with no label', async () => {
     const client = {
       createPipeline: vi.fn(() => unaryCall({ pipeline: pipeline('p', 1n) })),
     } as unknown as IPipelineServiceClient;
@@ -172,9 +172,9 @@ describe('DefaultPipelineRepository', () => {
       projectId: 'project-1',
       name: 'p',
       nodes: [],
-      agentLabels: ['deploy', 'linux'],
+      runnerLabels: ['deploy', 'linux'],
     });
-    await repository.create({ projectId: 'project-1', name: 'p', nodes: [], agentLabels: [] });
+    await repository.create({ projectId: 'project-1', name: 'p', nodes: [], runnerLabels: [] });
 
     const [labelled, plain] = vi.mocked(client.createPipeline).mock.calls.map(call => call[0]);
     expect(labelled).toEqual(expect.objectContaining({ agent: { labels: ['deploy', 'linux'] } }));

@@ -25,7 +25,7 @@ export { default as ApiAccessCard } from './forms/ApiAccessCard/ApiAccessCard.sv
 export { default as TokenForm } from './forms/TokenForm/TokenForm.svelte';
 export { default as FragmentIcon } from './data-display/FragmentIcon.svelte';
 export { default as VersionBadge } from './data-display/VersionBadge.svelte';
-export { default as AgentLabels } from './data-display/AgentLabels/AgentLabels.svelte';
-export { default as AgentLabelsField } from './forms/AgentLabelsField/AgentLabelsField.svelte';
+export { default as RunnerLabels } from './data-display/RunnerLabels/RunnerLabels.svelte';
+export { default as RunnerLabelsField } from './forms/RunnerLabelsField/RunnerLabelsField.svelte';
 export { default as HighlightCard } from './data-display/HighlightCard/HighlightCard.svelte';
 export { default as MarkedText } from './data-display/MarkedText.svelte';

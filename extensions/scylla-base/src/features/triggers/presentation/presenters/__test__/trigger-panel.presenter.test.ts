@@ -78,11 +78,11 @@ describe('the rows of the triggers panel', () => {
     const failed = lastRun(
       trigger({
         lastFiredAt: '2026-11-25T10:00:00Z',
-        lastResult: { kind: 'failed', error: 'no agent' },
+        lastResult: { kind: 'failed', error: 'no runner' },
       }),
     );
     expect(failed).toMatchObject({ state: 'failed', result: 'Error', text: 'Last run 2 hr. ago' });
-    expect(failed?.title).toContain('no agent');
+    expect(failed?.title).toContain('no runner');
     expect(
       lastRun(trigger({ lastFiredAt: '2026-11-25T11:00:00Z', lastResult: { kind: 'succeeded' } })),
     ).toMatchObject({ state: 'success', result: 'OK' });
@@ -93,7 +93,7 @@ describe('the rows of the triggers panel', () => {
       }),
     );
     expect(skipped).toMatchObject({ state: 'skipped', result: 'Skipped' });
-    expect(skipped?.title).toContain('A run of this trigger still waits for an agent');
+    expect(skipped?.title).toContain('A run of this trigger still waits for a runner');
     // An outcome newer than this build does not claim a success.
     expect(
       lastRun(trigger({ lastFiredAt: '2026-11-25T11:00:00Z', lastResult: { kind: 'unknown' } })),

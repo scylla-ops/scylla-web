@@ -2,7 +2,7 @@ import { getModuleDomain, getQueryClient, mutationOptions, queryOptions } from '
 import { i18n } from '@lingui/core';
 import { Permission, authorizationReady, can } from '@platform/authz';
 import { copyToClipboard, toast } from '@scylla/ui/utils';
-import { uninstallCommands } from './agent-uninstall.ts';
+import { uninstallCommands } from './runner-uninstall.ts';
 import type { CustomIconChange } from '@shared/domain/structs/custom-icon.struct.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { AppsModule } from '../apps.module.ts';
@@ -14,15 +14,15 @@ import type {
 } from '../domain/entities/app.entity.ts';
 import { appsMessages } from './messages/apps.messages.ts';
 import { appRolesOf } from '@base/features/apps/domain/structs/app-list.struct.ts';
-import { agentAccessOf, type RunnerChange } from '../domain/structs/agent-access.struct.ts';
-import type { AgentStats } from '../domain/structs/agent-stats.struct.ts';
+import { runnerAccessOf, type RunnerChange } from '../domain/structs/runner-access.struct.ts';
+import type { RunnerStats } from '../domain/structs/runner-stats.struct.ts';
 import type { StatsPeriod } from '../domain/structs/stats-period.struct.ts';
 import { accessQueries, projectRef, workspaceRef, type ObjectRef } from '@base/features/access';
 import { keepRecentColor, projectQueries } from '@base/features/project';
 
 const repository = () => getModuleDomain<typeof AppsModule.domain>('apps').appsRepository;
 
-/** A new app. An agent of some projects gets `runner` on each of them only. */
+/** A new app. A runner of some projects gets `runner` on each of them only. */
 export interface NewApp {
   name: string;
   runner: boolean;
@@ -46,47 +46,47 @@ export const withIcon = async (
     return { ...created, app };
   } catch (error) {
     const reason = ScyllaError.from(error).userMessage();
-    const message = created.app.runner ? appsMessages.agentIconNotSaved : appsMessages.iconNotSaved;
+    const message = created.app.runner ? appsMessages.runnerIconNotSaved : appsMessages.iconNotSaved;
     toast.error(i18n._(message(reason)));
     return created;
   }
 };
 
 /** Which apps a list shows. */
-export type AppFilter = 'all' | 'agents' | 'others';
+export type AppFilter = 'all' | 'runners' | 'others';
 
 const runnerOf = (filter: AppFilter): boolean | undefined =>
-  filter === 'all' ? undefined : filter === 'agents';
+  filter === 'all' ? undefined : filter === 'runners';
 
-/** A machine joined with a new key, and, for an agent, it is connected. */
+/** A machine joined with a new key, and, for a runner, it is connected. */
 export const hasJoined = (details: AppDetails | undefined, keysBefore: number): boolean =>
   !!details && details.keys.length > keysBefore && (!details.app.runner || details.app.connected);
 
-/** A machine joined with a new key, and its agent did not connect yet. */
+/** A machine joined with a new key, and its runner did not connect yet. */
 export const isJoining = (details: AppDetails | undefined, keysBefore: number): boolean =>
   !!details && details.keys.length > keysBefore && !details.app.connected;
 
 export const APPS_QUERY_ROOT = ['apps'] as const;
-/** The onboarding tour follows the creation of the first agent. */
+/** The onboarding tour follows the creation of the first runner. */
 export const CREATE_APP_MUTATION_KEY = ['apps', 'create'] as const;
 export const APPS_QUERY_KEY = (workspaceId: string, filter: AppFilter) =>
   [...APPS_QUERY_ROOT, workspaceId, filter] as const;
 export const APP_QUERY_KEY = (appId: string) => [...APPS_QUERY_ROOT, 'one', appId] as const;
 export const APP_JOBS_QUERY_KEY = (appId: string) => [...APPS_QUERY_ROOT, 'jobs', appId] as const;
 
-/** The recent jobs of an agent: enough for its stats and its list. */
+/** The recent jobs of a runner: enough for its stats and its list. */
 const RECENT_JOBS = 100;
 
 /**
- * Each read checks `list_apps` or `get_app` itself: other features run them. The agents and the
+ * Each read checks `list_apps` or `get_app` itself: other features run them. The runners and the
  * other apps need the same right on the server; the UI names it twice.
  */
 const canList = (workspaceId: string) =>
   authorizationReady() &&
-  (can(Permission.LIST_AGENTS, { workspaceId: workspaceId }) ||
+  (can(Permission.LIST_RUNNERS, { workspaceId: workspaceId }) ||
     can(Permission.LIST_APPS_BY_WORKSPACE, { workspaceId: workspaceId }));
 
-/** The stats of the agents need their own right: a reader of the apps can miss it. */
+/** The stats of the runners need their own right: a reader of the apps can miss it. */
 const canReadStats = (workspaceId: string) =>
   authorizationReady() && can(Permission.READ_APP_STATS, { workspaceId: workspaceId });
 
@@ -123,12 +123,12 @@ export const appQueries = {
       queryKey: APPS_QUERY_KEY(workspaceId, filter),
       queryFn: () => repository().listApps(workspaceId, runnerOf(filter)),
       enabled: !!workspaceId && canList(workspaceId),
-      // The connection of an agent changes on its own.
+      // The connection of a runner changes on its own.
       refetchInterval: 15_000,
     }),
 
-  /** The agents of a workspace: the pipelines warn when none is connected. */
-  runners: (workspaceId: string) => appQueries.list(workspaceId, 'agents'),
+  /** The runners of a workspace: the pipelines warn when none is connected. */
+  runners: (workspaceId: string) => appQueries.list(workspaceId, 'runners'),
 
   byId: (appId: string, workspaceId: string) =>
     queryOptions({
@@ -141,7 +141,7 @@ export const appQueries = {
 
   /**
    * An app that a join waits for: it reads it every 2 s until a machine joined with a new key
-   * (more than `keysBefore`) and the agent connected.
+   * (more than `keysBefore`) and the runner connected.
    */
   waiting: (appId: string, workspaceId: string, keysBefore: number) =>
     queryOptions({
@@ -157,7 +157,7 @@ export const appQueries = {
     }),
 
   /**
-   * The newest jobs of an agent that match a query. A longer list asks again for all its jobs, and
+   * The newest jobs of a runner that match a query. A longer list asks again for all its jobs, and
    * keeps the shorter list on the screen until they come.
    */
   jobPage: (workspaceId: string, appId: string, query: AppJobsQuery, enabled = true) =>
@@ -178,27 +178,27 @@ export const appQueries = {
       refetchInterval: 15_000,
     }),
 
-  /** The 30 days of each agent with a job in them, by agent. */
-  agentStats: (workspaceId: string) =>
+  /** The 30 days of each runner with a job in them, by runner. */
+  runnerStats: (workspaceId: string) =>
     queryOptions({
       queryKey: [...APPS_QUERY_ROOT, 'stats', workspaceId] as const,
       queryFn: async () =>
         new Map(
-          (await repository().listAgentStats(workspaceId)).map(stats => [stats.agentId, stats]),
+          (await repository().listRunnerStats(workspaceId)).map(stats => [stats.runnerId, stats]),
         ),
       enabled: !!workspaceId && canReadStats(workspaceId),
       refetchInterval: 60_000,
     }),
 
-  /** The projects of each agent, from the `runner` roles on the workspace and on each project. */
-  agentAccess: (workspaceId: string, agentIds: readonly string[], enabled: boolean) =>
+  /** The projects of each runner, from the `runner` roles on the workspace and on each project. */
+  runnerAccess: (workspaceId: string, runnerIds: readonly string[], enabled: boolean) =>
     queryOptions({
-      queryKey: [...APPS_QUERY_ROOT, 'access', workspaceId, [...agentIds].sort()] as const,
+      queryKey: [...APPS_QUERY_ROOT, 'access', workspaceId, [...runnerIds].sort()] as const,
       queryFn: async () => {
         const { workspace, byProject } = await rolesInWorkspace(workspaceId);
-        return new Map(agentIds.map(id => [id, agentAccessOf(id, workspace, byProject)]));
+        return new Map(runnerIds.map(id => [id, runnerAccessOf(id, workspace, byProject)]));
       },
-      enabled: enabled && !!workspaceId && agentIds.length > 0,
+      enabled: enabled && !!workspaceId && runnerIds.length > 0,
     }),
 
   /** The roles of each app, on the workspace and on each project. */
@@ -219,16 +219,16 @@ export const appQueries = {
     }),
 
   /**
-   * The days of a period of one agent. A new period keeps the stats of the last one on the screen
+   * The days of a period of one runner. A new period keeps the stats of the last one on the screen
    * until its own stats come.
    */
-  agentStatsOf: (appId: string, workspaceId: string, period: StatsPeriod | null) =>
+  runnerStatsOf: (appId: string, workspaceId: string, period: StatsPeriod | null) =>
     queryOptions({
       queryKey: [...APPS_QUERY_ROOT, 'stats', 'one', period?.from, period?.to, appId] as const,
-      queryFn: () => repository().getAgentStats(appId, period ?? undefined),
+      queryFn: () => repository().getRunnerStats(appId, period ?? undefined),
       enabled: !!appId && !!period && canReadStats(workspaceId),
-      placeholderData: (previous: AgentStats | undefined) =>
-        previous?.agentId === appId ? previous : undefined,
+      placeholderData: (previous: RunnerStats | undefined) =>
+        previous?.runnerId === appId ? previous : undefined,
       refetchInterval: 60_000,
     }),
 };
@@ -259,17 +259,17 @@ export const appMutations = {
     }),
 
   /**
-   * With a `name`, the toast names the app. With the system `os` of an agent, the toast has a
-   * button that copies the command that removes the agent from its machine.
+   * With a `name`, the toast names the app. With the system `os` of a runner, the toast has a
+   * button that copies the command that removes the runner from its machine.
    */
-  remove: (kind: 'app' | 'agent' = 'app', name?: string, os?: string) =>
+  remove: (kind: 'app' | 'runner' = 'app', name?: string, os?: string) =>
     mutationOptions({
       mutationFn: (appId: string) => repository().deleteApp(appId),
       onSuccess: (_result, appId) => {
-        const deleted = kind === 'agent' ? appsMessages.agentDeleted : appsMessages.deleted;
+        const deleted = kind === 'runner' ? appsMessages.runnerDeleted : appsMessages.deleted;
         const message = i18n._(name ? appsMessages.namedDeleted(name) : deleted);
         const command = uninstallCommands(os).script;
-        if (kind === 'agent' && command) {
+        if (kind === 'runner' && command) {
           toast.success(message, {
             action: {
               label: i18n._(appsMessages.copyUninstall),
@@ -297,7 +297,7 @@ export const appMutations = {
       },
     }),
 
-  /** Gives and takes back the role `runner` of an agent, the grants first. */
+  /** Gives and takes back the role `runner` of a runner, the grants first. */
   changeAccess: (workspaceId: string) =>
     mutationOptions({
       mutationFn: ({ appId, changes }: { appId: string; changes: readonly RunnerChange[] }) =>
@@ -331,7 +331,7 @@ export const appMutations = {
       },
     }),
 
-  /** Replaces the labels that an admin gives to an agent. */
+  /** Replaces the labels that an admin gives to a runner. */
   setLabels: () =>
     mutationOptions({
       mutationFn: ({ appId, labels }: { appId: string; labels: readonly string[] }) =>

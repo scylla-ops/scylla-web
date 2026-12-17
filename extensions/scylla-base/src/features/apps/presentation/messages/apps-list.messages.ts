@@ -5,7 +5,7 @@ export const appsListMessages = {
   add: msg`Add an app`,
   needCreate: (workspace: string) => msg`You need the permission "Create apps" in ${workspace}`,
   firstTitle: msg`Add your first app`,
-  firstBody: msg`An app connects with an API token, a CI identity (no secret) or a key pair. An agent is a special app that runs jobs.`,
+  firstBody: msg`An app connects with an API token, a CI identity (no secret) or a key pair. A runner is a special app that runs jobs.`,
   emptyTitle: msg`No app yet`,
   askAdmin: (workspace: string) =>
     msg`Admins of ${workspace} can create apps. Ask an admin for the role "App creator".`,

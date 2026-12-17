@@ -2,11 +2,12 @@
   import type { Snippet } from 'svelte';
   import ListChecksIcon from '@lucide/svelte/icons/list-checks';
   import PlayIcon from '@lucide/svelte/icons/play';
-  import { loadNoAgentsBanner } from '@base/features/apps';
+  import { loadNoRunnersBanner } from '@base/features/apps';
   import { can, Permission } from '@platform/authz';
   import { createQuery } from '@scylla/core-sdk';
   import { EmptyState, ErrorState, ListSkeleton, PaginationSlot } from '@scylla/ui';
   import { createPagination } from '@scylla/ui/state';
+  import { pageOf } from '@scylla/ui/structs';
   import { t } from '@scylla/ui/i18n';
   import { ScyllaError } from '@shared/utils/scylla-error.ts';
   import { jobQueries } from '../jobs.queries.ts';
@@ -30,10 +31,14 @@
   const pagination = createPagination({ responsive: true });
 
   const jobsQuery = createQuery(() =>
-    jobQueries.byPipeline(pipelineId ?? '', pagination.paginationParams, {
-      enabled: pagination.isPageSizeReady,
-      filter,
-    }),
+    jobQueries.byPipeline(pipelineId ?? '', pagination.paginationParams, { filter }),
+  );
+
+  // The whole list, cut here: a new page size is a new slice, not a new request.
+  const page = $derived(
+    jobsQuery.data && pagination.isPageSizeReady
+      ? pageOf(jobsQuery.data, pagination.paginationParams)
+      : undefined,
   );
 
   const filtered = $derived(!!filter && Object.values(filter).some(value => value !== undefined));
@@ -44,11 +49,11 @@
       : undefined,
   );
 
-  const jobs = $derived(jobsQuery.data?.items);
+  const jobs = $derived(page?.items);
 
   // Clamps the page when the last row of the last page is deleted.
   $effect(() => {
-    pagination.updatePaginationInfo(jobsQuery.data?.pagination);
+    pagination.updatePaginationInfo(page?.pagination);
   });
 
   const errorMessage = $derived(
@@ -63,7 +68,7 @@
 {:else if jobsQuery.isError}
   <ErrorState message={errorMessage} />
 {:else}
-  <!-- The frame renders first: the table area's height decides what to fetch. -->
+  <!-- The frame renders first: the table area's height decides how many rows show. -->
   <div class="flex flex-col gap-4 w-full h-full min-h-0">
     <JobsHeader
       numberOfJobs={jobs ? (pagination.paginationInfo?.totalCount ?? jobs.length) : undefined}
@@ -76,7 +81,7 @@
     {@render toolbar?.()}
 
     <!-- A loader from the barrel. Nothing shows until it loads: the banner is advisory. -->
-    {#await loadNoAgentsBanner() then banner}
+    {#await loadNoRunnersBanner() then banner}
       <banner.default hasPendingJobs={jobs?.some(job => job.status === 'pending') ?? false} />
     {/await}
 

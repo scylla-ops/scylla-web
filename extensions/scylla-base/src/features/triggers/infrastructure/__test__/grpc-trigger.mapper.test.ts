@@ -215,9 +215,9 @@ describe('grpcTrigger.toDomain', () => {
 
     it('carries the error of a failure', () => {
       const domain = grpcTrigger.toDomain(
-        baseTrigger({ lastFiredAt: TS, lastStatus: FireStatus.ERROR, lastError: 'no agent' }),
+        baseTrigger({ lastFiredAt: TS, lastStatus: FireStatus.ERROR, lastError: 'no runner' }),
       );
-      expect(domain.lastResult).toEqual({ kind: 'failed', error: 'no agent' });
+      expect(domain.lastResult).toEqual({ kind: 'failed', error: 'no runner' });
     });
 
     it('carries the reason of a skipped delivery', () => {

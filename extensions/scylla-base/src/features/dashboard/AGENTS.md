@@ -37,7 +37,7 @@ you".**
 
 - A dashboard is a name, a visibility (`private` or `workspace`), the team default mark, a
   `version`, its creator (`createdBy`), and an ordered list of `{ id, data, size, target? }`
-  (`domain/structs/dashboard-layout.struct.ts`). `target` is the id of the agent or of the
+  (`domain/structs/dashboard-layout.struct.ts`). `target` is the id of the runner or of the
   pipeline of a dedicated widget. It is optional, so the format stays schema version 1:
   `toWidgetList` keeps a text target, and `toWidgets` writes it only when it is set.
 - `DashboardLayoutRepository` (port) has `list`, `create`, `update`, `remove` and
@@ -72,7 +72,7 @@ The ViewModels of the page read, through public APIs only:
 | `features/jobs` | `jobQueries.stats` (GetJobStats), `jobQueries.newest` (the live jobs, the job ends of the period), `successRate`, `successRateChange` |
 | `features/pipeline` | `pipelineQueries.summaries` (ListPipelineSummaries; with `pipelineIds` for the Pipeline widget), `createRunPipeline` (Quick actions, Pipeline) |
 | `features/jobs` (Pipeline) | `jobQueries.byPipeline` (ListPipelineJobs): the nodes of the newest job |
-| `features/apps` | `appQueries.runners` (the agents, the picker), `appQueries.agentStatsOf` (GetAgentStats), `appQueries.jobs` (the last jobs of one agent), `agentProfile` (the icon of an agent in Agents and Activity) |
+| `features/apps` | `appQueries.runners` (the runners, the picker), `appQueries.runnerStatsOf` (GetAgentStats), `appQueries.jobs` (the last jobs of one runner), `runnerProfile` (the icon of a runner in Runners and Activity) |
 | `features/access` | `accessQueries.members` (with `LIST_WORKSPACE_MEMBERS`): the photo or the initials color of an actor of Activity (`activityLook`). A change with no actor shows Scylla with the Scylla head (`systemActorProfile` of `shared/`) |
 | `features/user` | `userQueries.me`: the reader in Activity, as a solid avatar |
 
@@ -92,7 +92,7 @@ infrastructure/local-dashboard-preferences.ts   the default of the person, the l
 infrastructure/grpc-attention.repository.ts + grpc-attention.mapper.ts   ListAttentionItems
 domain/structs/attention.struct.ts          an item of Needs you, its kinds and its counts
 infrastructure/stored-dashboards.mapper.ts  the JSON of the old layouts, the widget list — tested
-infrastructure/grpc-agent-metrics.repository.ts  GetAgentMetrics: the CPU and the memory of one agent by hour
+infrastructure/grpc-runner-metrics.repository.ts  GetAgentMetrics: the CPU and the memory of one runner by hour
 presentation/
   dashboard-layout.queries.ts           the query of the set, the mutations, the conflict message
   attention.queries.ts                  the items of Needs you, the last visit
@@ -109,7 +109,9 @@ presentation/
                                         pointer, the flight into the slot, the pulse
   presenters/widget-drag.presenter.ts   the text of the live region of a drag
   ui/DashboardPanel/                    ViewPanel (dashboards, period, scope, Edit dashboard) and
-                                        EditPanel (the palette, the changes, Cancel, Save layout)
+                                        EditPanel (the palette, the changes, Cancel, Save layout).
+                                        DashboardPanel draws the title row: one `h2` for the two
+                                        modes, and the name of the edited dashboard below it
   ui/Dashboard/MobileBar.svelte         the controls of the page on a phone
   ui/DashboardEditor/                   DashboardWidget (data → component), EditableWidget (handles,
                                         toolbar, resize), AddWidgetDialog, WidgetDrawer,
@@ -127,22 +129,23 @@ presentation/
   ui/PeriodPicker/CustomPeriodForm.svelte   the form of a custom period
   ui/DashboardPanel/                    the panel of the second sidebar: dashboards, period, scope
   ui/dashboard-view.state.svelte.ts     what the page and the panel share: the period, the project
+                                        (and `name`: the name of the open dashboard, for the top bar)
   presenters/view-figures.presenter.ts  capacity, ticks of 24 h, shares, counts — pure, node-tested
   messages/widgets-view.messages.ts     the strings of the widgets of the view mode
   ui/widgets/dashboard-widgets.state.svelte.ts   the queries of the widgets, with the period
   ui/widgets/<Name>Widget/              Sentence, Timeline (last 24 h), Right now, Needs you,
-                                        Success rate, Agents, Pipelines, Runs, Run minutes,
+                                        Success rate, Runners, Pipelines, Runs, Run minutes,
                                         Run duration, Activity, Quick actions, Ranking, Heatmap,
-                                        Agent, Pipeline (each new one with its state)
+                                        Runner, Pipeline (each new one with its state)
   presenters/ranking.presenter.ts       the rows of a ranking — pure, tested
   presenters/heatmap.presenter.ts       the days of the heatmap, the week grid, the levels — pure, tested
-  presenters/agent-widget.presenter.ts  the slots, the load and the strip of one agent — pure, tested
+  presenters/runner-widget.presenter.ts  the slots, the load and the strip of one runner — pure, tested
   presenters/pipeline-widget.presenter.ts   the last run, the state and the nodes of one pipeline — pure, tested
-  ui/DashboardEditor/TargetPicker.svelte    the agent or the pipeline of a dedicated widget
+  ui/DashboardEditor/TargetPicker.svelte    the runner or the pipeline of a dedicated widget
   ui/widgets/parts/                     WidgetBody (the states), BucketAxis, ChangeBadge, WidgetLink
                                         (a link, or plain text when it has no page), BarTip
   ui/widgets/widget-navigation.ts       the links of the widgets: a job, the jobs or the triggers of
-                                        a pipeline, an agent, a project, the subject of an event
+                                        a pipeline, a runner, a project, the subject of an event
 ```
 
 No `domain/`, no `infrastructure/` — correct for this module, do not add them.
@@ -157,6 +160,13 @@ No `domain/`, no `infrastructure/` — correct for this module, do not add them.
 Sidebar: section `workspace`, order `10`, icon `LayoutDashboard`. The rail item `dashboard`
 shows `DashboardPanel` (`shell.secondSidebarPanels`), not links. An unknown id opens
 `/dashboard`.
+
+The module gives the name of the open dashboard to the top bar
+(`shell.secondSidebarPanelCrumbs`, `dashboardView.name`): on a wide screen it is the one crumb.
+It shows only while the set of the dashboards is known (`known`: the data of the query, which
+stays true after a failed refetch; `loaded` does not). Before the first load the set is a
+placeholder ("Ops overview"), which is not a crumb. The route crumb stays "Dashboard", for a
+phone.
 
 The two routes have the share button of the top bar. Its link is `dashboardView.shareUrl`:
 `/<workspace>/dashboards/<id>` and the query string (the period), never `/dashboard`, which
@@ -205,11 +215,11 @@ narrower permission without moving that redirect target too.
   job ends created in the period. Right now, Needs you and Pipelines show the state of now and
   do not read the period.
 - **Needs you reads `ListAttentionItems`**: all the kinds (failed or orphaned job, approval,
-  failed fire, missed time, offline agent), the open and the new counts, and the error of the
+  failed fire, missed time, offline runner), the open and the new counts, and the error of the
   node or of the job. A `PERMISSION_DENIED` shows Locked. The summary sentence counts the open
   items of the server.
 - **An empty widget adds its first item, for a person who can** (`WidgetBody` `emptyAction`, the
-  links of `widget-navigation.ts`): Capacity gives "Add an agent" (`create_app`), Pipelines gives
+  links of `widget-navigation.ts`): Capacity gives "Add a runner" (`create_app`), Pipelines gives
   "New pipeline" in the project of the scope (`create_pipeline`), or "New project" with no scope
   (`create_project`). Without the right, no button.
 - **The list of dashboards has a "+" on its title**, as "New dashboard" at its end. A mouse sees it
@@ -219,14 +229,17 @@ narrower permission without moving that redirect target too.
 - **The page has no header.** The Figma page "Dashboard" (`695:13437`, frame `1524:6327`) puts
   the list of dashboards, the period, the time zone and the scope in the second sidebar. The
   module gives `DashboardPanel` in `shell.secondSidebarPanels` for the rail item `dashboard`.
+  The title of the panel is in a row of 68 px (`h-17`), with its center on the line of the top
+  bar. The start of the edit mode changes its text and does not move it: the name of the edited
+  dashboard is out of the flow, below it.
 - **The page and the panel share one period.** The page creates it and attaches it to
   `dashboardView`; the panel reads it there. Never create a second `createDashboardPeriod`: it
   would not see the writes of the other one.
 - **The scope is one project or all.** `GetJobStats` gets `projectIds`. The other widgets keep
   the pipelines and the jobs of the project (by `PipelineSummary.projectId`).
 - **Each widget takes `size`.** The default layout of the design: Sentence `l`, Timeline `m`,
-  Right now `m`, Needs you `l`, Success rate `s`, Agents `s`, Pipelines `m`, Runs `m`, then four
-  `xs` (Run minutes, Run duration, Right now, Agents). An `xs` widget with its own title in the
+  Right now `m`, Needs you `l`, Success rate `s`, Runners `s`, Pipelines `m`, Runs `m`, then four
+  `xs` (Run minutes, Run duration, Right now, Runners). An `xs` widget with its own title in the
   content sets `bare`.
 - **A widget that the user cannot read shows Locked.** Success rate, Run duration, Right now
   and Activity need `LIST_JOBS_BY_WORKSPACE`, Pipelines needs `LIST_PIPELINES_BY_WORKSPACE`,
@@ -239,14 +252,14 @@ narrower permission without moving that redirect target too.
   the zone of the workspace (`weekGrid`). The server refuses more than 1000 buckets, so the grid
   counts the days of the period, at least the last 7 and at most the last 41
   (`heatmapRange`). Its key is `['heatmap', period, zone]`.
-- **Agent** reads the agent in `appQueries.runners`, `GetAgentStats` for the UTC days of the
+- **Runner** reads the runner in `appQueries.runners`, `GetAgentStats` for the UTC days of the
   period, its last jobs, its running jobs in `live`, and `GetAgentMetrics` for 24 hours. It shows
-  Locked when the list of the agents does not run (`canReadAgents`). With no `READ_APP_STATS`,
+  Locked when the list of the runners does not run (`canReadRunners`). With no `READ_APP_STATS`,
   its figures show an em dash.
 - **Pipeline** reads `ListPipelineSummaries` with `pipelineIds: [target]`, `GetJobStats` with
   `pipelineIds` for the runs of the period, and the newest job for its nodes. It needs
   `LIST_PIPELINES_BY_WORKSPACE` (Locked). "Run" shows with `RUN_PIPELINE` only.
-- **A bar of Success rate (`DayBars`) and of the load of Agent (`LoadBars`) is a gauge.** Each bar
+- **A bar of Success rate (`DayBars`) and of the load of Runner (`LoadBars`) is a gauge.** Each bar
   has a track of the full height (`bg-muted/70`), and the value fills it from the bottom. A day
   bar fills against the highest day (`dayBars`); a load bar fills against 100 % (`loadFill`), at
   least 2 % above 0. A bucket with no run, or an hour with no sample, shows a dashed track and no
@@ -256,14 +269,14 @@ narrower permission without moving that redirect target too.
   the jobs, in the plural ("Completed", "completed"; "Terminés", "terminés"). The context `legend`
   separates them from the outcome of one job (context `one job`).
 - **A mark of a strip of runs opens its job**, as on the pipelines list: Pipelines (`s`, `m`,
-  `l` and the sheet), Pipeline (each size), the recent jobs of Agent and the ticks of Last 24
+  `l` and the sheet), Pipeline (each size), the recent jobs of Runner and the ticks of Last 24
   hours. Each mark is a `JobRunMark` of `@shared/presentation/ui`, with a `RunMark` of
   `widget-rows.presenter.ts` (`runMark`, `recentRuns`, `jobMarks`), and `jobMarkLink` gives its
   `href` and the click that sets the project first. Never draw a mark with no click for a job:
   use `JobRunMark`. A `RunMark` keeps the `cancelReason` of its job: the tooltip tells a job
   that a full queue dropped.
 - **A skipped fire of Schedules is not a problem** (`FireState` `skipped`): a job of the trigger
-  still waited for an agent, and the fire made no job. Its dot is muted, and the row gives the
+  still waited for a runner, and the fire made no job. Its dot is muted, and the row gives the
   reason with `skipReasonText` of `features/triggers`. The event `pipeline.queue_full` of
   Activity opens the jobs of its pipeline.
 - **What looks clickable opens a page, with a real link.** A name, a count or a bar of a widget
@@ -273,12 +286,12 @@ narrower permission without moving that redirect target too.
   sets the project and the pipeline of the store on a plain click (`enterPlace`), as
   `scyllaNavigate` does. With no page (a job of a pipeline that the dashboard does not know, the
   triggers without `MANAGE_TRIGGERS`), the text shows with no link and no hover.
-- **The targets:** a job (Right now, Needs you, Sentence, Agent, Pipeline, the fires of
+- **The targets:** a job (Right now, Needs you, Sentence, Runner, Pipeline, the fires of
   Schedules, the ticks of Last 24 hours); with a node, the logs of that node (the stages of
   Pipeline); the jobs of a pipeline (Pipelines, Ranking, Pipeline, the most failures of Success
   rate, the slowest of Run duration); the triggers of a pipeline (Schedules, a fire of Needs
-  you, a webhook trigger of Webhooks); an agent (Agents, Agent, Needs you); the agents (the count
-  of Agents and of Sentence); a project (the projects of Run minutes); the Integrations page (a
+  you, a webhook trigger of Webhooks); a runner (Runners, Runner, Needs you); the runners (the count
+  of Runners and of Sentence); a project (the projects of Run minutes); the Integrations page (a
   connection of Webhooks); the subject of an event of Activity (`activityLink`: an event names
   its pipeline, so the dashboard finds the one pipeline of that name in the project).
 - **A bar of one day or one week opens the dashboard on that period** (`bucketHref` of the
@@ -301,10 +314,10 @@ a widget), `1527:8165` (widget data), `1529:8782` (layouts), `1529:9001` (new la
 - **The Pipeline widget tells the job that runs or waits now** (`liveRunOf`, with the state of
   the server: running, pending, waiting for approval), else the last run that ended. Its icon and
   its color come from `pipelineTone`: a pipeline with a job that waits is `queued`, not `running`.
-- **A dedicated widget (`DATA[data].target`) shows one agent or one pipeline.** "Add a widget"
+- **A dedicated widget (`DATA[data].target`) shows one runner or one pipeline.** "Add a widget"
   and the drawer show `TargetPicker`. "Add a widget" takes the first choice when the user picks
   none. A widget that a drag of the palette adds has no target: it asks for one. A target that
-  the list does not have any more shows "This agent is gone" or "This pipeline is gone".
+  the list does not have any more shows "This runner is gone" or "This pipeline is gone".
 - **A widget in the grid** has Remove (top left), a handle to drag it (top), a corner to resize
   it, and a toolbar when selected: the sizes, Data (the drawer), Duplicate, Delete. A drag shows
   "Drop here" where the widget lands; the grid packs the rest (`grid-flow-row-dense`).
@@ -324,8 +337,8 @@ a widget), `1527:8165` (widget data), `1529:8782` (layouts), `1529:9001` (new la
 - **On a phone, the shell hides the panel.** `MobileBar` (under 768 px) gives the dashboard, the
   period and Edit; in the edit mode, Cancel, the changes, Save layout and a floating "Add
   widget". The design draws bottom sheets for the dialogs: they are centred dialogs today.
-- **Not done yet:** "See all" of a ranking, the labels of an agent (the server has none: the
-  widget shows the facts of the host), "up since restart" of an agent (no data: the large size
+- **Not done yet:** "See all" of a ranking, the labels of a runner (the server has none: the
+  widget shows the facts of the host), "up since restart" of a runner (no data: the large size
   shows the p95), a heatmap of the failures, sharing a dashboard (the section "Shared", "Who can see it"), a period or a
   scope for one widget, the filters, the thresholds, and the keyboard shortcuts.
 

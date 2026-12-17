@@ -7,9 +7,9 @@ export interface SlotUsageBucket {
   peak: number;
 }
 
-/** The busy job slots of the agents of a workspace in a period (AgentService.GetSlotUsage). */
+/** The busy job slots of the runners of a workspace in a period (AgentService.GetSlotUsage). */
 export interface SlotUsage {
-  /** The slots of the agents that are connected now. */
+  /** The slots of the runners that are connected now. */
   capacity: number;
   average: number;
   peak: number;

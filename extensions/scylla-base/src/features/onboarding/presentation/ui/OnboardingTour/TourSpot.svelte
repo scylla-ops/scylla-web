@@ -91,7 +91,7 @@
   });
 
   const waiting = $derived.by(() => {
-    if (!step.waiting || tour.agentOffline) return undefined;
+    if (!step.waiting || tour.runnerOffline) return undefined;
     const pending = step.action ? !ready : !tour.canGoNext;
     return pending ? t(step.waiting) : undefined;
   });
@@ -122,10 +122,10 @@
           : undefined,
       };
     }
-    if (tour.agentOffline) {
+    if (tour.runnerOffline) {
       return {
-        text: t(onboardingMessages.agentOffline),
-        action: { label: t(onboardingMessages.openAgent), onClick: () => tour.openAgent() },
+        text: t(onboardingMessages.runnerOffline),
+        action: { label: t(onboardingMessages.openRunner), onClick: () => tour.openRunner() },
       };
     }
     return undefined;

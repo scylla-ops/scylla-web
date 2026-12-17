@@ -93,8 +93,8 @@ const goToAccount = () => {
 /** The URL of a page of any workspace, the active one or not, from its slug. With no path, its dashboard. */
 export const workspaceUrl = (slug: string, path = 'dashboard'): string => `/${slug}/${path}`;
 
-const goToAgentDetails = (agentId: string) => {
-  navigateTo(`${getWorkspacePrefix()}/agents/${agentId}`);
+const goToRunnerDetails = (runnerId: string) => {
+  navigateTo(`${getWorkspacePrefix()}/runners/${runnerId}`);
 };
 
 const goToWorkspaceRoute = (path: string, options?: NavigateOptions) => {
@@ -118,8 +118,8 @@ export const scyllaHref = {
     }`,
   triggers: (projectId: string, pipelineId: string): string =>
     `${projectPrefix(projectId)}/pipelines/${pipelineId}/triggers`,
-  agents: (): string => `${getWorkspacePrefix()}/agents`,
-  agent: (agentId: string): string => `${getWorkspacePrefix()}/agents/${agentId}`,
+  runners: (): string => `${getWorkspacePrefix()}/runners`,
+  runner: (runnerId: string): string => `${getWorkspacePrefix()}/runners/${runnerId}`,
 } as const;
 
 export const scyllaNavigate = {
@@ -133,7 +133,7 @@ export const scyllaNavigate = {
   goToJobs,
   goToJobDetails,
   goToTriggers,
-  goToAgentDetails,
+  goToRunnerDetails,
   goBack: navigateBack,
   goToProject,
   goToWorkspaceRoute,

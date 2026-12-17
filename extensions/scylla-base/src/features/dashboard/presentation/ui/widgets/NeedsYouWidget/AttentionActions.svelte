@@ -76,9 +76,9 @@
       <PlayIcon aria-hidden="true" />
       {t(widgetMessages.fireNow)}
     </Button>
-  {:else if item.agent && link}
+  {:else if item.runner && link}
     <Button variant="outline" size="xs" href={link.href}>
-      {t(attentionMessages.agent)}
+      {t(attentionMessages.runner)}
     </Button>
   {/if}
 </div>

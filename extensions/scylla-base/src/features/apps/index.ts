@@ -1,4 +1,4 @@
-/** The apps of a workspace; an agent is an app that runs jobs. Each read checks itself. */
+/** The apps of a workspace; a runner is an app that runs jobs. Each read checks itself. */
 export type {
   AppEntity,
   AppHost,
@@ -9,9 +9,9 @@ export type {
   JoinCode,
 } from './domain/entities/app.entity.ts';
 export { appStateOf } from './domain/entities/app.entity.ts';
-export { dailyCountsOf, type AgentStats } from './domain/structs/agent-stats.struct.ts';
-/** How an agent shows in `IdentityAvatar`: the icon that an admin chose, or the default bot. */
-export { agentProfile } from './presentation/presenters/agent-icon.presenter.ts';
+export { dailyCountsOf, type RunnerStats } from './domain/structs/runner-stats.struct.ts';
+/** How a runner shows in `IdentityAvatar`: the icon that an admin chose, or the default bot. */
+export { runnerProfile } from './presentation/presenters/runner-icon.presenter.ts';
 export {
   appQueries,
   appMutations,
@@ -22,5 +22,5 @@ export {
   type AppFilter,
 } from './presentation/apps.queries.ts';
 /** A loader: a barrel must not re-export a component. */
-export const loadNoAgentsBanner = () =>
-  import('./presentation/ui/components/NoAgentsBanner/NoAgentsBanner.svelte');
+export const loadNoRunnersBanner = () =>
+  import('./presentation/ui/components/NoRunnersBanner/NoRunnersBanner.svelte');

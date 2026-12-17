@@ -14,7 +14,7 @@ export interface JobRun {
   cancelReason?: string;
 }
 
-/** A job of a pipeline with too many waiting jobs: a newer job cancelled it before an agent took it. */
+/** A job of a pipeline with too many waiting jobs: a newer job cancelled it before a runner took it. */
 const QUEUE_FULL = 'QUEUE_FULL';
 
 /**

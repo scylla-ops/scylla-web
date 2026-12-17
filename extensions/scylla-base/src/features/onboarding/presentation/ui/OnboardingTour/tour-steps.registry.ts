@@ -58,7 +58,7 @@ export interface TourSpotStep {
   nextWhen?: TourCondition;
   fallback?: string | ((subject: OnboardingSubject) => string);
   page?: (subject: OnboardingSubject) => string;
-  needsAgent?: boolean;
+  needsRunner?: boolean;
   hint?: { body: readonly MessageDescriptor[]; link?: TourLink; when: TourAnchor; afterMs: number };
   wide?: boolean;
   /** The user types in the targets before Next: they stay usable, only the rest is dimmed. */
@@ -79,7 +79,7 @@ export interface TourSpotStep {
   noPrevious?: boolean;
 }
 
-export type TourIcon = 'agent' | 'pipeline' | 'run' | 'trigger' | 'secret' | 'role' | 'users' | 'search';
+export type TourIcon = 'runner' | 'pipeline' | 'run' | 'trigger' | 'secret' | 'role' | 'users' | 'search';
 
 /** The page that offers the tour on a first visit, and the step where the tour starts there. */
 export interface TourOffer {
@@ -105,7 +105,7 @@ export interface TourDefinition {
 
 export const JOB_HINT_AFTER_MS = 5000;
 
-const agentPage = ({ agentId }: OnboardingSubject) => (agentId ? `/agents/${agentId}` : '/agents');
+const runnerPage = ({ agentId }: OnboardingSubject) => (agentId ? `/runners/${agentId}` : '/runners');
 const projectPage = ({ projectId }: OnboardingSubject) =>
   projectId ? `/projects/${projectId}` : '/projects';
 const pipelineEditorPage = ({ projectId }: OnboardingSubject) =>
@@ -137,8 +137,8 @@ const menuButton = select('[data-sidebar="trigger"]');
 
 const menuLink = (url: string) => either(navLink(url), menuButton);
 
-/** The link of the agents, or its folded group "Machines" until the user opens it. */
-const agentsNav = either(navLink('agents'), select('[data-nav-group="machines"]'), menuButton);
+/** The link of the runners, or its folded group "Machines" until the user opens it. */
+const runnersNav = either(navLink('runners'), select('[data-nav-group="machines"]'), menuButton);
 
 /** The links of Access are shown once the group is open: until then, the group itself. */
 const accessNav = (url: string) =>
@@ -157,10 +157,10 @@ const formSubmit: TourAnchor = (root, subject) =>
 
 const button = (selector: string) => select(`[data-tour="${selector}"] button`);
 
-/** The page of a new agent: its steps stay on it when the agent comes online. */
-const newAgentPage = select('[data-tour="add-agent-page"]');
-const newAgentForm = select('[data-tour="add-agent-form"]');
-const newAgentSubmit = select('[data-tour="add-agent-form"] button[type="submit"]');
+/** The page of a new runner: its steps stay on it when the runner comes online. */
+const newRunnerPage = select('[data-tour="add-runner-page"]');
+const newRunnerForm = select('[data-tour="add-runner-form"]');
+const newRunnerSubmit = select('[data-tour="add-runner-form"] button[type="submit"]');
 
 /** The page of a new project: the card of a regular project, then its form. */
 const regularProject = select('[data-tour="regular-project"]');
@@ -273,68 +273,68 @@ const createdProjectPage: TourAnchor = (root, subject) =>
 
 const docs = (label: MessageDescriptor): TourLink => ({ label, href: SCYLLA_DOCS_URL });
 
-const agentTour: TourDefinition = {
+const runnerTour: TourDefinition = {
   id: 'agent',
-  icon: 'agent',
-  title: m.agentTour,
-  summary: m.agentTourSummary,
+  icon: 'runner',
+  title: m.runnerTour,
+  summary: m.runnerTourSummary,
   minutes: 3,
-  permissions: [Permission.CREATE_AGENT],
-  finish: { title: m.agentFinishTitle, body: m.agentFinishBody },
-  offer: { path: /^\/agents\/?$/, step: 'new-agent' },
+  permissions: [Permission.CREATE_RUNNER],
+  finish: { title: m.runnerFinishTitle, body: m.runnerFinishBody },
+  offer: { path: /^\/runners\/?$/, step: 'new-agent' },
   steps: [
     {
       id: 'open-agents',
-      title: m.openAgentsTitle,
-      body: [m.openAgentsBody],
-      targets: [agentsNav],
-      advance: { on: 'click', anchor: navLink('agents') },
-      go: () => '/agents',
+      title: m.openRunnersTitle,
+      body: [m.openRunnersBody],
+      targets: [runnersNav],
+      advance: { on: 'click', anchor: navLink('runners') },
+      go: () => '/runners',
     },
     {
       id: 'new-agent',
-      page: () => '/agents',
-      title: m.newAgentTitle,
-      body: [m.newAgentBody],
-      targets: [newButtonOf('agents')],
-      action: { anchor: newButtonOf('agents') },
-      advance: { on: 'click', anchor: newButtonOf('agents') },
+      page: () => '/runners',
+      title: m.newRunnerTitle,
+      body: [m.newRunnerBody],
+      targets: [newButtonOf('runners')],
+      action: { anchor: newButtonOf('runners') },
+      advance: { on: 'click', anchor: newButtonOf('runners') },
       fallback: 'open-agents',
     },
     {
       id: 'create-agent',
-      page: () => '/agents/new',
-      title: m.createAgentTitle,
-      body: [m.createAgentBody],
-      targets: [newAgentForm],
-      action: { anchor: newAgentSubmit },
+      page: () => '/runners/new',
+      title: m.createRunnerTitle,
+      body: [m.createRunnerBody],
+      targets: [newRunnerForm],
+      action: { anchor: newRunnerSubmit },
       advance: { on: 'appear', anchor: select('[data-tour="app-join-code"]') },
       fallback: 'new-agent',
     },
     {
       id: 'run-command',
-      page: ({ agentId }) => (agentId ? `/agents/${agentId}/connect` : '/agents/new'),
+      page: ({ agentId }) => (agentId ? `/runners/${agentId}/connect` : '/runners/new'),
       title: m.runCommandTitle,
       body: [m.runCommandBody],
       link: docs(m.installDocs),
       waiting: m.runCommandWaiting,
-      targets: [newAgentPage],
+      targets: [newRunnerPage],
       action: {
-        anchor: select('[data-tour="agent-open"]'),
-        label: m.agentAction,
-        ready: { title: m.agentOnlineTitle, body: [m.agentOnlineBody] },
+        anchor: select('[data-tour="runner-open"]'),
+        label: m.runnerAction,
+        ready: { title: m.runnerOnlineTitle, body: [m.runnerOnlineBody] },
       },
-      advance: { on: 'click', anchor: select('[data-tour="agent-open"]') },
+      advance: { on: 'click', anchor: select('[data-tour="runner-open"]') },
       fallback: ({ agentId }) => (agentId ? 'agent-page' : 'new-agent'),
       noPrevious: true,
     },
     {
       id: 'agent-page',
-      page: agentPage,
-      title: m.agentPageTitle,
-      body: [m.agentPageBody],
-      link: docs(m.agentsDocs),
-      targets: [select('[data-tour="agent-details"]')],
+      page: runnerPage,
+      title: m.runnerPageTitle,
+      body: [m.runnerPageBody],
+      link: docs(m.runnersDocs),
+      targets: [select('[data-tour="runner-details"]')],
       advance: { on: 'next' },
       noPrevious: true,
     },
@@ -440,7 +440,7 @@ const runTour: TourDefinition = {
     pickProject('run-project', m.pickProjectRunBody),
     {
       id: 'run-pipeline',
-      needsAgent: true,
+      needsRunner: true,
       page: projectPage,
       title: m.runPipelineTitle,
       body: [m.runPipelineBody],
@@ -462,12 +462,12 @@ const runTour: TourDefinition = {
       body: [m.waitJobBody],
       waiting: m.waitJobWaiting,
       hint: {
-        body: [m.waitJobAgentHint],
+        body: [m.waitJobRunnerHint],
         link: docs(m.waitJobDocs),
         when: jobNotStarted,
         afterMs: JOB_HINT_AFTER_MS,
       },
-      needsAgent: true,
+      needsRunner: true,
       targets: [pipelineRow],
       advance: { on: 'next' },
       nextWhen: { on: 'appear', anchor: finishedRun },
@@ -797,7 +797,7 @@ const searchTour: TourDefinition = {
 };
 
 export const TOURS: readonly TourDefinition[] = [
-  agentTour,
+  runnerTour,
   pipelineTour,
   runTour,
   triggersTour,

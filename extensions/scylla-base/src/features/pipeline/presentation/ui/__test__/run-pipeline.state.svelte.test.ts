@@ -21,7 +21,7 @@ const grant = (...permissions: Permission[]) =>
     },
   });
 
-const setUp = (agents: { connected: boolean; host?: { containerRuntime: string } }[]) => {
+const setUp = (runners: { connected: boolean; host?: { containerRuntime: string } }[]) => {
   runRepository = vi.fn().mockResolvedValue({ needsContainer: false });
   const cache = withQueryClient();
   teardown = [
@@ -30,7 +30,7 @@ const setUp = (agents: { connected: boolean; host?: { containerRuntime: string }
       pipeline: { pipelineRepository: { run: runRepository } },
       apps: {
         appsRepository: {
-          listApps: vi.fn().mockResolvedValue(agents),
+          listApps: vi.fn().mockResolvedValue(runners),
         },
       },
     }),
@@ -55,7 +55,7 @@ beforeEach(() => {
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('createRunPipeline', () => {
-  it('runs the pipeline and tells the user to check the agents when it cannot list them', async () => {
+  it('runs the pipeline and tells the user to check the runners when it cannot list them', async () => {
     grant();
     setUp([]);
 
@@ -105,10 +105,10 @@ describe('createRunPipeline', () => {
   });
 });
 
-describe('createRunPipeline with the agent list', () => {
-  it('warns that the job waits when no agent is connected', async () => {
+describe('createRunPipeline with the runner list', () => {
+  it('warns that the job waits when no runner is connected', async () => {
     // The app list reads with list_apps, which both permissions stand for.
-    grant(Permission.LIST_AGENTS, Permission.LIST_APPS_BY_WORKSPACE);
+    grant(Permission.LIST_RUNNERS, Permission.LIST_APPS_BY_WORKSPACE);
     setUp([{ connected: false }]);
 
     await runIn(async runner => {
@@ -119,9 +119,9 @@ describe('createRunPipeline with the agent list', () => {
     expect(toast.warning).toHaveBeenCalledTimes(1);
   });
 
-  it('confirms the run when an agent is connected', async () => {
+  it('confirms the run when a runner is connected', async () => {
     // The app list reads with list_apps, which both permissions stand for.
-    grant(Permission.LIST_AGENTS, Permission.LIST_APPS_BY_WORKSPACE);
+    grant(Permission.LIST_RUNNERS, Permission.LIST_APPS_BY_WORKSPACE);
     setUp([{ connected: true }]);
 
     await runIn(async runner => {
@@ -133,9 +133,9 @@ describe('createRunPipeline with the agent list', () => {
     expect(toast.warning).not.toHaveBeenCalled();
   });
 
-  const runContainerJob = async (agents: Parameters<typeof setUp>[0]) => {
-    grant(Permission.LIST_AGENTS, Permission.LIST_APPS_BY_WORKSPACE);
-    setUp(agents);
+  const runContainerJob = async (runners: Parameters<typeof setUp>[0]) => {
+    grant(Permission.LIST_RUNNERS, Permission.LIST_APPS_BY_WORKSPACE);
+    setUp(runners);
     runRepository.mockResolvedValue({ needsContainer: true });
     await runIn(async runner => {
       await new Promise(resolve => setTimeout(resolve, 0));
@@ -143,7 +143,7 @@ describe('createRunPipeline with the agent list', () => {
     });
   };
 
-  it('warns that a container job waits when no connected agent has a container runtime', async () => {
+  it('warns that a container job waits when no connected runner has a container runtime', async () => {
     await runContainerJob([
       { connected: true, host: { containerRuntime: '' } },
       { connected: false, host: { containerRuntime: 'docker' } },
@@ -153,7 +153,7 @@ describe('createRunPipeline with the agent list', () => {
     expect(toast.success).not.toHaveBeenCalled();
   });
 
-  it('confirms a container job when a connected agent has a container runtime', async () => {
+  it('confirms a container job when a connected runner has a container runtime', async () => {
     await runContainerJob([{ connected: true, host: { containerRuntime: 'docker' } }]);
 
     expect(toast.success).toHaveBeenCalledTimes(1);

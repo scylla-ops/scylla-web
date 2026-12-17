@@ -24,7 +24,7 @@ import {
   onboardingQueries,
 } from '@base/features/onboarding/presentation/onboarding.queries.ts';
 import {
-  isAgentOffline,
+  isRunnerOffline,
   isOnPage,
   stepCount,
   tourView,
@@ -41,7 +41,7 @@ const sameMutationKey = (
   expected: readonly unknown[],
 ): boolean => !!key && JSON.stringify(key) === JSON.stringify(expected);
 
-const createdAgentId = (data: unknown): string | undefined => {
+const createdRunnerId = (data: unknown): string | undefined => {
   if (typeof data !== 'object' || data === null || !('app' in data)) return undefined;
   const { app } = data;
   return typeof app === 'object' && app !== null && 'id' in app && typeof app.id === 'string'
@@ -121,12 +121,12 @@ export const createOnboardingTour = (canStart: () => boolean) => {
     status && status.kind !== 'not-started' ? (status.subject ?? {}) : {},
   );
   const context = toRune(contextStore);
-  const needsAgent = $derived(view === 'spot' && !!step?.needsAgent);
-  const agentsQuery = createQuery(() => {
+  const needsRunner = $derived(view === 'spot' && !!step?.needsRunner);
+  const runnersQuery = createQuery(() => {
     const options = appQueries.runners(context().workspace.id ?? '');
-    return { ...options, enabled: options.enabled !== false && needsAgent };
+    return { ...options, enabled: options.enabled !== false && needsRunner };
   });
-  const agentOffline = $derived(needsAgent && isAgentOffline(agentsQuery.data, subject.agentId));
+  const runnerOffline = $derived(needsRunner && isRunnerOffline(runnersQuery.data, subject.agentId));
 
   const canGoNext = $derived(!!step && (!step.nextWhen || unlockedStepId === step.id));
 
@@ -150,8 +150,8 @@ export const createOnboardingTour = (canStart: () => boolean) => {
         if (event.type !== 'updated' || event.action.type !== 'success') return;
         const { mutation } = event;
         if (sameMutationKey(mutation.options.mutationKey, CREATE_APP_MUTATION_KEY)) {
-          const agentId = createdAgentId(mutation.state.data);
-          if (status && agentId) write(rememberSubject(status, { agentId }));
+          const runnerId = createdRunnerId(mutation.state.data);
+          if (status && runnerId) write(rememberSubject(status, { agentId: runnerId }));
           return;
         }
         const current = step;
@@ -209,8 +209,8 @@ export const createOnboardingTour = (canStart: () => boolean) => {
     get canGoPrevious() {
       return !!step && !step.noPrevious && previousStepId(stepIds, step.id) !== null;
     },
-    get agentOffline() {
-      return agentOffline;
+    get runnerOffline() {
+      return runnerOffline;
     },
     get rewound() {
       return !!step && rewoundStepId === step.id;
@@ -286,8 +286,8 @@ export const createOnboardingTour = (canStart: () => boolean) => {
       if (!step?.page) return;
       scyllaNavigate.goToWorkspaceRoute(step.page(subject));
     },
-    openAgent() {
-      scyllaNavigate.goToWorkspaceRoute(subject.agentId ? `/agents/${subject.agentId}` : '/agents');
+    openRunner() {
+      scyllaNavigate.goToWorkspaceRoute(subject.agentId ? `/runners/${subject.agentId}` : '/runners');
     },
     requestSkip() {
       confirmingSkip = true;

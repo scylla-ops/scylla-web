@@ -1,7 +1,7 @@
 <script lang="ts">
   import { createNow } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
-  import { AgentLabels, IdentityAvatar } from '@shared/presentation/ui';
+  import { RunnerLabels, IdentityAvatar } from '@shared/presentation/ui';
   import { calculateExecutionDuration, formatDuration } from '@shared/utils/date-utils.ts';
   import { isActiveStatus } from '@shared/domain/structs/job-status.struct.ts';
   import type { JobEntity } from '@base/features/jobs/domain/entities/job.entity.ts';
@@ -11,7 +11,7 @@
     runTimes,
     type RunTime,
   } from '@base/features/jobs/presentation/presenters/job-run-times.presenter.ts';
-  import { createJobAgent } from './job-agent.state.svelte.ts';
+  import { createJobRunner } from './job-runner.state.svelte.ts';
   import JobDetailsFact from './JobDetailsFact.svelte';
   import JobDetailsGroup from './JobDetailsGroup.svelte';
 
@@ -22,7 +22,7 @@
   let { job }: Props = $props();
 
   const now = createNow(() => isActiveStatus(job.status));
-  const agent = createJobAgent(() => job.agentId);
+  const runner = createJobRunner(() => job.runnerId);
   const duration = $derived.by(() => {
     void now.value;
     return calculateExecutionDuration(job.startedAt, job.finishedAt);
@@ -36,7 +36,7 @@
   } satisfies Record<RunTime['kind'], unknown>;
 </script>
 
-<!-- The run of the job: its status, its times, its agent and the labels that it asks. A fact with no value is not shown. -->
+<!-- The run of the job: its status, its times, its runner and the labels that it asks. A fact with no value is not shown. -->
 <JobDetailsGroup title={t(jobsMessages.runGroup)}>
   <JobDetailsFact label={t(jobsMessages.status)}>
     <span class="truncate">{t(statusConfigOf(job).label)}</span>
@@ -51,21 +51,21 @@
       <span class="truncate tabular-nums" title={time.full}>{time.text}</span>
     </JobDetailsFact>
   {/each}
-  {#if job.agentId}
-    <JobDetailsFact label={t(jobsMessages.agent)}>
-      <IdentityAvatar profile={agent.profile} kind="agent" size={16} />
-      {#if agent.href}
-        <a class="truncate font-mono underline-offset-4 hover:underline" href={agent.href}>
-          {agent.name}
+  {#if job.runnerId}
+    <JobDetailsFact label={t(jobsMessages.runner)}>
+      <IdentityAvatar profile={runner.profile} kind="runner" size={16} />
+      {#if runner.href}
+        <a class="truncate font-mono underline-offset-4 hover:underline" href={runner.href}>
+          {runner.name}
         </a>
       {:else}
-        <span class="truncate font-mono">{agent.name}</span>
+        <span class="truncate font-mono">{runner.name}</span>
       {/if}
     </JobDetailsFact>
   {/if}
-  {#if job.agentLabels?.length}
-    <JobDetailsFact label={t(jobsMessages.agentLabels)}>
-      <AgentLabels labels={job.agentLabels} label={t(jobsMessages.agentLabels)} />
+  {#if job.runnerLabels?.length}
+    <JobDetailsFact label={t(jobsMessages.runnerLabels)}>
+      <RunnerLabels labels={job.runnerLabels} label={t(jobsMessages.runnerLabels)} />
     </JobDetailsFact>
   {/if}
 </JobDetailsGroup>

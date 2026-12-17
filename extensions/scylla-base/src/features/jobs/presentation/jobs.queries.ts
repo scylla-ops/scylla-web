@@ -1,6 +1,6 @@
 import { getQueryClient, mutationOptions, queryOptions, getModuleDomain } from '@scylla/core-sdk';
 import { scyllaNavigate } from '@platform/context';
-import type { PaginationParams, PaginatedList } from '@scylla/ui/structs';
+import { pageOf, type PaginationParams, type PaginatedList } from '@scylla/ui/structs';
 import type { JobEntity, JobFilter, NewestJobsQuery } from '../domain/entities/job.entity.ts';
 import type { JobStats, JobStatsQuery } from '../domain/structs/job-stats.struct.ts';
 import { isActiveStatus } from '@shared/domain/structs/job-status.struct.ts';
@@ -24,6 +24,8 @@ const MAX_JOBS_PER_PIPELINE = 30;
 
 /** The dashboard's figures are computed over this window: the backend does not aggregate. */
 export const WORKSPACE_JOBS_WINDOW: PaginationParams = { page: 1, pageSize: 100 };
+
+const ALL_JOBS: PaginationParams = { page: 1, pageSize: Number.MAX_SAFE_INTEGER };
 
 const hasActive = (jobs: readonly JobEntity[]) => jobs.some(job => isActiveStatus(job.status));
 
@@ -63,26 +65,26 @@ export const jobQueries = {
       },
     }),
 
-  /** `enabled`: wait until the page size is measured, or the first page is fetched twice. */
+  /**
+   * All the jobs of a pipeline, most recent first. The server has no page numbers: the list is
+   * read whole anyway, and the page cuts it, so a resize of the window changes the page without
+   * a request. `page` is the page on screen: it only decides the poll.
+   */
   byPipeline: (
     pipelineId: string,
-    pagination: PaginationParams,
+    page: PaginationParams,
     options: { enabled?: boolean; filter?: JobFilter } = {},
   ) =>
-    queryOptions<PaginatedList<JobEntity>>({
-      queryKey: [...JOBS_QUERY_KEY(pipelineId), pagination, options.filter ?? null],
+    queryOptions<JobEntity[]>({
+      queryKey: [...JOBS_QUERY_KEY(pipelineId), options.filter ?? null],
       enabled: (options.enabled ?? true) && !!pipelineId,
-      queryFn: () => repository().getByPipelineId(pipelineId, pagination, options.filter),
-      placeholderData: (previous, previousQuery) =>
-        previous?.items[0]?.pipelineId === pipelineId &&
-        JSON.stringify(previousQuery?.queryKey.at(-1)) === JSON.stringify(options.filter ?? null)
-          ? previous
-          : undefined,
+      queryFn: async () =>
+        (await repository().getByPipelineId(pipelineId, ALL_JOBS, options.filter)).items,
       staleTime: 0,
       // The first page polls always: a job that starts elsewhere shows at its top. Other pages
-      // poll only while a job runs, so no row moves under the user.
+      // poll only while a job of the page runs, so no row moves under the user.
       refetchInterval: query =>
-        pagination.page <= 1 || hasActive(query.state.data?.items ?? []) ? 5000 : false,
+        page.page <= 1 || hasActive(pageOf(query.state.data ?? [], page).items) ? 5000 : false,
     }),
 
   /** Polls while a job of the window is running. */

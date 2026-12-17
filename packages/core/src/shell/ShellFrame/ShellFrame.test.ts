@@ -1,8 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { tick } from 'svelte';
+import { SvelteMap } from 'svelte/reactivity';
 import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { msg } from '@lingui/core/macro';
 import { ShieldCheckIcon } from '@lucide/svelte';
+import type { AccessPolicy, ShellContributions, TrailCrumb } from '@scylla/core-sdk';
 import { installTestNavigator } from '@test/navigator.ts';
 import type { NavEntry } from '../../routing/compilation/nav-entries.ts';
 import { setShellConfig } from '../shell-config.ts';
@@ -70,14 +73,12 @@ describe('ShellFrame', () => {
     expect(container.querySelector('[data-slot="sidebar-container"]')).not.toBeInTheDocument();
   });
 
-  it('draws one light line below the band and the top bar on a large screen', () => {
+  it('draws the light line below the top bar only, with no band beside it on a large screen', () => {
     const { container } = render(ShellFrameFixture);
 
-    expect(container.querySelector('[data-slot="sidebar-brand"]')).toHaveClass(
-      'h-17',
-      'border-b',
-      'border-sidebar-border',
-    );
+    const cell = container.querySelector('[data-slot="sidebar-brand"]');
+    expect(cell?.closest('[data-slot="sidebar-rail-panel"]')).not.toBeNull();
+    expect(cell).not.toHaveClass('border-b');
     expect(screen.getByRole('banner')).toHaveClass('md:h-17', 'border-b', 'border-border');
     expect(screen.getByRole('banner').className).not.toMatch(/border-input/);
   });
@@ -179,6 +180,121 @@ describe('ShellFrame', () => {
     });
   });
 
+  describe('the crumbs of the top bar', () => {
+    const MACHINES = { id: 'machines', title: msg`Machines` };
+    const inMachines = (title: string, url: string): NavEntry => ({
+      section: 'main',
+      title: { id: title, message: title },
+      mount: 'workspace',
+      url,
+      pattern: [':workspaceSlug', url],
+      group: MACHINES,
+    });
+    const crumb = (label: string, pathname: string, highlight?: string): TrailCrumb => ({
+      breadcrumb: () => ({ label, highlight }),
+      pathname,
+    });
+    const runnerTrail = [
+      crumb('Runners', '/acme/runners'),
+      crumb('Runner', '/acme/runners/1', 'builder-1'),
+    ];
+
+    const onPage = (
+      pathname: string,
+      trail: TrailCrumb[],
+      contributions: ShellContributions[] = [],
+    ) => {
+      navigator.restore();
+      navigator = installTestNavigator({ pathname, trail });
+      setShellConfig({
+        entries: [inMachines('Runners', 'runners'), inMachines('Apps', 'apps')],
+        sections: [{ id: 'main', title: msg`Main` }],
+        contributions: [{ linkParams: () => ({ workspaceSlug: 'acme' }) }, ...contributions],
+      });
+      return render(ShellFrameFixture);
+    };
+
+    /** The label of each crumb, in order. */
+    const labels = () =>
+      [...document.querySelectorAll('[data-slot="breadcrumb-item"]')].map(
+        item => item.querySelector('span[title]')?.getAttribute('title'),
+      );
+    const currentRow = () =>
+      document.querySelector('aside[data-slot="sidebar"] [aria-current="page"]');
+
+    it('start at the selected row of the second sidebar on a large screen, as a link on a deeper page', () => {
+      onPage('/acme/runners/1', runnerTrail);
+
+      expect(labels()).toEqual(['Runners', 'Runner']);
+      expect(screen.getByRole('link', { name: 'Runners' })).toHaveAttribute('href', '/acme/runners');
+      expect(screen.getByRole('heading', { name: 'Machines' })).toBeInTheDocument();
+    });
+
+    it('start at the row that the second sidebar marks', () => {
+      onPage('/acme/apps', [crumb('Apps', '/acme/apps')]);
+      expect(labels()).toEqual(['Apps']);
+      expect(currentRow()).toHaveTextContent('Apps');
+    });
+
+    it('start at a link of a module that the second sidebar marks', () => {
+      const links: ShellContributions = {
+        secondSidebarLinks: shown => () =>
+          shown() === 'machines' ? [{ title: 'builder-1', href: '/acme/runners/1' }] : [],
+      };
+      onPage('/acme/runners/1', runnerTrail, [links]);
+
+      expect(currentRow()).toHaveTextContent('builder-1');
+      expect(labels()).toEqual(['builder-1']);
+    });
+
+    it('show the name that a panel gives as the one crumb, and none while it is not known', () => {
+      let name: string | undefined = 'Ops overview';
+      const panel: ShellContributions = {
+        secondSidebarPanels: { machines: Stub },
+        secondSidebarPanelCrumbs: { machines: () => name },
+      };
+      const { unmount } = onPage('/acme/runners/1', runnerTrail, [panel]);
+      expect(labels()).toEqual(['Ops overview']);
+      unmount();
+
+      name = undefined;
+      onPage('/acme/runners/1', runnerTrail, [panel]);
+      expect(document.querySelector('[data-slot="breadcrumb"]')).toBeNull();
+    });
+
+    it('keep the title of the rail item, then the route trail, on a phone, also with the crumb of a panel', () => {
+      onPhone();
+      onPage('/acme/runners/1', runnerTrail, [
+        {
+          secondSidebarPanels: { machines: Stub },
+          secondSidebarPanelCrumbs: { machines: () => 'Ops overview' },
+        },
+      ]);
+
+      expect(labels()).toEqual(['Machines', 'Runners', 'Runner']);
+    });
+
+    it('keep the crumbs of the route on a page with no second sidebar', () => {
+      onPage('/acme/lost', [crumb('Lost', '/acme/lost')]);
+
+      expect(document.querySelector('aside[data-slot="sidebar"]')).toBeNull();
+      expect(labels()).toEqual(['Lost']);
+    });
+
+    it('stay the same after the rail opens', async () => {
+      const { container } = onPage('/acme/runners/1', runnerTrail);
+      const space = container.querySelector<HTMLElement>('[data-slot="sidebar-rail-space"]');
+
+      await userEvent.click(space as HTMLElement);
+
+      expect(container.querySelector('[data-slot="sidebar-rail-panel"]')).toHaveAttribute(
+        'data-state',
+        'expanded',
+      );
+      expect(labels()).toEqual(['Runners', 'Runner']);
+    });
+  });
+
   describe('in a space', () => {
     const entry = (section: string, title: string, url: string, mount: string): NavEntry => ({
       section,
@@ -240,6 +356,34 @@ describe('ShellFrame', () => {
         'data-slot',
         'sidebar-inset',
       );
+    });
+
+    it('plays no fade in its column when the access becomes ready', async () => {
+      const state = new SvelteMap([['ready', false]]);
+      const access: AccessPolicy = {
+        can: () => true,
+        ready: () => state.get('ready') ?? false,
+        guard: Stub as AccessPolicy['guard'],
+      };
+      setShellConfig({
+        entries: [entry('admin', 'Users', 'users', 'admin')],
+        sections: [
+          { id: 'main', title: msg`Main` },
+          { id: 'admin', title: msg`Administration`, space: { icon: ShieldCheckIcon, bar: Bar } },
+        ],
+        access,
+        contributions: [],
+      });
+      const { container } = render(ShellFrameFixture, { space: 'admin' });
+      const column = container.querySelector('[data-slot="space-nav"]') as HTMLElement;
+      expect(column.querySelector('[data-slot="skeleton"]')).not.toBeNull();
+
+      state.set('ready', true);
+      await tick();
+
+      expect(within(column).getByRole('button', { name: 'Users' })).toBeInTheDocument();
+      const wrapper = column.querySelector('aside[data-slot="sidebar"] > div');
+      expect(vi.mocked(Element.prototype.animate).mock.contexts).not.toContain(wrapper);
     });
 
     it('keeps the frame of the app for a space that no section declares', () => {

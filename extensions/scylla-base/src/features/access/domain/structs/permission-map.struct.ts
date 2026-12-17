@@ -88,7 +88,7 @@ const MAP: Partial<Record<Permission, Names>> = {
   [Permission.MANAGE_TRIGGERS]: { workspace: 'create_trigger', project: 'create_trigger' },
   // The Git events of an editor pipeline in a project of files: no role of a project has it.
   [Permission.SET_PIPELINE_GIT_EVENTS]: { workspace: 'set_pipeline_git_events' },
-  // The apps of a workspace; an agent is an app that runs jobs.
+  // The apps of a workspace; a runner is an app that runs jobs.
   [Permission.CREATE_APP]: { workspace: 'create_app' },
   [Permission.READ_APP]: { workspace: 'get_app' },
   [Permission.READ_APP_STATS]: { workspace: 'list_agent_stats' },
@@ -99,8 +99,8 @@ const MAP: Partial<Record<Permission, Names>> = {
   [Permission.SET_APP_LABELS]: { workspace: 'set_app_labels' },
   [Permission.SET_APP_ICON]: { workspace: 'set_app_icon' },
   [Permission.LIST_APPS_BY_WORKSPACE]: { workspace: 'list_apps' },
-  [Permission.CREATE_AGENT]: { workspace: 'create_app' },
-  [Permission.LIST_AGENTS]: { workspace: 'list_apps' },
+  [Permission.CREATE_RUNNER]: { workspace: 'create_app' },
+  [Permission.LIST_RUNNERS]: { workspace: 'list_apps' },
 };
 
 /**

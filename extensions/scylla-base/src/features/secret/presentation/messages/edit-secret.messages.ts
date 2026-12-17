@@ -7,7 +7,7 @@ export const editSecretMessages = {
 
   replaceTitle: (name: string) => msg`Replace the value of ${name}?`,
   valueLost: msg`The current value is lost. You cannot recover it.`,
-  nextRun: msg`The pipelines that use this secret get the new value at their next run. Jobs that wait for an agent also get it. Running jobs keep the old value.`,
+  nextRun: msg`The pipelines that use this secret get the new value at their next run. Jobs that wait for a runner also get it. Running jobs keep the old value.`,
   usedBy: msg`Pipelines that use this secret`,
   noPipeline: msg`No pipeline uses this secret`,
   usageFailed: msg`Could not load the pipelines that use this secret.`,

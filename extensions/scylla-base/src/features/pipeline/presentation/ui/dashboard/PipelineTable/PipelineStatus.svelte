@@ -53,7 +53,7 @@
 
   const lastJob = $derived(history?.jobs[0]);
   const isRunning = $derived(lastJob?.status === 'running');
-  // A job that waits for an agent or for an approval: the line under the name says so.
+  // A job that waits for a runner or for an approval: the line under the name says so.
   const isWaiting = $derived(lastJob?.status === 'pending' || lastJob?.status === 'awaiting_approval');
   // The clock of a running job moves each second, and stops when it finishes. A waiting job counts
   // its time too.

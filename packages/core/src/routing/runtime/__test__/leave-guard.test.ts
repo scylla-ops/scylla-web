@@ -20,7 +20,7 @@ const holdAll = () => {
 };
 
 beforeEach(() => {
-  history.replaceState(null, '', '/agents/new');
+  history.replaceState(null, '', '/runners/new');
   held = null;
 });
 
@@ -35,30 +35,30 @@ describe('the leave guard of the router', () => {
     const navigator = router();
     holdAll();
 
-    navigator.navigate('/agents');
-    expect(location.pathname).toBe('/agents/new');
+    navigator.navigate('/runners');
+    expect(location.pathname).toBe('/runners/new');
 
     held?.();
-    expect(location.pathname).toBe('/agents');
+    expect(location.pathname).toBe('/runners');
   });
 
   it('lets a navigation go at once when the guard does not hold it', () => {
     const navigator = router();
     stops.push(guardLeave(() => false));
 
-    navigator.navigate('/agents');
+    navigator.navigate('/runners');
 
-    expect(location.pathname).toBe('/agents');
+    expect(location.pathname).toBe('/runners');
   });
 
   it('never holds a redirect or a new query of the same page', () => {
     const navigator = router();
     holdAll();
 
-    navigator.navigate('/agents/new?tab=2');
+    navigator.navigate('/runners/new?tab=2');
     expect(location.search).toBe('?tab=2');
-    navigator.navigate('/agents/a-1/connect', { replace: true });
-    expect(location.pathname).toBe('/agents/a-1/connect');
+    navigator.navigate('/runners/a-1/connect', { replace: true });
+    expect(location.pathname).toBe('/runners/a-1/connect');
     expect(held).toBeNull();
   });
 
@@ -67,9 +67,9 @@ describe('the leave guard of the router', () => {
     const stop = guardLeave(() => true);
 
     stop();
-    navigator.navigate('/agents');
+    navigator.navigate('/runners');
 
-    expect(location.pathname).toBe('/agents');
+    expect(location.pathname).toBe('/runners');
   });
 
   it('holds a click on a link of the app', () => {
@@ -79,7 +79,7 @@ describe('the leave guard of the router', () => {
     document.body.innerHTML = '<a href="/projects">Projects</a>';
 
     document.querySelector('a')?.click();
-    expect(location.pathname).toBe('/agents/new');
+    expect(location.pathname).toBe('/runners/new');
 
     held?.();
     expect(location.pathname).toBe('/projects');
@@ -90,13 +90,13 @@ describe('the leave guard of the router', () => {
     stops.push(listenToLocation());
     holdAll();
 
-    history.replaceState(null, '', '/agents');
+    history.replaceState(null, '', '/runners');
     window.dispatchEvent(new PopStateEvent('popstate'));
-    expect(window.location.pathname).toBe('/agents/new');
-    expect(location.pathname).toBe('/agents/new');
+    expect(window.location.pathname).toBe('/runners/new');
+    expect(location.pathname).toBe('/runners/new');
 
     held?.();
-    expect(window.location.pathname).toBe('/agents');
-    expect(location.pathname).toBe('/agents');
+    expect(window.location.pathname).toBe('/runners');
+    expect(location.pathname).toBe('/runners');
   });
 });

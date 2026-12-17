@@ -20,7 +20,7 @@
   import {
     DEFAULT_APP_COLOR,
     DEFAULT_APP_GLYPH,
-  } from '@base/features/apps/presentation/presenters/agent-icon.presenter.ts';
+  } from '@base/features/apps/presentation/presenters/runner-icon.presenter.ts';
 
   interface Props {
     workspaceId: string;

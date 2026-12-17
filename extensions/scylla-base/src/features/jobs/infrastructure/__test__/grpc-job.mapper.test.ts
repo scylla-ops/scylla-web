@@ -68,19 +68,19 @@ const baseJob = (overrides: Partial<Job> = {}): Job => ({
 });
 
 describe('grpcJob.toDomain', () => {
-  it('keeps why the job failed and the agent that ran it', () => {
+  it('keeps why the job failed and the runner that ran it', () => {
     const domain = grpcJob.toDomain(
       baseJob({
         status: JobStatus.FAILED,
         error: 'the node a failed: exit code 2',
-        agentId: { value: 'agent-1' },
+        agentId: { value: 'runner-1' },
       }),
     );
 
     expect(domain.error).toBe('the node a failed: exit code 2');
-    expect(domain.agentId).toBe('agent-1');
+    expect(domain.runnerId).toBe('runner-1');
     expect(grpcJob.toDomain(baseJob()).error).toBeUndefined();
-    expect(grpcJob.toDomain(baseJob()).agentId).toBeUndefined();
+    expect(grpcJob.toDomain(baseJob()).runnerId).toBeUndefined();
   });
 
   it('unwraps the ids and formats the times', () => {
@@ -285,17 +285,17 @@ describe('grpcJob.toDomain', () => {
       expect(grpcJob.toDomain(baseJob()).cancelReason).toBeUndefined();
     });
 
-    it('keeps the labels that the job asks, and none for a job of any agent', () => {
+    it('keeps the labels that the job asks, and none for a job of any runner', () => {
       const domain = grpcJob.toDomain(
         baseJob({ agentLabels: ['deploy', 'linux'], waitingReason: 'NO_AGENT_WITH_LABELS' }),
       );
 
-      expect(domain.agentLabels).toEqual(['deploy', 'linux']);
+      expect(domain.runnerLabels).toEqual(['deploy', 'linux']);
       expect(domain.waitingReason).toBe('NO_AGENT_WITH_LABELS');
-      expect(grpcJob.toDomain(baseJob()).agentLabels).toBeUndefined();
+      expect(grpcJob.toDomain(baseJob()).runnerLabels).toBeUndefined();
     });
 
-    it('names the online agents that cannot get the code, and why', () => {
+    it('names the online runners that cannot get the code, and why', () => {
       const domain = grpcJob.toDomain(
         baseJob({
           waitingReason: 'NO_AGENT_WITH_CHECKOUT',
@@ -317,12 +317,12 @@ describe('grpcJob.toDomain', () => {
         }),
       );
 
-      expect(domain.unfitAgents).toEqual([
-        { id: 'a-1', name: 'old', version: '0.7.0-rc.1', reason: 'update-agent' },
+      expect(domain.unfitRunners).toEqual([
+        { id: 'a-1', name: 'old', version: '0.7.0-rc.1', reason: 'update-runner' },
         { id: 'a-2', name: 'no-git', version: '0.7.0', reason: 'install-git' },
         { id: 'a-3', name: 'next', version: '0.8.0', reason: 'unknown' },
       ]);
-      expect(grpcJob.toDomain(baseJob()).unfitAgents).toBeUndefined();
+      expect(grpcJob.toDomain(baseJob()).unfitRunners).toBeUndefined();
     });
   });
 

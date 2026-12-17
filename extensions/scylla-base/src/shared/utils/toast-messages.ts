@@ -24,14 +24,14 @@ export const ToastMessages = {
   PIPELINE_DELETE: msg`Pipeline deleted`,
   PIPELINE_UPDATE: msg`Pipeline edited`,
   PIPELINE_RUN: msg`Pipeline ran`,
-  PIPELINE_JOB_QUEUED_WARNING: msg`Job queued: no agent connected`,
-  PIPELINE_NO_CONTAINER_RUNTIME: msg`Job queued: it needs a container, and no connected agent has a container runtime`,
-  PIPELINE_RUN_CHECK_AGENTS: msg`Pipeline ran: check that your agents are connected`,
+  PIPELINE_JOB_QUEUED_WARNING: msg`Job queued: no runner connected`,
+  PIPELINE_NO_CONTAINER_RUNTIME: msg`Job queued: it needs a container, and no connected runner has a container runtime`,
+  PIPELINE_RUN_CHECK_RUNNERS: msg`Pipeline ran: check that your runners are connected`,
   PIPELINE_DUPLICATE: msg`Pipeline duplicated successfully`,
 
-  // Agents
-  AGENT_ID_COPIED: msg`Agent id copied`,
-  AGENT_ID_COPY_ERROR: msg`Could not copy: select the id manually`,
+  // Runners
+  RUNNER_ID_COPIED: msg`Runner id copied`,
+  RUNNER_ID_COPY_ERROR: msg`Could not copy: select the id manually`,
 
   // Apps
   APP_ID_COPIED: msg`App id copied`,

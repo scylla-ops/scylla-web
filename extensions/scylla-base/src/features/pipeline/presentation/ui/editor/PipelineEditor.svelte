@@ -60,10 +60,10 @@
     savedName?: string;
     /** Why the saved pipeline cannot be exported. */
     exportIssue?: string;
-    /** The saved agent labels of a saved pipeline, or the labels of a new pipeline. */
-    agentLabels?: readonly string[];
+    /** The saved runner labels of a saved pipeline, or the labels of a new pipeline. */
+    runnerLabels?: readonly string[];
     /** A new pipeline: the labels change in the page, and Create sends them. */
-    onAgentLabelsChange?: (labels: string[]) => void;
+    onRunnerLabelsChange?: (labels: string[]) => void;
     /** A new pipeline: the header offers the starters. */
     starter?: {
       current: PipelineStarterId | null;
@@ -91,8 +91,8 @@
     pipelineId,
     savedName,
     exportIssue,
-    agentLabels,
-    onAgentLabelsChange,
+    runnerLabels,
+    onRunnerLabelsChange,
     starter,
     isSubmitPending = false,
     submitError,
@@ -188,8 +188,8 @@
       onExport={pipelineId ? () => setExporting(true) : undefined}
       {exportIssue}
       {pipelineId}
-      {agentLabels}
-      {onAgentLabelsChange}
+      {runnerLabels}
+      {onRunnerLabelsChange}
       {starter}
     />
   </div>

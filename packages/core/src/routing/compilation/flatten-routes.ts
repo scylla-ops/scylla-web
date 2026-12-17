@@ -7,7 +7,7 @@ export type RouteFields = Omit<ModuleRoute, 'path' | 'children'>;
 /** One route of a module, unfolded: its full path from the mount, and no children. */
 export interface FlatRoute extends RouteFields {
   mount: RouteMount;
-  /** From the mount, e.g. `['agents', ':agentId']`. */
+  /** From the mount, e.g. `['runners', ':runnerId']`. */
   path: RoutePath;
   /** The modules that declared it, to name them in an error. */
   declaredBy: readonly string[];

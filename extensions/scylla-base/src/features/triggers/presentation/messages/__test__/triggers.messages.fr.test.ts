@@ -14,7 +14,7 @@ describe('the reason of a skipped fire', () => {
     i18n.activate('fr');
 
     expect(skipReasonText('A run of this trigger still waits for an agent')).toBe(
-      'Une exécution de ce déclencheur attend encore un agent',
+      'Une exécution de ce déclencheur attend encore un runner',
     );
     expect(skipReasonText('No match: /ref is refs/heads/dev')).toBe(
       'No match: /ref is refs/heads/dev',

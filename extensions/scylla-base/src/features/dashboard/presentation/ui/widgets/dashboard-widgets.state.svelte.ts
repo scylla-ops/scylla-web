@@ -124,8 +124,8 @@ export const createDashboardWidgets = (
       { period: lastDay, refetchMs: ACTIVITY_REFRESH_MS, enabled: canReadJobs },
     ),
   );
-  const agents = createQuery(() => appQueries.runners(workspaceId ?? ''));
-  const slotUsage = createQuery(() => slotUsageQueries.lastDay(workspaceId, can(Permission.LIST_AGENTS)));
+  const runners = createQuery(() => appQueries.runners(workspaceId ?? ''));
+  const slotUsage = createQuery(() => slotUsageQueries.lastDay(workspaceId, can(Permission.LIST_RUNNERS)));
   const since = $derived(workspaceId ? visitSince(workspaceId) : null);
   const attention = createQuery(() => attentionQueries.list(workspaceId, projectId(), since));
   const schedules = createQuery(() => schedulesQueries.list(workspaceId, projectId(), since, canReadPipelines));
@@ -141,7 +141,7 @@ export const createDashboardWidgets = (
   );
   const me = createQuery(() => userQueries.me());
   const actors = $derived<ActivityActors>({
-    agents: agents.data ?? [],
+    runners: runners.data ?? [],
     members: members.data ?? [],
     self: me.data,
   });
@@ -186,9 +186,9 @@ export const createDashboardWidgets = (
     get canReadPipelines() {
       return canReadPipelines;
     },
-    /** `false` without the right to list the agents: the query does not run. */
-    get canReadAgents() {
-      return !agents.isPending || agents.fetchStatus !== 'idle';
+    /** `false` without the right to list the runners: the query does not run. */
+    get canReadRunners() {
+      return !runners.isPending || runners.fetchStatus !== 'idle';
     },
     stats,
     /** The run time of the calendar month by day, and by project. */
@@ -210,7 +210,7 @@ export const createDashboardWidgets = (
     live,
     ended,
     day,
-    agents,
+    runners,
     /** The webhook deliveries of the last 24 hours (GetDeliveryStats). */
     deliveries,
     get deliveriesLocked() {
@@ -221,7 +221,7 @@ export const createDashboardWidgets = (
     get activityLocked() {
       return activityLocked;
     },
-    /** The agents, the members and the reader: the avatars of the activity. */
+    /** The runners, the members and the reader: the avatars of the activity. */
     get actors() {
       return actors;
     },

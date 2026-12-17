@@ -37,7 +37,7 @@
     type NewCredential,
     type ReadyApp,
   } from '@base/features/apps/presentation/app-credentials.queries.ts';
-  import { agentIconChange } from '@base/features/apps/presentation/presenters/agent-icon.presenter.ts';
+  import { runnerIconChange } from '@base/features/apps/presentation/presenters/runner-icon.presenter.ts';
   import StepBar from './StepBar.svelte';
   import CiForm from '../CiForm/CiForm.svelte';
   import RolesStep from './RolesStep.svelte';
@@ -158,7 +158,7 @@
         name,
         grants: grantsOf(workspaceRole, projectRoles),
         credential: credential(),
-        icon: canSetIcon ? await agentIconChange(icon, undefined) : undefined,
+        icon: canSetIcon ? await runnerIconChange(icon, undefined) : undefined,
       },
       {
         onSuccess: result => {

@@ -15,8 +15,8 @@
 
   let { kind, value, widgets, onChange }: Props = $props();
 
-  const options = $derived(targetOptions(kind, widgets.agents.data ?? [], widgets.summaries.data?.items ?? []));
-  const label = $derived(kind === 'agent' ? t(catalogMessages.agent) : t(catalogMessages.pipeline));
+  const options = $derived(targetOptions(kind, widgets.runners.data ?? [], widgets.summaries.data?.items ?? []));
+  const label = $derived(kind === 'runner' ? t(catalogMessages.runner) : t(catalogMessages.pipeline));
   const chosen = $derived(options.find(option => option.id === value));
 </script>
 
@@ -24,12 +24,12 @@
   <p class="text-xs text-muted-foreground">{label}</p>
   {#if options.length === 0}
     <p class="text-sm text-muted-foreground">
-      {kind === 'agent' ? t(messages.noAgentToPick) : t(messages.noPipelineToPick)}
+      {kind === 'runner' ? t(messages.noRunnerToPick) : t(messages.noPipelineToPick)}
     </p>
   {:else}
     <Select type="single" value={value ?? ''} onValueChange={onChange}>
       <SelectTrigger class="w-full" aria-label={label}>
-        <SelectValue>{chosen?.label ?? (kind === 'agent' ? t(messages.pickAgent) : t(messages.pickPipeline))}</SelectValue>
+        <SelectValue>{chosen?.label ?? (kind === 'runner' ? t(messages.pickRunner) : t(messages.pickPipeline))}</SelectValue>
       </SelectTrigger>
       <SelectContent>
         {#each options as option (option.id)}

@@ -33,15 +33,15 @@ export const stepCount = (
   return index === -1 ? null : { step: index + 1, total: stepIds.length };
 };
 
-/** No agent to wait for is not "offline": the step goes on as without the check. */
-export const isAgentOffline = (
-  agents: readonly { id: string; connected: boolean }[] | undefined,
-  agentId: string | undefined,
+/** No runner to wait for is not "offline": the step goes on as without the check. */
+export const isRunnerOffline = (
+  runners: readonly { id: string; connected: boolean }[] | undefined,
+  runnerId: string | undefined,
 ): boolean => {
-  if (!agents || agents.length === 0) return false;
-  const watched = agentId ? agents.filter(agent => agent.id === agentId) : agents;
+  if (!runners || runners.length === 0) return false;
+  const watched = runnerId ? runners.filter(runner => runner.id === runnerId) : runners;
   if (watched.length === 0) return false;
-  return !watched.some(agent => agent.connected);
+  return !watched.some(runner => runner.connected);
 };
 
 interface OfferableTour<P> {

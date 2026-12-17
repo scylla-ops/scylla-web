@@ -268,7 +268,7 @@ extension declared in the test.
 extensions/scylla-base/src/
   scylla-base.extension.ts     the @Extension class
   shell/                       modules.ts (the feature list), ShellModule (the frame)
-  features/                    agents, apps, dashboard, jobs, login, marketplace, membership,
+  features/                    runners, apps, dashboard, jobs, login, marketplace, membership,
                                workspace, pipeline, project, roles, secret, triggers, user
   platform/                    authz, context, grpc, legal, trackers, user-state
   shared/                      shared code with a business meaning (ScyllaError, status presentation)
@@ -393,7 +393,7 @@ together.
 |---|---|---|
 | Question | "What *thing* does this feature manage, by an id?" | "What concept stands alone, owned by no entity?" |
 | Identity | Yes — an `id` field, named `id` | No own identity. It can hold the id of something else (`Principal`) |
-| Holds also | every type that exists only with the entity: `JobNodeExecution`, `AgentState`, `CreateSecretInput`, `GrantableRole`, `ProjectList`, `CreatedApp`, `AgentStats` | its own rules (validation, transitions) |
+| Holds also | every type that exists only with the entity: `JobNodeExecution`, `RunnerState`, `CreateSecretInput`, `GrantableRole`, `ProjectList`, `CreatedApp`, `RunnerStats` | its own rules (validation, transitions) |
 | Examples | `SecretEntity`, `RoleEntity`, `UserEntity`, `PipelineEntity` | `NodeId`, `Permission`, `PermissionScope`, `Principal`, `EffectivePermissions`, `JobStatus`, `OnboardingStatus` |
 | Naming | `{Name}Entity` for a type with an identity, plain PascalCase for the others | plain PascalCase (no suffix) |
 | One file per | entity (an aggregate root holds the entities it contains) | concept |
@@ -638,8 +638,10 @@ content at each opening, so a form resets without an effect.
 ### 8.5 Pagination — `createPagination(options)`
 
 Local page state, merged with the `totalCount` / `totalPages` of the server. With
-`responsive: true`, the page size comes from the measured height of the container (`measure`
-action), and `isPageSizeReady` is false until the measure is done.
+`responsive: true`, the page size comes from the measured height of the container and of its rows
+(`measure` attachment), and `isPageSizeReady` is false until the measure is done. When the page
+size changes, the first row on screen stays on screen. A list that the client reads whole is cut
+with `pageOf` (`@scylla/ui/structs`): the page size is then not in the query key.
 
 ---
 

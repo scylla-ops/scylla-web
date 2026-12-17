@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
+import { tick } from 'svelte';
 import userEvent from '@testing-library/user-event';
 import { msg } from '@lingui/core/macro';
 import { SvelteMap } from 'svelte/reactivity';
@@ -9,11 +10,14 @@ import { findFloating, findTooltip, queryTooltip } from '@test/render.ts';
 import { testPermission } from '../../routing/__test__/test-permission.fixture.ts';
 import type { NavEntry } from '../../routing/compilation/nav-entries.ts';
 import type { ShellConfig } from '../shell-config.ts';
+import { SIDEBAR_FADE } from '@scylla/ui/primitives';
 import Badge from '../__test__/Badge.fixture.svelte';
+import Bar from '../__test__/Bar.fixture.svelte';
 import Stub from '../__test__/Stub.fixture.svelte';
 import AppSidebarFixture from './AppSidebar.fixture.svelte';
 import AppSidebarSheetFixture from './AppSidebarSheet.fixture.svelte';
 import RailMenu from './RailMenu.fixture.svelte';
+import SecondSidebar from './SecondSidebar.svelte';
 
 const LIST_SECRETS = testPermission('LIST_SECRETS');
 
@@ -31,9 +35,9 @@ const MACHINES = { id: 'machines', title: msg`Machines` };
 
 const groupEntries: NavEntry[] = [
   entry({
-    title: msg`Agents`,
-    url: 'agents',
-    pattern: [':workspaceSlug', 'agents'],
+    title: msg`Runners`,
+    url: 'runners',
+    pattern: [':workspaceSlug', 'runners'],
     permission: undefined,
     group: MACHINES,
   }),
@@ -129,11 +133,11 @@ describe('the rail', () => {
     render(AppSidebarFixture, { config: configWith({ entries: groupEntries }) });
 
     const rail = within(railOf());
-    expect(rail.queryByRole('button', { name: /Agents/ })).not.toBeInTheDocument();
+    expect(rail.queryByRole('button', { name: /Runners/ })).not.toBeInTheDocument();
 
     await userEvent.click(rail.getByRole('button', { name: /Machines/ }));
 
-    expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/agents', undefined);
+    expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/runners', undefined);
   });
 
   it('tells the extensions which page the user opened, by its path in the mount', async () => {
@@ -152,7 +156,7 @@ describe('the rail', () => {
     render(AppSidebarFixture, { config: configWith({ entries: groupEntries }) });
 
     const machines = within(railOf()).getByRole('button', { name: /Machines/ });
-    expect(machines).toHaveAttribute('data-nav-url', 'agents');
+    expect(machines).toHaveAttribute('data-nav-url', 'runners');
     expect(machines).toHaveAttribute('data-nav-group', 'machines');
   });
 
@@ -189,14 +193,15 @@ describe('the rail', () => {
     render(AppSidebarFixture, { config: configWith({ entries: [entry(), members] }) });
     const rail = railOf();
     const rows = within(rail).getByRole('button', { name: /Secrets/ }).parentElement;
-    const column = rows?.parentElement;
-    if (!rows || !column) throw new Error('no column of rows');
+    // The part of the column below the brand cell: the rows, the free room and the footers.
+    const below = rows?.parentElement;
+    if (!rows || !below) throw new Error('no column of rows');
     const resizeCursors = () =>
       [rail, ...rail.querySelectorAll('*')].filter(element =>
         element.matches('.cursor-e-resize, .cursor-w-resize'),
       );
 
-    for (const neutral of [rows, column, rail]) await fireEvent.click(neutral);
+    for (const neutral of [rows, below, rail]) await fireEvent.click(neutral);
     expect(rail).toHaveAttribute('data-state', 'collapsed');
     expect(resizeCursors()).toEqual([
       freeRoomOf(),
@@ -204,30 +209,45 @@ describe('the rail', () => {
     ]);
   });
 
-  it('closes on a click anywhere but its free room and its separator, also on the logo or between its rows', async () => {
+  it('closes on a click anywhere but its free room and its separator, also on the logo, the brand cell or between its rows', async () => {
     const contributions: ShellContributions[] = [
       {
         linkParams: () => ({ workspaceSlug: 'acme-corp' }),
-        brand: Stub as ShellContributions['brand'],
+        brand: Bar,
         sidebarFooter: [Stub],
       },
     ];
     render(AppSidebarFixture, { config: configWith({ contributions }) });
     const rail = railOf();
     const rows = within(rail).getByRole('button', { name: /Secrets/ }).parentElement;
-    const column = rows?.parentElement;
-    const band = document.querySelector<HTMLElement>('[data-slot="sidebar-brand"]');
-    if (!rows || !column || !band) throw new Error('no column of rows or no brand band');
-    const logo = within(band).getByText('stub');
+    const below = rows?.parentElement;
+    const cell = rail.querySelector<HTMLElement>('[data-slot="sidebar-brand"]');
+    if (!rows || !below || !cell) throw new Error('no column of rows or no brand cell');
+    const logo = within(cell).getByText('bar');
     const footer = within(rail).getByText('stub');
 
-    for (const elsewhere of [logo, rows, column, rail, footer, document.body]) {
+    for (const elsewhere of [logo, cell, rows, below, rail, footer, document.body]) {
       await fireEvent.click(freeRoomOf());
       expect(rail).toHaveAttribute('data-state', 'expanded');
 
       await fireEvent.click(elsewhere);
       expect(rail).toHaveAttribute('data-state', 'collapsed');
     }
+  });
+
+  it('stays closed on a click on the empty part of the brand cell, which is not a part of the bar', async () => {
+    const contributions: ShellContributions[] = [
+      { linkParams: () => ({ workspaceSlug: 'acme-corp' }), brand: Bar },
+    ];
+    render(AppSidebarFixture, { config: configWith({ contributions }) });
+    const rail = railOf();
+    const cell = rail.querySelector<HTMLElement>('[data-slot="sidebar-brand"]');
+    if (!cell) throw new Error('no brand cell');
+
+    await fireEvent.click(cell);
+
+    expect(rail).toHaveAttribute('data-state', 'collapsed');
+    expect(cell).not.toHaveClass('cursor-e-resize');
   });
 
   it('opens and closes on a click on its separator, whose cursor shows the direction', async () => {
@@ -411,7 +431,7 @@ describe('the second sidebar', () => {
 
     const aside = within(secondSidebar());
     expect(aside.getByRole('heading', { name: 'Machines' })).toBeInTheDocument();
-    expect(aside.getByRole('button', { name: /Agents/ })).toBeInTheDocument();
+    expect(aside.getByRole('button', { name: /Runners/ })).toBeInTheDocument();
     expect(aside.getByRole('button', { name: /Apps/ })).toHaveAttribute('aria-current', 'page');
   });
 
@@ -436,9 +456,9 @@ describe('the second sidebar', () => {
   it('opens a page', async () => {
     render(AppSidebarFixture, { config: configWith({ entries: groupEntries }) });
 
-    await userEvent.click(within(secondSidebar()).getByRole('button', { name: /Agents/ }));
+    await userEvent.click(within(secondSidebar()).getByRole('button', { name: /Runners/ }));
 
-    expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/agents', undefined);
+    expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/runners', undefined);
   });
 
   it('renders the badge of an extension on each page', () => {
@@ -447,7 +467,7 @@ describe('the second sidebar', () => {
     ];
     render(AppSidebarFixture, { config: configWith({ entries: groupEntries, contributions }) });
 
-    expect(screen.getByText('badge:agents')).toBeInTheDocument();
+    expect(screen.getByText('badge:runners')).toBeInTheDocument();
     expect(screen.getByText('badge:apps')).toBeInTheDocument();
   });
 
@@ -470,13 +490,83 @@ describe('the second sidebar', () => {
     expect(secondSidebar()).toHaveClass('bg-second-sidebar');
   });
 
+  it('puts its title on the line of the top bar, and its first link at the height of the first rail row', () => {
+    render(AppSidebarFixture, { config: configWith({ entries: groupEntries }) });
+
+    const title = within(secondSidebar()).getByRole('heading', { name: 'Machines' });
+    expect(title.parentElement).toHaveClass('h-17', 'shrink-0', 'items-center', 'px-4');
+    expect(title.parentElement).not.toHaveClass('h-12');
+    const list = within(secondSidebar()).getByRole('button', { name: /Runners/ }).closest('ul');
+    expect(list).toHaveClass('pt-2');
+  });
+
+  it('keeps the title cell and the place of the rows while the access loads', () => {
+    render(AppSidebarFixture, {
+      config: configWith({ entries: groupEntries, access: policy([], false) }),
+    });
+
+    const title = secondSidebar().querySelector('[data-slot="skeleton"].w-24')?.parentElement;
+    expect(title).toHaveClass('h-17', 'shrink-0', 'items-center', 'px-4');
+    const rows = title?.nextElementSibling;
+    expect(rows).toHaveClass('pt-2');
+    expect(rows?.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
+  });
+
+  describe('with no title (the column of a space, the sheet of a phone)', () => {
+    const content = {
+      id: 'machines',
+      title: 'Machines',
+      pages: [{ title: 'Runners', href: '/acme-corp/runners', url: 'runners' }],
+    };
+    const props = { content, pathname: '/acme-corp/runners', badges: [], onOpenPage: () => {} };
+    const search = { label: 'Search machines', placeholder: 'Search', value: '', onchange: () => {} };
+
+    it('has no title cell, and the links start after the same space as before', () => {
+      const { container } = render(SecondSidebar, { ...props, ready: true, untitled: true });
+
+      expect(container.querySelector('h2')).toBeNull();
+      expect(container.querySelector('.h-17')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Runners' }).closest('ul')).toHaveClass('pt-2');
+    });
+
+    it('keeps the place of the search field and of the placeholders of the rows', () => {
+      const { unmount } = render(SecondSidebar, { ...props, ready: true, untitled: true, search });
+      expect(screen.getByRole('searchbox').parentElement).toHaveClass('px-2', 'pt-2', 'pb-2');
+      expect(screen.getByRole('button', { name: 'Runners' }).closest('ul')).not.toHaveClass('pt-2');
+      unmount();
+
+      const { container } = render(SecondSidebar, { ...props, ready: false, untitled: true });
+      const rows = container.querySelector('[data-slot="skeleton"]')?.closest('.gap-0\\.5');
+      expect(rows).toHaveClass('flex', 'flex-col', 'gap-0.5', 'px-2', 'pt-2');
+      expect(container.querySelector('.h-17')).toBeNull();
+    });
+  });
+
+  it('puts the search field of a module below the title, and the links right after it', () => {
+    const contributions: ShellContributions[] = [
+      {
+        linkParams: () => ({ workspaceSlug: 'acme-corp' }),
+        secondSidebarSearch: shown => () =>
+          shown() === 'machines'
+            ? { label: 'Search machines', placeholder: 'Search', value: '', onchange: () => {} }
+            : undefined,
+      },
+    ];
+    render(AppSidebarFixture, { config: configWith({ entries: groupEntries, contributions }) });
+
+    const field = within(secondSidebar()).getByRole('searchbox', { name: 'Search machines' });
+    expect(field.parentElement).toHaveClass('px-2', 'pt-2', 'pb-2');
+    const list = within(secondSidebar()).getByRole('button', { name: /Runners/ }).closest('ul');
+    expect(list).not.toHaveClass('pt-2');
+  });
+
   describe('the links of a module', () => {
     const machineLinks =
       (shown: () => string | undefined) => (): { title: string; href: string }[] =>
         shown() === 'machines'
           ? [
-              { title: 'runner-1', href: '/acme-corp/agents/1' },
-              { title: 'runner-2', href: '/acme-corp/agents/2' },
+              { title: 'runner-1', href: '/acme-corp/runners/1' },
+              { title: 'runner-2', href: '/acme-corp/runners/2' },
             ]
           : [];
 
@@ -492,7 +582,7 @@ describe('the second sidebar', () => {
       const names = within(secondSidebar())
         .getAllByRole('button')
         .map(button => button.textContent?.trim());
-      expect(names).toEqual(['Agents', 'Apps', 'runner-1', 'runner-2']);
+      expect(names).toEqual(['Runners', 'Apps', 'runner-1', 'runner-2']);
       const first = within(secondSidebar()).getByRole('button', { name: 'runner-1' });
       expect(first.closest('li')).toHaveClass('border-t');
       expect(
@@ -509,7 +599,7 @@ describe('the second sidebar', () => {
               ? [
                   {
                     title: 'runner-1',
-                    href: '/acme-corp/agents/1',
+                    href: '/acme-corp/runners/1',
                     entityIcon: { image: '/images/1' },
                   },
                 ]
@@ -539,11 +629,11 @@ describe('the second sidebar', () => {
           secondSidebarLinks: shown => () =>
             shown() === 'machines'
               ? [
-                  { title: 'runner-1', href: '/acme-corp/agents/1', section: section('g-1', 'Build') },
-                  { title: 'runner-2', href: '/acme-corp/agents/2', section: section('g-1', 'Build') },
+                  { title: 'runner-1', href: '/acme-corp/runners/1', section: section('g-1', 'Build') },
+                  { title: 'runner-2', href: '/acme-corp/runners/2', section: section('g-1', 'Build') },
                   {
                     title: 'runner-3',
-                    href: '/acme-corp/agents/3',
+                    href: '/acme-corp/runners/3',
                     section: section('g-2', 'Deploy'),
                     status: { tone: 'running' as const, label: 'A job runs' },
                   },
@@ -586,10 +676,10 @@ describe('the second sidebar', () => {
               ? [
                   {
                     title: 'runner-1',
-                    href: '/acme-corp/agents/1',
-                    section: section('g-1', 'Build', '/acme-corp/agents/new?group=g-1'),
+                    href: '/acme-corp/runners/1',
+                    section: section('g-1', 'Build', '/acme-corp/runners/new?group=g-1'),
                   },
-                  { title: 'runner-2', href: '/acme-corp/agents/2', section: section('g-2', 'Deploy') },
+                  { title: 'runner-2', href: '/acme-corp/runners/2', section: section('g-2', 'Deploy') },
                 ]
               : [],
         },
@@ -605,7 +695,7 @@ describe('the second sidebar', () => {
 
       await userEvent.click(add);
 
-      expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/agents/new?group=g-1', undefined);
+      expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/runners/new?group=g-1', undefined);
       expect(within(secondSidebar()).getByRole('button', { name: 'Build' })).toHaveAttribute(
         'aria-expanded',
         'true',
@@ -619,7 +709,7 @@ describe('the second sidebar', () => {
 
       await userEvent.click(within(secondSidebar()).getByRole('button', { name: 'runner-2' }));
 
-      expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/agents/2', undefined);
+      expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/runners/2', undefined);
     });
 
     it('filters them with the search field of the module', async () => {
@@ -631,8 +721,8 @@ describe('the second sidebar', () => {
           secondSidebarLinks: shown => () =>
             shown() === 'machines'
               ? [
-                  { title: 'runner-1', href: '/acme-corp/agents/1' },
-                  { title: 'builder', href: '/acme-corp/agents/2' },
+                  { title: 'runner-1', href: '/acme-corp/runners/1' },
+                  { title: 'builder', href: '/acme-corp/runners/2' },
                 ].filter(link => link.title.includes(query()))
               : [],
           secondSidebarSearch: shown => () =>
@@ -708,12 +798,12 @@ describe('the second sidebar', () => {
               ? [
                   {
                     title: 'runner-1',
-                    href: '/acme-corp/agents/1',
+                    href: '/acme-corp/runners/1',
                     status: { tone: 'failed' as const, label: 'The last job failed' },
                   },
                   {
                     title: 'runner-2',
-                    href: '/acme-corp/agents/2',
+                    href: '/acme-corp/runners/2',
                     status: { tone: 'running' as const, label: 'A job runs' },
                   },
                 ]
@@ -746,17 +836,17 @@ describe('the second sidebar', () => {
               ? [
                   {
                     title: 'runner-1',
-                    href: '/acme-corp/agents/1',
+                    href: '/acme-corp/runners/1',
                     section,
                     status: { tone: 'running' as const, label: 'A job runs' },
                   },
                   {
                     title: 'runner-2',
-                    href: '/acme-corp/agents/2',
+                    href: '/acme-corp/runners/2',
                     section,
                     status: { tone: 'failed' as const, label: 'The last job failed' },
                   },
-                  { title: 'runner-3', href: '/acme-corp/agents/3', section },
+                  { title: 'runner-3', href: '/acme-corp/runners/3', section },
                 ]
               : [],
         },
@@ -802,7 +892,7 @@ describe('the second sidebar', () => {
       };
 
       it('shows them, as the second sidebar does, in a card after the section of the URL', async () => {
-        await openSheet('/acme-corp/agents');
+        await openSheet('/acme-corp/runners');
 
         const runner = await screen.findByRole('button', { name: 'runner-1' });
         const card = runner.closest<HTMLElement>('[data-part="sheet-module-links"]');
@@ -812,12 +902,30 @@ describe('the second sidebar', () => {
         expect(runner.closest('li')).not.toHaveClass('border-t');
       });
 
+      it('keeps the shape of the list in the sheet, and plays no fade when the sheet shows it', async () => {
+        // A phone, with motion: only the query of the reduced motion answers no.
+        window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+          matches: query !== '(prefers-reduced-motion: reduce)',
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }));
+        await openSheet('/acme-corp/runners');
+
+        const runner = await screen.findByRole('button', { name: 'runner-1' });
+        const list = runner.closest('ul[class*="overflow-y-auto"]');
+        const aside = list?.parentElement?.parentElement;
+        expect(aside?.matches('aside[data-slot="sidebar"]')).toBe(true);
+        expect(aside).toHaveClass('[&>div>ul]:px-0');
+        expect(vi.mocked(Element.prototype.animate).mock.contexts).not.toContain(list?.parentElement);
+      });
+
       it('opens a link and closes the sheet', async () => {
-        await openSheet('/acme-corp/agents');
+        await openSheet('/acme-corp/runners');
 
         await userEvent.click(await screen.findByRole('button', { name: 'runner-2' }));
 
-        expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/agents/2', undefined);
+        expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/runners/2', undefined);
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
       });
 
@@ -831,28 +939,239 @@ describe('the second sidebar', () => {
   });
 });
 
-describe('the band of the brand', () => {
-  const band = () => {
-    const element = document.querySelector<HTMLElement>('[data-slot="sidebar-brand"]');
-    if (!element) throw new Error('no brand band');
+describe('the fade of the frame after its skeletons', () => {
+  const SYSTEM_USERS = entry({
+    section: 'system',
+    title: msg`Users`,
+    url: 'instance/users',
+    pattern: [':workspaceSlug', 'instance', 'users'],
+    permission: undefined,
+  });
+  const sections = [
+    { id: 'workspace', title: msg`Workspace` },
+    { id: 'system', title: msg`System`, railItem: { icon: undefined as never } },
+  ];
+
+  /** A policy that is not ready until the test calls `becomeReady`. */
+  const loadingAccess = (ready = false) => {
+    const state = new SvelteMap([['ready', ready]]);
+    const access: AccessPolicy = {
+      can: () => true,
+      ready: () => state.get('ready') ?? false,
+      guard: Stub as AccessPolicy['guard'],
+    };
+    return { access, becomeReady: () => state.set('ready', true) };
+  };
+
+  const open = (
+    access: AccessPolicy,
+    contributions: ShellContributions[] = [{ linkParams: () => ({ workspaceSlug: 'acme-corp' }) }],
+  ) =>
+    render(AppSidebarFixture, {
+      config: configWith({ entries: [...groupEntries, SYSTEM_USERS], sections, access, contributions }),
+    });
+
+  const animated = () => vi.mocked(Element.prototype.animate).mock.contexts;
+  /** The wrapper of the content of the second sidebar: it holds each of its states. */
+  const content = () => secondSidebar().firstElementChild;
+  const rows = () => railOf().querySelector('.overflow-y-auto');
+  const endItems = () =>
+    within(railOf()).getByRole('button', { name: /System/ }).closest('.mt-2');
+  const withPanel: ShellContributions[] = [
+    {
+      linkParams: () => ({ workspaceSlug: 'acme-corp' }),
+      secondSidebarPanels: { machines: Bar },
+    },
+  ];
+
+  beforeEach(() => {
+    navigator.restore();
+    navigator = installTestNavigator({ pathname: '/acme-corp/runners' });
+  });
+
+  it('fades the content of the second sidebar in after its skeleton', async () => {
+    const { access, becomeReady } = loadingAccess();
+    open(access);
+    expect(secondSidebar().querySelector('[data-slot="skeleton"]')).not.toBeNull();
+
+    becomeReady();
+    await tick();
+
+    expect(within(secondSidebar()).getByRole('heading', { name: 'Machines' })).toBeInTheDocument();
+    expect(animated()).toContain(content());
+  });
+
+  it('fades a panel in after the skeleton of the second sidebar', async () => {
+    const { access, becomeReady } = loadingAccess();
+    open(access, withPanel);
+
+    becomeReady();
+    await tick();
+
+    expect(within(secondSidebar()).getByText('bar')).toBeInTheDocument();
+    expect(animated()).toContain(content());
+  });
+
+  it('fades the rows of the rail and its end items in after their skeleton', async () => {
+    const { access, becomeReady } = loadingAccess();
+    open(access);
+    expect(railOf().querySelector('[data-slot="skeleton"]')).not.toBeNull();
+
+    becomeReady();
+    await tick();
+
+    expect(within(railOf()).getByRole('button', { name: /Machines/ })).toBeInTheDocument();
+    expect(animated()).toContain(rows());
+    expect(animated()).toContain(endItems());
+  });
+
+  it('plays no fade at the first paint when the access is ready at once', async () => {
+    open(loadingAccess(true).access);
+    await tick();
+
+    expect(within(secondSidebar()).getByRole('heading', { name: 'Machines' })).toBeInTheDocument();
+    expect(animated()).not.toContain(content());
+    expect(animated()).not.toContain(rows());
+    expect(animated()).not.toContain(endItems());
+  });
+
+  it('plays no fade after the skeletons with reduced motion', async () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    const { access, becomeReady } = loadingAccess();
+    open(access);
+
+    becomeReady();
+    await tick();
+
+    expect(within(secondSidebar()).getByRole('heading', { name: 'Machines' })).toBeInTheDocument();
+    expect(animated()).not.toContain(content());
+    expect(animated()).not.toContain(rows());
+    expect(animated()).not.toContain(endItems());
+  });
+
+  describe('on a change of section', () => {
+    const page = new SvelteMap([['pathname', '/acme-corp/runners']]);
+    const goTo = async (pathname: string) => {
+      page.set('pathname', pathname);
+      await tick();
+    };
+
+    beforeEach(() => {
+      page.set('pathname', '/acme-corp/runners');
+      navigator.restore();
+      navigator = installTestNavigator({ pathname: () => page.get('pathname') ?? '/' });
+    });
+
+    it('fades the content in from a list of links to another list', async () => {
+      open(loadingAccess(true).access);
+      const before = content();
+
+      await goTo('/acme-corp/instance/users');
+
+      expect(within(secondSidebar()).getByRole('heading', { name: 'System' })).toBeInTheDocument();
+      expect(content()).not.toBe(before);
+      expect(animated()).toContain(content());
+    });
+
+    it('fades the content in from a panel to a list of links', async () => {
+      open(loadingAccess(true).access, withPanel);
+      expect(within(secondSidebar()).getByText('bar')).toBeInTheDocument();
+
+      await goTo('/acme-corp/instance/users');
+
+      expect(within(secondSidebar()).getByRole('heading', { name: 'System' })).toBeInTheDocument();
+      expect(animated()).toContain(content());
+    });
+
+    it('fades the content in from a list of links to a panel', async () => {
+      page.set('pathname', '/acme-corp/instance/users');
+      open(loadingAccess(true).access, withPanel);
+      expect(within(secondSidebar()).getByRole('heading', { name: 'System' })).toBeInTheDocument();
+
+      await goTo('/acme-corp/runners');
+
+      expect(within(secondSidebar()).getByText('bar')).toBeInTheDocument();
+      expect(animated()).toContain(content());
+    });
+  });
+});
+
+describe('the brand cell of the rail', () => {
+  const withBrand = (): ShellContributions[] => [
+    { linkParams: () => ({ workspaceSlug: 'acme-corp' }), brand: Bar },
+  ];
+  const cells = () => [...document.querySelectorAll<HTMLElement>('[data-slot="sidebar-brand"]')];
+  const cellOf = () => {
+    const [cell] = cells();
+    if (!cell) throw new Error('no brand cell');
+    return cell;
+  };
+  const container = () => {
+    const element = document.querySelector<HTMLElement>('[data-slot="sidebar-container"]');
+    if (!element) throw new Error('no sidebar container');
     return element;
   };
 
-  it('has one color, the color of the page, above the two columns', () => {
-    render(AppSidebarFixture, { config: configWith({ entries: groupEntries }) });
+  it('is the first cell of the rail, on the line of the top bar, before the rows', () => {
+    render(AppSidebarFixture, { config: configWith({ contributions: withBrand() }) });
 
-    expect(band()).toHaveClass('bg-background');
-    expect(band().className).not.toMatch(/gradient/);
+    const cell = cellOf();
+    expect(cells()).toHaveLength(1);
+    expect(railOf()).toContainElement(cell);
+    expect(cell).toHaveClass('h-17', 'shrink-0');
+    expect(within(cell).getByText('bar')).toBeInTheDocument();
+    expect(cell.parentElement?.firstElementChild).toBe(cell);
+    const secrets = within(railOf()).getByRole('button', { name: /Secrets/ });
+    expect(cell.compareDocumentPosition(secrets) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('has the light sidebar line on its bottom, as on its right edge', () => {
-    render(AppSidebarFixture, { config: configWith({ entries: groupEntries }) });
+  it('keeps its height with no brand and while the access loads, above the placeholders of the rows', () => {
+    const { container: root } = render(AppSidebarFixture, {
+      config: configWith({ contributions: [], access: policy([], false) }),
+    });
 
-    expect(band()).toHaveClass('border-b', 'border-r', 'border-sidebar-border');
-    expect(band()).not.toHaveClass('border-input');
+    const cell = cellOf();
+    expect(cell).toHaveClass('h-17');
+    expect(cell).toBeEmptyDOMElement();
+    const placeholder = root.querySelector('[data-slot="skeleton"]');
+    expect(placeholder).not.toBeNull();
+    expect(cell.compareDocumentPosition(placeholder!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('continues the light line of its right edge on the second sidebar', () => {
+  it('lets the rail, the second sidebar and the handle start at the top of the window', () => {
+    navigator.restore();
+    navigator = installTestNavigator({ pathname: '/acme-corp/apps/1' });
+    render(AppSidebarFixture, { config: configWith({ entries: groupEntries }) });
+
+    const handle = screen.getByRole('separator', { name: 'Resize sidebar' });
+    for (const part of [railOf(), secondSidebar(), handle]) {
+      expect(part).toHaveClass('top-0');
+      expect(part).not.toHaveClass('top-17');
+    }
+    // No band above the two columns.
+    expect(container().querySelector(':scope > [data-slot="sidebar-brand"]')).toBeNull();
+  });
+
+  it('has no color and no line of its own: the rail is its surface', () => {
+    render(AppSidebarFixture, { config: configWith({ contributions: withBrand() }) });
+
+    expect(cellOf().className).not.toMatch(/(^|\s)(bg-|border)/);
+    expect(railOf()).toHaveClass('bg-rail');
+  });
+
+  it('fades the label of a row with the open state of the rail, as the brand does', () => {
+    render(AppSidebarFixture, { config: configWith() });
+
+    const label = within(railOf()).getByText('Secrets');
+    expect(label).toHaveClass(...SIDEBAR_FADE.split(' '));
+  });
+
+  it('continues the light line of the right edge of the rail on the second sidebar', () => {
     navigator.restore();
     navigator = installTestNavigator({ pathname: '/acme-corp/apps/1' });
     render(AppSidebarFixture, { config: configWith({ entries: groupEntries }) });
@@ -1009,7 +1328,7 @@ describe('the handle of the second sidebar', () => {
   it('gives the full text of a link in its title, because a narrow second sidebar cuts it', () => {
     renderOnPage();
 
-    expect(within(secondSidebar()).getByTitle('Agents')).toHaveClass('truncate');
+    expect(within(secondSidebar()).getByTitle('Runners')).toHaveClass('truncate');
   });
 
   it('keeps the width after a page load', async () => {

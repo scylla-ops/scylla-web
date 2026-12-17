@@ -44,12 +44,12 @@
     onExport?: () => void;
     /** Why the saved pipeline cannot be exported: Export shows it and opens nothing. */
     exportIssue?: string;
-    /** A saved pipeline: the header shows its agent labels, which save at once. */
+    /** A saved pipeline: the header shows its runner labels, which save at once. */
     pipelineId?: string;
-    /** The saved agent labels of the pipeline, or the labels of a new pipeline. */
-    agentLabels?: readonly string[];
-    /** A new pipeline: the header shows its agent labels, which Create sends. */
-    onAgentLabelsChange?: (labels: string[]) => void;
+    /** The saved runner labels of the pipeline, or the labels of a new pipeline. */
+    runnerLabels?: readonly string[];
+    /** A new pipeline: the header shows its runner labels, which Create sends. */
+    onRunnerLabelsChange?: (labels: string[]) => void;
     /** A new pipeline: the menu of the starters. `dirty`: the draft has changes that a starter replaces. */
     starter?: {
       current: PipelineStarterId | null;
@@ -75,8 +75,8 @@
     onExport,
     exportIssue,
     pipelineId,
-    agentLabels,
-    onAgentLabelsChange,
+    runnerLabels,
+    onRunnerLabelsChange,
     starter,
   }: Props = $props();
 
@@ -194,11 +194,11 @@
       />
     {/if}
 
-    {#if agentLabels && (pipelineId || onAgentLabelsChange)}
+    {#if runnerLabels && (pipelineId || onRunnerLabelsChange)}
       <PipelineLabelsButton
         {pipelineId}
-        labels={agentLabels}
-        onChange={onAgentLabelsChange}
+        labels={runnerLabels}
+        onChange={onRunnerLabelsChange}
         disabled={!!missing}
       />
     {/if}

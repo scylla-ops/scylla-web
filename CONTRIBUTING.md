@@ -78,7 +78,7 @@ other change:
   an AI agent, and do not add a "Generated with …" line to a pull request. Configure your agent
   to not add them. The CI checks it: `pnpm check:authors origin/main..HEAD` runs the same
   check on your branch.
-- Agents read [`AGENTS.md`](AGENTS.md) and the `AGENTS.md` of each module. When you change a
+- Runners read [`AGENTS.md`](AGENTS.md) and the `AGENTS.md` of each module. When you change a
   rule or a public API, update these files in the same pull request.
 
 ## Pull requests
@@ -112,7 +112,7 @@ zero cycles and zero collisions.
 | `pnpm check:authors <range>` | No AI agent as author, committer or co-author of a commit |
 
 The file `.scylla/pipelines/ci.yaml` has these checks. The project `web` of the workspace Scylla Ops
-(app.scylla-ops.com) runs it on its CI agent, and GitHub shows the result as the check `scylla/ci`,
+(app.scylla-ops.com) runs it on its CI runner, and GitHub shows the result as the check `scylla/ci`,
 which is required on `main`. If this run is red on `main`, fix or revert the merge first.
 
 ## Changelog and releases

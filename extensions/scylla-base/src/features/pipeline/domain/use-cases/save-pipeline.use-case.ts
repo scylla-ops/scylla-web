@@ -19,8 +19,8 @@ export interface SavePipelineInput {
   links?: FragmentLink[];
   /** The workspace of the linked fragments: without it, each link is sent as it is. */
   workspaceId?: string;
-  /** The agent labels of a new pipeline, sent with its creation. An edit saves them apart. */
-  agentLabels?: readonly string[];
+  /** The runner labels of a new pipeline, sent with its creation. An edit saves them apart. */
+  runnerLabels?: readonly string[];
 }
 
 /** What a save gives back. */
@@ -58,13 +58,13 @@ export class SavePipelineUseCase {
     layout,
     links,
     workspaceId,
-    agentLabels,
+    runnerLabels,
   }: SavePipelineInput): Promise<SavedPipeline> {
     const issue = pipelineIssue({ name, nodes });
     if (issue) throw new InvalidPipelineError(issue);
 
     if (!id) {
-      const labels = agentLabels?.length ? { agentLabels: [...agentLabels] } : {};
+      const labels = runnerLabels?.length ? { runnerLabels: [...runnerLabels] } : {};
       const created = await this._repository.create({ projectId, name, nodes, ...labels }, layout);
       return { id: created, detached: [] };
     }

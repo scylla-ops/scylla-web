@@ -22,7 +22,7 @@ describe('PIPELINE_STARTERS', () => {
     },
   );
 
-  it.each(starters)('runs each step of %s on the agent, with no container', (_, starter) => {
+  it.each(starters)('runs each step of %s on the runner, with no container', (_, starter) => {
     const steps = starter.nodes.filter(runsStep);
 
     expect(steps).toHaveLength(starter.nodes.length);

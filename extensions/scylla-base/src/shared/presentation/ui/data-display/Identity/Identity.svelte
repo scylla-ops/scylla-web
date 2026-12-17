@@ -72,7 +72,7 @@
     <Badge class="h-[22px]">{t(userIdentityMessages.you)}</Badge>
   {:else if profile && kind !== 'person'}
     <Badge variant="secondary" class="h-[22px]">
-      {#if kind === 'agent'}<BotIcon />{:else}<BlocksIcon />{/if}
+      {#if kind === 'runner'}<BotIcon />{:else}<BlocksIcon />{/if}
       {kindLabel}
     </Badge>
   {:else if profile?.username}

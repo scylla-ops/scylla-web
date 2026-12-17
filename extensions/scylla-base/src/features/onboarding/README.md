@@ -7,14 +7,14 @@ A new user lands on the projects page. The welcome dialog first shows what Scyll
 use cases: run the tests at each push, build and push a Docker image, deploy an app. A tester could
 not see in which project a CI/CD service helps: these cases answer it, and "New pipeline" gives
 each one as a starter. Then the dialog shows what Scylla does in 4 key features, and offers a
-guided tour. The tours take the user to a first green run: connect an
-agent, create a project and a pipeline, run it, open the job. Other tours cover triggers, secrets,
+guided tour. The tours take the user to a first green run: connect a
+runner, create a project and a pipeline, run it, open the job. Other tours cover triggers, secrets,
 roles and members. The design is the "Onboarding · tutoriel" page of the Scylla Figma file.
 
 ## The shape of the tours
 
 One long tour of 19 steps was too long: users skipped it. Each tour now has 6 steps or fewer and
-does one job. "Connect an agent" is recommended first, because nothing runs without an agent.
+does one job. "Connect a runner" is recommended first, because nothing runs without a runner.
 "Help & tours", in the user menu, opens a page that starts any tour again at any time.
 
 A card with a spotlight points at one element; a thin dotted line joins them. The user does the

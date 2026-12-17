@@ -23,10 +23,6 @@ msgstr "{count, plural, =0 {no pipeline} one {# pipeline} other {# pipelines}}"
 msgid "{count, plural, =0 {Not used yet} one {Used in # pipeline} other {Used in # pipelines}}"
 msgstr "{count, plural, =0 {Not used yet} one {Used in # pipeline} other {Used in # pipelines}}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:61
-msgid "{count, plural, one {# agent label} other {# agent labels}}"
-msgstr "{count, plural, one {# agent label} other {# agent labels}}"
-
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:44
 msgid "{count, plural, one {# behind} other {# behind}}"
 msgstr "{count, plural, one {# behind} other {# behind}}"
@@ -62,6 +58,10 @@ msgstr "{count, plural, one {# pipeline uses it: it keeps its nodes and still ru
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:35
 msgid "{count, plural, one {# run in total} other {# runs in total}}"
 msgstr "{count, plural, one {# run in total} other {# runs in total}}"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:61
+msgid "{count, plural, one {# runner label} other {# runner labels}}"
+msgstr "{count, plural, one {# runner label} other {# runner labels}}"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:58
 msgid "{count, plural, one {# secret} other {# secrets}}"
@@ -247,6 +247,10 @@ msgstr "A port has no name."
 msgid "A POSIX shell script"
 msgstr "A POSIX shell script"
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/file.messages.ts:38
+msgid "A runner with these labels"
+msgstr "A runner with these labels"
+
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/run.messages.ts:18
 msgid "A SHA has 7 to 40 characters."
 msgstr "A SHA has 7 to 40 characters."
@@ -324,18 +328,6 @@ msgstr "Added to the library"
 msgid "After"
 msgstr "After"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/file.messages.ts:37
-msgid "Agent"
-msgstr "Agent"
-
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:58
-msgid "Agent labels"
-msgstr "Agent labels"
-
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:63
-msgid "Agent labels saved"
-msgstr "Agent labels saved"
-
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:12
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:21
 msgid "All"
@@ -361,10 +353,6 @@ msgstr "Allow the Git events of this pipeline?"
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:10
 msgid "Alt: dropped with no link"
 msgstr "Alt: dropped with no link"
-
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/file.messages.ts:38
-msgid "An agent with these labels"
-msgstr "An agent with these labels"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:80
 msgctxt "rules"
@@ -453,8 +441,8 @@ msgid "Build and push a Docker image"
 msgstr "Build and push a Docker image"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:12
-msgid "Builds the image of the repository on the agent and pushes it to your registry."
-msgstr "Builds the image of the repository on the agent and pushes it to your registry."
+msgid "Builds the image of the repository on the runner and pushes it to your registry."
+msgstr "Builds the image of the repository on the runner and pushes it to your registry."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/file.messages.ts:39
 msgid "Built in"
@@ -507,8 +495,8 @@ msgid "Choose a secret…"
 msgstr "Choose a secret…"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/run.messages.ts:7
-msgid "Choose the code to run. Scylla checks it out on the agent and reports on its commit."
-msgstr "Choose the code to run. Scylla checks it out on the agent and reports on its commit."
+msgid "Choose the code to run. Scylla checks it out on the runner and reports on its commit."
+msgstr "Choose the code to run. Scylla checks it out on the runner and reports on its commit."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:114
 msgid "CI"
@@ -1449,8 +1437,8 @@ msgid "Nodes"
 msgstr "Nodes"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:39
-msgid "None: the node runs on the agent"
-msgstr "None: the node runs on the agent"
+msgid "None: the node runs on the runner"
+msgstr "None: the node runs on the runner"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:73
 msgid "not in library yet"
@@ -1488,13 +1476,13 @@ msgstr "One way for each case"
 msgid "Only {workspace} admins accept or skip an upstream version."
 msgstr "Only {workspace} admins accept or skip an upstream version."
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:59
+msgid "Only a runner with each of these labels runs the jobs of this pipeline. With no label, any runner of the project runs them."
+msgstr "Only a runner with each of these labels runs the jobs of this pipeline. With no label, any runner of the project runs them."
+
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/git-events.messages.ts:8
 msgid "Only a workspace admin can allow the Git events."
 msgstr "Only a workspace admin can allow the Git events."
-
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:59
-msgid "Only an agent with each of these labels runs the jobs of this pipeline. With no label, any agent of the project runs them."
-msgstr "Only an agent with each of these labels runs the jobs of this pipeline. With no label, any agent of the project runs them."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:52
 msgid "Only the admins of the workspace accept or skip an upstream version."
@@ -1806,6 +1794,18 @@ msgstr "Run the pipeline"
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:9
 msgid "Run the tests at each push"
 msgstr "Run the tests at each push"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/file.messages.ts:37
+msgid "Runner"
+msgstr "Runner"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:58
+msgid "Runner labels"
+msgstr "Runner labels"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:63
+msgid "Runner labels saved"
+msgstr "Runner labels saved"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:9
 msgid "Runs first"

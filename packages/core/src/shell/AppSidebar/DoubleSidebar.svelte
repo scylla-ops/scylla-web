@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack, type Component } from 'svelte';
+  import { onDestroy, untrack, type Component } from 'svelte';
   import { navigateTo, routePathname, type ShellContributions } from '@scylla/core-sdk';
   import { cn } from '@scylla/ui/utils';
   import type {
@@ -8,11 +8,18 @@
     RailItem,
     SecondSidebarContent,
   } from '../structs/nav-section.struct.ts';
-  import { railFor, secondSidebarFor, selectedRailItem, withModuleLinks } from './nav-rail.ts';
+  import {
+    railFor,
+    secondSidebarFor,
+    selectedRailItem,
+    sidebarRootOf,
+    withModuleLinks,
+  } from './nav-rail.ts';
   import Rail from './Rail.svelte';
   import { createSecondSidebarWidth, RAIL_SLOT_PX } from './second-sidebar-width.state.svelte.ts';
   import SecondSidebar from './SecondSidebar.svelte';
   import SecondSidebarHandle from './SecondSidebarHandle.svelte';
+  import type { ShownSidebarHolder } from './shown-sidebar.state.svelte.ts';
 
   const SECOND_SIDEBAR_ID = 'second-sidebar';
   // The bar: the free room and the separator toggle the rail, the handle on its edge resizes it.
@@ -24,9 +31,11 @@
     params: Readonly<Record<string, string | undefined>>;
     ready: boolean;
     contributions: readonly ShellContributions[];
+    /** Receives what this sidebar shows, for the crumbs of the top bar of the frame. */
+    shownSidebar?: ShownSidebarHolder;
   }
 
-  let { sections, params, ready, contributions }: Props = $props();
+  let { sections, params, ready, contributions, shownSidebar }: Props = $props();
 
   let root = $state<HTMLElement>();
   let railOpen = $state(false);
@@ -62,6 +71,17 @@
   const panel = $derived<Component | undefined>(
     content && contributions.map(shell => shell.secondSidebarPanels?.[content.id]).find(Boolean),
   );
+  const panelCrumb = $derived(
+    content &&
+      contributions.map(shell => shell.secondSidebarPanelCrumbs?.[content.id]).find(Boolean),
+  );
+  // The rows of `shown` (with the links of the modules): this sidebar creates their sources.
+  const crumbRoot = $derived(
+    sidebarRootOf(shown, pathname, panel ? { crumb: panelCrumb } : undefined),
+  );
+  // In the script, not in an effect: the first render of the top bar has the value.
+  const detachShown = untrack(() => shownSidebar?.show(() => ({ ready, root: crumbRoot })));
+  onDestroy(() => detachShown?.());
 
   const footers = $derived<readonly Component[]>(
     contributions.flatMap(shell => shell.sidebarFooter ?? []),
@@ -117,24 +137,17 @@
   )}
   style:width="{containerWidth}px"
 >
-  <div
-    data-slot="sidebar-brand"
-    class="absolute inset-x-0 top-0 z-30 flex h-17 items-center justify-center border-r border-b border-sidebar-border bg-background"
-  >
-    {#if Brand}
-      <Brand {collapsed} />
-    {/if}
-  </div>
   <Rail
     {rail}
     {selected}
     {ready}
     {footers}
+    brand={Brand}
     open={railOpen}
     openWidth={sidebarWidth}
     onToggle={() => (railOpen = !railOpen)}
     onOpenItem={openItem}
-    class={cn('absolute top-17 bottom-0 left-0 z-20', width.dragging && 'transition-none')}
+    class={cn('absolute top-0 bottom-0 left-0 z-20', width.dragging && 'transition-none')}
   />
   {#if !collapsed}
     <SecondSidebar
@@ -146,14 +159,14 @@
       {ready}
       {badges}
       onOpenPage={openPage}
-      class="absolute top-17 right-0 bottom-0 left-14"
+      class="absolute top-0 right-0 bottom-0 left-14"
     />
   {/if}
   {#if ready && content}
     <SecondSidebarHandle
       {width}
       controls={SECOND_SIDEBAR_ID}
-      class="absolute top-17 -right-1.5 bottom-0 z-30"
+      class="absolute top-0 -right-1.5 bottom-0 z-30"
     />
   {/if}
 </div>

@@ -4,7 +4,7 @@
 > [agent guide](./AGENTS.md) · [architecture](../../docs/architecture.md)
 
 **The Scylla product, as an extension.** Everything that a user of Scylla sees is here:
-workspaces, projects, pipelines and their editor, jobs and their logs, triggers, agents,
+workspaces, projects, pipelines and their editor, jobs and their logs, triggers, runners,
 apps, secrets, roles and members. The extension also fills the frame of the core: the login
 gate, the workspace selector, the user menu, the access policy and the error policy.
 
@@ -27,7 +27,7 @@ src/
 | Layer | Contents |
 |-------|----------|
 | [`shell/`](src/shell/README.md) | The feature list and `ShellModule`: mounts, sidebar sections, access policy, error policy, shell parts. |
-| [`features/`](../../README.md#scylla-base--features) | `agents`, `apps`, `dashboard`, `extensions`, `jobs`, `login`, `marketplace`, `membership`, `workspace`, `pipeline`, `project`, `roles`, `secret`, `triggers`, `user`. |
+| [`features/`](../../README.md#scylla-base--features) | `runners`, `apps`, `dashboard`, `extensions`, `jobs`, `login`, `marketplace`, `membership`, `workspace`, `pipeline`, `project`, `roles`, `secret`, `triggers`, `user`. |
 | [`platform/authz`](src/platform/authz/README.md) | `Permission`, `can`, `Can`, `RequirePermission`: the read side of access control. |
 | [`platform/context`](src/platform/context/README.md) | The active workspace, project and pipeline, and navigation from them. |
 | [`platform/grpc`](src/platform/grpc/README.md) | The gRPC-Web transport, with authentication. |

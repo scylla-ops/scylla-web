@@ -137,7 +137,7 @@ export class DefaultPipelineRepository implements PipelineRepository {
       nodes: pipeline.nodes.map(grpcPipeline.nodeFromDomain),
       fragmentLinks: [],
       ...(layout && { layout: grpcPipeline.layoutFromDomain(layout) }),
-      ...(pipeline.agentLabels?.length && { agent: { labels: [...pipeline.agentLabels] } }),
+      ...(pipeline.runnerLabels?.length && { agent: { labels: [...pipeline.runnerLabels] } }),
     }).response;
     return this.keep(response.pipeline).id;
   }
@@ -184,7 +184,7 @@ export class DefaultPipelineRepository implements PipelineRepository {
     return grpcPipeline.originOf(required(response.pipeline, 'pipeline'));
   }
 
-  public async setAgentLabels(id: string, labels: readonly string[]): Promise<PipelineEntity> {
+  public async setRunnerLabels(id: string, labels: readonly string[]): Promise<PipelineEntity> {
     // A pipeline that this client never read: read it first, for its version.
     if (!this.versions.has(id)) await this.getById(id);
     const response = await this.client.updatePipeline({

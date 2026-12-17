@@ -3,14 +3,14 @@ import { msg } from '@lingui/core/macro';
 /** The texts of "Capacity". */
 export const capacityMessages = {
   title: msg({ context: 'capacity', message: 'Capacity' }),
-  agents: msg({ context: 'capacity', message: 'agents' }),
-  agentsOf: (online: number, total: number) => msg({ context: 'capacity', message: `${online} of ${total} agents` }),
+  runners: msg({ context: 'capacity', message: 'runners' }),
+  runnersOf: (online: number, total: number) => msg({ context: 'capacity', message: `${online} of ${total} runners` }),
   onlineOf: (online: number, total: number) => msg({ context: 'capacity', message: `${online} of ${total} online` }),
   slotsBusy: msg({ context: 'capacity', message: 'slots busy' }),
   ofSlotsBusy: (slots: number) => msg({ context: 'capacity', message: `of ${slots} slots busy` }),
-  agentsOnline: msg({ context: 'capacity', message: 'agents online' }),
-  waitP50: msg({ context: 'capacity', message: 'wait for an agent (p50)' }),
-  agent: msg({ context: 'capacity', message: 'Agent' }),
+  runnersOnline: msg({ context: 'capacity', message: 'runners online' }),
+  waitP50: msg({ context: 'capacity', message: 'wait for a runner (p50)' }),
+  runner: msg({ context: 'capacity', message: 'Runner' }),
   slots: msg({ context: 'capacity', message: 'Slots' }),
   cpu: msg({ context: 'capacity', message: 'CPU' }),
   ram: msg({ context: 'capacity', message: 'RAM' }),
@@ -20,5 +20,5 @@ export const capacityMessages = {
   busyLastDay: msg({ context: 'capacity', message: 'Busy slots · last 24 h' }),
   averagePerHour: (capacity: number) =>
     msg({ context: 'capacity', message: `average per hour · capacity ${capacity}` }),
-  noAgent: msg({ context: 'capacity', message: 'No agent' }),
+  noRunner: msg({ context: 'capacity', message: 'No runner' }),
 };

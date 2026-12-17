@@ -217,7 +217,7 @@ choice card links to it by its path only.
 
 - **Three ways to read an workspace's projects, one cache.** `projectQueries.byWorkspace`
   (the paginated list), `projectQueries.lookup` (one page of every project: the dashboard, the
-  agents) and `projectLookupQueries` (the grant labels of `roles`, across workspaces) are all
+  runners) and `projectLookupQueries` (the grant labels of `roles`, across workspaces) are all
   in `project.queries.ts`, so no other module builds a project query of its own. Add the fourth
   here too.
 - `projectLookupQueries` gives the options of each workspace to `createQueries`: one batch,
@@ -230,7 +230,7 @@ choice card links to it by its path only.
 - **The header counts the whole workspace, the segments count the search.** The health does not
   change the counts of the server, so each segment shows its count with any health. `running`
   counts the projects with a job that runs, and `pending` the projects with a job that waits for
-  an agent or for an approval: a job that waits is never counted as running.
+  a runner or for an approval: a job that waits is never counted as running.
 - **A part of a card reads the data of its whole batch.** The cards that came together have the
   same `batch`: the pipelines of a batch are one `ListPipelineSummaries`, the repositories of the
   workspace are one `ListRepositoryLinks`. Do not read in a zone by `projectId` alone.

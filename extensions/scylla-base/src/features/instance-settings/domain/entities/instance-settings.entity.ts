@@ -6,7 +6,7 @@ export interface InstanceSettings {
   /** The workspaces that one user can create. The personal one does not count. */
   workspaceLimit: number;
   /**
-   * The jobs of one pipeline that wait for an agent. Past it, a new job cancels the oldest waiting
+   * The jobs of one pipeline that wait for a runner. Past it, a new job cancels the oldest waiting
    * job of the pipeline. 0: no limit.
    */
   pendingJobsLimit: number;

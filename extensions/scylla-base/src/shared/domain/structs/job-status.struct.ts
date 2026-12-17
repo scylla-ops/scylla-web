@@ -1,5 +1,5 @@
 /**
- * The status of a job, as `jobs` and `agents` show it. `unknown`: a state arm newer than this
+ * The status of a job, as `jobs` and `runners` show it. `unknown`: a state arm newer than this
  * build.
  */
 export type JobStatus =
@@ -9,7 +9,7 @@ export type JobStatus =
   | 'failed'
   | 'cancelled'
   | 'orphaned'
-  /** A job from a fork waits for an editor of the project. No agent gets it. */
+  /** A job from a fork waits for an editor of the project. No runner gets it. */
   | 'awaiting_approval'
   | 'unknown';
 

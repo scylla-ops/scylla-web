@@ -23,7 +23,7 @@ const workspaceRoutes = [
   ['project', 'projectId'],
   ['pipeline', 'pipelineId'],
   ['job', 'jobId'],
-  ['agent or app', 'appId'],
+  ['runner or app', 'appId'],
   ['dashboard', 'dashboardId'],
   ['trigger', 'triggerId'],
   ['fragment', 'fragmentId'],

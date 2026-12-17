@@ -7,10 +7,10 @@
   import type { JobEntity } from '@base/features/jobs/domain/entities/job.entity.ts';
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
   import { hasInvalidFile } from '@base/features/jobs/presentation/presenters/job-status.presenter.ts';
-  import { createJobAgent } from './job-agent.state.svelte.ts';
+  import { createJobRunner } from './job-runner.state.svelte.ts';
   import InvalidFileAlert from './InvalidFileAlert.svelte';
   import JobApprovalBlock from './JobApprovalBlock.svelte';
-  import UnfitAgentsAlert from './UnfitAgentsAlert.svelte';
+  import UnfitRunnersAlert from './UnfitRunnersAlert.svelte';
 
   interface Props {
     job: JobEntity;
@@ -22,7 +22,7 @@
 
   let { job, onApprove, onReject, isDeciding = false }: Props = $props();
 
-  const agent = createJobAgent(() => job.agentId);
+  const runner = createJobRunner(() => job.runnerId);
   /** A job that the server cancelled for a known reason: not a failure. */
   const cancelled = $derived(job.status === 'cancelled' && !!cancelReasonOf(job.cancelReason));
 </script>
@@ -38,8 +38,8 @@
   />
 {/if}
 
-{#if job.status === 'pending' && job.unfitAgents}
-  <UnfitAgentsAlert agents={job.unfitAgents} agentHref={agent.hrefOf} />
+{#if job.status === 'pending' && job.unfitRunners}
+  <UnfitRunnersAlert runners={job.unfitRunners} runnerHref={runner.hrefOf} />
 {/if}
 
 {#if hasInvalidFile(job) && job.fileErrors}

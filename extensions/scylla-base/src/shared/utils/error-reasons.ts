@@ -27,7 +27,7 @@ const MESSAGES: Record<string, (metadata: Readonly<Record<string, string>>) => s
       : t`Wait before you send it again`,
   // Workspaces and members.
   SLUG_IN_USE: () => t`Another workspace already uses this slug`,
-  WORKSPACE_NOT_EMPTY: () => t`Delete the projects and the agents of the workspace first`,
+  WORKSPACE_NOT_EMPTY: () => t`Delete the projects and the runners of the workspace first`,
   LAST_OWNER: () => t`The workspace needs at least one other owner`,
   INVITATION_PENDING: () => t`An invitation is already pending for this email`,
   ACTOR_OUTSIDE_WORKSPACE: () => t`An app gets roles only in its own workspace`,
