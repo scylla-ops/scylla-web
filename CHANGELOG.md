@@ -47,12 +47,29 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   bar.
 - **Breaking:** the `brand` contribution of `@scylla/core-sdk` gets no `collapsed` prop. A brand
   is rendered in the first cell of the rail and follows the rail with `SIDEBAR_FADE`.
-- On a wide screen the breadcrumb starts at the page that is selected in the second sidebar and
-  does not repeat its title: for example `Pipelines`, then `Pipelines > Pipeline deploy-staging`.
-  The Dashboard shows the name of the open dashboard. A phone keeps its breadcrumb. A module can
-  name the row of its panel with the new optional `shell.secondSidebarPanelCrumbs` of
-  `@scylla/core-sdk`. On a wide screen the rail, the second sidebar and the breadcrumb fade in
-  together after the load.
+- The breadcrumb of the top bar shows the full path of the page. It starts with the icon of the
+  rail item: a link to the section, with a tooltip, that does not repeat the title of the second
+  sidebar. Then come the entity (a project, with its icon), the page of the second sidebar and the
+  levels below it (a pipeline, a job, a member, a role). Each level before the current page is a
+  link. A job shows `#` and the last 8 characters of its id, and a tooltip gives the full id. The
+  Dashboard shows the name of the open dashboard. A module can name the row of its panel with the
+  new optional `shell.secondSidebarPanelCrumbs` of `@scylla/core-sdk`. On a wide screen the rail,
+  the second sidebar and the breadcrumb fade in together after the load.
+- A path that is too long for the top bar folds its levels into a button "…". The button opens a
+  menu with the hidden levels, in the order of the path. On a narrow screen the row can be the
+  button alone, and the menu then ends with the current page.
+- In a project, the second sidebar starts with a row "All projects" that goes back to the list of
+  the projects.
+- The instance administration shows the breadcrumb in its header: the page, then the item
+  (`Users > <name>`, `Roles > <name>`). The pages of a member and of a role have no link back to
+  the list ("Members", "Roles"): the breadcrumb gives it.
+- When the rail opens, its labels come in one after the other: each label moves 8 px and fades in.
+  When the rail closes, the labels go out together. With reduced motion, there is no transition.
+- **Breaking:** `Crumb` of `@scylla/core-sdk` has no `highlight` and no `detail`. It gets the
+  optional `tooltip` and `replacesParent`. A crumb that names an item reads a state that its
+  page fills. New optional fields: `NavSectionDefinition.icon` (the root of the path for a section
+  with no rail item) and `ShellContributions.trailEntityIcons`.
+- **Breaking:** `@scylla/core` does not export `ShellBreadcrumbs`.
 
 ### Fixed
 
