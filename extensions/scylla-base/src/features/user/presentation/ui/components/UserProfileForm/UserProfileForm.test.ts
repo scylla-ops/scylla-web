@@ -17,7 +17,7 @@ describe('UserProfileForm', () => {
   it('seeds the fields from the user, the display name empty when it has none', () => {
     render(UserProfileForm, { user: ada, emailEditable: false, onSave: vi.fn() });
 
-    expect(screen.getByLabelText('Display name')).toHaveValue('');
+    expect(screen.getByLabelText('Display name (optional)')).toHaveValue('');
     expect(screen.getByLabelText('Username')).toHaveValue('ada');
     expect(screen.getByLabelText('Email')).toHaveValue('ada@example.com');
   });
@@ -25,7 +25,7 @@ describe('UserProfileForm', () => {
   it('gives each field its autocomplete value', () => {
     render(UserProfileForm, { user: ada, emailEditable: true, onSave: vi.fn() });
 
-    expect(screen.getByLabelText('Display name')).toHaveAttribute('autocomplete', 'name');
+    expect(screen.getByLabelText('Display name (optional)')).toHaveAttribute('autocomplete', 'name');
     expect(screen.getByLabelText('Username')).toHaveAttribute('autocomplete', 'username');
     expect(screen.getByLabelText('Email')).toHaveAttribute('autocomplete', 'email');
   });
@@ -48,7 +48,7 @@ describe('UserProfileForm', () => {
     render(UserProfileForm, { user: ada, emailEditable: false, onSave });
     const user = userEvent.setup();
 
-    await user.type(screen.getByLabelText('Display name'), 'Ada');
+    await user.type(screen.getByLabelText('Display name (optional)'), 'Ada');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(onSave).toHaveBeenCalledWith({
@@ -71,7 +71,7 @@ describe('UserProfileForm', () => {
     const user = userEvent.setup();
 
     await user.type(screen.getByLabelText('Username'), '@home');
-    await user.type(screen.getByLabelText('Display name'), 'a'.repeat(101));
+    await user.type(screen.getByLabelText('Display name (optional)'), 'a'.repeat(101));
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(screen.getByLabelText('Username')).toHaveAccessibleDescription(

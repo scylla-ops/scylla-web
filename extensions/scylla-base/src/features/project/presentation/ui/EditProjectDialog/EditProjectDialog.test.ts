@@ -80,7 +80,7 @@ describe('EditProjectDialog', () => {
     await focusSettled();
 
     expect(screen.getByLabelText('Project name')).toHaveValue('web');
-    expect(screen.getByLabelText('Description')).toHaveValue('the web app');
+    expect(screen.getByLabelText('Description (optional)')).toHaveValue('the web app');
     expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
   });
 
@@ -93,8 +93,8 @@ describe('EditProjectDialog', () => {
     });
     await focusSettled();
 
-    expect(screen.getByLabelText('Description')).toHaveValue('');
-    expect(screen.getByLabelText('Description')).toHaveAttribute(
+    expect(screen.getByLabelText('Description (optional)')).toHaveValue('');
+    expect(screen.getByLabelText('Description (optional)')).toHaveAttribute(
       'placeholder',
       'Add a description...',
     );

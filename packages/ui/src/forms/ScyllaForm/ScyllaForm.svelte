@@ -17,6 +17,7 @@
   import PasswordInput from '../../controls/PasswordInput/PasswordInput.svelte';
   import FieldMessage from '../FieldMessage/FieldMessage.svelte';
   import { createFormState } from '../form.state.svelte.ts';
+  import { scyllaFormMessages as messages } from './scylla-form.messages.ts';
   import { FormItemType, type FormItem, type FormValues } from '../scylla-form.struct.ts';
 
   interface Props {
@@ -56,6 +57,20 @@
     return message ? t(message) : errors?.[id];
   };
 
+  /** A field that the person can fill: neither disabled nor read-only. */
+  const isFillable = (item: FormItem<TId>): boolean =>
+    !item.disabled && !(item.type === FormItemType.Input && item.readonly);
+  const isRequired = (item: FormItem<TId>): boolean => isFillable(item) && !item.optional;
+  const isOptional = (item: FormItem<TId>): boolean => isFillable(item) && !!item.optional;
+
+  /** Before the fields: whether they are all required, or which ones are not. */
+  const requiredNotice = $derived.by(() => {
+    if (!items.some(isRequired)) return undefined;
+    return items.some(isOptional)
+      ? messages.requiredExceptOptional
+      : messages.allRequired;
+  });
+
   const describedBy = (item: FormItem<TId>, error: string | undefined): string | undefined =>
     [item.description && `${item.id}-description`, error && `${item.id}-error`]
       .filter(Boolean)
@@ -70,11 +85,22 @@
 <!-- `novalidate`: the form checks its values itself, with translated messages. -->
 <form novalidate onsubmit={handleSubmit} class="space-y-4">
   <FieldGroup class={className}>
+    {#if requiredNotice}
+      <p class="text-xs text-muted-foreground" data-testid="required-notice">
+        {t(requiredNotice)}
+      </p>
+    {/if}
     {@render leading?.()}
     {#each items as item, index (item.id)}
       {@const error = errorOf(item.id)}
+      {@const required = isRequired(item) ? 'true' : undefined}
       <Field class="gap-1">
-        <FieldLabel for={item.id}>{item.label}</FieldLabel>
+        <FieldLabel for={item.id}>
+          {item.label}
+          {#if isOptional(item)}
+            <span class="font-normal text-muted-foreground">{t(messages.optional)}</span>
+          {/if}
+        </FieldLabel>
 
         {#if item.type === FormItemType.Input}
           {#if item.inputType === 'password'}
@@ -86,6 +112,7 @@
               placeholder={item.placeholder}
               class={item.class}
               autofocus={autofocus && index === 0}
+              aria-required={required}
               aria-invalid={error ? 'true' : undefined}
               aria-describedby={describedBy(item, error)}
               value={form.values[item.id]}
@@ -102,6 +129,7 @@
               placeholder={item.placeholder}
               class={item.class}
               autofocus={autofocus && index === 0}
+              aria-required={required}
               aria-invalid={error ? 'true' : undefined}
               aria-describedby={describedBy(item, error)}
               value={form.values[item.id]}
@@ -120,6 +148,7 @@
             minRows={item.minRows}
             maxRows={item.maxRows}
             autofocus={autofocus && index === 0}
+            aria-required={required}
             aria-invalid={error ? 'true' : undefined}
             aria-describedby={describedBy(item, error)}
             value={form.values[item.id]}
@@ -149,6 +178,7 @@
             <SelectTrigger
               id={item.id}
               class={item.class ?? 'w-full'}
+              aria-required={required}
               aria-describedby={describedBy(item, error)}
             >
               <SelectValue placeholder={item.placeholder} />

@@ -92,7 +92,7 @@ describe('NewRegularProjectPage', () => {
     await focusSettled();
 
     await userEvent.type(screen.getByLabelText('Project name'), '  web ');
-    await userEvent.type(screen.getByLabelText('Description'), '  the web app  ');
+    await userEvent.type(screen.getByLabelText('Description (optional)'), '  the web app  ');
     await submit();
 
     await waitFor(() => expect(create).toHaveBeenCalledWith('web', 'ws-1', 'the web app'));
@@ -105,7 +105,7 @@ describe('NewRegularProjectPage', () => {
 
     expect(screen.getByRole('button', { name: 'Create project' })).toBeDisabled();
     await userEvent.type(screen.getByLabelText('Project name'), 'web');
-    await userEvent.type(screen.getByLabelText('Description'), '   ');
+    await userEvent.type(screen.getByLabelText('Description (optional)'), '   ');
     await submit();
 
     await waitFor(() => expect(create).toHaveBeenCalledWith('web', 'ws-1', undefined));

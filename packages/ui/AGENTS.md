@@ -163,6 +163,13 @@ they use the language of the browser or no language.
 language. The checks are the app's, with translated messages:
 
 - `required` is implicit: a field that is not `optional` keeps the submit disabled while empty.
+- The form tells which fields are required (RGAA 11.10). Before the fields, one line: "All
+  fields are required." or, with an optional field, "All fields are required, except those
+  marked (optional).". An optional field shows "(optional)" in its label, and a required one has
+  `aria-required="true"`. A field that the person cannot fill (`disabled`, `readonly`) is
+  neither, and a form with no required field shows no line. Never write "(optional)" in an
+  item's `label`: the form adds it. A test finds an optional field by its full label,
+  `getByLabelText('Bio (optional)')`.
 - `validate(value, values)` on an item gives the message descriptor of a wrong value, or
   `undefined`. The form shows it under the field (`aria-invalid`, `aria-describedby`) when the
   field loses the focus or when a submit is tried, and does not call `onSubmit` while there is
