@@ -30,7 +30,10 @@
   const links = $derived(
     linkSources.flatMap(source => source()).map(link => ({ ...link, apart: link.apart ?? false })),
   );
-  const shown = $derived(withModuleLinks({ ...content, pages: [] }, links));
+  // The sheet shows the pages already, and has no row back to the list (the nav holds it).
+  const shown = $derived(
+    withModuleLinks({ id: content.id, title: content.title, pages: [] }, links),
+  );
   const badges = $derived(contributions.flatMap(shell => shell.navBadge ?? []));
 
   const open = (page: NavItem) => {

@@ -1559,3 +1559,110 @@ describe('a section with noRailItem', () => {
     expect(screen.queryByRole('button', { name: 'Profile' })).not.toBeInTheDocument();
   });
 });
+
+describe('the row back to the list in the second sidebar of a project', () => {
+  const project = '/acme-corp/projects/p1';
+  const projectEntries: NavEntry[] = [
+    entry({
+      section: 'projects',
+      title: msg`All projects`,
+      url: 'projects',
+      pattern: [':workspaceSlug', 'projects'],
+      permission: undefined,
+    }),
+    entry({
+      section: 'project',
+      title: msg`Pipelines`,
+      url: '',
+      pattern: [':workspaceSlug', 'projects', ':projectId'],
+      permission: undefined,
+    }),
+    entry({
+      section: 'project',
+      title: msg`Secrets`,
+      url: 'secrets',
+      pattern: [':workspaceSlug', 'projects', ':projectId', 'secrets'],
+      permission: undefined,
+    }),
+  ];
+  const projectConfig = (contributions: ShellContributions[] = []) =>
+    configWith({
+      entries: projectEntries,
+      sections: [
+        { id: 'projects', title: msg`Projects`, railItem: { icon: Stub as never } },
+        {
+          id: 'project',
+          title: msg`Project`,
+          within: { railItem: 'projects', titleParam: 'projectName' },
+        },
+      ],
+      contributions: [
+        {
+          linkParams: () => ({ workspaceSlug: 'acme-corp' }),
+          breadcrumbParams: () => ({ projectName: 'Prelude' }),
+        },
+        ...contributions,
+      ],
+    });
+  const backRow = () => document.querySelector<HTMLElement>('[data-part="second-sidebar-back"]');
+
+  beforeEach(() => {
+    navigator.restore();
+    navigator = installTestNavigator({
+      pathname: `${project}/secrets`,
+      params: { workspaceSlug: 'acme-corp', projectId: 'p1' },
+    });
+  });
+
+  it('is the first row of the list, 6 px apart from the pages, and never the current page', () => {
+    render(AppSidebarFixture, { config: projectConfig() });
+    const aside = within(secondSidebar());
+
+    expect(aside.getByRole('heading', { name: 'Prelude' })).toBeInTheDocument();
+    const back = backRow();
+    expect(back).not.toBeNull();
+    expect(back?.parentElement?.firstElementChild).toBe(back);
+    expect(back).toHaveClass('mb-1.5');
+    const button = within(back as HTMLElement).getByRole('button', { name: 'All projects' });
+    expect(button).not.toHaveAttribute('aria-current');
+    expect(button).toHaveClass('h-8', 'hover:bg-accent', 'focus-visible:ring-sidebar-ring');
+    expect(aside.getByRole('button', { name: 'Secrets' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('opens the list', async () => {
+    render(AppSidebarFixture, { config: projectConfig() });
+
+    await userEvent.click(within(backRow() as HTMLElement).getByRole('button'));
+
+    expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/projects', undefined);
+  });
+
+  it('is not on a page with no section within the rail item', () => {
+    navigator.restore();
+    navigator = installTestNavigator({ pathname: '/acme-corp/apps/1' });
+    render(AppSidebarFixture, { config: configWith({ entries: groupEntries }) });
+
+    expect(backRow()).toBeNull();
+  });
+
+  it('is not in the sheet of a phone, where the list of the module links shows', async () => {
+    const matchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: true,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    const links: ShellContributions = {
+      secondSidebarLinks: shown => () =>
+        shown() === 'project' ? [{ title: 'nightly', href: `${project}/pipelines/n1` }] : [],
+    };
+    render(AppSidebarSheetFixture, { config: projectConfig([links]) });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle Sidebar' }));
+
+    expect(await screen.findByRole('button', { name: 'nightly' })).toBeInTheDocument();
+    expect(backRow()).toBeNull();
+    window.matchMedia = matchMedia;
+  });
+});

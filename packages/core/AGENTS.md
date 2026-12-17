@@ -52,8 +52,8 @@ src/
                                                its links, with the `sidebarFooter`, and the page
     AppSidebar/                                the sidebars, built from the nav entries
                                                DoubleSidebar: Rail (with the brand cell at its top), SecondSidebar
-                                               (nav-rail.ts: the rail of the sections, `sidebarRootOf`: what
-                                               the second sidebar shows, for the crumbs,
+                                               (nav-rail.ts: the rail of the sections, `trailSourceOf`: where
+                                               the trail of the top bar starts,
                                                rail-tile.attachments.svelte.ts: the tile of the active row,
                                                shown-sidebar.state.svelte.ts: what the double sidebar shows,
                                                for the top bar of the same frame)
@@ -63,11 +63,11 @@ src/
                                                Below `md`, the sheet: NavMain, where a NavGroup folds its links
                                                (nav-groups.state.svelte.ts keeps which groups are open),
                                                and SheetModuleLinks: the links of the modules
-    TopBar/                                    the crumbs below the row that the second sidebar selects (on a
-                                               phone: the route trail after the name of the section), the share
+    TopBar/                                    the trail (the icon of the rail item, the entity, the row, the
+                                               route crumbs below the row; the same on a phone), the share
                                                button of a page with `share`, and `topBarEnd`
-                                               (ShellBreadcrumbs, with the skeleton of the crumbs; breadcrumbs.ts;
-                                               SidebarTrigger on a phone only)
+                                               (ShellBreadcrumbs, with the skeleton of the trail; breadcrumbs.ts:
+                                               `trailFor`; SidebarTrigger on a phone only)
     shell-motion.ts                            SECTION_FADE_MS: the fade of a section and after the skeletons
     nav-links.ts                               the sidebar links for `navLinks` of the SDK
     shell-config.ts                            ShellConfig, set once by startCore
@@ -201,13 +201,24 @@ module gives an access policy.
   route declares its own. `share: true` gives the address of the page, with its query and its
   hash; `share: { url }` gives another link, or `null` to hide the button. The second line of the
   toast is `shareHint` of the last module that gives it. A space has no button.
-- **The crumbs start at the row that the second sidebar selects.** On a wide screen the title of
-  the second sidebar is on the line of the top bar, thus it is never a crumb (`sidebarCrumbs`):
-  - a panel: the name that it gives (`shell.secondSidebarPanelCrumbs`, same key as the panel) is
-    the one crumb, and no crumb while the name is not known;
-  - a selected row: the row (no crumb when it has the text of the title), then the route crumbs
-    below its page, by segments;
-  - no selected row: the route crumbs after the last one with the text of the title.
+- **The trail of the top bar is `[root] › entity › page › deeper levels`** (`trailFor` of
+  `breadcrumbs.ts`, from `trailSourceOf` of `nav-rail.ts`). One rule for a wide screen and a phone:
+  - root: the rail item of the URL, a link to its first page. With an icon (`RailItem.icon`, or
+    `NavSectionDefinition.icon` for a section with `noRailItem`), a 24 px link with the glyph, a
+    `sr-only` title and a `Tooltip` with the title; with no icon, a text crumb;
+  - entity: only for a section with `within` (a project). The title of the second sidebar, a link
+    to the first page of the section, with the icon of `shell.trailEntityIcons` (same key as the
+    section). An entry that gives `undefined` holds a `Skeleton` of the same 16 px box;
+  - page: the row that the second sidebar selects. No page crumb when the row has the title of
+    the root (the Library): the root is then the current crumb, not a link. A panel: the name that
+    it gives (`shell.secondSidebarPanelCrumbs`); while the name is not known, the root alone, as a
+    link;
+  - deeper levels: the route crumbs below the page of the row, by segments. The route crumbs above
+    the row never show. With no row, the route crumbs after the last one with the text of the
+    entity or of the root.
+  A crumb gives one name (`Crumb.label`). `tooltip` shows in a `Tooltip`, and the crumb then has no
+  `title`. `replacesParent` takes the place of the route crumb before it (the connect step of a
+  runner). A page with no rail item has no trail.
   Known limit: the selected row is found by a prefix of the URL (`activePageOf`, the rule of the
   sidebar), and the route crumbs below it by segments (`isBelow` of `breadcrumbs.ts`). A page
   `/acme/runners-archive` with no row of its own selects the row of `/acme/runners`, and no route
@@ -215,11 +226,14 @@ module gives an access policy.
   shape. A fix goes in `isNavItemActive`, as a separate task, because it also changes the
   selected row of the sidebar.
   A page can have no crumb: the top bar keeps its height, and its end does not move. The crumbs
-  do not change when the rail opens. With no double sidebar (a phone), and on a page with no
-  second sidebar, the rule of before stays: the title of the selected rail item, then the route
-  trail. `DoubleSidebar` gives what it shows to the top bar (`createShownSidebar` of
-  `ShellFrame`), because it creates the sources of the links of the modules one time: the top bar
-  does not create them again.
+  do not change when the rail opens. With no double sidebar (a phone), `TopBar` builds the same
+  source from the nav model (`secondSidebarFor`, `trailSourceOf`). `DoubleSidebar` gives what it
+  shows to the top bar (`createShownSidebar` of `ShellFrame`), because it creates the sources of
+  the links of the modules one time: the top bar does not create them again.
+  Motion: a crumb that comes on a navigation fades in with the separator before it (`fade`,
+  `SECTION_FADE_MS`, 0 with reduced motion). The key of a crumb is its kind, its link and its label:
+  a crumb that stays does not play. A crumb that goes leaves at once. The icon of the entity fades
+  in over its skeleton.
 - **The frame fades in after its skeletons.** While the access is not ready, a wide screen shows
   skeletons in place of the rows of the rail, of the content of the second sidebar and of the
   crumbs. When it is ready, the three fade in together (`fade`, `SECTION_FADE_MS`). A local
@@ -233,14 +247,14 @@ module gives an access policy.
   `packages/ui/AGENTS.md` for the content that replaces a skeleton, because its rise of 4 px moves
   the title of the second sidebar off the line of the top bar.
 - **The crumbs stay on one line in the top bar.** The top bar has a fixed height, so a second
-  line goes out of the window. Only the current crumb shrinks: first its highlight (`line-clamp-1`
-  and `break-all`), down to one character and the ellipsis. The crumbs before it do not shrink:
-  a label is at most `max-w-48` and a highlight at most `max-w-40`, with an ellipsis. When the
-  bar is too narrow for them, the list stays at its `min-content` width and goes out at the left
-  edge, in a fade of 12 px (`justify-end` on the `nav`). The current crumb is at most as wide as
-  the bar (`max-w-[100cqw]`, the `nav` is the container), so it never goes out: a bar narrower
-  than the current crumb shrinks its label too (`truncate`), after its highlight.
-  Each text that can be cut has a `title` with the full text.
+  line goes out of the window. Only the current crumb shrinks. The crumbs before it do not shrink:
+  a label is at most `max-w-48`, with an ellipsis. When the bar is too narrow for them, the list
+  stays at its `min-content` width and goes out at the left edge, in a fade of 12 px
+  (`justify-end` on the `nav`). The current crumb is at most as wide as the bar (`max-w-[100cqw]`,
+  the `nav` is the container), so it never goes out: a bar narrower than the current crumb
+  shrinks its label (`truncate`). Each text that can be cut has a `title` with the full text,
+  unless the crumb has a `tooltip`. Each `li` is a flex row: the link of a text crumb holds the
+  icon of the entity and the label.
 - A sidebar link carries `data-nav-url` (its path in the mount): code outside the core can point
   at a link without knowing its title. A rail item carries the URL of its first page, and
   `data-nav-group` when it comes from a group.
@@ -261,6 +275,10 @@ module gives an access policy.
   parameters. A section with `noRailItem` has no row: a part of an extension opens it, and the
   second sidebar shows its links while the URL is on one of them. A page alone in its section still
   gets a `NavGroup`: the group names the section, the link names the page.
+- **The second sidebar of a section with `within` has a row back to the list** (`SecondSidebarContent.back`,
+  set by `secondSidebarFor`): the first page of the rail item ("All projects") with `ChevronLeft`,
+  the first row of the list, 6 px apart from the pages (`mb-1.5`). It is not in `pages`, thus it is
+  never the selected row. The sheet of a phone has no row back: its nav shows the list.
 - **One route can have several links.** `nav` takes a list, and each link fills a parameter of the
   route with `params`. The page stays one route: with `inPageParams`, a click on a link keeps it
   mounted. A link with `danger` is apart from the links before it, and it stays red when it is the

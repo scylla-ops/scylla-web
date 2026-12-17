@@ -44,7 +44,8 @@ presentation/
                                         (admin-redirect.effect.svelte.ts)
     AdminColumn.wrapper.svelte          wrapper of the `admin` mount: the full-width column of its pages
     ContextCleaner.wrapper.svelte       URL project → context store, drops stale project/pipeline context,
-                                        names the pipeline of the URL (context-cleaner.effect.svelte.ts)
+                                        names the pipeline of the URL (context-cleaner.effect.svelte.ts),
+                                        gives the icon of the project to the trail (project-crumb.state.svelte.ts)
     NotFound/                           the fallback for a URL that no route matches: a text and a link to /. Inside a workspace
                                         (two segments or more) it shows in the layout and the shell, and syncs the workspace of the URL
                                         It has no session check: / goes through AuthGuard
@@ -117,12 +118,12 @@ mounts
 routes           app: / -> WorkspaceRedirectWrapper · workspace: (its root) -> 'dashboard' ·
                  admin: (its root) -> AdminRedirectWrapper · instance: each old path -> the same path in /admin
 navSections      workspace, project (within projects, title: projectName), instance (railItem, space with AdminBar),
-                 account and help (noRailItem: the user menu opens them), notifications (noRailItem: the bell
-                 opens it)
+                 account and help (noRailItem: the user menu opens them; icons UserRound, LifeBuoy, as in the
+                 menu), notifications (noRailItem: the bell opens it; icon Bell). The icon is the root of the trail
 access           can / authorizationReady / RequirePermission, from @platform/authz
 shell            brand ShellBrand · topBarEnd GlobalSearch, NotificationsMenu, WorkspaceSelector · sidebarFooter NavUser · overlays LaunchOverlays · navBadge NewBadge ·
-                 onNavOpen markNavSeen · secondSidebarLinks projectLinks · breadcrumbParams · linkParams ·
-                 shareHint (who can open a shared link)
+                 onNavOpen markNavSeen · secondSidebarLinks projectLinks · breadcrumbParams ·
+                 trailEntityIcons { project: projectCrumbIcon } · linkParams · shareHint (who can open a shared link)
 onQueryError     reportQueryError
 onQueryRetry     retryQueryError
 fallback         NotFoundPage
@@ -269,6 +270,11 @@ Rules:
   counts the project as gone.
 - **`projectQueries.byId` has no `can()` gate here.** The permissions of a project load only for the
   project of the store, and `cleanContext` writes this project. A gate never opens.
+- `cleanContext` also gives the icon of the project to the trail of the top bar
+  (`setProjectCrumbIcon`, with the id of the project). `projectCrumbIcon` gives it only while the
+  URL is on this project: the entity crumb holds a skeleton before the answer, never the icon of
+  the project before. A gone project clears it, and a wrapper that leaves clears it once the URL
+  left its project.
 - `namePipeline` gives the store the name of the pipeline of the URL (`pipelineQueries.byId`, with
   `READ_PIPELINE` in `enabled`). A link, a reload or a search result opens a pipeline page with no
   name in the store, and the crumbs then show the id. It reads only when the store does not name
