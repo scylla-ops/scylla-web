@@ -185,4 +185,5 @@ export const triggersMessages = {
 
   gitNotAllowed: msg`In a project of files, push, pull request and tag of a Scylla pipeline need the opt-in of a workspace admin.`,
   allowGitEvents: msg`Allow Git events`,
+  loading: msg`Loading…`,
 };

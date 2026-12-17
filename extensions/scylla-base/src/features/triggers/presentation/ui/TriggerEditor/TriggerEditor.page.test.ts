@@ -243,6 +243,21 @@ describe('TriggerEditorPage — create mode', () => {
 });
 
 describe('TriggerEditorPage — edit mode', () => {
+  it('keeps the header while the trigger loads, then shapes the form: two cards and the buttons', () => {
+    listByPipelineId.mockReturnValue(new Promise(() => {}));
+    render(TriggerEditorPage, props({ triggerId: 'trigger-1' }));
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Edit trigger' })).toBeInTheDocument();
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    const bars = [...skeleton.querySelectorAll<HTMLElement>('[data-slot="skeleton"]')];
+    expect(bars.map(bar => bar.className.match(/\bh-\S+/)?.[0])).toEqual([
+      'h-[547px]',
+      'h-[547px]',
+      'h-8',
+      'h-8',
+    ]);
+  });
+
   it('seeds the form from the trigger of the pipeline list and locks its kind', async () => {
     render(TriggerEditorPage, props({ triggerId: 'trigger-1' }));
 

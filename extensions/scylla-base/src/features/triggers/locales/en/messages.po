@@ -432,6 +432,10 @@ msgstr "Link a repository first"
 msgid "Literal"
 msgstr "Literal"
 
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:188
+msgid "Loading…"
+msgstr "Loading…"
+
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:112
 msgid "local time"
 msgstr "local time"

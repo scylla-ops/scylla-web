@@ -56,7 +56,24 @@
   </header>
 
   {#if editor.isLoading}
-    <Skeleton class="h-96 w-full rounded-xl" />
+    <!-- The form that loads: its two columns of cards, then its buttons at the bottom. -->
+    <div
+      class="flex min-h-0 flex-1 flex-col gap-3"
+      role="status"
+      aria-busy="true"
+      aria-label={t(triggersMessages.loading)}
+    >
+      <div class="min-h-0 flex-1 overflow-hidden">
+        <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+          <Skeleton class="h-[547px] w-full rounded-xl" />
+          <Skeleton class="h-[547px] w-full rounded-xl" />
+        </div>
+      </div>
+      <div class="skeleton-frame flex shrink-0 justify-end gap-2 border-t pt-3">
+        <Skeleton class="h-8 w-24" />
+        <Skeleton class="h-8 w-24" />
+      </div>
+    </div>
   {:else if editor.isUnavailable}
     <ErrorState message={t(triggersMessages.triggerNotFound)} />
   {:else if editor.isFromFile}
