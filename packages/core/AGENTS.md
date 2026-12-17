@@ -302,6 +302,12 @@ module gives an access policy.
   the rows stay at their place. The `brand` contribution gets no prop: it follows the open state
   of the rail through the `group` data attributes and `SIDEBAR_FADE`. The empty part of the cell
   is not a part of the bar.
+- **The labels of the rail open in a cascade, and close together** (`SIDEBAR_FADE` of
+  `@scylla/ui`, see its `AGENTS.md`). `Rail` gives each label its step in `--rail-step`: the
+  brand none (step 0), the main rows 1, 2, 3… from the top, the end rows `RAIL_END_STEP` (1), and
+  the wrapper of the footers `RAIL_FOOTER_STEP` (2, in `shell-motion.ts`). A custom property
+  inherits, thus a part of a footer gets its step with no code. The width of the rail does not
+  change: only the opacity and the translate of the labels move.
 - **One light line marks the right edge of the double sidebar**, from the top to the bottom: on
   the second sidebar, or on the open rail that covers it. All these parts have
   `sidebar-border`, the open and the closed rail too. The handle shows its line only on a hover, a

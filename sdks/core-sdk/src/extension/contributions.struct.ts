@@ -123,7 +123,8 @@ export interface ShellContributions {
    * The first cell of the rail, e.g. the logo of the product: 56 x 68 px on the closed rail, as
    * wide as the open rail when it opens. The last extension wins. It gets no prop. It is inside
    * the `group` of the rail: a part that shows only on the open rail uses `SIDEBAR_FADE` or
-   * `group-data-[state=expanded]:`, as a part of `sidebarFooter` does.
+   * `group-data-[state=expanded]:`, as a part of `sidebarFooter` does. With `SIDEBAR_FADE`, the
+   * brand opens first (step 0), before the rows and the footers.
    */
   brand?: Component;
   /** At the right end of the top bar, e.g. a context switcher. */

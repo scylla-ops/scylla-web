@@ -1171,6 +1171,52 @@ describe('the brand cell of the rail', () => {
     expect(label).toHaveClass(...SIDEBAR_FADE.split(' '));
   });
 
+  it('opens the labels in order: the brand, the rows from the top, then the end rows and the footers', () => {
+    render(AppSidebarFixture, {
+      config: configWith({
+        entries: [
+          entry(),
+          entry({
+            title: msg`Pipelines`,
+            url: 'pipelines',
+            pattern: [':workspaceSlug', 'pipelines'],
+            permission: undefined,
+          }),
+          ...groupEntries,
+          entry({
+            section: 'system',
+            title: msg`Users`,
+            url: 'instance/users',
+            pattern: [':workspaceSlug', 'instance', 'users'],
+            permission: undefined,
+          }),
+        ],
+        sections: [
+          { id: 'workspace', title: msg`Workspace` },
+          { id: 'system', title: msg`System`, railItem: { icon: undefined as never } },
+        ],
+        contributions: [{ ...withBrand()[0], sidebarFooter: [Stub] }],
+      }),
+    });
+
+    const step = (element: Element | null) =>
+      (element as HTMLElement | null)?.style.getPropertyValue('--rail-step');
+    const labels = [...railOf().querySelectorAll('[data-nav-url]')].map(row => [
+      row.lastElementChild?.textContent,
+      step(row.lastElementChild),
+    ]);
+    expect(labels).toEqual([
+      ['Secrets', '1'],
+      ['Pipelines', '2'],
+      ['Machines', '3'],
+      ['System', '1'],
+    ]);
+    expect(step(railOf().querySelector('[data-slot="sidebar-rail-footers"]'))).toBe('2');
+    // The brand is step 0: no variable on its cell or above it.
+    expect(cellOf().closest('[style*="--rail-step"]')).toBeNull();
+    expect(cellOf().querySelector('[style*="--rail-step"]')).toBeNull();
+  });
+
   it('continues the light line of the right edge of the rail on the second sidebar', () => {
     navigator.restore();
     navigator = installTestNavigator({ pathname: '/acme-corp/apps/1' });

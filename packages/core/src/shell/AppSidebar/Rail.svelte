@@ -13,7 +13,7 @@
   } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import { shellMessages } from '../shell.messages.ts';
-  import { SECTION_FADE_MS } from '../shell-motion.ts';
+  import { RAIL_END_STEP, RAIL_FOOTER_STEP, SECTION_FADE_MS } from '../shell-motion.ts';
   import type { Rail, RailItem } from '../structs/nav-section.struct.ts';
   import { animateTile } from './rail-tile.attachments.svelte.ts';
 
@@ -56,7 +56,8 @@
   const label = $derived(t(shellMessages.toggleSidebar));
 </script>
 
-{#snippet row(item: RailItem)}
+<!-- `step` orders the label in the opening of the rail (`--rail-step` of `SIDEBAR_FADE`). -->
+{#snippet row(item: RailItem, step: number)}
   {@const active = item.id === selected?.id}
   <!-- Only the content closes a tooltip that the pointer leaves, and the open rail has none. -->
   <Tooltip disabled={open} ignoreNonKeyboardFocus>
@@ -89,7 +90,7 @@
       {#if item.icon}
         <item.icon class="size-4 shrink-0" />
       {/if}
-      <span class={cn('truncate', SIDEBAR_FADE)}>{item.title}</span>
+      <span class={cn('truncate', SIDEBAR_FADE)} style:--rail-step={step}>{item.title}</span>
     </TooltipTrigger>
     {#if !open}
       <TooltipContent side="right" sideOffset={12}>{item.title}</TooltipContent>
@@ -129,8 +130,8 @@
             in:fade={{ duration: fadeMs }}
           >
             {#if ready}
-              {#each rail.main as item (item.id)}
-                {@render row(item)}
+              {#each rail.main as item, index (item.id)}
+                {@render row(item, index + 1)}
               {/each}
             {:else}
               {#each [0, 1, 2, 3] as index (index)}
@@ -153,14 +154,18 @@
         {#if ready && rail.end.length > 0}
           <div class="mt-2 flex flex-col gap-2" in:fade={{ duration: fadeMs }}>
             {#each rail.end as item (item.id)}
-              {@render row(item)}
+              {@render row(item, RAIL_END_STEP)}
             {/each}
           </div>
         {/if}
 
         {#if footers.length > 0}
           <div class={cn('mt-3 mb-2 border-t border-sidebar-border', rowWidth)}></div>
-          <div class="flex flex-col gap-2">
+          <div
+            data-slot="sidebar-rail-footers"
+            class="flex flex-col gap-2"
+            style:--rail-step={RAIL_FOOTER_STEP}
+          >
             {#each footers as Footer, index (index)}
               <Footer />
             {/each}
