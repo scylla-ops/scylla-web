@@ -23,6 +23,15 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ### Changed
 
+- Each empty list shows the same empty state: an icon, a title, a text and, when the person may
+  do it, the action that adds the first item. This applies to the marketplace, the library, the
+  extensions, the Git connections, the notifications, the failed runs, the open invitations, the
+  custom roles of a workspace, the activity of a runner, the log of a job and an empty dashboard.
+  A search with no match in the roles, the runners and the workspaces keeps the table and its
+  header. Its "Clear filters" or "Clear search" action resets the filter and the search, then
+  puts the cursor in the search field. The notifications, the failed runs and the open
+  invitations show an error with "Try again" when they cannot load; before, the open invitations
+  showed the empty text.
 - The two error screens of the shell (the server does not answer, a page does not load) show an
   icon, a title and a button "Try again". The button keeps its size and its place during the
   retry. A table with no result keeps its frame and its header and shows "No results" with an
