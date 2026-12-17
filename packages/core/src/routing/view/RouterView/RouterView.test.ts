@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { msg } from '@lingui/core/macro';
 import {
@@ -20,7 +20,14 @@ import {
 } from '../../__test__/test-permission.fixture.ts';
 import type { AppRouterConfig } from '../../compilation/compile-routes.ts';
 import { createAppRouter } from '../../runtime/app-router.ts';
-import { breakLoadOnce, breakOnce, failsThisLoad } from './fixtures/broken-page.fixture.ts';
+import {
+  breakLoadOnce,
+  breakLoads,
+  breakOnce,
+  failsThisLoad,
+  holdLoads,
+  loadGate,
+} from './fixtures/broken-page.fixture.ts';
 import TestBrokenPage from './fixtures/TestBrokenPage.fixture.svelte';
 import TestEnterPage from './fixtures/TestEnterPage.fixture.svelte';
 import TestFallback from './fixtures/TestFallback.fixture.svelte';
@@ -37,10 +44,11 @@ const otherPage: PageLoader = () => Promise.resolve({ default: TestOtherPage });
 const brokenPage: PageLoader = () => Promise.resolve({ default: TestBrokenPage });
 const enterPage: PageLoader = () => Promise.resolve({ default: TestEnterPage });
 /** A chunk that is gone after a deploy: the import rejects. */
-const stalePage: PageLoader = () =>
-  failsThisLoad()
-    ? Promise.reject(new Error('stale chunk'))
-    : Promise.resolve({ default: TestOtherPage });
+const stalePage: PageLoader = async () => {
+  await loadGate();
+  if (failsThisLoad()) throw new Error('stale chunk');
+  return { default: TestOtherPage };
+};
 
 const config: AppRouterConfig = {
   mounts: {
@@ -303,6 +311,42 @@ describe('a page that fails', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
+    expect(await screen.findByTestId('other-page')).toBeInTheDocument();
+  });
+
+  it('keeps the same error state with a busy button while the new import runs', async () => {
+    breakLoadOnce();
+    await renderAt('/acme/stale');
+    const alert = await screen.findByRole('alert');
+    const button = within(alert).getByRole('button', { name: 'Try again' });
+    const open = holdLoads();
+
+    await userEvent.click(button);
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(button).toBeDisabled();
+    expect(screen.queryByTestId('other-page')).not.toBeInTheDocument();
+
+    open();
+    expect(await screen.findByTestId('other-page')).toBeInTheDocument();
+  });
+
+  it('keeps the same error state and the focus on its button when the new import fails too', async () => {
+    breakLoads(2);
+    await renderAt('/acme/stale');
+    const alert = await screen.findByRole('alert');
+    const button = within(alert).getByRole('button', { name: 'Try again' });
+    consoleError.mockClear();
+
+    await userEvent.click(button);
+
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toBe(button);
+    expect(button).toHaveFocus();
+    expect(consoleError).toHaveBeenCalledWith('[RouteEntry] page failed', expect.any(Error));
+
+    await userEvent.click(button);
     expect(await screen.findByTestId('other-page')).toBeInTheDocument();
   });
 });

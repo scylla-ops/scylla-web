@@ -170,6 +170,42 @@ describe('AuthGuard', () => {
       expect(await screen.findByTestId('outlet')).toBeInTheDocument();
     });
 
+    it('keeps the error state with a busy button while the try of the button runs', async () => {
+      let answer: (valid: boolean) => void = () => undefined;
+      hasSession
+        .mockRejectedValueOnce(down)
+        .mockRejectedValueOnce(down)
+        .mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+      render(AuthGuardFixture);
+      const alert = await screen.findByRole('alert');
+      const button = within(alert).getByRole('button', { name: 'Try again' });
+
+      // A failed try of the button: the same error state, and the button is free again.
+      await userEvent.click(button);
+      await waitFor(() => expect(hasSession).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(button).toBeEnabled());
+      expect(screen.getByRole('alert')).toBe(alert);
+
+      await userEvent.click(button);
+      expect(button).toBeDisabled();
+      expect(screen.getByRole('alert')).toBe(alert);
+
+      answer(true);
+      expect(await screen.findByTestId('outlet')).toBeInTheDocument();
+    });
+
+    it('shows no busy sign for the automatic try', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      hasSession.mockRejectedValueOnce(down).mockReturnValueOnce(new Promise(() => undefined));
+      render(AuthGuardFixture);
+      const button = await screen.findByRole('button', { name: 'Try again' });
+
+      await vi.advanceTimersByTimeAsync(5_000);
+
+      expect(hasSession).toHaveBeenCalledTimes(2);
+      expect(button).toBeEnabled();
+    });
+
     it('goes to the sign-in page when the server then refuses the session', async () => {
       hasSession.mockRejectedValueOnce(down).mockResolvedValue(false);
       render(AuthGuardFixture);
