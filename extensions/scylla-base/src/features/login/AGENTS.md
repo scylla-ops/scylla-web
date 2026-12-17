@@ -26,7 +26,7 @@ loginQueries.terms()                 // the terms of the user of the session (Ge
 TERMS_STATUS_QUERY_KEY               // ['me', 'terms']
 loadTermsStep                        // loader of the full-page terms step (props `status`, `onDecline`); the auth guard shows it
 type TermsStatus, TermsAcceptance
-arrival                              // the motion after a sign-in: ShellBrand hides its logo with it and gives it the target (its lockup images)
+arrival                              // the motion after a sign-in: ShellBrand hides its logo with it and gives it the target (the wrapper of its lockup images)
 ```
 
 Never add: `login.module.ts`, a page. A state calls `getModuleDomain('login')` directly.
@@ -196,12 +196,13 @@ form, and after a sign-in with a provider (see below). A reload opens the app wi
 - **The overlay is a shell contribution of this module** (`appOverlays`): the core renders it after
   the router, so it stays on the screen when the route changes, and the page is before it in the
   DOM.
-- **The mark lands on the `logo_lockup.svg` images of `ShellBrand`**: they register with
-  `arrival.target`. They are the images of the wordmark layer, which stays in the DOM with the
-  rail closed (opacity 0), and its mark is on the 18 px mark of the rail. `lockupMark` finds the
-  mark in them: `LOCKUP` in `arrival.attachments.svelte.ts` holds the place of the mark in this
-  image. Change it when the image changes. Do not register the mark image too: `targetBox` takes
-  the first element with a box and reads it as a lockup.
+- **The mark lands on the `logo_lockup.svg` image of `ShellBrand`**: the wrapper of the wordmark
+  layer registers with `arrival.target`. The wrapper has the box of the lockup image that shows
+  and does not move, while the layer in it fades and slides with the rail. The layer stays in the
+  DOM with the rail closed (opacity 0), and its mark is on the 18 px mark of the rail.
+  `lockupMark` finds the mark in this box: `LOCKUP` in `arrival.attachments.svelte.ts` holds the
+  place of the mark in this image. Change it when the image changes. Do not register the mark
+  image too: `targetBox` takes the first element with a box and reads it as a lockup.
 - **The flight reads the box of the mark and the box of the logo before any motion starts, and the
   view hides its scrollbars while the page settles.** At a scale of 1.03 the page is larger than
   the view. A scrollbar makes the overlay smaller and moves its center: the mark then lands off the

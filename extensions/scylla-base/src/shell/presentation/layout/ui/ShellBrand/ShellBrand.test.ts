@@ -66,10 +66,22 @@ describe('ShellBrand', () => {
     const { container } = render(ShellBrandInRail);
 
     const wordmark = container.querySelector('[data-slot="brand-wordmark"]');
-    expect(wordmark).toHaveClass(...SIDEBAR_FADE.split(' '));
-    expect(wordmark).toHaveClass('pointer-events-none', 'absolute');
+    const layer = container.querySelector('[data-slot="brand-wordmark-layer"]');
+    expect(wordmark).toContainElement(layer as HTMLElement);
+    expect(layer).toHaveClass(...SIDEBAR_FADE.split(' '));
+    expect(wordmark).toHaveClass('pointer-events-none', 'absolute', 'top-[-5px]', 'left-[7px]');
     // The mark of the lockup is cut: the dots show once.
-    expect(wordmark).toHaveClass('[clip-path:inset(0_0_0_22px)]');
+    expect(layer).toHaveClass('[clip-path:inset(0_0_0_22px)]');
+  });
+
+  it('keeps the box of the arrival out of the motion of the wordmark', () => {
+    const { container } = render(ShellBrandInRail, { open: false });
+
+    const wordmark = container.querySelector('[data-slot="brand-wordmark"]');
+    for (const name of SIDEBAR_FADE.split(' ')) {
+      expect(wordmark).not.toHaveClass(name);
+    }
+    expect(wordmark?.className).not.toMatch(/translate|opacity|clip-path/);
   });
 
   it('makes the link wider on the open rail only, and keeps the mark at its place in it', () => {
@@ -88,7 +100,8 @@ describe('ShellBrand', () => {
     expect(dark).toHaveClass('hidden', 'dark:block');
     const lockupBox = new DOMRect(19, 13, 109.5, 36);
     const markBox = new DOMRect(19, 25, 18, 18);
-    light.getBoundingClientRect = () => lockupBox;
+    const wordmark = container.querySelector('[data-slot="brand-wordmark"]')!;
+    wordmark.getBoundingClientRect = () => lockupBox;
     container.querySelector('[data-slot="brand-mark"]')!.getBoundingClientRect = () => markBox;
 
     expect(arrival.targetBox).toBe(lockupBox);

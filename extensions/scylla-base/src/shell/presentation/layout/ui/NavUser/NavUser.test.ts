@@ -137,6 +137,22 @@ describe('NavUser', () => {
       },
     );
 
+    it('keeps the width of the name of the open rail while the rail moves, in the rail only', async () => {
+      await at('/acme/dashboard');
+      const name = screen.getByText('Ravenne Lee');
+
+      // In the `rail` container: no shrink, the width of the open row less the padding (2 x 4 px),
+      // the avatar (24 px), the chevron (16 px) and the two gaps (2 x 8 px).
+      expect(name).toHaveClass(
+        '@min-[0px]/rail:shrink-0',
+        '@min-[0px]/rail:basis-auto',
+        '@min-[0px]/rail:max-w-[calc(100cqw_-_4rem)]',
+      );
+      // Out of the rail (the sheet of a phone, a space), the name shrinks with its row.
+      expect(name).toHaveClass('min-w-0', 'flex-1', 'truncate');
+      expect(name.className).not.toMatch(/(^|\s)(shrink-0|max-w-)/);
+    });
+
     it('still opens the menu on the account page', async () => {
       const button = await at('/acme/account/profile');
 

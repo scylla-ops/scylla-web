@@ -68,7 +68,8 @@ src/
                                                button of a page with `share`, and `topBarEnd`
                                                (ShellBreadcrumbs, with the skeleton of the trail; breadcrumbs.ts:
                                                `trailFor`; SidebarTrigger on a phone only)
-    shell-motion.ts                            SECTION_FADE_MS: the fade of a section and after the skeletons
+    shell-motion.ts                            SECTION_FADE_MS: the fade of a section and after the skeletons;
+                                               RAIL_END_STEP, RAIL_FOOTER_STEP: the opening steps of the rail rows
     nav-links.ts                               the sidebar links for `navLinks` of the SDK
     shell-config.ts                            ShellConfig, set once by startCore
   locales/                                     the catalog of the shell (tests excluded)
@@ -321,6 +322,22 @@ module gives an access policy.
   the rows stay at their place. The `brand` contribution gets no prop: it follows the open state
   of the rail through the `group` data attributes and `SIDEBAR_FADE`. The empty part of the cell
   is not a part of the bar.
+- **The labels of the rail open in a cascade, and close together** (`SIDEBAR_FADE` of
+  `@scylla/ui`, see its `AGENTS.md`). `Rail` gives each label its step in `--rail-step`: the
+  brand none (step 0), the main rows 1, 2, 3… from the top, the end rows `RAIL_END_STEP` (1), and
+  the wrapper of the footers `RAIL_FOOTER_STEP` (2, in `shell-motion.ts`). A custom property
+  inherits, thus a part of a footer gets its step with no code. The width of the rail does not
+  change: only the opacity and the translate of the labels move.
+- **A label of the rail keeps its width of the open rail while the rail moves.** The row grows and
+  shrinks with the rail, but its label does not shrink with it: the edge of the rail cuts the
+  text, and the text never changes to an ellipsis during the motion. Only a title that is longer
+  than the open row gets the ellipsis. The list of the main rows, the list of the end rows and the
+  wrapper of the footers are a container named `rail` (`@container/rail`). The label reads the
+  width of its list (`100cqw`) less the parts of the row before and after it. Out of its row, the
+  label takes no pointer (`pointer-events-none`), thus a click beside a row of the closed rail
+  still does nothing. A part of a footer uses the same width only in the rail, with the
+  `@min-[0px]/rail:` variant (`NavUser` of scylla-base): the sheet of a phone and a space have no
+  `rail` container.
 - **One light line marks the right edge of the double sidebar**, from the top to the bottom: on
   the second sidebar, or on the open rail that covers it. All these parts have
   `sidebar-border`, the open and the closed rail too. The handle shows its line only on a hover, a

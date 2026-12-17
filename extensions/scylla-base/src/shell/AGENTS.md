@@ -297,9 +297,12 @@ Rules:
 - `ShellBrand` is a plain link: the router follows it, and a Ctrl click opens a new tab. It reads
   the slug from `linkParams`, so it follows a change of workspace. With no active workspace it
   opens `/`, and `/` picks the workspace of the user. It gets no prop. The mark (18 px) is always
-  the same node and never moves. The wordmark is a layer of the lockup of 36 px that fades with
-  the row labels of the rail (`SIDEBAR_FADE`) and is cut on its left, so it does not draw the mark
-  twice. The layer uses opacity, never `hidden`: the arrival reads the box of its lockup images.
+  the same node and never moves. The wordmark is a layer of the lockup of 36 px that fades and
+  slides with the row labels of the rail (`SIDEBAR_FADE`) and is cut on its left, so it does not
+  draw the mark twice. The layer is in a wrapper (`data-slot="brand-wordmark"`) that does not move
+  and has the box of the lockup image that shows: the arrival reads the box of this wrapper, thus
+  the slide of the layer does not move the place where the mark lands. The layer uses opacity,
+  never `hidden`.
 - `WorkspaceSelector` shows `WorkspaceList` from `features/workspace` and opens
   `AddWorkspaceDialog`, both through the **loaders** of its barrel. Its menu is wider (`w-72`) for a
   user with `LIST_ALL_WORKSPACES`: the rows of the workspaces of other users show their owner. The
