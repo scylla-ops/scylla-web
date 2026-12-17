@@ -58,6 +58,10 @@ export const dashboardView = {
       if (shown === dashboard) shown = null;
     };
   },
+  /** The name of the dashboard on the page, for the crumb of the top bar. */
+  get name(): string | undefined {
+    return shown?.()?.name;
+  },
   /**
    * The link of the dashboard on the page, with its period, for the share button. `null` while
    * only its owner can open it: a private dashboard, or one that the server does not have.

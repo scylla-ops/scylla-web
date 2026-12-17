@@ -3,6 +3,7 @@
   import { overscrollGlow } from '@scylla/ui';
   import { SidebarInset, SidebarProvider } from '@scylla/ui/primitives';
   import AppSidebar from '../AppSidebar/AppSidebar.svelte';
+  import { createShownSidebar } from '../AppSidebar/shown-sidebar.state.svelte.ts';
   import { shellConfig } from '../shell-config.ts';
   import SpaceFrame from '../SpaceFrame/SpaceFrame.svelte';
   import TopBar from '../TopBar/TopBar.svelte';
@@ -13,6 +14,8 @@
   const config = shellConfig();
   const overlays = config.contributions.flatMap(shell => shell.overlays ?? []);
   const bottomInset = Math.max(0, ...config.contributions.map(shell => shell.bottomInset ?? 0));
+  // What the double sidebar shows, for the crumbs of the top bar.
+  const shownSidebar = createShownSidebar();
 
   const spaceSection = $derived.by(() => {
     const section = config.sections.find(({ id }) => id === space);
@@ -41,9 +44,9 @@
       {@render pages()}
     </SpaceFrame>
   {:else}
-    <AppSidebar {config} />
+    <AppSidebar {config} {shownSidebar} />
     <SidebarInset class="flex min-w-0 flex-1 flex-col bg-background">
-      <TopBar {config} />
+      <TopBar {config} {shownSidebar} />
       {@render pages()}
     </SidebarInset>
   {/if}

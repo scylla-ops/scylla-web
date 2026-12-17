@@ -52,17 +52,23 @@ src/
                                                its links, with the `sidebarFooter`, and the page
     AppSidebar/                                the sidebars, built from the nav entries
                                                DoubleSidebar: Rail (with the brand cell at its top), SecondSidebar
-                                               (nav-rail.ts: the rail of the sections,
-                                               rail-tile.attachments.svelte.ts: the tile of the active row)
+                                               (nav-rail.ts: the rail of the sections, `sidebarRootOf`: what
+                                               the second sidebar shows, for the crumbs,
+                                               rail-tile.attachments.svelte.ts: the tile of the active row,
+                                               shown-sidebar.state.svelte.ts: what the double sidebar shows,
+                                               for the top bar of the same frame)
                                                SecondSidebarHandle: the edge that the user moves
                                                (second-sidebar-width.state.svelte.ts: the width, its limits, the drag,
                                                second-sidebar-handle.attachments.ts: the drag and the keys)
                                                Below `md`, the sheet: NavMain, where a NavGroup folds its links
                                                (nav-groups.state.svelte.ts keeps which groups are open),
                                                and SheetModuleLinks: the links of the modules
-    TopBar/                                    the crumbs of the route trail, after the name of the section, the share
+    TopBar/                                    the crumbs below the row that the second sidebar selects (on a
+                                               phone: the route trail after the name of the section), the share
                                                button of a page with `share`, and `topBarEnd`
-                                               (ShellBreadcrumbs, breadcrumbs.ts; SidebarTrigger on a phone only)
+                                               (ShellBreadcrumbs, with the skeleton of the crumbs; breadcrumbs.ts;
+                                               SidebarTrigger on a phone only)
+    shell-motion.ts                            SECTION_FADE_MS: the fade of a section and after the skeletons
     nav-links.ts                               the sidebar links for `navLinks` of the SDK
     shell-config.ts                            ShellConfig, set once by startCore
   locales/                                     the catalog of the shell (tests excluded)
@@ -195,6 +201,31 @@ module gives an access policy.
   route declares its own. `share: true` gives the address of the page, with its query and its
   hash; `share: { url }` gives another link, or `null` to hide the button. The second line of the
   toast is `shareHint` of the last module that gives it. A space has no button.
+- **The crumbs start at the row that the second sidebar selects.** On a wide screen the title of
+  the second sidebar is on the line of the top bar, thus it is never a crumb (`sidebarCrumbs`):
+  - a panel: the name that it gives (`shell.secondSidebarPanelCrumbs`, same key as the panel) is
+    the one crumb, and no crumb while the name is not known;
+  - a selected row: the row (no crumb when it has the text of the title), then the route crumbs
+    below its page, by segments;
+  - no selected row: the route crumbs after the last one with the text of the title.
+  A page can have no crumb: the top bar keeps its height, and its end does not move. The crumbs
+  do not change when the rail opens. With no double sidebar (a phone), and on a page with no
+  second sidebar, the rule of before stays: the title of the selected rail item, then the route
+  trail. `DoubleSidebar` gives what it shows to the top bar (`createShownSidebar` of
+  `ShellFrame`), because it creates the sources of the links of the modules one time: the top bar
+  does not create them again.
+- **The frame fades in after its skeletons.** While the access is not ready, a wide screen shows
+  skeletons in place of the rows of the rail, of the content of the second sidebar and of the
+  crumbs. When it is ready, the three fade in together (`fade`, `SECTION_FADE_MS`). A local
+  transition of Svelte plays only when its own block changes. Thus: the skeleton and the `nav` of
+  the crumbs are one `{#if}` chain in `ShellBreadcrumbs` (do not move the skeleton to `TopBar`);
+  the second sidebar has one `{#key sectionFadeKey(…)}` around all its states, out of its `{#if}`
+  chain; the rows of the rail are in a `{#key ready}`. No fade at the first paint and none with
+  reduced motion. A space and the sheet of a phone (`untitled`) have no fade after the skeleton:
+  their key is the id of the section only. A change of section, also between a panel and a list
+  of links, has the same fade. This fade is opacity only: the frame does not use `in:enter` of
+  `packages/ui/AGENTS.md` for the content that replaces a skeleton, because its rise of 4 px moves
+  the title of the second sidebar off the line of the top bar.
 - **The crumbs stay on one line in the top bar.** The top bar has a fixed height, so a second
   line goes out of the window. Only the current crumb shrinks: first its highlight (`line-clamp-1`
   and `break-all`), down to one character and the ellipsis. The crumbs before it do not shrink:
@@ -252,7 +283,8 @@ module gives an access policy.
 - **A module can replace the second sidebar of a rail item** (`shell.secondSidebarPanels`, keyed
   by the id of the rail item, e.g. the controls of the dashboard). The panel replaces the title
   and the links. The panel draws its own title in a row of 68 px (`h-17`, `px-4`), on the line of
-  the top bar. The sheet of a phone still shows the links.
+  the top bar. It names its selected row for the crumbs with `shell.secondSidebarPanelCrumbs`,
+  with the same key. The sheet of a phone still shows the links.
 - **The sheet of a phone shows a section with `noRailItem` on its pages only** (`sheetSections`).
   A click on a link closes the sheet. `NavMain` does this, because a link that changes only an
   in-page param mounts nothing.

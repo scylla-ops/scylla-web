@@ -80,5 +80,7 @@ export const DashboardModule = {
   },
   shell: {
     secondSidebarPanels: { dashboard: DashboardPanel },
+    // On a wide screen, the name of the open dashboard is the crumb of the top bar.
+    secondSidebarPanelCrumbs: { dashboard: () => dashboardView.name },
   },
 } satisfies ScyllaModule;

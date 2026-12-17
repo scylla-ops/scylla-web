@@ -160,6 +160,15 @@ export interface ShellContributions {
    * key is the id of the rail item: a `NavGroup`, a section or the path of a link.
    */
   secondSidebarPanels?: Readonly<Record<string, Component>>;
+  /**
+   * Reactive. The crumb of a panel of `secondSidebarPanels`, with the same key: the name of the
+   * row that the panel marks as selected, e.g. the open dashboard. On a wide screen it is the one
+   * crumb of the top bar while the panel shows: the crumbs of the route are not added to it.
+   * `undefined`: not known yet, the top bar shows no crumb. With no entry for a panel, the top
+   * bar shows the crumbs of the route after the title of the rail item. A phone has no panel and
+   * keeps the crumbs of the route.
+   */
+  secondSidebarPanelCrumbs?: Readonly<Record<string, () => string | undefined>>;
   /** Reactive. Values for the breadcrumbs, in addition to the route parameters. */
   breadcrumbParams?: () => BreadcrumbParams;
   /** Reactive. Parameters of the mount paths in sidebar links, in addition to the route's. */

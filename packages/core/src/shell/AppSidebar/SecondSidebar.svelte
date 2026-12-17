@@ -33,7 +33,8 @@
   import { cn } from '@scylla/ui/utils';
   import type { NavItem, SecondSidebarContent } from '../structs/nav-section.struct.ts';
   import { NAV_DANGER_APART_CLASS, NAV_HEADING_CLASS } from './nav-classes.ts';
-  import { activePageOf, pageRuns, sectionMarks } from './nav-rail.ts';
+  import { activePageOf, pageRuns, sectionFadeKey, sectionMarks } from './nav-rail.ts';
+  import { SECTION_FADE_MS } from '../shell-motion.ts';
 
   interface Props {
     id?: string;
@@ -66,7 +67,6 @@
 
   const active = $derived(content ? activePageOf(content.pages, pathname) : undefined);
   const runs = $derived(content ? pageRuns(content.pages) : []);
-  const SECTION_FADE_MS = 120;
   const COUNT_FADE_MS = 150;
   /** The status shapes of the rows, and the smaller ones of the summary of a folded section. */
   const STATUS_PX = 14;
@@ -146,30 +146,33 @@
   data-slot="sidebar"
   class={cn('flex flex-col border-r border-sidebar-border bg-second-sidebar pb-2', className)}
 >
-  {#if !ready}
-    {#if !untitled}
-      <div class="flex h-17 shrink-0 items-center px-4">
-        <Skeleton class="h-4 w-24" />
-      </div>
-    {/if}
-    <div class="flex flex-col gap-0.5 px-2 pt-2">
-      {#each [0, 1, 2] as index (index)}
-        <div class="flex h-8 items-center gap-2 px-2">
-          <Skeleton class="size-4 shrink-0 rounded" />
-          <Skeleton class="h-4 flex-1" />
+  <!--
+    One key around all the states: a local transition plays only when its own block changes. The
+    key of the loading state is not the key of a section (`sectionFadeKey`), thus the content fades
+    in after the skeleton and on a change of section, also between a panel and a list of links.
+  -->
+  {#key sectionFadeKey(content, ready, untitled)}
+    <div
+      class="flex min-h-0 flex-1 flex-col"
+      in:fade={{ duration: ready && !prefersReducedMotion() ? SECTION_FADE_MS : 0 }}
+    >
+      {#if !ready}
+        {#if !untitled}
+          <div class="flex h-17 shrink-0 items-center px-4">
+            <Skeleton class="h-4 w-24" />
+          </div>
+        {/if}
+        <div class="flex flex-col gap-0.5 px-2 pt-2">
+          {#each [0, 1, 2] as index (index)}
+            <div class="flex h-8 items-center gap-2 px-2">
+              <Skeleton class="size-4 shrink-0 rounded" />
+              <Skeleton class="h-4 flex-1" />
+            </div>
+          {/each}
         </div>
-      {/each}
-    </div>
-  {:else if Panel && content}
-    {#key content.id}
-      <Panel />
-    {/key}
-  {:else if content}
-    {#key content.id}
-      <div
-        class="flex min-h-0 flex-1 flex-col"
-        in:fade={{ duration: prefersReducedMotion() ? 0 : SECTION_FADE_MS }}
-      >
+      {:else if Panel && content}
+        <Panel />
+      {:else if content}
         {#if !untitled}
           <!-- On the line of the top bar (68 px): the first link is at the height of the first
                rail row. -->
@@ -282,7 +285,7 @@
             {/if}
           {/each}
         </ul>
-      </div>
-    {/key}
-  {/if}
+      {/if}
+    </div>
+  {/key}
 </aside>

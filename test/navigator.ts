@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { setAppNavigator, type RouteShare } from '@scylla/core-sdk';
+import { setAppNavigator, type RouteShare, type TrailCrumb } from '@scylla/core-sdk';
 
 /**
  * A fake navigator, installed in place of the router. `navigate(to)` without
@@ -8,14 +8,18 @@ import { setAppNavigator, type RouteShare } from '@scylla/core-sdk';
  */
 export const installTestNavigator = (
   options: {
-    pathname?: string;
+    /** A getter: a test can change the page (read it from a `SvelteMap` to make it reactive). */
+    pathname?: string | (() => string);
     search?: string;
     params?: Record<string, string>;
     /** The `share` of the current page. */
     share?: RouteShare;
+    /** The crumbs of the route of the current page. None by default. */
+    trail?: TrailCrumb[];
   } = {},
 ) => {
-  const pathname = options.pathname ?? '/';
+  const { pathname: page = '/' } = options;
+  const pathname = typeof page === 'function' ? page : () => page;
   let search = options.search ?? '';
 
   const navigate = vi.fn((to: string) => {
@@ -28,10 +32,10 @@ export const installTestNavigator = (
   setAppNavigator({
     navigate,
     back,
-    pathname: () => pathname,
+    pathname,
     search: () => search,
     params: () => options.params ?? {},
-    trail: () => [],
+    trail: () => options.trail ?? [],
     hasPage: pathname => pages.has(pathname),
     share: () => options.share,
   });

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
+import { tick } from 'svelte';
 import userEvent from '@testing-library/user-event';
 import { msg } from '@lingui/core/macro';
 import { SvelteMap } from 'svelte/reactivity';
@@ -901,6 +902,24 @@ describe('the second sidebar', () => {
         expect(runner.closest('li')).not.toHaveClass('border-t');
       });
 
+      it('keeps the shape of the list in the sheet, and plays no fade when the sheet shows it', async () => {
+        // A phone, with motion: only the query of the reduced motion answers no.
+        window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+          matches: query !== '(prefers-reduced-motion: reduce)',
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }));
+        await openSheet('/acme-corp/runners');
+
+        const runner = await screen.findByRole('button', { name: 'runner-1' });
+        const list = runner.closest('ul[class*="overflow-y-auto"]');
+        const aside = list?.parentElement?.parentElement;
+        expect(aside?.matches('aside[data-slot="sidebar"]')).toBe(true);
+        expect(aside).toHaveClass('[&>div>ul]:px-0');
+        expect(vi.mocked(Element.prototype.animate).mock.contexts).not.toContain(list?.parentElement);
+      });
+
       it('opens a link and closes the sheet', async () => {
         await openSheet('/acme-corp/runners');
 
@@ -916,6 +935,168 @@ describe('the second sidebar', () => {
         expect(await screen.findByRole('button', { name: 'Secrets' })).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /runner/ })).toBeNull();
       });
+    });
+  });
+});
+
+describe('the fade of the frame after its skeletons', () => {
+  const SYSTEM_USERS = entry({
+    section: 'system',
+    title: msg`Users`,
+    url: 'instance/users',
+    pattern: [':workspaceSlug', 'instance', 'users'],
+    permission: undefined,
+  });
+  const sections = [
+    { id: 'workspace', title: msg`Workspace` },
+    { id: 'system', title: msg`System`, railItem: { icon: undefined as never } },
+  ];
+
+  /** A policy that is not ready until the test calls `becomeReady`. */
+  const loadingAccess = (ready = false) => {
+    const state = new SvelteMap([['ready', ready]]);
+    const access: AccessPolicy = {
+      can: () => true,
+      ready: () => state.get('ready') ?? false,
+      guard: Stub as AccessPolicy['guard'],
+    };
+    return { access, becomeReady: () => state.set('ready', true) };
+  };
+
+  const open = (
+    access: AccessPolicy,
+    contributions: ShellContributions[] = [{ linkParams: () => ({ workspaceSlug: 'acme-corp' }) }],
+  ) =>
+    render(AppSidebarFixture, {
+      config: configWith({ entries: [...groupEntries, SYSTEM_USERS], sections, access, contributions }),
+    });
+
+  const animated = () => vi.mocked(Element.prototype.animate).mock.contexts;
+  /** The wrapper of the content of the second sidebar: it holds each of its states. */
+  const content = () => secondSidebar().firstElementChild;
+  const rows = () => railOf().querySelector('.overflow-y-auto');
+  const endItems = () =>
+    within(railOf()).getByRole('button', { name: /System/ }).closest('.mt-2');
+  const withPanel: ShellContributions[] = [
+    {
+      linkParams: () => ({ workspaceSlug: 'acme-corp' }),
+      secondSidebarPanels: { machines: Bar },
+    },
+  ];
+
+  beforeEach(() => {
+    navigator.restore();
+    navigator = installTestNavigator({ pathname: '/acme-corp/runners' });
+  });
+
+  it('fades the content of the second sidebar in after its skeleton', async () => {
+    const { access, becomeReady } = loadingAccess();
+    open(access);
+    expect(secondSidebar().querySelector('[data-slot="skeleton"]')).not.toBeNull();
+
+    becomeReady();
+    await tick();
+
+    expect(within(secondSidebar()).getByRole('heading', { name: 'Machines' })).toBeInTheDocument();
+    expect(animated()).toContain(content());
+  });
+
+  it('fades a panel in after the skeleton of the second sidebar', async () => {
+    const { access, becomeReady } = loadingAccess();
+    open(access, withPanel);
+
+    becomeReady();
+    await tick();
+
+    expect(within(secondSidebar()).getByText('bar')).toBeInTheDocument();
+    expect(animated()).toContain(content());
+  });
+
+  it('fades the rows of the rail and its end items in after their skeleton', async () => {
+    const { access, becomeReady } = loadingAccess();
+    open(access);
+    expect(railOf().querySelector('[data-slot="skeleton"]')).not.toBeNull();
+
+    becomeReady();
+    await tick();
+
+    expect(within(railOf()).getByRole('button', { name: /Machines/ })).toBeInTheDocument();
+    expect(animated()).toContain(rows());
+    expect(animated()).toContain(endItems());
+  });
+
+  it('plays no fade at the first paint when the access is ready at once', async () => {
+    open(loadingAccess(true).access);
+    await tick();
+
+    expect(within(secondSidebar()).getByRole('heading', { name: 'Machines' })).toBeInTheDocument();
+    expect(animated()).not.toContain(content());
+    expect(animated()).not.toContain(rows());
+    expect(animated()).not.toContain(endItems());
+  });
+
+  it('plays no fade after the skeletons with reduced motion', async () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    const { access, becomeReady } = loadingAccess();
+    open(access);
+
+    becomeReady();
+    await tick();
+
+    expect(within(secondSidebar()).getByRole('heading', { name: 'Machines' })).toBeInTheDocument();
+    expect(animated()).not.toContain(content());
+    expect(animated()).not.toContain(rows());
+    expect(animated()).not.toContain(endItems());
+  });
+
+  describe('on a change of section', () => {
+    const page = new SvelteMap([['pathname', '/acme-corp/runners']]);
+    const goTo = async (pathname: string) => {
+      page.set('pathname', pathname);
+      await tick();
+    };
+
+    beforeEach(() => {
+      page.set('pathname', '/acme-corp/runners');
+      navigator.restore();
+      navigator = installTestNavigator({ pathname: () => page.get('pathname') ?? '/' });
+    });
+
+    it('fades the content in from a list of links to another list', async () => {
+      open(loadingAccess(true).access);
+      const before = content();
+
+      await goTo('/acme-corp/instance/users');
+
+      expect(within(secondSidebar()).getByRole('heading', { name: 'System' })).toBeInTheDocument();
+      expect(content()).not.toBe(before);
+      expect(animated()).toContain(content());
+    });
+
+    it('fades the content in from a panel to a list of links', async () => {
+      open(loadingAccess(true).access, withPanel);
+      expect(within(secondSidebar()).getByText('bar')).toBeInTheDocument();
+
+      await goTo('/acme-corp/instance/users');
+
+      expect(within(secondSidebar()).getByRole('heading', { name: 'System' })).toBeInTheDocument();
+      expect(animated()).toContain(content());
+    });
+
+    it('fades the content in from a list of links to a panel', async () => {
+      page.set('pathname', '/acme-corp/instance/users');
+      open(loadingAccess(true).access, withPanel);
+      expect(within(secondSidebar()).getByRole('heading', { name: 'System' })).toBeInTheDocument();
+
+      await goTo('/acme-corp/runners');
+
+      expect(within(secondSidebar()).getByText('bar')).toBeInTheDocument();
+      expect(animated()).toContain(content());
     });
   });
 });

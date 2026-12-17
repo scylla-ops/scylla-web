@@ -129,6 +129,7 @@ presentation/
   ui/PeriodPicker/CustomPeriodForm.svelte   the form of a custom period
   ui/DashboardPanel/                    the panel of the second sidebar: dashboards, period, scope
   ui/dashboard-view.state.svelte.ts     what the page and the panel share: the period, the project
+                                        (and `name`: the name of the open dashboard, for the top bar)
   presenters/view-figures.presenter.ts  capacity, ticks of 24 h, shares, counts — pure, node-tested
   messages/widgets-view.messages.ts     the strings of the widgets of the view mode
   ui/widgets/dashboard-widgets.state.svelte.ts   the queries of the widgets, with the period
@@ -159,6 +160,13 @@ No `domain/`, no `infrastructure/` — correct for this module, do not add them.
 Sidebar: section `workspace`, order `10`, icon `LayoutDashboard`. The rail item `dashboard`
 shows `DashboardPanel` (`shell.secondSidebarPanels`), not links. An unknown id opens
 `/dashboard`.
+
+The module gives the name of the open dashboard to the top bar
+(`shell.secondSidebarPanelCrumbs`, `dashboardView.name`): on a wide screen it is the one crumb.
+It shows only while the set of the dashboards is known (`known`: the data of the query, which
+stays true after a failed refetch; `loaded` does not). Before the first load the set is a
+placeholder ("Ops overview"), which is not a crumb. The route crumb stays "Dashboard", for a
+phone.
 
 The two routes have the share button of the top bar. Its link is `dashboardView.shareUrl`:
 `/<workspace>/dashboards/<id>` and the query string (the period), never `/dashboard`, which

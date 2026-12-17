@@ -109,7 +109,8 @@ of another extension.
 **A tree to write, a flat table to match.** Modules write route trees, with `children`.
 `compileRoutes` changes all the trees into one table of full paths. Two modules can then
 contribute to the same path without an import between them. The breadcrumbs of a page are the
-breadcrumbs of each path that its path starts with.
+breadcrumbs of each path that its path starts with. On a wide screen, the top bar shows the part
+of this trail that is below the second sidebar.
 
 **A small router in the project, not a library.** The frame needs three things that a
 general-purpose router does not supply together: route parameters for the wrappers, the

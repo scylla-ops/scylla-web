@@ -286,7 +286,8 @@ Rules:
   `breadcrumbParams` gives the crumbs `projectName`, and `pipelineName` —
   the name of the active pipeline only when it is the one in the URL, else its id, so the crumb
   identifies its pipeline before `namePipeline` has the name, and for a person without
-  `READ_PIPELINE`.
+  `READ_PIPELINE`. On a wide screen the crumbs "Projects" and the project name are not shown:
+  the title of the second sidebar does this work.
 - `ShellBrand` is a plain link: the router follows it, and a Ctrl click opens a new tab. It reads
   the slug from `linkParams`, so it follows a change of workspace. With no active workspace it
   opens `/`, and `/` picks the workspace of the user. It gets no prop. The mark (18 px) is always

@@ -643,3 +643,87 @@ describe('The share link', () => {
     expect(dashboardView.shareUrl).toBeNull();
   });
 });
+
+describe('The name of the dashboard for the top bar', () => {
+  const widgets = [{ id: 'w1', data: 'success-rate' as const, size: 's' as const }];
+  const releaseDay: StoredDashboard = {
+    id: 'dash-7',
+    name: 'Release day',
+    widgets,
+    version: 3,
+    visibility: 'workspace',
+    teamDefault: false,
+  };
+  const dashboardsKey = ['dashboard', 'layouts', 'org-1'];
+  const openOn = (dashboardId?: string) => {
+    installTestNavigator({
+      pathname: dashboardId ? `/acme/dashboards/${dashboardId}` : '/acme/dashboard',
+      params: dashboardId ? { workspaceSlug: 'acme', dashboardId } : { workspaceSlug: 'acme' },
+    });
+    render(DashboardPage);
+  };
+
+  it('has no name before the dashboards are known, then the name of the open dashboard', async () => {
+    server.dashboards = [releaseDay];
+    let answer = () => {};
+    const list = server.list.bind(server);
+    server.list = () => new Promise(resolve => (answer = () => resolve(list())));
+    openOn();
+
+    await vi.waitFor(() => expect(screen.getAllByRole('region').length).toBeGreaterThan(0));
+    // The placeholder of the first load ("Ops overview") is not a dashboard of the user.
+    expect(dashboardView.name).toBeUndefined();
+
+    answer();
+    await vi.waitFor(() => expect(dashboardView.name).toBe('Release day'));
+  });
+
+  it('gives the name of the dashboard of the URL, follows a rename and keeps it in the edit mode', async () => {
+    server.dashboards = [releaseDay, { ...releaseDay, id: 'dash-8', name: 'Night builds' }];
+    openOn('dash-8');
+    await vi.waitFor(() => expect(dashboardView.name).toBe('Night builds'));
+
+    const set = cache.queryClient.getQueryData<{ defaultId: string; dashboards: StoredDashboard[] }>(
+      dashboardsKey,
+    );
+    cache.queryClient.setQueryData(dashboardsKey, {
+      ...set,
+      dashboards: set?.dashboards.map(dashboard =>
+        dashboard.id === 'dash-8' ? { ...dashboard, name: 'Nightly' } : dashboard,
+      ),
+    });
+    await vi.waitFor(() => expect(dashboardView.name).toBe('Nightly'));
+
+    dashboardEditor.start('dash-8', widgets);
+    expect(dashboardView.name).toBe('Nightly');
+  });
+
+  it('gives no name and no share link when the first load fails', async () => {
+    server.list = () => Promise.reject(new ScyllaError('down', { code: 'UNAVAILABLE' }));
+    openOn();
+
+    await vi.waitFor(() =>
+      expect(cache.queryClient.getQueryState(dashboardsKey)?.status).toBe('error'),
+    );
+    expect(dashboardView.name).toBeUndefined();
+    expect(dashboardView.shareUrl).toBeNull();
+  });
+
+  it('keeps the name and the share link when a refetch of the dashboards fails', async () => {
+    server.dashboards = [releaseDay];
+    const list = server.list.bind(server);
+    let calls = 0;
+    server.list = () => {
+      calls += 1;
+      return calls === 1 ? list() : Promise.reject(new ScyllaError('down', { code: 'UNAVAILABLE' }));
+    };
+    openOn();
+    await vi.waitFor(() => expect(dashboardView.name).toBe('Release day'));
+
+    await cache.queryClient.refetchQueries({ queryKey: dashboardsKey, exact: true });
+
+    expect(cache.queryClient.getQueryState(dashboardsKey)?.status).toBe('error');
+    expect(dashboardView.name).toBe('Release day');
+    expect(dashboardView.shareUrl).toBe(`${window.location.origin}/acme/dashboards/dash-7`);
+  });
+});

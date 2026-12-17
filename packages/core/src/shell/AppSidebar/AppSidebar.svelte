@@ -15,9 +15,16 @@
   import NavMain from './NavMain.svelte';
   import { railFor, secondSidebarFor, selectedRailItem, sheetHolderOf } from './nav-rail.ts';
   import SheetModuleLinks from './SheetModuleLinks.svelte';
+  import type { ShownSidebarHolder } from './shown-sidebar.state.svelte.ts';
   import { mergeParams, type ShellConfig } from '../shell-config.ts';
 
-  let { config }: { config: ShellConfig } = $props();
+  interface Props {
+    config: ShellConfig;
+    /** Receives what the double sidebar shows, for the top bar. The phone does not use it. */
+    shownSidebar?: ShownSidebarHolder;
+  }
+
+  let { config, shownSidebar }: Props = $props();
 
   const sidebar = getSidebar();
 
@@ -79,5 +86,11 @@
     </SidebarFooter>
   </Sidebar>
 {:else}
-  <DoubleSidebar {sections} params={titleParams} {ready} contributions={config.contributions} />
+  <DoubleSidebar
+    {sections}
+    params={titleParams}
+    {ready}
+    contributions={config.contributions}
+    {shownSidebar}
+  />
 {/if}

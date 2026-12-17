@@ -22,7 +22,11 @@ import ShellFrame from '../ShellFrame/ShellFrame.svelte';
 import { setShellConfig } from '../shell-config.ts';
 import { resetNavGroups } from './nav-groups.state.svelte.ts';
 
-vi.mock('svelte/transition', () => ({ slide: () => ({ duration: 0 }) }));
+// The top bar of the frame fades its crumbs in: no motion in these tests.
+vi.mock('svelte/transition', () => ({
+  slide: () => ({ duration: 0 }),
+  fade: () => ({ duration: 0 }),
+}));
 
 vi.mock('./AppSidebar.svelte', async () => ({
   default: (await import('./NavGroups.fixture.svelte')).default,
