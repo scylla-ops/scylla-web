@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isRetrying } from '@scylla/core-sdk';
   import { ConfirmOperationAlertDialog, ErrorState, ListSkeleton } from '@scylla/ui';
   import { Badge, Separator } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
@@ -11,6 +12,7 @@
   import { postOnMount } from './manifest-form.attachments.ts';
 
   const page = createGitProvidersPage();
+  const retrying = $derived(isRetrying(page.query));
 </script>
 
 <div class="flex flex-col gap-4 pb-20">
@@ -19,8 +21,12 @@
     <p class="text-sm text-muted-foreground">{t(messages.description)}</p>
   </div>
 
-  {#if page.query.isError}
-    <ErrorState message={page.query.error?.message} />
+  {#if page.query.isError || retrying}
+    <ErrorState
+      message={page.query.error?.message}
+      onRetry={() => void page.query.refetch()}
+      {retrying}
+    />
   {:else if page.query.isPending}
     <ListSkeleton rows={1} rowClass="h-72 w-full rounded-xl" />
   {:else}
