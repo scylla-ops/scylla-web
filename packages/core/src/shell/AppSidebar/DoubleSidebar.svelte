@@ -12,7 +12,7 @@
     railFor,
     secondSidebarFor,
     selectedRailItem,
-    sidebarRootOf,
+    trailSourceOf,
     withModuleLinks,
   } from './nav-rail.ts';
   import Rail from './Rail.svelte';
@@ -71,16 +71,12 @@
   const panel = $derived<Component | undefined>(
     content && contributions.map(shell => shell.secondSidebarPanels?.[content.id]).find(Boolean),
   );
-  const panelCrumb = $derived(
-    content &&
-      contributions.map(shell => shell.secondSidebarPanelCrumbs?.[content.id]).find(Boolean),
-  );
   // The rows of `shown` (with the links of the modules): this sidebar creates their sources.
-  const crumbRoot = $derived(
-    sidebarRootOf(shown, pathname, panel ? { crumb: panelCrumb } : undefined),
+  const source = $derived(
+    selected && shown && trailSourceOf(selected, shown, pathname, contributions),
   );
   // In the script, not in an effect: the first render of the top bar has the value.
-  const detachShown = untrack(() => shownSidebar?.show(() => ({ ready, root: crumbRoot })));
+  const detachShown = untrack(() => shownSidebar?.show(() => ({ ready, source })));
   onDestroy(() => detachShown?.());
 
   const footers = $derived<readonly Component[]>(

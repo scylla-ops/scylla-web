@@ -4,14 +4,18 @@ import type { MessageDescriptor } from '@lingui/core';
 export type BreadcrumbParams = Readonly<Record<string, string | undefined>>;
 
 /**
- * A descriptor `label` and `detail` are translated; a text `label` and `highlight` are data, shown
- * as they are. Descriptors, so that routes can be declared in a plain `.ts` file.
+ * A descriptor is translated; a text is data, shown as it is. Descriptors, so that routes can be
+ * declared in a plain `.ts` file. A crumb shows one name: the name of its entity or of its page.
  */
 export interface Crumb {
   label: MessageDescriptor | string;
-  highlight?: string;
-  /** E.g. "Edit" or "Jobs". */
-  detail?: MessageDescriptor;
+  /** A tooltip on the crumb, e.g. the full id of a job when the label is a short id. */
+  tooltip?: MessageDescriptor | string;
+  /**
+   * This crumb takes the place of the route crumb before it, e.g. a second step of a page that
+   * keeps the trail of its first step.
+   */
+  replacesParent?: boolean;
 }
 
 /**

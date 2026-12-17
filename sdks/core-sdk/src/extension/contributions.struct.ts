@@ -35,6 +35,11 @@ export interface NavSectionDefinition {
    */
   noRailItem?: boolean;
   /**
+   * The icon of a section with `noRailItem`: the root of the trail of the top bar on its pages,
+   * e.g. the icon of the control that opens the section. A section with `railItem` uses its icon.
+   */
+  icon?: LucideIcon;
+  /**
    * The section is a space apart from the rest of the app, e.g. the administration of the server.
    * The pages of a mount that names it in `space` show in a frame of their own: no rail and no
    * brand, one column with all the links of the section, and a top bar with `icon`, the title of
@@ -162,13 +167,18 @@ export interface ShellContributions {
   secondSidebarPanels?: Readonly<Record<string, Component>>;
   /**
    * Reactive. The crumb of a panel of `secondSidebarPanels`, with the same key: the name of the
-   * row that the panel marks as selected, e.g. the open dashboard. On a wide screen it is the one
-   * crumb of the top bar while the panel shows: the crumbs of the route are not added to it.
-   * `undefined`: not known yet, the top bar shows no crumb. With no entry for a panel, the top
-   * bar shows the crumbs of the route after the title of the rail item. A phone has no panel and
-   * keeps the crumbs of the route.
+   * row that the panel marks as selected, e.g. the open dashboard. It is the crumb after the root
+   * of the trail, on a wide screen and on a phone: the crumbs of the route are not added to it.
+   * `undefined`: not known yet, the trail shows the root alone. With no entry for a panel, the
+   * trail shows the crumbs of the route after the root.
    */
   secondSidebarPanelCrumbs?: Readonly<Record<string, () => string | undefined>>;
+  /**
+   * Reactive. The icon of the entity crumb of a section with `within`, keyed by the id of that
+   * section, e.g. the icon of the open project. `undefined`: not known yet, the crumb holds a
+   * skeleton of the same size. With no entry, the entity crumb has no icon.
+   */
+  trailEntityIcons?: Readonly<Record<string, () => EntityIconProps | undefined>>;
   /** Reactive. Values for the breadcrumbs, in addition to the route parameters. */
   breadcrumbParams?: () => BreadcrumbParams;
   /** Reactive. Parameters of the mount paths in sidebar links, in addition to the route's. */

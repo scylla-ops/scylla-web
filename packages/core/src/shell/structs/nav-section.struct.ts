@@ -49,6 +49,8 @@ export interface NavSection {
   within?: { railItem: string; titleParam: string };
   /** No item on the rail: the second sidebar shows the links while the URL is on one of them. */
   noRailItem?: boolean;
+  /** The icon of a section with `noRailItem`, for the root of the trail. */
+  icon?: LucideIcon;
 }
 
 /** One item of the rail, and the pages that its second sidebar shows. */
@@ -72,4 +74,9 @@ export interface SecondSidebarContent {
   id: string;
   title: string;
   pages: NavItem[];
+  /**
+   * A section with `within`: the row back to the first page of its rail item, before the pages.
+   * It is not in `pages`, thus it is never the selected row.
+   */
+  back?: NavItem;
 }

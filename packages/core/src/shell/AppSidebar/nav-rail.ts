@@ -1,7 +1,9 @@
+import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
 import type {
   SecondSidebarLink,
   SecondSidebarSection,
   SecondSidebarStatus,
+  ShellContributions,
 } from '@scylla/core-sdk';
 import {
   isNavGroup,
@@ -13,7 +15,7 @@ import {
   type RailItem,
   type SecondSidebarContent,
 } from '../structs/nav-section.struct.ts';
-import type { SidebarRoot } from '../TopBar/breadcrumbs.ts';
+import type { TrailSource } from '../TopBar/breadcrumbs.ts';
 
 const pagesOfNode = (node: NavNode): NavItem[] => (isNavGroup(node) ? node.items : [node]);
 
@@ -28,7 +30,7 @@ export const sectionPages = (section: NavSection): NavItem[] => section.items.fl
 const railItemOfSection = (section: NavSection): RailItem => ({
   id: section.id,
   title: section.title,
-  icon: section.railItem?.icon,
+  icon: section.railItem?.icon ?? section.icon,
   pages: sectionPages(section),
 });
 
@@ -88,9 +90,16 @@ export const sheetHolderOf = (
       section.items.some(node => (isNavGroup(node) ? node.id : node.url) === contentId),
   )?.id;
 
+/** The row back to the first page of a rail item, e.g. "All projects". */
+const backRowOf = (item: RailItem): NavItem | undefined => {
+  const first = item.pages[0];
+  return first && { title: first.title, href: first.href, url: first.url, icon: ChevronLeftIcon };
+};
+
 /**
  * What the second sidebar shows for a rail item. A section `within` this item takes its place
- * while the URL fills the parameters of its links: `navSectionsFor` drops it otherwise.
+ * while the URL fills the parameters of its links: `navSectionsFor` drops it otherwise. It then
+ * has a row back to the first page of the item.
  */
 export const secondSidebarFor = (
   item: RailItem,
@@ -99,10 +108,12 @@ export const secondSidebarFor = (
 ): SecondSidebarContent => {
   const nested = sections.find(section => section.within?.railItem === item.id);
   if (!nested?.within) return { id: item.id, title: item.title, pages: item.pages };
+  const back = backRowOf(item);
   return {
     id: nested.id,
     title: params[nested.within.titleParam] ?? nested.title,
     pages: nested.items.flatMap(pagesOfNode),
+    ...(back && { back }),
   };
 };
 
@@ -177,19 +188,30 @@ export const pageRuns = (pages: readonly NavItem[]): PageRun[] => {
 };
 
 /**
- * What the second sidebar shows, for the crumbs of the top bar. `content` has the links of the
- * modules. `panel`: a panel replaces the rows; `crumb` is its source of the name, if it has one.
+ * Where the trail of the top bar starts, from what the rail and the second sidebar show.
+ * `content` can have the links of the modules: its selected row is then one of them. A panel of a
+ * module replaces the row: the panel gives the name of its row, if it has a source of it.
  */
-export const sidebarRootOf = (
-  content: SecondSidebarContent | undefined,
+export const trailSourceOf = (
+  item: RailItem,
+  content: SecondSidebarContent,
   pathname: string,
-  panel?: { crumb?: () => string | undefined },
-): SidebarRoot | undefined => {
-  if (!content) return undefined;
-  const { title } = content;
-  if (panel) return panel.crumb ? { title, panel: { name: panel.crumb() } } : { title };
+  contributions: readonly ShellContributions[],
+): TrailSource => {
+  const root = { title: item.title, href: item.pages[0]?.href ?? pathname, icon: item.icon };
+  const entity = content.back && {
+    title: content.title,
+    href: content.pages[0]?.href ?? content.back.href,
+    icon: contributions.map(shell => shell.trailEntityIcons?.[content.id]).find(Boolean),
+  };
+  const withEntity = entity ? { root, entity } : { root };
+
+  if (contributions.some(shell => shell.secondSidebarPanels?.[content.id])) {
+    const crumb = contributions.map(shell => shell.secondSidebarPanelCrumbs?.[content.id]).find(Boolean);
+    return crumb ? { ...withEntity, panel: { name: crumb() } } : withEntity;
+  }
   const row = activePageOf(content.pages, pathname);
-  return { title, row: row && { title: row.title, href: row.href } };
+  return row ? { ...withEntity, row: { title: row.title, href: row.href } } : withEntity;
 };
 
 /** The key of the loading state of the second sidebar: no section id can be equal to it. */
