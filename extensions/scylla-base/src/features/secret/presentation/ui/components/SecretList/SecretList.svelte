@@ -1,4 +1,5 @@
 <script lang="ts">
+  import HashIcon from '@lucide/svelte/icons/hash';
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import PencilIcon from '@lucide/svelte/icons/pencil';
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
@@ -6,10 +7,16 @@
   import { Permission, can } from '@platform/authz';
   import { createMutation } from '@scylla/core-sdk';
   import { Button } from '@scylla/ui/primitives';
-  import { ConfirmOperationAlertDialog, CopyableText, DataTable } from '@scylla/ui';
+  import {
+    ConfirmOperationAlertDialog,
+    ContextMenu,
+    CopyableText,
+    DataTable,
+    type ContextMenuGroup,
+  } from '@scylla/ui';
   import { createSelection } from '@scylla/ui/state';
   import { formatDay } from '@shared/utils/date-utils.ts';
-  import { toast } from '@scylla/ui/utils';
+  import { copyToClipboard, toast } from '@scylla/ui/utils';
   import { ToastMessages } from '@shared/utils/toast-messages.ts';
   import { t } from '@scylla/ui/i18n';
   import type { SecretEntity } from '@base/features/secret/domain/entities/secret.entity.ts';
@@ -46,6 +53,40 @@
     pendingDeletion = null;
   };
 
+  // The menu of a right click on a row: the actions of its buttons, and the copy of the id.
+  const menuOf = (secret: SecretEntity): ContextMenuGroup[] => [
+    {
+      items: [
+        canUpdate && {
+          label: t(secretMessages.editSecret),
+          icon: PencilIcon,
+          dialog: true,
+          onSelect: () => (editing = secret),
+        },
+      ],
+    },
+    {
+      items: [
+        {
+          label: t(secretMessages.copyId),
+          icon: HashIcon,
+          onSelect: () => void copyToClipboard(secret.id, { copied: t(secretMessages.idCopied) }),
+        },
+      ],
+    },
+    {
+      items: [
+        canDelete && {
+          label: t(secretMessages.deleteSecret),
+          icon: Trash2Icon,
+          variant: 'destructive',
+          dialog: true,
+          onSelect: () => (pendingDeletion = secret.id),
+        },
+      ],
+    },
+  ];
+
   const columns = $derived(
     secretColumns({ name: nameCell, createdAt: createdCell, actions: actionsCell }),
   );
@@ -69,6 +110,7 @@
 {/snippet}
 
 {#snippet actionsCell(secret: SecretEntity)}
+  <ContextMenu groups={menuOf(secret)} label={secret.name} />
   {#if canUpdate}
     <Button
       type="button"
