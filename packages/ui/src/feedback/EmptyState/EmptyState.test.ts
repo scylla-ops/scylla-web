@@ -33,6 +33,39 @@ describe('EmptyState', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('keeps the full form a framed box with an h2 and a filled button', () => {
+    const { container } = render(EmptyState, {
+      ...props,
+      action: { label: 'Add', onSelect: vi.fn() },
+    });
+
+    const box = container.querySelector('[data-slot="empty-state"]');
+    expect(box).toHaveAttribute('data-size', 'default');
+    expect(box).toHaveClass('border', 'min-h-72');
+    expect(screen.getByRole('heading', { level: 2, name: 'Title' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add' })).toHaveAttribute('data-variant', 'default');
+  });
+
+  it('gives the compact form no frame, an h3 and an outline button: its container has the frame', () => {
+    const { container } = render(EmptyState, {
+      ...props,
+      size: 'compact',
+      action: { label: 'Clear', onSelect: vi.fn() },
+    });
+
+    const box = container.querySelector('[data-slot="empty-state"]');
+    expect(box).toHaveAttribute('data-size', 'compact');
+    expect(box).not.toHaveClass('border');
+    expect(box).not.toHaveClass('min-h-72');
+    expect(screen.getByRole('heading', { level: 3, name: 'Title' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Clear' })).toHaveAttribute('data-variant', 'outline');
+  });
+
+  it('uses the title tag of the caller over the default of the form', () => {
+    render(EmptyState, { ...props, size: 'compact', titleTag: 'h2' });
+    expect(screen.getByRole('heading', { level: 2, name: 'Title' })).toBeInTheDocument();
+  });
+
   it('shows the icon of the action, a plus by default', () => {
     const { container, unmount } = render(EmptyState, {
       ...props,

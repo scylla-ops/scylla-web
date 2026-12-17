@@ -4,4 +4,4 @@ export { default as ErrorState } from './ErrorState/ErrorState.svelte';
 export { default as SecretRevealDialog } from './SecretRevealDialog/SecretRevealDialog.svelte';
 export { default as ListSkeleton } from './ListSkeleton/ListSkeleton.svelte';
 export { default as EmptyState } from './EmptyState/EmptyState.svelte';
-export type { EmptyStateAction } from './EmptyState/empty-state.ts';
+export type { EmptyStateAction, EmptyStateSize } from './EmptyState/empty-state.ts';
