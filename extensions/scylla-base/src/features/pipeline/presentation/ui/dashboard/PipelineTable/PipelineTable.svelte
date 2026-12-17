@@ -96,6 +96,8 @@
     class="w-full"
   >
     <PipelineActions
+      pipelineId={pipeline.id}
+      pipelineName={pipeline.name}
       onRun={event => {
         // The row is a selection target: an action is not a selection.
         event.stopPropagation();

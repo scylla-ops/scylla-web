@@ -1,6 +1,7 @@
 <script lang="ts">
   import CopyIcon from '@lucide/svelte/icons/copy';
   import EyeIcon from '@lucide/svelte/icons/eye';
+  import HashIcon from '@lucide/svelte/icons/hash';
   import ListChecksIcon from '@lucide/svelte/icons/list-checks';
   import Loader2Icon from '@lucide/svelte/icons/loader-2';
   import MoreHorizontalIcon from '@lucide/svelte/icons/more-horizontal';
@@ -15,18 +16,22 @@
     DropdownMenuItem,
     DropdownMenuTrigger,
   } from '@scylla/ui/primitives';
-  import { IconButton, getDataTableLayout } from '@scylla/ui';
+  import { ContextMenu, IconButton, getDataTableLayout, type ContextMenuGroup } from '@scylla/ui';
   import { createCompactContainer } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
+  import { copyToClipboard } from '@scylla/ui/utils';
   import { fileMessages } from '@base/features/pipeline/presentation/messages/file.messages.ts';
   import { pipelineMessages } from '@base/features/pipeline/presentation/messages/pipeline.messages.ts';
 
   interface Props {
-    onRun: (event: MouseEvent) => void;
-    onEdit: (event: MouseEvent) => void;
-    onDuplicate: (event: MouseEvent) => void;
-    onViewJobs?: (event: MouseEvent) => void;
-    onViewTriggers?: (event: MouseEvent) => void;
+    /** The pipeline of the row: the context menu copies its id and has its name. */
+    pipelineId: string;
+    pipelineName: string;
+    onRun: (event: Event) => void;
+    onEdit: (event: Event) => void;
+    onDuplicate: (event: Event) => void;
+    onViewJobs?: (event: Event) => void;
+    onViewTriggers?: (event: Event) => void;
     isRunning?: boolean;
     isDuplicating?: boolean;
     /** A file pipeline is read only: `onEdit` opens its page, for the readers. */
@@ -34,6 +39,8 @@
   }
 
   let {
+    pipelineId,
+    pipelineName,
     onRun,
     onEdit,
     onDuplicate,
@@ -56,7 +63,45 @@
   const layout = getDataTableLayout();
   const asMenu = $derived(compact.isCompact || layout.isCard);
   const runBesideMenu = $derived(layout.isCard && canRun);
+
+  // The menu of a right click on the row: the actions of the buttons, and the copy of the id.
+  const menu: ContextMenuGroup[] = $derived([
+    {
+      items: [
+        canRun && { label: t(pipelineMessages.run), icon: PlayIcon, disabled: isRunning, onSelect: onRun },
+        canEdit && {
+          label: fromFile ? t(fileMessages.view) : t(pipelineMessages.edit),
+          icon: EditIcon,
+          onSelect: onEdit,
+        },
+        canDuplicate && {
+          label: t(pipelineMessages.duplicate),
+          icon: CopyIcon,
+          disabled: isDuplicating,
+          onSelect: onDuplicate,
+        },
+      ],
+    },
+    {
+      items: [
+        {
+          label: t(pipelineMessages.copyId),
+          icon: HashIcon,
+          onSelect: () => void copyToClipboard(pipelineId, { copied: t(pipelineMessages.idCopied) }),
+        },
+      ],
+    },
+    {
+      items: [
+        onViewJobs && { label: t(pipelineMessages.viewJobs), icon: ListChecksIcon, onSelect: onViewJobs },
+        showTriggers &&
+          onViewTriggers && { label: t(pipelineMessages.triggers), icon: ZapIcon, onSelect: onViewTriggers },
+      ],
+    },
+  ]);
 </script>
+
+<ContextMenu groups={menu} label={pipelineName} />
 
 {#snippet runButton()}
   <span data-tour="pipeline-run" class="contents">
