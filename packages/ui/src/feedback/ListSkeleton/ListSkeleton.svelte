@@ -2,10 +2,12 @@
   import { cn } from '../../utils/index.ts';
   import { t } from '../../i18n/lingui.adapter.svelte.ts';
   import Skeleton from '../../primitives/skeleton/skeleton.svelte';
-  import { TABLE_FRAME_CLASS, TABLE_ROW_GAP_PX } from '../../primitives/table/table-frame.ts';
-  import { DEFAULT_ROW_HEIGHT } from '../../state/responsive-page-size.ts';
+  import { TABLE_FRAME_CLASS } from '../../primitives/table/table-frame.ts';
   import { createCompactContainer } from '../../state/compact-container.state.svelte.ts';
-  import { CARD_LAYOUT_WIDTH_PX } from '../../data-display/DataTable/data-table.ts';
+  import {
+    CARD_LAYOUT_WIDTH_PX,
+    DATA_TABLE_SKELETON_ROW_PX,
+  } from '../../data-display/DataTable/data-table.ts';
   import { listSkeletonMessages } from './list-skeleton.messages.ts';
 
   interface Props {
@@ -28,7 +30,7 @@
   let {
     variant = 'list',
     rows = 3,
-    rowHeight = DEFAULT_ROW_HEIGHT - TABLE_ROW_GAP_PX,
+    rowHeight = DATA_TABLE_SKELETON_ROW_PX,
     rowClass = 'h-14 w-full',
     class: className,
     header = false,

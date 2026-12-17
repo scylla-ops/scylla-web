@@ -3,7 +3,7 @@ import { screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';
 import type { Row } from '@tanstack/table-core';
-import { render } from '@test/render.ts';
+import { render, textSnippet } from '@test/render.ts';
 // The fixture pins the generic row type.
 import DataTable from './DataTable.fixture.svelte';
 import { columns, data, type Datum } from './data-table.fixture.ts';
@@ -33,11 +33,34 @@ describe('DataTable', () => {
     expect(container.querySelectorAll('[data-part="data-table-row"]')).toHaveLength(data.length);
   });
 
-  it('shows a single "No results." row for an empty dataset, not an empty body', () => {
+  it('shows a single "No results" row for an empty dataset, not an empty body', () => {
     render(DataTable, { columns, data: [] });
 
-    expect(screen.getByText('No results.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'No results' })).toBeInTheDocument();
     expect(screen.getAllByRole('row')).toHaveLength(2);
+  });
+
+  it('shows the shared compact empty state under the header, which stays', () => {
+    const { container } = render(DataTable, { columns, data: [] });
+
+    expect(container.querySelector('[data-slot="empty-state"]')).toHaveAttribute(
+      'data-size',
+      'compact',
+    );
+    expect(screen.getAllByRole('columnheader')).toHaveLength(columns.length);
+  });
+
+  it('does not mark the empty row as a data row: the pagination measures only real rows', () => {
+    const { container } = render(DataTable, { columns, data: [] });
+
+    expect(container.querySelector('[data-part="data-table-row"]')).toBeNull();
+  });
+
+  it('shows the empty state of the page in place of the default one', () => {
+    render(DataTable, { columns, data: [], empty: textSnippet('No role matches') });
+
+    expect(screen.getByText('No role matches')).toBeInTheDocument();
+    expect(screen.queryByText('No results')).not.toBeInTheDocument();
   });
 
   it('calls onRowClick with the clicked row, carrying the original datum', async () => {

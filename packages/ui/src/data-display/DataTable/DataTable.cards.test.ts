@@ -3,7 +3,7 @@ import { flushSync } from 'svelte';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { renderComponent } from '@tanstack/svelte-table';
-import { render } from '@test/render.ts';
+import { render, textSnippet } from '@test/render.ts';
 import DataTable from './DataTable.fixture.svelte';
 import LayoutProbe from './LayoutProbe.fixture.svelte';
 import { data, type Datum } from './data-table.fixture.ts';
@@ -110,10 +110,19 @@ describe('DataTable as cards', () => {
     expect(container.querySelectorAll('[data-part="data-table-row"]')).toHaveLength(2);
   });
 
-  it('shows "No results." in card mode too', () => {
-    render(DataTable, { columns, data: [] });
+  it('shows "No results" in card mode too, in a card that is not a row', () => {
+    const { container } = render(DataTable, { columns, data: [] });
     resizeTo(375);
 
-    expect(screen.getByText('No results.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'No results' })).toBeInTheDocument();
+    expect(container.querySelector('[data-part="data-table-row"]')).toBeNull();
+  });
+
+  it('shows the empty state of the page in card mode too', () => {
+    render(DataTable, { columns, data: [], empty: textSnippet('No role matches') });
+    resizeTo(375);
+
+    expect(screen.getByText('No role matches')).toBeInTheDocument();
+    expect(screen.queryByText('No results')).not.toBeInTheDocument();
   });
 });

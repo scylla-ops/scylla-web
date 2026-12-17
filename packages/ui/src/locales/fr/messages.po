@@ -327,8 +327,8 @@ msgid "No match"
 msgstr "Aucun résultat"
 
 #: packages/ui/src/data-display/DataTable/data-table.messages.ts:4
-msgid "No results."
-msgstr "Aucun résultat."
+msgid "No results"
+msgstr "Aucun résultat"
 
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:18
 msgid "None"

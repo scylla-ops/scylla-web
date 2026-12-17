@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { buildGridTemplate, minTableWidthOf } from './data-table.ts';
+import { buildGridTemplate, DATA_TABLE_SKELETON_ROW_PX, minTableWidthOf } from './data-table.ts';
 
 describe('buildGridTemplate', () => {
   it('lets a column with no size absorb the leftover space, floored at its minSize', () => {
@@ -31,5 +31,11 @@ describe('minTableWidthOf', () => {
 
   it('is zero when no column declares one, which is what leaves min-width unset', () => {
     expect(minTableWidthOf([{}, {}])).toBe(0);
+  });
+});
+
+describe('DATA_TABLE_SKELETON_ROW_PX', () => {
+  it('is the row of the page size with no gap: a skeleton of the same height as the table', () => {
+    expect(DATA_TABLE_SKELETON_ROW_PX).toBe(56);
   });
 });

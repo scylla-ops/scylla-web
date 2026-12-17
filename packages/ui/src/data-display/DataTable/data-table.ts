@@ -1,5 +1,7 @@
 import { columnSizingFeature } from '@tanstack/table-core';
 import type { CellData, ColumnDef, RowData, TableFeatures } from '@tanstack/table-core';
+import { TABLE_ROW_GAP_PX } from '../../primitives/table/table-frame.ts';
+import { DEFAULT_ROW_HEIGHT } from '../../state/responsive-page-size.ts';
 
 /**
  * The TanStack Table features `DataTable` uses. `columnSizingFeature` declares
@@ -83,6 +85,12 @@ export const minTableWidthOf = (columns: { minSize?: number }[]): number =>
 
 /** Below this container width the table is a list of cards. */
 export const CARD_LAYOUT_WIDTH_PX = 640;
+
+/**
+ * The height of a row of `DataTable`, with no gap: the `rowHeight` of the table form of
+ * `ListSkeleton` on a page of `DataTable`. The page size counts the same row.
+ */
+export const DATA_TABLE_SKELETON_ROW_PX = DEFAULT_ROW_HEIGHT - TABLE_ROW_GAP_PX;
 
 /** The cells of a row, by card slot, in column order. */
 export const groupByCardSlot = <
