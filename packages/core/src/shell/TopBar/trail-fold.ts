@@ -15,12 +15,7 @@ export interface TrailRoom {
 /** Which items of the trail go into the fold button, in path order. */
 export interface TrailFold {
   hidden: number[];
-  /** True when the current crumb is cut at its end: no step fits. */
-  cutCurrent: boolean;
 }
-
-/** The full path: no item in the fold button. */
-export const NO_FOLD: TrailFold = { hidden: [], cutCurrent: false };
 
 // A width that is less than one pixel too large is a rounding of the layout, not an overflow.
 const ROUNDING_PX = 0.5;
@@ -51,7 +46,7 @@ const sameList = (a: readonly number[], b: readonly number[]): boolean =>
  * trail item `i`. When no step fits, the last step shows and the current crumb is cut.
  */
 export const foldTrail = (widths: readonly number[], room: TrailRoom): TrailFold => {
-  if (room.available <= 0) return NO_FOLD;
+  if (room.available <= 0) return { hidden: [] };
 
   const widthOf = (hidden: readonly number[]): number => {
     const shown = widths.filter((_, index) => !hidden.includes(index));
@@ -62,8 +57,7 @@ export const foldTrail = (widths: readonly number[], room: TrailRoom): TrailFold
 
   const steps = stepsOf(widths.length, room.root);
   const fit = steps.find(hidden => widthOf(hidden) <= room.available + ROUNDING_PX);
-  if (fit) return { hidden: fit, cutCurrent: false };
-  return { hidden: steps.at(-1) ?? [], cutCurrent: true };
+  return { hidden: fit ?? steps.at(-1) ?? [] };
 };
 
 /** The key of a crumb: a crumb that keeps it keeps its node, and does not play. */

@@ -449,6 +449,7 @@ describe('the trail of the top bar', () => {
 
     afterEach(() => {
       vi.restoreAllMocks();
+      vi.unstubAllGlobals();
     });
 
     it('puts the levels that do not fit into a button at the place of the first hidden one', () => {

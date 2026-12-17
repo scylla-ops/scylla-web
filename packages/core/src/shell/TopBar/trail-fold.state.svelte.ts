@@ -57,5 +57,3 @@ export const createTrailFold = (trail: () => readonly TrailItem[], fadeMs: () =>
     },
   };
 };
-
-export type TrailFoldState = ReturnType<typeof createTrailFold>;
