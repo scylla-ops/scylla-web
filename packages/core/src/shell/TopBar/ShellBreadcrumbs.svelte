@@ -1,6 +1,7 @@
 <script lang="ts">
   import { fade } from 'svelte/transition';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+  import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
   import {
     routeParams,
     routePathname,
@@ -9,7 +10,16 @@
   } from '@scylla/core-sdk';
   import { EntityIcon, prefersReducedMotion, type EntityIconProps } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Skeleton, Tooltip, TooltipContent, TooltipTrigger } from '@scylla/ui/primitives';
+  import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+    Skeleton,
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+  } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import {
     breadcrumbsFor,
@@ -18,7 +28,11 @@
     type TrailItem,
     type TrailSource,
   } from './breadcrumbs.ts';
+  import { trailItemKey } from './trail-fold.ts';
+  import { measureTrailFold } from './trail-fold.attachments.svelte.ts';
+  import { createTrailFold } from './trail-fold.state.svelte.ts';
   import { mergeParams } from '../shell-config.ts';
+  import { shellMessages } from '../shell.messages.ts';
   import { SECTION_FADE_MS } from '../shell-motion.ts';
 
   interface Props {
@@ -43,6 +57,11 @@
   // A crumb that comes on a navigation fades in. A crumb that goes leaves at once: an exit
   // transition keeps it in the row and moves the others.
   const fadeMs = $derived(prefersReducedMotion() ? 0 : SECTION_FADE_MS);
+  // The crumbs that do not fit go into the fold button (T6).
+  const fold = createTrailFold(
+    () => trail,
+    () => fadeMs,
+  );
 
   const LINK_CLASS =
     'rounded-sm text-muted-foreground outline-hidden transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none';
@@ -61,8 +80,11 @@
   </span>
 {/snippet}
 
-{#snippet label(item: TrailItem, isCurrent: boolean)}
-  {#if item.entityIcon}
+<!-- `measure`: the hidden copy of the row, with an empty box in place of the icon of the entity. -->
+{#snippet label(item: TrailItem, isCurrent: boolean, measure = false)}
+  {#if item.entityIcon && measure}
+    <span class="size-4 shrink-0"></span>
+  {:else if item.entityIcon}
     {@render entityIcon(item.entityIcon())}
   {/if}
   <!-- A crumb with a tooltip has no `title`: the two would show together. -->
@@ -132,6 +154,35 @@
   </Tooltip>
 {/snippet}
 
+<!-- The fold button (T6): a menu of the hidden levels, in path order, each a link. -->
+{#snippet foldMenu(items: readonly TrailItem[])}
+  <DropdownMenu>
+    <DropdownMenuTrigger
+      data-slot="breadcrumb-fold"
+      class="-mx-1 flex size-6 items-center justify-center rounded-md text-muted-foreground outline-hidden transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent data-[state=open]:text-foreground motion-reduce:transition-none"
+    >
+      <EllipsisIcon class="size-4" aria-hidden="true" />
+      <span class="sr-only">{t(shellMessages.showHiddenLevels)}</span>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="start">
+      {#each items as item (trailItemKey(item))}
+        <DropdownMenuItem>
+          {#snippet child({ props })}
+            <a {...props} href={item.pathname} data-slot="breadcrumb-fold-link">
+              {#if item.kind === 'root' && item.icon}
+                <item.icon class="size-4" aria-hidden="true" />
+                <span class="max-w-48 truncate">{item.label}</span>
+              {:else}
+                {@render label(item, false)}
+              {/if}
+            </a>
+          {/snippet}
+        </DropdownMenuItem>
+      {/each}
+    </DropdownMenuContent>
+  </DropdownMenu>
+{/snippet}
+
 <!--
   One `{#if}` chain: a local transition plays only when its own block changes, and an `{:else if}`
   is a part of its `{#if}`. Thus the `nav` fades in after the skeleton, not at the first paint, and
@@ -141,53 +192,94 @@
   <Skeleton class="h-4 w-32" />
 {:else if trail.length > 0}
   <!--
-    Too narrow for the crumbs before the current one: they go out at the left edge, in a fade. The
-    current crumb is at most as wide as the bar (`100cqw` of the `nav`), so it never goes out.
+    One line, always in the bar (T6): the crumbs that do not fit go into the fold button, and when
+    no step fits, the current crumb is cut at its end (`min-w-0`, `truncate`). The padding keeps
+    room for the focus ring of the first crumb.
   -->
   <nav
     in:fade={{ duration: fadeMs }}
     aria-label="breadcrumb"
     data-slot="breadcrumb"
-    class="@container -my-1 -ml-3 flex justify-end overflow-x-clip py-1 pl-3 mask-l-from-[calc(100%-0.75rem)]"
+    class="relative -my-1 -ml-3 flex overflow-x-clip py-1 pl-3"
+    {@attach measureTrailFold(() => ({
+      trail,
+      root: trail[0]?.kind === 'root',
+      onFold: fold.set,
+    }))}
   >
     <ol
       data-slot="breadcrumb-list"
-      class="flex w-full min-w-min items-center gap-2 text-sm text-muted-foreground sm:gap-2.5"
+      class="flex w-full items-center gap-2 text-sm text-muted-foreground sm:gap-2.5"
     >
       <!--
         A crumb that stays (same link, same label) keeps its node and does not play. A crumb comes
-        with the separator before it, thus the two fade in together. The first crumb (the root)
-        has no separator: its separator is `hidden`, and the root never changes its place.
+        with the separator before it, thus the two fade in together. The first item has no
+        separator: its separator is `hidden`, and the first item never changes its place.
       -->
-      {#each trail as item, index (`${item.kind} ${item.pathname} ${item.label}`)}
-        {@const isCurrent = index === current}
+      {#each fold.entries as entry, position (entry.key)}
         <li
-          in:fade={{ duration: fadeMs }}
+          in:fade={{ duration: fold.introMs }}
           data-slot="breadcrumb-separator"
           role="presentation"
           aria-hidden="true"
-          class={cn('shrink-0', index === 0 && 'hidden')}
+          class={cn('shrink-0', position === 0 && 'hidden')}
         >
           <ChevronRightIcon class="h-4 w-4 text-muted-foreground" />
         </li>
+        <!-- One `li` for the two kinds: a local transition plays only when its own block changes. -->
         <li
-          in:fade={{ duration: fadeMs }}
-          data-slot="breadcrumb-item"
-          class={cn('flex items-center', isCurrent ? 'max-w-[100cqw] min-w-0' : 'shrink-0')}
+          in:fade={{ duration: fold.introMs }}
+          data-slot={entry.kind === 'fold' ? 'breadcrumb-ellipsis' : 'breadcrumb-item'}
+          class={cn(
+            'flex items-center',
+            entry.kind === 'crumb' && entry.index === current ? 'min-w-0' : 'shrink-0',
+          )}
         >
-          {#if item.kind === 'root' && item.icon}
-            {@render rootCrumb({ ...item, icon: item.icon }, isCurrent)}
-          {:else if item.tooltip !== undefined}
-            <Tooltip ignoreNonKeyboardFocus>
-              <TooltipTrigger>
-                {#snippet child({ props })}
-                  {@render textCrumb(item, isCurrent, props)}
-                {/snippet}
-              </TooltipTrigger>
-              <TooltipContent side="bottom">{item.tooltip}</TooltipContent>
-            </Tooltip>
+          {#if entry.kind === 'fold'}
+            {@render foldMenu(entry.items)}
           {:else}
-            {@render textCrumb(item, isCurrent)}
+            {@const item = entry.item}
+            {@const isCurrent = entry.index === current}
+            {#if item.kind === 'root' && item.icon}
+              {@render rootCrumb({ ...item, icon: item.icon }, isCurrent)}
+            {:else if item.tooltip !== undefined}
+              <Tooltip ignoreNonKeyboardFocus>
+                <TooltipTrigger>
+                  {#snippet child({ props })}
+                    {@render textCrumb(item, isCurrent, props)}
+                  {/snippet}
+                </TooltipTrigger>
+                <TooltipContent side="bottom">{item.tooltip}</TooltipContent>
+              </Tooltip>
+            {:else}
+              {@render textCrumb(item, isCurrent)}
+            {/if}
+          {/if}
+        </li>
+      {/each}
+    </ol>
+    <!--
+      The full row, hidden, with no link and no motion: it gives the width of each crumb, of a
+      separator and of the fold button. Out of the accessibility tree and of the tab order.
+    -->
+    <ol
+      data-slot="breadcrumb-measure"
+      aria-hidden="true"
+      inert
+      class="invisible absolute top-0 left-0 flex w-max items-center gap-2 text-sm sm:gap-2.5"
+    >
+      <li data-measure="separator" class="shrink-0">
+        <ChevronRightIcon class="h-4 w-4" />
+      </li>
+      <li data-measure="fold" class="flex shrink-0 items-center">
+        <span class="-mx-1 size-6"></span>
+      </li>
+      {#each trail as item (trailItemKey(item))}
+        <li data-measure="crumb" class="flex shrink-0 items-center">
+          {#if item.kind === 'root' && item.icon}
+            <span class="-mx-1 size-6"></span>
+          {:else}
+            <span class="flex items-center gap-1.5">{@render label(item, false, true)}</span>
           {/if}
         </li>
       {/each}

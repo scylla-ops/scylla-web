@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { flushSync, tick } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
-import { render, screen, within } from '@testing-library/svelte';
+import { render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { msg } from '@lingui/core/macro';
 import ServerIcon from '@lucide/svelte/icons/server';
@@ -380,5 +380,178 @@ describe('the trail of the top bar', () => {
     render(TopBarFixture, { config, shownSidebar: holder(runners) });
 
     expect(nav()).toHaveClass('py-1', '-my-1', 'pl-3', '-ml-3');
+  });
+
+  describe('the fold of a trail that does not fit', () => {
+    // Root 16, Runners 60, builder-1 70, Jobs 40, #j1 50. A separator, the button: 16. No gap in jsdom.
+    const WIDTHS = [16, 60, 70, 40, 50];
+    const FULL = 236 + 4 * 16;
+    // Room for `[R] › … › Jobs › #j1` (170), not for `[R] › … › builder-1 › Jobs › #j1` (256).
+    const NARROW = 200;
+    const layout = { available: 0 };
+    let observers: (() => void)[] = [];
+
+    const widthOf = (element: Element): number => {
+      if (element.matches('[data-slot="breadcrumb-list"]')) return layout.available;
+      if (element.matches('[data-measure="separator"], [data-measure="fold"]')) return 16;
+      if (!element.matches('[data-measure="crumb"]')) return 0;
+      const crumbs = [...(element.parentElement?.querySelectorAll('[data-measure="crumb"]') ?? [])];
+      return WIDTHS[crumbs.indexOf(element)] ?? 0;
+    };
+
+    const resize = (available: number) => {
+      layout.available = available;
+      observers.forEach(measure => measure());
+      flushSync();
+    };
+
+    /** The items of the row that shows, by their text or as the fold button. */
+    const row = () =>
+      [
+        ...document.querySelectorAll(
+          '[data-slot="breadcrumb-item"], [data-slot="breadcrumb-ellipsis"]',
+        ),
+      ].map(item =>
+        item.matches('[data-slot="breadcrumb-ellipsis"]') ? '…' : item.textContent?.trim(),
+      );
+    const foldButton = () => screen.getByRole('button', { name: 'Show hidden levels' });
+
+    beforeEach(() => {
+      navigator.restore();
+      navigator = installTestNavigator({
+        pathname: '/acme/runners/1/jobs/j1',
+        trail: [
+          crumb('Runners', '/acme/runners'),
+          crumb('builder-1', '/acme/runners/1'),
+          crumb('Jobs', '/acme/runners/1/jobs'),
+          crumb('#j1', '/acme/runners/1/jobs/j1'),
+        ],
+      });
+      layout.available = NARROW;
+      observers = [];
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback: () => void) {
+            observers.push(callback);
+          }
+          observe = vi.fn();
+          unobserve = vi.fn();
+          disconnect = vi.fn();
+        },
+      );
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: Element,
+      ) {
+        return { width: widthOf(this) } as DOMRect;
+      });
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('puts the levels that do not fit into a button at the place of the first hidden one', () => {
+      render(TopBarFixture, { config, shownSidebar: holder(runners) });
+
+      expect(row()).toEqual(['Machines', '…', 'Jobs', '#j1']);
+      const separators = [...document.querySelectorAll('[data-slot="breadcrumb-separator"]')];
+      expect(separators).toHaveLength(4);
+      expect(separators[0]).toHaveClass('hidden');
+      expect(foldButton()).toHaveClass('size-6', '-mx-1', 'rounded-md');
+      expect(foldButton().querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('shows the full path again when the bar is wide enough', () => {
+      render(TopBarFixture, { config, shownSidebar: holder(runners) });
+
+      resize(FULL);
+
+      expect(row()).toEqual(['Machines', 'Runners', 'builder-1', 'Jobs', '#j1']);
+      expect(screen.queryByRole('button', { name: 'Show hidden levels' })).toBeNull();
+    });
+
+    it('keeps a copy of the full row out of the accessibility tree and of the tab order', () => {
+      render(TopBarFixture, { config, shownSidebar: holder(runners) });
+      const copy = nav()?.querySelector('[data-slot="breadcrumb-measure"]');
+
+      expect(copy).toHaveAttribute('aria-hidden', 'true');
+      expect(copy).toHaveAttribute('inert');
+      expect(copy).toHaveClass('invisible', 'absolute');
+      expect(copy?.querySelectorAll('[data-measure="crumb"]')).toHaveLength(5);
+      expect(copy?.querySelector('a, button, [tabindex]')).toBeNull();
+    });
+
+    it('opens the hidden levels with the keyboard, as links in path order, and gives the focus back on Escape', async () => {
+      const user = userEvent.setup();
+      const followed: string[] = [];
+      const follow = (event: MouseEvent) => {
+        const link = (event.target as Element).closest('a');
+        if (!link) return;
+        event.preventDefault();
+        followed.push(link.getAttribute('href') ?? '');
+      };
+      document.addEventListener('click', follow);
+      render(TopBarFixture, { config, shownSidebar: holder(runners) });
+
+      await user.tab();
+      await user.tab();
+      expect(foldButton()).toHaveFocus();
+      await user.keyboard('{Enter}');
+
+      const links = screen.getAllByRole('menuitem', { hidden: true });
+      expect(links.map(link => [link.textContent?.trim(), link.getAttribute('href')])).toEqual([
+        ['Runners', '/acme/runners'],
+        ['builder-1', '/acme/runners/1'],
+      ]);
+      expect(links.every(link => link.tagName === 'A')).toBe(true);
+
+      await user.keyboard('{Escape}');
+      expect(foldButton()).toHaveAttribute('aria-expanded', 'false');
+      await waitFor(() => expect(foldButton()).toHaveFocus());
+
+      await user.keyboard('{Enter}');
+      await user.keyboard('{ArrowDown}');
+      await user.keyboard('{Enter}');
+      expect(followed).toHaveLength(1);
+      expect(['/acme/runners', '/acme/runners/1']).toContain(followed[0]);
+      document.removeEventListener('click', follow);
+    });
+
+    it('plays no fade when the trail folds at its first paint', async () => {
+      render(TopBarFixture, { config, shownSidebar: holder(runners) });
+      await tick();
+
+      expect(row()).toContain('…');
+      expect(animated()).toEqual([]);
+    });
+
+    it('plays no fade of an item that comes when only the step changes', async () => {
+      render(TopBarFixture, { config, shownSidebar: holder(runners) });
+
+      resize(FULL);
+      await tick();
+      resize(NARROW);
+      await tick();
+
+      expect(row()).toEqual(['Machines', '…', 'Jobs', '#j1']);
+      expect(animated()).toEqual([]);
+    });
+
+    it('fades in the new crumbs and the fold button that come with a new trail', async () => {
+      const { rerender } = render(TopBarFixture, {
+        config,
+        shownSidebar: holder({ ready: true, source: { root: machines, panel: { name: undefined } } }),
+      });
+
+      await rerender({ config, shownSidebar: holder(runners) });
+      await tick();
+
+      expect(row()).toEqual(['Machines', '…', 'Jobs', '#j1']);
+      const ellipsis = document.querySelector('[data-slot="breadcrumb-ellipsis"]');
+      const [root, ...added] = items();
+      expect(animated()).not.toContain(root);
+      for (const item of [ellipsis, ...added]) expect(animated()).toContain(item);
+    });
   });
 });

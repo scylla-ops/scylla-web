@@ -67,7 +67,9 @@ src/
                                                route crumbs below the row; the same on a phone), the share
                                                button of a page with `share`, and `topBarEnd`
                                                (ShellBreadcrumbs, with the skeleton of the trail; breadcrumbs.ts:
-                                               `trailFor`; SidebarTrigger on a phone only)
+                                               `trailFor`; trail-fold.ts: `foldTrail`, the steps of the fold
+                                               button, with its state and its measure; SidebarTrigger on a
+                                               phone only)
     shell-motion.ts                            SECTION_FADE_MS: the fade of a section and after the skeletons;
                                                RAIL_END_STEP, RAIL_FOOTER_STEP: the opening steps of the rail rows
     nav-links.ts                               the sidebar links for `navLinks` of the SDK
@@ -247,15 +249,22 @@ module gives an access policy.
   of links, has the same fade. This fade is opacity only: the frame does not use `in:enter` of
   `packages/ui/AGENTS.md` for the content that replaces a skeleton, because its rise of 4 px moves
   the title of the second sidebar off the line of the top bar.
-- **The crumbs stay on one line in the top bar.** The top bar has a fixed height, so a second
-  line goes out of the window. Only the current crumb shrinks. The crumbs before it do not shrink:
-  a label is at most `max-w-48`, with an ellipsis. When the bar is too narrow for them, the list
-  stays at its `min-content` width and goes out at the left edge, in a fade of 12 px
-  (`justify-end` on the `nav`). The current crumb is at most as wide as the bar (`max-w-[100cqw]`,
-  the `nav` is the container), so it never goes out: a bar narrower than the current crumb
-  shrinks its label (`truncate`). Each text that can be cut has a `title` with the full text,
-  unless the crumb has a `tooltip`. Each `li` is a flex row: the link of a text crumb holds the
-  icon of the entity and the label.
+- **The crumbs stay on one line, always in the bar.** The top bar has a fixed height, so a second
+  line goes out of the window. A label is at most `max-w-48`, with an ellipsis. When the full path
+  does not fit, the crumbs go into a fold button (`Ellipsis`, 24 px, a `DropdownMenu` of links in
+  path order) by the first step that fits (`foldTrail` of `trail-fold.ts`): the crumbs after the
+  root, one at a time, until the last two show; then the current crumb alone after the root; then
+  the root goes into the menu too; then the current crumb is cut (`min-w-0`, `truncate`). A trail
+  with no root (a space) has no step that keeps the root. The button is one item of the row, with
+  its own separator, at the place of the first hidden crumb. `measureTrailFold`
+  (`trail-fold.attachments.svelte.ts`) reads a hidden copy of the full row in the `nav`
+  (`aria-hidden`, `inert`, `invisible absolute`, `w-max`): the width of each crumb `li`, of a
+  separator, of the button, and the width of the row. It measures again after each new trail and
+  when the row or the copy changes its size. With no layout (jsdom) the full path shows. A change
+  of step has no motion: `createTrailFold` keeps the fold by the keys of the hidden crumbs, and an
+  item that mounts when only the fold changed has a fade of 0. Each text that can be cut has a
+  `title` with the full text, unless the crumb has a `tooltip`. Each `li` is a flex row: the link
+  of a text crumb holds the icon of the entity and the label.
 - A sidebar link carries `data-nav-url` (its path in the mount): code outside the core can point
   at a link without knowing its title. A rail item carries the URL of its first page, and
   `data-nav-group` when it comes from a group.
