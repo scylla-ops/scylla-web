@@ -49,6 +49,8 @@ const stalePage: PageLoader = async () => {
   if (failsThisLoad()) throw new Error('stale chunk');
   return { default: TestOtherPage };
 };
+/** A page behind a permission: the test counts its imports. */
+const lockedPage = vi.fn<PageLoader>(() => Promise.resolve({ default: TestPage }));
 
 const config: AppRouterConfig = {
   mounts: {
@@ -104,6 +106,7 @@ const config: AppRouterConfig = {
           { path: 'broken', page: brokenPage },
           { path: 'enter', page: enterPage },
           { path: 'stale', page: stalePage },
+          { path: 'locked', permission: LIST_SECRETS, page: lockedPage },
         ],
       },
     },
@@ -372,6 +375,24 @@ describe('the route guard', () => {
 
     expect(await screen.findByTestId('denied')).toBeInTheDocument();
     expect(screen.queryByTestId('page')).not.toBeInTheDocument();
+  });
+
+  it('does not import the page that the guard does not show', async () => {
+    lockedPage.mockClear();
+    grantOnly(READ_PROJECT);
+    await renderAt('/acme/locked');
+
+    expect(await screen.findByTestId('denied')).toBeInTheDocument();
+    expect(lockedPage).not.toHaveBeenCalled();
+  });
+
+  it('imports the page once the guard shows it', async () => {
+    lockedPage.mockClear();
+    grantOnly(LIST_SECRETS);
+    await renderAt('/acme/locked');
+
+    expect(await screen.findByTestId('page')).toBeInTheDocument();
+    expect(lockedPage).toHaveBeenCalledTimes(1);
   });
 
   it('guards a page with its own permission only, never with the one of its parent', async () => {

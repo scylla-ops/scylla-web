@@ -22,7 +22,13 @@
     throw error;
   };
 
-  let loading = $state.raw<ReturnType<PageLoader> | undefined>(route?.page?.().catch(failing));
+  /** The module that "Try again" loaded. */
+  let reloaded = $state.raw<ReturnType<PageLoader> | undefined>();
+  /**
+   * Lazy: the import starts when the `{#await}` block reads it, which handles its rejection. A
+   * redirect and a guard that shows no page start no import, so no rejection is left unhandled.
+   */
+  const loading = $derived(reloaded ?? route?.page?.().catch(failing));
 
   /**
    * "Try again" after a chunk that could not load: a new import of the page, out of the `{#await}`
@@ -36,7 +42,7 @@
     page().then(
       module => {
         importing = false;
-        loading = Promise.resolve(module);
+        reloaded = Promise.resolve(module);
       },
       (error: unknown) => {
         reportPageError(error);
