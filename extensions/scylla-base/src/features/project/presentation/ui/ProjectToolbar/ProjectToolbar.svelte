@@ -152,7 +152,7 @@
     showKey={!phone}
     onInput={onType}
     {onClear}
-    class={phone ? 'w-full' : 'w-[340px] min-w-0 shrink'}
+    class={phone ? 'w-full' : 'w-full max-w-[340px] min-w-40'}
   />
 {/snippet}
 
@@ -204,12 +204,14 @@
     </div>
   </div>
 {:else}
-  <div class="flex items-center gap-3" data-part="project-toolbar" bind:this={bar}>
+  <!-- Too narrow for one row, the controls on the right go to a second row: the search does not
+       shrink under its minimum width and the filter keeps its width, so nothing overlaps. -->
+  <div class="flex flex-wrap items-center gap-3" data-part="project-toolbar" bind:this={bar}>
     <!-- The hint of the reorder mode takes the place of the search and of the filter, which do not
          work in the mode. It takes their width, in two lines at most: the row keeps its height. -->
-    <div class="grid min-w-0 shrink grid-cols-1 *:col-start-1 *:row-start-1">
+    <div class="grid grow grid-cols-1 *:col-start-1 *:row-start-1">
       <div
-        class={cn('flex min-w-0 items-center gap-3', layer(!reordering))}
+        class={cn('flex items-center gap-3', layer(!reordering))}
         data-layer="normal"
         inert={reordering}
         aria-hidden={reordering || undefined}
@@ -230,87 +232,92 @@
         </p>
       </div>
     </div>
-    <div class="flex-1"></div>
-    <!-- The order stays in its place in the reorder mode, turned off: the mode needs the custom order. -->
-    <Select type="single" value={order} onValueChange={pickOrder} disabled={reordering}>
-      <SelectTrigger class="w-[220px] shrink-0 bg-background" aria-label={t(projectMessages.sortLabel)}>
-        <span class="truncate">{sortedBy}</span>
-      </SelectTrigger>
-      <SelectContent align="end" class="w-[220px]">
-        {#each PAGE_ORDERS as item (item)}
-          <SelectItem value={item} label={t(ORDER_LABELS[item].item)}>
-            {t(ORDER_LABELS[item].item)}
-          </SelectItem>
-        {/each}
-        {#if canReorder}
-          <div class="-mx-1 my-1 h-px bg-border" role="separator"></div>
-          <p class="px-2 py-1 text-xs text-muted-foreground">
-            {t(projectMessages.reorderNeedsCustom)}
-          </p>
-        {/if}
-      </SelectContent>
-    </Select>
-    {#if canReorder}
-      <!-- « Cancel » in the place of « Display », « Done » in the place of « Reorder »: the button
-           under the pointer stays a button, and Escape also cancels. -->
-      <div class="grid shrink-0 justify-items-end *:col-start-1 *:row-start-1">
-        <div
-          class={layer(!reordering)}
-          data-layer="normal"
-          inert={reordering}
-          aria-hidden={reordering || undefined}
+    <div class="ml-auto flex shrink-0 items-center gap-3">
+      <!-- The order stays in its place in the reorder mode, turned off: the mode needs the custom
+           order. -->
+      <Select type="single" value={order} onValueChange={pickOrder} disabled={reordering}>
+        <SelectTrigger
+          class="w-[220px] shrink-0 bg-background"
+          aria-label={t(projectMessages.sortLabel)}
         >
-          {@render display()}
-        </div>
-        <div
-          class={layer(reordering)}
-          data-layer="reorder"
-          inert={!reordering}
-          aria-hidden={!reordering || undefined}
-        >
-          <Button variant="ghost" disabled={busy} onclick={onCancel}>
-            {t(projectMessages.cancel)}
-          </Button>
-        </div>
-      </div>
-      <div class="grid shrink-0 *:col-start-1 *:row-start-1">
-        <div
-          class={cn('grid', layer(!reordering))}
-          data-layer="normal"
-          inert={reordering}
-          aria-hidden={reordering || undefined}
-        >
-          <GatedButton
-            variant="outline"
-            allowed={!reorderBlocked}
-            deniedReason={reorderBlocked}
-            onclick={onReorder}
-            class="shrink-0"
-            data-part="project-reorder"
+          <span class="truncate">{sortedBy}</span>
+        </SelectTrigger>
+        <SelectContent align="end" class="w-[220px]">
+          {#each PAGE_ORDERS as item (item)}
+            <SelectItem value={item} label={t(ORDER_LABELS[item].item)}>
+              {t(ORDER_LABELS[item].item)}
+            </SelectItem>
+          {/each}
+          {#if canReorder}
+            <div class="-mx-1 my-1 h-px bg-border" role="separator"></div>
+            <p class="px-2 py-1 text-xs text-muted-foreground">
+              {t(projectMessages.reorderNeedsCustom)}
+            </p>
+          {/if}
+        </SelectContent>
+      </Select>
+      {#if canReorder}
+        <!-- « Cancel » in the place of « Display », « Done » in the place of « Reorder »: the
+             button under the pointer stays a button, and Escape also cancels. -->
+        <div class="grid shrink-0 justify-items-end *:col-start-1 *:row-start-1">
+          <div
+            class={layer(!reordering)}
+            data-layer="normal"
+            inert={reordering}
+            aria-hidden={reordering || undefined}
           >
-            <MoveIcon aria-hidden="true" />
-            {t(projectMessages.reorder)}
-          </GatedButton>
-        </div>
-        <div
-          class={cn('grid', layer(reordering))}
-          data-layer="reorder"
-          inert={!reordering}
-          aria-hidden={!reordering || undefined}
-        >
-          <Button
-            disabled={busy}
-            aria-busy={busy || undefined}
-            onclick={onDone}
-            data-part="project-reorder-done"
+            {@render display()}
+          </div>
+          <div
+            class={layer(reordering)}
+            data-layer="reorder"
+            inert={!reordering}
+            aria-hidden={!reordering || undefined}
           >
-            <CheckIcon aria-hidden="true" />
-            {t(projectMessages.done)}
-          </Button>
+            <Button variant="ghost" disabled={busy} onclick={onCancel}>
+              {t(projectMessages.cancel)}
+            </Button>
+          </div>
         </div>
-      </div>
-    {:else}
-      {@render display()}
-    {/if}
+        <div class="grid shrink-0 *:col-start-1 *:row-start-1">
+          <div
+            class={cn('grid', layer(!reordering))}
+            data-layer="normal"
+            inert={reordering}
+            aria-hidden={reordering || undefined}
+          >
+            <GatedButton
+              variant="outline"
+              allowed={!reorderBlocked}
+              deniedReason={reorderBlocked}
+              onclick={onReorder}
+              class="shrink-0"
+              data-part="project-reorder"
+            >
+              <MoveIcon aria-hidden="true" />
+              {t(projectMessages.reorder)}
+            </GatedButton>
+          </div>
+          <div
+            class={cn('grid', layer(reordering))}
+            data-layer="reorder"
+            inert={!reordering}
+            aria-hidden={!reordering || undefined}
+          >
+            <Button
+              disabled={busy}
+              aria-busy={busy || undefined}
+              onclick={onDone}
+              data-part="project-reorder-done"
+            >
+              <CheckIcon aria-hidden="true" />
+              {t(projectMessages.done)}
+            </Button>
+          </div>
+        </div>
+      {:else}
+        {@render display()}
+      {/if}
+    </div>
   </div>
 {/if}

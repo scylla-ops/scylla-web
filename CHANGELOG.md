@@ -38,6 +38,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   before). In the dark theme, the red is lighter (`--destructive`: 4.5:1 for a red text on the page
   and on a card) and a red fill or badge takes a dark text, as a green one does. New token:
   `--destructive-hover`.
+- On the Projects page, the filters do not overlap the order and the buttons on a medium screen.
+  The controls on the right go to a second row when the first row is too narrow.
 
 ## [0.7.7] - 2026-12-07
 
