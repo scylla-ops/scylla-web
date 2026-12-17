@@ -107,7 +107,7 @@
     <p class="max-w-3xl text-sm text-muted-foreground">{t(messages.hint)}</p>
   </header>
 
-  <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+  <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
     <Input
       class="md:w-72"
       type="search"
