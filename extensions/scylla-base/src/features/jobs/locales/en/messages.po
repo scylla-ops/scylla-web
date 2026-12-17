@@ -272,6 +272,10 @@ msgstr "Graph"
 msgid "Graph of the job"
 msgstr "Graph of the job"
 
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:92
+msgid "ID copied"
+msgstr "ID copied"
+
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:88
 msgid "In progress"
 msgstr "In progress"

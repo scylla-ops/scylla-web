@@ -126,6 +126,7 @@
 
 {#snippet actionsCell(job: JobEntity)}
   <JobActions
+    jobId={job.id}
     onView={event => {
       event.stopPropagation();
       scyllaNavigate.goToJobDetails(pipelineId, job.id);

@@ -42,7 +42,7 @@ afterEach(() => permissionsStore.setState({ permissions: null }));
 
 describe('JobActions', () => {
   it('in the wide layout, shows a view action next to delete', () => {
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn() });
+    render(JobActions, { jobId: 'job-1', onView: vi.fn(), onDelete: vi.fn() });
 
     expect(screen.getAllByRole('button')).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'View' })).toBeInTheDocument();
@@ -50,14 +50,14 @@ describe('JobActions', () => {
 
   it('hides the delete button without DELETE_JOB', () => {
     permissionsStore.setState({ permissions: { scopes: [] } });
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn() });
+    render(JobActions, { jobId: 'job-1', onView: vi.fn(), onDelete: vi.fn() });
 
     expect(screen.getAllByRole('button')).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'View' })).toBeInTheDocument();
   });
 
   it('collapses into a single, named dropdown trigger once the column is too narrow', () => {
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn() });
+    render(JobActions, { jobId: 'job-1', onView: vi.fn(), onDelete: vi.fn() });
 
     ResizeObserverMock.instances[0].fire(50);
 
@@ -67,7 +67,7 @@ describe('JobActions', () => {
   });
 
   it('collapses into the menu while the column is narrower than three buttons, so no button is cut', () => {
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn(), onRerun: vi.fn() });
+    render(JobActions, { jobId: 'job-1', onView: vi.fn(), onDelete: vi.fn(), onRerun: vi.fn() });
 
     ResizeObserverMock.instances[0].fire(100);
 
@@ -78,7 +78,7 @@ describe('JobActions', () => {
   it('the collapsed menu forwards a pick to the matching handler and no other', async () => {
     const onView = vi.fn();
     const onDelete = vi.fn();
-    render(JobActions, { onView, onDelete });
+    render(JobActions, { jobId: 'job-1', onView, onDelete });
 
     ResizeObserverMock.instances[0].fire(50);
     await userEvent.click(screen.getByRole('button', { name: 'Job actions' }));
@@ -90,7 +90,7 @@ describe('JobActions', () => {
 
   it('the collapsed menu omits delete without DELETE_JOB', async () => {
     permissionsStore.setState({ permissions: { scopes: [] } });
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn() });
+    render(JobActions, { jobId: 'job-1', onView: vi.fn(), onDelete: vi.fn() });
 
     ResizeObserverMock.instances[0].fire(50);
     await userEvent.click(screen.getByRole('button', { name: 'Job actions' }));
@@ -101,7 +101,7 @@ describe('JobActions', () => {
 
   it('shows a re-run action next to view when the job ended and the user may run the pipeline', async () => {
     const onRerun = vi.fn();
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn(), onRerun });
+    render(JobActions, { jobId: 'job-1', onView: vi.fn(), onDelete: vi.fn(), onRerun });
 
     expect(screen.getAllByRole('button')).toHaveLength(3);
     await userEvent.click(screen.getByRole('button', { name: 'Re-run' }));
@@ -111,7 +111,7 @@ describe('JobActions', () => {
 
   it('disables the re-run action while a re-run is pending, so a second click starts nothing', async () => {
     const onRerun = vi.fn();
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn(), onRerun, isRerunning: true });
+    render(JobActions, { jobId: 'job-1', onView: vi.fn(), onDelete: vi.fn(), onRerun, isRerunning: true });
 
     const rerun = screen.getByRole('button', { name: 'Re-run' });
     expect(rerun).toBeDisabled();
@@ -135,21 +135,21 @@ describe('JobActions', () => {
         ],
       },
     });
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn(), onRerun: vi.fn() });
+    render(JobActions, { jobId: 'job-1', onView: vi.fn(), onDelete: vi.fn(), onRerun: vi.fn() });
 
     expect(screen.queryByRole('button', { name: 'Re-run' })).not.toBeInTheDocument();
     expect(screen.getAllByRole('button')).toHaveLength(2);
   });
 
   it('offers no re-run for a job that has not ended', () => {
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn() });
+    render(JobActions, { jobId: 'job-1', onView: vi.fn(), onDelete: vi.fn() });
 
     expect(screen.queryByRole('button', { name: 'Re-run' })).not.toBeInTheDocument();
   });
 
   it('the collapsed menu forwards a re-run pick', async () => {
     const onRerun = vi.fn();
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn(), onRerun });
+    render(JobActions, { jobId: 'job-1', onView: vi.fn(), onDelete: vi.fn(), onRerun });
 
     ResizeObserverMock.instances[0].fire(50);
     await userEvent.click(screen.getByRole('button', { name: 'Job actions' }));

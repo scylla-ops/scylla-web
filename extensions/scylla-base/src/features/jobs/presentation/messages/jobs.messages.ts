@@ -87,4 +87,7 @@ export const jobsMessages = {
   runner: msg`Runner`,
   runnerStep: msg`runner`,
   liveTailStopped: msg`The live tail stopped. The lines above were read before it broke.`,
+
+  // The context menu of a row.
+  idCopied: msg`ID copied`,
 };

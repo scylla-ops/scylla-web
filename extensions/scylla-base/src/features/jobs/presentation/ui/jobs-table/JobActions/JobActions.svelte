@@ -1,5 +1,6 @@
 <script lang="ts">
   import EyeIcon from '@lucide/svelte/icons/eye';
+  import HashIcon from '@lucide/svelte/icons/hash';
   import MoreHorizontalIcon from '@lucide/svelte/icons/more-horizontal';
   import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
   import TrashIcon from '@lucide/svelte/icons/trash';
@@ -13,13 +14,15 @@
     DropdownMenuSeparator,
     DropdownMenuTrigger,
   } from '@scylla/ui/primitives';
-  import { IconButton, getDataTableLayout } from '@scylla/ui';
+  import { ContextMenu, IconButton, getDataTableLayout, type ContextMenuGroup } from '@scylla/ui';
   import { createCompactContainer } from '@scylla/ui/state';
-  import { cn } from '@scylla/ui/utils';
+  import { cn, copyToClipboard } from '@scylla/ui/utils';
   import { t } from '@scylla/ui/i18n';
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
 
   interface Props {
+    /** The job of the row: the context menu copies its id. */
+    jobId: string;
     onView: (event: Event) => void;
     onDelete: (event: Event) => void;
     onRerun?: (event: Event) => void;
@@ -30,6 +33,7 @@
   }
 
   let {
+    jobId,
     onView,
     onDelete,
     onRerun,
@@ -46,7 +50,52 @@
   const container = createCompactContainer(3 * 32 + 2 * 8);
   const layout = getDataTableLayout();
   const asMenu = $derived(container.isCompact && !layout.isCard);
+
+  // The menu of a right click on the row: the actions of the buttons, and the copy of the id.
+  const menu: ContextMenuGroup[] = $derived([
+    {
+      items: [
+        { label: t(jobsMessages.view), icon: EyeIcon, onSelect: onView },
+        canRerun &&
+          onRerun && {
+            label: t(jobsMessages.rerun),
+            icon: RotateCcwIcon,
+            disabled: isRerunning,
+            onSelect: onRerun,
+          },
+        canCancel &&
+          onCancel && {
+            label: t(jobsMessages.cancel),
+            icon: CircleStopIcon,
+            disabled: isCancelling,
+            onSelect: onCancel,
+          },
+      ],
+    },
+    {
+      items: [
+        {
+          label: t(jobsMessages.copyId),
+          icon: HashIcon,
+          onSelect: () => void copyToClipboard(jobId, { copied: t(jobsMessages.idCopied) }),
+        },
+      ],
+    },
+    {
+      items: [
+        canDelete && {
+          label: t(jobsMessages.delete),
+          icon: TrashIcon,
+          variant: 'destructive',
+          dialog: true,
+          onSelect: onDelete,
+        },
+      ],
+    },
+  ]);
 </script>
+
+<ContextMenu groups={menu} label={t(jobsMessages.jobActions)} />
 
 <!-- Falls back to a menu when the column is too narrow. -->
 <div {@attach container.measure} class="flex w-full items-center justify-center gap-2 shrink-0">
