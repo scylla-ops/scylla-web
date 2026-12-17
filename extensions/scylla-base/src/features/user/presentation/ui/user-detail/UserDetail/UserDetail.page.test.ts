@@ -7,6 +7,7 @@ import { contextStore } from '@platform/context';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { userCrumbName } from '@base/features/user/presentation/user-crumb.state.svelte.ts';
 import UserDetailPage from './UserDetail.page.svelte';
 
 vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -84,7 +85,7 @@ const setUp = (
   };
   const cache = withQueryClient();
   teardown = [cache.restore, withRegistry({ user: { userRepository: repository } })];
-  render(UserDetailPage, { userId });
+  return render(UserDetailPage, { userId });
 };
 
 beforeEach(() => {
@@ -100,6 +101,14 @@ afterEach(() => {
 });
 
 describe('UserDetailPage', () => {
+  it('names the user in the trail of the top bar, and forgets the name when it leaves', async () => {
+    const { unmount } = setUp();
+
+    await waitFor(() => expect(userCrumbName()).toBe('Grace Hopper'));
+    unmount();
+    expect(userCrumbName()).toBeUndefined();
+  });
+
   it('shows the identity, the status, the creation date and the id to copy', async () => {
     setUp();
 

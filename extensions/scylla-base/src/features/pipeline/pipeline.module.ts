@@ -77,18 +77,15 @@ export const PipelineModule = {
       {
         path: 'create',
         permission: Permission.CREATE_PIPELINE,
-        breadcrumb: () => ({ label: msg`Create` }),
+        breadcrumb: () => ({ label: msg`New pipeline` }),
         page: () => import('./presentation/ui/editor/PipelineCreation/PipelineCreation.page.svelte'),
       },
       {
         path: 'edit/:pipelineId',
         permission: Permission.UPDATE_PIPELINE,
+        // The name only (`breadcrumbParams` gives the id while it is not known), not the action.
         breadcrumb: ({ pipelineId, pipelineName }) =>
-          pipelineId === '' ? null : {
-          label: msg`Pipeline`,
-          highlight: pipelineName,
-          detail: msg`Edit`,
-        },
+          pipelineId === '' ? null : { label: pipelineName ?? msg`Pipeline` },
         page: () => import('./presentation/ui/editor/PipelineUpdate/PipelineUpdate.page.svelte'),
         share: true,
       },
@@ -97,10 +94,7 @@ export const PipelineModule = {
         path: 'pipelines/:pipelineId',
         permission: Permission.READ_PIPELINE,
         breadcrumb: ({ pipelineId, pipelineName }) =>
-          pipelineId === '' ? null : {
-          label: msg`Pipeline`,
-          highlight: pipelineName,
-        },
+          pipelineId === '' ? null : { label: pipelineName ?? msg`Pipeline` },
         page: () => import('./presentation/ui/file/FilePipeline/FilePipeline.page.svelte'),
         share: true,
       },

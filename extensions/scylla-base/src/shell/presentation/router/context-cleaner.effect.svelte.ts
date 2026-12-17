@@ -4,17 +4,18 @@ import { Permission, can } from '@platform/authz';
 import { createQuery, routeParams } from '@scylla/core-sdk';
 import { toRune } from '@scylla/ui/stores';
 import { pipelineQueries } from '@base/features/pipeline';
-import { canListProjects, projectQueries } from '@base/features/project';
+import { canListProjects, projectIconProps, projectQueries } from '@base/features/project';
 import { isId } from '@shared/utils/id.ts';
 import { goneProject } from './gone-project.state.svelte.ts';
+import { clearProjectCrumbIcon, setProjectCrumbIcon } from './project-crumb.state.svelte.ts';
 
 const isPipelinePath = (pathname: string): boolean =>
   pathname.includes('/edit/') || pathname.includes('/pipelines/');
 
 /**
- * Keeps the store on the project of the URL, with the name of the server. Clears a project that no
- * longer exists, and the pipeline outside the pipeline pages. `gone`: show the not-found page, not
- * the page.
+ * Keeps the store on the project of the URL, with the name of the server, and gives its icon to the
+ * trail of the top bar. Clears a project that no longer exists, and the pipeline outside the
+ * pipeline pages. `gone`: show the not-found page, not the page.
  */
 export const cleanContext = (projectId: string | undefined): { readonly gone: boolean } => {
   const pathname = currentPathname();
@@ -50,13 +51,21 @@ export const cleanContext = (projectId: string | undefined): { readonly gone: bo
       if (!current) {
         store.setProject(null, null);
         store.setPipeline(null, null);
+        setProjectCrumbIcon(undefined);
         return;
       }
+
+      setProjectCrumbIcon({ id: current.id, props: projectIconProps(current.icon) });
 
       if (store.project.id !== current.id || store.project.name !== current.name)
         store.setProject(current.id, current.name);
       if (store.pipeline.id && !isPipelinePath(pathname)) store.setPipeline(null, null);
     });
+  });
+
+  // The icon of this project leaves with this wrapper, once the URL has left the project.
+  $effect(() => () => {
+    if (projectId !== undefined) untrack(() => clearProjectCrumbIcon(projectId));
   });
 
   // The shell shows no sidebar and no crumb of a project that is not there.

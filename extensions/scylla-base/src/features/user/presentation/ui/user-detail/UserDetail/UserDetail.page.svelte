@@ -4,10 +4,12 @@
   import { Redirect } from '@scylla/core-sdk';
   import { Skeleton } from '@scylla/ui/primitives';
   import { ErrorState } from '@scylla/ui';
+  import { userName } from '@shared/presentation/ui';
   import { t } from '@scylla/ui/i18n';
   import { createUserDetail } from './user-detail.state.svelte.ts';
   import UserDetailContent from './UserDetailContent.svelte';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
+  import { setUserCrumbName } from '@base/features/user/presentation/user-crumb.state.svelte.ts';
 
   interface Props {
     userId?: string;
@@ -16,6 +18,11 @@
   let { userId }: Props = $props();
 
   const page = createUserDetail(() => userId);
+  // The name of the user is its crumb in the trail of the top bar.
+  $effect(() => {
+    setUserCrumbName(page.user ? userName(page.user) || undefined : undefined);
+    return () => setUserCrumbName(undefined);
+  });
   // The account of the session, in the frame of the active workspace when there is one.
   const slug = activeWorkspaceSlug();
   const accountUrl = slug ? workspaceUrl(slug, 'account') : '/account';

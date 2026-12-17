@@ -9,6 +9,7 @@ import { PersonalTokenServiceClient } from '@base/generated/scylla/accounts/v1/p
 import { UserAdminServiceClient } from '@base/generated/scylla/accounts/v1/user_admin_service.client.ts';
 import { DefaultUserRepository } from './infrastructure/default-user.repository.ts';
 import { userCommands } from './presentation/user.commands.ts';
+import { userCrumbName } from './presentation/user-crumb.state.svelte.ts';
 import {
   ACCOUNT_SECTIONS,
   accountSection,
@@ -48,7 +49,7 @@ export const UserModule = {
             // so an old link to the own settings works without that permission.
             path: ':userId',
             breadcrumb: ({ userId }) =>
-              userId === '' ? null : { label: msg`User`, detail: msg`Detail` },
+              userId === '' ? null : { label: userCrumbName() ?? msg`User` },
             page: () => import('./presentation/ui/user-detail/UserDetail/UserDetail.page.svelte'),
           },
         ],

@@ -61,7 +61,7 @@ msgstr "Demandé quand le fragment est déposé dans une pipeline, comme tout pa
 msgid "Before you add it"
 msgstr "Avant de l'ajouter"
 
-#: extensions/scylla-base/src/features/marketplace/marketplace.module.ts:31
+#: extensions/scylla-base/src/features/marketplace/marketplace.module.ts:32
 msgid "Browse"
 msgstr "Parcourir"
 
@@ -88,10 +88,6 @@ msgstr "Effacer les filtres"
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:71
 msgid "deprecated"
 msgstr "dépréciée"
-
-#: extensions/scylla-base/src/features/marketplace/marketplace.module.ts:40
-msgid "Detail"
-msgstr "Détail"
 
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:92
 msgid "Editable copy owned by {workspace}, published as {workspace} versions (v1, v2…). Upstream releases are shown for information, never applied."
@@ -141,8 +137,8 @@ msgstr "Ses versions, étoiles et son adoption se suivent sur sa page dans la bi
 msgid "Linked"
 msgstr "Lié"
 
-#: extensions/scylla-base/src/features/marketplace/marketplace.module.ts:27
-#: extensions/scylla-base/src/features/marketplace/marketplace.module.ts:34
+#: extensions/scylla-base/src/features/marketplace/marketplace.module.ts:28
+#: extensions/scylla-base/src/features/marketplace/marketplace.module.ts:35
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:6
 msgid "Marketplace"
 msgstr "Marketplace"
@@ -211,7 +207,7 @@ msgstr "Ouvrir dans la bibliothèque"
 msgid "Overview"
 msgstr "Vue d'ensemble"
 
-#: extensions/scylla-base/src/features/marketplace/marketplace.module.ts:40
+#: extensions/scylla-base/src/features/marketplace/marketplace.module.ts:41
 msgid "Package"
 msgstr "Package"
 
