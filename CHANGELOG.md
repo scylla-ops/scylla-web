@@ -32,6 +32,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ### Fixed
 
+- On the pages Users, Workspaces, Roles, Members and Runners, the search does not shrink to a few
+  letters next to the filter on a medium screen. It goes to a second row when the row is too narrow.
 - The contrast of the buttons reaches the RGAA thresholds in the two themes. A hovered green or red
   button takes a darker color instead of a transparency, which dropped its text under 4.5:1. The
   focus ring of a button is solid and set off from it (3:1 at least against the page, against 2:1
