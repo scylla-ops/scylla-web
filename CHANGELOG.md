@@ -44,6 +44,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   before). In the dark theme, the red is lighter (`--destructive`: 4.5:1 for a red text on the page
   and on a card) and a red fill or badge takes a dark text, as a green one does. New token:
   `--destructive-hover`.
+- A form says which fields are required (RGAA 11.10): a line before the fields says that all of
+  them are, except those marked "(optional)" in their label, and a screen reader announces each
+  required field as required. Every form built on `ScyllaForm`: sign-in and sign-up, password,
+  profile, projects, workspaces, secrets, users.
 - The toolbar of the Projects page wraps on a narrow column instead of overlapping: the order and
   the buttons go to the right of a second row, then the filter goes under the search.
 

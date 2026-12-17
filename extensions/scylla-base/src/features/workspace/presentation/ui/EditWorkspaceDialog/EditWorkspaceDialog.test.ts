@@ -35,8 +35,8 @@ describe('EditWorkspaceDialog', () => {
     setUp({ id: 'org-1', name: 'Acme Corp', slug: 'acme-corp' });
     await focusSettled();
 
-    expect(screen.getByLabelText('Workspace name')).toHaveValue('');
-    expect(screen.getByLabelText('Workspace name')).toHaveAttribute('placeholder', 'Acme Corp');
+    expect(screen.getByLabelText('Workspace name (optional)')).toHaveValue('');
+    expect(screen.getByLabelText('Workspace name (optional)')).toHaveAttribute('placeholder', 'Acme Corp');
   });
 
   it('a new name alone leaves the address as it is', async () => {
@@ -44,7 +44,7 @@ describe('EditWorkspaceDialog', () => {
     setUp({ id: 'org-9', name: 'Acme Corp', slug: 'acme-corp' });
     await focusSettled();
 
-    await user.type(screen.getByLabelText('Workspace name'), 'New Name');
+    await user.type(screen.getByLabelText('Workspace name (optional)'), 'New Name');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(update).toHaveBeenCalledWith('org-9', 'New Name', undefined, undefined));
@@ -55,7 +55,7 @@ describe('EditWorkspaceDialog', () => {
     setUp({ id: 'org-9', name: 'Acme Corp', slug: 'acme-corp' });
     await focusSettled();
 
-    await user.type(screen.getByLabelText('Address'), 'new-address');
+    await user.type(screen.getByLabelText('Address (optional)'), 'new-address');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(update).toHaveBeenCalledWith('org-9', undefined, 'new-address', undefined));
@@ -77,7 +77,7 @@ describe('EditWorkspaceDialog', () => {
     setUp({ id: 'org-1', name: 'Acme', slug: 'acme' });
     await focusSettled();
 
-    expect(screen.getByLabelText('Address')).toHaveAttribute('placeholder', 'acme');
+    expect(screen.getByLabelText('Address (optional)')).toHaveAttribute('placeholder', 'acme');
   });
 
   it('submits the trimmed new name and address for this id, and closes on success', async () => {
@@ -86,8 +86,8 @@ describe('EditWorkspaceDialog', () => {
     setUp({ id: 'org-9', name: 'Acme Corp', slug: 'acme-corp' }, setOpen);
     await focusSettled();
 
-    await user.type(screen.getByLabelText('Workspace name'), '  New Name  ');
-    await user.type(screen.getByLabelText('Address'), '  new-desc  ');
+    await user.type(screen.getByLabelText('Workspace name (optional)'), '  New Name  ');
+    await user.type(screen.getByLabelText('Address (optional)'), '  new-desc  ');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(update).toHaveBeenCalledWith('org-9', 'New Name', 'new-desc', undefined));

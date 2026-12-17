@@ -107,7 +107,7 @@ describe('WorkspaceGate', () => {
     const user = userEvent.setup();
 
     await user.type(screen.getByLabelText('Workspace name'), 'My Org');
-    await user.type(screen.getByLabelText('Address'), 'my-org');
+    await user.type(screen.getByLabelText('Address (optional)'), 'my-org');
     await user.click(screen.getByRole('button', { name: 'Create' }));
 
     await waitFor(() => expect(create).toHaveBeenCalledWith('My Org', 'my-org'));

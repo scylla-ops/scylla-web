@@ -14,7 +14,44 @@ describe('ScyllaForm', () => {
     render(ScyllaForm, { items, onSubmit: vi.fn(), buttonLabel: 'Save' });
 
     expect(screen.getByLabelText('Username')).toBeInTheDocument();
-    expect(screen.getByLabelText('Bio')).toBeInTheDocument();
+    expect(screen.getByLabelText('Bio (optional)')).toBeInTheDocument();
+  });
+
+  it('says before the fields that they are required, except the optional ones', () => {
+    render(ScyllaForm, { items, onSubmit: vi.fn(), buttonLabel: 'Save' });
+
+    expect(screen.getByTestId('required-notice')).toHaveTextContent(
+      'All fields are required, except those marked (optional).',
+    );
+  });
+
+  it('says that all fields are required when none is optional', () => {
+    const required = items.map(item => ({ ...item, optional: false }));
+    render(ScyllaForm, { items: required, onSubmit: vi.fn(), buttonLabel: 'Save' });
+
+    expect(screen.getByTestId('required-notice')).toHaveTextContent('All fields are required.');
+  });
+
+  it('says nothing about required fields when every field is optional', () => {
+    const optional = items.map(item => ({ ...item, optional: true }));
+    render(ScyllaForm, { items: optional, onSubmit: vi.fn(), buttonLabel: 'Save' });
+
+    expect(screen.queryByTestId('required-notice')).not.toBeInTheDocument();
+  });
+
+  it('marks an optional field in its label, and a required one with aria-required', () => {
+    render(ScyllaForm, { items, onSubmit: vi.fn(), buttonLabel: 'Save' });
+
+    expect(screen.getByLabelText('Username')).toHaveAttribute('aria-required', 'true');
+    expect(screen.getByLabelText('Bio (optional)')).not.toHaveAttribute('aria-required');
+  });
+
+  it('does not mark a read-only field as required', () => {
+    const readonly = items.map(item => ({ ...item, readonly: true, optional: false }));
+    render(ScyllaForm, { items: readonly, onSubmit: vi.fn(), buttonLabel: 'Save' });
+
+    expect(screen.getByLabelText('Username')).not.toHaveAttribute('aria-required');
+    expect(screen.queryByTestId('required-notice')).not.toBeInTheDocument();
   });
 
   it('disables the submit button while a required field is empty', () => {
@@ -36,7 +73,7 @@ describe('ScyllaForm', () => {
     render(ScyllaForm, { items, onSubmit, buttonLabel: 'Save' });
 
     await userEvent.type(screen.getByLabelText('Username'), 'ravenne');
-    await userEvent.type(screen.getByLabelText('Bio'), 'builds things');
+    await userEvent.type(screen.getByLabelText('Bio (optional)'), 'builds things');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(onSubmit).toHaveBeenCalledWith({ username: 'ravenne', bio: 'builds things' });
@@ -56,7 +93,7 @@ describe('ScyllaForm', () => {
     render(ScyllaForm, { items, onSubmit: vi.fn(), buttonLabel: 'Save', isPending: true });
 
     expect(screen.getByLabelText('Username')).toBeDisabled();
-    expect(screen.getByLabelText('Bio')).toBeDisabled();
+    expect(screen.getByLabelText('Bio (optional)')).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
 
@@ -172,7 +209,7 @@ describe('ScyllaForm', () => {
       errors: { bio: 'Taken' },
     });
 
-    expect(screen.getByLabelText('Bio')).toHaveAccessibleDescription('Taken');
+    expect(screen.getByLabelText('Bio (optional)')).toHaveAccessibleDescription('Taken');
   });
 
   it('does not take the focus when autofocus is off', () => {
