@@ -8,7 +8,13 @@ describe('computePageSize', () => {
     expect(computePageSize(1240, 60, 40)).toBe(20);
   });
 
-  it('never goes below the floor, however little room there is', () => {
+  it('shows the rows that fit in a short window, down to one, so the list never scrolls', () => {
+    expect(computePageSize(340, 60, 40)).toBe(5);
+    expect(computePageSize(280, 60, 40)).toBe(4);
+    expect(computePageSize(50, 60, 40)).toBe(1);
+  });
+
+  it('keeps a default size for a box with no layout yet', () => {
     expect(computePageSize(0, 60, 40)).toBe(5);
     expect(computePageSize(-500, 60, 40)).toBe(5);
   });

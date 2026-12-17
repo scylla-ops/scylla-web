@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { QueryClient, QueryObserver } from '@tanstack/query-core';
+import { QueryClient } from '@tanstack/query-core';
 import { getQueryClient, setDependencyRegistry, setQueryClient } from '@scylla/core-sdk';
 import { runMutationFn, runOnSuccess, runQueryFn } from '@test/queries.ts';
 import { installTestNavigator } from '@test/navigator.ts';
@@ -97,18 +97,21 @@ describe('jobQueries.byId', () => {
 
 describe('jobQueries.byPipeline', () => {
   const pagination = { page: 2, pageSize: 25 };
+  const ALL = { page: 1, pageSize: Number.MAX_SAFE_INTEGER };
 
-  it('carries the pagination in the key, so two pages are two cache entries', () => {
+  it('has no page in its key: a resize or another page does not read the list again', () => {
     const first = jobQueries.byPipeline('pipeline-1', { page: 1, pageSize: 25 });
     const second = jobQueries.byPipeline('pipeline-1', pagination);
 
-    expect(first.queryKey).not.toEqual(second.queryKey);
+    expect(first.queryKey).toEqual(second.queryKey);
     expect(second.queryKey.slice(0, 3)).toEqual([...JOBS_QUERY_KEY('pipeline-1')]);
   });
 
-  it('asks the repository for exactly the page it was given', async () => {
-    await runQueryFn(jobQueries.byPipeline('pipeline-1', pagination));
-    expect(repository.getByPipelineId).toHaveBeenCalledWith('pipeline-1', pagination, undefined);
+  it('reads all the jobs of the pipeline, the page cuts them', async () => {
+    await expect(runQueryFn(jobQueries.byPipeline('pipeline-1', pagination))).resolves.toEqual([
+      job(),
+    ]);
+    expect(repository.getByPipelineId).toHaveBeenCalledWith('pipeline-1', ALL, undefined);
   });
 
   it('asks for the jobs that match the filter, under a key of their own', async () => {
@@ -117,12 +120,12 @@ describe('jobQueries.byPipeline', () => {
 
     await runQueryFn(filtered);
 
-    expect(repository.getByPipelineId).toHaveBeenCalledWith('pipeline-1', pagination, filter);
+    expect(repository.getByPipelineId).toHaveBeenCalledWith('pipeline-1', ALL, filter);
     expect(filtered.queryKey).not.toEqual(jobQueries.byPipeline('pipeline-1', pagination).queryKey);
     expect(filtered.queryKey.slice(0, 3)).toEqual([...JOBS_QUERY_KEY('pipeline-1')]);
   });
 
-  it('stays idle until the caller says the page size is known', () => {
+  it('stays idle when the caller disables it', () => {
     const options = jobQueries.byPipeline('pipeline-1', pagination, { enabled: false });
     expect(options.enabled).toBe(false);
   });
@@ -131,51 +134,23 @@ describe('jobQueries.byPipeline', () => {
     expect(jobQueries.byPipeline('', pagination, { enabled: true }).enabled).toBe(false);
   });
 
-  it('polls only while something in the page is still running', () => {
-    const interval = jobQueries.byPipeline('pipeline-1', pagination).refetchInterval as (
-      query: never,
-    ) => number | false;
+  it('polls another page only while a job of that page is still running', () => {
+    const interval = jobQueries.byPipeline('pipeline-1', { page: 2, pageSize: 1 })
+      .refetchInterval as (query: never) => number | false;
+    const done = job({ id: 'job-1', status: 'completed' });
 
-    expect(interval(withData(page([job({ status: 'running' })])))).toBe(5000);
-    expect(interval(withData(page([job({ status: 'pending' })])))).toBe(5000);
-    expect(interval(withData(page([job({ status: 'completed' })])))).toBe(false);
+    expect(interval(withData([done, job({ id: 'job-2', status: 'running' })]))).toBe(5000);
+    expect(interval(withData([done, job({ id: 'job-2', status: 'pending' })]))).toBe(5000);
+    // A job runs on page 1, not on page 2.
+    expect(interval(withData([job({ status: 'running' }), done]))).toBe(false);
   });
 
   it('polls the first page always, so a job that starts elsewhere shows with no click', () => {
     const interval = jobQueries.byPipeline('pipeline-1', { page: 1, pageSize: 25 })
       .refetchInterval as (query: never) => number | false;
 
-    expect(interval(withData(page([job({ status: 'completed' })])))).toBe(5000);
-    expect(interval(withData(page([])))).toBe(5000);
-  });
-
-  describe('while another page of the list loads', () => {
-    const observe = async (pipelineId: string, next: string, filter?: { branch: string }) => {
-      const observer = new QueryObserver<PaginatedList<JobEntity>>(
-        getQueryClient(),
-        jobQueries.byPipeline(pipelineId, { page: 1, pageSize: 8 }),
-      );
-      const stop = observer.subscribe(() => {});
-      await vi.waitFor(() => expect(observer.getCurrentResult().isSuccess).toBe(true));
-
-      vi.mocked(repository.getByPipelineId).mockReturnValue(new Promise(() => {}));
-      observer.setOptions(jobQueries.byPipeline(next, { page: 1, pageSize: 7 }, { filter }));
-      const { data } = observer.getCurrentResult();
-      stop();
-      return data;
-    };
-
-    it('keeps the rows: an empty list hides the banner, which changes the page size again', async () => {
-      expect((await observe('pipeline-1', 'pipeline-1'))?.items).toEqual([job()]);
-    });
-
-    it('does not show the rows of another filter', async () => {
-      expect(await observe('pipeline-1', 'pipeline-1', { branch: 'main' })).toBeUndefined();
-    });
-
-    it('does not show the rows of another pipeline', async () => {
-      expect(await observe('pipeline-1', 'pipeline-2')).toBeUndefined();
-    });
+    expect(interval(withData([job({ status: 'completed' })]))).toBe(5000);
+    expect(interval(withData([]))).toBe(5000);
   });
 });
 

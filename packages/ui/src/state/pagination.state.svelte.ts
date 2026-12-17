@@ -5,13 +5,15 @@ import {
   type PaginationParams,
 } from '../structs/pagination.struct.ts';
 import { createMeasuredHeight } from './measured-height.state.svelte.ts';
-import { MIN_PAGE_SIZE, computePageSize } from './responsive-page-size.ts';
+import { createMeasuredRowHeight } from './measured-row-height.state.svelte.ts';
+import { UNMEASURED_PAGE_SIZE, computePageSize } from './responsive-page-size.ts';
 
 export interface PaginationOptions {
   initialPage?: number;
   initialPageSize?: number;
   /** Sizes the page to the container that `measure` is on. */
   responsive?: boolean;
+  /** The step of a row until a row of the table is on screen: then the rows give it. */
   rowHeight?: number;
   headerHeight?: number;
 }
@@ -32,26 +34,43 @@ export interface Pagination {
 /**
  * Local page state merged with what the server reports. The page size is derived
  * from the measure; only a size the user picked is stored.
+ *
+ * The state is the index of the first row shown, not the page number: when the size
+ * changes (the window grows or shrinks), the page derived from it still holds that row.
  */
 export const createPagination = (options?: PaginationOptions): Pagination => {
   const isResponsive = (options?.responsive ?? false) && options?.initialPageSize === undefined;
   const measured = createMeasuredHeight();
+  const measuredRow = createMeasuredRowHeight();
 
-  let page = $state(Math.max(1, options?.initialPage ?? 1));
   let chosenPageSize = $state(options?.initialPageSize);
+  // A responsive page has no size yet: the initial page counts the default size.
+  let firstRow = $state(
+    (Math.max(1, options?.initialPage ?? 1) - 1) * (options?.initialPageSize ?? DEFAULT_PAGE_SIZE),
+  );
   let serverInfo = $state<PaginationInfo | undefined>(undefined);
 
   const measuredPageSize = $derived(
     measured.height === null
       ? null
-      : computePageSize(measured.height, options?.rowHeight, options?.headerHeight),
+      : computePageSize(
+          measured.height,
+          measuredRow.height ?? options?.rowHeight,
+          options?.headerHeight,
+        ),
   );
 
   const pageSize = $derived.by(() => {
     if (chosenPageSize !== undefined) return chosenPageSize;
     if (!isResponsive) return DEFAULT_PAGE_SIZE;
-    return measuredPageSize ?? MIN_PAGE_SIZE;
+    return measuredPageSize ?? UNMEASURED_PAGE_SIZE;
   });
+
+  const page = $derived(Math.floor(firstRow / pageSize) + 1);
+
+  const goTo = (target: number) => {
+    firstRow = (Math.max(1, target) - 1) * pageSize;
+  };
 
   return {
     get page() {
@@ -78,21 +97,26 @@ export const createPagination = (options?: PaginationOptions): Pagination => {
       return !isResponsive || measuredPageSize !== null;
     },
 
-    setPage: (newPage: number) => {
-      page = Math.max(1, newPage);
-    },
+    setPage: goTo,
 
     setPageSize: (newSize: number) => {
       chosenPageSize = Math.min(100, Math.max(1, newSize));
-      page = 1;
+      firstRow = 0;
     },
 
     updatePaginationInfo: (info: PaginationInfo | undefined) => {
       serverInfo = info;
       // The current page can disappear (last item deleted): fall back to the last page.
-      if (info && info.totalPages > 0 && page > info.totalPages) page = info.totalPages;
+      if (info && info.totalPages > 0 && page > info.totalPages) goTo(info.totalPages);
     },
 
-    measure: measured.measure,
+    measure: node => {
+      const stopHeight = measured.measure(node);
+      const stopRows = measuredRow.measure(node);
+      return () => {
+        stopHeight?.();
+        stopRows?.();
+      };
+    },
   };
 };

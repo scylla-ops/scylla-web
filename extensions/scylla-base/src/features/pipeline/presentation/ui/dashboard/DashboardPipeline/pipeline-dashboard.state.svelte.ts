@@ -1,6 +1,7 @@
 import { createQueries, createQuery } from '@scylla/core-sdk';
 import { jobsByPipelinesQueries, type PipelineHistory } from '@base/features/jobs';
 import { createPagination } from '@scylla/ui/state';
+import { pageOf } from '@scylla/ui/structs';
 import { t } from '@scylla/ui/i18n';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { pipelineMessages } from '@base/features/pipeline/presentation/messages/pipeline.messages.ts';
@@ -17,18 +18,20 @@ export const createPipelineDashboard = (projectId: () => string) => {
   // A row is 80 px high, and 2 px from the next one.
   const pagination = createPagination({ responsive: true, rowHeight: 82 });
 
-  const pipelinesQuery = createQuery(() =>
-    pipelineQueries.byProject(projectId(), pagination.paginationParams, {
-      enabled: pagination.isPageSizeReady,
-    }),
-  );
+  // The whole list, cut here: a new page size is a new slice, not a new request.
+  const pipelinesQuery = createQuery(() => pipelineQueries.byProject(projectId()));
 
-  const pipelines = $derived(pipelinesQuery.data?.items);
+  const page = $derived(
+    pipelinesQuery.data && pagination.isPageSizeReady
+      ? pageOf(pipelinesQuery.data, pagination.paginationParams)
+      : undefined,
+  );
+  const pipelines = $derived(page?.items);
   const pipelineIds = $derived(pipelines?.map(pipeline => pipeline.id) ?? []);
 
   // Clamps the page when the last row of the last page is deleted.
   $effect(() => {
-    pagination.updatePaginationInfo(pipelinesQuery.data?.pagination);
+    pagination.updatePaginationInfo(page?.pagination);
   });
 
   const fanOut = $derived(jobsByPipelinesQueries(pipelineIds));

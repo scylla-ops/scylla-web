@@ -31,7 +31,7 @@
   const canCreate = $derived(can(Permission.CREATE_PIPELINE, { projectId }));
 </script>
 
-<!-- The frame renders first and stays on an error: the table area's height decides what to fetch. -->
+<!-- The frame renders first and stays on an error: the table area's height decides how many rows show. -->
 <div data-tour="pipelines" data-project-id={projectId} class="flex h-full min-h-0 w-full flex-col gap-4">
   {#if projectId}
     <!-- A loader from the barrel: the icon and the name of the project. -->
