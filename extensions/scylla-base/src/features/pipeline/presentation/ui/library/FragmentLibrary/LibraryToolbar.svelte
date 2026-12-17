@@ -2,7 +2,15 @@
   import type { MessageDescriptor } from '@lingui/core';
   import StoreIcon from '@lucide/svelte/icons/store';
   import { scyllaNavigate } from '@platform/context';
-  import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger } from '@scylla/ui/primitives';
+  import {
+    Button,
+    Input,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    Skeleton,
+  } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { communityMessages } from '@base/features/pipeline/presentation/messages/community.messages.ts';
   import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
@@ -30,10 +38,17 @@
 </script>
 
 <header class="flex flex-wrap items-center gap-3">
-  <h1 class="mr-auto">
-    <span class="text-primary">{library.shown.length}</span>
-    {t(title(library.shown.length))}
-  </h1>
+  {#if library.isLoading}
+    <!-- The title holds the count: a bar while the fragments load, not a `0`. -->
+    <div class="mr-auto flex h-10 items-center" aria-hidden="true">
+      <Skeleton class="h-7 w-48" />
+    </div>
+  {:else}
+    <h1 class="mr-auto">
+      <span class="text-primary">{library.shown.length}</span>
+      {t(title(library.shown.length))}
+    </h1>
+  {/if}
   <Input
     id={LIBRARY_SEARCH_ID}
     type="search"

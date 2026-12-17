@@ -44,6 +44,10 @@ msgstr "Extensions"
 msgid "Extensions come with the build of this server."
 msgstr "Les extensions sont fournies avec le build de ce serveur."
 
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:15
+msgid "Loading…"
+msgstr "Chargement…"
+
 #: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:12
 msgid "No dependency"
 msgstr "Aucune dépendance"

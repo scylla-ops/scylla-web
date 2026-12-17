@@ -26,16 +26,21 @@
         {t(extensionsMessages.platform)}
       </p>
       <FeatureHeader
-        count={extensions.length}
+        count={extensionsQuery.data?.length}
         label={t(extensionsMessages.extension)}
         pluralLabel={t(extensionsMessages.extensions)}
       />
     </div>
 
     {#if extensionsQuery.isLoading}
-      <div class="grid gap-3 p-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div
+        class="grid gap-3 p-2 sm:grid-cols-2 lg:grid-cols-3"
+        role="status"
+        aria-busy="true"
+        aria-label={t(extensionsMessages.loading)}
+      >
         {#each { length: 3 } as _, index (index)}
-          <Skeleton class="h-32 w-full rounded-xl" />
+          <Skeleton class="h-35 w-full rounded-xl" />
         {/each}
       </div>
     {:else if extensions.length === 0}
