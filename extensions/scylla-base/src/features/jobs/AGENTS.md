@@ -215,11 +215,11 @@ paths.
 - **The page fills the viewport, and only the log scrolls.** The viewer takes the height of its
   pane (`h-full`, the editor `absolute inset-0`). Do not give the editor a fixed height.
 - Lists go through `DataTable` + pagination. Row keys are job ids, never indices.
-- **`jobQueries.byPipeline` keeps the rows while another page of the same pipeline loads**
-  (`placeholderData`; not across a change of `filter`). The page size comes from the height of the table area, and
-  `NoRunnersBanner`, above that area, reads the rows. Without the rows, the banner goes, the area
-  gets taller, and the page size changes again: the page sends more calls, and the browser
-  reports "ResizeObserver loop completed with undelivered notifications".
+- **`jobQueries.byPipeline` reads all the jobs of the pipeline, and the page cuts them**
+  (`pageOf`). The server has no page numbers, so the repository reads the whole list anyway. The
+  page size is not in the key: the height of the table area (and `NoRunnersBanner` above it)
+  changes the page with no call. `page` decides only the poll: the first page polls always,
+  another page only while a job of that page runs.
 - **Re-run is on an ended job only** (`isFinishedStatus`), in the jobs table and in the job
   details header, and only with `CREATE_JOB` (`rerun_job` on the server, not `run_pipeline`).
   The new job runs the nodes and the inputs of the old job, not the pipeline as it is now. `jobMutations.rerun` refreshes the list and opens the

@@ -123,6 +123,50 @@ describe('createPagination', () => {
     expect(pagination.pageSize).toBe(25);
   });
 
+  it('keeps the first row of the page on screen when the window grows or shrinks', () => {
+    // Rows of 60 under a 40 px header: 640 px hold 10 rows, 1240 px hold 20, 340 px hold 5.
+    const pagination = createPagination({ responsive: true, rowHeight: 60, headerHeight: 40 });
+    attach(pagination.measure, 640);
+    pagination.setPage(3);
+    // Rows 21 to 30.
+
+    ResizeObserverMock.instances[0].fire(1240);
+    // Rows 21 to 40: page 2 of 20.
+    expect(pagination.paginationParams).toEqual({ page: 2, pageSize: 20 });
+
+    ResizeObserverMock.instances[0].fire(340);
+    // Rows 21 to 25: the row the user was on, not row 6 of page 2.
+    expect(pagination.paginationParams).toEqual({ page: 5, pageSize: 5 });
+  });
+
+  it('starts a page the user picks at its own first row', () => {
+    const pagination = createPagination({ responsive: true, rowHeight: 60, headerHeight: 40 });
+    attach(pagination.measure, 640);
+    pagination.setPage(3);
+    ResizeObserverMock.instances[0].fire(1240);
+
+    pagination.setPage(3);
+    ResizeObserverMock.instances[0].fire(640);
+
+    // Rows 41 to 50: the page 3 of 20 rows began at row 41.
+    expect(pagination.page).toBe(5);
+  });
+
+  it('sizes the page with the rows on screen when they are taller than the estimate', () => {
+    const pagination = createPagination({ responsive: true, rowHeight: 60, headerHeight: 40 });
+    const node = document.createElement('div');
+    vi.spyOn(node, 'clientHeight', 'get').mockReturnValue(640);
+    const row = document.createElement('tr');
+    row.dataset.part = 'data-table-row';
+    row.getBoundingClientRect = () => ({ height: 80 }) as DOMRect;
+    node.append(row);
+
+    pagination.measure(node);
+
+    // (640 - 40) / 80: 7 rows, not the 10 of the estimate.
+    expect(pagination.pageSize).toBe(7);
+  });
+
   it('has no paginationInfo until the server has reported some', () => {
     expect(createPagination().paginationInfo).toBeUndefined();
   });

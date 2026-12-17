@@ -638,8 +638,10 @@ content at each opening, so a form resets without an effect.
 ### 8.5 Pagination — `createPagination(options)`
 
 Local page state, merged with the `totalCount` / `totalPages` of the server. With
-`responsive: true`, the page size comes from the measured height of the container (`measure`
-action), and `isPageSizeReady` is false until the measure is done.
+`responsive: true`, the page size comes from the measured height of the container and of its rows
+(`measure` attachment), and `isPageSizeReady` is false until the measure is done. When the page
+size changes, the first row on screen stays on screen. A list that the client reads whole is cut
+with `pageOf` (`@scylla/ui/structs`): the page size is then not in the query key.
 
 ---
 

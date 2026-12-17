@@ -28,7 +28,7 @@ import type {
 import { Combinator, Shell, Test } from '@base/generated/scylla/pipelines/v1/pipeline.ts';
 import { PipelineFileFormat as GrpcPipelineFileFormat } from '@base/generated/scylla/pipelines/v1/pipeline_file.ts';
 import { PipelineSource } from '@base/generated/scylla/integrations/v1/vcs.ts';
-import type { PaginatedList, PaginationParams } from '@scylla/ui/structs';
+import { pageOf, type PaginatedList, type PaginationParams } from '@scylla/ui/structs';
 import {
   idValue,
   required,
@@ -288,19 +288,7 @@ export function toMetadata(pipeline: Pipeline): PipelineMetadata {
  */
 export function toMetadataPage(
   pipelines: Pipeline[],
-  { page, pageSize }: PaginationParams,
+  pagination: PaginationParams,
 ): PaginatedList<PipelineMetadata> {
-  const totalPages = Math.max(1, Math.ceil(pipelines.length / pageSize));
-  const start = (page - 1) * pageSize;
-  return {
-    items: pipelines.slice(start, start + pageSize).map(toMetadata),
-    pagination: {
-      totalCount: pipelines.length,
-      page,
-      pageSize,
-      totalPages,
-      hasNext: page < totalPages,
-      hasPrevious: page > 1,
-    },
-  };
+  return pageOf(pipelines.map(toMetadata), pagination);
 }

@@ -67,16 +67,16 @@ const PIPELINES_LOOKUP_PAGE: PaginationParams = { page: 1, pageSize: 100 };
 const ALL_PIPELINES: PaginationParams = { page: 1, pageSize: Number.MAX_SAFE_INTEGER };
 
 export const pipelineQueries = {
-  /** `enabled`: wait until the page size is measured, or the first page is fetched twice. */
-  byProject: (
-    projectId: string,
-    pagination: PaginationParams,
-    options: { enabled?: boolean } = {},
-  ) =>
-    queryOptions<PaginatedList<PipelineMetadata>>({
-      queryKey: PIPELINES_QUERY_KEY(projectId, pagination),
-      enabled: (options.enabled ?? true) && !!projectId,
-      queryFn: () => repository().getMetadataByProjectId(projectId, pagination),
+  /**
+   * The whole list of a project. The server has no page numbers: the list is read whole anyway,
+   * and the page cuts it, so a resize of the window changes the page without a request.
+   */
+  byProject: (projectId: string) =>
+    queryOptions<PipelineMetadata[]>({
+      queryKey: PIPELINES_QUERY_KEY(projectId),
+      enabled: !!projectId,
+      queryFn: async () =>
+        (await repository().getMetadataByProjectId(projectId, ALL_PIPELINES)).items,
       staleTime: 5_000,
     }),
 
