@@ -1,12 +1,12 @@
 <script lang="ts">
   import ActivityIcon from '@lucide/svelte/icons/activity';
   import FolderIcon from '@lucide/svelte/icons/folder';
-  import FolderOpenIcon from '@lucide/svelte/icons/folder-open';
   import LayoutDashboardIcon from '@lucide/svelte/icons/layout-dashboard';
   import ListChecksIcon from '@lucide/svelte/icons/list-checks';
   import ServerIcon from '@lucide/svelte/icons/server';
   import SlidersHorizontalIcon from '@lucide/svelte/icons/sliders-horizontal';
   import TerminalIcon from '@lucide/svelte/icons/terminal';
+  import WorkflowIcon from '@lucide/svelte/icons/workflow';
   import { scyllaNavigate } from '@platform/context';
   import { ConfirmOperationAlertDialog, ErrorState, type LucideIcon } from '@scylla/ui';
   import {
@@ -63,7 +63,7 @@
           }
         : {
             label: t(messages.openProjects),
-            icon: FolderOpenIcon,
+            icon: WorkflowIcon,
             onSelect: () => scyllaNavigate.goToWorkspaceRoute('/projects'),
           },
   );

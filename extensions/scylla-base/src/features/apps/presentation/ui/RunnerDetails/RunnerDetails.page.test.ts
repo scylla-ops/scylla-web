@@ -379,7 +379,10 @@ describe('RunnerDetails', () => {
 
     expect(await screen.findByRole('heading', { name: 'No ended job yet' })).toBeInTheDocument();
     expect(screen.queryByText('Jobs per day')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Open the projects' }));
+    const open = screen.getByRole('button', { name: 'Open the projects' });
+    // The icon of the projects page in the rail.
+    expect(open.querySelector('svg')).toHaveClass('lucide-workflow');
+    await user.click(open);
 
     expect(navigate).toHaveBeenCalledWith('/acme/projects', undefined);
   });
