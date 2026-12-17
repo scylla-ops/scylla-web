@@ -117,13 +117,20 @@ export interface SecondSidebarSearch {
 
 /** What a module adds to the core's shell. */
 export interface ShellContributions {
-  /** Below the sidebar links, e.g. the user menu. */
+  /**
+   * Below the sidebar links, e.g. the user menu. In the rail, it is in a container named `rail`
+   * as wide as a row of the open rail: a label that must keep its open width while the rail
+   * moves reads it with the `@min-[0px]/rail:` variant and `100cqw`. This container is also the
+   * reference of a child with `position: fixed`: render a menu or a tooltip in a portal, out of
+   * the rail.
+   */
   sidebarFooter?: readonly Component[];
   /**
    * The first cell of the rail, e.g. the logo of the product: 56 x 68 px on the closed rail, as
    * wide as the open rail when it opens. The last extension wins. It gets no prop. It is inside
    * the `group` of the rail: a part that shows only on the open rail uses `SIDEBAR_FADE` or
-   * `group-data-[state=expanded]:`, as a part of `sidebarFooter` does.
+   * `group-data-[state=expanded]:`, as a part of `sidebarFooter` does. With `SIDEBAR_FADE`, the
+   * brand opens first (step 0), before the rows and the footers.
    */
   brand?: Component;
   /** At the right end of the top bar, e.g. a context switcher. */
