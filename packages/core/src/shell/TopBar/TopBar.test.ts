@@ -519,6 +519,66 @@ describe('the trail of the top bar', () => {
       document.removeEventListener('click', follow);
     });
 
+    it('makes one fold button when a label changes in the middle of the hidden run', () => {
+      const names = new SvelteMap([['runner', 'builder-1']]);
+      navigator.restore();
+      navigator = installTestNavigator({
+        pathname: '/acme/runners/1/jobs/j1',
+        trail: [
+          crumb('Runners', '/acme/runners'),
+          { breadcrumb: () => ({ label: names.get('runner') ?? '' }), pathname: '/acme/runners/1' },
+          crumb('Jobs', '/acme/runners/1/jobs'),
+          crumb('#j1', '/acme/runners/1/jobs/j1'),
+        ],
+      });
+      // Room for `[R] › … › #j1` (114), not for `[R] › … › Jobs › #j1` (170).
+      layout.available = 120;
+      render(TopBarFixture, { config, shownSidebar: holder(runners) });
+      expect(row()).toEqual(['Machines', '…', '#j1']);
+
+      names.set('runner', 'builder-one');
+      flushSync();
+
+      expect(row()).toEqual(['Machines', '…', '#j1']);
+      expect(document.querySelectorAll('[data-slot="breadcrumb-ellipsis"]')).toHaveLength(1);
+    });
+
+    it('shows the fold button alone when the current crumb gets less than 32 px, the current level last in the menu', async () => {
+      const user = userEvent.setup();
+      // The button (16) and the joint (16) leave 30 px for `#j1`.
+      layout.available = 62;
+      render(TopBarFixture, { config, shownSidebar: holder(runners) });
+
+      expect(row()).toEqual(['…']);
+      expect(document.querySelector('[data-slot="breadcrumb-separator"]')).toHaveClass('hidden');
+      await user.click(foldButton());
+
+      const items = screen.getAllByRole('menuitem', { hidden: true });
+      expect(items.map(item => item.textContent?.trim())).toEqual([
+        'Machines',
+        'Runners',
+        'builder-1',
+        'Jobs',
+        '#j1',
+      ]);
+      const page = items.at(-1);
+      expect(page?.tagName).toBe('SPAN');
+      expect(page).toHaveAttribute('aria-current', 'page');
+      expect(page).not.toHaveAttribute('href');
+      expect(items.slice(0, -1).every(item => item.tagName === 'A')).toBe(true);
+    });
+
+    it('keeps the icon root of a trail of two crumbs and cuts the current crumb', () => {
+      navigator.restore();
+      navigator = installTestNavigator({ pathname: '/acme/runners', trail: [] });
+      // Root 16, Runners 60: 40 px for `Runners` after the root.
+      layout.available = 72;
+      render(TopBarFixture, { config, shownSidebar: holder(runners) });
+
+      expect(row()).toEqual(['Machines', 'Runners']);
+      expect(screen.queryByRole('button', { name: 'Show hidden levels' })).toBeNull();
+    });
+
     it('plays no fade when the trail folds at its first paint', async () => {
       render(TopBarFixture, { config, shownSidebar: holder(runners) });
       await tick();

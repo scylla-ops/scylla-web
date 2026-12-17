@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { tick } from 'svelte';
+import { flushSync, tick } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
@@ -294,6 +294,97 @@ describe('ShellFrame', () => {
         'expanded',
       );
       expect(labels()).toEqual(['Machines', 'Runners', 'builder-1']);
+    });
+
+    describe('folded around the name of a project', () => {
+      const names = new SvelteMap<string, string>();
+      const inProjects = (
+        section: string,
+        title: string,
+        url: string,
+        pattern: string[],
+      ): NavEntry => ({
+        section,
+        title: { id: title, message: title },
+        mount: 'workspace',
+        url,
+        pattern,
+      });
+
+      beforeEach(() => {
+        names.set('project', 'customer-facing-pa');
+        navigator.restore();
+        navigator = installTestNavigator({
+          pathname: '/acme/projects/p1/pipelines/d1/jobs/j1',
+          params: { workspaceSlug: 'acme', projectId: 'p1' },
+          trail: [
+            crumb('Pipelines', '/acme/projects/p1'),
+            crumb('deploy', '/acme/projects/p1/pipelines/d1'),
+            crumb('Jobs', '/acme/projects/p1/pipelines/d1/jobs'),
+            crumb('#j1', '/acme/projects/p1/pipelines/d1/jobs/j1'),
+          ],
+        });
+        setShellConfig({
+          entries: [
+            inProjects('projects', 'All projects', 'projects', [':workspaceSlug', 'projects']),
+            inProjects('project', 'Pipelines', '', [':workspaceSlug', 'projects', ':projectId']),
+          ],
+          sections: [
+            { id: 'projects', title: msg`Projects`, railItem: { icon: ShieldCheckIcon } },
+            {
+              id: 'project',
+              title: msg`Project`,
+              within: { railItem: 'projects', titleParam: 'projectName' },
+            },
+          ],
+          contributions: [
+            {
+              linkParams: () => ({ workspaceSlug: 'acme' }),
+              breadcrumbParams: () => ({ projectName: names.get('project') ?? '' }),
+            },
+          ],
+        });
+        // The root 16 px, each other crumb 50 px, a separator and the fold button 16 px, the row
+        // 90 px: the trail folds to `… › #j1`, and the project is in the middle of the hidden run.
+        vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+          this: Element,
+        ) {
+          const crumbs = [
+            ...(this.parentElement?.querySelectorAll('[data-measure="crumb"]') ?? []),
+          ];
+          const width = this.matches('[data-slot="breadcrumb-list"]')
+            ? 90
+            : this.matches('[data-measure="separator"], [data-measure="fold"]')
+              ? 16
+              : this.matches('[data-measure="crumb"]')
+                ? crumbs.indexOf(this) === 0
+                  ? 16
+                  : 50
+                : 0;
+          return new DOMRect(0, 0, width, 0);
+        });
+      });
+
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+
+      it('show the name of the project of the URL in the second sidebar when it comes', () => {
+        render(ShellFrameFixture);
+        const ellipsis = () => document.querySelectorAll('[data-slot="breadcrumb-ellipsis"]');
+        expect(ellipsis()).toHaveLength(1);
+        expect(labels()).toEqual(['#j1']);
+
+        names.set('project', 'storefront');
+        flushSync();
+
+        expect(ellipsis()).toHaveLength(1);
+        expect(labels()).toEqual(['#j1']);
+        const aside = document.querySelector<HTMLElement>('aside[data-slot="sidebar"]');
+        expect(
+          within(aside as HTMLElement).getByRole('heading', { name: 'storefront' }),
+        ).toBeInTheDocument();
+      });
     });
   });
 

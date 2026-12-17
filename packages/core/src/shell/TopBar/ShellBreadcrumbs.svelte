@@ -154,7 +154,19 @@
   </Tooltip>
 {/snippet}
 
-<!-- The fold button (T6): a menu of the hidden levels, in path order, each a link. -->
+{#snippet foldLabel(item: TrailItem)}
+  {#if item.kind === 'root' && item.icon}
+    <item.icon class="size-4" aria-hidden="true" />
+    <span class="max-w-48 truncate">{item.label}</span>
+  {:else}
+    {@render label(item, false)}
+  {/if}
+{/snippet}
+
+<!--
+  The fold button (T6): a menu of the hidden levels, in path order, each a link. When the row is
+  the button alone, the current level is the last item: `aria-current="page"`, not a link.
+-->
 {#snippet foldMenu(items: readonly TrailItem[])}
   <DropdownMenu>
     <DropdownMenuTrigger
@@ -168,14 +180,15 @@
       {#each items as item (trailItemKey(item))}
         <DropdownMenuItem>
           {#snippet child({ props })}
-            <a {...props} href={item.pathname} data-slot="breadcrumb-fold-link">
-              {#if item.kind === 'root' && item.icon}
-                <item.icon class="size-4" aria-hidden="true" />
-                <span class="max-w-48 truncate">{item.label}</span>
-              {:else}
-                {@render label(item, false)}
-              {/if}
-            </a>
+            {#if item === trail[current]}
+              <span {...props} data-slot="breadcrumb-fold-page" aria-current="page">
+                {@render foldLabel(item)}
+              </span>
+            {:else}
+              <a {...props} href={item.pathname} data-slot="breadcrumb-fold-link">
+                {@render foldLabel(item)}
+              </a>
+            {/if}
           {/snippet}
         </DropdownMenuItem>
       {/each}
@@ -193,8 +206,8 @@
 {:else if trail.length > 0}
   <!--
     One line, always in the bar (T6): the crumbs that do not fit go into the fold button, and when
-    no step fits, the current crumb is cut at its end (`min-w-0`, `truncate`). The padding keeps
-    room for the focus ring of the first crumb.
+    no step fits, the current crumb is cut at its end (`min-w-0`, `truncate`), or the row is the
+    button alone. The padding keeps room for the focus ring of the first crumb.
   -->
   <nav
     in:fade={{ duration: fadeMs }}

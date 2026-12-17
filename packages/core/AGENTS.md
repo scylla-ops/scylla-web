@@ -252,19 +252,27 @@ module gives an access policy.
 - **The crumbs stay on one line, always in the bar.** The top bar has a fixed height, so a second
   line goes out of the window. A label is at most `max-w-48`, with an ellipsis. When the full path
   does not fit, the crumbs go into a fold button (`Ellipsis`, 24 px, a `DropdownMenu` of links in
-  path order) by the first step that fits (`foldTrail` of `trail-fold.ts`): the crumbs after the
-  root, one at a time, until the last two show; then the current crumb alone after the root; then
-  the root goes into the menu too; then the current crumb is cut (`min-w-0`, `truncate`). A trail
-  with no root (a space) has no step that keeps the root. The button is one item of the row, with
-  its own separator, at the place of the first hidden crumb. `measureTrailFold`
-  (`trail-fold.attachments.svelte.ts`) reads a hidden copy of the full row in the `nav`
-  (`aria-hidden`, `inert`, `invisible absolute`, `w-max`): the width of each crumb `li`, of a
-  separator, of the button, and the width of the row. It measures again after each new trail and
-  when the row or the copy changes its size. With no layout (jsdom) the full path shows. A change
-  of step has no motion: `createTrailFold` keeps the fold by the keys of the hidden crumbs, and an
-  item that mounts when only the fold changed has a fade of 0. Each text that can be cut has a
-  `title` with the full text, unless the crumb has a `tooltip`. Each `li` is a flex row: the link
-  of a text crumb holds the icon of the entity and the label.
+  path order) by the first step that fits (`foldTrail` of `trail-fold.ts`), with no tolerance: a
+  path that is 0.3 px too wide folds, thus no label is cut by a fraction. The steps: the crumbs
+  after the root, one at a time, until the last two show; then the current crumb alone after the
+  root; then the root goes into the menu too, only when the button is already in the row (three
+  crumbs or more: with two, the icon root and the button have the same width); then the current
+  crumb is cut (`min-w-0`, `truncate`); then, when the cut crumb gets less than 32 px
+  (`MIN_CUT_CURRENT_PX`) and less than its full width, the row is the button alone, with no
+  separator, and the current level is the last item of the menu (`aria-current="page"`, not a
+  link). A row of 0 px is the same case. A trail with no root (a space) has no step that keeps
+  the root. The button is one item of the row, with its own separator, at the place of the first
+  hidden crumb. The row has one button at most (`trailEntries`): a crumb between two hidden ones
+  goes into it too. `measureTrailFold` (`trail-fold.attachments.svelte.ts`) reads a hidden copy
+  of the full row in the `nav` (`aria-hidden`, `inert`, `invisible absolute`, `w-max`): the width
+  of each crumb `li`, of a separator, of the button, and the width of the row. It measures again
+  after each new trail and when the row or the copy changes its size. With no layout (jsdom: the
+  crumbs of the copy have no width) the full path shows. A change of step has no motion:
+  `createTrailFold` keeps the fold by the keys of the hidden crumbs, and an item that mounts when
+  only the fold changed has a fade of 0. A label that changes in a hidden run (a name that comes
+  after the first measure) thus has a key that the fold does not know until the next measure.
+  Each text that can be cut has a `title` with the full text, unless the crumb has a `tooltip`.
+  Each `li` is a flex row: the link of a text crumb holds the icon of the entity and the label.
 - A sidebar link carries `data-nav-url` (its path in the mount): code outside the core can point
   at a link without knowing its title. A rail item carries the URL of its first page, and
   `data-nav-group` when it comes from a group.
