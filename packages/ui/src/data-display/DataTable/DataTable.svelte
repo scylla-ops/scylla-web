@@ -187,7 +187,7 @@
           {/if}
         </li>
       {:else}
-      <li class="rounded-2xl border border-border/70 bg-card">{@render emptyState()}</li>
+      <li class="rounded-2xl border border-border/70 bg-card" in:enter>{@render emptyState()}</li>
     {/each}
   </ul>
 {:else}

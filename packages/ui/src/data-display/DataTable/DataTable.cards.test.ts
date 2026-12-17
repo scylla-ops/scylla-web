@@ -118,6 +118,19 @@ describe('DataTable as cards', () => {
     expect(container.querySelector('[data-part="data-table-row"]')).toBeNull();
   });
 
+  it('fades in the card of the empty state when the last row goes, as a new row card does', async () => {
+    const { rerender } = render(DataTable, { columns, data });
+    resizeTo(375);
+    const animated = () =>
+      (vi.mocked(Element.prototype.animate).mock.contexts as Element[])
+        .filter(node => node.tagName === 'LI')
+        .map(node => node.textContent);
+
+    await rerender({ columns, data: [] });
+
+    expect(animated()).toEqual([expect.stringContaining('No results')]);
+  });
+
   it('shows the empty state of the page in card mode too', () => {
     render(DataTable, { columns, data: [], empty: textSnippet('No role matches') });
     resizeTo(375);
