@@ -57,7 +57,8 @@ describe('EmptyState', () => {
     expect(box).toHaveAttribute('data-size', 'compact');
     expect(box).not.toHaveClass('border');
     expect(box).not.toHaveClass('min-h-72');
-    expect(screen.getByRole('heading', { level: 3, name: 'Title' })).toBeInTheDocument();
+    // A fixed line box: the state has one height in a page, a card and a table.
+    expect(screen.getByRole('heading', { level: 3, name: 'Title' })).toHaveClass('leading-5');
     expect(screen.getByRole('button', { name: 'Clear' })).toHaveAttribute(
       'data-variant',
       'outline',

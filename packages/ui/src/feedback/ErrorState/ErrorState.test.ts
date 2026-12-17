@@ -77,7 +77,8 @@ describe('ErrorState', () => {
     const box = screen.getByRole('alert');
     expect(box).toHaveAttribute('data-size', 'compact');
     expect(box).not.toHaveClass('min-h-72');
-    expect(screen.getByRole('heading', { level: 3 })).toBeInTheDocument();
+    // A fixed line box: the state has one height in a page, a card and a table.
+    expect(screen.getByRole('heading', { level: 3 })).toHaveClass('leading-5');
     expect(screen.getByRole('button', { name: 'Try again' })).toHaveAttribute('data-size', 'sm');
   });
 

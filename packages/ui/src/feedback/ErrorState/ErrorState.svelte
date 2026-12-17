@@ -59,7 +59,7 @@
     <CircleAlertIcon class={compact ? 'size-4' : 'size-5'} />
   </span>
   {#if compact}
-    <h3 class="text-[15px]">{title ?? t(errorStateMessages.title)}</h3>
+    <h3 class="text-[15px] leading-5">{title ?? t(errorStateMessages.title)}</h3>
   {:else}
     <h2 class="text-xl">{title ?? t(errorStateMessages.title)}</h2>
   {/if}
