@@ -89,4 +89,20 @@ describe('RolesList', () => {
     expect(search).toHaveFocus();
     expect(screen.getByRole('radio', { name: /All/ })).toBeChecked();
   });
+
+  it('shows the no-match state with one fade, in the width of the frame that scrolls the table', async () => {
+    render(RolesList);
+    await screen.findByText('Workspace owner');
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Search roles' }), 'nobody');
+
+    const heading = screen.getByRole('heading', { name: 'No role matches' });
+    const state = heading.closest<HTMLElement>('[data-slot="empty-state"]')!;
+    // A `TableRow` fades in too: the row of the state is a plain row.
+    expect(state.closest('tr')).not.toHaveAttribute('data-slot', 'table-row');
+    // jsdom has no layout. The frame is the container, and the state has its width and sticks
+    // to its left edge: a frame narrower than the table does not cut the state.
+    expect(screen.getByRole('table').closest('[data-slot="table-frame"]')).toHaveClass('@container');
+    expect(state.parentElement).toHaveClass('sticky', 'left-1.5', 'w-[100cqw]');
+  });
 });

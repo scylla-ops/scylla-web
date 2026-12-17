@@ -246,6 +246,23 @@ describe('RunnersList', () => {
     expect(screen.getByRole('radio', { name: /All/ })).toBeChecked();
   });
 
+  it('shows the no-match state with one fade, in the width of the frame that scrolls the table', async () => {
+    setUp(ALL);
+    const user = userEvent.setup();
+    await screen.findByText('build-linux-01');
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search by name or host' }), 'nothing');
+
+    const heading = screen.getByRole('heading', { name: 'No runner matches' });
+    const state = heading.closest<HTMLElement>('[data-slot="empty-state"]')!;
+    // A `TableRow` fades in too: the row of the state is a plain row.
+    expect(state.closest('tr')).not.toHaveAttribute('data-slot', 'table-row');
+    // jsdom has no layout. The frame is the container, and the state has its width and sticks
+    // to its left edge: a frame narrower than the table does not cut the state.
+    expect(screen.getByRole('table').closest('[data-slot="table-frame"]')).toHaveClass('@container');
+    expect(state.parentElement).toHaveClass('sticky', 'left-1.5', 'w-[100cqw]');
+  });
+
   it('counts the runners of each state in the filter, a running runner as online', async () => {
     setUp(ALL);
     await screen.findByText('build-linux-01');

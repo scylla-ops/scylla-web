@@ -89,7 +89,7 @@
   </div>
 
   <!-- A search with no match keeps the frame and the header: the state is in the body. -->
-  <TableFrame>
+  <TableFrame class="@container">
     <Table class="min-w-[640px] table-fixed">
       <RolesTableHeader {sort} onSortChange={next => (sort = next)} />
       {#each groups as group (group.id)}
@@ -106,21 +106,25 @@
         </TableBody>
       {:else}
         <TableBody>
-          <TableRow>
+          <!-- A plain row: only the state fades in. The state has the width of the frame (a
+            container), and stays in view when the narrow frame scrolls the table. -->
+          <tr>
             <TableCell class="p-0 whitespace-normal" colspan={4}>
-              <EmptyState
-                size="compact"
-                icon={SearchXIcon}
-                title={t(rolesMessages.noRoleMatches)}
-                description={t(rolesMessages.noRoleMatchesHint)}
-                action={{
-                  label: t(rolesMessages.clearFilters),
-                  icon: XIcon,
-                  onSelect: clearFilters,
-                }}
-              />
+              <div class="sticky left-1.5 w-[100cqw]">
+                <EmptyState
+                  size="compact"
+                  icon={SearchXIcon}
+                  title={t(rolesMessages.noRoleMatches)}
+                  description={t(rolesMessages.noRoleMatchesHint)}
+                  action={{
+                    label: t(rolesMessages.clearFilters),
+                    icon: XIcon,
+                    onSelect: clearFilters,
+                  }}
+                />
+              </div>
             </TableCell>
-          </TableRow>
+          </tr>
         </TableBody>
       {/each}
     </Table>

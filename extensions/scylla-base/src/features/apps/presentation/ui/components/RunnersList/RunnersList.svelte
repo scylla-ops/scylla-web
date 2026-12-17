@@ -249,7 +249,7 @@
         {/each}
       </div>
     {:else}
-    <TableFrame>
+    <TableFrame class="@container">
       <Table>
         <TableHeader>
           <TableRow>
@@ -326,11 +326,13 @@
               </TableCell>
             </TableRow>
           {:else}
-            <TableRow>
+            <!-- A plain row: only the state fades in. The state has the width of the frame (a
+              container), and stays in view when the narrow frame scrolls the table. -->
+            <tr>
               <TableCell colspan={canReadAccess ? 6 : 5} class="p-0 whitespace-normal">
-                {@render noMatch()}
+                <div class="sticky left-1.5 w-[100cqw]">{@render noMatch()}</div>
               </TableCell>
-            </TableRow>
+            </tr>
           {/each}
         </TableBody>
       </Table>
