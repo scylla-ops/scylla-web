@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { FieldMessage } from '@scylla/ui';
+  import { FieldMessage, enter } from '@scylla/ui';
   import BotIcon from '@lucide/svelte/icons/bot';
   import UserRoundIcon from '@lucide/svelte/icons/user-round';
   import { createMutation, createQuery, navigateTo } from '@scylla/core-sdk';
@@ -208,7 +208,7 @@
   };
 </script>
 
-<div class="flex w-full flex-col gap-6 pb-20">
+<div class="flex w-full flex-col gap-6 pb-20" in:enter>
   <header class="flex items-start justify-between gap-6">
     <div class="flex flex-col gap-2">
       <h1>

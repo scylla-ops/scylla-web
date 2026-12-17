@@ -56,6 +56,16 @@ afterEach(() => {
 });
 
 describe('RoleDetail', () => {
+  it('shapes the loading state as the page: the header, the table of the permissions, then the card', () => {
+    get.mockReturnValue(new Promise(() => {}));
+    render(RoleDetail);
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(skeleton.querySelectorAll('[data-slot="skeleton"].h-14')).toHaveLength(8);
+    expect(skeleton.querySelector('.h-\\[350px\\]')).toBeInTheDocument();
+  });
+
   it('shows an error when the role cannot be read', async () => {
     get.mockRejectedValue(new ScyllaError('gone'));
     render(RoleDetail, {});

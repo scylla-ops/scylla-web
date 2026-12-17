@@ -1,5 +1,6 @@
 <script lang="ts">
   import { createQuery, navigateTo } from '@scylla/core-sdk';
+  import { enter } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Button } from '@scylla/ui/primitives';
   import { Identity, identityKindOf } from '@shared/presentation/ui';
@@ -48,7 +49,7 @@
   );
 </script>
 
-<div class="flex w-full flex-col gap-6 pb-20">
+<div class="flex w-full flex-col gap-6 pb-20" in:enter>
   <header class="flex items-start justify-between gap-6">
     <div class="flex flex-col gap-2">
       <h1>{roleName(role)}</h1>

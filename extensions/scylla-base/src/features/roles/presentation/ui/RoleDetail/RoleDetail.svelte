@@ -1,13 +1,14 @@
 <script lang="ts">
   import { can, Permission } from '@platform/authz';
   import { createQuery, routeParams, routePathname } from '@scylla/core-sdk';
-  import { ErrorState, ListSkeleton } from '@scylla/ui';
+  import { ErrorState } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { rolesMessages } from '../../messages/roles.messages.ts';
   import { roleName } from '../../role-labels.ts';
   import { setRoleCrumbName } from '../../role-crumb.state.svelte.ts';
   import { canSeeRoleHolders, roleQueries } from '../../roles.queries.ts';
   import RoleEditor from '../RoleEditor/RoleEditor.svelte';
+  import RoleDetailSkeleton from './RoleDetailSkeleton.svelte';
   import RoleReadOnly from './RoleReadOnly.svelte';
 
   let { workspaceId }: { workspaceId?: string } = $props();
@@ -43,7 +44,7 @@
 </script>
 
 {#if roleQuery.isLoading}
-  <ListSkeleton header rows={8} rowClass="h-12 w-full" />
+  <RoleDetailSkeleton />
 {:else if !role}
   <ErrorState message={t(rolesMessages.notFound)} />
 {:else if editable}
