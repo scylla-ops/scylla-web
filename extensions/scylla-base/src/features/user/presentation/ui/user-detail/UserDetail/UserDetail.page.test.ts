@@ -101,6 +101,15 @@ afterEach(() => {
 });
 
 describe('UserDetailPage', () => {
+  it('shapes the loading state as the page: the identity card, the profile and the sessions', () => {
+    setUp({}, { getById: vi.fn().mockReturnValue(new Promise(() => {})) });
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(skeleton.querySelector('.size-18')).toHaveClass('rounded-full');
+    expect(skeleton.querySelector('.h-\\[445px\\]')).toBeInTheDocument();
+  });
+
   it('names the user in the trail of the top bar, and forgets the name when it leaves', async () => {
     const { unmount } = setUp();
 

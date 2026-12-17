@@ -108,6 +108,26 @@ afterEach(() => {
 });
 
 describe('AccountPage', () => {
+  it('shapes the loading state as the page, with the cards of the profile', () => {
+    setUp('profile', { getMe: vi.fn().mockReturnValue(new Promise(() => {})) });
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    const cards = skeleton.querySelectorAll<HTMLElement>('[data-slot="skeleton"]');
+    expect([...cards].map(card => card.className.match(/\bh-\S+/)?.[0])).toEqual([
+      'h-[445px]',
+      'h-[356px]',
+    ]);
+  });
+
+  it('shows the links of the account while it loads, out of a workspace', () => {
+    setUp('security', { getMe: vi.fn().mockReturnValue(new Promise(() => {})) }, null);
+
+    expect(screen.getByRole('link', { name: 'Security' })).toHaveAttribute('aria-current', 'page');
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(skeleton.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(1);
+  });
+
   it('keeps the load error on screen while "Try again" runs, then shows the account', async () => {
     let answer!: (value: typeof me) => void;
     const getMe = vi

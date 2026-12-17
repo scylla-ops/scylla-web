@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button } from '@scylla/ui/primitives';
-  import { ConfirmOperationAlertDialog, DangerZone } from '@scylla/ui';
+  import { ConfirmOperationAlertDialog, DangerZone, enter } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
   import type { UserDetail } from './user-detail.state.svelte.ts';
@@ -14,7 +14,7 @@
   let { page, user }: { page: UserDetail; user: UserEntity } = $props();
 </script>
 
-<div class="flex w-full flex-col gap-6 pb-20">
+<div class="flex w-full flex-col gap-6 pb-20" in:enter>
   <UserDetailHeader {user} />
 
   <SettingsSection title={t(userMessages.profile)} description={t(userMessages.profileDescription)}>

@@ -467,6 +467,10 @@ msgstr "Link {provider}"
 msgid "Linked {date}"
 msgstr "Linked {date}"
 
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:159
+msgid "Loading…"
+msgstr "Loading…"
+
 #: extensions/scylla-base/src/features/user/presentation/messages/avatar.messages.ts:27
 msgid "Make an avatar"
 msgstr "Make an avatar"

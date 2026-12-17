@@ -156,4 +156,5 @@ export const userMessages = {
   deleteUser: msg`Delete user`,
   deleteUserTitle: msg`Delete this user?`,
   deleteUserBody: msg`This deletes the account, its sessions and every role it holds. You cannot undo it.`,
+  loading: msg`Loading…`,
 };

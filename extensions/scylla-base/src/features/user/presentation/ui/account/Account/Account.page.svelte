@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Redirect, routeParams } from '@scylla/core-sdk';
-  import { Button, Skeleton } from '@scylla/ui/primitives';
-  import { DangerZone, ErrorState } from '@scylla/ui';
+  import { Button } from '@scylla/ui/primitives';
+  import { DangerZone, ErrorState, enter } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { createAccountPage } from './account-page.state.svelte.ts';
@@ -9,6 +9,7 @@
   import AccountAbout from './AccountAbout.svelte';
   import AccountHeader from './AccountHeader.svelte';
   import AccountNav from './AccountNav.svelte';
+  import AccountSkeleton from './AccountSkeleton.svelte';
   import AccountPrivacy from '../AccountPrivacy/AccountPrivacy.svelte';
   import AccountSecurity from './AccountSecurity.svelte';
   import PersonalTokensSection from '../PersonalTokens/PersonalTokensSection.svelte';
@@ -35,7 +36,7 @@
 {#if !current}
   <Redirect to="../profile" />
 {:else if page.isLoading}
-  <Skeleton class="m-4 h-64 rounded-xl" />
+  <AccountSkeleton section={current.id} inWorkspace={!!workspaceSlug} />
 {:else if !page.me}
   <ErrorState
     message={t(userMessages.accountLoadError)}
@@ -44,7 +45,10 @@
   />
 {:else}
   {@const me = page.me}
-  <div class={cn('mx-auto flex w-full max-w-5xl flex-col gap-6', workspaceSlug ? 'pb-20' : 'pb-8')}>
+  <div
+    class={cn('mx-auto flex w-full max-w-5xl flex-col gap-6', workspaceSlug ? 'pb-20' : 'pb-8')}
+    in:enter
+  >
     <AccountHeader user={me} systemRole={page.systemRole} />
 
     <div class="flex flex-col gap-6 md:flex-row md:items-start md:gap-10">

@@ -2,12 +2,12 @@
   import { Permission, RequirePermission } from '@platform/authz';
   import { activeWorkspaceSlug, workspaceUrl } from '@platform/context';
   import { Redirect } from '@scylla/core-sdk';
-  import { Skeleton } from '@scylla/ui/primitives';
   import { ErrorState } from '@scylla/ui';
   import { userName } from '@shared/presentation/ui';
   import { t } from '@scylla/ui/i18n';
   import { createUserDetail } from './user-detail.state.svelte.ts';
   import UserDetailContent from './UserDetailContent.svelte';
+  import UserDetailSkeleton from './UserDetailSkeleton.svelte';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
   import { setUserCrumbName } from '@base/features/user/presentation/user-crumb.state.svelte.ts';
 
@@ -36,7 +36,7 @@
   <!-- From `/admin/users/<id>`: a link to the own settings. -->
   <Redirect to={accountUrl} />
 {:else if page.isLoading || page.resolvingSelf}
-  <Skeleton class="m-4 h-64 rounded-xl" />
+  <UserDetailSkeleton />
 {:else}
   <!-- Gated here, not on the route: the own id must reach the redirect above without READ_USER. -->
   <RequirePermission permission={Permission.READ_USER}>
