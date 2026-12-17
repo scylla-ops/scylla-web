@@ -1,5 +1,13 @@
 <script module lang="ts">
-  import { DataTable, StatusShape, type DataTableColumn, type StatusState } from '@scylla/ui';
+  import SearchXIcon from '@lucide/svelte/icons/search-x';
+  import XIcon from '@lucide/svelte/icons/x';
+  import {
+    DataTable,
+    EmptyState,
+    StatusShape,
+    type DataTableColumn,
+    type StatusState,
+  } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import { renderComponent } from '@tanstack/svelte-table';
@@ -105,9 +113,24 @@
   </Specimen>
 </Story>
 
+{#snippet noMatch()}
+  <EmptyState
+    size="compact"
+    icon={SearchXIcon}
+    title="No run matches"
+    description="Try another search."
+    action={{ label: 'Clear search', icon: XIcon, onSelect: () => {} }}
+  />
+{/snippet}
+
 <Story name="Empty" asChild>
-  <div class="max-w-3xl">
-    <DataTable columns={COLUMNS} data={[]} />
+  <div class="flex max-w-3xl flex-col gap-10">
+    <Specimen label="default: No results, the header stays" class="w-full">
+      <DataTable columns={COLUMNS} data={[]} />
+    </Specimen>
+    <Specimen label="the empty state of the page (empty)" class="w-full">
+      <DataTable columns={COLUMNS} data={[]} empty={noMatch} />
+    </Specimen>
   </div>
 </Story>
 

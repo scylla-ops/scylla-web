@@ -44,8 +44,8 @@ src/
   data-display/            DataTable, Pagination, PaginationSlot, StatusShape, StatusTrail,
                            CopyableText, TruncatedText, EntityIcon, ColorGlyph, CompactCard,
                            ListRow, Tile, DropSlot
-  feedback/                ScyllaDialog, ErrorState, EmptyState, ConfirmOperationAlertDialog,
-                           SecretRevealDialog
+  feedback/                ScyllaDialog, ErrorState, EmptyState, ListSkeleton,
+                           ConfirmOperationAlertDialog, SecretRevealDialog
   forms/                   ScyllaForm, FormDialog, createFormState, FormItem types
   layout/                  FeatureHeader, ContextItem, DangerZone, PageTransition,
                            ScyllaLoadingScreen, ScreenStack (a second screen that slides over
@@ -143,8 +143,10 @@ they use the language of the browser or no language.
 | An action that deletes, removes, revokes, disables or deactivates | The destructive variant, never a red class. See "Destructive actions" |
 | The section of a settings page with the actions that cannot be undone | `DangerZone` (`title`, `description`, `action`: the destructive button, centered on the text or under it in a narrow card, `children`) |
 | Show a one-time secret | `SecretRevealDialog` |
-| Error state | `ErrorState` |
-| A list, a table or a section with no item yet | `EmptyState` (`icon`, `title`, `description`, `action`: `{ label, onSelect, icon }`, `Plus` by default). The action adds the first item in the context of the page (the project, the pipeline, the scope). Give it only to a person who can do it: with no `action`, no button shows. `children` goes under the action: other ways to begin, as the starters of a new pipeline. Never a bare sentence for an empty list. The icon and the title have their own grid row between rows of 2fr and 3fr, so a longer text does not move them |
+| Error state | `ErrorState` (`title`, `message`, `size`, `onRetry`, `retrying`, `children`, `class`): an icon tile in the tone of an error, a title in the text color, the message, and "Try again" when `onRetry` is set. Give `onRetry` only when a new try can give another answer: a query in error, `onRetry={() => void query.refetch()}` and `retrying={query.isFetching}`. While `retrying`, the button shows a spinner, keeps its size and is disabled, and the state stays on screen. No `onRetry` when a route parameter is missing, or when the item does not exist or the person cannot see it. `size="compact"` in a container that has its own frame (a card, a table body, a panel). `children` goes under the action: a trace, or another way out. The state has `role="alert"`: put no other live region around it |
+| A list, a table or a section with no item yet | `EmptyState` (`icon`, `title`, `description`, `action`: `{ label, onSelect, icon }`, `Plus` by default, `size`, `titleTag`). The action adds the first item in the context of the page (the project, the pipeline, the scope). Give it only to a person who can do it: with no `action`, no button shows, and the text tells who can do it. `children` goes under the action: other ways to begin, as the starters of a new pipeline. Never a bare sentence for an empty list. The icon and the title are one block, the text and the action are another, so a longer text does not move them. `size="compact"` (no frame, an icon of 16 px, an `h3`, an outline button) in a container that has its own frame (a card, a table body, a panel), and for a filter or a search with no match. `titleTag` changes the level of the title (`h2` full, `h3` compact by default) |
+| A filter or a search with no match | A compact `EmptyState` with the icon `SearchX`, a title "No … matches", and an action that clears the filter and the search (icon `X`, no permission). The handler of the action gives the focus to the search field. In a table, the frame and the header stay: the state goes in the body (`DataTable` `empty`) |
+| A list or a table that loads | `ListSkeleton` (`rows`, `label`, "Loading…" by default; `variant="table"` with `rowHeight` in px, else `rowClass` and `class`). See "Loading states" |
 | Class names | `cn()` |
 | Toasts | `toast` from `@scylla/ui/utils` (`svelte-sonner`) |
 | Light/dark | `getTheme` / `currentTheme()` (reactive): the theme on screen. `getThemePreference` / `currentThemePreference()` / `setThemePreference(choice, origin?)`: the choice of the user (`light`, `dark` or `system`), from `@scylla/ui/stores` |
@@ -497,6 +499,42 @@ them. A row with `onclick` is `bg-muted/40` on hover; a selected row (`data-stat
   comes from its content, thus `createPagination` reads it from the rows on screen
   (`measured-row-height.state.svelte.ts`: the tallest row and the gap, a value that only grows).
   `rowHeight` is the estimate until a row is on screen.
+- An empty `DataTable` shows one row with a compact `EmptyState` ("No results", icon `SearchX`).
+  A page gives its own state with the `empty` snippet: a search with no match and its action, or
+  a first item to add. This row has no `data-part="data-table-row"`: it is not a measured row,
+  because its height is not the height of a row. Do not put `morphHeight` on the body: the rows
+  must stay the direct children of the `tbody`.
+- The skeleton of a `DataTable` page is `ListSkeleton variant="table"` with
+  `rowHeight={DATA_TABLE_SKELETON_ROW_PX}` (the row of `DEFAULT_ROW_HEIGHT`, with no gap). The
+  frame classes are in `primitives/table/table-frame.ts`: the frame and the skeleton share them.
+
+## Loading states
+
+A skeleton has the shape and the size of the content that comes after it: data that comes does
+not move the page.
+
+1. The parts that do not wait for data render for real: a static title and description, the
+   toolbar, the tabs, `FeatureHeader` (with no count), a back link. Only the parts that wait are
+   `Skeleton`s.
+2. The root of the skeleton has the classes of the root of the content (maximum width, grid
+   columns, gaps, bottom padding). One skeleton block for each real block, at its height.
+3. A text line keeps its line box: `h1` 40 px, `text-sm` 20 px, `text-xs` 16 px; the bar in it is
+   28, 16 and 12 px high (`h-7`, `h-4`, `h-3`). Widths are fixed classes (`w-56`, `w-72`). An
+   avatar or an icon tile keeps its size and radius. A button is `h-8`. A card is `rounded-xl`.
+4. A table is `ListSkeleton variant="table"` (`rows`, `rowHeight` in px): the frame of a table, a
+   header pill of 32 px, then rows 2 px apart, each with three bars. Its height is
+   14 + 32 + rows x (rowHeight + 2) px, as the real table. Below 640 px of its own width it
+   follows the cards of `DataTable`: rows `h-24 rounded-xl`, 8 px apart, no frame. Keep the
+   row height of each table in one constant beside the table.
+5. Rows: the page size when the page has `createPagination`, else 5; 2 in a card.
+6. One `role="status"` with `aria-busy="true"` and the label "Loading…" for each skeleton
+   (`ListSkeleton` has them). No spinner for a page. `.skeleton` waits 250 ms, then breathes:
+   add no other timing.
+7. `ListSkeleton header` is only for a page whose header waits for data.
+
+The skeleton goes at once, with no `out:`. The content comes with `in:enter`: `Card`,
+`TableFrame` and `TableRow` have it, a plain `div` root gets it. The skeleton frame of a table has
+no `in:enter`.
 
 ## `StatusShape`
 

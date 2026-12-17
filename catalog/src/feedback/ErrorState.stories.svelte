@@ -12,5 +12,16 @@
     <Specimen label="title and message" class="w-full">
       <ErrorState title="The pipelines did not load" message="The server does not answer. Try again in a minute." />
     </Specimen>
+    <Specimen label="a query in error: Try again" class="w-full">
+      <ErrorState onRetry={() => {}} />
+    </Specimen>
+    <Specimen label="the retry runs: the button keeps its size" class="w-full">
+      <ErrorState onRetry={() => {}} retrying />
+    </Specimen>
+    <Specimen label="compact, in a card" class="w-full">
+      <div class="rounded-2xl border bg-card">
+        <ErrorState size="compact" onRetry={() => {}} />
+      </div>
+    </Specimen>
   </div>
 </Story>

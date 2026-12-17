@@ -13,5 +13,11 @@
     <Specimen label="grid of cards" class="w-full">
       <ListSkeleton rows={6} rowClass="h-28 w-full rounded-xl" class="grid grid-cols-3 gap-3" />
     </Specimen>
+    <Specimen label="table: the rows of DataTable (56 px)" class="w-full">
+      <ListSkeleton variant="table" rows={4} />
+    </Specimen>
+    <Specimen label="table with rows of 60 px" class="w-full">
+      <ListSkeleton variant="table" rows={3} rowHeight={60} />
+    </Specimen>
   </div>
 </Story>
