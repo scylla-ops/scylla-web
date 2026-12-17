@@ -38,7 +38,7 @@ describe('SIDEBAR_FADE', () => {
     expect(classes).toContain('ease-out');
     const delays = classes.filter(name => name.includes('delay-'));
     expect(delays).toHaveLength(1);
-    expect(delays[0]!.startsWith(OPEN)).toBe(true);
+    expect(delays[0]?.startsWith(OPEN)).toBe(true);
   });
 
   it('opens each label with the enter motion, after the delay of its step', () => {
