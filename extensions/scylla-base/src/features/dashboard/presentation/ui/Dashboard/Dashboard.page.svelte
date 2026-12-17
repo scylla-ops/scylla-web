@@ -1,5 +1,6 @@
 <script lang="ts">
   import LayoutDashboardIcon from '@lucide/svelte/icons/layout-dashboard';
+  import PencilIcon from '@lucide/svelte/icons/pencil';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import { onDestroy } from 'svelte';
   import { scyllaNavigate } from '@platform/context';
@@ -88,6 +89,10 @@
     };
   });
 
+  const startEdit = () => {
+    if (dashboard) dashboardEditor.start(dashboard.id, dashboard.widgets);
+  };
+
   const discardAndLeave = () => {
     const leave = leaving;
     leaving = null;
@@ -138,10 +143,16 @@
   {/if}
 
   {#if dashboard && items.length === 0 && !editing}
+    <!-- The action of the panel, here too: the edit mode adds the first widget. -->
     <EmptyState
       icon={LayoutDashboardIcon}
       title={t(editorMessages.emptyDashboard)}
       description={t(editorMessages.emptyDashboardHint)}
+      action={{
+        label: t(editorMessages.editDashboard),
+        icon: PencilIcon,
+        onSelect: startEdit,
+      }}
     />
   {:else if dashboard}
     <div bind:clientWidth={gridWidth} {@attach dragWidgets}>

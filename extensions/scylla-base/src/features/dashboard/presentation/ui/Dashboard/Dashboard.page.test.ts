@@ -663,17 +663,21 @@ describe('The name of the dashboard for the top bar', () => {
     render(DashboardPage);
   };
 
-  it('shows the shared empty state for a dashboard with no widget, with no action', async () => {
+  it('shows the shared empty state for a dashboard with no widget, and starts the edit mode from it', async () => {
     server.dashboards = [{ ...releaseDay, widgets: [] }];
     openOn('dash-7');
 
-    const heading = await screen.findByRole('heading', { name: 'This dashboard has no widget yet.' });
+    const heading = await screen.findByRole('heading', { name: 'This dashboard has no widget yet' });
     const state = heading.closest<HTMLElement>('[data-slot="empty-state"]')!;
     expect(state).toHaveAttribute('data-size', 'default');
     expect(
       within(state).getByText('Select Edit dashboard, then drag a kind from the list.'),
     ).toBeInTheDocument();
-    expect(within(state).queryByRole('button')).toBeNull();
+
+    await userEvent.click(within(state).getByRole('button', { name: 'Edit dashboard' }));
+
+    expect(dashboardEditor.active).toBe(true);
+    expect(dashboardEditor.dashboardId).toBe('dash-7');
   });
 
   it('has no name before the dashboards are known, then the name of the open dashboard', async () => {
