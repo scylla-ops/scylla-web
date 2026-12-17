@@ -20,6 +20,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   a section or a table. `ErrorState` shows an icon and takes a retry action (`onRetry`,
   `retrying`). `ListSkeleton` has a table form (`variant="table"`). `DataTable` takes an `empty`
   snippet in place of its "No results" state.
+- A right click on a row opens a menu of its actions: the pipelines, the jobs, the triggers,
+  the secrets, the members of a workspace, the apps, the runners and the projects. Shift+F10 and
+  the Menu key open it for the row that has the focus. A field and a selected text keep the menu
+  of the browser. `@scylla/ui` exports `ContextMenu`: give it the groups of items, and put it in
+  the row.
 
 ### Changed
 
