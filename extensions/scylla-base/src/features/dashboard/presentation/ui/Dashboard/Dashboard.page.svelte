@@ -1,9 +1,16 @@
 <script lang="ts">
+  import LayoutDashboardIcon from '@lucide/svelte/icons/layout-dashboard';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import { onDestroy } from 'svelte';
   import { scyllaNavigate } from '@platform/context';
   import { guardLeave, routeParams } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog, reflow, WidgetGrid, widgetSpanStyle } from '@scylla/ui';
+  import {
+    ConfirmOperationAlertDialog,
+    EmptyState,
+    reflow,
+    WidgetGrid,
+    widgetSpanStyle,
+  } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import type { LayoutWidget } from '@base/features/dashboard/domain/structs/dashboard-layout.struct.ts';
@@ -131,10 +138,11 @@
   {/if}
 
   {#if dashboard && items.length === 0 && !editing}
-    <div class="flex flex-col items-center gap-1 rounded-2xl border border-dashed border-border px-4 py-16 text-center">
-      <p class="text-sm">{t(editorMessages.emptyDashboard)}</p>
-      <p class="text-sm text-muted-foreground">{t(editorMessages.emptyDashboardHint)}</p>
-    </div>
+    <EmptyState
+      icon={LayoutDashboardIcon}
+      title={t(editorMessages.emptyDashboard)}
+      description={t(editorMessages.emptyDashboardHint)}
+    />
   {:else if dashboard}
     <div bind:clientWidth={gridWidth} {@attach dragWidgets}>
     <!--

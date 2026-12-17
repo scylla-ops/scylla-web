@@ -321,7 +321,9 @@ describe('JobLogViewer', () => {
 
     render(JobLogViewer, {});
 
-    expect(await screen.findByText('Error loading logs...')).toBeInTheDocument();
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Error loading logs...');
+    expect(alert).toHaveAttribute('data-size', 'compact');
     expect(editor()).toBeNull();
   });
 
@@ -356,8 +358,10 @@ describe('JobLogViewer', () => {
 
     render(JobLogViewer, {});
 
-    const empty = await screen.findByText('No log was written.');
-    expect(empty).toHaveClass('items-center', 'justify-center', 'text-center');
+    const title = await screen.findByRole('heading', { name: 'No log was written.' });
+    const empty = title.closest('[data-slot="empty-state"]');
+    expect(empty).toHaveAttribute('data-size', 'compact');
+    expect(empty).toHaveClass('h-full', 'items-center', 'justify-center', 'text-center');
     expect(editor()).toBeNull();
   });
 
@@ -366,7 +370,7 @@ describe('JobLogViewer', () => {
 
     render(JobLogViewer, { nodeId: 'deploy', unavailable: 'It did not run.' });
 
-    expect(screen.getByText('It did not run.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'It did not run.' })).toBeInTheDocument();
     expect(editor()).toBeNull();
   });
 });
