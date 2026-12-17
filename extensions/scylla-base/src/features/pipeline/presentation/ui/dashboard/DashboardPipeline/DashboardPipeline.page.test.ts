@@ -197,7 +197,7 @@ describe('DashboardPipelinePage', () => {
     expect(screen.queryByText('nightly')).not.toBeInTheDocument();
   });
 
-  it('shows a compact error in the frame of the table, and keeps it in place while "Try again" runs', async () => {
+  it('shows the full error state of the page in the place of the table, and keeps it in place while "Try again" runs', async () => {
     let answer!: (value: unknown) => void;
     const list = vi
       .fn<() => Promise<unknown>>()
@@ -205,7 +205,8 @@ describe('DashboardPipelinePage', () => {
       .mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
     setUp(list);
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveAttribute('data-size', 'compact');
+    // The twins at this place (the empty state of the pipelines) are full: the error is full too.
+    expect(alert).toHaveAttribute('data-size', 'default');
 
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 

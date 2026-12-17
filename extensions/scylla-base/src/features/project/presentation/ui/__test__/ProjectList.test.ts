@@ -185,7 +185,7 @@ describe('ProjectList', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('shows a compact error for a search that fails, and keeps it while "Try again" runs', async () => {
+  it('shows the full error state for a search that fails, as for the sections, and keeps it while "Try again" runs', async () => {
     teardown.push(installTestNavigator({ pathname: '/acme/projects', search: '?q=web' }).restore);
     const found = search.getMockImplementation()!;
     search.mockImplementation(input =>
@@ -193,7 +193,7 @@ describe('ProjectList', () => {
     );
     render(ProjectList, { workspaceId: 'org-1' });
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveAttribute('data-size', 'compact');
+    expect(alert).toHaveAttribute('data-size', 'default');
     let answer!: () => void;
     search.mockImplementation(input =>
       input.query ? new Promise(resolve => (answer = () => resolve(found(input)))) : found(input),

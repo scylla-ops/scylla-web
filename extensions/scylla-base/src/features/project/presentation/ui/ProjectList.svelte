@@ -210,7 +210,6 @@
       <ListSkeleton rows={list.phone ? 3 : 6} class={grid} rowClass={skeleton} />
     {:else if !list.results.data}
       <ErrorState
-        size="compact"
         message={t(projectMessages.loadError)}
         onRetry={() => void list.results.refetch()}
         retrying={searchRetrying}

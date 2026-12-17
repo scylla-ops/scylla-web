@@ -58,7 +58,6 @@
         />
       {:else if dashboard.isError}
         <ErrorState
-          size="compact"
           message={dashboard.errorMessage}
           onRetry={dashboard.retry}
           retrying={dashboard.isRetrying}
