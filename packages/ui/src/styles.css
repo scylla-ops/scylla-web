@@ -23,7 +23,8 @@
   --select: #F4F7EB;
 
   --primary: #447857;
-  --primary-hover: #4F8763;
+  /* Darker than --primary, not lighter: its foreground keeps 4.5:1 on hover (5.45:1). */
+  --primary-hover: #3E6E50;
   --primary-foreground: #F4F7EB;
   --primary-subtle: #d4e5ce;
 
@@ -41,6 +42,9 @@
   --skeleton: #E6E6E2;
 
   --destructive: #BA4C43;
+  /* The fill of a hovered destructive button, and the text of a hovered ghost one:
+     4.5:1 with --destructive-foreground and on --destructive-subtle. */
+  --destructive-hover: #A8453D;
   --destructive-foreground: #F4F7EB;
   --destructive-subtle: #C8584F1A;
 
@@ -135,8 +139,11 @@
 
   --skeleton: #2A2A28;
 
-  --destructive: #BA4C43;
-  --destructive-foreground: #F4F7EB;
+  /* Lighter than in the light theme: a red text keeps 4.5:1 on --background and --card
+     (#BA4C43 gave 3.3:1). A red fill takes a dark text, as the green one does. */
+  --destructive: #D06A60;
+  --destructive-hover: #DC7E74;
+  --destructive-foreground: #171715;
   --destructive-subtle: #C8584F33;
 
   --border: #41413F;
@@ -215,6 +222,7 @@
   --color-accent-foreground: var(--accent-foreground);
 
   --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-subtle: var(--destructive-subtle);
   --color-border: var(--border);
