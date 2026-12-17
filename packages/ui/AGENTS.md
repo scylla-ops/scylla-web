@@ -529,7 +529,8 @@ not move the page.
 5. Rows: the page size when the page has `createPagination`, else 5; 2 in a card.
 6. One `role="status"` with `aria-busy="true"` and the label "Loading…" for each skeleton
    (`ListSkeleton` has them). No spinner for a page. `.skeleton` waits 250 ms, then breathes:
-   add no other timing.
+   add no other timing. The frame of the table form waits 250 ms too (`.skeleton-frame`), so a
+   fast load shows no empty frame.
 7. `ListSkeleton header` is only for a page whose header waits for data.
 
 The skeleton goes at once, with no `out:`. The content comes with `in:enter`: `Card`,

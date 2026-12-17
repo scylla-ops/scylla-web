@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { flushSync } from 'svelte';
 import { render, screen } from '@testing-library/svelte';
 import ListSkeleton from './ListSkeleton.svelte';
@@ -20,6 +20,12 @@ const observeWidths = () => {
     },
   );
 };
+
+// `test/setup.ts` owns the stub of `ResizeObserver`: give it back after each test.
+afterEach(() => {
+  vi.unstubAllGlobals();
+  notify = null;
+});
 
 describe('ListSkeleton', () => {
   it('shows the rows of a list that loads, hidden from a screen reader', () => {
@@ -62,6 +68,14 @@ describe('ListSkeleton', () => {
     const rows = container.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
     expect(rows).toHaveLength(3);
     for (const row of rows) expect(row.style.height).toBe('60px');
+  });
+
+  it('makes the frame of the table form wait as its bars do: a fast load shows no empty frame', () => {
+    const { container } = render(ListSkeleton, { variant: 'table', rows: 2 });
+
+    expect(container.querySelector('[data-part="list-skeleton-frame"]')).toHaveClass(
+      'skeleton-frame',
+    );
   });
 
   it('gives the table rows the height of a row of DataTable by default', () => {

@@ -49,8 +49,8 @@
       {/each}
     </div>
   {:else}
-    <!-- No `in:enter`, as `TableFrame` has: a skeleton does not animate its frame. -->
-    <div data-part="list-skeleton-frame" class={TABLE_FRAME_CLASS}>
+    <!-- No `in:enter`, as `TableFrame` has: the frame waits as the bars do (`.skeleton-frame`). -->
+    <div data-part="list-skeleton-frame" class={cn(TABLE_FRAME_CLASS, 'skeleton-frame')}>
       <Skeleton class="mb-0.5 h-8 w-full rounded-[10px]" data-part="list-skeleton-header" />
       <div class="flex flex-col gap-0.5">
         {#each Array.from({ length: rows }) as _, index (index)}
