@@ -193,7 +193,7 @@ describe('DashboardPipelinePage', () => {
   it('shows the error of the backend when the list fails', async () => {
     setUp(() => Promise.reject(new ScyllaError('backend is down')));
 
-    expect(await screen.findByText('Error')).toBeInTheDocument();
+    expect(await screen.findByText('Something went wrong')).toBeInTheDocument();
     expect(screen.queryByText('nightly')).not.toBeInTheDocument();
   });
 
@@ -211,7 +211,7 @@ describe('DashboardPipelinePage', () => {
     await new Promise(resolve => setTimeout(resolve, 100));
 
     expect(calls).toBe(1);
-    expect(await screen.findByText('Error')).toBeInTheDocument();
+    expect(await screen.findByText('Something went wrong')).toBeInTheDocument();
   });
 
   describe('when the layout gives a height that changes the page size', () => {
@@ -233,7 +233,7 @@ describe('DashboardPipelinePage', () => {
       const list = vi.fn(() => Promise.reject(new ScyllaError('backend is down')));
       setUp(list);
 
-      expect(await screen.findByText('Error')).toBeInTheDocument();
+      expect(await screen.findByText('Something went wrong')).toBeInTheDocument();
       await new Promise(resolve => setTimeout(resolve, 50));
       expect(list).toHaveBeenCalledTimes(1);
     });
@@ -250,7 +250,7 @@ describe('DashboardPipelinePage', () => {
       await new Promise(resolve => setTimeout(resolve, 50));
 
       expect(screen.getByText('nightly')).toBeInTheDocument();
-      expect(screen.queryByText('Error')).not.toBeInTheDocument();
+      expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
       expect(list).toHaveBeenCalledTimes(2);
     });
   });

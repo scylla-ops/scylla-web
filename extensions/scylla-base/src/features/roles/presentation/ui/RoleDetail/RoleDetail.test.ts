@@ -60,7 +60,7 @@ describe('RoleDetail', () => {
     get.mockRejectedValue(new ScyllaError('gone'));
     render(RoleDetail, {});
 
-    expect(await screen.findByText('Error')).toBeInTheDocument();
+    expect(await screen.findByText('Something went wrong')).toBeInTheDocument();
   });
 
   it('keeps the draft of the editor when a refetch fails', async () => {
