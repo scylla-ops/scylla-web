@@ -24,6 +24,8 @@
     retrying?: boolean;
     /** `true` if a filter can hide rows. */
     filtered?: boolean;
+    /** The view of the notifications marked as done: its empty state names this view. */
+    done?: boolean;
     onClearFilter?: () => void;
     slug: string | null;
     onNavigate?: () => void;
@@ -44,6 +46,7 @@
     onRetry,
     retrying = false,
     filtered = false,
+    done = false,
     onClearFilter,
     slug,
     onNavigate,
@@ -91,8 +94,8 @@
     <EmptyState
       size="compact"
       icon={InboxIcon}
-      title={t(messages.empty)}
-      description={t(messages.emptyHint)}
+      title={t(done ? messages.emptyDone : messages.empty)}
+      description={t(done ? messages.emptyDoneHint : messages.emptyHint)}
     />
   {:else}
     <div class="flex flex-col gap-2" in:enter>

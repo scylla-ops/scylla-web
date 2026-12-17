@@ -13,47 +13,47 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:66
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:68
 msgid "{actor} accepted your invitation to {workspace}."
 msgstr "{actor} accepted your invitation to {workspace}."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:80
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:82
 msgid "{actor} added an instance admin."
 msgstr "{actor} added an instance admin."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:75
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:77
 msgid "{actor} added an owner to {workspace}."
 msgstr "{actor} added an owner to {workspace}."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:70
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:72
 msgid "{actor} changed your roles in {place}."
 msgstr "{actor} changed your roles in {place}."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:68
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:70
 msgid "{actor} declined your invitation to {workspace}."
 msgstr "{actor} declined your invitation to {workspace}."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:56
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:58
 msgid "{actor} invited you to {workspace} as {role}."
 msgstr "{actor} invited you to {workspace} as {role}."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:81
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:83
 msgid "{actor} removed an instance admin."
 msgstr "{actor} removed an instance admin."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:77
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:79
 msgid "{actor} removed an owner from {workspace}."
 msgstr "{actor} removed an owner from {workspace}."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:42
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:44
 msgid "{count, plural, one {# time} other {# times}}"
 msgstr "{count, plural, one {# time} other {# times}}"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:91
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:93
 msgid "{provider} can no longer sign in to your account."
 msgstr "{provider} can no longer sign in to your account."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:90
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:92
 msgid "{provider} can now sign in to your account."
 msgstr "{provider} can now sign in to your account."
 
@@ -65,23 +65,23 @@ msgstr "A notification that needs an action stays unread."
 msgid "a workspace"
 msgstr "a workspace"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:48
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:50
 msgid "Accept"
 msgstr "Accept"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:97
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:99
 msgid "Accept the new permissions of the Scylla App on GitHub."
 msgstr "Accept the new permissions of the Scylla App on GitHub."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:49
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:51
 msgid "Accepting…"
 msgstr "Accepting…"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:35
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:37
 msgid "Access"
 msgstr "Access"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:71
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:73
 msgid "Added: {roles}."
 msgstr "Added: {roles}."
 
@@ -89,15 +89,15 @@ msgstr "Added: {roles}."
 msgid "All notifications"
 msgstr "All notifications"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:32
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:34
 msgid "All workspaces"
 msgstr "All workspaces"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:96
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:98
 msgid "An owner suspended the Scylla App on GitHub."
 msgstr "An owner suspended the Scylla App on GitHub."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:28
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:30
 msgid "Cannot load notifications."
 msgstr "Cannot load notifications."
 
@@ -105,23 +105,23 @@ msgstr "Cannot load notifications."
 msgid "Cannot load the failed runs."
 msgstr "Cannot load the failed runs."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:34
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:36
 msgid "Category"
 msgstr "Category"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:27
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:29
 msgid "Clear filter"
 msgstr "Clear filter"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:50
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:52
 msgid "Decline"
 msgstr "Decline"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:51
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:53
 msgid "Declining…"
 msgstr "Declining…"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:30
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:32
 msgctxt "notifications"
 msgid "Done"
 msgstr "Done"
@@ -130,7 +130,7 @@ msgstr "Done"
 msgid "Earlier"
 msgstr "Earlier"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:57
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:59
 msgid "Ends on {date}."
 msgstr "Ends on {date}."
 
@@ -138,15 +138,15 @@ msgstr "Ends on {date}."
 msgid "Failed runs"
 msgstr "Failed runs"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:99
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:101
 msgid "GitLab refused the token. Replace the token."
 msgstr "GitLab refused the token. Replace the token."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:84
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:86
 msgid "If you did not do this, reset your password now."
 msgstr "If you did not do this, reset your password now."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:29
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:31
 msgid "Inbox"
 msgstr "Inbox"
 
@@ -183,7 +183,7 @@ msgstr "Mark as read"
 msgid "Mark as unread"
 msgstr "Mark as unread"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:108
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:110
 msgid "More than {limit} jobs waited for a runner. Scylla cancelled the oldest ones."
 msgstr "More than {limit} jobs waited for a runner. Scylla cancelled the oldest ones."
 
@@ -191,7 +191,7 @@ msgstr "More than {limit} jobs waited for a runner. Scylla cancelled the oldest 
 msgid "Needs action"
 msgstr "Needs action"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:92
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:94
 msgid "New API token: {name}."
 msgstr "New API token: {name}."
 
@@ -199,7 +199,7 @@ msgstr "New API token: {name}."
 msgid "New notifications show up here."
 msgstr "New notifications show up here."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:40
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:42
 msgid "Next page"
 msgstr "Next page"
 
@@ -207,7 +207,15 @@ msgstr "Next page"
 msgid "No failed run"
 msgstr "No failed run"
 
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:24
+msgid "No notification"
+msgstr "No notification"
+
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:26
+msgid "No notification marked as done"
+msgstr "No notification marked as done"
+
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:28
 msgid "No notification matches"
 msgstr "No notification matches"
 
@@ -222,19 +230,23 @@ msgstr "None of the last {count} runs of this workspace failed."
 msgid "Notifications"
 msgstr "Notifications"
 
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:27
+msgid "Notifications that you mark as done show up here."
+msgstr "Notifications that you mark as done show up here."
+
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:6
 msgid "Notifications, {count, plural, one {# unread} other {# unread}}"
 msgstr "Notifications, {count, plural, one {# unread} other {# unread}}"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:53
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:55
 msgid "Open {workspace}"
 msgstr "Open {workspace}"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:54
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:56
 msgid "Open account"
 msgstr "Open account"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:39
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:41
 msgid "Previous page"
 msgstr "Previous page"
 
@@ -242,31 +254,31 @@ msgstr "Previous page"
 msgid "Put back in the inbox"
 msgstr "Put back in the inbox"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:33
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:35
 msgid "Quick filters"
 msgstr "Quick filters"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:72
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:74
 msgid "Removed: {roles}."
 msgstr "Removed: {roles}."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:104
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:106
 msgid "Replace the token before this date."
 msgstr "Replace the token before this date."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:101
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:103
 msgid "Reports, triggers and checkouts stopped."
 msgstr "Reports, triggers and checkouts stopped."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:36
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:38
 msgid "Security"
 msgstr "Security"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:37
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:39
 msgid "Select all"
 msgstr "Select all"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:38
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:40
 msgid "Select this notification"
 msgstr "Select this notification"
 
@@ -274,51 +286,51 @@ msgstr "Select this notification"
 msgid "Someone"
 msgstr "Someone"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:86
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:88
 msgid "Someone used an old sign-in token of this session."
 msgstr "Someone used an old sign-in token of this session."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:94
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:96
 msgid "The {provider} connection {account} needs attention."
 msgstr "The {provider} connection {account} needs attention."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:89
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:91
 msgid "The email of your account changed."
 msgstr "The email of your account changed."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:95
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:97
 msgid "The GitHub App was uninstalled. Reports, triggers and checkouts stopped."
 msgstr "The GitHub App was uninstalled. Reports, triggers and checkouts stopped."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:100
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:102
 msgid "The GitLab token cannot send reports. Replace the token."
 msgstr "The GitLab token cannot send reports. Replace the token."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:98
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:100
 msgid "The GitLab token expired. Replace the token."
 msgstr "The GitLab token expired. Replace the token."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:103
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:105
 msgid "The GitLab token of {account} expires on {date}."
 msgstr "The GitLab token of {account} expires on {date}."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:61
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:63
 msgid "The invitation to {workspace} ended. Ask {actor} for a new one."
 msgstr "The invitation to {workspace} ended. Ask {actor} for a new one."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:106
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:108
 msgid "The queue of the pipeline {pipeline} in {place} is full."
 msgstr "The queue of the pipeline {pipeline} in {place} is full."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:88
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:90
 msgid "There were too many failed sign-ins."
 msgstr "There were too many failed sign-ins."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:62
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:64
 msgid "This invitation is for another email. Verify this email first."
 msgstr "This invitation is for another email. Verify this email first."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:63
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:65
 msgid "This invitation is no longer open."
 msgstr "This invitation is no longer open."
 
@@ -334,70 +346,66 @@ msgstr "Today"
 msgid "Unread"
 msgstr "Unread"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:85
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:87
 msgid "We closed one of your sessions."
 msgstr "We closed one of your sessions."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:87
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:89
 msgid "We locked your account for a short time."
 msgstr "We locked your account for a short time."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:31
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:33
 msgid "Workspace"
 msgstr "Workspace"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:46
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:48
 msgid "You are an admin of this workspace."
 msgstr "You are an admin of this workspace."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:45
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:47
 msgid "You are an instance admin."
 msgstr "You are an instance admin."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:79
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:81
 msgid "You are no longer an instance admin."
 msgstr "You are no longer an instance admin."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:74
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:76
 msgid "You are no longer an owner of {workspace}."
 msgstr "You are no longer an owner of {workspace}."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:78
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:80
 msgid "You are now an instance admin."
 msgstr "You are now an instance admin."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:73
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:75
 msgid "You are now an owner of {workspace}."
 msgstr "You are now an owner of {workspace}."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:52
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:54
 msgid "You declined the invitation to {workspace}."
 msgstr "You declined the invitation to {workspace}."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:41
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:43
 msgid "You have a new notification."
 msgstr "You have a new notification."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:59
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:61
 msgid "You joined {workspace} as {role}."
 msgstr "You joined {workspace} as {role}."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:44
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:46
 msgid "You own this workspace."
 msgstr "You own this workspace."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:24
-msgid "You're all caught up"
-msgstr "You're all caught up"
-
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:83
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:85
 msgid "Your password changed."
 msgstr "Your password changed."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:69
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:71
 msgid "Your roles in {place} changed."
 msgstr "Your roles in {place} changed."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:82
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:84
 msgid "Your roles on this instance changed."
 msgstr "Your roles on this instance changed."

@@ -48,11 +48,14 @@
   const known = $derived(current && (current.filter || workspaceSlug) ? current : undefined);
   const chosen = $derived(workspaces.data?.find(item => item.id === workspaceId));
 
+  /** The clear action gives the focus to the filter that stays: the select of the workspace. */
+  const WORKSPACE_SELECT_ID = 'notifications-workspace';
   const clearFilter = () => {
     workspaceId = ALL;
     if (known?.filter && filterHidesRows(notificationFilterOf(known.filter, null))) {
       navigateTo(notificationViewHref(workspaceSlug, 'inbox'));
     }
+    document.getElementById(WORKSPACE_SELECT_ID)?.focus();
   };
 </script>
 
@@ -70,7 +73,7 @@
         <h1>{t(messages.title)}</h1>
         {#if known.filter}
           <Select type="single" bind:value={workspaceId}>
-            <SelectTrigger aria-label={t(messages.workspace)} class="w-56">
+            <SelectTrigger id={WORKSPACE_SELECT_ID} aria-label={t(messages.workspace)} class="w-56">
               <SelectValue class="flex min-w-0 items-center gap-2">
                 {#if chosen}
                   <WorkspaceIcon icon={chosen.icon} {imageUrl} size={16} />

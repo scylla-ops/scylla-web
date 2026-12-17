@@ -50,6 +50,7 @@
   onRetry={page.retry}
   retrying={page.isRetrying}
   filtered={filterHidesRows(filter)}
+  done={filter.done}
   {onClearFilter}
   {slug}
   isSelected={id => page.selected.has(id)}

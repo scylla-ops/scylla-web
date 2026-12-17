@@ -79,9 +79,9 @@ describe('the panel of the bell', () => {
 
     panel();
 
-    await screen.findByRole('heading', { name: "You're all caught up" });
+    await screen.findByRole('heading', { name: 'No notification' });
     expect(screen.getByText('New notifications show up here.')).toBeInTheDocument();
-    expect(screen.queryByText(/all is well/i)).toBeNull();
+    expect(screen.queryByText(/all is well|caught up|up to date/i)).toBeNull();
   });
 
   it('opens with one skeleton row per unread row, so it does not open large and then shrink', async () => {
@@ -443,7 +443,7 @@ describe('the full page', () => {
     );
   });
 
-  it('goes to the inbox from an empty quick filter', async () => {
+  it('goes to the inbox from an empty quick filter, and gives the focus to the workspace select', async () => {
     lists();
     render(Notifications, { view: 'unread' });
 
@@ -451,13 +451,19 @@ describe('the full page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Clear filter' }));
 
     expect(navigator.navigate).toHaveBeenCalledWith('/notifications/inbox', undefined);
+    expect(screen.getByRole('combobox', { name: 'Workspace' })).toHaveFocus();
   });
 
   it('says that the done list is empty, with no filter to clear and nothing to select', async () => {
     lists();
     render(Notifications, { view: 'done' });
 
-    await screen.findByRole('heading', { name: "You're all caught up" });
+    await screen.findByRole('heading', { name: 'No notification marked as done' });
+    // This view lists the handled notifications: a new notification does not come here.
+    expect(
+      screen.getByText('Notifications that you mark as done show up here.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('New notifications show up here.')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Clear filter' })).toBeNull();
     expect(screen.queryByRole('checkbox', { name: 'Select all' })).toBeNull();
   });
@@ -483,7 +489,7 @@ describe('the full page', () => {
     lists();
     render(Notifications, { view: 'inbox', workspaceSlug: 'acme' });
 
-    await screen.findByRole('heading', { name: "You're all caught up" });
+    await screen.findByRole('heading', { name: 'No notification' });
     expect(screen.queryByRole('navigation', { name: 'Notifications' })).toBeNull();
   });
 });
