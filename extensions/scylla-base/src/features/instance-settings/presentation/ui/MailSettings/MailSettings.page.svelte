@@ -1,6 +1,6 @@
 <script lang="ts">
   import { can, Permission } from '@platform/authz';
-  import { createMutation, createQuery } from '@scylla/core-sdk';
+  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import { ConfirmOperationAlertDialog, DangerZone, ErrorState, ListSkeleton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Button } from '@scylla/ui/primitives';
@@ -14,6 +14,7 @@
   import TestMailCard from './TestMailCard.svelte';
 
   const settings = createQuery(() => mailSettingsQueries.get());
+  const retrying = $derived(isRetrying(settings));
   const update = createMutation(() => mailSettingsMutations.update());
   const reset = createMutation(() => mailSettingsMutations.reset());
 
@@ -29,8 +30,12 @@
     <p class="text-sm text-muted-foreground">{t(messages.description)}</p>
   </div>
 
-  {#if !settings.data && settings.isError}
-    <ErrorState message={settings.error?.message} />
+  {#if !settings.data && (settings.isError || retrying)}
+    <ErrorState
+      message={settings.error?.message}
+      onRetry={() => void settings.refetch()}
+      {retrying}
+    />
   {:else if !settings.data}
     <ListSkeleton rows={2} rowClass="h-40 w-full rounded-xl" />
   {:else}
