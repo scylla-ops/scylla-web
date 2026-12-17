@@ -90,7 +90,19 @@
       {#if item.icon}
         <item.icon class="size-4 shrink-0" />
       {/if}
-      <span class={cn('truncate', SIDEBAR_FADE)} style:--rail-step={step}>{item.title}</span>
+      <!-- The label keeps its width of the open row (the list less the padding, the icon and the
+           gap): the edge of the rail cuts it while the row moves, and only a longer title gets
+           the ellipsis. Out of the row, it takes no pointer. -->
+      <span
+        class={cn(
+          'pointer-events-none shrink-0 truncate',
+          item.icon ? 'max-w-[calc(100cqw_-_2.5rem)]' : 'max-w-[calc(100cqw_-_1rem)]',
+          SIDEBAR_FADE,
+        )}
+        style:--rail-step={step}
+      >
+        {item.title}
+      </span>
     </TooltipTrigger>
     {#if !open}
       <TooltipContent side="right" sideOffset={12}>{item.title}</TooltipContent>
@@ -126,7 +138,7 @@
         <!-- The rows fade in after their skeleton, with the second sidebar and the crumbs. -->
         {#key ready}
           <div
-            class="relative flex min-h-0 flex-col gap-2 overflow-x-hidden overflow-y-auto"
+            class="@container/rail relative flex min-h-0 flex-col gap-2 overflow-x-hidden overflow-y-auto"
             in:fade={{ duration: fadeMs }}
           >
             {#if ready}
@@ -152,7 +164,7 @@
         ></div>
 
         {#if ready && rail.end.length > 0}
-          <div class="mt-2 flex flex-col gap-2" in:fade={{ duration: fadeMs }}>
+          <div class="@container/rail mt-2 flex flex-col gap-2" in:fade={{ duration: fadeMs }}>
             {#each rail.end as item (item.id)}
               {@render row(item, RAIL_END_STEP)}
             {/each}
@@ -163,7 +175,7 @@
           <div class={cn('mt-3 mb-2 border-t border-sidebar-border', rowWidth)}></div>
           <div
             data-slot="sidebar-rail-footers"
-            class="flex flex-col gap-2"
+            class="@container/rail flex flex-col gap-2"
             style:--rail-step={RAIL_FOOTER_STEP}
           >
             {#each footers as Footer, index (index)}

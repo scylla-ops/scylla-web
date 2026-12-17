@@ -102,7 +102,15 @@
           {#if meQuery.data}
             <!-- The reader: the photo, else the initials on the chosen color, on each row. -->
             <IdentityAvatar profile={meQuery.data} self size={24} />
-            <span class={cn('min-w-0 flex-1 truncate', SIDEBAR_FADE)}>
+            <!-- In the rail (its `rail` container), the name keeps its width of the open row (the
+                 row less the padding, the avatar, the chevron and the gaps): the edge cuts it while
+                 the row moves, and only a longer name gets the ellipsis. -->
+            <span
+              class={cn(
+                'min-w-0 flex-1 truncate @min-[0px]/rail:max-w-[calc(100cqw_-_4rem)] @min-[0px]/rail:shrink-0 @min-[0px]/rail:basis-auto',
+                SIDEBAR_FADE,
+              )}
+            >
               {userName(meQuery.data, 'deleted')}
             </span>
           {:else}

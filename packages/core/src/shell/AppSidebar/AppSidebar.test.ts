@@ -1217,6 +1217,44 @@ describe('the brand cell of the rail', () => {
     expect(cellOf().querySelector('[style*="--rail-step"]')).toBeNull();
   });
 
+  it('keeps the width of a label of the open rail while the rail moves: the edge cuts it, not an ellipsis', () => {
+    render(AppSidebarFixture, {
+      config: configWith({
+        entries: [
+          entry({ icon: Stub as never }),
+          entry({
+            section: 'system',
+            title: msg`Users`,
+            url: 'instance/users',
+            pattern: [':workspaceSlug', 'instance', 'users'],
+            permission: undefined,
+          }),
+        ],
+        sections: [
+          { id: 'workspace', title: msg`Workspace` },
+          { id: 'system', title: msg`System`, railItem: { icon: undefined as never } },
+        ],
+        contributions: [{ ...withBrand()[0], sidebarFooter: [Stub] }],
+      }),
+    });
+
+    const withIcon = within(railOf()).getByText('Secrets');
+    const noIcon = within(railOf()).getByText('System');
+    for (const label of [withIcon, noIcon]) {
+      // No shrink with the row: a title longer than the open row still gets the ellipsis.
+      expect(label).toHaveClass('shrink-0', 'truncate', 'pointer-events-none');
+      // The width of the open row comes from the list of the label, which does not move.
+      expect(label.closest('[data-nav-url]')?.parentElement).toHaveClass('@container/rail');
+    }
+    // The open row less its padding (2 x 8 px), and the icon (16 px) and the gap (8 px).
+    expect(withIcon).toHaveClass('max-w-[calc(100cqw_-_2.5rem)]');
+    expect(noIcon).toHaveClass('max-w-[calc(100cqw_-_1rem)]');
+    // A footer gets the same container, for its own labels.
+    expect(railOf().querySelector('[data-slot="sidebar-rail-footers"]')).toHaveClass(
+      '@container/rail',
+    );
+  });
+
   it('continues the light line of the right edge of the rail on the second sidebar', () => {
     navigator.restore();
     navigator = installTestNavigator({ pathname: '/acme-corp/apps/1' });
