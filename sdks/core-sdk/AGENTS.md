@@ -25,7 +25,7 @@ its routes and its shell parts, and the runtime API the core installs at start-u
 | Navigation | `navigateTo`, `navigateBack`, `currentPathname`, `currentSearch`, `hasPage`, `routePathname`, `routeParams`, `routeShare`, `routeTrail`, `setAppNavigator`, `AppNavigator`, `Redirect`, `navLinks`, `setNavLinks`, `AppNavLink`, `guardLeave`, `holdsLeave`, `LeaveGuard` |
 | Commands of the bar | `CommandDefinition`, `GoCommand`, `CreateCommand`, `ChoiceCommand`, `ToggleCommand`, `ConfirmCommand`, `CommandBase`, `CommandForm`, `CommandFormProps`, `commandForm` |
 | DI | `getModuleDomain`, `setDependencyRegistry`, `DomainRegistry` |
-| Query | `createQuery`, `createMutation`, `createQueries`, `queryOptions`, `mutationOptions`, `getQueryClient`, `setQueryClient` |
+| Query | `createQuery`, `createMutation`, `createQueries`, `queryOptions`, `mutationOptions`, `getQueryClient`, `setQueryClient`, `isRetrying`, `RetryingQuery` |
 | Widgets | `point`, `WidgetZone`, `WidgetPoint`, `ZonePoint`, `TextsPoint`, `ValuePoint`, `ZoneComponentOptions`, `ZonePosition`, `WidgetInjection`, `installWidgetInjectionsForTest` |
 | Widgets (core wiring) | `buildWidgetInjectionRegistry`, `setWidgetInjectionRegistry`, `WidgetInjectionRegistry` |
 
@@ -46,6 +46,7 @@ src/
               nav-links.ts             the sidebar links of all extensions, for the search bar
   di/         dependencies.registry.ts
   query/      active-query-client.ts, svelte-query.ts
+              retrying.ts              isRetrying: a query fetches again after a failure that its observer saw
   widgets/    widget-points.struct.ts        WidgetPoint, ZonePoint, TextsPoint, ValuePoint, WidgetInjectionItem (internal)
               point.ts                       point.zone / point.texts / point.value
               widget-injection.struct.ts     WidgetInjection
@@ -198,6 +199,13 @@ two augmentations with different types do not compile.
   cache silently.
 - `getQueryClient()` falls back to a plain client until the core installs the app's. A test
   installs its own with `withQueryClient()` (`test/render.ts`, `retry: false`).
+- **A load error stays on screen during its retry: use `isRetrying(query)`.** A fetch that starts
+  with no data sets `status: 'pending'` and `error: null` (`@tanstack/query-core`, `fetchState`), so
+  a page that reads `isError` and `isLoading` shows its skeleton again after "Try again". Write
+  `const retrying = $derived(isRetrying(query))`, give the error branch `|| retrying`, each loading
+  branch before it `&& !retrying`, and `ErrorState` `{retrying}`. It is false at the first load
+  and for a new visit on a query in error in the cache. A ViewModel that hides its query applies
+  the rule in its own `isError` and `isLoading` getters.
 - A `QueryErrorHandler` gets `showsOwnError` when the page shows the error, and `repeated` when the
   last fetch of this query failed too. A handler that tells the user does not do it for `repeated`.
 - `installedExtensions()` is empty until the core starts. Read it per call, never at import

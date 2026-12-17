@@ -71,6 +71,26 @@ describe('ErrorState', () => {
     expect(button).toHaveClass('relative');
   });
 
+  it('keeps the title and the message of the failure while the retry runs, then follows the props again', async () => {
+    const onRetry = vi.fn();
+    const { rerender } = render(ErrorState, {
+      onRetry,
+      title: 'Nothing loaded',
+      message: 'The server is down',
+    });
+
+    // A page gives `query.error?.message`: it is `undefined` while the new try runs.
+    await rerender({ onRetry, retrying: true, title: 'Nothing loaded', message: undefined });
+
+    expect(screen.getByText('The server is down')).toBeInTheDocument();
+    expect(screen.queryByText('This content could not be loaded.')).toBeNull();
+
+    await rerender({ onRetry, retrying: false, title: 'Still nothing', message: 'Timed out' });
+
+    expect(screen.getByRole('heading', { name: 'Still nothing' })).toBeInTheDocument();
+    expect(screen.getByText('Timed out')).toBeInTheDocument();
+  });
+
   it('gives the compact form an h3 and a small button, with no minimum height', () => {
     render(ErrorState, { size: 'compact', onRetry: vi.fn() });
 

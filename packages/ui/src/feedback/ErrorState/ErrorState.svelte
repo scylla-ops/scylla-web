@@ -35,6 +35,14 @@
   }: Props = $props();
 
   const compact = $derived(size === 'compact');
+
+  // While the retry runs, the texts of the failure stay: the page gives `query.error?.message`,
+  // which is `undefined` until the new try settles.
+  let held: { title?: string; message?: string } | undefined;
+  const texts = $derived.by(() => {
+    if (!retrying || !held) held = { title, message };
+    return held;
+  });
 </script>
 
 <!-- The anatomy of `EmptyState`, with the tone of an error on the tile only. -->
@@ -59,12 +67,12 @@
     <CircleAlertIcon class={compact ? 'size-4' : 'size-5'} />
   </span>
   {#if compact}
-    <h3 class="text-[15px] leading-5">{title ?? t(errorStateMessages.title)}</h3>
+    <h3 class="text-[15px] leading-5">{texts.title ?? t(errorStateMessages.title)}</h3>
   {:else}
-    <h2 class="text-xl">{title ?? t(errorStateMessages.title)}</h2>
+    <h2 class="text-xl">{texts.title ?? t(errorStateMessages.title)}</h2>
   {/if}
   <p class={cn('text-sm text-muted-foreground', compact ? 'max-w-sm' : 'max-w-md')}>
-    {message ?? t(errorStateMessages.message)}
+    {texts.message ?? t(errorStateMessages.message)}
   </p>
   {#if onRetry}
     <!-- While the retry runs, one spinner in the center of the button: the icon and the label
