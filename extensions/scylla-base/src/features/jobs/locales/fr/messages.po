@@ -430,7 +430,7 @@ msgstr "Non pris"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:80
 msgid "Not taken: the path did not reach it"
-msgstr "Non pris : le chemin ne l'a pas atteint"
+msgstr "Non pris : le chemin ne l'a pas atteint"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:41
 msgid "Only an editor of the project can approve this run."
