@@ -68,7 +68,8 @@ src/
                                                button of a page with `share`, and `topBarEnd`
                                                (ShellBreadcrumbs, with the skeleton of the crumbs; breadcrumbs.ts;
                                                SidebarTrigger on a phone only)
-    shell-motion.ts                            SECTION_FADE_MS: the fade of a section and after the skeletons
+    shell-motion.ts                            SECTION_FADE_MS: the fade of a section and after the skeletons;
+                                               RAIL_END_STEP, RAIL_FOOTER_STEP: the opening steps of the rail rows
     nav-links.ts                               the sidebar links for `navLinks` of the SDK
     shell-config.ts                            ShellConfig, set once by startCore
   locales/                                     the catalog of the shell (tests excluded)

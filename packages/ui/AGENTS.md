@@ -261,7 +261,9 @@ kind of element has the same motion everywhere. Use these presets, never a new d
   `ENTER_EASING`), after a delay of `30 ms + 20 ms × min(step, 7)`: the last label ends at 370 ms.
   The step is the CSS variable `--rail-step` of the label or of a parent: the rail of the core
   sets it, and no variable is step 0 (the brand). When the rail closes, all the labels go
-  together, to the left, in 120 ms. Only `opacity` and `translate` move: the width of the rail
+  together, to the left, in 120 ms. This closing duration is an intended exception to the
+  duration presets (`EXIT_MS`): the edge of the closing rail must not cut a label that is easy to see.
+  Only `opacity` and `translate` move: the width of the rail
   (`SIDEBAR_MOTION`) and the layout do not change. Out of a rail `group`, a label stays still and
   visible. The class string is a literal, because Tailwind reads the class names as plain text: a
   class built with `${…}` gets no CSS. Its values are the `RAIL_LABEL_*` constants beside it, and
