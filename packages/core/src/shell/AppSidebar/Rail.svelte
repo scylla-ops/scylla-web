@@ -19,6 +19,8 @@
     selected: RailItem | undefined;
     ready: boolean;
     footers: readonly Component[];
+    /** The first cell of the rail, e.g. the logo of the product. */
+    brand?: Component;
     open: boolean;
     openWidth: number;
     onToggle: () => void;
@@ -31,6 +33,7 @@
     selected,
     ready,
     footers,
+    brand: Brand,
     open,
     openWidth,
     onToggle,
@@ -104,45 +107,54 @@
 >
   <div class="h-full overflow-hidden">
     <!-- The width of the open rail: the rows never reflow while the panel moves. -->
-    <div class="flex h-full flex-col px-3 pt-2 pb-3" style:width="{openWidth}px">
-      <div class="relative flex min-h-0 flex-col gap-2 overflow-x-hidden overflow-y-auto">
-        {#if ready}
-          {#each rail.main as item (item.id)}
-            {@render row(item)}
-          {/each}
-        {:else}
-          {#each [0, 1, 2, 3] as index (index)}
-            <div class="flex h-8 w-8 shrink-0 items-center px-2">
-              <Skeleton class="size-4 rounded" />
-            </div>
-          {/each}
+    <div class="flex h-full flex-col" style:width="{openWidth}px">
+      <!-- On the line of the top bar (68 px), also with no brand and while the access loads:
+           the rows stay at their place. It is not a part of the bar. -->
+      <div data-slot="sidebar-brand" class="flex h-17 shrink-0 items-center px-3">
+        {#if Brand}
+          <Brand />
         {/if}
       </div>
-
-      <!-- A shortcut for the pointer, away from the rows: the keyboard has the separator. -->
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div
-        data-slot="sidebar-rail-space"
-        class={cn('-mx-3 mt-2 flex-1', cursor)}
-        onclick={onToggle}
-      ></div>
-
-      {#if ready && rail.end.length > 0}
-        <div class="mt-2 flex flex-col gap-2">
-          {#each rail.end as item (item.id)}
-            {@render row(item)}
-          {/each}
+      <div class="flex min-h-0 flex-1 flex-col px-3 pt-2 pb-3">
+        <div class="relative flex min-h-0 flex-col gap-2 overflow-x-hidden overflow-y-auto">
+          {#if ready}
+            {#each rail.main as item (item.id)}
+              {@render row(item)}
+            {/each}
+          {:else}
+            {#each [0, 1, 2, 3] as index (index)}
+              <div class="flex h-8 w-8 shrink-0 items-center px-2">
+                <Skeleton class="size-4 rounded" />
+              </div>
+            {/each}
+          {/if}
         </div>
-      {/if}
 
-      {#if footers.length > 0}
-        <div class={cn('mt-3 mb-2 border-t border-sidebar-border', rowWidth)}></div>
-        <div class="flex flex-col gap-2">
-          {#each footers as Footer, index (index)}
-            <Footer />
-          {/each}
-        </div>
-      {/if}
+        <!-- A shortcut for the pointer, away from the rows: the keyboard has the separator. -->
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <div
+          data-slot="sidebar-rail-space"
+          class={cn('-mx-3 mt-2 flex-1', cursor)}
+          onclick={onToggle}
+        ></div>
+
+        {#if ready && rail.end.length > 0}
+          <div class="mt-2 flex flex-col gap-2">
+            {#each rail.end as item (item.id)}
+              {@render row(item)}
+            {/each}
+          </div>
+        {/if}
+
+        {#if footers.length > 0}
+          <div class={cn('mt-3 mb-2 border-t border-sidebar-border', rowWidth)}></div>
+          <div class="flex flex-col gap-2">
+            {#each footers as Footer, index (index)}
+              <Footer />
+            {/each}
+          </div>
+        {/if}
+      </div>
     </div>
   </div>
 

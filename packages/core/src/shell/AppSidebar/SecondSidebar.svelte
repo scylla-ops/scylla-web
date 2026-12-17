@@ -148,11 +148,11 @@
 >
   {#if !ready}
     {#if !untitled}
-      <div class="flex h-12 shrink-0 items-center px-4">
+      <div class="flex h-17 shrink-0 items-center px-4">
         <Skeleton class="h-4 w-24" />
       </div>
     {/if}
-    <div class={cn('flex flex-col gap-0.5 px-2', untitled && 'pt-2')}>
+    <div class="flex flex-col gap-0.5 px-2 pt-2">
       {#each [0, 1, 2] as index (index)}
         <div class="flex h-8 items-center gap-2 px-2">
           <Skeleton class="size-4 shrink-0 rounded" />
@@ -171,12 +171,14 @@
         in:fade={{ duration: prefersReducedMotion() ? 0 : SECTION_FADE_MS }}
       >
         {#if !untitled}
-          <div class="flex h-12 shrink-0 items-center px-4">
+          <!-- On the line of the top bar (68 px): the first link is at the height of the first
+               rail row. -->
+          <div class="flex h-17 shrink-0 items-center px-4">
             <h2 class="truncate text-base" title={content.title}>{content.title}</h2>
           </div>
         {/if}
         {#if search}
-          <div class={cn('shrink-0 px-2 pb-2', untitled && 'pt-2')}>
+          <div class="shrink-0 px-2 pt-2 pb-2">
             <Input
               type="search"
               value={search.value}
@@ -190,7 +192,7 @@
         <ul
           class={cn(
             'relative flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2',
-            untitled && !search && 'pt-2',
+            !search && 'pt-2',
           )}
           {@attach overscrollGlow({ edges: 'bottom', size: 'sidebar' })}
         >

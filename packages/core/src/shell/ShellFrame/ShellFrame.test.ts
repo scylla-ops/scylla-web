@@ -70,14 +70,12 @@ describe('ShellFrame', () => {
     expect(container.querySelector('[data-slot="sidebar-container"]')).not.toBeInTheDocument();
   });
 
-  it('draws one light line below the band and the top bar on a large screen', () => {
+  it('draws the light line below the top bar only, with no band beside it on a large screen', () => {
     const { container } = render(ShellFrameFixture);
 
-    expect(container.querySelector('[data-slot="sidebar-brand"]')).toHaveClass(
-      'h-17',
-      'border-b',
-      'border-sidebar-border',
-    );
+    const cell = container.querySelector('[data-slot="sidebar-brand"]');
+    expect(cell?.closest('[data-slot="sidebar-rail-panel"]')).not.toBeNull();
+    expect(cell).not.toHaveClass('border-b');
     expect(screen.getByRole('banner')).toHaveClass('md:h-17', 'border-b', 'border-border');
     expect(screen.getByRole('banner').className).not.toMatch(/border-input/);
   });

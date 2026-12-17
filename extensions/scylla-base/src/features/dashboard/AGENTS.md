@@ -109,7 +109,9 @@ presentation/
                                         pointer, the flight into the slot, the pulse
   presenters/widget-drag.presenter.ts   the text of the live region of a drag
   ui/DashboardPanel/                    ViewPanel (dashboards, period, scope, Edit dashboard) and
-                                        EditPanel (the palette, the changes, Cancel, Save layout)
+                                        EditPanel (the palette, the changes, Cancel, Save layout).
+                                        DashboardPanel draws the title row: one `h2` for the two
+                                        modes, and the name of the edited dashboard below it
   ui/Dashboard/MobileBar.svelte         the controls of the page on a phone
   ui/DashboardEditor/                   DashboardWidget (data → component), EditableWidget (handles,
                                         toolbar, resize), AddWidgetDialog, WidgetDrawer,
@@ -219,6 +221,9 @@ narrower permission without moving that redirect target too.
 - **The page has no header.** The Figma page "Dashboard" (`695:13437`, frame `1524:6327`) puts
   the list of dashboards, the period, the time zone and the scope in the second sidebar. The
   module gives `DashboardPanel` in `shell.secondSidebarPanels` for the rail item `dashboard`.
+  The title of the panel is in a row of 68 px (`h-17`), with its center on the line of the top
+  bar. The start of the edit mode changes its text and does not move it: the name of the edited
+  dashboard is out of the flow, below it.
 - **The page and the panel share one period.** The page creates it and attaches it to
   `dashboardView`; the panel reads it there. Never create a second `createDashboardPeriod`: it
   would not see the writes of the other one.

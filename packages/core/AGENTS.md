@@ -51,7 +51,7 @@ src/
     SpaceFrame/                                the frame of a space: its title and `bar` above one column of
                                                its links, with the `sidebarFooter`, and the page
     AppSidebar/                                the sidebars, built from the nav entries
-                                               DoubleSidebar: the brand band, Rail, SecondSidebar
+                                               DoubleSidebar: Rail (with the brand cell at its top), SecondSidebar
                                                (nav-rail.ts: the rail of the sections,
                                                rail-tile.attachments.svelte.ts: the tile of the active row)
                                                SecondSidebarHandle: the edge that the user moves
@@ -251,29 +251,34 @@ module gives an access policy.
   value and filters its own links. It returns `undefined` while it has no field.
 - **A module can replace the second sidebar of a rail item** (`shell.secondSidebarPanels`, keyed
   by the id of the rail item, e.g. the controls of the dashboard). The panel replaces the title
-  and the links. The sheet of a phone still shows the links.
+  and the links. The panel draws its own title in a row of 68 px (`h-17`, `px-4`), on the line of
+  the top bar. The sheet of a phone still shows the links.
 - **The sheet of a phone shows a section with `noRailItem` on its pages only** (`sheetSections`).
   A click on a link closes the sheet. `NavMain` does this, because a link that changes only an
   in-page param mounts nothing.
-- **The double sidebar is darker than the page, but the band of the brand is not.** The rail has
+- **The double sidebar is darker than the page, from the top of the window.** The rail has
   `bg-rail` and the second sidebar `bg-second-sidebar`. The tokens are in `@scylla/ui/styles.css`,
-  for each theme. Do not give them `bg-background`. The band of the brand
-  (`data-slot="sidebar-brand"`) has one color above the two columns: `bg-background`, the color
-  of the top bar.
+  for each theme. Do not give them `bg-background`. The brand cell has no background of its own.
+- **The brand is the first cell of the rail** (`data-slot="sidebar-brand"`, 56 x 68 px). It is
+  always there, also while the access policy is not ready and with no `brand` contribution, so
+  the rows stay at their place. The `brand` contribution gets no prop: it follows the open state
+  of the rail through the `group` data attributes and `SIDEBAR_FADE`. The empty part of the cell
+  is not a part of the bar.
 - **One light line marks the right edge of the double sidebar**, from the top to the bottom: on
-  the band, then on the second sidebar, or on the open rail that covers it. All these parts have
+  the second sidebar, or on the open rail that covers it. All these parts have
   `sidebar-border`, the open and the closed rail too. The handle shows its line only on a hover, a
   focus or a drag, thus it does not hide this line.
-- **One light line goes below the band and the top bar**, across the full width, and it meets the
-  line of the right edge at one corner. The two are at the same height (`h-17`), thus they make one
-  straight line. The band has `sidebar-border` and the top bar has `border`: the two tokens have
-  the same value in each theme, and all the lines are 1 px, thus the two directions look the same.
+- **One light line goes below the top bar only** (`border`). It starts at the right line of the
+  double sidebar and meets it in a T. No horizontal line is in the rail or in the second sidebar.
+- **The title of the second sidebar is on the line of the top bar**: a cell of 68 px (`h-17`),
+  then `pt-2`, so the first link is at the height of the first rail row. `untitled` (a space, the
+  sheet of a phone) only removes the cell.
 - **Do not give the lines of the shell `input`.** Its contrast is much higher than the contrast of
   `border`, thus a 1 px line of `input` looks thick. Version 0.7.0 tried it and removed it.
 - **The rail does not move the page.** It has a fixed slot of 56px and it opens in an absolute
   layer, by a CSS transition of its width, so the page has no layout work and a second click in
   the middle reverses it from where it is. The open rail has the width of the slot and the second
-  sidebar, to the same edge as the band: at each width it covers all the second sidebar, and
+  sidebar, to the right edge of the second sidebar: at each width it covers all the second sidebar, and
   never the page. Inside it, the rows keep the width of the open rail while it moves.
 - **A closed rail shows only the icons, thus a row has a tooltip with its title.** The tooltip
   shows while the pointer is on the row, and on a focus from the keyboard (`:focus-visible`,
@@ -299,12 +304,12 @@ module gives an access policy.
   them does nothing and the cursor does not change: a click that misses a row by a few pixels does
   not open the rail. The separator is the way for the keyboard. On the open rail, each click that
   is not on the bar or on the handle closes it: a row (it also opens its page), a gap between the
-  rows, the logo of the band, a footer, the page. A press outside and Escape also close it. While
+  rows, the logo, the empty part of the brand cell, a footer, the page. A press outside and Escape also close it. While
   one of its menus is open, the rail stays open: the click that opens the menu does not close it,
   and a choice in the menu closes the menu, then the rail. Thus `closeOnClick` reads the menus
   after the handlers of the click, in a microtask.
 - **The user sets the width of the second sidebar, not of the rail.** The handle
-  (`SecondSidebarHandle`) is on the right edge of the second sidebar, below the band, and the page
+  (`SecondSidebarHandle`) is on the right edge of the second sidebar, from the top to the bottom, and the page
   follows the width. A drag moves it, and a double click gives the default width. The handle has the
   `separator` role: the arrow keys move it by 16 px, Home and End go to the limits, and Enter gives
   the default width. It is not on a page with no second sidebar, not while the access policy is not
@@ -317,8 +322,9 @@ module gives an access policy.
 - **The width is in pixels, thus `ResizablePaneGroup` does not fit.** Its sizes are percent of the
   group, thus a minimum in percent gives a different width for each window, and the group must
   also hold the page.
-- **The width stays between 140 px and 400 px, and the default is 200 px.** At 140 px the logo (109 px
-  wide), the section titles and the headings fit on one line, and no English link is cut. Below this,
+- **The width stays between 140 px and 400 px, and the default is 200 px.** At 140 px the open rail
+  is 196 px wide: the logo link (124 px), the section titles and the headings fit on one line, and
+  no English link is cut. Below this,
   the English links and then the titles are cut. A longer link, for example in French, is cut with an
   ellipsis, and its `title` gives the full text. At 200 px the longest link ("Exécutions en échec")
   has 14 px of free room. A resize above the default keeps 704 px for the page: a table of 640 px

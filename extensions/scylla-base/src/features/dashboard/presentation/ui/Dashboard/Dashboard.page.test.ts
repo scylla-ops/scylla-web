@@ -399,6 +399,31 @@ describe('DashboardPanel', () => {
     expect(panel().getByRole('combobox', { name: 'Scope' })).toHaveTextContent('All projects');
   });
 
+  it('has one title on the line of the top bar, which the edit mode renames and does not move', async () => {
+    const user = userEvent.setup();
+    render(DashboardWithPanel);
+    await panel().findByText('Ops overview');
+
+    const title = panel().getByRole('heading', { level: 2 });
+    expect(title).toHaveTextContent('Dashboard');
+    const row = title.parentElement?.parentElement;
+    expect(row).toHaveClass('flex', 'h-17', 'shrink-0', 'items-center', 'px-4');
+    const dashboardPanel = document.querySelector('[data-slot="dashboard-panel"]') ?? undefined;
+
+    await expectNoLayoutShift(
+      () => user.click(panel().getByRole('button', { name: 'Edit dashboard' })),
+      [title],
+      { within: dashboardPanel, checkContent: false },
+    );
+
+    expect(panel().getByRole('heading', { level: 2 })).toBe(title);
+    expect(title).toHaveTextContent('Edit dashboard');
+    await vi.waitFor(() => expect(server.dashboards).toHaveLength(1));
+    const name = await panel().findByText(server.dashboards[0].name);
+    expect(name).toHaveClass('absolute', 'top-full', 'truncate');
+    expect(panel().getAllByRole('heading', { level: 2 })).toHaveLength(1);
+  });
+
   it('glows at the end of its scroll area, like the other second sidebars', async () => {
     render(DashboardWithPanel);
 

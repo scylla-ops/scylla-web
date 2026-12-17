@@ -117,24 +117,17 @@
   )}
   style:width="{containerWidth}px"
 >
-  <div
-    data-slot="sidebar-brand"
-    class="absolute inset-x-0 top-0 z-30 flex h-17 items-center justify-center border-r border-b border-sidebar-border bg-background"
-  >
-    {#if Brand}
-      <Brand {collapsed} />
-    {/if}
-  </div>
   <Rail
     {rail}
     {selected}
     {ready}
     {footers}
+    brand={Brand}
     open={railOpen}
     openWidth={sidebarWidth}
     onToggle={() => (railOpen = !railOpen)}
     onOpenItem={openItem}
-    class={cn('absolute top-17 bottom-0 left-0 z-20', width.dragging && 'transition-none')}
+    class={cn('absolute top-0 bottom-0 left-0 z-20', width.dragging && 'transition-none')}
   />
   {#if !collapsed}
     <SecondSidebar
@@ -146,14 +139,14 @@
       {ready}
       {badges}
       onOpenPage={openPage}
-      class="absolute top-17 right-0 bottom-0 left-14"
+      class="absolute top-0 right-0 bottom-0 left-14"
     />
   {/if}
   {#if ready && content}
     <SecondSidebarHandle
       {width}
       controls={SECOND_SIDEBAR_ID}
-      class="absolute top-17 -right-1.5 bottom-0 z-30"
+      class="absolute top-0 -right-1.5 bottom-0 z-30"
     />
   {/if}
 </div>

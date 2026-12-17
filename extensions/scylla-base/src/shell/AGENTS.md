@@ -68,7 +68,7 @@ presentation/
     ui/WorkspaceGate/                loading screen / first workspace / the pages
       FirstWorkspace.svelte          welcome screen when the user has no workspace
     ui/context-selector/                WorkspaceSelector: the switcher at the right end of the top bar (topBarEnd)
-    ui/ShellBrand/                      the logo above the sidebars (brand): a link to the dashboard of the active workspace.
+    ui/ShellBrand/                      the logo of the first cell of the rail (brand): a link to the dashboard of the active workspace.
                                         After a sign-in it hides until the mark of the arrival (features/login) lands on it
     language.commands.ts                the commands of the bar for the language
     user-preferences.ts                 the keys `theme` and `locale` of `platform/user-state`, chooseLocale
@@ -289,7 +289,10 @@ Rules:
   `READ_PIPELINE`.
 - `ShellBrand` is a plain link: the router follows it, and a Ctrl click opens a new tab. It reads
   the slug from `linkParams`, so it follows a change of workspace. With no active workspace it
-  opens `/`, and `/` picks the workspace of the user.
+  opens `/`, and `/` picks the workspace of the user. It gets no prop. The mark (18 px) is always
+  the same node and never moves. The wordmark is a layer of the lockup of 36 px that fades with
+  the row labels of the rail (`SIDEBAR_FADE`) and is cut on its left, so it does not draw the mark
+  twice. The layer uses opacity, never `hidden`: the arrival reads the box of its lockup images.
 - `WorkspaceSelector` shows `WorkspaceList` from `features/workspace` and opens
   `AddWorkspaceDialog`, both through the **loaders** of its barrel. Its menu is wider (`w-72`) for a
   user with `LIST_ALL_WORKSPACES`: the rows of the workspaces of other users show their owner. The

@@ -27,7 +27,6 @@
 
   let query = $state('');
 
-  const dashboard = $derived(dashboards.dashboardOf(dashboardEditor.dashboardId));
   const kinds = $derived(searchKinds(query));
   const groups = $derived([
     { title: messages.kinds, items: kinds.filter(item => item.group === 'kinds') },
@@ -50,14 +49,7 @@
   };
 </script>
 
-<div class="flex shrink-0 flex-col justify-center px-4 pt-4 pb-3">
-  <h2 class="truncate text-base">{t(messages.editDashboard)}</h2>
-  {#if dashboard}
-    <p class="truncate text-xs text-muted-foreground">{dashboard.name}</p>
-  {/if}
-</div>
-
-<div class="px-4 pb-2">
+<div class="px-4 pt-2 pb-2">
   <label class="relative block">
     <SearchIcon class="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
     <Input class="h-8 pl-8 text-sm" placeholder={t(messages.searchWidgets)} aria-label={t(messages.searchWidgets)} bind:value={query} />
