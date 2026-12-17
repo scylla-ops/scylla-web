@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { FragmentEntity } from '@base/features/pipeline';
@@ -46,11 +47,33 @@ const renderPage = (packages: MarketPackage[], fragments: FragmentEntity[] = [])
   return render(MarketplacePage);
 };
 
+const grant = (permissions: Permission[]) =>
+  permissionsStore.setState({
+    permissions: {
+      scopes: [
+        {
+          scope: PermissionScope.WORKSPACE,
+          scopeId: 'ws-1',
+          access: { kind: 'restricted', permissions },
+        },
+      ],
+    },
+  });
+
+/** The empty state of the results, found by its title. */
+const emptyState = async (title: string) => {
+  const heading = await screen.findByRole('heading', { name: title });
+  return within(heading.closest<HTMLElement>('[data-slot="empty-state"]')!);
+};
+
 const cardNames = () => screen.queryAllByRole('link').map(link => link.textContent?.trim());
 
 beforeEach(() => contextStore.setState({ workspace: { id: 'ws-1', name: 'Acme', slug: 'acme' } }));
 
-afterEach(() => teardown.forEach(restore => restore()));
+afterEach(() => {
+  teardown.forEach(restore => restore());
+  permissionsStore.setState({ permissions: null });
+});
 
 describe('MarketplacePage', () => {
   it('lists the packages, the most recent first, and tells those in the library', async () => {
@@ -73,21 +96,52 @@ describe('MarketplacePage', () => {
     expect(cardNames()).toEqual(['node-ci', 'helm-deploy']);
   });
 
-  it('tells that no fragment is published when the marketplace is empty', async () => {
+  it('tells that no fragment is published, and leads to the library with its permission', async () => {
+    grant([Permission.LIST_PIPELINES_BY_WORKSPACE]);
     renderPage([]);
 
-    expect(await screen.findByText('No fragment is published in the marketplace yet.')).toBeInTheDocument();
-    expect(screen.queryByText('No fragment matches these filters.')).not.toBeInTheDocument();
+    const state = await emptyState('No fragment published yet');
+    expect(state.getByText('Fragments that workspaces publish show up here.')).toBeInTheDocument();
+    expect(state.getByRole('button', { name: 'Publish a fragment' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'No fragment matches' })).not.toBeInTheDocument();
   });
 
-  it('tells that the filters hide the packages only when a filter is set', async () => {
+  it('shows no dead button in an empty tab without the permission of the library', async () => {
+    grant([]);
+    renderPage([]);
+
+    expect((await emptyState('No fragment published yet')).queryByRole('button')).toBeNull();
+    await userEvent.click(screen.getByRole('tab', { name: 'Published by Acme · 0' }));
+    expect(
+      (await emptyState('Acme has not published a fragment yet')).queryByRole('button'),
+    ).toBeNull();
+  });
+
+  it('leads from the empty tab of the added fragments to the explore tab', async () => {
     renderPage(PACKAGES);
     await screen.findByRole('link', { name: 'helm-deploy' });
 
-    await userEvent.click(screen.getByRole('checkbox', { name: /Deploy/ }));
-    await userEvent.click(screen.getByRole('switch', { name: /Verified only/ }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Added to Acme · 0' }));
+    const state = await emptyState('Acme has not added a fragment yet');
+    await userEvent.click(state.getByRole('button', { name: 'Explore the marketplace' }));
 
-    expect(screen.getByText('No fragment matches these filters.')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Explore' })).toHaveAttribute('aria-selected', 'true');
+    expect(cardNames()).toEqual(['node-ci', 'helm-deploy']);
+  });
+
+  it('tells that the filters hide the packages, then clears them and focuses the search', async () => {
+    renderPage(PACKAGES);
+    await screen.findByRole('link', { name: 'helm-deploy' });
+
+    await userEvent.type(screen.getByRole('searchbox', { name: /Search fragments/ }), 'nothing');
+    const state = await emptyState('No fragment matches');
+    expect(state.getByText('Try other filters or another search.')).toBeInTheDocument();
+    await userEvent.click(state.getByRole('button', { name: 'Clear filters' }));
+
+    expect(cardNames()).toEqual(['node-ci', 'helm-deploy']);
+    const search = screen.getByRole('searchbox', { name: /Search fragments/ });
+    expect(search).toHaveValue('');
+    expect(search).toHaveFocus();
   });
 
   it('keeps the packages of the library in their tab', async () => {

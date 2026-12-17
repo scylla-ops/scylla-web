@@ -15,19 +15,19 @@ msgstr ""
 msgid "[skip ci] skipped"
 msgstr "[skip ci] skipped"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:142
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:147
 msgid "{count, plural, =0 {no pipeline} one {# pipeline} other {# pipelines}}"
 msgstr "{count, plural, =0 {no pipeline} one {# pipeline} other {# pipelines}}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:37
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:42
 msgid "{count, plural, =0 {Not used yet} one {Used in # pipeline} other {Used in # pipelines}}"
 msgstr "{count, plural, =0 {Not used yet} one {Used in # pipeline} other {Used in # pipelines}}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:44
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:49
 msgid "{count, plural, one {# behind} other {# behind}}"
 msgstr "{count, plural, one {# behind} other {# behind}}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:49
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:54
 msgid "{count, plural, one {# block} other {# blocks}}"
 msgstr "{count, plural, one {# block} other {# blocks}}"
 
@@ -35,11 +35,11 @@ msgstr "{count, plural, one {# block} other {# blocks}}"
 msgid "{count, plural, one {# error} other {# errors}}"
 msgstr "{count, plural, one {# error} other {# errors}}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:46
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:51
 msgid "{count, plural, one {# missing} other {# missing}}"
 msgstr "{count, plural, one {# missing} other {# missing}}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:33
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:38
 msgid "{count, plural, one {# node} other {# nodes}}"
 msgstr "{count, plural, one {# node} other {# nodes}}"
 
@@ -47,11 +47,11 @@ msgstr "{count, plural, one {# node} other {# nodes}}"
 msgid "{count, plural, one {# other pipeline} other {# other pipelines}}"
 msgstr "{count, plural, one {# other pipeline} other {# other pipelines}}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:49
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:50
 msgid "{count, plural, one {# pins {key}={value} and keeps it: {names}.} other {# pin {key}={value} and keep it: {names}.}}"
 msgstr "{count, plural, one {# pins {key}={value} and keeps it: {names}.} other {# pin {key}={value} and keep it: {names}.}}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:133
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:138
 msgid "{count, plural, one {# pipeline uses it: it keeps its nodes and still runs, but it no longer gets its versions.} other {# pipelines use it: they keep its nodes and still run, but they no longer get its versions.}} Its versions are lost."
 msgstr "{count, plural, one {# pipeline uses it: it keeps its nodes and still runs, but it no longer gets its versions.} other {# pipelines use it: they keep its nodes and still run, but they no longer get its versions.}} Its versions are lost."
 
@@ -71,7 +71,7 @@ msgstr "{count, plural, one {# secret} other {# secrets}}"
 msgid "{count, plural, one {# variable} other {# variables}}"
 msgstr "{count, plural, one {# variable} other {# variables}}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:146
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:151
 msgid "{count, plural, one {+ # more} other {+ # more}}"
 msgstr "{count, plural, one {+ # more} other {+ # more}}"
 
@@ -83,19 +83,19 @@ msgstr "{count, plural, one {Community fragment} other {Community fragments}}"
 msgid "{count, plural, one {Fragment} other {Fragments}}"
 msgstr "{count, plural, one {Fragment} other {Fragments}}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:35
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:40
 msgid "{count, plural, one {Library · # node} other {Library · # nodes}}"
 msgstr "{count, plural, one {Library · # node} other {Library · # nodes}}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:91
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:96
 msgid "{count, plural, one {The node becomes one {name} block, linked to the library.} other {The # nodes become one {name} block, linked to the library.}}"
 msgstr "{count, plural, one {The node becomes one {name} block, linked to the library.} other {The # nodes become one {name} block, linked to the library.}}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:61
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:66
 msgid "{count, plural, one {Turn the selected node into a reusable fragment, shared with everyone in {workspace}.} other {Turn the # selected nodes into a reusable fragment, shared with everyone in {workspace}.}}"
 msgstr "{count, plural, one {Turn the selected node into a reusable fragment, shared with everyone in {workspace}.} other {Turn the # selected nodes into a reusable fragment, shared with everyone in {workspace}.}}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:99
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:100
 msgid "{count, plural, one {v{number} · # organization} other {v{number} · # organizations}}"
 msgstr "{count, plural, one {v{number} · # organization} other {v{number} · # organizations}}"
 
@@ -103,7 +103,7 @@ msgstr "{count, plural, one {v{number} · # organization} other {v{number} · # 
 msgid "{count} failing"
 msgstr "{count} failing"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:47
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:48
 msgid "{count} of {total} pipelines can switch as is."
 msgstr "{count} of {total} pipelines can switch as is."
 
@@ -123,15 +123,15 @@ msgstr "{id} no longer waits for {deps}."
 msgid "{id} now runs after {target}. The nodes that waited for it wait for what it waited for."
 msgstr "{id} now runs after {target}. The nodes that waited for it wait for what it waited for."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:67
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:68
 msgid "{key} default {from} → {to}"
 msgstr "{key} default {from} → {to}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:124
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:125
 msgid "{keys} look like secrets: remove their default value."
 msgstr "{keys} look like secrets: remove their default value."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:126
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:127
 msgid "{keys} stay required secrets, filled by whoever uses it."
 msgstr "{keys} stay required secrets, filled by whoever uses it."
 
@@ -139,23 +139,23 @@ msgstr "{keys} stay required secrets, filled by whoever uses it."
 msgid "{label} · {count}"
 msgstr "{label} · {count}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:39
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:44
 msgid "{name} · {date}"
 msgstr "{name} · {date}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:144
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:145
 msgid "{name} is in the library: drop it in a pipeline from the palette."
 msgstr "{name} is in the library: drop it in a pipeline from the palette."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:69
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:74
 msgid "{name} is in the library: saving publishes its version {number}."
 msgstr "{name} is in the library: saving publishes its version {number}."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:115
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:120
 msgid "{name} v{number} is available"
 msgstr "{name} v{number} is available"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:101
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:106
 msgid "{name} v{number} is now available in the library."
 msgstr "{name} v{number} is now available in the library."
 
@@ -163,7 +163,7 @@ msgstr "{name} v{number} is now available in the library."
 msgid "{name}-copy"
 msgstr "{name}-copy"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:69
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:70
 msgid "{name}: {from} → {to}"
 msgstr "{name}: {from} → {to}"
 
@@ -171,11 +171,11 @@ msgstr "{name}: {from} → {to}"
 msgid "{node} has no port {port}."
 msgstr "{node} has no port {port}."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:135
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:136
 msgid "{nodes} name the workspace. Remove the reference before publishing."
 msgstr "{nodes} name the workspace. Remove the reference before publishing."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:121
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:122
 msgid "{passed} of {total} passed"
 msgstr "{passed} of {total} passed"
 
@@ -183,11 +183,11 @@ msgstr "{passed} of {total} passed"
 msgid "{workspace} library"
 msgstr "{workspace} library"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:77
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:78
 msgid "{workspace} only"
 msgstr "{workspace} only"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:86
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:87
 msgid "{workspace} owns this fork: {author} and {workspace} admins publish its versions."
 msgstr "{workspace} owns this fork: {author} and {workspace} admins publish its versions."
 
@@ -195,7 +195,7 @@ msgstr "{workspace} owns this fork: {author} and {workspace} admins publish its 
 msgid "7 to 40 hexadecimal characters"
 msgstr "7 to 40 hexadecimal characters"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:50
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:55
 msgid "A block cannot go into a fragment: detach it first, or leave it out of the selection."
 msgstr "A block cannot go into a fragment: detach it first, or leave it out of the selection."
 
@@ -203,11 +203,11 @@ msgstr "A block cannot go into a fragment: detach it first, or leave it out of t
 msgid "A command is required."
 msgstr "A command is required."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:58
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:59
 msgid "A fork never updates by itself: port the changes in the editor, or start a new fork from this version."
 msgstr "A fork never updates by itself: port the changes in the editor, or start a new fork from this version."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:67
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:72
 msgid "A fragment of the library has this name, and only its author or an admin can publish a new version of it."
 msgstr "A fragment of the library has this name, and only its author or an admin can publish a new version of it."
 
@@ -223,11 +223,11 @@ msgstr "A merge runs when one of its links in or more is open."
 msgid "A multi-line shell script"
 msgstr "A multi-line shell script"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:88
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:89
 msgid "A new version goes to the {workspace} library first. The author or an admin then chooses to make it public."
 msgstr "A new version goes to the {workspace} library first. The author or an admin then chooses to make it public."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:88
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:93
 msgid "A node after the selection waits for a port of it, such as an error output. A block has no port, so the nodes stay in place."
 msgstr "A node after the selection waits for a port of it, such as an error output. A block has no port, so the nodes stay in place."
 
@@ -263,15 +263,15 @@ msgstr "A SHA has only the characters 0 to 9 and a to f."
 msgid "A switch needs 1 to 16 cases."
 msgstr "A switch needs 1 to 16 cases."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:54
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:55
 msgid "Accept v{number} in the library"
 msgstr "Accept v{number} in the library"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:51
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:52
 msgid "Accepting adds the version to the library. Each pipeline then gets the usual proposal: nothing switches on its own."
 msgstr "Accepting adds the version to the library. Each pipeline then gets the usual proposal: nothing switches on its own."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:106
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:111
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:18
 msgid "Actions"
 msgstr "Actions"
@@ -312,15 +312,15 @@ msgstr "Add argument"
 msgid "Add variable"
 msgstr "Add variable"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:71
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:76
 msgid "Add…"
 msgstr "Add…"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:20
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:21
 msgid "Added by {name} · {date}"
 msgstr "Added by {name} · {date}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:142
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:143
 msgid "Added to the library"
 msgstr "Added to the library"
 
@@ -329,7 +329,7 @@ msgid "After"
 msgstr "After"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:12
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:21
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:26
 msgid "All"
 msgstr "All"
 
@@ -359,7 +359,7 @@ msgctxt "rules"
 msgid "Any"
 msgstr "Any"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:106
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:107
 msgid "Any Scylla organization will be able to add it. {workspace} stays the owner and the only one who can publish versions."
 msgstr "Any Scylla organization will be able to add it. {workspace} stays the owner and the only one who can publish versions."
 
@@ -391,7 +391,7 @@ msgstr "Author login"
 msgid "Bash script"
 msgstr "Bash script"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:120
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:121
 msgid "Before publishing"
 msgstr "Before publishing"
 
@@ -428,11 +428,15 @@ msgstr "Branch: All"
 msgid "Browse marketplace"
 msgstr "Browse marketplace"
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:18
+msgid "Browse the marketplace to add one, linked or as a fork."
+msgstr "Browse the marketplace to add one, linked or as a fork."
+
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:7
 msgid "Browse the whole library"
 msgstr "Browse the whole library"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:115
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:116
 msgid "Build"
 msgstr "Build"
 
@@ -448,7 +452,7 @@ msgstr "Builds the image of the repository on the runner and pushes it to your r
 msgid "Built in"
 msgstr "Built in"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:38
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:43
 msgid "by {name}"
 msgstr "by {name}"
 
@@ -460,8 +464,8 @@ msgstr "By node"
 msgid "cancel"
 msgstr "cancel"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:139
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:97
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:140
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:102
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/run.messages.ts:23
 msgid "Cancel"
 msgstr "Cancel"
@@ -470,15 +474,15 @@ msgstr "Cancel"
 msgid "Cases"
 msgstr "Cases"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:111
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:112
 msgid "Category"
 msgstr "Category"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:64
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:65
 msgid "Changed node: {id}"
 msgstr "Changed node: {id}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:44
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:45
 msgid "Changes"
 msgstr "Changes"
 
@@ -490,7 +494,7 @@ msgstr "Check your connection, then try again."
 msgid "Checkout"
 msgstr "Checkout"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:113
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:118
 msgid "Choose a secret…"
 msgstr "Choose a secret…"
 
@@ -498,7 +502,7 @@ msgstr "Choose a secret…"
 msgid "Choose the code to run. Scylla checks it out on the runner and reports on its commit."
 msgstr "Choose the code to run. Scylla checks it out on the runner and reports on its commit."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:114
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:115
 msgid "CI"
 msgstr "CI"
 
@@ -506,16 +510,20 @@ msgstr "CI"
 msgid "Clear filters"
 msgstr "Clear filters"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:126
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:16
+msgid "Clear search"
+msgstr "Clear search"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:131
 msgid "Click a node to change it, or pull a link from it to add a node. Your changes become a new version."
 msgstr "Click a node to change it, or pull a link from it to add a node. Your changes become a new version."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:125
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:130
 msgid "Click a node to see its code."
 msgstr "Click a node to see its code."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:51
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:71
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:72
 msgid "Close"
 msgstr "Close"
 
@@ -556,16 +564,16 @@ msgstr "Command"
 msgid "Commit SHA"
 msgstr "Commit SHA"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:19
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:85
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:24
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:90
 msgid "Community"
 msgstr "Community"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:25
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:26
 msgid "Compare"
 msgstr "Compare"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:43
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:44
 msgid "Compare v{from} and v{to}"
 msgstr "Compare v{from} and v{to}"
 
@@ -577,7 +585,7 @@ msgstr "Container image"
 msgid "contains"
 msgstr "contains"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:124
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:129
 msgid "Content"
 msgstr "Content"
 
@@ -625,19 +633,19 @@ msgstr "Created"
 msgid "default"
 msgstr "default"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:148
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:153
 msgid "Default"
 msgstr "Default"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:77
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:82
 msgid "Default value"
 msgstr "Default value"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:56
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:61
 msgid "Delete"
 msgstr "Delete"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:138
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:143
 msgid "Delete {name}?"
 msgstr "Delete {name}?"
 
@@ -645,7 +653,7 @@ msgstr "Delete {name}?"
 msgid "Delete edge"
 msgstr "Delete edge"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:130
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:135
 msgid "Delete fragment"
 msgstr "Delete fragment"
 
@@ -661,7 +669,7 @@ msgstr "Delete the node"
 msgid "Delete the rule"
 msgstr "Delete the rule"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:129
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:134
 msgid "Delete this fragment"
 msgstr "Delete this fragment"
 
@@ -669,7 +677,7 @@ msgstr "Delete this fragment"
 msgid "Dependencies"
 msgstr "Dependencies"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:116
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:117
 msgid "Deploy"
 msgstr "Deploy"
 
@@ -677,40 +685,40 @@ msgstr "Deploy"
 msgid "Deploy an app"
 msgstr "Deploy an app"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:102
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:103
 msgid "Deprecate v{number}"
 msgstr "Deprecate v{number}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:80
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:81
 msgid "Deprecate v{number}?"
 msgstr "Deprecate v{number}?"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:78
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:79
 msgid "deprecated"
 msgstr "deprecated"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:129
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:130
 msgid "Describe {keys}: other organizations only see the description."
 msgstr "Describe {keys}: other organizations only see the description."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:73
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:149
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:78
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:154
 msgid "Description"
 msgstr "Description"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:107
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:112
 msgid "Detach as editable copy"
 msgstr "Detach as editable copy"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:34
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:35
 msgid "Detach as fork"
 msgstr "Detach as fork"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:110
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:115
 msgid "Detached from the library: {blocks}. Their nodes were edited, so the pipeline keeps them as its own."
 msgstr "Detached from the library: {blocks}. Their nodes were edited, so the pipeline keeps them as its own."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:108
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:113
 msgid "Detaching breaks the link: future versions will no longer be proposed."
 msgstr "Detaching breaks the link: future versions will no longer be proposed."
 
@@ -718,15 +726,15 @@ msgstr "Detaching breaks the link: future versions will no longer be proposed."
 msgid "Detailed"
 msgstr "Detailed"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:52
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:57
 msgid "Detected parameters"
 msgstr "Detected parameters"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:128
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:133
 msgid "Discard changes"
 msgstr "Discard changes"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:59
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:60
 msgid "Dismiss"
 msgstr "Dismiss"
 
@@ -766,7 +774,7 @@ msgstr "Drag a node onto the canvas: it joins the closest node before it, or the
 msgid "Drag the nodes to arrange the view. Scylla keeps their places, and the file does not change."
 msgstr "Drag the nodes to arrange the view. Scylla keeps their places, and the file does not change."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:25
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:30
 msgid "Drop a fragment on a link to insert it, or on empty space to add it. Fragments stay linked to the library."
 msgstr "Drop a fragment on a link to insert it, or on empty space to add it. Fragments stay linked to the library."
 
@@ -850,11 +858,11 @@ msgstr "Event"
 msgid "Event: All"
 msgstr "Event: All"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:127
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:128
 msgid "Every parameter is documented"
 msgstr "Every parameter is documented"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:84
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:89
 msgid "Everyone in {workspace}"
 msgstr "Everyone in {workspace}"
 
@@ -874,15 +882,15 @@ msgstr "Export {name}"
 msgid "Export the pipeline"
 msgstr "Export the pipeline"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:79
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:84
 msgid "Expose {key}"
 msgstr "Expose {key}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:78
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:83
 msgid "Exposed"
 msgstr "Exposed"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:81
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:86
 msgid "Exposed parameters are filled in each pipeline that uses the fragment. Secrets are never copied."
 msgstr "Exposed parameters are filled in each pipeline that uses the fragment. Secrets are never copied."
 
@@ -890,11 +898,11 @@ msgstr "Exposed parameters are filled in each pipeline that uses the fragment. S
 msgid "failed"
 msgstr "failed"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:22
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:27
 msgid "Favorite"
 msgstr "Favorite"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:17
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:22
 msgid "Favorites"
 msgstr "Favorites"
 
@@ -930,7 +938,7 @@ msgstr "Flow"
 msgid "for {duration}"
 msgstr "for {duration}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:30
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:31
 msgid "Fork of {reference} v{number}"
 msgstr "Fork of {reference} v{number}"
 
@@ -938,15 +946,15 @@ msgstr "Fork of {reference} v{number}"
 msgid "Forked · {count}"
 msgstr "Forked · {count}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:21
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:22
 msgid "Forked by {name} · {date}"
 msgstr "Forked by {name} · {date}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:19
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:20
 msgid "Forked from {reference}"
 msgstr "Forked from {reference}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:96
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:97
 msgid "Forks"
 msgstr "Forks"
 
@@ -954,11 +962,11 @@ msgstr "Forks"
 msgid "Fragment"
 msgstr "Fragment"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:139
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:144
 msgid "Fragment deleted"
 msgstr "Fragment deleted"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:79
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:80
 msgid "From a pipeline…"
 msgstr "From a pipeline…"
 
@@ -986,7 +994,7 @@ msgstr "Git events stopped"
 msgid "head {sha}"
 msgstr "head {sha}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:105
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:110
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:17
 msgid "History"
 msgstr "History"
@@ -1003,7 +1011,7 @@ msgstr "Hold Alt to drop with no link"
 msgid "If"
 msgstr "If"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:45
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:46
 msgid "Impact on {workspace}"
 msgstr "Impact on {workspace}"
 
@@ -1031,7 +1039,7 @@ msgstr "In the case {port}, a text is longer than 64 KiB or holds a NUL characte
 msgid "Insert a node here"
 msgstr "Insert a node here"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:93
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:94
 msgid "Installs"
 msgstr "Installs"
 
@@ -1091,7 +1099,7 @@ msgstr "is not empty"
 msgid "is not equal to"
 msgstr "is not equal to"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:137
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:142
 msgid "It is public: other workspaces link it. Deprecate its versions instead."
 msgstr "It is public: other workspaces link it. Deprecate its versions instead."
 
@@ -1177,7 +1185,7 @@ msgstr "LFS"
 msgid "Library"
 msgstr "Library"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:110
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:111
 msgid "License"
 msgstr "License"
 
@@ -1193,23 +1201,23 @@ msgstr "Line {line}:{column}"
 msgid "Linked · {count}"
 msgstr "Linked · {count}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:29
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:30
 msgid "Linked · @{publisher}"
 msgstr "Linked · @{publisher}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:103
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:108
 msgid "Linked fragment"
 msgstr "Linked fragment"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:36
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:37
 msgid "Linked to {reference}"
 msgstr "Linked to {reference}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:31
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:32
 msgid "linked to @{publisher}"
 msgstr "linked to @{publisher}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:18
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:19
 msgid "Linked to @{publisher}"
 msgstr "Linked to @{publisher}"
 
@@ -1221,11 +1229,11 @@ msgstr "Literal"
 msgid "Loading the pipeline…"
 msgstr "Loading the pipeline…"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:154
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:155
 msgid "Loading the pipelines…"
 msgstr "Loading the pipelines…"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:82
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:83
 msgid "Make v{number} public"
 msgstr "Make v{number} public"
 
@@ -1253,7 +1261,7 @@ msgstr "merge"
 msgid "Merge"
 msgstr "Merge"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:29
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:34
 msgid "Most used"
 msgstr "Most used"
 
@@ -1265,9 +1273,9 @@ msgstr "Move the case {port} down"
 msgid "Move the case {port} up"
 msgstr "Move the case {port} up"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:31
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:65
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:147
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:36
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:70
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:152
 msgid "Name"
 msgstr "Name"
 
@@ -1275,15 +1283,15 @@ msgstr "Name"
 msgid "navigate"
 msgstr "navigate"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:101
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:102
 msgid "Need to stop a version? Organizations already using it keep it, new ones cannot add it."
 msgstr "Need to stop a version? Organizations already using it keep it, new ones cannot add it."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:24
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:29
 msgid "New"
 msgstr "New"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:60
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:61
 msgid "New fork from v{number}"
 msgstr "New fork from v{number}"
 
@@ -1291,11 +1299,11 @@ msgstr "New fork from v{number}"
 msgid "New node"
 msgstr "New node"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:62
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:63
 msgid "New node: {id}"
 msgstr "New node: {id}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:65
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:66
 msgid "New parameter: {key}"
 msgstr "New parameter: {key}"
 
@@ -1321,7 +1329,7 @@ msgstr "New pipeline: run the tests at each push"
 msgid "New runs fail with \"Invalid pipeline file\" until the file is valid."
 msgstr "New runs fail with \"Invalid pipeline file\" until the file is valid."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:99
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:104
 msgid "New version published"
 msgstr "New version published"
 
@@ -1337,17 +1345,21 @@ msgstr "Next job {time}"
 msgid "No branch or tag"
 msgstr "No branch or tag"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:130
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:131
 msgid "No default points to a private address"
 msgstr "No default points to a private address"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:19
+msgid "No favorite yet"
+msgstr "No favorite yet"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:14
+msgid "No fragment matches"
+msgstr "No fragment matches"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:13
 msgid "No fragment matches this search."
 msgstr "No fragment matches this search."
-
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:17
-msgid "No fragment of the marketplace yet. Browse the marketplace to add one, linked or as a fork."
-msgstr "No fragment of the marketplace yet. Browse the marketplace to add one, linked or as a fork."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:55
 msgid "No input link"
@@ -1357,11 +1369,15 @@ msgstr "No input link"
 msgid "No job yet"
 msgstr "No job yet"
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:17
+msgid "No marketplace fragment yet"
+msgstr "No marketplace fragment yet"
+
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:7
 msgid "No node matches this search."
 msgstr "No node matches this search."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:100
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:101
 msgid "No organization uses it yet."
 msgstr "No organization uses it yet."
 
@@ -1369,15 +1385,15 @@ msgstr "No organization uses it yet."
 msgid "No pipeline found"
 msgstr "No pipeline found"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:145
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:150
 msgid "No pipeline links this fragment yet."
 msgstr "No pipeline links this fragment yet."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:153
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:154
 msgid "No pipeline matches."
 msgstr "No pipeline matches."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:131
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:136
 msgid "No pipeline uses it. Its versions are lost."
 msgstr "No pipeline uses it. Its versions are lost."
 
@@ -1385,7 +1401,7 @@ msgstr "No pipeline uses it. Its versions are lost."
 msgid "No pipeline yet"
 msgstr "No pipeline yet"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:133
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:134
 msgid "No reference to {workspace} in the nodes"
 msgstr "No reference to {workspace} in the nodes"
 
@@ -1393,7 +1409,7 @@ msgstr "No reference to {workspace} in the nodes"
 msgid "No run yet"
 msgstr "No run yet"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:122
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:123
 msgid "No secret values in defaults"
 msgstr "No secret values in defaults"
 
@@ -1401,7 +1417,7 @@ msgstr "No secret values in defaults"
 msgid "No timeout"
 msgstr "No timeout"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:81
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:82
 msgid "No workspace can add this version any more, and it cannot be offered again. The workspaces that have it keep it."
 msgstr "No workspace can add this version any more, and it cannot be offered again. The workspaces that have it keep it."
 
@@ -1430,7 +1446,7 @@ msgid "Node style"
 msgstr "Node style"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:5
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:51
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:56
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/scripting.messages.ts:8
 msgid "Nodes"
 msgstr "Nodes"
@@ -1439,7 +1455,7 @@ msgstr "Nodes"
 msgid "None: the node runs on the runner"
 msgstr "None: the node runs on the runner"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:73
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:74
 msgid "not in library yet"
 msgstr "not in library yet"
 
@@ -1451,7 +1467,7 @@ msgstr "Number"
 msgid "Off"
 msgstr "Off"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:137
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:138
 msgid "Off: each new library version asks whether to make it public."
 msgstr "Off: each new library version asks whether to make it public."
 
@@ -1459,7 +1475,7 @@ msgstr "Off: each new library version asks whether to make it public."
 msgid "On the default branch, this file takes the key {key}: the file pipeline then sends the check scylla/{key}, and this Scylla pipeline stops sending it."
 msgstr "On the default branch, this file takes the key {key}: the file pipeline then sends the check scylla/{key}, and this Scylla pipeline stops sending it."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:91
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:92
 msgid "On the marketplace"
 msgstr "On the marketplace"
 
@@ -1471,7 +1487,7 @@ msgstr "One program and its arguments"
 msgid "One way for each case"
 msgstr "One way for each case"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:84
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:85
 msgid "Only {workspace} admins accept or skip an upstream version."
 msgstr "Only {workspace} admins accept or skip an upstream version."
 
@@ -1483,11 +1499,11 @@ msgstr "Only a runner with each of these labels runs the jobs of this pipeline. 
 msgid "Only a workspace admin can allow the Git events."
 msgstr "Only a workspace admin can allow the Git events."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:52
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:53
 msgid "Only the admins of the workspace accept or skip an upstream version."
 msgstr "Only the admins of the workspace accept or skip an upstream version."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:144
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:149
 msgid "Only the author ({author}) and the admins can publish a new version. Change the nodes in the graph above, or save nodes of a pipeline under the name of this fragment."
 msgstr "Only the author ({author}) and the admins can publish a new version. Change the nodes in the graph above, or save nodes of a pipeline under the name of this fragment."
 
@@ -1499,11 +1515,11 @@ msgstr "Only the members who can manage the triggers see them here."
 msgid "Open a node from the list."
 msgstr "Open a node from the list."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:16
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:21
 msgid "Open a pipeline"
 msgstr "Open a pipeline"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:148
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:149
 msgid "Open a pipeline, then drop {name} from the Library tab of the palette."
 msgstr "Open a pipeline, then drop {name} from the Library tab of the palette."
 
@@ -1523,7 +1539,7 @@ msgstr "Open nodes"
 msgid "Open the jobs of {name}"
 msgstr "Open the jobs of {name}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:151
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:152
 msgid "Open the pipeline that holds the new nodes, select them, then save them to the library under the name {name}."
 msgstr "Open the pipeline that holds the new nodes, select them, then save them to the library under the name {name}."
 
@@ -1539,7 +1555,7 @@ msgstr "Open to the side"
 msgid "Or start from a common case"
 msgstr "Or start from a common case"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:94
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:95
 msgid "Organizations"
 msgstr "Organizations"
 
@@ -1547,15 +1563,15 @@ msgstr "Organizations"
 msgid "Output"
 msgstr "Output"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:76
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:81
 msgid "Parameter"
 msgstr "Parameter"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:50
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:51
 msgid "Parameter values set in pipelines are kept"
 msgstr "Parameter values set in pipelines are kept"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:75
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:80
 msgid "Parameters"
 msgstr "Parameters"
 
@@ -1563,7 +1579,7 @@ msgstr "Parameters"
 msgid "passed"
 msgstr "passed"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:89
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:90
 msgid "pins {key}={value}"
 msgstr "pins {key}={value}"
 
@@ -1602,52 +1618,52 @@ msgstr "Port when no case matches"
 msgid "PR number"
 msgstr "PR number"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:76
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:77
 msgid "public"
 msgstr "public"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:28
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:29
 msgid "Public · {name}"
 msgstr "Public · {name}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:86
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:91
 msgid "Public marketplace"
 msgstr "Public marketplace"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:107
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:108
 msgid "Public name"
 msgstr "Public name"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:104
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:105
 msgid "Publish {name} to the marketplace"
 msgstr "Publish {name} to the marketplace"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:149
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:150
 msgid "Publish {name} v{number}"
 msgstr "Publish {name} v{number}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:136
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:137
 msgid "Publish next versions automatically"
 msgstr "Publish next versions automatically"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:33
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:34
 msgid "Publish to marketplace"
 msgstr "Publish to marketplace"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:138
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:96
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:139
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:101
 msgid "Publish v{number}"
 msgstr "Publish v{number}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:92
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:93
 msgid "Published {date} by {name}"
 msgstr "Published {date} by {name}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:116
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:121
 msgid "Published by {name} · {date}"
 msgstr "Published by {name} · {date}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:140
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:141
 msgid "Published to the marketplace"
 msgstr "Published to the marketplace"
 
@@ -1677,11 +1693,11 @@ msgstr "Read only. Change this node in the file of the repository."
 msgid "Read only. Schedules and webhooks stay in Scylla. With no on section, the pipeline starts only on manual runs."
 msgstr "Read only. Schedules and webhooks stay in Scylla. With no on section, the pipeline starts only on manual runs."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:38
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:39
 msgid "Read-only in {workspace}. Upstream versions are reviewed here by an admin before pipelines are offered the update."
 msgstr "Read-only in {workspace}. Upstream versions are reviewed here by an admin before pipelines are offered the update."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:30
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:35
 msgid "Recently published"
 msgstr "Recently published"
 
@@ -1689,11 +1705,11 @@ msgstr "Recently published"
 msgid "Reference a secret"
 msgstr "Reference a secret"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:118
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:119
 msgid "Release"
 msgstr "Release"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:42
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:43
 msgid "released {date}"
 msgstr "released {date}"
 
@@ -1701,11 +1717,11 @@ msgstr "released {date}"
 msgid "Remove argument"
 msgstr "Remove argument"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:23
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:28
 msgid "Remove from favorites"
 msgstr "Remove from favorites"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:111
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:116
 msgid "Remove from this pipeline"
 msgstr "Remove from this pipeline"
 
@@ -1713,7 +1729,7 @@ msgstr "Remove from this pipeline"
 msgid "Remove the dependency on {id}"
 msgstr "Remove the dependency on {id}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:72
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:77
 msgid "Remove the tag {tag}"
 msgstr "Remove the tag {tag}"
 
@@ -1729,11 +1745,11 @@ msgstr "Removed"
 msgid "Removed from {branch}"
 msgstr "Removed from {branch}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:63
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:64
 msgid "Removed node: {id}"
 msgstr "Removed node: {id}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:66
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:67
 msgid "Removed parameter: {key}"
 msgstr "Removed parameter: {key}"
 
@@ -1741,7 +1757,7 @@ msgstr "Removed parameter: {key}"
 msgid "Replace"
 msgstr "Replace"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:87
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:92
 msgid "Replace the selection with the linked block"
 msgstr "Replace the selection with the linked block"
 
@@ -1753,7 +1769,7 @@ msgstr "Replace this pipeline?"
 msgid "Required by"
 msgstr "Required by"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:114
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:119
 msgid "Required. Pick a secret of the project: its value is never copied into the fragment."
 msgstr "Required. Pick a secret of the project: its value is never copied into the fragment."
 
@@ -1761,7 +1777,7 @@ msgstr "Required. Pick a secret of the project: its value is never copied into t
 msgid "Retries"
 msgstr "Retries"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:117
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:122
 msgid "Review"
 msgstr "Review"
 
@@ -1834,20 +1850,20 @@ msgstr "Save failed"
 msgid "Save labels"
 msgstr "Save labels"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:26
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:31
 msgid "Save the pipeline first: a new pipeline cannot link a fragment yet."
 msgstr "Save the pipeline first: a new pipeline cannot link a fragment yet."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:55
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:59
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:60
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:64
 msgid "Save to library"
 msgstr "Save to library"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:95
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:100
 msgid "Save v{number}"
 msgstr "Save v{number}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:98
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:103
 msgid "Saved to library"
 msgstr "Saved to library"
 
@@ -1899,7 +1915,7 @@ msgstr "Search fragments"
 msgid "Search fragments, nodes, tags…"
 msgstr "Search fragments, nodes, tags…"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:152
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:153
 msgid "Search pipelines…"
 msgstr "Search pipelines…"
 
@@ -1907,7 +1923,7 @@ msgstr "Search pipelines…"
 msgid "Search the library"
 msgstr "Search the library"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:57
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:62
 msgid "secret"
 msgstr "secret"
 
@@ -1915,7 +1931,7 @@ msgstr "secret"
 msgid "Secret"
 msgstr "Secret"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:80
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:85
 msgid "Secret · required"
 msgstr "Secret · required"
 
@@ -1927,7 +1943,7 @@ msgstr "secret name"
 msgid "Secrets"
 msgstr "Secrets"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:117
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:118
 msgid "Security"
 msgstr "Security"
 
@@ -1939,7 +1955,11 @@ msgstr "Select"
 msgid "Select a project first"
 msgstr "Select a project first"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:48
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:18
+msgid "Select nodes in a pipeline, then save them to the library."
+msgstr "Select nodes in a pipeline, then save them to the library."
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:53
 msgid "Selection"
 msgstr "Selection"
 
@@ -1967,19 +1987,19 @@ msgstr "Show or hide the nodes"
 msgid "Simplified"
 msgstr "Simplified"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:53
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:54
 msgid "Skip v{number}"
 msgstr "Skip v{number}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:74
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:75
 msgid "skipped"
 msgstr "skipped"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:20
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:25
 msgid "Soon"
 msgstr "Soon"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:28
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:33
 msgid "Sort"
 msgstr "Sort"
 
@@ -1995,7 +2015,7 @@ msgstr "Split the editor"
 msgid "Stage {number}"
 msgstr "Stage {number}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:95
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:96
 msgid "Stars"
 msgstr "Stars"
 
@@ -2023,11 +2043,11 @@ msgstr "Status"
 msgid "Stay"
 msgstr "Stay"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:120
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:125
 msgid "Stay on v{number}"
 msgstr "Stay on v{number}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:108
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:109
 msgid "Stays the same across versions."
 msgstr "Stays the same across versions."
 
@@ -2051,7 +2071,7 @@ msgstr "switch"
 msgid "Switch"
 msgstr "Switch"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:119
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:124
 msgid "Switch to v{number}"
 msgstr "Switch to v{number}"
 
@@ -2060,8 +2080,8 @@ msgstr "Switch to v{number}"
 msgid "Tag"
 msgstr "Tag"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:112
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:70
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:113
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:75
 msgid "Tags"
 msgstr "Tags"
 
@@ -2089,7 +2109,7 @@ msgstr "The case {port} needs 1 to 32 rules."
 msgid "the default branch"
 msgstr "the default branch"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:132
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:133
 msgid "The default of {keys} names a private address. Other organizations cannot reach it: clear the default, or say it in the description."
 msgstr "The default of {keys} names a private address. Other organizations cannot reach it: clear the default, or say it in the description."
 
@@ -2105,19 +2125,19 @@ msgstr "The file has no on section."
 msgid "The file has the saved version. Save the pipeline to export your changes."
 msgstr "The file has the saved version. Save the pipeline to export your changes."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:112
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:117
 msgid "The fragment stays in the library, and the other pipelines keep it."
 msgstr "The fragment stays in the library, and the other pipelines keep it."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:151
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:156
 msgid "The library could not be loaded."
 msgstr "The library could not be loaded."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:14
-msgid "The library is empty. Select nodes in a pipeline, then save them to the library."
-msgstr "The library is empty. Select nodes in a pipeline, then save them to the library."
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:17
+msgid "The library is empty"
+msgstr "The library is empty"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:15
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:20
 msgid "The library is empty. Select nodes on the canvas, then choose Save to library."
 msgstr "The library is empty. Select nodes on the canvas, then choose Save to library."
 
@@ -2149,7 +2169,7 @@ msgstr "The node ID cannot contain {characters}. Use only lowercase letters (a-z
 msgid "The node ID has {length} characters. The maximum is 128."
 msgstr "The node ID has {length} characters. The maximum is 128."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:53
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:58
 msgid "The nodes read no variable."
 msgstr "The nodes read no variable."
 
@@ -2165,7 +2185,7 @@ msgstr "The pipeline as a file for the repository: put it at this path, then use
 msgid "The pipeline needs a name."
 msgstr "The pipeline needs a name."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:89
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:94
 msgid "The pipelines that link it are offered this content. Choose another name to make a new fragment."
 msgstr "The pipelines that link it are offered this content. Choose another name to make a new fragment."
 
@@ -2201,7 +2221,7 @@ msgstr "The script is empty."
 msgid "The starter replaces the steps and the name of the pipeline. Your changes are lost."
 msgstr "The starter replaces the steps and the name of the pipeline. Your changes are lost."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:68
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:69
 msgid "The two versions run the same nodes with the same parameters."
 msgstr "The two versions run the same nodes with the same parameters."
 
@@ -2209,7 +2229,7 @@ msgstr "The two versions run the same nodes with the same parameters."
 msgid "These nodes no longer wait for {need}: {nodes}."
 msgstr "These nodes no longer wait for {need}: {nodes}."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:54
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:59
 msgid "These values become parameters of the fragment."
 msgstr "These values become parameters of the fragment."
 
@@ -2217,7 +2237,7 @@ msgstr "These values become parameters of the fragment."
 msgid "This fragment does not come from a package of the marketplace."
 msgstr "This fragment does not come from a package of the marketplace."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:122
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:127
 msgid "This fragment is no longer in the library."
 msgstr "This fragment is no longer in the library."
 
@@ -2225,7 +2245,7 @@ msgstr "This fragment is no longer in the library."
 msgid "This fragment is not in the library of this workspace."
 msgstr "This fragment is not in the library of this workspace."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:150
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:155
 msgid "This fragment is not in the library."
 msgstr "This fragment is not in the library."
 
@@ -2279,6 +2299,10 @@ msgstr "Triggers · from on"
 msgid "Try again"
 msgstr "Try again"
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:15
+msgid "Try another search."
+msgstr "Try another search."
+
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:8
 msgid "Two example steps that you replace with your own."
 msgstr "Two example steps that you replace with your own."
@@ -2319,11 +2343,11 @@ msgstr "Unnamed"
 msgid "Unsaved changes"
 msgstr "Unsaved changes"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:43
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:48
 msgid "Up to date"
 msgstr "Up to date"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:45
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:50
 msgid "Update available"
 msgstr "Update available"
 
@@ -2331,15 +2355,15 @@ msgstr "Update available"
 msgid "Update available · {count}"
 msgstr "Update available · {count}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:57
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:58
 msgid "Upstream {reference} released v{number}"
 msgstr "Upstream {reference} released v{number}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:75
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:76
 msgid "upstream base"
 msgstr "upstream base"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:24
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:25
 msgid "Upstream v{number} released"
 msgstr "Upstream v{number} released"
 
@@ -2352,7 +2376,7 @@ msgstr "Use"
 msgid "Use {id}"
 msgstr "Use {id}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:146
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:147
 msgid "Use {name} in a pipeline"
 msgstr "Use {name} in a pipeline"
 
@@ -2360,35 +2384,35 @@ msgstr "Use {name} in a pipeline"
 msgid "Use a commit SHA"
 msgstr "Use a commit SHA"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:32
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:33
 msgid "Use in a pipeline"
 msgstr "Use in a pipeline"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:66
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:71
 msgid "Used as {name} in pipelines."
 msgstr "Used as {name} in pipelines."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:40
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:45
 msgid "v{number}"
 msgstr "v{number}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:41
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:46
 msgid "v{number} · latest"
 msgstr "v{number} · latest"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:42
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:47
 msgid "v{number} · pinned"
 msgstr "v{number} · pinned"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:118
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:123
 msgid "v{number} available"
 msgstr "v{number} available"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:23
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:24
 msgid "v{number} available on the marketplace"
 msgstr "v{number} available on the marketplace"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:41
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:42
 msgid "v{number} is available from @{publisher}"
 msgstr "v{number} is available from @{publisher}"
 
@@ -2404,20 +2428,20 @@ msgstr "Value kind"
 msgid "Variable"
 msgstr "Variable"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:22
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:23
 msgid "Verified publisher"
 msgstr "Verified publisher"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:109
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:104
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:110
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:109
 msgid "Version"
 msgstr "Version"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:140
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:145
 msgid "Versions"
 msgstr "Versions"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:97
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:98
 msgid "Versions in use by other organizations"
 msgstr "Versions in use by other organizations"
 
@@ -2445,7 +2469,7 @@ msgstr "View on marketplace"
 msgid "View pipeline"
 msgstr "View pipeline"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:82
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:87
 msgid "Visibility"
 msgstr "Visibility"
 
@@ -2453,15 +2477,15 @@ msgstr "Visibility"
 msgid "Waits for"
 msgstr "Waits for"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:74
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:79
 msgid "What changed, one line each"
 msgstr "What changed, one line each"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:127
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:132
 msgid "What changed?"
 msgstr "What changed?"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:70
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:71
 msgid "What changes for a pipeline that switches."
 msgstr "What changes for a pipeline that switches."
 
@@ -2469,9 +2493,9 @@ msgstr "What changes for a pipeline that switches."
 msgid "Working directory"
 msgstr "Working directory"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:27
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:18
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:83
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:28
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:23
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:88
 msgid "Workspace"
 msgstr "Workspace"
 
@@ -2499,6 +2523,6 @@ msgstr "You don't have permission to view this pipeline's jobs"
 msgid "Your changes to this pipeline are not saved. If you leave now, you lose them."
 msgstr "Your changes to this pipeline are not saved. If you leave now, you lose them."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:121
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:126
 msgid "Your parameter values are kept."
 msgstr "Your parameter values are kept."

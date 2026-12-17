@@ -24,7 +24,7 @@ export const integrationsMessages = {
   secretKeyMissing: msg`The server has no key to encrypt the token.`,
 
   emptyTitle: msg`No Git provider connected`,
-  emptyBody: msg`Connect GitHub or GitLab above. Then link a repository to a project, in the settings of the project.`,
+  emptyBody: msg`Connect GitHub or GitLab, then link a repository to a project in the project settings.`,
 
   account: msg({ context: 'git', message: 'Account' }),
   repositories: msg`Repositories`,

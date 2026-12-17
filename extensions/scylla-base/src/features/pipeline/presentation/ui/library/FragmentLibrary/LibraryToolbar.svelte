@@ -10,7 +10,7 @@
     FRAGMENT_ORDERS,
     type FragmentOrder,
   } from '@base/features/pipeline/presentation/presenters/fragment.presenter.ts';
-  import type { FragmentLibrary } from './fragment-library.state.svelte.ts';
+  import { LIBRARY_SEARCH_ID, type FragmentLibrary } from './fragment-library.state.svelte.ts';
 
   interface Props {
     library: FragmentLibrary;
@@ -35,6 +35,7 @@
     {t(title(library.shown.length))}
   </h1>
   <Input
+    id={LIBRARY_SEARCH_ID}
     type="search"
     value={library.query}
     oninput={event => (library.query = event.currentTarget.value)}

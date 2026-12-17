@@ -20,6 +20,9 @@ import {
 
 const context = toRune(contextStore);
 
+/** The id of the search field: "Clear filters" gives it the focus. */
+export const MARKETPLACE_SEARCH_ID = 'marketplace-search';
+
 /** The three views of the page: every package, those of the library, those of the workspace. */
 export type MarketplaceTab = 'explore' | 'added' | 'published';
 
@@ -69,8 +72,9 @@ export const createMarketplace = () => {
     get filter() {
       return filter;
     },
-    get hasPackages() {
-      return packages.length > 0;
+    /** The tab has packages before the filters: with none shown, the filters hide them all. */
+    get tabHasPackages() {
+      return inTab.length > 0;
     },
     get isFiltered() {
       return isFiltered(filter);

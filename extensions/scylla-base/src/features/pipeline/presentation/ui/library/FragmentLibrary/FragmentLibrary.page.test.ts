@@ -130,7 +130,48 @@ describe('FragmentLibraryPage', () => {
   it('tells how to fill an empty library', async () => {
     renderPage([]);
 
-    expect(await screen.findByText(/The library is empty/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'The library is empty' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Open a pipeline' })).toBeInTheDocument();
+  });
+
+  it('leads an empty community tab to the marketplace', async () => {
+    renderPage([fragment('f1', 'rust-ci', ['rust'])]);
+    await screen.findByRole('link', { name: 'rust-ci' });
+
+    await userEvent.click(screen.getByRole('tab', { name: /Community/ }));
+
+    const heading = screen.getByRole('heading', { name: 'No marketplace fragment yet' });
+    const state = heading.closest<HTMLElement>('[data-slot="empty-state"]')!;
+    expect(within(state).getByRole('button', { name: 'Browse marketplace' })).toBeInTheDocument();
+  });
+
+  it('tells that no fragment is a favorite, with no action', async () => {
+    renderPage([fragment('f2', 'docker-publish', ['docker'])]);
+    await screen.findByRole('link', { name: 'docker-publish' });
+
+    await userEvent.click(screen.getByRole('tab', { name: /Favorites/ }));
+
+    const heading = screen.getByRole('heading', { name: 'No favorite yet' });
+    const state = heading.closest<HTMLElement>('[data-slot="empty-state"]')!;
+    expect(state).toHaveAttribute('data-size', 'compact');
+    expect(within(state).queryByRole('button')).toBeNull();
+  });
+
+  it('clears the search and the tag of a search with no match, then focuses the search', async () => {
+    renderPage(LIBRARY);
+    await screen.findByRole('link', { name: 'rust-ci' });
+    const tags = screen.getByRole('group', { name: 'Tags' });
+    await userEvent.click(within(tags).getByRole('button', { name: 'rust' }));
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search the library' }), 'docker');
+
+    expect(screen.getByRole('heading', { name: 'No fragment matches' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+
+    expect(cardNames()).toEqual(expect.arrayContaining(['rust-ci', 'docker-publish']));
+    const search = screen.getByRole('searchbox', { name: 'Search the library' });
+    expect(search).toHaveValue('');
+    expect(search).toHaveFocus();
   });
 });

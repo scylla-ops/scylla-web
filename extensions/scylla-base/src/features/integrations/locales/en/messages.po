@@ -272,8 +272,8 @@ msgid "Connect GitHub"
 msgstr "Connect GitHub"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:27
-msgid "Connect GitHub or GitLab above. Then link a repository to a project, in the settings of the project."
-msgstr "Connect GitHub or GitLab above. Then link a repository to a project, in the settings of the project."
+msgid "Connect GitHub or GitLab, then link a repository to a project in the project settings."
+msgstr "Connect GitHub or GitLab, then link a repository to a project in the project settings."
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:5
 msgid "Connect GitHub or GitLab. All projects of this workspace can use the connection. Scylla starts pipelines on pushes and pull requests, checks out the code, and reports the result on each commit."
