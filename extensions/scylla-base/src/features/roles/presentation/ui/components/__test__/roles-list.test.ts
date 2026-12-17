@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen } from '@testing-library/svelte';
+import { screen, within } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { RoleEntity } from '../../../../domain/entities/role.entity.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -65,5 +66,27 @@ describe('RolesList', () => {
     expect(level?.parentElement).toHaveTextContent(
       'Workspace · Full control of one workspace, also its deletion and its owners.',
     );
+  });
+
+  it('keeps the table and its header on a search with no match, then clears the filter and the search', async () => {
+    render(RolesList);
+    await screen.findByText('Workspace owner');
+
+    await userEvent.click(screen.getByRole('radio', { name: /Instance/ }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Search roles' }), 'nobody');
+
+    const table = screen.getByRole('table');
+    expect(within(table).getAllByRole('columnheader').length).toBeGreaterThan(0);
+    const state = within(table).getByRole('heading', { name: 'No role matches' });
+    expect(within(table).getByText('Try another filter or another search.')).toBeInTheDocument();
+    expect(state.closest('[data-slot="empty-state"]')).toHaveAttribute('data-size', 'compact');
+
+    await userEvent.click(within(table).getByRole('button', { name: 'Clear filters' }));
+
+    expect(screen.getByText('Workspace owner')).toBeInTheDocument();
+    const search = screen.getByRole('textbox', { name: 'Search roles' });
+    expect(search).toHaveValue('');
+    expect(search).toHaveFocus();
+    expect(screen.getByRole('radio', { name: /All/ })).toBeChecked();
   });
 });

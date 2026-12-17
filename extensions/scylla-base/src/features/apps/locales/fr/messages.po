@@ -29,7 +29,7 @@ msgstr "{count, plural, =0 {expire aujourd'hui} one {expire dans # jour} other {
 msgid "{count, plural, one {# job at once} other {# jobs at once}}"
 msgstr "{count, plural, one {# job en parallèle} other {# jobs en parallèle}}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:22
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:24
 msgid "{count, plural, one {# job running} other {# jobs running}}"
 msgstr "{count, plural, one {# job en cours} other {# jobs en cours}}"
 
@@ -37,7 +37,7 @@ msgstr "{count, plural, one {# job en cours} other {# jobs en cours}}"
 msgid "{count, plural, one {# job since the runner joined today.} other {# jobs since the runner joined today.}}"
 msgstr "{count, plural, one {# job depuis l'arrivée du runner aujourd'hui.} other {# jobs depuis l'arrivée du runner aujourd'hui.}}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:24
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:26
 msgid "{count, plural, one {# job} other {# jobs}}"
 msgstr "{count, plural, one {# job} other {# jobs}}"
 
@@ -49,7 +49,7 @@ msgstr "{count, plural, one {# projet} other {# projets}}"
 msgid "{count, plural, one {It takes jobs from # project.} other {It takes jobs from # projects.}}"
 msgstr "{count, plural, one {Il prend les jobs de # projet.} other {Il prend les jobs de # projets.}}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:45
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:47
 msgid "{count, plural, one {Running # job} other {Running # jobs}}"
 msgstr "{count, plural, one {# job en cours} other {# jobs en cours}}"
 
@@ -65,7 +65,7 @@ msgstr "{count, plural, one {{count} jour} other {{count} jours}}"
 msgid "{count} jobs"
 msgstr "{count, plural, one {{count} job} other {{count} jobs}}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:58
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:60
 msgid "{count} jobs in 30 days"
 msgstr "{count, plural, one {{count} job en 30 jours} other {{count} jobs en 30 jours}}"
 
@@ -105,19 +105,19 @@ msgstr "{name} est en ligne"
 msgid "{name} is ready"
 msgstr "{name} est prête"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:27
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:29
 msgid "{offline} offline · {never} never connected"
 msgstr "{offline} hors ligne · {never, plural, one {{never} jamais connecté} other {{never} jamais connectés}}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:19
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:21
 msgid "{online} of {total}"
 msgstr "{online} sur {total}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:20
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:22
 msgid "{online} of {total} online"
 msgstr "{online} sur {total} en ligne"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:29
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:31
 msgid "{percent}% passed"
 msgstr "{percent} % réussis"
 
@@ -199,7 +199,7 @@ msgstr "Un serveur s'est rattaché avec une nouvelle clé."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps-list.messages.ts:14
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:86
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:40
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:42
 msgid "Access"
 msgstr "Accès"
 
@@ -216,12 +216,12 @@ msgid "acme/release-tools"
 msgstr "acme/release-tools"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps-list.messages.ts:16
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:43
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:45
 msgid "Actions"
 msgstr "Actions"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:33
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:59
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:61
 msgid "Actions of {name}"
 msgstr "Actions de {name}"
 
@@ -313,7 +313,7 @@ msgstr "Les admins de {workspace} peuvent créer des apps. Demandez à un admin 
 msgid "After the first connection"
 msgstr "Après la première connexion"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:31
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:33
 msgid "All"
 msgstr "Tous"
 
@@ -332,7 +332,7 @@ msgid "All jobs"
 msgstr "Tous les jobs"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:15
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:55
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:57
 msgid "All projects"
 msgstr "Tous les projets"
 
@@ -483,6 +483,10 @@ msgstr "Identité CI (OIDC)"
 msgid "CI identity removed"
 msgstr "Identité CI supprimée"
 
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:15
+msgid "Clear filters"
+msgstr "Effacer les filtres"
+
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:172
 msgid "Clear the filters"
 msgstr "Effacer les filtres"
@@ -504,7 +508,7 @@ msgid "Connect this runner"
 msgstr "Connecter ce runner"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:11
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:50
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:52
 msgid "Connected"
 msgstr "Connecté"
 
@@ -530,7 +534,7 @@ msgstr "Moteur de conteneurs"
 msgid "Copied"
 msgstr "Copié"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:61
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:63
 msgid "Copy ID"
 msgstr "Copier l'ID"
 
@@ -578,13 +582,13 @@ msgstr "Identifiants"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps-list.messages.ts:39
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:147
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:66
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:68
 msgid "Delete"
 msgstr "Supprimer"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps-list.messages.ts:37
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:144
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:69
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:71
 msgid "Delete {name}?"
 msgstr "Supprimer {name} ?"
 
@@ -620,13 +624,13 @@ msgstr "Détails"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps-list.messages.ts:36
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:7
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:64
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:66
 msgid "Disable"
 msgstr "Désactiver"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps-list.messages.ts:34
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:13
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:67
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:69
 msgid "Disable {name}?"
 msgstr "Désactiver {name} ?"
 
@@ -639,8 +643,8 @@ msgid "Disable…"
 msgstr "Désactiver…"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps-list.messages.ts:19
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:36
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:48
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:38
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:50
 msgid "Disabled"
 msgstr "Désactivé"
 
@@ -665,7 +669,7 @@ msgid "Each machine that joins adds a key, named after its host. The private key
 msgstr "Chaque machine qui se rattache ajoute une clé, nommée d'après son hôte. La clé privée ne quitte jamais la machine."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:10
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:65
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:67
 msgid "Enable"
 msgstr "Activer"
 
@@ -714,7 +718,7 @@ msgstr "Fonctions"
 msgid "Find a project"
 msgstr "Trouver un projet"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:53
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:55
 msgid "Finish setup"
 msgstr "Terminer la configuration"
 
@@ -768,7 +772,7 @@ msgstr "Icône changée"
 msgid "ID"
 msgstr "ID"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:62
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:64
 msgid "ID copied"
 msgstr "ID copié"
 
@@ -788,7 +792,7 @@ msgstr "Dans Terminal. Sans sudo."
 msgid "In the workflow:"
 msgstr "Dans le workflow :"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:17
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:19
 msgid "Incompatible"
 msgstr "Incompatible"
 
@@ -836,7 +840,7 @@ msgstr "Il se déconnecte aussitôt et ne peut plus se connecter jusqu'à ce que
 msgid "It disconnects at once and takes no job until you enable it. Its keys and access stay."
 msgstr "Il se déconnecte aussitôt et ne prend plus de job jusqu'à ce que vous le réactiviez. Ses clés et ses accès sont conservés."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:68
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:70
 msgid "It gets no token and no job until you enable it. Its running jobs stop."
 msgstr "Il ne reçoit ni token ni job jusqu'à ce que vous l'activiez. Ses jobs en cours s'arrêtent."
 
@@ -905,7 +909,7 @@ msgstr "Ses clés et ses accès disparaissent. Les jobs qu'il a exécutés reste
 msgid "Its keys and access go. The jobs that it ran stay. You cannot undo this."
 msgstr "Ses clés et ses accès disparaissent. Les jobs qu'il a exécutés restent. Cette action est définitive."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:70
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:72
 msgid "Its machine cannot sign in any more, and its roles go away. The jobs that it ran stay."
 msgstr "Sa machine ne peut plus se connecter et ses rôles disparaissent. Les jobs qu'il a exécutés restent."
 
@@ -938,8 +942,8 @@ msgstr "Jobs par semaine"
 msgid "Jobs, {range}"
 msgstr "Jobs, {range}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:28
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:42
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:30
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:44
 msgid "Jobs, last 30 days"
 msgstr "Jobs, 30 derniers jours"
 
@@ -974,7 +978,7 @@ msgid "Keys"
 msgstr "Clés"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:100
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:41
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:43
 msgid "Labels"
 msgstr "Étiquettes"
 
@@ -994,7 +998,7 @@ msgstr "Dernier contact {when}"
 msgid "Last run {when}"
 msgstr "Dernier job {when}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:51
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:53
 msgid "Last seen {when}"
 msgstr "Vu {when}"
 
@@ -1086,22 +1090,22 @@ msgstr "Nom et rôles"
 msgid "Need Git for Windows."
 msgstr "Demandent Git for Windows."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:25
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:27
 msgid "Needs attention"
 msgstr "À surveiller"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:32
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps-list.messages.ts:22
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:35
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:37
 msgid "Never"
 msgstr "Jamais"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:34
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:47
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:36
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:49
 msgid "Never connected"
 msgstr "Jamais connecté"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:52
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:54
 msgid "Never said hello"
 msgstr "Jamais connecté"
 
@@ -1118,7 +1122,7 @@ msgid "New code"
 msgstr "Nouveau code"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:119
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:63
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:65
 msgid "New join code"
 msgstr "Nouveau code d'adhésion"
 
@@ -1137,7 +1141,7 @@ msgstr "Suivant"
 msgid "No access: this runner takes no job."
 msgstr "Aucun accès : ce runner ne prend aucun job."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:49
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:51
 msgid "No active key"
 msgstr "Aucune clé active"
 
@@ -1173,7 +1177,7 @@ msgstr "Aucun job terminé pour l'instant"
 msgid "No expiry"
 msgstr "Sans expiration"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:57
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:59
 msgid "No job"
 msgstr "Aucun job"
 
@@ -1217,7 +1221,7 @@ msgstr "Aucune machine ne fait tourner ce runner. Gardez-le pour connecter une m
 msgid "No name"
 msgstr "Sans nom"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:56
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:58
 msgid "No project"
 msgstr "Aucun projet"
 
@@ -1248,8 +1252,8 @@ msgid "No run yet"
 msgstr "Aucun job pour l'instant"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:13
-msgid "No runner matches."
-msgstr "Aucun runner ne correspond."
+msgid "No runner matches"
+msgstr "Aucun runner ne correspond"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:10
 msgid "No runner yet"
@@ -1280,8 +1284,8 @@ msgstr "En ce moment"
 msgid "Number, branch or pipeline"
 msgstr "Numéro, branche ou pipeline"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:33
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:46
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:35
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:48
 msgid "Offline"
 msgstr "Hors ligne"
 
@@ -1293,8 +1297,8 @@ msgstr "Sur Linux, remplacez host.docker.internal par 127.0.0.1 et ajoutez --net
 msgid "One machine"
 msgstr "Une machine"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:14
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:32
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:16
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:34
 msgid "Online"
 msgstr "En ligne"
 
@@ -1324,7 +1328,7 @@ msgid "Open app"
 msgstr "Ouvrir l'app"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:85
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:60
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:62
 msgid "Open runner"
 msgstr "Ouvrir le runner"
 
@@ -1450,7 +1454,7 @@ msgstr "Lancez votre premier runner"
 
 #: extensions/scylla-base/src/features/apps/apps.module.ts:33
 #: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:4
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:38
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:40
 msgid "Runner"
 msgstr "Runner"
 
@@ -1484,7 +1488,7 @@ msgstr "Les runners exécutent les jobs de vos pipelines. Demandez à un admin d
 msgid "Running"
 msgstr "En cours"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:23
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:25
 msgid "Running now"
 msgstr "En cours"
 
@@ -1524,7 +1528,7 @@ msgstr "Étapes de script"
 msgid "Scylla could not give {name} its access. Give it on the runner page, or it takes no job."
 msgstr "Scylla n'a pas pu donner son accès à {name}. Donnez-le sur la page du runner, sinon il ne prend aucun job."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:37
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:39
 msgid "Search by name or host"
 msgstr "Rechercher par nom ou hôte"
 
@@ -1561,7 +1565,7 @@ msgstr "Shell"
 msgid "Show {count} more"
 msgstr "Afficher {count} de plus"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:30
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:32
 msgid "Show the runners"
 msgstr "Afficher les runners"
 
@@ -1569,7 +1573,7 @@ msgstr "Afficher les runners"
 msgid "Shown once"
 msgstr "Affiché une fois"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:54
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:56
 msgid "Since {when}"
 msgstr "Depuis le {when}"
 
@@ -1601,7 +1605,7 @@ msgstr "État"
 msgid "State of the jobs"
 msgstr "État des jobs"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:39
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:41
 msgid "Status"
 msgstr "Statut"
 
@@ -1721,11 +1725,11 @@ msgstr "Ce code a expiré"
 msgid "This runner has version {runner}. The server has version {server}."
 msgstr "Ce runner a la version {runner}. Le serveur a la version {server}."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:16
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:18
 msgid "This runner is older than the server. It runs only the jobs that it can run."
 msgstr "Ce runner est plus ancien que le serveur. Il n'exécute que les jobs qu'il peut exécuter."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:18
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:20
 msgid "This runner is too old for the server. The server refuses it until you update it."
 msgstr "Ce runner est trop ancien pour le serveur. Le serveur le refuse jusqu'à sa mise à jour."
 
@@ -1761,6 +1765,10 @@ msgstr "Aujourd'hui"
 msgid "Token revoked"
 msgstr "Token révoqué"
 
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:14
+msgid "Try another filter or another search."
+msgstr "Essayez un autre filtre ou une autre recherche."
+
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:146
 msgid "Type {name} to confirm"
 msgstr "Tapez {name} pour confirmer"
@@ -1769,7 +1777,7 @@ msgstr "Tapez {name} pour confirmer"
 msgid "Unknown"
 msgstr "Inconnu"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:15
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:17
 msgid "Update needed"
 msgstr "Mise à jour requise"
 

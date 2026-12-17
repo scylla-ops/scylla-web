@@ -1,6 +1,7 @@
 <script lang="ts">
+  import ShieldPlusIcon from '@lucide/svelte/icons/shield-plus';
   import { createQuery, navigateTo, routePathname } from '@scylla/core-sdk';
-  import { ListSkeleton } from '@scylla/ui';
+  import { EmptyState, ListSkeleton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Table, TableBody } from '@scylla/ui/primitives';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
@@ -12,7 +13,14 @@
   import RolesLoadError from './RolesLoadError.svelte';
   import RolesTableHeader from './RolesTableHeader.svelte';
 
-  let { workspaceId, workspaceName }: { workspaceId: string; workspaceName: string } = $props();
+  interface Props {
+    workspaceId: string;
+    workspaceName: string;
+    /** Opens what the "New role" button of the page opens. Unset without the permission. */
+    onNew?: () => void;
+  }
+
+  let { workspaceId, workspaceName, onNew }: Props = $props();
 
   const rolesQuery = createQuery(() => ({
     ...roleQueries.list(workspaceId),
@@ -70,12 +78,13 @@
     {#if own.length > 0}
       {@render rows(own)}
     {:else}
-      <div class="border-t p-10 text-center">
-        <p class="font-medium">{t(rolesMessages.noCustomRoles)}</p>
-        <p class="mx-auto mt-1 max-w-xl text-sm text-muted-foreground">
-          {t(rolesMessages.noCustomRolesHint)}
-        </p>
-      </div>
+      <EmptyState
+        size="compact"
+        icon={ShieldPlusIcon}
+        title={t(rolesMessages.noCustomRoles)}
+        description={t(rolesMessages.noCustomRolesHint)}
+        action={onNew ? { label: t(rolesMessages.newRole), onSelect: onNew } : undefined}
+      />
     {/if}
   </section>
 

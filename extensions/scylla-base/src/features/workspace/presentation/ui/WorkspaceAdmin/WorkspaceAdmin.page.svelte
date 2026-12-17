@@ -1,6 +1,15 @@
 <script lang="ts">
+  import SearchXIcon from '@lucide/svelte/icons/search-x';
+  import XIcon from '@lucide/svelte/icons/x';
   import { contextStore, currentSearch, navigateTo, workspaceUrl } from '@platform/context';
-  import { DataTable, ErrorState, ListSkeleton, Pagination, pageIn, unfold } from '@scylla/ui';
+  import {
+    DataTable,
+    EmptyState,
+    ErrorState,
+    ListSkeleton,
+    Pagination,
+    pageIn,
+  } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
     Input,
@@ -38,6 +47,12 @@
   const open = (workspace: WorkspaceEntity) => {
     contextStore.getState().setWorkspace(workspace.id, workspace.name, workspace.slug);
     navigateTo(workspaceUrl(workspace.slug));
+  };
+
+  const SEARCH_ID = 'workspace-admin-search';
+  const clearSearch = () => {
+    admin.query = '';
+    document.getElementById(SEARCH_ID)?.focus();
   };
 
   const columns = $derived(
@@ -93,6 +108,19 @@
   </span>
 {/snippet}
 
+{#snippet noMatch()}
+  <!-- With no search, nothing can be cleared: no action. -->
+  <EmptyState
+    size="compact"
+    icon={SearchXIcon}
+    title={t(messages.noWorkspace)}
+    description={t(messages.noWorkspaceHint)}
+    action={admin.query
+      ? { label: t(messages.clearSearch), icon: XIcon, onSelect: clearSearch }
+      : undefined}
+  />
+{/snippet}
+
 {#snippet lastActivityCell(workspace: WorkspaceEntity)}
   <span class="block truncate text-xs text-muted-foreground">
     {workspace.lastActivityAt
@@ -109,6 +137,7 @@
 
   <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
     <Input
+      id={SEARCH_ID}
       class="md:w-72"
       type="search"
       placeholder={t(messages.search)}
@@ -146,19 +175,14 @@
         class:opacity-60={list.isPlaceholderData}
         in:pageIn
       >
-        {#if items.length === 0}
-          <p role="status" class="py-10 text-center text-sm text-muted-foreground" in:unfold>
-            {t(messages.noWorkspace)}
-          </p>
-        {:else}
-          <DataTable
-            {columns}
-            data={items}
-            getRowId={workspace => workspace.id}
-            onRowClick={row => open(row.original)}
-            alignRowsCenter
-          />
-        {/if}
+        <DataTable
+          {columns}
+          data={items}
+          getRowId={workspace => workspace.id}
+          onRowClick={row => open(row.original)}
+          alignRowsCenter
+          empty={noMatch}
+        />
       </div>
     {/key}
     {#if admin.pagination.totalCount > 0}

@@ -1,6 +1,8 @@
 <script lang="ts">
+  import SearchXIcon from '@lucide/svelte/icons/search-x';
+  import XIcon from '@lucide/svelte/icons/x';
   import { createQuery, navigateTo, routePathname } from '@scylla/core-sdk';
-  import { ErrorState, ListSkeleton, SegmentedControl } from '@scylla/ui';
+  import { EmptyState, ErrorState, ListSkeleton, SegmentedControl } from '@scylla/ui';
   import RolesLoadError from './RolesLoadError.svelte';
   import { t } from '@scylla/ui/i18n';
   import {
@@ -53,6 +55,13 @@
   );
 
   const open = (key: string) => navigateTo(`${routePathname()}/${encodeURIComponent(key)}`);
+
+  const SEARCH_ID = 'roles-search';
+  const clearFilters = () => {
+    filter = 'all';
+    search = '';
+    document.getElementById(SEARCH_ID)?.focus();
+  };
 </script>
 
 {#if rolesQuery.isLoading || catalogQuery.isLoading}
@@ -70,6 +79,7 @@
       aria-label={t(rolesMessages.filterLabel)}
     />
     <Input
+      id={SEARCH_ID}
       class="md:w-64"
       placeholder={t(rolesMessages.search)}
       aria-label={t(rolesMessages.search)}
@@ -78,26 +88,41 @@
     />
   </div>
 
-  {#if groups.length === 0}
-    <p class="py-8 text-center text-sm text-muted-foreground">{t(rolesMessages.noMatch)}</p>
-  {:else}
-    <TableFrame>
-      <Table class="min-w-[640px] table-fixed">
-        <RolesTableHeader {sort} onSortChange={next => (sort = next)} />
-        {#each groups as group (group.id)}
-          <TableBody>
-            <TableRow>
-              <TableCell class="text-xs whitespace-normal" colspan={4}>
-                <span class="font-semibold text-foreground">{t(groupLabels[group.id])}</span>
-                <span class="ml-2 text-muted-foreground">{t(groupHints[group.id])}</span>
-              </TableCell>
-            </TableRow>
-            {#each group.roles as role (role.key)}
-              <RoleRow {role} {areas} {canSeeHolders} onOpen={open} />
-            {/each}
-          </TableBody>
-        {/each}
-      </Table>
-    </TableFrame>
-  {/if}
+  <!-- A search with no match keeps the frame and the header: the state is in the body. -->
+  <TableFrame>
+    <Table class="min-w-[640px] table-fixed">
+      <RolesTableHeader {sort} onSortChange={next => (sort = next)} />
+      {#each groups as group (group.id)}
+        <TableBody>
+          <TableRow>
+            <TableCell class="text-xs whitespace-normal" colspan={4}>
+              <span class="font-semibold text-foreground">{t(groupLabels[group.id])}</span>
+              <span class="ml-2 text-muted-foreground">{t(groupHints[group.id])}</span>
+            </TableCell>
+          </TableRow>
+          {#each group.roles as role (role.key)}
+            <RoleRow {role} {areas} {canSeeHolders} onOpen={open} />
+          {/each}
+        </TableBody>
+      {:else}
+        <TableBody>
+          <TableRow>
+            <TableCell class="p-0 whitespace-normal" colspan={4}>
+              <EmptyState
+                size="compact"
+                icon={SearchXIcon}
+                title={t(rolesMessages.noRoleMatches)}
+                description={t(rolesMessages.noRoleMatchesHint)}
+                action={{
+                  label: t(rolesMessages.clearFilters),
+                  icon: XIcon,
+                  onSelect: clearFilters,
+                }}
+              />
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      {/each}
+    </Table>
+  </TableFrame>
 {/if}
