@@ -278,7 +278,8 @@ module gives an access policy.
 - **The second sidebar of a section with `within` has a row back to the list** (`SecondSidebarContent.back`,
   set by `secondSidebarFor`): the first page of the rail item ("All projects") with `ChevronLeft`,
   the first row of the list, 6 px apart from the pages (`mb-1.5`). It is not in `pages`, thus it is
-  never the selected row. The sheet of a phone has no row back: its nav shows the list.
+  never the selected row. It has no `data-nav-url` and no `navBadge`: a tour and a badge find the
+  row of the list itself, not this copy. The sheet of a phone has no row back: its nav shows the list.
 - **One route can have several links.** `nav` takes a list, and each link fills a parameter of the
   route with `params`. The page stays one route: with `inPageParams`, a click on a link keeps it
   mounted. A link with `danger` is apart from the links before it, and it stays red when it is the

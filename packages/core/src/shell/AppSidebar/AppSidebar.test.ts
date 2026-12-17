@@ -1637,6 +1637,16 @@ describe('the row back to the list in the second sidebar of a project', () => {
     expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/projects', undefined);
   });
 
+  it('has no badge and no data-nav-url: a badge and a tour find the row of the list itself', () => {
+    render(AppSidebarFixture, { config: projectConfig([{ navBadge: Badge }]) });
+
+    const button = within(backRow() as HTMLElement).getByRole('button', { name: 'All projects' });
+    expect(button).not.toHaveAttribute('data-nav-url');
+    expect(within(button).queryByText(/^badge:/)).toBeNull();
+    expect(within(secondSidebar()).getByText('badge:secrets')).toBeInTheDocument();
+    expect(secondSidebar().querySelector('[data-nav-url="projects"]')).toBeNull();
+  });
+
   it('is not on a page with no section within the rail item', () => {
     navigator.restore();
     navigator = installTestNavigator({ pathname: '/acme-corp/apps/1' });

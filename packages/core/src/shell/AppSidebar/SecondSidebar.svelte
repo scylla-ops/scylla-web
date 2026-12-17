@@ -73,7 +73,8 @@
   const SUMMARY_STATUS_PX = 12;
 </script>
 
-<!-- `selectable: false`: a row that is never the selected one, e.g. the row back to the list. -->
+<!-- `selectable: false`: a row that is never the selected one, e.g. the row back to the list. It has
+     no `data-nav-url` and no badge: a tour and a badge find the row of the page itself. -->
 {#snippet row(page: NavItem, selectable = true)}
   {@const current = selectable && page.href === active?.href}
   <button
@@ -84,7 +85,7 @@
       page.danger && 'text-destructive',
     )}
     aria-current={current ? 'page' : undefined}
-    data-nav-url={page.url}
+    data-nav-url={selectable ? page.url : undefined}
     onclick={() => onOpenPage(page)}
   >
     {#if page.entityIcon}
@@ -106,9 +107,11 @@
         <StatusShape state={page.status.tone} label={page.status.label} size={STATUS_PX} />
       </span>
     {/if}
-    {#each badges as Badge, index (index)}
-      <Badge url={page.url} />
-    {/each}
+    {#if selectable}
+      {#each badges as Badge, index (index)}
+        <Badge url={page.url} />
+      {/each}
+    {/if}
   </button>
 {/snippet}
 
