@@ -1,4 +1,4 @@
-import { createQuery } from '@scylla/core-sdk';
+import { createQuery, isRetrying } from '@scylla/core-sdk';
 import type { WorkspaceEntity } from '@base/features/workspace/domain/entities/workspace.entity.ts';
 import { workspaceQueries } from './workspace.queries.ts';
 
@@ -25,6 +25,13 @@ export const createWorkspaceOf = (workspaceId: () => string | null) => {
     },
     get error(): Error | null {
       return mine.error;
+    },
+    /** The list of the person is read again after a failure: a page keeps its error state. */
+    get isRetrying(): boolean {
+      return isRetrying(mine);
+    },
+    retry(): void {
+      void mine.refetch();
     },
   };
 };

@@ -2,6 +2,7 @@
   import SearchXIcon from '@lucide/svelte/icons/search-x';
   import XIcon from '@lucide/svelte/icons/x';
   import { contextStore, currentSearch, navigateTo, workspaceUrl } from '@platform/context';
+  import { isRetrying } from '@scylla/core-sdk';
   import {
     DataTable,
     EmptyState,
@@ -33,6 +34,7 @@
   // The switcher gives the text of its search: `?q=`.
   const admin = createWorkspaceAdmin(new URLSearchParams(currentSearch()).get('q') ?? '');
   const list = admin.list;
+  const retrying = $derived(isRetrying(list));
   const items = $derived(list.data?.items ?? []);
 
   const ORDERS: { value: WorkspaceOrder; label: string }[] = [
@@ -165,10 +167,10 @@
     </Select>
   </div>
 
-  {#if list.isPending}
+  {#if list.isPending && !retrying}
     <ListSkeleton header rows={6} rowClass="h-12 w-full" />
-  {:else if list.isError}
-    <ErrorState message={t(messages.loadError)} />
+  {:else if list.isError || retrying}
+    <ErrorState message={t(messages.loadError)} onRetry={() => void list.refetch()} {retrying} />
   {:else}
     {#key list.data}
       <div
