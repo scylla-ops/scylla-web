@@ -47,3 +47,37 @@ export const measureTrailFold = (options: () => Options) => (nav: HTMLElement) =
   observer.observe(copy);
   return () => observer.disconnect();
 };
+
+/**
+ * Keeps the focus in the trail when the fold button goes while its menu is open (a resize that
+ * shows the full path). Without it, the browser gives the focus to `body`. The focus goes to the
+ * fold button when there is one again, else to the crumb of the first level of the menu (by its
+ * link and its text: the root can have the same link). On the element that holds the button.
+ */
+export const keepFoldFocus =
+  (firstLevel: () => { pathname: string; label: string } | undefined) => (element: HTMLElement) => {
+    let nav: HTMLElement | null = null;
+    let level: { pathname: string; label: string } | undefined;
+
+    $effect(() => {
+      nav ??= element.closest('nav');
+      level = firstLevel();
+    });
+
+    return () => {
+      const button = element.querySelector('[data-slot="breadcrumb-fold"]');
+      const trail = nav;
+      if (button?.getAttribute('aria-expanded') !== 'true' || !trail) return;
+      queueMicrotask(() => {
+        if (document.activeElement !== null && document.activeElement !== document.body) return;
+        const target =
+          trail.querySelector<HTMLElement>('[data-slot="breadcrumb-fold"]') ??
+          [...trail.querySelectorAll<HTMLElement>('[data-slot="breadcrumb-list"] a')].find(
+            link =>
+              link.getAttribute('href') === level?.pathname &&
+              link.textContent?.trim() === level.label,
+          );
+        target?.focus();
+      });
+    };
+  };

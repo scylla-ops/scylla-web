@@ -29,7 +29,7 @@
     type TrailSource,
   } from './breadcrumbs.ts';
   import { trailItemKey } from './trail-fold.ts';
-  import { measureTrailFold } from './trail-fold.attachments.svelte.ts';
+  import { keepFoldFocus, measureTrailFold } from './trail-fold.attachments.svelte.ts';
   import { createTrailFold } from './trail-fold.state.svelte.ts';
   import { mergeParams } from '../shell-config.ts';
   import { shellMessages } from '../shell.messages.ts';
@@ -249,7 +249,9 @@
           )}
         >
           {#if entry.kind === 'fold'}
-            {@render foldMenu(entry.items)}
+            <span class="contents" {@attach keepFoldFocus(() => entry.items[0])}>
+              {@render foldMenu(entry.items)}
+            </span>
           {:else}
             {@const item = entry.item}
             {@const isCurrent = entry.index === current}

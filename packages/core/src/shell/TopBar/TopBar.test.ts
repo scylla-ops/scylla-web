@@ -389,7 +389,7 @@ describe('the trail of the top bar', () => {
     // Room for `[R] › … › Jobs › #j1` (170), not for `[R] › … › builder-1 › Jobs › #j1` (256).
     const NARROW = 200;
     const layout = { available: 0 };
-    let observers: (() => void)[] = [];
+    let observers: ((entries: unknown[]) => void)[] = [];
 
     const widthOf = (element: Element): number => {
       if (element.matches('[data-slot="breadcrumb-list"]')) return layout.available;
@@ -401,7 +401,8 @@ describe('the trail of the top bar', () => {
 
     const resize = (available: number) => {
       layout.available = available;
-      observers.forEach(measure => measure());
+      // No entry: the menu of the fold reads the entries of its own observer.
+      observers.forEach(measure => measure([]));
       flushSync();
     };
 
@@ -432,7 +433,7 @@ describe('the trail of the top bar', () => {
       vi.stubGlobal(
         'ResizeObserver',
         class {
-          constructor(callback: () => void) {
+          constructor(callback: (entries: unknown[]) => void) {
             observers.push(callback);
           }
           observe = vi.fn();
@@ -577,6 +578,33 @@ describe('the trail of the top bar', () => {
 
       expect(row()).toEqual(['Machines', 'Runners']);
       expect(screen.queryByRole('button', { name: 'Show hidden levels' })).toBeNull();
+    });
+
+    it('gives the focus to the crumb of the first level when the button goes while its menu is open', async () => {
+      const user = userEvent.setup();
+      render(TopBarFixture, { config, shownSidebar: holder(runners) });
+      await user.click(foldButton());
+      expect(foldButton()).toHaveAttribute('aria-expanded', 'true');
+
+      resize(FULL);
+      await Promise.resolve();
+
+      expect(screen.queryByRole('button', { name: 'Show hidden levels' })).toBeNull();
+      expect(within(nav() as HTMLElement).getByRole('link', { name: 'Runners' })).toHaveFocus();
+    });
+
+    it('keeps the menu open and the focus in the trail when the button stays', async () => {
+      const user = userEvent.setup();
+      render(TopBarFixture, { config, shownSidebar: holder(runners) });
+      await user.click(foldButton());
+
+      // `[R] › … › builder-1 › Jobs › #j1`: the button stays.
+      resize(256);
+      await Promise.resolve();
+
+      expect(row()).toEqual(['Machines', '…', 'builder-1', 'Jobs', '#j1']);
+      expect(foldButton()).toHaveAttribute('aria-expanded', 'true');
+      expect(document.activeElement === document.body).toBe(false);
     });
 
     it('plays no fade when the trail folds at its first paint', async () => {

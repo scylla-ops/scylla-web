@@ -271,8 +271,10 @@ module gives an access policy.
   `createTrailFold` keeps the fold by the keys of the hidden crumbs, and an item that mounts when
   only the fold changed has a fade of 0. A label that changes in a hidden run (a name that comes
   after the first measure) thus has a key that the fold does not know until the next measure.
-  Each text that can be cut has a `title` with the full text, unless the crumb has a `tooltip`.
-  Each `li` is a flex row: the link of a text crumb holds the icon of the entity and the label.
+  When the button goes while its menu is open (a resize), `keepFoldFocus` gives the focus to the
+  new button, else to the crumb of the first level of the menu, not to `body`. Each text that can
+  be cut has a `title` with the full text, unless the crumb has a `tooltip`. Each `li` is a flex
+  row: the link of a text crumb holds the icon of the entity and the label.
 - A sidebar link carries `data-nav-url` (its path in the mount): code outside the core can point
   at a link without knowing its title. A rail item carries the URL of its first page, and
   `data-nav-group` when it comes from a group.
