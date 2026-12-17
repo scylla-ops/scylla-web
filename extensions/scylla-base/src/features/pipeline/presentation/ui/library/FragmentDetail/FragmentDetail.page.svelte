@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { ErrorState } from '@scylla/ui';
-  import { Skeleton } from '@scylla/ui/primitives';
+  import { ErrorState, enter } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { latestVersion } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
   import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
@@ -8,6 +7,7 @@
   import CompareDialog from './CompareDialog.svelte';
   import DeleteFragmentZone from './DeleteFragmentZone.svelte';
   import ForkUpstreamCard from './ForkUpstreamCard.svelte';
+  import FragmentDetailSkeleton from './FragmentDetailSkeleton.svelte';
   import FragmentHeader from './FragmentHeader.svelte';
   import FragmentNodes from './FragmentNodes.svelte';
   import FragmentParameters from './FragmentParameters.svelte';
@@ -44,11 +44,11 @@
 </script>
 
 {#if detail.query.isLoading}
-  <Skeleton class="h-72 w-full rounded-xl" />
+  <FragmentDetailSkeleton />
 {:else if !fragment || !latest}
   <ErrorState message={t(libraryMessages.notFound)} />
 {:else}
-  <div class="flex min-h-full w-full flex-col gap-6 pb-20">
+  <div class="flex min-h-full w-full flex-col gap-6 pb-20" in:enter>
     <FragmentHeader {detail} />
     {#if detail.pending && source?.kind === 'linked'}
       <UpstreamUpdateCard {detail} pending={detail.pending} publisher={source.package.publisher} />

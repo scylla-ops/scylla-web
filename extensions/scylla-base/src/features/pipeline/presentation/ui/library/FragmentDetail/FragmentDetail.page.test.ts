@@ -112,6 +112,23 @@ beforeEach(() => {
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('FragmentDetailPage', () => {
+  it('shapes the loading state as the page: the header, the nodes, then the cards', () => {
+    const cache = withQueryClient();
+    teardown = [
+      cache.restore,
+      withRegistry({
+        pipeline: { fragmentRepository: { getById: vi.fn().mockReturnValue(new Promise(() => {})) } },
+      }),
+    ];
+    render(FragmentDetailPage, { fragmentId: 'f-1' });
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    // The tile, two lines and three buttons; the nodes; three cards.
+    expect(skeleton.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(10);
+    expect(skeleton.querySelector('.h-\\[507px\\]')).toBeInTheDocument();
+  });
+
   it('shows an admin what the upstream version changes, and accepts it', async () => {
     const repository = renderPage(linked);
 
