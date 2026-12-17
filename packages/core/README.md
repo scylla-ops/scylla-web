@@ -127,7 +127,7 @@ support the Navigation API.
 | `loadExtensions(classes)` | Read and merge the extensions. Used by tests. |
 | `compileRoutes(config)` | Make the flat route table. Used by tests. |
 | `createAppRouter(config)` | Make the router (`AppNavigator`). |
-| `setShellConfig`, `ShellBreadcrumbs` | For app-level tests. |
+| `setShellConfig` | For app-level tests. |
 
 Only `apps/web` imports this package. An extension uses
 [`@scylla/core-sdk`](../../sdks/core-sdk/README.md) and never imports `@scylla/core`.
