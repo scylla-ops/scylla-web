@@ -133,7 +133,10 @@ class ArrivalState {
     return null;
   }
 
-  /** On the `logo_lockup.svg` images of the shell: the mark lands on the mark of the lockup. */
+  /**
+   * On a box of the shell with the size and the place of the `logo_lockup.svg` image that shows,
+   * and no motion of its own: the mark lands on the mark of the lockup.
+   */
   target: Attachment = element => {
     this.#targets.add(element);
     return () => {

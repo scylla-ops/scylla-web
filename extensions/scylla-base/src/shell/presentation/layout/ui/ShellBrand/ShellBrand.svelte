@@ -31,25 +31,21 @@
   )}
 >
   <img data-slot="brand-mark" src={LogoMark} alt="Scylla" class="size-4.5 shrink-0" />
-  <!-- Opacity only, never `hidden`: the arrival reads the box of the lockup on the closed rail. -->
+  <!--
+    The arrival reads the box of the outer span: it has the box of the lockup that shows, and it
+    does not move. The layer in it fades and slides with the labels, never `hidden`.
+  -->
   <span
+    {@attach arrival.target}
     data-slot="brand-wordmark"
-    class={cn(
-      'pointer-events-none absolute top-[-5px] left-[7px] flex [clip-path:inset(0_0_0_22px)]',
-      SIDEBAR_FADE,
-    )}
+    class="pointer-events-none absolute top-[-5px] left-[7px] flex"
   >
-    <img
-      {@attach arrival.target}
-      src={LogoScylla}
-      alt=""
-      class="h-9 w-auto max-w-none dark:hidden"
-    />
-    <img
-      {@attach arrival.target}
-      src={LogoScyllaDark}
-      alt=""
-      class="hidden h-9 w-auto max-w-none dark:block"
-    />
+    <span
+      data-slot="brand-wordmark-layer"
+      class={cn('flex [clip-path:inset(0_0_0_22px)]', SIDEBAR_FADE)}
+    >
+      <img src={LogoScylla} alt="" class="h-9 w-auto max-w-none dark:hidden" />
+      <img src={LogoScyllaDark} alt="" class="hidden h-9 w-auto max-w-none dark:block" />
+    </span>
   </span>
 </a>
