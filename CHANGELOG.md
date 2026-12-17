@@ -16,9 +16,18 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - « Rows per page » under the list of the pipelines: Auto (the rows that fit in the window, the
   default), 10, 25, 50 or 100. The choice is kept for the person, and the page is in the URL
   (`?page=`). `PaginationSlot` shows the picker with `pageSizeChoice` and `onPageSizeChange`.
+- `@scylla/ui`: `EmptyState` and `ErrorState` have a compact form (`size="compact"`) for a card,
+  a section or a table. `ErrorState` shows an icon and takes a retry action (`onRetry`,
+  `retrying`). `ListSkeleton` has a table form (`variant="table"`). `DataTable` takes an `empty`
+  snippet in place of its "No results" state.
 
 ### Changed
 
+- The two error screens of the shell (the server does not answer, a page does not load) show an
+  icon, a title and a button "Try again". The button keeps its size and its place during the
+  retry. A table with no result keeps its frame and its header and shows "No results" with an
+  icon. Without a title, `ErrorState` of `@scylla/ui` says "Something went wrong" ("Error"
+  before).
 - The app calls an agent a runner: the pages, the texts in English and in French, and the
   commands (`scylla-runner`, `ghcr.io/scylla-ops/scylla-runner`, `SCYLLA_RUNNER_*`). The pages
   move to `/runners`, and an old `/agents` URL redirects to its new URL with the same id and query.
