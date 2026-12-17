@@ -1,9 +1,10 @@
-import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach, type Mock } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import type { MemberEntity, MemberRoleEntity } from '@base/features/access';
+import { loadPendingInvitations } from '@base/features/invitation';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import WorkspaceMembersPage from './WorkspaceMembers.page.svelte';
@@ -48,6 +49,11 @@ const tester = {
 };
 
 type RoleChange = (object: unknown, role: string) => Promise<void>;
+
+// The card of the open invitations loads with `import()`: a cold import can take more than 1 s.
+beforeAll(async () => {
+  await loadPendingInvitations();
+});
 
 let listMembers: Mock<() => Promise<MemberEntity[]>>;
 let getAll: ReturnType<typeof vi.fn>;
@@ -119,6 +125,7 @@ beforeEach(() => {
         list: vi.fn().mockResolvedValue([tester]),
       },
     },
+    invitation: { invitationRepository: { list: vi.fn().mockResolvedValue([]) } },
   });
 
   contextStore.setState({
@@ -424,6 +431,45 @@ describe('WorkspaceMembersPage', () => {
 
       const empty = await emptyState('No member matches this search.');
       expect(within(empty).queryByRole('button')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('the empty card of the open invitations', () => {
+    const card = async () =>
+      within(
+        (await screen.findByRole('heading', { name: 'No open invitation' })).closest<HTMLElement>(
+          '[data-slot="empty-state"]',
+        )!,
+      );
+
+    it('opens the dialog of the people from "Invite by email"', async () => {
+      render(WorkspaceMembersPage);
+
+      await userEvent.click((await card()).getByRole('button', { name: 'Invite by email' }));
+
+      expect(await screen.findByRole('dialog', { name: 'Add members to Acme' })).toBeInTheDocument();
+    });
+
+    it('opens the dialog of the people also from the Apps tab, not the chooser of an app', async () => {
+      render(WorkspaceMembersPage);
+      await screen.findByText('Alice');
+      await userEvent.click(screen.getByRole('radio', { name: 'Apps 1' }));
+
+      await userEvent.click((await card()).getByRole('button', { name: 'Invite by email' }));
+
+      expect(await screen.findByRole('dialog', { name: 'Add members to Acme' })).toBeInTheDocument();
+      expect(screen.queryByRole('combobox', { name: 'Member' })).not.toBeInTheDocument();
+    });
+
+    it('has no button for a person who sees the invitations but may not add members', async () => {
+      grant([
+        Permission.LIST_WORKSPACE_MEMBERS,
+        Permission.ADD_WORKSPACE_MEMBER,
+        Permission.LIST_USERS,
+      ]);
+      render(WorkspaceMembersPage);
+
+      expect((await card()).queryByRole('button')).not.toBeInTheDocument();
     });
   });
 
