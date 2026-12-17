@@ -9,8 +9,9 @@ const ACCOUNT_KEYS: readonly string[] = [
   'userId',
   // platform/context: the workspace, the project and the pipeline.
   'scylla-workspace-context',
-  // features/pipeline: the style of the nodes.
+  // features/pipeline: the style of the nodes and the rows per page of the list.
   'scylla.blueprint.node-appearance',
+  'scylla.pipelines.page-size',
   // features/project: the last free colors of the icons, the pins, the closed sections and the
   // display of the projects page.
   'scylla.recent-colors',

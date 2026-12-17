@@ -642,6 +642,8 @@ Local page state, merged with the `totalCount` / `totalPages` of the server. Wit
 (`measure` attachment), and `isPageSizeReady` is false until the measure is done. When the page
 size changes, the first row on screen stays on screen. A list that the client reads whole is cut
 with `pageOf` (`@scylla/ui/structs`): the page size is then not in the query key.
+`setPageSize` takes a size the person picked (`PAGE_SIZE_OPTIONS`), or `auto` to follow the measure
+again; `PaginationSlot` shows the picker when it gets `pageSizeChoice` and `onPageSizeChange`.
 
 ---
 

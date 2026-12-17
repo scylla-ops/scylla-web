@@ -422,6 +422,9 @@ the page.
   page** (`pageOf`). The height of the table area gives the page size, which is not in the query
   key: a resize changes the page with no call. The frame stays on an error, so the measure
   stays. A failed refetch keeps the rows.
+- **The rows per page are a choice of the person** (« Rows per page »: Auto, 10, 25, 50, 100),
+  in the user-state key `pipeline-page-size` (`pipeline-page-size.user-state.ts`). Auto is the
+  height of the table area. The page is in the URL (`?page=`), page 1 leaves it out.
 - **The history of a row loads alone.** A row that comes in (a new page, a taller window) shows
   its skeleton; the other rows keep their bars (`PipelineTable`, `isHistoryLoading`).
 - **Query options come from `pipeline.queries.ts`**, and the key factories are exported

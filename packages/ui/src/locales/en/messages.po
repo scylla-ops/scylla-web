@@ -53,6 +53,10 @@ msgstr "Are you absolutely sure?"
 msgid "Ask an admin for access."
 msgstr "Ask an admin for access."
 
+#: packages/ui/src/data-display/Pagination/pagination.messages.ts:9
+msgid "Auto"
+msgstr "Auto"
+
 #: packages/ui/src/controls/IconPicker/icon-picker.messages.ts:7
 msgid "Avatar"
 msgstr "Avatar"
@@ -387,6 +391,10 @@ msgstr "Reveal the secret first"
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:22
 msgid "Rotation"
 msgstr "Rotation"
+
+#: packages/ui/src/data-display/Pagination/pagination.messages.ts:7
+msgid "Rows per page"
+msgstr "Rows per page"
 
 #: packages/ui/src/controls/ColorPicker/color-picker.messages.ts:4
 msgid "Saturation and brightness"
