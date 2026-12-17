@@ -162,6 +162,20 @@ describe('WorkspaceAdmin', () => {
     await waitFor(() => expect(lastSearch()?.query).toBe(''));
   });
 
+  it('keeps the action of the state until the list of the cleared search comes', async () => {
+    listAll.mockResolvedValue({ items: [], nextToken: '', total: 0 });
+    setUp('?q=nobody');
+    const table = within(await screen.findByRole('table'));
+    await table.findByRole('heading', { name: 'No workspace matches' });
+
+    await userEvent.click(table.getByRole('button', { name: 'Clear search' }));
+
+    // The list still has the old search for the pause of the search: the state does not change.
+    expect(lastSearch()?.query).toBe('nobody');
+    expect(table.getByRole('button', { name: 'Clear search' })).toBeInTheDocument();
+    await waitFor(() => expect(lastSearch()?.query).toBe(''));
+  });
+
   it('offers no action when the list is empty with no search', async () => {
     listAll.mockResolvedValue({ items: [], nextToken: '', total: 0 });
     setUp();

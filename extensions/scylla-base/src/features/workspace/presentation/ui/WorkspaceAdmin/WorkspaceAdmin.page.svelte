@@ -109,13 +109,14 @@
 {/snippet}
 
 {#snippet noMatch()}
-  <!-- With no search, nothing can be cleared: no action. -->
+  <!-- With no search, nothing can be cleared: no action. The action follows the search of the
+    list, not the field: it stays until the list changes, so the state moves once. -->
   <EmptyState
     size="compact"
     icon={SearchXIcon}
     title={t(messages.noWorkspace)}
     description={t(messages.noWorkspaceHint)}
-    action={admin.query
+    action={admin.searched
       ? { label: t(messages.clearSearch), icon: XIcon, onSelect: clearSearch }
       : undefined}
   />

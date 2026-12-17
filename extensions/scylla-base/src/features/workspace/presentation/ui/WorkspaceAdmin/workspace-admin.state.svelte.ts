@@ -58,6 +58,10 @@ export const createWorkspaceAdmin = (initialQuery: string) => {
     set query(next: string) {
       query = next;
     },
+    /** The search of the list on screen: the text of the field, after the pause. */
+    get searched() {
+      return searched;
+    },
     get order() {
       return order;
     },
