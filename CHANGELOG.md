@@ -23,6 +23,14 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ### Changed
 
+- A page that loads has the shape of the page that comes. A table shows its frame, its header
+  and its rows at the height of the real rows, as many as the page holds. The users, the triggers,
+  the roles and the runners keep their header and their toolbar while the list loads, and the
+  header of the triggers shows no count of 0. The page of a job, a package, a fragment, the
+  account, a user, a trigger, the access of a member and a role shows its header, its cards and
+  its tables in their place. The marketplace, the library and the extensions show cards at the
+  height of their cards; the library shows a bar in place of its title and its count, and the
+  extensions show no count of 0. The content comes in with a short motion.
 - Each empty list shows the same empty state: an icon, a title, a text and, when the person may
   do it, the action that adds the first item. This applies to the marketplace, the library, the
   extensions, the Git connections, the notifications, the failed runs, the open invitations, the
