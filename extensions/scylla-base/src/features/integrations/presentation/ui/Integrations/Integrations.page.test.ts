@@ -142,7 +142,10 @@ describe('Integrations page', () => {
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 
     expect(screen.getByRole('alert')).toBe(alert);
-    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute('aria-disabled', 'true');
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
     answer([]);
     expect(await screen.findByText('No Git provider connected')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();

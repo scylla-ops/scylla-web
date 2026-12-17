@@ -120,7 +120,10 @@ describe('AccountPage', () => {
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 
     expect(screen.getByRole('alert')).toBe(alert);
-    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute('aria-disabled', 'true');
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
     answer(me);
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Ada Lovelace' }),

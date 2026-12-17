@@ -93,7 +93,10 @@ describe('MarketplacePage', () => {
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 
     expect(screen.getByRole('alert')).toBe(alert);
-    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute('aria-disabled', 'true');
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     answer(PACKAGES);
     expect(await screen.findByRole('link', { name: /helm-deploy/ })).toBeInTheDocument();
