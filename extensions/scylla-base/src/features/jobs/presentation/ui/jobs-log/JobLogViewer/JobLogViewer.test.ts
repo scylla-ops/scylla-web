@@ -358,7 +358,7 @@ describe('JobLogViewer', () => {
 
     render(JobLogViewer, {});
 
-    const title = await screen.findByRole('heading', { name: 'No log was written.' });
+    const title = await screen.findByRole('heading', { name: 'No log was written' });
     const empty = title.closest('[data-slot="empty-state"]');
     expect(empty).toHaveAttribute('data-size', 'compact');
     expect(empty).toHaveClass('h-full', 'items-center', 'justify-center', 'text-center');

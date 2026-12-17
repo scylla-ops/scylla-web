@@ -289,8 +289,8 @@ msgid "Invalid pipeline file"
 msgstr "Invalid pipeline file"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:79
-msgid "It did not run, because another node of the job failed first."
-msgstr "It did not run, because another node of the job failed first."
+msgid "It did not run, because another node of the job failed first"
+msgstr "It did not run, because another node of the job failed first"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:9
 msgid "Job"
@@ -381,8 +381,8 @@ msgid "No jobs found"
 msgstr "No jobs found"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:78
-msgid "No log was written."
-msgstr "No log was written."
+msgid "No log was written"
+msgstr "No log was written"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:20
 msgid "No match"
@@ -429,8 +429,8 @@ msgid "Not taken"
 msgstr "Not taken"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:80
-msgid "Not taken: the path did not reach it."
-msgstr "Not taken: the path did not reach it."
+msgid "Not taken: the path did not reach it"
+msgstr "Not taken: the path did not reach it"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:41
 msgid "Only an editor of the project can approve this run."

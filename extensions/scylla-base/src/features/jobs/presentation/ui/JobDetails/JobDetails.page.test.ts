@@ -262,7 +262,7 @@ describe('JobDetailsPage', () => {
 
     expect(
       within(screen.getByTestId('job-log-viewer')).getByText(
-        'It did not run, because another node of the job failed first.',
+        'It did not run, because another node of the job failed first',
       ),
     ).toBeInTheDocument();
   });
@@ -712,7 +712,7 @@ describe('JobDetailsPage', () => {
     it('says above the log that a node was not taken, or where its failure went', async () => {
       const rendered = await renderPage(conditional(), '?node=deploy');
       expect(screen.getByTestId('job-log-viewer')).toHaveTextContent(
-        'Not taken: the path did not reach it.',
+        'Not taken: the path did not reach it',
       );
       rendered.unmount();
 
