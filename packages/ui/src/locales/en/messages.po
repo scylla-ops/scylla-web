@@ -290,6 +290,7 @@ msgid "Loading"
 msgstr "Loading"
 
 #: packages/ui/src/controls/SearchSelect/search-select.messages.ts:5
+#: packages/ui/src/feedback/ListSkeleton/list-skeleton.messages.ts:4
 msgid "Loading…"
 msgstr "Loading…"
 

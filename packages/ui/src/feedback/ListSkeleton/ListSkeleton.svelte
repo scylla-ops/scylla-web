@@ -1,13 +1,23 @@
 <script lang="ts">
   import { cn } from '../../utils/index.ts';
+  import { t } from '../../i18n/lingui.adapter.svelte.ts';
   import Skeleton from '../../primitives/skeleton/skeleton.svelte';
+  import { TABLE_FRAME_CLASS, TABLE_ROW_GAP_PX } from '../../primitives/table/table-frame.ts';
+  import { DEFAULT_ROW_HEIGHT } from '../../state/responsive-page-size.ts';
+  import { createCompactContainer } from '../../state/compact-container.state.svelte.ts';
+  import { CARD_LAYOUT_WIDTH_PX } from '../../data-display/DataTable/data-table.ts';
+  import { listSkeletonMessages } from './list-skeleton.messages.ts';
 
   interface Props {
+    /** `table`: the frame, the header and the rows of a table, at the height of the real table. */
+    variant?: 'list' | 'table';
     /** The number of rows to show. */
     rows?: number;
-    /** The shape of one row: its height, its corners. Default: a list row. */
+    /** The height of one row of the real table, in px, with no gap. Table form only. */
+    rowHeight?: number;
+    /** The shape of one row: its height, its corners. Default: a list row. List form only. */
     rowClass?: string;
-    /** The layout of the rows, e.g. a grid of cards. Default: one column. */
+    /** The layout of the rows, e.g. a grid of cards. Default: one column. List form only. */
     class?: string;
     /** A title bar first, in the place of the `FeatureHeader` of the page. */
     header?: boolean;
@@ -16,21 +26,56 @@
   }
 
   let {
+    variant = 'list',
     rows = 3,
+    rowHeight = DEFAULT_ROW_HEIGHT - TABLE_ROW_GAP_PX,
     rowClass = 'h-14 w-full',
     class: className,
     header = false,
     label,
   }: Props = $props();
+
+  // As `DataTable`: below this width of its own box, the table is a list of cards.
+  const layout = createCompactContainer(CARD_LAYOUT_WIDTH_PX);
 </script>
+
+{#snippet tableRows()}
+  {#if layout.isCompact}
+    <div class="flex flex-col gap-2">
+      {#each Array.from({ length: rows }) as _, index (index)}
+        <Skeleton class="h-24 w-full rounded-xl" />
+      {/each}
+    </div>
+  {:else}
+    <!-- No `in:enter`, as `TableFrame` has: a skeleton does not animate its frame. -->
+    <div data-part="list-skeleton-frame" class={TABLE_FRAME_CLASS}>
+      <Skeleton class="mb-0.5 h-8 w-full rounded-[10px]" data-part="list-skeleton-header" />
+      <div class="flex flex-col gap-0.5">
+        {#each Array.from({ length: rows }) as _, index (index)}
+          <div
+            data-part="list-skeleton-row"
+            class="flex items-center gap-4 rounded-[10px] px-4"
+            style:height="{rowHeight}px"
+          >
+            <Skeleton class="h-4 w-48" />
+            <Skeleton class="h-4 w-24 max-sm:hidden" />
+            <Skeleton class="ml-auto h-4 w-16" />
+          </div>
+        {/each}
+      </div>
+    </div>
+  {/if}
+{/snippet}
 
 <!-- The rows of a list that loads. The `Skeleton` waits before it shows: a fast load shows nothing. -->
 <div
+  {@attach variant === 'table' && layout.measure}
   data-slot="list-skeleton"
+  data-variant={variant}
   class="flex w-full flex-col gap-4"
   role="status"
   aria-busy="true"
-  aria-label={label}
+  aria-label={label ?? t(listSkeletonMessages.loading)}
 >
   {#if header}
     <div class="flex items-center justify-between gap-4">
@@ -38,9 +83,13 @@
       <Skeleton class="h-9 w-28" />
     </div>
   {/if}
-  <div class={cn('flex flex-col gap-2', className)}>
-    {#each Array.from({ length: rows }) as _, index (index)}
-      <Skeleton class={rowClass} />
-    {/each}
-  </div>
+  {#if variant === 'table'}
+    {@render tableRows()}
+  {:else}
+    <div class={cn('flex flex-col gap-2', className)}>
+      {#each Array.from({ length: rows }) as _, index (index)}
+        <Skeleton class={rowClass} />
+      {/each}
+    </div>
+  {/if}
 </div>

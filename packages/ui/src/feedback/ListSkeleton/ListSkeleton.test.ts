@@ -1,6 +1,25 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { flushSync } from 'svelte';
 import { render, screen } from '@testing-library/svelte';
 import ListSkeleton from './ListSkeleton.svelte';
+
+type Notify = (entries: Array<{ contentRect: { width: number } }>) => void;
+let notify: Notify | null = null;
+
+/** The skeleton measures its own box: the test decides how wide it is. */
+const observeWidths = () => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: Notify) {
+        notify = callback;
+      }
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
+};
 
 describe('ListSkeleton', () => {
   it('shows the rows of a list that loads, hidden from a screen reader', () => {
@@ -19,5 +38,49 @@ describe('ListSkeleton', () => {
     const { container } = render(ListSkeleton, { rows: 2, header: true });
 
     expect(container.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(4);
+  });
+
+  it('is named "Loading…" when the caller gives no label', () => {
+    render(ListSkeleton);
+
+    expect(screen.getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+  });
+
+  it('draws the table form as the real table: a frame, a header pill and rows of the given height', () => {
+    const { container } = render(ListSkeleton, { variant: 'table', rows: 3, rowHeight: 60 });
+
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(container.querySelector('[data-part="list-skeleton-frame"]')).toHaveClass(
+      'rounded-2xl',
+      'border',
+      'p-1.5',
+    );
+    expect(container.querySelector('[data-part="list-skeleton-header"]')).toHaveClass(
+      'h-8',
+      'rounded-[10px]',
+    );
+    const rows = container.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
+    expect(rows).toHaveLength(3);
+    for (const row of rows) expect(row.style.height).toBe('60px');
+  });
+
+  it('gives the table rows the height of a row of DataTable by default', () => {
+    const { container } = render(ListSkeleton, { variant: 'table', rows: 1 });
+
+    const row = container.querySelector<HTMLElement>('[data-part="list-skeleton-row"]');
+    expect(row?.style.height).toBe('56px');
+  });
+
+  it('follows the card layout of DataTable in a narrow box: cards, no frame', () => {
+    observeWidths();
+    const { container } = render(ListSkeleton, { variant: 'table', rows: 2 });
+
+    notify?.([{ contentRect: { width: 375 } }]);
+    flushSync();
+
+    expect(container.querySelector('[data-part="list-skeleton-frame"]')).toBeNull();
+    const cards = container.querySelectorAll('[data-slot="skeleton"]');
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toHaveClass('h-24', 'rounded-xl');
   });
 });
