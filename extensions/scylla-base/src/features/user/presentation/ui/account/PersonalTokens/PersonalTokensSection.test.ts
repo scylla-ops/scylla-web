@@ -175,7 +175,7 @@ describe('PersonalTokensSection', () => {
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 
     expect(screen.getByRole('alert')).toBe(alert);
-    expect(within(alert).getByRole('button', { name: 'Try again' })).toBeDisabled();
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute('aria-disabled', 'true');
     answer({ tokens: TOKENS, enabled: true, refusedWorkspaceIds: [] });
     expect(await screen.findByText('laptop-cli')).toBeInTheDocument();
   });

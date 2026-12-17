@@ -17,7 +17,10 @@
     size?: 'default' | 'compact';
     /** Shows "Try again". Set it only when a new try can give another answer (a query in error). */
     onRetry?: () => void;
-    /** The new try runs: the button shows a spinner, keeps its size and is disabled. */
+    /**
+     * The new try runs: the button shows a spinner, keeps its size and its focus, and a click does
+     * nothing (`aria-disabled`).
+     */
     retrying?: boolean;
     /** Under the action: a detail of the error, or another way out. */
     children?: Snippet;
@@ -76,13 +79,20 @@
   </p>
   {#if onRetry}
     <!-- While the retry runs, one spinner in the center of the button: the icon and the label
-      keep their room, the label stays the name of the button. -->
+      keep their room, the label stays the name of the button. The busy button is `aria-disabled`,
+      not `disabled`: a browser moves the focus off a button that becomes disabled. -->
     <Button
       variant="outline"
       size={compact ? 'sm' : 'default'}
-      class={cn('relative', compact && 'mt-2')}
-      disabled={retrying}
-      onclick={onRetry}
+      class={cn(
+        'relative aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+        'aria-disabled:hover:bg-transparent aria-disabled:hover:text-inherit',
+        compact && 'mt-2',
+      )}
+      aria-disabled={retrying ? 'true' : undefined}
+      onclick={() => {
+        if (!retrying) onRetry?.();
+      }}
       data-part="error-state-action"
     >
       <RotateCwIcon class={cn('size-4', retrying && 'invisible')} aria-hidden="true" />

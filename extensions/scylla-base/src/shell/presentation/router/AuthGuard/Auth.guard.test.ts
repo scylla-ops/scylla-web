@@ -183,11 +183,11 @@ describe('AuthGuard', () => {
       // A failed try of the button: the same error state, and the button is free again.
       await userEvent.click(button);
       await waitFor(() => expect(hasSession).toHaveBeenCalledTimes(2));
-      await waitFor(() => expect(button).toBeEnabled());
+      await waitFor(() => expect(button).not.toHaveAttribute('aria-disabled'));
       expect(screen.getByRole('alert')).toBe(alert);
 
       await userEvent.click(button);
-      expect(button).toBeDisabled();
+      expect(button).toHaveAttribute('aria-disabled', 'true');
       expect(screen.getByRole('alert')).toBe(alert);
 
       answer(true);
@@ -203,7 +203,7 @@ describe('AuthGuard', () => {
       await vi.advanceTimersByTimeAsync(5_000);
 
       expect(hasSession).toHaveBeenCalledTimes(2);
-      expect(button).toBeEnabled();
+      expect(button).not.toHaveAttribute('aria-disabled');
     });
 
     it('goes to the sign-in page when the server then refuses the session', async () => {

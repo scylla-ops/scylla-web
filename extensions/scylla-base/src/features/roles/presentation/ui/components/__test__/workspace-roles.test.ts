@@ -222,7 +222,7 @@ describe('RolesLoadError', () => {
     await rerender({ error: null, onRetry, retrying: true });
 
     expect(screen.getByText('UNAVAILABLE · List')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Try again' })).toHaveAttribute('aria-disabled', 'true');
   });
 });
 

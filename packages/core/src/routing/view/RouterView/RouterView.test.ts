@@ -327,7 +327,7 @@ describe('a page that fails', () => {
     await userEvent.click(button);
 
     expect(screen.getByRole('alert')).toBe(alert);
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(screen.queryByTestId('other-page')).not.toBeInTheDocument();
 
     open();
@@ -343,7 +343,7 @@ describe('a page that fails', () => {
 
     await userEvent.click(button);
 
-    await waitFor(() => expect(button).toBeEnabled());
+    await waitFor(() => expect(button).not.toHaveAttribute('aria-disabled'));
     expect(screen.getByRole('alert')).toBe(alert);
     expect(within(alert).getByRole('button', { name: 'Try again' })).toBe(button);
     expect(button).toHaveFocus();

@@ -93,7 +93,7 @@ describe('FragmentLibraryPage', () => {
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 
     expect(screen.getByRole('alert')).toBe(alert);
-    expect(within(alert).getByRole('button', { name: 'Try again' })).toBeDisabled();
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     answer(LIBRARY);
     expect(await screen.findByRole('link', { name: 'rust-ci' })).toBeInTheDocument();

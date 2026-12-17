@@ -130,7 +130,7 @@ describe('the panel of the bell', () => {
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 
     expect(screen.getByRole('alert')).toBe(alert);
-    expect(within(alert).getByRole('button', { name: 'Try again' })).toBeDisabled();
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute('aria-disabled', 'true');
     expect(within(alert).getByText('Cannot load notifications.')).toBeInTheDocument();
     expect(screen.queryAllByTestId('notification-skeleton')).toEqual(leaving);
     answer({ items: [row()], nextToken: '' });
@@ -357,7 +357,7 @@ describe('the full page', () => {
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 
     expect(screen.getByRole('alert')).toBe(alert);
-    expect(within(alert).getByRole('button', { name: 'Try again' })).toBeDisabled();
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute('aria-disabled', 'true');
     answer({ items: [row()], nextToken: '' });
     await screen.findByText('Your password changed.');
   });
@@ -631,7 +631,7 @@ describe('the failed runs of the page', () => {
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 
     expect(screen.getByRole('alert')).toBe(alert);
-    expect(within(alert).getByRole('button', { name: 'Try again' })).toBeDisabled();
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(pipelines.getMetadataByWorkspaceId).toHaveBeenCalledOnce();
     answer({ items: [] });
