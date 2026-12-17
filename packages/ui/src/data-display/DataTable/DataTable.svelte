@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte';
   import { createTable, FlexRender } from '@tanstack/svelte-table';
   import type { Row, RowData } from '@tanstack/table-core';
+  import SearchXIcon from '@lucide/svelte/icons/search-x';
   import {
     TableBody,
     TableCell,
@@ -15,6 +16,7 @@
   import { enter } from '../../motion/enter.ts';
   import { fold, unfold } from '../../motion/fold.ts';
   import { reflow } from '../../motion/reflow.ts';
+  import EmptyState from '../../feedback/EmptyState/EmptyState.svelte';
   import { dataTableMessages } from './data-table.messages.ts';
   import { createCompactContainer } from '../../state/compact-container.state.svelte.ts';
   import { setDataTableLayout } from './data-table-layout.ts';
@@ -45,6 +47,11 @@
     isRowExpanded?: (row: TData) => boolean;
     alignColumnsCenter?: boolean;
     alignRowsCenter?: boolean;
+    /**
+     * What an empty table shows in its body, in place of the default "No results": a compact
+     * `EmptyState` of the page (a search with no match and its action, or a first item to add).
+     */
+    empty?: Snippet;
   }
 
   let {
@@ -57,6 +64,7 @@
     isRowExpanded,
     alignColumnsCenter = false,
     alignRowsCenter = false,
+    empty,
   }: Props = $props();
 
   // Getters: the adapter re-reads them, which keeps `getRowModel()` in step with the data.
@@ -91,10 +99,14 @@
     typeof header === 'string' ? header : undefined;
 </script>
 
+<!-- The state of an empty table. Its row is not a `data-table-row`: the pagination measures
+  those, and the height of this state is not the height of a row. -->
 {#snippet emptyState()}
-  <div class="flex h-28 items-center justify-center text-sm text-muted-foreground" in:enter>
-    {t(dataTableMessages.noResults)}
-  </div>
+  {#if empty}
+    {@render empty()}
+  {:else}
+    <EmptyState icon={SearchXIcon} title={t(dataTableMessages.noResults)} size="compact" />
+  {/if}
 {/snippet}
 
 {#snippet card(row: TableRowOf)}
@@ -175,7 +187,7 @@
           {/if}
         </li>
       {:else}
-      <li class="rounded-2xl border border-border/70 bg-card">{@render emptyState()}</li>
+      <li class="rounded-2xl border border-border/70 bg-card" in:enter>{@render emptyState()}</li>
     {/each}
   </ul>
 {:else}
@@ -251,11 +263,8 @@
             {/if}
           {:else}
             <TableRow role="row" class="grid grid-cols-[minmax(0,1fr)]">
-              <TableCell
-                role="cell"
-                class="flex h-28 items-center justify-center text-sm text-muted-foreground"
-              >
-                {t(dataTableMessages.noResults)}
+              <TableCell role="cell" class="min-w-0 p-0 whitespace-normal">
+                {@render emptyState()}
               </TableCell>
             </TableRow>
           {/each}

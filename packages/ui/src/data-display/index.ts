@@ -4,6 +4,7 @@ export { default as TruncatedText } from './TruncatedText/TruncatedText.svelte';
 export {
   buildGridTemplate,
   minTableWidthOf,
+  DATA_TABLE_SKELETON_ROW_PX,
   type CardSlot,
   type ColumnAlign,
   type DataTableColumn,

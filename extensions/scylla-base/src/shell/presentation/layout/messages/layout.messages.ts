@@ -37,7 +37,6 @@ export const layoutMessages = {
   back: msg`Back`,
   serverDown: msg`The server does not answer`,
   serverDownBody: msg`You are still signed in. This page tries again by itself.`,
-  tryAgain: msg`Try again`,
   notFound: msg`Page not found`,
   notFoundBody: msg`This address has no page. The link can be old or wrong.`,
   openScylla: msg`Open Scylla`,

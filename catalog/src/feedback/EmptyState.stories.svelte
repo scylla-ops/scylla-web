@@ -2,6 +2,8 @@
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import ListChecksIcon from '@lucide/svelte/icons/list-checks';
   import PlayIcon from '@lucide/svelte/icons/play';
+  import SearchXIcon from '@lucide/svelte/icons/search-x';
+  import XIcon from '@lucide/svelte/icons/x';
   import { EmptyState } from '@scylla/ui';
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
@@ -29,6 +31,17 @@
     </Specimen>
     <Specimen label="no action: the person may not add" class="w-full">
       <EmptyState icon={KeyRoundIcon} title="No secret yet" description="Ask an admin to add one." />
+    </Specimen>
+    <Specimen label="compact: a search with no match, in a frame of its own" class="w-full">
+      <div class="rounded-2xl border bg-card">
+        <EmptyState
+          size="compact"
+          icon={SearchXIcon}
+          title="No role matches"
+          description="Try another filter or another search."
+          action={{ label: 'Clear filters', icon: XIcon, onSelect: () => {} }}
+        />
+      </div>
     </Specimen>
   </div>
 </Story>

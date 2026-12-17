@@ -109,7 +109,7 @@ describe('SecretList', () => {
   it('renders the empty state when the project has no secret', () => {
     setUp([]);
 
-    expect(screen.getByText('No results.')).toBeInTheDocument();
+    expect(screen.getByText('No results')).toBeInTheDocument();
   });
 
   it('offers a delete action only with DELETE_SECRET', () => {

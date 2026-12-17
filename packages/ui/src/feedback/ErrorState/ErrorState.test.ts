@@ -1,14 +1,18 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { screen } from '@testing-library/svelte';
-import { render } from '@test/render.ts';
+import userEvent from '@testing-library/user-event';
+import { expectNoLayoutShift } from '@test/layout.ts';
+import { render, textSnippet } from '@test/render.ts';
 import ErrorState from './ErrorState.svelte';
 
 describe('ErrorState', () => {
   it('falls back to a generic title and message', () => {
     render(ErrorState);
 
-    expect(screen.getByText('Error')).toBeInTheDocument();
-    expect(screen.getByText('An error occurred')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Something went wrong' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('This content could not be loaded.')).toBeInTheDocument();
   });
 
   it('shows the caller title and message instead', () => {
@@ -16,6 +20,73 @@ describe('ErrorState', () => {
 
     expect(screen.getByText('Nothing loaded')).toBeInTheDocument();
     expect(screen.getByText('Unable to load triggers')).toBeInTheDocument();
-    expect(screen.queryByText('An error occurred')).toBeNull();
+    expect(screen.queryByText('This content could not be loaded.')).toBeNull();
+  });
+
+  it('is announced as an alert, with the red on the icon tile and not on the title', () => {
+    const { container } = render(ErrorState);
+
+    expect(screen.getByRole('alert')).toHaveAttribute('data-slot', 'error-state');
+    expect(container.querySelector('svg.lucide-circle-alert')?.parentElement).toHaveClass(
+      'text-destructive',
+    );
+    expect(screen.getByRole('heading')).not.toHaveClass('text-destructive');
+  });
+
+  it('shows no button without a retry: a new try would give the same answer', () => {
+    render(ErrorState);
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('runs the retry when the user clicks "Try again"', async () => {
+    const onRetry = vi.fn();
+    render(ErrorState, { onRetry });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it('disables "Try again" while the retry runs, and the button keeps its size', async () => {
+    const { rerender } = render(ErrorState, { onRetry: vi.fn() });
+    const button = screen.getByRole('button', { name: 'Try again' });
+
+    await expectNoLayoutShift(() => rerender({ onRetry: vi.fn(), retrying: true }), button);
+
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeDisabled();
+    expect(button.querySelector('svg.animate-spin')).toBeInTheDocument();
+  });
+
+  it('shows one busy sign while the retry runs: the icon keeps its place, hidden, and one spinner takes the center', async () => {
+    const { rerender } = render(ErrorState, { onRetry: vi.fn() });
+
+    await rerender({ onRetry: vi.fn(), retrying: true });
+
+    const button = screen.getByRole('button', { name: 'Try again' });
+    expect(button.querySelector('svg.lucide-rotate-cw')).toHaveClass('invisible');
+    const spinners = button.querySelectorAll('svg.animate-spin');
+    expect(spinners).toHaveLength(1);
+    expect(spinners[0]).toHaveClass('absolute', 'inset-0', 'm-auto');
+    expect(button).toHaveClass('relative');
+  });
+
+  it('gives the compact form an h3 and a small button, with no minimum height', () => {
+    render(ErrorState, { size: 'compact', onRetry: vi.fn() });
+
+    const box = screen.getByRole('alert');
+    expect(box).toHaveAttribute('data-size', 'compact');
+    expect(box).not.toHaveClass('min-h-72');
+    // A fixed line box: the state has one height in a page, a card and a table.
+    expect(screen.getByRole('heading', { level: 3 })).toHaveClass('leading-5');
+    expect(screen.getByRole('button', { name: 'Try again' })).toHaveAttribute('data-size', 'sm');
+  });
+
+  it('renders the children under the action', () => {
+    render(ErrorState, { onRetry: vi.fn(), children: textSnippet('Trace 42') });
+
+    const action = screen.getByRole('button', { name: 'Try again' });
+    const detail = screen.getByText('Trace 42');
+    expect(action.compareDocumentPosition(detail) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

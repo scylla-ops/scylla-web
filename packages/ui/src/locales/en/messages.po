@@ -49,10 +49,6 @@ msgstr "All fields are required, except those marked (optional)."
 msgid "All fields are required."
 msgstr "All fields are required."
 
-#: packages/ui/src/feedback/ErrorState/error-state.messages.ts:5
-msgid "An error occurred"
-msgstr "An error occurred"
-
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:15
 msgid "Angle"
 msgstr "Angle"
@@ -204,10 +200,6 @@ msgstr "Done"
 msgid "Drop an image here, or"
 msgstr "Drop an image here, or"
 
-#: packages/ui/src/feedback/ErrorState/error-state.messages.ts:4
-msgid "Error"
-msgstr "Error"
-
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:7
 msgid "Figure color"
 msgstr "Figure color"
@@ -298,6 +290,7 @@ msgid "Loading"
 msgstr "Loading"
 
 #: packages/ui/src/controls/SearchSelect/search-select.messages.ts:5
+#: packages/ui/src/feedback/ListSkeleton/list-skeleton.messages.ts:4
 msgid "Loading…"
 msgstr "Loading…"
 
@@ -334,8 +327,8 @@ msgid "No match"
 msgstr "No match"
 
 #: packages/ui/src/data-display/DataTable/data-table.messages.ts:4
-msgid "No results."
-msgstr "No results."
+msgid "No results"
+msgstr "No results"
 
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:18
 msgid "None"
@@ -472,6 +465,10 @@ msgstr "Size"
 msgid "Solid"
 msgstr "Solid"
 
+#: packages/ui/src/feedback/ErrorState/error-state.messages.ts:4
+msgid "Something went wrong"
+msgstr "Something went wrong"
+
 #: packages/ui/src/utils/clipboard.messages.ts:5
 msgid "The browser did not let the page write to the clipboard."
 msgstr "The browser did not let the page write to the clipboard."
@@ -488,6 +485,10 @@ msgstr "The server did not answer. Scylla tries again in {time}."
 msgid "This action cannot be undone."
 msgstr "This action cannot be undone."
 
+#: packages/ui/src/feedback/ErrorState/error-state.messages.ts:5
+msgid "This content could not be loaded."
+msgstr "This content could not be loaded."
+
 #: packages/ui/src/controls/IconPicker/icon-picker.messages.ts:14
 msgid "This file is too large: 1 MB max."
 msgstr "This file is too large: 1 MB max."
@@ -499,6 +500,10 @@ msgstr "This item is gone"
 #: packages/ui/src/controls/IconPicker/icon-picker.messages.ts:15
 msgid "This type of file is not accepted: use PNG, JPEG or WebP."
 msgstr "This type of file is not accepted: use PNG, JPEG or WebP."
+
+#: packages/ui/src/feedback/ErrorState/error-state.messages.ts:6
+msgid "Try again"
+msgstr "Try again"
 
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:20
 msgid "Vertical"

@@ -2,7 +2,6 @@
   import { untrack, type Component } from 'svelte';
   import { Redirect, currentSearch, type RouteParams } from '@scylla/core-sdk';
   import { ErrorState } from '@scylla/ui';
-  import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { fillTarget } from '../../compilation/route-path.ts';
   import { currentMatch, routeGuard } from '../../runtime/route.state.svelte.ts';
@@ -32,13 +31,11 @@
 </script>
 
 {#snippet failure(retry: () => void)}
-  <div class="flex h-full flex-col items-center justify-center gap-4">
-    <ErrorState
-      title={t(routeEntryMessages.pageFailed)}
-      message={t(routeEntryMessages.pageFailedBody)}
-    />
-    <Button variant="outline" onclick={retry}>{t(routeEntryMessages.tryAgain)}</Button>
-  </div>
+  <ErrorState
+    title={t(routeEntryMessages.pageFailed)}
+    message={t(routeEntryMessages.pageFailedBody)}
+    onRetry={retry}
+  />
 {/snippet}
 
 {#snippet content()}

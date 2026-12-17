@@ -90,7 +90,7 @@ msgstr "Actif"
 msgid "All"
 msgstr "Tous"
 
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:50
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:49
 msgid "All the release notes"
 msgstr "Toutes les notes de version"
 
@@ -162,7 +162,7 @@ msgstr "Tableau de bord"
 msgid "Dashboards"
 msgstr "Tableaux de bord"
 
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:49
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:48
 msgctxt "command-bar"
 msgid "Dialog"
 msgstr "Fenêtre"
@@ -306,7 +306,7 @@ msgstr "Aller au déclencheur {name}."
 msgid "Go to the user {name} in the administration."
 msgstr "Aller à l'utilisateur {name} dans l'administration."
 
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:51
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:50
 msgid "Got it"
 msgstr "C'est noté"
 
@@ -379,7 +379,7 @@ msgstr "Membres"
 msgid "Name copied: {name}"
 msgstr "Nom copié : {name}"
 
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:44
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:43
 msgid "New"
 msgstr "Nouveau"
 
@@ -423,7 +423,7 @@ msgstr "Maintenant : {name}"
 msgid "On this pipeline"
 msgstr "Sur cette pipeline"
 
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:53
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:52
 msgid "Only members of {workspace} with access can open it."
 msgstr "Seuls les membres de {workspace} qui y ont accès peuvent l'ouvrir."
 
@@ -431,7 +431,7 @@ msgstr "Seuls les membres de {workspace} qui y ont accès peuvent l'ouvrir."
 msgid "Open"
 msgstr "Ouvrir"
 
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:43
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:42
 msgid "Open Scylla"
 msgstr "Ouvrir Scylla"
 
@@ -459,7 +459,7 @@ msgstr "Packages"
 msgid "Page"
 msgstr "Page"
 
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:41
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:40
 msgid "Page not found"
 msgstr "Page introuvable"
 
@@ -565,7 +565,7 @@ msgstr "Lancer…"
 msgid "Runner"
 msgstr "Runner"
 
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:52
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:51
 msgid "Scylla: open the dashboard"
 msgstr "Scylla : ouvrir le tableau de bord"
 
@@ -590,7 +590,7 @@ msgid "Secrets"
 msgstr "Secrets"
 
 #. placeholder {0}: String(version)
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:47
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:46
 msgid "See what's new in {0} again"
 msgstr "Revoir les nouveautés de la {0}"
 
@@ -659,7 +659,7 @@ msgstr "Le déclencheur ne lance aucun job tant que vous ne l'activez pas de nou
 msgid "These lists could not be read: {lists}."
 msgstr "Ces listes n'ont pas pu être lues : {lists}."
 
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:42
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:41
 msgid "This address has no page. The link can be old or wrong."
 msgstr "Cette adresse ne mène à aucune page. Le lien est peut-être ancien ou incorrect."
 
@@ -678,10 +678,6 @@ msgstr "Déclencheurs"
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:141
 msgid "Try a search"
 msgstr "Essayez une recherche"
-
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:40
-msgid "Try again"
-msgstr "Réessayer"
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:53
 msgid "Turn off"
@@ -727,12 +723,12 @@ msgstr "Version {version}"
 msgid "Welcome to Scylla!"
 msgstr "Bienvenue sur Scylla !"
 
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:46
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:45
 msgid "What's new"
 msgstr "Nouveautés"
 
 #. placeholder {0}: String(version)
-#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:45
+#: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:44
 msgid "What's new in Scylla {0}"
 msgstr "Nouveautés de Scylla {0}"
 
