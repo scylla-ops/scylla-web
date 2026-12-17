@@ -1,5 +1,4 @@
 <script lang="ts">
-  import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
   import { can, Permission } from '@platform/authz';
   import { contextStore } from '@platform/context';
   import { createQuery, navigateTo, routeParams, routePathname } from '@scylla/core-sdk';
@@ -85,15 +84,6 @@
 </script>
 
 <div class="flex w-full flex-col gap-6 pb-20">
-  <button
-    type="button"
-    class="flex w-fit items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-    onclick={() => navigateTo(listUrl)}
-  >
-    <ChevronLeftIcon class="size-4" />
-    {t(membershipMessages.members)}
-  </button>
-
   {#if accessQuery.isLoading || catalogQuery.isLoading}
     <ListSkeleton header rows={8} rowClass="h-12 w-full" />
   {:else if accessQuery.isError || !member}
