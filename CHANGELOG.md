@@ -11,6 +11,12 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Added
+
+- « Rows per page » under the list of the pipelines: Auto (the rows that fit in the window, the
+  default), 10, 25, 50 or 100. The choice is kept for the person, and the page is in the URL
+  (`?page=`). `PaginationSlot` shows the picker with `pageSizeChoice` and `onPageSizeChange`.
+
 ### Changed
 
 - The app calls an agent a runner: the pages, the texts in English and in French, and the
@@ -38,6 +44,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   before). In the dark theme, the red is lighter (`--destructive`: 4.5:1 for a red text on the page
   and on a card) and a red fill or badge takes a dark text, as a green one does. New token:
   `--destructive-hover`.
+- The toolbar of the Projects page wraps on a narrow column instead of overlapping: the order and
+  the buttons go to the right of a second row, then the filter goes under the search.
 
 ## [0.7.7] - 2026-12-07
 
