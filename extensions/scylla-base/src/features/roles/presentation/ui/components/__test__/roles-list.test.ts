@@ -103,6 +103,6 @@ describe('RolesList', () => {
     // jsdom has no layout. The frame is the container, and the state has its width and sticks
     // to its left edge: a frame narrower than the table does not cut the state.
     expect(screen.getByRole('table').closest('[data-slot="table-frame"]')).toHaveClass('@container');
-    expect(state.parentElement).toHaveClass('sticky', 'left-1.5', 'w-[100cqw]');
+    expect(state.parentElement).toHaveClass('sticky', 'left-0', 'w-[100cqw]');
   });
 });

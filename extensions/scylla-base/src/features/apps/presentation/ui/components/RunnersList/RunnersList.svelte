@@ -335,7 +335,7 @@
               container), and stays in view when the narrow frame scrolls the table. -->
             <tr>
               <TableCell colspan={canReadAccess ? 6 : 5} class="p-0 whitespace-normal">
-                <div class="sticky left-1.5 w-[100cqw]">{@render noMatch()}</div>
+                <div class="sticky left-0 w-[100cqw]">{@render noMatch()}</div>
               </TableCell>
             </tr>
           {/each}
