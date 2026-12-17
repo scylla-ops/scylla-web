@@ -7,6 +7,7 @@
   import PowerOffIcon from '@lucide/svelte/icons/power-off';
   import TerminalIcon from '@lucide/svelte/icons/terminal';
   import TrashIcon from '@lucide/svelte/icons/trash';
+  import { ContextMenu, type ContextMenuGroup } from '@scylla/ui';
   import {
     buttonVariants,
     DropdownMenu,
@@ -36,7 +37,47 @@
 
   const enableShown = $derived(!!app.disabledAt && !!onEnable);
   const disableShown = $derived(!enableShown && !!onDisable);
+  const never = $derived(appStateOf(app) === 'never');
+  const copyId = () => copyToClipboard(app.id, { copied: t(messages.idCopied) });
+
+  // The menu of a right click on the row: the items of the kebab menu, in the same order.
+  const menu: ContextMenuGroup[] = $derived([
+    {
+      items: [
+        { label: openLabel, icon: ArrowRightIcon, onSelect: onOpen },
+        { label: t(messages.copyId), icon: CopyIcon, onSelect: () => void copyId() },
+        !!onConnect &&
+          !app.disabledAt && {
+            label: never ? t(messages.finishSetup) : t(messages.newJoinCode),
+            icon: never ? TerminalIcon : KeyRoundIcon,
+            onSelect: onConnect,
+          },
+        enableShown && !!onEnable && { label: t(messages.enable), icon: PowerIcon, onSelect: onEnable },
+      ],
+    },
+    {
+      items: [
+        disableShown &&
+          !!onDisable && {
+            label: t(messages.disable),
+            icon: PowerOffIcon,
+            variant: 'destructive',
+            dialog: true,
+            onSelect: onDisable,
+          },
+        !!onDelete && {
+          label: t(messages.delete),
+          icon: TrashIcon,
+          variant: 'destructive',
+          dialog: true,
+          onSelect: onDelete,
+        },
+      ],
+    },
+  ]);
 </script>
+
+<ContextMenu groups={menu} label={t(messages.actions(app.name))} />
 
 <DropdownMenu>
   <DropdownMenuTrigger
@@ -50,12 +91,11 @@
       <ArrowRightIcon class="size-4" aria-hidden="true" />
       {openLabel}
     </DropdownMenuItem>
-    <DropdownMenuItem onSelect={() => copyToClipboard(app.id, { copied: t(messages.idCopied) })}>
+    <DropdownMenuItem onSelect={copyId}>
       <CopyIcon class="size-4" aria-hidden="true" />
       {t(messages.copyId)}
     </DropdownMenuItem>
     {#if onConnect && !app.disabledAt}
-      {@const never = appStateOf(app) === 'never'}
       <DropdownMenuItem onSelect={onConnect}>
         {#if never}
           <TerminalIcon class="size-4" aria-hidden="true" />
