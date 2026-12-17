@@ -25,9 +25,12 @@
 
   const connect = (provider: VcsProvider) => page.open({ kind: provider });
 
-  /** The providers the empty list offers: none without the right, none that the server lacks. */
+  /**
+   * The providers the empty list offers: none without the right, none that the server lacks, and
+   * none before the server tells which it has, so no button goes after it shows.
+   */
   const connectable = $derived(
-    page.canManage
+    page.canManage && !page.providers.isPending
       ? (['github', 'gitlab'] as const).filter(
           provider => !unavailableText(page.providerInfo(provider)),
         )
