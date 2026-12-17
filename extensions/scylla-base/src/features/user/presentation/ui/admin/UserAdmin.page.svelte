@@ -10,7 +10,7 @@
     SegmentedControl,
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Button, Input } from '@scylla/ui/primitives';
+  import { Button, Input, Skeleton } from '@scylla/ui/primitives';
   import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
   import { userMutations, userQueries } from '@base/features/user/presentation/user.queries.ts';
@@ -18,6 +18,7 @@
   import InstanceRolesDialog from './InstanceRolesDialog/InstanceRolesDialog.svelte';
   import { filterUsers, holdsInstanceRole, type UserFilter } from './user-filter.ts';
   import UserTable from './user-table/UserTable.svelte';
+  import { USER_SKELETON_ROW_PX } from './user-table/user-table.columns.ts';
 
   const usersQuery = createQuery(() => userQueries.list());
   const users = $derived(usersQuery.data?.items ?? []);
@@ -52,26 +53,46 @@
   };
 </script>
 
-{#if usersQuery.isLoading && !retrying}
-  <ListSkeleton header rows={6} rowClass="h-12 w-full" />
-{:else if usersQuery.isError || retrying}
-  <ErrorState
-    message={t(userMessages.loadError)}
-    onRetry={() => void usersQuery.refetch()}
-    {retrying}
-  />
-{:else}
-  <div class="flex w-full flex-col gap-6 pb-20">
-    <header class="flex items-start justify-between gap-6">
-      <div class="flex flex-col gap-2">
-        <h1>{t(userMessages.users)}</h1>
-        <p class="max-w-3xl text-sm text-muted-foreground">{t(userMessages.usersHint)}</p>
-      </div>
-      {#if canCreate}
-        <Button onclick={() => (addOpen = true)}>{t(userMessages.addUser)}</Button>
-      {/if}
-    </header>
+{#snippet workspaceRolesNote()}
+  <aside class="flex gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-4">
+    <InfoIcon class="mt-0.5 size-4 shrink-0 text-primary" />
+    <div>
+      <p class="text-sm font-medium">{t(userMessages.workspaceRolesTitle)}</p>
+      <p class="mt-1 text-xs text-muted-foreground">{t(userMessages.workspaceRolesHint)}</p>
+    </div>
+  </aside>
+{/snippet}
 
+<!-- The header reads no data: it shows in each state. -->
+<div class="flex w-full flex-col gap-6 pb-20">
+  <header class="flex items-start justify-between gap-6">
+    <div class="flex flex-col gap-2">
+      <h1>{t(userMessages.users)}</h1>
+      <p class="max-w-3xl text-sm text-muted-foreground">{t(userMessages.usersHint)}</p>
+    </div>
+    {#if canCreate}
+      <Button onclick={() => (addOpen = true)}>{t(userMessages.addUser)}</Button>
+    {/if}
+  </header>
+
+  {#if usersQuery.isLoading && !retrying}
+    <!-- The toolbar shows counts: one row of bars at its height, then the rows of the table. -->
+    <div
+      class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between"
+      aria-hidden="true"
+    >
+      <Skeleton class="h-[34px] w-56 rounded-full" />
+      <Skeleton class="h-8 w-full md:w-64" />
+    </div>
+    <ListSkeleton variant="table" rows={5} rowHeight={USER_SKELETON_ROW_PX} />
+    {@render workspaceRolesNote()}
+  {:else if usersQuery.isError || retrying}
+    <ErrorState
+      message={t(userMessages.loadError)}
+      onRetry={() => void usersQuery.refetch()}
+      {retrying}
+    />
+  {:else}
     <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
       <SegmentedControl
         value={filter}
@@ -99,23 +120,17 @@
         user.id === currentUserId ? scyllaNavigate.goToAccount() : scyllaNavigate.goToUser(user.id)}
     />
 
-    <aside class="flex gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-4">
-      <InfoIcon class="mt-0.5 size-4 shrink-0 text-primary" />
-      <div>
-        <p class="text-sm font-medium">{t(userMessages.workspaceRolesTitle)}</p>
-        <p class="mt-1 text-xs text-muted-foreground">{t(userMessages.workspaceRolesHint)}</p>
-      </div>
-    </aside>
+    {@render workspaceRolesNote()}
+  {/if}
 
-    <AddUserDialog open={addOpen} setOpen={open => (addOpen = open)} />
-    <InstanceRolesDialog user={rolesOf} onClose={() => (rolesOf = null)} />
-    <ConfirmOperationAlertDialog
-      open={toDelete !== null}
-      onOpenChange={open => {
-        if (!open) toDelete = null;
-      }}
-      onContinue={confirmDelete}
-      isLoading={deleteUser.isPending}
-    />
-  </div>
-{/if}
+  <AddUserDialog open={addOpen} setOpen={open => (addOpen = open)} />
+  <InstanceRolesDialog user={rolesOf} onClose={() => (rolesOf = null)} />
+  <ConfirmOperationAlertDialog
+    open={toDelete !== null}
+    onOpenChange={open => {
+      if (!open) toDelete = null;
+    }}
+    onContinue={confirmDelete}
+    isLoading={deleteUser.isPending}
+  />
+</div>

@@ -5,6 +5,9 @@ import { t } from '@scylla/ui/i18n';
 import type { WorkspaceEntity } from '@base/features/workspace/domain/entities/workspace.entity.ts';
 import { workspaceAdminMessages as messages } from '@base/features/workspace/presentation/messages/workspace-admin.messages.ts';
 
+/** The height of a row of the table, in px: the skeleton of the page draws its rows with it. */
+export const WORKSPACE_SKELETON_ROW_PX = 54.5;
+
 export interface WorkspaceCells {
   name: Snippet<[WorkspaceEntity]>;
   owner: Snippet<[WorkspaceEntity]>;

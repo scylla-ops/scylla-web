@@ -5,6 +5,9 @@ import { t } from '@scylla/ui/i18n';
 import type { PipelineMetadata } from '@base/features/pipeline/domain/entities/pipeline.entity.ts';
 import { pipelineMessages } from '@base/features/pipeline/presentation/messages/pipeline.messages.ts';
 
+/** The height of a row of the table, in px: the skeleton of the page draws its rows with it. */
+export const PIPELINE_SKELETON_ROW_PX = 80;
+
 export interface PipelineCells {
   status: Snippet<[PipelineMetadata]>;
   history: Snippet<[PipelineMetadata]>;

@@ -9,6 +9,7 @@
   import CreateSecretDialog from './CreateSecretDialog/CreateSecretDialog.svelte';
   import SecretHeader from './components/SecretHeader.svelte';
   import SecretList from './components/SecretList/SecretList.svelte';
+  import { SECRET_SKELETON_ROW_PX } from './components/SecretList/secret-list.columns.ts';
 
   interface Props {
     projectId?: string;
@@ -34,8 +35,7 @@
     />
     <div class="overflow-hidden">
       {#if secretsQuery.isLoading}
-        <!-- The rows of the secrets table. -->
-        <ListSkeleton rows={4} rowClass="h-12 w-full" />
+        <ListSkeleton variant="table" rows={5} rowHeight={SECRET_SKELETON_ROW_PX} />
       {:else if secrets.length === 0}
         <EmptyState
           icon={KeyRoundIcon}

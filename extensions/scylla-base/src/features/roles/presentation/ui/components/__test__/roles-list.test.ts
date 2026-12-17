@@ -57,10 +57,24 @@ describe('RolesList', () => {
     );
   });
 
-  it('writes the description after the level in one paragraph, so that it wraps under the level', async () => {
+  it('shows the toolbar and the rows of the table at their height while the roles load', () => {
+    repository.list.mockReturnValue(new Promise(() => {}));
     render(RolesList);
 
-    const level = (await screen.findAllByText('Workspace')).find(one => one.closest('td'));
+    expect(screen.getByRole('textbox', { name: 'Search roles' })).toBeInTheDocument();
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(skeleton).toHaveAttribute('data-variant', 'table');
+    const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
+    expect(rows).toHaveLength(5);
+    expect(rows[0]?.style.height).toBe('63px');
+  });
+
+  it('writes the description after the level in one paragraph, so that it wraps under the level', async () => {
+    render(RolesList);
+    // The toolbar shows before the rows: its filter "Workspace" is not the level of a row.
+    await screen.findByText('Workspace owner');
+
+    const level = screen.getAllByText('Workspace').find(one => one.closest('td'));
     expect(level?.parentElement).not.toHaveClass('flex');
     expect(level?.parentElement).toHaveTextContent(
       'Workspace · Full control of one workspace, also its deletion and its owners.',

@@ -16,6 +16,7 @@
   import TriggersHeader from '../components/TriggersHeader/TriggersHeader.svelte';
   import TriggersOverview from '../components/TriggersOverview/TriggersOverview.svelte';
   import TriggersTable from '../triggers-table/TriggersTable.svelte';
+  import { TRIGGER_SKELETON_ROW_PX } from '../triggers-table/triggers-table.columns.ts';
   import { createPipelineOrigin } from '../pipeline-origin.state.svelte.ts';
   import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
 
@@ -56,55 +57,57 @@
 
 {#if !pipelineId || !projectId}
   <ErrorState message={t(triggersMessages.pipelineIdMissing)} />
-{:else if triggersQuery.isLoading && !retrying}
-  <!-- The header and the rows of the triggers table. -->
-  <ListSkeleton header rows={4} rowClass="h-12 w-full" />
-{:else if triggersQuery.isError || retrying}
-  <ErrorState message={errorMessage} onRetry={() => void triggersQuery.refetch()} {retrying} />
 {:else}
+  <!-- The header reads no data: it shows in each state, with no count before the list. -->
   <div class="flex min-h-full w-full shrink-0 flex-col gap-4 pb-20" data-tour="triggers">
     <TriggersHeader
-      count={triggers.length}
+      count={triggersQuery.data ? triggers.length : undefined}
       triggerIds={ownTriggerIds}
       {pipelineId}
       onNew={() => triggersNavigation.toCreate(pipelineId)}
     />
 
-    <!-- An opt-in that is on stays visible, so that an admin can revoke it. -->
-    {#if gitEvents.needed && (gitEvents.allowed || hasGitTrigger)}
-      <GitEventsNote {gitEvents} />
-    {/if}
-
-    {#if triggers.length > 0}
-      <TriggersOverview {triggers} />
-    {/if}
-
-    <div class="overflow-hidden">
-      {#if triggers.length > 0}
-        <TriggersTable
-          {triggers}
-          {pipelineId}
-          {pipelineName}
-          {provider}
-          filePath={origin.filePath}
-        />
-      {:else}
-        <EmptyState
-          icon={ZapIcon}
-          title={t(triggersMessages.noTriggersYet)}
-          description={t(triggersMessages.noTriggersBody)}
-          action={canManage && pipelineId
-            ? {
-                label: t(triggersMessages.newTrigger),
-                onSelect: () => triggersNavigation.toCreate(pipelineId),
-              }
-            : undefined}
-        />
+    {#if triggersQuery.isLoading && !retrying}
+      <ListSkeleton variant="table" rows={5} rowHeight={TRIGGER_SKELETON_ROW_PX} />
+    {:else if triggersQuery.isError || retrying}
+      <ErrorState message={errorMessage} onRetry={() => void triggersQuery.refetch()} {retrying} />
+    {:else}
+      <!-- An opt-in that is on stays visible, so that an admin can revoke it. -->
+      {#if gitEvents.needed && (gitEvents.allowed || hasGitTrigger)}
+        <GitEventsNote {gitEvents} />
       {/if}
-    </div>
 
-    {#if hasGitTrigger}
-      <GitTriggerNotes {provider} />
+      {#if triggers.length > 0}
+        <TriggersOverview {triggers} />
+      {/if}
+
+      <div class="overflow-hidden">
+        {#if triggers.length > 0}
+          <TriggersTable
+            {triggers}
+            {pipelineId}
+            {pipelineName}
+            {provider}
+            filePath={origin.filePath}
+          />
+        {:else}
+          <EmptyState
+            icon={ZapIcon}
+            title={t(triggersMessages.noTriggersYet)}
+            description={t(triggersMessages.noTriggersBody)}
+            action={canManage && pipelineId
+              ? {
+                  label: t(triggersMessages.newTrigger),
+                  onSelect: () => triggersNavigation.toCreate(pipelineId),
+                }
+              : undefined}
+          />
+        {/if}
+      </div>
+
+      {#if hasGitTrigger}
+        <GitTriggerNotes {provider} />
+      {/if}
     {/if}
   </div>
 {/if}

@@ -213,6 +213,20 @@ describe('TriggersPage', () => {
     render(TriggersPage, props);
 
     expect(await screen.findByText(error.userMessage())).toBeInTheDocument();
+    // The header stays above the error, as in the other states.
+    expect(screen.getByRole('heading', { level: 1, name: 'Triggers' })).toBeInTheDocument();
+  });
+
+  it('shows the header with no count and the rows of the table at their height while the list loads', () => {
+    listByPipelineId.mockReturnValue(new Promise(() => {}));
+    render(TriggersPage, props);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Triggers' })).toBeInTheDocument();
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(skeleton).toHaveAttribute('data-variant', 'table');
+    const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
+    expect(rows).toHaveLength(5);
+    expect(rows[0]?.style.height).toBe('72px');
   });
 
   it('opens the editor page to create a trigger', async () => {

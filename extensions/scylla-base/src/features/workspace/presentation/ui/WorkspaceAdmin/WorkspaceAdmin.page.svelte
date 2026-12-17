@@ -28,7 +28,7 @@
     WorkspaceOrder,
   } from '@base/features/workspace/domain/entities/workspace.entity.ts';
   import { workspaceAdminMessages as messages } from '@base/features/workspace/presentation/messages/workspace-admin.messages.ts';
-  import { workspaceColumns } from './workspace-admin.columns.ts';
+  import { WORKSPACE_SKELETON_ROW_PX, workspaceColumns } from './workspace-admin.columns.ts';
   import { createWorkspaceAdmin } from './workspace-admin.state.svelte.ts';
 
   // The switcher gives the text of its search: `?q=`.
@@ -168,7 +168,7 @@
   </div>
 
   {#if list.isPending && !retrying}
-    <ListSkeleton header rows={6} rowClass="h-12 w-full" />
+    <ListSkeleton variant="table" rows={5} rowHeight={WORKSPACE_SKELETON_ROW_PX} />
   {:else if list.isError || retrying}
     <ErrorState message={t(messages.loadError)} onRetry={() => void list.refetch()} {retrying} />
   {:else}

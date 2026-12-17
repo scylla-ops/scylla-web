@@ -93,6 +93,21 @@ describe('WorkspaceRolesList', () => {
     expect(screen.getByText('4 holders')).toBeInTheDocument();
   });
 
+  it('shows the two sections and their titles while the roles load, with the rows at their height', () => {
+    list.mockReturnValue(new Promise(() => {}));
+    render(WorkspaceRolesList, { workspaceId: 'w-1', workspaceName: 'acme' });
+
+    expect(screen.getByRole('heading', { name: 'Roles of acme' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'From the instance' })).toBeInTheDocument();
+    const [own, others] = screen.getAllByRole('status', { name: 'Loading…' });
+    // The header of the table, then the roles: 2 in the first section, 5 in the second.
+    expect(own?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(3);
+    expect(others?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(6);
+    expect(own?.querySelectorAll<HTMLElement>('[data-slot="skeleton"]')[1]?.style.height).toBe(
+      '63px',
+    );
+  });
+
   it('shows the first holders as a stack of avatars, one for each actor, with their kind', async () => {
     list.mockResolvedValue([role({ holderCount: 5 })]);
     holders.mockResolvedValue({

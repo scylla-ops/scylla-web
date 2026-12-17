@@ -8,7 +8,8 @@
   import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
 
   interface Props {
-    count: number;
+    /** `undefined` while the list loads: no `0` shows then. */
+    count: number | undefined;
     triggerIds: string[];
     pipelineId: string;
     onNew: () => void;

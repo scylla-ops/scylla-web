@@ -5,6 +5,9 @@ import { t } from '@scylla/ui/i18n';
 import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
 import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
 
+/** The height of a row of the table, in px: the skeleton of the page draws its rows with it. */
+export const TRIGGER_SKELETON_ROW_PX = 72;
+
 export interface TriggerCells {
   name: Snippet<[TriggerEntity]>;
   source: Snippet<[TriggerEntity]>;

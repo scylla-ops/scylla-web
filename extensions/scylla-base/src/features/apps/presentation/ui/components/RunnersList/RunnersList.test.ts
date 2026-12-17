@@ -55,7 +55,7 @@ let navigate: ReturnType<typeof installTestNavigator>['navigate'];
 let teardown: Array<() => void> = [];
 let apps: Record<string, ReturnType<typeof vi.fn>>;
 
-const setUp = (permissions: Permission[], runners: unknown[] = RUNNERS) => {
+const setUp = (permissions: Permission[], runners: unknown[] | 'pending' = RUNNERS) => {
   permissionsStore.setState({
     permissions: {
       scopes: [
@@ -69,7 +69,10 @@ const setUp = (permissions: Permission[], runners: unknown[] = RUNNERS) => {
   });
   contextStore.setState({ workspace: { id: 'ws-1', name: 'Acme', slug: 'acme' } });
   apps = {
-    listApps: vi.fn().mockResolvedValue(runners),
+    listApps:
+      runners === 'pending'
+        ? vi.fn().mockReturnValue(new Promise(() => {}))
+        : vi.fn().mockResolvedValue(runners),
     listRunnerStats: vi.fn().mockResolvedValue([
       {
         runnerId: 'a1',
@@ -145,6 +148,25 @@ afterEach(() => {
 });
 
 describe('RunnersList', () => {
+  it('shows bars for the stat cards and the toolbar, then the rows of the table at their height, while the runners load', () => {
+    setUp(ALL, 'pending');
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(skeleton).toHaveAttribute('data-variant', 'table');
+    const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
+    expect(rows).toHaveLength(5);
+    expect(rows[0]?.style.height).toBe('60px');
+    // The stat cards (118 px), the filter (34 px) and the search (32 px) wait for the counts.
+    const bars = [...document.querySelectorAll<HTMLElement>('[data-slot="skeleton"]')].filter(
+      bar => !skeleton.contains(bar),
+    );
+    expect(bars.map(bar => bar.className.match(/\bh-\S+/)?.[0])).toEqual([
+      'h-[118px]',
+      'h-[34px]',
+      'h-8',
+    ]);
+  });
+
   it('sums up the runners, and shows the state, the projects and the jobs of each one', async () => {
     setUp(ALL);
 

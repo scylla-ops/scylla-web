@@ -102,3 +102,23 @@ describe('MembersTable, the Project roles column', () => {
     expect(within(cell).getByText('No project role')).toBeInTheDocument();
   });
 });
+
+describe('MembersTable, while the members load', () => {
+  it('shows the frame and the rows of the table at their height', () => {
+    render(MembersTable, {
+      rows: [],
+      isLoading: true,
+      userFor: () => undefined,
+      canManage: false,
+      onOpen: vi.fn(),
+      onChangeRoles: vi.fn(),
+      onRemove: vi.fn(),
+    });
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(skeleton).toHaveAttribute('data-variant', 'table');
+    const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
+    expect(rows).toHaveLength(5);
+    expect(rows[0]?.style.height).toBe('58px');
+  });
+});

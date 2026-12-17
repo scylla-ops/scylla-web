@@ -1,9 +1,9 @@
 <script lang="ts">
   import ShieldPlusIcon from '@lucide/svelte/icons/shield-plus';
   import { createQuery, isRetrying, navigateTo, routePathname } from '@scylla/core-sdk';
-  import { EmptyState, ListSkeleton } from '@scylla/ui';
+  import { EmptyState } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Table, TableBody } from '@scylla/ui/primitives';
+  import { Skeleton, Table, TableBody } from '@scylla/ui/primitives';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
   import { rolesMessages, workspaceRolesTitle } from '../../messages/roles.messages.ts';
   import { sortRoles, type RoleSort } from '../../presenters/roles-list.presenter.ts';
@@ -12,6 +12,7 @@
   import RoleRow from './RoleRow.svelte';
   import RolesLoadError from './RolesLoadError.svelte';
   import RolesTableHeader from './RolesTableHeader.svelte';
+  import { ROLE_SKELETON_ROW_PX } from './roles-table.ts';
 
   interface Props {
     workspaceId: string;
@@ -29,6 +30,7 @@
   }));
   const catalogQuery = createQuery(() => roleQueries.catalog());
   const rolesRetrying = $derived(isRetrying(rolesQuery));
+  const loading = $derived((rolesQuery.isLoading || catalogQuery.isLoading) && !rolesRetrying);
 
   let sort = $state<RoleSort>('none');
 
@@ -66,21 +68,37 @@
   </div>
 {/snippet}
 
-{#if (rolesQuery.isLoading || catalogQuery.isLoading) && !rolesRetrying}
-  <ListSkeleton header rows={8} rowClass="h-14 w-full" />
-{:else if rolesQuery.isError || rolesRetrying}
+<!-- The rows of a section that loads, in the box of its table: the header, then the roles. -->
+{#snippet loadingRows(count: number)}
+  <div
+    class="flex flex-col gap-0.5 p-1.5"
+    role="status"
+    aria-busy="true"
+    aria-label={t(rolesMessages.loading)}
+  >
+    <Skeleton class="h-10 w-full rounded-[10px]" />
+    {#each Array.from({ length: count }) as _, index (index)}
+      <Skeleton class="w-full rounded-[10px]" style="height: {ROLE_SKELETON_ROW_PX}px" />
+    {/each}
+  </div>
+{/snippet}
+
+{#if (rolesQuery.isError || rolesRetrying) && !loading}
   <RolesLoadError
     error={rolesQuery.error}
     onRetry={() => void rolesQuery.refetch()}
     retrying={rolesRetrying}
   />
 {:else}
+  <!-- The frames and the titles of the sections read no data: they show while the roles load. -->
   <section class="overflow-hidden rounded-2xl border bg-card">
     <div class="p-5">
       <h2>{t(workspaceRolesTitle(workspaceName))}</h2>
       <p class="mt-1 text-xs text-muted-foreground">{t(rolesMessages.ownRolesHint)}</p>
     </div>
-    {#if own.length > 0}
+    {#if loading}
+      {@render loadingRows(2)}
+    {:else if own.length > 0}
       {@render rows(own)}
     {:else}
       <EmptyState
@@ -98,6 +116,10 @@
       <h2>{t(rolesMessages.fromInstance)}</h2>
       <p class="mt-1 text-xs text-muted-foreground">{t(rolesMessages.fromInstanceHint)}</p>
     </div>
-    {@render rows(others)}
+    {#if loading}
+      {@render loadingRows(5)}
+    {:else}
+      {@render rows(others)}
+    {/if}
   </section>
 {/if}

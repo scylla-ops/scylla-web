@@ -18,6 +18,7 @@
   } from '@scylla/ui';
   import {
     Input,
+    Skeleton,
     Table,
     TableBody,
     TableCell,
@@ -57,6 +58,8 @@
   import { runnersListMessages as messages } from '@base/features/apps/presentation/messages/runners-list.messages.ts';
 
   const phone = new MediaQuery('(max-width: 639px)');
+  /** The height of a row of the table, in px: the skeleton draws its rows with it. */
+  const RUNNER_SKELETON_ROW_PX = 60;
 
   const context = toRune(contextStore);
   const workspaceId = $derived(context().workspace.id ?? '');
@@ -195,7 +198,22 @@
       {retrying}
     />
   {:else if runners.isPending}
-    <ListSkeleton rows={4} rowClass="h-16 w-full rounded-xl" />
+    <!-- The stat cards and the toolbar show counts: bars at their height, then the table. -->
+    {#if phone.current}
+      <div class="flex h-4 items-center" aria-hidden="true">
+        <Skeleton class="h-3 w-56" />
+      </div>
+    {:else}
+      <Skeleton class="h-[118px] w-full rounded-xl" />
+    {/if}
+    <div
+      class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between"
+      aria-hidden="true"
+    >
+      <Skeleton class="h-[34px] w-96 max-w-full rounded-full" />
+      <Skeleton class="h-8 w-full md:w-72" />
+    </div>
+    <ListSkeleton variant="table" rows={5} rowHeight={RUNNER_SKELETON_ROW_PX} />
   {:else if all.length === 0}
     <EmptyState
       icon={BotIcon}
