@@ -7,7 +7,7 @@
     legalQueries,
     type UpdateLegalSettingsInput,
   } from '@platform/legal';
-  import { createMutation, createQuery } from '@scylla/core-sdk';
+  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import { ErrorState, ListSkeleton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { legalSettingsMessages as messages } from '@base/features/legal/presentation/messages/legal-settings.messages.ts';
@@ -18,6 +18,7 @@
   import PrivacyContactCard from './PrivacyContactCard.svelte';
 
   const info = createQuery(() => legalQueries.info());
+  const retrying = $derived(isRetrying(info));
   const update = createMutation(() => legalMutations.update());
 
   const disabled = $derived(update.isPending || !can(Permission.MANAGE_INSTANCE_SETTINGS));
@@ -32,8 +33,8 @@
     <p class="text-sm text-muted-foreground">{t(messages.description)}</p>
   </div>
 
-  {#if info.isError}
-    <ErrorState message={info.error?.message} />
+  {#if info.isError || retrying}
+    <ErrorState message={info.error?.message} onRetry={() => void info.refetch()} {retrying} />
   {:else if info.isPending}
     <ListSkeleton rows={3} rowClass="h-40 w-full rounded-xl" />
   {:else}
