@@ -123,6 +123,46 @@ describe('createPagination', () => {
     expect(pagination.pageSize).toBe(25);
   });
 
+  it('follows the measure again when the user picks auto', () => {
+    const pagination = createPagination({ responsive: true, rowHeight: 60, headerHeight: 40 });
+    attach(pagination.measure, 640);
+    pagination.setPageSize(25);
+    expect(pagination.pageSizeChoice).toBe(25);
+
+    pagination.setPageSize('auto');
+
+    expect(pagination.pageSizeChoice).toBe('auto');
+    expect(pagination.pageSize).toBe(10);
+  });
+
+  it('starts on a saved size, and can go back to the measure', () => {
+    const pagination = createPagination({
+      responsive: true,
+      rowHeight: 60,
+      headerHeight: 40,
+      initialPageSize: 50,
+    });
+    attach(pagination.measure, 640);
+    expect(pagination.pageSize).toBe(50);
+
+    pagination.setPageSize('auto');
+
+    expect(pagination.pageSize).toBe(10);
+  });
+
+  it('opens the initial page of a link at the size of its first measure', () => {
+    // A link to page 3: rows 21 to 30 once 640 px hold 10 rows, not rows 11 to 15 of the default.
+    const pagination = createPagination({
+      responsive: true,
+      rowHeight: 60,
+      headerHeight: 40,
+      initialPage: 3,
+    });
+    attach(pagination.measure, 640);
+
+    expect(pagination.paginationParams).toEqual({ page: 3, pageSize: 10 });
+  });
+
   it('keeps the first row of the page on screen when the window grows or shrinks', () => {
     // Rows of 60 under a 40 px header: 640 px hold 10 rows, 1240 px hold 20, 340 px hold 5.
     const pagination = createPagination({ responsive: true, rowHeight: 60, headerHeight: 40 });

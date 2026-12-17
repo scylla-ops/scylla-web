@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { Pagination, PaginationSlot } from '@scylla/ui';
-  import type { PaginationInfo } from '@scylla/ui/structs';
+  import type { PageSizeChoice, PaginationInfo } from '@scylla/ui/structs';
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
@@ -37,6 +37,7 @@
 
 <script lang="ts">
   let page = $state(2);
+  let pageSizeChoice = $state<PageSizeChoice>('auto');
 </script>
 
 <Story name="Pagination" asChild>
@@ -49,6 +50,15 @@
     </Specimen>
     <Specimen label="last page" class="w-full">
       <Pagination paginationInfo={infoOf(5)} onPageChange={() => {}} class="w-full" />
+    </Specimen>
+    <Specimen label="with rows per page" class="w-full">
+      <Pagination
+        paginationInfo={infoOf(page)}
+        onPageChange={next => (page = next)}
+        {pageSizeChoice}
+        onPageSizeChange={choice => (pageSizeChoice = choice)}
+        class="w-full"
+      />
     </Specimen>
   </div>
 </Story>
