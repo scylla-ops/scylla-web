@@ -11,6 +11,12 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Added
+
+- « Rows per page » under the list of the pipelines: Auto (the rows that fit in the window, the
+  default), 10, 25, 50 or 100. The choice is kept for the person, and the page is in the URL
+  (`?page=`). `PaginationSlot` shows the picker with `pageSizeChoice` and `onPageSizeChange`.
+
 ### Changed
 
 - The app calls an agent a runner: the pages, the texts in English and in French, and the
@@ -44,6 +50,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   them are, except those marked "(optional)" in their label, and a screen reader announces each
   required field as required. Every form built on `ScyllaForm`: sign-in and sign-up, password,
   profile, projects, workspaces, secrets, users.
+- The toolbar of the Projects page wraps on a narrow column instead of overlapping: the order and
+  the buttons go to the right of a second row, then the filter goes under the search.
 
 ## [0.7.7] - 2026-12-07
 
