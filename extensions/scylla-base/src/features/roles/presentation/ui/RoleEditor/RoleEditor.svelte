@@ -1,7 +1,6 @@
 <script lang="ts">
   import { FieldMessage } from '@scylla/ui';
   import BotIcon from '@lucide/svelte/icons/bot';
-  import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
   import UserRoundIcon from '@lucide/svelte/icons/user-round';
   import { createMutation, createQuery, navigateTo } from '@scylla/core-sdk';
   import { accessQueries, platformRef, workspaceRef } from '@base/features/access';
@@ -210,15 +209,6 @@
 </script>
 
 <div class="flex w-full flex-col gap-6 pb-20">
-  <button
-    type="button"
-    class="flex w-fit items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-    onclick={() => navigateTo(listUrl)}
-  >
-    <ChevronLeftIcon class="size-4" />
-    {t(rolesMessages.back)}
-  </button>
-
   <header class="flex items-start justify-between gap-6">
     <div class="flex flex-col gap-2">
       <h1>

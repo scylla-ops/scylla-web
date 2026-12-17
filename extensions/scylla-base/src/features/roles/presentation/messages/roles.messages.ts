@@ -121,7 +121,6 @@ export const rolesMessages = {
   viewOnly: msg`View only`,
   openToChange: msg`Open the role to change them.`,
   openToSee: msg`Open the role to see them all.`,
-  back: msg`Roles`,
   cancel: msg`Cancel`,
   createRole: msg`Create role`,
   saveRole: msg`Save`,

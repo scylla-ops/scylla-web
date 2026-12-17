@@ -275,4 +275,58 @@ describe('trailFor', () => {
       'page:Secrets',
     ]);
   });
+
+  describe('with a hidden root (a space)', () => {
+    const admin = { title: 'Instance administration', href: '/admin/users' };
+
+    it('starts with the page alone, as the current crumb', () => {
+      const source: TrailSource = {
+        root: admin,
+        rootHidden: true,
+        row: { title: 'Users', href: '/admin/users' },
+      };
+      const trail = trailFor(source, [{ label: 'Users', pathname: '/admin/users' }], '/admin/users');
+
+      expect(labels(trail)).toEqual(['page:Users']);
+      expect(currentIndex(source, trail)).toBe(0);
+    });
+
+    it('gives the page, then the route crumbs below it', () => {
+      const source: TrailSource = {
+        root: admin,
+        rootHidden: true,
+        row: { title: 'Roles', href: '/admin/roles' },
+      };
+      const route: BreadcrumbItem[] = [
+        { label: 'Roles', pathname: '/admin/roles' },
+        { label: 'Instance admin', pathname: '/admin/roles/instance-admin' },
+      ];
+
+      const trail = trailFor(source, route, '/admin/roles/instance-admin');
+
+      expect(labels(trail)).toEqual(['page:Roles', 'route:Instance admin']);
+      expect(trail[0].pathname).toBe('/admin/roles');
+    });
+
+    it('keeps a page that has the title of the root', () => {
+      const source: TrailSource = {
+        root: { title: 'Settings', href: '/admin/settings' },
+        rootHidden: true,
+        row: { title: 'Settings', href: '/admin/settings' },
+      };
+
+      expect(labels(trailFor(source, [], '/admin/settings'))).toEqual(['page:Settings']);
+    });
+
+    it('gives the route crumbs after the title of the root when no row is selected', () => {
+      const source: TrailSource = { root: admin, rootHidden: true };
+      const route: BreadcrumbItem[] = [
+        { label: 'Instance administration', pathname: '/admin' },
+        { label: 'Lost', pathname: '/admin/lost' },
+      ];
+
+      expect(labels(trailFor(source, route, '/admin/lost'))).toEqual(['route:Lost']);
+      expect(trailFor(source, [], '/admin/lost')).toEqual([]);
+    });
+  });
 });
