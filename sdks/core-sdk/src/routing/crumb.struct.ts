@@ -13,7 +13,7 @@ export interface Crumb {
   tooltip?: MessageDescriptor | string;
   /**
    * This crumb takes the place of the route crumb before it, e.g. a second step of a page that
-   * keeps the trail of its first step.
+   * keeps the trail of its first step. The route before it must have a crumb.
    */
   replacesParent?: boolean;
 }
