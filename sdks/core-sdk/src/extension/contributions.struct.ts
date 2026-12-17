@@ -43,7 +43,7 @@ export interface NavSectionDefinition {
    * The section is a space apart from the rest of the app, e.g. the administration of the server.
    * The pages of a mount that names it in `space` show in a frame of their own: no rail and no
    * brand, one column with all the links of the section, and a top bar with `icon`, the title of
-   * the section and `bar`, in place of the crumbs and of `topBarEnd`.
+   * the section, a trail that starts with the page, and `bar`, in place of `topBarEnd`.
    */
   space?: { icon: LucideIcon; bar?: Component };
 }

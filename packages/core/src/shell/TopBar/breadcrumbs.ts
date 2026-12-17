@@ -62,6 +62,11 @@ export interface TrailSource {
   row?: { title: string; href: string };
   /** A panel that names its selected row. `name` is `undefined` while it is not known. */
   panel?: { name: string | undefined };
+  /**
+   * True: the trail has no root crumb and starts with the page (a space: its title is the start
+   * point). The page keeps its crumb also when it has the title of the root.
+   */
+  rootHidden?: boolean;
 }
 
 /** What the double sidebar shows now. */
@@ -88,13 +93,15 @@ const pageItems = (
   routeItems: readonly BreadcrumbItem[],
   pathname: string,
 ): TrailItem[] => {
-  const { root, entity, row, panel } = source;
+  const { root, entity, row, panel, rootHidden } = source;
   if (panel) return panel.name ? [{ kind: 'page', label: panel.name, pathname }] : [];
 
   if (row) {
     // The page that has the name of the root (the library) is the root itself.
     const page: TrailItem[] =
-      row.title === root.title ? [] : [{ kind: 'page', label: row.title, pathname: row.href }];
+      row.title === root.title && !rootHidden
+        ? []
+        : [{ kind: 'page', label: row.title, pathname: row.href }];
     const below = routeItems.filter(item => isBelow(item.pathname, row.href)).map(routeItem);
     return withoutRepeats([...page, ...below]);
   }
@@ -110,15 +117,25 @@ const pageItems = (
  * The trail of the top bar: the root (the rail item), the entity of a section with `within`,
  * the selected row (or the name that a panel gives), then the route crumbs below the row, by
  * segments. The route crumbs above the row never show: the root and the row say the same.
+ * With `rootHidden`, the trail starts with the page.
  */
 export const trailFor = (
   source: TrailSource,
   routeItems: readonly BreadcrumbItem[],
   pathname: string,
 ): TrailItem[] => {
-  const { root, entity } = source;
+  const { root, entity, rootHidden } = source;
   return [
-    { kind: 'root', label: root.title, pathname: root.href, icon: root.icon },
+    ...(rootHidden
+      ? []
+      : [
+          {
+            kind: 'root',
+            label: root.title,
+            pathname: root.href,
+            icon: root.icon,
+          } satisfies TrailItem,
+        ]),
     ...(entity
       ? [
           {

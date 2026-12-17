@@ -48,7 +48,7 @@ src/
   shell/
     ShellFrame/                                the sidebars + top bar around the pages of a `shell` mount,
                                                or SpaceFrame for a page in a space
-    SpaceFrame/                                the frame of a space: its title and `bar` above one column of
+    SpaceFrame/                                the frame of a space: its title, its trail and `bar` above one column of
                                                its links, with the `sidebarFooter`, and the page
     AppSidebar/                                the sidebars, built from the nav entries
                                                DoubleSidebar: Rail (with the brand cell at its top), SecondSidebar
@@ -270,9 +270,13 @@ module gives an access policy.
   `data-nav-group` when it comes from a group.
 - **A space is a frame apart, for the pages of one section.** A nav section with `space` names
   a space, and a mount with `space: '<section id>'` puts its pages and the pages of its child
-  mounts in it (`CompiledRoute.space`). `ShellFrame` then renders `SpaceFrame`: no rail, no brand,
-  no crumbs and no `topBarEnd`. A top bar of `h-17` has the icon and the title of the section in
-  a cell as wide as the column (`w-64`), and the `bar` of the section in the rest. Below it, one
+  mounts in it (`CompiledRoute.space`). `ShellFrame` then renders `SpaceFrame`: no rail, no brand
+  and no `topBarEnd`. A top bar of `h-17` has the icon and the title of the section in
+  a cell as wide as the column (`w-64`), and the trail and the `bar` of the section in the rest.
+  The trail of a space has no root (`TrailSource.rootHidden`): the title of the space is the start
+  point, as plain text. It starts with the page that the column selects (alone on a list page,
+  `Users`; then the route crumbs below it, `Users › <name>`), in `min-w-0 flex-1` before the `bar`.
+  A page with the title of the space keeps its crumb. A phone has no trail in a space. Below it, one
   column of `w-64` shows all the links of the section, with their headings and no title, and the
   `sidebarFooter` of the modules below a line. The column cannot be resized. On a phone, the cell
   has the trigger of the sheet, and the sheet shows the links of the section only.

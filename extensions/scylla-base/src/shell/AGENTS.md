@@ -368,7 +368,9 @@ page-level rule (every page in the shell declares a `permission`) is in
   `admin` is reserved on the server). The feature modules put them on the `admin` mount, and
   their links in the section `instance`, under the headings of `ADMIN_NAV_HEADINGS`
   (`shared/presentation/admin-nav.ts`). The core draws the frame of the space: no rail, no
-  brand, no crumbs, no search, no bell and no switcher. `AdminColumnWrapper` gives the pages a
+  brand, no search, no bell and no switcher. Its trail has no root and starts with the page
+  (`Users`, `Roles › <role name>`), and `AdminBar` puts the host after the trail, before "Back to
+  <workspace>", from 1024 px (`lg:flex`, 240 px at most). `AdminColumnWrapper` gives the pages a
   column as wide as the frame, so a page of the administration sets no width of its own.
 - **The administration has two ways in and one way out.** The rail item and "Instance
   administration" in the user menu (only with one of its pages) open `/admin`, which goes to its

@@ -342,12 +342,11 @@ describe('ShellFrame', () => {
       expect(within(column).getByText('stub')).toBeInTheDocument();
     });
 
-    it('has no rail, no brand, no crumbs and no end of the top bar', () => {
+    it('has no rail, no brand and no end of the top bar', () => {
       const { container } = render(ShellFrameFixture, { space: 'admin' });
 
       expect(container.querySelector('[data-slot="sidebar-rail-panel"]')).not.toBeInTheDocument();
       expect(container.querySelector('[data-slot="sidebar-brand"]')).not.toBeInTheDocument();
-      expect(container.querySelector('[data-slot="breadcrumb"]')).not.toBeInTheDocument();
       expect(screen.getAllByText('bar')).toHaveLength(1);
     });
 

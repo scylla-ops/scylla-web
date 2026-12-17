@@ -4,11 +4,13 @@
   import { getSidebar, SidebarInset } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import AppSidebar from '../AppSidebar/AppSidebar.svelte';
-  import { sectionPages } from '../AppSidebar/nav-rail.ts';
+  import { activePageOf, sectionPages } from '../AppSidebar/nav-rail.ts';
   import { reactiveNavSections } from '../AppSidebar/nav-sections.svelte.ts';
   import SecondSidebar from '../AppSidebar/SecondSidebar.svelte';
   import type { ShellConfig } from '../shell-config.ts';
   import type { NavItem, SecondSidebarContent } from '../structs/nav-section.struct.ts';
+  import type { TrailSource } from '../TopBar/breadcrumbs.ts';
+  import ShellBreadcrumbs from '../TopBar/ShellBreadcrumbs.svelte';
   import SidebarTrigger from '../TopBar/SidebarTrigger.svelte';
 
   type SpaceSection = NavSectionDefinition & Required<Pick<NavSectionDefinition, 'space'>>;
@@ -32,6 +34,16 @@
     pages: navSections()
       .filter(({ id }) => id === section.id)
       .flatMap(sectionPages),
+  });
+  // The trail of the space starts with the page: the title of the space is the start point.
+  const source = $derived.by<TrailSource>(() => {
+    const pathname = routePathname();
+    const row = activePageOf(content.pages, pathname);
+    return {
+      root: { title: content.title, href: content.pages[0]?.href ?? pathname },
+      rootHidden: true,
+      ...(row && { row: { title: row.title, href: row.href } }),
+    };
   });
   // The sheet of a phone shows the links of the space only.
   const sheetConfig = $derived<ShellConfig>({ ...config, sections: [section] });
@@ -64,6 +76,12 @@
       data-slot="space-bar"
       class="flex shrink-0 items-center justify-between gap-3 border-b border-sidebar-border px-2 md:min-w-0 md:flex-1 md:shrink md:px-8"
     >
+      <!-- A phone has no trail: the title cell and the bar fill the one row. -->
+      {#if !sidebar.isMobile}
+        <div class="min-w-0 flex-1">
+          <ShellBreadcrumbs contributions={config.contributions} {source} {ready} />
+        </div>
+      {/if}
       {#if Bar}
         <Bar />
       {/if}
