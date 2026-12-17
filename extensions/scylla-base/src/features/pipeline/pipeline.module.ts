@@ -19,6 +19,7 @@ import {
   fragmentSearch,
 } from './presentation/ui/library/fragment-links.state.svelte.ts';
 import './presentation/node-appearance.user-state.ts';
+import './presentation/pipeline-page-size.user-state.ts';
 
 const pipelineClient = new PipelineServiceClient(grpcTransport.getTransport());
 const pipelineRepository = new DefaultPipelineRepository(pipelineClient);

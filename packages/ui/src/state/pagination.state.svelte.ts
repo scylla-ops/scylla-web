@@ -1,6 +1,7 @@
 import type { Attachment } from 'svelte/attachments';
 import {
   DEFAULT_PAGE_SIZE,
+  type PageSizeChoice,
   type PaginationInfo,
   type PaginationParams,
 } from '../structs/pagination.struct.ts';
@@ -10,6 +11,7 @@ import { UNMEASURED_PAGE_SIZE, computePageSize } from './responsive-page-size.ts
 
 export interface PaginationOptions {
   initialPage?: number;
+  /** A size the user picked before: it wins over the measure until `setPageSize('auto')`. */
   initialPageSize?: number;
   /** Sizes the page to the container that `measure` is on. */
   responsive?: boolean;
@@ -21,12 +23,15 @@ export interface PaginationOptions {
 export interface Pagination {
   readonly page: number;
   readonly pageSize: number;
+  /** The size the user picked, or `auto` when the page follows the measure. */
+  readonly pageSizeChoice: PageSizeChoice;
   readonly paginationParams: PaginationParams;
   readonly paginationInfo: PaginationInfo | undefined;
   /** False while a responsive container is not measured yet. */
   readonly isPageSizeReady: boolean;
   setPage: (page: number) => void;
-  setPageSize: (size: number) => void;
+  /** Goes back to page 1. `auto` follows the measure again. */
+  setPageSize: (size: PageSizeChoice) => void;
   updatePaginationInfo: (info: PaginationInfo | undefined) => void;
   measure: Attachment<HTMLElement>;
 }
@@ -37,17 +42,17 @@ export interface Pagination {
  *
  * The state is the index of the first row shown, not the page number: when the size
  * changes (the window grows or shrinks), the page derived from it still holds that row.
+ * Until the first move, the initial page (a link) counts the size of the moment: a responsive
+ * page has no size before its measure.
  */
 export const createPagination = (options?: PaginationOptions): Pagination => {
-  const isResponsive = (options?.responsive ?? false) && options?.initialPageSize === undefined;
+  const isResponsive = options?.responsive ?? false;
+  const initialPage = Math.max(1, options?.initialPage ?? 1);
   const measured = createMeasuredHeight();
   const measuredRow = createMeasuredRowHeight();
 
   let chosenPageSize = $state(options?.initialPageSize);
-  // A responsive page has no size yet: the initial page counts the default size.
-  let firstRow = $state(
-    (Math.max(1, options?.initialPage ?? 1) - 1) * (options?.initialPageSize ?? DEFAULT_PAGE_SIZE),
-  );
+  let movedFirstRow = $state<number | null>(null);
   let serverInfo = $state<PaginationInfo | undefined>(undefined);
 
   const measuredPageSize = $derived(
@@ -66,10 +71,11 @@ export const createPagination = (options?: PaginationOptions): Pagination => {
     return measuredPageSize ?? UNMEASURED_PAGE_SIZE;
   });
 
+  const firstRow = $derived(movedFirstRow ?? (initialPage - 1) * pageSize);
   const page = $derived(Math.floor(firstRow / pageSize) + 1);
 
   const goTo = (target: number) => {
-    firstRow = (Math.max(1, target) - 1) * pageSize;
+    movedFirstRow = (Math.max(1, target) - 1) * pageSize;
   };
 
   return {
@@ -78,6 +84,9 @@ export const createPagination = (options?: PaginationOptions): Pagination => {
     },
     get pageSize() {
       return pageSize;
+    },
+    get pageSizeChoice() {
+      return chosenPageSize ?? 'auto';
     },
     get paginationParams() {
       return { page, pageSize };
@@ -94,14 +103,14 @@ export const createPagination = (options?: PaginationOptions): Pagination => {
       };
     },
     get isPageSizeReady() {
-      return !isResponsive || measuredPageSize !== null;
+      return chosenPageSize !== undefined || !isResponsive || measuredPageSize !== null;
     },
 
     setPage: goTo,
 
-    setPageSize: (newSize: number) => {
-      chosenPageSize = Math.min(100, Math.max(1, newSize));
-      firstRow = 0;
+    setPageSize: (choice: PageSizeChoice) => {
+      chosenPageSize = choice === 'auto' ? undefined : Math.min(100, Math.max(1, choice));
+      movedFirstRow = 0;
     },
 
     updatePaginationInfo: (info: PaginationInfo | undefined) => {

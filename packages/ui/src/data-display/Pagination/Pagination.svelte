@@ -8,26 +8,41 @@
     PaginationLink,
   } from '../../primitives/index.ts';
   import { paginationMessages as navMessages } from '../../primitives/pagination/pagination.messages.ts';
-  import type { PaginationInfo } from '../../structs/pagination.struct.ts';
+  import type { PageSizeChoice, PaginationInfo } from '../../structs/pagination.struct.ts';
   import { cn } from '../../utils/index.ts';
   import { t } from '../../i18n/lingui.adapter.svelte.ts';
   import { paginationMessages } from './pagination.messages.ts';
+  import PageSizeSelect from './PageSizeSelect.svelte';
 
   interface Props {
     paginationInfo: PaginationInfo;
     onPageChange: (page: number) => void;
+    /** Shows « Rows per page » next to the range. */
+    pageSizeChoice?: PageSizeChoice;
+    onPageSizeChange?: (choice: PageSizeChoice) => void;
     class?: string;
   }
 
-  let { paginationInfo, onPageChange, class: className }: Props = $props();
+  let {
+    paginationInfo,
+    onPageChange,
+    pageSizeChoice,
+    onPageSizeChange,
+    class: className,
+  }: Props = $props();
 
   const start = $derived((paginationInfo.page - 1) * paginationInfo.pageSize + 1);
   const end = $derived(Math.min(paginationInfo.page * paginationInfo.pageSize, paginationInfo.totalCount));
 </script>
 
-<!-- Under the table, not in it: the range on the left, the pages on the right. -->
+<!-- Under the table, not in it: the range and the page size on the left, the pages on the right. -->
 <div class={cn('flex items-center justify-between gap-4 px-4 text-xs text-muted-foreground', className)}>
-  <p>{t(paginationMessages.range(start, end, paginationInfo.totalCount))}</p>
+  <div class="flex items-center gap-4">
+    <p>{t(paginationMessages.range(start, end, paginationInfo.totalCount))}</p>
+    {#if pageSizeChoice !== undefined && onPageSizeChange}
+      <PageSizeSelect value={pageSizeChoice} onChange={onPageSizeChange} />
+    {/if}
+  </div>
 
   <PaginationRoot class="mx-0 w-auto justify-end">
     <PaginationContent>

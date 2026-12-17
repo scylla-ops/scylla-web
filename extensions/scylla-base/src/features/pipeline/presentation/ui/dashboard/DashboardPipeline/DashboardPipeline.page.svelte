@@ -84,6 +84,8 @@
   <PaginationSlot
     paginationInfo={dashboard.pagination.paginationInfo}
     onPageChange={page => dashboard.pagination.setPage(page)}
+    pageSizeChoice={dashboard.pagination.pageSizeChoice}
+    onPageSizeChange={dashboard.setPageSize}
   />
 </div>
 

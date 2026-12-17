@@ -6,7 +6,7 @@ import { contextStore } from '@platform/context';
 import { selectionStore } from '@scylla/ui/stores';
 import { installTestNavigator } from '@test/navigator.ts';
 import { getQueryClient } from '@scylla/core-sdk';
-import { findTooltip, render, withQueryClient, withRegistry } from '@test/render.ts';
+import { findFloating, findTooltip, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import DashboardPipelinePage from './DashboardPipeline.page.svelte';
 
@@ -252,6 +252,48 @@ describe('DashboardPipelinePage', () => {
       expect(screen.getByText('nightly')).toBeInTheDocument();
       expect(screen.queryByText('Error')).not.toBeInTheDocument();
       expect(list).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('rows per page', () => {
+    const many = Array.from({ length: 12 }, (_, index) => ({
+      ...pipelines[0],
+      id: `pipeline-${index + 1}`,
+      name: `pipeline ${index + 1}`,
+    }));
+
+    afterEach(() => localStorage.clear());
+
+    it('shows the rows that the person picks, and keeps the choice', async () => {
+      setUp(() => Promise.resolve(page(many)));
+      // No layout here: the auto size is 5 rows.
+      expect(await screen.findByText('pipeline 5')).toBeInTheDocument();
+      expect(screen.queryByText('pipeline 6')).not.toBeInTheDocument();
+
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('combobox', { name: 'Rows per page' }));
+      await user.click(await findFloating('option', '10'));
+
+      expect(await screen.findByText('pipeline 10')).toBeInTheDocument();
+      expect(screen.queryByText('pipeline 11')).not.toBeInTheDocument();
+      expect(localStorage.getItem('scylla.pipelines.page-size')).toBe('10');
+    });
+
+    it('opens the page of the URL with the saved size, and writes the page it moves to', async () => {
+      localStorage.setItem('scylla.pipelines.page-size', '10');
+      navigator.restore();
+      navigator = installTestNavigator({ pathname: '/acme/projects/project-1', search: '?page=2' });
+      setUp(() => Promise.resolve(page(many)));
+
+      expect(await screen.findByText('pipeline 11')).toBeInTheDocument();
+      expect(screen.queryByText('pipeline 10')).not.toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: /previous/i }));
+
+      expect(await screen.findByText('pipeline 1')).toBeInTheDocument();
+      expect(navigator.navigate).toHaveBeenLastCalledWith('/acme/projects/project-1', {
+        replace: true,
+      });
     });
   });
 
