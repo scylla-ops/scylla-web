@@ -63,7 +63,8 @@
 </script>
 
 {#if isLoading}
-  <ListSkeleton variant="table" rows={5} rowHeight={MEMBER_SKELETON_ROW_PX} />
+  <!-- The real table scrolls in a narrow box: the skeleton keeps the table form. -->
+  <ListSkeleton variant="table" rows={5} rowHeight={MEMBER_SKELETON_ROW_PX} narrow="table" />
 {:else if rows.length === 0}
   <EmptyState
     icon={UsersRoundIcon}

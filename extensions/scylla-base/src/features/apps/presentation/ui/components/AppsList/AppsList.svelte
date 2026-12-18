@@ -80,7 +80,13 @@
     <ErrorState message={apps.error?.message} onRetry={() => void apps.refetch()} {retrying} />
   {:else if apps.isPending}
     <!-- Pending, not loading: the query waits for the permissions before its first call. -->
-    <ListSkeleton variant="table" rows={5} rowHeight={APP_SKELETON_ROW_PX} />
+    <!-- Cards on a phone, else the table, which scrolls in a narrow box. -->
+    <ListSkeleton
+      variant="table"
+      rows={5}
+      rowHeight={APP_SKELETON_ROW_PX}
+      narrow={phone.current ? 'cards' : 'table'}
+    />
   {:else if (apps.data ?? []).length === 0}
     <EmptyState
       icon={PlugIcon}

@@ -18,8 +18,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   (`?page=`). `PaginationSlot` shows the picker with `pageSizeChoice` and `onPageSizeChange`.
 - `@scylla/ui`: `EmptyState` and `ErrorState` have a compact form (`size="compact"`) for a card,
   a section or a table. `ErrorState` shows an icon and takes a retry action (`onRetry`,
-  `retrying`). `ListSkeleton` has a table form (`variant="table"`). `DataTable` takes an `empty`
-  snippet in place of its "No results" state.
+  `retrying`). `ListSkeleton` has a table form (`variant="table"`); with `narrow="table"` it keeps
+  the frame and the rows in a narrow box, for a table that scrolls there. `DataTable` takes an
+  `empty` snippet in place of its "No results" state.
 
 ### Changed
 
