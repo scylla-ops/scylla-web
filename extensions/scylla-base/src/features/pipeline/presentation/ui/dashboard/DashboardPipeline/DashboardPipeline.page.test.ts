@@ -124,6 +124,17 @@ afterEach(() => {
 });
 
 describe('DashboardPipelinePage', () => {
+  it('shows the rows of the table at their height while the list loads, as many as the page holds', () => {
+    setUp(() => new Promise(() => {}));
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(skeleton).toHaveAttribute('data-variant', 'table');
+    const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
+    // The size of a page before its measure.
+    expect(rows).toHaveLength(5);
+    expect(rows[0]?.style.height).toBe('80px');
+  });
+
   it('lists the pipelines of the project with their count', async () => {
     setUp(() => Promise.resolve(page(pipelines)));
 

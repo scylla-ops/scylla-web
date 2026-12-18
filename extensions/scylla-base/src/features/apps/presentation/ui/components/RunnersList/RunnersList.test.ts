@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { flushSync } from 'svelte';
+import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
@@ -55,7 +56,7 @@ let navigate: ReturnType<typeof installTestNavigator>['navigate'];
 let teardown: Array<() => void> = [];
 let apps: Record<string, ReturnType<typeof vi.fn>>;
 
-const setUp = (permissions: Permission[], runners: unknown[] = RUNNERS) => {
+const setUp = (permissions: Permission[], runners: unknown[] | 'pending' = RUNNERS) => {
   permissionsStore.setState({
     permissions: {
       scopes: [
@@ -69,7 +70,10 @@ const setUp = (permissions: Permission[], runners: unknown[] = RUNNERS) => {
   });
   contextStore.setState({ workspace: { id: 'ws-1', name: 'Acme', slug: 'acme' } });
   apps = {
-    listApps: vi.fn().mockResolvedValue(runners),
+    listApps:
+      runners === 'pending'
+        ? vi.fn().mockReturnValue(new Promise(() => {}))
+        : vi.fn().mockResolvedValue(runners),
     listRunnerStats: vi.fn().mockResolvedValue([
       {
         runnerId: 'a1',
@@ -140,11 +144,54 @@ const ALL = [
 
 beforeEach(() => vi.clearAllMocks());
 afterEach(() => {
+  // Unmounted first: a tooltip and the skeleton still read the ResizeObserver stub of the setup.
+  cleanup();
   teardown.forEach(restore => restore());
   permissionsStore.setState({ permissions: null });
+  // `test/setup.ts` owns the stub of `ResizeObserver`: give it back.
+  vi.unstubAllGlobals();
 });
 
 describe('RunnersList', () => {
+  it('shows bars for the stat cards and the toolbar, then the rows of the table at their height, while the runners load', () => {
+    setUp(ALL, 'pending');
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(skeleton).toHaveAttribute('data-variant', 'table');
+    const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
+    expect(rows).toHaveLength(5);
+    expect(rows[0]?.style.height).toBe('60px');
+    // The stat cards and the five filters wait for the counts: the grid of the four cells, and
+    // the filters, which wrap as the real ones.
+    const stats = document.querySelector('[data-part="runner-stats-skeleton"]');
+    expect(stats).toHaveClass('grid-cols-2', 'lg:grid-cols-4');
+    expect(stats?.children).toHaveLength(4);
+    const filters = document.querySelector('[data-part="runner-filters-skeleton"]');
+    expect(filters).toHaveClass('flex-wrap');
+    expect(filters?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(5);
+  });
+
+  it('keeps the table form of the skeleton in a narrow column: the real table scrolls there', () => {
+    const callbacks: Array<(entries: Array<{ contentRect: { width: number } }>) => void> = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: (typeof callbacks)[number]) {
+          callbacks.push(callback);
+        }
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    setUp(ALL, 'pending');
+
+    for (const notify of callbacks) notify([{ contentRect: { width: 422 } }]);
+    flushSync();
+
+    expect(document.querySelector('[data-part="list-skeleton-frame"]')).toBeInTheDocument();
+  });
+
   it('sums up the runners, and shows the state, the projects and the jobs of each one', async () => {
     setUp(ALL);
 

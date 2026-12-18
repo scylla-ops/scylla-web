@@ -81,6 +81,16 @@ afterEach(() => {
 });
 
 describe('MarketplacePage', () => {
+  it('keeps the header while the packages load, then shapes the tabs, the filters and the cards', () => {
+    renderPage(() => new Promise(() => {}));
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Marketplace' })).toBeInTheDocument();
+    expect(screen.getByRole('searchbox')).toBeInTheDocument();
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    const grid = skeleton.querySelector('[data-part="marketplace-skeleton-grid"]');
+    expect(grid?.querySelectorAll('[data-part="marketplace-skeleton-card"]')).toHaveLength(6);
+  });
+
   it('keeps the load error on screen while "Try again" runs, then shows the packages', async () => {
     let answer!: (value: MarketPackage[]) => void;
     const list = vi

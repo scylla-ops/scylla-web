@@ -70,6 +70,19 @@ afterEach(() => {
 });
 
 describe('WorkspaceAdmin', () => {
+  it('shapes the loading state as the table, under the one title of the page', () => {
+    listAll = vi.fn(() => new Promise<WorkspacePage>(() => {}));
+    setUp();
+
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(skeleton).toHaveAttribute('data-variant', 'table');
+    // The frame of the table comes first: no second title bar above it.
+    expect(skeleton.firstElementChild).toHaveAttribute('data-part', 'list-skeleton-frame');
+    const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
+    expect([...rows].map(row => row.style.height)).toEqual(Array(5).fill('54.5px'));
+  });
+
   it('shows each workspace with its owner, its email and its counts', async () => {
     setUp();
 

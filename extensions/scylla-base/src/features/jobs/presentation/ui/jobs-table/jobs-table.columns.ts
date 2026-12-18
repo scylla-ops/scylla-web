@@ -6,6 +6,12 @@ import type { JobEntity } from '@base/features/jobs/domain/entities/job.entity.t
 import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
 import { jobGitMessages } from '@base/features/jobs/presentation/messages/job-git.messages.ts';
 
+/**
+ * The height of a row of the table, in px, as measured on a page of jobs: the skeleton of the page
+ * draws its rows with it.
+ */
+export const JOB_SKELETON_ROW_PX = 54;
+
 export interface JobCells {
   status: Snippet<[JobEntity]>;
   id: Snippet<[JobEntity]>;

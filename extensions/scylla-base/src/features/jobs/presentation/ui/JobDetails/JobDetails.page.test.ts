@@ -144,9 +144,73 @@ afterEach(() => {
   navigator?.restore();
   localStorage.clear();
   permissionsStore.setState({ permissions: null });
+  // `test/setup.ts` owns the stub of `ResizeObserver`: give it back.
+  vi.unstubAllGlobals();
 });
 
+/** Renders the page with a job that never comes, in a box of the given width. */
+const renderLoading = (width?: number) => {
+  const callbacks: Array<(entries: Array<{ contentRect: { width: number } }>) => void> = [];
+  if (width !== undefined) {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: (typeof callbacks)[number]) {
+          callbacks.push(callback);
+        }
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+  }
+  restoreRegistry = withRegistry({
+    jobs: {
+      jobsRepository: {
+        getById: vi.fn().mockReturnValue(new Promise(() => {})),
+      } as unknown as JobsRepository,
+    },
+  });
+  navigator = installTestNavigator({ pathname: PATHNAME });
+  render(JobDetailsPage, { jobId: 'job-1' });
+  if (width !== undefined) {
+    for (const notify of callbacks) notify([{ contentRect: { width } }]);
+    flushSync();
+  }
+  return screen.getByRole('status', { name: 'Loading…' });
+};
+
 describe('JobDetailsPage', () => {
+  it('shapes the loading state as the page: the header, the nodes, then the log', () => {
+    const skeleton = renderLoading();
+
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    // The title, the id, the status, the button, two facts; six nodes beside the log.
+    const header = skeleton.querySelector('[data-part="job-skeleton-header"]');
+    expect(header?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(6);
+    const workspace = skeleton.querySelector('[data-part="job-skeleton-workspace"]');
+    expect(workspace?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(7);
+  });
+
+  it('puts a select of the nodes above the log in a narrow box, as the real page', () => {
+    const skeleton = renderLoading(422);
+
+    const workspace = skeleton.querySelector('[data-part="job-skeleton-workspace"]');
+    expect(workspace?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(2);
+  });
+
+  it('fades the page in one time when the job comes: its parts have no motion of their own', async () => {
+    const { container } = await renderPage(job());
+    const heading = screen.getByRole('heading', { name: 'Job' });
+
+    await waitFor(() => {
+      const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
+      const inPage = animated.filter(element => container.contains(element));
+      expect(inPage).toHaveLength(1);
+      expect(inPage[0]).toContainElement(heading);
+    });
+  });
+
   it('shows the job status and id', async () => {
     await renderPage(job());
 

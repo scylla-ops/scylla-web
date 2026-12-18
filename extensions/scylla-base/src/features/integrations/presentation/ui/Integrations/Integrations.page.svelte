@@ -18,6 +18,7 @@
   import ConnectGitHubDialog from '../ConnectGitHubDialog/ConnectGitHubDialog.svelte';
   import ConnectGitLabDialog from '../ConnectGitLabDialog/ConnectGitLabDialog.svelte';
   import ConnectionTable from './ConnectionTable.svelte';
+  import { CONNECTION_SKELETON_ROW_PX } from './connection-table.columns.ts';
   import PageBanner from './PageBanner.svelte';
   import ProviderCards from './ProviderCards.svelte';
   import { createIntegrationsPage } from './integrations-page.state.svelte.ts';
@@ -107,7 +108,7 @@
         {retrying}
       />
     {:else if page.connections.isPending}
-      <ListSkeleton rows={2} rowClass="h-16 w-full rounded-xl" />
+      <ListSkeleton variant="table" rows={2} rowHeight={CONNECTION_SKELETON_ROW_PX} />
     {:else if page.all.length === 0}
       <EmptyState
         icon={PlugIcon}

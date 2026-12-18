@@ -1241,6 +1241,10 @@ msgstr "Chargement de la pipeline…"
 msgid "Loading the pipelines…"
 msgstr "Chargement des pipelines…"
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:158
+msgid "Loading…"
+msgstr "Chargement…"
+
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:83
 msgid "Make v{number} public"
 msgstr "Rendre la v{number} publique"

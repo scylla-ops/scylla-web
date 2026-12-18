@@ -17,7 +17,7 @@
   import { projectQueries } from '@base/features/project';
   import { roleQueries } from '@base/features/roles';
   import { userQueries } from '@base/features/user';
-  import { ErrorState, ListSkeleton, SearchSelect } from '@scylla/ui';
+  import { ErrorState, SearchSelect, enter } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Button } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
@@ -34,6 +34,7 @@
   import ChangeRolesDialog from '../components/ChangeRolesDialog/ChangeRolesDialog.svelte';
   import EffectiveAccessTable from '../components/EffectiveAccessTable/EffectiveAccessTable.svelte';
   import MemberRolesCard from '../components/MemberRolesCard/MemberRolesCard.svelte';
+  import MemberAccessSkeleton from './MemberAccessSkeleton.svelte';
 
   const context = toRune(contextStore);
   const workspaceId = $derived(context().workspace.id);
@@ -92,7 +93,7 @@
 
 <div class="flex w-full flex-col gap-6 pb-20">
   {#if (accessQuery.isLoading || catalogQuery.isLoading) && !retrying}
-    <ListSkeleton header rows={8} rowClass="h-12 w-full" />
+    <MemberAccessSkeleton />
   {:else if accessQuery.isError || retrying || !member}
     <!-- No retry when the read gave no member: a new read gives the same answer. -->
     <ErrorState
@@ -101,56 +102,62 @@
       {retrying}
     />
   {:else}
-    <header class="flex items-start justify-between gap-6">
-      <div class="flex min-w-0 flex-col gap-3">
-        <Identity
-          format="header"
-          profile={memberProfile({ ...member, name })}
-          kind={identityKindOf(member)}
-          self={member.actorId === meQuery.data?.id}
-        />
-        <p class="max-w-3xl text-sm text-muted-foreground">{t(whatCanDo(name))}</p>
-      </div>
-      {#if canManage}
-        <Button
-          onclick={() =>
-            (changing = { name, holder: member.actorKind === 'user' ? 'people' : 'apps' })}
-        >
-          {t(membershipMessages.changeRoles)}
-        </Button>
-      {/if}
-    </header>
-
-    <div class="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-      <MemberRolesCard roles={member.roles} workspaceId={workspaceId ?? undefined} {workspaceName} />
-
-      <section class="overflow-hidden rounded-2xl border bg-card">
-        <div class="flex items-start justify-between gap-4 p-5">
-          <div>
-            <h2 class="text-xl">{t(membershipMessages.effectiveAccess)}</h2>
-            <p class="mt-1 text-xs text-muted-foreground">
-              {t(effectiveHint(scopeName))}
-            </p>
+    <!-- One part fades in: the header, the roles and the access start with it, so their own
+      enter motion does not play. -->
+    <div class="flex flex-col gap-6" in:enter>
+      {#key member.actorId}
+        <header class="flex items-start justify-between gap-6">
+          <div class="flex min-w-0 flex-col gap-3">
+            <Identity
+              format="header"
+              profile={memberProfile({ ...member, name })}
+              kind={identityKindOf(member)}
+              self={member.actorId === meQuery.data?.id}
+            />
+            <p class="max-w-3xl text-sm text-muted-foreground">{t(whatCanDo(name))}</p>
           </div>
-          <SearchSelect
-            class="w-56"
-            options={scopeChoices}
-            value={scopeId || WORKSPACE_SCOPE}
-            onValueChange={next => (scopeId = next === WORKSPACE_SCOPE ? '' : next)}
-            loading={projectsQuery.isLoading}
-            aria-label={t(membershipMessages.scope)}
-          />
+          {#if canManage}
+            <Button
+              onclick={() =>
+                (changing = { name, holder: member.actorKind === 'user' ? 'people' : 'apps' })}
+            >
+              {t(membershipMessages.changeRoles)}
+            </Button>
+          {/if}
+        </header>
+
+        <div class="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+          <MemberRolesCard roles={member.roles} workspaceId={workspaceId ?? undefined} {workspaceName} />
+
+          <section class="overflow-hidden rounded-2xl border bg-card">
+            <div class="flex items-start justify-between gap-4 p-5">
+              <div>
+                <h2 class="text-xl">{t(membershipMessages.effectiveAccess)}</h2>
+                <p class="mt-1 text-xs text-muted-foreground">
+                  {t(effectiveHint(scopeName))}
+                </p>
+              </div>
+              <SearchSelect
+                class="w-56"
+                options={scopeChoices}
+                value={scopeId || WORKSPACE_SCOPE}
+                onValueChange={next => (scopeId = next === WORKSPACE_SCOPE ? '' : next)}
+                loading={projectsQuery.isLoading}
+                aria-label={t(membershipMessages.scope)}
+              />
+            </div>
+            <EffectiveAccessTable
+              areas={catalogQuery.data ?? []}
+              level={scopeId ? 'project' : 'workspace'}
+              scopeId={scopeId || (workspaceId ?? '')}
+              {scopeName}
+              sources={accessQuery.data?.sources ?? new Map()}
+              holder={member.actorKind === 'user' ? 'people' : 'apps'}
+              {slug}
+            />
+          </section>
         </div>
-        <EffectiveAccessTable
-          areas={catalogQuery.data ?? []}
-          level={scopeId ? 'project' : 'workspace'}
-          scopeId={scopeId || (workspaceId ?? '')}
-          {scopeName}
-          sources={accessQuery.data?.sources ?? new Map()}
-          holder={member.actorKind === 'user' ? 'people' : 'apps'}
-          {slug}
-        />
-      </section>
+      {/key}
     </div>
 
   {/if}

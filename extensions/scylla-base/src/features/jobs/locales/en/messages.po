@@ -344,6 +344,10 @@ msgstr "Line numbers"
 msgid "List"
 msgstr "List"
 
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:93
+msgid "Loading…"
+msgstr "Loading…"
+
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:5
 msgid "Log of {name}"
 msgstr "Log of {name}"

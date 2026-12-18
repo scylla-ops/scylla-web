@@ -12,4 +12,5 @@ export const extensionsMessages = {
   noDependency: msg`No dependency`,
   moduleCount: (count: number) => msg`${plural(count, { one: '# module', other: '# modules' })}`,
   pageCount: (count: number) => msg`${plural(count, { one: '# page', other: '# pages' })}`,
+  loading: msg`Loading…`,
 };

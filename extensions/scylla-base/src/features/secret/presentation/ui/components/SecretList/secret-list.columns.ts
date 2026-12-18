@@ -5,6 +5,9 @@ import { t } from '@scylla/ui/i18n';
 import type { SecretEntity } from '@base/features/secret/domain/entities/secret.entity.ts';
 import { secretMessages } from '@base/features/secret/presentation/messages/secret.messages.ts';
 
+/** The height of a row of the table, in px: the skeleton of the page draws its rows with it. */
+export const SECRET_SKELETON_ROW_PX = 72;
+
 export interface SecretCells {
   name: Snippet<[SecretEntity]>;
   createdAt: Snippet<[SecretEntity]>;

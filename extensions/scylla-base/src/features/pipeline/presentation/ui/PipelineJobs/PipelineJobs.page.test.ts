@@ -34,8 +34,8 @@ let teardown: Array<() => void> = [];
 let getByPipelineId: ReturnType<typeof vi.fn>;
 let run: ReturnType<typeof vi.fn>;
 
-const setUp = (linked: unknown, search = '') => {
-  getByPipelineId = vi.fn().mockResolvedValue(empty);
+const setUp = (linked: unknown, search = '', jobs: Promise<unknown> = Promise.resolve(empty)) => {
+  getByPipelineId = vi.fn().mockReturnValue(jobs);
   run = vi.fn().mockResolvedValue({ needsContainer: false });
   const cache = withQueryClient();
   const navigator = installTestNavigator({
@@ -106,6 +106,16 @@ const emptyState = async () =>
 const headerRun = () => document.querySelector<HTMLElement>('[data-part="feature-header-new"]')!;
 
 describe('PipelineJobsPage', () => {
+  it('shapes the loading state as the table of the jobs, with rows of the height of a job', async () => {
+    setUp(null, '', new Promise(() => {}));
+
+    const skeleton = await screen.findByRole('status', { name: 'Loading…' });
+    expect(skeleton).toHaveAttribute('data-variant', 'table');
+    const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) expect(row.style.height).toBe('54px');
+  });
+
   it('offers no filter when the project has no linked repository: its jobs have no commit', async () => {
     setUp(null);
 

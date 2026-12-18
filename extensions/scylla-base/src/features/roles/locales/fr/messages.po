@@ -85,7 +85,7 @@ msgstr "À propos de ce rôle"
 msgid "Admins of this workspace make and change them."
 msgstr "Les admins de cet espace de travail les créent et les changent."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:214
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:215
 msgid "All"
 msgstr "Tous"
 
@@ -93,15 +93,15 @@ msgstr "Tous"
 msgid "All on this tab"
 msgstr "Tout cet onglet"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:283
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:284
 msgid "Allow Git events"
 msgstr "Autoriser les événements Git"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:177
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:178
 msgid "also delete the project"
 msgstr "y compris supprimer le projet"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:176
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:177
 msgid "also delete the workspace"
 msgstr "y compris supprimer l'espace de travail"
 
@@ -113,24 +113,24 @@ msgstr "Toujours actif"
 msgid "and {count} more"
 msgstr "et {count} de plus"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:318
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:319
 msgid "App creator"
 msgstr "Créateur d'apps"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:241
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:242
 msgid "Approve"
 msgstr "Approuver"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:287
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:288
 msgid "Approve fork runs"
 msgstr "Approuver les exécutions de forks"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:288
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:289
 msgid "Approve or reject a run of a pull request from a fork. Such a run never gets the secrets."
 msgstr "Approuver ou refuser l'exécution d'une pull request venant d'un fork. Cette exécution ne reçoit jamais les secrets."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:205
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:255
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:206
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:256
 msgid "Apps"
 msgstr "Apps"
 
@@ -166,7 +166,7 @@ msgstr "Décocher toute la colonne {action}"
 msgid "Clears every permission"
 msgstr "Retire toutes les permissions"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:260
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:261
 msgid "Connections to GitHub and GitLab"
 msgstr "Connexions à GitHub et GitLab"
 
@@ -178,7 +178,7 @@ msgstr "Copié depuis {role}"
 msgid "Copy from a role"
 msgstr "Copier un rôle"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:237
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:238
 msgid "Create"
 msgstr "Créer"
 
@@ -191,7 +191,7 @@ msgstr "créer ajouter permissions"
 msgid "Create role"
 msgstr "Créer le rôle"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:319
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:320
 msgid "Creates apps and runners. Give it with another role."
 msgstr "Crée des apps et des runners. À donner avec un autre rôle."
 
@@ -199,16 +199,16 @@ msgstr "Crée des apps et des runners. À donner avec un autre rôle."
 msgid "Custom"
 msgstr "Personnalisé"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:258
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:259
 msgid "Dashboards"
 msgstr "Tableaux de bord"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:272
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:273
 msgid "Definitions and runs"
 msgstr "Définitions et exécutions"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:129
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:239
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:240
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -232,15 +232,15 @@ msgstr "Détails"
 msgid "Duplicate"
 msgstr "Dupliquer"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:238
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:239
 msgid "Edit"
 msgstr "Modifier"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:274
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:275
 msgid "Edit is cancel and retry"
 msgstr "Modifier veut dire annuler et relancer"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:324
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:325
 msgid "Edits and runs pipelines of one project. Cannot manage its secrets."
 msgstr "Modifie et lance les pipelines d'un projet. Ne peut pas gérer ses secrets."
 
@@ -264,43 +264,43 @@ msgstr "Depuis l'instance"
 msgid "Full control"
 msgstr "Contrôle total"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:321
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:322
 msgid "Full control of one project."
 msgstr "Contrôle total d'un projet."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:303
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:304
 msgid "Full control of one workspace, also its deletion and its owners."
 msgstr "Contrôle total d'un espace de travail, y compris sa suppression et ses propriétaires."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:299
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:300
 msgid "Full control of the server, of every workspace and of every project."
 msgstr "Contrôle total du serveur, de chaque espace de travail et de chaque projet."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:262
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:263
 msgid "Git events"
 msgstr "Événements Git"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:251
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:252
 msgid "Git providers"
 msgstr "Fournisseurs Git"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:249
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:250
 msgid "Give instance roles"
 msgstr "Donner des rôles d'instance"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:183
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:184
 msgid "Granted on one project."
 msgstr "Donné sur un projet."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:182
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:183
 msgid "Granted on one workspace. Covers all of its projects."
 msgstr "Donné sur un espace de travail. Couvre tous ses projets."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:229
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:230
 msgid "Granted on the whole server"
 msgstr "Donné sur tout le serveur"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:181
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:182
 msgid "Granted on the whole server. Only instance admins give it."
 msgstr "Donné sur tout le serveur. Seuls les administrateurs de l'instance le donnent."
 
@@ -317,15 +317,15 @@ msgstr "Détenteurs : {count}"
 msgid "in every project"
 msgstr "dans chaque projet"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:193
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:194
 msgid "In every project of the server."
 msgstr "Dans chaque projet du serveur."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:194
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:195
 msgid "In every project of the workspace where the role is granted."
 msgstr "Dans chaque projet de l'espace de travail où le rôle est donné."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:189
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:190
 msgid "In every workspace of the server."
 msgstr "Dans chaque espace de travail du serveur."
 
@@ -333,16 +333,16 @@ msgstr "Dans chaque espace de travail du serveur."
 msgid "in the project"
 msgstr "dans le projet"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:169
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:215
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:170
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:216
 msgid "Instance"
 msgstr "Instance"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:249
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:250
 msgid "Instance access"
 msgstr "Accès à l'instance"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:298
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:299
 msgid "Instance admin"
 msgstr "Admin de l'instance"
 
@@ -350,28 +350,28 @@ msgstr "Admin de l'instance"
 msgid "Instance admins manage these roles. You can give them, but you cannot change them."
 msgstr "Les admins de l'instance gèrent ces rôles. Vous pouvez les donner, mais pas les changer."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:222
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:248
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:223
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:249
 msgid "Instance roles"
 msgstr "Rôles d'instance"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:250
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:251
 msgid "Instance settings"
 msgstr "Réglages de l'instance"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:260
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:261
 msgid "Integrations"
 msgstr "Intégrations"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:265
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:266
 msgid "Job execution"
 msgstr "Exécution des jobs"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:275
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:276
 msgid "Job logs"
 msgstr "Journaux des jobs"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:274
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:275
 msgid "Jobs"
 msgstr "Jobs"
 
@@ -379,7 +379,7 @@ msgstr "Jobs"
 msgid "Key"
 msgstr "Clé"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:284
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:285
 msgid "Let the pushes, pull requests and tags of the repository start a Scylla pipeline in a project of files. Nobody reviews such a pipeline in a pull request."
 msgstr "Laisser les pushs, pull requests et tags du dépôt lancer une pipeline Scylla dans un projet de fichiers. Personne ne relit une telle pipeline dans une pull request."
 
@@ -387,23 +387,27 @@ msgstr "Laisser les pushs, pull requests et tags du dépôt lancer une pipeline 
 msgid "Level"
 msgstr "Niveau"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:259
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:260
 msgid "Library"
 msgstr "Bibliothèque"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:255
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:166
+msgid "Loading…"
+msgstr "Chargement…"
+
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:256
 msgid "Machine identities and their credentials"
 msgstr "Identités de machines et leurs identifiants"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:210
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:211
 msgid "Machine identities only, for example a runner or a CI."
 msgstr "Identités de machines uniquement, par exemple un runner ou une CI."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:225
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:226
 msgid "Machine roles"
 msgstr "Rôles de machine"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:218
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:219
 msgid "Machines"
 msgstr "Machines"
 
@@ -411,27 +415,27 @@ msgstr "Machines"
 msgid "Make a role when the built-in roles give too much or too little. You can start from a built-in role and change its permissions."
 msgstr "Créez un rôle quand les rôles intégrés donnent trop ou trop peu. Vous pouvez partir d'un rôle intégré et changer ses permissions."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:248
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:249
 msgid "Make and change roles"
 msgstr "Créer et modifier des rôles"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:242
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:243
 msgid "Manage"
 msgstr "Gérer"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:281
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:282
 msgid "Manage Git providers"
 msgstr "Gérer les fournisseurs Git"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:307
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:308
 msgid "Manages one workspace and its projects."
 msgstr "Gère un espace de travail et ses projets."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:253
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:254
 msgid "Members"
 msgstr "Membres"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:209
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:210
 msgid "Members of the workspace."
 msgstr "Membres de l'espace de travail."
 
@@ -447,15 +451,15 @@ msgstr "Déplacer les détenteurs vers"
 msgid "Name"
 msgstr "Nom"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:266
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:267
 msgid "Name and settings"
 msgstr "Nom et réglages"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:252
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:253
 msgid "Name and settings. Every member sees it"
 msgstr "Nom et réglages. Chaque membre le voit"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:276
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:277
 msgid "Names only. Nobody sees a value"
 msgstr "Noms uniquement. Personne ne voit une valeur"
 
@@ -467,7 +471,7 @@ msgstr "Nécessite {names}"
 msgid "New instance role"
 msgstr "Nouveau rôle d'instance"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:257
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:258
 msgid "New projects in the workspace"
 msgstr "Nouveaux projets dans l'espace de travail"
 
@@ -501,27 +505,27 @@ msgstr "Pas de telle action"
 msgid "Offered in"
 msgstr "Proposé dans"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:231
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:232
 msgid "Offered in every project"
 msgstr "Proposé dans chaque projet"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:230
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:231
 msgid "Offered in every workspace. A grant covers the projects of the workspace"
 msgstr "Proposé dans chaque espace de travail. Un rôle donné couvre les projets de l'espace de travail"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:195
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:196
 msgid "On the project where the role is granted."
 msgstr "Sur le projet où le rôle est donné."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:187
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:188
 msgid "On the whole server."
 msgstr "Sur tout le serveur."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:190
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:191
 msgid "On the workspace where the role is granted. The Project tab covers every project of the workspace."
 msgstr "Sur l'espace de travail où le rôle est donné. L'onglet Projet couvre chaque projet de l'espace de travail."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:232
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:233
 msgid "Only for apps. A runner needs one to take jobs"
 msgstr "Seulement pour les apps. Un runner en a besoin pour prendre des jobs"
 
@@ -541,11 +545,11 @@ msgstr "Ouvrez le rôle pour les voir toutes."
 msgid "Origin"
 msgstr "Origine"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:204
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:205
 msgid "People"
 msgstr "Personnes"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:253
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:254
 msgid "People and apps of the workspace"
 msgstr "Personnes et apps de l'espace de travail"
 
@@ -557,49 +561,49 @@ msgstr "Niveaux de permissions"
 msgid "Permissions"
 msgstr "Permissions"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:246
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:247
 msgid "Persons of the instance"
 msgstr "Personnes de l'instance"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:272
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:273
 msgid "Pipelines"
 msgstr "Pipelines"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:171
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:217
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:266
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:172
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:218
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:267
 msgid "Project"
 msgstr "Projet"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:321
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:322
 msgid "Project admin"
 msgstr "Administrateur de projet"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:323
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:324
 msgid "Project editor"
 msgstr "Éditeur de projet"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:267
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:268
 msgid "Project members"
 msgstr "Membres du projet"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:224
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:225
 msgid "Project roles"
 msgstr "Rôles de projet"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:328
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:329
 msgid "Project runner"
 msgstr "Runner de projet"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:326
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:327
 msgid "Project viewer"
 msgstr "Lecteur de projet"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:257
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:258
 msgid "Projects"
 msgstr "Projets"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:263
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:264
 msgid "Push, pull request and tag of a Scylla pipeline in a project of files"
 msgstr "Push, pull request et tag d'une pipeline Scylla dans un projet de fichiers"
 
@@ -611,7 +615,7 @@ msgstr "Responsable des versions"
 msgid "Remove {names}"
 msgstr "Retirer {names}"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:269
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:270
 msgid "Repository"
 msgstr "Dépôt"
 
@@ -619,7 +623,7 @@ msgstr "Dépôt"
 msgid "Resource"
 msgstr "Ressource"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:259
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:260
 msgid "Reusable pipeline fragments of the workspace"
 msgstr "Fragments de pipeline réutilisables de l'espace de travail"
 
@@ -641,27 +645,27 @@ msgstr "Rôles"
 msgid "Roles of {workspace}"
 msgstr "Rôles de {workspace}"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:254
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:255
 msgid "Roles that the workspace owns"
 msgstr "Rôles propres à l'espace de travail"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:240
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:241
 msgid "Run"
 msgstr "Exécuter"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:265
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:266
 msgid "Run takes a job. Edit reports its state"
 msgstr "Exécuter prend un job. Modifier rapporte son état"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:327
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:328
 msgid "Runner"
 msgstr "Runner"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:256
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:257
 msgid "Runners"
 msgstr "Runners"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:256
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:257
 msgid "Runners that run the jobs"
 msgstr "Runners qui exécutent les jobs"
 
@@ -673,11 +677,11 @@ msgstr "Enregistrer"
 msgid "Save {role}?"
 msgstr "Enregistrer {role} ?"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:258
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:259
 msgid "Saved layouts of widgets, and the team default"
 msgstr "Dispositions de widgets enregistrées, et celle par défaut de l'équipe"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:273
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:274
 msgid "Schedules and webhooks that start runs"
 msgstr "Planifications et webhooks qui lancent des exécutions"
 
@@ -685,7 +689,7 @@ msgstr "Planifications et webhooks qui lancent des exécutions"
 msgid "Search roles"
 msgstr "Rechercher un rôle"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:276
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:277
 msgid "Secrets"
 msgstr "Secrets"
 
@@ -697,11 +701,11 @@ msgstr "Voir tous les membres"
 msgid "See members"
 msgstr "Voir les membres"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:326
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:327
 msgid "Sees one project, its runs and logs."
 msgstr "Voit un projet, ses exécutions et ses journaux."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:315
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:316
 msgid "Sees the workspace, its projects, runs and logs. Changes nothing."
 msgstr "Voit l'espace de travail, ses projets, exécutions et journaux. Ne change rien."
 
@@ -713,15 +717,15 @@ msgstr "Tout cocher sur cet onglet ({count})"
 msgid "Select the whole {action} column"
 msgstr "Cocher toute la colonne {action}"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:250
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:251
 msgid "Sign-in, security"
 msgstr "Connexion, sécurité"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:327
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:328
 msgid "Takes the jobs of every project of the workspace."
 msgstr "Prend les jobs de chaque projet de l'espace de travail."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:328
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:329
 msgid "Takes the jobs of one project."
 msgstr "Prend les jobs d'un projet."
 
@@ -729,7 +733,7 @@ msgstr "Prend les jobs d'un projet."
 msgid "The Access menu does not show Roles to you. You opened this page from a link."
 msgstr "Le menu Accès ne vous montre pas Rôles. Vous avez ouvert cette page depuis un lien."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:251
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:252
 msgid "The GitHub App of the instance"
 msgstr "L'app GitHub de l'instance"
 
@@ -737,11 +741,11 @@ msgstr "L'app GitHub de l'instance"
 msgid "The instance roles are saved."
 msgstr "Les rôles d'instance sont enregistrés."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:270
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:271
 msgid "The linked Git repository and the source of the pipelines"
 msgstr "Le dépôt Git lié et la source des pipelines"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:275
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:276
 msgid "The output of the jobs"
 msgstr "La sortie des jobs"
 
@@ -785,7 +789,7 @@ msgstr "Les rôles que vous pouvez donner dans {workspace}. Les rôles de {again
 msgid "The server did not answer in time. Nothing changed. Try again, or look at the status page."
 msgstr "Le serveur n'a pas répondu à temps. Rien n'a changé. Réessayez, ou regardez la page d'état."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:175
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:176
 msgid "the whole instance"
 msgstr "toute l'instance"
 
@@ -805,7 +809,7 @@ msgstr "Ce rôle n'existe pas."
 msgid "This workspace"
 msgstr "Cet espace de travail"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:273
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:274
 msgid "Triggers"
 msgstr "Déclencheurs"
 
@@ -817,15 +821,15 @@ msgstr "Essayez un autre filtre ou une autre recherche."
 msgid "Undo"
 msgstr "Annuler"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:246
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:247
 msgid "Users"
 msgstr "Utilisateurs"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:236
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:237
 msgid "View"
 msgstr "Voir"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:247
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:248
 msgid "View is all workspaces"
 msgstr "Voir concerne tous les espaces de travail"
 
@@ -841,42 +845,42 @@ msgstr "Ce que fait ce rôle"
 msgid "Who can hold it"
 msgstr "Qui peut le détenir"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:267
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:268
 msgid "Who has a role on the project"
 msgstr "Qui a un rôle sur le projet"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:311
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:312
 msgid "Works in every project of the workspace. Cannot manage members or roles."
 msgstr "Travaille dans chaque projet de l'espace de travail. Ne peut pas gérer les membres ni les rôles."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:170
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:216
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:252
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:171
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:217
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:253
 msgid "Workspace"
 msgstr "Espace de travail"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:306
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:307
 msgid "Workspace admin"
 msgstr "Administrateur d'espace de travail"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:310
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:311
 msgid "Workspace member"
 msgstr "Membre d'espace de travail"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:302
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:303
 msgid "Workspace owner"
 msgstr "Propriétaire d'espace de travail"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:223
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:254
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:224
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:255
 msgid "Workspace roles"
 msgstr "Rôles d'espace de travail"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:314
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:315
 msgid "Workspace viewer"
 msgstr "Lecteur d'espace de travail"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:247
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:248
 msgid "Workspaces"
 msgstr "Espaces de travail"
 

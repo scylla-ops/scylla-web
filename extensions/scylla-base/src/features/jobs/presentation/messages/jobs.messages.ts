@@ -90,4 +90,5 @@ export const jobsMessages = {
 
   // The context menu of a row.
   idCopied: msg`ID copied`,
+  loading: msg`Loading…`,
 };

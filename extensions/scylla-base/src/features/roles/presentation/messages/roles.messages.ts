@@ -163,6 +163,7 @@ export const rolesMessages = {
   updated: msg`The role is saved.`,
   deleted: msg`The role is deleted.`,
   rolesChanged: msg`The instance roles are saved.`,
+  loading: msg`Loading…`,
 };
 
 export const levelLabels: Record<RoleLevel, MessageDescriptor> = {

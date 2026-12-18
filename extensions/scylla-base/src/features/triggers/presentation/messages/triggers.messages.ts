@@ -191,4 +191,5 @@ export const triggersMessages = {
   idCopied: msg`ID copied`,
   enable: msg`Enable`,
   disable: msg`Disable`,
+  loading: msg`Loading…`,
 };

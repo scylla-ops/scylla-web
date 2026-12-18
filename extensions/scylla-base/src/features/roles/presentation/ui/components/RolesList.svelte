@@ -2,7 +2,7 @@
   import SearchXIcon from '@lucide/svelte/icons/search-x';
   import XIcon from '@lucide/svelte/icons/x';
   import { createQuery, isRetrying, navigateTo, routePathname } from '@scylla/core-sdk';
-  import { EmptyState, ListSkeleton, SegmentedControl } from '@scylla/ui';
+  import { EmptyState, SegmentedControl } from '@scylla/ui';
   import RolesLoadError from './RolesLoadError.svelte';
   import { t } from '@scylla/ui/i18n';
   import {
@@ -30,6 +30,7 @@
   import { canSeeRoleHolders, roleQueries } from '../../roles.queries.ts';
   import RoleRow from './RoleRow.svelte';
   import RolesTableHeader from './RolesTableHeader.svelte';
+  import RolesTableSkeleton from './RolesTableSkeleton.svelte';
 
   const rolesQuery = createQuery(() => ({
     ...roleQueries.list(),
@@ -39,6 +40,9 @@
   const catalogQuery = createQuery(() => roleQueries.catalog());
   const rolesRetrying = $derived(isRetrying(rolesQuery));
   const catalogRetrying = $derived(isRetrying(catalogQuery));
+  const loading = $derived(
+    (rolesQuery.isLoading || catalogQuery.isLoading) && !rolesRetrying && !catalogRetrying,
+  );
   /** One error state for the two reads: the roles and the catalog of the permissions. */
   const loadFailed = $derived(
     rolesQuery.isError || catalogQuery.isError || rolesRetrying || catalogRetrying,
@@ -75,15 +79,14 @@
   };
 </script>
 
-{#if (rolesQuery.isLoading || catalogQuery.isLoading) && !rolesRetrying && !catalogRetrying}
-  <ListSkeleton header rows={8} rowClass="h-14 w-full" />
-{:else if loadFailed}
+{#if loadFailed && !loading}
   <RolesLoadError
     error={rolesQuery.error ?? catalogQuery.error}
     onRetry={retryFailed}
     retrying={rolesRetrying || catalogRetrying}
   />
 {:else}
+  <!-- The toolbar reads no data: it shows while the roles load. -->
   <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
     <SegmentedControl
       value={filter}
@@ -101,45 +104,49 @@
     />
   </div>
 
-  <!-- A search with no match keeps the frame and the header: the state is in the body. -->
-  <TableFrame class="@container">
-    <Table class="min-w-[640px] table-fixed">
-      <RolesTableHeader {sort} onSortChange={next => (sort = next)} />
-      {#each groups as group (group.id)}
-        <TableBody>
-          <TableRow>
-            <TableCell class="text-xs whitespace-normal" colspan={4}>
-              <span class="font-semibold text-foreground">{t(groupLabels[group.id])}</span>
-              <span class="ml-2 text-muted-foreground">{t(groupHints[group.id])}</span>
-            </TableCell>
-          </TableRow>
-          {#each group.roles as role (role.key)}
-            <RoleRow {role} {areas} {canSeeHolders} onOpen={open} />
-          {/each}
-        </TableBody>
-      {:else}
-        <TableBody>
-          <!-- A plain row: only the state fades in. The state has the width of the frame (a
-            container), and stays in view when the narrow frame scrolls the table. -->
-          <tr>
-            <TableCell class="p-0 whitespace-normal" colspan={4}>
-              <div class="sticky left-0 w-[100cqw]">
-                <EmptyState
-                  size="compact"
-                  icon={SearchXIcon}
-                  title={t(rolesMessages.noRoleMatches)}
-                  description={t(rolesMessages.noRoleMatchesHint)}
-                  action={{
-                    label: t(rolesMessages.clearFilters),
-                    icon: XIcon,
-                    onSelect: clearFilters,
-                  }}
-                />
-              </div>
-            </TableCell>
-          </tr>
-        </TableBody>
-      {/each}
-    </Table>
-  </TableFrame>
+  {#if loading}
+    <RolesTableSkeleton />
+  {:else}
+    <!-- A search with no match keeps the frame and the header: the state is in the body. -->
+    <TableFrame class="@container">
+      <Table class="min-w-[640px] table-fixed">
+        <RolesTableHeader {sort} onSortChange={next => (sort = next)} />
+        {#each groups as group (group.id)}
+          <TableBody>
+            <TableRow>
+              <TableCell class="text-xs whitespace-normal" colspan={4}>
+                <span class="font-semibold text-foreground">{t(groupLabels[group.id])}</span>
+                <span class="ml-2 text-muted-foreground">{t(groupHints[group.id])}</span>
+              </TableCell>
+            </TableRow>
+            {#each group.roles as role (role.key)}
+              <RoleRow {role} {areas} {canSeeHolders} onOpen={open} />
+            {/each}
+          </TableBody>
+        {:else}
+          <TableBody>
+            <!-- A plain row: only the state fades in. The state has the width of the frame (a
+              container), and stays in view when the narrow frame scrolls the table. -->
+            <tr>
+              <TableCell class="p-0 whitespace-normal" colspan={4}>
+                <div class="sticky left-0 w-[100cqw]">
+                  <EmptyState
+                    size="compact"
+                    icon={SearchXIcon}
+                    title={t(rolesMessages.noRoleMatches)}
+                    description={t(rolesMessages.noRoleMatchesHint)}
+                    action={{
+                      label: t(rolesMessages.clearFilters),
+                      icon: XIcon,
+                      onSelect: clearFilters,
+                    }}
+                  />
+                </div>
+              </TableCell>
+            </tr>
+          </TableBody>
+        {/each}
+      </Table>
+    </TableFrame>
+  {/if}
 {/if}

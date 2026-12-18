@@ -17,6 +17,11 @@
     rows?: number;
     /** The height of one row of the real table, in px, with no gap. Table form only. */
     rowHeight?: number;
+    /**
+     * The table form in a box narrower than 640 px. `cards`: the cards of `DataTable`. `table`:
+     * the frame and the rows, for a table that scrolls in a narrow box.
+     */
+    narrow?: 'cards' | 'table';
     /** The shape of one row: its height, its corners. Default: a list row. List form only. */
     rowClass?: string;
     /** The layout of the rows, e.g. a grid of cards. Default: one column. List form only. */
@@ -31,6 +36,7 @@
     variant = 'list',
     rows = 3,
     rowHeight = DATA_TABLE_SKELETON_ROW_PX,
+    narrow = 'cards',
     rowClass = 'h-14 w-full',
     class: className,
     header = false,
@@ -42,7 +48,7 @@
 </script>
 
 {#snippet tableRows()}
-  {#if layout.isCompact}
+  {#if layout.isCompact && narrow === 'cards'}
     <div class="flex flex-col gap-2">
       {#each Array.from({ length: rows }) as _, index (index)}
         <Skeleton class="h-24 w-full rounded-xl" />
@@ -71,7 +77,7 @@
 
 <!-- The rows of a list that loads. The `Skeleton` waits before it shows: a fast load shows nothing. -->
 <div
-  {@attach variant === 'table' && layout.measure}
+  {@attach variant === 'table' && narrow === 'cards' && layout.measure}
   data-slot="list-skeleton"
   data-variant={variant}
   class="flex w-full flex-col gap-4"

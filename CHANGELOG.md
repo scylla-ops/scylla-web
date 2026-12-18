@@ -18,8 +18,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   (`?page=`). `PaginationSlot` shows the picker with `pageSizeChoice` and `onPageSizeChange`.
 - `@scylla/ui`: `EmptyState` and `ErrorState` have a compact form (`size="compact"`) for a card,
   a section or a table. `ErrorState` shows an icon and takes a retry action (`onRetry`,
-  `retrying`). `ListSkeleton` has a table form (`variant="table"`). `DataTable` takes an `empty`
-  snippet in place of its "No results" state.
+  `retrying`). `ListSkeleton` has a table form (`variant="table"`); with `narrow="table"` it keeps
+  the frame and the rows in a narrow box, for a table that scrolls there. `DataTable` takes an
+  `empty` snippet in place of its "No results" state.
 - A right click on a row opens a menu of its actions: the pipelines, the jobs, the triggers,
   the secrets, the members of a workspace, the apps, the runners and the projects. Shift+F10 and
   the Menu key open it for the row that has the focus. A field and a selected text keep the menu
@@ -28,6 +29,18 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ### Changed
 
+- A page that loads has the shape of the page that comes. A table shows its frame, its header
+  and its rows at the height of the real rows: 5 rows, or as many as the page holds for the jobs
+  and the pipelines. A table that scrolls in a narrow box keeps this form there (the members, the
+  apps, the runners and the roles of the instance). The users, the triggers, the roles and the
+  runners keep their header and their toolbar while the list loads, and the header of the
+  triggers shows no count of 0. The runners and the triggers show their stat cards in their
+  place. The page of a job, a package, a fragment, the account, a user, a trigger, the access of a
+  member and a role shows its header, its cards and its tables in their place, at the height of
+  the real parts at each width. The links of the account stay on screen while it loads. The
+  marketplace, the library and the extensions show cards at the height of their cards; the
+  library shows a bar in place of its title and its count, and the extensions show no count of 0.
+  The content comes in with one short motion.
 - Each empty list shows the same empty state: an icon, a title, a text and, when the person may
   do it, the action that adds the first item. This applies to the marketplace, the library, the
   extensions, the Git connections, the notifications, the failed runs, the open invitations, the

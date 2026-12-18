@@ -2,8 +2,7 @@
   import { Permission, can } from '@platform/authz';
   import { createResourceError } from '@platform/context';
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
-  import { Skeleton } from '@scylla/ui/primitives';
-  import { ErrorState } from '@scylla/ui';
+  import { ErrorState, enter } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { isFinishedStatus } from '@shared/domain/structs/job-status.struct.ts';
   import { jobMutations, jobQueries } from '@base/features/jobs/presentation/jobs.queries.ts';
@@ -16,6 +15,7 @@
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
   import { createJobLogPlace } from './job-log-place.state.svelte.ts';
   import JobAlerts from './JobAlerts.svelte';
+  import JobDetailsSkeleton from './JobDetailsSkeleton.svelte';
   import JobHeader from './JobHeader.svelte';
   import JobLogWorkspace from './JobLogWorkspace/JobLogWorkspace.svelte';
 
@@ -58,7 +58,7 @@
 {:else if resourceError.redirecting}
   <!-- The redirect is in flight. -->
 {:else if jobQuery.isLoading && !retrying}
-  <Skeleton class="h-72 w-full rounded-xl" />
+  <JobDetailsSkeleton />
 {:else if jobQuery.isError || retrying || !job}
   <!-- No retry when the read gave no job: a new read gives the same answer. -->
   <ErrorState
@@ -67,22 +67,25 @@
     {retrying}
   />
 {:else}
-  <div data-tour="job-details" class="flex h-full min-h-0 w-full flex-col gap-3">
-    <JobHeader
-      {job}
-      onRerun={canRerun ? () => rerun.mutate(job.id) : undefined}
-      isRerunning={rerun.isPending}
-    />
-    <JobAlerts
-      {job}
-      onApprove={canApprove ? () => approve.mutate(job.id) : undefined}
-      onReject={canApprove ? () => reject.mutate(job.id) : undefined}
-      isDeciding={approve.isPending || reject.isPending}
-    />
-    {#if canViewLogs}
-      <JobLogWorkspace {job} {place} {display} />
-    {:else}
-      <p class="text-sm italic text-muted-foreground">{t(jobsMessages.logsDenied)}</p>
-    {/if}
+  <div data-tour="job-details" class="flex h-full min-h-0 w-full flex-col gap-3" in:enter>
+    <!-- The parts start with the page: only the page fades in, one time. -->
+    {#key job.id}
+      <JobHeader
+        {job}
+        onRerun={canRerun ? () => rerun.mutate(job.id) : undefined}
+        isRerunning={rerun.isPending}
+      />
+      <JobAlerts
+        {job}
+        onApprove={canApprove ? () => approve.mutate(job.id) : undefined}
+        onReject={canApprove ? () => reject.mutate(job.id) : undefined}
+        isDeciding={approve.isPending || reject.isPending}
+      />
+      {#if canViewLogs}
+        <JobLogWorkspace {job} {place} {display} />
+      {:else}
+        <p class="text-sm italic text-muted-foreground">{t(jobsMessages.logsDenied)}</p>
+      {/if}
+    {/key}
   </div>
 {/if}

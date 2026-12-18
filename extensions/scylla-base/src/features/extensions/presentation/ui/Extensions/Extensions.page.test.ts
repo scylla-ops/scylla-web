@@ -33,6 +33,17 @@ afterEach(() => {
 });
 
 describe('ExtensionsPage', () => {
+  it('shows no count and cards at the height of a card while the extensions load', () => {
+    getInstalledExtensions.mockReturnValue(new Promise(() => {}));
+    render(ExtensionsPage);
+
+    expect(screen.getByRole('heading', { level: 1 })).not.toHaveTextContent(/\d/);
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    const cards = skeleton.querySelectorAll('[data-slot="skeleton"]');
+    expect(cards).toHaveLength(3);
+    expect(cards[0]).toHaveClass('h-35');
+  });
+
   it('shows one card per installed extension, with its version and counts', async () => {
     getInstalledExtensions.mockResolvedValue([
       extension(),

@@ -17,6 +17,7 @@
   import PipelineDashboardHeader from './PipelineDashboardHeader.svelte';
   import StarterCards from './StarterCards.svelte';
   import PipelineTable from '../PipelineTable/PipelineTable.svelte';
+  import { PIPELINE_SKELETON_ROW_PX } from '../PipelineTable/pipeline-table.columns.ts';
 
   interface Props {
     projectId?: string;
@@ -63,8 +64,11 @@
           retrying={dashboard.isRetrying}
         />
       {:else if !dashboard.pipelines}
-        <!-- The rows of the pipelines table. -->
-        <ListSkeleton rows={4} rowClass="h-20 w-full" />
+        <ListSkeleton
+          variant="table"
+          rows={dashboard.pagination.pageSize}
+          rowHeight={PIPELINE_SKELETON_ROW_PX}
+        />
       {:else}
         <EmptyState
           icon={WorkflowIcon}
