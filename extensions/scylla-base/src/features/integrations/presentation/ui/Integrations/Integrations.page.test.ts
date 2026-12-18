@@ -50,6 +50,7 @@ const setUp = (
     search = '',
     providersLoad,
     connectionsFail = false,
+    connectionsLoad,
   }: {
     connections?: VcsConnectionEntity[];
     providers?: VcsProviderInfo[];
@@ -58,6 +59,8 @@ const setUp = (
     providersLoad?: Promise<VcsProviderInfo[]>;
     /** The first read of the connections fails. */
     connectionsFail?: boolean;
+    /** The answer of the server for the connections, when the test holds it. */
+    connectionsLoad?: Promise<VcsConnectionEntity[]>;
   } = {},
 ) => {
   permissionsStore.setState({
@@ -76,7 +79,9 @@ const setUp = (
     getProviders: providersLoad
       ? vi.fn().mockReturnValue(providersLoad)
       : vi.fn().mockResolvedValue(providers),
-    listByWorkspace: connectionsFail
+    listByWorkspace: connectionsLoad
+      ? vi.fn().mockReturnValue(connectionsLoad)
+      : connectionsFail
       ? vi.fn().mockRejectedValueOnce(new Error('down')).mockResolvedValue(connections)
       : vi.fn().mockResolvedValue(connections),
     startGitHubInstall: vi.fn().mockResolvedValue({
@@ -109,6 +114,15 @@ afterEach(() => {
 });
 
 describe('Integrations page', () => {
+  it('shapes the loading state of the connections as their table, with two rows', () => {
+    setUp(ADMIN, { connectionsLoad: new Promise(() => {}) });
+
+    const skeleton = document.querySelector('[data-slot="list-skeleton"]');
+    expect(skeleton).toHaveAttribute('data-variant', 'table');
+    const rows = skeleton!.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
+    expect([...rows].map(row => row.style.height)).toEqual(['72px', '72px']);
+  });
+
   it('shows the providers, the later ones disabled, and the empty state with no connection', async () => {
     setUp(ADMIN);
 

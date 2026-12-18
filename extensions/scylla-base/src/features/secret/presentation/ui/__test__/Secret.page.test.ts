@@ -11,6 +11,7 @@ vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn() } }));
 
 let teardown: Array<() => void> = [];
 let create: ReturnType<typeof vi.fn>;
+let listByProjectId: ReturnType<typeof vi.fn>;
 
 const grant = (permissions: Permission[]) =>
   permissionsStore.setState({
@@ -30,8 +31,9 @@ const emptyState = async () =>
 
 beforeEach(() => {
   create = vi.fn().mockResolvedValue({ id: 'secret-1', projectId: 'project-1', name: 'TOKEN' });
+  listByProjectId = vi.fn().mockResolvedValue([]);
   const repository = {
-    listByProjectId: vi.fn().mockResolvedValue([]),
+    listByProjectId: (...args: unknown[]) => listByProjectId(...args),
     create,
     update: vi.fn(),
     listPipelinesUsing: vi.fn(),
@@ -48,6 +50,17 @@ afterEach(() => {
 });
 
 describe('SecretPage', () => {
+  it('shapes the loading state as the table of the secrets', () => {
+    grant([Permission.LIST_SECRETS]);
+    listByProjectId.mockReturnValue(new Promise(() => {}));
+    render(SecretPage, { projectId: 'project-1' });
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(skeleton).toHaveAttribute('data-variant', 'table');
+    const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
+    expect([...rows].map(row => row.style.height)).toEqual(Array(5).fill('72px'));
+  });
+
   it('offers "New secret" in the empty list, and the secret goes to the project of the page', async () => {
     grant([Permission.LIST_SECRETS, Permission.CREATE_SECRET]);
     const user = userEvent.setup();
