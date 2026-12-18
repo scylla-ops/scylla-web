@@ -22,6 +22,8 @@
   /** The server gave no answer about the session: the session can still be valid. */
   let unreachable = $state(false);
   let attempt = $state(0);
+  /** A try that the person started with "Try again" runs. The automatic try shows no busy sign. */
+  let retrying = $state(false);
   /** The person refuses the terms: the dialog that deletes the account is open. */
   let declining = $state(false);
 
@@ -42,6 +44,7 @@
     void hasSession().then(
       (valid) => {
         if (!current) return;
+        retrying = false;
         unreachable = false;
         const userId = sessionUserId();
         if (valid && userId) userState.load(userId);
@@ -50,6 +53,7 @@
       },
       () => {
         if (!current) return;
+        retrying = false;
         unreachable = true;
         if (!authenticated) retry = setTimeout(() => (attempt += 1), RETRY_MS);
       },
@@ -78,6 +82,10 @@
     class="min-h-svh p-4"
     title={t(layoutMessages.serverDown)}
     message={t(layoutMessages.serverDownBody)}
-    onRetry={() => (attempt += 1)}
+    onRetry={() => {
+      retrying = true;
+      attempt += 1;
+    }}
+    {retrying}
   />
 {/if}

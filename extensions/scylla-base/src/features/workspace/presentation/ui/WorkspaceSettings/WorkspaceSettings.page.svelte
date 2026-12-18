@@ -39,7 +39,7 @@
   <div class="flex min-w-0 items-center gap-4">
     {#if workspace}
       <WorkspaceTitleIcon {workspace} />
-    {:else if current.isPending}
+    {:else if current.isPending && !current.isRetrying}
       <Skeleton class="size-12 shrink-0 rounded-xl" />
     {/if}
     <div class="flex min-w-0 flex-col justify-center gap-1">
@@ -48,8 +48,12 @@
     </div>
   </div>
 
-  {#if current.isError}
-    <ErrorState message={current.error?.message} />
+  {#if current.isError || current.isRetrying}
+    <ErrorState
+      message={current.error?.message}
+      onRetry={current.retry}
+      retrying={current.isRetrying}
+    />
   {:else if current.isPending || !workspace}
     <ListSkeleton rows={2} rowClass="h-32 w-full rounded-xl" />
   {:else}

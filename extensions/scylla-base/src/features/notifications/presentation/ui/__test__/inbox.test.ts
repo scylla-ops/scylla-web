@@ -118,6 +118,28 @@ describe('the panel of the bell', () => {
     await screen.findByText('Your password changed.');
   });
 
+  it('keeps the same error state, with a busy button and no skeleton, while "Try again" runs', async () => {
+    repository.list.mockRejectedValueOnce(new ScyllaError('down', { code: 'INTERNAL' }));
+    panel();
+    const alert = await screen.findByRole('alert');
+    // The skeleton of the first load is still leaving: the stub of `animate` does not end.
+    const leaving = screen.queryAllByTestId('notification-skeleton');
+    let answer!: (value: { items: NotificationEntity[]; nextToken: string }) => void;
+    repository.list.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(within(alert).getByText('Cannot load notifications.')).toBeInTheDocument();
+    expect(screen.queryAllByTestId('notification-skeleton')).toEqual(leaving);
+    answer({ items: [row()], nextToken: '' });
+    await screen.findByText('Your password changed.');
+  });
+
   it('puts an invitation under Needs action, with its answers', async () => {
     lists(invitedRow(), row());
 
@@ -327,6 +349,24 @@ describe('the answer to an invitation', () => {
 describe('the full page', () => {
   const press = (key: string) => userEvent.keyboard(key);
   const inbox = () => render(Notifications, { view: 'inbox' });
+
+  it('keeps the load error of the page on screen while "Try again" runs', async () => {
+    repository.list.mockRejectedValueOnce(new ScyllaError('down', { code: 'INTERNAL' }));
+    inbox();
+    const alert = await screen.findByRole('alert');
+    let answer!: (value: { items: NotificationEntity[]; nextToken: string }) => void;
+    repository.list.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    answer({ items: [row()], nextToken: '' });
+    await screen.findByText('Your password changed.');
+  });
 
   it('marks the selected rows as read', async () => {
     lists(row({ id: 'a' }), row({ id: 'b' }));
@@ -582,6 +622,28 @@ describe('the failed runs of the page', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveAttribute('data-size', 'compact');
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { name: 'No failed run' })).toBeInTheDocument();
+  });
+
+  it('keeps the error state while it reads again only the list that failed', async () => {
+    allow([Permission.LIST_JOBS_BY_WORKSPACE, Permission.LIST_PIPELINES_BY_WORKSPACE]);
+    jobs.getByWorkspaceId.mockRejectedValueOnce(new ScyllaError('down', { code: 'INTERNAL' }));
+    pipelines.getMetadataByWorkspaceId.mockResolvedValue({ items: [] });
+    failedRuns();
+    const alert = await screen.findByRole('alert');
+    let answer!: (value: { items: never[] }) => void;
+    jobs.getByWorkspaceId.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(pipelines.getMetadataByWorkspaceId).toHaveBeenCalledOnce();
+    answer({ items: [] });
     expect(await screen.findByRole('heading', { name: 'No failed run' })).toBeInTheDocument();
   });
 

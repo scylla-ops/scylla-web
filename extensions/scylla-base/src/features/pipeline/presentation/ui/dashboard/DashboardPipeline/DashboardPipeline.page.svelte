@@ -57,7 +57,11 @@
           {runRequest}
         />
       {:else if dashboard.isError}
-        <ErrorState message={dashboard.errorMessage} />
+        <ErrorState
+          message={dashboard.errorMessage}
+          onRetry={dashboard.retry}
+          retrying={dashboard.isRetrying}
+        />
       {:else if !dashboard.pipelines}
         <!-- The rows of the pipelines table. -->
         <ListSkeleton rows={4} rowClass="h-20 w-full" />

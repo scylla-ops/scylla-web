@@ -37,7 +37,11 @@
 {:else if page.isLoading}
   <Skeleton class="m-4 h-64 rounded-xl" />
 {:else if !page.me}
-  <ErrorState message={t(userMessages.accountLoadError)} />
+  <ErrorState
+    message={t(userMessages.accountLoadError)}
+    onRetry={page.retry}
+    retrying={page.isRetrying}
+  />
 {:else}
   {@const me = page.me}
   <div class={cn('mx-auto flex w-full max-w-5xl flex-col gap-6', workspaceSlug ? 'pb-20' : 'pb-8')}>

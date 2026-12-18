@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack, type Component } from 'svelte';
-  import { Redirect, currentSearch, type RouteParams } from '@scylla/core-sdk';
+  import { Redirect, currentSearch, type PageLoader, type RouteParams } from '@scylla/core-sdk';
   import { ErrorState } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { fillTarget } from '../../compilation/route-path.ts';
@@ -22,19 +22,42 @@
     throw error;
   };
 
-  /** "Try again" after a chunk that could not load: a new import of the page. */
-  let attempt = $state(0);
-  const loading = $derived.by(() => {
-    void attempt;
-    return route?.page?.().catch(failing);
-  });
+  /** The module that "Try again" loaded. */
+  let reloaded = $state.raw<ReturnType<PageLoader> | undefined>();
+  /**
+   * Lazy: the import starts when the `{#await}` block reads it, which handles its rejection. A
+   * redirect and a guard that shows no page start no import, so no rejection is left unhandled.
+   */
+  const loading = $derived(reloaded ?? route?.page?.().catch(failing));
+
+  /**
+   * "Try again" after a chunk that could not load: a new import of the page, out of the `{#await}`
+   * block. The error state stays in place while it runs; the page replaces it only on success.
+   */
+  let importing = $state(false);
+  const importAgain = () => {
+    const page = route?.page;
+    if (importing || !page) return;
+    importing = true;
+    page().then(
+      module => {
+        importing = false;
+        reloaded = Promise.resolve(module);
+      },
+      (error: unknown) => {
+        reportPageError(error);
+        importing = false;
+      },
+    );
+  };
 </script>
 
-{#snippet failure(retry: () => void)}
+{#snippet failure(retry: () => void, retrying = false)}
   <ErrorState
     title={t(routeEntryMessages.pageFailed)}
     message={t(routeEntryMessages.pageFailedBody)}
     onRetry={retry}
+    {retrying}
   />
 {/snippet}
 
@@ -58,7 +81,7 @@
         {/snippet}
       </svelte:boundary>
     {:catch}
-      {@render failure(() => attempt++)}
+      {@render failure(importAgain, importing)}
     {/await}
   {/if}
 {/snippet}

@@ -1,8 +1,8 @@
 <script lang="ts">
   import SearchXIcon from '@lucide/svelte/icons/search-x';
   import XIcon from '@lucide/svelte/icons/x';
-  import { createQuery, navigateTo, routePathname } from '@scylla/core-sdk';
-  import { EmptyState, ErrorState, ListSkeleton, SegmentedControl } from '@scylla/ui';
+  import { createQuery, isRetrying, navigateTo, routePathname } from '@scylla/core-sdk';
+  import { EmptyState, ListSkeleton, SegmentedControl } from '@scylla/ui';
   import RolesLoadError from './RolesLoadError.svelte';
   import { t } from '@scylla/ui/i18n';
   import {
@@ -37,6 +37,17 @@
     retry: false,
   }));
   const catalogQuery = createQuery(() => roleQueries.catalog());
+  const rolesRetrying = $derived(isRetrying(rolesQuery));
+  const catalogRetrying = $derived(isRetrying(catalogQuery));
+  /** One error state for the two reads: the roles and the catalog of the permissions. */
+  const loadFailed = $derived(
+    rolesQuery.isError || catalogQuery.isError || rolesRetrying || catalogRetrying,
+  );
+  /** "Try again" reads again each query that failed, so one click is enough. */
+  const retryFailed = () => {
+    if (rolesQuery.isError) void rolesQuery.refetch();
+    if (catalogQuery.isError) void catalogQuery.refetch();
+  };
 
   let filter = $state<RoleFilter>('all');
   let search = $state('');
@@ -64,12 +75,14 @@
   };
 </script>
 
-{#if rolesQuery.isLoading || catalogQuery.isLoading}
+{#if (rolesQuery.isLoading || catalogQuery.isLoading) && !rolesRetrying && !catalogRetrying}
   <ListSkeleton header rows={8} rowClass="h-14 w-full" />
-{:else if rolesQuery.isError}
-  <RolesLoadError error={rolesQuery.error} onRetry={() => void rolesQuery.refetch()} />
-{:else if catalogQuery.isError}
-  <ErrorState message={t(rolesMessages.loadError)} />
+{:else if loadFailed}
+  <RolesLoadError
+    error={rolesQuery.error ?? catalogQuery.error}
+    onRetry={retryFailed}
+    retrying={rolesRetrying || catalogRetrying}
+  />
 {:else}
   <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
     <SegmentedControl
@@ -110,7 +123,7 @@
             container), and stays in view when the narrow frame scrolls the table. -->
           <tr>
             <TableCell class="p-0 whitespace-normal" colspan={4}>
-              <div class="sticky left-1.5 w-[100cqw]">
+              <div class="sticky left-0 w-[100cqw]">
                 <EmptyState
                   size="compact"
                   icon={SearchXIcon}

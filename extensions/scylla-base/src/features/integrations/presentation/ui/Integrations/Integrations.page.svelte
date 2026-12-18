@@ -3,6 +3,7 @@
   import PlugIcon from '@lucide/svelte/icons/plug';
   import UnplugIcon from '@lucide/svelte/icons/unplug';
   import { scyllaNavigate } from '@platform/context';
+  import { isRetrying } from '@scylla/core-sdk';
   import { ConfirmOperationAlertDialog, EmptyState, ErrorState, ListSkeleton } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
@@ -22,6 +23,7 @@
   import { createIntegrationsPage } from './integrations-page.state.svelte.ts';
 
   const page = createIntegrationsPage();
+  const retrying = $derived(isRetrying(page.connections));
 
   const connect = (provider: VcsProvider) => page.open({ kind: provider });
 
@@ -97,8 +99,13 @@
 
   <section class="flex flex-col gap-3" aria-labelledby="integrations-connections">
     <h2 id="integrations-connections" class="text-sm">{t(messages.connections)}</h2>
-    {#if page.connections.isError && !page.connections.data}
-      <ErrorState message={page.connections.error?.message} />
+    {#if !page.connections.data && (page.connections.isError || retrying)}
+      <ErrorState
+        size="compact"
+        message={page.connections.error?.message}
+        onRetry={() => void page.connections.refetch()}
+        {retrying}
+      />
     {:else if page.connections.isPending}
       <ListSkeleton rows={2} rowClass="h-16 w-full rounded-xl" />
     {:else if page.all.length === 0}

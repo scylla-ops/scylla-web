@@ -346,4 +346,37 @@ describe('UserDetailPage', () => {
 
     expect(await screen.findByText('Error loading the user')).toBeInTheDocument();
   });
+
+  it('keeps the same error state, with a busy button and no skeleton, while "Try again" runs', async () => {
+    let answer!: (value: typeof grace) => void;
+    const getById = vi
+      .fn()
+      .mockRejectedValueOnce(new ScyllaError('Failed.', { code: 'UNAVAILABLE' }))
+      .mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+    const { container } = setUp({}, { getById });
+    const alert = await screen.findByRole('alert');
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(container.querySelector('[data-slot="skeleton"]')).toBeNull();
+    answer(grace);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Grace Hopper' }),
+    ).toBeInTheDocument();
+    expect(getById).toHaveBeenCalledTimes(2);
+  });
+
+  it('offers no "Try again" when the page has no user to read: a new try gives the same answer', async () => {
+    setUp({ userId: '' });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Error loading the user');
+    expect(within(alert).queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+    expect(repository.getById).not.toHaveBeenCalled();
+  });
 });

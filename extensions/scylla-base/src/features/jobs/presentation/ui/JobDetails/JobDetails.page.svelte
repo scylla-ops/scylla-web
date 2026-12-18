@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Permission, can } from '@platform/authz';
   import { createResourceError } from '@platform/context';
-  import { createMutation, createQuery } from '@scylla/core-sdk';
+  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import { Skeleton } from '@scylla/ui/primitives';
   import { ErrorState } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
@@ -27,6 +27,7 @@
 
   const jobQuery = createQuery(() => jobQueries.byId(jobId ?? ''));
   const job = $derived(jobQuery.data);
+  const retrying = $derived(isRetrying(jobQuery));
 
   const rerun = createMutation(() => jobMutations.rerun(job?.pipelineId ?? ''));
   const canRerun = $derived(
@@ -56,10 +57,15 @@
   <ErrorState message={t(jobsMessages.jobIdMissing)} />
 {:else if resourceError.redirecting}
   <!-- The redirect is in flight. -->
-{:else if jobQuery.isLoading}
+{:else if jobQuery.isLoading && !retrying}
   <Skeleton class="h-72 w-full rounded-xl" />
-{:else if jobQuery.isError || !job}
-  <ErrorState message={t(jobsMessages.jobLoadError)} />
+{:else if jobQuery.isError || retrying || !job}
+  <!-- No retry when the read gave no job: a new read gives the same answer. -->
+  <ErrorState
+    message={t(jobsMessages.jobLoadError)}
+    onRetry={jobQuery.isError || retrying ? () => void jobQuery.refetch() : undefined}
+    {retrying}
+  />
 {:else}
   <div data-tour="job-details" class="flex h-full min-h-0 w-full flex-col gap-3">
     <JobHeader

@@ -1,4 +1,4 @@
-import { createQuery } from '@scylla/core-sdk';
+import { createQuery, isRetrying } from '@scylla/core-sdk';
 import { toRune } from '@scylla/ui/stores';
 import { contextStore } from '@platform/context';
 import { fragmentQueries, type MarketplaceCategory } from '@base/features/pipeline';
@@ -49,13 +49,21 @@ export const createMarketplace = () => {
   let filter = $state<PackageFilter>({ ...NO_FILTER });
 
   const inTab = $derived(tab === 'added' ? added : tab === 'published' ? published : packages);
+  // The error of the page stays on screen while its new try runs.
+  const retrying = $derived(isRetrying(packagesQuery));
 
   return {
     get isLoading() {
-      return packagesQuery.isLoading || fragmentsQuery.isLoading;
+      return (packagesQuery.isLoading || fragmentsQuery.isLoading) && !retrying;
     },
     get isError() {
-      return packagesQuery.isError;
+      return packagesQuery.isError || retrying;
+    },
+    get isRetrying() {
+      return retrying;
+    },
+    retry() {
+      void packagesQuery.refetch();
     },
     get workspaceName() {
       return workspace.name ?? '';

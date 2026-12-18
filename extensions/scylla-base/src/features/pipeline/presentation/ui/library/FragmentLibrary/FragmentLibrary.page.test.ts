@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { contextStore } from '@platform/context';
@@ -66,12 +66,11 @@ const LIBRARY = [
 
 let teardown: Array<() => void> = [];
 
-const renderPage = (fragments: FragmentEntity[]) => {
+/** `fragments`: the list, or the read of the list when the test drives its answers. */
+const renderPage = (fragments: FragmentEntity[] | (() => Promise<FragmentEntity[]>)) => {
   const cache = withQueryClient();
-  teardown = [
-    cache.restore,
-    withRegistry({ pipeline: { fragmentRepository: { list: () => Promise.resolve(fragments) } } }),
-  ];
+  const list = typeof fragments === 'function' ? fragments : () => Promise.resolve(fragments);
+  teardown = [cache.restore, withRegistry({ pipeline: { fragmentRepository: { list } } })];
   return render(FragmentLibraryPage);
 };
 
@@ -82,6 +81,27 @@ beforeEach(() => contextStore.setState({ workspace: { id: 'ws-1', name: 'acme', 
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('FragmentLibraryPage', () => {
+  it('keeps the load error on screen while "Try again" runs, then shows the cards', async () => {
+    let answer!: (value: FragmentEntity[]) => void;
+    const list = vi
+      .fn<() => Promise<FragmentEntity[]>>()
+      .mockRejectedValueOnce(new Error('down'))
+      .mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+    renderPage(list);
+    const alert = await screen.findByRole('alert');
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    answer(LIBRARY);
+    expect(await screen.findByRole('link', { name: 'rust-ci' })).toBeInTheDocument();
+  });
+
   it('shows a card for each fragment of the workspace', async () => {
     renderPage(LIBRARY);
 

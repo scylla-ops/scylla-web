@@ -1,6 +1,6 @@
 <script lang="ts">
   import { can, Permission } from '@platform/authz';
-  import { createMutation } from '@scylla/core-sdk';
+  import { createMutation, isRetrying } from '@scylla/core-sdk';
   import { ErrorState, ListSkeleton } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
@@ -39,6 +39,7 @@
   let { workspaceId }: Props = $props();
 
   const list = createProjectList(() => workspaceId);
+  const searchRetrying = $derived(isRetrying(list.results));
   const reorder = createProjectReorder({
     isPinned: id => sections.isPinned(id),
     homeOf: id =>
@@ -205,10 +206,14 @@
   />
 
   {#if list.query}
-    {#if list.results.isPending}
+    {#if list.results.isPending && !searchRetrying}
       <ListSkeleton rows={list.phone ? 3 : 6} class={grid} rowClass={skeleton} />
     {:else if !list.results.data}
-      <ErrorState message={t(projectMessages.loadError)} />
+      <ErrorState
+        message={t(projectMessages.loadError)}
+        onRetry={() => void list.results.refetch()}
+        retrying={searchRetrying}
+      />
     {:else if list.items.length === 0}
       <ProjectEmpty query={list.query} health={list.health} onClearSearch={list.clearSearch} />
     {:else}
@@ -245,7 +250,11 @@
   {:else if sections.loading}
     <ListSkeleton rows={list.phone ? 3 : 6} class={grid} rowClass={skeleton} />
   {:else if sections.failed}
-    <ErrorState message={t(projectMessages.loadError)} />
+    <ErrorState
+      message={t(projectMessages.loadError)}
+      onRetry={sections.retry}
+      retrying={sections.retrying}
+    />
   {:else if noCard}
     <ProjectEmpty query="" health={list.health} onClearSearch={list.clearSearch} />
   {:else}

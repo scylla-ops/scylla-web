@@ -11,11 +11,15 @@ vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } })
 let teardown: Array<() => void> = [];
 let workspaces: Record<string, ReturnType<typeof vi.fn>>;
 
-const setUp = (personalTokensEnabled: boolean, serverEnabled = true) => {
+const setUp = (
+  personalTokensEnabled: boolean,
+  serverEnabled = true,
+  getMine?: ReturnType<typeof vi.fn>,
+) => {
   contextStore.setState({ workspace: { id: 'ws-1', name: 'acme', slug: 'acme' } });
   const entity = { id: 'ws-1', name: 'acme', slug: 'acme', personalTokensEnabled, timeZone: 'UTC' };
   workspaces = {
-    getMine: vi.fn().mockResolvedValue([entity]),
+    getMine: getMine ?? vi.fn().mockResolvedValue([entity]),
     setPersonalTokens: vi.fn((_id: string, enabled: boolean) =>
       Promise.resolve({ ...entity, personalTokensEnabled: enabled }),
     ),
@@ -45,6 +49,30 @@ beforeEach(() => vi.clearAllMocks());
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('WorkspaceSettingsPage', () => {
+  it('keeps the same error state, with a busy button and no skeleton, while "Try again" runs', async () => {
+    let answer!: (value: unknown) => void;
+    const getMine = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('down'))
+      .mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+    setUp(true, true, getMine);
+    const alert = await screen.findByRole('alert');
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(document.querySelector('[data-slot="skeleton"]')).toBeNull();
+    answer([
+      { id: 'ws-1', name: 'acme', slug: 'acme', personalTokensEnabled: true, timeZone: 'UTC' },
+    ]);
+    expect(await theSwitch()).toHaveAttribute('aria-checked', 'true');
+    expect(getMine).toHaveBeenCalledTimes(2);
+  });
+
   it('asks before this workspace refuses the tokens', async () => {
     setUp(true);
     const user = userEvent.setup();
@@ -121,7 +149,13 @@ describe('WorkspaceSettingsPage', () => {
       });
       setUp(true);
       workspaces.update = vi.fn((id: string) =>
-        Promise.resolve({ id, name: 'acme', slug: 'acme', personalTokensEnabled: true, timeZone: 'UTC' }),
+        Promise.resolve({
+          id,
+          name: 'acme',
+          slug: 'acme',
+          personalTokensEnabled: true,
+          timeZone: 'UTC',
+        }),
       );
       const user = userEvent.setup();
 

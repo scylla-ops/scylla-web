@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import type { RoleEntity, RoleHolderEntry } from '../../../../domain/entities/role.entity.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import DeleteRoleDialog from '../../RoleEditor/DeleteRoleDialog.svelte';
 import SaveRoleDialog from '../../RoleEditor/SaveRoleDialog.svelte';
 import RolesLoadError from '../RolesLoadError.svelte';
@@ -197,13 +198,34 @@ describe('WorkspaceRolesList', () => {
 });
 
 describe('RolesLoadError', () => {
-  it('tells what failed, and tries again', async () => {
+  it('tells what failed in the shared error state, and tries again', async () => {
     const onRetry = vi.fn();
     render(RolesLoadError, { error: new Error('boom'), onRetry });
 
-    expect(screen.getByText('The roles did not load')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveAttribute('data-slot', 'error-state');
+    expect(alert).toHaveAttribute('data-size', 'default');
+    expect(
+      within(alert).getByRole('heading', { level: 2, name: 'The roles did not load' }),
+    ).toBeInTheDocument();
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalled();
+  });
+
+  it('keeps the trace of the failure while the retry runs, with a busy button', async () => {
+    const onRetry = vi.fn();
+    const error = new ScyllaError('down', { code: 'UNAVAILABLE', rpc: '/roles.RoleService/List' });
+    const { rerender } = render(RolesLoadError, { error, onRetry });
+    expect(screen.getByText('UNAVAILABLE · List')).toBeInTheDocument();
+
+    // The query gives `error: null` while the new try runs.
+    await rerender({ error: null, onRetry, retrying: true });
+
+    expect(screen.getByText('UNAVAILABLE · List')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 });
 

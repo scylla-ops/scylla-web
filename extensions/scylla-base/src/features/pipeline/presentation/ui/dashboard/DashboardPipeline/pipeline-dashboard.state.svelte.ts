@@ -1,5 +1,5 @@
 import { untrack } from 'svelte';
-import { createQueries, createQuery } from '@scylla/core-sdk';
+import { createQueries, createQuery, isRetrying } from '@scylla/core-sdk';
 import { jobsByPipelinesQueries, type PipelineHistory } from '@base/features/jobs';
 import { createSearchParams } from '@platform/context';
 import { userState } from '@platform/user-state';
@@ -54,6 +54,8 @@ export const createPipelineDashboard = (projectId: () => string) => {
 
   // The whole list, cut here: a new page size is a new slice, not a new request.
   const pipelinesQuery = createQuery(() => pipelineQueries.byProject(projectId()));
+  // The error of the list stays on screen while its new try runs.
+  const retrying = $derived(isRetrying(pipelinesQuery));
 
   const page = $derived(
     pipelinesQuery.data && pagination.isPageSizeReady
@@ -95,7 +97,13 @@ export const createPipelineDashboard = (projectId: () => string) => {
       return pagination.paginationInfo?.totalCount ?? pipelineIds.length;
     },
     get isError() {
-      return pipelinesQuery.isError;
+      return pipelinesQuery.isError || retrying;
+    },
+    get isRetrying() {
+      return retrying;
+    },
+    retry() {
+      void pipelinesQuery.refetch();
     },
     get errorMessage() {
       return pipelinesQuery.error instanceof ScyllaError

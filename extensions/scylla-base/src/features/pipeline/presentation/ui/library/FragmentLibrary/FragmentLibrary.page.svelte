@@ -31,7 +31,11 @@
     rowClass="h-44 w-full rounded-xl"
   />
 {:else if library.isError}
-  <ErrorState message={t(libraryMessages.loadError)} />
+  <ErrorState
+    message={t(libraryMessages.loadError)}
+    onRetry={library.retry}
+    retrying={library.isRetrying}
+  />
 {:else}
   <div data-tour="library" class="flex min-h-full w-full flex-col gap-6 pb-20">
     <LibraryToolbar {library} />

@@ -654,6 +654,11 @@ its element), and can be conditional (`{@attach enabled && fn}`).
   removes the form and what the user typed. A query that gives the first value of a draft that
   follows the query, like the editor of a pipeline, sets `refetchOnWindowFocus: false` and
   `refetchOnReconnect: false`.
+- **A fetch with no data goes back to `pending`, with `error: null`.** So after "Try again" on a
+  query in error with no data, `isError` is false and `isLoading` is true. To keep the error state
+  on screen during the retry, read `isRetrying(query)` of `@scylla/core-sdk`: the error branch gets
+  `|| retrying`, each loading branch before it gets `&& !retrying`, and `ErrorState` gets
+  `{retrying}`. Never `retrying={query.isFetching}` alone. See `sdks/core-sdk/AGENTS.md`.
 
 ### Component splitting
 
