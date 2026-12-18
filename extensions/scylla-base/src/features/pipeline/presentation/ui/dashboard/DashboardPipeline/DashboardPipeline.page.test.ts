@@ -197,6 +197,29 @@ describe('DashboardPipelinePage', () => {
     expect(screen.queryByText('nightly')).not.toBeInTheDocument();
   });
 
+  it('shows the full error state of the page in the place of the table, and keeps it in place while "Try again" runs', async () => {
+    let answer!: (value: unknown) => void;
+    const list = vi
+      .fn<() => Promise<unknown>>()
+      .mockRejectedValueOnce(new ScyllaError('backend is down'))
+      .mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+    setUp(list);
+    const alert = await screen.findByRole('alert');
+    // The twins at this place (the empty state of the pipelines) are full: the error is full too.
+    expect(alert).toHaveAttribute('data-size', 'default');
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(within(alert).getByText('backend is down')).toBeInTheDocument();
+    answer(page(pipelines));
+    expect(await screen.findByText('nightly')).toBeInTheDocument();
+  });
+
   it('calls the list once when it fails in a frame taller than the smallest page', async () => {
     const frame = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(800);
     let calls = 0;

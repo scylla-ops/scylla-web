@@ -6,7 +6,7 @@
   import TrashIcon from '@lucide/svelte/icons/trash';
   import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
   import { contextStore } from '@platform/context';
-  import { createMutation, createQuery } from '@scylla/core-sdk';
+  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
     EmptyState,
@@ -53,6 +53,7 @@
   const workspaceName = $derived(context().workspace.name ?? '');
 
   const mine = createQuery(() => personalTokenQueries.mine());
+  const retrying = $derived(isRetrying(mine));
   const revoke = createMutation(() => personalTokenMutations.revoke());
 
   let newOpen = $state(false);
@@ -140,8 +141,13 @@
     </div>
   {/if}
 
-  {#if mine.isError}
-    <ErrorState message={mine.error?.message} />
+  {#if mine.isError || retrying}
+    <ErrorState
+      size="compact"
+      message={mine.error?.message}
+      onRetry={() => void mine.refetch()}
+      {retrying}
+    />
   {:else if mine.isPending}
     <ListSkeleton rows={3} rowClass="h-14 w-full rounded-xl" />
   {:else if mine.data.tokens.length === 0}

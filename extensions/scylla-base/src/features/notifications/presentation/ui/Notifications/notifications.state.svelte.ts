@@ -1,5 +1,5 @@
 import { navigateTo } from '@platform/context';
-import { createMutation, createQuery } from '@scylla/core-sdk';
+import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
 import { SvelteSet } from 'svelte/reactivity';
 import type {
   NotificationEntity,
@@ -42,16 +42,16 @@ export class NotificationsPageState {
   }
 
   get isLoading(): boolean {
-    return this.list.isLoading;
+    return this.list.isLoading && !this.isRetrying;
   }
 
   get isError(): boolean {
-    return this.list.isError;
+    return this.list.isError || this.isRetrying;
   }
 
-  /** The list is read again: after "Try again", the button is busy. */
+  /** The list is read again after a failure: the error state stays, with a busy "Try again". */
   get isRetrying(): boolean {
-    return this.list.isFetching;
+    return isRetrying(this.list);
   }
 
   get hasPrevious(): boolean {

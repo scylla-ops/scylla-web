@@ -1,6 +1,6 @@
 <script lang="ts">
   import ShieldPlusIcon from '@lucide/svelte/icons/shield-plus';
-  import { createQuery, navigateTo, routePathname } from '@scylla/core-sdk';
+  import { createQuery, isRetrying, navigateTo, routePathname } from '@scylla/core-sdk';
   import { EmptyState, ListSkeleton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Table, TableBody } from '@scylla/ui/primitives';
@@ -28,6 +28,7 @@
     retry: false,
   }));
   const catalogQuery = createQuery(() => roleQueries.catalog());
+  const rolesRetrying = $derived(isRetrying(rolesQuery));
 
   let sort = $state<RoleSort>('none');
 
@@ -65,10 +66,14 @@
   </div>
 {/snippet}
 
-{#if rolesQuery.isLoading || catalogQuery.isLoading}
+{#if (rolesQuery.isLoading || catalogQuery.isLoading) && !rolesRetrying}
   <ListSkeleton header rows={8} rowClass="h-14 w-full" />
-{:else if rolesQuery.isError}
-  <RolesLoadError error={rolesQuery.error} onRetry={() => void rolesQuery.refetch()} />
+{:else if rolesQuery.isError || rolesRetrying}
+  <RolesLoadError
+    error={rolesQuery.error}
+    onRetry={() => void rolesQuery.refetch()}
+    retrying={rolesRetrying}
+  />
 {:else}
   <section class="overflow-hidden rounded-2xl border bg-card">
     <div class="p-5">

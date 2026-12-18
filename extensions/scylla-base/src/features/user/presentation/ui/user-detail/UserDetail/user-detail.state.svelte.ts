@@ -1,7 +1,7 @@
 import { i18n } from '@lingui/core';
 import { can, Permission } from '@platform/authz';
 import { createResourceError, scyllaNavigate } from '@platform/context';
-import { createMutation, createQuery } from '@scylla/core-sdk';
+import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
 import { t } from '@scylla/ui/i18n';
 import { toast } from '@scylla/ui/utils';
 import type { PasswordResetDelivery } from '@base/features/login';
@@ -26,6 +26,8 @@ export const createUserDetail = (userId: () => string | undefined) => {
 
   const userQuery = createQuery(() => userQueries.byId(userId(), { enabled: !isSelf && canRead }));
   const user = $derived(userQuery.data);
+  // The error of the page stays on screen while its new try runs.
+  const retrying = $derived(isRetrying(userQuery));
   const sessionsQuery = createQuery(() =>
     userQueries.sessions(userId(), { enabled: !isSelf && canRead }),
   );
@@ -72,10 +74,16 @@ export const createUserDetail = (userId: () => string | undefined) => {
       return user;
     },
     get isLoading() {
-      return userQuery.isLoading;
+      return userQuery.isLoading && !retrying;
     },
     get isError() {
-      return userQuery.isError;
+      return userQuery.isError || retrying;
+    },
+    get isRetrying() {
+      return retrying;
+    },
+    retry() {
+      void userQuery.refetch();
     },
     get redirecting() {
       return resourceError.redirecting;

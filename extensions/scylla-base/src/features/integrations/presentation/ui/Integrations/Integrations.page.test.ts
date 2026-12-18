@@ -49,12 +49,15 @@ const setUp = (
     providers = PROVIDERS,
     search = '',
     providersLoad,
+    connectionsFail = false,
   }: {
     connections?: VcsConnectionEntity[];
     providers?: VcsProviderInfo[];
     search?: string;
     /** The answer of the server for the providers, when the test holds it. */
     providersLoad?: Promise<VcsProviderInfo[]>;
+    /** The first read of the connections fails. */
+    connectionsFail?: boolean;
   } = {},
 ) => {
   permissionsStore.setState({
@@ -73,7 +76,9 @@ const setUp = (
     getProviders: providersLoad
       ? vi.fn().mockReturnValue(providersLoad)
       : vi.fn().mockResolvedValue(providers),
-    listByWorkspace: vi.fn().mockResolvedValue(connections),
+    listByWorkspace: connectionsFail
+      ? vi.fn().mockRejectedValueOnce(new Error('down')).mockResolvedValue(connections)
+      : vi.fn().mockResolvedValue(connections),
     startGitHubInstall: vi.fn().mockResolvedValue({
       installUrl: 'https://github.com/apps/scylla/installations/new?state=s-1',
       expiresAt: '',
@@ -121,6 +126,29 @@ describe('Integrations page', () => {
     for (const button of screen.getAllByRole('button', { name: 'Not available yet' })) {
       expect(button).toBeDisabled();
     }
+  });
+
+  it('shows a compact error in the connections section, and keeps it in place while "Try again" runs', async () => {
+    setUp(ADMIN, { connectionsFail: true });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'compact');
+    expect(within(alert).getByRole('heading', { level: 3 })).toBeInTheDocument();
+    let answer!: (value: VcsConnectionEntity[]) => void;
+    repository.listByWorkspace.mockReturnValueOnce(
+      new Promise<VcsConnectionEntity[]>(resolve => (answer = resolve)),
+    );
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    answer([]);
+    expect(await screen.findByText('No Git provider connected')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('offers each available provider in the empty list of an admin, and opens its dialog', async () => {

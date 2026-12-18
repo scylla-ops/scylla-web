@@ -48,14 +48,39 @@ describe('ErrorState', () => {
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
-  it('disables "Try again" while the retry runs, and the button keeps its size', async () => {
+  it('marks "Try again" busy while the retry runs, and the button keeps its size', async () => {
     const { rerender } = render(ErrorState, { onRetry: vi.fn() });
     const button = screen.getByRole('button', { name: 'Try again' });
 
     await expectNoLayoutShift(() => rerender({ onRetry: vi.fn(), retrying: true }), button);
 
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
     expect(button.querySelector('svg.animate-spin')).toBeInTheDocument();
+  });
+
+  it('keeps "Try again" focusable while the retry runs, and a click then starts no second try', async () => {
+    const onRetry = vi.fn();
+    const { rerender } = render(ErrorState, { onRetry });
+    const button = screen.getByRole('button', { name: 'Try again' });
+    button.focus();
+
+    await rerender({ onRetry, retrying: true });
+
+    // A browser moves the focus off a `disabled` button: the busy button must not be one.
+    expect(button).not.toBeDisabled();
+    expect(button).toHaveFocus();
+    await userEvent.click(button);
+    expect(onRetry).not.toHaveBeenCalled();
+
+    await rerender({ onRetry, retrying: false });
+
+    expect(button).not.toHaveAttribute('aria-disabled');
+    expect(button).toHaveFocus();
+    await userEvent.click(button);
+    expect(onRetry).toHaveBeenCalledOnce();
   });
 
   it('shows one busy sign while the retry runs: the icon keeps its place, hidden, and one spinner takes the center', async () => {
@@ -69,6 +94,26 @@ describe('ErrorState', () => {
     expect(spinners).toHaveLength(1);
     expect(spinners[0]).toHaveClass('absolute', 'inset-0', 'm-auto');
     expect(button).toHaveClass('relative');
+  });
+
+  it('keeps the title and the message of the failure while the retry runs, then follows the props again', async () => {
+    const onRetry = vi.fn();
+    const { rerender } = render(ErrorState, {
+      onRetry,
+      title: 'Nothing loaded',
+      message: 'The server is down',
+    });
+
+    // A page gives `query.error?.message`: it is `undefined` while the new try runs.
+    await rerender({ onRetry, retrying: true, title: 'Nothing loaded', message: undefined });
+
+    expect(screen.getByText('The server is down')).toBeInTheDocument();
+    expect(screen.queryByText('This content could not be loaded.')).toBeNull();
+
+    await rerender({ onRetry, retrying: false, title: 'Still nothing', message: 'Timed out' });
+
+    expect(screen.getByRole('heading', { name: 'Still nothing' })).toBeInTheDocument();
+    expect(screen.getByText('Timed out')).toBeInTheDocument();
   });
 
   it('gives the compact form an h3 and a small button, with no minimum height', () => {

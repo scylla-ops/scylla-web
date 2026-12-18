@@ -5,7 +5,7 @@
   import PrinterIcon from '@lucide/svelte/icons/printer';
   import LogoScylla from '@scylla/ui/assets/logo_scylla.svg';
   import LogoScyllaDark from '@scylla/ui/assets/logo_scylla_dark.svg';
-  import { createQuery } from '@scylla/core-sdk';
+  import { createQuery, isRetrying } from '@scylla/core-sdk';
   import { ErrorState, ListSkeleton, followSections } from '@scylla/ui';
   import { activeLocale, setAppLocale, t, type SupportedLocale } from '@scylla/ui/i18n';
   import {
@@ -34,6 +34,7 @@
   ];
 
   const info = createQuery(() => legalQueries.info());
+  const retrying = $derived(isRetrying(info));
   const page = $derived(info.data ? legalPage(info.data, kind) : null);
 
   let active = $state<string | null>(null);
@@ -82,8 +83,8 @@
   </header>
 
   <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 py-10 print:py-0">
-    {#if info.isError}
-      <ErrorState message={info.error?.message} />
+    {#if info.isError || retrying}
+      <ErrorState message={info.error?.message} onRetry={() => void info.refetch()} {retrying} />
     {:else if !page}
       <ListSkeleton rows={6} rowClass="h-5 w-full rounded-md" />
     {:else if page.state === 'missing'}

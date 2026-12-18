@@ -4,7 +4,7 @@
   import { pipelineQueries } from '@base/features/pipeline';
   import { can, Permission } from '@platform/authz';
   import { navigateTo, workspaceUrl } from '@platform/context';
-  import { createQuery } from '@scylla/core-sdk';
+  import { createQuery, isRetrying } from '@scylla/core-sdk';
   import { EmptyState, enter, ErrorState, StatusShape } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Skeleton } from '@scylla/ui/primitives';
@@ -41,14 +41,16 @@
     );
   };
 
+  const retrying = $derived(isRetrying(jobs) || isRetrying(pipelines));
+  // Only the reads that failed: the pipelines are not read without their permission.
   const retry = () => {
-    void jobs.refetch();
-    void pipelines.refetch();
+    if (jobs.isError) void jobs.refetch();
+    if (pipelines.isError) void pipelines.refetch();
   };
 </script>
 
 <!-- The skeleton has the rows of the list: a status of 18 px, the name, the time. -->
-{#if jobs.isLoading || pipelines.isLoading}
+{#if (jobs.isLoading || pipelines.isLoading) && !retrying}
   <div class="flex flex-col" role="status" aria-busy="true">
     {#each { length: SKELETON_ROWS }, index (index)}
       <div class="flex h-8 items-center gap-2 px-2">
@@ -58,13 +60,8 @@
       </div>
     {/each}
   </div>
-{:else if jobs.isError || pipelines.isError}
-  <ErrorState
-    size="compact"
-    message={t(messages.loadRunsFailed)}
-    onRetry={retry}
-    retrying={jobs.isFetching || pipelines.isFetching}
-  />
+{:else if jobs.isError || pipelines.isError || retrying}
+  <ErrorState size="compact" message={t(messages.loadRunsFailed)} onRetry={retry} {retrying} />
 {:else if failed.length === 0}
   <EmptyState
     size="compact"

@@ -187,8 +187,12 @@ module gives an access policy.
 - **A page that fails, fails alone.** `RouteEntry` renders the page inside a `<svelte:boundary>`,
   and its `{#await}` has a `:catch`: a render that throws and a chunk that cannot be loaded both
   show an error in place with a "Try again" button (`route-entry.messages.ts`), which resets the
-  boundary or imports the page again. The layout, the shell and the wrappers stay, and the error
-  goes to the console. A redirect and the guard are outside both.
+  boundary or imports the page again. The new import runs out of the `{#await}`: the error state
+  stays in place with a busy button, and the page replaces it only on success. The layout, the
+  shell and the wrappers stay, and the error goes to the console. A redirect and the guard are outside both.
+  The first import starts only when the `{#await}` reads it: a guard that shows no page imports
+  nothing, and each rejection has a handler. An import that starts before the `{#await}` and
+  rejects after the entry is gone is an unhandled rejection (the whole suite of Vitest fails).
 - **Route parameters arrive as props**, on the page and on each wrapper (`params`).
 - **`permission` is declared once.** The guard and the sidebar read the same value. Never also
   wrap a page in the guard component.

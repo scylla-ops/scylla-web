@@ -138,6 +138,29 @@ describe('PendingInvitations', () => {
     expect(await screen.findByText('ada@example.com')).toBeInTheDocument();
   });
 
+  it('keeps the same error state, with a busy button and no skeleton, while "Try again" runs', async () => {
+    let answer!: (value: (typeof invitation)[]) => void;
+    const list = vi
+      .fn()
+      .mockRejectedValueOnce(new ScyllaError('down', { code: 'INTERNAL' }))
+      .mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+    setUp(true, { list });
+    const alert = await screen.findByRole('alert');
+    // The skeleton of the first load is still leaving: the stub of `animate` does not end.
+    const leaving = screen.queryAllByRole('status');
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(screen.queryAllByRole('status')).toEqual(leaving);
+    answer([invitation]);
+    expect(await screen.findByText('ada@example.com')).toBeInTheDocument();
+  });
+
   it('shows and reads nothing without the right to manage the workspace', () => {
     const repository = setUp(false);
 

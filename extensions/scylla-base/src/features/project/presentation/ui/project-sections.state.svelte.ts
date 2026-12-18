@@ -1,4 +1,4 @@
-import { createQueries, createQuery } from '@scylla/core-sdk';
+import { createQueries, createQuery, isRetrying } from '@scylla/core-sdk';
 import type { ProjectGroupEntity } from '@base/features/project/domain/entities/project-group.entity.ts';
 import type { ProjectEntity } from '@base/features/project/domain/entities/project.entity.ts';
 import {
@@ -135,6 +135,11 @@ export const createProjectSections = (options: SectionsOptions) => {
       : [],
   }));
   const all = $derived([...results] as SearchResult[]);
+  // A read that failed with no data reads again: the error of the page stays on screen.
+  const retrying = $derived(
+    (!groups.data && isRetrying(groups)) ||
+      [...results].some(result => !result.data && isRetrying(result)),
+  );
   // Each new read of a section is a new query with no data: the reorder mode reads all its cards,
   // "Show more" reads more, and « Done » reads the first cards again. The `placeholderData` of the
   // search keeps nothing across queries. Thus a section keeps its newest cards, for one order and
@@ -271,11 +276,23 @@ export const createProjectSections = (options: SectionsOptions) => {
     },
     /** The page shows its skeleton: the groups or the projects with no group load. */
     get loading() {
-      return groups.isPending || !!resultOf[UNGROUPED]?.isPending;
+      return (groups.isPending || !!resultOf[UNGROUPED]?.isPending) && !retrying;
     },
     /** No read gave data: the page shows the error. */
     get failed() {
-      return (!groups.data && groups.isError) || all.some(result => !result.data && result.isError);
+      return (
+        (!groups.data && groups.isError) ||
+        all.some(result => !result.data && result.isError) ||
+        retrying
+      );
+    },
+    get retrying() {
+      return retrying;
+    },
+    /** Reads again each read that failed with no data. */
+    retry() {
+      if (!groups.data && groups.isError) void groups.refetch();
+      for (const result of results) if (!result.data && result.isError) void result.refetch();
     },
     /** Each card of the page, once. */
     get projectIds() {

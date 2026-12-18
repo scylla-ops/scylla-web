@@ -8,6 +8,7 @@
   import TerminalIcon from '@lucide/svelte/icons/terminal';
   import WorkflowIcon from '@lucide/svelte/icons/workflow';
   import { scyllaNavigate } from '@platform/context';
+  import { isRetrying } from '@scylla/core-sdk';
   import { ConfirmOperationAlertDialog, ErrorState, type LucideIcon } from '@scylla/ui';
   import {
     Skeleton,
@@ -36,6 +37,7 @@
   let { appId = '' }: { appId?: string } = $props();
 
   const page = createRunnerPage(() => appId);
+  const retrying = $derived(isRetrying(page.details));
   const runner = $derived(page.runner);
 
   $effect(() => {
@@ -69,8 +71,12 @@
   );
 </script>
 
-{#if page.details.isError}
-  <ErrorState message={page.details.error?.message} />
+{#if page.details.isError || retrying}
+  <ErrorState
+    message={page.details.error?.message}
+    onRetry={() => void page.details.refetch()}
+    {retrying}
+  />
 {:else if !runner}
   <div class="mx-auto flex w-full max-w-5xl flex-col gap-6" aria-busy="true">
     <div class="flex items-center gap-4">

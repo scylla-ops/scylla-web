@@ -40,7 +40,11 @@
     rowClass="h-44 w-full rounded-xl"
   />
 {:else if marketplace.isError}
-  <ErrorState message={t(marketplaceMessages.loadError)} />
+  <ErrorState
+    message={t(marketplaceMessages.loadError)}
+    onRetry={marketplace.retry}
+    retrying={marketplace.isRetrying}
+  />
 {:else}
   <div class="flex min-h-full w-full flex-col gap-6 pb-20">
     <MarketplaceHeader {marketplace} />

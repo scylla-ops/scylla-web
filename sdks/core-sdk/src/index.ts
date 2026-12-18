@@ -84,6 +84,7 @@ export {
   type CreateMutationResult,
   type CreateQueryResult,
 } from './query/svelte-query.ts';
+export { isRetrying, type RetryingQuery } from './query/retrying.ts';
 
 export type {
   TextsPoint,

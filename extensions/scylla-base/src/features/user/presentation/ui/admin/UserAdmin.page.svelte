@@ -2,7 +2,7 @@
   import InfoIcon from '@lucide/svelte/icons/info';
   import { can, Permission } from '@platform/authz';
   import { scyllaNavigate } from '@platform/context';
-  import { createMutation, createQuery } from '@scylla/core-sdk';
+  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
     ErrorState,
@@ -21,6 +21,7 @@
 
   const usersQuery = createQuery(() => userQueries.list());
   const users = $derived(usersQuery.data?.items ?? []);
+  const retrying = $derived(isRetrying(usersQuery));
   const meQuery = createQuery(() => userQueries.me());
   const currentUserId = $derived(meQuery.data?.id);
 
@@ -51,10 +52,14 @@
   };
 </script>
 
-{#if usersQuery.isLoading}
+{#if usersQuery.isLoading && !retrying}
   <ListSkeleton header rows={6} rowClass="h-12 w-full" />
-{:else if usersQuery.isError}
-  <ErrorState message={t(userMessages.loadError)} />
+{:else if usersQuery.isError || retrying}
+  <ErrorState
+    message={t(userMessages.loadError)}
+    onRetry={() => void usersQuery.refetch()}
+    {retrying}
+  />
 {:else}
   <div class="flex w-full flex-col gap-6 pb-20">
     <header class="flex items-start justify-between gap-6">

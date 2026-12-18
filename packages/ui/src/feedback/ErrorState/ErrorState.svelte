@@ -17,7 +17,10 @@
     size?: 'default' | 'compact';
     /** Shows "Try again". Set it only when a new try can give another answer (a query in error). */
     onRetry?: () => void;
-    /** The new try runs: the button shows a spinner, keeps its size and is disabled. */
+    /**
+     * The new try runs: the button shows a spinner, keeps its size and its focus, and a click does
+     * nothing (`aria-disabled`).
+     */
     retrying?: boolean;
     /** Under the action: a detail of the error, or another way out. */
     children?: Snippet;
@@ -35,6 +38,14 @@
   }: Props = $props();
 
   const compact = $derived(size === 'compact');
+
+  // While the retry runs, the texts of the failure stay: the page gives `query.error?.message`,
+  // which is `undefined` until the new try settles.
+  let held: { title?: string; message?: string } | undefined;
+  const texts = $derived.by(() => {
+    if (!retrying || !held) held = { title, message };
+    return held;
+  });
 </script>
 
 <!-- The anatomy of `EmptyState`, with the tone of an error on the tile only. -->
@@ -59,22 +70,29 @@
     <CircleAlertIcon class={compact ? 'size-4' : 'size-5'} />
   </span>
   {#if compact}
-    <h3 class="text-[15px] leading-5">{title ?? t(errorStateMessages.title)}</h3>
+    <h3 class="text-[15px] leading-5">{texts.title ?? t(errorStateMessages.title)}</h3>
   {:else}
-    <h2 class="text-xl">{title ?? t(errorStateMessages.title)}</h2>
+    <h2 class="text-xl">{texts.title ?? t(errorStateMessages.title)}</h2>
   {/if}
   <p class={cn('text-sm text-muted-foreground', compact ? 'max-w-sm' : 'max-w-md')}>
-    {message ?? t(errorStateMessages.message)}
+    {texts.message ?? t(errorStateMessages.message)}
   </p>
   {#if onRetry}
     <!-- While the retry runs, one spinner in the center of the button: the icon and the label
-      keep their room, the label stays the name of the button. -->
+      keep their room, the label stays the name of the button. The busy button is `aria-disabled`,
+      not `disabled`: a browser moves the focus off a button that becomes disabled. -->
     <Button
       variant="outline"
       size={compact ? 'sm' : 'default'}
-      class={cn('relative', compact && 'mt-2')}
-      disabled={retrying}
-      onclick={onRetry}
+      class={cn(
+        'relative aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+        'aria-disabled:hover:bg-transparent aria-disabled:hover:text-inherit',
+        compact && 'mt-2',
+      )}
+      aria-disabled={retrying ? 'true' : undefined}
+      onclick={() => {
+        if (!retrying) onRetry?.();
+      }}
       data-part="error-state-action"
     >
       <RotateCwIcon class={cn('size-4', retrying && 'invisible')} aria-hidden="true" />

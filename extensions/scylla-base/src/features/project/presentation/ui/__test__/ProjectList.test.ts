@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { installTestNavigator } from '@test/navigator.ts';
@@ -163,6 +163,51 @@ describe('ProjectList', () => {
     expect(screen.getByRole('combobox', { name: 'Sort the projects' })).toHaveTextContent(
       'Sort: last job',
     );
+  });
+
+  it('keeps the load error of the page on screen while "Try again" runs, then shows the cards', async () => {
+    groups.list.mockRejectedValueOnce(new Error('down'));
+    render(ProjectList, { workspaceId: 'org-1' });
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'default');
+    let answer!: (value: []) => void;
+    groups.list.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    answer([]);
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('shows the full error state for a search that fails, as for the sections, and keeps it while "Try again" runs', async () => {
+    teardown.push(installTestNavigator({ pathname: '/acme/projects', search: '?q=web' }).restore);
+    const found = search.getMockImplementation()!;
+    search.mockImplementation(input =>
+      input.query ? Promise.reject(new Error('down')) : found(input),
+    );
+    render(ProjectList, { workspaceId: 'org-1' });
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'default');
+    let answer!: () => void;
+    search.mockImplementation(input =>
+      input.query ? new Promise(resolve => (answer = () => resolve(found(input)))) : found(input),
+    );
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    answer();
+    await waitFor(() => expect(cards()).toHaveLength(2));
   });
 
   it('says that no project matches a search, with a way to clear it', async () => {

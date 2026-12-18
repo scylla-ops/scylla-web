@@ -3,7 +3,7 @@
   import PlugIcon from '@lucide/svelte/icons/plug';
   import { can, Permission } from '@platform/authz';
   import { contextStore, scyllaNavigate } from '@platform/context';
-  import { createMutation, createQuery } from '@scylla/core-sdk';
+  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
     EmptyState,
@@ -41,6 +41,7 @@
   const canReadRoles = $derived(can(Permission.LIST_WORKSPACE_MEMBERS, target));
 
   const apps = createQuery(() => appQueries.list(workspaceId, 'others'));
+  const retrying = $derived(isRetrying(apps));
   const appIds = $derived((apps.data ?? []).map(app => app.id));
   const roles = createQuery(() =>
     appQueries.appRoles(workspaceId, workspaceName, appIds, canReadRoles),
@@ -73,8 +74,8 @@
     newDeniedReason={t(messages.needCreate(workspaceName))}
   />
 
-  {#if apps.isError}
-    <ErrorState message={apps.error?.message} />
+  {#if apps.isError || retrying}
+    <ErrorState message={apps.error?.message} onRetry={() => void apps.refetch()} {retrying} />
   {:else if apps.isPending}
     <!-- Pending, not loading: the query waits for the permissions before its first call. -->
     <ListSkeleton rows={3} rowClass="h-14 w-full rounded-xl" />

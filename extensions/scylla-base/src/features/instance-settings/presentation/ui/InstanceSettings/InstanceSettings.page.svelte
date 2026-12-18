@@ -1,6 +1,6 @@
 <script lang="ts">
   import { can, Permission } from '@platform/authz';
-  import { createMutation, createQuery } from '@scylla/core-sdk';
+  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import { ConfirmOperationAlertDialog, ErrorState, ListSkeleton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { ApiAccessCard } from '@shared/presentation/ui';
@@ -12,6 +12,7 @@
   import LimitSetting from './LimitSetting.svelte';
 
   const settings = createQuery(() => instanceSettingsQueries.get());
+  const retrying = $derived(isRetrying(settings));
   const update = createMutation(() => instanceSettingsMutations.setPersonalTokens());
   const updateLimit = createMutation(() => instanceSettingsMutations.setWorkspaceLimit());
   const updateJobsLimit = createMutation(() => instanceSettingsMutations.setPendingJobsLimit());
@@ -32,8 +33,12 @@
     <p class="text-sm text-muted-foreground">{t(messages.description)}</p>
   </div>
 
-  {#if settings.isError}
-    <ErrorState message={settings.error?.message} />
+  {#if settings.isError || retrying}
+    <ErrorState
+      message={settings.error?.message}
+      onRetry={() => void settings.refetch()}
+      {retrying}
+    />
   {:else if settings.isPending}
     <ListSkeleton rows={1} rowClass="h-32 w-full rounded-xl" />
   {:else}

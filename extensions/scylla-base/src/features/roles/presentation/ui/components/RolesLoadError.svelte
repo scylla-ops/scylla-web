@@ -1,19 +1,33 @@
 <script lang="ts">
+  import { ErrorState } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Button } from '@scylla/ui/primitives';
   import { ScyllaError } from '@shared/utils/scylla-error.ts';
   import { rolesMessages } from '../../messages/roles.messages.ts';
 
-  let { error, onRetry }: { error: unknown; onRetry: () => void } = $props();
+  interface Props {
+    error: unknown;
+    onRetry: () => void;
+    /** The new try runs: "Try again" is busy, and the trace of the failure stays. */
+    retrying?: boolean;
+  }
 
-  const trace = $derived(ScyllaError.from(error).trace());
+  let { error, onRetry, retrying = false }: Props = $props();
+
+  // `error` is `null` while the new try runs: the trace of the failure stays until it settles.
+  let held: string | undefined;
+  const trace = $derived.by(() => {
+    if (!retrying || held === undefined) held = ScyllaError.from(error).trace();
+    return held;
+  });
 </script>
 
-<div class="flex flex-col items-center gap-3 rounded-2xl border bg-card p-10 text-center">
-  <p class="font-semibold text-destructive">{t(rolesMessages.loadError)}</p>
-  <p class="max-w-md text-sm text-muted-foreground">{t(rolesMessages.loadErrorHint)}</p>
-  <Button variant="outline" onclick={onRetry}>{t(rolesMessages.retry)}</Button>
+<ErrorState
+  title={t(rolesMessages.loadError)}
+  message={t(rolesMessages.loadErrorHint)}
+  {onRetry}
+  {retrying}
+>
   <code class="rounded bg-muted px-2 py-1 font-mono text-xs text-muted-foreground">
     {trace}
   </code>
-</div>
+</ErrorState>

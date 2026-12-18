@@ -2,7 +2,7 @@
   import ZapIcon from '@lucide/svelte/icons/zap';
   import { can, Permission } from '@platform/authz';
   import { contextStore } from '@platform/context';
-  import { createQuery } from '@scylla/core-sdk';
+  import { createQuery, isRetrying } from '@scylla/core-sdk';
   import { EmptyState, ErrorState, ListSkeleton } from '@scylla/ui';
   import { toRune } from '@scylla/ui/stores';
   import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -31,6 +31,7 @@
 
   const triggersQuery = createQuery(() => triggerQueries.byPipeline(pipelineId ?? ''));
   const triggers = $derived(triggersQuery.data ?? []);
+  const retrying = $derived(isRetrying(triggersQuery));
   // The triggers of a pipeline file have no row to delete.
   const ownTriggerIds = $derived(
     triggers.filter(trigger => !trigger.fromFile).map(trigger => trigger.id),
@@ -55,11 +56,11 @@
 
 {#if !pipelineId || !projectId}
   <ErrorState message={t(triggersMessages.pipelineIdMissing)} />
-{:else if triggersQuery.isLoading}
+{:else if triggersQuery.isLoading && !retrying}
   <!-- The header and the rows of the triggers table. -->
   <ListSkeleton header rows={4} rowClass="h-12 w-full" />
-{:else if triggersQuery.isError}
-  <ErrorState message={errorMessage} />
+{:else if triggersQuery.isError || retrying}
+  <ErrorState message={errorMessage} onRetry={() => void triggersQuery.refetch()} {retrying} />
 {:else}
   <div class="flex min-h-full w-full shrink-0 flex-col gap-4 pb-20" data-tour="triggers">
     <TriggersHeader

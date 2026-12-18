@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
@@ -35,12 +35,17 @@ const LINKED = libraryFragment({
 
 let teardown: Array<() => void> = [];
 
-const renderPage = (packages: MarketPackage[], fragments: FragmentEntity[] = []) => {
+/** `packages`: the list, or the read of the list when the test drives its answers. */
+const renderPage = (
+  packages: MarketPackage[] | (() => Promise<MarketPackage[]>),
+  fragments: FragmentEntity[] = [],
+) => {
   const cache = withQueryClient();
+  const list = typeof packages === 'function' ? packages : () => Promise.resolve(packages);
   teardown = [
     cache.restore,
     withRegistry({
-      marketplace: { marketplaceRepository: { list: () => Promise.resolve(packages) } },
+      marketplace: { marketplaceRepository: { list } },
       pipeline: { fragmentRepository: { list: () => Promise.resolve(fragments) } },
     }),
   ];
@@ -76,6 +81,28 @@ afterEach(() => {
 });
 
 describe('MarketplacePage', () => {
+  it('keeps the load error on screen while "Try again" runs, then shows the packages', async () => {
+    let answer!: (value: MarketPackage[]) => void;
+    const list = vi
+      .fn<() => Promise<MarketPackage[]>>()
+      .mockRejectedValueOnce(new Error('down'))
+      .mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+    renderPage(list);
+    const alert = await screen.findByRole('alert');
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    answer(PACKAGES);
+    expect(await screen.findByRole('link', { name: /helm-deploy/ })).toBeInTheDocument();
+    expect(list).toHaveBeenCalledTimes(2);
+  });
+
   it('lists the packages, the most recent first, and tells those in the library', async () => {
     renderPage(PACKAGES, [LINKED]);
 

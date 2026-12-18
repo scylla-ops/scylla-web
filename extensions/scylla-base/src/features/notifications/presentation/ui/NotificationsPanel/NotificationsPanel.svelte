@@ -1,6 +1,6 @@
 <script lang="ts">
   import { contextStore, navigateTo } from '@platform/context';
-  import { createMutation, createQuery } from '@scylla/core-sdk';
+  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import { t } from '@scylla/ui/i18n';
   import { Button } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
@@ -23,6 +23,7 @@
   const workspace = $derived(context().workspace);
 
   const list = createQuery(() => notificationQueries.list(INBOX, PANEL_SIZE));
+  const retrying = $derived(isRetrying(list));
   const summary = createQuery(() => notificationQueries.summary());
   const markAll = createMutation(() => notificationMutations.markAllRead());
 
@@ -57,11 +58,11 @@
     <div class="relative min-h-0 flex-1 overflow-y-auto px-1 pb-1">
       <NotificationList
         rows={list.data?.items ?? []}
-        isLoading={list.isLoading}
+        isLoading={list.isLoading && !retrying}
         skeletonRows={panelSkeletonRows(summary.data)}
-        isError={list.isError}
-        onRetry={() => list.refetch()}
-        retrying={list.isFetching}
+        isError={list.isError || retrying}
+        onRetry={() => void list.refetch()}
+        {retrying}
         slug={workspace.slug}
         {onNavigate}
         compact

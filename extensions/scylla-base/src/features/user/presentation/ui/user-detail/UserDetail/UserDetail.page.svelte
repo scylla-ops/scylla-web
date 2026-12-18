@@ -43,7 +43,12 @@
     {#if page.redirecting}
       <!-- The redirect of a missing user is in flight. -->
     {:else if page.isError || !page.user}
-      <ErrorState message={t(userMessages.userLoadError)} />
+      <!-- No retry when the read gave no user: a new read gives the same answer. -->
+      <ErrorState
+        message={t(userMessages.userLoadError)}
+        onRetry={page.isError ? page.retry : undefined}
+        retrying={page.isRetrying}
+      />
     {:else}
       <UserDetailContent {page} user={page.user} />
     {/if}

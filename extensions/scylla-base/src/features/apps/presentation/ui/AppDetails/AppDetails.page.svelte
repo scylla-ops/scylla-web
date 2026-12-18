@@ -1,7 +1,7 @@
 <script lang="ts">
   import { can, Permission } from '@platform/authz';
   import { contextStore, scyllaNavigate } from '@platform/context';
-  import { createMutation, createQuery } from '@scylla/core-sdk';
+  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import { ConfirmOperationAlertDialog, ErrorState } from '@scylla/ui';
   import { Skeleton } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
@@ -36,6 +36,7 @@
   const canSetIcon = $derived(can(Permission.SET_APP_ICON, target));
 
   const details = createQuery(() => appQueries.byId(appId, workspaceId));
+  const retrying = $derived(isRetrying(details));
   const tokens = createQuery(() => credentialQueries.tokens(appId));
   const identities = createQuery(() => credentialQueries.ciIdentities(appId));
 
@@ -63,8 +64,12 @@
   };
 </script>
 
-{#if details.isError}
-  <ErrorState message={details.error?.message} />
+{#if details.isError || retrying}
+  <ErrorState
+    message={details.error?.message}
+    onRetry={() => void details.refetch()}
+    {retrying}
+  />
 {:else if !app}
   <div class="flex flex-col gap-4" aria-busy="true">
     <Skeleton class="h-12 w-72" />

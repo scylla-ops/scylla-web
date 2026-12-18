@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { RoleEntity } from '../../../../domain/entities/role.entity.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import RolesList from '../RolesList.svelte';
 
 const owner: RoleEntity = {
@@ -21,18 +22,16 @@ const owner: RoleEntity = {
 
 let cache: ReturnType<typeof withQueryClient>;
 let restoreRegistry: () => void;
+let repository: Record<string, ReturnType<typeof vi.fn>>;
 
 beforeEach(() => {
   cache = withQueryClient();
-  restoreRegistry = withRegistry({
-    roles: {
-      roleRepository: {
-        list: vi.fn().mockResolvedValue([owner]),
-        catalog: vi.fn().mockResolvedValue([]),
-        holders: vi.fn().mockResolvedValue({ total: 0, holders: [] }),
-      },
-    },
-  });
+  repository = {
+    list: vi.fn().mockResolvedValue([owner]),
+    catalog: vi.fn().mockResolvedValue([]),
+    holders: vi.fn().mockResolvedValue({ total: 0, holders: [] }),
+  };
+  restoreRegistry = withRegistry({ roles: { roleRepository: repository } });
   permissionsStore.setState({
     permissions: {
       scopes: [{ scope: PermissionScope.SYSTEM, scopeId: '', access: { kind: 'fullControl' } }],
@@ -103,6 +102,52 @@ describe('RolesList', () => {
     // jsdom has no layout. The frame is the container, and the state has its width and sticks
     // to its left edge: a frame narrower than the table does not cut the state.
     expect(screen.getByRole('table').closest('[data-slot="table-frame"]')).toHaveClass('@container');
-    expect(state.parentElement).toHaveClass('sticky', 'left-1.5', 'w-[100cqw]');
+    expect(state.parentElement).toHaveClass('sticky', 'left-0', 'w-[100cqw]');
+  });
+
+  describe('when a read fails', () => {
+    const down = (rpc: string) =>
+      new ScyllaError('down', { code: 'UNAVAILABLE', rpc: `/roles.RoleService/${rpc}` });
+
+    it('shows the same error state as the roles when only the catalog fails, with its own trace', async () => {
+      repository.catalog = vi.fn().mockRejectedValue(down('ListPermissionCatalog'));
+      render(RolesList);
+
+      const alert = await screen.findByRole('alert');
+      expect(
+        within(alert).getByRole('heading', { level: 2, name: 'The roles did not load' }),
+      ).toBeInTheDocument();
+      expect(within(alert).getByText('UNAVAILABLE · ListPermissionCatalog')).toBeInTheDocument();
+    });
+
+    it('reads the roles and the catalog again with one click, and keeps one error state until both load', async () => {
+      let roles!: (value: RoleEntity[]) => void;
+      let catalog!: (value: never[]) => void;
+      repository.list = vi
+        .fn()
+        .mockRejectedValueOnce(down('ListRoles'))
+        .mockReturnValueOnce(new Promise(resolve => (roles = resolve)));
+      repository.catalog = vi
+        .fn()
+        .mockRejectedValueOnce(down('ListPermissionCatalog'))
+        .mockReturnValueOnce(new Promise(resolve => (catalog = resolve)));
+      render(RolesList);
+      const alert = await screen.findByRole('alert');
+      const button = within(alert).getByRole('button', { name: 'Try again' });
+
+      await userEvent.click(button);
+
+      expect(repository.list).toHaveBeenCalledTimes(2);
+      expect(repository.catalog).toHaveBeenCalledTimes(2);
+      roles([owner]);
+      // The roles are back, the catalog still runs: the same state, still busy, with its trace.
+      await new Promise(resolve => setTimeout(resolve));
+      expect(screen.getByRole('alert')).toBe(alert);
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      expect(within(alert).getByText('UNAVAILABLE · ListRoles')).toBeInTheDocument();
+
+      catalog([]);
+      expect(await screen.findByText('Workspace owner')).toBeInTheDocument();
+    });
   });
 });

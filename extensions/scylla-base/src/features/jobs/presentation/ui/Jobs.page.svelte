@@ -4,7 +4,7 @@
   import PlayIcon from '@lucide/svelte/icons/play';
   import { loadNoRunnersBanner } from '@base/features/apps';
   import { can, Permission } from '@platform/authz';
-  import { createQuery } from '@scylla/core-sdk';
+  import { createQuery, isRetrying } from '@scylla/core-sdk';
   import { EmptyState, ErrorState, ListSkeleton, PaginationSlot } from '@scylla/ui';
   import { createPagination } from '@scylla/ui/state';
   import { pageOf } from '@scylla/ui/structs';
@@ -33,6 +33,8 @@
   const jobsQuery = createQuery(() =>
     jobQueries.byPipeline(pipelineId ?? '', pagination.paginationParams, { filter }),
   );
+
+  const retrying = $derived(isRetrying(jobsQuery));
 
   // The whole list, cut here: a new page size is a new slice, not a new request.
   const page = $derived(
@@ -65,8 +67,8 @@
 
 {#if !pipelineId}
   <ErrorState message={t(jobsMessages.pipelineIdMissing)} />
-{:else if jobsQuery.isError}
-  <ErrorState message={errorMessage} />
+{:else if jobsQuery.isError || retrying}
+  <ErrorState message={errorMessage} onRetry={() => void jobsQuery.refetch()} {retrying} />
 {:else}
   <!-- The frame renders first: the table area's height decides how many rows show. -->
   <div class="flex flex-col gap-4 w-full h-full min-h-0">

@@ -5,6 +5,7 @@ export const addRunnerMessages = {
   installTitle: (name: string) => msg`Install ${name}`,
   blurb: msg`A machine that runs the jobs of your pipelines.`,
   backToRunners: msg`Back to runners`,
+  runnerLoadError: msg`This runner could not be loaded.`,
   onlineTitle: (name: string) => msg`${name} is online`,
   stepName: msg`Name and access`,
   stepInstall: msg`Install`,

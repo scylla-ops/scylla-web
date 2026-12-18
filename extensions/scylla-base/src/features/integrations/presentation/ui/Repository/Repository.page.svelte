@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isRetrying } from '@scylla/core-sdk';
   import FolderGit2Icon from '@lucide/svelte/icons/folder-git-2';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import UnlinkIcon from '@lucide/svelte/icons/unlink';
@@ -21,6 +22,7 @@
   let { projectId = '' }: Props = $props();
 
   const page = createRepositoryPage(() => projectId);
+  const retrying = $derived(isRetrying(page.linkQuery));
 
   const closeDialog = (open: boolean) => {
     if (!open) page.close();
@@ -35,8 +37,12 @@
     </p>
   </div>
 
-  {#if page.linkQuery.isError && !page.linkQuery.data}
-    <ErrorState message={page.linkQuery.error?.message} />
+  {#if !page.linkQuery.data && (page.linkQuery.isError || retrying)}
+    <ErrorState
+      message={page.linkQuery.error?.message}
+      onRetry={() => void page.linkQuery.refetch()}
+      {retrying}
+    />
   {:else if page.linkQuery.isPending}
     <ListSkeleton rows={2} rowClass="h-48 w-full rounded-xl" />
   {:else if page.link}

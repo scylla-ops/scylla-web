@@ -1,6 +1,6 @@
 <script lang="ts">
   import PuzzleIcon from '@lucide/svelte/icons/puzzle';
-  import { createQuery } from '@scylla/core-sdk';
+  import { createQuery, isRetrying } from '@scylla/core-sdk';
   import { EmptyState, ErrorState, FeatureHeader } from '@scylla/ui';
   import { Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
@@ -10,10 +10,15 @@
 
   const extensionsQuery = createQuery(() => extensionQueries.installed());
   const extensions = $derived(extensionsQuery.data ?? []);
+  const retrying = $derived(isRetrying(extensionsQuery));
 </script>
 
-{#if extensionsQuery.isError}
-  <ErrorState message={t(extensionsMessages.loadError)} />
+{#if extensionsQuery.isError || retrying}
+  <ErrorState
+    message={t(extensionsMessages.loadError)}
+    onRetry={() => void extensionsQuery.refetch()}
+    {retrying}
+  />
 {:else}
   <div class="flex h-full w-full flex-col overflow-hidden">
     <div class="px-2 pt-2">
