@@ -8,6 +8,11 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * A list, a table or a section with no item yet: an icon, a title, a text and an action that adds
+   * the first item. Give the action only to a person who can do it. `size="compact"` goes in a
+   * container with its own frame, and also shows a filter with no match.
+   */
   const { Story } = defineMeta({ title: 'Feedback/EmptyState', component: EmptyState });
 </script>
 

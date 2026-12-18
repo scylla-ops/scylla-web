@@ -15,6 +15,10 @@
   ];
   const SIZES = [16, 24, 40, 64];
 
+  /**
+   * The status of one run: the four dots of the logo take the form of the state. A change of state
+   * is a move, never a jump. `label` is its accessible name.
+   */
   const { Story } = defineMeta({
     title: 'Data display/StatusShape',
     component: StatusShape,

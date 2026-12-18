@@ -18,6 +18,11 @@
   const SIZES = ['xs', 'sm', 'default', 'lg'] as const satisfies ButtonSize[];
   const ICON_SIZES = ['icon-xs', 'icon-sm', 'icon', 'icon-lg'] as const satisfies ButtonSize[];
 
+  /**
+   * The button of the app. `variant` gives the role (`destructive` for an action that deletes),
+   * `size` gives the size, and the `icon-*` sizes are for an icon only. With `href`, it is a link
+   * with the look of a button.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/Button',
     component: Button,

@@ -9,6 +9,10 @@
     { value: 3, tone: 'queued' },
   ];
 
+  /**
+   * A ring of at most 3 arcs over a muted track, with a value in the middle. `ringArcs` places the
+   * arcs. `label` is the accessible name of the ring.
+   */
   const { Story } = defineMeta({ title: 'Chart/Ring', component: ChartRing });
 </script>
 

@@ -2,6 +2,9 @@
   import { Badge, Portal } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
 
+  /**
+   * Renders its children at the end of `<body>`, above everything.
+   */
   const { Story } = defineMeta({ title: 'Primitives/Portal', component: Portal });
 </script>
 

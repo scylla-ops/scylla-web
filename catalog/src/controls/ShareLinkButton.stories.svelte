@@ -5,6 +5,10 @@
 
   const HINT = 'Only members of Acme with access can open it.';
 
+  /**
+   * The button that gives the link of a page. A computer copies the link, a phone opens the share
+   * sheet. `hint` is the second line of the toast.
+   */
   const { Story } = defineMeta({
     title: 'Controls/ShareLinkButton',
     component: ShareLinkButton,

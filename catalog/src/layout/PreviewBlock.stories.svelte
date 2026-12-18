@@ -6,6 +6,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * A large centered preview with its actions under it, for example an icon or a photo: the label,
+   * the preview of 72 px, then the buttons on one line.
+   */
   const { Story } = defineMeta({ title: 'Layout/PreviewBlock', component: PreviewBlock });
 </script>
 

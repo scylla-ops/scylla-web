@@ -16,6 +16,10 @@
     { id: 'nightly', runs: 7, state: 'Running' },
   ];
 
+  /**
+   * The parts of a table, for a table that `DataTable` cannot express: rows of groups, a matrix.
+   * Put it in a `TableFrame`. Never write a `<table>` by hand.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/Table',
     component: Table,

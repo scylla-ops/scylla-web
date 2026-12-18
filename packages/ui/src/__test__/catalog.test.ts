@@ -9,9 +9,13 @@ import * as primitives from '../primitives/index.ts';
 const STORIES = join(dirname(fileURLToPath(import.meta.url)), '../../../../catalog/src');
 const IMPORT = /import\s*\{([^}]*)\}\s*from\s*'(@scylla\/ui(?:\/primitives)?)'/g;
 
-const stories = readdirSync(STORIES, { recursive: true, encoding: 'utf8' })
+const entries = readdirSync(STORIES, { recursive: true, encoding: 'utf8' })
   .filter(path => path.endsWith('.stories.svelte'))
-  .map(path => readFileSync(join(STORIES, path), 'utf8'));
+  .map(path => ({ path, source: readFileSync(join(STORIES, path), 'utf8') }));
+const stories = entries.map(({ source }) => source);
+
+/** The JSDoc above `defineMeta` is the description of the Docs page of the entry. */
+const DESCRIBED_META = /\/\*\*(?:(?!\*\/)[\s\S])+\*\/\s*const \{ Story \} = defineMeta\(/;
 
 /** The names that the stories import from an entry point: a story imports what it shows. */
 const shownFrom = (entry: string): Set<string> =>
@@ -43,5 +47,14 @@ describe('the catalog of @scylla/ui', () => {
     const missing = componentsOf(module).filter(name => !shown.has(name));
 
     expect(missing, `add a story in catalog/src that imports it from '${entry}'`).toEqual([]);
+  });
+
+  it('describes each entry on its Docs page', () => {
+    const undescribed = entries.filter(({ source }) => !DESCRIBED_META.test(source));
+
+    expect(
+      undescribed.map(({ path }) => path),
+      'write a JSDoc above `defineMeta`: when to use the component',
+    ).toEqual([]);
   });
 });

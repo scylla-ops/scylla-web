@@ -7,6 +7,10 @@
 
   const SIZES: WidgetSize[] = ['xs', 's', 'm', 'l'];
 
+  /**
+   * A widget of a dashboard: a header of one line (icon, title, meta, aside) and the content.
+   * `size` (`xs`, `s`, `m`, `l`) gives its cells in the grid.
+   */
   const { Story } = defineMeta({ title: 'Widget/Widget', component: Widget });
 </script>
 

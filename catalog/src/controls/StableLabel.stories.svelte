@@ -4,6 +4,11 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * A text that changes with a state ("Save" to "Saving…") and does not move what is beside it.
+   * `reserve` holds the other texts of the place, and the place has the width of the longest.
+   * `busy` shows a spinner in place of the text.
+   */
   const { Story } = defineMeta({
     title: 'Controls/StableLabel',
     component: StableLabel,

@@ -5,6 +5,10 @@
 
   const TONES: ChartTone[] = ['passed', 'failed', 'running', 'queued', 'canceled', 'skipped', 'primary', 'info', 'warning', 'muted'];
 
+  /**
+   * A bar, a part of a stacked bar, the fill of a meter or a cell of a strip, in the color of a
+   * `ChartTone`. The caller gives its size with `class`.
+   */
   const { Story } = defineMeta({ title: 'Chart/Segment', component: ChartSegment });
 </script>
 

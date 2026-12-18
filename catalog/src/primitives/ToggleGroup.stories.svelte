@@ -14,6 +14,9 @@
   const VARIANTS = ['default', 'outline'] as const satisfies ToggleVariant[];
   const SIZES = ['sm', 'default', 'lg'] as const satisfies ToggleSize[];
 
+  /**
+   * A group of toggle buttons: one choice (`type="single"`) or several (`type="multiple"`).
+   */
   const { Story } = defineMeta({
     title: 'Primitives/ToggleGroup',
     component: ToggleGroup,

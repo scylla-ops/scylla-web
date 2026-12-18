@@ -5,6 +5,10 @@
 
   const LONG = 'A long line that goes on and on, '.repeat(20);
 
+  /**
+   * A text field on several lines, with the look of `Input`. It grows with the text, and the person
+   * can drag its bottom edge.
+   */
   const { Story } = defineMeta({ title: 'Primitives/Textarea', component: Textarea });
 </script>
 

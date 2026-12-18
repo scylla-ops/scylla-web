@@ -3,6 +3,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * A small round button for one item of a short line: a name with its icon, or "+N" for the items
+   * that do not show (`variant="more"`).
+   */
   const { Story } = defineMeta({ title: 'Controls/Chip', component: Chip });
 
   const FOLDER = entityGlyph('folder')!;

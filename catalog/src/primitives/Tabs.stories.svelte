@@ -3,6 +3,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * Tabs that change the content below them. For one choice that filters a view, use
+   * `SegmentedControl`.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/Tabs',
     component: Tabs,

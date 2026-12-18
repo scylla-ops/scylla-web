@@ -2,6 +2,10 @@
   import { Button, HoverCard, HoverCardContent, HoverCardTrigger } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
 
+  /**
+   * A card that opens on hover and can hold links. It is for a pointer: put each link also on a
+   * page that a keyboard can open. A `Tooltip` holds text only.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/HoverCard',
     component: HoverCard,

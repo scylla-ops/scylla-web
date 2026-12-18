@@ -10,6 +10,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * The parts of a list of pages: the links and the current page. A table uses the composite
+   * `Pagination` of `@scylla/ui`.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/Pagination',
     component: Pagination,

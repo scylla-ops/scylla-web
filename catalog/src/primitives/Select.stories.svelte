@@ -9,6 +9,7 @@
     SelectValue,
   } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { ownFrame } from '../own-frame.ts';
   import Specimen from '../Specimen.svelte';
 
   const PLANS = [
@@ -17,6 +18,9 @@
     { value: 'team', label: 'Team' },
   ];
 
+  /**
+   * A select for a short fixed list. For a long list or a search, use `SearchSelect`.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/Select',
     component: Select,
@@ -28,6 +32,7 @@
       SelectGroupHeading,
       SelectItem,
     },
+    parameters: { docs: { story: ownFrame(360) } },
   });
 </script>
 

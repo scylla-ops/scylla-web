@@ -12,6 +12,11 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * The editor of a glyph avatar (DiceBear "Glyphs") of a person or an App: the shapes, the paints
+   * of the glyph and of the background, and more options. `GlyphAvatarDialog` puts it in a dialog
+   * with Save. `GlyphAvatarCredit` is the credit that the license of the style asks for.
+   */
   const { Story } = defineMeta({ title: 'Controls/GlyphAvatar', component: GlyphAvatarEditor });
 
   const RECENT = ['#E879F9', '#F97316', '#22D3EE', '#4338CA'];

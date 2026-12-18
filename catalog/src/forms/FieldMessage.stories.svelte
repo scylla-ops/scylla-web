@@ -4,6 +4,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * The error text under a field or under a form. With no message, nothing shows and nothing takes
+   * room. `id` is the target of `aria-describedby` of the field.
+   */
   const { Story } = defineMeta({ title: 'Forms/FieldMessage', component: FieldMessage });
 </script>
 

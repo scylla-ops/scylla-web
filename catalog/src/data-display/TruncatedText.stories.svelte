@@ -3,6 +3,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * A text on one line that shows a tooltip only when it is really cut off. Its parent must have a
+   * bounded width (`min-w-0`).
+   */
   const { Story } = defineMeta({ title: 'Data display/TruncatedText', component: TruncatedText });
 </script>
 
