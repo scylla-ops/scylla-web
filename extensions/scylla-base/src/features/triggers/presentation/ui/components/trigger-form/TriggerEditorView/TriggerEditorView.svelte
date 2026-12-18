@@ -56,7 +56,8 @@
   </header>
 
   {#if editor.isLoading}
-    <!-- The form that loads: its two columns of cards, then its buttons at the bottom. -->
+    <!-- The form that loads: its two columns of sections (a title, a hint, then fields with a label
+      and a box), then its buttons at the bottom. The sections have no frame, as the real ones. -->
     <div
       class="flex min-h-0 flex-1 flex-col gap-3"
       role="status"
@@ -65,8 +66,22 @@
     >
       <div class="min-h-0 flex-1 overflow-hidden">
         <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
-          <Skeleton class="h-[547px] w-full rounded-xl" />
-          <Skeleton class="h-[547px] w-full rounded-xl" />
+          {#each [2, 3] as fields, column (column)}
+            <div data-part="trigger-skeleton-section" class="flex flex-col gap-5">
+              <div class="flex flex-col gap-1">
+                <div class="flex h-6 items-center"><Skeleton class="h-4 w-28" /></div>
+                <div class="flex h-5 items-center"><Skeleton class="h-3.5 w-64 max-w-full" /></div>
+              </div>
+              <div class="flex flex-col gap-4">
+                {#each Array.from({ length: fields }) as _, index (index)}
+                  <div data-part="trigger-skeleton-field" class="flex flex-col gap-1.5">
+                    <div class="flex h-5 items-center"><Skeleton class="h-3.5 w-20" /></div>
+                    <Skeleton class="h-8 w-full rounded-lg" />
+                  </div>
+                {/each}
+              </div>
+            </div>
+          {/each}
         </div>
       </div>
       <div class="skeleton-frame flex shrink-0 justify-end gap-2 border-t pt-3">
