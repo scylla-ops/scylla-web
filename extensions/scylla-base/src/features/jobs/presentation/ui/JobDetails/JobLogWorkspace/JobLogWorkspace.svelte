@@ -10,12 +10,9 @@
   import JobLogViewer from '@base/features/jobs/presentation/ui/jobs-log/JobLogViewer/JobLogViewer.svelte';
   import type { JobLogPlaceState } from '../job-log-place.state.svelte.ts';
   import NodePathNote from '../NodePathNote.svelte';
-  import { createJobLogWorkspace } from './job-log-workspace.state.svelte.ts';
+  import { createJobLogWorkspace, JOB_LOG_SPLIT_MIN_WIDTH_PX } from './job-log-workspace.state.svelte.ts';
   import JobNodeList from './JobNodeList.svelte';
   import JobNodeSelect from './JobNodeSelect.svelte';
-
-  /** Under this width, the list of the nodes is a select above the log. */
-  const SPLIT_MIN_WIDTH = 768;
 
   interface Props {
     job: JobEntity;
@@ -29,7 +26,7 @@
     () => job,
     () => place.nodeId,
   );
-  const layout = createCompactContainer(SPLIT_MIN_WIDTH);
+  const layout = createCompactContainer(JOB_LOG_SPLIT_MIN_WIDTH_PX);
 </script>
 
 {#snippet note()}
