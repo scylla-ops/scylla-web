@@ -32,9 +32,10 @@ const serveSvelteLibraries = (): Plugin => ({
 });
 
 const config: StorybookConfig = {
-  stories: ['../src/**/*.stories.svelte'],
-  addons: ['@storybook/addon-svelte-csf', 'storybook-addon-pseudo-states'],
-  framework: { name: '@storybook/svelte-vite', options: { docgen: false } },
+  stories: ['../src/**/*.mdx', '../src/**/*.stories.svelte'],
+  addons: ['@storybook/addon-svelte-csf', '@storybook/addon-docs', 'storybook-addon-pseudo-states'],
+  // The docgen reads the `Props` type and its JSDoc: the table of props of each Docs page.
+  framework: { name: '@storybook/svelte-vite', options: { docgen: true } },
   core: { disableTelemetry: true, disableWhatsNewNotifications: true },
   viteFinal: config => ({
     ...config,
@@ -46,6 +47,11 @@ const config: StorybookConfig = {
       ...(config.plugins ?? []),
       serveSvelteLibraries(),
     ],
+    // A Docs page names a component by its function name: the minifier must keep it.
+    build: {
+      ...config.build,
+      rolldownOptions: { ...config.build?.rolldownOptions, output: { keepNames: true } },
+    },
   }),
 };
 
