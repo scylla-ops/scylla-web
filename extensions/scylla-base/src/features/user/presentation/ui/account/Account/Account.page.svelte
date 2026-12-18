@@ -8,6 +8,7 @@
   import { accountSection } from './account-sections.registry.ts';
   import AccountAbout from './AccountAbout.svelte';
   import AccountHeader from './AccountHeader.svelte';
+  import AccountHeaderSkeleton from './AccountHeaderSkeleton.svelte';
   import AccountNav from './AccountNav.svelte';
   import AccountSkeleton from './AccountSkeleton.svelte';
   import AccountPrivacy from '../AccountPrivacy/AccountPrivacy.svelte';
@@ -33,23 +34,30 @@
   const current = $derived(accountSection(routeParams().section ?? section));
 </script>
 
+<!--
+  The frame and the links read no data: they stay on screen when the account comes. Only the
+  header and the cards change from their skeleton, and each one fades in by itself.
+-->
 {#if !current}
   <Redirect to="../profile" />
-{:else if page.isLoading}
-  <AccountSkeleton section={current.id} inWorkspace={!!workspaceSlug} />
-{:else if !page.me}
+{:else if !page.isLoading && !page.me}
   <ErrorState
     message={t(userMessages.accountLoadError)}
     onRetry={page.retry}
     retrying={page.isRetrying}
   />
 {:else}
-  {@const me = page.me}
   <div
+    data-part="account-page"
     class={cn('mx-auto flex w-full max-w-5xl flex-col gap-6', workspaceSlug ? 'pb-20' : 'pb-8')}
-    in:enter
   >
-    <AccountHeader user={me} systemRole={page.systemRole} />
+    {#if page.me}
+      <div in:enter>
+        <AccountHeader user={page.me} systemRole={page.systemRole} />
+      </div>
+    {:else}
+      <AccountHeaderSkeleton />
+    {/if}
 
     <div class="flex flex-col gap-6 md:flex-row md:items-start md:gap-10">
       <!-- In a workspace, the second sidebar of the shell has these links. -->
@@ -57,49 +65,54 @@
         <AccountNav current={current.id} />
       {/if}
 
-      <div class="flex min-w-0 flex-1 flex-col gap-6">
-        {#if current.id === 'profile'}
-          <SettingsSection
-            title={t(userMessages.profile)}
-            description={t(userMessages.profileDescription)}
-            actionBar
-          >
-            <UserProfileForm
-              user={me}
-              emailEditable={false}
-              isPending={page.isSavingProfile}
-              onSave={page.saveProfile}
-            />
-          </SettingsSection>
-          <UserAvatarCard user={me} />
-        {:else if current.id === 'appearance'}
-          <SettingsSection
-            title={t(userMessages.appearance)}
-            description={t(userMessages.appearanceDescription)}
-          >
-            <ThemePicker />
-          </SettingsSection>
-        {:else if current.id === 'security'}
-          <AccountSecurity {page} />
-        {:else if current.id === 'tokens'}
-          <PersonalTokensSection />
-        {:else if current.id === 'privacy'}
-          <AccountPrivacy />
-        {:else if current.id === 'about'}
-          <AccountAbout />
-        {:else}
-          <DangerZone
-            title={t(userMessages.deleteMyAccount)}
-            description={t(userMessages.deleteMyAccountDescription)}
-          >
-            {#snippet action()}
-              <Button variant="destructive" onclick={page.openDelete}>
-                {t(userMessages.deleteMyAccount)}
-              </Button>
-            {/snippet}
-          </DangerZone>
-        {/if}
-      </div>
+      {#if !page.me}
+        <AccountSkeleton section={current.id} />
+      {:else}
+        {@const me = page.me}
+        <div class="flex min-w-0 flex-1 flex-col gap-6" in:enter>
+          {#if current.id === 'profile'}
+            <SettingsSection
+              title={t(userMessages.profile)}
+              description={t(userMessages.profileDescription)}
+              actionBar
+            >
+              <UserProfileForm
+                user={me}
+                emailEditable={false}
+                isPending={page.isSavingProfile}
+                onSave={page.saveProfile}
+              />
+            </SettingsSection>
+            <UserAvatarCard user={me} />
+          {:else if current.id === 'appearance'}
+            <SettingsSection
+              title={t(userMessages.appearance)}
+              description={t(userMessages.appearanceDescription)}
+            >
+              <ThemePicker />
+            </SettingsSection>
+          {:else if current.id === 'security'}
+            <AccountSecurity {page} />
+          {:else if current.id === 'tokens'}
+            <PersonalTokensSection />
+          {:else if current.id === 'privacy'}
+            <AccountPrivacy />
+          {:else if current.id === 'about'}
+            <AccountAbout />
+          {:else}
+            <DangerZone
+              title={t(userMessages.deleteMyAccount)}
+              description={t(userMessages.deleteMyAccountDescription)}
+            >
+              {#snippet action()}
+                <Button variant="destructive" onclick={page.openDelete}>
+                  {t(userMessages.deleteMyAccount)}
+                </Button>
+              {/snippet}
+            </DangerZone>
+          {/if}
+        </div>
+      {/if}
     </div>
 
     <DeleteAccountDialog
