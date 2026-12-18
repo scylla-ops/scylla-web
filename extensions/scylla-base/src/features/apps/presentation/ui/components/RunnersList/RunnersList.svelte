@@ -29,6 +29,7 @@
   } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
+  import { cn } from '@scylla/ui/utils';
   import { RunnerLabels, IdentityAvatar } from '@shared/presentation/ui';
   import { runnerProfile } from '@base/features/apps/presentation/presenters/runner-icon.presenter.ts';
   import {
@@ -60,6 +61,15 @@
   const phone = new MediaQuery('(max-width: 639px)');
   /** The height of a row of the table, in px: the skeleton draws its rows with it. */
   const RUNNER_SKELETON_ROW_PX = 60;
+  /** The borders of the four cells of `RunnerStatCards`, for its skeleton. */
+  const RUNNER_STAT_CELLS = [
+    'border-b lg:border-r lg:border-b-0',
+    'border-b border-l lg:border-b-0',
+    'lg:border-x',
+    'border-l lg:border-l-0',
+  ];
+  /** The widths of the five filters (All, Online, Offline, Never connected, Disabled). */
+  const RUNNER_FILTER_WIDTHS = ['w-14', 'w-[93px]', 'w-[94px]', 'w-40', 'w-[107px]'];
 
   const context = toRune(contextStore);
   const workspaceId = $derived(context().workspace.id ?? '');
@@ -204,16 +214,41 @@
         <Skeleton class="h-3 w-56" />
       </div>
     {:else}
-      <Skeleton class="h-[118px] w-full rounded-xl" />
+      <!-- The grid of `RunnerStatCards`: four cells in a row, or two rows below 1024 px. -->
+      <div
+        data-part="runner-stats-skeleton"
+        class="skeleton-frame grid grid-cols-2 overflow-hidden rounded-xl border lg:grid-cols-4"
+        aria-hidden="true"
+      >
+        {#each RUNNER_STAT_CELLS as cell, index (index)}
+          <div class={cn('flex flex-col gap-2 p-5', cell)}>
+            <div class="flex h-4 items-center"><Skeleton class="h-3 w-24" /></div>
+            <div class="flex h-7 items-center"><Skeleton class="h-5 w-16" /></div>
+            {#if index >= 2}
+              <div class="flex h-4 items-center"><Skeleton class="h-3 w-32" /></div>
+            {/if}
+          </div>
+        {/each}
+      </div>
     {/if}
     <div
       class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between"
       aria-hidden="true"
     >
-      <Skeleton class="h-[34px] w-96 max-w-full rounded-full" />
+      <!-- The five filters wrap on two rows in a narrow column, as the real ones. -->
+      <div data-part="runner-filters-skeleton" class="flex max-w-full flex-wrap gap-0.5 p-[3px]">
+        {#each RUNNER_FILTER_WIDTHS as width, index (index)}
+          <Skeleton class={cn('h-7 rounded-full', width)} />
+        {/each}
+      </div>
       <Skeleton class="h-8 w-full md:w-72" />
     </div>
-    <ListSkeleton variant="table" rows={5} rowHeight={RUNNER_SKELETON_ROW_PX} />
+    <ListSkeleton
+      variant="table"
+      rows={5}
+      rowHeight={RUNNER_SKELETON_ROW_PX}
+      narrow={phone.current ? 'cards' : 'table'}
+    />
   {:else if all.length === 0}
     <EmptyState
       icon={BotIcon}

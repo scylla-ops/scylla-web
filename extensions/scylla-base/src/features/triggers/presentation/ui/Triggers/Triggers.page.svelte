@@ -4,6 +4,8 @@
   import { contextStore } from '@platform/context';
   import { createQuery, isRetrying } from '@scylla/core-sdk';
   import { EmptyState, ErrorState, ListSkeleton } from '@scylla/ui';
+  import { Skeleton } from '@scylla/ui/primitives';
+  import { cn } from '@scylla/ui/utils';
   import { toRune } from '@scylla/ui/stores';
   import { ScyllaError } from '@shared/utils/scylla-error.ts';
   import { t } from '@scylla/ui/i18n';
@@ -68,6 +70,21 @@
     />
 
     {#if triggersQuery.isLoading && !retrying}
+      <!-- The three cards of `TriggersOverview`, then the table. Between 768 and 1024 px the
+        text of the real cards wraps: they are 110 px high. -->
+      <div data-part="triggers-overview-skeleton" class="grid gap-4 md:grid-cols-3" aria-hidden="true">
+        {#each ['h-8', 'h-5', 'h-8'] as line, index (index)}
+          <div
+            class="skeleton-frame flex items-center gap-3 rounded-2xl border px-6 py-3 md:max-lg:min-h-[110px]"
+          >
+            <Skeleton class="size-4 shrink-0" />
+            <div class="flex flex-col">
+              <div class={cn('flex items-center', line)}><Skeleton class="h-4 w-12" /></div>
+              <div class="flex h-4 items-center"><Skeleton class="h-3 w-24" /></div>
+            </div>
+          </div>
+        {/each}
+      </div>
       <ListSkeleton variant="table" rows={5} rowHeight={TRIGGER_SKELETON_ROW_PX} />
     {:else if triggersQuery.isError || retrying}
       <ErrorState message={errorMessage} onRetry={() => void triggersQuery.refetch()} {retrying} />

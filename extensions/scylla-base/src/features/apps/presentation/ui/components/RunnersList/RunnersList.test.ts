@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { flushSync } from 'svelte';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
@@ -145,6 +146,8 @@ beforeEach(() => vi.clearAllMocks());
 afterEach(() => {
   teardown.forEach(restore => restore());
   permissionsStore.setState({ permissions: null });
+  // `test/setup.ts` owns the stub of `ResizeObserver`: give it back.
+  vi.unstubAllGlobals();
 });
 
 describe('RunnersList', () => {
@@ -156,15 +159,35 @@ describe('RunnersList', () => {
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
     expect(rows).toHaveLength(5);
     expect(rows[0]?.style.height).toBe('60px');
-    // The stat cards (118 px), the filter (34 px) and the search (32 px) wait for the counts.
-    const bars = [...document.querySelectorAll<HTMLElement>('[data-slot="skeleton"]')].filter(
-      bar => !skeleton.contains(bar),
+    // The stat cards and the five filters wait for the counts: the grid of the four cells, and
+    // the filters, which wrap as the real ones.
+    const stats = document.querySelector('[data-part="runner-stats-skeleton"]');
+    expect(stats).toHaveClass('grid-cols-2', 'lg:grid-cols-4');
+    expect(stats?.children).toHaveLength(4);
+    const filters = document.querySelector('[data-part="runner-filters-skeleton"]');
+    expect(filters).toHaveClass('flex-wrap');
+    expect(filters?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(5);
+  });
+
+  it('keeps the table form of the skeleton in a narrow column: the real table scrolls there', () => {
+    const callbacks: Array<(entries: Array<{ contentRect: { width: number } }>) => void> = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: (typeof callbacks)[number]) {
+          callbacks.push(callback);
+        }
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
     );
-    expect(bars.map(bar => bar.className.match(/\bh-\S+/)?.[0])).toEqual([
-      'h-[118px]',
-      'h-[34px]',
-      'h-8',
-    ]);
+    setUp(ALL, 'pending');
+
+    for (const notify of callbacks) notify([{ contentRect: { width: 422 } }]);
+    flushSync();
+
+    expect(document.querySelector('[data-part="list-skeleton-frame"]')).toBeInTheDocument();
   });
 
   it('sums up the runners, and shows the state, the projects and the jobs of each one', async () => {

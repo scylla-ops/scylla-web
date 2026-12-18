@@ -227,6 +227,10 @@ describe('TriggersPage', () => {
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
     expect(rows).toHaveLength(5);
     expect(rows[0]?.style.height).toBe('72px');
+    // The three cards of the overview come above the table: they wait in their place.
+    const overview = document.querySelector('[data-part="triggers-overview-skeleton"]');
+    expect(overview).toHaveClass('md:grid-cols-3');
+    expect(overview?.children).toHaveLength(3);
   });
 
   it('opens the editor page to create a trigger', async () => {
