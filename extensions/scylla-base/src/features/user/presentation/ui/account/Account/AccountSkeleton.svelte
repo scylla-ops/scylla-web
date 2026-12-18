@@ -14,7 +14,7 @@
 <!--
   The cards of the account that load, in the column of the cards. The texts of the real cards
   wrap in a narrow column: the heights follow the width of the column (measured values). The
-  card "Profile photo" gets a line of text below 640 px and 345 px, and its colors wrap below
+  card "Profile" gets a line of text below 336 px. The card "Profile photo" gets a line of text below 640 px and 345 px, and its colors wrap below
   322 px.
 -->
 <div
@@ -26,7 +26,7 @@
   {#if section === 'profile'}
     <Skeleton
       data-part="account-skeleton-card"
-      class="h-[505px] w-full rounded-xl @min-[400px]:h-[489px]"
+      class="h-[505px] w-full rounded-xl @min-[336px]:h-[489px]"
     />
     <Skeleton
       data-part="account-skeleton-card"

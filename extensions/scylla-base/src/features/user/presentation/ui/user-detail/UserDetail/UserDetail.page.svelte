@@ -2,7 +2,7 @@
   import { Permission, RequirePermission } from '@platform/authz';
   import { activeWorkspaceSlug, workspaceUrl } from '@platform/context';
   import { Redirect } from '@scylla/core-sdk';
-  import { ErrorState } from '@scylla/ui';
+  import { ErrorState, enter } from '@scylla/ui';
   import { userName } from '@shared/presentation/ui';
   import { t } from '@scylla/ui/i18n';
   import { createUserDetail } from './user-detail.state.svelte.ts';
@@ -38,19 +38,25 @@
 {:else if page.isLoading || page.resolvingSelf}
   <UserDetailSkeleton />
 {:else}
-  <!-- Gated here, not on the route: the own id must reach the redirect above without READ_USER. -->
-  <RequirePermission permission={Permission.READ_USER}>
-    {#if page.redirecting}
-      <!-- The redirect of a missing user is in flight. -->
-    {:else if page.isError || !page.user}
-      <!-- No retry when the read gave no user: a new read gives the same answer. -->
-      <ErrorState
-        message={t(userMessages.userLoadError)}
-        onRetry={page.isError ? page.retry : undefined}
-        retrying={page.isRetrying}
-      />
-    {:else}
-      <UserDetailContent {page} user={page.user} />
-    {/if}
-  </RequirePermission>
+  <!--
+    Gated here, not on the route: the own id must reach the redirect above without READ_USER.
+    The page fades in from this box: the blocks of `RequirePermission` start with it, so the
+    enter motion of the content does not play in the same frame.
+  -->
+  <div class="w-full" in:enter>
+    <RequirePermission permission={Permission.READ_USER}>
+      {#if page.redirecting}
+        <!-- The redirect of a missing user is in flight. -->
+      {:else if page.isError || !page.user}
+        <!-- No retry when the read gave no user: a new read gives the same answer. -->
+        <ErrorState
+          message={t(userMessages.userLoadError)}
+          onRetry={page.isError ? page.retry : undefined}
+          retrying={page.isRetrying}
+        />
+      {:else}
+        <UserDetailContent {page} user={page.user} />
+      {/if}
+    </RequirePermission>
+  </div>
 {/if}

@@ -106,8 +106,25 @@ describe('UserDetailPage', () => {
 
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     expect(screen.getAllByRole('status')).toHaveLength(1);
-    expect(skeleton.querySelector('.size-18')).toHaveClass('rounded-full');
-    expect(skeleton.querySelector('.h-\\[445px\\]')).toBeInTheDocument();
+    expect(skeleton.querySelector('[data-part="user-skeleton-identity"]')).toBeInTheDocument();
+    // The profile and the sessions; their heights follow the width of the page.
+    expect(skeleton).toHaveClass('@container');
+    expect(skeleton.querySelectorAll('[data-part="user-skeleton-card"]')).toHaveLength(2);
+  });
+
+  it('fades the page in one time when the user comes', async () => {
+    let answer!: (value: typeof grace) => void;
+    setUp({}, { getById: vi.fn().mockReturnValue(new Promise(resolve => (answer = resolve))) });
+    vi.mocked(Element.prototype.animate).mockClear();
+
+    answer(grace);
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Grace Hopper' });
+
+    // One box around the content fades in: not zero, and not a second one inside it.
+    await waitFor(() => {
+      const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
+      expect(animated.filter(element => element.contains(heading))).toHaveLength(1);
+    });
   });
 
   it('names the user in the trail of the top bar, and forgets the name when it leaves', async () => {
