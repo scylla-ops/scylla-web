@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
@@ -175,6 +175,18 @@ describe('FragmentDetailPage', () => {
     expect(repository.publishToMarketplace).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'f1', version: 1, author: REM }),
     );
+  });
+
+  it('fades the page in one time when the fragment comes: its cards have no motion of their own', async () => {
+    renderPage(own);
+    const heading = await screen.findByRole('heading', { level: 1 });
+
+    await waitFor(() => {
+      const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
+      const cards = animated.filter(element => element.matches('[data-slot="card"]'));
+      expect(cards).toHaveLength(0);
+      expect(animated.filter(element => element.contains(heading))).toHaveLength(1);
+    });
   });
 
   it('shows no separator dot in the byline when the description is empty', async () => {

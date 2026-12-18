@@ -68,21 +68,24 @@
   />
 {:else}
   <div data-tour="job-details" class="flex h-full min-h-0 w-full flex-col gap-3" in:enter>
-    <JobHeader
-      {job}
-      onRerun={canRerun ? () => rerun.mutate(job.id) : undefined}
-      isRerunning={rerun.isPending}
-    />
-    <JobAlerts
-      {job}
-      onApprove={canApprove ? () => approve.mutate(job.id) : undefined}
-      onReject={canApprove ? () => reject.mutate(job.id) : undefined}
-      isDeciding={approve.isPending || reject.isPending}
-    />
-    {#if canViewLogs}
-      <JobLogWorkspace {job} {place} {display} />
-    {:else}
-      <p class="text-sm italic text-muted-foreground">{t(jobsMessages.logsDenied)}</p>
-    {/if}
+    <!-- The parts start with the page: only the page fades in, one time. -->
+    {#key job.id}
+      <JobHeader
+        {job}
+        onRerun={canRerun ? () => rerun.mutate(job.id) : undefined}
+        isRerunning={rerun.isPending}
+      />
+      <JobAlerts
+        {job}
+        onApprove={canApprove ? () => approve.mutate(job.id) : undefined}
+        onReject={canApprove ? () => reject.mutate(job.id) : undefined}
+        isDeciding={approve.isPending || reject.isPending}
+      />
+      {#if canViewLogs}
+        <JobLogWorkspace {job} {place} {display} />
+      {:else}
+        <p class="text-sm italic text-muted-foreground">{t(jobsMessages.logsDenied)}</p>
+      {/if}
+    {/key}
   </div>
 {/if}

@@ -102,56 +102,62 @@
       {retrying}
     />
   {:else}
-    <header class="flex items-start justify-between gap-6" in:enter>
-      <div class="flex min-w-0 flex-col gap-3">
-        <Identity
-          format="header"
-          profile={memberProfile({ ...member, name })}
-          kind={identityKindOf(member)}
-          self={member.actorId === meQuery.data?.id}
-        />
-        <p class="max-w-3xl text-sm text-muted-foreground">{t(whatCanDo(name))}</p>
-      </div>
-      {#if canManage}
-        <Button
-          onclick={() =>
-            (changing = { name, holder: member.actorKind === 'user' ? 'people' : 'apps' })}
-        >
-          {t(membershipMessages.changeRoles)}
-        </Button>
-      {/if}
-    </header>
-
-    <div class="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]" in:enter>
-      <MemberRolesCard roles={member.roles} workspaceId={workspaceId ?? undefined} {workspaceName} />
-
-      <section class="overflow-hidden rounded-2xl border bg-card">
-        <div class="flex items-start justify-between gap-4 p-5">
-          <div>
-            <h2 class="text-xl">{t(membershipMessages.effectiveAccess)}</h2>
-            <p class="mt-1 text-xs text-muted-foreground">
-              {t(effectiveHint(scopeName))}
-            </p>
+    <!-- One part fades in: the header, the roles and the access start with it, so their own
+      enter motion does not play. -->
+    <div class="flex flex-col gap-6" in:enter>
+      {#key member.actorId}
+        <header class="flex items-start justify-between gap-6">
+          <div class="flex min-w-0 flex-col gap-3">
+            <Identity
+              format="header"
+              profile={memberProfile({ ...member, name })}
+              kind={identityKindOf(member)}
+              self={member.actorId === meQuery.data?.id}
+            />
+            <p class="max-w-3xl text-sm text-muted-foreground">{t(whatCanDo(name))}</p>
           </div>
-          <SearchSelect
-            class="w-56"
-            options={scopeChoices}
-            value={scopeId || WORKSPACE_SCOPE}
-            onValueChange={next => (scopeId = next === WORKSPACE_SCOPE ? '' : next)}
-            loading={projectsQuery.isLoading}
-            aria-label={t(membershipMessages.scope)}
-          />
+          {#if canManage}
+            <Button
+              onclick={() =>
+                (changing = { name, holder: member.actorKind === 'user' ? 'people' : 'apps' })}
+            >
+              {t(membershipMessages.changeRoles)}
+            </Button>
+          {/if}
+        </header>
+
+        <div class="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+          <MemberRolesCard roles={member.roles} workspaceId={workspaceId ?? undefined} {workspaceName} />
+
+          <section class="overflow-hidden rounded-2xl border bg-card">
+            <div class="flex items-start justify-between gap-4 p-5">
+              <div>
+                <h2 class="text-xl">{t(membershipMessages.effectiveAccess)}</h2>
+                <p class="mt-1 text-xs text-muted-foreground">
+                  {t(effectiveHint(scopeName))}
+                </p>
+              </div>
+              <SearchSelect
+                class="w-56"
+                options={scopeChoices}
+                value={scopeId || WORKSPACE_SCOPE}
+                onValueChange={next => (scopeId = next === WORKSPACE_SCOPE ? '' : next)}
+                loading={projectsQuery.isLoading}
+                aria-label={t(membershipMessages.scope)}
+              />
+            </div>
+            <EffectiveAccessTable
+              areas={catalogQuery.data ?? []}
+              level={scopeId ? 'project' : 'workspace'}
+              scopeId={scopeId || (workspaceId ?? '')}
+              {scopeName}
+              sources={accessQuery.data?.sources ?? new Map()}
+              holder={member.actorKind === 'user' ? 'people' : 'apps'}
+              {slug}
+            />
+          </section>
         </div>
-        <EffectiveAccessTable
-          areas={catalogQuery.data ?? []}
-          level={scopeId ? 'project' : 'workspace'}
-          scopeId={scopeId || (workspaceId ?? '')}
-          {scopeName}
-          sources={accessQuery.data?.sources ?? new Map()}
-          holder={member.actorKind === 'user' ? 'people' : 'apps'}
-          {slug}
-        />
-      </section>
+      {/key}
     </div>
 
   {/if}

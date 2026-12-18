@@ -116,12 +116,25 @@ describe('MemberAccessPage', () => {
     expect(container.firstElementChild).toHaveClass('pb-20');
   });
 
+  it('fades the access in one time when it comes: its parts have no motion of their own', async () => {
+    const { container } = render(MemberAccessPage);
+    await screen.findByRole('button', { name: 'Change roles' });
+
+    await waitFor(() => {
+      const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
+      const inPage = animated.filter(element => container.contains(element));
+      expect(inPage).toEqual([container.firstElementChild?.firstElementChild]);
+    });
+  });
+
   it('starts with the header of the member, with no link back to the list', async () => {
     const { container } = render(MemberAccessPage);
 
     await screen.findByRole('button', { name: 'Change roles' });
 
-    expect(container.firstElementChild?.firstElementChild?.tagName).toBe('HEADER');
+    // The page, the box that fades in, then the header.
+    const box = container.firstElementChild?.firstElementChild;
+    expect(box?.firstElementChild?.tagName).toBe('HEADER');
     expect(screen.queryByRole('button', { name: 'Members' })).not.toBeInTheDocument();
   });
 

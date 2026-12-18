@@ -199,6 +199,18 @@ describe('JobDetailsPage', () => {
     expect(workspace?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(2);
   });
 
+  it('fades the page in one time when the job comes: its parts have no motion of their own', async () => {
+    const { container } = await renderPage(job());
+    const heading = screen.getByRole('heading', { name: 'Job' });
+
+    await waitFor(() => {
+      const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
+      const inPage = animated.filter(element => container.contains(element));
+      expect(inPage).toHaveLength(1);
+      expect(inPage[0]).toContainElement(heading);
+    });
+  });
+
   it('shows the job status and id', async () => {
     await renderPage(job());
 
