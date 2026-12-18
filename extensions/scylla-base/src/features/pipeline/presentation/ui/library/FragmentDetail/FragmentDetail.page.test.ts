@@ -124,9 +124,14 @@ describe('FragmentDetailPage', () => {
 
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     expect(screen.getAllByRole('status')).toHaveLength(1);
-    // The tile, two lines and three buttons; the nodes; three cards.
-    expect(skeleton.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(10);
-    expect(skeleton.querySelector('.h-\\[507px\\]')).toBeInTheDocument();
+    // The header does not shrink, and the card of the nodes has the bar and the graph of the
+    // real card: a fixed height would not follow the bar when it wraps.
+    const header = skeleton.querySelector('[data-part="fragment-skeleton-header"]');
+    expect(header).toHaveClass('shrink-0');
+    const nodes = skeleton.querySelector('[data-part="fragment-skeleton-nodes"]');
+    expect(nodes).toHaveClass('shrink-0', 'skeleton-frame');
+    expect(nodes?.children).toHaveLength(2);
+    expect(nodes?.firstElementChild).toHaveClass('flex-wrap');
   });
 
   it('shows an admin what the upstream version changes, and accepts it', async () => {
