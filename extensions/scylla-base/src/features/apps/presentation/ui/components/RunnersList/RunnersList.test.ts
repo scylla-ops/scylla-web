@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
@@ -144,6 +144,8 @@ const ALL = [
 
 beforeEach(() => vi.clearAllMocks());
 afterEach(() => {
+  // Unmounted first: a tooltip and the skeleton still read the ResizeObserver stub of the setup.
+  cleanup();
   teardown.forEach(restore => restore());
   permissionsStore.setState({ permissions: null });
   // `test/setup.ts` owns the stub of `ResizeObserver`: give it back.
