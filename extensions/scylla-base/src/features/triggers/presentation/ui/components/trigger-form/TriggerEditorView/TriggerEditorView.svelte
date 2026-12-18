@@ -84,9 +84,12 @@
           {/each}
         </div>
       </div>
-      <div class="skeleton-frame flex shrink-0 justify-end gap-2 border-t pt-3">
-        <Skeleton class="h-8 w-24" />
-        <Skeleton class="h-8 w-24" />
+      <!-- As the footer of the form: the buttons are one below the other under 640 px. -->
+      <div
+        class="skeleton-frame flex shrink-0 flex-col-reverse gap-2 border-t pt-3 sm:flex-row sm:justify-end"
+      >
+        <Skeleton class="h-8 w-full sm:w-24" />
+        <Skeleton class="h-8 w-full sm:w-24" />
       </div>
     </div>
   {:else if editor.isUnavailable}
