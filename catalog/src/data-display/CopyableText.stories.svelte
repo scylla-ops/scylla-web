@@ -6,6 +6,9 @@
 
   const ID = '7f3c2a91-5e0b-4d8f-a6c2-1b9e8d4f0a37';
 
+  /**
+   * A text with a button that copies it, for example an id. The text ellipsizes in a flex row.
+   */
   const { Story } = defineMeta({ title: 'Data display/CopyableText', component: CopyableText });
 </script>
 

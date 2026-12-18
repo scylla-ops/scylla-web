@@ -28,6 +28,11 @@
     hasPrevious: false,
   };
 
+  /**
+   * The pages of a table, under the table and out of its frame: the range on the left, the pages on
+   * the right. `PaginationSlot` keeps the place of the pagination. With `pageSizeChoice`, the
+   * person picks the rows per page.
+   */
   const { Story } = defineMeta({
     title: 'Data display/Pagination',
     component: Pagination,

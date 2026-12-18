@@ -3,6 +3,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * A list or a table that loads. It has the shape and the size of the content that comes.
+   * `variant="table"` with `rowHeight` gives the frame and the rows of a table.
+   */
   const { Story } = defineMeta({ title: 'Feedback/ListSkeleton', component: ListSkeleton });
 </script>
 

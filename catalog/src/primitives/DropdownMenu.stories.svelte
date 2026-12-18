@@ -18,7 +18,12 @@
     DropdownMenuTrigger,
   } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { ownFrame } from '../own-frame.ts';
 
+  /**
+   * A menu that opens from a button: items, labels, separators, radio items and submenus. The
+   * destructive items are the last items, after a separator, with `variant="destructive"`.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/DropdownMenu',
     component: DropdownMenu,
@@ -34,6 +39,7 @@
       DropdownMenuSubTrigger,
       DropdownMenuSubContent,
     },
+    parameters: { docs: { story: ownFrame(400) } },
   });
 </script>
 

@@ -8,6 +8,10 @@
   } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
 
+  /**
+   * A list of commands with a search field. The arrow keys move in the list, and Enter picks an
+   * item.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/Command',
     component: Command,

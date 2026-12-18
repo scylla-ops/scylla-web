@@ -1,0 +1,59 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title='Introduction' />
+
+# The catalog of `@scylla/ui`
+
+This catalog shows each component of the design system of Scylla, with its variants, its sizes
+and its states. The components use the real tokens of `packages/ui/src/styles.css` and the real
+texts of the app. The code is the source of truth: when the catalog and the Figma library
+"scylla :: ui" are different, the catalog shows what the app shows.
+
+## Read an entry
+
+Each entry has a **Docs** page, then its stories.
+
+- The Docs page tells when to use the component, shows the first story, and gives the table of
+  its props: the type, the default value and the description of each prop. A composed component
+  has a tab for each of its parts.
+- Each story shows one axis of the component: its variants, its sizes or its states. A case with
+  the name `hover` or `focus` shows the component hovered or focused.
+- The toolbar changes the theme (Light, Dark) and the language (English, Français).
+
+## The groups
+
+Import the primitives from `@scylla/ui/primitives`, and all the other groups from `@scylla/ui`.
+
+- **Primitives**: the base parts, on bits-ui, adapted from shadcn/ui.
+- **Controls**: the buttons and the fields of the app, for example a picker or a select with a
+  search.
+- **Data display**: a table, a row, a card, a status, an icon.
+- **Feedback**: a dialog, an empty state, an error state, a skeleton.
+- **Forms**: a form from data, in a page or in a dialog.
+- **Layout**: the header of a list, a second screen, a danger zone.
+- **Widget**: the frame of a dashboard widget and its grid.
+- **Chart**: the marks of the charts of a widget.
+
+```svelte
+<script lang="ts">
+  import { EmptyState } from '@scylla/ui';
+  import { Button } from '@scylla/ui/primitives';
+</script>
+```
+
+Import a component from its entry point only, never from a path in `packages/ui/src`.
+
+## Before you add a component
+
+A component of `@scylla/ui` has no business meaning: it could go in another product with no
+change. A component that tells about a pipeline, a job or a role stays in its feature, and it
+has no entry here.
+
+Each component that `@scylla/ui` or `@scylla/ui/primitives` exports has an entry. A test
+(`packages/ui/src/__test__/catalog.test.ts`) fails when a component has no entry, or when an
+entry has no description. How to add an entry: `catalog/AGENTS.md`.
+
+## Commands
+
+- `pnpm ui:catalog` starts the catalog on http://localhost:6006.
+- `pnpm ui:catalog:build` type-checks the stories, then builds the static catalog, as CI does.

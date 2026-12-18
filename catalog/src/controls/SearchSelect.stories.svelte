@@ -11,6 +11,10 @@
     { value: 'linus', label: 'Linus Torvalds', hint: 'Already a member', disabled: true },
   ];
 
+  /**
+   * A select with a search, with `options` as data. `row` draws a richer option, and `chip` shows
+   * the choice as a chip in the field. Use `Select` only for a short fixed list.
+   */
   const { Story } = defineMeta({ title: 'Controls/SearchSelect', component: SearchSelect });
 </script>
 

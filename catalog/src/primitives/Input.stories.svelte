@@ -3,6 +3,9 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * A text field. Bind its value with `bind:value`. `aria-invalid` shows the error state.
+   */
   const { Story } = defineMeta({ title: 'Primitives/Input', component: Input });
 </script>
 

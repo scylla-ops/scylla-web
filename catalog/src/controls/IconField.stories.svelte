@@ -9,9 +9,19 @@
   } from '@scylla/ui';
   import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { ownFrame } from '../own-frame.ts';
   import Specimen from '../Specimen.svelte';
 
-  const { Story } = defineMeta({ title: 'Controls/IconField', component: IconField });
+  /**
+   * The icon field of a form that creates or edits an entity: the preview, then "Change the icon"
+   * and Reset. The button opens the `IconPicker` on a second screen. Nothing is saved: the owner
+   * sends the choice with the other fields.
+   */
+  const { Story } = defineMeta({
+    title: 'Controls/IconField',
+    component: IconField,
+    parameters: { docs: { story: ownFrame(640) } },
+  });
 
   const RECENT = ['#E879F9', '#F97316', '#22D3EE', '#4338CA'];
 

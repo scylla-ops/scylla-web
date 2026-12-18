@@ -5,6 +5,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * An item of the context of a page, for example the current project: its icon, its name and an
+   * optional description.
+   */
   const { Story } = defineMeta({ title: 'Layout/ContextItem', component: ContextItem });
 </script>
 

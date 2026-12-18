@@ -4,6 +4,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * A small square of an overview, for example the health of each item: the icon, the name and the
+   * status, centered on both axes. `actions` go in the top right corner.
+   */
   const { Story } = defineMeta({ title: 'Data display/Tile', component: Tile });
 
   const FOLDER = entityGlyph('folder')!;

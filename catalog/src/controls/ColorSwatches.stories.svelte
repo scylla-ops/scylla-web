@@ -3,6 +3,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * Choose a color with no icon, for example the initials of a person: the colors of the theme,
+   * then the free color in a popover. `onchange` comes at each move of the free color.
+   */
   const { Story } = defineMeta({ title: 'Controls/ColorSwatches', component: ColorSwatches });
 
   const RECENT = ['#E879F9', '#F97316', '#22D3EE', '#4338CA'];

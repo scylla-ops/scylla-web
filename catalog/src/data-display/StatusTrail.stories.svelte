@@ -17,6 +17,10 @@
   const itemsOf = (onSelect?: () => void): StatusTrailItem[] =>
     STATES.map((state, index) => ({ id: `run-${index}`, state, label: `Run ${index + 1}: ${state}`, onSelect }));
 
+  /**
+   * A row of statuses in time, for example the last runs of a pipeline: one dot per item, oldest
+   * first, linked by lines. With `onSelect`, each dot is a button.
+   */
   const { Story } = defineMeta({ title: 'Data display/StatusTrail', component: StatusTrail });
 </script>
 

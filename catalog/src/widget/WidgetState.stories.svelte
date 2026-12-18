@@ -12,6 +12,10 @@
     return label ? { label, onSelect: () => {} } : undefined;
   };
 
+  /**
+   * A widget with no data to draw: loading, error, empty, all clear, locked or missing. It replaces
+   * the content, not the widget: the header stays.
+   */
   const { Story } = defineMeta({ title: 'Widget/WidgetState', component: WidgetState });
 </script>
 

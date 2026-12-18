@@ -5,6 +5,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * An item of a dense grid, smaller than a card: the icon, the title and the actions on one line,
+   * then the footer. The cards of a row have the same height.
+   */
   const { Story } = defineMeta({ title: 'Data display/CompactCard', component: CompactCard });
 
   const FOLDER = entityGlyph('folder')!;

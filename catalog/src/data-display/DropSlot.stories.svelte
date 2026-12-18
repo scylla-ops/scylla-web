@@ -3,6 +3,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * The place where a dragged item goes when the person releases it. Give it the shape of the item,
+   * so that the grid does not jump.
+   */
   const { Story } = defineMeta({ title: 'Data display/DropSlot', component: DropSlot });
 
   const SHAPES = Object.keys(DROP_SLOT_SHAPES) as DropSlotShape[];

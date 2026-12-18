@@ -6,6 +6,10 @@
   const COMMAND = 'scylla runner run --token sk_live_51H8x2dLkq9 --server https://scylla.example.com';
   const VARIANTS = ['default', 'dark', 'warning'] as const;
 
+  /**
+   * A box for code or a credential: a header with an optional label and a copy button, and a
+   * monospace body.
+   */
   const { Story } = defineMeta({ title: 'Primitives/CodeSnippet', component: CodeSnippet });
 </script>
 

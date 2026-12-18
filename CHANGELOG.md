@@ -13,6 +13,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ### Added
 
+- The catalog of `@scylla/ui` (Storybook) documents each component. Each entry has a Docs page:
+  when to use the component, its first story and the table of its props, which the docgen reads
+  from the `Props` type and its JSDoc. A page "Introduction" tells how to read the catalog.
+  `catalog.test.ts` fails when an entry has no description.
+
 - « Rows per page » under the list of the pipelines: Auto (the rows that fit in the window, the
   default), 10, 25, 50 or 100. The choice is kept for the person, and the page is in the URL
   (`?page=`). `PaginationSlot` shows the picker with `pageSizeChoice` and `onPageSizeChange`.

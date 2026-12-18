@@ -17,6 +17,11 @@
     { value: 'graph', label: 'Graph', icon: NetworkIcon },
   ];
 
+  /**
+   * One choice out of a few: a filter, a mode, a period. The thumb under the selected segment moves
+   * to the new one. `fill` gives equal columns, and `size="sm"` fits a toolbar. For real tabs, use
+   * `Tabs`.
+   */
   const { Story } = defineMeta({ title: 'Controls/SegmentedControl', component: SegmentedControl });
 </script>
 

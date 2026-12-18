@@ -14,7 +14,13 @@
     Button,
   } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { ownFrame } from '../own-frame.ts';
 
+  /**
+   * A dialog that asks for a confirmation. It is a real `alertdialog`: an outside click does not
+   * close it. `AlertDialogAction` and `AlertDialogCancel` are plain buttons, and the parent owns
+   * `open`. For a destructive action, use `ConfirmOperationAlertDialog`.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/AlertDialog',
     component: AlertDialog,
@@ -31,7 +37,7 @@
       AlertDialogCancel,
       AlertDialogAction,
     },
-    parameters: { layout: 'fullscreen' },
+    parameters: { layout: 'fullscreen', docs: { story: ownFrame(420) } },
   });
 </script>
 

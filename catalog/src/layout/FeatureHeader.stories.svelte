@@ -5,6 +5,11 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * The header of a list: the count, "Select all", Clear, Delete for the selection, and "New". On a
+   * phone, the actions of the selection go into a bar at the bottom of the screen.
+   * `createFeatureSelection` gives its props.
+   */
   const { Story } = defineMeta({ title: 'Layout/FeatureHeader', component: FeatureHeader });
 </script>
 

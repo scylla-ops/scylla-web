@@ -68,6 +68,12 @@ Second paragraph.`;
 
   const DISABLED: readonly FormItem<Ids>[] = ITEMS.map(item => ({ ...item, disabled: true }));
 
+  /**
+   * A form from data: give `FormItem[]`, and `onSubmit` gets a typed `FormValues` record.
+   * `createFormState` holds the values, the changes and the validation. The form checks its values
+   * itself, with translated messages. `leading` and `trailing` hold a field that is not text or a
+   * choice.
+   */
   const { Story } = defineMeta({ title: 'Forms/ScyllaForm', component: ScyllaForm });
 </script>
 

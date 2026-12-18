@@ -11,6 +11,10 @@
   } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
 
+  /**
+   * A box with a border for a block of content: a header (title, description, action), a content
+   * and a footer. A card that comes after the first render fades in.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/Card',
     component: Card,

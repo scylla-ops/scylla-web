@@ -17,6 +17,7 @@
     SidebarRail,
   } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { ownFrame } from '../own-frame.ts';
 
   const LINKS = [
     { label: 'Dashboard', icon: LayoutDashboardIcon, active: true },
@@ -24,6 +25,10 @@
     { label: 'Secrets', icon: KeyIcon, active: false },
   ];
 
+  /**
+   * The parts of the sidebar of the app: the groups, the menu, the footer and the inset.
+   * `SidebarProvider` holds the open state.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/Sidebar',
     component: Sidebar,
@@ -70,7 +75,11 @@
   </SidebarFooter>
 {/snippet}
 
-<Story name="In the frame" asChild parameters={{ layout: 'fullscreen' }}>
+<Story
+  name="In the frame"
+  asChild
+  parameters={{ layout: 'fullscreen', docs: { story: ownFrame(560) } }}
+>
   <SidebarProvider>
     <Sidebar collapsible="icon">
       {@render menu()}

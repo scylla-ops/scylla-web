@@ -3,6 +3,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * A password field: an `Input` with a show and hide button. The password is hidden again after a
+   * submit. Never use `<Input type="password">`.
+   */
   const { Story } = defineMeta({
     title: 'Controls/PasswordInput',
     component: PasswordInput,

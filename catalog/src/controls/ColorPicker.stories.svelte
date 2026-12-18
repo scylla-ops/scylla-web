@@ -3,6 +3,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * The free color: a saturation area, a hue slider and a hex field. `ColorSwatches` and
+   * `IconPicker` use it, and it also works alone.
+   */
   const { Story } = defineMeta({ title: 'Controls/ColorPicker', component: ColorPicker });
 
   const RECENT = ['#E879F9', '#F97316', '#22D3EE', '#A3E635', '#4338CA', '#F43F5E'];

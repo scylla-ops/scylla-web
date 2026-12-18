@@ -10,6 +10,10 @@
     { variant: 'destructive', icon: TrashIcon, tooltip: 'Delete' },
   ] as const;
 
+  /**
+   * A button with an icon only, and a tooltip that names it. The name is also in the button,
+   * visually hidden. Use `variant="destructive"` for an action on a row that deletes or removes.
+   */
   const { Story } = defineMeta({
     title: 'Controls/IconButton',
     component: IconButton,

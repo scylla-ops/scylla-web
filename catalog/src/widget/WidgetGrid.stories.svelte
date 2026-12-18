@@ -13,6 +13,10 @@
     { id: 'run-duration', size: 'm' },
   ];
 
+  /**
+   * The grid of a dashboard: 8 columns, or 2 columns below 768 px of its own width. Each `Widget`
+   * places itself from its size.
+   */
   const { Story } = defineMeta({ title: 'Widget/WidgetGrid', component: WidgetGrid });
 </script>
 

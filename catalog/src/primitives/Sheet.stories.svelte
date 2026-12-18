@@ -7,11 +7,15 @@
     SheetContent,
   } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { ownFrame } from '../own-frame.ts';
 
+  /**
+   * A panel that slides in from a side of the screen, over the page. `side` gives the side.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/Sheet',
     component: SheetContent,
-    parameters: { layout: 'fullscreen' },
+    parameters: { layout: 'fullscreen', docs: { story: ownFrame(560) } },
   });
 </script>
 

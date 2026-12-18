@@ -12,6 +12,9 @@
     'warning',
   ] as const satisfies BadgeVariant[];
 
+  /**
+   * A short label on a pill: a state, a count, a kind. The variants give the tone.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/Badge',
     component: Badge,

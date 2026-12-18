@@ -14,7 +14,12 @@
     Input,
   } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { ownFrame } from '../own-frame.ts';
 
+  /**
+   * The parts of a modal dialog. Do not use them directly in a feature: use `ScyllaDialog`, which
+   * keeps the dialog closable.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/Dialog',
     component: Dialog,
@@ -30,7 +35,7 @@
       DialogFooter,
       DialogClose,
     },
-    parameters: { layout: 'fullscreen' },
+    parameters: { layout: 'fullscreen', docs: { story: ownFrame(480) } },
   });
 </script>
 

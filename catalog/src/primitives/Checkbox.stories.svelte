@@ -3,6 +3,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * A box that the person checks. `indeterminate` shows a dash, for a group that is partly
+   * selected.
+   */
   const { Story } = defineMeta({ title: 'Primitives/Checkbox', component: Checkbox });
 </script>
 

@@ -3,6 +3,11 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * A part of the page that could not load. With `onRetry`, it shows "Try again", and `retrying`
+   * keeps the state on screen during the new try. `size="compact"` goes in a container with its own
+   * frame.
+   */
   const { Story } = defineMeta({ title: 'Feedback/ErrorState', component: ErrorState });
 </script>
 

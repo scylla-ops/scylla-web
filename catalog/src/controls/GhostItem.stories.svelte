@@ -4,6 +4,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * "New …" as the last item of a grid or a list: a dashed item with the shape of the items
+   * (`card`, `row` or `tile`). It adds an item, it is not an item.
+   */
   const { Story } = defineMeta({ title: 'Controls/GhostItem', component: GhostItem });
 
   const SHAPES = Object.keys(GHOST_ITEM_SHAPES) as GhostItemShape[];
