@@ -3,7 +3,7 @@
   import ArrowUpIcon from '@lucide/svelte/icons/arrow-up';
   import ArrowUpDownIcon from '@lucide/svelte/icons/arrow-up-down';
   import { t } from '@scylla/ui/i18n';
-  import { TableHead, TableHeader, TableRow } from '@scylla/ui/primitives';
+  import { TableHead, TableHeader } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import { rolesMessages } from '../../messages/roles.messages.ts';
   import { nextSort, type RoleSort } from '../../presenters/roles-list.presenter.ts';
@@ -15,8 +15,9 @@
   const Icon = $derived(ICONS[sort]);
 </script>
 
+<!-- A plain row, not `TableRow`: the table fades in as one part, with its frame. -->
 <TableHeader>
-  <TableRow>
+  <tr data-slot="table-row">
     <TableHead class="h-10 w-[38%] text-sm" aria-sort={ARIA_SORT[sort]}>
       <button
         type="button"
@@ -30,5 +31,5 @@
     <TableHead class="h-10 pl-0 text-sm">{t(rolesMessages.permissions)}</TableHead>
     <TableHead class="h-10 w-[184px] pl-0 text-sm">{t(rolesMessages.holders)}</TableHead>
     <TableHead class="h-10 w-8 pl-0"></TableHead>
-  </TableRow>
+  </tr>
 </TableHeader>

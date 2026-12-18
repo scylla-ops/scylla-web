@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
@@ -112,6 +112,28 @@ beforeEach(() => {
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('FragmentDetailPage', () => {
+  it('shapes the loading state as the page: the header, the nodes, then the cards', () => {
+    const cache = withQueryClient();
+    teardown = [
+      cache.restore,
+      withRegistry({
+        pipeline: { fragmentRepository: { getById: vi.fn().mockReturnValue(new Promise(() => {})) } },
+      }),
+    ];
+    render(FragmentDetailPage, { fragmentId: 'f-1' });
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    // The header does not shrink, and the card of the nodes has the bar and the graph of the
+    // real card: a fixed height would not follow the bar when it wraps.
+    const header = skeleton.querySelector('[data-part="fragment-skeleton-header"]');
+    expect(header).toHaveClass('shrink-0');
+    const nodes = skeleton.querySelector('[data-part="fragment-skeleton-nodes"]');
+    expect(nodes).toHaveClass('shrink-0', 'skeleton-frame');
+    expect(nodes?.children).toHaveLength(2);
+    expect(nodes?.firstElementChild).toHaveClass('flex-wrap');
+  });
+
   it('shows an admin what the upstream version changes, and accepts it', async () => {
     const repository = renderPage(linked);
 
@@ -153,6 +175,18 @@ describe('FragmentDetailPage', () => {
     expect(repository.publishToMarketplace).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'f1', version: 1, author: REM }),
     );
+  });
+
+  it('fades the page in one time when the fragment comes: its cards have no motion of their own', async () => {
+    renderPage(own);
+    const heading = await screen.findByRole('heading', { level: 1 });
+
+    await waitFor(() => {
+      const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
+      const cards = animated.filter(element => element.matches('[data-slot="card"]'));
+      expect(cards).toHaveLength(0);
+      expect(animated.filter(element => element.contains(heading))).toHaveLength(1);
+    });
   });
 
   it('shows no separator dot in the byline when the description is empty', async () => {

@@ -56,7 +56,42 @@
   </header>
 
   {#if editor.isLoading}
-    <Skeleton class="h-96 w-full rounded-xl" />
+    <!-- The form that loads: its two columns of sections (a title, a hint, then fields with a label
+      and a box), then its buttons at the bottom. The sections have no frame, as the real ones. -->
+    <div
+      class="flex min-h-0 flex-1 flex-col gap-3"
+      role="status"
+      aria-busy="true"
+      aria-label={t(triggersMessages.loading)}
+    >
+      <div class="min-h-0 flex-1 overflow-hidden">
+        <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+          {#each [2, 3] as fields, column (column)}
+            <div data-part="trigger-skeleton-section" class="flex flex-col gap-5">
+              <div class="flex flex-col gap-1">
+                <div class="flex h-6 items-center"><Skeleton class="h-4 w-28" /></div>
+                <div class="flex h-5 items-center"><Skeleton class="h-3.5 w-64 max-w-full" /></div>
+              </div>
+              <div class="flex flex-col gap-4">
+                {#each Array.from({ length: fields }) as _, index (index)}
+                  <div data-part="trigger-skeleton-field" class="flex flex-col gap-1.5">
+                    <div class="flex h-5 items-center"><Skeleton class="h-3.5 w-20" /></div>
+                    <Skeleton class="h-8 w-full rounded-lg" />
+                  </div>
+                {/each}
+              </div>
+            </div>
+          {/each}
+        </div>
+      </div>
+      <!-- As the footer of the form: the buttons are one below the other under 640 px. -->
+      <div
+        class="skeleton-frame flex shrink-0 flex-col-reverse gap-2 border-t pt-3 sm:flex-row sm:justify-end"
+      >
+        <Skeleton class="h-8 w-full sm:w-24" />
+        <Skeleton class="h-8 w-full sm:w-24" />
+      </div>
+    </div>
   {:else if editor.isUnavailable}
     <ErrorState message={t(triggersMessages.triggerNotFound)} />
   {:else if editor.isFromFile}

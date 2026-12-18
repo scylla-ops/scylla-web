@@ -467,6 +467,10 @@ msgstr "Associer {provider}"
 msgid "Linked {date}"
 msgstr "Associée le {date}"
 
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:159
+msgid "Loading…"
+msgstr "Chargement…"
+
 #: extensions/scylla-base/src/features/user/presentation/messages/avatar.messages.ts:27
 msgid "Make an avatar"
 msgstr "Créer un avatar"

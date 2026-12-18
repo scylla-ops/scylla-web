@@ -1233,6 +1233,10 @@ msgstr "Loading the pipeline…"
 msgid "Loading the pipelines…"
 msgstr "Loading the pipelines…"
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:158
+msgid "Loading…"
+msgstr "Loading…"
+
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:83
 msgid "Make v{number} public"
 msgstr "Make v{number} public"

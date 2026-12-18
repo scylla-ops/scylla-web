@@ -432,6 +432,10 @@ msgstr "Lier d'abord un dépôt"
 msgid "Literal"
 msgstr "Littéral"
 
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:188
+msgid "Loading…"
+msgstr "Chargement…"
+
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:112
 msgid "local time"
 msgstr "heure locale"

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ErrorState } from '@scylla/ui';
+  import { ErrorState, enter } from '@scylla/ui';
   import { Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { loadFragmentNodes, loadFragmentParameters } from '@base/features/pipeline';
@@ -9,6 +9,7 @@
   import BeforeYouAdd from './BeforeYouAdd.svelte';
   import LibraryStatusCard from './LibraryStatusCard.svelte';
   import PackageHeader from './PackageHeader.svelte';
+  import PackageSkeleton from './PackageSkeleton.svelte';
   import PackageVersions from './PackageVersions.svelte';
   import { createPackagePage } from './package-page.state.svelte.ts';
   import { setPackageCrumbName } from '@base/features/marketplace/presentation/package-crumb.state.svelte.ts';
@@ -33,11 +34,11 @@
 </script>
 
 {#if page.isLoading}
-  <Skeleton class="h-72 w-full rounded-xl" />
+  <PackageSkeleton />
 {:else if !pkg || !latest}
   <ErrorState message={t(marketplaceMessages.notFound)} />
 {:else}
-  <div class="flex min-h-full w-full flex-col gap-6 pb-20">
+  <div class="flex min-h-full w-full flex-col gap-6 pb-20" in:enter>
     <PackageHeader {page} />
     <Tabs value={page.tab} onValueChange={tab => page.selectTab(tab)} class="gap-4">
       <TabsList>

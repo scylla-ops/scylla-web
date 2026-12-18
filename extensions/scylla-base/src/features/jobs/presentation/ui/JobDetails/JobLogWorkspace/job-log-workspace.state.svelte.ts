@@ -17,6 +17,9 @@ import { attemptOf } from '@base/features/jobs/presentation/presenters/node-atte
 import { jobPath } from '@base/features/jobs/presentation/presenters/job-path.presenter.ts';
 import { createTailJobLogs } from '@base/features/jobs/presentation/ui/jobs-log/tail-job-logs.state.svelte.ts';
 
+/** Under this width of the workspace, the list of the nodes is a select above the log. */
+export const JOB_LOG_SPLIT_MIN_WIDTH_PX = 768;
+
 /** An entry of the list of the nodes: a step of the job, or the whole job (`id: null`). */
 export interface NodeItem {
   id: string | null;

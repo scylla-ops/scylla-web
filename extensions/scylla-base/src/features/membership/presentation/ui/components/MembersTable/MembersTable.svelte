@@ -1,7 +1,7 @@
 <script lang="ts">
   import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
   import UsersRoundIcon from '@lucide/svelte/icons/users-round';
-  import { EmptyState, type EmptyStateAction } from '@scylla/ui';
+  import { EmptyState, ListSkeleton, type EmptyStateAction } from '@scylla/ui';
   import { intlLocale, t } from '@scylla/ui/i18n';
   import {
     Button,
@@ -10,7 +10,6 @@
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-    Skeleton,
     Table,
     TableBody,
     TableCell,
@@ -57,16 +56,15 @@
   const dateFormat = $derived(
     new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'short' }),
   );
+  /** The height of a row of the table, in px: the skeleton draws its rows with it. */
+  const MEMBER_SKELETON_ROW_PX = 58;
   const chipClass =
     'whitespace-nowrap rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium';
 </script>
 
 {#if isLoading}
-  <div role="status" aria-busy="true" class="flex flex-col gap-2">
-    {#each [0, 1, 2] as index (index)}
-      <Skeleton class="h-14 w-full rounded-xl" />
-    {/each}
-  </div>
+  <!-- The real table scrolls in a narrow box: the skeleton keeps the table form. -->
+  <ListSkeleton variant="table" rows={5} rowHeight={MEMBER_SKELETON_ROW_PX} narrow="table" />
 {:else if rows.length === 0}
   <EmptyState
     icon={UsersRoundIcon}

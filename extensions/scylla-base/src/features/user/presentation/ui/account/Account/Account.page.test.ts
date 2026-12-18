@@ -108,6 +108,41 @@ afterEach(() => {
 });
 
 describe('AccountPage', () => {
+  it('shapes the loading state as the page, with the cards of the profile', () => {
+    setUp('profile', { getMe: vi.fn().mockReturnValue(new Promise(() => {})) });
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    // The two cards of the profile; their heights follow the width of the column.
+    expect(skeleton).toHaveClass('@container');
+    expect(skeleton.querySelectorAll('[data-part="account-skeleton-card"]')).toHaveLength(2);
+    expect(document.querySelector('[data-part="account-skeleton-header"]')).toBeInTheDocument();
+  });
+
+  it('keeps the links on screen when the account comes: they do not fade in a second time', async () => {
+    let answer!: (value: typeof me) => void;
+    setUp(
+      'profile',
+      { getMe: vi.fn().mockReturnValue(new Promise(resolve => (answer = resolve))) },
+      null,
+    );
+    const links = screen.getByRole('navigation', { name: 'Account settings' });
+
+    answer(me);
+    await screen.findByRole('heading', { level: 1, name: 'Ada Lovelace' });
+
+    expect(screen.getByRole('navigation', { name: 'Account settings' })).toBe(links);
+    expect(screen.queryByRole('status', { name: 'Loading…' })).not.toBeInTheDocument();
+  });
+
+  it('shows the links of the account while it loads, out of a workspace', () => {
+    setUp('security', { getMe: vi.fn().mockReturnValue(new Promise(() => {})) }, null);
+
+    expect(screen.getByRole('link', { name: 'Security' })).toHaveAttribute('aria-current', 'page');
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(skeleton.querySelectorAll('[data-part="account-skeleton-card"]')).toHaveLength(1);
+  });
+
   it('keeps the load error on screen while "Try again" runs, then shows the account', async () => {
     let answer!: (value: typeof me) => void;
     const getMe = vi
@@ -174,16 +209,18 @@ describe('AccountPage', () => {
   it('ends with a space above a floating button at the bottom right, in a workspace', async () => {
     setUp('profile');
 
-    const header = (await screen.findByRole('heading', { level: 1 })).closest('header')!;
-    expect(header.parentElement).toHaveClass('pb-20');
+    const heading = await screen.findByRole('heading', { level: 1 });
+    const page = heading.closest('[data-part="account-page"]');
+    expect(page).toHaveClass('pb-20');
   });
 
   it('keeps a short space before the sign-out that follows it with no workspace', async () => {
     setUp('profile', {}, null);
 
-    const header = (await screen.findByRole('heading', { level: 1 })).closest('header')!;
-    expect(header.parentElement).toHaveClass('pb-8');
-    expect(header.parentElement).not.toHaveClass('pb-20');
+    const heading = await screen.findByRole('heading', { level: 1 });
+    const page = heading.closest('[data-part="account-page"]');
+    expect(page).toHaveClass('pb-8');
+    expect(page).not.toHaveClass('pb-20');
   });
 
   it('has no nav of its own in a workspace: the second sidebar has the links', async () => {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { RoleEntity } from '../../../../domain/entities/role.entity.ts';
@@ -57,10 +57,42 @@ describe('RolesList', () => {
     );
   });
 
-  it('writes the description after the level in one paragraph, so that it wraps under the level', async () => {
+  it('shows the toolbar and the rows of the table at their height while the roles load', () => {
+    repository.list.mockReturnValue(new Promise(() => {}));
     render(RolesList);
 
-    const level = (await screen.findAllByText('Workspace')).find(one => one.closest('td'));
+    expect(screen.getByRole('textbox', { name: 'Search roles' })).toBeInTheDocument();
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    // The header, the label of a group, then the roles, at the heights of the real rows.
+    const header = skeleton.querySelector<HTMLElement>('[data-part="roles-skeleton-header"]');
+    expect(header?.style.height).toBe('40px');
+    const group = skeleton.querySelector<HTMLElement>('[data-part="roles-skeleton-group"]');
+    expect(group?.style.height).toBe('36px');
+    const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="roles-skeleton-row"]');
+    expect([...rows].map(row => row.style.height)).toEqual(Array(5).fill('79px'));
+  });
+
+  it('fades the table in with its frame only: the header row has no motion of its own', async () => {
+    let answer!: (value: unknown) => void;
+    repository.list.mockReturnValue(new Promise(resolve => (answer = resolve)));
+    render(RolesList);
+    vi.mocked(Element.prototype.animate).mockClear();
+
+    answer([owner]);
+    const header = await screen.findByRole('columnheader', { name: 'Permissions' });
+
+    await waitFor(() => {
+      const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
+      expect(animated.filter(element => element.contains(header))).toHaveLength(1);
+    });
+  });
+
+  it('writes the description after the level in one paragraph, so that it wraps under the level', async () => {
+    render(RolesList);
+    // The toolbar shows before the rows: its filter "Workspace" is not the level of a row.
+    await screen.findByText('Workspace owner');
+
+    const level = screen.getAllByText('Workspace').find(one => one.closest('td'));
     expect(level?.parentElement).not.toHaveClass('flex');
     expect(level?.parentElement).toHaveTextContent(
       'Workspace · Full control of one workspace, also its deletion and its owners.',

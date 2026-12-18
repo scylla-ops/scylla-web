@@ -81,6 +81,17 @@ beforeEach(() => contextStore.setState({ workspace: { id: 'ws-1', name: 'acme', 
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('FragmentLibraryPage', () => {
+  it('keeps the toolbar while the fragments load, with a bar in place of the count, then the cards', () => {
+    renderPage(() => new Promise(() => {}));
+
+    expect(screen.getByRole('searchbox')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    const cards = skeleton.querySelectorAll('[data-slot="skeleton"].h-\\[182px\\]');
+    expect(cards).toHaveLength(6);
+    expect(cards[0]?.parentElement).toHaveClass('md:grid-cols-2', 'xl:grid-cols-3');
+  });
+
   it('keeps the load error on screen while "Try again" runs, then shows the cards', async () => {
     let answer!: (value: FragmentEntity[]) => void;
     const list = vi

@@ -96,6 +96,18 @@ afterEach(() => {
 });
 
 describe('MemberAccessPage', () => {
+  it('shapes the loading state as the page: the header, the roles, then the table of the permissions', () => {
+    memberAccess.mockReturnValue(new Promise(() => {}));
+    render(MemberAccessPage);
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    // The table: its header, then eight rows of 56 px.
+    expect(skeleton.querySelector('[data-part="member-skeleton-header"]')).toBeInTheDocument();
+    expect(skeleton.querySelectorAll('[data-part="member-skeleton-row"]')).toHaveLength(8);
+    expect(skeleton.querySelector('[data-part="member-skeleton-roles"]')).toBeInTheDocument();
+  });
+
   it('ends with a space under the last card, above a floating button at the bottom right', async () => {
     const { container } = render(MemberAccessPage);
 
@@ -104,12 +116,25 @@ describe('MemberAccessPage', () => {
     expect(container.firstElementChild).toHaveClass('pb-20');
   });
 
+  it('fades the access in one time when it comes: its parts have no motion of their own', async () => {
+    const { container } = render(MemberAccessPage);
+    await screen.findByRole('button', { name: 'Change roles' });
+
+    await waitFor(() => {
+      const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
+      const inPage = animated.filter(element => container.contains(element));
+      expect(inPage).toEqual([container.firstElementChild?.firstElementChild]);
+    });
+  });
+
   it('starts with the header of the member, with no link back to the list', async () => {
     const { container } = render(MemberAccessPage);
 
     await screen.findByRole('button', { name: 'Change roles' });
 
-    expect(container.firstElementChild?.firstElementChild?.tagName).toBe('HEADER');
+    // The page, the box that fades in, then the header.
+    const box = container.firstElementChild?.firstElementChild;
+    expect(box?.firstElementChild?.tagName).toBe('HEADER');
     expect(screen.queryByRole('button', { name: 'Members' })).not.toBeInTheDocument();
   });
 

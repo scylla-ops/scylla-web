@@ -13,6 +13,7 @@
   import { jobQueries } from '../jobs.queries.ts';
   import JobsHeader from './JobsHeader/JobsHeader.svelte';
   import JobsTable from './jobs-table/JobsTable.svelte';
+  import { JOB_SKELETON_ROW_PX } from './jobs-table/jobs-table.columns.ts';
   import { jobsMessages } from '../messages/jobs.messages.ts';
   import type { JobFilter } from '../../domain/entities/job.entity.ts';
 
@@ -92,8 +93,11 @@
         {#if jobs && jobs.length > 0}
           <JobsTable {jobs} {pipelineId} />
         {:else if !jobs}
-          <!-- The rows of the jobs table. -->
-          <ListSkeleton rows={5} rowClass="h-14 w-full" />
+          <ListSkeleton
+            variant="table"
+            rows={pagination.pageSize}
+            rowHeight={JOB_SKELETON_ROW_PX}
+          />
         {:else}
           <EmptyState
             icon={ListChecksIcon}

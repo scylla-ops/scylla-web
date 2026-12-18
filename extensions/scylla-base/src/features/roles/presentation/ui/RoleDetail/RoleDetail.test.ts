@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import { getQueryClient } from '@scylla/core-sdk';
@@ -56,6 +56,17 @@ afterEach(() => {
 });
 
 describe('RoleDetail', () => {
+  it('shapes the loading state as the page: the header, the table of the permissions, then the card', () => {
+    get.mockReturnValue(new Promise(() => {}));
+    render(RoleDetail);
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(skeleton.querySelector('[data-part="role-skeleton-header"]')).toBeInTheDocument();
+    expect(skeleton.querySelectorAll('[data-part="role-skeleton-row"]')).toHaveLength(8);
+    expect(skeleton.querySelector('[data-part="role-skeleton-about"]')).toBeInTheDocument();
+  });
+
   it('shows an error when the role cannot be read', async () => {
     get.mockRejectedValue(new ScyllaError('gone'));
     render(RoleDetail, {});
@@ -74,6 +85,19 @@ describe('RoleDetail', () => {
 
     expect(get).toHaveBeenCalledTimes(2);
     expect(screen.getByDisplayValue('Unsaved draft')).toBeInTheDocument();
+  });
+
+  it('fades a built-in role in one time: its badges have no motion of their own', async () => {
+    get.mockResolvedValue({ ...role, name: 'Viewer', builtin: true });
+    const { container } = render(RoleDetail, {});
+    const title = await screen.findByRole('heading', { level: 1, name: 'Viewer' });
+
+    await waitFor(() => {
+      const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
+      const inPage = animated.filter(element => container.contains(element));
+      expect(inPage).toHaveLength(1);
+      expect(inPage[0]).toContainElement(title);
+    });
   });
 
   it('starts a built-in role with its header, with no link back to the list', async () => {

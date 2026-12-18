@@ -26,14 +26,17 @@ const PAGE = '/acme/marketplace/pnpm.node-ci';
 
 let teardown: Array<() => void> = [];
 
-const renderPage = (fragments: FragmentEntity[] = []) => {
+const renderPage = (
+  fragments: FragmentEntity[] = [],
+  getById = vi.fn().mockResolvedValue(marketPackage()),
+) => {
   const cache = withQueryClient();
   const fragmentRepository = {
     list: vi.fn().mockResolvedValue(fragments),
     addFromMarketplace: vi.fn().mockResolvedValue(libraryFragment({ id: 'added' })),
   };
   const marketplaceRepository = {
-    getById: vi.fn().mockResolvedValue(marketPackage()),
+    getById,
     setStar: vi.fn().mockResolvedValue(marketPackage({ starred: true, stars: 11 })),
   };
   teardown = [
@@ -60,6 +63,17 @@ beforeEach(() => {
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('PackagePage', () => {
+  it('shapes the loading state as the page: the header, the tabs, the overview and its cards', () => {
+    renderPage([], vi.fn().mockReturnValue(new Promise(() => {})));
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    // The tile, two lines and two buttons; the tabs; the overview and three cards.
+    expect(skeleton.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(10);
+    expect(skeleton.querySelector('[data-part="package-skeleton-overview"]')).toBeInTheDocument();
+    expect(skeleton.querySelectorAll('[data-part="package-skeleton-card"]')).toHaveLength(3);
+  });
+
   it('names the package in the trail of the top bar, and forgets the name when it leaves', async () => {
     const { unmount } = renderPage();
 

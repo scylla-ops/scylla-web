@@ -107,4 +107,5 @@ export const marketplaceMessages = {
     msg`Asked when the fragment is dropped in a pipeline, like any parameter. Secret values never leave ${workspace}.`,
   addVersion: (version: number) => msg`Add v${version} to library`,
   cancel: msg`Cancel`,
+  loading: msg`Loading…`,
 };

@@ -249,7 +249,10 @@ describe('AppsList', () => {
     repository.listApps.mockReturnValue(new Promise(() => {}));
     render(AppsList);
 
-    expect(document.querySelector('[data-slot="list-skeleton"]')).not.toBeNull();
+    expect(document.querySelector('[data-slot="list-skeleton"]')).toHaveAttribute(
+      'data-variant',
+      'table',
+    );
     expect(screen.queryByRole('heading', { name: 'No app yet' })).not.toBeInTheDocument();
   });
 });
