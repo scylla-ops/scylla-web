@@ -78,9 +78,9 @@
             class="skeleton-frame flex items-center gap-3 rounded-2xl border px-6 py-3 md:max-lg:min-h-[110px]"
           >
             <Skeleton class="size-4 shrink-0" />
-            <div class="flex flex-col">
+            <div class="flex min-w-0 flex-col">
               <div class={cn('flex items-center', line)}><Skeleton class="h-4 w-12" /></div>
-              <div class="flex h-4 items-center"><Skeleton class="h-3 w-24" /></div>
+              <div class="flex h-4 items-center"><Skeleton class="h-3 w-24 max-w-full" /></div>
             </div>
           </div>
         {/each}
