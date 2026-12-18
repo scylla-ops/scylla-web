@@ -103,7 +103,7 @@ describe('WorkspaceRolesList', () => {
     // The header of the table, then the roles: 2 in the first section, 5 in the second.
     expect(own?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(3);
     expect(others?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(6);
-    const heights = [...own!.querySelectorAll<HTMLElement>('[data-slot="skeleton"]')].map(
+    const heights = [...own.querySelectorAll<HTMLElement>('[data-slot="skeleton"]')].map(
       bar => bar.style.height,
     );
     expect(heights).toEqual(['40px', '79px', '79px']);

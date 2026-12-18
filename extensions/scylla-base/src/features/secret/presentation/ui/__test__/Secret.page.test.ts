@@ -11,7 +11,7 @@ vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn() } }));
 
 let teardown: Array<() => void> = [];
 let create: ReturnType<typeof vi.fn>;
-let listByProjectId: ReturnType<typeof vi.fn>;
+let listByProjectId: ReturnType<typeof vi.fn<(...args: unknown[]) => Promise<unknown>>>;
 
 const grant = (permissions: Permission[]) =>
   permissionsStore.setState({
