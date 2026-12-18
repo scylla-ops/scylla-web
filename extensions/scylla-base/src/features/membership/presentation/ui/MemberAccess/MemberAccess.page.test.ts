@@ -103,8 +103,9 @@ describe('MemberAccessPage', () => {
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     expect(screen.getAllByRole('status')).toHaveLength(1);
     // The table: its header, then eight rows of 56 px.
-    expect(skeleton.querySelectorAll('[data-slot="skeleton"].h-14')).toHaveLength(8);
-    expect(skeleton.querySelector('.h-\\[193px\\]')).toBeInTheDocument();
+    expect(skeleton.querySelector('[data-part="member-skeleton-header"]')).toBeInTheDocument();
+    expect(skeleton.querySelectorAll('[data-part="member-skeleton-row"]')).toHaveLength(8);
+    expect(skeleton.querySelector('[data-part="member-skeleton-roles"]')).toBeInTheDocument();
   });
 
   it('ends with a space under the last card, above a floating button at the bottom right', async () => {

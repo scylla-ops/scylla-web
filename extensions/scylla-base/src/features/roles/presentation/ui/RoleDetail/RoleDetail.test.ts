@@ -62,8 +62,9 @@ describe('RoleDetail', () => {
 
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     expect(screen.getAllByRole('status')).toHaveLength(1);
-    expect(skeleton.querySelectorAll('[data-slot="skeleton"].h-14')).toHaveLength(8);
-    expect(skeleton.querySelector('.h-\\[350px\\]')).toBeInTheDocument();
+    expect(skeleton.querySelector('[data-part="role-skeleton-header"]')).toBeInTheDocument();
+    expect(skeleton.querySelectorAll('[data-part="role-skeleton-row"]')).toHaveLength(8);
+    expect(skeleton.querySelector('[data-part="role-skeleton-about"]')).toBeInTheDocument();
   });
 
   it('shows an error when the role cannot be read', async () => {

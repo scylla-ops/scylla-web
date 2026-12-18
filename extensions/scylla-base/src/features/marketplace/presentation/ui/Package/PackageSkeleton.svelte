@@ -25,11 +25,11 @@
   <div class="flex flex-col gap-4">
     <Skeleton class="h-8 w-72 rounded-lg" />
     <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <Skeleton class="h-[30rem] w-full rounded-xl" />
+      <Skeleton data-part="package-skeleton-overview" class="h-[30rem] w-full rounded-xl" />
       <div class="flex flex-col gap-4">
-        <Skeleton class="h-40 w-full rounded-xl" />
-        <Skeleton class="h-48 w-full rounded-xl" />
-        <Skeleton class="h-40 w-full rounded-xl" />
+        <Skeleton data-part="package-skeleton-card" class="h-40 w-full rounded-xl" />
+        <Skeleton data-part="package-skeleton-card" class="h-48 w-full rounded-xl" />
+        <Skeleton data-part="package-skeleton-card" class="h-40 w-full rounded-xl" />
       </div>
     </div>
   </div>

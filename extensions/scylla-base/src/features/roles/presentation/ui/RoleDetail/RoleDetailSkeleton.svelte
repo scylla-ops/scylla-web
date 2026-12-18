@@ -25,12 +25,12 @@
         <div class="flex h-4 items-center"><Skeleton class="h-3 w-64" /></div>
       </div>
       <div class="flex flex-col gap-0.5 p-1.5">
-        <Skeleton class="h-12 w-full rounded-[10px]" />
+        <Skeleton data-part="role-skeleton-header" class="h-12 w-full rounded-[10px]" />
         {#each Array.from({ length: 8 }) as _, index (index)}
-          <Skeleton class="h-14 w-full rounded-[10px]" />
+          <Skeleton data-part="role-skeleton-row" class="h-14 w-full rounded-[10px]" />
         {/each}
       </div>
     </div>
-    <Skeleton class="h-[350px] w-full rounded-2xl" />
+    <Skeleton data-part="role-skeleton-about" class="h-[350px] w-full rounded-2xl" />
   </div>
 </div>

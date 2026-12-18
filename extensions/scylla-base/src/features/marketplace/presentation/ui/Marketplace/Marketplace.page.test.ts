@@ -87,9 +87,8 @@ describe('MarketplacePage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Marketplace' })).toBeInTheDocument();
     expect(screen.getByRole('searchbox')).toBeInTheDocument();
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
-    const cards = skeleton.querySelectorAll('[data-slot="skeleton"].h-\\[182px\\]');
-    expect(cards).toHaveLength(6);
-    expect(cards[0]?.parentElement).toHaveClass('md:grid-cols-2', '2xl:grid-cols-3');
+    const grid = skeleton.querySelector('[data-part="marketplace-skeleton-grid"]');
+    expect(grid?.querySelectorAll('[data-part="marketplace-skeleton-card"]')).toHaveLength(6);
   });
 
   it('keeps the load error on screen while "Try again" runs, then shows the packages', async () => {

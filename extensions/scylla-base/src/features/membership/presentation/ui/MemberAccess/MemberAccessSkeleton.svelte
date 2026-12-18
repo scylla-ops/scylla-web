@@ -15,7 +15,7 @@
   </div>
 
   <div class="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-    <Skeleton class="h-[193px] w-full rounded-xl" />
+    <Skeleton data-part="member-skeleton-roles" class="h-[193px] w-full rounded-xl" />
     <div class="skeleton-frame flex flex-col overflow-hidden rounded-2xl border">
       <div class="flex items-start justify-between gap-4 p-5">
         <div class="flex flex-col gap-1">
@@ -25,9 +25,9 @@
         <Skeleton class="h-8 w-56 max-w-1/3" />
       </div>
       <div class="flex flex-col gap-0.5 p-1.5">
-        <Skeleton class="h-12 w-full rounded-[10px]" />
+        <Skeleton data-part="member-skeleton-header" class="h-12 w-full rounded-[10px]" />
         {#each Array.from({ length: 8 }) as _, index (index)}
-          <Skeleton class="h-14 w-full rounded-[10px]" />
+          <Skeleton data-part="member-skeleton-row" class="h-14 w-full rounded-[10px]" />
         {/each}
       </div>
     </div>

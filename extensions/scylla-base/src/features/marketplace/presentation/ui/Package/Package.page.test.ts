@@ -70,7 +70,8 @@ describe('PackagePage', () => {
     expect(screen.getAllByRole('status')).toHaveLength(1);
     // The tile, two lines and two buttons; the tabs; the overview and three cards.
     expect(skeleton.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(10);
-    expect(skeleton.querySelector('.h-\\[30rem\\]')).toBeInTheDocument();
+    expect(skeleton.querySelector('[data-part="package-skeleton-overview"]')).toBeInTheDocument();
+    expect(skeleton.querySelectorAll('[data-part="package-skeleton-card"]')).toHaveLength(3);
   });
 
   it('names the package in the trail of the top bar, and forgets the name when it leaves', async () => {

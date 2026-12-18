@@ -19,9 +19,12 @@
     </div>
     <div class="flex min-w-0 flex-col gap-3">
       <div class="flex h-5 items-center"><Skeleton class="h-4 w-28" /></div>
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
+      <div
+        data-part="marketplace-skeleton-grid"
+        class="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3"
+      >
         {#each Array.from({ length: 6 }) as _, index (index)}
-          <Skeleton class="h-[182px] w-full rounded-xl" />
+          <Skeleton data-part="marketplace-skeleton-card" class="h-[182px] w-full rounded-xl" />
         {/each}
       </div>
     </div>
