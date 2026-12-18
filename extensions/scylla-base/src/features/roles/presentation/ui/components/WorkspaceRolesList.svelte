@@ -1,7 +1,7 @@
 <script lang="ts">
   import ShieldPlusIcon from '@lucide/svelte/icons/shield-plus';
   import { createQuery, isRetrying, navigateTo, routePathname } from '@scylla/core-sdk';
-  import { EmptyState } from '@scylla/ui';
+  import { EmptyState, enter } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Skeleton, Table, TableBody } from '@scylla/ui/primitives';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
@@ -12,7 +12,7 @@
   import RoleRow from './RoleRow.svelte';
   import RolesLoadError from './RolesLoadError.svelte';
   import RolesTableHeader from './RolesTableHeader.svelte';
-  import { ROLE_SKELETON_ROW_PX } from './roles-table.ts';
+  import { ROLE_HEADER_ROW_PX, ROLE_SKELETON_ROW_PX } from './roles-table.ts';
 
   interface Props {
     workspaceId: string;
@@ -56,7 +56,8 @@
 </script>
 
 {#snippet rows(list: readonly RoleEntity[])}
-  <div class="relative overflow-x-auto p-1.5">
+  <!-- The table fades in as one part: its rows have no motion of their own here. -->
+  <div class="relative overflow-x-auto p-1.5" in:enter>
     <Table class="min-w-[640px] table-fixed">
       <RolesTableHeader {sort} onSortChange={next => (sort = next)} />
       <TableBody>
@@ -76,7 +77,7 @@
     aria-busy="true"
     aria-label={t(rolesMessages.loading)}
   >
-    <Skeleton class="h-10 w-full rounded-[10px]" />
+    <Skeleton class="w-full rounded-[10px]" style="height: {ROLE_HEADER_ROW_PX}px" />
     {#each Array.from({ length: count }) as _, index (index)}
       <Skeleton class="w-full rounded-[10px]" style="height: {ROLE_SKELETON_ROW_PX}px" />
     {/each}

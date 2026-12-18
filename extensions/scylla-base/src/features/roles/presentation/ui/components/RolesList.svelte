@@ -2,7 +2,7 @@
   import SearchXIcon from '@lucide/svelte/icons/search-x';
   import XIcon from '@lucide/svelte/icons/x';
   import { createQuery, isRetrying, navigateTo, routePathname } from '@scylla/core-sdk';
-  import { EmptyState, ListSkeleton, SegmentedControl } from '@scylla/ui';
+  import { EmptyState, SegmentedControl } from '@scylla/ui';
   import RolesLoadError from './RolesLoadError.svelte';
   import { t } from '@scylla/ui/i18n';
   import {
@@ -30,7 +30,7 @@
   import { canSeeRoleHolders, roleQueries } from '../../roles.queries.ts';
   import RoleRow from './RoleRow.svelte';
   import RolesTableHeader from './RolesTableHeader.svelte';
-  import { ROLE_SKELETON_ROW_PX } from './roles-table.ts';
+  import RolesTableSkeleton from './RolesTableSkeleton.svelte';
 
   const rolesQuery = createQuery(() => ({
     ...roleQueries.list(),
@@ -105,7 +105,7 @@
   </div>
 
   {#if loading}
-    <ListSkeleton variant="table" rows={5} rowHeight={ROLE_SKELETON_ROW_PX} />
+    <RolesTableSkeleton />
   {:else}
     <!-- A search with no match keeps the frame and the header: the state is in the body. -->
     <TableFrame class="@container">
