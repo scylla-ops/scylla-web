@@ -25,7 +25,7 @@
       <div class="flex h-[30px] items-center sm:h-10"><Skeleton class="h-6 w-56 sm:h-7" /></div>
       <div class="flex h-5 items-center"><Skeleton class="h-4 w-40" /></div>
     </div>
-    <Skeleton class="h-[22px] w-20 rounded-full" />
+    <Skeleton class="h-5 w-20 rounded-full" />
     <div class="h-px w-full bg-border"></div>
     <div
       class="flex h-16 flex-col items-center justify-center gap-1 @min-[624px]:h-8 @min-[624px]:flex-row @min-[624px]:gap-6"
