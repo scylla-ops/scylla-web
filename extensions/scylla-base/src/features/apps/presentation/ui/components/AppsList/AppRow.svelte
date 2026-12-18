@@ -111,7 +111,10 @@
 {/snippet}
 
 {#if asCard}
-  <article class="flex flex-col gap-2 rounded-xl border p-4 text-sm">
+  <article
+    data-context-menu-target
+    class="flex flex-col gap-2 rounded-xl border p-4 text-sm data-[context-menu=open]:bg-muted/40"
+  >
     <div class="flex items-center justify-between gap-2">
       <span class="flex min-w-0 items-center gap-2">
         <IdentityAvatar profile={runnerProfile(app)} kind="app" size={24} />

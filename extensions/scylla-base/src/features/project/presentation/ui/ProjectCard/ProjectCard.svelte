@@ -48,7 +48,7 @@
   data-density="comfortable"
   onclick={open}
   class={cn(
-    'group flex h-full flex-col justify-between gap-4 p-5 transition-all duration-200 hover:border-primary/50 hover:shadow-lg',
+    'group flex h-full flex-col justify-between gap-4 p-5 transition-all duration-200 hover:border-primary/50 hover:shadow-lg data-[context-menu=open]:border-primary/50',
     !reordering && 'cursor-pointer active:scale-[0.98]',
     isSelected && !reordering && 'border-primary ring-2 ring-primary',
   )}

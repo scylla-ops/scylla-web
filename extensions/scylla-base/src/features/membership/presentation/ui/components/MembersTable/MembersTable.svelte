@@ -1,7 +1,16 @@
 <script lang="ts">
   import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
+  import EyeIcon from '@lucide/svelte/icons/eye';
+  import UserCogIcon from '@lucide/svelte/icons/user-cog';
+  import UserMinusIcon from '@lucide/svelte/icons/user-minus';
   import UsersRoundIcon from '@lucide/svelte/icons/users-round';
-  import { EmptyState, ListSkeleton, type EmptyStateAction } from '@scylla/ui';
+  import {
+    ContextMenu,
+    EmptyState,
+    ListSkeleton,
+    type ContextMenuGroup,
+    type EmptyStateAction,
+  } from '@scylla/ui';
   import { intlLocale, t } from '@scylla/ui/i18n';
   import {
     Button,
@@ -56,6 +65,32 @@
   const dateFormat = $derived(
     new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'short' }),
   );
+  // The menu of a right click on a row: the actions of its kebab menu.
+  const menuOf = (row: MemberRow): ContextMenuGroup[] => [
+    {
+      items: [
+        { label: t(membershipMessages.seeAccess), icon: EyeIcon, onSelect: () => onOpen(row) },
+        canManage && {
+          label: t(membershipMessages.changeRoles),
+          icon: UserCogIcon,
+          dialog: true,
+          onSelect: () => onChangeRoles(row),
+        },
+      ],
+    },
+    {
+      items: [
+        canManage && {
+          label: t(membershipMessages.removeFromWorkspace),
+          icon: UserMinusIcon,
+          variant: 'destructive',
+          dialog: true,
+          onSelect: () => onRemove(row),
+        },
+      ],
+    },
+  ];
+
   /** The height of a row of the table, in px: the skeleton draws its rows with it. */
   const MEMBER_SKELETON_ROW_PX = 58;
   const chipClass =
@@ -122,6 +157,7 @@
               {row.addedAt ? dateFormat.format(row.addedAt) : '—'}
             </TableCell>
             <TableCell>
+              <ContextMenu groups={menuOf(row)} label={t(membershipMessages.memberActions)} />
               <DropdownMenu>
                 <DropdownMenuTrigger>
                   {#snippet child({ props })}

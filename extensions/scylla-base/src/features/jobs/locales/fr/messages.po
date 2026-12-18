@@ -272,6 +272,10 @@ msgstr "Graphe"
 msgid "Graph of the job"
 msgstr "Graphe du job"
 
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:92
+msgid "ID copied"
+msgstr "ID copié"
+
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:88
 msgid "In progress"
 msgstr "En cours"
@@ -340,7 +344,7 @@ msgstr "Numéros de ligne"
 msgid "List"
 msgstr "Liste"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:90
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:93
 msgid "Loading…"
 msgstr "Chargement…"
 
