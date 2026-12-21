@@ -62,6 +62,19 @@
   </ScyllaDialog>
 </Story>
 
+<!-- While its call runs: the close button is off in its place, Escape and a click outside do
+     nothing, and the dialog turns off its own Cancel. -->
+<Story name="Busy, while its call runs" asChild>
+  {@render reopen()}
+  <ScyllaDialog {open} onOpenChange={next => (open = next)} title="Invite a member" busy>
+    <Input aria-label="Email" placeholder="ada@example.com" />
+    <DialogFooter>
+      <Button variant="outline" data-dialog-dismiss disabled>Cancel</Button>
+      <Button disabled>Invite</Button>
+    </DialogFooter>
+  </ScyllaDialog>
+</Story>
+
 <Story name="Sizes" asChild>
   {@render reopen()}
   <div class="flex gap-2 p-4">

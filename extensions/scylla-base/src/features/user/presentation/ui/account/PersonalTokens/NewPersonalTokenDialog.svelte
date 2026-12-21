@@ -91,6 +91,7 @@
   title={t(ready ? messages.readyTitle : messages.dialogTitle)}
   size="xl"
   dismissible="button"
+  busy={create.isPending}
   stable={STABLE_REM}
 >
   {#if ready}

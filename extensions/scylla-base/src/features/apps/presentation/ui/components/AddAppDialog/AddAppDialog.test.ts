@@ -247,6 +247,35 @@ describe('AddAppDialog', () => {
     expect(back).toHaveAccessibleName('Close');
   });
 
+  it('stays open while the app is made: the close button is off in its place, Escape does nothing', async () => {
+    const { apps, setOpen } = setUp();
+    const token = await (apps.createToken as () => Promise<unknown>)();
+    let answer = () => {};
+    apps.createToken.mockReturnValueOnce(new Promise(resolve => (answer = () => resolve(token))));
+    const user = userEvent.setup();
+    const dialog = await throughRoles(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.type(await within(dialog).findByLabelText('Token name'), 'deploy-script');
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+
+    // A close at this time would lose the secret of a token that exists.
+    await expectNoLayoutShift(
+      async () => {
+        await user.click(within(dialog).getByRole('button', { name: 'Create token' }));
+        await waitFor(() => expect(close).toBeDisabled());
+      },
+      close,
+      { within: dialog, align: 'end' },
+    );
+    await user.click(close);
+    await user.keyboard('{Escape}');
+    expect(setOpen).not.toHaveBeenCalled();
+
+    answer();
+    expect(await screen.findByText('release-bot is ready')).toBeInTheDocument();
+    await waitFor(() => expect(close).toBeEnabled());
+  });
+
   it('makes an app with a read-only API token and shows its secret once', async () => {
     const { apps } = setUp();
     const user = userEvent.setup();

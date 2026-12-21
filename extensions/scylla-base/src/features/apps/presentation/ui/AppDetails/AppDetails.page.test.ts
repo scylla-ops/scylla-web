@@ -249,6 +249,38 @@ describe('AppDetails', () => {
     expect(await within(dialog).findByText('scya_NEW')).toBeInTheDocument();
   });
 
+  it('keeps "Add a credential" open while the token is made: its close button is off', async () => {
+    setUp();
+    const created = await (apps.createToken as () => Promise<unknown>)();
+    let answer = () => {};
+    apps.createToken.mockReturnValueOnce(new Promise(resolve => (answer = () => resolve(created))));
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.type(await within(dialog).findByLabelText('Token name'), 'nightly');
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+
+    // A close at this time would lose the secret of a token that exists.
+    await expectNoLayoutShift(
+      async () => {
+        await user.click(within(dialog).getByRole('button', { name: 'Create token' }));
+        await waitFor(() => expect(close).toBeDisabled());
+      },
+      close,
+      { within: dialog, align: 'end' },
+    );
+    await user.click(close);
+    await user.keyboard('{Escape}');
+    expect(dialog).toBeInTheDocument();
+
+    answer();
+    expect(await within(dialog).findByText('scya_NEW')).toBeInTheDocument();
+    await waitFor(() => expect(close).toBeEnabled());
+  });
+
   it('keeps "Add a credential" open on Escape: only one of its buttons closes it', async () => {
     setUp();
     const user = userEvent.setup();

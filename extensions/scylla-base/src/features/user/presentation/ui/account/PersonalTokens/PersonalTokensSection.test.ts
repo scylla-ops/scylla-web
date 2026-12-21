@@ -193,6 +193,39 @@ describe('PersonalTokensSection', () => {
     expect(within(dialog).getByText('Step 1 of 2')).toBeInTheDocument();
   });
 
+  it('keeps "New personal token" open while the token is made: its close button is off', async () => {
+    setUp();
+    const created = await (users.createPersonalToken as () => Promise<unknown>)();
+    let answer = () => {};
+    users.createPersonalToken.mockReturnValueOnce(
+      new Promise(resolve => (answer = () => resolve(created))),
+    );
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.type(within(dialog).getByLabelText('Token name'), 'nightly');
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+
+    // A close at this time would lose the secret of a token that exists.
+    await expectNoLayoutShift(
+      async () => {
+        await user.click(within(dialog).getByRole('button', { name: 'Create token' }));
+        await waitFor(() => expect(close).toBeDisabled());
+      },
+      close,
+      { within: dialog, align: 'end' },
+    );
+    await user.click(close);
+    await user.keyboard('{Escape}');
+    expect(dialog).toBeInTheDocument();
+
+    answer();
+    expect(await within(dialog).findByText('scyp_SECRET')).toBeInTheDocument();
+    await waitFor(() => expect(close).toBeEnabled());
+  });
+
   it('keeps "New personal token" open on Escape: only one of its buttons closes it', async () => {
     setUp();
     const user = userEvent.setup();

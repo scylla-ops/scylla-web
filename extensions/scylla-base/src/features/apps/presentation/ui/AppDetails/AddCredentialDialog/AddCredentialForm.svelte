@@ -32,10 +32,12 @@
     workspaceId: string;
     /** The keys of the app at the opening: a new one shows that a server joined. */
     keysBefore: number;
+    /** True from the click until the call ends: the dialog then stays open. */
+    busy?: boolean;
     onClose: () => void;
   }
 
-  let { app, workspaceId, keysBefore, onClose: close }: Props = $props();
+  let { app, workspaceId, keysBefore, busy = $bindable(false), onClose: close }: Props = $props();
 
   const server: string = import.meta.env.VITE_API_URL || window.location.origin;
 
@@ -66,7 +68,10 @@
   );
   const joined = $derived(hasJoined(watched.data, baseline));
 
-  const busy = $derived(createToken.isPending || addIdentity.isPending || renew.isPending);
+  const running = $derived(
+    busy || createToken.isPending || addIdentity.isPending || renew.isPending,
+  );
+  const settled = () => (busy = false);
   const canSubmit = $derived(
     kind === 'token'
       ? !!tokenName.trim() && (!someProjects || projectIds.length > 0) &&
@@ -99,11 +104,13 @@
 
   const next = () => {
     if (kind === 'keypair') {
+      busy = true;
       renew.mutate(app.id, {
         onSuccess: code => {
           joinCode = code;
           chosen = true;
         },
+        onSettled: settled,
       });
       return;
     }
@@ -111,10 +118,11 @@
   };
 
   const submit = () => {
+    busy = true;
     if (kind === 'token') {
       createToken.mutate(
         { name: tokenName.trim(), expiry, limits: limitsOf(preset, keys, someProjects ? projectIds : []) },
-        { onSuccess: token => (ready = readyWith({ token })) },
+        { onSuccess: token => (ready = readyWith({ token })), onSettled: settled },
       );
       return;
     }
@@ -126,7 +134,7 @@
         ...ciRuleOf(provider, refKind, refValue),
         limits: { preset: 'full', actions: [], projectIds: [] },
       },
-      { onSuccess: identity => (ready = readyWith({ identity })) },
+      { onSuccess: identity => (ready = readyWith({ identity })), onSettled: settled },
     );
   };
 </script>
@@ -138,7 +146,10 @@
 {:else if kind === 'keypair' && joinCode}
   <KeyPairStep
     {joinCode}
-    onNewCode={() => renew.mutate(app.id, { onSuccess: code => (joinCode = code) })}
+    onNewCode={() => {
+      busy = true;
+      renew.mutate(app.id, { onSuccess: code => (joinCode = code), onSettled: settled });
+    }}
     renewing={renew.isPending}
     {joined}
   />
@@ -167,7 +178,7 @@
       variant="outline"
       data-dialog-dismiss={chosen ? undefined : ''}
       onclick={chosen ? () => (chosen = false) : close}
-      disabled={busy}
+      disabled={running}
     >
       <StableLabel
         text={t(chosen ? credentialsMessages.back : credentialsMessages.cancel)}
@@ -182,7 +193,7 @@
     class={lone ? undefined : 'border border-transparent'}
     data-dialog-dismiss={lone ? '' : undefined}
     onclick={lone ? close : chosen ? submit : next}
-    disabled={!lone && (busy || (chosen && !canSubmit))}
+    disabled={!lone && (running || (chosen && !canSubmit))}
   >
     <StableLabel text={mainText} reserve={nextTexts} />
   </Button>

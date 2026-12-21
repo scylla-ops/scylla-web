@@ -27,6 +27,12 @@
      */
     dismissible?: boolean | 'button';
     /**
+     * While a call of the dialog runs: the close button is off in its place, and Escape and a
+     * click outside do nothing. The dialog stays open until the call ends, so its result (a secret
+     * shown once) is not lost. The caller turns off its own Cancel and Back.
+     */
+    busy?: boolean;
+    /**
      * For a dialog whose content changes size (tabs, states) between known sizes: the height of its
      * largest state, in rem. The dialog keeps that height (up to the screen); under 640 px it
      * takes the height of the screen, less 16 px at the bottom. Every dialog keeps its top edge at
@@ -61,6 +67,7 @@
     description,
     header,
     dismissible = true,
+    busy = false,
     stable,
     screens = false,
     size = 'lg',
@@ -108,7 +115,7 @@
 
   const keepOpen = (event: Event) => {
     const { held: holding, onBlocked } = dialogHoldStore.getState();
-    if (holding || dismissible !== true) event.preventDefault();
+    if (holding || busy || dismissible !== true) event.preventDefault();
     if (holding) onBlocked?.();
   };
 </script>
@@ -153,6 +160,7 @@
       className,
     )}
     trapFocus={!held}
+    closeDisabled={busy}
     onEscapeKeydown={event => {
       // On a second screen, Escape goes back to the main one.
       if (stack.screen) {

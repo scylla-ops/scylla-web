@@ -1,6 +1,7 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { dialogHoldStore } from '../../stores/index.ts';
 import ScyllaDialog from './ScyllaDialog.fixture.svelte';
 import ScyllaDialogScreens from './ScyllaDialogScreens.fixture.svelte';
@@ -184,6 +185,32 @@ describe('ScyllaDialog', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
 
+    await closed();
+  });
+
+  it('stays open while its call runs: no Escape, no click outside, and the close button is off', async () => {
+    render(ScyllaDialog, { dismissible: 'button', busy: true });
+    const close = screen.getByRole('button', { name: 'Close' });
+
+    await userEvent.keyboard('{Escape}');
+    await fireEvent.pointerDown(document.body);
+    expect(close).toBeDisabled();
+    await userEvent.click(close);
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('turns its close button off in its place, and on again when the call ends', async () => {
+    const { rerender } = render(ScyllaDialog);
+    const close = screen.getByRole('button', { name: 'Close' });
+    const within = screen.getByRole('dialog');
+
+    await expectNoLayoutShift(() => rerender({ busy: true }), close, { within, align: 'end' });
+    expect(close).toBeDisabled();
+    expect(within.className).not.toContain('[&>button]:hidden');
+
+    await rerender({ busy: false });
+    await userEvent.click(close);
     await closed();
   });
 
