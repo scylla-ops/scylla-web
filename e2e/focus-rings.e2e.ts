@@ -37,7 +37,8 @@ const secondScreenFrames = (page: Page) =>
           if (performance.now() - start < 1000) requestAnimationFrame(read);
           else resolve(frames);
         };
-        requestAnimationFrame(read);
+        // The first read is at once: it is the box before the click.
+        read();
       }),
   );
 
@@ -105,6 +106,7 @@ for (const size of [
     const frames = secondScreenFrames(page);
     await dialog.getByRole('button', { name: 'Back' }).click();
     const boxes = await frames;
+    expect(boxes[0].inert, 'the first frame is before the slide back').toBe(false);
     expect(
       boxes.some(frame => frame.inert),
       'a frame of the slide back',
