@@ -18,7 +18,8 @@
 <ScyllaDialog
   {open}
   {onOpenChange}
-  class="top-[12%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-2xl [&>button]:hidden"
+  size="2xl"
+  class="top-[12%] translate-y-0 gap-0 overflow-hidden p-0 [&>button]:hidden"
 >
   {#snippet header()}
     <DialogTitle class="sr-only">{t(layoutMessages.search)}</DialogTitle>

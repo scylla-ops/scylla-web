@@ -24,7 +24,6 @@
     ? t(communityMessages.compareTitle(detail.fragment?.name ?? '', comparison.from.label, comparison.to.label))
     : ''}
   description={t(communityMessages.compareDescription)}
-  class="sm:max-w-lg"
 >
   <VersionChanges {changes} notes={comparison?.to.version.changes} />
   <div class="mt-4 flex justify-end">

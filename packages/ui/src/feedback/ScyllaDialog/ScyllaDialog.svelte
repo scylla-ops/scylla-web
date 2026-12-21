@@ -37,6 +37,12 @@
      * Not with `stable`.
      */
     screens?: boolean;
+    /**
+     * The width from 640 px up: `md` 448 px (a message or one choice), `lg` 512 px (a form, the
+     * default), `xl` 576 px (a form with a wide part), `2xl` 672 px (two columns, code), `4xl`
+     * 896 px (a work surface with panes). Never a `max-w-` class.
+     */
+    size?: 'md' | 'lg' | 'xl' | '2xl' | '4xl';
     class?: string;
     /** Classes of the backdrop. */
     overlayClass?: string;
@@ -54,6 +60,7 @@
     dismissible = true,
     stable,
     screens = false,
+    size = 'lg',
     class: className,
     overlayClass,
     children,
@@ -70,6 +77,15 @@
       ? 'top: max(1rem, 10dvh); max-height: calc(100dvh - max(1rem, 10dvh) - 1rem);'
       : `top: max(1rem, calc(50dvh - ${stable / 2}rem)); min-height: min(${stable}rem, calc(100dvh - 2rem));`,
   );
+
+  // Literal class names: Tailwind reads them as plain text.
+  const SIZE_CLASS = {
+    md: 'sm:max-w-md',
+    lg: 'sm:max-w-lg',
+    xl: 'sm:max-w-xl',
+    '2xl': 'sm:max-w-2xl',
+    '4xl': 'sm:max-w-4xl',
+  } as const;
 
   let openings = 0;
   const opening = $derived(open ? ++openings : openings);
@@ -110,12 +126,14 @@
   <DialogContent
     bind:ref={contentEl}
     {...rest}
+    data-size={size}
     style={stableStyle}
     {overlayClass}
     class={cn(
       (held || dismissible === false) && '[&>button]:hidden',
       held && '[&_[data-dialog-dismiss]]:hidden',
       'translate-y-0 content-start',
+      SIZE_CLASS[size],
       // A stable dialog is a column: the body takes the free height, so the footer stays at the
       // bottom, and the buttons keep one place in every state.
       stable !== undefined &&

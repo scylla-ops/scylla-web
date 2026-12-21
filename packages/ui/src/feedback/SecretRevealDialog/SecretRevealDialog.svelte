@@ -30,7 +30,7 @@
   {open}
   onOpenChange={() => {}}
   dismissible={false}
-  class="w-[calc(100vw-2rem)] gap-0 p-0 sm:max-w-lg"
+  class="w-[calc(100vw-2rem)] gap-0 p-0"
 >
   <SecretRevealChecklist {...checklist} />
 </ScyllaDialog>

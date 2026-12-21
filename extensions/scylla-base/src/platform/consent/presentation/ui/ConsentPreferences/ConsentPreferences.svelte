@@ -29,7 +29,7 @@
   }}
   title={t(messages.cookieSettings)}
   description={t(messages.preferencesDescription)}
-  class="sm:max-w-xl"
+  size="xl"
 >
   <!-- Built again at each opening: the switches start from the choice of the browser. -->
   <PreferencesForm {rows} {granted} {globalPrivacyControl} {lastChoice} {policy} {pending} {onsave} />

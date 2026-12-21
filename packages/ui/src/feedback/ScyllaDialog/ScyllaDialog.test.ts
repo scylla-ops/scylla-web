@@ -32,6 +32,28 @@ describe('ScyllaDialog', () => {
     expect(className).toContain('[&_[data-slot=dialog-footer]]:mt-auto');
   });
 
+  it('is 512 px wide from 640 px up by default: the width of a form', () => {
+    render(ScyllaDialog);
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('data-size', 'lg');
+    expect(dialog.className).toContain('sm:max-w-lg');
+  });
+
+  it.each([
+    ['md', 'sm:max-w-md'],
+    ['xl', 'sm:max-w-xl'],
+    ['2xl', 'sm:max-w-2xl'],
+    ['4xl', 'sm:max-w-4xl'],
+  ] as const)('takes the width of the size %s from 640 px up', (size, width) => {
+    render(ScyllaDialog, { size });
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('data-size', size);
+    expect(dialog.className).toContain(width);
+    expect(dialog.className).not.toContain('sm:max-w-lg');
+  });
+
   it('takes no Escape while the dialogs are held, and hides its close button', async () => {
     render(ScyllaDialog);
     dialogHoldStore.setState({ held: true });

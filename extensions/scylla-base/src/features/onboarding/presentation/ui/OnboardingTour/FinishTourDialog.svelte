@@ -24,7 +24,6 @@
   open
   onOpenChange={() => {}}
   dismissible={false}
-  class="sm:max-w-[500px]"
   title={t(tour.finish.title)}
   description={t(tour.finish.body)}
 >

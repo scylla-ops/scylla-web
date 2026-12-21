@@ -64,7 +64,6 @@
   }}
   title={i18n._(userMessages.instanceRolesOf(name))}
   description={i18n._(userMessages.instanceRolesHint(name))}
-  class="sm:max-w-lg"
 >
   <div class="flex flex-col gap-2">
     {#each roles as role (role.key)}

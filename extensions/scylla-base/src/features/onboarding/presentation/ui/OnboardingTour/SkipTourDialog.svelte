@@ -24,7 +24,8 @@
     if (!next) onContinue();
   }}
   overlayClass={overBackdrop ? 'z-[205] bg-transparent!' : 'z-[205]'}
-  class="z-[210] sm:max-w-[440px]"
+  size="md"
+  class="z-[210]"
   title={t(onboardingMessages.skipTitle)}
   description={t(onboardingMessages.skipBody)}
 >

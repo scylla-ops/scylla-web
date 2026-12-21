@@ -21,7 +21,7 @@
   }}
   title={t(communityMessages.publishTitle(detail.fragment?.name ?? ''))}
   description={t(communityMessages.publishDescription(detail.workspaceName))}
-  class="sm:max-w-xl"
+  size="xl"
 >
   {#if detail.fragment && detail.me && detail.publishing !== null}
     <PublishForm

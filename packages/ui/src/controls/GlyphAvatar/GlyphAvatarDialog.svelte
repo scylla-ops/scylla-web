@@ -94,7 +94,7 @@
     }}
     title={title ?? t(m.title)}
     description={t(m.description)}
-    class="sm:max-w-4xl"
+    size="4xl"
     data-slot="glyph-avatar-dialog"
   >
     {@render body()}

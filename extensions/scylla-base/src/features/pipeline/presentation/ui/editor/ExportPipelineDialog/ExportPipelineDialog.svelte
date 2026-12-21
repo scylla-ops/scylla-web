@@ -45,7 +45,7 @@
     ? t(exportMessages.title(pipelineName.trim()))
     : t(exportMessages.titleUnnamed)}
   description={t(exportMessages.description)}
-  class="sm:max-w-2xl"
+  size="2xl"
 >
   <Tabs
     value={exported.format}

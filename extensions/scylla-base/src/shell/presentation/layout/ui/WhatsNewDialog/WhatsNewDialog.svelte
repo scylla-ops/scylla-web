@@ -47,7 +47,6 @@
     onOpenChange={open => {
       if (!open) dismissRelease();
     }}
-    class="sm:max-w-lg"
     title={t(layoutMessages.whatsNew(release.version))}
     description={`${t(release.title)} · ${releaseDate(release.date, 'long')}`}
   >

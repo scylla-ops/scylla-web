@@ -41,7 +41,6 @@
   {onOpenChange}
   title={t(messages.title)}
   description={t(messages.description)}
-  class="sm:max-w-lg"
 >
   <div class="flex flex-col gap-3">
     <h3 class="text-sm">{t(messages.asksFor)}</h3>
