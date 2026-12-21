@@ -88,7 +88,7 @@
   description={t(membershipMessages.removeHint)}
 >
   {#if row}
-    <div class="flex flex-col gap-3">
+    <div class="flex flex-col gap-4">
       <div class="rounded-xl border p-3 text-sm">
         {@render scopedRoles(
           'workspace',
