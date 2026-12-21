@@ -515,6 +515,28 @@ describe('The edit mode', () => {
     expect(screen.getByText('2 changes · not saved')).toBeInTheDocument();
   });
 
+  it('closes "Add a widget" with a marked Back, and opens it again on the next kind', async () => {
+    const user = userEvent.setup();
+    render(DashboardWithPanel);
+
+    await user.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
+    await user.click(panel().getByRole('button', { name: 'Health' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a widget' });
+    expect(dialog).toHaveAttribute('data-size', '4xl');
+    expect(within(dialog).getByRole('button', { name: /^Health/ })).toHaveAttribute('aria-pressed', 'true');
+    const back = within(dialog).getByRole('button', { name: 'Back' });
+    expect(back).toHaveAttribute('data-dialog-dismiss');
+    expect(back).toHaveAttribute('data-variant', 'outline');
+
+    await user.click(back);
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(panel().getByRole('button', { name: 'Ratio' }));
+
+    const again = await screen.findByRole('dialog', { name: 'Add a widget' });
+    expect(within(again).getByRole('button', { name: /^Ratio/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(again).getByRole('button', { name: /^Health/ })).toHaveAttribute('aria-pressed', 'false');
+  });
+
   it('repeats "New dashboard" as a "+" on the title of the list of dashboards', async () => {
     const user = userEvent.setup();
     render(DashboardWithPanel);
