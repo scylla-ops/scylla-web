@@ -143,7 +143,7 @@ describe('PersonalTokensSection', () => {
 
   it('turns Cancel off in its place while the token is made: a close then would lose the secret', async () => {
     setUp();
-    const created = await users.createPersonalToken();
+    const created = await (users.createPersonalToken as () => Promise<unknown>)();
     let answer = () => {};
     users.createPersonalToken.mockReturnValueOnce(
       new Promise(resolve => (answer = () => resolve(created))),

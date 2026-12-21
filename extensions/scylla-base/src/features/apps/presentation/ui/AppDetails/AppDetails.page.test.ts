@@ -221,7 +221,7 @@ describe('AppDetails', () => {
 
   it('turns Back of "Add a credential" off in its place while the token is made', async () => {
     setUp();
-    const created = await apps.createToken();
+    const created = await (apps.createToken as () => Promise<unknown>)();
     let answer = () => {};
     apps.createToken.mockReturnValueOnce(new Promise(resolve => (answer = () => resolve(created))));
     const user = userEvent.setup();
