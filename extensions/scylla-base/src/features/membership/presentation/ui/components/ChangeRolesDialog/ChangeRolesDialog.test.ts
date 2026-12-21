@@ -217,6 +217,18 @@ describe('ChangeRolesDialog', () => {
       expect(close).toHaveAttribute('data-dialog-dismiss');
     });
 
+    it('puts its Close in the shared footer of a dialog', async () => {
+      setUp([]);
+
+      render(ChangeRolesDialog, baseProps);
+      await screen.findByText('No role');
+
+      const close = screen
+        .getAllByRole('button', { name: 'Close' })
+        .find(button => button.dataset.variant === 'outline');
+      expect(close?.closest('[data-slot=dialog-footer]')).not.toBeNull();
+    });
+
     it('says that there is no role when the list of roles is empty', async () => {
       setUp([]);
 

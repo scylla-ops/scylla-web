@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, Checkbox, Input, Label } from '@scylla/ui/primitives';
+  import { Button, Checkbox, DialogFooter, Input, Label } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { FragmentEntity } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
   import type { PipelineNodeEntity } from '@base/features/pipeline/domain/entities/pipeline-node.entity.ts';
@@ -27,10 +27,9 @@
   const draft = createSaveFragment({ nodes, replaceable, library, pipelineName, onSaved });
 </script>
 
-<!-- `-m-1 p-1`: room for the rings and the shadows of the fields at the edge of the scroll. The
-     8 px of padding are in the maximum height: the content keeps 70vh. -->
+<!-- The body of the dialog scrolls, under its sticky footer: the form has no scroll of its own. -->
 <form
-  class="relative -m-1 flex max-h-[calc(70vh+0.5rem)] flex-col gap-5 overflow-y-auto p-1"
+  class="flex flex-col gap-5"
   novalidate
   onsubmit={event => {
     event.preventDefault();
@@ -103,7 +102,7 @@
     </span>
   </label>
 
-  <div class="flex justify-end gap-2">
+  <DialogFooter>
     <Button variant="outline" data-dialog-dismiss onclick={onCancel}>{t(libraryMessages.cancel)}</Button>
     <Button type="submit" disabled={!draft.canSave}>
       {t(
@@ -112,5 +111,5 @@
           : libraryMessages.saveVersion(1),
       )}
     </Button>
-  </div>
+  </DialogFooter>
 </form>

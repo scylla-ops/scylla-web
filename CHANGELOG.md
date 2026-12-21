@@ -120,6 +120,21 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   8 px apart, as in each other dialog (16 px before). Each button that closes a dialog (Cancel,
   Close, OK, "Got it") stays hidden while the guided tour holds the dialogs, as the others already
   did.
+- In a long dialog, the field that gets the focus stops 8 px above the buttons, not 7.6 px. A field
+  that is partly under the buttons comes above them at the first typed character, also after a
+  click on it. A choice in a select or a menu of the dialog no longer scrolls the dialog, and a
+  right or a middle click on a field does not scroll it either. A dialog of a fixed height
+  ("Export pipeline", the icon dialogs) ends 16 px or more above the bottom of a short screen, and
+  its body scrolls: before, it ended 8 px from the bottom edge, or went past it. The dialog that
+  shows a secret one time no longer scrolls for 24 px and shows no scroll bar. On a phone, the note
+  of a dialog footer is centered above the buttons, as the title.
+- Twelve dialogs had a row of buttons of their own: add to the library, add members, change the
+  roles, remove a member, the two refusals of the members page, save a fragment, compare two
+  versions, publish, delete a role, save a role and the instance roles of a user. They now use
+  the footer of each other dialog: on a phone the buttons are stacked, full width, the main action
+  on top, and the buttons stay in view when the dialog scrolls. The message about the last owner
+  and the message about an app outside the workspace are 448 px wide, and the lone "OK" of the
+  first is outlined. The dialog that saves a fragment scrolls as a whole, as the other dialogs.
 - Each page, section and card that cannot load offers "Try again". During the new try, the error
   state stays in place with a busy button: no skeleton comes back, and the state does not fade
   out and in again. The busy button keeps the keyboard focus. A try that fails too keeps the same

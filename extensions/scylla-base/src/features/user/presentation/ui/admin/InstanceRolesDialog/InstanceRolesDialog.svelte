@@ -3,7 +3,7 @@
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import { ScyllaDialog } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Button, Checkbox } from '@scylla/ui/primitives';
+  import { Button, Checkbox, DialogFooter } from '@scylla/ui/primitives';
   import { userName } from '@shared/presentation/ui';
   import {
     OriginTag,
@@ -100,10 +100,10 @@
     </p>
   </div>
 
-  <div class="mt-4 flex justify-end gap-2">
+  <DialogFooter>
     <Button variant="outline" data-dialog-dismiss onclick={close}>{t(userMessages.cancel)}</Button>
     <Button disabled={toggled.size === 0 || change.isPending} onclick={save}>
       {t(userMessages.save)}
     </Button>
-  </div>
+  </DialogFooter>
 </ScyllaDialog>

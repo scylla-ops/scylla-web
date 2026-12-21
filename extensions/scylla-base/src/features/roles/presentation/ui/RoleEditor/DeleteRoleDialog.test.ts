@@ -72,6 +72,19 @@ describe('DeleteRoleDialog', () => {
     );
   });
 
+  it('puts its buttons in the shared footer of a dialog', async () => {
+    render(DeleteRoleDialog, {
+      role: doomed,
+      workspaceId: 'w-1',
+      open: true,
+      onOpenChange: vi.fn(),
+      onDeleted: vi.fn(),
+    });
+
+    const cancel = await screen.findByRole('button', { name: 'Cancel' });
+    expect(cancel.closest('[data-slot=dialog-footer]')).not.toBeNull();
+  });
+
   it('finds the role that takes the holders, and refuses to delete before that', async () => {
     render(DeleteRoleDialog, {
       role: doomed,

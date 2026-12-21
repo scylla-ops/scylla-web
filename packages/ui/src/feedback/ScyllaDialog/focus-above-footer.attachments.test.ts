@@ -61,6 +61,17 @@ describe('keepFocusAboveFooter', () => {
     expect(box.scrollTop).toBeCloseTo(90);
   });
 
+  it('scrolls up to a whole pixel, as the browser drops the fraction', () => {
+    const { box, field } = deleteAccountDialog();
+    place(field, 741.4, 773.4);
+    keepFocusAboveFooter(box);
+
+    field.focus();
+
+    // 90.4 px: 90 would leave the field 7.6 px above the footer.
+    expect(box.scrollTop).toBe(91);
+  });
+
   it('does not move a field that is already above the footer', () => {
     const { box, field } = deleteAccountDialog();
     place(field, 600, 632);
@@ -124,8 +135,8 @@ describe('keepFocusAboveFooter', () => {
   });
 
   describe('a focus that a pointer gives', () => {
-    const fire = (target: EventTarget, type: string) =>
-      target.dispatchEvent(new Event(type, { bubbles: true }));
+    const fire = (target: EventTarget, type: string, button = 0) =>
+      target.dispatchEvent(new MouseEvent(type, { bubbles: true, button }));
 
     afterEach(() => {
       vi.useRealTimers();
@@ -215,6 +226,79 @@ describe('keepFocusAboveFooter', () => {
       expect(box.scrollTop).toBe(90);
     });
 
+    it.each([
+      ['right', 2, ['pointerup', 'auxclick', 'contextmenu']],
+      ['middle', 1, ['pointerup', 'auxclick']],
+    ])('does not move a control that a %s press focuses', (_name, button, after) => {
+      vi.useFakeTimers();
+      const { box, field } = deleteAccountDialog();
+      keepFocusAboveFooter(box);
+
+      // The order of Chrome on Windows: the focus comes on mousedown, and no click comes.
+      fire(field, 'pointerdown', button);
+      field.focus();
+      for (const type of after) fire(field, type, button);
+      vi.runAllTimers();
+
+      expect(box.scrollTop).toBe(0);
+    });
+
+    it.each(['pointerup', 'contextmenu', 'auxclick'])(
+      'scrolls again for a focus from code after the %s of a right press',
+      type => {
+        vi.useFakeTimers();
+        const { box, field } = deleteAccountDialog();
+        keepFocusAboveFooter(box);
+        fire(box, 'pointerdown', 2);
+        fire(box, type, 2);
+        vi.runAllTimers();
+
+        field.focus();
+
+        expect(box.scrollTop).toBe(90);
+      },
+    );
+
+    it('keeps the mark after a release of the main button, until its click', () => {
+      vi.useFakeTimers();
+      const { box, field } = deleteAccountDialog();
+      keepFocusAboveFooter(box);
+      fire(box, 'pointerdown');
+      fire(box, 'pointerup');
+      vi.runAllTimers();
+
+      field.focus();
+
+      expect(box.scrollTop).toBe(0);
+    });
+
+    it('does not move a control that gets the focus back from a list in a portal', () => {
+      const { box, field } = deleteAccountDialog();
+      const option = element('button');
+      document.body.append(option);
+      keepFocusAboveFooter(box);
+      field.focus();
+      // The person scrolls the body back, then picks in a select that the field opened.
+      box.scrollTop = 0;
+
+      option.focus();
+      field.focus();
+
+      expect(box.scrollTop).toBe(0);
+    });
+
+    it('scrolls a control that gets the focus again after another control of the box', () => {
+      const { box, field, cancel } = deleteAccountDialog();
+      keepFocusAboveFooter(box);
+      field.focus();
+      box.scrollTop = 0;
+
+      cancel.focus();
+      field.focus();
+
+      expect(box.scrollTop).toBe(90);
+    });
+
     it('removes each listener it adds when it is detached', () => {
       const { box } = deleteAccountDialog();
       const listeners = (target: EventTarget, method: 'add' | 'remove') =>
@@ -227,9 +311,112 @@ describe('keepFocusAboveFooter', () => {
       const calls = (spies: typeof added) =>
         spies.flatMap((spy, index) => spy.mock.calls.map(call => [index, ...call]));
       expect(calls(added).map(([, type]) => type)).toEqual(
-        expect.arrayContaining(['focusin', 'pointerdown', 'click', 'pointercancel', 'keydown']),
+        expect.arrayContaining([
+          'focusin',
+          'input',
+          'pointerdown',
+          'click',
+          'pointercancel',
+          'keydown',
+        ]),
       );
       expect(calls(removed)).toEqual(calls(added));
+    });
+  });
+
+  describe('the first typed character', () => {
+    const type = (target: HTMLElement) =>
+      target.dispatchEvent(new InputEvent('input', { bubbles: true, data: 'a' }));
+
+    /** The field after a click on its visible part: 16 px under the footer, and not scrolled. */
+    const clickedField = () => {
+      const dialog = deleteAccountDialog();
+      place(dialog.field, 675, 707);
+      keepFocusAboveFooter(dialog.box);
+      dialog.field.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }));
+      dialog.field.focus();
+      return dialog;
+    };
+
+    it('puts a text field that is partly under the footer 8 px above it', () => {
+      const { box, field } = clickedField();
+      expect(box.scrollTop).toBe(0);
+
+      type(field);
+
+      // 707 - 691 = 16 px under the footer, and 8 px of room.
+      expect(box.scrollTop).toBe(24);
+    });
+
+    it('scrolls one time: the next characters type in a field that is clear', () => {
+      const { box, field } = clickedField();
+      type(field);
+      // Where the scroll put it.
+      place(field, 651, 683);
+
+      type(field);
+      type(field);
+
+      expect(box.scrollTop).toBe(24);
+    });
+
+    it('scrolls a text area and an editable element too', () => {
+      const { box, footer } = deleteAccountDialog();
+      const area = element('textarea');
+      const editor = element('div', { contenteditable: 'true' });
+      box.insertBefore(area, footer);
+      box.insertBefore(editor, footer);
+      place(area, 675, 707);
+      place(editor, 675, 707);
+      keepFocusAboveFooter(box);
+
+      type(area);
+      expect(box.scrollTop).toBe(24);
+      box.scrollTop = 0;
+      type(editor);
+      expect(box.scrollTop).toBe(24);
+    });
+
+    it.each(['checkbox', 'range', 'button'])('does not move for an input of the type %s', kind => {
+      const { box, footer } = deleteAccountDialog();
+      const control = element('input', { type: kind });
+      box.insertBefore(control, footer);
+      place(control, 675, 707);
+      keepFocusAboveFooter(box);
+
+      type(control);
+
+      expect(box.scrollTop).toBe(0);
+    });
+
+    it('does not move for a select', () => {
+      const { box, footer } = deleteAccountDialog();
+      const select = element('select');
+      box.insertBefore(select, footer);
+      place(select, 675, 707);
+      keepFocusAboveFooter(box);
+
+      type(select);
+
+      expect(box.scrollTop).toBe(0);
+    });
+
+    it('does not move for a key that types nothing', () => {
+      const { box, field } = clickedField();
+
+      field.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowLeft' }));
+      field.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Shift' }));
+
+      expect(box.scrollTop).toBe(0);
+    });
+
+    it('stops when it is detached', () => {
+      const { box, field } = deleteAccountDialog();
+      keepFocusAboveFooter(box)();
+
+      type(field);
+
+      expect(box.scrollTop).toBe(0);
     });
   });
 });

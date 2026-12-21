@@ -74,11 +74,14 @@
    * state is centered, so a smaller one grows down from it. Without, it is a fixed gap from the
    * top, and only the bottom moves when the content changes. The body scrolls in the room left.
    */
-  const stableStyle = $derived(
-    stable === undefined
-      ? 'top: max(1rem, 10dvh); max-height: calc(100dvh - max(1rem, 10dvh) - 1rem);'
-      : `top: max(1rem, calc(50dvh - ${stable / 2}rem)); min-height: min(${stable}rem, calc(100dvh - 2rem));`,
-  );
+  const stableStyle = $derived.by(() => {
+    const top = stable === undefined ? 'max(1rem, 10dvh)' : `max(1rem, calc(50dvh - ${stable / 2}rem))`;
+    // The bottom edge stays 16 px or more above the bottom of the screen, also with `stable`.
+    const room = `calc(100dvh - ${top} - 1rem)`;
+    return stable === undefined
+      ? `top: ${top}; max-height: ${room};`
+      : `top: ${top}; max-height: ${room}; min-height: min(${stable}rem, ${room});`;
+  });
 
   // Literal class names: Tailwind reads them as plain text.
   const SIZE_CLASS = {

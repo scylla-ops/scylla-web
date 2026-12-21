@@ -126,6 +126,15 @@ describe('PackagePage', () => {
     );
   });
 
+  it('puts the buttons of the add dialog in the shared footer: stacked on a phone, sticky', async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Add to library' }));
+    const dialog = await screen.findByRole('dialog');
+
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' });
+    expect(cancel.closest('[data-slot=dialog-footer]')).not.toBeNull();
+  });
+
   it('refuses a name that the library already holds', async () => {
     renderPage([libraryFragment({ name: 'node-ci' })]);
 

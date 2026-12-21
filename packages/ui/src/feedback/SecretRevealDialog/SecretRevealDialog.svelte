@@ -25,12 +25,16 @@
   let { open, ...checklist }: Props = $props();
 </script>
 
-<!-- Cannot be dismissed: the checklist closes it once the secret was revealed. -->
+<!--
+  Cannot be dismissed: the checklist closes it once the secret was revealed. The card has no
+  padding, thus its footer does not take the 24 px of padding of the sticky footer of a dialog
+  back: the same selector replaces each of these values, and the card does not scroll.
+-->
 <ScyllaDialog
   {open}
   onOpenChange={() => {}}
   dismissible={false}
-  class="gap-0 p-0"
+  class="gap-0 p-0 [&_[data-slot=dialog-footer]]:bottom-0 [&_[data-slot=dialog-footer]]:mb-0 [&_[data-slot=dialog-footer]]:pb-4"
 >
   <SecretRevealChecklist {...checklist} />
 </ScyllaDialog>

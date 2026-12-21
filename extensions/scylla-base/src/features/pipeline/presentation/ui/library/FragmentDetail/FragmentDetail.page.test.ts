@@ -188,6 +188,29 @@ describe('FragmentDetailPage', () => {
     );
   });
 
+  it('puts the buttons of the publish dialog in the shared footer', async () => {
+    renderPage(own);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Publish to marketplace' }));
+    const dialog = await screen.findByRole('dialog');
+
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' });
+    expect(cancel.closest('[data-slot=dialog-footer]')).not.toBeNull();
+  });
+
+  it('puts Close of the compare dialog in the shared footer', async () => {
+    renderPage(linked);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Compare v8 and v9' }));
+    const dialog = await screen.findByRole('dialog');
+
+    const close = within(dialog)
+      .getAllByRole('button', { name: 'Close' })
+      .find(button => button.dataset.variant === 'outline');
+    expect(close).toHaveAttribute('data-dialog-dismiss');
+    expect(close?.closest('[data-slot=dialog-footer]')).not.toBeNull();
+  });
+
   it('fades the page in one time when the fragment comes: its cards have no motion of their own', async () => {
     renderPage(own);
     const heading = await screen.findByRole('heading', { level: 1 });

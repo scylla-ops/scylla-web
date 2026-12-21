@@ -21,6 +21,7 @@
     ComboboxContent,
     ComboboxInput,
     ComboboxItem,
+    DialogFooter,
     Label,
   } from '@scylla/ui/primitives';
   import { afterPress, matchesSearch, toast } from '@scylla/ui/utils';
@@ -476,7 +477,7 @@
       {/if}
     </div>
 
-    <div class="flex justify-end gap-2">
+    <DialogFooter>
       <Button variant="outline" data-dialog-dismiss onclick={() => onOpenChange(false)}>
         {t(membershipMessages.cancel)}
       </Button>
@@ -485,6 +486,6 @@
           {t(addCount(pendingCount))}
         </Button>
       </span>
-    </div>
+    </DialogFooter>
   </div>
 </ScyllaDialog>
