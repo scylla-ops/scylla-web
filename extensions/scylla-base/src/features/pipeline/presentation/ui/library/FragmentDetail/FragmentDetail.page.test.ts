@@ -117,9 +117,7 @@ describe('FragmentDetailPage', () => {
     teardown = [
       cache.restore,
       withRegistry({
-        pipeline: {
-          fragmentRepository: { getById: vi.fn().mockReturnValue(new Promise(() => {})) },
-        },
+        pipeline: { fragmentRepository: { getById: vi.fn().mockReturnValue(new Promise(() => {})) } },
       }),
     ];
     render(FragmentDetailPage, { fragmentId: 'f-1' });

@@ -151,14 +151,7 @@ describe('AddMembersDialog', () => {
   it('opens clean after a close', async () => {
     const view = open(['pipelines.edit']);
     await ready();
-    const props = {
-      workspaceId: 'w-1',
-      workspaceName: 'acme',
-      candidates: [lina],
-      canBrowse: true,
-      onAdded: vi.fn(),
-      onOpenChange: vi.fn(),
-    };
+    const props = { workspaceId: 'w-1', workspaceName: 'acme', candidates: [lina], canBrowse: true, onAdded: vi.fn(), onOpenChange: vi.fn() };
 
     await userEvent.type(screen.getByLabelText('People'), 'first@acme.dev{Enter}second@acme.dev');
     expect(screen.getByRole('button', { name: 'Add 2 members' })).toBeEnabled();
