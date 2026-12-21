@@ -159,7 +159,8 @@ describe('PipelineTriggersPanel', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Trigger actions' }));
     await userEvent.click(await findFloating('menuitem', 'Delete'));
     expect(deleteById).not.toHaveBeenCalled();
-    await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
 
     await vi.waitFor(() => expect(deleteById).toHaveBeenCalledWith('trigger-1'));
   });

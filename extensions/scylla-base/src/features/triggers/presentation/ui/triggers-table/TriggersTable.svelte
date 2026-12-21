@@ -146,6 +146,7 @@
   onOpenChange={open => {
     if (!open) deleteTargetId = null;
   }}
+  continueLabel={t(triggersMessages.delete)}
   onContinue={() => {
     if (!deleteTargetId) return;
     deleteTrigger.mutate(deleteTargetId);
