@@ -64,9 +64,17 @@ for (const size of [
       await separator.click();
       await expect(separator).toHaveAttribute('aria-expanded', 'true');
       expect.soft(await measure(page), 'the page with the open rail').toEqual([]);
+      // The open rail covers the second sidebar, and the handle of that sidebar covers the
+      // separator: the keyboard closes the rail.
+      await separator.press('Enter');
+      await expect(separator).toHaveAttribute('aria-expanded', 'false');
     }
 
-    // The list of the widget kinds scrolls: down at 1280 px, to the side at 375 px.
+    // The list of the widget kinds scrolls: down at 1280 px, to the side at 375 px. The offer of
+    // the search tour covers the bottom of the screen.
+    const notNow = page.getByRole('button', { name: 'Not now', exact: true });
+    await notNow.waitFor({ timeout: 1000 }).catch(() => undefined);
+    if (await notNow.isVisible()) await notNow.click();
     await page.getByRole('button', { name: 'Edit dashboard', exact: true }).click();
     await page.getByRole('button', { name: 'Add a widget, or drop one here', exact: true }).click();
     const widgetDialog = page.getByRole('dialog', { name: 'Add a widget' });
