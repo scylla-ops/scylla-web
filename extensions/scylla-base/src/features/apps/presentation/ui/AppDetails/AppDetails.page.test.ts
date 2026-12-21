@@ -219,6 +219,22 @@ describe('AppDetails', () => {
     expect(main).toHaveAttribute('data-dialog-dismiss');
   });
 
+  it('keeps "Add a credential" open on Escape: only one of its buttons closes it', async () => {
+    setUp();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.keyboard('{Escape}');
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(screen.getByRole('dialog')).toBe(dialog);
+    expect(dialog).toHaveAttribute('data-state', 'open');
+
+    await user.click(dialog.querySelector<HTMLElement>('[data-dialog-close]')!);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
   it('starts "Add a credential" again at the choice after a Close', async () => {
     setUp();
     const user = userEvent.setup();

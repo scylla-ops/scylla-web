@@ -29,6 +29,7 @@
   }}
   title={t(messages.addCredential)}
   size="xl"
+  dismissible="button"
   stable={STABLE_REM}
 >
   <AddCredentialForm {app} {workspaceId} {keysBefore} onClose={() => setOpen(false)} />

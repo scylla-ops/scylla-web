@@ -93,13 +93,14 @@ const setUp = (extra: Permission[] = []) => {
     cache.restore,
     withRegistry({ apps: { appsRepository: apps }, project: { projectRepository: projects } }),
   ];
+  const setOpen = vi.fn();
   render(AddAppDialog, {
     open: true,
-    setOpen: vi.fn(),
+    setOpen,
     workspaceId: 'ws-1',
     workspaceName: 'acme',
   });
-  return { apps };
+  return { apps, setOpen };
 };
 
 const throughRoles = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -195,6 +196,19 @@ describe('AddAppDialog', () => {
     expect(back).toHaveAccessibleName('Close');
     expect(back).toHaveAttribute('data-dialog-dismiss');
     expect(next).toHaveAccessibleName('Open app');
+  });
+
+  it('stays open on Escape: only one of its buttons closes it', async () => {
+    const { setOpen } = setUp();
+    const user = userEvent.setup();
+    const dialog = await throughRoles(user);
+
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBe(dialog);
+    expect(setOpen).not.toHaveBeenCalled();
+
+    await user.click(dialog.querySelector<HTMLElement>('[data-dialog-close]')!);
+    expect(setOpen).toHaveBeenCalledWith(false);
   });
 
   it('makes an app with a read-only API token and shows its secret once', async () => {

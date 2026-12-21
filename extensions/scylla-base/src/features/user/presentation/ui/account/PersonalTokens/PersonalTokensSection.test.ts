@@ -141,6 +141,22 @@ describe('PersonalTokensSection', () => {
     expect(within(footer).getByText('Step 2 of 2')).toBeInTheDocument();
   });
 
+  it('keeps "New personal token" open on Escape: only one of its buttons closes it', async () => {
+    setUp();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.keyboard('{Escape}');
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(screen.getByRole('dialog')).toBe(dialog);
+    expect(dialog).toHaveAttribute('data-state', 'open');
+
+    await user.click(dialog.querySelector<HTMLElement>('[data-dialog-close]')!);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
   it('asks for a name before it makes a token', async () => {
     setUp();
     const user = userEvent.setup();

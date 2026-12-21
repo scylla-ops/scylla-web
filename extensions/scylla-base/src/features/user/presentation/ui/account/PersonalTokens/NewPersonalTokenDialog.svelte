@@ -90,6 +90,7 @@
   }}
   title={t(ready ? messages.readyTitle : messages.dialogTitle)}
   size="xl"
+  dismissible="button"
   stable={STABLE_REM}
 >
   {#if ready}

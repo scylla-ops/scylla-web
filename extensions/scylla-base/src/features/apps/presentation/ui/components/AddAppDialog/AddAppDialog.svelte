@@ -209,6 +209,7 @@
   }}
   title={done && kind !== 'keypair' ? t(messages.readyTitle(name.trim())) : t(messages.addApp)}
   size="xl"
+  dismissible="button"
   screens
   stable={STABLE_REM}
 >
