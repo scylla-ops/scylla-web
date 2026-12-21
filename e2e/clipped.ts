@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 // The measure runs in the page: it reads the DOM types.
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 interface MeasureOptions {
   /** A CSS selector of the root, e.g. `[role=dialog]`. By default, the whole page. */
@@ -313,15 +313,22 @@ export const clippedParts = async (page: Page, options: MeasureOptions = {}): Pr
  * Presses each key, as a keyboard user does, and gives the cuts of the ring of the control that
  * has the focus after each key, once each. The keys scroll a control into view: a side of its
  * ring that touches the edge of the scroller counts, also when the scroller can still scroll that
- * way.
+ * way. `inside` is the count of keys after which the focus is in `within`: a run where the keys
+ * never reach the controls to measure gives no cut, and this count shows it.
  */
-export const clippedWhileKeying = async (page: Page, keys: string[]): Promise<string[]> => {
-  const result = new Set<string>();
+export const clippedWhileKeying = async (
+  page: Page,
+  keys: string[],
+  within: Locator,
+): Promise<{ cuts: string[]; inside: number }> => {
+  const cuts = new Set<string>();
+  let inside = 0;
   for (const key of keys) {
     await page.keyboard.press(key);
+    if (await within.evaluate(element => element.contains(document.activeElement))) inside += 1;
     for (const line of await page.evaluate(measureClips, { focused: true })) {
-      result.add(`${key}: ${line}`);
+      cuts.add(`${key}: ${line}`);
     }
   }
-  return [...result];
+  return { cuts: [...cuts], inside };
 };

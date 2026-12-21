@@ -106,12 +106,17 @@ for (const size of [
     // grid. A new app shows the Avatar tab first.
     const iconTab = dialog.getByRole('tab', { name: 'Icon', exact: true });
     await iconTab.click();
-    await expect(dialog.getByRole('button', { name: 'container', exact: true })).toBeVisible();
+    const glyph = dialog.getByRole('button', { name: 'container', exact: true });
+    await expect(glyph).toBeVisible();
     await iconTab.focus();
     const keys = [...Array<string>(48).fill('Tab'), ...Array<string>(40).fill('Shift+Tab')];
-    expect
-      .soft(await clippedWhileKeying(page, keys), 'the keys in the glyphs of "Add an app"')
-      .toEqual([]);
+    // The grid of the glyphs: the button of a glyph is in a cell of the grid.
+    const grid = glyph.locator('xpath=../..');
+    const { cuts, inside } = await clippedWhileKeying(page, keys, grid);
+    expect.soft(cuts, 'the keys in the glyphs of "Add an app"').toEqual([]);
+    // The first two Tabs go to the panel of the tab and to the search field, each other key to a
+    // glyph.
+    expect.soft(inside, 'the keys that gave the focus to a glyph').toBe(keys.length - 2);
 
     // With the motion on, the screen that slides back keeps its box at each frame.
     await page.emulateMedia({ reducedMotion: 'no-preference' });

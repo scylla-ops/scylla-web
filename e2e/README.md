@@ -36,5 +36,6 @@ Each spec makes its own users, so a run needs no reset of the database.
   the rail closed and open, the dialog "Add a widget", and the two screens of "Add an app". The
   measure is `clippedParts` of `clipped.ts`. Real Tab keys scroll the grid of the glyphs (Icon
   tab) of "Add an app" down and up, and `clippedWhileKeying` measures each glyph that they bring
-  into view. With the motion on, the second screen of "Add an app" keeps its box at each frame
-  while it slides back. Run it alone with `pnpm e2e focus-rings`.
+  into view. It also counts the keys that give the focus to a glyph: a run where Tab does not go
+  into the grid fails. With the motion on, the second screen of "Add an app" keeps its box at each
+  frame while it slides back. Run it alone with `pnpm e2e focus-rings`.
