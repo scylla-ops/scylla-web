@@ -23,8 +23,9 @@
     class={cn(
       CENTERED_DIALOG_CLASS,
       CLOSING_LAYER_CLASS,
-      // A card at each width: 16 px from each side of a phone.
-      'grid w-[calc(100vw-2rem)] max-w-lg gap-4 rounded-xl border border-border bg-card p-6 shadow-lg',
+      // A card at each width: 16 px from each side of a phone. `100%` of a fixed box is the view
+      // without its scroll bar, where `left: 50%` centers it; `100vw` counts the scroll bar.
+      'grid w-[calc(100%-2rem)] max-w-lg gap-4 rounded-xl border border-border bg-card p-6 shadow-lg',
       className,
     )}
     {...rest}
