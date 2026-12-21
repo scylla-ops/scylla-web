@@ -121,6 +121,19 @@ describe('ConnectGitLabDialog', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  it('marks Done of the result as a control that closes the dialog', async () => {
+    const connectGitLab = vi.fn().mockResolvedValue({ connection: bot(), warnings: [] });
+    open({ connectGitLab });
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText('Token'), 'glpat-good');
+    await user.click(screen.getByRole('button', { name: 'Connect' }));
+
+    expect(await screen.findByRole('button', { name: 'Done' })).toHaveAttribute(
+      'data-dialog-dismiss',
+    );
+  });
+
   it('replaces the token of a connection, with no guide', async () => {
     const replaceGitLabToken = vi.fn().mockResolvedValue({
       connection: bot({ tokenExpiresAt: new Date(Date.now() + 6 * DAY - 60_000).toISOString() }),
