@@ -790,12 +790,15 @@ the app: red, and the red comes from a variant.
     traps:
     1. A negative margin replaces a margin of the box (`mt-*`, `mx-auto`, `space-y-*` of its
        parent). Write the sum.
-    2. A fixed `h-*`, `w-*` or `min-w-*` on the same box includes the padding
+    2. A fixed `h-*`, `w-*`, `min-w-*` or `max-h-*` on the same box includes the padding
        (`box-sizing: border-box`). Add 8 px to keep the content size: `h-[19.75rem]` for 308 px,
-       `min-w-26` for 96 px.
+       `min-w-26` for 96 px, `max-h-[calc(70vh+0.5rem)]` for 70vh.
     3. On a scroller with a `sticky` header, a vertical padding moves the header by 4 px and
        changes `clientHeight`. Use `-mx-1 px-1` there only.
-    4. An `absolute` child with `inset-*-0` follows the padding box. Give it `inset-*-1`.
+    4. An `absolute` child with `inset-*-0` follows the padding box. Give it `inset-*-1`. In a
+       grid, an `absolute` child on a grid line (`col-start-1`) counts its inset from that line,
+       not from the padding box: give it `col-start-auto` too (the screen of `ScreenStack` that
+       slides back).
     5. `cn()` drops `px-1` when a caller passes a `p-*` class. The margin then stays alone and
        moves the box. A part that takes `class` and clips owns its horizontal margin and padding
        (`ScreenStack`): a caller does not pass `m*` or `p*`, and puts a card around it.
@@ -804,7 +807,9 @@ the app: red, and the red comes from a variant.
     `Badge` does not clip: a long text clips itself in a `truncate` span.
   - **A `ResizablePane` that cannot collapse takes `overflow-visible!` with `min-w-0`**, and its
     `ResizablePaneGroup` too (`JobLogWorkspace`). The important class wins over the inline style
-    of paneforge. A pane that collapses keeps the clip.
+    of paneforge. A pane that collapses keeps the clip. A row of the pane that can be wider than
+    the pane at its minimum size clips itself with `overflow-x-clip` (the header of the node
+    list of a job): else it paints over the handle and the next pane.
   - **A control at the edge of the window takes `focus-visible:ring-inset`** (the separator of
     the rail), or an inset outline (`focus-visible:-outline-offset-2`). No padding can help
     there. A control that fills a box with `overflow-hidden` takes `focus-visible:ring-inset`
@@ -816,7 +821,9 @@ the app: red, and the red comes from a variant.
     `pt-2` alone, `[&>*]:p-1`), so check the side where the ring meets the edge.
     `e2e/focus-rings.e2e.ts` measures in a real
     browser: `clippedParts(page)` of `e2e/clipped.ts` focuses each control, reads each part at
-    rest, and gives each ring, border or shadow that a box cuts. In a browser, read the box of
+    rest, and gives each ring, border or shadow that a box cuts. At rest, the window edge cuts
+    only a box that is out of the window: the shadow of a part inside the window is not compared
+    with the window edge, so check a floating card near the edge by eye. In a browser, read the box of
     the control, its `box-shadow` and `outline`, and the padding box of each ancestor that clips.
 - **`selectionStore` is keyed by feature.** `createSelection('jobs')` and
   `createSelection('users')` are independent. Never add a second selection store.

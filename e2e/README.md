@@ -33,5 +33,7 @@ Each spec makes its own users, so a run needs no reset of the database.
 ## The specs
 
 - `focus-rings.e2e.ts`: no container cuts a focus ring, a border or a shadow, at 1280 and 375 px:
-  the rail closed and open, and the two screens of "Add an app". The measure is `clippedParts`
-  of `clipped.ts`. Run it alone with `pnpm e2e focus-rings`.
+  the rail closed and open, the dialog "Add a widget", and the two screens of "Add an app". The
+  measure is `clippedParts` of `clipped.ts`. With the motion on, the second screen of "Add an
+  app" keeps its box at each frame while it slides back. Run it alone with
+  `pnpm e2e focus-rings`.

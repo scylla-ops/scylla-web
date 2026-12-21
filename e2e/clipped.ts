@@ -14,8 +14,9 @@ interface MeasureOptions {
  * painted box (the box + the outer `box-shadow` + the `outline`) with the padding box of each
  * clip. A side is a defect when more than 0.5 px of paint is out of it. A side is not counted
  * when the clip can still scroll that way, or when the box itself is more than 6 px out (an inner
- * clip hides it: a scroll or a closed fold). The page runs this function: it must stay
- * self-contained.
+ * clip hides it: a scroll or a closed fold). At rest, the viewport cuts only a box that is out
+ * of it: the shadow of a part inside the window is not compared with the window edge. The page
+ * runs this function: it must stay self-contained.
  */
 function measureClips(options: MeasureOptions): string[] {
   const finishAnimations = () => {
