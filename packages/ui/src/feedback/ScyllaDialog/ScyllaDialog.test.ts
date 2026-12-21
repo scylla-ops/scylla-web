@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { dialogHoldStore } from '../../stores/index.ts';
 import ScyllaDialog from './ScyllaDialog.fixture.svelte';
 import ScyllaDialogScreens from './ScyllaDialogScreens.fixture.svelte';
+import ScyllaDialogFooter from './ScyllaDialogFooter.fixture.svelte';
 
 const closed = () =>
   waitFor(() => {
@@ -12,7 +13,10 @@ const closed = () =>
   });
 
 describe('ScyllaDialog', () => {
-  afterEach(() => dialogHoldStore.setState({ held: false }));
+  afterEach(() => {
+    dialogHoldStore.setState({ held: false });
+    vi.restoreAllMocks();
+  });
 
   it('keeps its top edge at one place, whatever its height, when it is stable', () => {
     render(ScyllaDialog, { stable: 37 });
@@ -146,6 +150,27 @@ describe('ScyllaDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
 
     await closed();
+  });
+
+  it('opens with its first field out from under its sticky footer, 8 px above it', async () => {
+    // jsdom has no layout: the edges of "Delete my account" on a phone, measured in a browser.
+    const edges = [
+      ['[data-slot=dialog-content]', 81, 794],
+      ['[data-slot=dialog-footer]', 691, 795],
+      ['input', 741, 773],
+    ] as const;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const [, top, bottom] = edges.find(([selector]) => this.matches(selector)) ?? ['', 0, 0];
+      return { top, bottom, height: bottom - top } as DOMRect;
+    });
+
+    render(ScyllaDialogFooter);
+
+    const field = await screen.findByRole('textbox', { name: 'Password' });
+    await waitFor(() => expect(field).toHaveFocus());
+    expect(screen.getByRole('dialog').scrollTop).toBe(90);
   });
 
   describe('with screens and a stable height', () => {

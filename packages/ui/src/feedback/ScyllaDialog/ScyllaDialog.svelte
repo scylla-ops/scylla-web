@@ -11,6 +11,7 @@
   import { createScreenStack } from '../../layout/ScreenStack/screen-stack.state.svelte.ts';
   import { dialogHoldStore, toRune } from '../../stores/index.ts';
   import { overscrollGlow } from '../../motion/overscroll.attachments.ts';
+  import { keepFocusAboveFooter } from './focus-above-footer.attachments.ts';
   import { cn } from '../../utils/index.ts';
 
   interface Props {
@@ -126,6 +127,7 @@
 <Dialog {open} {onOpenChange}>
   <DialogContent
     bind:ref={contentEl}
+    {@attach keepFocusAboveFooter}
     {...rest}
     data-size={size}
     style={stableStyle}
