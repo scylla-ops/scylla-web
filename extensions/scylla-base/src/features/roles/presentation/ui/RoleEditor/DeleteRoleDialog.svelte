@@ -84,7 +84,7 @@
       <p class="text-sm text-muted-foreground">{t(rolesMessages.deleteHint)}</p>
     {/if}
     <div class="flex justify-end gap-2">
-      <Button variant="outline" onclick={() => onOpenChange(false)}>
+      <Button variant="outline" data-dialog-dismiss onclick={() => onOpenChange(false)}>
         {t(rolesMessages.cancel)}
       </Button>
       <Button variant="destructive" disabled={!canDelete || remove.isPending} onclick={() => void confirm()}>

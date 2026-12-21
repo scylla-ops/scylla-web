@@ -97,6 +97,7 @@
         <Button
           type="button"
           variant="outline"
+          data-dialog-dismiss
           disabled={pending}
           onclick={() => onOpenChange(false)}
         >

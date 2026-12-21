@@ -113,7 +113,7 @@
   </ul>
 
   <DialogFooter>
-    <Button type="button" variant="outline" onclick={onCancel}>{t(runMessages.cancel)}</Button>
+    <Button type="button" variant="outline" data-dialog-dismiss onclick={onCancel}>{t(runMessages.cancel)}</Button>
     <Button type="submit" disabled={!target.ref}>{t(runMessages.run)}</Button>
   </DialogFooter>
 </form>

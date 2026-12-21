@@ -27,6 +27,6 @@
   description={t(lastOwnerBody(name ?? '', workspaceName))}
 >
   <div class="flex justify-end">
-    <Button onclick={onClose}>{t(membershipMessages.ok)}</Button>
+    <Button data-dialog-dismiss onclick={onClose}>{t(membershipMessages.ok)}</Button>
   </div>
 </ScyllaDialog>

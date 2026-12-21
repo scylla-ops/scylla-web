@@ -69,7 +69,7 @@
         {t(layoutMessages.allReleaseNotes)}
         <ArrowRightIcon aria-hidden="true" />
       </Button>
-      <Button onclick={dismissRelease}>{t(layoutMessages.gotIt)}</Button>
+      <Button data-dialog-dismiss onclick={dismissRelease}>{t(layoutMessages.gotIt)}</Button>
     </DialogFooter>
   </ScyllaDialog>
 {/if}

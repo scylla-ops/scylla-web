@@ -36,10 +36,17 @@ const held = (role: string, overrides: Partial<MemberRoleEntity> = {}): MemberRo
 
 const secretsArea = {
   id: 'secrets',
-  permissions: [{ id: 'secrets.delete', action: 'delete', level: 'workspace', holders: ['people'] }],
+  permissions: [
+    { id: 'secrets.delete', action: 'delete', level: 'workspace', holders: ['people'] },
+  ],
 };
 
-const runner = roleOption('agent', { name: 'Runner', holder: 'apps', grantName: 'runner', builtin: true });
+const runner = roleOption('agent', {
+  name: 'Runner',
+  holder: 'apps',
+  grantName: 'runner',
+  builtin: true,
+});
 const deployer = roleOption('deployer', { holder: 'apps' });
 
 let grant: ReturnType<typeof vi.fn>;
@@ -202,6 +209,19 @@ describe('ChangeRolesDialog', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent(
         'The workspace needs at least one other owner',
       );
+    });
+
+    it('marks its Close as a control that closes the dialog', async () => {
+      setUp([]);
+
+      render(ChangeRolesDialog, baseProps);
+      await screen.findByText('No role');
+
+      // The cross of the dialog has the same name, and no variant.
+      const close = screen
+        .getAllByRole('button', { name: 'Close' })
+        .find(button => button.dataset.variant === 'outline');
+      expect(close).toHaveAttribute('data-dialog-dismiss');
     });
 
     it('says that there is no role when the list of roles is empty', async () => {

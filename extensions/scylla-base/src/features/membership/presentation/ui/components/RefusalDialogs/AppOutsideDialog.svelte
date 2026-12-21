@@ -33,7 +33,7 @@
   description={t(appOutsideBody(name, workspaceName))}
 >
   <div class="flex justify-end gap-2">
-    <Button variant="outline" onclick={onClose}>{t(membershipMessages.close)}</Button>
+    <Button variant="outline" data-dialog-dismiss onclick={onClose}>{t(membershipMessages.close)}</Button>
     {#if canAddApp}
       <Button onclick={() => navigateTo(`/${slug}/apps`)}>{t(newAppIn(workspaceName))}</Button>
     {/if}

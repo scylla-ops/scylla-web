@@ -53,6 +53,14 @@ describe('WhatsNewDialog', () => {
     expect(localStorage.getItem(`whats-new-seen:${ANNOUNCED_VERSION}:release`)).toBe('1');
   });
 
+  it('marks Got it as a control that closes the dialog', async () => {
+    render(WhatsNewDialog);
+
+    expect(await screen.findByRole('button', { name: 'Got it' })).toHaveAttribute(
+      'data-dialog-dismiss',
+    );
+  });
+
   it('stays closed for a user who dismissed the 0.7.3 dialog', () => {
     localStorage.setItem('whats-new-seen:0.7.3:release', '1');
     render(WhatsNewDialog);
@@ -86,10 +94,7 @@ describe('WhatsNewDialog', () => {
       within(dialog)
         .getAllByRole('heading', { level: 3 })
         .map(heading => heading.textContent?.trim()),
-    ).toEqual([
-      'Every node in its place',
-      'The Community server as a Docker image',
-    ]);
+    ).toEqual(['Every node in its place', 'The Community server as a Docker image']);
     expect(within(dialog).queryByRole('tab')).not.toBeInTheDocument();
     expect(within(dialog).queryByText('A new look')).not.toBeInTheDocument();
   });

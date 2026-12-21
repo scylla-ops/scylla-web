@@ -170,6 +170,6 @@
   {/if}
 
   <div class="flex justify-end">
-    <Button variant="outline" onclick={onClose}>{t(membershipMessages.close)}</Button>
+    <Button variant="outline" data-dialog-dismiss onclick={onClose}>{t(membershipMessages.close)}</Button>
   </div>
 </div>

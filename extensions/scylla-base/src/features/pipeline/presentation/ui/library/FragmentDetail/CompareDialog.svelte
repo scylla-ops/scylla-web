@@ -27,7 +27,7 @@
 >
   <VersionChanges {changes} notes={comparison?.to.version.changes} />
   <div class="mt-4 flex justify-end">
-    <Button variant="outline" onclick={() => (detail.comparison = null)}>
+    <Button variant="outline" data-dialog-dismiss onclick={() => (detail.comparison = null)}>
       {t(communityMessages.close)}
     </Button>
   </div>

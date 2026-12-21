@@ -117,7 +117,9 @@ describe('FragmentDetailPage', () => {
     teardown = [
       cache.restore,
       withRegistry({
-        pipeline: { fragmentRepository: { getById: vi.fn().mockReturnValue(new Promise(() => {})) } },
+        pipeline: {
+          fragmentRepository: { getById: vi.fn().mockReturnValue(new Promise(() => {})) },
+        },
       }),
     ];
     render(FragmentDetailPage, { fragmentId: 'f-1' });
@@ -174,6 +176,17 @@ describe('FragmentDetailPage', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Publish v1' }));
     expect(repository.publishToMarketplace).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'f1', version: 1, author: REM }),
+    );
+  });
+
+  it('marks Cancel of the publish dialog as a control that closes it', async () => {
+    renderPage(own);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Publish to marketplace' }));
+    const dialog = await screen.findByRole('dialog');
+
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveAttribute(
+      'data-dialog-dismiss',
     );
   });
 

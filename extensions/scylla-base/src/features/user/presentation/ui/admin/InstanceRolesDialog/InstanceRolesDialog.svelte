@@ -101,7 +101,7 @@
   </div>
 
   <div class="mt-4 flex justify-end gap-2">
-    <Button variant="outline" onclick={close}>{t(userMessages.cancel)}</Button>
+    <Button variant="outline" data-dialog-dismiss onclick={close}>{t(userMessages.cancel)}</Button>
     <Button disabled={toggled.size === 0 || change.isPending} onclick={save}>
       {t(userMessages.save)}
     </Button>
