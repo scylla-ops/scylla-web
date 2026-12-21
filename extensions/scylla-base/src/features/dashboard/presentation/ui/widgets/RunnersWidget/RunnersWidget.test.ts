@@ -1,0 +1,76 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { screen } from '@testing-library/svelte';
+import { contextStore } from '@platform/context';
+import { render } from '@test/render.ts';
+import type { AppEntity } from '@base/features/apps';
+import type { DashboardWidgets } from '../dashboard-widgets.state.svelte.ts';
+import RunnersWidget from './RunnersWidget.svelte';
+
+const runner = (id: string, name: string, connected = true): AppEntity => ({
+  id,
+  workspaceId: 'ws-1',
+  name,
+  runner: true,
+  connected,
+  lastSeenAt: '2026-12-01T00:00:00.000Z',
+  host: {
+    version: '0.1.0',
+    os: 'linux',
+    arch: 'x86_64',
+    hostname: `${name}.acme.lan`,
+    cpuCount: 8,
+    totalMemoryMb: 16384,
+    capacity: 2,
+    containerRuntime: 'docker',
+  },
+  createdBy: 'rem',
+  createdAt: '2026-01-01T00:00:00.000Z',
+  runningJobs: 1,
+  disabledAt: '',
+  compatibility: 'compatible',
+  missingFeatures: [],
+  labels: [],
+  automaticLabels: [],
+});
+
+/** The parts of the state of the dashboard that the widget reads. */
+const widgets = (runners: AppEntity[]) =>
+  ({
+    runners: {
+      data: runners,
+      isPending: false,
+      isError: false,
+      fetchStatus: 'idle',
+      refetch: () => Promise.resolve(),
+    },
+    slotUsage: { data: undefined },
+    stats: { data: undefined },
+    canReadRunners: true,
+  }) as unknown as DashboardWidgets;
+
+beforeEach(() => {
+  contextStore.setState({
+    workspace: { id: 'ws-1', name: 'Acme', slug: 'acme' },
+    project: { id: null, name: null },
+    pipeline: { id: null, name: null },
+  });
+});
+
+describe('RunnersWidget', () => {
+  it('draws the capacity of the runners in the compact form of the table of the app', () => {
+    const { container } = render(RunnersWidget, {
+      widgets: widgets([runner('a1', 'build-linux-01'), runner('a2', 'mac-mini', false)]),
+      size: 'm',
+    });
+
+    const table = container.querySelector('[data-part="capacity-table"]');
+    expect(table).toHaveAttribute('data-slot', 'table');
+    expect(table).toHaveAttribute('data-density', 'compact');
+    expect(screen.getByRole('columnheader', { name: 'CPU' })).toHaveAttribute(
+      'data-slot',
+      'table-head',
+    );
+    expect(screen.getAllByRole('row')).toHaveLength(3);
+    expect(screen.getByRole('link', { name: 'build-linux-01' })).toBeInTheDocument();
+  });
+});
