@@ -797,8 +797,9 @@ the app: red, and the red comes from a variant.
     1. A negative margin replaces a margin of the box (`mt-*`, `mx-auto`, `space-y-*` of its
        parent). Write the sum.
     2. A fixed `h-*`, `w-*`, `min-w-*` or `max-h-*` on the same box includes the padding
-       (`box-sizing: border-box`). Add 8 px to keep the content size: `h-[19.75rem]` for 308 px,
-       `min-w-26` for 96 px, `max-h-[calc(70vh+0.5rem)]` for 70vh.
+       (`box-sizing: border-box`). Add 8 px to keep the content size: `h-[19.75rem]` for 308 px
+       (the body of `IconPicker` in `AppIconForm`), `last:min-w-26` for 96 px (the last cell of a
+       `DataTable` card).
     3. On a scroller with a `sticky` header, a vertical padding moves the header by 4 px and
        changes `clientHeight`. Use `-mx-1 px-1` there only.
     4. An `absolute` child with `inset-*-0` follows the padding box. Give it `inset-*-1`. In a
