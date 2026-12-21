@@ -811,7 +811,10 @@ the app: red, and the red comes from a variant.
     too.
   - **How to check.** `layout/__test__/scroll-container.test.ts` fails when a class string with a
     scroll class has no padding utility and its file is not in `NO_RING_ROOM`, with a reason. It
-    cannot see `overflow-hidden` or the layout. `e2e/focus-rings.e2e.ts` measures in a real
+    cannot see `overflow-hidden` or the layout. It also has two limits: `NO_RING_ROOM` is keyed by
+    file, so a new bare scroller in a listed file passes; and any padding utility passes (`p-0`,
+    `pt-2` alone, `[&>*]:p-1`), so check the side where the ring meets the edge.
+    `e2e/focus-rings.e2e.ts` measures in a real
     browser: `clippedParts(page)` of `e2e/clipped.ts` focuses each control, reads each part at
     rest, and gives each ring, border or shadow that a box cuts. In a browser, read the box of
     the control, its `box-shadow` and `outline`, and the padding box of each ancestor that clips.
