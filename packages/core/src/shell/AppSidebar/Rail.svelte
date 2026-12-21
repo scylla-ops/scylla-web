@@ -138,7 +138,7 @@
         <!-- The rows fade in after their skeleton, with the second sidebar and the crumbs. -->
         {#key ready}
           <div
-            class="@container/rail relative flex min-h-0 flex-col gap-2 overflow-x-hidden overflow-y-auto"
+            class="@container/rail relative -m-1 flex min-h-0 flex-col gap-2 overflow-x-hidden overflow-y-auto p-1"
             in:fade={{ duration: fadeMs }}
           >
             {#if ready}
@@ -191,7 +191,7 @@
     type="button"
     data-slot="sidebar-rail-separator"
     class={cn(
-      'absolute inset-y-0 -right-1.5 w-3 outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+      'absolute inset-y-0 -right-1.5 w-3 outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset',
       cursor,
     )}
     aria-label={label}
