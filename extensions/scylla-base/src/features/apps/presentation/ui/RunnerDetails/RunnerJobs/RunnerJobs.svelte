@@ -1,9 +1,8 @@
 <script lang="ts">
   import ListChecksIcon from '@lucide/svelte/icons/list-checks';
-  import SearchIcon from '@lucide/svelte/icons/search';
   import { createQuery } from '@scylla/core-sdk';
-  import { ListSkeleton, SegmentedControl, StableLabel } from '@scylla/ui';
-  import { Button, Card, CardContent, Input } from '@scylla/ui/primitives';
+  import { ListSkeleton, SearchField, SegmentedControl, StableLabel } from '@scylla/ui';
+  import { Button, Card, CardContent } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { projectQueries } from '@base/features/project';
@@ -31,12 +30,28 @@
   const projectName = (id: string) =>
     projects.data?.items.find(project => project.id === id)?.name ?? '';
   const choices = $derived(jobFilterChoices(stats?.outcomes, running));
+
+  const SEARCH_ID = 'runner-jobs-search';
+  /** "Clear the filters" of the empty list gives the focus back to the search field. */
+  const clearFilters = () => {
+    jobs.clear();
+    document.getElementById(SEARCH_ID)?.focus();
+  };
 </script>
 
-<!-- The filter and the search on one line, the list under them, "Show 10 more" at its end. -->
+<!-- The search and the filter on one line, the list under them, "Show 10 more" at its end. -->
 <Card class="gap-4">
   <CardContent class="flex flex-col gap-4">
-    <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-3">
+      <SearchField
+        id={SEARCH_ID}
+        size="sm"
+        class="sm:w-72"
+        value={jobs.text}
+        onInput={jobs.setText}
+        placeholder={t(messages.searchHint)}
+        label={t(messages.searchJobs)}
+      />
       <SegmentedControl
         size="sm"
         value={jobs.filter}
@@ -45,20 +60,6 @@
         aria-label={t(messages.jobFilter)}
         class="max-w-full flex-wrap max-sm:w-full max-sm:justify-center max-sm:rounded-2xl"
       />
-      <div class="relative w-full sm:w-64">
-        <SearchIcon
-          class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
-        <Input
-          type="search"
-          class="h-8 pl-9"
-          placeholder={t(messages.searchHint)}
-          aria-label={t(messages.searchJobs)}
-          value={jobs.text}
-          oninput={event => jobs.setText(event.currentTarget.value)}
-        />
-      </div>
     </div>
 
     {#if jobs.jobs === undefined}
@@ -75,7 +76,7 @@
           {t(jobs.filtered ? messages.noJobMatch : messages.noJob)}
         </p>
         {#if jobs.filtered}
-          <Button variant="outline" size="sm" onclick={jobs.clear}>
+          <Button variant="outline" size="sm" onclick={clearFilters}>
             {t(messages.clearFilters)}
           </Button>
         {:else if emptyAction}

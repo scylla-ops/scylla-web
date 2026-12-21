@@ -184,6 +184,19 @@ describe('ReleaseNotes page', () => {
     await userEvent.click(action);
 
     expect(versionHeadings()).toHaveLength(8);
+    // The focus goes back to the field, for the next search.
+    expect(screen.getByRole('searchbox', { name: 'Search the release notes' })).toHaveFocus();
+  });
+
+  it('puts the search field before the filter of the kinds, with "/" to reach it', async () => {
+    open();
+    const search = screen.getByRole('searchbox', { name: 'Search the release notes' });
+    const kinds = screen.getByRole('group', { name: 'Type of change' });
+
+    expect(search.compareDocumentPosition(kinds) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(search).toHaveAttribute('aria-keyshortcuts', '/');
+    await userEvent.keyboard('/');
+    expect(search).toHaveFocus();
   });
 
   it('names the kind of change when only the other kinds match, and shows them all', async () => {

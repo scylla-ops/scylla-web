@@ -3,7 +3,7 @@
   import ArrowUpDownIcon from '@lucide/svelte/icons/arrow-up-down';
   import CheckIcon from '@lucide/svelte/icons/check';
   import MoveIcon from '@lucide/svelte/icons/move';
-  import { GatedButton, SegmentedControl, type SegmentedOption } from '@scylla/ui';
+  import { GatedButton, SearchField, SegmentedControl, type SegmentedOption } from '@scylla/ui';
   import {
     Button,
     buttonVariants,
@@ -32,7 +32,7 @@
   } from '@base/features/project/presentation/presenters/project-list.presenter.ts';
   import type { ProjectDensity } from '@base/features/project/presentation/presenters/project-density.presenter.ts';
   import DensityMenu from '../ProjectDensity/DensityMenu.svelte';
-  import ProjectSearchField from './ProjectSearchField.svelte';
+  import { PROJECT_SEARCH_ID } from '../project-list.state.svelte.ts';
 
   interface Props {
     text: string;
@@ -145,14 +145,15 @@
 </script>
 
 {#snippet search()}
-  <ProjectSearchField
+  <SearchField
+    id={PROJECT_SEARCH_ID}
     value={text}
     placeholder={t(phone ? projectMessages.searchPlaceholderShort : projectMessages.searchPlaceholder)}
     label={t(projectMessages.searchLabel)}
-    showKey={!phone}
+    shortcut
     onInput={onType}
     {onClear}
-    class={phone ? 'w-full' : 'max-w-[340px] min-w-48 flex-1'}
+    class={phone ? undefined : 'max-w-[340px] min-w-48 flex-1'}
   />
 {/snippet}
 

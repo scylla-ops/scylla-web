@@ -1,7 +1,6 @@
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity';
   import BotIcon from '@lucide/svelte/icons/bot';
-  import SearchIcon from '@lucide/svelte/icons/search';
   import SearchXIcon from '@lucide/svelte/icons/search-x';
   import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
@@ -13,11 +12,11 @@
     ErrorState,
     FeatureHeader,
     ListSkeleton,
+    SearchField,
     SegmentedControl,
     type SegmentedDot,
   } from '@scylla/ui';
   import {
-    Input,
     Skeleton,
     Table,
     TableBody,
@@ -232,16 +231,16 @@
       </div>
     {/if}
     <div
-      class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between"
+      class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center"
       aria-hidden="true"
     >
+      <Skeleton data-part="runner-search-skeleton" class="h-11 w-full md:h-8 md:w-72" />
       <!-- The five filters wrap on two rows in a narrow column, as the real ones. -->
       <div data-part="runner-filters-skeleton" class="flex max-w-full flex-wrap gap-0.5 p-0.5">
         {#each RUNNER_FILTER_WIDTHS as width, index (index)}
           <Skeleton class={cn('h-7 rounded-full', width)} />
         {/each}
       </div>
-      <Skeleton class="h-8 w-full md:w-72" />
     </div>
     <ListSkeleton
       variant="table"
@@ -266,7 +265,14 @@
       <RunnerStatCards {summary} {outcomes} />
     {/if}
 
-    <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+    <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
+      <SearchField
+        id={SEARCH_ID}
+        bind:value={search}
+        placeholder={t(messages.search)}
+        label={t(messages.search)}
+        shortcut
+      />
       <SegmentedControl
         value={filter}
         options={filterOptions}
@@ -274,20 +280,6 @@
         aria-label={t(messages.filterLabel)}
         class="max-w-full flex-wrap max-sm:rounded-2xl"
       />
-      <div class="relative md:w-72">
-        <SearchIcon
-          class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
-        <Input
-          id={SEARCH_ID}
-          type="search"
-          class="pl-9"
-          placeholder={t(messages.search)}
-          aria-label={t(messages.search)}
-          bind:value={search}
-        />
-      </div>
     </div>
 
     {#if phone.current}

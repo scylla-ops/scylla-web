@@ -1124,6 +1124,20 @@ describe('the jobs of a runner', () => {
     await user.click(screen.getByRole('button', { name: 'Clear the filters' }));
 
     expect(screen.getByRole('radio', { name: /All/ })).toBeChecked();
-    expect(screen.getByRole('searchbox', { name: /Search/ })).toHaveValue('');
+    const search = screen.getByRole('searchbox', { name: 'Search the jobs' });
+    expect(search).toHaveValue('');
+    // The focus goes back to the field, for the next search.
+    expect(search).toHaveFocus();
+  });
+
+  it('puts the search of the jobs first in the card, with no "/" key', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, '?tab=jobs');
+    const states = await screen.findByRole('group', { name: 'State of the jobs' });
+    const search = screen.getByRole('searchbox', { name: 'Search the jobs' });
+
+    expect(search.compareDocumentPosition(states) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The jobs are a card of a detail page: "/" belongs to the search fields of the page lists.
+    expect(search).not.toHaveAttribute('aria-keyshortcuts');
+    expect(search.closest('[data-slot="search-field"]')?.querySelector('kbd')).toBeNull();
   });
 });

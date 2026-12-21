@@ -1,9 +1,9 @@
 <script lang="ts">
   import UploadIcon from '@lucide/svelte/icons/upload';
   import { scyllaNavigate } from '@platform/context';
+  import { SearchField } from '@scylla/ui';
   import {
     Button,
-    Input,
     Select,
     SelectContent,
     SelectItem,
@@ -25,14 +25,13 @@
     <h1>{t(marketplaceMessages.title)}</h1>
     <p class="text-sm text-muted-foreground">{t(marketplaceMessages.subtitle)}</p>
   </div>
-  <Input
+  <SearchField
     id={MARKETPLACE_SEARCH_ID}
-    type="search"
     value={marketplace.filter.query}
-    oninput={event => (marketplace.query = event.currentTarget.value)}
+    onInput={value => (marketplace.query = value)}
     placeholder={t(marketplaceMessages.search)}
-    aria-label={t(marketplaceMessages.search)}
-    class="w-72 bg-background"
+    label={t(marketplaceMessages.search)}
+    shortcut
   />
   <Select
     type="single"

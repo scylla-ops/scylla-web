@@ -8,9 +8,8 @@
   import { invitationQueries, loadPendingInvitations } from '@base/features/invitation';
   import { userQueries, type UserSummary } from '@base/features/user';
   import { invalidateWorkspaceMembers } from '@base/features/workspace';
-  import { GatedButton, SegmentedControl } from '@scylla/ui';
+  import { GatedButton, SearchField, SegmentedControl } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Input } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
   import {
     membershipPoints,
@@ -201,19 +200,18 @@
       {@render actions()}
     </header>
 
-    <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+    <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
+      <SearchField
+        bind:value={search}
+        placeholder={t(membershipMessages.searchMembers)}
+        label={t(membershipMessages.searchMembers)}
+        shortcut
+      />
       <SegmentedControl
         value={tab}
         options={tabOptions}
         onChange={next => (tab = next)}
         aria-label={t(membershipMessages.memberKind)}
-      />
-      <Input
-        class="md:w-64"
-        placeholder={t(membershipMessages.searchMembers)}
-        aria-label={t(membershipMessages.searchMembers)}
-        value={search}
-        oninput={event => (search = event.currentTarget.value)}
       />
     </div>
 

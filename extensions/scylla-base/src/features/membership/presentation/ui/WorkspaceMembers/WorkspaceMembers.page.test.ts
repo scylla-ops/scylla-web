@@ -200,10 +200,22 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     await screen.findByText('Alice');
 
-    await userEvent.type(screen.getByRole('textbox', { name: 'Search members' }), 'bob');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search members' }), 'bob');
 
     expect(screen.getByText('Bob')).toBeInTheDocument();
     expect(screen.queryByText('Alice')).not.toBeInTheDocument();
+  });
+
+  it('puts the search field first in the toolbar, with "/" to reach it from the page', async () => {
+    render(WorkspaceMembersPage);
+    await screen.findByText('Alice');
+    const search = screen.getByRole('searchbox', { name: 'Search members' });
+    const filter = screen.getByRole('group', { name: 'The kind of member' });
+
+    expect(search.compareDocumentPosition(filter) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(search).toHaveAttribute('aria-keyshortcuts', '/');
+    await userEvent.keyboard('/');
+    expect(search).toHaveFocus();
   });
 
   it('does not enumerate accounts without LIST_USERS', async () => {
@@ -479,7 +491,7 @@ describe('WorkspaceMembersPage', () => {
       render(WorkspaceMembersPage);
       await screen.findByText('Alice');
 
-      await userEvent.type(screen.getByRole('textbox', { name: 'Search members' }), 'zoe');
+      await userEvent.type(screen.getByRole('searchbox', { name: 'Search members' }), 'zoe');
 
       const empty = await emptyState('No member matches this search.');
       expect(within(empty).queryByRole('button')).not.toBeInTheDocument();

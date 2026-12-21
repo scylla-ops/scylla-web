@@ -116,10 +116,28 @@ describe('ProjectList', () => {
     expect(screen.getByText('63 pipelines · 2 failing · 1 running · 4 pending')).toBeInTheDocument();
     expect(cards()).toHaveLength(2);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Clear the search' }));
+    const results = document.querySelector<HTMLElement>('[data-part="project-results"]')!;
+    await userEvent.click(within(results).getByRole('button', { name: 'Clear the search' }));
 
     expect(navigator.navigate).toHaveBeenLastCalledWith('/acme/projects', { replace: true });
     expect(await screen.findByText('6 of 43 projects')).toBeInTheDocument();
+    // The focus goes back to the field, for the next search.
+    expect(screen.getByRole('searchbox', { name: 'Search the projects' })).toHaveFocus();
+  });
+
+  it('clears the search with the button of the field, and the focus stays in the field', async () => {
+    render(ProjectList, { workspaceId: 'org-1' });
+    await screen.findByText('6 of 43 projects');
+    const field = screen.getByRole('searchbox', { name: 'Search the projects' });
+    await userEvent.type(field, 'web');
+    await screen.findByText('2 results for “web” · names, descriptions, repositories and pipelines');
+
+    const box = field.closest<HTMLElement>('[data-slot="search-field"]')!;
+    await userEvent.click(within(box).getByRole('button', { name: 'Clear the search' }));
+
+    expect(field).toHaveValue('');
+    expect(field).toHaveFocus();
+    expect(navigator.navigate).toHaveBeenLastCalledWith('/acme/projects', { replace: true });
   });
 
   it('puts the focus in the search on "/", and Escape clears it', async () => {
@@ -220,8 +238,11 @@ describe('ProjectList', () => {
         'No project matches “terraform”. The search reads the name, the description, the repository and the pipeline names.',
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Clear the search' })).toBeInTheDocument();
     expect(cards()).toHaveLength(0);
+
+    const empty = document.querySelector<HTMLElement>('[data-part="project-empty"]')!;
+    await userEvent.click(within(empty).getByRole('button', { name: 'Clear the search' }));
+    expect(screen.getByRole('searchbox', { name: 'Search the projects' })).toHaveFocus();
   });
 
   it('grows with its cards, so "Show more" scrolls above a floating button at the bottom right', async () => {

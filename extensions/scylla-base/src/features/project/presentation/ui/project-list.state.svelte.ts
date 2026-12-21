@@ -21,6 +21,9 @@ import {
 /** The pause after the last typed letter, before the search goes to the server. */
 export const SEARCH_DELAY_MS = 250;
 
+/** The search field of the page: the clear actions of the results give it the focus. */
+export const PROJECT_SEARCH_ID = 'project-search';
+
 /**
  * The state of the projects page. The search, the health and the order are in the URL: a copied
  * link or a reload opens the same list. A new search, health or order shows the first batch again.

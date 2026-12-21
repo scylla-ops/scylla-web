@@ -170,6 +170,23 @@ describe('RunnersList', () => {
     // The track of the real control: 2 px around the segments of 28 px.
     expect(filters).toHaveClass('flex-wrap', 'p-0.5');
     expect(filters?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(5);
+    // The bar of the search field comes first, at the height of the field: 44 px on a phone.
+    const search = document.querySelector('[data-part="runner-search-skeleton"]')!;
+    expect(search.compareDocumentPosition(filters!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(search).toHaveClass('h-11', 'md:h-8', 'md:w-72');
+  });
+
+  it('puts the search field first in the toolbar, with "/" to reach it from the page', async () => {
+    setUp(ALL);
+    const user = userEvent.setup();
+    await screen.findByText('build-linux-01');
+    const search = screen.getByRole('searchbox', { name: 'Search by name or host' });
+    const filter = screen.getByRole('group', { name: 'Show the runners' });
+
+    expect(search.compareDocumentPosition(filter) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(search).toHaveAttribute('aria-keyshortcuts', '/');
+    await user.keyboard('/');
+    expect(search).toHaveFocus();
   });
 
   it('keeps the table form of the skeleton in a narrow column: the real table scrolls there', () => {

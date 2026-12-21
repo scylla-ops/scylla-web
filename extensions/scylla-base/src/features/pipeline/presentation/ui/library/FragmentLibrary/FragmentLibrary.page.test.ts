@@ -84,7 +84,9 @@ describe('FragmentLibraryPage', () => {
   it('keeps the toolbar while the fragments load, with a bar in place of the count, then the cards', () => {
     renderPage(() => new Promise(() => {}));
 
-    expect(screen.getByRole('searchbox')).toBeInTheDocument();
+    const search = screen.getByRole('searchbox', { name: 'Search the library' });
+    // "/" from the page reaches the search, also while the list loads.
+    expect(search).toHaveAttribute('aria-keyshortcuts', '/');
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     const cards = skeleton.querySelectorAll('[data-slot="skeleton"].h-\\[182px\\]');

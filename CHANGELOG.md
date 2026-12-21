@@ -41,6 +41,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ### Changed
 
+- Each list has the same search field, first in its toolbar: Projects, Release notes, Runners,
+  Members, Users, Roles, Workspaces, Library and Marketplace, and the jobs of a runner. The key
+  `/` gives it the focus (not in the jobs of a runner). Escape and the clear button empty it, and
+  the clear actions of an empty list put the focus back in it. On a phone the field is 44 px high.
 - The segmented controls are 32 px high, as the search fields and the buttons beside them (28 px
   in the small size, with or without counts). The skeletons of the filters follow.
 - A segment with a count of 0 shows its keyboard focus ring at full colour. On a phone, the filter
