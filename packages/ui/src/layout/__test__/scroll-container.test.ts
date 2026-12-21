@@ -49,7 +49,7 @@ const NO_RING_ROOM: Record<string, string> = {
   'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/node/NodeScriptField.svelte':
     'SEEDED: not measured',
   'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/scripting/NodePane/NodeTabs.svelte':
-    'SEEDED: not measured',
+    'the tabs fill the height of the strip and touch the editor card: they take an inset ring',
   'extensions/scylla-base/src/features/pipeline/presentation/ui/library/FragmentDetail/FragmentNodes.svelte':
     'SEEDED: not measured',
   'extensions/scylla-base/src/features/workspace/presentation/ui/WorkspaceList/WorkspaceList.svelte':

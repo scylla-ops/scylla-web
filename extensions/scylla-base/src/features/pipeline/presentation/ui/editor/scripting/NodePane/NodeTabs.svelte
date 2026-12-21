@@ -50,10 +50,11 @@
           active ? 'bg-card text-foreground shadow-[inset_0_2px_0_var(--primary)]' : 'text-muted-foreground',
         )}
       >
+        <!-- The tab fills the height of the strip, which touches the editor card: an inset ring. -->
         <button
           type="button"
           aria-current={active ? 'true' : undefined}
-          class="h-full pl-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          class="h-full pl-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           onclick={() => scripting.panes.open(tab, index)}
         >
           {tab}
