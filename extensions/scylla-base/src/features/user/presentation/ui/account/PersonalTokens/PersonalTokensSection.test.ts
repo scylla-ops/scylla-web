@@ -171,6 +171,28 @@ describe('PersonalTokensSection', () => {
     expect(await within(dialog).findByText('scyp_SECRET')).toBeInTheDocument();
   });
 
+  it('starts "New personal token" again at an empty form after a Close', async () => {
+    setUp();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    let dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.type(within(dialog).getByLabelText('Token name'), 'nightly');
+    await user.click(within(dialog).getByRole('button', { name: 'Create token' }));
+    await within(dialog).findByText('scyp_SECRET');
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    await user.click(within(footer).getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    await user.click(screen.getByRole('button', { name: 'New token' }));
+    dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByLabelText('Token name')).toHaveValue('');
+    expect(within(dialog).queryByText('scyp_SECRET')).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Create token' })).toBeInTheDocument();
+    expect(within(dialog).getByText('Step 1 of 2')).toBeInTheDocument();
+  });
+
   it('keeps "New personal token" open on Escape: only one of its buttons closes it', async () => {
     setUp();
     const user = userEvent.setup();
