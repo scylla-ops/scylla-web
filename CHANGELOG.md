@@ -98,7 +98,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 ### Fixed
 
 - On a phone, a dialog and a confirm are a card, 16 px from each side, with rounded corners, and
-  the stacked buttons of a dialog have 8 px between them (they touched before). From 640 px up,
+  the stacked buttons of a dialog have 8 px between them (they touched before). The card stays
+  centered in a narrow desktop window that shows a scroll bar. A long confirm scrolls inside its
+  card. The title of a dialog no longer goes under its close button, and the field that gets the
+  focus in a long dialog is no longer hidden under its buttons. From 640 px up,
   the buttons of the skip and finish dialogs of the tour and of the unsaved changes question are
   8 px apart, as in each other dialog (16 px before). Each button that closes a dialog (Cancel,
   Close, OK, "Got it") stays hidden while the guided tour holds the dialogs, as the others already
