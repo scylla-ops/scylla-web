@@ -24,9 +24,10 @@ const isTextField = (target: EventTarget | null): target is HTMLElement =>
  * gets no padding, and a footer behind a second screen (`inert`) does not count.
  *
  * A focus that a pointer gives (mouse, touch, pen) does not scroll: the control must stay under
- * the pointer until its click. A press of the main button marks the pointer from `pointerdown` to
- * the end of its `click` (a touch gives the focus after `pointerup`, and a label gives it in its
- * `click`). A key or a `pointercancel` removes the mark. A focus that goes back to the control
+ * the pointer until its click. A press marks the pointer from `pointerdown` to the end of its
+ * `click` (a touch gives the focus after `pointerup`, and a label gives it in its `click`). A right
+ * or a middle press has no `click`: its `pointerup`, `contextmenu` or `auxclick` ends the mark. A
+ * key or a `pointercancel` removes the mark. A focus that goes back to the control
  * that had it last (after a select, a menu or a confirm in a portal) does not scroll either.
  *
  * The first typed character in a text field that is partly under the footer scrolls it 8 px
@@ -44,15 +45,16 @@ export const keepFocusAboveFooter = (box: HTMLElement) => {
     clearTimeout(release);
     pointer = value;
   };
-  // A right or a middle press gives no click to end the mark.
-  const onPointerDown = (event: PointerEvent) => {
-    if (event.button === 0) setPointer(true);
-  };
+  const onPointerDown = () => setPointer(true);
   const onPointerEnd = () => setPointer(false);
   // The mark stays until the click and its focus are done.
   const onClick = () => {
     clearTimeout(release);
     release = setTimeout(() => (pointer = false));
+  };
+  // A right or a middle press gives no click: its release, its menu or its `auxclick` ends the mark.
+  const onPointerUp = (event: PointerEvent) => {
+    if (event.button !== 0) onClick();
   };
 
   const scrollAboveFooter = (control: HTMLElement) => {
@@ -91,6 +93,9 @@ export const keepFocusAboveFooter = (box: HTMLElement) => {
   box.addEventListener('input', onInput);
   box.addEventListener('pointerdown', onPointerDown, true);
   page.addEventListener('click', onClick, true);
+  page.addEventListener('pointerup', onPointerUp, true);
+  page.addEventListener('contextmenu', onClick, true);
+  page.addEventListener('auxclick', onClick, true);
   page.addEventListener('pointercancel', onPointerEnd, true);
   page.addEventListener('keydown', onPointerEnd, true);
   return () => {
@@ -99,6 +104,9 @@ export const keepFocusAboveFooter = (box: HTMLElement) => {
     box.removeEventListener('input', onInput);
     box.removeEventListener('pointerdown', onPointerDown, true);
     page.removeEventListener('click', onClick, true);
+    page.removeEventListener('pointerup', onPointerUp, true);
+    page.removeEventListener('contextmenu', onClick, true);
+    page.removeEventListener('auxclick', onClick, true);
     page.removeEventListener('pointercancel', onPointerEnd, true);
     page.removeEventListener('keydown', onPointerEnd, true);
   };

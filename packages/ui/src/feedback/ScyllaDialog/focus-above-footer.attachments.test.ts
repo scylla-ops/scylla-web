@@ -226,15 +226,50 @@ describe('keepFocusAboveFooter', () => {
       expect(box.scrollTop).toBe(90);
     });
 
-    it('scrolls for a focus after a right or a middle press, which gives no click', () => {
+    it.each([
+      ['right', 2, ['pointerup', 'auxclick', 'contextmenu']],
+      ['middle', 1, ['pointerup', 'auxclick']],
+    ])('does not move a control that a %s press focuses', (_name, button, after) => {
+      vi.useFakeTimers();
       const { box, field } = deleteAccountDialog();
       keepFocusAboveFooter(box);
-      fire(box, 'pointerdown', 2);
-      fire(box, 'pointerdown', 1);
+
+      // The order of Chrome on Windows: the focus comes on mousedown, and no click comes.
+      fire(field, 'pointerdown', button);
+      field.focus();
+      for (const type of after) fire(field, type, button);
+      vi.runAllTimers();
+
+      expect(box.scrollTop).toBe(0);
+    });
+
+    it.each(['pointerup', 'contextmenu', 'auxclick'])(
+      'scrolls again for a focus from code after the %s of a right press',
+      type => {
+        vi.useFakeTimers();
+        const { box, field } = deleteAccountDialog();
+        keepFocusAboveFooter(box);
+        fire(box, 'pointerdown', 2);
+        fire(box, type, 2);
+        vi.runAllTimers();
+
+        field.focus();
+
+        expect(box.scrollTop).toBe(90);
+      },
+    );
+
+    it('keeps the mark after a release of the main button, until its click', () => {
+      vi.useFakeTimers();
+      const { box, field } = deleteAccountDialog();
+      keepFocusAboveFooter(box);
+      fire(box, 'pointerdown');
+      fire(box, 'pointerup');
+      vi.runAllTimers();
 
       field.focus();
 
-      expect(box.scrollTop).toBe(90);
+      expect(box.scrollTop).toBe(0);
     });
 
     it('does not move a control that gets the focus back from a list in a portal', () => {
