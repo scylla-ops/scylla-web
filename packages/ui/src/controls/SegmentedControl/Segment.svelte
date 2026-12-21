@@ -39,7 +39,9 @@
       : ['text-sm', option.dot || chipped ? 'pl-2.5' : 'pl-3', chipped ? 'pr-1.5' : 'pr-3'],
     // The height of the label line stays: the track keeps its height.
     labelHidden && (size === 'sm' ? 'min-h-6 px-2' : 'min-h-7 px-2.5'),
-    option.count === 0 && 'data-[state=off]:opacity-45',
+    // The fade stops on keyboard focus: the focus ring keeps its full colour.
+    option.count === 0 &&
+      'data-[state=off]:opacity-45 data-[state=off]:focus-visible:opacity-100',
     className,
   )}
 >

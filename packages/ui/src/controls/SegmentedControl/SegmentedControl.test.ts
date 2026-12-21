@@ -188,6 +188,15 @@ describe('SegmentedControl', () => {
     );
   });
 
+  it('stops the fade of a segment with a count of 0 on keyboard focus', () => {
+    render(SegmentedControlFixture, { options: OPTIONS, initial: 'all' });
+
+    // A faded focus ring does not have enough contrast.
+    expect(screen.getByRole('radio', { name: 'Offline 0' })).toHaveClass(
+      'data-[state=off]:focus-visible:opacity-100',
+    );
+  });
+
   it('puts the thumb under the selected segment, with no move on the first render', () => {
     render(SegmentedControlFixture, { options: OPTIONS, initial: 'online' });
 
