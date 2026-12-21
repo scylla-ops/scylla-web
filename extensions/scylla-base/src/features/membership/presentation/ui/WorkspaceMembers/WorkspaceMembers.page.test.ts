@@ -78,7 +78,9 @@ const grant = (permissions: Permission[] | 'all') =>
 
 beforeEach(() => {
   listMembers = vi.fn<() => Promise<MemberEntity[]>>().mockResolvedValue([
-    member('user-1', 'Alice', [ownerRole]),
+    member('user-1', 'Alice', [
+      ownerRole,
+    ]),
     member('user-2', 'Bob', [
       role({}),
       role({
@@ -329,9 +331,7 @@ describe('WorkspaceMembersPage', () => {
     await userEvent.click(within(bob).getByRole('button', { name: 'Member actions' }));
 
     expect(await findFloating('menuitem', 'See the access')).toBeInTheDocument();
-    expect(
-      screen.queryByRole('menuitem', { name: 'Change roles', hidden: true }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Change roles', hidden: true })).not.toBeInTheDocument();
   });
 
   describe('the dialog of the roles', () => {
@@ -410,9 +410,7 @@ describe('WorkspaceMembersPage', () => {
       ];
       const { dialog } = await openDialog();
 
-      expect(
-        await within(dialog).findByRole('button', { name: 'Change in api' }),
-      ).toBeInTheDocument();
+      expect(await within(dialog).findByRole('button', { name: 'Change in api' })).toBeInTheDocument();
       expect(within(dialog).getByText('Project editor')).toBeInTheDocument();
       expect(
         within(dialog).queryByRole('checkbox', { name: 'Project editor' }),
@@ -473,9 +471,7 @@ describe('WorkspaceMembersPage', () => {
 
       await userEvent.click((await card()).getByRole('button', { name: 'Invite by email' }));
 
-      expect(
-        await screen.findByRole('dialog', { name: 'Add members to Acme' }),
-      ).toBeInTheDocument();
+      expect(await screen.findByRole('dialog', { name: 'Add members to Acme' })).toBeInTheDocument();
     });
 
     it('opens the dialog of the people also from the Apps tab, not the chooser of an app', async () => {
@@ -485,9 +481,7 @@ describe('WorkspaceMembersPage', () => {
 
       await userEvent.click((await card()).getByRole('button', { name: 'Invite by email' }));
 
-      expect(
-        await screen.findByRole('dialog', { name: 'Add members to Acme' }),
-      ).toBeInTheDocument();
+      expect(await screen.findByRole('dialog', { name: 'Add members to Acme' })).toBeInTheDocument();
       expect(screen.queryByRole('combobox', { name: 'Member' })).not.toBeInTheDocument();
     });
 
@@ -512,9 +506,7 @@ describe('WorkspaceMembersPage', () => {
       navigator = installTestNavigator({ pathname: '/acme/access/members', search: '?add' });
       render(WorkspaceMembersPage);
 
-      expect(
-        await screen.findByRole('dialog', { name: 'Add members to Acme' }),
-      ).toBeInTheDocument();
+      expect(await screen.findByRole('dialog', { name: 'Add members to Acme' })).toBeInTheDocument();
     });
 
     it('opens nothing with ?add for a person who may not add', async () => {

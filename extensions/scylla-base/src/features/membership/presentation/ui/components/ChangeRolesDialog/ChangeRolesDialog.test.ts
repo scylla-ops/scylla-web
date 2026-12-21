@@ -36,17 +36,10 @@ const held = (role: string, overrides: Partial<MemberRoleEntity> = {}): MemberRo
 
 const secretsArea = {
   id: 'secrets',
-  permissions: [
-    { id: 'secrets.delete', action: 'delete', level: 'workspace', holders: ['people'] },
-  ],
+  permissions: [{ id: 'secrets.delete', action: 'delete', level: 'workspace', holders: ['people'] }],
 };
 
-const runner = roleOption('agent', {
-  name: 'Runner',
-  holder: 'apps',
-  grantName: 'runner',
-  builtin: true,
-});
+const runner = roleOption('agent', { name: 'Runner', holder: 'apps', grantName: 'runner', builtin: true });
 const deployer = roleOption('deployer', { holder: 'apps' });
 
 let grant: ReturnType<typeof vi.fn>;

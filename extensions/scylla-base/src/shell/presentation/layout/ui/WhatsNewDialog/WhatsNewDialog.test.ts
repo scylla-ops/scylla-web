@@ -94,7 +94,10 @@ describe('WhatsNewDialog', () => {
       within(dialog)
         .getAllByRole('heading', { level: 3 })
         .map(heading => heading.textContent?.trim()),
-    ).toEqual(['Every node in its place', 'The Community server as a Docker image']);
+    ).toEqual([
+      'Every node in its place',
+      'The Community server as a Docker image',
+    ]);
     expect(within(dialog).queryByRole('tab')).not.toBeInTheDocument();
     expect(within(dialog).queryByText('A new look')).not.toBeInTheDocument();
   });
