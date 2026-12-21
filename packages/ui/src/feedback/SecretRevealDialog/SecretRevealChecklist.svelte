@@ -52,7 +52,7 @@
   };
 </script>
 
-<DialogHeader class="space-y-1 p-5 pb-3 text-left">
+<DialogHeader class="space-y-1 p-5 pr-10 pb-3 text-left sm:pl-5">
   <DialogTitle class="text-[15px]">{title}</DialogTitle>
   <DialogDescription class="text-[13px]">{description}</DialogDescription>
 </DialogHeader>

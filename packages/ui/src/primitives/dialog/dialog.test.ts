@@ -75,6 +75,17 @@ describe('Dialog', () => {
     expect(className).not.toContain('sm:rounded-xl');
   });
 
+  it('keeps its title clear of the close button: room on the two sides of a phone, on the right from 640 px up', async () => {
+    render(DialogFixture);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    const header = (await screen.findByRole('dialog')).querySelector('[data-slot=dialog-header]');
+
+    expect(header?.className).toMatch(/(?:^|\s)px-6(?:\s|$)/);
+    expect(header?.className).toMatch(/(?:^|\s)sm:pl-0(?:\s|$)/);
+    expect(header?.className).not.toMatch(/(?:^|\s)sm:pr-/);
+  });
+
   it('closes on its close button', async () => {
     render(DialogFixture);
 
