@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
-import { screen, waitFor } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { holdsLeave } from '@scylla/core-sdk';
 import { PermissionScope, permissionsStore } from '@platform/authz';
@@ -337,7 +337,11 @@ describe('PipelineUpdatePage', () => {
     expect(screen.queryByText('the pipeline changed: read it again')).not.toBeInTheDocument();
     expect(navigator.navigate).not.toHaveBeenCalled();
     expect(holdsLeave(vi.fn())).toBe(true);
-    expect(await screen.findByRole('alertdialog')).toHaveTextContent('Leave without saving?');
+    const prompt = await screen.findByRole('alertdialog');
+    expect(prompt).toHaveTextContent('Leave without saving?');
+    expect(within(prompt).getByRole('button', { name: 'Stay' })).toHaveAttribute(
+      'data-dialog-dismiss',
+    );
   });
 
   it('saves the runner labels at once, apart from the nodes', async () => {

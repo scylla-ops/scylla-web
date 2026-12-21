@@ -292,6 +292,9 @@ describe('Repository page', () => {
       expect(within(dialog).getByText('The rules that block the merge: scylla/build.')).toBeInTheDocument(),
     );
     expect(within(dialog).getByText('The reports to GitHub.')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveAttribute(
+      'data-dialog-dismiss',
+    );
     expect(
       within(dialog).getByText('The push, pull request and tag triggers of the pipelines.'),
     ).toBeInTheDocument();
@@ -381,6 +384,9 @@ describe('Repository page', () => {
       const dialog = await screen.findByRole('alertdialog', {
         name: 'Go back to the Scylla editor?',
       });
+      expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveAttribute(
+        'data-dialog-dismiss',
+      );
       await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
 
       await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
