@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
@@ -279,6 +279,25 @@ describe('AppDetails', () => {
     answer();
     expect(await within(dialog).findByText('scya_NEW')).toBeInTheDocument();
     await waitFor(() => expect(close).toBeEnabled());
+  });
+
+  it('makes one token on two clicks of Create token in the same instant', async () => {
+    setUp();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.type(await within(dialog).findByLabelText('Token name'), 'nightly');
+    const create = within(dialog).getByRole('button', { name: 'Create token' });
+
+    // Two clicks before the page renders again: the button is not off yet.
+    await fireEvent.click(create);
+    await fireEvent.click(create);
+
+    expect(await within(dialog).findByText('scya_NEW')).toBeInTheDocument();
+    expect(apps.createToken).toHaveBeenCalledTimes(1);
   });
 
   it('keeps "Add a credential" open on Escape: only one of its buttons closes it', async () => {

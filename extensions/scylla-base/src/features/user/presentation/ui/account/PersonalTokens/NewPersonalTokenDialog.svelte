@@ -70,14 +70,23 @@
   /** The main action and the lone Close that replaces it have one width: neither moves. */
   const mainTexts = $derived([t(messages.create), t(messages.close)]);
 
+  /**
+   * True from the click until the call ends. The pending state of the mutation comes in a later
+   * task: a second click before it must not make a second token.
+   */
+  let sending = $state(false);
+  const pending = $derived(sending || create.isPending);
+
   const submit = () => {
+    if (sending) return;
+    sending = true;
     create.mutate(
       {
         name: name.trim(),
         expiry,
         limits: limitsOf(preset, keys, someProjects ? projectIds : []),
       },
-      { onSuccess: created => (ready = created) },
+      { onSuccess: created => (ready = created), onSettled: () => (sending = false) },
     );
   };
 </script>
@@ -91,7 +100,7 @@
   title={t(ready ? messages.readyTitle : messages.dialogTitle)}
   size="xl"
   dismissible="button"
-  busy={create.isPending}
+  busy={pending}
   stable={STABLE_REM}
 >
   {#if ready}
@@ -140,7 +149,7 @@
         type="button"
         variant="outline"
         data-dialog-dismiss
-        disabled={create.isPending}
+        disabled={pending}
         onclick={close}
       >
         {t(messages.cancel)}
@@ -153,7 +162,7 @@
       variant={ready ? 'outline' : 'default'}
       class={ready ? undefined : 'border border-transparent'}
       data-dialog-dismiss={ready ? '' : undefined}
-      disabled={!ready && (!canSubmit || create.isPending)}
+      disabled={!ready && (!canSubmit || pending)}
       onclick={ready ? close : submit}
     >
       <StableLabel text={t(ready ? messages.close : messages.create)} reserve={mainTexts} />

@@ -32,7 +32,10 @@
     workspaceId: string;
     /** The keys of the app at the opening: a new one shows that a server joined. */
     keysBefore: number;
-    /** True from the click until the call ends: the dialog then stays open. */
+    /**
+     * True from the click until the call ends: the dialog then stays open, and a second click in
+     * that time does nothing (the pending state of a mutation comes in a later task).
+     */
     busy?: boolean;
     onClose: () => void;
   }
@@ -103,6 +106,7 @@
   });
 
   const next = () => {
+    if (busy) return;
     if (kind === 'keypair') {
       busy = true;
       renew.mutate(app.id, {
@@ -118,6 +122,7 @@
   };
 
   const submit = () => {
+    if (busy) return;
     busy = true;
     if (kind === 'token') {
       createToken.mutate(
@@ -147,6 +152,7 @@
   <KeyPairStep
     {joinCode}
     onNewCode={() => {
+      if (busy) return;
       busy = true;
       renew.mutate(app.id, { onSuccess: code => (joinCode = code), onSettled: settled });
     }}

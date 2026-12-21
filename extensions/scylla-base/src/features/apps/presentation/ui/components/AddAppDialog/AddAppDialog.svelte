@@ -142,22 +142,39 @@
     return { kind };
   };
 
-  const submit = async () =>
-    create.mutate(
-      {
-        name,
-        grants: grantsOf(workspaceRole, projectRoles),
-        credential: credential(),
-        icon: canSetIcon ? await runnerIconChange(icon, undefined) : undefined,
-      },
-      {
-        onSuccess: result => {
-          ready = result;
-          joinCode = result.created.joinCode;
-          step = 2;
+  /**
+   * True from the click until the call ends. The pending state of the mutation comes later (after
+   * the icon is read, and in a later task): a second click before it must not make a second app.
+   */
+  let sending = $state(false);
+  const pending = $derived(sending || create.isPending);
+
+  const submit = async () => {
+    if (sending) return;
+    sending = true;
+    try {
+      const iconChange = canSetIcon ? await runnerIconChange(icon, undefined) : undefined;
+      create.mutate(
+        {
+          name,
+          grants: grantsOf(workspaceRole, projectRoles),
+          credential: credential(),
+          icon: iconChange,
         },
-      },
-    );
+        {
+          onSuccess: result => {
+            ready = result;
+            joinCode = result.created.joinCode;
+            step = 2;
+          },
+          onSettled: () => (sending = false),
+        },
+      );
+    } catch (error) {
+      sending = false;
+      throw error;
+    }
+  };
 
   const next = () => {
     if (step === 0 && name.trim()) step = 1;
@@ -196,8 +213,8 @@
   const nextDisabled = $derived.by(() => {
     if (done) return false;
     if (step === 0) return !name.trim();
-    if (step === 1) return create.isPending;
-    return !canSubmit || create.isPending;
+    if (step === 1) return pending;
+    return !canSubmit || pending;
   });
 </script>
 
@@ -210,7 +227,7 @@
   title={done && kind !== 'keypair' ? t(messages.readyTitle(name.trim())) : t(messages.addApp)}
   size="xl"
   dismissible="button"
-  busy={create.isPending}
+  busy={pending}
   screens
   stable={STABLE_REM}
 >
@@ -261,7 +278,7 @@
       variant="outline"
       data-dialog-dismiss={done || step === 0 ? '' : undefined}
       onclick={done || step === 0 ? close : () => (step -= 1)}
-      disabled={create.isPending}
+      disabled={pending}
     >
       <StableLabel text={backText} reserve={backTexts} />
     </Button>

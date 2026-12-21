@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { contextStore } from '@platform/context';
 import { expectNoLayoutShift } from '@test/layout.ts';
@@ -224,6 +224,24 @@ describe('PersonalTokensSection', () => {
     answer();
     expect(await within(dialog).findByText('scyp_SECRET')).toBeInTheDocument();
     await waitFor(() => expect(close).toBeEnabled());
+  });
+
+  it('makes one token on two clicks of Create token in the same instant', async () => {
+    setUp();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.type(within(dialog).getByLabelText('Token name'), 'nightly');
+    const create = within(dialog).getByRole('button', { name: 'Create token' });
+
+    // Two clicks before the page renders again: the button is not off yet.
+    await fireEvent.click(create);
+    await fireEvent.click(create);
+
+    expect(await within(dialog).findByText('scyp_SECRET')).toBeInTheDocument();
+    expect(users.createPersonalToken).toHaveBeenCalledTimes(1);
   });
 
   it('keeps "New personal token" open on Escape: only one of its buttons closes it', async () => {

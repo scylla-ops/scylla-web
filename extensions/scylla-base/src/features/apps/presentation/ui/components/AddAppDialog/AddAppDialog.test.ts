@@ -276,6 +276,23 @@ describe('AddAppDialog', () => {
     await waitFor(() => expect(close).toBeEnabled());
   });
 
+  it('makes one app on two clicks of Create token in the same instant', async () => {
+    const { apps } = setUp();
+    const user = userEvent.setup();
+    const dialog = await throughRoles(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.type(await within(dialog).findByLabelText('Token name'), 'deploy-script');
+    const create = within(dialog).getByRole('button', { name: 'Create token' });
+
+    // Two clicks before the page renders again: the button is not off yet.
+    await fireEvent.click(create);
+    await fireEvent.click(create);
+
+    expect(await screen.findByText('release-bot is ready')).toBeInTheDocument();
+    expect(apps.createApp).toHaveBeenCalledTimes(1);
+    expect(apps.createToken).toHaveBeenCalledTimes(1);
+  });
+
   it('makes an app with a read-only API token and shows its secret once', async () => {
     const { apps } = setUp();
     const user = userEvent.setup();
