@@ -60,12 +60,14 @@
      goes back (`inert` while it slides) is out of the flow: the box takes the height of the main
      one at once, and moves to it. The clip stops a horizontal scroll while a screen slides. Its
      4 px of padding, with an equal negative margin, keep the focus ring of a control at the edge
-     inside the clip, and the content keeps its place. -->
+     inside the clip, and the content keeps its place. The screen that goes back has no column
+     line: an absolute child on a grid line counts its inset from that line, not from the padding
+     edge, and it would move by 4 px at its first frame. -->
 <div
   data-slot="screen-stack"
   class={cn(
     'relative -mx-1 grid grid-cols-[minmax(0,1fr)] items-start overflow-x-clip px-1 *:col-start-1 *:row-start-1',
-    '[&>[data-screen=second][inert]]:absolute [&>[data-screen=second][inert]]:inset-x-1 [&>[data-screen=second][inert]]:top-0',
+    '[&>[data-screen=second][inert]]:absolute [&>[data-screen=second][inert]]:col-start-auto [&>[data-screen=second][inert]]:inset-x-1 [&>[data-screen=second][inert]]:top-0',
     className,
   )}
   {@attach followScreenHeight(() => stack.screen)}
