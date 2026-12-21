@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { expectNoLayoutShift } from '@test/layout.ts';
@@ -198,12 +198,20 @@ describe('AddAppDialog', () => {
     expect(next).toHaveAccessibleName('Open app');
   });
 
-  it('stays open on Escape: only one of its buttons closes it', async () => {
+  it('stays open on Escape and on a click outside: only one of its buttons closes it', async () => {
     const { setOpen } = setUp();
     const user = userEvent.setup();
     const dialog = await throughRoles(user);
 
     await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBe(dialog);
+    expect(setOpen).not.toHaveBeenCalled();
+
+    // `fireEvent`: the open dialog puts `pointer-events: none` on `<body>`, which userEvent does
+    // not click through. The layer of the dialog reads a `pointerdown` of the document, out of the
+    // box of the dialog (jsdom gives it a box of 0 at the origin).
+    await fireEvent.pointerDown(document.body, { clientX: 600, clientY: 600 });
+    await new Promise(resolve => setTimeout(resolve, 50));
     expect(screen.getByRole('dialog')).toBe(dialog);
     expect(setOpen).not.toHaveBeenCalled();
 
