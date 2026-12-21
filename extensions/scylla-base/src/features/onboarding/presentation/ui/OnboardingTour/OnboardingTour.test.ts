@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { OnboardingStatus } from '@base/features/onboarding/domain/structs/onboarding-status.struct.ts';
@@ -89,6 +90,25 @@ describe('OnboardingTour', () => {
     expect(screen.getByText('Recommended')).toBeInTheDocument();
     expect(screen.getByText('Connect a runner')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Start this tour' })).toBeInTheDocument();
+  });
+
+  it('keeps the welcome dialog open on Escape, and Next in its place from slide to slide', async () => {
+    const { saveStatus } = setUp();
+    const next = await screen.findByRole('button', { name: 'Next' });
+    const dialog = screen.getByRole('dialog');
+
+    expect(dialog).toHaveAttribute('data-size', 'xl');
+    expect(dialog).toHaveAttribute('data-tour', 'onboarding-intro');
+    await userEvent.keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBe(dialog);
+
+    // Previous comes at the left edge on the second slide: it does not push Next.
+    await expectNoLayoutShift(() => userEvent.click(next), next, {
+      within: next.parentElement!,
+      align: 'end',
+    });
+    expect(await screen.findByText('Your machines run the jobs')).toBeInTheDocument();
+    expect(saveStatus).not.toHaveBeenCalled();
   });
 
   it('starts the recommended tour from the welcome dialog', async () => {
