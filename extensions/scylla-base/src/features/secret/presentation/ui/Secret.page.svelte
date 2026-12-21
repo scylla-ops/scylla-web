@@ -33,7 +33,7 @@
       secretIds={secrets.map(secret => secret.id)}
       onAddSecret={() => (isCreateDialogOpen = true)}
     />
-    <div class="overflow-hidden">
+    <div class="-m-1 overflow-hidden p-1">
       {#if secretsQuery.isLoading}
         <ListSkeleton variant="table" rows={5} rowHeight={SECRET_SKELETON_ROW_PX} />
       {:else if secrets.length === 0}

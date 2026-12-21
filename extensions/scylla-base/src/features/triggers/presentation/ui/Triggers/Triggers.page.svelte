@@ -98,7 +98,7 @@
         <TriggersOverview {triggers} />
       {/if}
 
-      <div class="overflow-hidden">
+      <div class="-m-1 overflow-hidden p-1">
         {#if triggers.length > 0}
           <TriggersTable
             {triggers}

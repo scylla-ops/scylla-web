@@ -76,6 +76,8 @@ presentation/command-bar-request.state.svelte.ts  requestCommandBar, commandBarR
                                      command bar; GlobalSearch of the shell reads the count
 presentation/ui/layout/AuthLayout.svelte  the frame of the public pages; import it by path
 presentation/ui/layout/LogoMark/     LogoMark: the four dots of the mark, with a state (idle, waiting, lit)
+presentation/ui/layout/flow-controls.ts  FLOW_CONTROLS_CLASS: the zoom buttons of a Svelte Flow
+                                     canvas, with no clip (the editor, a fragment, the job graph)
 locales/                             the catalog of these files
 ```
 
