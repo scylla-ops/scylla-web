@@ -1,6 +1,6 @@
 <script lang="ts">
   import { enter, StableLabel } from '@scylla/ui';
-  import { Button, DialogDescription, DialogTitle } from '@scylla/ui/primitives';
+  import { Button, DialogDescription, DialogFooter, DialogTitle } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import {
     onboardingMessages as m,
@@ -73,9 +73,9 @@
   </div>
 {/key}
 
-<!-- Not a DialogFooter: it has no Cancel and no Close, and it does not stick. `mt-auto` keeps it
-     at the bottom of the stable column. -->
-<div class="mt-auto flex items-center gap-2 border-t pt-4">
+<!-- A DialogFooter with no Cancel and no Close: it stays at the bottom of the stable column and
+     sticks when the body scrolls (a phone). A row at each width, 16 px under its border. -->
+<DialogFooter class="flex-row items-center border-t pt-4!">
   {#if index > 0}
     <Button variant="outline" size="sm" onclick={() => (index -= 1)}>{t(m.previous)}</Button>
   {/if}
@@ -99,4 +99,4 @@
       />
     </Button>
   {/if}
-</div>
+</DialogFooter>

@@ -24,19 +24,44 @@ describe('ScyllaDialog', () => {
     const { className } = screen.getByRole('dialog');
     expect(className).toContain('translate-y-0');
     expect(className).not.toContain('translate-y-[-50%]');
-    const { top, minHeight } = screen.getByRole('dialog').style;
-    expect(top).toContain('18.5rem');
-    expect(minHeight).toContain('37rem');
+    const { style } = screen.getByRole('dialog');
+    expect(style.top).toContain('18.5rem');
+    expect(style.getPropertyValue('--dialog-stable')).toContain('37rem');
   });
 
   it('ends 16 px or more above the bottom of a short screen when it is stable', () => {
     render(ScyllaDialog, { stable: 42 });
 
-    const { maxHeight, minHeight } = screen.getByRole('dialog').style;
+    const { style } = screen.getByRole('dialog');
     // The room under its top edge, less 16 px; the stable height does not go past it. jsdom
     // writes the expression again in its own form.
-    expect(maxHeight).toMatch(/^calc\(.*100dvh.*1rem.*max\(1rem, 50dvh - 21rem\)/);
-    expect(minHeight).toMatch(/^min\(42rem, .*max\(1rem, 50dvh - 21rem\)/);
+    expect(style.maxHeight).toMatch(/^calc\(.*100dvh.*1rem.*max\(1rem, 50dvh - 21rem\)/);
+    expect(style.getPropertyValue('--dialog-stable')).toBe(
+      'min(42rem, calc(100dvh - max(1rem, calc(50dvh - 21rem)) - 1rem))',
+    );
+  });
+
+  it('takes all the room under its top edge below 640 px, and its stable height from 640 px up', () => {
+    render(ScyllaDialog, { stable: 42 });
+
+    const { style, className } = screen.getByRole('dialog');
+    // Below 640 px the card is narrower than at 1280 px, where `stable` is measured: its bottom
+    // edge stays 16 px above the bottom of the screen at each step, and the body scrolls.
+    expect(style.getPropertyValue('--dialog-room')).toBe(
+      'calc(100dvh - max(1rem, calc(50dvh - 21rem)) - 1rem)',
+    );
+    expect(style.minHeight).toBe('');
+    expect(className).toContain('min-h-(--dialog-room)');
+    expect(className).toContain('sm:min-h-(--dialog-stable)');
+  });
+
+  it('sets no height and no height variable when it is not stable', () => {
+    render(ScyllaDialog);
+
+    const { style, className } = screen.getByRole('dialog');
+    expect(style.top).toBe('max(1rem, 10dvh)');
+    expect(style.getPropertyValue('--dialog-room')).toBe('');
+    expect(className).not.toContain('min-h-(--dialog-room)');
   });
 
   it('is a column that pushes its footer to the bottom when it is stable', () => {

@@ -28,8 +28,9 @@
     dismissible?: boolean | 'button';
     /**
      * For a dialog whose content changes size (tabs, states) between known sizes: the height of its
-     * largest state, in rem. The dialog keeps that height (up to the screen). Every dialog keeps
-     * its top edge at one place, so what is under the pointer never moves.
+     * largest state, in rem. The dialog keeps that height (up to the screen); under 640 px it
+     * takes the height of the screen, less 16 px at the bottom. Every dialog keeps its top edge at
+     * one place, so what is under the pointer never moves.
      */
     stable?: number;
     /**
@@ -73,6 +74,7 @@
    * The top edge never depends on the height. With `stable`, it is where a dialog of the largest
    * state is centered, so a smaller one grows down from it. Without, it is a fixed gap from the
    * top, and only the bottom moves when the content changes. The body scrolls in the room left.
+   * With `stable`, the two heights go to the classes as variables: a style has no media query.
    */
   const stableStyle = $derived.by(() => {
     const top = stable === undefined ? 'max(1rem, 10dvh)' : `max(1rem, calc(50dvh - ${stable / 2}rem))`;
@@ -80,7 +82,7 @@
     const room = `calc(100dvh - ${top} - 1rem)`;
     return stable === undefined
       ? `top: ${top}; max-height: ${room};`
-      : `top: ${top}; max-height: ${room}; min-height: min(${stable}rem, ${room});`;
+      : `top: ${top}; max-height: ${room}; --dialog-room: ${room}; --dialog-stable: min(${stable}rem, ${room});`;
   });
 
   // Literal class names: Tailwind reads them as plain text.
@@ -141,9 +143,11 @@
       'translate-y-0 content-start',
       SIZE_CLASS[size],
       // A stable dialog is a column: the body takes the free height, so the footer stays at the
-      // bottom, and the buttons keep one place in every state.
+      // bottom, and the buttons keep one place in every state. Under 640 px the card is narrower
+      // and its content taller than `stable` (measured at 1280 px): it takes all the room, so its
+      // bottom edge too stays at one place, 16 px above the bottom of the screen.
       stable !== undefined &&
-        'flex flex-col [&>[data-slot=icon-picker]]:flex-1 [&_[data-slot=dialog-footer]]:mt-auto',
+        'flex flex-col min-h-(--dialog-room) sm:min-h-(--dialog-stable) [&>[data-slot=icon-picker]]:flex-1 [&_[data-slot=dialog-footer]]:mt-auto',
       // The actions stay in view when the body scrolls.
       '[&_[data-slot=dialog-footer]]:sticky [&_[data-slot=dialog-footer]]:bottom-[-1.5rem] [&_[data-slot=dialog-footer]]:-mb-6 [&_[data-slot=dialog-footer]]:bg-card [&_[data-slot=dialog-footer]]:pb-6 [&_[data-slot=dialog-footer]]:pt-2',
       className,

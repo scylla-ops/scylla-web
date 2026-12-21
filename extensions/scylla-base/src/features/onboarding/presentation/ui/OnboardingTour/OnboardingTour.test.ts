@@ -111,6 +111,22 @@ describe('OnboardingTour', () => {
     expect(saveStatus).not.toHaveBeenCalled();
   });
 
+  it('keeps the actions of the welcome dialog in its sticky footer, in view when the body scrolls', async () => {
+    setUp();
+    const next = await screen.findByRole('button', { name: 'Next' });
+    const footer = () => screen.getByRole('dialog').querySelector('[data-slot=dialog-footer]');
+
+    expect(footer()).toContainElement(next);
+    for (let slide = 0; slide < 4; slide += 1) {
+      await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Choose a tour' }));
+
+    expect(await screen.findByText('Start with a guided tour')).toBeInTheDocument();
+    expect(footer()).toContainElement(screen.getByRole('button', { name: 'Explore on my own' }));
+    expect(footer()).toContainElement(screen.getByRole('button', { name: 'Previous' }));
+  });
+
   it('starts the recommended tour from the welcome dialog', async () => {
     const { saveStatus } = setUp();
     for (let slide = 0; slide < 4; slide += 1) {
