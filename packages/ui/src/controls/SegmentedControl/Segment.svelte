@@ -7,17 +7,21 @@
   interface Props {
     option: SegmentedOption;
     size: SegmentedSize;
+    iconOnly: boolean;
     class?: string;
   }
 
-  let { option, size, class: className }: Props = $props();
+  let { option, size, iconOnly, class: className }: Props = $props();
 
   const counted = $derived(option.count !== undefined);
+  // The label of an icon-only segment is its name and its tooltip.
+  const labelHidden = $derived(iconOnly && !!option.icon);
   const { rollIn, rollOut, pulse } = createCountRoll(() => option.count ?? 0);
 </script>
 
 <ToggleGroupItem
   value={option.value}
+  title={labelHidden ? option.label : undefined}
   class={cn(
     'group/segment relative h-auto gap-1.5 rounded-full py-1 font-medium text-muted-foreground',
     'transition-[color,background-color,opacity] duration-200 motion-reduce:duration-150',
@@ -27,6 +31,8 @@
     size === 'sm'
       ? 'px-2.5 text-xs'
       : ['text-sm', option.dot || counted ? 'pl-2.5' : 'pl-3', counted ? 'pr-1.5' : 'pr-3'],
+    // The height of the label line stays: the track keeps its height.
+    labelHidden && (size === 'sm' ? 'min-h-6 px-2' : 'min-h-7 px-2.5'),
     option.count === 0 && 'data-[state=off]:opacity-45',
     className,
   )}
@@ -51,7 +57,7 @@
     </span>
   {/if}
   {#if option.icon}<option.icon class="size-3.5" />{/if}
-  <span>{option.label}</span>
+  <span class={cn(labelHidden && 'sr-only')}>{option.label}</span>
   {#if counted}
     <span
       aria-hidden="true"

@@ -602,6 +602,10 @@ Space). The selected background is not on the segment: it is one thumb under the
   count to the name of the radio: the leaving number stays in the DOM during its transition (and
   in jsdom, where the animation never ends), and must not go into the name.
 - **A dot with `pulse`** grows a ring when its count grows.
+- **`iconOnly`** shows only the icon of each option that has one, for a container that is too
+  narrow for the labels. The label stays the name of the radio (`sr-only`) and is its tooltip
+  (`title`); the segment keeps the height of the label line. The caller decides it from the width
+  of its container, never on a click: `createCompactContainer` (the node list of a job page).
 - `prefers-reduced-motion`: no stretch, no bounce, no roll and no pulse. The thumb slides in
   150 ms and the colors change in 150 ms.
 

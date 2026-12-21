@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import ListIcon from '@lucide/svelte/icons/list';
 import { render } from '@test/render.ts';
 import SegmentedControlFixture from './SegmentedControl.fixture.svelte';
 import type { SegmentedOption } from './segmented-control.ts';
@@ -96,6 +97,25 @@ describe('SegmentedControl', () => {
 
     expect(screen.getByRole('radio', { name: 'Offline 0' })).toHaveFocus();
     expect(screen.getByRole('radio', { name: 'Offline 0' })).toBeChecked();
+  });
+
+  it('keeps the label of an icon-only segment as its name and its tooltip', () => {
+    const options: SegmentedOption[] = [
+      { value: 'list', label: 'List', icon: ListIcon },
+      { value: 'plain', label: 'Plain' },
+    ];
+    render(SegmentedControlFixture, { options, initial: 'list', iconOnly: true });
+
+    expect(screen.getByRole('radio', { name: 'List' })).toHaveAttribute('title', 'List');
+    // A segment with no icon keeps its label on screen: it needs no tooltip.
+    expect(screen.getByRole('radio', { name: 'Plain' })).not.toHaveAttribute('title');
+  });
+
+  it('gives no tooltip to a segment that shows its label', () => {
+    const options: SegmentedOption[] = [{ value: 'list', label: 'List', icon: ListIcon }];
+    render(SegmentedControlFixture, { options, initial: 'list' });
+
+    expect(screen.getByRole('radio', { name: 'List' })).not.toHaveAttribute('title');
   });
 
   it('fades a segment with a count of 0 only while it is not selected', () => {
