@@ -69,6 +69,15 @@ describe('AlertDialog', () => {
     expect(className).not.toContain('sm:rounded-xl');
   });
 
+  it('scrolls inside its card when its body is taller than the screen, as a dialog does', async () => {
+    render(AlertDialogFixture, { open: true });
+
+    const { className } = await screen.findByRole('alertdialog');
+
+    expect(className).toContain('max-h-[calc(100dvh-2rem)]');
+    expect(className).toMatch(/(?:^|\s)overflow-y-auto(?:\s|$)/);
+  });
+
   it('disables both buttons while the operation runs', async () => {
     render(AlertDialogFixture, { open: true, isLoading: true });
 

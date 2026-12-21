@@ -12,6 +12,8 @@ const POSITIONED = /(?:^|\s)!?(?:relative|absolute|fixed|sticky)!?(?=\s|$)/;
 const POSITIONED_ELSEWHERE: Record<string, string> = {
   'packages/ui/src/primitives/dialog/dialog-content.svelte':
     '`CENTERED_DIALOG_CLASS` makes it `fixed`; a `relative` in the same `cn()` would replace it',
+  'packages/ui/src/primitives/alert-dialog/alert-dialog-content.svelte':
+    '`CENTERED_DIALOG_CLASS` makes it `fixed`; a `relative` in the same `cn()` would replace it',
 };
 
 const sources = ['apps', 'packages', 'sdks', 'extensions'].flatMap(dir =>
