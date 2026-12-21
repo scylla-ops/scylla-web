@@ -23,7 +23,8 @@
     class={cn(
       CENTERED_DIALOG_CLASS,
       CLOSING_LAYER_CLASS,
-      'grid w-full max-w-lg gap-4 border border-border bg-card p-6 shadow-lg sm:rounded-xl',
+      // A card at each width: 16 px from each side of a phone.
+      'grid w-[calc(100vw-2rem)] max-w-lg gap-4 rounded-xl border border-border bg-card p-6 shadow-lg',
       className,
     )}
     {...rest}

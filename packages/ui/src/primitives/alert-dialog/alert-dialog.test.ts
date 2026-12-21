@@ -58,6 +58,16 @@ describe('AlertDialog', () => {
     expect(cancel.className).not.toMatch(/(?:^|\s)(?:sm:)?mt-/);
   });
 
+  it('is a card on a phone too: 16 px from each side, with the radius of a desktop', async () => {
+    render(AlertDialogFixture, { open: true });
+
+    const { className } = await screen.findByRole('alertdialog');
+
+    expect(className).toContain('w-[calc(100vw-2rem)]');
+    expect(className).toMatch(/(?:^|\s)rounded-xl(?:\s|$)/);
+    expect(className).not.toContain('sm:rounded-xl');
+  });
+
   it('disables both buttons while the operation runs', async () => {
     render(AlertDialogFixture, { open: true, isLoading: true });
 

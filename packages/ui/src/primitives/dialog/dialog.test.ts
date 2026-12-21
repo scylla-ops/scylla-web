@@ -64,6 +64,17 @@ describe('Dialog', () => {
     expect(footer?.className).not.toContain('space-x-2');
   });
 
+  it('is a card on a phone too: 16 px from each side, with the radius of a desktop', async () => {
+    render(DialogFixture);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    const { className } = await screen.findByRole('dialog');
+
+    expect(className).toContain('w-[calc(100vw-2rem)]');
+    expect(className).toMatch(/(?:^|\s)rounded-xl(?:\s|$)/);
+    expect(className).not.toContain('sm:rounded-xl');
+  });
+
   it('closes on its close button', async () => {
     render(DialogFixture);
 
