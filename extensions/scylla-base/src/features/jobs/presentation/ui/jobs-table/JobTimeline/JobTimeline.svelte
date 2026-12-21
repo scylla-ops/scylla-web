@@ -67,7 +67,10 @@
 {#if !collapsed}
   <StatusBar {items} tooltip={nodeTooltip} emptyLabel={t(jobsMessages.noNodes)} />
 {:else}
-  <div class="w-full flex items-center gap-0.5 py-1 h-6 overflow-hidden rounded-md">
+  <!-- As the row of `StatusBar`: room for the ring of the first and the last group. -->
+  <div
+    class="-mx-1 flex h-6 w-[calc(100%+0.5rem)] items-center gap-0.5 overflow-x-clip px-1 py-1"
+  >
     {#each groups as group (group.status)}
       {@const config = getStatusConfig(group.status)}
       {@const groupClass = cn(
