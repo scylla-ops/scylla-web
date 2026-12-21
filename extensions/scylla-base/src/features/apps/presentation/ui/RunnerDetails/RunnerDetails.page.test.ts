@@ -912,6 +912,68 @@ describe('RunnerDetails', () => {
     );
   });
 
+  it('renames a key in a form dialog that refuses a name of spaces only', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, MACHINE);
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Actions of the key build-linux-01.acme.lan' }),
+    );
+    await user.click(await findFloating('menuitem', 'Rename'));
+    const dialog = await screen.findByRole('dialog', { name: 'Rename key' });
+    await focusSettled();
+
+    expect(within(dialog).getByText('All fields are required.')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveAttribute(
+      'data-dialog-dismiss',
+    );
+    const input = within(dialog).getByLabelText('Name');
+    await user.clear(input);
+    await user.type(input, '   ');
+    expect(within(dialog).getByRole('button', { name: 'Rename' })).toBeDisabled();
+  });
+
+  it('keeps the dialog of the access open, with Cancel off, while the change runs', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, SETTINGS);
+    apps.changeRunner.mockReturnValue(new Promise(() => {}));
+    const user = userEvent.setup();
+
+    await screen.findByText('All projects of acme');
+    await user.click(screen.getByRole('button', { name: 'Change' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Change access' });
+    await focusSettled();
+    expect(dialog).toHaveAttribute('data-size', 'lg');
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' });
+    expect(cancel).toHaveAttribute('data-dialog-dismiss');
+
+    await user.click(within(dialog).getByRole('radio', { name: 'Some projects' }));
+    await user.click(await within(dialog).findByRole('checkbox', { name: 'web' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(cancel).toBeDisabled());
+    expect(screen.getByRole('dialog', { name: 'Change access' })).toBeInTheDocument();
+  });
+
+  it('keeps the dialog of the labels open, with Cancel off, while the change runs', async () => {
+    const permissions = [...ALL, Permission.SET_APP_LABELS];
+    setUp(runner({ labels: ['deploy'] }), permissions, DEFAULT_KEYS, true, SETTINGS);
+    apps.setLabels.mockReturnValue(new Promise(() => {}));
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Change the labels' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Change the labels' });
+    await focusSettled();
+    expect(dialog).toHaveAttribute('data-size', 'lg');
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' });
+    expect(cancel).toHaveAttribute('data-dialog-dismiss');
+
+    await user.click(within(dialog).getByRole('button', { name: 'Remove deploy' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(cancel).toBeDisabled());
+    expect(screen.getByRole('dialog', { name: 'Change the labels' })).toBeInTheDocument();
+  });
+
   it('deletes the runner from the menu of the header, only after its name is typed', async () => {
     setUp();
     const user = userEvent.setup();
