@@ -111,7 +111,7 @@ they use the language of the browser or no language.
 | Pagination | `createPagination(options)` — local page merged with server `totalCount`/`totalPages`; `responsive: true` sizes the page to the container and its rows. The state is the first row shown: a new size keeps it on screen. A list that the client reads whole is cut with `pageOf`, so a resize sends no call |
 | How much room the layout left a component | `createMeasuredHeight()` → `{ height, measure }`, and `{@attach measure}` on a container sized by the layout, never by its content |
 | A table | `DataTable` (+ `createPagination`) — row keys are business ids, never indices. Give each column `meta.card` (see "`DataTable` on a phone") |
-| A table that `DataTable` cannot express (rows of groups, a matrix) | `TableFrame` + `Table` + `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`. Never a `<table>` by hand. Inside a card that has its own border: no `TableFrame`, a `relative overflow-x-auto p-1.5` box |
+| A table that `DataTable` cannot express (rows of groups, a matrix) | `TableFrame` + `Table` + `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`. Never a `<table>` by hand. Inside a card that has its own border: no `TableFrame`, a `relative overflow-x-auto p-1.5` box. A dense table of fixed sizes (a widget): `Table density="compact"` |
 | The pages of a table | `PaginationSlot` under the table, outside its frame: the range on the left, `‹ page / pages ›` on the right. With `pageSizeChoice` and `onPageSizeChange`, « Rows per page » (Auto, `PAGE_SIZE_OPTIONS`) sits next to the range |
 | The status of one run | `StatusShape` (`state`, `label`, `size`): the four dots of the logo take the form of the state. See "`StatusShape`" |
 | A row of statuses in time (the last runs) | `StatusTrail`: one dot per item, oldest first, linked by lines; the last dot is a little bigger. Each dot has `data-item-id`; with `onSelect` it is a button |
@@ -490,6 +490,14 @@ around the header and the rows. The header is a grey pill (`bg-muted`, 32 px, th
 them. A row with `onclick` is `bg-muted/40` on hover; a selected row (`data-state="selected"`) is
 `bg-primary/[0.07]` with an inset 3 px bar of `--primary`, which follows the rounded corner.
 
+- **`density="compact"`** on `Table` is for a dense table with fixed sizes (a widget of the
+  dashboard): no row gap, a header with no pill, no height and no padding (`text-xs
+  text-muted-foreground`), cells with no padding, no radius and no `whitespace-nowrap`, rows
+  with no hover and no selected look. The caller sets the row height on `TableRow` (`h-[26px]`):
+  the height of a `tr` is a minimum. `Table` gives the density to its parts in a Svelte context
+  (`table-density.ts`), and each part chooses its base classes, thus a class of the caller wins
+  (`pr-2`, `pb-1.5`). Never style the parts with a descendant selector on the table: it beats
+  the classes of the callers.
 - The background goes on the **cells**: a `tr` does not clip it to the rounded corners. A row
   that has its own color writes `[&>td]:bg-…`.
 - A cell does not wrap (`whitespace-nowrap`). A cell with long text writes `whitespace-normal`.
