@@ -34,6 +34,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   `reserveCount` on an option: the count chip keeps the width of this number, thus a count that
   comes after the load does not move the controls beside it. `Table` takes `density="compact"`
   for a dense table of fixed sizes, as in a widget.
+- `@scylla/ui`: `SearchField`, one search field for the lists and the layers: a search icon,
+  the key `/` (with `shortcut`, it gives the field the focus from the page) and a clear button in
+  one place at the right. Escape clears the text, and a dialog around the field stays open.
+  `size="sm"` is 32 px at each width, for a dialog, a popover or a panel.
 
 ### Changed
 
