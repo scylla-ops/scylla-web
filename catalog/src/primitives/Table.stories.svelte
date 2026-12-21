@@ -47,9 +47,9 @@
 </Story>
 
 <Story name="In a card with a border" asChild>
-  <div class="max-w-xl rounded-2xl border bg-card">
-    <p class="p-4 pb-0 text-sm font-medium">Parameters</p>
-    <div class="relative overflow-x-auto p-1.5">
+  <div class="flex max-w-xl flex-col gap-4 rounded-2xl border bg-card p-4">
+    <p class="text-sm font-medium">Parameters</p>
+    <div class="relative -m-1.5 overflow-x-auto p-1.5">
       <Table class="text-xs">
         <TableHeader>
           <TableRow>

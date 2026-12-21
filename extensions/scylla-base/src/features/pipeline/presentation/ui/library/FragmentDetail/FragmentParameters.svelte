@@ -23,8 +23,9 @@
 <Card class="flex flex-col gap-4 p-4">
   <h2>{t(libraryMessages.parameters)}</h2>
   {#if parameters.length}
-    <!-- A table in a card with a border: no frame of its own, room for the focus rings. -->
-    <div class="relative overflow-x-auto p-1.5">
+    <!-- A table in a card with a border: no frame of its own, room for the focus rings. The
+         negative margin puts the header at the same distance from the edge as the card title. -->
+    <div class="relative -m-1.5 overflow-x-auto p-1.5">
       <Table class="text-xs">
         <TableHeader>
           <TableRow>
