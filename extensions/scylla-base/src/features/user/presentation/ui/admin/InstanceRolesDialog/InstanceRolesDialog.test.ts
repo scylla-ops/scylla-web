@@ -18,7 +18,13 @@ const auditor = {
   holderCount: 0,
 };
 
-const user: UserEntity = { id: 'u-1', username: 'lina', displayName: 'Lina', isActive: true };
+const user: UserEntity = {
+  id: 'u-1',
+  username: 'lina',
+  displayName: 'Lina',
+  isActive: true,
+  updatedAt: '2026-12-01T10:00:00Z',
+};
 
 let cache: ReturnType<typeof withQueryClient>;
 let restoreRegistry: () => void;
