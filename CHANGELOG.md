@@ -147,6 +147,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - "Remove member" has 16 px between its body and its footer, as each other dialog (12 px before).
   On a phone, the dialog that shows a secret one time centers its title and its note, and its
   "Done" takes the full width, as in each other dialog.
+- On a phone, a dialog that keeps one height (the token dialogs, the welcome dialog of the tour,
+  "Export pipeline" and the icon dialogs) takes the height of the screen: its bottom edge stays
+  in place at each step and tab, and its buttons stay in view when the body scrolls. In the token
+  dialogs, "Cancel" and "Back" are off while the token is made: a click then lost its secret. The
+  confirm of the delete of a trigger says "Delete", not "Continue".
 - Each page, section and card that cannot load offers "Try again". During the new try, the error
   state stays in place with a busy button: no skeleton comes back, and the state does not fade
   out and in again. The busy button keeps the keyboard focus. A try that fails too keeps the same
