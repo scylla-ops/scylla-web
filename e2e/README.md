@@ -29,3 +29,9 @@ SCYLLA_RUNNER_BIN=<backend>/ce/target/debug/scylla-runner pnpm e2e
 | `SCYLLA_RUNNER_BIN`   | none                     | the `scylla-runner` binary; without it, the runner spec is skipped |
 
 Each spec makes its own users, so a run needs no reset of the database.
+
+## The specs
+
+- `focus-rings.e2e.ts`: no container cuts a focus ring, a border or a shadow, at 1280 and 375 px:
+  the rail closed and open, and the two screens of "Add an app". The measure is `clippedParts`
+  of `clipped.ts`. Run it alone with `pnpm e2e focus-rings`.

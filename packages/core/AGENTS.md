@@ -365,6 +365,9 @@ module gives an access policy.
   still does nothing. A part of a footer uses the same width only in the rail, with the
   `@min-[0px]/rail:` variant (`NavUser` of scylla-base): the sheet of a phone and a space have no
   `rail` container.
+- **The list of the main rows of the rail has `-m-1 p-1`.** The list scrolls, thus it clips: the
+  padding keeps the focus ring of a row whole, and `100cqw` reads the content box, which does not
+  change. The separator is as high as the window: its ring is inset (`focus-visible:ring-inset`).
 - **One light line marks the right edge of the double sidebar**, from the top to the bottom: on
   the second sidebar, or on the open rail that covers it. All these parts have
   `sidebar-border`, the open and the closed rail too. The handle shows its line only on a hover, a

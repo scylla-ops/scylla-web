@@ -132,7 +132,7 @@ they use the language of the browser or no language.
 | A glyph avatar (DiceBear "Glyphs", the only style) of a person or an App | `GlyphAvatarEditor` (`value`, `onchange`, `recent`, `preview`, `square`): the 35 shapes and the Scylla head, the glyph and background paints (solid, linear or radial, with an angle), and flip, rotation and size behind "More". `GlyphAvatarDialog` puts it in a dialog (a sheet from the bottom on a phone) with Save. `glyphSvg` and `glyphDataUri` draw it in the browser with `@dicebear/core` 11 and `GlyphAvatar/glyph-style.json`. scylla-ce draws the same SVG with `dicebear-core` and the same file: `glyph-avatar.fixtures.json`, the same file in the two repositories, checks it. A change of the style is a change of the two copies. `GlyphAvatarCredit` is the credit that the license CC BY 4.0 of the style asks for: the editor and the account page show it. "Random" (`randomGlyphAvatar`) picks explicit values: the server keeps the options, never a seed |
 | The icon in a form that creates or edits an entity | `IconField` (`value`, `onchange`, `recent`, `defaultGlyph`, `defaultColor`, `disabled`): a `PreviewBlock`, the label, the preview of 72 px, then "Change the icon" and Reset, all centered. The button opens the `IconPicker` (with no header) on a second screen (`ScreenStack`), with Back and the choice in 32 px beside the title "Icon". In a dialog with `screens`, the whole dialog slides and keeps its size; else (a page) the field is its own `ScreenStack` and makes room for the editor. Nothing is saved: the owner sends the choice with the other fields at the submit. The field keeps the URL of a new image after Back, and frees it when it goes away. Every create and edit form of an entity with an icon has it, and a dialog that holds it sets `screens` |
 | A large centered preview with its actions under it (an icon, a photo) | `PreviewBlock` (`label`, `preview` and `actions` snippets, `class`, `data-*`): a `group` named by its label, one centered column: the label, the preview of 72 px (`EntityIcon size={72}`, an avatar of 72 px), the buttons of the size `sm` on one centered line. The look of the card of a person |
-| A second screen that slides over the main one, with Back (an editor that needs room) | `ScreenStack` (`children`: the main screen, `stack`, `class`, `mainClass`, `screenClass`). A part in it calls `getScreenStack()` when it starts, then `open({ title, leading, content }, button)`. The main screen stays, `inert`, thus a form keeps its values; Back and Escape go back and give the focus to the button. The box has the height of the taller screen: a second screen that is not taller moves nothing. `createScreenStack()` gives the state to an owner that reads it (Escape of a dialog) |
+| A second screen that slides over the main one, with Back (an editor that needs room) | `ScreenStack` (`children`: the main screen, `stack`, `class`, `mainClass`, `screenClass`). A part in it calls `getScreenStack()` when it starts, then `open({ title, leading, content }, button)`. The main screen stays, `inert`, thus a form keeps its values; Back and Escape go back and give the focus to the button. The box has the height of the taller screen: a second screen that is not taller moves nothing. The box clips on the left and on the right (no horizontal scroll while a screen slides), and has `-mx-1 px-1` of its own for the focus rings: do not pass `m*` or `p*` in `class`. `createScreenStack()` gives the state to an owner that reads it (Escape of a dialog) |
 | Choose a color, with no icon (the initials of a person) | `ColorSwatches` (`value`: a color of the theme or `#RRGGBB`, `onchange`, `recent`, `preview`): the colors of the theme (`SWATCH_COLORS`), then the free color in a popover with `ColorPicker`. `IconPicker`, the profile initials and the folder colors of the project groups use it, so each picker of the app offers the same colors. `onchange` comes at each move of the free color: a caller that saves at once waits for the end of the moves |
 | The glyph or the initials on a solid tile of a color | `glyphOn(rgb)` (white or near-black, the one that contrasts more), with `colorIn(color, theme)`: a free color, or a color of the theme from `THEME_COLORS` (the tokens of `styles.css`, which `styles.test.ts` compares) |
 | A select with a search | `SearchSelect`, with `options` as data. `row` draws a richer option. `chip` shows the choice as a chip in the field: the text of the field is then the search only, and the owner clears its value to remove the chip. Use `Select` only for a short fixed list |
@@ -776,13 +776,45 @@ the app: red, and the red comes from a variant.
   which does not scroll, and it moves away with the content. `overflow-clip` clips the same
   way, also on the rounded corners, but it does not make a scroll container. The table of
   pipelines of the dashboard uses it.
-- **A scroller gives room to the focus ring of its content.** A scroller clips all that is
-  outside its padding box: also the focus ring (`ring-[3px]` is a `box-shadow` outside the
-  border) and the outline of a focused control. `overflow-y-auto` also makes `overflow-x`
-  `auto`, thus the scroller clips on the left and on the right too. When a control touches an
-  edge of the scroller, add `-m-1 p-1`: the ring gets 4 px and the content does not move. Put
-  the `pr-*` for the scroll bar after `p-1` (`-m-1 p-1 pr-2` replaces `pr-1`). For a control
-  that fills a box with `overflow-hidden`, use `focus-visible:ring-inset`.
+- **A box that clips gives room to the focus ring, the border and the shadow of its content.**
+  A box clips all that is outside its padding box: the focus ring (`ring-[3px]` is a
+  `box-shadow` outside the border), the outline of a focused control, and a `shadow-xs` at rest.
+  A box clips when it has a scroll class, `overflow-hidden` or `overflow-clip`, when it is a pane
+  of paneforge (an inline `overflow: hidden`), and the window clips too. `overflow-y-auto` also
+  makes `overflow-x` `auto`, thus the box clips on the left and on the right too.
+  - **The room is 4 px.** It holds the largest ring: `Button` (`ring-2` + `ring-offset-2`), a
+    field (`ring-[3px]`), `shadow-xs` (2 px). A control with a negative margin needs its margin
+    in addition: "More" of the glyph avatar editor (`-ml-1.5`) needs 10 px.
+  - **Give the room with `-m-1 p-1` on the box that clips.** The content keeps its place. Put
+    the `pr-*` for the scroll bar after `p-1` (`-m-1 p-1 pr-2` replaces `pr-1`). Read the five
+    traps:
+    1. A negative margin replaces a margin of the box (`mt-*`, `mx-auto`, `space-y-*` of its
+       parent). Write the sum.
+    2. A fixed `h-*`, `w-*` or `min-w-*` on the same box includes the padding
+       (`box-sizing: border-box`). Add 8 px to keep the content size: `h-[19.75rem]` for 308 px,
+       `min-w-26` for 96 px.
+    3. On a scroller with a `sticky` header, a vertical padding moves the header by 4 px and
+       changes `clientHeight`. Use `-mx-1 px-1` there only.
+    4. An `absolute` child with `inset-*-0` follows the padding box. Give it `inset-*-1`.
+    5. `cn()` drops `px-1` when a caller passes a `p-*` class. The margin then stays alone and
+       moves the box. A part that takes `class` and clips owns its horizontal margin and padding
+       (`ScreenStack`): a caller does not pass `m*` or `p*`, and puts a card around it.
+  - **A box that clips only for its rounded corners does not clip.** Give the first and the last
+    child the inner radius (the zoom buttons of a graph: `FLOW_CONTROLS_CLASS` of scylla-base).
+    `Badge` does not clip: a long text clips itself in a `truncate` span.
+  - **A `ResizablePane` that cannot collapse takes `overflow-visible!` with `min-w-0`**, and its
+    `ResizablePaneGroup` too (`JobLogWorkspace`). The important class wins over the inline style
+    of paneforge. A pane that collapses keeps the clip.
+  - **A control at the edge of the window takes `focus-visible:ring-inset`** (the separator of
+    the rail), or an inset outline (`focus-visible:-outline-offset-2`). No padding can help
+    there. A control that fills a box with `overflow-hidden` takes `focus-visible:ring-inset`
+    too.
+  - **How to check.** `layout/__test__/scroll-container.test.ts` fails when a class string with a
+    scroll class has no padding utility and its file is not in `NO_RING_ROOM`, with a reason. It
+    cannot see `overflow-hidden` or the layout. `e2e/focus-rings.e2e.ts` measures in a real
+    browser: `clippedParts(page)` of `e2e/clipped.ts` focuses each control, reads each part at
+    rest, and gives each ring, border or shadow that a box cuts. In a browser, read the box of
+    the control, its `box-shadow` and `outline`, and the padding box of each ancestor that clips.
 - **`selectionStore` is keyed by feature.** `createSelection('jobs')` and
   `createSelection('users')` are independent. Never add a second selection store.
 - It, `dialogHoldStore` and `contextStore` (scylla-base, `@platform/context`) are the app's **only**
