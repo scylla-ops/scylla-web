@@ -93,6 +93,7 @@
       options={filterOptions}
       onChange={next => (filter = next)}
       aria-label={t(rolesMessages.filterLabel)}
+      class="max-w-full flex-wrap max-sm:rounded-2xl"
     />
     <Input
       id={SEARCH_ID}

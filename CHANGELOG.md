@@ -39,6 +39,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 - The segmented controls are 32 px high, as the search fields and the buttons beside them (28 px
   in the small size, with or without counts). The skeletons of the filters follow.
+- A segment with a count of 0 shows its keyboard focus ring at full colour. On a phone, the filter
+  of the administration page Roles wraps in its column, and its focus ring is whole.
 - The parameters of a fragment show in a table of the app, with the header and the rows of the
   other tables. A long description wraps. The tables of the Pipelines and Runners widgets use
   the same parts and look the same as before.

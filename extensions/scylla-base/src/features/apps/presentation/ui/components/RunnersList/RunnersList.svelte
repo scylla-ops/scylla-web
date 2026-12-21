@@ -272,7 +272,7 @@
         options={filterOptions}
         onChange={next => (filter = next)}
         aria-label={t(messages.filterLabel)}
-        class="max-w-full flex-wrap"
+        class="max-w-full flex-wrap max-sm:rounded-2xl"
       />
       <div class="relative md:w-72">
         <SearchIcon
