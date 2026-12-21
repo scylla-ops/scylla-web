@@ -42,7 +42,6 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - The parameters of a fragment show in a table of the app, with the header and the rows of the
   other tables. A long description wraps. The tables of the Pipelines and Runners widgets use
   the same parts and look the same as before.
-
 - A page that loads has the shape of the page that comes. A table shows its frame, its header
   and its rows at the height of the real rows: 5 rows, or as many as the page holds for the jobs
   and the pipelines. A table that scrolls in a narrow box keeps this form there (the members, the
