@@ -34,7 +34,7 @@
       <AlertDialogTitle>{t(messages.leaveTitle(name))}</AlertDialogTitle>
       <AlertDialogDescription>{t(messages.leaveBody)}</AlertDialogDescription>
     </AlertDialogHeader>
-    <AlertDialogFooter class="gap-2 sm:justify-between sm:space-x-0">
+    <AlertDialogFooter class="sm:justify-between">
       <AlertDialogAction variant="ghost" disabled={deleting} onclick={onStay}>
         {t(messages.stay)}
       </AlertDialogAction>

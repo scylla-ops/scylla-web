@@ -3,6 +3,8 @@ import { render, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { dialogHoldStore } from '../../stores/index.ts';
 import ScyllaDialog from './ScyllaDialog.fixture.svelte';
+import ScyllaDialogScreens from './ScyllaDialogScreens.fixture.svelte';
+import ScyllaDialogFooter from './ScyllaDialogFooter.fixture.svelte';
 
 const closed = () =>
   waitFor(() => {
@@ -11,7 +13,10 @@ const closed = () =>
   });
 
 describe('ScyllaDialog', () => {
-  afterEach(() => dialogHoldStore.setState({ held: false }));
+  afterEach(() => {
+    dialogHoldStore.setState({ held: false });
+    vi.restoreAllMocks();
+  });
 
   it('keeps its top edge at one place, whatever its height, when it is stable', () => {
     render(ScyllaDialog, { stable: 37 });
@@ -30,6 +35,28 @@ describe('ScyllaDialog', () => {
     const { className } = screen.getByRole('dialog');
     expect(className).toContain('flex-col');
     expect(className).toContain('[&_[data-slot=dialog-footer]]:mt-auto');
+  });
+
+  it('is 512 px wide from 640 px up by default: the width of a form', () => {
+    render(ScyllaDialog);
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('data-size', 'lg');
+    expect(dialog.className).toContain('sm:max-w-lg');
+  });
+
+  it.each([
+    ['md', 'sm:max-w-md'],
+    ['xl', 'sm:max-w-xl'],
+    ['2xl', 'sm:max-w-2xl'],
+    ['4xl', 'sm:max-w-4xl'],
+  ] as const)('takes the width of the size %s from 640 px up', (size, width) => {
+    render(ScyllaDialog, { size });
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('data-size', size);
+    expect(dialog.className).toContain(width);
+    expect(dialog.className).not.toContain('sm:max-w-lg');
   });
 
   it('takes no Escape while the dialogs are held, and hides its close button', async () => {
@@ -123,5 +150,58 @@ describe('ScyllaDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
 
     await closed();
+  });
+
+  it('opens with its first field out from under its sticky footer, 8 px above it', async () => {
+    // jsdom has no layout: the edges of "Delete my account" on a phone, measured in a browser.
+    const edges = [
+      ['[data-slot=dialog-content]', 81, 794],
+      ['[data-slot=dialog-footer]', 691, 795],
+      ['input', 741, 773],
+    ] as const;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const [, top, bottom] = edges.find(([selector]) => this.matches(selector)) ?? ['', 0, 0];
+      return { top, bottom, height: bottom - top } as DOMRect;
+    });
+
+    render(ScyllaDialogFooter);
+
+    const field = await screen.findByRole('textbox', { name: 'Password' });
+    await waitFor(() => expect(field).toHaveFocus());
+    expect(screen.getByRole('dialog').scrollTop).toBe(90);
+  });
+
+  describe('with screens and a stable height', () => {
+    const stackOf = () =>
+      screen.getByRole('dialog').querySelector<HTMLElement>('[data-slot=screen-stack]');
+    const mainScreen = () => stackOf()?.querySelector<HTMLElement>('[data-screen=main]');
+
+    it('opens a second screen, and Escape goes back to the main one before it closes', async () => {
+      render(ScyllaDialogScreens, { stable: 34 });
+
+      await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+      expect(screen.getByRole('heading', { name: 'Details' })).toBeInTheDocument();
+      expect(mainScreen()?.inert).toBe(true);
+
+      await userEvent.keyboard('{Escape}');
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      await waitFor(() => expect(mainScreen()?.inert).toBe(false));
+
+      await userEvent.keyboard('{Escape}');
+      await closed();
+    });
+
+    it('gives the free height to the screens, and the main screen is the column of the footer', () => {
+      render(ScyllaDialogScreens, { stable: 34 });
+
+      const stack = stackOf();
+      expect(stack).not.toBeNull();
+      expect(stack?.className).toContain('flex-1');
+      const footer = screen.getByRole('dialog').querySelector('[data-slot=dialog-footer]');
+      expect(mainScreen()).toContainElement(footer as HTMLElement);
+      expect(footer?.parentElement?.className).toContain('flex-col');
+    });
   });
 });

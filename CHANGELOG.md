@@ -21,6 +21,13 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   `retrying`). `ListSkeleton` has a table form (`variant="table"`); with `narrow="table"` it keeps
   the frame and the rows in a narrow box, for a table that scrolls there. `DataTable` takes an
   `empty` snippet in place of its "No results" state.
+- `@scylla/ui`: `ScyllaDialog` takes its width from one scale with `size`: `md` 448 px, `lg`
+  512 px (the default), `xl` 576 px, `2xl` 672 px and `4xl` 896 px. Each dialog of the app uses it,
+  with no `max-w-` class; the skip and finish dialogs of the tour go to `md` and `lg`. `screens`
+  now works with `stable`: the dialog keeps one height and its footer stays at the bottom.
+  `DialogFooter` takes a `note` (a step count, a hint) on the left of the buttons.
+  `ConfirmOperationAlertDialog` takes `continueDisabled` (only the main action waits) and
+  `alternative` (a second action before the main one; "Cancel" then goes to the left edge).
 
 ### Changed
 
@@ -90,6 +97,15 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ### Fixed
 
+- On a phone, a dialog and a confirm are a card, 16 px from each side, with rounded corners, and
+  the stacked buttons of a dialog have 8 px between them (they touched before). The card stays
+  centered in a narrow desktop window that shows a scroll bar. A long confirm scrolls inside its
+  card. The title of a dialog no longer goes under its close button, and the field that gets the
+  focus in a long dialog is no longer hidden under its buttons. From 640 px up,
+  the buttons of the skip and finish dialogs of the tour and of the unsaved changes question are
+  8 px apart, as in each other dialog (16 px before). Each button that closes a dialog (Cancel,
+  Close, OK, "Got it") stays hidden while the guided tour holds the dialogs, as the others already
+  did.
 - Each page, section and card that cannot load offers "Try again". During the new try, the error
   state stays in place with a busy button: no skeleton comes back, and the state does not fade
   out and in again. The busy button keeps the keyboard focus. A try that fails too keeps the same

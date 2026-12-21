@@ -30,7 +30,6 @@
   }}
   title={name ? t(runMessages.title(name)) : t(runMessages.titleUnnamed)}
   description={t(runMessages.description)}
-  class="sm:max-w-lg"
 >
   {#if request.link}
     <RunPipelineForm

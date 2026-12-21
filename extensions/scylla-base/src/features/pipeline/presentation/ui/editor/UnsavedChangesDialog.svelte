@@ -31,7 +31,7 @@
       <AlertDialogTitle>{t(pipelineMessages.leaveTitle)}</AlertDialogTitle>
       <AlertDialogDescription>{t(pipelineMessages.leaveBody)}</AlertDialogDescription>
     </AlertDialogHeader>
-    <AlertDialogFooter class="gap-2">
+    <AlertDialogFooter>
       <AlertDialogAction variant="outline" onclick={onStay}>
         {t(pipelineMessages.leaveStay)}
       </AlertDialogAction>

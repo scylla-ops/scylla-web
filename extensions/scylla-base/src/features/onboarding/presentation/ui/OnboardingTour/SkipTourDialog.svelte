@@ -24,7 +24,8 @@
     if (!next) onContinue();
   }}
   overlayClass={overBackdrop ? 'z-[205] bg-transparent!' : 'z-[205]'}
-  class="z-[210] sm:max-w-[440px]"
+  size="md"
+  class="z-[210]"
   title={t(onboardingMessages.skipTitle)}
   description={t(onboardingMessages.skipBody)}
 >
@@ -36,7 +37,7 @@
   >
     {t(onboardingMessages.readTheDocs)}
   </a>
-  <DialogFooter class="items-center gap-2">
+  <DialogFooter class="items-center">
     <Button variant="outline" size="sm" onclick={onSkip}>{t(onboardingMessages.confirmSkip)}</Button>
     <Button size="sm" onclick={onContinue}>{t(onboardingMessages.continueTour)}</Button>
   </DialogFooter>

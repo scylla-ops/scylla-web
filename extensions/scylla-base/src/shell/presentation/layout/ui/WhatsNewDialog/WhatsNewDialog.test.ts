@@ -53,6 +53,14 @@ describe('WhatsNewDialog', () => {
     expect(localStorage.getItem(`whats-new-seen:${ANNOUNCED_VERSION}:release`)).toBe('1');
   });
 
+  it('marks Got it as a control that closes the dialog', async () => {
+    render(WhatsNewDialog);
+
+    expect(await screen.findByRole('button', { name: 'Got it' })).toHaveAttribute(
+      'data-dialog-dismiss',
+    );
+  });
+
   it('stays closed for a user who dismissed the 0.7.3 dialog', () => {
     localStorage.setItem('whats-new-seen:0.7.3:release', '1');
     render(WhatsNewDialog);

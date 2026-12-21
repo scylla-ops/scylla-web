@@ -204,6 +204,19 @@ describe('ChangeRolesDialog', () => {
       );
     });
 
+    it('marks its Close as a control that closes the dialog', async () => {
+      setUp([]);
+
+      render(ChangeRolesDialog, baseProps);
+      await screen.findByText('No role');
+
+      // The cross of the dialog has the same name, and no variant.
+      const close = screen
+        .getAllByRole('button', { name: 'Close' })
+        .find(button => button.dataset.variant === 'outline');
+      expect(close).toHaveAttribute('data-dialog-dismiss');
+    });
+
     it('says that there is no role when the list of roles is empty', async () => {
       setUp([]);
 

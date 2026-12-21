@@ -12,6 +12,8 @@
 
 <script lang="ts">
   let open = $state(true);
+  const SIZES = ['md', 'lg', 'xl', '2xl', '4xl'] as const;
+  let size = $state<(typeof SIZES)[number]>('xl');
 </script>
 
 {#snippet reopen()}
@@ -55,6 +57,18 @@
 <Story name="Not dismissible" asChild>
   {@render reopen()}
   <ScyllaDialog {open} onOpenChange={next => (open = next)} title="Invite a member" dismissible={false}>
+    {@render form()}
+  </ScyllaDialog>
+</Story>
+
+<Story name="Sizes" asChild>
+  {@render reopen()}
+  <div class="flex gap-2 p-4">
+    {#each SIZES as choice (choice)}
+      <Button variant="outline" onclick={() => ((size = choice), (open = true))}>{choice}</Button>
+    {/each}
+  </div>
+  <ScyllaDialog {open} onOpenChange={next => (open = next)} title="Invite a member" {size}>
     {@render form()}
   </ScyllaDialog>
 </Story>

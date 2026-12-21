@@ -52,7 +52,7 @@
   description={detail.picker === 'publish'
     ? t(communityMessages.publishVersionDescription(name))
     : t(communityMessages.usePipelineDescription(name))}
-  class="sm:max-w-md"
+  size="md"
 >
   <Input bind:value={query} placeholder={t(communityMessages.searchPipelines)} />
   <div class="relative mt-3 max-h-72 overflow-y-auto">

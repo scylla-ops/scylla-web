@@ -107,7 +107,7 @@
         <p class="text-xs text-muted-foreground">{t(membershipMessages.ownerStays)}</p>
       {/if}
       <div class="flex justify-end gap-2">
-        <Button variant="outline" onclick={onClose}>{t(membershipMessages.cancel)}</Button>
+        <Button variant="outline" data-dialog-dismiss onclick={onClose}>{t(membershipMessages.cancel)}</Button>
         <Button variant="destructive" disabled={pending || given.length + row.projectRoles.length === 0} onclick={() => void confirm()}>
           {t(membershipMessages.removeFromWorkspaceAction)}
         </Button>

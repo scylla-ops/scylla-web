@@ -102,7 +102,7 @@
   </label>
 
   <div class="flex justify-end gap-2">
-    <Button variant="outline" onclick={onCancel}>{t(libraryMessages.cancel)}</Button>
+    <Button variant="outline" data-dialog-dismiss onclick={onCancel}>{t(libraryMessages.cancel)}</Button>
     <Button type="submit" disabled={!draft.canSave}>
       {t(
         draft.existing

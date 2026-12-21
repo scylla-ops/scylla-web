@@ -177,6 +177,17 @@ describe('FragmentDetailPage', () => {
     );
   });
 
+  it('marks Cancel of the publish dialog as a control that closes it', async () => {
+    renderPage(own);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Publish to marketplace' }));
+    const dialog = await screen.findByRole('dialog');
+
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveAttribute(
+      'data-dialog-dismiss',
+    );
+  });
+
   it('fades the page in one time when the fragment comes: its cards have no motion of their own', async () => {
     renderPage(own);
     const heading = await screen.findByRole('heading', { level: 1 });

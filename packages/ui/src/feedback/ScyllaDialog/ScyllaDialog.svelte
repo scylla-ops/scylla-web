@@ -11,6 +11,7 @@
   import { createScreenStack } from '../../layout/ScreenStack/screen-stack.state.svelte.ts';
   import { dialogHoldStore, toRune } from '../../stores/index.ts';
   import { overscrollGlow } from '../../motion/overscroll.attachments.ts';
+  import { keepFocusAboveFooter } from './focus-above-footer.attachments.ts';
   import { cn } from '../../utils/index.ts';
 
   interface Props {
@@ -34,9 +35,16 @@
     /**
      * Gives the content a second screen (`ScreenStack`), which slides in over it and keeps the
      * size of the dialog: an `IconField` in it opens its editor there. Escape goes back first.
-     * Not with `stable`.
+     * With `stable`, the screens take the free height and the main screen is the column, so the
+     * footer stays at the bottom.
      */
     screens?: boolean;
+    /**
+     * The width from 640 px up: `md` 448 px (a message or one choice), `lg` 512 px (a form, the
+     * default), `xl` 576 px (a form with a wide part), `2xl` 672 px (two columns, code), `4xl`
+     * 896 px (a work surface with panes). Never a `max-w-` class.
+     */
+    size?: 'md' | 'lg' | 'xl' | '2xl' | '4xl';
     class?: string;
     /** Classes of the backdrop. */
     overlayClass?: string;
@@ -54,6 +62,7 @@
     dismissible = true,
     stable,
     screens = false,
+    size = 'lg',
     class: className,
     overlayClass,
     children,
@@ -70,6 +79,15 @@
       ? 'top: max(1rem, 10dvh); max-height: calc(100dvh - max(1rem, 10dvh) - 1rem);'
       : `top: max(1rem, calc(50dvh - ${stable / 2}rem)); min-height: min(${stable}rem, calc(100dvh - 2rem));`,
   );
+
+  // Literal class names: Tailwind reads them as plain text.
+  const SIZE_CLASS = {
+    md: 'sm:max-w-md',
+    lg: 'sm:max-w-lg',
+    xl: 'sm:max-w-xl',
+    '2xl': 'sm:max-w-2xl',
+    '4xl': 'sm:max-w-4xl',
+  } as const;
 
   let openings = 0;
   const opening = $derived(open ? ++openings : openings);
@@ -109,13 +127,16 @@
 <Dialog {open} {onOpenChange}>
   <DialogContent
     bind:ref={contentEl}
+    {@attach keepFocusAboveFooter}
     {...rest}
+    data-size={size}
     style={stableStyle}
     {overlayClass}
     class={cn(
       (held || dismissible === false) && '[&>button]:hidden',
       held && '[&_[data-dialog-dismiss]]:hidden',
       'translate-y-0 content-start',
+      SIZE_CLASS[size],
       // A stable dialog is a column: the body takes the free height, so the footer stays at the
       // bottom, and the buttons keep one place in every state.
       stable !== undefined &&
@@ -139,6 +160,16 @@
     {#if screens && stable === undefined}
       <!-- The main screen keeps the column of the dialog. -->
       <ScreenStack {stack} mainClass="grid gap-4">
+        {@render content()}
+      </ScreenStack>
+    {:else if screens}
+      <!-- The screens take the free height of the stable column, and the main screen is a column
+           too: its footer stays at the bottom in each state. -->
+      <ScreenStack
+        {stack}
+        class="flex-1 [&>[data-screen=main]]:flex [&>[data-screen=main]]:flex-col [&>[data-screen=main]]:self-stretch"
+        mainClass="flex flex-1 flex-col gap-4"
+      >
         {@render content()}
       </ScreenStack>
     {:else}

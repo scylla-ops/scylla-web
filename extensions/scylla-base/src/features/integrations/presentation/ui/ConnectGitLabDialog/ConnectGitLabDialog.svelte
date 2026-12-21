@@ -24,6 +24,6 @@
 </script>
 
 <!-- `button`: a stray Escape or click must not lose a token that the user pasted. -->
-<ScyllaDialog {open} {onOpenChange} {title} {description} dismissible="button" class="sm:max-w-lg">
+<ScyllaDialog {open} {onOpenChange} {title} {description} dismissible="button">
   <GitLabTokenFlow {target} onClose={() => onOpenChange(false)} />
 </ScyllaDialog>

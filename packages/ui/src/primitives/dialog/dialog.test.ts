@@ -32,6 +32,61 @@ describe('Dialog', () => {
     expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
   });
 
+  it('shows the note of its footer last in the DOM: above the stacked buttons, first in a row', async () => {
+    render(DialogFixture, { note: 'Step 1 of 3' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    const footer = (await screen.findByRole('dialog')).querySelector('[data-slot=dialog-footer]');
+
+    const note = screen.getByText('Step 1 of 3');
+    expect(note).toHaveAttribute('data-slot', 'dialog-footer-note');
+    expect(footer?.lastElementChild).toBe(note);
+    expect(note.className).toContain('sm:order-first');
+    expect(note.className).toContain('text-xs');
+  });
+
+  it('shows no note in its footer when none is given', async () => {
+    render(DialogFixture);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    const dialog = await screen.findByRole('dialog');
+
+    expect(dialog.querySelector('[data-slot=dialog-footer-note]')).toBeNull();
+  });
+
+  it('keeps 8 px between the buttons of its footer, stacked or in a row', async () => {
+    render(DialogFixture);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    const footer = (await screen.findByRole('dialog')).querySelector('[data-slot=dialog-footer]');
+
+    expect(footer?.className).toContain('gap-2');
+    expect(footer?.className).not.toContain('space-x-2');
+  });
+
+  it('is a card on a phone too: 16 px from each side of the view without its scroll bar, with the radius of a desktop', async () => {
+    render(DialogFixture);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    const { className } = await screen.findByRole('dialog');
+
+    expect(className).toContain('w-[calc(100%-2rem)]');
+    expect(className).not.toContain('100vw');
+    expect(className).toMatch(/(?:^|\s)rounded-xl(?:\s|$)/);
+    expect(className).not.toContain('sm:rounded-xl');
+  });
+
+  it('keeps its title clear of the close button: room on the two sides of a phone, on the right from 640 px up', async () => {
+    render(DialogFixture);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    const header = (await screen.findByRole('dialog')).querySelector('[data-slot=dialog-header]');
+
+    expect(header?.className).toMatch(/(?:^|\s)px-6(?:\s|$)/);
+    expect(header?.className).toMatch(/(?:^|\s)sm:pl-0(?:\s|$)/);
+    expect(header?.className).not.toMatch(/(?:^|\s)sm:pr-/);
+  });
+
   it('closes on its close button', async () => {
     render(DialogFixture);
 
