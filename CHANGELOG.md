@@ -135,6 +135,18 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   on top, and the buttons stay in view when the dialog scrolls. The message about the last owner
   and the message about an app outside the workspace are 448 px wide, and the lone "OK" of the
   first is outlined. The dialog that saves a fragment scrolls as a whole, as the other dialogs.
+- Fifteen more dialogs use the shared dialog, with its motion, its close button and its footer:
+  the five confirms of the runner, the repository, the editor and the secret, the access, the
+  labels and the key names of a runner, the three dialogs of the dashboard editor, "Add an app",
+  "Add a credential", "New personal token" and the welcome dialog of the tour. A dialog now
+  closes with its exit motion and opens again clean. "Add an app", "Add a credential", "New
+  personal token" and the welcome dialog keep one height in each step: the buttons stay in place,
+  and a lone "Close" keeps the place and the width of the main action. These three token dialogs
+  no longer close on Escape or on a click outside: a stray key does not lose a secret. Each button
+  that closes a dialog hides while the guided tour holds the dialogs.
+- "Remove member" has 16 px between its body and its footer, as each other dialog (12 px before).
+  On a phone, the dialog that shows a secret one time centers its title and its note, and its
+  "Done" takes the full width, as in each other dialog.
 - Each page, section and card that cannot load offers "Try again". During the new try, the error
   state stays in place with a busy button: no skeleton comes back, and the state does not fade
   out and in again. The busy button keeps the keyboard focus. A try that fails too keeps the same
