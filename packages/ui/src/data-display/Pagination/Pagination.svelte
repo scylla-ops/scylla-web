@@ -46,6 +46,11 @@
       ? t(paginationMessages.range(reserve.start, reserve.end, total.totalCount))
       : `${reserve.start}–${reserve.end}`,
   );
+  const rangeText = $derived.by(() => {
+    if (total) return t(paginationMessages.range(start, end, total.totalCount));
+    return end >= start ? `${start}–${end}` : '';
+  });
+  const pageText = $derived(total ? `${total.page} / ${total.totalPages}` : `${paginationInfo.page}`);
   const reservedPage = $derived(total ? `${reserve.page} / ${reserve.page}` : `${reserve.page}`);
 </script>
 
@@ -54,16 +59,13 @@
   <div class="flex items-center gap-4">
     <!-- The widest range, invisible, in the same cell: the picker after it does not move. -->
     <p data-part="pagination-range" class="grid whitespace-nowrap tabular-nums">
-      <span data-part="pagination-range-reserve" class="invisible col-start-1 row-start-1" aria-hidden="true">
-        {reservedRange}
-      </span>
-      <span data-part="pagination-range-text" class="col-start-1 row-start-1">
-        {#if total}
-          {t(paginationMessages.range(start, end, total.totalCount))}
-        {:else if end >= start}
-          {start}–{end}
-        {/if}
-      </span>
+      <!-- On the widest page, the text itself holds the width: no copy. -->
+      {#if reservedRange !== rangeText}
+        <span data-part="pagination-range-reserve" class="invisible col-start-1 row-start-1" aria-hidden="true">
+          {reservedRange}
+        </span>
+      {/if}
+      <span data-part="pagination-range-text" class="col-start-1 row-start-1">{rangeText}</span>
     </p>
     {#if pageSizeChoice !== undefined && onPageSizeChange}
       <PageSizeSelect value={pageSizeChoice} onChange={onPageSizeChange} />
@@ -95,12 +97,12 @@
           aria-hidden="true"
           class="grid justify-items-center px-1 font-mono font-medium whitespace-nowrap text-foreground"
         >
-          <span data-part="pagination-page-reserve" class="invisible col-start-1 row-start-1">
-            {reservedPage}
-          </span>
-          <span class="col-start-1 row-start-1">
-            {total ? `${total.page} / ${total.totalPages}` : paginationInfo.page}
-          </span>
+          {#if reservedPage !== pageText}
+            <span data-part="pagination-page-reserve" class="invisible col-start-1 row-start-1">
+              {reservedPage}
+            </span>
+          {/if}
+          <span class="col-start-1 row-start-1">{pageText}</span>
         </span>
       </PaginationItem>
 

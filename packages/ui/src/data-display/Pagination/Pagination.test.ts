@@ -110,6 +110,14 @@ describe('Pagination', () => {
     expect(part('pagination-range-text')).toHaveTextContent('21–40 of 54');
     expect(part('pagination-range-reserve')).toHaveTextContent('41–54 of 54');
     expect(part('pagination-page-reserve')).toHaveTextContent('3 / 3');
+
+    // On the last page, the texts are the widest ones: no copy, each text shows once.
+    await rerender({ paginationInfo: { ...TOTAL, page: 3, hasNext: false, hasPrevious: true } });
+
+    expect(screen.getByText('41–54 of 54')).toBe(part('pagination-range-text'));
+    expect(screen.getByText('3 / 3')).toBeInTheDocument();
+    expect(part('pagination-range-reserve')).toBeNull();
+    expect(part('pagination-page-reserve')).toBeNull();
   });
 });
 
