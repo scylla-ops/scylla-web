@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, Checkbox, Input, Label } from '@scylla/ui/primitives';
+  import { Button, Checkbox, DialogFooter, Input, Label } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { FragmentEntity } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
   import type { PipelineNodeEntity } from '@base/features/pipeline/domain/entities/pipeline-node.entity.ts';
@@ -27,8 +27,9 @@
   const draft = createSaveFragment({ nodes, replaceable, library, pipelineName, onSaved });
 </script>
 
+<!-- The body of the dialog scrolls, under its sticky footer: the form has no scroll of its own. -->
 <form
-  class="relative flex max-h-[70vh] flex-col gap-5 overflow-y-auto"
+  class="flex flex-col gap-5"
   novalidate
   onsubmit={event => {
     event.preventDefault();
@@ -101,8 +102,8 @@
     </span>
   </label>
 
-  <div class="flex justify-end gap-2">
-    <Button variant="outline" onclick={onCancel}>{t(libraryMessages.cancel)}</Button>
+  <DialogFooter>
+    <Button variant="outline" data-dialog-dismiss onclick={onCancel}>{t(libraryMessages.cancel)}</Button>
     <Button type="submit" disabled={!draft.canSave}>
       {t(
         draft.existing
@@ -110,5 +111,5 @@
           : libraryMessages.saveVersion(1),
       )}
     </Button>
-  </div>
+  </DialogFooter>
 </form>

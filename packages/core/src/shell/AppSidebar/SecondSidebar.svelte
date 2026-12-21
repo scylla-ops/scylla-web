@@ -198,8 +198,8 @@
         {/if}
         <ul
           class={cn(
-            'relative flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2',
-            !search && 'pt-2',
+            'relative flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-1',
+            search ? '-mt-1 pt-1' : 'pt-2',
           )}
           {@attach overscrollGlow({ edges: 'bottom', size: 'sidebar' })}
         >

@@ -131,8 +131,11 @@
     {#if slots.title.length > 0 || slots.actions.length > 0}
       <div class="flex min-w-0 items-center gap-2">
         <div class="flex min-w-0 flex-1 items-center gap-3">
+          <!-- `-m-1 p-1`: the clip keeps the focus ring of a control in the cell. -->
           {#each slots.title as cell (cell.id)}
-            <div class="min-w-0 overflow-hidden last:min-w-24 last:flex-1"><FlexRender {cell} /></div>
+            <div class="-m-1 min-w-0 overflow-hidden p-1 last:min-w-26 last:flex-1">
+              <FlexRender {cell} />
+            </div>
           {/each}
         </div>
         {#if slots.actions.length > 0}
@@ -193,8 +196,9 @@
   </ul>
 {:else}
     <!-- Inset rows: the frame keeps a 6 px margin around the header and the rows, which are
-      rounded and spaced instead of divided by lines. -->
-    <TableFrame class="relative h-full overflow-auto">
+      rounded and spaced instead of divided by lines. `scroll-pt-10`: a row control that the
+      keyboard scrolls into view stops below the sticky header (6 px + 34 px). -->
+    <TableFrame class="relative h-full scroll-pt-10 overflow-auto">
       <!-- Rows are CSS grids (see `buildGridTemplate`); table, thead and tbody stay blocks so
         the header can stick. They lose their implicit ARIA roles: restate them. -->
       <!-- svelte-ignore a11y_no_redundant_roles -->

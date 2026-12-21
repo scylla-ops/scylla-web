@@ -47,7 +47,6 @@
     onOpenChange={open => {
       if (!open) dismissRelease();
     }}
-    class="sm:max-w-lg"
     title={t(layoutMessages.whatsNew(release.version))}
     description={`${t(release.title)} · ${releaseDate(release.date, 'long')}`}
   >
@@ -70,7 +69,7 @@
         {t(layoutMessages.allReleaseNotes)}
         <ArrowRightIcon aria-hidden="true" />
       </Button>
-      <Button onclick={dismissRelease}>{t(layoutMessages.gotIt)}</Button>
+      <Button data-dialog-dismiss onclick={dismissRelease}>{t(layoutMessages.gotIt)}</Button>
     </DialogFooter>
   </ScyllaDialog>
 {/if}

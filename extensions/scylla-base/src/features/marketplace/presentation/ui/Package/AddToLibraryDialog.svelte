@@ -35,7 +35,7 @@
         marketplaceMessages.addDescription(pkg.publisher.handle, page.workspaceName),
       )
     : ''}
-  class="sm:max-w-xl"
+  size="xl"
 >
   {#if pkg && page.adding}
     <AddToLibraryForm

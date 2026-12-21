@@ -26,6 +26,13 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the Menu key open it for the row that has the focus. A field and a selected text keep the menu
   of the browser. `@scylla/ui` exports `ContextMenu`: give it the groups of items, and put it in
   the row.
+- `@scylla/ui`: `ScyllaDialog` takes its width from one scale with `size`: `md` 448 px, `lg`
+  512 px (the default), `xl` 576 px, `2xl` 672 px and `4xl` 896 px. Each dialog of the app uses it,
+  with no `max-w-` class; the skip and finish dialogs of the tour go to `md` and `lg`. `screens`
+  now works with `stable`: the dialog keeps one height and its footer stays at the bottom.
+  `DialogFooter` takes a `note` (a step count, a hint) on the left of the buttons.
+  `ConfirmOperationAlertDialog` takes `continueDisabled` (only the main action waits) and
+  `alternative` (a second action before the main one; "Cancel" then goes to the left edge).
 
 ### Changed
 
@@ -95,6 +102,44 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ### Fixed
 
+- The focus ring, the border and the shadow of a control show whole. A container cut them in the
+  rail and the second sidebar, in a dialog with a second screen ("Add an app": the fields, "Back",
+  "Next"), in the icon picker, in the zoom buttons of a graph, in the node list and the log of a
+  job, in the phone cards of a table, on the copy button of a job id, in the dialogs "Save to
+  library" (the fields, the shadows, "Cancel"), "Use in a pipeline" (the rows) and "Add a widget"
+  (the kinds), and on the tabs of the scripting view of the editor. They show whole too in the
+  links of the navigation sheet of a phone, on the first and the last segment of the timeline of
+  a job in the jobs list, and when the keyboard scrolls a control into view: the rail in a low
+  window, the dialogs, the glyphs and the shapes of the icon picker, the pages and the tables (a
+  control no longer stops under the header of a table or under the fade of the shapes). At its
+  minimum width, the node list of a job shows the List and Graph toggle as icons, with the name
+  as a tooltip, in place of a cut "Graph". `@scylla/ui`: `Badge` does not clip its content;
+  `ScreenStack` has a horizontal margin and padding of 4 px of its own; `SegmentedControl` takes
+  `iconOnly`; each control has a scroll margin of 4 px.
+- On a phone, a dialog and a confirm are a card, 16 px from each side, with rounded corners, and
+  the stacked buttons of a dialog have 8 px between them (they touched before). The card stays
+  centered in a narrow desktop window that shows a scroll bar. A long confirm scrolls inside its
+  card. The title of a dialog no longer goes under its close button, and the field that gets the
+  focus in a long dialog is no longer hidden under its buttons. From 640 px up,
+  the buttons of the skip and finish dialogs of the tour and of the unsaved changes question are
+  8 px apart, as in each other dialog (16 px before). Each button that closes a dialog (Cancel,
+  Close, OK, "Got it") stays hidden while the guided tour holds the dialogs, as the others already
+  did.
+- In a long dialog, the field that gets the focus stops 8 px above the buttons, not 7.6 px. A field
+  that is partly under the buttons comes above them at the first typed character, also after a
+  click on it. A choice in a select or a menu of the dialog no longer scrolls the dialog, and a
+  right or a middle click on a field does not scroll it either. A dialog of a fixed height
+  ("Export pipeline", the icon dialogs) ends 16 px or more above the bottom of a short screen, and
+  its body scrolls: before, it ended 8 px from the bottom edge, or went past it. The dialog that
+  shows a secret one time no longer scrolls for 24 px and shows no scroll bar. On a phone, the note
+  of a dialog footer is centered above the buttons, as the title.
+- Twelve dialogs had a row of buttons of their own: add to the library, add members, change the
+  roles, remove a member, the two refusals of the members page, save a fragment, compare two
+  versions, publish, delete a role, save a role and the instance roles of a user. They now use
+  the footer of each other dialog: on a phone the buttons are stacked, full width, the main action
+  on top, and the buttons stay in view when the dialog scrolls. The message about the last owner
+  and the message about an app outside the workspace are 448 px wide, and the lone "OK" of the
+  first is outlined. The dialog that saves a fragment scrolls as a whole, as the other dialogs.
 - Each page, section and card that cannot load offers "Try again". During the new try, the error
   state stays in place with a busy button: no skeleton comes back, and the state does not fade
   out and in again. The busy button keeps the keyboard focus. A try that fails too keeps the same

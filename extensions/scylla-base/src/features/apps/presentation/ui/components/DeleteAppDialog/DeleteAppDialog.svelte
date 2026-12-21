@@ -28,7 +28,7 @@
   {onOpenChange}
   title={t(messages.deleteTitle(appName))}
   description={app ? t(appPageMessages.dangerBody) : t(messages.deleteBody)}
-  class="sm:max-w-md"
+  size="md"
 >
   <DeleteAppForm
     {appId}

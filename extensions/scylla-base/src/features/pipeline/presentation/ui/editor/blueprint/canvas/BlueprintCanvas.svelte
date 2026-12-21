@@ -13,6 +13,7 @@
     type XYPosition,
   } from '@xyflow/svelte';
   import '@xyflow/svelte/dist/style.css';
+  import { FLOW_CONTROLS_CLASS } from '@shared/presentation/ui/layout/flow-controls.ts';
   import './flow-theme.css';
   import { keepFitted } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
@@ -260,7 +261,7 @@
       showLock={false}
       fitViewOptions={FIT_VIEW_OPTIONS}
       onclick={onControlsClick}
-      class="overflow-hidden rounded-[10px]! border! border-border! shadow-xs!"
+      class={FLOW_CONTROLS_CLASS}
     />
     <CanvasToolbar
       appearance={appearance.current}

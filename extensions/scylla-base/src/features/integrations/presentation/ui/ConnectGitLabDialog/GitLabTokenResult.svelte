@@ -75,6 +75,6 @@
   {/if}
 
   <DialogFooter>
-    <Button onclick={onDone}>{t(messages.done)}</Button>
+    <Button data-dialog-dismiss onclick={onDone}>{t(messages.done)}</Button>
   </DialogFooter>
 </div>

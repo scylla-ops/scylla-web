@@ -7,7 +7,7 @@
     type FormItem,
     type IconChoice,
   } from '@scylla/ui';
-  import { Button, DialogFooter } from '@scylla/ui/primitives';
+  import { Button, DialogFooter, Input, Label } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
@@ -123,5 +123,31 @@
         </DialogFooter>
       {/snippet}
     </ScyllaForm>
+  </ScyllaDialog>
+</Story>
+
+<!-- With `screens` and `stable`, as a dialog with steps: the dialog keeps one height of 40 rem,
+     the footer stays at its bottom, and the editor takes the whole dialog. The header, the body
+     and the `DialogFooter` are direct children of the dialog: a footer in a `<form>` stays under
+     the fields. -->
+<Story name="In a stable dialog" asChild>
+  <div class="p-4"><Button variant="outline" onclick={() => (open = true)}>Open again</Button></div>
+  <ScyllaDialog
+    {open}
+    onOpenChange={next => (open = next)}
+    title="Edit workspace"
+    description="Update the name and the address of the workspace."
+    screens
+    stable={40}
+  >
+    <IconField value={workspace} onchange={choice => (workspace = choice)} recent={RECENT} />
+    <div class="grid gap-2">
+      <Label for="stable-dialog-name">Workspace name</Label>
+      <Input id="stable-dialog-name" value="Acme" />
+    </div>
+    <DialogFooter>
+      <Button variant="outline" data-dialog-dismiss onclick={() => (open = false)}>Cancel</Button>
+      <Button onclick={() => (open = false)}>Save</Button>
+    </DialogFooter>
   </ScyllaDialog>
 </Story>

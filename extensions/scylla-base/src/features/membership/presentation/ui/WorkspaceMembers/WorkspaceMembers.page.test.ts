@@ -244,6 +244,31 @@ describe('WorkspaceMembersPage', () => {
     expect(screen.getByText(/Alice is the last owner of Acme/)).toBeInTheDocument();
   });
 
+  it('marks OK of the last owner dialog as a control that closes it', async () => {
+    render(WorkspaceMembersPage);
+    const alice = (await screen.findByText('Alice')).closest('tr') as HTMLElement;
+
+    await userEvent.click(within(alice).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
+
+    expect(await screen.findByRole('button', { name: 'OK' })).toHaveAttribute(
+      'data-dialog-dismiss',
+    );
+  });
+
+  it('shows the last owner message at the width of a message, with a lone OK in outline in its footer', async () => {
+    render(WorkspaceMembersPage);
+    const alice = (await screen.findByText('Alice')).closest('tr') as HTMLElement;
+
+    await userEvent.click(within(alice).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
+
+    const ok = await screen.findByRole('button', { name: 'OK' });
+    expect(ok).toHaveAttribute('data-variant', 'outline');
+    expect(ok.closest('[data-slot=dialog-footer]')).not.toBeNull();
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-size', 'md');
+  });
+
   it('has no card of the owners', async () => {
     render(WorkspaceMembersPage);
 
@@ -297,6 +322,33 @@ describe('WorkspaceMembersPage', () => {
 
     expect(await screen.findByText('Remove Bob from Acme?')).toBeInTheDocument();
     expect(screen.getByText('A project role needs a role in Acme')).toBeInTheDocument();
+  });
+
+  it('marks Cancel of the remove dialog as a control that closes it', async () => {
+    render(WorkspaceMembersPage);
+    const bob = (await screen.findByText('Bob')).closest('tr') as HTMLElement;
+
+    await userEvent.click(within(bob).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
+
+    expect(await screen.findByRole('button', { name: 'Cancel' })).toHaveAttribute(
+      'data-dialog-dismiss',
+    );
+  });
+
+  it('puts the buttons of the remove dialog in the shared footer', async () => {
+    render(WorkspaceMembersPage);
+    const bob = (await screen.findByText('Bob')).closest('tr') as HTMLElement;
+
+    await userEvent.click(within(bob).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
+
+    const cancel = await screen.findByRole('button', { name: 'Cancel' });
+    const footer = cancel.closest('[data-slot=dialog-footer]');
+    expect(footer).not.toBeNull();
+    expect(footer).toContainElement(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Remove from the workspace' }),
+    );
   });
 
   it('hides the actions on the roles from a reader', async () => {

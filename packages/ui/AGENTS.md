@@ -132,18 +132,19 @@ they use the language of the browser or no language.
 | A glyph avatar (DiceBear "Glyphs", the only style) of a person or an App | `GlyphAvatarEditor` (`value`, `onchange`, `recent`, `preview`, `square`): the 35 shapes and the Scylla head, the glyph and background paints (solid, linear or radial, with an angle), and flip, rotation and size behind "More". `GlyphAvatarDialog` puts it in a dialog (a sheet from the bottom on a phone) with Save. `glyphSvg` and `glyphDataUri` draw it in the browser with `@dicebear/core` 11 and `GlyphAvatar/glyph-style.json`. scylla-ce draws the same SVG with `dicebear-core` and the same file: `glyph-avatar.fixtures.json`, the same file in the two repositories, checks it. A change of the style is a change of the two copies. `GlyphAvatarCredit` is the credit that the license CC BY 4.0 of the style asks for: the editor and the account page show it. "Random" (`randomGlyphAvatar`) picks explicit values: the server keeps the options, never a seed |
 | The icon in a form that creates or edits an entity | `IconField` (`value`, `onchange`, `recent`, `defaultGlyph`, `defaultColor`, `disabled`): a `PreviewBlock`, the label, the preview of 72 px, then "Change the icon" and Reset, all centered. The button opens the `IconPicker` (with no header) on a second screen (`ScreenStack`), with Back and the choice in 32 px beside the title "Icon". In a dialog with `screens`, the whole dialog slides and keeps its size; else (a page) the field is its own `ScreenStack` and makes room for the editor. Nothing is saved: the owner sends the choice with the other fields at the submit. The field keeps the URL of a new image after Back, and frees it when it goes away. Every create and edit form of an entity with an icon has it, and a dialog that holds it sets `screens` |
 | A large centered preview with its actions under it (an icon, a photo) | `PreviewBlock` (`label`, `preview` and `actions` snippets, `class`, `data-*`): a `group` named by its label, one centered column: the label, the preview of 72 px (`EntityIcon size={72}`, an avatar of 72 px), the buttons of the size `sm` on one centered line. The look of the card of a person |
-| A second screen that slides over the main one, with Back (an editor that needs room) | `ScreenStack` (`children`: the main screen, `stack`, `class`, `mainClass`, `screenClass`). A part in it calls `getScreenStack()` when it starts, then `open({ title, leading, content }, button)`. The main screen stays, `inert`, thus a form keeps its values; Back and Escape go back and give the focus to the button. The box has the height of the taller screen: a second screen that is not taller moves nothing. `createScreenStack()` gives the state to an owner that reads it (Escape of a dialog) |
+| A second screen that slides over the main one, with Back (an editor that needs room) | `ScreenStack` (`children`: the main screen, `stack`, `class`, `mainClass`, `screenClass`). A part in it calls `getScreenStack()` when it starts, then `open({ title, leading, content }, button)`. The main screen stays, `inert`, thus a form keeps its values; Back and Escape go back and give the focus to the button. The box has the height of the taller screen: a second screen that is not taller moves nothing. The box clips on the left and on the right (no horizontal scroll while a screen slides), and has `-mx-1 px-1` of its own for the focus rings: do not pass `m*` or `p*` in `class`. `createScreenStack()` gives the state to an owner that reads it (Escape of a dialog) |
 | Choose a color, with no icon (the initials of a person) | `ColorSwatches` (`value`: a color of the theme or `#RRGGBB`, `onchange`, `recent`, `preview`): the colors of the theme (`SWATCH_COLORS`), then the free color in a popover with `ColorPicker`. `IconPicker`, the profile initials and the folder colors of the project groups use it, so each picker of the app offers the same colors. `onchange` comes at each move of the free color: a caller that saves at once waits for the end of the moves |
 | The glyph or the initials on a solid tile of a color | `glyphOn(rgb)` (white or near-black, the one that contrasts more), with `colorIn(color, theme)`: a free color, or a color of the theme from `THEME_COLORS` (the tokens of `styles.css`, which `styles.test.ts` compares) |
 | A select with a search | `SearchSelect`, with `options` as data. `row` draws a richer option. `chip` shows the choice as a chip in the field: the text of the field is then the search only, and the owner clears its value to remove the chip. Use `Select` only for a short fixed list |
 | One choice out of a few: a filter, a mode, a period | `SegmentedControl`, with `options` as data (a count, a dot, an icon). `fill` for equal columns over the full width, `size="sm"` in a toolbar. See "`SegmentedControl`". Not for real tabs (`Tabs`) or for a choice of several (`ToggleGroup type="multiple"`) |
 | A text that changes with a state in a button or a row ("Save" → "Saving...", "Close" → "Reopen"), or a spinner in place of a label | `StableLabel` (`text`, `reserve`: the other texts of the place, `busy`): all the texts in one grid cell, the others invisible, thus the place has the width of the longest and nothing beside it moves. `busy` shows a spinner in place of the text, which stays the name of the button. See "Layout shifts" |
-| A modal | `ScyllaDialog` (`open`, `onOpenChange`, `title`, `dismissible`, `screens`, and `data-*` attributes, which go on its content). `screens` puts the content in a `ScreenStack`: an `IconField` in it opens its editor over the whole dialog, and Escape goes back first (not with `stable`). Every `ScyllaDialog` keeps its top edge at one place (10% of the screen) and the body scrolls under a sticky footer: only the bottom moves when the content changes. `stable` (the height of the largest state, in rem) is for a dialog with tabs between known sizes: it keeps that height and is centered for it. `IconPicker` `bodyClass` gives each tab a fixed height with a scroll. Never `Dialog` + `DialogContent` directly: `ScyllaDialog` rebuilds its content at each opening without recreating `DialogContent`, which is what keeps it closable |
+| A modal | `ScyllaDialog` (`open`, `onOpenChange`, `title`, `dismissible`, `screens`, `size`, and `data-*` attributes, which go on its content). `size` gives the width from 640 px up, from one scale: `md` 448 px (a message, a question or one choice, with no text field), `lg` 512 px (a form, each confirm: the default), `xl` 576 px (a form with a wide part: steps, a permission list, a value to copy), `2xl` 672 px (two columns, a preview of code), `4xl` 896 px (a work surface with panes). Never a `max-w-` class: `shell/__test__/dialog-family.test.ts` of scylla-base fails on one. Below 640 px a dialog and a confirm are a card: 16 px from each side, with the radius of a desktop (`DialogContent`, `AlertDialogContent`). Its width is `calc(100%-2rem)`, never `100vw`: `100%` of a fixed box is the view without its scroll bar, where the card is centered, and `100vw` counts the scroll bar of a desktop window. A confirm, as a dialog, is at most the height of the screen less 32 px and scrolls inside its card. `DialogHeader` keeps its text 16 px clear of the close button: 24 px of padding on the two sides of a phone (the title stays centered), on the right from 640 px up. A header with its own padding also sets `sm:pl-` (`SecretRevealChecklist`). A card with no padding (`p-0`) and a `DialogFooter` gives the footer `bottom-0`, `mb-0` and its own `pb-` with the selector of the sticky footer (`[&_[data-slot=dialog-footer]]:`, as `SecretRevealDialog`): else the card scrolls for 24 px. `screens` puts the content in a `ScreenStack`: an `IconField` in it opens its editor over the whole dialog, and Escape goes back first. With `stable` too, the `ScreenStack` takes the free height and its main screen is the column, so the footer stays at the bottom in each step. Every `ScyllaDialog` keeps its top edge at one place (10% of the screen) and the body scrolls under a sticky footer: only the bottom moves when the content changes. When a control of the body gets the focus (the first field at the opening, then Tab), the body scrolls until the control is 8 px above the footer (`keepFocusAboveFooter`, beside `ScyllaDialog`). A focus that a pointer gives (mouse, touch, pen) does not scroll: the control stays under the pointer until its click. A focus that goes back to the control that had it last (after a select, a menu or a confirm in a portal) does not scroll either. The first typed character in a text field that is partly under the footer scrolls it 8 px above the footer, also after a click; a button, a checkbox, a select or a range never moves. It measures the footer at each focus, thus a footer of one, two or three stacked buttons and a note needs no figure, and a dialog with no footer gets no padding. `stable` (the height of the largest state, in rem) is for a dialog with tabs between known sizes: it keeps that height and is centered for it, and its bottom edge stays 16 px or more above the bottom of a short screen, where the body scrolls. `IconPicker` `bodyClass` gives each tab a fixed height with a scroll. Never `Dialog` + `DialogContent` directly: `ScyllaDialog` rebuilds its content at each opening without recreating `DialogContent`, which is what keeps it closable |
 | The menu of a right click on a row, a card or an item | `ContextMenu` (`groups`, `target`, `label`). See "`ContextMenu`" |
-| Confirm a destructive action | `ConfirmOperationAlertDialog`; give it a `continueLabel` that says what the action does ("Deactivate"), else it says "Continue". Its button is destructive; `variant="default"` for an action that takes nothing away ("Reactivate") |
+| Confirm a destructive action | `ConfirmOperationAlertDialog`; give it a `continueLabel` that says what the action does ("Deactivate"), else it says "Continue". Its button is destructive; `variant="default"` for an action that takes nothing away ("Reactivate"). `isLoading` disables each button; `continueDisabled` disables only the main action (while its `body` loads), and "Cancel" stays on. `alternative` (`{ label, onSelect }`) adds a second action, `outline`, before the main one ("Keep" beside "Delete"): "Cancel" then goes to the left edge. Its "Cancel" has `data-dialog-dismiss` |
 | An action that deletes, removes, revokes, disables or deactivates | The destructive variant, never a red class. See "Destructive actions" |
 | The section of a settings page with the actions that cannot be undone | `DangerZone` (`title`, `description`, `action`: the destructive button, centered on the text or under it in a narrow card, `children`) |
 | Show a one-time secret | `SecretRevealDialog` |
+| The buttons of a dialog | `DialogFooter` (`AlertDialogFooter` in a confirm): on the right, 8 px apart, the control that closes or goes back (`outline`) then the main action, last. Below 640 px they are stacked, full width, the main action on top, 8 px apart: the footer has one `gap-2` in the two directions, so a caller adds no gap. `note` puts a short text on the left (a step count, a hint), `text-xs`, above the buttons on a phone and centered there, as the title |
 | Error state | `ErrorState` (`title`, `message`, `size`, `onRetry`, `retrying`, `children`, `class`): an icon tile in the tone of an error, a title in the text color, the message, and "Try again" when `onRetry` is set. Give `onRetry` only when a new try can give another answer: a query in error, `onRetry={() => void query.refetch()}` and `retrying={isRetrying(query)}` (`@scylla/core-sdk`: a fetch with no data clears `isError`, so the page keeps its error branch with this rule). While `retrying`, the button shows one spinner in its center (the icon and the label keep their room, hidden), keeps its size and its focus, and is `aria-disabled` (not `disabled`: a browser moves the focus off a button that becomes disabled; a click does nothing), and the state keeps the title and the message that it had before the retry (the page gives `query.error?.message`, which is `undefined` while the new try runs). No `onRetry` when a route parameter is missing, or when the item does not exist or the person cannot see it. `size="compact"` in a container that has its own frame (a card, a table body, a panel). `children` goes under the action: a trace, or another way out. The state has `role="alert"`: put no other live region around it |
 | A list, a table or a section with no item yet | `EmptyState` (`icon`, `title`, `description`, `action`: `{ label, onSelect, icon }`, `Plus` by default, `size`, `titleTag`). The action adds the first item in the context of the page (the project, the pipeline, the scope). Give it only to a person who can do it: with no `action`, no button shows, and the text tells who can do it. `children` goes under the action: other ways to begin, as the starters of a new pipeline. Never a bare sentence for an empty list. The icon and the title are one block, the text and the action are another, so a longer text does not move them. `size="compact"` (no frame, an icon of 16 px, an `h3`, an outline button) in a container that has its own frame (a card, a table body, a panel), and for a filter or a search with no match. `titleTag` changes the level of the title (`h2` full, `h3` compact by default) |
 | A filter or a search with no match | A compact `EmptyState` with the icon `SearchX`, a title "No … matches", and an action that clears the filter and the search (icon `X`, no permission). The handler of the action gives the focus to the search field. In a table, the frame and the header stay: the state goes in the body (`DataTable` `empty`) |
@@ -602,6 +603,12 @@ Space). The selected background is not on the segment: it is one thumb under the
   count to the name of the radio: the leaving number stays in the DOM during its transition (and
   in jsdom, where the animation never ends), and must not go into the name.
 - **A dot with `pulse`** grows a ring when its count grows.
+- **`iconOnly`** shows only the icon of each option that has one, for a container that is too
+  narrow for the labels. The label stays the name of the radio (`sr-only`) and is its tooltip
+  (`title`); the segment keeps the height of the label line. The caller decides it from the width
+  of its container, never on a click: `createCompactContainer` (the node list of a job page).
+  A label that comes back fades in (`ENTER_MS`, the opacity only); the segment takes its new
+  width at once, because the switch occurs while a pane is resized.
 - `prefers-reduced-motion`: no stretch, no bounce, no roll and no pulse. The thumb slides in
   150 ms and the colors change in 150 ms.
 
@@ -780,9 +787,9 @@ the app: red, and the red comes from a variant.
   string as the `overflow-*` class. `layout/__test__/scroll-container.test.ts` fails when a
   class string has a scroll class and no `relative`, `absolute`, `fixed` or `sticky`. An
   element that gets its position from a different class string goes in `POSITIONED_ELSEWHERE`
-  of that test, with the reason. `dialog-content.svelte` is the only one: it is `fixed` through
-  `CENTERED_DIALOG_CLASS`. Do not add `relative` to it: `cn()` keeps the last position class,
-  thus `relative` replaces `fixed`.
+  of that test, with the reason. `dialog-content.svelte` and `alert-dialog-content.svelte` are
+  the only ones: they are `fixed` through `CENTERED_DIALOG_CLASS`. Do not add `relative` to
+  them: `cn()` keeps the last position class, thus `relative` replaces `fixed`.
 - **A page that scrolls with the frame ends with `pb-20` on its root.** The `main` of
   `PageTransition` is `absolute` and has the height of the view. A page that is taller goes out
   of this `main`, and the padding of the frame does not go below an absolute box. Thus, without
@@ -807,13 +814,74 @@ the app: red, and the red comes from a variant.
   which does not scroll, and it moves away with the content. `overflow-clip` clips the same
   way, also on the rounded corners, but it does not make a scroll container. The table of
   pipelines of the dashboard uses it.
-- **A scroller gives room to the focus ring of its content.** A scroller clips all that is
-  outside its padding box: also the focus ring (`ring-[3px]` is a `box-shadow` outside the
-  border) and the outline of a focused control. `overflow-y-auto` also makes `overflow-x`
-  `auto`, thus the scroller clips on the left and on the right too. When a control touches an
-  edge of the scroller, add `-m-1 p-1`: the ring gets 4 px and the content does not move. Put
-  the `pr-*` for the scroll bar after `p-1` (`-m-1 p-1 pr-2` replaces `pr-1`). For a control
-  that fills a box with `overflow-hidden`, use `focus-visible:ring-inset`.
+- **A box that clips gives room to the focus ring, the border and the shadow of its content.**
+  A box clips all that is outside its padding box: the focus ring (`ring-[3px]` is a
+  `box-shadow` outside the border), the outline of a focused control, and a `shadow-xs` at rest.
+  A box clips when it has a scroll class, `overflow-hidden` or `overflow-clip`, when it is a pane
+  of paneforge (an inline `overflow: hidden`), and the window clips too. `overflow-y-auto` also
+  makes `overflow-x` `auto`, thus the box clips on the left and on the right too.
+  - **The room is 4 px.** It holds the largest ring: `Button` (`ring-2` + `ring-offset-2`), a
+    field (`ring-[3px]`), `shadow-xs` (2 px). A control with a negative margin needs its margin
+    in addition: "More" of the glyph avatar editor (`-ml-1.5`) needs 10 px.
+  - **Give the room with `-m-1 p-1` on the box that clips.** The content keeps its place. Put
+    the `pr-*` for the scroll bar after `p-1` (`-m-1 p-1 pr-2` replaces `pr-1`). Read the five
+    traps:
+    1. A negative margin replaces a margin of the box (`mt-*`, `mx-auto`, `space-y-*` of its
+       parent). Write the sum.
+    2. A fixed `h-*`, `w-*`, `min-w-*` or `max-h-*` on the same box includes the padding
+       (`box-sizing: border-box`). Add 8 px to keep the content size: `h-[19.75rem]` for 308 px
+       (the body of `IconPicker` in `AppIconForm`), `last:min-w-26` for 96 px (the last cell of a
+       `DataTable` card).
+    3. On a scroller with a `sticky` header, a vertical padding moves the header by 4 px and
+       changes `clientHeight`. Use `-mx-1 px-1` there only.
+    4. An `absolute` child with `inset-*-0` follows the padding box. Give it `inset-*-1`. In a
+       grid, an `absolute` child on a grid line (`col-start-1`) counts its inset from that line,
+       not from the padding box: give it `col-start-auto` too (the screen of `ScreenStack` that
+       slides back).
+    5. `cn()` drops `px-1` when a caller passes a `p-*` class. The margin then stays alone and
+       moves the box. A part that takes `class` and clips owns its horizontal margin and padding
+       (`ScreenStack`): a caller does not pass `m*` or `p*`, and puts a card around it.
+  - **A control that the keyboard scrolls into view stops 4 px from the edge.** Tab, a script
+    `focus()` and `scrollIntoView({ block: 'nearest' })` of a list (the arrow keys of a command
+    list) scroll a control only until its box is in view: the box touches the edge of the
+    scroller, or stays there when only its ring is out. The padding of the scroller does not
+    count there, thus `-m-1 p-1` alone does not keep the ring whole. The base layer of
+    `styles.css` gives each control (`a[href]`, `button`, the fields, `summary`, `[tabindex]`,
+    `[role=option]`, the menu items) `scroll-margin: 0.25rem`: a scroller needs no class for this,
+    and a new one gets it too. A `scroll-m*` class on a control wins.
+  - **A part over the content of a scroller adds a scroll padding of its height on its side**: a
+    sticky header, a fade, a band of the shell. Else the keyboard stops a control under it.
+    `DataTable`: `scroll-pt-10` on its frame (6 px of padding and the 34 px header).
+    `GlyphScrollArea`: `scroll-pb-10` (its fade). The page scroller of the shell:
+    `scroll-pb-(--shell-bottom-inset)`. A sticky footer of `ScyllaDialog` has its own
+    attachment (`keepFocusAboveFooter`).
+  - **A box that clips only for its rounded corners does not clip.** Give the first and the last
+    child the inner radius (the zoom buttons of a graph: `FLOW_CONTROLS_CLASS` of scylla-base).
+    `Badge` does not clip: a long text clips itself in a `truncate` span. A row that clips only
+    what goes past its end takes `overflow-x-clip` with `-mx-1 px-1` and 8 px more width (the
+    status bar of scylla-base: `w-[calc(100%+0.5rem)]`).
+  - **A `ResizablePane` that cannot collapse takes `overflow-visible!` with `min-w-0`**, and its
+    `ResizablePaneGroup` too (`JobLogWorkspace`). The important class wins over the inline style
+    of paneforge. A pane that collapses keeps the clip. A row of the pane that can be wider than
+    the pane at its minimum size clips itself with `overflow-x-clip` (the header of the node
+    list of a job): else it paints over the handle and the next pane.
+  - **A control at the edge of the window takes `focus-visible:ring-inset`** (the separator of
+    the rail), or an inset outline (`focus-visible:-outline-offset-2`). No padding can help
+    there. A control that fills a box with `overflow-hidden` takes `focus-visible:ring-inset`
+    too.
+  - **How to check.** `layout/__test__/scroll-container.test.ts` fails when a class string with a
+    scroll class has no padding utility and its file is not in `NO_RING_ROOM`, with a reason. It
+    cannot see `overflow-hidden` or the layout. It also has two limits: `NO_RING_ROOM` is keyed by
+    file, so a new bare scroller in a listed file passes; and any padding utility passes (`p-0`,
+    `pt-2` alone, `[&>*]:p-1`), so check the side where the ring meets the edge.
+    `e2e/focus-rings.e2e.ts` measures in a real
+    browser: `clippedParts(page)` of `e2e/clipped.ts` focuses each control, reads each part at
+    rest, and gives each ring, border or shadow that a box cuts. `clippedWhileKeying(page, keys)`
+    presses real keys and measures the focused control after each key: a side that the scroller
+    can still scroll counts there. At rest, the window edge cuts
+    only a box that is out of the window: the shadow of a part inside the window is not compared
+    with the window edge, so check a floating card near the edge by eye. In a browser, read the box of
+    the control, its `box-shadow` and `outline`, and the padding box of each ancestor that clips.
 - **`selectionStore` is keyed by feature.** `createSelection('jobs')` and
   `createSelection('users')` are independent. Never add a second selection store.
 - It, `dialogHoldStore` and `contextStore` (scylla-base, `@platform/context`) are the app's **only**

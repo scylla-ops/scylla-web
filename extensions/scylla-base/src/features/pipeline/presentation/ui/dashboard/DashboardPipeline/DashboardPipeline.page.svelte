@@ -45,7 +45,7 @@
     pipelineIds={dashboard.pipelineIds}
   />
 
-  <div {@attach dashboard.pagination.measure} class="relative min-h-0 flex-1 overflow-auto">
+  <div {@attach dashboard.pagination.measure} class="relative -mx-1 min-h-0 flex-1 overflow-auto px-1">
     <div class="relative">
       {#if dashboard.pipelines && dashboard.pipelines.length > 0}
         <PipelineTable

@@ -26,7 +26,7 @@
   {onOpenChange}
   title={t(libraryMessages.saveTitle)}
   description={t(libraryMessages.saveDescription(nodes.length, library.workspaceName))}
-  class="sm:max-w-xl"
+  size="xl"
 >
   <!-- Built again at each opening: the draft starts from the selection of that moment. -->
   <SaveFragmentForm

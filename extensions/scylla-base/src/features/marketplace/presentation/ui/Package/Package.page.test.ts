@@ -115,6 +115,26 @@ describe('PackagePage', () => {
     expect(navigator.navigate.mock.calls[0][0]).toMatch(/library\/added$/);
   });
 
+  it('marks Cancel of the add dialog as a control that closes it', async () => {
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add to library' }));
+    const dialog = await screen.findByRole('dialog');
+
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveAttribute(
+      'data-dialog-dismiss',
+    );
+  });
+
+  it('puts the buttons of the add dialog in the shared footer: stacked on a phone, sticky', async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Add to library' }));
+    const dialog = await screen.findByRole('dialog');
+
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' });
+    expect(cancel.closest('[data-slot=dialog-footer]')).not.toBeNull();
+  });
+
   it('refuses a name that the library already holds', async () => {
     renderPage([libraryFragment({ name: 'node-ci' })]);
 

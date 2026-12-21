@@ -51,7 +51,6 @@
   onOpenChange={open => (editing = open)}
   title={t(avatarMessages.title)}
   description={t(avatarMessages.description)}
-  class="sm:max-w-lg"
 >
   <!-- Each change applies at once, as in the card: the dialog needs no save. -->
   <UserAvatarEditor {user} />

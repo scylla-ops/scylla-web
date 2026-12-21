@@ -46,7 +46,6 @@
     title="Project icon"
     description="Choose a glyph and a color, or an image."
     stable={37}
-    class="sm:max-w-lg"
   >
     <IconPicker value={project} onchange={choice => (project = choice)} title="web" recent={RECENT} />
     <DialogFooter>
@@ -66,7 +65,6 @@
     title="Runner icon"
     description="Choose a glyph and a color, an image or an avatar."
     stable={38}
-    class="sm:max-w-lg"
   >
     <IconPicker
       value={runner}
@@ -74,7 +72,7 @@
       title="runner"
       recent={RECENT}
       avatar
-      bodyClass="relative -mx-1 h-[19.25rem] flex-none overflow-y-auto px-1"
+      bodyClass="relative -m-1 h-[19.75rem] flex-none overflow-y-auto p-1"
     />
     <DialogFooter>
       <Button variant="outline" data-dialog-dismiss onclick={() => (runnerOpen = false)}>Cancel</Button>

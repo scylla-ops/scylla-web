@@ -285,6 +285,26 @@
     cursor: not-allowed;
   }
 
+  /* A control that the keyboard, a script or a list scrolls into view stops 4 px from the edge of
+     its scroller: the box that clips shows its whole focus ring. See "A box that clips gives
+     room" in `AGENTS.md`. A `scroll-m*` class wins. */
+  :where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex],
+    [contenteditable='true'],
+    [role='option'],
+    [role='menuitem'],
+    [role='menuitemcheckbox'],
+    [role='menuitemradio']
+  ) {
+    scroll-margin: 0.25rem;
+  }
+
   h1,
   h2,
   h3,

@@ -14,6 +14,11 @@
     size?: SegmentedSize;
     /** Equal columns over the full width. */
     fill?: boolean;
+    /**
+     * Only the icon of each option that has one: the label stays the name of the segment, and
+     * shows as its tooltip. For a container too narrow for the labels.
+     */
+    iconOnly?: boolean;
     class?: string;
     itemClass?: string;
   }
@@ -24,6 +29,7 @@
     onChange,
     size = 'default',
     fill = false,
+    iconOnly = false,
     class: className,
     itemClass,
     ...aria
@@ -56,6 +62,6 @@
     {@attach followSelection(() => value)}
   ></span>
   {#each options as option (option.value)}
-    <Segment {option} {size} class={itemClass} />
+    <Segment {option} {size} {iconOnly} class={itemClass} />
   {/each}
 </ToggleGroup>

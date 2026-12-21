@@ -202,6 +202,8 @@ module gives an access policy.
 - **The frame keeps free the band that an overlay covers.** `ShellFrame` sets the largest
   `shell.bottomInset` in `--shell-bottom-inset` on its scroll area, and the bottom padding of
   this area is at least that value. With no such overlay, it stays 8 px (32 px from `md`). The
+  same value is its scroll padding at the bottom: a control that the keyboard scrolls into view
+  stops above the band. The
   rule for the pages is in `packages/ui/AGENTS.md`.
 - **A page with `share` has the share button in the top bar**, between the crumbs and the parts
   of `topBarEnd` (`ShareLinkButton` of `@scylla/ui`). `share` is on that page only: a child
@@ -365,6 +367,9 @@ module gives an access policy.
   still does nothing. A part of a footer uses the same width only in the rail, with the
   `@min-[0px]/rail:` variant (`NavUser` of scylla-base): the sheet of a phone and a space have no
   `rail` container.
+- **The list of the main rows of the rail has `-m-1 p-1`.** The list scrolls, thus it clips: the
+  padding keeps the focus ring of a row whole, and `100cqw` reads the content box, which does not
+  change. The separator is as high as the window: its ring is inset (`focus-visible:ring-inset`).
 - **One light line marks the right edge of the double sidebar**, from the top to the bottom: on
   the second sidebar, or on the open rail that covers it. All these parts have
   `sidebar-border`, the open and the closed rail too. The handle shows its line only on a hover, a

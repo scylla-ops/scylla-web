@@ -4,6 +4,7 @@
   import LinkIcon from '@lucide/svelte/icons/link';
   import {
     Button,
+    DialogFooter,
     Input,
     Label,
     RadioGroup,
@@ -149,10 +150,10 @@
     </div>
   {/if}
 
-  <div class="flex justify-end gap-2">
-    <Button variant="outline" onclick={onCancel}>{t(marketplaceMessages.cancel)}</Button>
+  <DialogFooter>
+    <Button variant="outline" data-dialog-dismiss onclick={onCancel}>{t(marketplaceMessages.cancel)}</Button>
     <Button disabled={!form.ready || pending} onclick={() => onAdd(form)}>
       {t(marketplaceMessages.addVersion(form.version))}
     </Button>
-  </div>
+  </DialogFooter>
 </div>

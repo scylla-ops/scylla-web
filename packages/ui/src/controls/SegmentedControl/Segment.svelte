@@ -1,23 +1,31 @@
 <script lang="ts">
   import { ToggleGroupItem } from '../../primitives/index.ts';
   import { cn } from '../../utils/index.ts';
+  import { cubicOut } from 'svelte/easing';
+  import { fade } from 'svelte/transition';
   import { createCountRoll } from '../../motion/count-roll.ts';
+  import { ENTER_MS } from '../../motion/enter.ts';
+  import { motionDuration } from '../../motion/reduced-motion.ts';
   import type { SegmentedOption, SegmentedSize } from './segmented-control.ts';
 
   interface Props {
     option: SegmentedOption;
     size: SegmentedSize;
+    iconOnly: boolean;
     class?: string;
   }
 
-  let { option, size, class: className }: Props = $props();
+  let { option, size, iconOnly, class: className }: Props = $props();
 
   const counted = $derived(option.count !== undefined);
+  // The label of an icon-only segment is its name and its tooltip.
+  const labelHidden = $derived(iconOnly && !!option.icon);
   const { rollIn, rollOut, pulse } = createCountRoll(() => option.count ?? 0);
 </script>
 
 <ToggleGroupItem
   value={option.value}
+  title={labelHidden ? option.label : undefined}
   class={cn(
     'group/segment relative h-auto gap-1.5 rounded-full py-1 font-medium text-muted-foreground',
     'transition-[color,background-color,opacity] duration-200 motion-reduce:duration-150',
@@ -27,6 +35,8 @@
     size === 'sm'
       ? 'px-2.5 text-xs'
       : ['text-sm', option.dot || counted ? 'pl-2.5' : 'pl-3', counted ? 'pr-1.5' : 'pr-3'],
+    // The height of the label line stays: the track keeps its height.
+    labelHidden && (size === 'sm' ? 'min-h-6 px-2' : 'min-h-7 px-2.5'),
     option.count === 0 && 'data-[state=off]:opacity-45',
     className,
   )}
@@ -51,7 +61,16 @@
     </span>
   {/if}
   {#if option.icon}<option.icon class="size-3.5" />{/if}
-  <span>{option.label}</span>
+  <!-- A label that comes back fades in. Only the opacity moves: the segment takes its new width at
+       once, as the caller changes `iconOnly` while a pane is resized. -->
+  {#key labelHidden}
+    <span
+      class={cn(labelHidden && 'sr-only')}
+      in:fade={{ duration: labelHidden ? 0 : motionDuration(ENTER_MS), easing: cubicOut }}
+    >
+      {option.label}
+    </span>
+  {/key}
   {#if counted}
     <span
       aria-hidden="true"

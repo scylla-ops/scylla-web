@@ -36,7 +36,9 @@
     bind:this={scroller}
     onscroll={measure}
     class={cn(
-      'relative h-full max-h-[inherit] overflow-y-auto overscroll-contain p-1 transition-[mask-image] duration-200 motion-reduce:transition-none',
+      // Room for the focus rings. The left side holds "More" (`-ml-1.5`) and its ring. A control
+      // that the keyboard scrolls into view stops above the fade (`scroll-pb-10`, its height).
+      'relative -ml-1.5 h-full max-h-[inherit] scroll-pb-10 overflow-y-auto overscroll-contain py-1 pr-1 pl-2.5 transition-[mask-image] duration-200 motion-reduce:transition-none',
       more && '[mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]',
     )}
   >

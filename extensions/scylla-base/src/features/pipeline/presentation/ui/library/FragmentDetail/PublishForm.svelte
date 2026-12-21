@@ -5,6 +5,7 @@
   import {
     Button,
     Checkbox,
+    DialogFooter,
     Input,
     Label,
     Select,
@@ -161,10 +162,10 @@
     </span>
   </label>
 
-  <div class="flex justify-end gap-2">
-    <Button variant="outline" onclick={onCancel}>{t(communityMessages.cancel)}</Button>
+  <DialogFooter>
+    <Button variant="outline" data-dialog-dismiss onclick={onCancel}>{t(communityMessages.cancel)}</Button>
     <Button disabled={!form.ready || pending} onclick={() => onPublish(form.input())}>
       {t(communityMessages.publish(form.version))}
     </Button>
-  </div>
+  </DialogFooter>
 </div>

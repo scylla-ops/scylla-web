@@ -3,7 +3,7 @@
   import { navigateTo, routePathname } from '@scylla/core-sdk';
   import { ScyllaDialog } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Button } from '@scylla/ui/primitives';
+  import { Button, DialogFooter } from '@scylla/ui/primitives';
   import {
     appOutsideBody,
     cannotAdd,
@@ -31,11 +31,12 @@
   }}
   title={t(cannotAdd(name, workspaceName))}
   description={t(appOutsideBody(name, workspaceName))}
+  size="md"
 >
-  <div class="flex justify-end gap-2">
-    <Button variant="outline" onclick={onClose}>{t(membershipMessages.close)}</Button>
+  <DialogFooter>
+    <Button variant="outline" data-dialog-dismiss onclick={onClose}>{t(membershipMessages.close)}</Button>
     {#if canAddApp}
       <Button onclick={() => navigateTo(`/${slug}/apps`)}>{t(newAppIn(workspaceName))}</Button>
     {/if}
-  </div>
+  </DialogFooter>
 </ScyllaDialog>

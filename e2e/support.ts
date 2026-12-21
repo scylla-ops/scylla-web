@@ -69,7 +69,7 @@ export const signUpAndIn = async (page: Page, email: string, name = 'Ada Lovelac
 export const openSession = async (page: Page, email: string): Promise<void> => {
   await page.goto('/login');
   await page.getByLabel('Email or username').fill(email);
-  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL(url => !url.pathname.startsWith('/login'));
 };

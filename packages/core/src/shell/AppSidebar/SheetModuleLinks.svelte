@@ -56,7 +56,7 @@
       {badges}
       onOpenPage={open}
       untitled
-      class="border-r-0 bg-transparent pb-0 [&>div>ul]:px-0"
+      class="border-r-0 bg-transparent pb-0 [&>div>ul]:-mx-1 [&>div>ul]:px-1"
     />
   </SidebarGroup>
 {/if}

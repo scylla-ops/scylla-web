@@ -45,7 +45,7 @@
     ? t(exportMessages.title(pipelineName.trim()))
     : t(exportMessages.titleUnnamed)}
   description={t(exportMessages.description)}
-  class="sm:max-w-2xl"
+  size="2xl"
 >
   <Tabs
     value={exported.format}
@@ -103,7 +103,7 @@
     </p>
   {/if}
 
-  <DialogFooter class="gap-2 sm:space-x-0">
+  <DialogFooter>
     <Button variant="outline" disabled={!exported.file} onclick={() => exported.download()}>
       <DownloadIcon />
       {t(exportMessages.download)}

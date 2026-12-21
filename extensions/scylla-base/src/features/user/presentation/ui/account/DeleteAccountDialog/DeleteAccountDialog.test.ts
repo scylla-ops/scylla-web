@@ -87,4 +87,12 @@ describe('DeleteAccountDialog', () => {
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it('marks its Cancel as a control that closes the dialog', async () => {
+    render(DeleteAccountDialog, base);
+
+    expect(await screen.findByRole('button', { name: 'Cancel' })).toHaveAttribute(
+      'data-dialog-dismiss',
+    );
+  });
 });

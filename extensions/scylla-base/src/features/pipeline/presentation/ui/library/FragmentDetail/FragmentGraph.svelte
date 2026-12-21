@@ -9,6 +9,7 @@
     type XYPosition,
   } from '@xyflow/svelte';
   import '@xyflow/svelte/dist/style.css';
+  import { FLOW_CONTROLS_CLASS } from '@shared/presentation/ui/layout/flow-controls.ts';
   import '@base/features/pipeline/presentation/ui/editor/blueprint/canvas/flow-theme.css';
   import type { PipelineNodeEntity } from '@base/features/pipeline/domain/entities/pipeline-node.entity.ts';
   import {
@@ -93,7 +94,7 @@
       <Controls
         showLock={false}
         fitViewOptions={FIT_VIEW_OPTIONS}
-        class="overflow-hidden rounded-[10px]! border! border-border! shadow-xs!"
+        class={FLOW_CONTROLS_CLASS}
       />
     </SvelteFlow>
   {/key}

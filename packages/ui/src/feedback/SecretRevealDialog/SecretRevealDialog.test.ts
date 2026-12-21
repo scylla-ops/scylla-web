@@ -85,6 +85,27 @@ describe('SecretRevealDialog', () => {
     expect(screen.getByText('Keep it somewhere safe.')).toBeInTheDocument();
   });
 
+  it('adds no scroll under its footer: its card has no padding', () => {
+    render(SecretRevealDialog, props);
+
+    const { className } = screen.getByRole('dialog');
+    expect(className).toContain('[&_[data-slot=dialog-footer]]:bottom-0');
+    expect(className).toContain('[&_[data-slot=dialog-footer]]:mb-0');
+    expect(className).toContain('[&_[data-slot=dialog-footer]]:pb-4');
+    expect(className).not.toContain('[&_[data-slot=dialog-footer]]:-mb-6');
+    expect(className).not.toContain('[&_[data-slot=dialog-footer]]:pb-6');
+    expect(className).not.toContain('[&_[data-slot=dialog-footer]]:bottom-[-1.5rem]');
+  });
+
+  it('keeps 20 px on each side of its header, which has no close button beside it', () => {
+    render(SecretRevealDialog, props);
+
+    const header = screen.getByRole('dialog').querySelector('[data-slot=dialog-header]');
+    const classes = header?.className.split(' ') ?? [];
+    expect(classes).toEqual(expect.arrayContaining(['p-5', 'sm:pl-5']));
+    expect(classes.filter(name => /^(sm:)?p[xlr]-/.test(name))).toEqual(['sm:pl-5']);
+  });
+
   it('shows the default footer note, or a custom one', () => {
     render(SecretRevealDialog, {
       ...props,

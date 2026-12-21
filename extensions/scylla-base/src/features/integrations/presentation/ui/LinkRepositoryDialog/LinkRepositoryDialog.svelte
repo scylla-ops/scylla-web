@@ -22,7 +22,6 @@
   {onOpenChange}
   title={t(messages.dialogTitle)}
   description={t(messages.dialogDescription)}
-  class="sm:max-w-lg"
 >
   <LinkRepositoryForm
     {projectId}

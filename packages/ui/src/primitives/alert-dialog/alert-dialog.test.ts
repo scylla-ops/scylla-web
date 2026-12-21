@@ -47,6 +47,37 @@ describe('AlertDialog', () => {
     expect(onCancel).toHaveBeenCalledOnce();
   });
 
+  it('keeps 8 px between its buttons with the gap of the footer, not a margin of Cancel', async () => {
+    render(AlertDialogFixture, { open: true });
+
+    const cancel = await screen.findByRole('button', { name: 'Cancel' });
+    const footer = screen.getByRole('alertdialog').querySelector('[data-slot=alert-dialog-footer]');
+
+    expect(footer?.className).toContain('gap-2');
+    expect(footer?.className).not.toContain('space-x-2');
+    expect(cancel.className).not.toMatch(/(?:^|\s)(?:sm:)?mt-/);
+  });
+
+  it('is a card on a phone too: 16 px from each side of the view without its scroll bar, with the radius of a desktop', async () => {
+    render(AlertDialogFixture, { open: true });
+
+    const { className } = await screen.findByRole('alertdialog');
+
+    expect(className).toContain('w-[calc(100%-2rem)]');
+    expect(className).not.toContain('100vw');
+    expect(className).toMatch(/(?:^|\s)rounded-xl(?:\s|$)/);
+    expect(className).not.toContain('sm:rounded-xl');
+  });
+
+  it('scrolls inside its card when its body is taller than the screen, as a dialog does', async () => {
+    render(AlertDialogFixture, { open: true });
+
+    const { className } = await screen.findByRole('alertdialog');
+
+    expect(className).toContain('max-h-[calc(100dvh-2rem)]');
+    expect(className).toMatch(/(?:^|\s)overflow-y-auto(?:\s|$)/);
+  });
+
   it('disables both buttons while the operation runs', async () => {
     render(AlertDialogFixture, { open: true, isLoading: true });
 
