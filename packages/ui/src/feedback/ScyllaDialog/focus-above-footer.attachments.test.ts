@@ -122,4 +122,114 @@ describe('keepFocusAboveFooter', () => {
 
     expect(box.scrollTop).toBe(0);
   });
+
+  describe('a focus that a pointer gives', () => {
+    const fire = (target: EventTarget, type: string) =>
+      target.dispatchEvent(new Event(type, { bubbles: true }));
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('does not move a control that a mouse press focuses', () => {
+      vi.useFakeTimers();
+      const { box, field } = deleteAccountDialog();
+      keepFocusAboveFooter(box);
+
+      // The browser order: pointerdown, focus on mousedown, pointerup, click.
+      fire(field, 'pointerdown');
+      field.focus();
+      fire(field, 'pointerup');
+      fire(field, 'click');
+      vi.runAllTimers();
+
+      expect(box.scrollTop).toBe(0);
+    });
+
+    it('does not move a control that a tap focuses after the pointer goes up', () => {
+      vi.useFakeTimers();
+      const { box, field } = deleteAccountDialog();
+      keepFocusAboveFooter(box);
+
+      // A touch: the compatibility mousedown, and thus the focus, come after pointerup.
+      fire(field, 'pointerdown');
+      fire(field, 'pointerup');
+      field.focus();
+      fire(field, 'click');
+      vi.runAllTimers();
+
+      expect(box.scrollTop).toBe(0);
+    });
+
+    it('does not move a control that a click on its label focuses', () => {
+      vi.useFakeTimers();
+      const { box, field } = deleteAccountDialog();
+      const label = element('label');
+      box.prepend(label);
+      keepFocusAboveFooter(box);
+
+      fire(label, 'pointerdown');
+      fire(label, 'pointerup');
+      label.addEventListener('click', () => field.focus());
+      fire(label, 'click');
+      vi.runAllTimers();
+
+      expect(box.scrollTop).toBe(0);
+    });
+
+    it('scrolls again for a Tab after a press', () => {
+      vi.useFakeTimers();
+      const { box, field, cancel } = deleteAccountDialog();
+      keepFocusAboveFooter(box);
+      fire(cancel, 'pointerdown');
+      cancel.focus();
+      fire(cancel, 'pointerup');
+      fire(cancel, 'click');
+      vi.runAllTimers();
+
+      fire(cancel, 'keydown');
+      field.focus();
+
+      expect(box.scrollTop).toBe(90);
+    });
+
+    it('scrolls again for a key while the pointer is still down', () => {
+      const { box, field } = deleteAccountDialog();
+      keepFocusAboveFooter(box);
+      fire(box, 'pointerdown');
+
+      fire(box, 'keydown');
+      field.focus();
+
+      expect(box.scrollTop).toBe(90);
+    });
+
+    it('scrolls again for the focus that the dialog gives after a cancelled press', () => {
+      const { box, field } = deleteAccountDialog();
+      keepFocusAboveFooter(box);
+      fire(box, 'pointerdown');
+      fire(box, 'pointercancel');
+
+      field.focus();
+
+      expect(box.scrollTop).toBe(90);
+    });
+
+    it('removes each listener it adds when it is detached', () => {
+      const { box } = deleteAccountDialog();
+      const listeners = (target: EventTarget, method: 'add' | 'remove') =>
+        vi.spyOn(target, `${method}EventListener`);
+      const added = [listeners(box, 'add'), listeners(document, 'add')];
+      const removed = [listeners(box, 'remove'), listeners(document, 'remove')];
+
+      keepFocusAboveFooter(box)();
+
+      const calls = (spies: typeof added) =>
+        spies.flatMap((spy, index) => spy.mock.calls.map(call => [index, ...call]));
+      expect(calls(added).map(([, type]) => type)).toEqual(
+        expect.arrayContaining(['focusin', 'pointerdown', 'click', 'pointercancel', 'keydown']),
+      );
+      expect(calls(removed)).toEqual(calls(added));
+    });
+  });
 });
