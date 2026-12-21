@@ -36,15 +36,11 @@ const NO_RING_ROOM: Record<string, string> = {
     'measured, no defect',
   'extensions/scylla-base/src/features/apps/presentation/ui/components/AddAppDialog/RolesStep.svelte':
     'SEEDED: not measured',
-  'extensions/scylla-base/src/features/dashboard/presentation/ui/DashboardEditor/AddWidgetDialog.svelte':
-    'SEEDED: not measured',
   'extensions/scylla-base/src/features/dashboard/presentation/ui/DashboardPanel/ViewPanel.svelte':
     'SEEDED: not measured',
   'extensions/scylla-base/src/features/dashboard/presentation/ui/widgets/QuickActionsWidget/QuickActionsWidget.svelte':
     'SEEDED: not measured',
   'extensions/scylla-base/src/features/membership/presentation/ui/components/ChangeRolesDialog/ChangeRolesForm.svelte':
-    'SEEDED: not measured',
-  'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/blueprint/SaveFragmentDialog/SaveFragmentForm.svelte':
     'SEEDED: not measured',
   'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/blueprint/side-panel/NodeInspector/NodeKindFields.svelte':
     'SEEDED: not measured',
@@ -55,8 +51,6 @@ const NO_RING_ROOM: Record<string, string> = {
   'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/scripting/NodePane/NodeTabs.svelte':
     'SEEDED: not measured',
   'extensions/scylla-base/src/features/pipeline/presentation/ui/library/FragmentDetail/FragmentNodes.svelte':
-    'SEEDED: not measured',
-  'extensions/scylla-base/src/features/pipeline/presentation/ui/library/FragmentDetail/PipelinePickerDialog.svelte':
     'SEEDED: not measured',
   'extensions/scylla-base/src/features/workspace/presentation/ui/WorkspaceList/WorkspaceList.svelte':
     'SEEDED: not measured',
