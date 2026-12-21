@@ -974,6 +974,48 @@ describe('RunnerDetails', () => {
     expect(screen.getByRole('dialog', { name: 'Change the labels' })).toBeInTheDocument();
   });
 
+  it('keeps the dialog of the labels open on Escape while the change runs', async () => {
+    const permissions = [...ALL, Permission.SET_APP_LABELS];
+    setUp(runner({ labels: ['deploy'] }), permissions, DEFAULT_KEYS, true, SETTINGS);
+    apps.setLabels.mockReturnValue(new Promise(() => {}));
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Change the labels' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Change the labels' });
+    await focusSettled();
+    await user.click(within(dialog).getByRole('button', { name: 'Remove deploy' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    await waitFor(() => expect(close).toBeDisabled());
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.getByRole('dialog', { name: 'Change the labels' })).toBeInTheDocument();
+  });
+
+  it('keeps the dialog of a key rename open on Escape while the rename runs', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, MACHINE);
+    apps.renameKey.mockReturnValue(new Promise(() => {}));
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Actions of the key build-linux-01.acme.lan' }),
+    );
+    await user.click(await findFloating('menuitem', 'Rename'));
+    const dialog = await screen.findByRole('dialog', { name: 'Rename key' });
+    await focusSettled();
+    const input = within(dialog).getByLabelText('Name');
+    await user.clear(input);
+    await user.type(input, 'build-01');
+    await user.click(within(dialog).getByRole('button', { name: 'Rename' }));
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    await waitFor(() => expect(close).toBeDisabled());
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.getByRole('dialog', { name: 'Rename key' })).toBeInTheDocument();
+  });
+
   it('deletes the runner from the menu of the header, only after its name is typed', async () => {
     setUp();
     const user = userEvent.setup();

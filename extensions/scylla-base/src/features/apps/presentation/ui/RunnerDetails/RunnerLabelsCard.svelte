@@ -131,6 +131,7 @@
   onOpenChange={next => (open = next)}
   title={t(messages.changeLabelsTitle)}
   description={t(messages.changeLabelsHint)}
+  busy={change.isPending}
 >
   <RunnerLabelsField labels={draft} onChange={next => (draft = next)} autofocus />
   <DialogFooter>
