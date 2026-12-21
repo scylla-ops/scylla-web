@@ -3,6 +3,11 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * The change of a value since the last period, with an arrow and a tone. It does not compute: the
+   * widget gives the text, the direction and the tone. `deltaTrend(change, better)` gives the
+   * direction and the tone from a change.
+   */
   const { Story } = defineMeta({ title: 'Chart/Delta', component: ChartDelta });
 </script>
 

@@ -3,6 +3,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * A grey bar that waits for data. It has the size of the text or the block that comes. For a list
+   * or a table, use `ListSkeleton`.
+   */
   const { Story } = defineMeta({ title: 'Primitives/Skeleton', component: Skeleton });
 </script>
 

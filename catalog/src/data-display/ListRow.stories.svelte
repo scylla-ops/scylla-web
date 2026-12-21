@@ -5,6 +5,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * An item of a list, one row each: 48 px, each part centered on one line. `stacked` (a phone)
+   * puts the subtitle and `meta` on a second line.
+   */
   const { Story } = defineMeta({ title: 'Data display/ListRow', component: ListRow });
 
   const FOLDER = entityGlyph('folder')!;

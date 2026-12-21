@@ -3,6 +3,9 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * A line between two parts, horizontal or vertical.
+   */
   const { Story } = defineMeta({ title: 'Primitives/Separator', component: Separator });
 </script>
 

@@ -4,6 +4,8 @@ import { setThemePreference, type Theme } from '@scylla/ui/stores';
 import type { Preview } from '@storybook/svelte-vite';
 
 const preview: Preview = {
+  // A Docs page for each component: its description, its props and all its stories.
+  tags: ['autodocs'],
   globalTypes: {
     theme: {
       description: 'The theme of the app',

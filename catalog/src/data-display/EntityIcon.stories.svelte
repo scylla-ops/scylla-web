@@ -3,6 +3,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * The icon of an entity (a project, a runner): a glyph in a color, or an image, in a size from 16
+   * to 72 px. A free color with a low contrast gets a solid tile.
+   */
   const { Story } = defineMeta({ title: 'Data display/EntityIcon', component: EntityIcon });
 
   const FOLDER = entityGlyph('folder');

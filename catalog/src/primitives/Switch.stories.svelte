@@ -3,6 +3,9 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * A switch for a setting that is on or off, with an effect at once.
+   */
   const { Story } = defineMeta({ title: 'Primitives/Switch', component: Switch });
 </script>
 

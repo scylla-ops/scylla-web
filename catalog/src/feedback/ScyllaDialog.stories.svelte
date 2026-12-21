@@ -2,11 +2,17 @@
   import { ScyllaDialog } from '@scylla/ui';
   import { Badge, Button, DialogFooter, Input } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { ownFrame } from '../own-frame.ts';
 
+  /**
+   * The modal of the app. Use it for each modal, never `Dialog` and `DialogContent` directly. It
+   * rebuilds its content at each opening, keeps its top edge at one place, and the body scrolls
+   * under a sticky footer. `screens` lets an `IconField` open its editor over the whole dialog.
+   */
   const { Story } = defineMeta({
     title: 'Feedback/ScyllaDialog',
     component: ScyllaDialog,
-    parameters: { layout: 'fullscreen' },
+    parameters: { layout: 'fullscreen', docs: { story: ownFrame(560) } },
   });
 </script>
 

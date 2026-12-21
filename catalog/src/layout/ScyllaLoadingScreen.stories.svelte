@@ -2,6 +2,9 @@
   import { ScyllaLoadingScreen } from '@scylla/ui';
   import { defineMeta } from '@storybook/addon-svelte-csf';
 
+  /**
+   * The screen that shows while the app starts: the logo that fades in and turns.
+   */
   const { Story } = defineMeta({
     title: 'Layout/ScyllaLoadingScreen',
     component: ScyllaLoadingScreen,

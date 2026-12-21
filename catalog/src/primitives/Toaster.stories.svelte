@@ -22,6 +22,9 @@
     for (const show of Object.values(KINDS)) show({ duration: Number.POSITIVE_INFINITY });
   };
 
+  /**
+   * The place of the toasts of the app. Show a toast with `toast` from `@scylla/ui/utils`.
+   */
   const { Story } = defineMeta({ title: 'Primitives/Toaster', component: Toaster });
 </script>
 

@@ -2,9 +2,19 @@
   import { IconPicker, ScyllaDialog, type IconChoice } from '@scylla/ui';
   import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { ownFrame } from '../own-frame.ts';
   import Specimen from '../Specimen.svelte';
 
-  const { Story } = defineMeta({ title: 'Controls/IconPicker', component: IconPicker });
+  /**
+   * Choose the icon of an entity: the glyphs with a search, the colors, the free color, an image
+   * and, with `avatar`, a glyph avatar. The owner puts it in a `ScyllaDialog` and saves. A change
+   * of tab moves nothing.
+   */
+  const { Story } = defineMeta({
+    title: 'Controls/IconPicker',
+    component: IconPicker,
+    parameters: { docs: { story: ownFrame(640) } },
+  });
 
   const RECENT = ['#E879F9', '#F97316', '#22D3EE', '#4338CA'];
 </script>

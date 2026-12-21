@@ -50,6 +50,11 @@
     },
   ];
 
+  /**
+   * The table of a list: the columns, the selection, a click on a row and an empty state. Below 640
+   * px of its own width, it shows one card per row: each column tells its place in the card with
+   * `meta.card`. Use it with `createPagination`, and give business ids as the row keys.
+   */
   const { Story } = defineMeta({ title: 'Data display/DataTable', component: DataTable });
 </script>
 

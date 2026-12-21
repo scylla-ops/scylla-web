@@ -2,11 +2,17 @@
   import { ConfirmOperationAlertDialog } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { ownFrame } from '../own-frame.ts';
 
+  /**
+   * Confirm a destructive action. Give a `continueLabel` that tells what the action does
+   * ("Deactivate"). The parent owns `open`: the dialog stays open and disabled until the mutation
+   * ends. `variant="default"` is for an action that takes nothing away.
+   */
   const { Story } = defineMeta({
     title: 'Feedback/ConfirmOperationAlertDialog',
     component: ConfirmOperationAlertDialog,
-    parameters: { layout: 'fullscreen' },
+    parameters: { layout: 'fullscreen', docs: { story: ownFrame(420) } },
   });
 </script>
 

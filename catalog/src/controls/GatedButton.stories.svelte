@@ -5,6 +5,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * A button for an action that the person may not use. Give `allowed={can(…)}`. A denied button
+   * stays focusable (`aria-disabled`), and its tooltip tells the reason.
+   */
   const { Story } = defineMeta({ title: 'Controls/GatedButton', component: GatedButton });
 </script>
 

@@ -4,6 +4,11 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * A second screen that slides over the main one, with Back, for an editor that needs room. The
+   * main screen stays, thus a form keeps its values. A part in it calls `getScreenStack()`, then
+   * `open(…)`.
+   */
   const { Story } = defineMeta({ title: 'Layout/ScreenStack', component: ScreenStack });
 </script>
 

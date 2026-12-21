@@ -2,11 +2,16 @@
   import { SecretRevealDialog } from '@scylla/ui';
   import { Button, CodeSnippet } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { ownFrame } from '../own-frame.ts';
 
+  /**
+   * Show a secret one time, with a copy button. The person cannot dismiss it: the checklist closes
+   * it after the secret shows.
+   */
   const { Story } = defineMeta({
     title: 'Feedback/SecretRevealDialog',
     component: SecretRevealDialog,
-    parameters: { layout: 'fullscreen' },
+    parameters: { layout: 'fullscreen', docs: { story: ownFrame(560) } },
   });
 </script>
 

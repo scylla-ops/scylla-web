@@ -3,6 +3,10 @@
   import { Button } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
 
+  /**
+   * The section of a settings page with the actions that cannot be undone: a title, a text and the
+   * destructive button.
+   */
   const { Story } = defineMeta({ title: 'Layout/DangerZone', component: DangerZone });
 </script>
 

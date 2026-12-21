@@ -5,6 +5,10 @@
 
   const PAGES = ['Dashboard', 'Pipelines', 'Secrets'];
 
+  /**
+   * The motion between two pages. The router of the core already puts each page in it: a page does
+   * not use it.
+   */
   const { Story } = defineMeta({ title: 'Layout/PageTransition', component: PageTransition });
 </script>
 

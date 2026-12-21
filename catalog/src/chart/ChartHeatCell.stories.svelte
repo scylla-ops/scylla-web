@@ -5,6 +5,10 @@
 
   const LEVELS = [0, 1, 2, 3, 4] as const;
 
+  /**
+   * One cell of a heat map. `level` 0 is empty, and the levels 1 to 4 go up to the full primary
+   * color.
+   */
   const { Story } = defineMeta({ title: 'Chart/Heat cell', component: ChartHeatCell });
 </script>
 

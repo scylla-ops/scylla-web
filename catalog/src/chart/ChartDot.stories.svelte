@@ -5,6 +5,9 @@
 
   const TONES: ChartTone[] = ['passed', 'failed', 'running', 'queued', 'canceled', 'skipped', 'primary', 'info', 'warning', 'muted'];
 
+  /**
+   * A small round mark in the color of a `ChartTone`. Use it before a label or in a row of a chart.
+   */
   const { Story } = defineMeta({ title: 'Chart/Dot', component: ChartDot });
 </script>
 

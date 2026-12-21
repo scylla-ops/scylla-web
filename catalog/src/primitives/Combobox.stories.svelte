@@ -7,13 +7,19 @@
     ComboboxTrigger,
   } from '@scylla/ui/primitives';
   import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { ownFrame } from '../own-frame.ts';
 
   const PEOPLE = ['Ada Lovelace', 'Grace Hopper', 'Alan Turing'];
 
+  /**
+   * The parts of a combobox, a field with a list. Use `SearchSelect` first: the parts are for a
+   * field that holds chips and free text. `packages/ui/AGENTS.md` tells the traps of the parts.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/Combobox',
     component: Combobox,
     subcomponents: { ComboboxInput, ComboboxTrigger, ComboboxContent, ComboboxItem },
+    parameters: { docs: { story: ownFrame(320) } },
   });
 </script>
 

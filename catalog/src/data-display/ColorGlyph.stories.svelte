@@ -3,6 +3,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * A glyph in a color with no tile, for example the folder of a group of projects. A free color
+   * with a low contrast fills the glyph. With no color, the glyph is grey.
+   */
   const { Story } = defineMeta({ title: 'Data display/ColorGlyph', component: ColorGlyph });
 
   const FOLDER = entityGlyph('folder')!;

@@ -3,6 +3,9 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * One slot of a runner: `busy`, `free` or `offline` (the runner is not connected).
+   */
   const { Story } = defineMeta({ title: 'Chart/Slot', component: ChartSlot });
 </script>
 

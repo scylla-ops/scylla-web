@@ -14,6 +14,10 @@
 
   const ORIENTATIONS: FieldOrientation[] = ['vertical', 'horizontal', 'responsive'];
 
+  /**
+   * The frame of a form field: the label, the control, the description and the error, in a column
+   * or in a row.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/Field',
     component: Field,

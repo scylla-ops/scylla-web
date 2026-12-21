@@ -4,6 +4,9 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * The picture of a person, with a fallback (the initials) when there is no image.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/Avatar',
     component: Avatar,

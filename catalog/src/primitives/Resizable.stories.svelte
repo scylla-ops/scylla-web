@@ -3,6 +3,10 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * Panels that the person can resize. The sizes are percent of the group. A panel that can close
+   * is `collapsible`, and `autoSaveId` keeps the sizes between visits.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/Resizable',
     component: ResizablePaneGroup,

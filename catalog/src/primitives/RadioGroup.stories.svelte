@@ -5,6 +5,10 @@
 
   const PERIODS = ['daily', 'weekly', 'monthly'];
 
+  /**
+   * One choice out of a list, with the radio buttons. For a few choices in a toolbar, use
+   * `SegmentedControl`.
+   */
   const { Story } = defineMeta({
     title: 'Primitives/RadioGroup',
     component: RadioGroup,

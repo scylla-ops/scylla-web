@@ -3,6 +3,9 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
+  /**
+   * One line of the legend of a chart: a dot in the tone, the label and an optional value.
+   */
   const { Story } = defineMeta({ title: 'Chart/Legend item', component: ChartLegendItem });
 </script>
 
