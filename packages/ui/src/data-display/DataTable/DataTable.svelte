@@ -130,8 +130,11 @@
     {#if slots.title.length > 0 || slots.actions.length > 0}
       <div class="flex min-w-0 items-center gap-2">
         <div class="flex min-w-0 flex-1 items-center gap-3">
+          <!-- `-m-1 p-1`: the clip keeps the focus ring of a control in the cell. -->
           {#each slots.title as cell (cell.id)}
-            <div class="min-w-0 overflow-hidden last:min-w-24 last:flex-1"><FlexRender {cell} /></div>
+            <div class="-m-1 min-w-0 overflow-hidden p-1 last:min-w-26 last:flex-1">
+              <FlexRender {cell} />
+            </div>
           {/each}
         </div>
         {#if slots.actions.length > 0}

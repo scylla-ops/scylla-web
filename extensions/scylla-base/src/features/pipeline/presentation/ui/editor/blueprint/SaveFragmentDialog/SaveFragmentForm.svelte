@@ -27,8 +27,10 @@
   const draft = createSaveFragment({ nodes, replaceable, library, pipelineName, onSaved });
 </script>
 
+<!-- `-m-1 p-1`: room for the rings and the shadows of the fields at the edge of the scroll. The
+     8 px of padding are in the maximum height: the content keeps 70vh. -->
 <form
-  class="relative flex max-h-[70vh] flex-col gap-5 overflow-y-auto"
+  class="relative -m-1 flex max-h-[calc(70vh+0.5rem)] flex-col gap-5 overflow-y-auto p-1"
   novalidate
   onsubmit={event => {
     event.preventDefault();

@@ -18,6 +18,8 @@
   onclick={() => sidebar.toggle()}
   title={label}
   class={cn(
+    // The rail is as high as the window, which clips an outer ring: the outline is inside.
+    'focus-visible:outline-2 focus-visible:-outline-offset-2',
     'hover:after:bg-sidebar-border absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] sm:flex',
     'in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize',
     '[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize',

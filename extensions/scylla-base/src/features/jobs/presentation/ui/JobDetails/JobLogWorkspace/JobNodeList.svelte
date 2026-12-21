@@ -51,7 +51,9 @@
 
 <!-- The nodes of the job beside its log: a list with the timeline, or the graph of the job. -->
 <div class="flex h-full min-h-0 flex-col gap-2">
-  <div class="flex h-8 shrink-0 items-center justify-between gap-2 px-1">
+  <!-- The pane does not clip: at its minimum width, the row clips the view toggle at the edge of
+       the pane, so it does not paint over the handle and the log. -->
+  <div class="flex h-8 shrink-0 items-center justify-between gap-2 overflow-x-clip px-1">
     <h2 class="truncate text-sm text-foreground">{t(jobLogMessages.nodes)}</h2>
     {#if !compact && job.nodes.length > 0}
       <SegmentedControl

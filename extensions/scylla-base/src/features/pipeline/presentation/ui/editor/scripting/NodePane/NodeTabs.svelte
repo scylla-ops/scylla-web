@@ -46,14 +46,16 @@
       {@const active = tab === pane.active}
       <div
         class={cn(
-          'flex shrink-0 items-center gap-1 border-r pr-1 font-mono text-[13px]',
+          'flex shrink-0 items-center border-r pr-1 font-mono text-[13px]',
           active ? 'bg-card text-foreground shadow-[inset_0_2px_0_var(--primary)]' : 'text-muted-foreground',
         )}
       >
+        <!-- The tab fills the height of the strip, which touches the editor card: an inset ring.
+             Its right padding takes the place of a gap, so the ring does not touch the name. -->
         <button
           type="button"
           aria-current={active ? 'true' : undefined}
-          class="h-full pl-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          class="h-full pr-1 pl-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           onclick={() => scripting.panes.open(tab, index)}
         >
           {tab}

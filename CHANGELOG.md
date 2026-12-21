@@ -97,6 +97,13 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ### Fixed
 
+- The focus ring, the border and the shadow of a control show whole. A container cut them in the
+  rail and the second sidebar, in a dialog with a second screen ("Add an app": the fields, "Back",
+  "Next"), in the icon picker, in the zoom buttons of a graph, in the node list and the log of a
+  job, in the phone cards of a table, on the copy button of a job id, in the dialogs "Save to
+  library" (the fields, the shadows, "Cancel"), "Use in a pipeline" (the rows) and "Add a widget"
+  (the kinds), and on the tabs of the scripting view of the editor. `@scylla/ui`: `Badge` does
+  not clip its content; `ScreenStack` has a horizontal margin and padding of 4 px of its own.
 - On a phone, a dialog and a confirm are a card, 16 px from each side, with rounded corners, and
   the stacked buttons of a dialog have 8 px between them (they touched before). The card stays
   centered in a narrow desktop window that shows a scroll bar. A long confirm scrolls inside its

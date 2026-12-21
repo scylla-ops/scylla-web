@@ -43,7 +43,11 @@
     /** Offers the tab of the glyph avatars: for a person or an App only. */
     avatar?: boolean;
     class?: string;
-    /** Classes of the body of each tab, e.g. a fixed height with a scroll, so no tab resizes it. */
+    /**
+     * Classes of the body of each tab, e.g. a fixed height with a scroll, so no tab resizes it. A
+     * body that scrolls clips the focus ring of a control at its edge: give it `-m-1 p-1`, and add
+     * 8 px to its height (`h-[19.75rem]` keeps 308 px of content).
+     */
     bodyClass?: string;
   }
 
@@ -248,7 +252,8 @@
       <TabsContent value="avatar" class={PANEL} style={PANEL_STYLE}>
         <!-- The preview of the picker shows the avatar: the editor has no preview of its own. The
              body scrolls with a fade and a chevron, so the colors below the shapes show. -->
-        <GlyphScrollArea class={bodyClass}>
+        <!-- The inner box scrolls and gives the room of the rings: this box does not clip. -->
+        <GlyphScrollArea class={cn(bodyClass, 'overflow-visible')}>
           <div in:fade={{ duration: motionDuration(150) }}>
             <GlyphAvatarEditor
               value={avatarStart}

@@ -30,8 +30,10 @@
 
 <Story name="Two screens" asChild>
   <Specimen label="main screen, then a second screen" class="w-[464px]">
-    <ScreenStack class="w-full rounded-xl border bg-card p-5">
-      {@render main()}
-    </ScreenStack>
+    <div class="w-full rounded-xl border bg-card p-5">
+      <ScreenStack>
+        {@render main()}
+      </ScreenStack>
+    </div>
   </Specimen>
 </Story>

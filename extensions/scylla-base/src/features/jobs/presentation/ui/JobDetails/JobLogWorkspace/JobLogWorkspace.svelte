@@ -87,19 +87,25 @@
     />
     <div class="min-h-0 flex-1">{@render viewer()}</div>
   {:else}
-    <ResizablePaneGroup direction="horizontal" autoSaveId="scylla.job.log-split" class="min-h-0">
+    <!-- paneforge clips each pane (an inline `overflow: hidden`): `overflow-visible!` shows the
+         rings of the rows and the shadow of the log. The panes cannot collapse. -->
+    <ResizablePaneGroup
+      direction="horizontal"
+      autoSaveId="scylla.job.log-split"
+      class="min-h-0 overflow-visible!"
+    >
       <ResizablePane
         id="job-log-nodes"
         order={1}
         defaultSize={26}
         minSize={14}
         maxSize={50}
-        class="min-w-0"
+        class="min-w-0 overflow-visible!"
       >
         {@render list(place.fullscreen)}
       </ResizablePane>
       <ResizableHandle aria-label={t(jobLogMessages.resizeList)} class="mx-1.5" />
-      <ResizablePane id="job-log-viewer" order={2} minSize={40} class="min-w-0">
+      <ResizablePane id="job-log-viewer" order={2} minSize={40} class="min-w-0 overflow-visible!">
         {@render viewer()}
       </ResizablePane>
     </ResizablePaneGroup>

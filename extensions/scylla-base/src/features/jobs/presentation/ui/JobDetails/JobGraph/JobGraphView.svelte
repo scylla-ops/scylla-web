@@ -8,6 +8,7 @@
     type NodeTypes,
   } from '@xyflow/svelte';
   import '@xyflow/svelte/dist/style.css';
+  import { FLOW_CONTROLS_CLASS } from '@shared/presentation/ui/layout/flow-controls.ts';
   import { keepFitted } from '@scylla/ui';
   import type { JobFlowNode } from '@base/features/jobs/presentation/presenters/job-graph.presenter.ts';
   import JobGraphNode from './JobGraphNode.svelte';
@@ -62,7 +63,7 @@
       showLock={false}
       fitViewOptions={FIT_VIEW_OPTIONS}
       onclick={onControlsClick}
-      class="overflow-hidden rounded-[10px]! border! border-border! shadow-xs!"
+      class={FLOW_CONTROLS_CLASS}
     />
   </SvelteFlow>
 </div>

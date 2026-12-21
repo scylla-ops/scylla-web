@@ -55,7 +55,8 @@
   size="md"
 >
   <Input bind:value={query} placeholder={t(communityMessages.searchPipelines)} />
-  <div class="relative mt-3 max-h-72 overflow-y-auto">
+  <!-- 4 px of room for the ring of a row: the rows keep their place (`mt-2` + 4 px = 12 px). -->
+  <div class="relative -mx-1 mt-2 -mb-1 max-h-74 overflow-y-auto p-1">
     {#if pipelinesQuery.isLoading}
       <p class="p-2 text-sm text-muted-foreground">{t(communityMessages.loadingPipelines)}</p>
     {:else if !pipelines.length}
