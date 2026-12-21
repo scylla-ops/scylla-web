@@ -125,3 +125,29 @@
     </ScyllaForm>
   </ScyllaDialog>
 </Story>
+
+<!-- With `screens` and `stable`, as a dialog with steps: the dialog keeps one height, and the
+     editor takes the whole dialog. -->
+<Story name="In a stable dialog" asChild>
+  <div class="p-4"><Button variant="outline" onclick={() => (open = true)}>Open again</Button></div>
+  <ScyllaDialog
+    {open}
+    onOpenChange={next => (open = next)}
+    title="Edit workspace"
+    description="Update the name and the address of the workspace."
+    screens
+    stable={40}
+  >
+    <ScyllaForm items={PROJECT} onSubmit={() => (open = false)} autofocus={false}>
+      {#snippet leading()}
+        <IconField value={workspace} onchange={choice => (workspace = choice)} recent={RECENT} />
+      {/snippet}
+      {#snippet footer({ isValid })}
+        <DialogFooter>
+          <Button variant="outline" data-dialog-dismiss onclick={() => (open = false)}>Cancel</Button>
+          <Button type="submit" disabled={!isValid}>Save</Button>
+        </DialogFooter>
+      {/snippet}
+    </ScyllaForm>
+  </ScyllaDialog>
+</Story>

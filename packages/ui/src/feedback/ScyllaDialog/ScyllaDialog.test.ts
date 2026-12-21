@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { dialogHoldStore } from '../../stores/index.ts';
 import ScyllaDialog from './ScyllaDialog.fixture.svelte';
+import ScyllaDialogScreens from './ScyllaDialogScreens.fixture.svelte';
 
 const closed = () =>
   waitFor(() => {
@@ -145,5 +146,37 @@ describe('ScyllaDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
 
     await closed();
+  });
+
+  describe('with screens and a stable height', () => {
+    const stackOf = () =>
+      screen.getByRole('dialog').querySelector<HTMLElement>('[data-slot=screen-stack]');
+    const mainScreen = () => stackOf()?.querySelector<HTMLElement>('[data-screen=main]');
+
+    it('opens a second screen, and Escape goes back to the main one before it closes', async () => {
+      render(ScyllaDialogScreens, { stable: 34 });
+
+      await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+      expect(screen.getByRole('heading', { name: 'Details' })).toBeInTheDocument();
+      expect(mainScreen()?.inert).toBe(true);
+
+      await userEvent.keyboard('{Escape}');
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      await waitFor(() => expect(mainScreen()?.inert).toBe(false));
+
+      await userEvent.keyboard('{Escape}');
+      await closed();
+    });
+
+    it('gives the free height to the screens, and the main screen is the column of the footer', () => {
+      render(ScyllaDialogScreens, { stable: 34 });
+
+      const stack = stackOf();
+      expect(stack).not.toBeNull();
+      expect(stack?.className).toContain('flex-1');
+      const footer = screen.getByRole('dialog').querySelector('[data-slot=dialog-footer]');
+      expect(mainScreen()).toContainElement(footer as HTMLElement);
+      expect(footer?.parentElement?.className).toContain('flex-col');
+    });
   });
 });

@@ -34,7 +34,8 @@
     /**
      * Gives the content a second screen (`ScreenStack`), which slides in over it and keeps the
      * size of the dialog: an `IconField` in it opens its editor there. Escape goes back first.
-     * Not with `stable`.
+     * With `stable`, the screens take the free height and the main screen is the column, so the
+     * footer stays at the bottom.
      */
     screens?: boolean;
     /**
@@ -157,6 +158,16 @@
     {#if screens && stable === undefined}
       <!-- The main screen keeps the column of the dialog. -->
       <ScreenStack {stack} mainClass="grid gap-4">
+        {@render content()}
+      </ScreenStack>
+    {:else if screens}
+      <!-- The screens take the free height of the stable column, and the main screen is a column
+           too: its footer stays at the bottom in each state. -->
+      <ScreenStack
+        {stack}
+        class="flex-1 [&>[data-screen=main]]:flex [&>[data-screen=main]]:flex-col [&>[data-screen=main]]:self-stretch"
+        mainClass="flex flex-1 flex-col gap-4"
+      >
         {@render content()}
       </ScreenStack>
     {:else}
