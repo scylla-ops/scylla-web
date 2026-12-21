@@ -2,7 +2,7 @@
   import PlusIcon from '@lucide/svelte/icons/plus';
   import SearchIcon from '@lucide/svelte/icons/search';
   import { untrack } from 'svelte';
-  import { Button, Input } from '@scylla/ui/primitives';
+  import { Button, DialogFooter, Input } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import type {
@@ -177,11 +177,12 @@
   </div>
 </div>
 
-<footer class="flex shrink-0 items-center gap-3 border-t border-border px-6 py-3">
-  <p class="mr-auto text-xs text-muted-foreground">{t(messages.landsFirstFreeSpot)}</p>
+<!-- The footer of each dialog: on a phone the buttons are stacked, full width, the main action on
+     top, and the note is centered above them; from 640 px up the note is on the left. -->
+<DialogFooter class="shrink-0 border-t border-border px-6" note={t(messages.landsFirstFreeSpot)}>
   <Button variant="outline" data-dialog-dismiss onclick={onClose}>{t(messages.back)}</Button>
   <Button disabled={!data} onclick={() => data && onAdd(data, size, target)}>
     <PlusIcon aria-hidden="true" />
     {t(messages.addWidgetAction)}
   </Button>
-</footer>
+</DialogFooter>

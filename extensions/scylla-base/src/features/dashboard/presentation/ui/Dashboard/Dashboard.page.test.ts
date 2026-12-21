@@ -537,6 +537,28 @@ describe('The edit mode', () => {
     expect(within(again).getByRole('button', { name: /^Health/ })).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('gives "Add a widget" the header and the footer of each dialog, for a phone too', async () => {
+    const user = userEvent.setup();
+    render(DashboardWithPanel);
+
+    await user.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
+    await user.click(panel().getByRole('button', { name: 'Health' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a widget' });
+
+    const header = dialog.querySelector<HTMLElement>('[data-slot="dialog-header"]');
+    expect(header).toContainElement(within(dialog).getByRole('heading', { name: 'Add a widget' }));
+    // The shared footer stacks the buttons and centers the note on a phone.
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    expect(within(footer).getByText(/^It lands in the first free spot/)).toHaveAttribute(
+      'data-slot',
+      'dialog-footer-note',
+    );
+    expect(within(footer).getAllByRole('button').map(button => button.textContent?.trim())).toEqual([
+      'Back',
+      'Add widget',
+    ]);
+  });
+
   it('repeats "New dashboard" as a "+" on the title of the list of dashboards', async () => {
     const user = userEvent.setup();
     render(DashboardWithPanel);

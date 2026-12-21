@@ -1,7 +1,7 @@
 <script lang="ts">
   import CheckIcon from '@lucide/svelte/icons/check';
   import { ScyllaDialog } from '@scylla/ui';
-  import { DialogTitle } from '@scylla/ui/primitives';
+  import { DialogHeader, DialogTitle } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import type {
@@ -29,8 +29,12 @@
   const STEPS = [messages.stepKind, messages.stepSize, messages.stepData];
 </script>
 
+<!-- The header of each dialog: the title centered on a phone, on the left from 640 px up. The card
+     has no padding, so the header keeps the text 16 px clear of the close button on its own. -->
 {#snippet header()}
-  <header class="flex shrink-0 items-center gap-4 border-b border-border px-6 py-5 pr-14">
+  <DialogHeader
+    class="shrink-0 gap-4 space-y-0 border-b border-border px-14 py-5 sm:flex-row sm:items-center sm:pl-6"
+  >
     <DialogTitle>{t(messages.addWidget)}</DialogTitle>
     <ol class="ml-auto hidden items-center gap-2 text-xs sm:flex">
       {#each STEPS as step, index (index)}
@@ -48,17 +52,18 @@
         </li>
       {/each}
     </ol>
-  </header>
+  </DialogHeader>
 {/snippet}
 
 <!-- A work surface of panes, flush to the edges. The owner keeps it mounted and drives `open`: the
-     exit motion plays, and the form starts again at each opening. -->
+     exit motion plays, and the form starts again at each opening. The footer is the last child of
+     the column: it is not sticky (`bottom-0`, `mb-0`) and keeps its own padding. -->
 <ScyllaDialog
   {open}
   onOpenChange={next => !next && onClose()}
   {header}
   size="4xl"
-  class="flex h-[min(780px,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0"
+  class="flex h-[min(780px,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 [&_[data-slot=dialog-footer]]:bottom-0 [&_[data-slot=dialog-footer]]:mb-0 [&_[data-slot=dialog-footer]]:pt-3 [&_[data-slot=dialog-footer]]:pb-3"
 >
   <AddWidgetForm {kind} {widgets} {period} {onAdd} {onClose} />
 </ScyllaDialog>
