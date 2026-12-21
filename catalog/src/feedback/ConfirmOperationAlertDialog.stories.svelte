@@ -54,6 +54,34 @@
   />
 </Story>
 
+<!-- "Cancel" goes to the left edge, the two actions stay on the right. -->
+<Story name="Second action" asChild>
+  {@render reopen()}
+  <ConfirmOperationAlertDialog
+    {open}
+    onOpenChange={next => (open = next)}
+    onContinue={() => (open = false)}
+    title="Leave the runner setup?"
+    description="The runner is registered but not started."
+    cancelLabel="Stay"
+    alternative={{ label: 'Keep', onSelect: () => (open = false) }}
+    continueLabel="Delete"
+  />
+</Story>
+
+<!-- The main action waits for the body; "Cancel" stays on. -->
+<Story name="Main action disabled" asChild>
+  <ConfirmOperationAlertDialog
+    open
+    onOpenChange={() => {}}
+    onContinue={() => {}}
+    title="Commit the pipeline to the repository?"
+    continueLabel="Commit"
+    variant="default"
+    continueDisabled
+  />
+</Story>
+
 <Story name="Default texts" asChild>
   <ConfirmOperationAlertDialog open onOpenChange={() => {}} onContinue={() => {}} />
 </Story>
