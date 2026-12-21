@@ -55,6 +55,25 @@
   </Dialog>
 </Story>
 
+<!-- A step count or a hint on the left of the buttons; above them on a phone. -->
+<Story name="Footer with a note" asChild>
+  <Dialog open>
+    <DialogContent>
+      <DialogHeader>
+        <DialogTitle>Add an app</DialogTitle>
+        <DialogDescription>Give the app a name.</DialogDescription>
+      </DialogHeader>
+      <Input value="deploy-bot" aria-label="Name" />
+      <DialogFooter note="Step 1 of 3">
+        <DialogClose>
+          {#snippet child({ props })}<Button variant="outline" {...props}>Cancel</Button>{/snippet}
+        </DialogClose>
+        <Button>Next</Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
+</Story>
+
 <Story name="Closed" asChild>
   <div class="p-4">
     <Dialog>

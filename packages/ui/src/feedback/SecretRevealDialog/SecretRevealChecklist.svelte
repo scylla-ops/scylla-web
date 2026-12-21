@@ -103,7 +103,7 @@
   {/if}
 </div>
 
-<DialogFooter class="items-center justify-between gap-2 border-t p-4 sm:justify-between">
+<DialogFooter class="items-center justify-between border-t p-4 sm:justify-between">
   <span class="text-xs text-muted-foreground">
     {footerNote ?? t(secretRevealMessages.noSecondChance)}
   </span>

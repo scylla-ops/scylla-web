@@ -47,6 +47,17 @@ describe('AlertDialog', () => {
     expect(onCancel).toHaveBeenCalledOnce();
   });
 
+  it('keeps 8 px between its buttons with the gap of the footer, not a margin of Cancel', async () => {
+    render(AlertDialogFixture, { open: true });
+
+    const cancel = await screen.findByRole('button', { name: 'Cancel' });
+    const footer = screen.getByRole('alertdialog').querySelector('[data-slot=alert-dialog-footer]');
+
+    expect(footer?.className).toContain('gap-2');
+    expect(footer?.className).not.toContain('space-x-2');
+    expect(cancel.className).not.toMatch(/(?:^|\s)(?:sm:)?mt-/);
+  });
+
   it('disables both buttons while the operation runs', async () => {
     render(AlertDialogFixture, { open: true, isLoading: true });
 

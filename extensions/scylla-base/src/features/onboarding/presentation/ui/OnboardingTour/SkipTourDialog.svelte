@@ -37,7 +37,7 @@
   >
     {t(onboardingMessages.readTheDocs)}
   </a>
-  <DialogFooter class="items-center gap-2">
+  <DialogFooter class="items-center">
     <Button variant="outline" size="sm" onclick={onSkip}>{t(onboardingMessages.confirmSkip)}</Button>
     <Button size="sm" onclick={onContinue}>{t(onboardingMessages.continueTour)}</Button>
   </DialogFooter>

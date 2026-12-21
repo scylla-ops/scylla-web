@@ -103,7 +103,7 @@
     </p>
   {/if}
 
-  <DialogFooter class="gap-2 sm:space-x-0">
+  <DialogFooter>
     <Button variant="outline" disabled={!exported.file} onclick={() => exported.download()}>
       <DownloadIcon />
       {t(exportMessages.download)}

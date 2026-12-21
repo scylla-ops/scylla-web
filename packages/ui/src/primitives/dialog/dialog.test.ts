@@ -32,6 +32,38 @@ describe('Dialog', () => {
     expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
   });
 
+  it('shows the note of its footer last in the DOM: above the stacked buttons, first in a row', async () => {
+    render(DialogFixture, { note: 'Step 1 of 3' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    const footer = (await screen.findByRole('dialog')).querySelector('[data-slot=dialog-footer]');
+
+    const note = screen.getByText('Step 1 of 3');
+    expect(note).toHaveAttribute('data-slot', 'dialog-footer-note');
+    expect(footer?.lastElementChild).toBe(note);
+    expect(note.className).toContain('sm:order-first');
+    expect(note.className).toContain('text-xs');
+  });
+
+  it('shows no note in its footer when none is given', async () => {
+    render(DialogFixture);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    const dialog = await screen.findByRole('dialog');
+
+    expect(dialog.querySelector('[data-slot=dialog-footer-note]')).toBeNull();
+  });
+
+  it('keeps 8 px between the buttons of its footer, stacked or in a row', async () => {
+    render(DialogFixture);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    const footer = (await screen.findByRole('dialog')).querySelector('[data-slot=dialog-footer]');
+
+    expect(footer?.className).toContain('gap-2');
+    expect(footer?.className).not.toContain('space-x-2');
+  });
+
   it('closes on its close button', async () => {
     render(DialogFixture);
 

@@ -112,7 +112,7 @@
     {/if}
   </ul>
 
-  <DialogFooter class="gap-2 sm:space-x-0">
+  <DialogFooter>
     <Button type="button" variant="outline" onclick={onCancel}>{t(runMessages.cancel)}</Button>
     <Button type="submit" disabled={!target.ref}>{t(runMessages.run)}</Button>
   </DialogFooter>

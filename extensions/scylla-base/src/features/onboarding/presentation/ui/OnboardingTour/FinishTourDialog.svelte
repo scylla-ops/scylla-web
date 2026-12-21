@@ -45,7 +45,7 @@
       </li>
     {/each}
   </ul>
-  <DialogFooter class="items-center gap-2 sm:justify-between">
+  <DialogFooter class="items-center sm:justify-between">
     <a
       href={SCYLLA_DOCS_URL}
       target="_blank"
