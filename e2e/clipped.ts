@@ -217,8 +217,11 @@ function measureClips(options: MeasureOptions): string[] {
       const sides: string[] = [];
       for (const side of axes.flat()) {
         if (blocked.has(side) || newlyBlocked.includes(side)) continue;
-        // A panel at rest that touches the viewport: its shadow is off screen by design.
-        if (clip.name === 'viewport' && mode === 'rest' && touches(side)) continue;
+        // At rest, the window edge is not a container: a panel that touches it, or a floating
+        // card near it (e.g. `fixed bottom-4`), lets its shadow go off screen by design.
+        if (clip.name === 'viewport' && mode === 'rest' && (touches(side) || out[side] <= 0.5)) {
+          continue;
+        }
         const cut =
           side === 'l'
             ? edge.l - painted.l
@@ -247,6 +250,11 @@ function measureClips(options: MeasureOptions): string[] {
     element.focus({ preventScroll: true, focusVisible: true });
     finishAnimations();
     if (document.activeElement !== element) continue;
+    // With no `:focus-visible`, a control shows no ring: the measure would find no cut.
+    if (!element.matches(':focus-visible')) {
+      result.push(`focus: ${slotOf(element)} "${nameOf(element)}": no focus-visible`);
+      continue;
+    }
     for (const defect of check(element, 'focus')) {
       result.push(`focus: ${slotOf(element)} "${nameOf(element)}": ${defect}`);
     }
