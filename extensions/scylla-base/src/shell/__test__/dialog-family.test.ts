@@ -2,17 +2,19 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 import { parse } from 'svelte/compiler';
 
 /**
  * Reads the markup of each component: a layout has no type. Each dialog of the app takes its
  * width from the scale of `ScyllaDialog` (`size`), never from a `max-w-` class
- * (`@scylla/ui`, "A modal").
+ * (`@scylla/ui`, "A modal"). No component of the app makes a dialog or a confirm by hand
+ * (`DialogContent`, `AlertDialogContent`). In a dialog, each control that closes it carries
+ * `data-dialog-dismiss`: the hold of the guided tour hides it.
  */
 
 const WORKSPACE = join(dirname(fileURLToPath(import.meta.url)), '../../../../..');
-const ROOTS = ['extensions', 'packages/ui/src', 'catalog/src'];
+const ROOTS = ['extensions', 'packages/core/src', 'packages/ui/src', 'catalog/src'];
 
 const sources = new Map(
   ROOTS.flatMap(root =>
@@ -26,9 +28,12 @@ const sources = new Map(
 interface Node {
   type?: string;
   name?: string;
+  data?: string;
   start: number;
   end: number;
   attributes?: Node[];
+  fragment?: { nodes: Node[] };
+  expression?: Node;
 }
 
 /** Each component node with this name, in any block of the markup. */
@@ -46,11 +51,63 @@ const componentsNamed = (root: unknown, name: string): Node[] => {
   return found;
 };
 
+const asts = new Map(
+  [...sources].map(([path, source]) => [path, parse(source, { modern: true, filename: path })]),
+);
+
+/** The words of a control that closes its dialog: the keys of their messages. */
+const CLOSE_KEY = /^(?:cancel|close|done|ok|gotIt)$/;
+
+/**
+ * A dialog file: a component of the app that renders a `ScyllaDialog` or a `FormDialog`, or that
+ * such a component imports by a relative path (its forms and its steps).
+ */
+const dialogFiles = (() => {
+  const renders = [...asts]
+    .filter(([path]) => path.startsWith('extensions/'))
+    .filter(
+      ([, ast]) =>
+        componentsNamed(ast.fragment, 'ScyllaDialog').length > 0 ||
+        componentsNamed(ast.fragment, 'FormDialog').length > 0,
+    )
+    .map(([path]) => path);
+  const imported = renders.flatMap(path =>
+    [...(sources.get(path) ?? '').matchAll(/from '(\.\.?\/[^']+\.svelte)'/g)].map(([, relative]) =>
+      posix.normalize(posix.join(posix.dirname(path), relative)),
+    ),
+  );
+  return new Set([...renders, ...imported].filter(path => sources.has(path)));
+})();
+
+/** `file: key` for each Button that shows only `t(<messages>.<key>)` of a close word, with no mark. */
+const unmarked = [...dialogFiles].flatMap(path => {
+  const source = sources.get(path) ?? '';
+  return componentsNamed(asts.get(path)?.fragment, 'Button').flatMap(button => {
+    const content = (button.fragment?.nodes ?? []).filter(
+      node => !(node.type === 'Text' && !node.data?.trim()),
+    );
+    const [only] = content;
+    if (content.length !== 1 || only.type !== 'ExpressionTag' || !only.expression) return [];
+    const call = source.slice(only.expression.start, only.expression.end);
+    const key = /^t\(\w+\.(\w+)\)$/.exec(call)?.[1];
+    if (!key || !CLOSE_KEY.test(key)) return [];
+    const marked = button.attributes?.some(attr => attr.name === 'data-dialog-dismiss');
+    return marked ? [] : [`${path}: ${key}`];
+  });
+});
+
+/**
+ * The close controls with no mark (`file: key`), each with its reason. Empty today: the intro,
+ * the skip and the finish dialogs of the tour must keep their buttons while the tour holds the
+ * dialogs, and none of them shows a close word; the "Cancel" of `CommandConfirm` is in no dialog.
+ */
+const NO_MARK: Record<string, string> = {};
+
 const dialogClasses = [...sources]
   .filter(([, source]) => source.includes('<ScyllaDialog'))
   .flatMap(([path, source]) => {
-    const ast = parse(source, { modern: true, filename: path });
-    return componentsNamed(ast.fragment, 'ScyllaDialog').map(dialog => {
+    const ast = asts.get(path);
+    return componentsNamed(ast?.fragment, 'ScyllaDialog').map(dialog => {
       const attribute = dialog.attributes?.find(
         attr => attr.type === 'Attribute' && attr.name === 'class',
       );
@@ -72,5 +129,29 @@ describe('the family of dialogs', () => {
       .map(dialog => `${dialog.at}: ${dialog.classes}`);
 
     expect(offenders).toEqual([]);
+  });
+
+  it('makes no dialog and no confirm by hand: ScyllaDialog, FormDialog or the shared confirm', () => {
+    const offenders = [...asts]
+      .filter(([path]) => path.startsWith('extensions/') || path.startsWith('packages/core/'))
+      .flatMap(([path, ast]) =>
+        ['DialogContent', 'AlertDialogContent'].flatMap(name =>
+          componentsNamed(ast.fragment, name).map(node => `${path}: <${name}> at ${node.start}`),
+        ),
+      );
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('finds the dialog files and their close controls', () => {
+    expect(dialogFiles.size).toBeGreaterThan(40);
+  });
+
+  it('marks each control of a dialog that closes it (Cancel, Close, Done, OK, Got it)', () => {
+    expect(unmarked.filter(entry => !(entry in NO_MARK))).toEqual([]);
+  });
+
+  it('keeps no exception that is no longer needed', () => {
+    expect(Object.keys(NO_MARK).filter(entry => !unmarked.includes(entry))).toEqual([]);
   });
 });
