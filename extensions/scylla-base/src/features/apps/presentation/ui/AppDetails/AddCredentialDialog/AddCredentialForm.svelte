@@ -162,10 +162,12 @@
      each state, with the labels of the state in one width: they stay under the pointer. -->
 <DialogFooter>
   {#if !lone}
+    <!-- Off while a call runs: a close then loses the secret of a token that exists. -->
     <Button
       variant="outline"
       data-dialog-dismiss={chosen ? undefined : ''}
       onclick={chosen ? () => (chosen = false) : close}
+      disabled={busy}
     >
       <StableLabel
         text={t(chosen ? credentialsMessages.back : credentialsMessages.cancel)}

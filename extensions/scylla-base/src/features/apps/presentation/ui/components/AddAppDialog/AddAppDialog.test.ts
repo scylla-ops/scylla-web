@@ -211,6 +211,34 @@ describe('AddAppDialog', () => {
     expect(setOpen).toHaveBeenCalledWith(false);
   });
 
+  it('turns Back off in its place while the app is made: a close then would lose the secret', async () => {
+    const { apps } = setUp();
+    const token = await apps.createToken();
+    let answer = () => {};
+    apps.createToken.mockReturnValueOnce(new Promise(resolve => (answer = () => resolve(token))));
+    const user = userEvent.setup();
+    const dialog = await throughRoles(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.type(await within(dialog).findByLabelText('Token name'), 'deploy-script');
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    const [back, next] = within(footer).getAllByRole('button');
+
+    await expectNoLayoutShift(
+      async () => {
+        await user.click(next);
+        await waitFor(() => expect(back).toBeDisabled());
+      },
+      [back, next],
+      { within: footer },
+    );
+    expect(back).toHaveAccessibleName('Back');
+
+    answer();
+    expect(await screen.findByText('release-bot is ready')).toBeInTheDocument();
+    await waitFor(() => expect(back).toBeEnabled());
+    expect(back).toHaveAccessibleName('Close');
+  });
+
   it('makes an app with a read-only API token and shows its secret once', async () => {
     const { apps } = setUp();
     const user = userEvent.setup();

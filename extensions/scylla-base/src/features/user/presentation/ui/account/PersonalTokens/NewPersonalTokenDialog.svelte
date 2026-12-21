@@ -134,7 +134,14 @@
   <!-- A child of the dialog, so it stays at the bottom of the stable column. -->
   <DialogFooter note={t(messages.stepOf(ready ? 2 : 1))}>
     {#if !ready}
-      <Button type="button" variant="outline" data-dialog-dismiss onclick={close}>
+      <!-- Off while the call runs: a close then loses the secret of a token that exists. -->
+      <Button
+        type="button"
+        variant="outline"
+        data-dialog-dismiss
+        disabled={create.isPending}
+        onclick={close}
+      >
         {t(messages.cancel)}
       </Button>
     {/if}

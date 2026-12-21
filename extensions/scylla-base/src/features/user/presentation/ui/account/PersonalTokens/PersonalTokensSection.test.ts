@@ -141,6 +141,36 @@ describe('PersonalTokensSection', () => {
     expect(within(footer).getByText('Step 2 of 2')).toBeInTheDocument();
   });
 
+  it('turns Cancel off in its place while the token is made: a close then would lose the secret', async () => {
+    setUp();
+    const created = await users.createPersonalToken();
+    let answer = () => {};
+    users.createPersonalToken.mockReturnValueOnce(
+      new Promise(resolve => (answer = () => resolve(created))),
+    );
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    const [cancel, create] = within(footer).getAllByRole('button');
+    await user.type(within(dialog).getByLabelText('Token name'), 'nightly');
+
+    await expectNoLayoutShift(
+      async () => {
+        await user.click(create);
+        await waitFor(() => expect(cancel).toBeDisabled());
+      },
+      [cancel, create],
+      { within: footer, align: 'end' },
+    );
+    expect(cancel).toHaveAccessibleName('Cancel');
+
+    answer();
+    expect(await within(dialog).findByText('scyp_SECRET')).toBeInTheDocument();
+  });
+
   it('keeps "New personal token" open on Escape: only one of its buttons closes it', async () => {
     setUp();
     const user = userEvent.setup();

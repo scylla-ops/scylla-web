@@ -254,10 +254,13 @@
   <!-- The same two buttons at each step, with the labels of the step in one width: they stay
        under the pointer. Cancel and Close close the dialog; Back goes to the step before. -->
   <DialogFooter note={t(messages.stepOf(Math.min(step + 1, 3)))}>
+    <!-- Off while the call that makes the app runs: a close then loses the secret of a token
+         that exists. -->
     <Button
       variant="outline"
       data-dialog-dismiss={done || step === 0 ? '' : undefined}
       onclick={done || step === 0 ? close : () => (step -= 1)}
+      disabled={create.isPending}
     >
       <StableLabel text={backText} reserve={backTexts} />
     </Button>

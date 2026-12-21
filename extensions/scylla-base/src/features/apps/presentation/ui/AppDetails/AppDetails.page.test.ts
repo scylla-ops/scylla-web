@@ -219,6 +219,36 @@ describe('AppDetails', () => {
     expect(main).toHaveAttribute('data-dialog-dismiss');
   });
 
+  it('turns Back of "Add a credential" off in its place while the token is made', async () => {
+    setUp();
+    const created = await apps.createToken();
+    let answer = () => {};
+    apps.createToken.mockReturnValueOnce(new Promise(resolve => (answer = () => resolve(created))));
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.type(await within(dialog).findByLabelText('Token name'), 'nightly');
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    const [back, main] = within(footer).getAllByRole('button');
+
+    // A click on Back or Cancel at this time would lose the secret of a token that exists.
+    await expectNoLayoutShift(
+      async () => {
+        await user.click(main);
+        await waitFor(() => expect(back).toBeDisabled());
+      },
+      [back, main],
+      { within: footer, align: 'end' },
+    );
+    expect(back).toHaveAccessibleName('Back');
+
+    answer();
+    expect(await within(dialog).findByText('scya_NEW')).toBeInTheDocument();
+  });
+
   it('keeps "Add a credential" open on Escape: only one of its buttons closes it', async () => {
     setUp();
     const user = userEvent.setup();
