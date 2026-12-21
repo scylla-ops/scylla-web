@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { contextStore } from '@platform/context';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import PersonalTokensSection from './PersonalTokensSection.svelte';
 
@@ -101,6 +102,43 @@ describe('PersonalTokensSection', () => {
     expect(await within(dialog).findByText('scyp_SECRET')).toBeInTheDocument();
     expect(within(dialog).getByText('Your new token')).toBeInTheDocument();
     expect(within(dialog).getByText(/ListWorkspacePipelines/)).toBeInTheDocument();
+  });
+
+  it('keeps "Create token" in place, as a lone Close that is marked', async () => {
+    setUp();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    const [cancel, create] = within(footer).getAllByRole('button');
+
+    expect(dialog).toHaveAttribute('data-size', 'xl');
+    expect(within(footer).getByText('Step 1 of 2')).toHaveAttribute(
+      'data-slot',
+      'dialog-footer-note',
+    );
+    expect(cancel).toHaveAttribute('data-dialog-dismiss');
+    expect(create).not.toHaveAttribute('data-dialog-dismiss');
+
+    await user.type(within(dialog).getByLabelText('Token name'), 'nightly');
+    await expectNoLayoutShift(
+      async () => {
+        await user.click(create);
+        await within(dialog).findByText('scyp_SECRET');
+      },
+      create,
+      // Create is the last button at the right edge. The note of the step comes after it in the DOM,
+      // but it sits at the left edge and does not push it: the check stops at the button itself (the
+      // same node, the same content, the same parents).
+      { within: create },
+    );
+    expect(within(footer).getAllByRole('button')).toEqual([create]);
+    expect(create).toHaveAccessibleName('Close');
+    expect(create).toHaveAttribute('data-variant', 'outline');
+    expect(create).toHaveAttribute('data-dialog-dismiss');
+    expect(within(footer).getByText('Step 2 of 2')).toBeInTheDocument();
   });
 
   it('asks for a name before it makes a token', async () => {

@@ -1,17 +1,9 @@
 <script lang="ts">
-  import { fly } from 'svelte/transition';
   import { can, Permission } from '@platform/authz';
   import { scyllaNavigate } from '@platform/context';
   import { createMutation, createQuery } from '@scylla/core-sdk';
-  import {
-    Button,
-    Dialog,
-    DialogContent,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-  } from '@scylla/ui/primitives';
-  import { createScreenStack, ScreenStack, StableLabel, type IconChoice } from '@scylla/ui';
+  import { Button, DialogFooter } from '@scylla/ui/primitives';
+  import { enter, ScyllaDialog, StableLabel, type IconChoice } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import type { TokenExpiry, TokenPreset } from '@shared/domain/structs/api-token.struct.ts';
   import {
@@ -109,8 +101,6 @@
         : true,
   );
 
-  const stack = createScreenStack();
-
   const close = () => {
     setOpen(false);
     step = 0;
@@ -186,6 +176,9 @@
     if (id) scyllaNavigate.goToWorkspaceRoute(`/apps/${id}`);
   };
 
+  /** The height of the tallest step at 1280 x 900, in rem: the dialog keeps it at each step. */
+  const STABLE_REM = 35;
+
   /** The labels of the two buttons of the footer at each step: each button has the longest. */
   const backTexts = $derived([t(messages.close), t(messages.cancel), t(messages.back)]);
   const nextTexts = $derived([
@@ -194,107 +187,81 @@
     t(messages.createToken),
     t(messages.addIdentity),
   ]);
+  const backText = $derived(t(done ? messages.close : step === 0 ? messages.cancel : messages.back));
+  const nextText = $derived.by(() => {
+    if (done) return t(messages.openApp);
+    if (step < 2) return t(messages.next);
+    return t(kind === 'token' ? messages.createToken : messages.addIdentity);
+  });
+  const nextDisabled = $derived.by(() => {
+    if (done) return false;
+    if (step === 0) return !name.trim();
+    if (step === 1) return create.isPending;
+    return !canSubmit || create.isPending;
+  });
 </script>
 
-<Dialog
+<!-- The editor of the icon is a second screen: the dialog keeps its size. -->
+<ScyllaDialog
   {open}
   onOpenChange={next => {
     if (!next) close();
   }}
+  title={done && kind !== 'keypair' ? t(messages.readyTitle(name.trim())) : t(messages.addApp)}
+  size="xl"
+  screens
+  stable={STABLE_REM}
 >
-  <DialogContent
-    class="gap-5 sm:max-w-xl"
-    onEscapeKeydown={event => {
-      // On the editor of the icon, Escape goes back to the step.
-      if (stack.screen) {
-        event.preventDefault();
-        stack.back();
-      }
-    }}
-  >
-    <!-- The editor of the icon is a second screen: the dialog keeps its size. -->
-    <ScreenStack {stack} mainClass="grid gap-5">
-      <DialogHeader>
-        <DialogTitle>
-          {done && kind !== 'keypair' ? t(messages.readyTitle(name.trim())) : t(messages.addApp)}
-        </DialogTitle>
-      </DialogHeader>
-      <StepBar labels={STEPS} current={done && kind !== 'keypair' ? 3 : step} />
+  <StepBar labels={STEPS} current={done && kind !== 'keypair' ? 3 : step} />
 
-      {#key `${step}-${done}`}
-        <div in:fly={{ x: 24, duration: 220 }}>
-          {#if step === 0}
-            <RolesStep
-              {workspaceId}
-              {workspaceName}
-              bind:name
-              bind:icon
-              {canSetIcon}
-              bind:workspaceRole
-              bind:projectRoles
-            />
-          {:else if step === 1}
-            <ConnectionStep bind:kind />
-          {:else if kind === 'keypair' && ready && joinCode}
-            <KeyPairStep {joinCode} onNewCode={newCode} renewing={renew.isPending} {joined} />
-          {:else if ready}
-            <ReadyStep {ready} {workspaceId} {server} />
-          {:else if kind === 'token'}
-            <TokenForm
-              bind:name={tokenName}
-              bind:expiry
-              bind:preset
-              bind:keys
-              bind:someProjects
-              bind:projectIds
-              projects={projects.data?.items ?? []}
-              hint={t(messages.limitsHint)}
-              idPrefix="app-token"
-            />
-          {:else}
-            <CiForm bind:provider bind:repository bind:refKind bind:refValue {server} />
-          {/if}
-        </div>
-      {/key}
+  {#key `${step}-${done}`}
+    <div in:enter>
+      {#if step === 0}
+        <RolesStep
+          {workspaceId}
+          {workspaceName}
+          bind:name
+          bind:icon
+          {canSetIcon}
+          bind:workspaceRole
+          bind:projectRoles
+        />
+      {:else if step === 1}
+        <ConnectionStep bind:kind />
+      {:else if kind === 'keypair' && ready && joinCode}
+        <KeyPairStep {joinCode} onNewCode={newCode} renewing={renew.isPending} {joined} />
+      {:else if ready}
+        <ReadyStep {ready} {workspaceId} {server} />
+      {:else if kind === 'token'}
+        <TokenForm
+          bind:name={tokenName}
+          bind:expiry
+          bind:preset
+          bind:keys
+          bind:someProjects
+          bind:projectIds
+          projects={projects.data?.items ?? []}
+          hint={t(messages.limitsHint)}
+          idPrefix="app-token"
+        />
+      {:else}
+        <CiForm bind:provider bind:repository bind:refKind bind:refValue {server} />
+      {/if}
+    </div>
+  {/key}
 
-      <DialogFooter class="items-center border-t pt-4 sm:justify-between">
-        <span class="text-xs text-muted-foreground">
-          {t(messages.stepOf(Math.min(step + 1, 3)))}
-        </span>
-        <!-- Each step has its labels, in buttons of one width: they stay under the pointer. -->
-        <div class="flex gap-2">
-          {#if done}
-            <Button variant="outline" onclick={close}>
-              <StableLabel text={t(messages.close)} reserve={backTexts} />
-            </Button>
-            <Button onclick={openApp}><StableLabel text={t(messages.openApp)} reserve={nextTexts} /></Button>
-          {:else if step === 0}
-            <Button variant="outline" onclick={close}>
-              <StableLabel text={t(messages.cancel)} reserve={backTexts} />
-            </Button>
-            <Button onclick={next} disabled={!name.trim()}>
-              <StableLabel text={t(messages.next)} reserve={nextTexts} />
-            </Button>
-          {:else if step === 1}
-            <Button variant="outline" onclick={() => (step = 0)}>
-              <StableLabel text={t(messages.back)} reserve={backTexts} />
-            </Button>
-            <Button onclick={next} disabled={create.isPending}>
-              <StableLabel text={t(messages.next)} reserve={nextTexts} />
-            </Button>
-          {:else}
-            <Button variant="outline" onclick={() => (step = 1)}>
-              <StableLabel text={t(messages.back)} reserve={backTexts} />
-            </Button>
-            <Button onclick={submit} disabled={!canSubmit || create.isPending}>
-              <StableLabel
-                text={kind === 'token' ? t(messages.createToken) : t(messages.addIdentity)}
-                reserve={nextTexts}
-              />
-            </Button>
-          {/if}
-        </div>
-      </DialogFooter>
-    </ScreenStack>
-  </DialogContent>
-</Dialog>
+  <!-- The same two buttons at each step, with the labels of the step in one width: they stay
+       under the pointer. Cancel and Close close the dialog; Back goes to the step before. -->
+  <DialogFooter note={t(messages.stepOf(Math.min(step + 1, 3)))}>
+    <Button
+      variant="outline"
+      data-dialog-dismiss={done || step === 0 ? '' : undefined}
+      onclick={done || step === 0 ? close : () => (step -= 1)}
+    >
+      <StableLabel text={backText} reserve={backTexts} />
+    </Button>
+    <Button onclick={done ? openApp : step === 2 ? submit : next} disabled={nextDisabled}>
+      <StableLabel text={nextText} reserve={nextTexts} />
+    </Button>
+  </DialogFooter>
+</ScyllaDialog>

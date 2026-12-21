@@ -1,13 +1,7 @@
 <script lang="ts">
   import { createMutation, createQuery } from '@scylla/core-sdk';
-  import {
-    Button,
-    Dialog,
-    DialogContent,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-  } from '@scylla/ui/primitives';
+  import { ScyllaDialog, StableLabel } from '@scylla/ui';
+  import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import {
     httpExample,
@@ -70,6 +64,12 @@
     reset();
   };
 
+  /** The height of the tallest state at 1280 x 900, in rem: the dialog keeps it in each state. */
+  const STABLE_REM = 33;
+
+  /** The main action and the lone Close that replaces it have one width: neither moves. */
+  const mainTexts = $derived([t(messages.create), t(messages.close)]);
+
   const submit = () => {
     create.mutate(
       {
@@ -82,68 +82,72 @@
   };
 </script>
 
-<Dialog
+<ScyllaDialog
   {open}
   onOpenChange={next => {
     if (next) setOpen(true);
     else close();
   }}
+  title={t(ready ? messages.readyTitle : messages.dialogTitle)}
+  size="xl"
+  stable={STABLE_REM}
 >
-  <DialogContent class="gap-5 sm:max-w-xl">
-    <DialogHeader>
-      <DialogTitle>{t(ready ? messages.readyTitle : messages.dialogTitle)}</DialogTitle>
-    </DialogHeader>
-
-    {#if ready}
-      <div class="flex flex-col gap-4">
-        <div class="flex flex-col gap-2">
-          <span class="flex items-center gap-2 text-sm font-medium">
-            {t(messages.personalToken)}
-            <span class="rounded-full border px-2 py-0.5 text-xs font-normal">
-              {t(messages.shownOnce)}
-            </span>
+  {#if ready}
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-col gap-2">
+        <span class="flex items-center gap-2 text-sm font-medium">
+          {t(messages.personalToken)}
+          <span class="rounded-full border px-2 py-0.5 text-xs font-normal">
+            {t(messages.shownOnce)}
           </span>
-          <CopyBox value={ready.secret} copyToast={t(messages.copied)} focusOnMount />
-          <p class="text-xs text-muted-foreground">
-            {t(messages.copyNow(formatDay(ready.token.expiresAt)))}
-          </p>
-        </div>
-        {#if workspaceId}
-          <div class="flex flex-col gap-2">
-            <span class="text-sm">{t(messages.callApi)}</span>
-            <CopyBox
-              value={httpExample(server, workspaceId)}
-              layout="lines"
-              copyToast={t(messages.copied)}
-            />
-          </div>
-        {/if}
+        </span>
+        <CopyBox value={ready.secret} copyToast={t(messages.copied)} focusOnMount />
+        <p class="text-xs text-muted-foreground">
+          {t(messages.copyNow(formatDay(ready.token.expiresAt)))}
+        </p>
       </div>
-      <DialogFooter class="items-center sm:justify-between">
-        <span class="text-sm text-muted-foreground">{t(messages.stepOf(2))}</span>
-        <Button type="button" variant="outline" onclick={close}>{t(messages.close)}</Button>
-      </DialogFooter>
-    {:else}
-      <TokenForm
-        bind:name
-        bind:expiry
-        bind:preset
-        bind:keys
-        bind:someProjects
-        bind:projectIds
-        projects={projects.data?.items ?? []}
-        hint={t(messages.limitsHint)}
-        idPrefix="personal-token"
-      />
-      <DialogFooter class="items-center sm:justify-between">
-        <span class="text-sm text-muted-foreground">{t(messages.stepOf(1))}</span>
-        <div class="flex gap-2">
-          <Button type="button" variant="outline" onclick={close}>{t(messages.cancel)}</Button>
-          <Button type="button" disabled={!canSubmit || create.isPending} onclick={submit}>
-            {t(messages.create)}
-          </Button>
+      {#if workspaceId}
+        <div class="flex flex-col gap-2">
+          <span class="text-sm">{t(messages.callApi)}</span>
+          <CopyBox
+            value={httpExample(server, workspaceId)}
+            layout="lines"
+            copyToast={t(messages.copied)}
+          />
         </div>
-      </DialogFooter>
+      {/if}
+    </div>
+  {:else}
+    <TokenForm
+      bind:name
+      bind:expiry
+      bind:preset
+      bind:keys
+      bind:someProjects
+      bind:projectIds
+      projects={projects.data?.items ?? []}
+      hint={t(messages.limitsHint)}
+      idPrefix="personal-token"
+    />
+  {/if}
+  <!-- A child of the dialog, so it stays at the bottom of the stable column. -->
+  <DialogFooter note={t(messages.stepOf(ready ? 2 : 1))}>
+    {#if !ready}
+      <Button type="button" variant="outline" data-dialog-dismiss onclick={close}>
+        {t(messages.cancel)}
+      </Button>
     {/if}
-  </DialogContent>
-</Dialog>
+    <!-- Alone, Close is at the right edge with the width of Create that it replaces: the
+         transparent border gives Create the 1 px border of an outline button. -->
+    <Button
+      type="button"
+      variant={ready ? 'outline' : 'default'}
+      class={ready ? undefined : 'border border-transparent'}
+      data-dialog-dismiss={ready ? '' : undefined}
+      disabled={!ready && (!canSubmit || create.isPending)}
+      onclick={ready ? close : submit}
+    >
+      <StableLabel text={t(ready ? messages.close : messages.create)} reserve={mainTexts} />
+    </Button>
+  </DialogFooter>
+</ScyllaDialog>

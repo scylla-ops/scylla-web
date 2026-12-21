@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { fakePollTimers } from '@test/queries.ts';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import AddAppDialog from './AddAppDialog.svelte';
@@ -152,6 +153,48 @@ describe('AddAppDialog', () => {
     const dialog = await screen.findByRole('dialog');
 
     expect(within(dialog).queryByRole('group', { name: 'Icon' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the two buttons of the footer in place at each step, and marks the ones that close', async () => {
+    setUp();
+    const user = userEvent.setup();
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    const [back, next] = within(footer).getAllByRole('button');
+    // Both buttons are watched: Back has nothing before it, and Next has Back before it. The note
+    // of the step comes after them in the DOM, but it sits at the left edge and does not push them.
+    const watch = { within: footer };
+
+    expect(dialog).toHaveAttribute('data-size', 'xl');
+    expect(within(footer).getByText('Step 1 of 3')).toHaveAttribute(
+      'data-slot',
+      'dialog-footer-note',
+    );
+    expect(back).toHaveAccessibleName('Cancel');
+    expect(back).toHaveAttribute('data-dialog-dismiss');
+
+    await user.type(within(dialog).getByLabelText('Name'), 'release-bot');
+    await expectNoLayoutShift(() => user.click(next), [back, next], watch);
+    expect(back).toHaveAccessibleName('Back');
+    expect(back).not.toHaveAttribute('data-dialog-dismiss');
+    expect(within(footer).getByText('Step 2 of 3')).toBeInTheDocument();
+
+    await expectNoLayoutShift(() => user.click(next), [back, next], watch);
+    expect(next).toHaveAccessibleName('Create token');
+
+    await user.type(await within(dialog).findByLabelText('Token name'), 'deploy-script');
+    await expectNoLayoutShift(
+      async () => {
+        await user.click(next);
+        await screen.findByText('release-bot is ready');
+      },
+      [back, next],
+      watch,
+    );
+    expect(back).toHaveAccessibleName('Close');
+    expect(back).toHaveAttribute('data-dialog-dismiss');
+    expect(next).toHaveAccessibleName('Open app');
   });
 
   it('makes an app with a read-only API token and shows its secret once', async () => {
