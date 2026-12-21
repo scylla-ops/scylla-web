@@ -152,6 +152,12 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   in place at each step and tab, and its buttons stay in view when the body scrolls. In the token
   dialogs, "Cancel" and "Back" are off while the token is made: a click then lost its secret. The
   confirm of the delete of a trigger says "Delete", not "Continue".
+- A dialog stays open while its call runs: its close button is off in its place, and Escape and a
+  click outside do nothing. This applies to the token dialogs, "Change the labels" of a runner and
+  each form dialog ("Rename key", "Rename"). Two quick clicks on "Create token" make one token.
+  `ScyllaDialog` takes `busy` for this.
+- On a phone, "Add a widget" centers its title, stacks its buttons at full width and centers its
+  note above them, as each other dialog.
 - Each page, section and card that cannot load offers "Try again". During the new try, the error
   state stays in place with a busy button: no skeleton comes back, and the state does not fade
   out and in again. The busy button keeps the keyboard focus. A try that fails too keeps the same
