@@ -2,7 +2,7 @@
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import { ScyllaDialog, SearchSelect } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Button, Label } from '@scylla/ui/primitives';
+  import { Button, DialogFooter, Label } from '@scylla/ui/primitives';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
   import { deleteTitle, holdersOnDelete, rolesMessages } from '../../messages/roles.messages.ts';
   import { roleName } from '../../role-labels.ts';
@@ -83,13 +83,13 @@
     {:else}
       <p class="text-sm text-muted-foreground">{t(rolesMessages.deleteHint)}</p>
     {/if}
-    <div class="flex justify-end gap-2">
+    <DialogFooter>
       <Button variant="outline" data-dialog-dismiss onclick={() => onOpenChange(false)}>
         {t(rolesMessages.cancel)}
       </Button>
       <Button variant="destructive" disabled={!canDelete || remove.isPending} onclick={() => void confirm()}>
         {hasHolders ? t(rolesMessages.moveAndDelete) : t(rolesMessages.deleteRole)}
       </Button>
-    </div>
+    </DialogFooter>
   </div>
 </ScyllaDialog>

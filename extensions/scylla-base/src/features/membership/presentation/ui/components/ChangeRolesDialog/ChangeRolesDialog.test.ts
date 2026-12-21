@@ -36,10 +36,17 @@ const held = (role: string, overrides: Partial<MemberRoleEntity> = {}): MemberRo
 
 const secretsArea = {
   id: 'secrets',
-  permissions: [{ id: 'secrets.delete', action: 'delete', level: 'workspace', holders: ['people'] }],
+  permissions: [
+    { id: 'secrets.delete', action: 'delete', level: 'workspace', holders: ['people'] },
+  ],
 };
 
-const runner = roleOption('agent', { name: 'Runner', holder: 'apps', grantName: 'runner', builtin: true });
+const runner = roleOption('agent', {
+  name: 'Runner',
+  holder: 'apps',
+  grantName: 'runner',
+  builtin: true,
+});
 const deployer = roleOption('deployer', { holder: 'apps' });
 
 let grant: ReturnType<typeof vi.fn>;
@@ -215,6 +222,18 @@ describe('ChangeRolesDialog', () => {
         .getAllByRole('button', { name: 'Close' })
         .find(button => button.dataset.variant === 'outline');
       expect(close).toHaveAttribute('data-dialog-dismiss');
+    });
+
+    it('puts its Close in the shared footer of a dialog', async () => {
+      setUp([]);
+
+      render(ChangeRolesDialog, baseProps);
+      await screen.findByText('No role');
+
+      const close = screen
+        .getAllByRole('button', { name: 'Close' })
+        .find(button => button.dataset.variant === 'outline');
+      expect(close?.closest('[data-slot=dialog-footer]')).not.toBeNull();
     });
 
     it('says that there is no role when the list of roles is empty', async () => {

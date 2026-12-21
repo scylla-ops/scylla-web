@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ScyllaDialog } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Button } from '@scylla/ui/primitives';
+  import { Button, DialogFooter } from '@scylla/ui/primitives';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
   import type { CatalogArea } from '../../../domain/structs/catalog.struct.ts';
   import {
@@ -56,13 +56,13 @@
         </li>
       {/each}
     </ul>
-    <div class="flex justify-end gap-2">
+    <DialogFooter>
       <Button variant="outline" data-dialog-dismiss onclick={() => onOpenChange(false)}>
         {t(rolesMessages.cancel)}
       </Button>
       <Button disabled={pending} onclick={onConfirm}>
         {t(saveForHolders(role.holderCount))}
       </Button>
-    </div>
+    </DialogFooter>
   </div>
 </ScyllaDialog>

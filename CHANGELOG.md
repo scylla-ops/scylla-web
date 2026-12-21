@@ -128,6 +128,13 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   from the bottom edge, or went past it. The dialog that shows a secret one time no longer scrolls
   for 24 px and shows no scroll bar. On a phone, the note of a dialog footer is centered above the
   buttons, as the title.
+- Twelve dialogs had a row of buttons of their own: add to the library, add members, change the
+  roles, remove a member, the two refusals of the members page, save a fragment, compare two
+  versions, publish, delete a role, save a role and the instance roles of a user. They now use
+  the footer of each other dialog: on a phone the buttons are stacked, full width, the main action
+  on top, and the buttons stay in view when the dialog scrolls. The message about the last owner
+  and the message about an app outside the workspace are 448 px wide, and the lone "OK" of the
+  first is outlined. The dialog that saves a fragment scrolls as a whole, as the other dialogs.
 - Each page, section and card that cannot load offers "Try again". During the new try, the error
   state stays in place with a busy button: no skeleton comes back, and the state does not fade
   out and in again. The busy button keeps the keyboard focus. A try that fails too keeps the same

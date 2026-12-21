@@ -10,7 +10,7 @@
   } from '@base/features/access';
   import { roleQueries, type RoleLevel } from '@base/features/roles';
   import { t } from '@scylla/ui/i18n';
-  import { Button, Skeleton } from '@scylla/ui/primitives';
+  import { Button, DialogFooter, Skeleton } from '@scylla/ui/primitives';
   import { toast } from '@scylla/ui/utils';
   import { ScyllaError } from '@shared/utils/scylla-error.ts';
   import {
@@ -169,7 +169,7 @@
     />
   {/if}
 
-  <div class="flex justify-end">
+  <DialogFooter>
     <Button variant="outline" data-dialog-dismiss onclick={onClose}>{t(membershipMessages.close)}</Button>
-  </div>
+  </DialogFooter>
 </div>

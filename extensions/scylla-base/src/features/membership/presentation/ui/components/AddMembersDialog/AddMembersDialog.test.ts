@@ -129,6 +129,18 @@ describe('AddMembersDialog', () => {
     expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeEnabled();
   });
 
+  it('puts its buttons in the shared footer, with the mark of the tour around Add', async () => {
+    open(['pipelines.edit']);
+    await ready();
+
+    const footer = screen
+      .getByRole('button', { name: 'Cancel' })
+      .closest('[data-slot=dialog-footer]');
+    const add = screen.getByRole('button', { name: 'Add members' });
+    expect(footer).toContainElement(add);
+    expect(add.closest('[data-tour=members-submit]')).not.toBeNull();
+  });
+
   it('does not match a candidate with an empty username on an empty field', async () => {
     open(['pipelines.edit'], null, [{ ...lina, username: '' }]);
     await ready();
@@ -139,7 +151,14 @@ describe('AddMembersDialog', () => {
   it('opens clean after a close', async () => {
     const view = open(['pipelines.edit']);
     await ready();
-    const props = { workspaceId: 'w-1', workspaceName: 'acme', candidates: [lina], canBrowse: true, onAdded: vi.fn(), onOpenChange: vi.fn() };
+    const props = {
+      workspaceId: 'w-1',
+      workspaceName: 'acme',
+      candidates: [lina],
+      canBrowse: true,
+      onAdded: vi.fn(),
+      onOpenChange: vi.fn(),
+    };
 
     await userEvent.type(screen.getByLabelText('People'), 'first@acme.dev{Enter}second@acme.dev');
     expect(screen.getByRole('button', { name: 'Add 2 members' })).toBeEnabled();

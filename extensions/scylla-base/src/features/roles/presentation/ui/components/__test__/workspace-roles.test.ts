@@ -298,5 +298,9 @@ describe('SaveRoleDialog', () => {
     expect(screen.getByText('project.view')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Save for 3 holders' }));
     expect(onConfirm).toHaveBeenCalled();
+    const footer = screen
+      .getByRole('button', { name: 'Cancel' })
+      .closest('[data-slot=dialog-footer]');
+    expect(footer).toContainElement(screen.getByRole('button', { name: 'Save for 3 holders' }));
   });
 });

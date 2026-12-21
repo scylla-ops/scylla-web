@@ -11,7 +11,7 @@
   } from '@base/features/access';
   import { ScyllaDialog } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Button } from '@scylla/ui/primitives';
+  import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { toast } from '@scylla/ui/utils';
   import { OWNER_KEY, type MemberRow } from '../../../presenters/member-rows.presenter.ts';
   import { memberRoleName } from '../../../presenters/member-role-name.ts';
@@ -106,12 +106,12 @@
       {#if ownerStays}
         <p class="text-xs text-muted-foreground">{t(membershipMessages.ownerStays)}</p>
       {/if}
-      <div class="flex justify-end gap-2">
+      <DialogFooter>
         <Button variant="outline" data-dialog-dismiss onclick={onClose}>{t(membershipMessages.cancel)}</Button>
         <Button variant="destructive" disabled={pending || given.length + row.projectRoles.length === 0} onclick={() => void confirm()}>
           {t(membershipMessages.removeFromWorkspaceAction)}
         </Button>
-      </div>
+      </DialogFooter>
     </div>
   {/if}
 </ScyllaDialog>

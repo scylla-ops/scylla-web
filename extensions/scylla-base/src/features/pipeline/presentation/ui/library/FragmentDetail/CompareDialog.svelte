@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ScyllaDialog } from '@scylla/ui';
-  import { Button } from '@scylla/ui/primitives';
+  import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { versionDiff } from '@base/features/pipeline/domain/structs/version-diff.struct.ts';
   import { communityMessages } from '@base/features/pipeline/presentation/messages/community.messages.ts';
@@ -26,9 +26,9 @@
   description={t(communityMessages.compareDescription)}
 >
   <VersionChanges {changes} notes={comparison?.to.version.changes} />
-  <div class="mt-4 flex justify-end">
+  <DialogFooter>
     <Button variant="outline" data-dialog-dismiss onclick={() => (detail.comparison = null)}>
       {t(communityMessages.close)}
     </Button>
-  </div>
+  </DialogFooter>
 </ScyllaDialog>
