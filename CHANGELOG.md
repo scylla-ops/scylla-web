@@ -118,6 +118,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ### Fixed
 
+- A click on "previous" or "next" under a list does not move the « Rows per page » picker and the
+  buttons: the range and the page keep the width of their widest numbers, with tabular figures.
+  On a phone, the range of a list with no total stays on one line.
 - The focus ring, the border and the shadow of a control show whole. A container cut them in the
   rail and the second sidebar, in a dialog with a second screen ("Add an app": the fields, "Back",
   "Next"), in the icon picker, in the zoom buttons of a graph, in the node list and the log of a

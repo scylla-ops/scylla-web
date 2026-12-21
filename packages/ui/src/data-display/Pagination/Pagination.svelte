@@ -13,6 +13,7 @@
   import { t } from '../../i18n/lingui.adapter.svelte.ts';
   import { paginationMessages } from './pagination.messages.ts';
   import PageSizeSelect from './PageSizeSelect.svelte';
+  import { paginationReserve } from './pagination.reserve.ts';
 
   interface Props {
     /** With no `totalCount` (a list by cursor), the bar shows the range and the page only. */
@@ -39,17 +40,30 @@
       ? Math.min(paginationInfo.page * paginationInfo.pageSize, paginationInfo.totalCount)
       : start + paginationInfo.itemCount - 1,
   );
+  const reserve = $derived(paginationReserve(paginationInfo));
+  const reservedRange = $derived(
+    total
+      ? t(paginationMessages.range(reserve.start, reserve.end, total.totalCount))
+      : `${reserve.start}–${reserve.end}`,
+  );
+  const reservedPage = $derived(total ? `${reserve.page} / ${reserve.page}` : `${reserve.page}`);
 </script>
 
 <!-- Under the table, not in it: the range and the page size on the left, the pages on the right. -->
 <div class={cn('flex items-center justify-between gap-4 px-4 text-xs text-muted-foreground', className)}>
   <div class="flex items-center gap-4">
-    <p>
-      {#if total}
-        {t(paginationMessages.range(start, end, total.totalCount))}
-      {:else if end >= start}
-        {start}–{end}
-      {/if}
+    <!-- The widest range, invisible, in the same cell: the picker after it does not move. -->
+    <p data-part="pagination-range" class="grid whitespace-nowrap tabular-nums">
+      <span data-part="pagination-range-reserve" class="invisible col-start-1 row-start-1" aria-hidden="true">
+        {reservedRange}
+      </span>
+      <span data-part="pagination-range-text" class="col-start-1 row-start-1">
+        {#if total}
+          {t(paginationMessages.range(start, end, total.totalCount))}
+        {:else if end >= start}
+          {start}–{end}
+        {/if}
+      </span>
     </p>
     {#if pageSizeChoice !== undefined && onPageSizeChange}
       <PageSizeSelect value={pageSizeChoice} onChange={onPageSizeChange} />
@@ -75,8 +89,18 @@
             ? t(paginationMessages.pageOf(total.page, total.totalPages))
             : t(paginationMessages.page(paginationInfo.page))}
         </span>
-        <span aria-hidden="true" class="px-1 font-mono font-medium text-foreground">
-          {total ? `${total.page} / ${total.totalPages}` : paginationInfo.page}
+        <!-- The widest page, invisible, in the same cell: "previous" does not move. -->
+        <span
+          data-part="pagination-page"
+          aria-hidden="true"
+          class="grid justify-items-center px-1 font-mono font-medium whitespace-nowrap text-foreground"
+        >
+          <span data-part="pagination-page-reserve" class="invisible col-start-1 row-start-1">
+            {reservedPage}
+          </span>
+          <span class="col-start-1 row-start-1">
+            {total ? `${total.page} / ${total.totalPages}` : paginationInfo.page}
+          </span>
         </span>
       </PaginationItem>
 
