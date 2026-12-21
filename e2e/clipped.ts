@@ -5,6 +5,12 @@ import type { Page } from '@playwright/test';
 interface MeasureOptions {
   /** A CSS selector of the root, e.g. `[role=dialog]`. By default, the whole page. */
   scope?: string;
+  /**
+   * Measure only the control that has the focus now, with no focus of its own and no part at
+   * rest, and count a side that the clip can still scroll: the keyboard scrolled the control
+   * there.
+   */
+  focused?: boolean;
 }
 
 /**
@@ -15,7 +21,8 @@ interface MeasureOptions {
  * clip. A side is a defect when more than 0.5 px of paint is out of it. A side is not counted
  * when the clip can still scroll that way, or when the box itself is more than 6 px out (an inner
  * clip hides it: a scroll or a closed fold). At rest, the viewport cuts only a box that is out
- * of it: the shadow of a part inside the window is not compared with the window edge. The page
+ * of it: the shadow of a part inside the window is not compared with the window edge. With
+ * `focused`, it reads the focused control only, and a side that can still scroll counts. The page
  * runs this function: it must stay self-contained.
  */
 function measureClips(options: MeasureOptions): string[] {
@@ -213,7 +220,9 @@ function measureClips(options: MeasureOptions): string[] {
       const newlyBlocked: Side[] = [];
       for (const [first, second] of axes) {
         if (out[first] > 6 || out[second] > 6) newlyBlocked.push(first, second);
-        for (const side of [first, second]) if (clip.can[side]) newlyBlocked.push(side);
+        if (!options.focused) {
+          for (const side of [first, second]) if (clip.can[side]) newlyBlocked.push(side);
+        }
       }
       const sides: string[] = [];
       for (const side of axes.flat()) {
@@ -247,6 +256,17 @@ function measureClips(options: MeasureOptions): string[] {
   const FOCUSABLE =
     'input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"]), [role=tab], [role=switch], [role=checkbox], [role=radio], [role=menuitem], [role=option], [contenteditable=true], summary';
   const result: string[] = [];
+  if (options.focused) {
+    const element = document.activeElement;
+    if (!element || element === document.body) return result;
+    finishAnimations();
+    if (!element.matches(':focus-visible')) {
+      return [`focus: ${slotOf(element)} "${nameOf(element)}": no focus-visible`];
+    }
+    return check(element, 'focus').map(
+      defect => `focus: ${slotOf(element)} "${nameOf(element)}": ${defect}`,
+    );
+  }
   for (const element of [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(visible)) {
     element.focus({ preventScroll: true, focusVisible: true });
     finishAnimations();
@@ -287,4 +307,21 @@ function measureClips(options: MeasureOptions): string[] {
 export const clippedParts = async (page: Page, options: MeasureOptions = {}): Promise<string[]> => {
   await page.keyboard.press('Shift');
   return page.evaluate(measureClips, options);
+};
+
+/**
+ * Presses each key, as a keyboard user does, and gives the cuts of the ring of the control that
+ * has the focus after each key, once each. The keys scroll a control into view: a side of its
+ * ring that touches the edge of the scroller counts, also when the scroller can still scroll that
+ * way.
+ */
+export const clippedWhileKeying = async (page: Page, keys: string[]): Promise<string[]> => {
+  const result = new Set<string>();
+  for (const key of keys) {
+    await page.keyboard.press(key);
+    for (const line of await page.evaluate(measureClips, { focused: true })) {
+      result.add(`${key}: ${line}`);
+    }
+  }
+  return [...result];
 };
