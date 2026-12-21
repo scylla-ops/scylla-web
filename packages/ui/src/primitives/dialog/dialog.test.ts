@@ -45,6 +45,16 @@ describe('Dialog', () => {
     expect(note.className).toContain('text-xs');
   });
 
+  it('centers the note of its footer on a phone, as the title, and puts it on the left from 640 px', async () => {
+    render(DialogFixture, { note: 'Step 1 of 3' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    await screen.findByRole('dialog');
+    const { className } = screen.getByText('Step 1 of 3');
+    expect(className).toContain('text-center');
+    expect(className).toContain('sm:text-left');
+  });
+
   it('shows no note in its footer when none is given', async () => {
     render(DialogFixture);
 

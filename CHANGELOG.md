@@ -126,7 +126,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   longer scroll the dialog. A dialog of a fixed height ("Export pipeline", the icon dialogs) ends
   16 px or more above the bottom of a short screen, and its body scrolls: before, it ended 8 px
   from the bottom edge, or went past it. The dialog that shows a secret one time no longer scrolls
-  for 24 px and shows no scroll bar.
+  for 24 px and shows no scroll bar. On a phone, the note of a dialog footer is centered above the
+  buttons, as the title.
 - Each page, section and card that cannot load offers "Try again". During the new try, the error
   state stays in place with a busy button: no skeleton comes back, and the state does not fade
   out and in again. The busy button keeps the keyboard focus. A try that fails too keeps the same

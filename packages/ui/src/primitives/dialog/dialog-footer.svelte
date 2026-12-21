@@ -20,10 +20,11 @@
 >
   {@render children?.()}
   {#if note}
-    <!-- Last in the reversed column of a phone: above the buttons. First in a row. -->
+    <!-- Last in the reversed column of a phone: above the buttons, centered as the title. First
+         in a row, on the left. -->
     <p
       data-slot="dialog-footer-note"
-      class="text-xs text-muted-foreground sm:order-first sm:mr-auto sm:self-center"
+      class="text-center text-xs text-muted-foreground sm:order-first sm:mr-auto sm:self-center sm:text-left"
     >
       {note}
     </p>
