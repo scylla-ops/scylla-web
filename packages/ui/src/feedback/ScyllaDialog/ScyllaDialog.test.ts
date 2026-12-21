@@ -29,6 +29,16 @@ describe('ScyllaDialog', () => {
     expect(minHeight).toContain('37rem');
   });
 
+  it('ends 16 px or more above the bottom of a short screen when it is stable', () => {
+    render(ScyllaDialog, { stable: 42 });
+
+    const { maxHeight, minHeight } = screen.getByRole('dialog').style;
+    // The room under its top edge, less 16 px; the stable height does not go past it. jsdom
+    // writes the expression again in its own form.
+    expect(maxHeight).toMatch(/^calc\(.*100dvh.*1rem.*max\(1rem, 50dvh - 21rem\)/);
+    expect(minHeight).toMatch(/^min\(42rem, .*max\(1rem, 50dvh - 21rem\)/);
+  });
+
   it('is a column that pushes its footer to the bottom when it is stable', () => {
     render(ScyllaDialog, { stable: 37 });
 

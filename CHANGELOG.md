@@ -123,7 +123,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - In a long dialog, the field that gets the focus stops 8 px above the buttons, not 7.6 px. A field
   that is partly under the buttons comes above them at the first typed character, also after a
   click on it. A choice in a select or a menu of the dialog, and a right or a middle click, no
-  longer scroll the dialog.
+  longer scroll the dialog. A dialog of a fixed height ("Export pipeline", the icon dialogs) ends
+  16 px or more above the bottom of a short screen, and its body scrolls: before, it ended 8 px
+  from the bottom edge, or went past it.
 - Each page, section and card that cannot load offers "Try again". During the new try, the error
   state stays in place with a busy button: no skeleton comes back, and the state does not fade
   out and in again. The busy button keeps the keyboard focus. A try that fails too keeps the same
