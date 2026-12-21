@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 // A frame reader runs in the page: it reads the DOM types.
 import { expect, test, type Page } from '@playwright/test';
-import { clippedParts } from './clipped.ts';
+import { clippedParts, clippedWhileKeying } from './clipped.ts';
 import { dismissOverlays, newEmail, signUpAndIn } from './support.ts';
 
 /**
@@ -100,6 +100,23 @@ for (const size of [
     await dialog.getByRole('button', { name: 'Change the icon' }).click();
     await expect(dialog.getByRole('button', { name: 'Back' })).toBeVisible();
     expect.soft(await measure(page, { scope }), 'the second screen of "Add an app"').toEqual([]);
+
+    // Real keys scroll the grid of the glyphs of the Icon tab: down past its four rows, then back
+    // up. Each glyph that the keyboard brings into view shows its whole ring at the edge of the
+    // grid. A new app shows the Avatar tab first.
+    const iconTab = dialog.getByRole('tab', { name: 'Icon', exact: true });
+    await iconTab.click();
+    const glyph = dialog.getByRole('button', { name: 'container', exact: true });
+    await expect(glyph).toBeVisible();
+    await iconTab.focus();
+    const keys = [...Array<string>(48).fill('Tab'), ...Array<string>(40).fill('Shift+Tab')];
+    // The grid of the glyphs: the button of a glyph is in a cell of the grid.
+    const grid = glyph.locator('xpath=../..');
+    const { cuts, inside } = await clippedWhileKeying(page, keys, grid);
+    expect.soft(cuts, 'the keys in the glyphs of "Add an app"').toEqual([]);
+    // The first two Tabs go to the panel of the tab and to the search field, each other key to a
+    // glyph.
+    expect.soft(inside, 'the keys that gave the focus to a glyph').toBe(keys.length - 2);
 
     // With the motion on, the screen that slides back keeps its box at each frame.
     await page.emulateMedia({ reducedMotion: 'no-preference' });

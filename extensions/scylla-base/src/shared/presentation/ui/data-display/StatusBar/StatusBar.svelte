@@ -60,9 +60,11 @@
     </span>
   </div>
 {:else}
+  <!-- The row clips only a segment past its end. `-mx-1 px-1` and 8 px more width: room for the
+       ring of the first and the last segment, and the segments keep their place. -->
   <div
     class={cn(
-      'w-full flex items-center gap-[1px] py-1 overflow-hidden rounded-md',
+      '-mx-1 flex w-[calc(100%+0.5rem)] items-center gap-[1px] overflow-x-clip px-1 py-1',
       height,
       className,
     )}

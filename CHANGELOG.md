@@ -102,8 +102,15 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   "Next"), in the icon picker, in the zoom buttons of a graph, in the node list and the log of a
   job, in the phone cards of a table, on the copy button of a job id, in the dialogs "Save to
   library" (the fields, the shadows, "Cancel"), "Use in a pipeline" (the rows) and "Add a widget"
-  (the kinds), and on the tabs of the scripting view of the editor. `@scylla/ui`: `Badge` does
-  not clip its content; `ScreenStack` has a horizontal margin and padding of 4 px of its own.
+  (the kinds), and on the tabs of the scripting view of the editor. They show whole too in the
+  links of the navigation sheet of a phone, on the first and the last segment of the timeline of
+  a job in the jobs list, and when the keyboard scrolls a control into view: the rail in a low
+  window, the dialogs, the glyphs and the shapes of the icon picker, the pages and the tables (a
+  control no longer stops under the header of a table or under the fade of the shapes). At its
+  minimum width, the node list of a job shows the List and Graph toggle as icons, with the name
+  as a tooltip, in place of a cut "Graph". `@scylla/ui`: `Badge` does not clip its content;
+  `ScreenStack` has a horizontal margin and padding of 4 px of its own; `SegmentedControl` takes
+  `iconOnly`; each control has a scroll margin of 4 px.
 - On a phone, a dialog and a confirm are a card, 16 px from each side, with rounded corners, and
   the stacked buttons of a dialog have 8 px between them (they touched before). The card stays
   centered in a narrow desktop window that shows a scroll bar. A long confirm scrolls inside its

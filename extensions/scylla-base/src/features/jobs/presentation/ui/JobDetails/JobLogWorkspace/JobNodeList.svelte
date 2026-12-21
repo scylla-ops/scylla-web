@@ -3,6 +3,7 @@
   import WorkflowIcon from '@lucide/svelte/icons/workflow';
   import { SegmentedControl } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { createCompactContainer } from '@scylla/ui/state';
   import type { JobEntity } from '@base/features/jobs/domain/entities/job.entity.ts';
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
   import { jobLogMessages } from '@base/features/jobs/presentation/messages/job-log.messages.ts';
@@ -29,6 +30,14 @@
   const showGraph = $derived(!compact && job.nodes.length > 0 && display.current.nodeView === 'graph');
   const [whole, ...steps] = $derived(items);
 
+  /**
+   * Below this width of the header row (its content box), the toggle shows its icons only: the
+   * two labels in French ("Liste", "Graphe", 152 px) and the whole title ("Nœuds", 49 px) do
+   * not fit beside it.
+   */
+  const LABELS_MIN_WIDTH_PX = 210;
+  const header = createCompactContainer(LABELS_MIN_WIDTH_PX);
+
   const views = $derived([
     { value: 'list' as const, label: t(jobLogMessages.list), icon: ListIcon },
     { value: 'graph' as const, label: t(jobLogMessages.graph), icon: WorkflowIcon },
@@ -53,7 +62,10 @@
 <div class="flex h-full min-h-0 flex-col gap-2">
   <!-- The pane does not clip: at its minimum width, the row clips the view toggle at the edge of
        the pane, so it does not paint over the handle and the log. -->
-  <div class="flex h-8 shrink-0 items-center justify-between gap-2 overflow-x-clip px-1">
+  <div
+    {@attach header.measure}
+    class="flex h-8 shrink-0 items-center justify-between gap-2 overflow-x-clip px-1"
+  >
     <h2 class="truncate text-sm text-foreground">{t(jobLogMessages.nodes)}</h2>
     {#if !compact && job.nodes.length > 0}
       <SegmentedControl
@@ -61,6 +73,7 @@
         aria-label={t(jobLogMessages.nodesView)}
         value={display.current.nodeView}
         options={views}
+        iconOnly={header.isCompact}
         onChange={nodeView => display.set({ nodeView })}
       />
     {/if}

@@ -202,6 +202,8 @@ module gives an access policy.
 - **The frame keeps free the band that an overlay covers.** `ShellFrame` sets the largest
   `shell.bottomInset` in `--shell-bottom-inset` on its scroll area, and the bottom padding of
   this area is at least that value. With no such overlay, it stays 8 px (32 px from `md`). The
+  same value is its scroll padding at the bottom: a control that the keyboard scrolls into view
+  stops above the band. The
   rule for the pages is in `packages/ui/AGENTS.md`.
 - **A page with `share` has the share button in the top bar**, between the crumbs and the parts
   of `topBarEnd` (`ShareLinkButton` of `@scylla/ui`). `share` is on that page only: a child

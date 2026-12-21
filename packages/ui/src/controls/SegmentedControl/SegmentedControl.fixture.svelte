@@ -7,9 +7,10 @@
     initial: string;
     onChange?: (value: string) => void;
     fill?: boolean;
+    iconOnly?: boolean;
   }
 
-  let { options, initial, onChange, fill }: Props = $props();
+  let { options, initial, onChange, fill, iconOnly }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   let value = $state(initial);
@@ -19,6 +20,7 @@
   {value}
   {options}
   {fill}
+  {iconOnly}
   aria-label="Status"
   onChange={next => {
     value = next;

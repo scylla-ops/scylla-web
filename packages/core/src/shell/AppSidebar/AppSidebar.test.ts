@@ -916,7 +916,8 @@ describe('the second sidebar', () => {
         const list = runner.closest('ul[class*="overflow-y-auto"]');
         const aside = list?.parentElement?.parentElement;
         expect(aside?.matches('aside[data-slot="sidebar"]')).toBe(true);
-        expect(aside).toHaveClass('[&>div>ul]:px-0');
+        // The list keeps the place of its rows, with 4 px of room on each side for their rings.
+        expect(aside).toHaveClass('[&>div>ul]:-mx-1', '[&>div>ul]:px-1');
         expect(vi.mocked(Element.prototype.animate).mock.contexts).not.toContain(list?.parentElement);
       });
 
