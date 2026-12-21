@@ -1,7 +1,11 @@
 <script lang="ts">
   import { ToggleGroupItem } from '../../primitives/index.ts';
   import { cn } from '../../utils/index.ts';
+  import { cubicOut } from 'svelte/easing';
+  import { fade } from 'svelte/transition';
   import { createCountRoll } from '../../motion/count-roll.ts';
+  import { ENTER_MS } from '../../motion/enter.ts';
+  import { motionDuration } from '../../motion/reduced-motion.ts';
   import type { SegmentedOption, SegmentedSize } from './segmented-control.ts';
 
   interface Props {
@@ -57,7 +61,16 @@
     </span>
   {/if}
   {#if option.icon}<option.icon class="size-3.5" />{/if}
-  <span class={cn(labelHidden && 'sr-only')}>{option.label}</span>
+  <!-- A label that comes back fades in. Only the opacity moves: the segment takes its new width at
+       once, as the caller changes `iconOnly` while a pane is resized. -->
+  {#key labelHidden}
+    <span
+      class={cn(labelHidden && 'sr-only')}
+      in:fade={{ duration: labelHidden ? 0 : motionDuration(ENTER_MS), easing: cubicOut }}
+    >
+      {option.label}
+    </span>
+  {/key}
   {#if counted}
     <span
       aria-hidden="true"

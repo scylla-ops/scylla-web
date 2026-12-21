@@ -606,6 +606,8 @@ Space). The selected background is not on the segment: it is one thumb under the
   narrow for the labels. The label stays the name of the radio (`sr-only`) and is its tooltip
   (`title`); the segment keeps the height of the label line. The caller decides it from the width
   of its container, never on a click: `createCompactContainer` (the node list of a job page).
+  A label that comes back fades in (`ENTER_MS`, the opacity only); the segment takes its new
+  width at once, because the switch occurs while a pane is resized.
 - `prefers-reduced-motion`: no stretch, no bounce, no roll and no pulse. The thumb slides in
   150 ms and the colors change in 150 ms.
 

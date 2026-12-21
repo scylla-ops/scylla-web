@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen } from '@testing-library/svelte';
+import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import ListIcon from '@lucide/svelte/icons/list';
 import { render } from '@test/render.ts';
 import SegmentedControlFixture from './SegmentedControl.fixture.svelte';
 import type { SegmentedOption } from './segmented-control.ts';
 import { REDUCED_MS, SETTLE, STRETCH_MS, type Box } from './thumb-motion.ts';
+import { ENTER_MS } from '../../motion/enter.ts';
 
 const OPTIONS: SegmentedOption[] = [
   { value: 'all', label: 'All', count: 3 },
@@ -109,6 +110,64 @@ describe('SegmentedControl', () => {
     expect(screen.getByRole('radio', { name: 'List' })).toHaveAttribute('title', 'List');
     // A segment with no icon keeps its label on screen: it needs no tooltip.
     expect(screen.getByRole('radio', { name: 'Plain' })).not.toHaveAttribute('title');
+  });
+
+  describe('a label that comes back', () => {
+    const options: SegmentedOption[] = [{ value: 'list', label: 'List', icon: ListIcon }];
+    /**
+     * The animations of the label. Svelte first holds the first frame for the delay of the
+     * transition, then plays it: each step is finished, so the next one starts.
+     */
+    const labelMoves = () => {
+      const label = within(screen.getByRole('radio', { name: 'List' })).getByText('List');
+      const animate = vi.mocked(Element.prototype.animate).mock;
+      const ofLabel = () =>
+        animate.contexts.flatMap((context, i) => (context === label ? [i] : []));
+      let finished = 0;
+      while (ofLabel().length > finished) {
+        const index = ofLabel()[finished];
+        (animate.results[index].value as Animation).finish();
+        finished += 1;
+      }
+      return ofLabel().map(index => animate.calls[index]);
+    };
+
+    it('fades in, and only its opacity moves', async () => {
+      const { rerender } = render(SegmentedControlFixture, {
+        options,
+        initial: 'list',
+        iconOnly: true,
+      });
+
+      await rerender({ iconOnly: false });
+
+      const fadeIn = labelMoves().at(-1);
+      expect(fadeIn).toBeDefined();
+      const [keyframes, timing] = fadeIn!;
+      expect(timing).toMatchObject({ duration: ENTER_MS });
+      for (const frame of keyframes as Keyframe[]) {
+        expect(Object.keys(frame).filter(key => key !== 'offset')).toEqual(['opacity']);
+      }
+    });
+
+    it('does not move at the first render', () => {
+      render(SegmentedControlFixture, { options, initial: 'list' });
+
+      expect(labelMoves()).toHaveLength(0);
+    });
+
+    it('shows at once with reduced motion', async () => {
+      setReducedMotion(true);
+      const { rerender } = render(SegmentedControlFixture, {
+        options,
+        initial: 'list',
+        iconOnly: true,
+      });
+
+      await rerender({ iconOnly: false });
+
+      for (const [, timing] of labelMoves()) expect(timing).toMatchObject({ duration: 0 });
+    });
   });
 
   it('gives no tooltip to a segment that shows its label', () => {
