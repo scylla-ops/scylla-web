@@ -806,9 +806,25 @@ the app: red, and the red comes from a variant.
     5. `cn()` drops `px-1` when a caller passes a `p-*` class. The margin then stays alone and
        moves the box. A part that takes `class` and clips owns its horizontal margin and padding
        (`ScreenStack`): a caller does not pass `m*` or `p*`, and puts a card around it.
+  - **A control that the keyboard scrolls into view stops 4 px from the edge.** Tab, a script
+    `focus()` and `scrollIntoView({ block: 'nearest' })` of a list (the arrow keys of a command
+    list) scroll a control only until its box is in view: the box touches the edge of the
+    scroller, or stays there when only its ring is out. The padding of the scroller does not
+    count there, thus `-m-1 p-1` alone does not keep the ring whole. The base layer of
+    `styles.css` gives each control (`a[href]`, `button`, the fields, `summary`, `[tabindex]`,
+    `[role=option]`, the menu items) `scroll-margin: 0.25rem`: a scroller needs no class for this,
+    and a new one gets it too. A `scroll-m*` class on a control wins.
+  - **A part over the content of a scroller adds a scroll padding of its height on its side**: a
+    sticky header, a fade, a band of the shell. Else the keyboard stops a control under it.
+    `DataTable`: `scroll-pt-10` on its frame (6 px of padding and the 34 px header).
+    `GlyphScrollArea`: `scroll-pb-10` (its fade). The page scroller of the shell:
+    `scroll-pb-(--shell-bottom-inset)`. A sticky footer of `ScyllaDialog` has its own
+    attachment (`keepFocusAboveFooter`).
   - **A box that clips only for its rounded corners does not clip.** Give the first and the last
     child the inner radius (the zoom buttons of a graph: `FLOW_CONTROLS_CLASS` of scylla-base).
-    `Badge` does not clip: a long text clips itself in a `truncate` span.
+    `Badge` does not clip: a long text clips itself in a `truncate` span. A row that clips only
+    what goes past its end takes `overflow-x-clip` with `-mx-1 px-1` and 8 px more width (the
+    status bar of scylla-base: `w-[calc(100%+0.5rem)]`).
   - **A `ResizablePane` that cannot collapse takes `overflow-visible!` with `min-w-0`**, and its
     `ResizablePaneGroup` too (`JobLogWorkspace`). The important class wins over the inline style
     of paneforge. A pane that collapses keeps the clip. A row of the pane that can be wider than
@@ -825,7 +841,9 @@ the app: red, and the red comes from a variant.
     `pt-2` alone, `[&>*]:p-1`), so check the side where the ring meets the edge.
     `e2e/focus-rings.e2e.ts` measures in a real
     browser: `clippedParts(page)` of `e2e/clipped.ts` focuses each control, reads each part at
-    rest, and gives each ring, border or shadow that a box cuts. At rest, the window edge cuts
+    rest, and gives each ring, border or shadow that a box cuts. `clippedWhileKeying(page, keys)`
+    presses real keys and measures the focused control after each key: a side that the scroller
+    can still scroll counts there. At rest, the window edge cuts
     only a box that is out of the window: the shadow of a part inside the window is not compared
     with the window edge, so check a floating card near the edge by eye. In a browser, read the box of
     the control, its `box-shadow` and `outline`, and the padding box of each ancestor that clips.
