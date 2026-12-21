@@ -72,7 +72,7 @@
       title="runner"
       recent={RECENT}
       avatar
-      bodyClass="relative -mx-1 h-[19.25rem] flex-none overflow-y-auto px-1"
+      bodyClass="relative -m-1 h-[19.75rem] flex-none overflow-y-auto p-1"
     />
     <DialogFooter>
       <Button variant="outline" data-dialog-dismiss onclick={() => (runnerOpen = false)}>Cancel</Button>
