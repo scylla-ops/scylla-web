@@ -2,7 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 /**
  * Ported from `shadcn/badge.tsx`, with no `overflow-hidden`: a badge fits its content, and a clip
- * cuts the focus ring of a control in it (the copy button of a job id). A long text clips itself
+ * cuts the focus ring of a control in it (a copy button). A long text clips itself
  * in a `truncate` span.
  *
  * In a `.ts` rather than the component's `<script module>`: `tsc` only ever
