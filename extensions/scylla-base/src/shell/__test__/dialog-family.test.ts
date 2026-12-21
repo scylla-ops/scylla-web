@@ -79,7 +79,14 @@ const dialogFiles = (() => {
   return new Set([...renders, ...imported].filter(path => sources.has(path)));
 })();
 
-/** `file: key` for each Button that shows only `t(<messages>.<key>)` of a close word, with no mark. */
+/**
+ * `file: key` for each Button that shows only `t(<messages>.<key>)` of a close word, with no mark.
+ *
+ * Limits: the rule does not read a label that changes with the state, as a `StableLabel` with
+ * `text={t(a ? x.back : x.cancel)}` (the buttons of the token dialogs): its mark changes with the
+ * state too, and the tests of the dialog hold it. It reads the files that a dialog file imports by
+ * a relative path, one level deep: a form of a form is not read.
+ */
 const unmarked = [...dialogFiles].flatMap(path => {
   const source = sources.get(path) ?? '';
   return componentsNamed(asts.get(path)?.fragment, 'Button').flatMap(button => {
