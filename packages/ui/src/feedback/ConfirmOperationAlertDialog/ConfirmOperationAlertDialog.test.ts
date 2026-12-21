@@ -31,7 +31,7 @@ describe('ConfirmOperationAlertDialog', () => {
     );
   });
 
-  it('marks its cancel as a control that closes, so a hold of the dialogs can hide it', async () => {
+  it('marks its Cancel as a control that closes the dialog', async () => {
     render(ConfirmOperationAlertDialog, props);
 
     expect(await screen.findByRole('button', { name: 'Cancel' })).toHaveAttribute(
