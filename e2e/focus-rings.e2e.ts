@@ -1,4 +1,6 @@
-import { expect, test } from '@playwright/test';
+/// <reference lib="dom" />
+// A frame reader runs in the page: it reads the DOM types.
+import { expect, test, type Page } from '@playwright/test';
 import { clippedParts } from './clipped.ts';
 import { dismissOverlays, newEmail, signUpAndIn } from './support.ts';
 
@@ -11,6 +13,33 @@ const KNOWN = [/^(focus|rest): button "Add a runner": bottom [\d.]+ px edge, cut
 
 const measure = async (...args: Parameters<typeof clippedParts>) =>
   (await clippedParts(...args)).filter(line => !KNOWN.some(known => known.test(line)));
+
+/**
+ * The box of the second screen of a dialog (`offsetLeft`, `offsetWidth`, `inert`) at each frame
+ * for one second. Start it before the click that sends the screen back.
+ */
+const secondScreenFrames = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<{ inert: boolean; box: [number, number] }[]>(resolve => {
+        const frames: { inert: boolean; box: [number, number] }[] = [];
+        const start = performance.now();
+        const read = () => {
+          const screen = document.querySelector<HTMLElement>(
+            '[data-slot="dialog-content"] [data-slot="screen-stack"] > [data-screen="second"]',
+          );
+          if (screen) {
+            frames.push({
+              inert: screen.hasAttribute('inert'),
+              box: [screen.offsetLeft, screen.offsetWidth],
+            });
+          }
+          if (performance.now() - start < 1000) requestAnimationFrame(read);
+          else resolve(frames);
+        };
+        requestAnimationFrame(read);
+      }),
+  );
 
 // A container that clips cuts the focus ring, the border or the shadow of a control at its edge.
 // The measure focuses each control of the screens of a new user, then reads each part at rest.
@@ -30,11 +59,26 @@ for (const size of [
 
     // At a phone width, the rail has no separator: a sheet takes its place.
     const separator = page.locator('[data-slot="sidebar-rail-separator"]');
+    if (size.width >= 1280) await expect(separator).toBeVisible();
     if (await separator.isVisible()) {
       await separator.click();
       await expect(separator).toHaveAttribute('aria-expanded', 'true');
       expect.soft(await measure(page), 'the page with the open rail').toEqual([]);
     }
+
+    // The list of the widget kinds scrolls: down at 1280 px, to the side at 375 px.
+    await page.getByRole('button', { name: 'Edit dashboard', exact: true }).click();
+    await page.getByRole('button', { name: 'Add a widget, or drop one here', exact: true }).click();
+    const widgetDialog = page.getByRole('dialog', { name: 'Add a widget' });
+    await expect(widgetDialog.getByRole('button', { name: /^Sentence/ })).toBeVisible();
+    expect
+      .soft(
+        await measure(page, { scope: '[data-slot="dialog-content"]' }),
+        'the dialog "Add a widget"',
+      )
+      .toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(widgetDialog).toBeHidden();
 
     await page.goto(`/${slug}/apps`);
     await dismissOverlays(page);
@@ -47,5 +91,19 @@ for (const size of [
     await dialog.getByRole('button', { name: 'Change the icon' }).click();
     await expect(dialog.getByRole('button', { name: 'Back' })).toBeVisible();
     expect.soft(await measure(page, { scope }), 'the second screen of "Add an app"').toEqual([]);
+
+    // With the motion on, the screen that slides back keeps its box at each frame.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const frames = secondScreenFrames(page);
+    await dialog.getByRole('button', { name: 'Back' }).click();
+    const boxes = await frames;
+    expect(
+      boxes.some(frame => frame.inert),
+      'a frame of the slide back',
+    ).toBe(true);
+    expect(
+      boxes.map(frame => frame.box),
+      'the box of the second screen at each frame',
+    ).toEqual(boxes.map(() => boxes[0].box));
   });
 }
