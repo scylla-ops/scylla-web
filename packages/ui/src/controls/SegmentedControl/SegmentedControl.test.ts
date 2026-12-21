@@ -230,6 +230,57 @@ describe('SegmentedControl', () => {
     expect(online.querySelector('[data-part="segmented-count"]')).toHaveTextContent('23');
   });
 
+  it('keeps a track of 2 px in each size, thus 32 px and 28 px high', async () => {
+    const { rerender } = render(SegmentedControlFixture, { options: OPTIONS, initial: 'all' });
+    expect(screen.getByRole('group', { name: 'Status' })).toHaveClass('p-0.5');
+
+    await rerender({ size: 'sm' });
+    expect(screen.getByRole('group', { name: 'Status' })).toHaveClass('p-0.5');
+  });
+
+  it('gives the count chip of a small control the height of its label line', () => {
+    render(SegmentedControlFixture, { options: OPTIONS, initial: 'all', size: 'sm' });
+
+    const chip = screen
+      .getByRole('radio', { name: 'All 3' })
+      .querySelector('[data-part="segmented-count"]');
+    expect(chip).toHaveClass('h-4', 'min-w-4', 'px-1');
+    expect(chip).not.toHaveClass('h-[18px]');
+  });
+
+  describe('a reserved count', () => {
+    it('keeps the room of the chip, invisible, while the count is not there', () => {
+      const options: SegmentedOption[] = [
+        { value: 'all', label: 'All', reserveCount: 99 },
+        { value: 'open', label: 'Open' },
+      ];
+      render(SegmentedControlFixture, { options, initial: 'all' });
+
+      // No count yet: the name of the radio has no number.
+      const all = screen.getByRole('radio', { name: 'All' });
+      const chip = all.querySelector('[data-part="segmented-count"]');
+      expect(chip).toHaveClass('invisible');
+      expect(chip).toHaveTextContent('99');
+      // The paddings are those of a segment with a count, thus the count moves nothing.
+      expect(all).toHaveClass('pl-2.5', 'pr-1.5');
+      expect(screen.getByRole('radio', { name: 'Open' })).toHaveClass('pl-3', 'pr-3');
+    });
+
+    it('holds an invisible copy of the reserved number beside the count', () => {
+      const options: SegmentedOption[] = [
+        { value: 'all', label: 'All', count: 3, reserveCount: 99 },
+      ];
+      render(SegmentedControlFixture, { options, initial: 'all' });
+
+      const chip = screen
+        .getByRole('radio', { name: 'All 3' })
+        .querySelector<HTMLElement>('[data-part="segmented-count"]')!;
+      expect(chip).not.toHaveClass('invisible');
+      expect(within(chip).getByText('99')).toHaveClass('invisible', 'col-start-1', 'row-start-1');
+      expect(within(chip).getByText('3')).toHaveClass('col-start-1', 'row-start-1');
+    });
+  });
+
   it('spreads the segments over the full width in equal columns with fill', () => {
     render(SegmentedControlFixture, { options: OPTIONS, initial: 'all', fill: true });
 

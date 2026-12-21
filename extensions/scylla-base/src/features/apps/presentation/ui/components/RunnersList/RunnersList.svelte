@@ -236,7 +236,7 @@
       aria-hidden="true"
     >
       <!-- The five filters wrap on two rows in a narrow column, as the real ones. -->
-      <div data-part="runner-filters-skeleton" class="flex max-w-full flex-wrap gap-0.5 p-[3px]">
+      <div data-part="runner-filters-skeleton" class="flex max-w-full flex-wrap gap-0.5 p-0.5">
         {#each RUNNER_FILTER_WIDTHS as width, index (index)}
           <Skeleton class={cn('h-7 rounded-full', width)} />
         {/each}

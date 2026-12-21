@@ -18,6 +18,8 @@
   let { option, size, iconOnly, class: className }: Props = $props();
 
   const counted = $derived(option.count !== undefined);
+  // A reserved chip with no count yet keeps its room, invisible.
+  const chipped = $derived(counted || option.reserveCount !== undefined);
   // The label of an icon-only segment is its name and its tooltip.
   const labelHidden = $derived(iconOnly && !!option.icon);
   const { rollIn, rollOut, pulse } = createCountRoll(() => option.count ?? 0);
@@ -34,7 +36,7 @@
     'focus-visible:ring-2 focus-visible:ring-ring',
     size === 'sm'
       ? 'px-2.5 text-xs'
-      : ['text-sm', option.dot || counted ? 'pl-2.5' : 'pl-3', counted ? 'pr-1.5' : 'pr-3'],
+      : ['text-sm', option.dot || chipped ? 'pl-2.5' : 'pl-3', chipped ? 'pr-1.5' : 'pr-3'],
     // The height of the label line stays: the track keeps its height.
     labelHidden && (size === 'sm' ? 'min-h-6 px-2' : 'min-h-7 px-2.5'),
     option.count === 0 && 'data-[state=off]:opacity-45',
@@ -71,16 +73,26 @@
       {option.label}
     </span>
   {/key}
-  {#if counted}
+  {#if chipped}
+    <!-- The chip never makes the segment taller: 18 px in the line of 20 px, 16 px in `sm`. -->
     <span
       aria-hidden="true"
       data-part="segmented-count"
-      class="inline-grid h-[18px] min-w-[18px] place-items-center overflow-hidden rounded-full px-[5px] font-mono text-xs tabular-nums transition-colors duration-200 group-data-[state=on]/segment:bg-foreground/8 motion-reduce:duration-150"
+      class={cn(
+        'inline-grid place-items-center overflow-hidden rounded-full font-mono text-xs tabular-nums transition-colors duration-200 group-data-[state=on]/segment:bg-foreground/8 motion-reduce:duration-150',
+        size === 'sm' ? 'h-4 min-w-4 px-1' : 'h-[18px] min-w-[18px] px-[5px]',
+        !counted && 'invisible',
+      )}
     >
-      {#key option.count}
-        <span class="col-start-1 row-start-1" in:rollIn out:rollOut>{option.count}</span>
-      {/key}
+      {#if option.reserveCount !== undefined}
+        <span class="invisible col-start-1 row-start-1">{option.reserveCount}</span>
+      {/if}
+      {#if counted}
+        {#key option.count}
+          <span class="col-start-1 row-start-1" in:rollIn out:rollOut>{option.count}</span>
+        {/key}
+      {/if}
     </span>
-    <span class="sr-only">{option.count}</span>
+    {#if counted}<span class="sr-only">{option.count}</span>{/if}
   {/if}
 </ToggleGroupItem>
