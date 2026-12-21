@@ -28,8 +28,20 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   `DialogFooter` takes a `note` (a step count, a hint) on the left of the buttons.
   `ConfirmOperationAlertDialog` takes `continueDisabled` (only the main action waits) and
   `alternative` (a second action before the main one; "Cancel" then goes to the left edge).
+- `@scylla/ui`: `Pagination` and `PaginationSlot` show a list with no known total (pages by
+  cursor) from an `OpenPaginationInfo`: the range of the page ("21–40") and the page number only.
+  The bar hides when there is no previous and no next page. `SegmentedControl` takes
+  `reserveCount` on an option: the count chip keeps the width of this number, thus a count that
+  comes after the load does not move the controls beside it. `Table` takes `density="compact"`
+  for a dense table of fixed sizes, as in a widget.
 
 ### Changed
+
+- The segmented controls are 32 px high, as the search fields and the buttons beside them (28 px
+  in the small size, with or without counts). The skeletons of the filters follow.
+- The parameters of a fragment show in a table of the app, with the header and the rows of the
+  other tables. A long description wraps. The tables of the Pipelines and Runners widgets use
+  the same parts and look the same as before.
 
 - A page that loads has the shape of the page that comes. A table shows its frame, its header
   and its rows at the height of the real rows: 5 rows, or as many as the page holds for the jobs
