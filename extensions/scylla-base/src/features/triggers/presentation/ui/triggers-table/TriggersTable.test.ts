@@ -1,6 +1,8 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { cleanup, screen, within } from '@testing-library/svelte';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
+import { selectionStore } from '@scylla/ui/stores';
+import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
 import TriggersTable from './TriggersTable.svelte';
@@ -19,6 +21,7 @@ const trigger = (overrides: Partial<TriggerEntity> = {}): TriggerEntity => ({
 });
 
 let restore: Array<() => void> = [];
+let deleteById: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   permissionsStore.setState({
@@ -26,13 +29,18 @@ beforeEach(() => {
       scopes: [{ scope: PermissionScope.SYSTEM, scopeId: '', access: { kind: 'fullControl' } }],
     },
   });
-  restore = [withQueryClient().restore, withRegistry({ triggers: { triggerRepository: {} } })];
+  deleteById = vi.fn(() => Promise.resolve());
+  restore = [
+    withQueryClient().restore,
+    withRegistry({ triggers: { triggersRepository: { deleteById } } }),
+  ];
 });
 
 afterEach(() => {
   cleanup();
   restore.forEach(run => run());
   permissionsStore.setState({ permissions: null });
+  selectionStore.setState({ selectedIds: {} });
 });
 
 const show = (triggers: TriggerEntity[]) =>
@@ -57,5 +65,50 @@ describe('TriggersTable', () => {
     expect(within(stored).getByRole('button', { name: 'Fire now' })).toBeInTheDocument();
     expect(within(file).queryByRole('button', { name: /^Actions for|^Fire/ })).toBeNull();
     expect(within(file).getByRole('switch', { name: 'Enable push' })).toBeDisabled();
+  });
+
+  describe('the delete of a trigger from its row', () => {
+    const selected = () => selectionStore.getState().selectedIds.triggers;
+    const pickDelete = async (answer: string) => {
+      show([trigger({ name: 'nightly' }), trigger({ id: 'trigger-2', name: 'weekly' })]);
+      await userEvent.click(screen.getByRole('button', { name: 'Actions for nightly' }));
+      await userEvent.click(await findFloating('menuitem', 'Delete'));
+      const dialog = within(await screen.findByRole('alertdialog'));
+      await userEvent.click(dialog.getByRole('button', { name: answer }));
+    };
+
+    it.each([
+      [
+        'drops the trigger from the selection, and keeps the others',
+        ['trigger-1', 'trigger-2'],
+        ['trigger-2'],
+      ],
+      ['selects nothing when the trigger was not selected', ['trigger-2'], ['trigger-2']],
+    ])('%s', async (_, before, after) => {
+      selectionStore.setState({ selectedIds: { triggers: before } });
+      let end = () => {};
+      deleteById.mockReturnValue(new Promise<void>(resolve => (end = resolve)));
+
+      await pickDelete('Delete');
+      await waitFor(() => expect(deleteById).toHaveBeenCalledWith('trigger-1'));
+      expect(selected()).toEqual(before);
+
+      end();
+      await waitFor(() => expect(selected()).toEqual(after));
+    });
+
+    it('keeps the selection when the person cancels, and when the call fails', async () => {
+      selectionStore.setState({ selectedIds: { triggers: ['trigger-1'] } });
+      await pickDelete('Cancel');
+      expect(deleteById).not.toHaveBeenCalled();
+      expect(selected()).toEqual(['trigger-1']);
+
+      cleanup();
+      deleteById.mockRejectedValue(new Error('refused'));
+      await pickDelete('Delete');
+      await waitFor(() => expect(deleteById).toHaveBeenCalledOnce());
+      await new Promise(resolve => setTimeout(resolve));
+      expect(selected()).toEqual(['trigger-1']);
+    });
   });
 });

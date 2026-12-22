@@ -59,6 +59,22 @@
       });
   };
 
+  const confirmDelete = () => {
+    const triggerId = deleteTargetId;
+    if (!triggerId) return;
+
+    deleteTargetId = null;
+    deleteTrigger
+      .mutateAsync(triggerId)
+      // `select` is a toggle: it drops a selected row, and would select another one.
+      .then(() => {
+        if (selection.selectedIds.includes(triggerId)) selection.select(triggerId);
+      })
+      .catch(() => {
+        // The global mutation handler toasts the error.
+      });
+  };
+
   const columns = $derived(
     triggerColumns({
       name: nameCell,
@@ -153,9 +169,5 @@
     if (!open) deleteTargetId = null;
   }}
   continueLabel={t(triggersMessages.delete)}
-  onContinue={() => {
-    if (!deleteTargetId) return;
-    deleteTrigger.mutate(deleteTargetId);
-    deleteTargetId = null;
-  }}
+  onContinue={confirmDelete}
 />
