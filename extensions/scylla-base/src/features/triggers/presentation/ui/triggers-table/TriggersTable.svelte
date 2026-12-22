@@ -9,7 +9,7 @@
     CopyableText,
     DataTable,
   } from '@scylla/ui';
-  import { createSelection } from '@scylla/ui/state';
+  import { createDialogTarget, createSelection } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import type { VcsProvider } from '@base/features/integrations';
   import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
@@ -39,7 +39,7 @@
   const setEnabled = createMutation(() => triggerMutations.setEnabled(pipelineId));
   const fireNow = createMutation(() => triggerMutations.fireNow(pipelineId));
 
-  let deleteTargetId = $state<string | null>(null);
+  const deleting = createDialogTarget<string>();
   const firingIds = new SvelteSet<string>();
 
   const handleFire = (trigger: TriggerEntity) => {
@@ -60,10 +60,10 @@
   };
 
   const confirmDelete = () => {
-    const triggerId = deleteTargetId;
+    const triggerId = deleting.current;
     if (!triggerId) return;
 
-    deleteTargetId = null;
+    deleting.close();
     deleteTrigger
       .mutateAsync(triggerId)
       // `select` is a toggle: it drops a selected row, and would select another one.
@@ -147,7 +147,7 @@
     }}
     onDelete={event => {
       event.stopPropagation();
-      deleteTargetId = trigger.id;
+      deleting.open(trigger.id);
     }}
   />
 {/snippet}
@@ -164,9 +164,9 @@
 />
 
 <ConfirmOperationAlertDialog
-  open={deleteTargetId !== null}
+  open={deleting.current !== null}
   onOpenChange={open => {
-    if (!open) deleteTargetId = null;
+    if (!open) deleting.close();
   }}
   continueLabel={t(triggersMessages.delete)}
   onContinue={confirmDelete}

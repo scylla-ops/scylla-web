@@ -118,7 +118,7 @@
   const currentWorkspaceId = $derived(context().workspace.id);
 
   const editing = createDialogTarget<WorkspaceEntity>();
-  let deleteWorkspaceId = $state<string | null>(null);
+  const deleting = createDialogTarget<string>();
 
   const selectWorkspace = (id: string, name: string, slug: string) => {
     contextStore.getState().setWorkspace(id, name, slug);
@@ -131,11 +131,11 @@
 
   /** Deleting the current workspace moves the context to another one, or to none. */
   const onDeleteWorkspace = async () => {
-    if (!deleteWorkspaceId) return;
+    const deletedId = deleting.current;
+    if (!deletedId) return;
 
-    const deletedId = deleteWorkspaceId;
     await deleteWorkspace.mutateAsync(deletedId);
-    deleteWorkspaceId = null;
+    deleting.close();
 
     if (deletedId !== currentWorkspaceId) return;
 
@@ -235,7 +235,7 @@
                   tooltip={t(workspaceMessages.delete)}
                   onclick={event => {
                     event.stopPropagation();
-                    deleteWorkspaceId = workspace.id;
+                    deleting.open(workspace.id);
                   }}
                   variant="destructive"
                   class="size-6"
@@ -321,9 +321,9 @@
 {/if}
 
 <ConfirmOperationAlertDialog
-  open={!!deleteWorkspaceId}
+  open={deleting.current !== null}
   onOpenChange={open => {
-    if (!open) deleteWorkspaceId = null;
+    if (!open) deleting.close();
   }}
   onContinue={onDeleteWorkspace}
 />

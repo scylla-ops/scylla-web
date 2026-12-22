@@ -6,6 +6,7 @@
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import { ConfirmOperationAlertDialog, motionDuration } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { loginQueries } from '@base/features/login';
   import { ProviderMark } from '@shared/presentation/ui';
@@ -37,9 +38,8 @@
   const nameOf = (slug: string) => providerOf(slug)?.displayName ?? slug;
   const hasMark = (slug: string) => ['github', 'gitlab'].includes(providerOf(slug)?.kind ?? '');
 
-  /** The identity of the open confirmation. Its name stays while the dialog closes. */
-  let confirming = $state<IdentityEntity | null>(null);
-  let confirmName = $state('');
+  /** The identity of the open confirmation. */
+  const confirming = createDialogTarget<IdentityEntity>();
   /** The button that just gave the photo shows a check for a moment. */
   let done = $state<string | null>(null);
   let doneTimer: ReturnType<typeof setTimeout> | undefined;
@@ -60,14 +60,14 @@
       { provider: identity.provider, subject: identity.subject },
       {
         onSuccess: () => {
-          confirming = null;
+          confirming.close();
           done = keyOf(identity);
           feedback = { kind: 'done', text: t(m.providerPhotoUsed(name)) };
           clearTimeout(doneTimer);
           doneTimer = setTimeout(() => (done = null), 1600);
         },
         onError: () => {
-          confirming = null;
+          confirming.close();
           feedback = { kind: 'failed', text: t(m.providerPhotoFailed(name)) };
         },
       },
@@ -77,8 +77,7 @@
   // A photo that the user has goes only after a confirmation.
   const usePhoto = (identity: IdentityEntity) => {
     if (!user.avatarUrl) return runImport(identity);
-    confirmName = nameOf(identity.provider);
-    confirming = identity;
+    confirming.open(identity);
   };
 </script>
 
@@ -123,16 +122,16 @@
 {/each}
 
 <ConfirmOperationAlertDialog
-  open={!!confirming}
+  open={confirming.current !== null}
   onOpenChange={next => {
-    if (!next) confirming = null;
+    if (!next) confirming.close();
   }}
   variant="default"
   title={t(m.replaceTitle)}
-  description={t(m.replaceDescription(confirmName))}
+  description={t(m.replaceDescription(nameOf(confirming.shown?.provider ?? '')))}
   continueLabel={t(m.replace)}
   isLoading={importPhoto.isPending}
   onContinue={() => {
-    if (confirming) runImport(confirming);
+    if (confirming.current) runImport(confirming.current);
   }}
 />

@@ -36,7 +36,7 @@
   let search = $state('');
   let addOpen = $state(false);
   const rolesOf = createDialogTarget<UserEntity>();
-  let toDelete = $state<UserEntity | null>(null);
+  const deleting = createDialogTarget<UserEntity>();
 
   const shown = $derived(filterUsers(users, filter, search));
   const filterOptions = $derived([
@@ -53,7 +53,7 @@
   const canChangeRoles = $derived(can(Permission.MANAGE_SYSTEM_GRANTS));
 
   const confirmDelete = () => {
-    if (toDelete) deleteUser.mutate(toDelete.id, { onSuccess: () => (toDelete = null) });
+    if (deleting.current) deleteUser.mutate(deleting.current.id, { onSuccess: deleting.close });
   };
 
   const SEARCH_ID = 'users-search';
@@ -133,7 +133,7 @@
       {canChangeRoles}
       canDelete={user => canDelete && user.id !== currentUserId}
       onChangeRoles={rolesOf.open}
-      onDelete={user => (toDelete = user)}
+      onDelete={deleting.open}
       empty={noMatch}
       onView={user =>
         user.id === currentUserId ? scyllaNavigate.goToAccount() : scyllaNavigate.goToUser(user.id)}
@@ -149,9 +149,9 @@
     onClose={rolesOf.close}
   />
   <ConfirmOperationAlertDialog
-    open={toDelete !== null}
+    open={deleting.current !== null}
     onOpenChange={open => {
-      if (!open) toDelete = null;
+      if (!open) deleting.close();
     }}
     onContinue={confirmDelete}
     isLoading={deleteUser.isPending}

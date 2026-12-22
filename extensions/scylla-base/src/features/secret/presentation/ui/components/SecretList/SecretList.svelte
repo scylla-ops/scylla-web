@@ -35,17 +35,17 @@
   const selection = createSelection('secrets');
   const deleteSecret = createMutation(() => secretMutations.remove(projectId));
 
-  let pendingDeletion = $state<string | null>(null);
+  const deleting = createDialogTarget<string>();
   const editing = createDialogTarget<SecretEntity>();
 
   const canUpdate = $derived(can(Permission.UPDATE_SECRET, { projectId }));
   const canDelete = $derived(can(Permission.DELETE_SECRET, { projectId }));
 
   const confirmDelete = () => {
-    const secretId = pendingDeletion;
+    const secretId = deleting.current;
     if (!secretId) return;
 
-    pendingDeletion = null;
+    deleting.close();
     deleteSecret
       .mutateAsync(secretId)
       // `select` is a toggle: it drops a selected row, and would select another one.
@@ -104,7 +104,7 @@
         />
       {/if}
     {/snippet}
-    <DropdownMenuItem variant="destructive" onSelect={() => (pendingDeletion = secret.id)}>
+    <DropdownMenuItem variant="destructive" onSelect={() => deleting.open(secret.id)}>
       <Trash2Icon />
       {t(secretMessages.deleteSecret)}
     </DropdownMenuItem>
@@ -128,9 +128,9 @@
 />
 
 <ConfirmOperationAlertDialog
-  open={pendingDeletion !== null}
+  open={deleting.current !== null}
   onOpenChange={open => {
-    if (!open) pendingDeletion = null;
+    if (!open) deleting.close();
   }}
   onContinue={confirmDelete}
 />

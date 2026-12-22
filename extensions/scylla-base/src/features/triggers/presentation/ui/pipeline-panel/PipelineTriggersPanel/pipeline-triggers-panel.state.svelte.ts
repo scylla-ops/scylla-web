@@ -1,4 +1,5 @@
 import { createMutation, createQuery } from '@scylla/core-sdk';
+import { createDialogTarget } from '@scylla/ui/state';
 import { t } from '@scylla/ui/i18n';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { repositoryLinkQueries } from '@base/features/integrations';
@@ -39,7 +40,7 @@ export const createPipelineTriggersPanel = (context: () => PipelineStartPanelCon
   const remove = createMutation(() => triggerMutations.remove(pipelineId()));
 
   let adding = $state(false);
-  let deleting = $state<TriggerEntity | null>(null);
+  const deleting = createDialogTarget<TriggerEntity>();
 
   const triggers = $derived(query.data ?? []);
   const groups = $derived(triggerGroups(triggers));
@@ -115,17 +116,17 @@ export const createPipelineTriggersPanel = (context: () => PipelineStartPanelCon
     },
     /** The trigger that the confirmation of a delete names. */
     get deleting() {
-      return deleting;
+      return deleting.current;
     },
     askDelete(trigger: TriggerEntity) {
-      deleting = trigger;
+      deleting.open(trigger);
     },
     cancelDelete() {
-      deleting = null;
+      deleting.close();
     },
     confirmDelete() {
-      if (deleting) remove.mutate(deleting.id);
-      deleting = null;
+      if (deleting.current) remove.mutate(deleting.current.id);
+      deleting.close();
     },
   };
 };
