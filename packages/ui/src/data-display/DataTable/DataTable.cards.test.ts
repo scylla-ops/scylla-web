@@ -74,9 +74,9 @@ describe('DataTable as cards', () => {
     ] satisfies DataTableColumn<Datum>[];
     const { rerender } = render(DataTable, { columns: wide, data });
 
-    resizeTo(788);
+    resizeTo(790);
     expect(screen.getByRole('table')).toBeInTheDocument();
-    resizeTo(787);
+    resizeTo(789);
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(cards()).toHaveLength(2);
 

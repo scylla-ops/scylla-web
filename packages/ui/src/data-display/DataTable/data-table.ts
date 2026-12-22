@@ -88,16 +88,12 @@ export const minTableWidthOf = (columns: { minSize?: number }[]): number =>
 /** Below this container width each table is a list of cards. */
 export const CARD_LAYOUT_WIDTH_PX = 640;
 
-/** The padding of the frame, left and right (`TABLE_FRAME_CLASS`). */
-const FRAME_PADDING_PX = 12;
+/** The padding (12 px) and the border (2 px) of the frame, left and right (`TABLE_FRAME_CLASS`). */
+const FRAME_INSET_PX = 14;
 
-/**
- * Below this container width, this table is a list of cards: its columns do not fit in the frame.
- * The border of the frame (2 px) does not count: these 2 px absorb a width that is rounded, so a
- * table that fits exactly does not change to cards and back.
- */
+/** Below this container width, this table is a list of cards: its columns do not fit in the frame. */
 export const cardLayoutWidthOf = (columns: { minSize?: number }[]): number =>
-  Math.max(CARD_LAYOUT_WIDTH_PX, minTableWidthOf(columns) + FRAME_PADDING_PX);
+  Math.max(CARD_LAYOUT_WIDTH_PX, minTableWidthOf(columns) + FRAME_INSET_PX);
 
 /**
  * The height of a row of `DataTable`, with no gap: the `rowHeight` of the table form of

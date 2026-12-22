@@ -45,8 +45,8 @@ describe('cardLayoutWidthOf', () => {
     expect(cardLayoutWidthOf([{ minSize: 300 }, {}])).toBe(CARD_LAYOUT_WIDTH_PX);
   });
 
-  it('is the minimum of a wider table and the 12 px of padding of its frame', () => {
-    expect(cardLayoutWidthOf([{ minSize: 400 }, { minSize: 376 }])).toBe(788);
+  it('is the minimum of a wider table and the 14 px of padding and border of its frame', () => {
+    expect(cardLayoutWidthOf([{ minSize: 400 }, { minSize: 376 }])).toBe(790);
   });
 });
 
