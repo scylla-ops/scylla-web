@@ -16,6 +16,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - `@scylla/ui`: `RowActions`, the actions of a row of a list: one main action, then a menu with
   the others. A column of `DataTable` with `meta.srOnlyHeader` shows no header text and keeps it
   for the screen readers.
+- `@scylla/ui`: `createDialogTarget` in `@scylla/ui/state`, the item that a dialog is about: the
+  dialog keeps its texts while it closes. `IconButton` takes a `label`, a longer name for the
+  screen readers under the same tooltip.
 
 ### Changed
 
@@ -46,7 +49,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the panel of a pipeline, show their actions in the same menu, at the same place on each row. Each
   item of the menu of a member has an icon. In the members of a project, each row has one button.
 - On a phone, the card of a runner has the menu of its row in the table: open it, copy its ID, get
-  a join code, disable or delete it. "Update needed" and "Incompatible" show under its name.
+  a join code, disable or delete it. Its status, "Update needed" and "Incompatible" show under
+  its name, which has the whole top line.
 - In the open invitations, Send again is an icon button, and Revoke is in the menu of the row.
   Scylla asks for a confirmation before it revokes an invitation.
 - The columns of the lists have new widths. The status of a job, the ID of a secret and the
@@ -66,6 +70,13 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the stored UTC hour through the conversion to UTC again. The form of a new trigger also keeps
   the hour that you chose when you select another type, then Schedule again. A trigger whose
   hour already moved is not repaired: set its hour again.
+- A confirmation or a dialog that names a long address or a long name shows whole. A word with no
+  space pushed the title, the text and the buttons out of the dialog, on a phone from 30
+  characters.
+- In the lists of members, invitations, runners, apps, credentials and personal tokens, a
+  confirmation keeps the name of its item while it closes. It showed "Delete ?" for a moment.
+- In the panel of the triggers of a pipeline, the buttons "Add trigger" and "All triggers" show
+  whole, with their focus ring. In French, or in a window of 1024 px, the panel cut them.
 - In the guided tour, the step that runs a pipeline tells a person who may not run it that the
   permission is missing. It named a menu that did not hold Run. The step that opens the triggers of
   a pipeline tells it too to a person who may not manage them.
