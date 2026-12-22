@@ -31,6 +31,8 @@ __test__/dialog-family.test.ts          conformance: a `ScyllaDialog` takes its 
                                         or `AlertDialogContent` by hand in the app; in a dialog, each button that
                                         closes it has `data-dialog-dismiss` (`NO_MARK`: the exceptions)
                                         (`@scylla/ui`, "A modal")
+__test__/table-primitives.test.ts       conformance: no `<table>` by hand in the workspace; only `Table` and `DataTable`
+                                        of `@scylla/ui` draw one (`@scylla/ui`, "A table that `DataTable` cannot express")
 presentation/
   shell-params.ts                       breadcrumbParams, linkParams, shareHint (from the context store)
   admin-space.ts                        ADMIN_SECTION, ADMIN_PATH, isAdminPath, adminHome (the first admin link)

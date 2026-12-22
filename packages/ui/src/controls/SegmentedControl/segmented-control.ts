@@ -17,5 +17,10 @@ export interface SegmentedOption<T extends string = string> {
   icon?: LucideIcon;
   /** A chip after the label. At 0, the segment fades while it is not selected. */
   count?: number;
+  /**
+   * The chip keeps the width of this number when `count` is smaller or not there yet (the chip
+   * is then invisible), thus a count that comes later does not move the controls beside it.
+   */
+  reserveCount?: number;
   dot?: SegmentedDot;
 }

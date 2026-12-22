@@ -1,6 +1,6 @@
 <script lang="ts">
   import SegmentedControl from './SegmentedControl.svelte';
-  import type { SegmentedOption } from './segmented-control.ts';
+  import type { SegmentedOption, SegmentedSize } from './segmented-control.ts';
 
   interface Props {
     options: readonly SegmentedOption[];
@@ -8,9 +8,10 @@
     onChange?: (value: string) => void;
     fill?: boolean;
     iconOnly?: boolean;
+    size?: SegmentedSize;
   }
 
-  let { options, initial, onChange, fill, iconOnly }: Props = $props();
+  let { options, initial, onChange, fill, iconOnly, size }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   let value = $state(initial);
@@ -21,6 +22,7 @@
   {options}
   {fill}
   {iconOnly}
+  {size}
   aria-label="Status"
   onChange={next => {
     value = next;

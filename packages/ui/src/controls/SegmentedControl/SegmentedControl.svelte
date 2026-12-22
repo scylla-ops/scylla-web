@@ -48,8 +48,7 @@
     }
   }
   class={cn(
-    'relative w-fit rounded-full bg-muted',
-    size === 'sm' ? 'p-0.5' : 'p-[3px]',
+    'relative w-fit rounded-full bg-muted p-0.5',
     fill && 'grid w-full auto-cols-fr grid-flow-col',
     className,
   )}
