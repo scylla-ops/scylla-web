@@ -16,7 +16,7 @@ export const secretColumns = (cells: SecretCells): DataTableColumn<SecretEntity>
     accessorKey: 'name',
     header: t(secretMessages.name),
     cell: ({ row }) => renderSnippet(cells.name, row.original),
-    size: 240,
+    // No size: takes the space left, down to 240 px.
     minSize: 240,
     meta: { align: 'left', card: 'title' },
   },

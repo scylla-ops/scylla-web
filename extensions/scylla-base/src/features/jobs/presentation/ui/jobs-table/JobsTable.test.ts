@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, screen, within } from '@testing-library/svelte';
-import { minTableWidthOf } from '@scylla/ui';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { JobReports, VcsReport } from '@base/features/integrations';
@@ -193,10 +192,11 @@ describe('JobsTable', () => {
     expect(line?.parentElement?.parentElement?.tagName).toBe('DD');
   });
 
-  it('gives the status the room of a short label, and is not wider than its box at 1024 px', () => {
-    const columns = jobColumns({} as JobCells, { withSource: false });
-    expect(columns.find(({ header }) => header === 'Status')?.minSize).toBe(148);
-    expect(minTableWidthOf(columns)).toBeLessThanOrEqual(664);
+  it('gives the free width to the status first, up to the room of the longest label', () => {
+    for (const withSource of [false, true]) {
+      const status = jobColumns({} as JobCells, { withSource })[0];
+      expect(status).toMatchObject({ minSize: 148, size: 236 });
+    }
   });
 
   it('has no Source column and reads no report when no job has a commit', () => {

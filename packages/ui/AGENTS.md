@@ -517,7 +517,9 @@ them. A row with `onclick` is `bg-muted/40` on hover; a selected row (`data-stat
   visible header: 64 px for the menu only, 100 px for one main action and the menu (the `px-4` of
   the cell, 32 px for each control, 4 px between them). In a `DataTable`, `size` = `minSize` and
   `meta: { align: 'right', card: 'actions', srOnlyHeader: true }`: `srOnlyHeader` keeps the header
-  ("Actions") for the screen readers. In a `Table`, `TableHead class="w-16"` holds an `sr-only`
+  ("Actions") for the screen readers. A table with a fixed column gives no `size` to one column or
+  more: when each column has a `size`, `buildGridTemplate` makes them all grow, and the fixed one
+  too. In a `Table`, `TableHead class="w-16"` holds an `sr-only`
   text. Never an empty `th`.
 - The background goes on the **cells**: a `tr` does not clip it to the rounded corners. A row
   that has its own color writes `[&>td]:bg-…`.

@@ -19,33 +19,34 @@ export const triggerColumns = (cells: TriggerCells): DataTableColumn<TriggerEnti
     header: t(triggersMessages.name),
     cell: ({ row }) => renderSnippet(cells.name, row.original),
     // Sized, so it does not absorb the free width: the source is what is worth reading.
-    size: 220,
-    minSize: 220,
+    size: 280,
+    minSize: 196,
     meta: { card: 'title', align: 'left' },
   },
   {
     id: 'source',
     header: t(triggersMessages.source),
     cell: ({ row }) => renderSnippet(cells.source, row.original),
-    size: 380,
-    minSize: 200,
+    // No size: takes the space left.
+    minSize: 170,
     meta: { card: 'body' },
   },
   {
     id: 'status',
     header: t(triggersMessages.status),
     cell: ({ row }) => renderSnippet(cells.status, row.original),
-    size: 140,
-    minSize: 120,
-    meta: { card: 'meta' },
+    // « Jamais déclenché » beside its shape: 121 px, in px-2.
+    size: 138,
+    minSize: 138,
+    meta: { card: 'meta', class: 'px-2' },
   },
   {
     id: 'enabled',
     header: t(triggersMessages.enabledColumn),
     cell: ({ row }) => renderSnippet(cells.enabled, row.original),
-    size: 70,
+    size: 60,
     minSize: 60,
-    meta: { card: 'actions' },
+    meta: { card: 'actions', class: 'px-2' },
   },
   {
     id: 'actions',

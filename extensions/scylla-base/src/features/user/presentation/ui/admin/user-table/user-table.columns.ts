@@ -13,28 +13,26 @@ export interface UserCells {
   actions: Snippet<[UserEntity]>;
 }
 
+/** The columns with no size share the free width in equal parts. */
 export const userColumns = (cells: UserCells): DataTableColumn<UserEntity>[] => [
   {
     id: 'identity',
     header: t(userMessages.user),
     cell: ({ row }) => renderSnippet(cells.identity, row.original),
-    size: 300,
-    minSize: 220,
+    minSize: 196,
     meta: { align: 'left', card: 'title' },
   },
   {
     id: 'roles',
     header: t(userMessages.instanceRoles),
     cell: ({ row }) => renderSnippet(cells.roles, row.original),
-    size: 220,
-    minSize: 150,
+    minSize: 148,
     meta: { align: 'left' },
   },
   {
     id: 'workspaces',
     header: t(userMessages.workspaces),
     cell: ({ row }) => renderSnippet(cells.workspaces, row.original),
-    size: 260,
     minSize: 160,
     meta: { align: 'left' },
   },
@@ -42,9 +40,9 @@ export const userColumns = (cells: UserCells): DataTableColumn<UserEntity>[] => 
     id: 'lastSignIn',
     header: t(userMessages.lastSignIn),
     cell: ({ row }) => renderSnippet(cells.lastSignIn, row.original),
-    size: 130,
-    minSize: 100,
-    meta: { align: 'left', card: 'meta' },
+    size: 96,
+    minSize: 96,
+    meta: { align: 'left', card: 'meta', class: 'px-2' },
   },
   {
     id: 'actions',

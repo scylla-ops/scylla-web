@@ -347,10 +347,10 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   reports on the screen until the new read. Without the version, the poll stops at the end on a
   read from before the end, and the row stays "In progress" until a reload.
 - **The Source column shows only when a job of the page has a commit.**
-- **Every column of the jobs table has a size**: the free width goes to the columns in proportion
-  to it, and Source and Timeline get the most. The sum of the `minSize` values is the width under
-  which the table scrolls: keep it under 900 px. Without Source it is 664 px, the width of the
-  table in a window of 1024 px: a wider column takes its room from another one.
+- **The Status column of the jobs table takes the free width first**, up to 236 px: the longest
+  labels are whole there. Then the columns with no size share the rest: the ID and the timeline, or
+  Source when it shows. The sum of the `minSize` values is 664 px at most without Source, the
+  width of the table in a window of 1024 px: a wider column takes its room from another one.
 
 ## Before done
 

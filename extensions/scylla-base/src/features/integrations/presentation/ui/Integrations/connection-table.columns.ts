@@ -13,6 +13,7 @@ export interface ConnectionCells {
   actions: Snippet<[VcsConnectionEntity]>;
 }
 
+/** The columns with no size share the free width in equal parts. */
 export const connectionColumns = (
   cells: ConnectionCells,
 ): DataTableColumn<VcsConnectionEntity>[] => [
@@ -20,32 +21,32 @@ export const connectionColumns = (
     id: 'account',
     header: t(messages.account),
     cell: ({ row }) => renderSnippet(cells.account, row.original),
-    size: 280,
-    minSize: 220,
+    minSize: 200,
     meta: { align: 'left', card: 'title' },
   },
   {
     id: 'repositories',
     header: t(messages.repositories),
     cell: ({ row }) => renderSnippet(cells.repositories, row.original),
-    size: 150,
-    minSize: 130,
+    size: 134,
+    minSize: 134,
     meta: { align: 'left', card: 'meta' },
   },
   {
     id: 'events',
     header: t(messages.events),
     cell: ({ row }) => renderSnippet(cells.events, row.original),
-    size: 170,
-    minSize: 156,
+    // « Toutes les 15 min » (109) beside its icon.
+    size: 164,
+    minSize: 164,
     meta: { align: 'left', card: 'meta' },
   },
   {
     id: 'state',
     header: t(messages.state),
     cell: ({ row }) => renderSnippet(cells.state, row.original),
-    size: 260,
-    minSize: 200,
+    // « Configurer sur GitHub » is 178 px, in px-4.
+    minSize: 210,
     meta: { align: 'left', card: 'body' },
   },
   {

@@ -18,7 +18,8 @@ export interface JobCells {
 
 /**
  * `withSource`: at least one job has a commit. A pipeline with no repository has no Source column.
- * Each column has a size: the free width goes to the columns in proportion to it.
+ * The status grows first: at 236 px, each label and « en file : en attente d'un runner » are whole.
+ * The columns with no size share the rest.
  */
 export const jobColumns = (
   cells: JobCells,
@@ -28,7 +29,7 @@ export const jobColumns = (
     accessorKey: 'status',
     header: t(jobsMessages.status),
     cell: ({ row }) => renderSnippet(cells.status, row.original),
-    size: 150,
+    size: 236,
     // The short statuses fit whole, in each language, beside the shape: « En attente ».
     minSize: 148,
     meta: { card: 'title', align: 'left' },
@@ -37,7 +38,7 @@ export const jobColumns = (
     accessorKey: 'id',
     header: t(jobsMessages.jobId),
     cell: ({ row }) => renderSnippet(cells.id, row.original),
-    size: 180,
+    ...(withSource ? { size: 116 } : {}),
     // The short ID (67), the gap (8) and the copy button of 24 px, in px-2.
     minSize: 116,
     // Not a title of the card: the status and its reason need the whole width.
@@ -49,7 +50,6 @@ export const jobColumns = (
           id: 'source',
           header: t(jobGitMessages.source),
           cell: ({ row }) => renderSnippet(cells.source, row.original),
-          size: 360,
           minSize: 200,
           meta: { card: 'body' },
         } satisfies DataTableColumn<JobEntity>,
@@ -59,7 +59,7 @@ export const jobColumns = (
     id: 'timeline',
     header: t(jobsMessages.timeline),
     cell: ({ row }) => renderSnippet(cells.timeline, row.original),
-    size: 200,
+    ...(withSource ? { size: 160 } : {}),
     minSize: 116,
     meta: { card: 'body' },
   },
@@ -67,7 +67,7 @@ export const jobColumns = (
     id: 'duration',
     header: t(jobsMessages.duration),
     cell: ({ row }) => renderSnippet(cells.duration, row.original),
-    size: 80,
+    size: 72,
     minSize: 72,
     meta: { card: 'meta' },
   },
@@ -75,9 +75,9 @@ export const jobColumns = (
     accessorKey: 'createdAt',
     header: t(jobsMessages.created),
     cell: ({ row }) => renderSnippet(cells.created, row.original),
-    size: 100,
+    size: 96,
     minSize: 96,
-    meta: { card: 'meta' },
+    meta: { card: 'meta', class: 'px-2' },
   },
   {
     id: 'actions',

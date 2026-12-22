@@ -41,6 +41,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   of pipelines: one main action, then a menu with the others. The main action is View for a job,
   Fire now for a trigger and Edit for a secret; Delete is always the last item of the menu. The
   actions have the same place on each row, and they are the same at each width and on a phone.
+- The columns of the lists have new widths. The status of a job, the ID of a secret and the
+  history of a pipeline have more room; the ID of a job, and in a narrow window the name
+  of a trigger and its address, have less.
 - In the list of triggers, the second line of the status is a relative time ("2 hr. ago", "in
   3 hr."), or "disabled". The tooltip holds the whole date, or what a disabled webhook answers.
 
@@ -58,6 +61,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   ID of the job is in the bottom line, with the duration and the creation.
 - In the list of jobs, a status that is too long for its place, for example "Waiting for approval",
   ends with an ellipsis, and its tooltip holds the whole text.
+- In a window of 1024 px, the list of triggers no longer scrolls to the side.
+- In French, the status « Jamais déclenché » of a trigger and the header « Dernière activité » of
+  the workspaces of the administration show whole, and so does the ID of a secret.
 - In the list of jobs, a timeline with many node statuses shows each one, in a narrow window too.
 
 ## [0.8.1] - 2026-12-22
