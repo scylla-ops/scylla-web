@@ -115,7 +115,7 @@
               <TableHead>{t(messages.columnAccess)}</TableHead>
             {/if}
             <TableHead>{t(messages.columnLastUsed)}</TableHead>
-            <TableHead class="w-12">
+            <TableHead class="w-16">
               <span class="sr-only">{t(messages.columnActions)}</span>
             </TableHead>
           </TableRow>

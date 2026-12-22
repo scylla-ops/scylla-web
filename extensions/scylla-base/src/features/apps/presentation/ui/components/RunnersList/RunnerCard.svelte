@@ -41,7 +41,7 @@
       onclick={onOpen}
     >
       <IdentityAvatar profile={runnerProfile(runner)} kind="runner" size={24} />
-      <span class="truncate hover:underline">{runner.name}</span>
+      <span class="truncate hover:underline" title={runner.name}>{runner.name}</span>
     </button>
     <span class="flex shrink-0 items-center gap-2">
       <RunnerCompatibilityBadge {runner} />

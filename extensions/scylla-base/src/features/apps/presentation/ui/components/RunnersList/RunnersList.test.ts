@@ -358,7 +358,7 @@ describe('RunnersList', () => {
     const user = userEvent.setup();
     await screen.findByText('mac-mini-office');
 
-    await user.click(screen.getByRole('button', { name: 'Actions of mac-mini-office' }));
+    await user.click(screen.getByRole('button', { name: 'Actions for mac-mini-office' }));
     await user.click(await findFloating('menuitem', 'Disable'));
     const confirm = await screen.findByRole('alertdialog');
     expect(within(confirm).getByText('Disable mac-mini-office?')).toBeInTheDocument();
@@ -383,7 +383,7 @@ describe('RunnersList', () => {
     const user = userEvent.setup();
     await screen.findByText('gpu-runner-01');
 
-    await user.click(screen.getByRole('button', { name: 'Actions of gpu-runner-01' }));
+    await user.click(screen.getByRole('button', { name: 'Actions for gpu-runner-01' }));
     expect(await findFloating('menuitem', 'Finish setup')).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'New join code', hidden: true })).toBeNull();
     await user.click(await findFloating('menuitem', 'Finish setup'));
@@ -391,7 +391,7 @@ describe('RunnersList', () => {
     // The menu blocks the pointer on the body until its exit animation ends.
     await waitFor(() => expect(screen.queryByRole('menu', { hidden: true })).toBeNull());
 
-    await user.click(screen.getByRole('button', { name: 'Actions of build-linux-01' }));
+    await user.click(screen.getByRole('button', { name: 'Actions for build-linux-01' }));
     await user.click(await findFloating('menuitem', 'New join code'));
     expect(navigate).toHaveBeenCalledWith('/acme/runners/a1/connect', undefined);
   });
@@ -403,7 +403,7 @@ describe('RunnersList', () => {
 
     expect(screen.queryByText('Access')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Finish setup' })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Actions of gpu-runner-01' }));
+    await user.click(screen.getByRole('button', { name: 'Actions for gpu-runner-01' }));
     const items = await screen.findAllByRole('menuitem', { hidden: true });
     expect(items.map(item => item.textContent?.trim())).toEqual(['Open runner', 'Copy ID']);
   });

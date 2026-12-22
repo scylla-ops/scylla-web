@@ -215,19 +215,16 @@ msgstr "Accès modifié"
 msgid "acme/release-tools"
 msgstr "acme/release-tools"
 
+#: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:33
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps-list.messages.ts:16
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:129
 #: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:45
 msgid "Actions"
 msgstr "Actions"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:33
 #: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:61
 msgid "Actions of {name}"
 msgstr "Actions de {name}"
-
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:129
-msgid "Actions of the key {name}"
-msgstr "Actions de la clé {name}"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:167
 msgctxt "jobs"

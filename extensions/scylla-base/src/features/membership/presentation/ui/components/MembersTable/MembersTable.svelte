@@ -1,16 +1,14 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
+  import EyeIcon from '@lucide/svelte/icons/eye';
+  import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
+  import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import UsersRoundIcon from '@lucide/svelte/icons/users-round';
-  import { EmptyState, ListSkeleton, type EmptyStateAction } from '@scylla/ui';
+  import { EmptyState, ListSkeleton, RowActions, type EmptyStateAction } from '@scylla/ui';
   import { intlLocale, t } from '@scylla/ui/i18n';
   import {
-    Button,
-    DropdownMenu,
-    DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuSeparator,
-    DropdownMenuTrigger,
     Table,
     TableBody,
     TableCell,
@@ -19,7 +17,7 @@
     TableHeader,
     TableRow,
   } from '@scylla/ui/primitives';
-  import { Identity } from '@shared/presentation/ui';
+  import { Identity, userName } from '@shared/presentation/ui';
   import type { UserSummary } from '@base/features/user';
   import { membershipMessages } from '../../../messages/membership.messages.ts';
   import { allProjectsRoleLabel, memberRoleName } from '../../../presenters/member-role-name.ts';
@@ -82,19 +80,18 @@
           <TableHead>{t(membershipMessages.workspaceRolesColumn)}</TableHead>
           <TableHead>{t(membershipMessages.projectRoles)}</TableHead>
           <TableHead class="w-24">{t(membershipMessages.added)}</TableHead>
-          <TableHead class="w-12"></TableHead>
+          <TableHead class="w-16">
+            <span class="sr-only">{t(membershipMessages.columnActions)}</span>
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {#each rows as row (row.actorId)}
+          {@const profile = userFor(row.actorId) ?? memberProfile(row)}
           <TableRow class="h-14">
             <TableCell>
               <button type="button" class="block text-left" onclick={() => onOpen(row)}>
-                <Identity
-                  profile={userFor(row.actorId) ?? memberProfile(row)}
-                  kind={row.kind}
-                  self={row.actorId === selfId}
-                />
+                <Identity {profile} kind={row.kind} self={row.actorId === selfId} />
               </button>
             </TableCell>
             <TableCell class="whitespace-normal">
@@ -124,34 +121,23 @@
               {row.addedAt ? dateFormat.format(row.addedAt) : '—'}
             </TableCell>
             <TableCell>
-              <DropdownMenu>
-                <DropdownMenuTrigger>
-                  {#snippet child({ props })}
-                    <Button
-                      {...props}
-                      variant="ghost"
-                      size="icon"
-                      aria-label={t(membershipMessages.memberActions)}
-                    >
-                      <EllipsisIcon class="size-4" />
-                    </Button>
-                  {/snippet}
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onSelect={() => onOpen(row)}>
-                    {t(membershipMessages.seeAccess)}
+              <RowActions name={userName(profile)} menuClass="w-60">
+                <DropdownMenuItem onSelect={() => onOpen(row)}>
+                  <EyeIcon />
+                  {t(membershipMessages.seeAccess)}
+                </DropdownMenuItem>
+                {#if canManage}
+                  <DropdownMenuItem onSelect={() => onChangeRoles(row)}>
+                    <ShieldCheckIcon />
+                    {t(membershipMessages.changeRoles)}
                   </DropdownMenuItem>
-                  {#if canManage}
-                    <DropdownMenuItem onSelect={() => onChangeRoles(row)}>
-                      {t(membershipMessages.changeRoles)}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem variant="destructive" onSelect={() => onRemove(row)}>
-                      {t(membershipMessages.removeFromWorkspace)}
-                    </DropdownMenuItem>
-                  {/if}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem variant="destructive" onSelect={() => onRemove(row)}>
+                    <Trash2Icon />
+                    {t(membershipMessages.removeFromWorkspace)}
+                  </DropdownMenuItem>
+                {/if}
+              </RowActions>
             </TableCell>
           </TableRow>
         {:else}

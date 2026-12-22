@@ -303,7 +303,7 @@
               <TableHead>{t(messages.columnAccess)}</TableHead>
             {/if}
             <TableHead>{t(messages.columnJobs)}</TableHead>
-            <TableHead class="w-12"><span class="sr-only">{t(messages.columnActions)}</span></TableHead>
+            <TableHead class="w-16"><span class="sr-only">{t(messages.columnActions)}</span></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -356,7 +356,7 @@
                   <span class="text-muted-foreground" title={t(messages.noJob)}>–</span>
                 {/if}
               </TableCell>
-              <TableCell class="text-right">
+              <TableCell>
                 <AppRowMenu
                   app={runner}
                   openLabel={t(messages.openRunner)}

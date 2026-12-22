@@ -1,6 +1,5 @@
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity';
-  import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import PencilIcon from '@lucide/svelte/icons/pencil';
   import TrashIcon from '@lucide/svelte/icons/trash';
@@ -9,21 +8,18 @@
     ConfirmOperationAlertDialog,
     FormDialog,
     FormItemType,
+    RowActions,
     StatusShape,
     type FormItem,
   } from '@scylla/ui';
   import {
     Button,
-    buttonVariants,
     Card,
     CardContent,
     CardHeader,
     CardTitle,
-    DropdownMenu,
-    DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuSeparator,
-    DropdownMenuTrigger,
     Table,
     TableBody,
     TableCell,
@@ -86,29 +82,23 @@
 </script>
 
 {#snippet keyMenu(key: AppKeyEntity)}
-  <DropdownMenu>
-    <DropdownMenuTrigger class={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'size-8')}>
-      <EllipsisIcon class="size-4" aria-hidden="true" />
-      <span class="sr-only">{t(messages.keyActions(nameOf(key)))}</span>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" class="w-40">
-      {#if canRename}
-        <DropdownMenuItem onSelect={() => (renaming = key)}>
-          <PencilIcon class="size-4" aria-hidden="true" />
-          {t(messages.rename)}
-        </DropdownMenuItem>
-      {/if}
-      {#if canRename && canRevoke}
-        <DropdownMenuSeparator />
-      {/if}
-      {#if canRevoke}
-        <DropdownMenuItem variant="destructive" onSelect={() => (revoking = key)}>
-          <TrashIcon class="size-4" aria-hidden="true" />
-          {t(messages.revoke)}
-        </DropdownMenuItem>
-      {/if}
-    </DropdownMenuContent>
-  </DropdownMenu>
+  <RowActions name={nameOf(key)} menu={(canRename || canRevoke) && !key.revokedAt}>
+    {#if canRename}
+      <DropdownMenuItem onSelect={() => (renaming = key)}>
+        <PencilIcon />
+        {t(messages.rename)}
+      </DropdownMenuItem>
+    {/if}
+    {#if canRename && canRevoke}
+      <DropdownMenuSeparator />
+    {/if}
+    {#if canRevoke}
+      <DropdownMenuItem variant="destructive" onSelect={() => (revoking = key)}>
+        <TrashIcon />
+        {t(messages.revoke)}
+      </DropdownMenuItem>
+    {/if}
+  </RowActions>
 {/snippet}
 
 <Card data-tour={tourAnchor ? 'runner-run' : undefined}>
@@ -127,7 +117,7 @@
         {#each keys as key (key.id)}
           <li class="flex items-start justify-between gap-2 text-sm">
             <div class={cn('min-w-0', key.revokedAt && 'text-muted-foreground')}>
-              <p class="truncate">{nameOf(key)}</p>
+              <p class="truncate" title={nameOf(key)}>{nameOf(key)}</p>
               <p class="text-xs text-muted-foreground">
                 <span class="font-mono">{key.id.slice(-10).toUpperCase()}</span> ·
                 {key.revokedAt
@@ -135,9 +125,7 @@
                   : `${t(messages.active)} · ${formatDay(key.createdAt)}`}
               </p>
             </div>
-            {#if (canRename || canRevoke) && !key.revokedAt}
-              {@render keyMenu(key)}
-            {/if}
+            {@render keyMenu(key)}
           </li>
         {:else}
           <li class="text-sm text-muted-foreground">{t(messages.noKey)}</li>
@@ -152,7 +140,9 @@
             <TableHead>{t(messages.key)}</TableHead>
             <TableHead>{t(messages.added)}</TableHead>
             <TableHead>{t(messages.state)}</TableHead>
-            <TableHead class="w-12"></TableHead>
+            <TableHead class="w-16">
+              <span class="sr-only">{t(messages.columnActions)}</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -174,10 +164,8 @@
                   <span aria-hidden="true">{keyState}</span>
                 </span>
               </TableCell>
-              <TableCell class="text-right">
-                {#if (canRename || canRevoke) && !key.revokedAt}
-                  {@render keyMenu(key)}
-                {/if}
+              <TableCell>
+                {@render keyMenu(key)}
               </TableCell>
             </TableRow>
           {:else}

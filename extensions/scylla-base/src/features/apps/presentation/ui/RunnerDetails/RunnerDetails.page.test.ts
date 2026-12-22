@@ -896,6 +896,16 @@ describe('RunnerDetails', () => {
     );
   });
 
+  it('keeps the place of the menu on a revoked key, and names the column for the screen readers', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, MACHINE);
+
+    const revoked = (await screen.findByText(/Revoked on/)).closest('tr') as HTMLElement;
+    expect(within(revoked).queryByRole('button')).not.toBeInTheDocument();
+    expect(revoked.querySelector('[data-slot="row-actions"]')).toBeInTheDocument();
+    const header = screen.getByRole('columnheader', { name: 'Actions' });
+    expect(within(header).getByText('Actions')).toHaveClass('sr-only');
+  });
+
   it('renames a key', async () => {
     setUp(runner(), ALL, DEFAULT_KEYS, true, MACHINE);
     const user = userEvent.setup();
@@ -903,7 +913,7 @@ describe('RunnerDetails', () => {
     expect(await screen.findByText('Active')).toBeInTheDocument();
     expect(screen.getByText(/Revoked on/)).toBeInTheDocument();
     await user.click(
-      await screen.findByRole('button', { name: 'Actions of the key build-linux-01.acme.lan' }),
+      await screen.findByRole('button', { name: 'Actions for build-linux-01.acme.lan' }),
     );
     await user.click(await findFloating('menuitem', 'Rename'));
     const dialog = await screen.findByRole('dialog');
@@ -927,7 +937,7 @@ describe('RunnerDetails', () => {
     const user = userEvent.setup();
 
     await user.click(
-      await screen.findByRole('button', { name: 'Actions of the key build-linux-01.acme.lan' }),
+      await screen.findByRole('button', { name: 'Actions for build-linux-01.acme.lan' }),
     );
     await user.click(await findFloating('menuitem', 'Rename'));
     const dialog = await screen.findByRole('dialog', { name: 'Rename key' });
@@ -1009,7 +1019,7 @@ describe('RunnerDetails', () => {
     const user = userEvent.setup();
 
     await user.click(
-      await screen.findByRole('button', { name: 'Actions of the key build-linux-01.acme.lan' }),
+      await screen.findByRole('button', { name: 'Actions for build-linux-01.acme.lan' }),
     );
     await user.click(await findFloating('menuitem', 'Rename'));
     const dialog = await screen.findByRole('dialog', { name: 'Rename key' });
@@ -1120,7 +1130,7 @@ describe('RunnerDetails', () => {
     expect(await screen.findByText('Active')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'New join code' })).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Actions of the key build-linux-01.acme.lan' }),
+      screen.queryByRole('button', { name: 'Actions for build-linux-01.acme.lan' }),
     ).not.toBeInTheDocument();
   });
 
@@ -1131,7 +1141,7 @@ describe('RunnerDetails', () => {
 
     expect(await screen.findByRole('button', { name: 'New join code' })).toBeInTheDocument();
     await user.click(
-      screen.getByRole('button', { name: 'Actions of the key build-linux-01.acme.lan' }),
+      screen.getByRole('button', { name: 'Actions for build-linux-01.acme.lan' }),
     );
     expect(await findFloating('menuitem', 'Rename')).toBeInTheDocument();
     expect(await findFloating('menuitem', 'Revoke')).toBeInTheDocument();

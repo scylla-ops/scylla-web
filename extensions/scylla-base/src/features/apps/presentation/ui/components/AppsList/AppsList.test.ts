@@ -204,12 +204,31 @@ describe('AppsList', () => {
     expect(access.listAccess).not.toHaveBeenCalled();
   });
 
+  it('gives each row the menu of the lists, with its destructive items at the end', async () => {
+    setUp(ALL, [app('ci')]);
+    render(AppsList);
+
+    const menu = await screen.findByRole('button', { name: 'Actions for ci' });
+    expect(menu).toHaveAttribute('data-part', 'row-actions-menu');
+    await userEvent.click(menu);
+    await findFloating('menuitem', 'Delete');
+    const items = screen.getAllByRole('menuitem', { hidden: true });
+    expect(items.map(item => [item.textContent?.trim(), item.getAttribute('data-variant')])).toEqual(
+      [
+        ['Open app', 'default'],
+        ['Copy ID', 'default'],
+        ['Disable', 'destructive'],
+        ['Delete', 'destructive'],
+      ],
+    );
+  });
+
   it('deletes an app from its menu after a confirmation', async () => {
     setUp(ALL, [app('ci')]);
     render(AppsList);
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Actions of ci' }));
+    await user.click(await screen.findByRole('button', { name: 'Actions for ci' }));
     await user.click(await findFloating('menuitem', 'Delete'));
     const confirm = await screen.findByRole('alertdialog');
     expect(within(confirm).getByText('Delete ci?')).toBeInTheDocument();
@@ -290,7 +309,7 @@ describe('AppsList on a phone', () => {
     expect(await screen.findByText('API token · Deploy · expires in 9 days')).toBeInTheDocument();
     expect(screen.getByText('Disabled')).toBeInTheDocument();
     expect(await screen.findByText(/^Member of acme · Last used /)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Actions of release-bot' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Actions for release-bot' })).toBeInTheDocument();
   });
 
   it('says so when the app never did a call', async () => {

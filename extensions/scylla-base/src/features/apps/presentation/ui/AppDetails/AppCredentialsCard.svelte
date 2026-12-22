@@ -1,24 +1,19 @@
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity';
-  import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
   import GitBranchIcon from '@lucide/svelte/icons/git-branch';
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import LockIcon from '@lucide/svelte/icons/lock';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import TrashIcon from '@lucide/svelte/icons/trash';
   import { createMutation } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog, StatusShape } from '@scylla/ui';
+  import { ConfirmOperationAlertDialog, RowActions, StatusShape } from '@scylla/ui';
   import {
     Button,
-    buttonVariants,
     Card,
     CardContent,
     CardHeader,
     CardTitle,
-    DropdownMenu,
-    DropdownMenuContent,
     DropdownMenuItem,
-    DropdownMenuTrigger,
     Table,
     TableBody,
     TableCell,
@@ -124,20 +119,12 @@
 {/snippet}
 
 {#snippet rowMenu(row: CredentialRow, name: string)}
-  {#if canManage && live(row)}
-    <DropdownMenu>
-      <DropdownMenuTrigger class={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'size-8')}>
-        <EllipsisIcon class="size-4" aria-hidden="true" />
-        <span class="sr-only">{t(messages.actionsOf(name))}</span>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" class="w-40">
-        <DropdownMenuItem variant="destructive" onSelect={() => (ending = row)}>
-          <TrashIcon class="size-4" aria-hidden="true" />
-          {row.kind === 'ci' ? t(messages.remove) : t(messages.revoke)}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  {/if}
+  <RowActions {name} menu={canManage && live(row)}>
+    <DropdownMenuItem variant="destructive" onSelect={() => (ending = row)}>
+      <TrashIcon />
+      {row.kind === 'ci' ? t(messages.remove) : t(messages.revoke)}
+    </DropdownMenuItem>
+  </RowActions>
 {/snippet}
 
 <Card>
@@ -165,7 +152,7 @@
             <div class="flex items-center justify-between gap-2">
               <span class="flex min-w-0 items-center gap-2 text-sm font-medium">
                 <Icon class="size-4 shrink-0" aria-hidden="true" />
-                <span class="truncate">{labels.name}</span>
+                <span class="truncate" title={labels.name}>{labels.name}</span>
               </span>
               {@render rowMenu(row, labels.name)}
             </div>
@@ -190,7 +177,9 @@
             <TableHead>{t(messages.details)}</TableHead>
             <TableHead>{t(messages.expiry)}</TableHead>
             <TableHead>{t(messages.lastUsedColumn)}</TableHead>
-            <TableHead class="w-12"></TableHead>
+            <TableHead class="w-16">
+              <span class="sr-only">{t(messages.columnActions)}</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -215,7 +204,7 @@
               <TableCell class="text-xs">
                 {row.lastUsedAt ? getRelativeTime(row.lastUsedAt) : t(messages.never)}
               </TableCell>
-              <TableCell class="text-right">
+              <TableCell>
                 {@render rowMenu(row, labels.name)}
               </TableCell>
             </TableRow>

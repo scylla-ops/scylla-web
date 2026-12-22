@@ -249,7 +249,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     const alice = (await screen.findByText('Alice')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(alice).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(alice).getByRole('button', { name: 'Actions for Alice' }));
     await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
 
     expect(await screen.findByText('You cannot remove Alice')).toBeInTheDocument();
@@ -260,7 +260,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     const alice = (await screen.findByText('Alice')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(alice).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(alice).getByRole('button', { name: 'Actions for Alice' }));
     await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
 
     expect(await screen.findByRole('button', { name: 'OK' })).toHaveAttribute(
@@ -272,7 +272,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     const alice = (await screen.findByText('Alice')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(alice).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(alice).getByRole('button', { name: 'Actions for Alice' }));
     await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
 
     const ok = await screen.findByRole('button', { name: 'OK' });
@@ -297,7 +297,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     const carol = (await screen.findByText('Carol')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(carol).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(carol).getByRole('button', { name: 'Actions for Carol' }));
     await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
     await userEvent.click(await screen.findByRole('button', { name: 'Remove from the workspace' }));
 
@@ -315,7 +315,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     const carol = (await screen.findByText('Carol')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(carol).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(carol).getByRole('button', { name: 'Actions for Carol' }));
     await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
     expect(await screen.findByText(/This role stays/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Remove from the workspace' }));
@@ -329,7 +329,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     const bob = (await screen.findByText('Bob')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(bob).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(bob).getByRole('button', { name: 'Actions for Bob' }));
     await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
 
     expect(await screen.findByText('Remove Bob from Acme?')).toBeInTheDocument();
@@ -340,7 +340,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     const bob = (await screen.findByText('Bob')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(bob).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(bob).getByRole('button', { name: 'Actions for Bob' }));
     await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
 
     expect(await screen.findByRole('button', { name: 'Cancel' })).toHaveAttribute(
@@ -352,7 +352,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     const bob = (await screen.findByText('Bob')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(bob).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(bob).getByRole('button', { name: 'Actions for Bob' }));
     await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
 
     const cancel = await screen.findByRole('button', { name: 'Cancel' });
@@ -368,7 +368,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     const bob = (await screen.findByText('Bob')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(bob).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(bob).getByRole('button', { name: 'Actions for Bob' }));
 
     expect(await findFloating('menuitem', 'See the access')).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Change roles', hidden: true })).not.toBeInTheDocument();
@@ -380,7 +380,7 @@ describe('WorkspaceMembersPage', () => {
     const openDialog = async () => {
       render(WorkspaceMembersPage);
       const bob = (await screen.findByText('Bob')).closest('tr') as HTMLElement;
-      await userEvent.click(within(bob).getByRole('button', { name: 'Member actions' }));
+      await userEvent.click(within(bob).getByRole('button', { name: 'Actions for Bob' }));
       await userEvent.click(await findFloating('menuitem', 'Change roles'));
       return { bob, dialog: await screen.findByRole('dialog') };
     };

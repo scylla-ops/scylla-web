@@ -1,6 +1,5 @@
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity';
-  import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
   import KeySquareIcon from '@lucide/svelte/icons/key-square';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import TrashIcon from '@lucide/svelte/icons/trash';
@@ -12,15 +11,12 @@
     EmptyState,
     ErrorState,
     ListSkeleton,
+    RowActions,
     StatusShape,
   } from '@scylla/ui';
   import {
     Button,
-    buttonVariants,
-    DropdownMenu,
-    DropdownMenuContent,
     DropdownMenuItem,
-    DropdownMenuTrigger,
     Table,
     TableBody,
     TableCell,
@@ -65,20 +61,12 @@
 </script>
 
 {#snippet tokenMenu(token: ApiToken)}
-  <DropdownMenu>
-    <DropdownMenuTrigger
-      class={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'size-8 rounded-full')}
-    >
-      <EllipsisIcon class="size-4" aria-hidden="true" />
-      <span class="sr-only">{t(messages.actionsOf(token.name))}</span>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" class="w-40">
-      <DropdownMenuItem variant="destructive" onSelect={() => (revoking = token)}>
-        <TrashIcon class="size-4" aria-hidden="true" />
-        {t(messages.revoke)}
-      </DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>
+  <RowActions name={token.name} menu={expiryStateOf(token, now) !== 'revoked'}>
+    <DropdownMenuItem variant="destructive" onSelect={() => (revoking = token)}>
+      <TrashIcon />
+      {t(messages.revoke)}
+    </DropdownMenuItem>
+  </RowActions>
 {/snippet}
 
 {#snippet expiry(token: ApiToken)}
@@ -162,10 +150,8 @@
       {#each mine.data.tokens as token (token.id)}
         <article class="flex flex-col gap-2 rounded-xl border p-4 text-xs">
           <div class="flex items-center justify-between gap-2">
-            <span class="min-w-0 truncate text-sm font-medium">{token.name}</span>
-            {#if expiryStateOf(token, now) !== 'revoked'}
-              {@render tokenMenu(token)}
-            {/if}
+            <span class="min-w-0 truncate text-sm font-medium" title={token.name}>{token.name}</span>
+            {@render tokenMenu(token)}
           </div>
           <span>{tokenLimitsText(token.limits)}</span>
           {@render expiry(token)}
@@ -185,14 +171,13 @@
             <TableHead>{t(messages.columnLimits)}</TableHead>
             <TableHead>{t(messages.columnExpiry)}</TableHead>
             <TableHead>{t(messages.columnLastUsed)}</TableHead>
-            <TableHead class="w-12">
+            <TableHead class="w-16">
               <span class="sr-only">{t(messages.columnActions)}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {#each mine.data.tokens as token (token.id)}
-            {@const state = expiryStateOf(token, now)}
             <TableRow class="h-14">
               <TableCell>
                 <span class="block font-medium">{token.name}</span>
@@ -205,10 +190,8 @@
               <TableCell class="text-xs text-muted-foreground">
                 {token.lastUsedAt ? getRelativeTime(token.lastUsedAt) : t(messages.never)}
               </TableCell>
-              <TableCell class="text-right">
-                {#if state !== 'revoked'}
-                  {@render tokenMenu(token)}
-                {/if}
+              <TableCell>
+                {@render tokenMenu(token)}
               </TableCell>
             </TableRow>
           {/each}

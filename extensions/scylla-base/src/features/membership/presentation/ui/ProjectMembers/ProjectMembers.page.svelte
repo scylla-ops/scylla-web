@@ -179,7 +179,9 @@
               <TableHead>{t(membershipMessages.member)}</TableHead>
               <TableHead>{t(membershipMessages.rolesHere)}</TableHead>
               <TableHead>{t(membershipMessages.comesFrom)}</TableHead>
-              <TableHead class="w-40"></TableHead>
+              <TableHead class="w-40">
+                <span class="sr-only">{t(membershipMessages.columnActions)}</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -195,7 +197,7 @@
                 <TableCell class="whitespace-normal">
                   <div class="flex flex-wrap gap-1.5">
                     {#each row.roles as role (`${role.scopeKind}-${role.role}`)}
-                      <span class="rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium">
+                      <span class="whitespace-nowrap rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium">
                         {memberRoleName(role)}
                       </span>
                     {/each}
@@ -214,15 +216,15 @@
                 </TableCell>
                 <TableCell class="text-right">
                   {#if row.inheritedOnly && canSeeWorkspace}
-                    <button
-                      type="button"
-                      class="text-xs font-medium text-primary hover:underline"
-                      onclick={openChange}
-                    >
+                    <Button variant="ghost" size="sm" onclick={openChange}>
                       {t(changeIn(workspaceName))}
-                    </button>
+                    </Button>
                   {:else if canManage && !row.inheritedOnly}
-                    <Button variant="ghost" onclick={() => startChange(row.actorId, row.name)}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onclick={() => startChange(row.actorId, row.name)}
+                    >
                       {t(membershipMessages.changeRoles)}
                     </Button>
                   {/if}
