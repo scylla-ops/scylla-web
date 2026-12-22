@@ -80,7 +80,7 @@
       <Icon class="size-4 text-primary" />
     </div>
     <div class="flex min-w-0 flex-col text-start">
-      <p class="truncate font-semibold text-foreground">{trigger.name}</p>
+      <p class="truncate font-semibold text-foreground" title={trigger.name}>{trigger.name}</p>
       <!-- In a row, the button of 24 px takes 16 px, the height of the line. A card has no room for
         the ring of this button. -->
       <CopyableText

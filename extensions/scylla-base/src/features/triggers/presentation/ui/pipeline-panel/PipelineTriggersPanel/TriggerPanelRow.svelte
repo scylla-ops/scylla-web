@@ -58,7 +58,7 @@
   </span>
 
   <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-    <span class="truncate text-[13px] font-medium">{trigger.name}</span>
+    <span class="truncate text-[13px] font-medium" title={trigger.name}>{trigger.name}</span>
     <span class="truncate text-[11.5px] text-muted-foreground" title={summary}>{summary}</span>
     {#if last || next || noRun}
       <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-muted-foreground">

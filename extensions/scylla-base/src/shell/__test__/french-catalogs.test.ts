@@ -45,6 +45,9 @@ const textsOf = (id: string, context: string | null = null): string[] => [
   ),
 ];
 
+/** The labels of a status that a sentence quotes: the reader sees the French label. */
+const QUOTED_LABELS = ['Invalid pipeline file'];
+
 /** The text outside the `{name, plural, …}` and `{name, select, …}` parts. */
 const outsideChoices = (text: string): string => {
   let out = '';
@@ -172,5 +175,13 @@ describe('the French catalogs', () => {
       .map(entry => `${entry.catalog}: ${entry.text}`);
 
     expect(unagreed).toEqual([]);
+  });
+
+  it.each(QUOTED_LABELS)('quotes the status "%s" by its French label', label => {
+    const [french] = textsOf(label);
+    const quotes = entries.filter(({ id }) => id.includes(`"${label}`));
+    expect(quotes.length).toBeGreaterThan(0);
+
+    for (const { text } of quotes) expect(text).toContain(`« ${french} »`);
   });
 });

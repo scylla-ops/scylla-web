@@ -1327,7 +1327,7 @@ msgstr "Nouvelle pipeline : lancer les tests à chaque push"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/file.messages.ts:49
 msgid "New runs fail with \"Invalid pipeline file\" until the file is valid."
-msgstr "Les nouvelles exécutions échouent avec \"Invalid pipeline file\" tant que le fichier n'est pas valide."
+msgstr "Les nouvelles exécutions échouent avec « Fichier de pipeline invalide » tant que le fichier n'est pas valide."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:105
 msgid "New version published"

@@ -71,7 +71,7 @@
       {#each user.workspaceDetails as workspace (workspace.id)}
         <li data-part="user-workspace" class="flex min-w-0 items-center gap-1.5">
           <WorkspaceIcon icon={workspace.icon} {imageUrl} size={16} />
-          <span class="truncate">{workspace.name}</span>
+          <span class="truncate" title={workspace.name}>{workspace.name}</span>
           {#if workspace.owner}
             <Badge variant="secondary" class="shrink-0 rounded-full px-1.5 py-0 text-[11px] font-medium">
               {t(userMessages.workspaceOwner)}
@@ -85,7 +85,8 @@
       {/each}
     </ul>
   {:else}
-    <span class="block truncate">{user.workspaces?.join(', ')}</span>
+    {@const names = user.workspaces?.join(', ')}
+    <span class="block truncate" title={names}>{names}</span>
   {/if}
 {/snippet}
 

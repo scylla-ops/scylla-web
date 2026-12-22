@@ -44,6 +44,8 @@ describe('UserTable', () => {
     expect(rows[0]).toHaveTextContent('Owner');
     expect(rows[0]?.querySelector('[data-slot="workspace-icon"]')).toBeInTheDocument();
     expect(rows[1]).toHaveTextContent('Beta');
+    // A long name ends with an ellipsis: its title holds it whole.
+    expect(screen.getByText('Beta')).toHaveAttribute('title', 'Beta');
     expect(rows[1]).toHaveTextContent('Owner: Grace Hopper');
     expect(rows[1]?.querySelector('[data-slot="workspace-icon"]')).toBeInTheDocument();
   });
@@ -51,7 +53,7 @@ describe('UserTable', () => {
   it('keeps the names of an older server, with no detail', () => {
     renderTable([{ ...user, workspaceDetails: [] }]);
 
-    expect(screen.getByText('Acme, Beta')).toBeInTheDocument();
+    expect(screen.getByText('Acme, Beta')).toHaveAttribute('title', 'Acme, Beta');
   });
 
   it('puts the actions in one menu, named after the user: an icon and a label for each one', async () => {
