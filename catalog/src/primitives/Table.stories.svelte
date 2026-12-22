@@ -35,7 +35,11 @@
       </TableHeader>
       <TableBody>
         {#each ROWS as row, index (row.id)}
-          <TableRow data-state={index === 1 ? 'selected' : undefined} onclick={() => {}}>
+          <TableRow
+            class="h-14"
+            data-state={index === 1 ? 'selected' : undefined}
+            onclick={() => {}}
+          >
             <TableCell class="font-medium">{row.id}</TableCell>
             <TableCell class="text-right">{row.runs}</TableCell>
             <TableCell>{row.state}</TableCell>

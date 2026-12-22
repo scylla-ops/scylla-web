@@ -239,7 +239,7 @@
               data-state={selected ? 'selected' : undefined}
               onclick={onRowClick && (() => onRowClick(row))}
               style={rowStyle}
-              class="grid"
+              class="grid min-h-14"
             >
               {#each row.getAllCells() as cell (cell.id)}
                 {@const align = cell.column.columnDef.meta?.align ?? defaultAlign(alignRowsCenter)}
