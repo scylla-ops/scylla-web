@@ -30,8 +30,6 @@ const NO_RING_ROOM: Record<string, string> = {
   'packages/ui/src/primitives/command/command-list.svelte': 'measured, no defect',
   'packages/ui/src/primitives/select/select-content.svelte': 'measured, no defect',
   'packages/ui/src/primitives/sidebar/sidebar-content.svelte': 'measured, no defect',
-  'extensions/scylla-base/src/features/jobs/presentation/ui/Jobs.page.svelte':
-    'measured, no defect',
   'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/ExportPipelineDialog/ExportPipelineDialog.svelte':
     'measured, no defect',
   'extensions/scylla-base/src/features/apps/presentation/ui/components/AddAppDialog/RolesStep.svelte':

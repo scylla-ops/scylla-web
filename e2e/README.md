@@ -34,7 +34,8 @@ Each spec makes its own users, so a run needs no reset of the database.
 
 - `focus-rings.e2e.ts`: no container cuts a focus ring, a border or a shadow, at 1280 and 375 px:
   the rail closed and open, the dialog "Add a widget", and the two screens of "Add an app". The
-  measure is `clippedParts` of `clipped.ts`. Real Tab keys scroll the grid of the glyphs (Icon
+  measure is `clippedParts` of `clipped.ts`; it counts the outline of the browser, on a control
+  with no ring class, as 3 px at least. Real Tab keys scroll the grid of the glyphs (Icon
   tab) of "Add an app" down and up, and `clippedWhileKeying` measures each glyph that they bring
   into view. It also counts the keys that give the focus to a glyph: a run where Tab does not go
   into the grid fails. Tab and Shift+Tab go round "Add a widget" too: at 375 px, its list moves
@@ -42,7 +43,11 @@ Each spec makes its own users, so a run needs no reset of the database.
   the motion on, the second screen of "Add an app" keeps its box at each frame while it slides
   back. A last test goes with the keyboard to the last controls of small windows: the versions of
   the release notes, the sidebar of the dashboard, the pages of a new project, the toolbar of the
-  projects. Run it alone with `pnpm e2e focus-rings`.
+  projects. Another test measures the table of the roles on a phone in French, where the "+N" of
+  the permissions is alone in its line, and one folds a group of projects and measures its line
+  of chips at 1280 and 375 px. One test measures a bare button in a page of its own: the outline of
+  the browser is cut with 2 px of room, and whole with 4 px. Run it alone with
+  `pnpm e2e focus-rings`.
 - `search-placeholders.e2e.ts`: the placeholder of the search fields of Projects, the Library, the
   Marketplace (with a false empty list), the sidebar of the dashboard and "Add a widget" fits its
   field, in English and in French, at 1280 and 375 px. `scrollWidth` does not count a placeholder:

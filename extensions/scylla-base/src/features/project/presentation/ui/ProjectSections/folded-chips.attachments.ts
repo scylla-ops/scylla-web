@@ -17,13 +17,16 @@ export const fitChips =
       // A line with no layout (hidden, or a test page) hides no chip.
       if (!line.clientWidth) return;
       const more = line.querySelector<HTMLElement>('[data-more]');
-      const gap = parseFloat(getComputedStyle(line).columnGap) || 0;
+      const style = getComputedStyle(line);
+      const gap = parseFloat(style.columnGap) || 0;
+      // The room of the focus rings is not a place for a chip.
+      const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
       // The slot of a drag keeps its room at the end of the line.
       const slot = line.querySelector<HTMLElement>('[data-part="folded-drop-slot"]');
       onFit(
         chipsThatFit({
           widths: chips().map(chip => chip.offsetWidth),
-          available: line.clientWidth - (slot ? slot.offsetWidth + gap : 0),
+          available: line.clientWidth - padding - (slot ? slot.offsetWidth + gap : 0),
           gap,
           more: more?.offsetWidth || MORE_CHIP_PX,
           total: total(),

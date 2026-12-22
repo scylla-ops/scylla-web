@@ -195,6 +195,8 @@ Four rules bite here:
   the first attach. The page size is part of a query key, and a page can show `ErrorState` in
   place of the measured element. If the height goes back to `null`, the key changes, the error
   goes away, the element comes back and the query fetches again. The result is a request loop.
+  The value is the height of the content box, from the first read: the padding that gives room to
+  a ring or a shadow (`-m-1 p-1`) does not count, thus it does not change the page size.
 - **A list that arrives later is passed as a getter, not an array.** `createFeatureSelection`
   takes `() => string[]` and `createFormState` takes `() => items`. Capturing the value once
   freezes the helper on whatever the first, usually empty, render held.

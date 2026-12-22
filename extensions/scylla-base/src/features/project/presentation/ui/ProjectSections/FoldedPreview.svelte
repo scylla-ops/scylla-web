@@ -39,11 +39,12 @@
   One line under the header of a folded section: a chip for each project that fits, then "+N",
   then the slot of a card that a drag puts last in the section.
   A click on a chip opens the section at its card; a click on "+N" or on the free part of the line
-  opens the section. The chips are the way of the keyboard.
+  opens the section. The chips are the way of the keyboard. The line clips: it gives 4 px to the
+  focus ring of the chips (32 px and the room).
 -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <div
-  class="flex h-8 min-w-0 cursor-pointer items-center gap-1.5 overflow-hidden"
+  class="-m-1 flex h-10 min-w-0 cursor-pointer items-center gap-1.5 overflow-hidden p-1"
   role="group"
   aria-label={t(projectMessages.foldedLine(total, name))}
   data-part="folded-preview"

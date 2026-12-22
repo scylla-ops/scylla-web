@@ -21,7 +21,7 @@ export const fitCount = (
 
 /**
  * Measures the copy of the chips in `[data-measure]`, whose last child is the "+N" pill, against
- * the width of the node. Calls `onFit` again when one of the two changes size.
+ * the width of the node without its padding. Calls `onFit` again when one of the two changes size.
  */
 export const fitChips =
   (gap: number, onFit: (count: number) => void): Attachment<HTMLElement> =>
@@ -32,7 +32,9 @@ export const fitChips =
     const update = () => {
       const widths = [...measure.children].map(child => child.getBoundingClientRect().width);
       const more = widths.pop() ?? 0;
-      onFit(fitCount(widths, node.getBoundingClientRect().width, gap, more));
+      const { paddingLeft, paddingRight } = getComputedStyle(node);
+      const padding = (parseFloat(paddingLeft) || 0) + (parseFloat(paddingRight) || 0);
+      onFit(fitCount(widths, node.getBoundingClientRect().width - padding, gap, more));
     };
     const observer = new ResizeObserver(update);
     observer.observe(node);

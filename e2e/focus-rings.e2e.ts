@@ -178,6 +178,97 @@ for (const size of [
   });
 }
 
+// A control with no ring class shows the outline of the browser. Its computed width is 1 px, and it
+// paints more: 2 px of room cut it, 4 px do not.
+test('the measure counts the outline that the browser draws', async ({ page }) => {
+  await page.setContent(`
+    <div style="overflow: hidden; width: max-content; padding: 2px"><button>Cut</button></div>
+    <div style="overflow: hidden; width: max-content; padding: 4px"><button>Whole</button></div>
+  `);
+  await page.keyboard.press('Shift');
+  await page.getByRole('button', { name: 'Cut' }).focus();
+  await expect(page.getByRole('button', { name: 'Cut' })).toHaveCSS('outline-style', 'auto');
+
+  expect(await clippedParts(page)).toEqual([
+    'focus: button "Cut": left 1 px ring, right 1 px ring, top 1 px ring, bottom 1 px ring, ' +
+      'cut by div (overflow hidden/hidden)',
+  ]);
+});
+
+// On a phone in French, no permission fits before the "+N" of some roles: the button is then alone
+// in a line that clips.
+test('the "+N" of the permissions of a role shows its whole ring on a phone', async ({
+  page,
+  browser,
+}) => {
+  const slug = await signUpAndIn(page, newEmail('rings-roles'));
+  const context = await browser.newContext({
+    baseURL: new URL(page.url()).origin,
+    locale: 'fr',
+    reducedMotion: 'reduce',
+    storageState: await page.context().storageState(),
+    viewport: { width: 375, height: 812 },
+  });
+  const view = await context.newPage();
+  await view.goto(`/${slug}/access/roles`);
+  const more = view
+    .getByRole('main')
+    .getByRole('table')
+    .getByRole('button', { name: /^\+\d+$/ });
+  await expect(more.first()).toBeVisible();
+  const alone = await more.evaluateAll(
+    buttons => buttons.filter(button => !button.previousElementSibling).length,
+  );
+  expect(alone, 'the "+N" with no permission before them').toBeGreaterThan(0);
+
+  // The ring is the one of a chip, not the outline of the browser.
+  const index = await more.evaluateAll(buttons =>
+    buttons.findIndex(button => !button.previousElementSibling),
+  );
+  await view.keyboard.press('Shift');
+  await more.nth(index).focus();
+  await expect(more.nth(index)).toHaveCSS('outline-style', 'none');
+  await expect(more.nth(index)).toHaveCSS('box-shadow', /0px 0px 0px 3px/);
+  expect(await measure(view, { scope: 'main table' }), 'the table of the roles').toEqual([]);
+  await context.close();
+});
+
+// A folded section of the projects is one line of chips that clips: a chip touches its left edge.
+test('a folded section of the projects shows the whole ring of its chips', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const slug = await signUpAndIn(page, newEmail('rings-folded'));
+
+  const createProject = async (name: string) => {
+    await page.getByLabel('Project name').fill(name);
+    await page.getByRole('button', { name: 'Create project' }).click();
+    await page.waitForURL(`**/${slug}/projects`);
+  };
+  await page.goto(`/${slug}/projects/new/regular`);
+  await dismissOverlays(page);
+  await page.getByLabel('Group', { exact: true }).click();
+  await page.getByRole('option', { name: 'New group…' }).click();
+  await page.getByLabel('Name of the new group').fill('Folded');
+  await createProject('A first project with a long name');
+  const section = page.getByRole('region', { name: 'Folded' });
+  const group = await section.getAttribute('data-section');
+  for (const name of ['A second project with a long name', 'A third project with a long name']) {
+    await page.goto(`/${slug}/projects/new/regular?group=${group}`);
+    await createProject(name);
+  }
+
+  await dismissOverlays(page);
+  await section.getByRole('button', { name: /^Folded/, expanded: true }).click();
+  const chips = section.locator('[data-chip]');
+  await expect(chips).toHaveCount(3);
+  const scope = `[data-section="${group}"]`;
+  await expect(chips.last()).toBeVisible();
+  expect.soft(await measure(page, { scope }), 'the folded section at 1280 px').toEqual([]);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(section.locator('[data-more]')).toBeVisible();
+  expect.soft(await measure(page, { scope }), 'the folded section at 375 px').toEqual([]);
+});
+
 // The last control of a scroller, and a list that is taller than the window: the scroller needs
 // room at its end, and a sticky list its own scroll.
 test('the keyboard shows whole the last controls of a small window', async ({ page }) => {

@@ -79,18 +79,23 @@
   {:else if summary.kind === 'chips'}
     {@const shown = summary.chips.slice(0, fitting ?? summary.chips.length)}
     {@const hidden = summary.chips.slice(shown.length)}
-    <div class="relative overflow-hidden" {@attach fitChips(GAP, count => (fitting = count))}>
+    <!-- The two boxes clip: each one gives the focus ring of "+N" 4 px, and no chip moves. -->
+    <div
+      class="relative -m-1 overflow-hidden p-1"
+      {@attach fitChips(GAP, count => (fitting = count))}
+    >
       <div
         data-measure
         aria-hidden="true"
-        class="invisible absolute top-0 left-0 flex w-max gap-1.5"
+        class="invisible absolute top-1 left-1 flex w-max gap-1.5"
       >
         {#each summary.chips as item (item.area)}
           {@render chip(item)}
         {/each}
         <span class={PILL}>+{summary.chips.length}</span>
       </div>
-      <div class="flex items-center gap-1.5 overflow-hidden">
+      <!-- 32 px: the height of a chip and the room, also when "+N" is alone. -->
+      <div class="-m-1 flex min-h-8 items-center gap-1.5 overflow-hidden p-1">
         {#each shown as item (item.area)}
           {@render chip(item)}
         {/each}
@@ -103,6 +108,7 @@
                   type="button"
                   class={cn(
                     PILL,
+                    'outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                     open ? 'bg-foreground text-card' : 'bg-muted text-muted-foreground',
                   )}
                 >
