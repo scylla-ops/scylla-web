@@ -11,196 +11,79 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-22
+
+Agents are now runners, the shell shows the full path of each page, and the whole interface got
+one pass: the pages that load, the empty and error states, the dialogs, the focus rings and the
+contrast. This web app works with a server of `scylla-ce` 0.8.0.
+
 ### Added
 
-- « Rows per page » under the list of the pipelines: Auto (the rows that fit in the window, the
-  default), 10, 25, 50 or 100. The choice is kept for the person, and the page is in the URL
-  (`?page=`). `PaginationSlot` shows the picker with `pageSizeChoice` and `onPageSizeChange`.
-- `@scylla/ui`: `EmptyState` and `ErrorState` have a compact form (`size="compact"`) for a card,
-  a section or a table. `ErrorState` shows an icon and takes a retry action (`onRetry`,
-  `retrying`). `ListSkeleton` has a table form (`variant="table"`); with `narrow="table"` it keeps
-  the frame and the rows in a narrow box, for a table that scrolls there. `DataTable` takes an
-  `empty` snippet in place of its "No results" state.
-- `@scylla/ui`: `ScyllaDialog` takes its width from one scale with `size`: `md` 448 px, `lg`
-  512 px (the default), `xl` 576 px, `2xl` 672 px and `4xl` 896 px. Each dialog of the app uses it,
-  with no `max-w-` class; the skip and finish dialogs of the tour go to `md` and `lg`. `screens`
-  now works with `stable`: the dialog keeps one height and its footer stays at the bottom.
-  `DialogFooter` takes a `note` (a step count, a hint) on the left of the buttons.
-  `ConfirmOperationAlertDialog` takes `continueDisabled` (only the main action waits) and
-  `alternative` (a second action before the main one; "Cancel" then goes to the left edge).
-- `@scylla/ui`: `Pagination` and `PaginationSlot` show a list with no known total (pages by
-  cursor) from an `OpenPaginationInfo`: the range of the page ("21–40") and the page number only.
-  The bar hides when there is no previous and no next page. `SegmentedControl` takes
-  `reserveCount` on an option: the count chip keeps the width of this number, thus a count that
-  comes after the load does not move the controls beside it. `Table` takes `density="compact"`
-  for a dense table of fixed sizes, as in a widget.
+- The page of a runner shows its program and its version, and the labels that the runner
+  suggests: an admin adds one with one button. A runner of another program than `scylla-runner`
+  gets its own update and uninstall texts. A job shows the lines of the hooks of its runner in a
+  step "runner".
+- The breadcrumb of the top bar shows the full path of the page: the icon of the section, the
+  project, the page of the second sidebar and the levels below it (a pipeline, a job, a member, a
+  role). Each level before the current page is a link. A path that is too long folds into a
+  button "…" that opens a menu with the hidden levels. The instance administration shows the
+  breadcrumb in its header.
+- In a project, the second sidebar starts with a row "All projects" that goes back to the list.
+- "Rows per page" under the list of the pipelines: Auto (the rows that fit in the window, the
+  default), 10, 25, 50 or 100. The choice is kept for the person, and the page is in the URL.
+- The release notes page and the What's new dialog show the notes of 0.8.0.
+- `@scylla/ui`: a compact form of `EmptyState` and `ErrorState`, a retry action in `ErrorState`,
+  a table form of `ListSkeleton`, an `empty` snippet in `DataTable`, the width scale `size`, the
+  `busy` option and `screens` with `stable` in `ScyllaDialog`, a `note` in `DialogFooter`, a
+  second action in the confirm dialog, a `Pagination` with no known total, `reserveCount` and
+  `iconOnly` in `SegmentedControl`, `density="compact"` in `Table`, `startStepAtTop` for a dialog
+  with steps, and `createRevealHold` in `@scylla/ui/state`.
+- `@scylla/core-sdk`: `isRetrying(query)`, `shell.secondSidebarPanelCrumbs`,
+  `NavSectionDefinition.icon` and `ShellContributions.trailEntityIcons`.
 
 ### Changed
 
-- The segmented controls are 32 px high, as the search fields and the buttons beside them (28 px
-  in the small size, with or without counts). The skeletons of the filters follow.
-- A segment with a count of 0 shows its keyboard focus ring at full colour. On a phone, the filter
-  of the administration page Roles wraps in its column, and its focus ring is whole.
-- The parameters of a fragment show in a table of the app, with the header and the rows of the
-  other tables. A long description wraps. The tables of the Pipelines and Runners widgets use
-  the same parts and look the same as before.
-- A page that loads has the shape of the page that comes. A table shows its frame, its header
-  and its rows at the height of the real rows: 5 rows, or as many as the page holds for the jobs
-  and the pipelines. A table that scrolls in a narrow box keeps this form there (the members, the
-  apps, the runners and the roles of the instance). The users, the triggers, the roles and the
-  runners keep their header and their toolbar while the list loads, and the header of the
-  triggers shows no count of 0. The runners and the triggers show their stat cards in their
-  place. The page of a job, a package, a fragment, the account, a user, a trigger, the access of a
-  member and a role shows its header, its cards and its tables in their place, at the height of
-  the real parts at each width. The links of the account stay on screen while it loads. The
-  marketplace, the library and the extensions show cards at the height of their cards; the
-  library shows a bar in place of its title and its count, and the extensions show no count of 0.
-  The content comes in with one short motion.
-- Each empty list shows the same empty state: an icon, a title, a text and, when the person may
-  do it, the action that adds the first item. This applies to the marketplace, the library, the
-  extensions, the Git connections, the notifications, the failed runs, the open invitations, the
-  custom roles of a workspace, the activity of a runner, the log of a job and an empty dashboard.
-  An empty dashboard offers "Edit dashboard", and the Favorites tab of the library tells to select
-  the star of a fragment. The view of the done notifications has its own title and text. A title
-  of a state has no final period.
-  A search with no match in the roles, the runners and the workspaces keeps the table and its
-  header. On a narrow screen, the state stays in view when the table scrolls. Its "Clear filters"
-  or "Clear search" action resets the filter and the search, then puts the cursor in the search
-  field. The notifications, the failed runs and the open
-  invitations show an error with "Try again" when they cannot load; before, the open invitations
-  showed the empty text.
-- The two error screens of the shell (the server does not answer, a page does not load) show an
-  icon, a title and a button "Try again". The button keeps its size and its place during the
-  retry. A table with no result keeps its frame and its header and shows "No results" with an
-  icon. Without a title, `ErrorState` of `@scylla/ui` says "Something went wrong" ("Error"
-  before).
 - The app calls an agent a runner: the pages, the texts in English and in French, and the
   commands (`scylla-runner`, `ghcr.io/scylla-ops/scylla-runner`, `SCYLLA_RUNNER_*`). The pages
   move to `/runners`, and an old `/agents` URL redirects to its new URL with the same id and query.
-- A redirect of the router keeps the query of the URL.
 - The desktop shell has no brand band. The logo is the first cell of the rail: the mark on the
-  closed rail, and the mark with the wordmark on the open rail. The rail and the second sidebar
-  start at the top of the window, and the title of the second sidebar is on the line of the top
-  bar.
-- **Breaking:** the `brand` contribution of `@scylla/core-sdk` gets no `collapsed` prop. A brand
-  is rendered in the first cell of the rail and follows the rail with `SIDEBAR_FADE`.
-- The breadcrumb of the top bar shows the full path of the page. It starts with the icon of the
-  rail item: a link to the section, with a tooltip, that does not repeat the title of the second
-  sidebar. Then come the entity (a project, with its icon), the page of the second sidebar and the
-  levels below it (a pipeline, a job, a member, a role). Each level before the current page is a
-  link. A job shows `#` and the last 8 characters of its id, and a tooltip gives the full id. The
-  Dashboard shows the name of the open dashboard. A module can name the row of its panel with the
-  new optional `shell.secondSidebarPanelCrumbs` of `@scylla/core-sdk`. On a wide screen the rail,
-  the second sidebar and the breadcrumb fade in together after the load.
-- A path that is too long for the top bar folds its levels into a button "…". The button opens a
-  menu with the hidden levels, in the order of the path. On a narrow screen the row can be the
-  button alone, and the menu then ends with the current page.
-- In a project, the second sidebar starts with a row "All projects" that goes back to the list of
-  the projects.
-- The instance administration shows the breadcrumb in its header: the page, then the item
-  (`Users > <name>`, `Roles > <name>`). The pages of a member and of a role have no link back to
-  the list ("Members", "Roles"): the breadcrumb gives it.
-- When the rail opens, its labels come in one after the other: each label moves 8 px and fades in.
-  When the rail closes, the labels go out together. With reduced motion, there is no transition.
-- **Breaking:** `Crumb` of `@scylla/core-sdk` has no `highlight` and no `detail`. It gets the
-  optional `tooltip` and `replacesParent`. A crumb that names an item reads a state that its
-  page fills. New optional fields: `NavSectionDefinition.icon` (the root of the path for a section
-  with no rail item) and `ShellContributions.trailEntityIcons`.
-- **Breaking:** `@scylla/core` does not export `ShellBreadcrumbs`.
+  closed rail, the mark with the wordmark on the open rail. When the rail opens, its labels come
+  in one after the other; with reduced motion, there is no transition.
+- A page that loads has the shape of the page that comes: a table shows its frame, its header
+  and its rows, and the page of an item shows its header and its cards in their place. The
+  content comes in with one short motion.
+- Each empty list shows the same empty state: an icon, a title, a text and, when the person may
+  do it, the action that adds the first item. A search with no match keeps the table and offers
+  "Clear filters".
+- Each page, section and card that cannot load shows an error with "Try again". During the new
+  try, the error stays in place with a busy button.
+- The dialogs are one family. They take their width from one scale and use one footer. On a
+  phone, a dialog is a card 16 px from each side, with its buttons stacked, the main action on
+  top. A dialog with steps keeps one height, starts each step at the top, and keeps its buttons
+  in place. A dialog stays open while its call runs, and a dialog that shows a token does not
+  close on Escape or on a click outside.
+- The segmented controls are 32 px high, as the search fields and the buttons beside them.
+- **Breaking:** the `brand` contribution of `@scylla/core-sdk` gets no `collapsed` prop. `Crumb`
+  has no `highlight` and no `detail`; it gets the optional `tooltip` and `replacesParent`.
+  `@scylla/core` does not export `ShellBreadcrumbs`.
 
 ### Fixed
 
-- The focus ring, the border and the shadow of a control show whole. A container cut them in the
-  rail and the second sidebar, in a dialog with a second screen ("Add an app": the fields, "Back",
-  "Next"), in the icon picker, in the zoom buttons of a graph, in the node list and the log of a
-  job, in the phone cards of a table, on the copy button of a job id, in the dialogs "Save to
-  library" (the fields, the shadows, "Cancel"), "Use in a pipeline" (the rows) and "Add a widget"
-  (the kinds), and on the tabs of the scripting view of the editor. They show whole too in the
-  links of the navigation sheet of a phone, on the first and the last segment of the timeline of
-  a job in the jobs list, and when the keyboard scrolls a control into view: the rail in a low
-  window, the dialogs, the glyphs and the shapes of the icon picker, the pages and the tables (a
-  control no longer stops under the header of a table or under the fade of the shapes). At its
-  minimum width, the node list of a job shows the List and Graph toggle as icons, with the name
-  as a tooltip, in place of a cut "Graph". `@scylla/ui`: `Badge` does not clip its content;
-  `ScreenStack` has a horizontal margin and padding of 4 px of its own; `SegmentedControl` takes
-  `iconOnly`; each control has a scroll margin of 4 px.
-- On a phone, a dialog and a confirm are a card, 16 px from each side, with rounded corners, and
-  the stacked buttons of a dialog have 8 px between them (they touched before). The card stays
-  centered in a narrow desktop window that shows a scroll bar. A long confirm scrolls inside its
-  card. The title of a dialog no longer goes under its close button, and the field that gets the
-  focus in a long dialog is no longer hidden under its buttons. From 640 px up,
-  the buttons of the skip and finish dialogs of the tour and of the unsaved changes question are
-  8 px apart, as in each other dialog (16 px before). Each button that closes a dialog (Cancel,
-  Close, OK, "Got it") stays hidden while the guided tour holds the dialogs, as the others already
-  did.
-- In a long dialog, the field that gets the focus stops 8 px above the buttons, not 7.6 px. A field
-  that is partly under the buttons comes above them at the first typed character, also after a
-  click on it. A choice in a select or a menu of the dialog no longer scrolls the dialog, and a
-  right or a middle click on a field does not scroll it either. A dialog of a fixed height
-  ("Export pipeline", the icon dialogs) ends 16 px or more above the bottom of a short screen, and
-  its body scrolls: before, it ended 8 px from the bottom edge, or went past it. The dialog that
-  shows a secret one time no longer scrolls for 24 px and shows no scroll bar. On a phone, the note
-  of a dialog footer is centered above the buttons, as the title.
-- Twelve dialogs had a row of buttons of their own: add to the library, add members, change the
-  roles, remove a member, the two refusals of the members page, save a fragment, compare two
-  versions, publish, delete a role, save a role and the instance roles of a user. They now use
-  the footer of each other dialog: on a phone the buttons are stacked, full width, the main action
-  on top, and the buttons stay in view when the dialog scrolls. The message about the last owner
-  and the message about an app outside the workspace are 448 px wide, and the lone "OK" of the
-  first is outlined. The dialog that saves a fragment scrolls as a whole, as the other dialogs.
-- Fifteen more dialogs use the shared dialog, with its motion, its close button and its footer:
-  the five confirms of the runner, the repository, the editor and the secret, the access, the
-  labels and the key names of a runner, the three dialogs of the dashboard editor, "Add an app",
-  "Add a credential", "New personal token" and the welcome dialog of the tour. A dialog now
-  closes with its exit motion and opens again clean. "Add an app", "Add a credential", "New
-  personal token" and the welcome dialog keep one height in each step: the buttons stay in place,
-  and a lone "Close" keeps the place and the width of the main action. These three token dialogs
-  no longer close on Escape or on a click outside: a stray key does not lose a secret. Each button
-  that closes a dialog hides while the guided tour holds the dialogs.
-- "Remove member" has 16 px between its body and its footer, as each other dialog (12 px before).
-  On a phone, the dialog that shows a secret one time centers its title and its note, and its
-  "Done" takes the full width, as in each other dialog.
-- On a phone, a dialog that keeps one height (the token dialogs, the welcome dialog of the tour,
-  "Export pipeline" and the icon dialogs) takes the height of the screen: its bottom edge stays
-  in place at each step and tab, and its buttons stay in view when the body scrolls. In the token
-  dialogs, "Cancel" and "Back" are off while the token is made: a click then lost its secret. The
-  confirm of the delete of a trigger says "Delete", not "Continue".
-- A dialog stays open while its call runs: its close button is off in its place, and Escape and a
-  click outside do nothing. This applies to the token dialogs, "Change the labels" of a runner and
-  each form dialog ("Rename key", "Rename"). Two quick clicks on "Create token" make one token.
-  `ScyllaDialog` takes `busy` for this.
-- On a phone, "Add a widget" centers its title, stacks its buttons at full width and centers its
-  note above them, as each other dialog. Its footer has the side inset of its body.
-- After a token is made, its dialog keeps its close button and its footer buttons off for 500 ms:
-  a double click on "Create token" no longer closes the dialog or opens the app before the secret
-  shows. `createRevealHold` of `@scylla/ui/state` gives this hold.
-- Each step of a dialog of a fixed height starts at the top of its body, also after "Back"
-  (`startStepAtTop` of `@scylla/ui`). On a phone, the footer of the tour chooser keeps one line:
-  "Read the docs" moves to the body. "Workspace icon" has the height of its tallest tab.
-- Each page, section and card that cannot load offers "Try again". During the new try, the error
-  state stays in place with a busy button: no skeleton comes back, and the state does not fade
-  out and in again. The busy button keeps the keyboard focus. A try that fails too keeps the same
-  state; a try that succeeds shows the data. The roles show their load error in the same error
-  state as the other pages, with the trace of the request under it: the roles and the catalog of
-  the permissions have one error state, and one click reads again each part that failed. The page of a new runner that cannot read its runner says so, with
-  "Back to runners" and no retry. The two error screens of the shell keep their place during a
-  retry that the person starts. In a narrow table of the roles or the runners, the state of a
-  search with no match is centered. New in `@scylla/core-sdk`: `isRetrying(query)`, true while a
-  query that failed is read again.
-- On the pages Users, Workspaces, Roles, Members and Runners, the search does not shrink to a few
-  letters next to the filter on a medium screen. It goes to a second row when the row is too narrow.
-- The contrast of the buttons reaches the RGAA thresholds in the two themes. A hovered green or red
-  button takes a darker color instead of a transparency, which dropped its text under 4.5:1. The
-  focus ring of a button is solid and set off from it (3:1 at least against the page, against 2:1
-  before). In the dark theme, the red is lighter (`--destructive`: 4.5:1 for a red text on the page
-  and on a card) and a red fill or badge takes a dark text, as a green one does. New token:
-  `--destructive-hover`.
-- A form says which fields are required (RGAA 11.10): a line before the fields says that all of
-  them are, except those marked "(optional)" in their label, and a screen reader announces each
-  required field as required. Every form built on `ScyllaForm`: sign-in and sign-up, password,
-  profile, projects, workspaces, secrets, users.
-- The toolbar of the Projects page wraps on a narrow column instead of overlapping: the order and
-  the buttons go to the right of a second row, then the filter goes under the search.
+- The focus ring, the border and the shadow of a control show whole: a container no longer cuts
+  them, also when the keyboard scrolls the control into view.
+- The contrast of the buttons reaches the RGAA thresholds in the two themes, and the focus ring
+  of a button is solid and set off from it (3:1 at least against the page).
+- A form says which fields are required (RGAA 11.10), and a screen reader announces each
+  required field.
+- In a long dialog, the field that gets the focus no longer hides under the buttons, and the
+  title no longer goes under the close button. A dialog of a fixed height ends above the bottom
+  of a short screen.
+- Two quick clicks on "Create token" make one token, and its secret stays on screen.
+- A "New" badge that a person saw does not come back when a new version is announced.
+- The toolbars of the list pages wrap on a narrow screen: the search of Users, Workspaces, Roles,
+  Members and Runners no longer shrinks to a few letters, and the toolbar of Projects no longer
+  overlaps.
+- A redirect of the router keeps the query of the URL.
 
 ## [0.7.7] - 2026-12-07
 
@@ -997,7 +880,8 @@ Changed.
 - The tab title shows the version of the app. It said 0.4: the title now comes from the
   version of `apps/web/package.json`.
 
-[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.7.7...HEAD
+[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/scylla-ops/scylla-web/compare/v0.7.7...v0.8.0
 [0.7.7]: https://github.com/scylla-ops/scylla-web/compare/v0.7.6...v0.7.7
 [0.7.6]: https://github.com/scylla-ops/scylla-web/compare/v0.7.5...v0.7.6
 [0.7.5]: https://github.com/scylla-ops/scylla-web/compare/v0.7.4...v0.7.5

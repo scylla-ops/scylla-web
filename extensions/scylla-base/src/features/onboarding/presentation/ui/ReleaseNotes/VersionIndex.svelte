@@ -21,6 +21,10 @@
 
   const activeIndex = $derived(versions.findIndex(item => item.note.version === active));
   const latest = $derived(versions[0]?.note.version);
+  const line = $derived(releaseLine(latest ?? ''));
+  const lineCount = $derived(
+    versions.filter(item => releaseLine(item.note.version) === line).length,
+  );
 </script>
 
 <!-- The versions of the page: the marker follows the scroll, a hidden version is greyed out. -->
@@ -76,6 +80,6 @@
     {/each}
   </ul>
   <p class="text-xs text-muted-foreground">
-    {t(m.versionCount(releaseLine(versions[0]?.note.version ?? ''), versions.length))}
+    {t(m.versionCount(line, lineCount))}
   </p>
 </nav>
