@@ -11,8 +11,17 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Added
+
+- `@scylla/ui`: `keepFocusInView`, the listener that brings a control whole into view when a
+  navigation key gives it the focus. The core installs it for the whole app.
+
 ### Fixed
 
+- With the keyboard, a control that a list, a table or a dialog cuts at its edge comes whole into
+  view, with its focus ring: the kinds of "Add a widget" on a phone, the headers of a table that
+  scrolls to the side, a row of a list of repositories. A click moves nothing.
+- The field "People" of "Add members" shows its focus ring.
 - The Docker commands of a runner put the volume on the folder where the image keeps its key
   (`/var/lib/scylla-agent`). With the commands of 0.8.0, the key was not in the volume: the
   container of an update could not connect, and the runner went offline. A runner that you

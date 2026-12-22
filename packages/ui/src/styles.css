@@ -285,8 +285,9 @@
     cursor: not-allowed;
   }
 
-  /* A control that the keyboard, a script or a list scrolls into view stops 4 px from the edge of
-     its scroller: the box that clips shows its whole focus ring. See "A box that clips gives
+  /* A control that comes into view stops 4 px from the edge of its scroller: the box that clips
+     shows its whole focus ring. The margin starts no scroll: a browser scrolls a control that is
+     out of view, and `keepFocusInView` one that is partly in view. See "A box that clips gives
      room" in `AGENTS.md`. A `scroll-m*` class wins. */
   :where(
     a[href],

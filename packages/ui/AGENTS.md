@@ -52,7 +52,9 @@ src/
                            the main one), PreviewBlock (a large centered preview with its
                            actions), keepFitted (an attachment: fits a view again at each resize),
                            followSections (an attachment: the section of an article that the
-                           reader is in, for a table of contents)
+                           reader is in, for a table of contents), keepFocusInView (one listener
+                           on the document, which the core installs: a control that a navigation
+                           key focuses comes whole into view)
   widget/                  Widget, WidgetGrid, WidgetState: the frame of a dashboard widget
   motion/                  page transitions, reduced motion, a spring easing, enter and exit
                            (fade and rise), fold and unfold (height and fade), a box that moves
@@ -825,14 +827,30 @@ the app: red, and the red comes from a variant.
     5. `cn()` drops `px-1` when a caller passes a `p-*` class. The margin then stays alone and
        moves the box. A part that takes `class` and clips owns its horizontal margin and padding
        (`ScreenStack`): a caller does not pass `m*` or `p*`, and puts a card around it.
-  - **A control that the keyboard scrolls into view stops 4 px from the edge.** Tab, a script
-    `focus()` and `scrollIntoView({ block: 'nearest' })` of a list (the arrow keys of a command
-    list) scroll a control only until its box is in view: the box touches the edge of the
-    scroller, or stays there when only its ring is out. The padding of the scroller does not
-    count there, thus `-m-1 p-1` alone does not keep the ring whole. The base layer of
+  - **A control that the keyboard focuses comes whole into view, 4 px from the edge.** A browser
+    scrolls a control that is out of view. It does not scroll one that is partly in view: its ring
+    stays cut. `keepFocusInView` does it: one listener on the document, which `startCore` and the
+    catalog install one time. A scroller needs no class and no attachment, and a new one gets it
+    too.
+    - It acts only on a focus that comes while Tab, an arrow key, Home, End or a Page key is down.
+      A press of a pointer and a focus from a script (the opening of a dialog, the focus back
+      after a menu) move nothing.
+    - It moves each scroller that cuts the control, the innermost first, at once.
+    - It never moves a box with `overflow: hidden` or `clip`, the scroller behind a `sticky` part
+      (on the axis where the part sticks) or behind a `fixed` part, or an axis on which the
+      control is larger than the room.
+  - **The 4 px come from CSS.** Tab, a script `focus()`, `scrollIntoView({ block: 'nearest' })` of
+    a list (the arrow keys of a command list) and `keepFocusInView` all read the scroll margin of
+    the control. The padding of the scroller does not count there, thus `-m-1 p-1` alone does not
+    keep the ring whole. The base layer of
     `styles.css` gives each control (`a[href]`, `button`, the fields, `summary`, `[tabindex]`,
     `[role=option]`, the menu items) `scroll-margin: 0.25rem`: a scroller needs no class for this,
     and a new one gets it too. A `scroll-m*` class on a control wins.
+  - **A field that turns off its own ring is in a box that shows it**: `focus-within:border-ring
+    focus-within:ring-[3px] focus-within:ring-ring/50` on the box (the people of "Add members", a
+    field with chips). The box is larger than the field, so the field takes a scroll margin that
+    holds the box and its ring: `scroll-m-3`, or `scroll-my-8` for the hidden radio of a row.
+    `scroll-container.test.ts` fails when the file has no `scroll-m*` class.
   - **A part over the content of a scroller adds a scroll padding of its height on its side**: a
     sticky header, a fade, a band of the shell. Else the keyboard stops a control under it.
     `DataTable`: `scroll-pt-10` on its frame (6 px of padding and the 34 px header).
