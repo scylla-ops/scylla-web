@@ -68,18 +68,20 @@
         </DialogDescription>
       </div>
       <TourChooser {tours} {done} {onStart} />
-      <p class="text-xs text-muted-foreground">{t(m.chooserLater)}</p>
       <!-- Below 640 px the docs link leaves the footer: there it wraps and makes the row higher,
-           so the buttons go up. -->
-      <a
-        href={SCYLLA_DOCS_URL}
-        target="_blank"
-        rel="noreferrer"
-        data-part="intro-docs-body"
-        class="-mt-2 self-start text-[13px] font-semibold text-primary hover:underline sm:hidden"
-      >
-        {t(m.readTheDocs)}
-      </a>
+           so the buttons go up. It ends the "Later" line, so the body does not grow. -->
+      <p class="text-xs text-muted-foreground">
+        {t(m.chooserLater)}
+        <a
+          href={SCYLLA_DOCS_URL}
+          target="_blank"
+          rel="noreferrer"
+          data-part="intro-docs-body"
+          class="font-semibold whitespace-nowrap text-primary hover:underline sm:hidden"
+        >
+          {t(m.readTheDocs)}
+        </a>
+      </p>
     {/if}
   </div>
 {/key}
