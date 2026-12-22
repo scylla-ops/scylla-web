@@ -34,7 +34,8 @@ Each spec makes its own users, so a run needs no reset of the database.
 
 - `focus-rings.e2e.ts`: no container cuts a focus ring, a border or a shadow, at 1280 and 375 px:
   the rail closed and open, the dialog "Add a widget", and the two screens of "Add an app". The
-  measure is `clippedParts` of `clipped.ts`. Real Tab keys scroll the grid of the glyphs (Icon
+  measure is `clippedParts` of `clipped.ts`; it counts the outline of the browser, on a control
+  with no ring class, as 3 px at least. Real Tab keys scroll the grid of the glyphs (Icon
   tab) of "Add an app" down and up, and `clippedWhileKeying` measures each glyph that they bring
   into view. It also counts the keys that give the focus to a glyph: a run where Tab does not go
   into the grid fails. Tab and Shift+Tab go round "Add a widget" too: at 375 px, its list moves

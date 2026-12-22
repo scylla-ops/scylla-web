@@ -18,7 +18,7 @@ interface MeasureOptions {
  * a shadow is read at rest. For each one, it walks up the ancestors that clip (an `overflow`
  * that is not `visible`, a `clip-path`, a `contain: paint`), then the viewport, and compares the
  * painted box (the box + the outer `box-shadow` + the `outline`) with the padding box of each
- * clip. A side is a defect when more than 0.5 px of paint is out of it. A side is not counted
+ * clip. An `outline: auto`, the ring of the browser, counts as 3 px at least. A side is a defect when more than 0.5 px of paint is out of it. A side is not counted
  * when the clip can still scroll that way, or when the box itself is more than 6 px out (an inner
  * clip hides it: a scroll or a closed fold). At rest, the viewport cuts only a box that is out
  * of it: the shadow of a part inside the window is not compared with the window edge. With
@@ -99,7 +99,10 @@ function measureClips(options: MeasureOptions): string[] {
     }
     const transparentOutline = /rgba?\([^)]*,\s*0\)/.test(style.outlineColor);
     if (style.outlineStyle !== 'none' && px(style.outlineWidth) > 0 && !transparentOutline) {
-      const outline = px(style.outlineWidth) + px(style.outlineOffset);
+      // The browser draws its own outline (`auto`) larger than its width: 1 px paints more than 2 px.
+      const width = px(style.outlineWidth);
+      const outline =
+        (style.outlineStyle === 'auto' ? Math.max(3, width) : width) + px(style.outlineOffset);
       for (const side of SIDES) extent[side] = Math.max(extent[side], outline);
     }
     return extent;
