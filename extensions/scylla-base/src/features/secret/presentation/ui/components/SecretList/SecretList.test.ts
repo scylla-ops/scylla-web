@@ -130,6 +130,23 @@ describe('SecretList', () => {
     await waitFor(() => expect(toastSuccess).toHaveBeenCalled());
   });
 
+  it.each([
+    ['selects nothing', []],
+    ['drops the deleted secret from the selection, and keeps the others', ['secret-1', 'secret-2']],
+  ])('%s when a secret is deleted from its row', async (_, selected) => {
+    grant([Permission.DELETE_SECRET]);
+    selectionStore.setState({ selectedIds: { secrets: selected } });
+    setUp();
+
+    await pickDelete();
+    await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+
+    await waitFor(() => expect(deleteById).toHaveBeenCalledWith('secret-1'));
+    expect(selectionStore.getState().selectedIds.secrets ?? []).toEqual(
+      selected.filter(id => id !== 'secret-1'),
+    );
+  });
+
   it('renders the empty state when the project has no secret', () => {
     setUp([]);
 

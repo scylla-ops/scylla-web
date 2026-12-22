@@ -47,8 +47,8 @@
     deleteSecret.mutate(secretId, {
       onSuccess: () => toast.success(i18n._(ToastMessages.SECRET_DELETE)),
     });
-    // Drops the row from the selection, if it was selected.
-    selection.select(secretId);
+    // `select` is a toggle: it drops a selected row, and would select another one.
+    if (selection.selectedIds.includes(secretId)) selection.select(secretId);
     pendingDeletion = null;
   };
 
