@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, screen, within } from '@testing-library/svelte';
+import { minTableWidthOf } from '@scylla/ui';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { JobReports, VcsReport } from '@base/features/integrations';
 import type { JobEntity, JobSource } from '@base/features/jobs/domain/entities/job.entity.ts';
 import JobsTable from './JobsTable.svelte';
+import { jobColumns, type JobCells } from './jobs-table.columns.ts';
 
 const source = (overrides: Partial<JobSource> = {}): JobSource => ({
   provider: 'github',
@@ -189,6 +191,12 @@ describe('JobsTable', () => {
     const line = bottom.getByText('057-778e').parentElement;
     expect(line).toHaveClass('items-center');
     expect(line?.parentElement?.parentElement?.tagName).toBe('DD');
+  });
+
+  it('gives the status the room of a short label, and is not wider than its box at 1024 px', () => {
+    const columns = jobColumns({} as JobCells, { withSource: false });
+    expect(columns.find(({ header }) => header === 'Status')?.minSize).toBe(148);
+    expect(minTableWidthOf(columns)).toBeLessThanOrEqual(664);
   });
 
   it('has no Source column and reads no report when no job has a commit', () => {

@@ -29,7 +29,8 @@ export const jobColumns = (
     header: t(jobsMessages.status),
     cell: ({ row }) => renderSnippet(cells.status, row.original),
     size: 150,
-    minSize: 140,
+    // The short statuses fit whole, in each language, beside the shape: « En attente ».
+    minSize: 148,
     meta: { card: 'title', align: 'left' },
   },
   {
@@ -58,7 +59,7 @@ export const jobColumns = (
     header: t(jobsMessages.timeline),
     cell: ({ row }) => renderSnippet(cells.timeline, row.original),
     size: 200,
-    minSize: 120,
+    minSize: 116,
     meta: { card: 'body' },
   },
   {
