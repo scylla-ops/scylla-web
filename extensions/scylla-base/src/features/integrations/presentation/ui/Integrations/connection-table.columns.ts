@@ -8,7 +8,6 @@ import { integrationsMessages as messages } from '@base/features/integrations/pr
 export interface ConnectionCells {
   account: Snippet<[VcsConnectionEntity]>;
   repositories: Snippet<[VcsConnectionEntity]>;
-  events: Snippet<[VcsConnectionEntity]>;
   state: Snippet<[VcsConnectionEntity]>;
   actions: Snippet<[VcsConnectionEntity]>;
 }
@@ -28,17 +27,9 @@ export const connectionColumns = (
     id: 'repositories',
     header: t(messages.repositories),
     cell: ({ row }) => renderSnippet(cells.repositories, row.original),
-    size: 134,
-    minSize: 134,
-    meta: { align: 'left', card: 'meta' },
-  },
-  {
-    id: 'events',
-    header: t(messages.events),
-    cell: ({ row }) => renderSnippet(cells.events, row.original),
-    // « Toutes les 15 min » (109) beside its icon.
-    size: 164,
-    minSize: 164,
+    // Two lines: the repositories, then the events, « Toutes les 15 min » (114) with its icon.
+    size: 148,
+    minSize: 148,
     meta: { align: 'left', card: 'meta' },
   },
   {

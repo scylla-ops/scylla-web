@@ -32,8 +32,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the chart of the last runs. The rows of a list that loads have the height of the real ones.
 - In the lists of roles and of connections, the second line of a name stays on one line. Its
   tooltip shows the whole text.
-- In the list of the Git connections, the events of a connection that polls are shorter: "Every
-  5 min". The tooltip holds the whole sentence.
+- In the list of the Git connections, the events are under the repositories, and the Events column
+  is gone. The events of a connection that polls are shorter: "Every 5 min". The tooltip holds the
+  whole sentence.
 - In the list of pipelines, each row shows Run, then a menu with the other actions: Edit (View for
   a file pipeline), Duplicate, View jobs and Triggers. The actions are the same at each width and
   on a phone, and the history has more room. The guided tour of the triggers points at this menu.
@@ -63,7 +64,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   ID of the job is in the bottom line, with the creation and the duration.
 - In the list of jobs, a status that is too long for its place, when the Source column shows,
   ends with an ellipsis, and its tooltip holds the whole text.
-- In a window of 1024 px, the list of triggers no longer scrolls to the side.
+- In a window of 1024 px, the lists of triggers and of Git connections no longer scroll to the
+  side: the actions of a connection are in view.
 - In French, the status « Jamais déclenché » of a trigger and the header « Dernière activité » of
   the workspaces of the administration show whole, and so does the ID of a secret.
 - In the list of jobs, a timeline with many node statuses shows each one, in a narrow window too.

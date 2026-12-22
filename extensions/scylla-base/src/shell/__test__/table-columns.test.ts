@@ -17,11 +17,6 @@ type ColumnsOf = (cells: object, options: object) => Column[];
 /** The room of a table in a window of 1024 px, with the second sidebar open. */
 const ROOM_AT_1024_PX = 664;
 
-/** A ratchet: an entry leaves when its table fits. */
-const WIDER_THAN_1024: Readonly<Record<string, string>> = {
-  connectionColumns: 'The events have a column of their own.',
-};
-
 const modules = import.meta.glob<Record<string, ColumnsOf>>('../../features/**/*.columns.ts', {
   eager: true,
 });
@@ -62,6 +57,6 @@ describe('the columns of a table', () => {
       .filter(({ columns }) => minTableWidthOf(columns) > ROOM_AT_1024_PX)
       .map(({ name }) => name);
 
-    expect(wider).toEqual(Object.keys(WIDER_THAN_1024));
+    expect(wider).toEqual([]);
   });
 });
