@@ -74,7 +74,13 @@
   {@const expiry = tokenExpiryText(connection, now)}
   {@const repair = canManage ? repairActionOf(connection, now) : null}
   <div class="flex flex-col items-start gap-1.5 whitespace-normal">
-    <ConnectionStateChip state={connection.state} />
+    <!-- 36 px at most: a token with an expiry date does not make its row higher. -->
+    <div class="flex flex-col items-start gap-0.5" data-part="connection-state">
+      <ConnectionStateChip state={connection.state} />
+      {#if expiry}
+        <p class="text-xs text-muted-foreground">{expiry}</p>
+      {/if}
+    </div>
     {#if reason}
       <p
         class={connection.state === 'disconnected'
@@ -83,9 +89,6 @@
       >
         {reason}
       </p>
-    {/if}
-    {#if expiry}
-      <p class="text-xs text-muted-foreground">{expiry}</p>
     {/if}
     {#if repair === 'install_again'}
       <Button size="sm" variant="outline" class="h-7" onclick={onInstallAgain}>

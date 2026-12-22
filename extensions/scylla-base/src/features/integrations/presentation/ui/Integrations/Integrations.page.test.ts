@@ -300,6 +300,24 @@ describe('Integrations page', () => {
     expect(caption).toHaveClass('truncate', 'in-[tr]:whitespace-nowrap');
   });
 
+  it('keeps the state and the expiry of a token in 36 px, with no padding in the cell', async () => {
+    setUp(ADMIN, {
+      connections: [
+        connection({
+          provider: 'gitlab',
+          account: 'scylla-bot',
+          tokenExpiresAt: '2099-11-01T00:00:00.000Z',
+        }),
+      ],
+    });
+
+    const expiry = await screen.findByText(/^The token expires on /);
+    const state = expiry.closest('[data-part="connection-state"]');
+    expect(state).toContainElement(screen.getByText('Active'));
+    expect(state).toHaveClass('gap-0.5');
+    expect(state?.parentElement?.className).not.toMatch(/(^|\s)p[ytb]?-/);
+  });
+
   it('shows the uninstalled App in a banner and on its row, with a way to install it again', async () => {
     setUp(ADMIN, {
       connections: [

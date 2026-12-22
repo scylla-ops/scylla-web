@@ -53,7 +53,10 @@
 
 {#snippet nameCell(secret: SecretEntity)}
   <div class="flex w-full min-w-0 flex-row items-center gap-4">
-    <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+    <div
+      class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10"
+      data-part="secret-tile"
+    >
       <KeyRoundIcon class="size-4 text-primary" />
     </div>
     <div class="flex min-w-0 flex-col text-start">

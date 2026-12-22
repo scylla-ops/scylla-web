@@ -109,6 +109,18 @@ describe('TriggersPage', () => {
     expect(document.querySelector('[data-tour="triggers"]')).toHaveClass('shrink-0', 'pb-20');
   });
 
+  it('keeps the tile in 32 px and the copy button of the id in the 16 px of its line, in a row', async () => {
+    render(TriggersPage, props);
+
+    const row = (await screen.findByText('nightly')).closest('tr') as HTMLElement;
+    expect(row).toHaveClass('min-h-14');
+    expect(row.querySelector('[data-part="trigger-tile"]')).toHaveClass('size-8');
+    expect(within(row).getByRole('button', { name: 'Copy' })).toHaveClass(
+      'in-[tr]:-my-1',
+      'in-[tr]:size-6',
+    );
+  });
+
   it('opens the jobs of the pipeline after a fire', async () => {
     render(TriggersPage, props);
     await screen.findByText('nightly');

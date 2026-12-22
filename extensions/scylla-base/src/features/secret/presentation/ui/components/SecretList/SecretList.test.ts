@@ -78,6 +78,13 @@ describe('SecretList', () => {
     expect(copy).toHaveClass('in-[tr]:-my-1', 'in-[tr]:size-6');
   });
 
+  it('keeps the tile in the 36 px that a row has for its content', () => {
+    setUp();
+
+    const row = screen.getByText('DATABASE_URL').closest('tr');
+    expect(row?.querySelector('[data-part="secret-tile"]')).toHaveClass('size-8');
+  });
+
   it('formats the creation day', () => {
     setUp([secret({ createdAt: '2026-03-15T00:00:00.000Z' })]);
 
