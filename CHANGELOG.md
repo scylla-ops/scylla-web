@@ -44,6 +44,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - The columns of the lists have new widths. The status of a job, the ID of a secret and the
   history of a pipeline have more room; the ID of a job, and in a narrow window the name
   of a trigger and its address, have less.
+- In the list of jobs, the duration is under the time of the creation, and the Duration column is
+  gone. The long statuses, for example "Waiting for approval", show whole in its place.
 - In the list of triggers, the second line of the status is a relative time ("2 hr. ago", "in
   3 hr."), or "disabled". The tooltip holds the whole date, or what a disabled webhook answers.
 
@@ -58,8 +60,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - On the page of the projects, the focus ring of the chips of a folded section shows whole.
 - On a phone and a tablet, the shadow of the cards of the jobs and the pipelines shows whole.
 - On a phone, the card of a job shows its whole status and its whole reason on the top line. The
-  ID of the job is in the bottom line, with the duration and the creation.
-- In the list of jobs, a status that is too long for its place, for example "Waiting for approval",
+  ID of the job is in the bottom line, with the creation and the duration.
+- In the list of jobs, a status that is too long for its place, when the Source column shows,
   ends with an ellipsis, and its tooltip holds the whole text.
 - In a window of 1024 px, the list of triggers no longer scrolls to the side.
 - In French, the status « Jamais déclenché » of a trigger and the header « Dernière activité » of

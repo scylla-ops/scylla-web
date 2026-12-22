@@ -218,7 +218,7 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
 - Lists go through `DataTable` + pagination. Row keys are job ids, never indices.
 - **The card of a job answers "did it pass, and if not, why?"** The status and its reason are alone
   on the top line, whole: the reason wraps in a card and stays on one line in a row. The ID is in
-  the bottom line, with the duration and the creation. A status that is wider than its place ends
+  the bottom line, with the creation and the duration. A status that is wider than its place ends
   with an ellipsis, in a row too, and its `title` holds the whole text.
 - **`JobStatus` is also in the header of the page of a job** (`JobHeader`), out of a table row: a
   long reason wraps there, and the header grows. Keep it: a touch cannot open a tooltip.
@@ -227,6 +227,9 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   page size is not in the key: the height of the table area (and `NoRunnersBanner` above it)
   changes the page with no call. `page` decides only the poll: the first page polls always,
   another page only while a job of that page runs.
+- **The duration is the second line of "Created"**, in a card on the same line. The table has no
+  Duration column: its room goes to the status, whose long labels are whole at 1024 px. A job that
+  has not started has no second line.
 - **The actions of a row are View and a menu** (`JobActions`, on `RowActions`): Re-run or Cancel,
   then Delete. The menu has the name of the short ID: the first column shows a status, which does
   not name the job.

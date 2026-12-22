@@ -11,7 +11,6 @@ export interface JobCells {
   id: Snippet<[JobEntity]>;
   source: Snippet<[JobEntity]>;
   timeline: Snippet<[JobEntity]>;
-  duration: Snippet<[JobEntity]>;
   created: Snippet<[JobEntity]>;
   actions: Snippet<[JobEntity]>;
 }
@@ -64,17 +63,10 @@ export const jobColumns = (
     meta: { card: 'body' },
   },
   {
-    id: 'duration',
-    header: t(jobsMessages.duration),
-    cell: ({ row }) => renderSnippet(cells.duration, row.original),
-    size: 72,
-    minSize: 72,
-    meta: { card: 'meta' },
-  },
-  {
     accessorKey: 'createdAt',
     header: t(jobsMessages.created),
     cell: ({ row }) => renderSnippet(cells.created, row.original),
+    // Two lines: when the job was made, then how long it ran.
     size: 96,
     minSize: 96,
     meta: { card: 'meta', class: 'px-2' },

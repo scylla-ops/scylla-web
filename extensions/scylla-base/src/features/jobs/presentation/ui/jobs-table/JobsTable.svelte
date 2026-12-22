@@ -1,10 +1,12 @@
 <script lang="ts">
+  import TimerIcon from '@lucide/svelte/icons/timer';
   import { scyllaNavigate } from '@platform/context';
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
     CopyableText,
     DataTable,
+    enter,
   } from '@scylla/ui';
   import { createNow, createSelection } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
@@ -83,7 +85,6 @@
         id: idCell,
         source: sourceCell,
         timeline: timelineCell,
-        duration: durationCell,
         created: createdCell,
         actions: actionsCell,
       },
@@ -124,15 +125,22 @@
   />
 {/snippet}
 
-{#snippet durationCell(job: JobEntity)}
-  {@const duration = durationOf(job)}
-  <span class="text-sm font-medium whitespace-nowrap">
-    {duration === null ? '-' : formatDuration(duration)}
-  </span>
-{/snippet}
-
 {#snippet createdCell(job: JobEntity)}
-  <span class="text-sm whitespace-nowrap">{getRelativeTime(job.createdAt)}</span>
+  {@const duration = durationOf(job)}
+  <!-- Two lines in a row, one in a card. A job that has not started has no duration. The card
+    aligns the root of a cell to the top: the box keeps the two texts centred on one line. -->
+  <div>
+    <div class="flex items-center gap-x-2 whitespace-nowrap in-[tr]:flex-col">
+      <span class="text-sm">{getRelativeTime(job.createdAt)}</span>
+      {#if duration !== null}
+        <span class="flex items-center gap-1 text-xs text-muted-foreground tabular-nums" in:enter>
+          <TimerIcon class="size-3 shrink-0" aria-hidden="true" />
+          <span aria-hidden="true">{formatDuration(duration)}</span>
+          <span class="sr-only">{t(jobsMessages.nodeDuration(formatDuration(duration)))}</span>
+        </span>
+      {/if}
+    </div>
+  </div>
 {/snippet}
 
 {#snippet actionsCell(job: JobEntity)}

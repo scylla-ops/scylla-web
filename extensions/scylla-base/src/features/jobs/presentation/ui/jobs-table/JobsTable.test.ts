@@ -192,6 +192,34 @@ describe('JobsTable', () => {
     expect(line?.parentElement?.parentElement?.tagName).toBe('DD');
   });
 
+  it('shows how long a job ran under the time of its creation, and nothing before it starts', () => {
+    render(JobsTable, {
+      jobs: [
+        job('job-ended', {
+          startedAt: '2026-01-01T00:00:00.000Z',
+          finishedAt: '2026-01-01T00:01:12.000Z',
+        }),
+        job('job-waits', { status: 'pending' }),
+      ],
+      pipelineId: 'pipeline-1',
+    });
+
+    expect(screen.queryByRole('columnheader', { name: 'Duration' })).not.toBeInTheDocument();
+    const created = screen
+      .getAllByRole('row')
+      .slice(1)
+      .map(row => within(row).getAllByRole('cell').at(-2)!);
+    const duration = within(created[0]).getByText('Duration: 1m 12s');
+    expect(duration).toHaveClass('sr-only');
+    // The two lines take the 36 px of a row: there is no gap between them.
+    const lines = duration.parentElement!.parentElement!;
+    expect(lines.children).toHaveLength(2);
+    expect(lines).toHaveClass('in-[tr]:flex-col');
+    expect(lines.className).not.toMatch(/\bgap(-y)?-\d/);
+    expect(created[1].querySelector('svg')).toBeNull();
+    expect(within(created[1]).queryByText(/^Duration/)).not.toBeInTheDocument();
+  });
+
   it('gives the free width to the status first, up to the room of the longest label', () => {
     for (const withSource of [false, true]) {
       const status = jobColumns({} as JobCells, { withSource })[0];
