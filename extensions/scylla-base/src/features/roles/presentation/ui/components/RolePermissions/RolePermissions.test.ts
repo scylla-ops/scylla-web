@@ -106,6 +106,21 @@ describe('RolePermissions', () => {
     expect(edit).toHaveClass('whitespace-nowrap');
   });
 
+  it('limits the card to its room in the window: the list is cut, not the title or the last line', async () => {
+    render(RolePermissions, { role: role(), areas });
+
+    await userEvent.hover(screen.getByRole('button', { name: '+2' }));
+
+    const card = await findTooltip();
+    expect(card).toHaveClass('flex-col', 'max-h-(--bits-tooltip-content-available-height)');
+    expect(within(card).getByText('2 more permissions')).toHaveClass('shrink-0');
+    expect(within(card).getByText('Open the role to change them.')).toHaveClass('shrink-0');
+    expect(within(card).getByRole('list', { hidden: true })).toHaveClass(
+      'min-h-0',
+      'overflow-hidden',
+    );
+  });
+
   it('opens the card from the keyboard too', async () => {
     render(RolePermissions, { role: role({ builtin: true }), areas });
 

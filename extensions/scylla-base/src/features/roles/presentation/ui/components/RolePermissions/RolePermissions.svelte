@@ -12,6 +12,7 @@
     permissionSummary,
     type PermissionChip,
   } from '@base/features/roles/presentation/presenters/role-permissions.presenter.ts';
+  import { markCut } from './cut-list.attachments.ts';
   import { fitChips } from './fit-chips.attachments.ts';
 
   let { role, areas }: { role: RoleEntity; areas: readonly CatalogArea[] } = $props();
@@ -34,11 +35,16 @@
   </span>
 {/snippet}
 
+<!-- The card is at most as high as its room in the window. The list gives the height that misses:
+  the title and the last line always show. -->
 {#snippet moreCard(hidden: PermissionChip[])}
-  <p class="px-1.5 text-xs font-medium text-muted-foreground">
+  <p class="shrink-0 px-1.5 text-xs font-medium text-muted-foreground">
     {t(morePermissions(hidden.length))}
   </p>
-  <ul class="flex flex-col rounded-md bg-muted py-1">
+  <ul
+    class="flex min-h-0 flex-col overflow-hidden rounded-md bg-muted py-1 data-cut:[mask-image:linear-gradient(to_bottom,black_calc(100%-1.5rem),transparent)]"
+    {@attach markCut}
+  >
     {#each hidden as item (item.area)}
       <li
         class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-[5px] pr-1.5 pl-2.5"
@@ -56,7 +62,7 @@
       </li>
     {/each}
   </ul>
-  <p class="px-1.5 pb-0.5 text-xs text-muted-foreground">
+  <p class="shrink-0 px-1.5 pb-0.5 text-xs text-muted-foreground">
     {role.builtin ? t(rolesMessages.openToSee) : t(rolesMessages.openToChange)}
   </p>
 {/snippet}
@@ -121,7 +127,7 @@
               sideOffset={6}
               collisionPadding={8}
               arrow={false}
-              class="flex w-max max-w-[min(320px,var(--bits-tooltip-content-available-width))] min-w-[232px] flex-col gap-1.5 rounded-[10px] border bg-card px-1.5 pt-2.5 pb-1.5 text-card-foreground shadow-[0_1px_3px_0_rgba(0,0,0,0.06),0_4px_12px_-2px_rgba(0,0,0,0.08)]"
+              class="flex max-h-(--bits-tooltip-content-available-height) w-max max-w-[min(320px,var(--bits-tooltip-content-available-width))] min-w-[232px] flex-col gap-1.5 rounded-[10px] border bg-card px-1.5 pt-2.5 pb-1.5 text-card-foreground shadow-[0_1px_3px_0_rgba(0,0,0,0.06),0_4px_12px_-2px_rgba(0,0,0,0.08)]"
             >
               {@render moreCard(hidden)}
             </TooltipContent>

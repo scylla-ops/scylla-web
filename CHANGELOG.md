@@ -31,6 +31,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 - In the lists of roles, the focus ring of the "+N" button of the permissions shows whole. On a
   phone, its edges were cut when no permission fits before the button.
+- In the lists of roles, the card of the "+N" button stays whole in the window. A list of
+  permissions that is too long for it ends with a fade; the title and the last line always show.
 - On the page of the projects, the focus ring of the chips of a folded section shows whole.
 - On a phone and a tablet, the shadow of the cards of the jobs and the pipelines shows whole.
 
