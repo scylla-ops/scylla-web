@@ -164,6 +164,34 @@ describe('the flags of 0.7.0', () => {
     expect(isUnseen('library')).toBe(false);
     expect(isUnseen('release')).toBe(true);
   });
+
+  it('are kept from a server entry of a later version, with the flags of that version', async () => {
+    // An entry that 0.7.3 saved holds the flags of 0.7.0, 0.7.2 and 0.7.3. In a browser with no
+    // local flag, no badge comes back as "New": only the dialog shows again.
+    server.getUserState.mockReturnValue({
+      response: Promise.resolve({
+        entries: [
+          {
+            key: 'whats-new-seen',
+            valueJson: JSON.stringify({
+              version: '0.7.3',
+              seen: ['release', 'library', 'agent-labels', 'projects-page'],
+            }),
+            version: 1n,
+          },
+        ],
+      }),
+    });
+
+    userState.load('joan');
+    await userState.whenLoaded();
+    await flush();
+
+    expect(isUnseen('library')).toBe(false);
+    expect(isUnseen('agent-labels')).toBe(false);
+    expect(isUnseen('projects-page')).toBe(false);
+    expect(isUnseen('release')).toBe(true);
+  });
 });
 
 describe('the flags on the server', () => {
