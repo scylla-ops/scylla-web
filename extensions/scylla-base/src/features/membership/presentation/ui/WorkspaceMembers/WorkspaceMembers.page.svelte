@@ -1,5 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import SearchXIcon from '@lucide/svelte/icons/search-x';
+  import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
   import { contextStore } from '@platform/context';
   import { createQuery, currentSearch, navigateTo, routePathname, WidgetZone } from '@scylla/core-sdk';
@@ -8,7 +10,7 @@
   import { invitationQueries, loadPendingInvitations } from '@base/features/invitation';
   import { userQueries, type UserSummary } from '@base/features/user';
   import { invalidateWorkspaceMembers } from '@base/features/workspace';
-  import { GatedButton, SearchField, SegmentedControl } from '@scylla/ui';
+  import { EmptyState, GatedButton, SearchField, SegmentedControl } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { toRune } from '@scylla/ui/stores';
   import {
@@ -153,19 +155,29 @@
   if (linkSearch.has('add')) addOpen = untrack(() => showAdd && canManage);
 
   const searching = $derived(search.trim() !== '');
-  const emptyTitle = $derived(
-    searching
-      ? t(membershipMessages.noMemberMatch)
-      : tab === 'apps'
-        ? t(membershipMessages.appsEmpty)
-        : undefined,
-  );
+  const emptyTitle = $derived(tab === 'apps' ? t(membershipMessages.appsEmpty) : undefined);
   const emptyAction = $derived(
-    showAdd && canManage && !searching
+    showAdd && canManage
       ? { label: t(membershipMessages.addMembers), onSelect: startAdd }
       : undefined,
   );
+
+  const SEARCH_ID = 'members-search';
+  const clearSearch = () => {
+    search = '';
+    document.getElementById(SEARCH_ID)?.focus();
+  };
 </script>
+
+{#snippet noMatch()}
+  <EmptyState
+    size="compact"
+    icon={SearchXIcon}
+    title={t(membershipMessages.noMemberMatches)}
+    description={t(membershipMessages.noMemberMatchesHint)}
+    action={{ label: t(membershipMessages.clearSearch), icon: XIcon, onSelect: clearSearch }}
+  />
+{/snippet}
 
 {#snippet actions()}
   <WidgetZone point={membershipPoints.workspaceActions} context={zoneContext}>
@@ -202,6 +214,7 @@
 
     <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
       <SearchField
+        id={SEARCH_ID}
         bind:value={search}
         placeholder={t(membershipMessages.searchMembers)}
         label={t(membershipMessages.searchMembers)}
@@ -238,6 +251,7 @@
       onRemove={askToRemove}
       {emptyTitle}
       {emptyAction}
+      noMatch={searching ? noMatch : undefined}
     />
 
     {#await loadPendingInvitations() then { default: PendingInvitations }}

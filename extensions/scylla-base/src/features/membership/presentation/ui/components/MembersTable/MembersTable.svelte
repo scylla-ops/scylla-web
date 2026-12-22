@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
   import UsersRoundIcon from '@lucide/svelte/icons/users-round';
   import { EmptyState, ListSkeleton, type EmptyStateAction } from '@scylla/ui';
@@ -34,10 +35,12 @@
     onOpen: (row: MemberRow) => void;
     onChangeRoles: (row: MemberRow) => void;
     onRemove: (row: MemberRow) => void;
-    /** The title of an empty list: the tab or the search decides it. */
+    /** The title of an empty list: the tab decides it. */
     emptyTitle?: string;
     /** The add action of an empty list, for a person who can add. */
     emptyAction?: EmptyStateAction;
+    /** The state of a search with no match: it goes in the table, under its header. */
+    noMatch?: Snippet;
   }
 
   let {
@@ -51,6 +54,7 @@
     onRemove,
     emptyTitle,
     emptyAction,
+    noMatch,
   }: Props = $props();
 
   const dateFormat = $derived(
@@ -65,14 +69,14 @@
 {#if isLoading}
   <!-- The real table scrolls in a narrow box: the skeleton keeps the table form. -->
   <ListSkeleton variant="table" rows={5} rowHeight={MEMBER_SKELETON_ROW_PX} narrow="table" />
-{:else if rows.length === 0}
+{:else if rows.length === 0 && !noMatch}
   <EmptyState
     icon={UsersRoundIcon}
     title={emptyTitle ?? t(membershipMessages.workspaceEmpty)}
     action={emptyAction}
   />
 {:else}
-  <TableFrame>
+  <TableFrame class="@container">
     <Table class="min-w-[840px]">
       <TableHeader>
         <TableRow>
@@ -152,6 +156,14 @@
               </DropdownMenu>
             </TableCell>
           </TableRow>
+        {:else}
+          <!-- A plain row: only the state fades in. The state has the width of the frame (a
+            container), and stays in view when the narrow frame scrolls the table. -->
+          <tr>
+            <TableCell colspan={5} class="p-0 whitespace-normal">
+              <div class="sticky left-0 w-[100cqw]">{@render noMatch?.()}</div>
+            </TableCell>
+          </tr>
         {/each}
       </TableBody>
     </Table>

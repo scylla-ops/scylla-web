@@ -24,6 +24,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   Members, Users, Roles, Workspaces, Library and Marketplace, and the jobs of a runner. The key
   `/` gives it the focus (not in the jobs of a runner). Escape and the clear button empty it, and
   the clear actions of an empty list put the focus back in it. On a phone the field is 44 px high.
+- In Members and Users, a search with no match keeps the table and its header, and offers "Clear
+  search" or "Clear filters", as the other lists do.
 
 ### Fixed
 

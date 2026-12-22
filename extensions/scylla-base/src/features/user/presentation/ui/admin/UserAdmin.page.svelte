@@ -1,10 +1,13 @@
 <script lang="ts">
   import InfoIcon from '@lucide/svelte/icons/info';
+  import SearchXIcon from '@lucide/svelte/icons/search-x';
+  import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
   import { scyllaNavigate } from '@platform/context';
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
+    EmptyState,
     ErrorState,
     ListSkeleton,
     SearchField,
@@ -52,7 +55,24 @@
   const confirmDelete = () => {
     if (toDelete) deleteUser.mutate(toDelete.id, { onSuccess: () => (toDelete = null) });
   };
+
+  const SEARCH_ID = 'users-search';
+  const clearFilters = () => {
+    filter = 'all';
+    search = '';
+    document.getElementById(SEARCH_ID)?.focus();
+  };
 </script>
+
+{#snippet noMatch()}
+  <EmptyState
+    size="compact"
+    icon={SearchXIcon}
+    title={t(userMessages.noUserMatches)}
+    description={t(userMessages.noUserMatchesHint)}
+    action={{ label: t(userMessages.clearFilters), icon: XIcon, onSelect: clearFilters }}
+  />
+{/snippet}
 
 {#snippet workspaceRolesNote()}
   <aside class="flex gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-4">
@@ -93,6 +113,7 @@
   {:else}
     <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
       <SearchField
+        id={SEARCH_ID}
         bind:value={search}
         placeholder={t(userMessages.searchUsers)}
         label={t(userMessages.searchUsers)}
@@ -113,6 +134,7 @@
       canDelete={user => canDelete && user.id !== currentUserId}
       onChangeRoles={user => (rolesOf = user)}
       onDelete={user => (toDelete = user)}
+      empty={noMatch}
       onView={user =>
         user.id === currentUserId ? scyllaNavigate.goToAccount() : scyllaNavigate.goToUser(user.id)}
     />

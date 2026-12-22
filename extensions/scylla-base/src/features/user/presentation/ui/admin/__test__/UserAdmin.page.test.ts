@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen } from '@testing-library/svelte';
+import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -62,6 +62,27 @@ describe('UserAdminPage', () => {
     expect(search).toHaveAttribute('aria-keyshortcuts', '/');
     await userEvent.keyboard('/');
     expect(search).toHaveFocus();
+  });
+
+  it('keeps the table on a search with no match, then clears the filter and the search', async () => {
+    repository.getAll.mockResolvedValue({
+      items: [{ id: 'user-1', username: 'alice', isActive: true }],
+    });
+    render(UserAdminPage);
+    const search = await screen.findByRole('searchbox', { name: 'Search users' });
+    await userEvent.click(screen.getByRole('radio', { name: 'With an instance role 0' }));
+    await userEvent.type(search, 'zoe');
+
+    const table = within(screen.getByRole('table'));
+    expect(table.getByRole('columnheader', { name: 'User' })).toBeInTheDocument();
+    expect(table.getByRole('heading', { name: 'No user matches' })).toBeInTheDocument();
+
+    await userEvent.click(table.getByRole('button', { name: 'Clear filters' }));
+
+    expect(search).toHaveValue('');
+    expect(search).toHaveFocus();
+    expect(screen.getByRole('radio', { name: 'All 1' })).toBeChecked();
+    expect(screen.getByText('alice')).toBeInTheDocument();
   });
 
   it('keeps the header above the error of the list', async () => {

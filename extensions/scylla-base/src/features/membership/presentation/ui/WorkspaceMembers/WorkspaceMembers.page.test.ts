@@ -487,14 +487,24 @@ describe('WorkspaceMembersPage', () => {
       expect(within(empty).queryByRole('button')).not.toBeInTheDocument();
     });
 
-    it('says that nobody matches a search, with no add action', async () => {
+    it('keeps the table on a search with no match, then clears the search and focuses it', async () => {
       render(WorkspaceMembersPage);
       await screen.findByText('Alice');
 
-      await userEvent.type(screen.getByRole('searchbox', { name: 'Search members' }), 'zoe');
+      const search = screen.getByRole('searchbox', { name: 'Search members' });
+      await userEvent.type(search, 'zoe');
 
-      const empty = await emptyState('No member matches this search.');
-      expect(within(empty).queryByRole('button')).not.toBeInTheDocument();
+      const table = within(screen.getByRole('table'));
+      expect(table.getByRole('columnheader', { name: 'Member' })).toBeInTheDocument();
+      expect(table.getByRole('heading', { name: 'No member matches' })).toBeInTheDocument();
+      // The only action clears the search: a search with no match offers no "Add members".
+      expect(within(await emptyState('No member matches')).getAllByRole('button')).toHaveLength(1);
+
+      await userEvent.click(table.getByRole('button', { name: 'Clear search' }));
+
+      expect(search).toHaveValue('');
+      expect(search).toHaveFocus();
+      expect(screen.getByText('Alice')).toBeInTheDocument();
     });
   });
 
