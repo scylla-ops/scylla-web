@@ -2,7 +2,7 @@
   import { MediaQuery } from 'svelte/reactivity';
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import PencilIcon from '@lucide/svelte/icons/pencil';
-  import TrashIcon from '@lucide/svelte/icons/trash';
+  import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import { createMutation } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
@@ -94,7 +94,7 @@
     {/if}
     {#if canRevoke}
       <DropdownMenuItem variant="destructive" onSelect={() => (revoking = key)}>
-        <TrashIcon />
+        <Trash2Icon />
         {t(messages.revoke)}
       </DropdownMenuItem>
     {/if}

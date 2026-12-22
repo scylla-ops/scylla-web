@@ -5,7 +5,7 @@
   import PowerIcon from '@lucide/svelte/icons/power';
   import PowerOffIcon from '@lucide/svelte/icons/power-off';
   import TerminalIcon from '@lucide/svelte/icons/terminal';
-  import TrashIcon from '@lucide/svelte/icons/trash';
+  import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import { RowActions } from '@scylla/ui';
   import { DropdownMenuItem, DropdownMenuSeparator } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
@@ -69,7 +69,7 @@
   {/if}
   {#if onDelete}
     <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-      <TrashIcon class="size-4" aria-hidden="true" />
+      <Trash2Icon class="size-4" aria-hidden="true" />
       {t(messages.delete)}
     </DropdownMenuItem>
   {/if}

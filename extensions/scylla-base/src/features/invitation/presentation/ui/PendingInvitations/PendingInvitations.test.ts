@@ -96,7 +96,7 @@ describe('PendingInvitations', () => {
     const repository = setUp();
     let answer!: (value: typeof invitation) => void;
     repository.resend.mockReturnValue(new Promise(resolve => (answer = resolve)));
-    const send = await screen.findByRole('button', { name: 'Send again' });
+    const send = await screen.findByRole('button', { name: 'Send again ada@example.com' });
 
     await expectNoLayoutShift(
       () => userEvent.click(send),
@@ -113,7 +113,8 @@ describe('PendingInvitations', () => {
     const other = { ...invitation, id: 'inv-2', email: 'alan@example.com' };
     const repository = setUp(true, { list: vi.fn().mockResolvedValue([invitation, other]) });
     repository.resend.mockReturnValue(new Promise(() => undefined));
-    const [first, second] = await screen.findAllByRole('button', { name: 'Send again' });
+    const first = await screen.findByRole('button', { name: 'Send again ada@example.com' });
+    const second = screen.getByRole('button', { name: 'Send again alan@example.com' });
 
     await userEvent.click(first);
 
@@ -138,6 +139,31 @@ describe('PendingInvitations', () => {
     await user.click(within(confirm).getByRole('button', { name: 'Revoke' }));
 
     await waitFor(() => expect(repository.revoke).toHaveBeenCalledWith('ws-1', 'inv-1'));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  });
+
+  const askToRevoke = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(await screen.findByRole('button', { name: 'Actions for ada@example.com' }));
+    await user.click(await findFloating('menuitem', 'Revoke'));
+    return screen.findByRole('alertdialog');
+  };
+
+  it('keeps the confirmation open and ready for a new try when the server refuses to revoke', async () => {
+    const repository = setUp();
+    repository.revoke.mockRejectedValueOnce(new ScyllaError('down', { code: 'INTERNAL' }));
+    const user = userEvent.setup();
+    const confirm = await askToRevoke(user);
+    const button = within(confirm).getByRole('button', { name: 'Revoke' });
+
+    await user.click(button);
+    await waitFor(() => expect(repository.revoke).toHaveBeenCalledOnce());
+
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(screen.getByRole('alertdialog')).toBe(confirm);
+    expect(confirm).toHaveTextContent('Revoke the invitation of ada@example.com?');
+    expect(screen.getByText('ada@example.com')).toBeInTheDocument();
+    await user.click(button);
+    await waitFor(() => expect(repository.revoke).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
   });
 

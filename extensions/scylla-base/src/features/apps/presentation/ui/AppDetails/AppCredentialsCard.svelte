@@ -4,7 +4,7 @@
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import LockIcon from '@lucide/svelte/icons/lock';
   import PlusIcon from '@lucide/svelte/icons/plus';
-  import TrashIcon from '@lucide/svelte/icons/trash';
+  import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import { createMutation } from '@scylla/core-sdk';
   import { ConfirmOperationAlertDialog, RowActions, StatusShape } from '@scylla/ui';
   import {
@@ -121,7 +121,7 @@
 {#snippet rowMenu(row: CredentialRow, name: string)}
   <RowActions {name} menu={canManage && live(row)}>
     <DropdownMenuItem variant="destructive" onSelect={() => (ending = row)}>
-      <TrashIcon />
+      <Trash2Icon />
       {row.kind === 'ci' ? t(messages.remove) : t(messages.revoke)}
     </DropdownMenuItem>
   </RowActions>

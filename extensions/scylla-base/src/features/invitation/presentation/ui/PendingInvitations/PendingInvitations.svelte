@@ -3,7 +3,7 @@
   import Loader2Icon from '@lucide/svelte/icons/loader-2';
   import MailPlusIcon from '@lucide/svelte/icons/mail-plus';
   import SendIcon from '@lucide/svelte/icons/send';
-  import TrashIcon from '@lucide/svelte/icons/trash';
+  import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import { can, Permission } from '@platform/authz';
   import {
@@ -150,13 +150,14 @@
                     icon={sending ? Loader2Icon : SendIcon}
                     iconClass={sending ? 'animate-spin' : undefined}
                     tooltip={t(invitationMessages.resend)}
+                    label={`${t(invitationMessages.resend)} ${invitation.email}`}
                     busy={sending}
                     disabled={resend.isPending}
                     onclick={() => resend.mutate({ workspaceId, invitationId: invitation.id })}
                   />
                 {/snippet}
                 <DropdownMenuItem variant="destructive" onSelect={() => (revoking = invitation)}>
-                  <TrashIcon />
+                  <Trash2Icon />
                   {t(invitationMessages.revoke)}
                 </DropdownMenuItem>
               </RowActions>

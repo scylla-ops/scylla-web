@@ -2,7 +2,7 @@
   import { MediaQuery } from 'svelte/reactivity';
   import KeySquareIcon from '@lucide/svelte/icons/key-square';
   import PlusIcon from '@lucide/svelte/icons/plus';
-  import TrashIcon from '@lucide/svelte/icons/trash';
+  import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
   import { contextStore } from '@platform/context';
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
@@ -63,7 +63,7 @@
 {#snippet tokenMenu(token: ApiToken)}
   <RowActions name={token.name} menu={expiryStateOf(token, now) !== 'revoked'}>
     <DropdownMenuItem variant="destructive" onSelect={() => (revoking = token)}>
-      <TrashIcon />
+      <Trash2Icon />
       {t(messages.revoke)}
     </DropdownMenuItem>
   </RowActions>
