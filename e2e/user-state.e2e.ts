@@ -27,13 +27,10 @@ const welcomeDialog = (page: Page) => page.getByRole('button', { name: 'Got it',
 const tourOffer = (page: Page) => page.getByRole('button', { name: 'Skip', exact: true });
 
 const newPipeline = async (page: Page, slug: string) => {
-  await page.goto(`/${slug}/projects`);
-  await page
-    .getByRole('button', { name: /New project/ })
-    .first()
-    .click();
-  await page.getByLabel(/Project name/).fill('places');
-  await page.getByRole('button', { name: 'Create Project' }).click();
+  await page.goto(`/${slug}/projects/new/regular`);
+  await page.getByLabel('Project name').fill('places');
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await page.waitForURL(`**/${slug}/projects`);
   await page.locator('[data-tour="project-card"]').click();
   await page.waitForURL(/\/projects\/[^/]+/);
   await page.goto(`${new URL(page.url()).pathname}/create`);
