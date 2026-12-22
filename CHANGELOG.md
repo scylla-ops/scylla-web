@@ -28,6 +28,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   tooltip shows the whole text.
 - In the list of the Git connections, the events of a connection that polls are shorter: "Every
   5 min". The tooltip holds the whole sentence.
+- In the list of triggers, the second line of the status is a relative time ("2 hr. ago", "in
+  3 hr."), or "disabled". The tooltip holds the whole date, or what a disabled webhook answers.
 
 ### Fixed
 

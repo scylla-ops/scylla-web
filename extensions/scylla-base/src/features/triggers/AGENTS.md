@@ -170,6 +170,9 @@ holding it that they are not split.
   a wide screen, General and Schedule (or Webhook) are in the left column, and Inputs is in the
   right column. Only the sections scroll; the Cancel and Create bar stays below them, out of the
   scroll area.
+- **The second line of the status cell is short**: a relative time (the last fire of a webhook or a
+  Git trigger, the next fire of a cron) with the whole date in its `title`, or "disabled", with
+  "URL returns 404" in the `title` of a webhook. A longer text does not fit the column.
 - **A webhook can have conditions on each delivery**: a header or a field of the JSON body (a
   JSON pointer), with `is`, `matches` (a glob) or `is one of`. All must match. They are in the
   right column, above Inputs. A field shows its error once it loses the focus, and Save stays off
