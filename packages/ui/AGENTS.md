@@ -852,9 +852,14 @@ the app: red, and the red comes from a variant.
     holds the box and its ring: `scroll-m-3`, `scroll-my-8` for the hidden radio of a row, or
     `scroll-mt-48 scroll-mb-8` for the link at the bottom of a card (`HighlightCard`).
     `scroll-container.test.ts` fails when a file has a ring on `focus-within:`,
-    `has-[:focus-visible]:` or `has-focus-visible:` and no `scroll-m*` class. It does not see a
-    link that draws its ring on an `::after` over its row, and it does not measure the margin:
-    measure it in a browser.
+    `has-[:focus-visible]:` or `has-focus-visible:` and no `scroll-m*` class. It does not measure
+    the margin: measure it in a browser.
+  - **A link that covers its row** has a ring larger than its text too. When the height of the row
+    is fixed, the link can draw its ring on an `::after` over the row (`focus-visible:after:ring-2`)
+    with a scroll margin that holds the row (`ProjectCardPipelineRow`): the same test fails with no
+    `scroll-m*` class. When the texts of the row wrap, no fixed margin holds it: the link itself is
+    `absolute inset-0`, with its ring and its name from the title (`aria-labelledby`), and the base
+    margin is enough (`NotificationRow`).
   - **A part over the content of a scroller adds a scroll padding of its height on its side**: a
     sticky header, a fade, a band of the shell. Else the keyboard stops a control under it.
     `DataTable`: `scroll-pt-10` on its frame (6 px of padding and the 34 px header).

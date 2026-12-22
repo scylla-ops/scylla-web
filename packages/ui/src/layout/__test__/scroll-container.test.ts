@@ -59,10 +59,11 @@ const NO_RING_ROOM: Record<string, string> = {
 };
 
 /**
- * A box that shows the focus ring of the control in it. It does not see a control that draws its
- * ring on an `::after` over its row (`focus-visible:after:ring-2`).
+ * A focus ring that is larger than its control: on the box around it (`focus-within:ring-2`), or
+ * on a pseudo-element that covers its row (`focus-visible:after:ring-2`).
  */
-const SHOWS_RING = /(?:focus-within|has-\[:focus-visible\]|has-focus-visible):ring-(?:\[|\d)/;
+const SHOWS_RING =
+  /(?:focus-within|has-\[:focus-visible\]|has-focus-visible|focus-visible:(?:after|before)):(?:ring|outline)-(?:\[|\d)/;
 const SCROLL_MARGIN = /(?<=[\s"'])scroll-m[xytb]?-\d/;
 
 /** The boxes whose control has no scroll margin of its own, and why. */
@@ -128,11 +129,22 @@ describe('an element that scrolls', () => {
   });
 });
 
-describe('a box that shows the focus ring of its control', () => {
+describe('a focus ring that is larger than its control', () => {
   const boxes = sources
     .filter(path => path.endsWith('.svelte'))
     .map(path => ({ path, source: readFileSync(join(WORKSPACE, path), 'utf8') }))
     .filter(({ source }) => SHOWS_RING.test(source));
+
+  it('is found on the box around the control, and on a pseudo-element of the control', () => {
+    const paths = boxes.map(({ path }) => path);
+
+    expect(paths).toContain(
+      'extensions/scylla-base/src/shared/presentation/ui/data-display/HighlightCard/HighlightCard.svelte',
+    );
+    expect(paths).toContain(
+      'extensions/scylla-base/src/features/pipeline/presentation/ui/ProjectCardPipelines/ProjectCardPipelineRow.svelte',
+    );
+  });
 
   it('has a control whose scroll margin holds the box and its ring', () => {
     const bare = boxes
