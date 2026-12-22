@@ -157,7 +157,13 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   each form dialog ("Rename key", "Rename"). Two quick clicks on "Create token" make one token.
   `ScyllaDialog` takes `busy` for this.
 - On a phone, "Add a widget" centers its title, stacks its buttons at full width and centers its
-  note above them, as each other dialog.
+  note above them, as each other dialog. Its footer has the side inset of its body.
+- After a token is made, its dialog keeps its close button and its footer buttons off for 500 ms:
+  a double click on "Create token" no longer closes the dialog or opens the app before the secret
+  shows. `createRevealHold` of `@scylla/ui/state` gives this hold.
+- Each step of a dialog of a fixed height starts at the top of its body, also after "Back"
+  (`startStepAtTop` of `@scylla/ui`). On a phone, the footer of the tour chooser keeps one line:
+  "Read the docs" moves to the body. "Workspace icon" has the height of its tallest tab.
 - Each page, section and card that cannot load offers "Try again". During the new try, the error
   state stays in place with a busy button: no skeleton comes back, and the state does not fade
   out and in again. The busy button keeps the keyboard focus. A try that fails too keeps the same
