@@ -221,6 +221,21 @@ describe('ProjectMembersPage', () => {
     expect(screen.getByRole('dialog')).toHaveTextContent('Change the roles of Alice');
   });
 
+  it('keeps the name in the title of the roles dialog while it closes', async () => {
+    setUp();
+    const alice = (await screen.findByText('Alice')).closest('tr') as HTMLElement;
+    await userEvent.click(within(alice).getByRole('button', { name: 'Change roles' }));
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByRole('checkbox', { name: 'Project editor' });
+    const text = dialog.textContent;
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(text).toContain('Change the roles of Alice');
+    expect(dialog.textContent).toBe(text);
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
   describe('the empty list', () => {
     const emptyState = async () =>
       (await screen.findByText('Nobody has access to this project yet.')).closest<HTMLElement>(

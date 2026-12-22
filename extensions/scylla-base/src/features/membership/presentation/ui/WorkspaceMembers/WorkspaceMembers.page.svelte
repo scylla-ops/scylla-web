@@ -65,19 +65,19 @@
   let tab = $state<MemberTab>('people');
   let search = $state('');
   let addOpen = $state(false);
-  let changing = $state<MemberRow | null>(null);
+  const changing = createDialogTarget<MemberRow>();
   const removing = createDialogTarget<MemberRow>();
   const lastOwner = createDialogTarget<string>();
   let choosingApp = $state(false);
-  let addingApp = $state<ActorChoice | null>(null);
-  let outside = $state<string | null>(null);
+  const addingApp = createDialogTarget<ActorChoice>();
+  const outside = createDialogTarget<string>();
 
   // A direct link gives a role to an app: `?addApp=<id>`. Another workspace gets a clear refusal.
   const linkSearch = new URLSearchParams(currentSearch());
   const linked = linkSearch.get('addApp');
   if (linked) {
     tab = 'apps';
-    addingApp = { id: linked, name: t(linkedApp), kind: 'app' };
+    addingApp.open({ id: linked, name: t(linkedApp), kind: 'app' });
   }
 
   const appsQuery = createQuery(() => {
@@ -126,8 +126,8 @@
   };
 
   /** `changing` keeps the name when the last role goes. The roles come from the query. */
-  const changingRow = $derived(rows.find(row => row.actorId === changing?.actorId));
-  const addingRow = $derived(rows.find(row => row.actorId === addingApp?.id));
+  const changingRow = $derived(rows.find(row => row.actorId === changing.shown?.actorId));
+  const addingRow = $derived(rows.find(row => row.actorId === addingApp.shown?.id));
 
   const invitationsQuery = createQuery(() => invitationQueries.list(workspaceId));
 
@@ -234,7 +234,7 @@
         choices={appChoices}
         loading={appsQuery.isLoading}
         onChoose={app => {
-          addingApp = app;
+          addingApp.open(app);
           choosingApp = false;
         }}
         onCancel={() => (choosingApp = false)}
@@ -248,7 +248,7 @@
       selfId={meQuery.data?.id}
       {canManage}
       onOpen={openMember}
-      onChangeRoles={row => (changing = row)}
+      onChangeRoles={changing.open}
       onRemove={askToRemove}
       {emptyTitle}
       {emptyAction}
@@ -272,39 +272,42 @@
     />
 
     <ChangeRolesDialog
-      {...changing ? { actorId: changing.actorId, holder: changing.tab } : {}}
-      name={changing?.name ?? ''}
+      open={changing.current !== null}
+      actorId={changing.shown?.actorId ?? ''}
+      holder={changing.shown?.tab}
+      name={changing.shown?.name ?? ''}
       scopeName={workspaceName}
       roles={changingRow?.workspaceRoles ?? []}
       otherRoles={changingRow?.projectRoles ?? []}
       {workspaceId}
       object={workspaceRef(workspaceId)}
-      onClose={() => (changing = null)}
+      onClose={changing.close}
       onChanged={reload}
     />
 
     <ChangeRolesDialog
-      {...addingApp ? { actorId: addingApp.id } : {}}
+      open={addingApp.current !== null}
+      actorId={addingApp.shown?.id ?? ''}
       holder="apps"
-      name={addingApp?.name ?? ''}
+      name={addingApp.shown?.name ?? ''}
       scopeName={workspaceName}
       roles={addingRow?.workspaceRoles ?? []}
       otherRoles={addingRow?.projectRoles ?? []}
       {workspaceId}
       object={workspaceRef(workspaceId)}
-      onClose={() => (addingApp = null)}
+      onClose={addingApp.close}
       onChanged={reload}
       onOutside={() => {
-        outside = addingApp?.name ?? '';
-        addingApp = null;
+        outside.open(addingApp.shown?.name ?? '');
+        addingApp.close();
       }}
     />
 
     <AppOutsideDialog
-      open={outside !== null}
-      name={outside ?? ''}
+      open={outside.current !== null}
+      name={outside.shown ?? ''}
       {workspaceName}
-      onClose={() => (outside = null)}
+      onClose={outside.close}
     />
 
     <LastOwnerDialog

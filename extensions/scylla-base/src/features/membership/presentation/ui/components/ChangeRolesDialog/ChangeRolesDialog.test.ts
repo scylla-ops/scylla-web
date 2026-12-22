@@ -68,6 +68,7 @@ const setUp = (options: unknown[], permissions: string[] = []) => {
 };
 
 const baseProps = {
+  open: true,
   actorId: 'user-1',
   holder: 'people' as const,
   name: 'test',
@@ -336,8 +337,8 @@ describe('ChangeRolesDialog', () => {
 
       await userEvent.click(await box('Runner'));
       await screen.findByRole('alert');
-      await rerender({ actorId: undefined });
-      await rerender({ actorId: 'app-2' });
+      await rerender({ open: false });
+      await rerender({ open: true, actorId: 'app-2' });
 
       await box('Runner');
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();

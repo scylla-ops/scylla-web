@@ -5,6 +5,7 @@ import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import type { MemberEntity, MemberRoleEntity } from '@base/features/access';
 import { loadPendingInvitations } from '@base/features/invitation';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import WorkspaceMembersPage from './WorkspaceMembers.page.svelte';
@@ -59,6 +60,7 @@ let listMembers: Mock<() => Promise<MemberEntity[]>>;
 let getAll: ReturnType<typeof vi.fn>;
 let grantRole: Mock<RoleChange>;
 let revokeRole: Mock<RoleChange>;
+let roles: Mock<() => Promise<unknown[]>>;
 let cache: ReturnType<typeof withQueryClient>;
 let restoreRegistry: () => void;
 
@@ -101,6 +103,7 @@ beforeEach(() => {
   getAll = vi.fn().mockResolvedValue({ items: [] });
   grantRole = vi.fn<RoleChange>().mockResolvedValue(undefined);
   revokeRole = vi.fn<RoleChange>().mockResolvedValue(undefined);
+  roles = vi.fn<() => Promise<unknown[]>>().mockResolvedValue([tester]);
 
   cache = withQueryClient();
   restoreRegistry = withRegistry({
@@ -122,7 +125,7 @@ beforeEach(() => {
     roles: {
       roleRepository: {
         catalog: vi.fn().mockResolvedValue([]),
-        list: vi.fn().mockResolvedValue([tester]),
+        list: roles,
       },
     },
     invitation: { invitationRepository: { list: vi.fn().mockResolvedValue([]) } },
@@ -453,6 +456,18 @@ describe('WorkspaceMembersPage', () => {
       expect(screen.queryByRole('row', { name: /Bob/ })).not.toBeInTheDocument();
     });
 
+    it('keeps the name in the title of the roles dialog while it closes', async () => {
+      const { dialog } = await openDialog();
+      await within(dialog).findByRole('checkbox', { name: 'Workspace member' });
+      const text = dialog.textContent;
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(text).toContain('Change the roles of Bob');
+      expect(dialog.textContent).toBe(text);
+      await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    });
+
     it('shows the project roles of the member as read only', async () => {
       bobRoles = [
         role({}),
@@ -472,6 +487,58 @@ describe('WorkspaceMembersPage', () => {
       expect(
         within(dialog).queryByRole('checkbox', { name: 'Project editor' }),
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe('the dialogs of an app of a direct link', () => {
+    let navigator: ReturnType<typeof installTestNavigator>;
+
+    beforeEach(() => {
+      navigator = installTestNavigator({
+        pathname: '/acme/access/members',
+        search: '?addApp=app-9',
+      });
+    });
+
+    afterEach(() => navigator.restore());
+
+    it('keeps the name in the title of the roles dialog while it closes', async () => {
+      render(WorkspaceMembersPage);
+      const dialog = await screen.findByRole('dialog');
+      const title = within(dialog).getByRole('heading', { level: 2 });
+      const text = title.textContent;
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(text).toBe('Change the roles of This app');
+      expect(title.textContent).toBe(text);
+      await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    });
+
+    it('keeps the name in the refusal of an app of another workspace while it closes', async () => {
+      roles.mockResolvedValue([{ ...tester, holder: 'apps' }]);
+      grantRole.mockRejectedValue(
+        new ScyllaError('an app gets roles only in its own workspace', {
+          code: 'FAILED_PRECONDITION',
+          reason: 'ACTOR_OUTSIDE_WORKSPACE',
+          raw: true,
+        }),
+      );
+      render(WorkspaceMembersPage);
+      const rolesDialog = await screen.findByRole('dialog');
+      const rolesTitle = within(rolesDialog).getByRole('heading', { level: 2 }).textContent;
+
+      await userEvent.click(await within(rolesDialog).findByRole('checkbox', { name: 'Tester' }));
+
+      const refusal = await screen.findByRole('dialog', { name: /^You cannot add/ });
+      const text = refusal.textContent;
+      expect(text).toContain('You cannot add This app to Acme');
+      expect(within(rolesDialog).getByRole('heading', { level: 2 }).textContent).toBe(rolesTitle);
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(refusal.textContent).toBe(text);
+      await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     });
   });
 

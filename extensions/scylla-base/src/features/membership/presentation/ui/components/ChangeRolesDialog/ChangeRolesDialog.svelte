@@ -6,8 +6,9 @@
   import ChangeRolesForm from './ChangeRolesForm.svelte';
 
   interface Props {
-    /** Absent: the dialog is closed. */
-    actorId?: string;
+    open: boolean;
+    /** The actor and its name stay while the dialog closes: give `shown` of a dialog target. */
+    actorId: string;
     /** `people`, or `apps` for a machine. */
     holder?: 'people' | 'apps';
     name: string;
@@ -27,6 +28,7 @@
   }
 
   let {
+    open,
     actorId,
     holder = 'people',
     name,
@@ -42,7 +44,7 @@
 </script>
 
 <ScyllaDialog
-  open={actorId !== undefined}
+  {open}
   onOpenChange={value => {
     if (!value) onClose();
   }}
@@ -50,7 +52,7 @@
   description={t(membershipMessages.eachChangeApplies)}
 >
   <ChangeRolesForm
-    actorId={actorId ?? ''}
+    {actorId}
     {holder}
     {name}
     {scopeName}

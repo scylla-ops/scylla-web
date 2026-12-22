@@ -162,6 +162,22 @@ describe('MemberAccessPage', () => {
   });
 });
 
+describe('MemberAccess roles dialog', () => {
+  it('keeps the name in the title of the roles dialog while it closes', async () => {
+    render(MemberAccessPage);
+    await userEvent.click(await screen.findByRole('button', { name: 'Change roles' }));
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByRole('checkbox', { name: 'Workspace member' });
+    const text = dialog.textContent;
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(text).toContain('Change the roles of Bob');
+    expect(dialog.textContent).toBe(text);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+});
+
 describe('MemberAccess header', () => {
   it('shows a person as the title of the page, with the handle', async () => {
     render(MemberAccessPage);

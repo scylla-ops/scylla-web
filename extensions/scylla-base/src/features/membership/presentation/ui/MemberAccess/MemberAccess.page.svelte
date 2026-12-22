@@ -18,6 +18,7 @@
   import { roleQueries } from '@base/features/roles';
   import { userQueries } from '@base/features/user';
   import { ErrorState, SearchSelect, enter } from '@scylla/ui';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { Button } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
@@ -80,13 +81,13 @@
     workspaceId ? can(Permission.MANAGE_WORKSPACE_GRANTS, { workspaceId }) : false,
   );
   /** The server gives no member when the last role goes: this keeps the name in the dialog. */
-  let changing = $state<{ name: string; holder: 'people' | 'apps' } | null>(null);
+  const changing = createDialogTarget<{ name: string; holder: 'people' | 'apps' }>();
   const workspaceRoles = $derived(
     (member?.roles ?? []).filter(role => role.scopeKind === 'workspace'),
   );
 
   const closeChange = () => {
-    changing = null;
+    changing.close();
     if (!member) navigateTo(listUrl);
   };
 </script>
@@ -119,7 +120,7 @@
           {#if canManage}
             <Button
               onclick={() =>
-                (changing = { name, holder: member.actorKind === 'user' ? 'people' : 'apps' })}
+                changing.open({ name, holder: member.actorKind === 'user' ? 'people' : 'apps' })}
             >
               {t(membershipMessages.changeRoles)}
             </Button>
@@ -164,8 +165,10 @@
 
   {#if workspaceId}
     <ChangeRolesDialog
-      {...changing ? { actorId, holder: changing.holder } : {}}
-      name={changing?.name ?? ''}
+      open={changing.current !== null}
+      {actorId}
+      holder={changing.shown?.holder}
+      name={changing.shown?.name ?? ''}
       scopeName={workspaceName}
       roles={workspaceRoles}
       otherRoles={(member?.roles ?? []).filter(role => role.scopeKind === 'project')}
