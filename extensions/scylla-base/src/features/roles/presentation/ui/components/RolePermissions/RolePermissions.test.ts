@@ -121,6 +121,27 @@ describe('RolePermissions', () => {
     );
   });
 
+  it('ends the list of the card with a fade only when the list is cut', async () => {
+    let room = 200;
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(400);
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(() => room);
+    const { unmount } = render(RolePermissions, { role: role(), areas });
+
+    await userEvent.hover(screen.getByRole('button', { name: '+2' }));
+    const cut = within(await findTooltip()).getByRole('list', { hidden: true });
+    expect(cut).toHaveAttribute('data-cut');
+    expect(cut).toHaveClass(
+      'data-cut:[mask-image:linear-gradient(to_bottom,black_calc(100%-1.5rem),transparent)]',
+    );
+    unmount();
+
+    room = 400;
+    render(RolePermissions, { role: role(), areas });
+    await userEvent.hover(screen.getByRole('button', { name: '+2' }));
+    const whole = within(await findTooltip()).getByRole('list', { hidden: true });
+    expect(whole).not.toHaveAttribute('data-cut');
+  });
+
   it('opens the card from the keyboard too', async () => {
     render(RolePermissions, { role: role({ builtin: true }), areas });
 
