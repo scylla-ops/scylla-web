@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, within } from '@testing-library/svelte';
+import { cleanup, screen, within } from '@testing-library/svelte';
+import { minTableWidthOf } from '@scylla/ui';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { JobReports, VcsReport } from '@base/features/integrations';
 import type { JobEntity, JobSource } from '@base/features/jobs/domain/entities/job.entity.ts';
 import JobsTable from './JobsTable.svelte';
+import { jobColumns, type JobCells } from './jobs-table.columns.ts';
 
 const source = (overrides: Partial<JobSource> = {}): JobSource => ({
   provider: 'github',
@@ -80,6 +82,9 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // Unmounted first: the table still reads the ResizeObserver of the test.
+  cleanup();
+  vi.unstubAllGlobals();
   cache.restore();
   restoreRegistry();
   permissionsStore.setState({ permissions: null });
@@ -154,6 +159,44 @@ describe('JobsTable', () => {
 
     expect(screen.getByText('octocat:patch-1')).toBeInTheDocument();
     expect(screen.getByText('Waiting for approval')).toBeInTheDocument();
+  });
+
+  it('puts the status and its reason alone on the top line of a card, and the ID in the bottom line', () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private readonly callback: ResizeObserverCallback) {}
+        observe() {
+          this.callback([{ contentRect: { width: 343 } } as ResizeObserverEntry], this);
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const { container } = render(JobsTable, {
+      jobs: [job('01a28626-1057-778e', { status: 'pending' })],
+      pipelineId: 'pipeline-1',
+    });
+
+    const card = container.querySelector<HTMLElement>('[data-slot="data-table-card"]')!;
+    const top = within(card.firstElementChild as HTMLElement);
+    expect(top.getByText('Pending')).toBeInTheDocument();
+    expect(top.getByText('queued: waiting for a runner')).toBeInTheDocument();
+    expect(top.queryByText('057-778e')).not.toBeInTheDocument();
+    const bottom = within(card.querySelector('dl')!);
+    expect(bottom.getByText('Job ID')).toBeInTheDocument();
+    expect(bottom.getByText('057-778e')).toBeInTheDocument();
+    expect(bottom.getByRole('button', { name: 'Copy ID' })).toBeInTheDocument();
+    // The card aligns the root of a cell to the top: the line of the ID and its button is in a box.
+    const line = bottom.getByText('057-778e').parentElement;
+    expect(line).toHaveClass('items-center');
+    expect(line?.parentElement?.parentElement?.tagName).toBe('DD');
+  });
+
+  it('gives the status the room of a short label, and is not wider than its box at 1024 px', () => {
+    const columns = jobColumns({} as JobCells, { withSource: false });
+    expect(columns.find(({ header }) => header === 'Status')?.minSize).toBe(148);
+    expect(minTableWidthOf(columns)).toBeLessThanOrEqual(664);
   });
 
   it('has no Source column and reads no report when no job has a commit', () => {

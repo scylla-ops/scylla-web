@@ -274,12 +274,13 @@ describe('Integrations page', () => {
     const acme = await row('acme');
     expect(within(acme).getByText('Organization · connected 2 min. ago')).toBeInTheDocument();
     expect(within(acme).getByText('12 repositories')).toBeInTheDocument();
-    expect(within(acme).getByText('Webhooks')).toBeInTheDocument();
+    expect(within(acme).getByText('Webhooks').parentElement).not.toHaveAttribute('title');
     expect(within(acme).getByText('Active')).toBeInTheDocument();
 
     const bot = await row('scylla-bot');
     expect(within(bot).getByText('8 projects')).toBeInTheDocument();
-    expect(within(bot).getByText('Polling every 2 min')).toBeInTheDocument();
+    const events = within(bot).getByTitle('Scylla polls the repositories every 2 min');
+    expect(within(events).getByText('Every 2 min')).toHaveClass('truncate');
     expect(within(bot).getByText(/^Expires on /)).toBeInTheDocument();
 
     const lea = await row('lea-martin');

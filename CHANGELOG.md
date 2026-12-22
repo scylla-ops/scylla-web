@@ -26,13 +26,24 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the chart of the last runs. The rows of a list that loads have the height of the real ones.
 - In the lists of roles and of connections, the second line of a name stays on one line. Its
   tooltip shows the whole text.
+- In the list of the Git connections, the events of a connection that polls are shorter: "Every
+  5 min". The tooltip holds the whole sentence.
+- In the list of triggers, the second line of the status is a relative time ("2 hr. ago", "in
+  3 hr."), or "disabled". The tooltip holds the whole date, or what a disabled webhook answers.
 
 ### Fixed
 
 - In the lists of roles, the focus ring of the "+N" button of the permissions shows whole. On a
   phone, its edges were cut when no permission fits before the button.
+- In the lists of roles, the card of the "+N" button stays whole in the window. A list of
+  permissions that is too long for it ends with a fade; the title and the last line always show.
 - On the page of the projects, the focus ring of the chips of a folded section shows whole.
 - On a phone and a tablet, the shadow of the cards of the jobs and the pipelines shows whole.
+- On a phone, the card of a job shows its whole status and its whole reason on the top line. The
+  ID of the job is in the bottom line, with the duration and the creation.
+- In the list of jobs, a status that is too long for its place, for example "Waiting for approval",
+  ends with an ellipsis, and its tooltip holds the whole text.
+- In the list of jobs, a timeline with many node statuses shows each one, in a narrow window too.
 
 ## [0.8.1] - 2026-12-22
 

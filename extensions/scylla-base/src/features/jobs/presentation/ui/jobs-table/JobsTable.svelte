@@ -95,7 +95,11 @@
 {/snippet}
 
 {#snippet idCell(job: JobEntity)}
-  <CopyableText value={job.id} display={job.id.slice(-8)} copyLabel={t(jobsMessages.copyId)} />
+  <!-- The card aligns the root of a cell to the top: this box keeps the ID and
+    its button on one line. -->
+  <div>
+    <CopyableText value={job.id} display={job.id.slice(-8)} copyLabel={t(jobsMessages.copyId)} />
+  </div>
 {/snippet}
 
 {#snippet sourceCell(job: JobEntity)}

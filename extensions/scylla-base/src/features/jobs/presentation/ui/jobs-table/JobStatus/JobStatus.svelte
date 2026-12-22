@@ -23,11 +23,15 @@
 <div class="w-full flex items-center gap-2">
   <StatusShape state={toStatusState(job.status)} label={t(config.label)} size={32} />
   <div class="flex min-w-0 flex-col">
-    <Badge variant="outline" class={cn('w-fit', config.badgeClassName)}>
-      {t(config.label)}
+    <Badge variant="outline" class={cn('w-fit max-w-full', config.badgeClassName)}>
+      <!-- `-my-px py-px`: the letters go out of the line of 12 px, and the clip keeps them. -->
+      <span class="-my-px truncate py-px" title={t(config.label)}>{t(config.label)}</span>
     </Badge>
     {#if hint}
-      <TruncatedText class="text-xs text-muted-foreground">
+      <!-- One line in a row, which keeps its height. A card shows it whole. -->
+      <TruncatedText
+        class="text-xs whitespace-normal text-muted-foreground in-[tr]:whitespace-nowrap"
+      >
         {t(hint)}
       </TruncatedText>
     {/if}

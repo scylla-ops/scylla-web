@@ -230,6 +230,42 @@ test('the "+N" of the permissions of a role shows its whole ring on a phone', as
   await expect(more.nth(index)).toHaveCSS('outline-style', 'none');
   await expect(more.nth(index)).toHaveCSS('box-shadow', /0px 0px 0px 3px/);
   expect(await measure(view, { scope: 'main table' }), 'the table of the roles').toEqual([]);
+
+  // In a low window, the card of "+N" keeps 8 px from the edges: its list is cut, not its title or
+  // its last line.
+  await view.setViewportSize({ width: 1280, height: 420 });
+  await expect(more.first()).toBeVisible();
+  const count = await more.count();
+  let cut = 0;
+  for (let place = 0; place < count; place += 1) {
+    const button = more.nth(place);
+    const name = (await button.innerText()).trim();
+    await button.focus();
+    await expect(button).toHaveAttribute('aria-describedby', /.+/);
+    const card = view.locator(`[id="${await button.getAttribute('aria-describedby')}"]`);
+    await expect(card).toBeVisible();
+    // The zoom of the card changes its box.
+    const read = await card.evaluate(async element => {
+      await Promise.all(element.getAnimations().map(animation => animation.finished));
+      const box = element.getBoundingClientRect();
+      const inside = (part?: Element | null) => {
+        const { top, bottom } = part?.getBoundingClientRect() ?? { top: NaN, bottom: NaN };
+        return top >= box.top && bottom <= box.bottom;
+      };
+      return {
+        top: box.top,
+        below: window.innerHeight - box.bottom,
+        title: inside(element.querySelector('p')),
+        lastLine: inside(element.querySelector('ul + p')),
+        cut: !!element.querySelector('ul[data-cut]'),
+      };
+    });
+    expect.soft(read.top, `${name}: above the card`).toBeGreaterThanOrEqual(7.5);
+    expect.soft(read.below, `${name}: below the card`).toBeGreaterThanOrEqual(7.5);
+    expect.soft(read, name).toMatchObject({ title: true, lastLine: true });
+    if (read.cut) cut += 1;
+  }
+  expect(cut, 'the cards that are too high for the window').toBeGreaterThan(0);
   await context.close();
 });
 

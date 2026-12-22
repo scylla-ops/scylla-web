@@ -106,6 +106,42 @@ describe('RolePermissions', () => {
     expect(edit).toHaveClass('whitespace-nowrap');
   });
 
+  it('limits the card to its room in the window: the list is cut, not the title or the last line', async () => {
+    render(RolePermissions, { role: role(), areas });
+
+    await userEvent.hover(screen.getByRole('button', { name: '+2' }));
+
+    const card = await findTooltip();
+    expect(card).toHaveClass('flex-col', 'max-h-(--bits-tooltip-content-available-height)');
+    expect(within(card).getByText('2 more permissions')).toHaveClass('shrink-0');
+    expect(within(card).getByText('Open the role to change them.')).toHaveClass('shrink-0');
+    expect(within(card).getByRole('list', { hidden: true })).toHaveClass(
+      'min-h-0',
+      'overflow-hidden',
+    );
+  });
+
+  it('ends the list of the card with a fade only when the list is cut', async () => {
+    let room = 200;
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(400);
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(() => room);
+    const { unmount } = render(RolePermissions, { role: role(), areas });
+
+    await userEvent.hover(screen.getByRole('button', { name: '+2' }));
+    const cut = within(await findTooltip()).getByRole('list', { hidden: true });
+    expect(cut).toHaveAttribute('data-cut');
+    expect(cut).toHaveClass(
+      'data-cut:[mask-image:linear-gradient(to_bottom,black_calc(100%-1.5rem),transparent)]',
+    );
+    unmount();
+
+    room = 400;
+    render(RolePermissions, { role: role(), areas });
+    await userEvent.hover(screen.getByRole('button', { name: '+2' }));
+    const whole = within(await findTooltip()).getByRole('list', { hidden: true });
+    expect(whole).not.toHaveAttribute('data-cut');
+  });
+
   it('opens the card from the keyboard too', async () => {
     render(RolePermissions, { role: role({ builtin: true }), areas });
 

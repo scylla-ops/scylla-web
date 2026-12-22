@@ -44,6 +44,10 @@
 
   const groups = $derived(collapsed ? groupByStatus(nodeExecutions) : []);
   const total = $derived(nodeExecutions.length);
+  // 18 px, or an equal share of the row when it is too narrow. 2 px: the `gap-0.5` of the row.
+  const groupMinWidth = $derived(
+    `min(18px, calc((100% - ${(groups.length - 1) * 2}px) / ${groups.length}))`,
+  );
 </script>
 
 <!-- One segment per node, or one per status past the threshold. -->
@@ -93,7 +97,7 @@
                   onSelectNode();
                 }}
                 class={groupClass}
-                style="width: {group.percent}%; min-width: 18px"
+                style="width: {group.percent}%; min-width: {groupMinWidth}"
               >
                 {#if group.percent > 8}
                   <span
@@ -107,7 +111,7 @@
               <div
                 {...props}
                 class={groupClass}
-                style="width: {group.percent}%; min-width: 18px"
+                style="width: {group.percent}%; min-width: {groupMinWidth}"
               >
                 {#if group.percent > 8}
                   <span

@@ -64,22 +64,29 @@ export const formatDuration = (seconds: number): string => {
   return durationPart(secs, 'second');
 };
 
-/** `now`: a ticking clock of the caller, so that the text follows the time. */
+/**
+ * "3 hr. ago", or "in 3 hr." for a date to come. `now`: a ticking clock of the caller, so that the
+ * text follows the time.
+ */
 export const getRelativeTime = (dateString: string, now: number = Date.now()): string => {
   const date = new Date(dateString);
   if (isNaN(date.getTime())) return '-';
 
-  const diffSeconds = Math.floor((now - date.getTime()) / 1000);
-  const diffMinutes = Math.floor(diffSeconds / 60);
-  const diffHours = Math.floor(diffMinutes / 60);
-  const diffDays = Math.floor(diffHours / 24);
+  const elapsed = Math.trunc((now - date.getTime()) / 1000);
   const rtf = getRelativeFormatter();
+  // Less than a minute to come is "now": the clock of the server can be some seconds ahead.
+  if (elapsed <= 0 && elapsed > -60) return rtf.format(0, 'second');
 
-  if (diffDays > 0) return rtf.format(-diffDays, 'day');
-  if (diffHours > 0) return rtf.format(-diffHours, 'hour');
-  if (diffMinutes > 0) return rtf.format(-diffMinutes, 'minute');
-  if (diffSeconds > 0) return rtf.format(-diffSeconds, 'second');
-  return rtf.format(0, 'second');
+  const sign = elapsed > 0 ? -1 : 1;
+  const seconds = Math.abs(elapsed);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+
+  if (days > 0) return rtf.format(sign * days, 'day');
+  if (hours > 0) return rtf.format(sign * hours, 'hour');
+  if (minutes > 0) return rtf.format(sign * minutes, 'minute');
+  return rtf.format(sign * seconds, 'second');
 };
 
 export function formatDate(isoString: string | undefined): string {

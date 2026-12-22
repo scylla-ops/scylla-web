@@ -49,6 +49,29 @@ describe('JobTimeline', () => {
     expect(screen.getByText('11')).toBeInTheDocument();
   });
 
+  it.each([
+    ['buttons', vi.fn()],
+    ['plain bars', undefined],
+  ])(
+    'lets the groups shrink under 18 px, so each status stays in the row (%s)',
+    (_, onSelectNode) => {
+      const { container } = render(JobTimeline, {
+        nodeExecutions: [
+          ...many(7),
+          ...(['failed', 'cancelled', 'running', 'pending'] as const).map(state => node({ state })),
+        ],
+        onSelectNode,
+      });
+
+      const groups = [...container.querySelectorAll<HTMLElement>('[style*="min-width"]')];
+      // The DOM writes the rule in its own form: read it back from an element too.
+      const rule = document.createElement('div');
+      rule.style.minWidth = 'min(18px, calc((100% - 8px) / 5))';
+      expect(rule.style.minWidth).toContain('min(18px');
+      expect(groups.map(group => group.style.minWidth)).toEqual(Array(5).fill(rule.style.minWidth));
+    },
+  );
+
   it('clicking a node segment reports that node', async () => {
     const onSelectNode = vi.fn();
     render(JobTimeline, { nodeExecutions: many(3), onSelectNode });

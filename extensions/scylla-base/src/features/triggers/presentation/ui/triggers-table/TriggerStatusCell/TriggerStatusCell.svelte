@@ -1,7 +1,7 @@
 <script lang="ts">
   import { StatusShape, type StatusState } from '@scylla/ui';
   import { Tooltip, TooltipContent, TooltipTrigger } from '@scylla/ui/primitives';
-  import { formatDate } from '@shared/utils/date-utils.ts';
+  import { formatDate, getRelativeTime } from '@shared/utils/date-utils.ts';
   import { t } from '@scylla/ui/i18n';
   import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
   import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
@@ -24,8 +24,18 @@
   </span>
 {/snippet}
 
-<!-- Last run, and the next fire or why it is off. -->
-<div class="flex flex-col items-center justify-center">
+{#snippet when(date: string, now?: number)}
+  <time
+    class="max-w-full truncate text-xs text-muted-foreground"
+    datetime={date}
+    title={formatDate(date)}
+  >
+    {getRelativeTime(date, now)}
+  </time>
+{/snippet}
+
+<!-- Last run, then when it was, the next fire of a schedule, or that the trigger is off. -->
+<div class="flex max-w-full min-w-0 flex-col items-center justify-center">
   {#if !hasFired}
     {@render outcome('idle', t(triggersMessages.neverFired))}
   {:else if result?.kind === 'failed'}
@@ -51,22 +61,18 @@
   {/if}
 
   {#if !trigger.enabled}
-    <span class="text-xs text-muted-foreground">
-      {trigger.source.kind === 'webhook'
-        ? t(triggersMessages.disabledWebhook)
-        : t(triggersMessages.disabled)}
+    <span
+      class="max-w-full truncate text-xs text-muted-foreground"
+      title={trigger.source.kind === 'webhook' ? t(triggersMessages.disabledWebhook) : undefined}
+    >
+      {t(triggersMessages.disabled)}
     </span>
   {:else if trigger.source.kind === 'cron'}
     {#if trigger.nextFireAt}
-      <span class="text-xs text-muted-foreground">
-        {t(triggersMessages.next)}
-        {formatDate(trigger.nextFireAt)}
-      </span>
+      <!-- A next fire that is late is "now": "5 min. ago" reads as the last fire. -->
+      {@render when(trigger.nextFireAt, Math.min(Date.now(), Date.parse(trigger.nextFireAt)))}
     {/if}
   {:else if trigger.lastFiredAt}
-    <span class="text-xs text-muted-foreground">
-      {t(triggersMessages.last)}
-      {formatDate(trigger.lastFiredAt)}
-    </span>
+    {@render when(trigger.lastFiredAt)}
   {/if}
 </div>
