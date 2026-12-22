@@ -5,7 +5,7 @@ export const iconPickerMessages = {
   iconTab: msg`Icon`,
   imageTab: msg`Image`,
   avatarTab: msg`Avatar`,
-  search: msg`Search for an icon (rocket, server, database…)`,
+  search: msg`Search for an icon (rocket…)`,
   noGlyph: msg`No icon matches this search.`,
   color: msg`Color`,
   dropHere: msg`Drop an image here, or`,

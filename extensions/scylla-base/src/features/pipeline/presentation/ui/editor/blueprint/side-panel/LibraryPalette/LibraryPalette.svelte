@@ -7,7 +7,7 @@
   import type { FragmentEntity } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
   import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
   import { filterFragments } from '@base/features/pipeline/presentation/presenters/fragment.presenter.ts';
-  import SearchField from '@base/features/pipeline/presentation/ui/editor/controls/SearchField.svelte';
+  import PaletteSearchField from '@base/features/pipeline/presentation/ui/editor/controls/PaletteSearchField.svelte';
   import { dragToCanvas } from '../../palette-drag/palette-drag.attachments.ts';
   import type { PaletteDrag } from '../../palette-drag/palette-drag.state.svelte.ts';
   import LibraryPaletteRow from './LibraryPaletteRow.svelte';
@@ -42,7 +42,7 @@
 
 <div class="flex h-full flex-col">
   <div class="p-3 pb-2">
-    <SearchField bind:value={query} label={t(libraryMessages.searchLibrary)} />
+    <PaletteSearchField bind:value={query} label={t(libraryMessages.searchLibrary)} />
   </div>
 
   <div class="relative min-h-0 flex-1 overflow-y-auto px-2 pb-2">

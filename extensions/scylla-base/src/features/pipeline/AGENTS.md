@@ -254,7 +254,7 @@ presentation/
                                              new pipeline (StarterMenu)
       ExportPipelineDialog/                  the export as a file: one tab per format, copy, download
                                              (export-pipeline.state.svelte.ts)
-      controls/                              what the tabs share: SearchField and
+      controls/                              what the tabs share: PaletteSearchField and
                                              code-editor.effect.svelte.ts (CodeMirror ↔ a string)
       node/                                  the fields of one node, for every view that edits a node
         node-draft.state.svelte.ts           createNodeDraft: the draft of a node, applied at each edit

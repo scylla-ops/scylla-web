@@ -422,8 +422,8 @@ msgid "Scylla head"
 msgstr "Tête Scylla"
 
 #: packages/ui/src/controls/IconPicker/icon-picker.messages.ts:8
-msgid "Search for an icon (rocket, server, database…)"
-msgstr "Rechercher une icône (rocket, serveur, base…)"
+msgid "Search for an icon (rocket…)"
+msgstr "Rechercher une icône (rocket…)"
 
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:14
 msgid "Second color"

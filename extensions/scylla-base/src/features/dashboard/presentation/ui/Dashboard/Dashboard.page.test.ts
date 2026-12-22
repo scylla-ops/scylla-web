@@ -6,7 +6,7 @@ import { setAppNavigator, contextStore } from '@platform/context';
 import { holdsLeave } from '@scylla/core-sdk';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
-import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
+import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type {
   DashboardChange,
@@ -513,6 +513,40 @@ describe('The edit mode', () => {
 
     expect(await screen.findByRole('region', { name: 'Pipelines' })).toBeInTheDocument();
     expect(screen.getByText('2 changes · not saved')).toBeInTheDocument();
+  });
+
+  it('narrows the palette with its search, and the button of the field clears it', async () => {
+    const user = userEvent.setup();
+    render(DashboardWithPanel);
+    await user.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
+
+    await user.type(panel().getByRole('searchbox', { name: 'Search widgets…' }), 'ratio');
+    expect(panel().getByRole('button', { name: 'Ratio' })).toBeInTheDocument();
+    expect(panel().queryByRole('button', { name: 'Health' })).not.toBeInTheDocument();
+
+    await user.click(panel().getByRole('button', { name: 'Clear search' }));
+
+    expect(panel().getByRole('button', { name: 'Health' })).toBeInTheDocument();
+  });
+
+  it('clears the search of "Add a widget" on Escape, then closes on the next Escape', async () => {
+    const user = userEvent.setup();
+    render(DashboardWithPanel);
+    await user.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
+    await user.click(panel().getByRole('button', { name: 'Health' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a widget' });
+    await focusSettled();
+    const search = within(dialog).getByRole('searchbox', { name: 'Search kinds or data…' });
+    await user.type(search, 'ratio');
+    expect(within(dialog).queryByRole('button', { name: /^Health/ })).not.toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+
+    expect(search).toHaveValue('');
+    expect(within(dialog).getByRole('button', { name: /^Health/ })).toBeInTheDocument();
+    expect(dialog).toHaveAttribute('data-state', 'open');
+    await user.keyboard('{Escape}');
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('closes "Add a widget" with a marked Back, and opens it again on the next kind', async () => {

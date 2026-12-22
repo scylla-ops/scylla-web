@@ -3,7 +3,7 @@
   import { slide } from 'svelte/transition';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
   import FolderIcon from '@lucide/svelte/icons/folder';
-  import { SegmentedControl } from '@scylla/ui';
+  import { SearchField, SegmentedControl } from '@scylla/ui';
   import {
     Button,
     Checkbox,
@@ -238,10 +238,10 @@
         </RadioGroup>
         {#if someProjects}
           {#if projects.length >= PROJECT_FILTER_FROM}
-            <Input
+            <SearchField
+              size="sm"
+              label={t(messages.findProject)}
               placeholder={t(messages.findProject)}
-              aria-label={t(messages.findProject)}
-              autocomplete="off"
               bind:value={projectFilter}
             />
           {/if}

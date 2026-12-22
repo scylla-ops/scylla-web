@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
@@ -159,7 +159,7 @@ describe('WorkspaceSelector', () => {
       await user.click(screen.getByRole('button', { name: /Acme Corp/ }));
       await findMenuItem('Globex Inc');
 
-      expect(screen.queryByRole('textbox', { hidden: true })).not.toBeInTheDocument();
+      expect(screen.queryByRole('searchbox', { hidden: true })).not.toBeInTheDocument();
     });
 
     it('holds the focus when the menu opens, also on the next open', async () => {
@@ -212,12 +212,33 @@ describe('WorkspaceSelector', () => {
       expect(document.activeElement).toHaveTextContent('Globex Inc');
     });
 
-    it('closes the menu on Escape', async () => {
+    it('clears the text on Escape and keeps the menu, then closes it on the next Escape', async () => {
       const { user, field } = await open();
 
       await user.keyboard('hoo{Escape}');
 
-      await waitFor(() => expect(field).not.toBeInTheDocument());
+      expect(field).toHaveValue('');
+      expect(field).toHaveFocus();
+      expect(items()).toHaveLength(SIX.length);
+      // A menu that closes keeps its element while it fades out: read its state.
+      await new Promise(resolve => setTimeout(resolve, 50));
+      expect(field.closest('[role="menu"]')).toHaveAttribute('data-state', 'open');
+
+      await user.keyboard('{Escape}');
+      await closed(field);
+    });
+
+    it('clears the text with its button, and the menu stays', async () => {
+      const { user, field } = await open();
+      await user.keyboard('hoo');
+
+      // By its label: the list has no position in jsdom, so its button has no accessible name.
+      await user.click(screen.getByLabelText('Clear search'));
+
+      expect(field).toHaveValue('');
+      expect(field).toHaveFocus();
+      expect(field.closest('[role="menu"]')).toHaveAttribute('data-state', 'open');
+      expect(items()).toHaveLength(SIX.length);
     });
 
     it('says when no workspace matches', async () => {
@@ -230,14 +251,29 @@ describe('WorkspaceSelector', () => {
       );
     });
 
-    it('forgets the text when the menu closes', async () => {
+    it('forgets the text when the menu closes with a choice', async () => {
       const { user, field } = await open();
 
-      await user.keyboard('hoo{Escape}');
+      await user.keyboard('hoo{Enter}');
       await closed(field);
-      await user.click(screen.getByRole('button', { name: /Acme Corp/ }));
+      await user.click(screen.getByRole('button', { name: /Hooli/ }));
 
       await findMenuItem('Globex Inc');
+      expect(items()).toHaveLength(SIX.length);
+    });
+
+    it('forgets the text when a click out of the menu closes it with no choice', async () => {
+      const { user, field } = await open();
+      await user.keyboard('hoo');
+      expect(items()).toHaveLength(1);
+
+      // A menu has no box in jsdom: the press needs a position to be out of it.
+      await fireEvent.pointerDown(document.body, { clientX: 600, clientY: 600 });
+      await closed(field);
+      expect(navigator.navigate).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: /Acme Corp/ }));
+
+      expect(await filterField()).toHaveValue('');
       expect(items()).toHaveLength(SIX.length);
     });
   });

@@ -11,7 +11,7 @@
   import { blueprintMessages } from '@base/features/pipeline/presentation/messages/blueprint.messages.ts';
   import { CATALOG_GROUP_TITLES } from '@base/features/pipeline/presentation/presenters/catalog.presenter.ts';
   import CatalogItem from '../CatalogItem.svelte';
-  import SearchField from '@base/features/pipeline/presentation/ui/editor/controls/SearchField.svelte';
+  import PaletteSearchField from '@base/features/pipeline/presentation/ui/editor/controls/PaletteSearchField.svelte';
 
   interface Props {
     quickAdd: QuickAdd;
@@ -77,7 +77,7 @@
     <div class="flex flex-col gap-2 border-b p-2.5">
       <p class="px-1 text-xs text-muted-foreground">{title}</p>
       <!-- Driven from the search: the focus stays in it, the active option is announced. -->
-      <SearchField
+      <PaletteSearchField
         bind:value={quickAdd.query}
         label={t(blueprintMessages.searchNodes)}
         role="combobox"

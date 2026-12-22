@@ -40,12 +40,12 @@ describe('RolesStep', () => {
     await setup(7);
 
     await screen.findByRole('combobox', { name: 'project-0' });
-    expect(screen.queryByRole('textbox', { name: 'Find a project' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('searchbox', { name: 'Find a project' })).not.toBeInTheDocument();
   });
 
   it('narrows a long list, and says when no project matches', async () => {
     await setup(8);
-    const field = await screen.findByRole('textbox', { name: 'Find a project' });
+    const field = await screen.findByRole('searchbox', { name: 'Find a project' });
 
     await userEvent.type(field, '-7');
     expect(screen.getByRole('combobox', { name: 'project-7' })).toBeInTheDocument();
@@ -55,12 +55,15 @@ describe('RolesStep', () => {
     expect(screen.getByRole('status')).toHaveTextContent('No project matches this search.');
   });
 
-  it('keeps the role of a project that the text hides', async () => {
+  it('keeps the role of a project that the text hides, and its button clears the text', async () => {
     await setup(8);
-    const field = await screen.findByRole('textbox', { name: 'Find a project' });
+    const field = await screen.findByRole('searchbox', { name: 'Find a project' });
 
     await userEvent.type(field, 'zzz');
-    await userEvent.clear(field);
+    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+
+    expect(field).toHaveFocus();
+    expect(field).toHaveValue('');
 
     expect(screen.getByRole('combobox', { name: 'project-0' })).toBeInTheDocument();
   });

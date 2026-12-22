@@ -39,6 +39,8 @@
   }: Props = $props();
 
   let root: HTMLDivElement | undefined = $state();
+  /** Set until its exit motion ends. */
+  let clearButton: HTMLButtonElement | undefined = $state();
 
   const clear = () => {
     value = '';
@@ -84,7 +86,12 @@
     aria-label={label}
     aria-keyshortcuts={shortcut ? '/' : undefined}
     class={cn(
-      'bg-background pr-9 pl-9 [&::-webkit-search-cancel-button]:appearance-none',
+      // The clear button of the browser goes away: with `appearance-none` it does not show, but it
+      // takes about 4 px of the text.
+      'bg-background pr-9 pl-9 placeholder-shown:text-ellipsis [&::-webkit-search-cancel-button]:hidden',
+      // Nothing is at the right of an empty field with no key: its placeholder takes the room, once
+      // the clear button is gone.
+      !shortcut && !clearButton && 'placeholder-shown:pr-3',
       size === 'sm' ? 'h-8' : 'h-11 md:h-8',
     )}
     oninput={event => onInput?.(event.currentTarget.value)}
@@ -97,6 +104,7 @@
   >
     {#if value}
       <button
+        bind:this={clearButton}
         type="button"
         class="pointer-events-auto col-start-1 row-start-1 flex size-6 items-center justify-center rounded-md text-muted-foreground outline-hidden transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 motion-reduce:transition-none"
         aria-label={clearLabel ?? t(messages.clear)}

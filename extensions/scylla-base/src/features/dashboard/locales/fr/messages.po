@@ -2065,11 +2065,11 @@ msgstr "Périmètre"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:7
 msgid "Search kinds or data…"
-msgstr "Chercher un type ou une donnée…"
+msgstr "Type ou donnée"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:6
 msgid "Search widgets…"
-msgstr "Chercher un widget…"
+msgstr "Trouver un widget"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:17
 msgctxt "activity"

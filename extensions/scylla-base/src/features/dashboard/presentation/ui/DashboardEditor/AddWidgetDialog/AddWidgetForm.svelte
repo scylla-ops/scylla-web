@@ -1,8 +1,8 @@
 <script lang="ts">
   import PlusIcon from '@lucide/svelte/icons/plus';
-  import SearchIcon from '@lucide/svelte/icons/search';
   import { untrack } from 'svelte';
-  import { Button, DialogFooter, Input } from '@scylla/ui/primitives';
+  import { SearchField } from '@scylla/ui';
+  import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import type {
@@ -73,10 +73,13 @@
 
 <div class="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] md:grid-cols-[220px_minmax(0,1fr)_220px] md:grid-rows-1">
   <div class="flex min-h-0 flex-col gap-2 border-b border-border p-2 md:border-r md:border-b-0 md:p-3">
-    <label class="relative hidden md:block">
-      <SearchIcon class="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-      <Input class="h-8 pl-8 text-xs" placeholder={t(messages.searchKinds)} aria-label={t(messages.searchKinds)} bind:value={query} />
-    </label>
+    <SearchField
+      size="sm"
+      class="hidden md:flex"
+      label={t(messages.searchKinds)}
+      placeholder={t(messages.searchKinds)}
+      bind:value={query}
+    />
     <p class="hidden px-1 pt-1 text-[11px] text-muted-foreground uppercase md:block">{t(messages.kinds)}</p>
     <ul class="relative -m-1 flex min-h-0 gap-1.5 overflow-x-auto p-1 md:flex-col md:gap-1 md:overflow-x-visible md:overflow-y-auto">
       {#each kinds as item (item.kind)}

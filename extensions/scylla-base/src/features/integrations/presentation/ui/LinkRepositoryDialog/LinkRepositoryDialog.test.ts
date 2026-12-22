@@ -173,7 +173,7 @@ describe('Link a repository dialog', () => {
     await screen.findByRole('radio', { name: 'acme/api' });
     await focusSettled();
 
-    await user.type(screen.getByRole('textbox', { name: 'Find a repository' }), 'docs');
+    await user.type(screen.getByRole('searchbox', { name: 'Find a repository' }), 'docs');
 
     await waitFor(() =>
       expect(connections.listRepositories).toHaveBeenCalledWith({
@@ -183,6 +183,23 @@ describe('Link a repository dialog', () => {
       }),
     );
     expect(connections.listRepositories).toHaveBeenCalledTimes(2);
+  });
+
+  it('clears the search on Escape and stays open, then closes on the next Escape', async () => {
+    setUp();
+    const user = userEvent.setup();
+    await screen.findByRole('radio', { name: 'acme/api' });
+    await focusSettled();
+    const search = screen.getByRole('searchbox', { name: 'Find a repository' });
+    await user.type(search, 'docs');
+
+    await user.keyboard('{Escape}');
+
+    expect(search).toHaveValue('');
+    expect(search).toHaveFocus();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
   });
 
   it('says that no provider is connected, and points to Integrations', async () => {
