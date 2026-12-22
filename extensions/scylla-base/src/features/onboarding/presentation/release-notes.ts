@@ -135,6 +135,82 @@ const target = {
 /** The notes of each version, the newest first. The first one is the latest version. */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '0.8.1',
+    date: '2026-12-22',
+    title: minorFixes,
+    summary: msg`The Docker command of a new runner now keeps the key of the runner across updates. Every list gets the same search field, and keyboard focus always stays in view.`,
+    highlights: [
+      {
+        id: 'runner-docker-volume',
+        since: '0.8.0',
+        icon: Container,
+        title: msg`A Docker runner that survives its updates`,
+        description: msg`The Docker command of “Add a runner” now stores the key of the runner in its volume: a new container reconnects by itself.`,
+        cta: { label: cta.runners, target: target.runners },
+      },
+      {
+        id: 'list-search-field',
+        since: '0.8.0',
+        icon: Search,
+        title: msg`One search field for every list`,
+        description: msg`Projects, runners, members, roles, the library: each list now has the same field, in the same place. Press / to go to it and Escape to clear it.`,
+        cta: { label: cta.projects, target: target.projects },
+      },
+      {
+        id: 'focus-in-view',
+        since: '0.8.0',
+        icon: PersonWheelchairMobility,
+        title: msg`Keyboard focus stays in view`,
+        description: msg`With Tab or the arrow keys, a control that a list or a dialog cuts at its edge now comes whole into view, with its focus ring.`,
+      },
+    ],
+    groups: [
+      {
+        area: area.runners,
+        changes: [
+          {
+            kind: 'fixed',
+            text: msg`The Docker commands of “Add a runner” now mount the volume on /var/lib/scylla-agent, where the image keeps the key of the runner. A runner started with a command of 0.8.0 needs a new join code when its container is replaced.`,
+          },
+        ],
+      },
+      {
+        area: area.interface,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`Every list has the same search field, first in its toolbar: press / to go to it, Escape or the clear button to empty it.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`In Members and Users, a search with no match keeps the table and offers to clear the search.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`Under a list, the Previous and Next buttons and the “Rows per page” picker no longer move from one page to the next.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`On a phone, the projects page and the jobs page of a pipeline no longer scroll sideways.`,
+          },
+        ],
+      },
+      {
+        area: area.accessibility,
+        changes: [
+          {
+            kind: 'fixed',
+            text: msg`With the keyboard, a control that a list, a table or a dialog cuts at its edge comes whole into view, with its focus ring. A click moves nothing.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`The “People” field of “Add members” shows its focus ring.`,
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: '0.8.0',
     date: '2026-12-22',
     title: msg`Runners, navigation and polish`,
@@ -1000,8 +1076,13 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   },
 ];
 
-/** The newest version: the What's new dialog and the user menu show it. */
+/** The newest version: the user menu names it, and the What's new dialog opened again shows it. */
 export const LATEST_RELEASE: ReleaseNote = RELEASE_NOTES[0];
+
+/** The version that the What's new dialog shows when it opens by itself. */
+export const ANNOUNCED_RELEASE: ReleaseNote = RELEASE_NOTES.find(
+  note => note.version === ANNOUNCED_VERSION,
+)!;
 
 /** The line of the versions on the page, e.g. `0.7`. */
 export const releaseLine = (version: string): string => version.split('.').slice(0, 2).join('.');

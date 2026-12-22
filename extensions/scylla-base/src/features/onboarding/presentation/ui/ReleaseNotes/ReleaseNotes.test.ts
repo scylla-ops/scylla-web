@@ -111,6 +111,7 @@ describe('ReleaseNotes page', () => {
     open();
 
     expect(versionHeadings()).toEqual([
+      '0.8.1',
       '0.8.0',
       '0.7.7',
       '0.7.6',
@@ -131,7 +132,7 @@ describe('ReleaseNotes page', () => {
     open();
 
     const index = screen.getByRole('navigation', { name: 'Versions' });
-    expect(within(index).getByText('Line 0.8 · 1 version')).toBeInTheDocument();
+    expect(within(index).getByText('Line 0.8 · 2 versions')).toBeInTheDocument();
   });
 
   it('marks in the index the version of a link', () => {
@@ -201,7 +202,7 @@ describe('ReleaseNotes page', () => {
     const [, action] = screen.getAllByRole('button', { name: 'Clear search' });
     await userEvent.click(action);
 
-    expect(versionHeadings()).toHaveLength(9);
+    expect(versionHeadings()).toHaveLength(10);
     // The focus goes back to the field, for the next search.
     expect(screen.getByRole('searchbox', { name: 'Search the release notes' })).toHaveFocus();
   });
@@ -272,7 +273,7 @@ describe('ReleaseNotes page', () => {
     open({ version: '"]' });
     await tick();
 
-    expect(versionHeadings()).toHaveLength(9);
+    expect(versionHeadings()).toHaveLength(10);
     expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
   });
 
@@ -320,7 +321,7 @@ describe('ReleaseNotes page', () => {
       await settle();
 
       expect(scrolled()).toContainElement(screen.getByRole('heading', { level: 1 }));
-      expect(indexCurrent()).toHaveTextContent('0.8.0');
+      expect(indexCurrent()).toHaveTextContent('0.8.1');
     });
 
     it('does not scroll a second time for the address that a jump of the index writes', async () => {

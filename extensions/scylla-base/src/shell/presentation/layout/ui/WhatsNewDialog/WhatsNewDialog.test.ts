@@ -4,7 +4,12 @@ import userEvent from '@testing-library/user-event';
 import { render } from '@test/render.ts';
 import { setNavLinks, type AppNavLink } from '@scylla/core-sdk';
 import type * as PlatformContext from '@platform/context';
-import { ANNOUNCED_VERSION, LATEST_RELEASE, RELEASE_NOTES } from '@base/features/onboarding';
+import {
+  ANNOUNCED_RELEASE,
+  ANNOUNCED_VERSION,
+  LATEST_RELEASE,
+  RELEASE_NOTES,
+} from '@base/features/onboarding';
 import { reopenRelease } from '@base/shell/presentation/layout/whats-new.state.svelte.ts';
 import WhatsNewDialog from './WhatsNewDialog.svelte';
 
@@ -15,7 +20,8 @@ vi.mock('@platform/context', async importOriginal => ({
   navigateTo: navigate.navigateTo,
 }));
 
-const title = `What's new in Scylla ${LATEST_RELEASE.version}`;
+const title = `What's new in Scylla ${ANNOUNCED_VERSION}`;
+const latestTitle = `What's new in Scylla ${LATEST_RELEASE.version}`;
 
 /** The first page of the administration, as the core gives it to a person who may open it. */
 const adminLink = {
@@ -32,18 +38,23 @@ beforeEach(() => {
 });
 afterEach(() => setNavLinks(() => []));
 
-/** The dialog shows the latest version only: this puts the highlights of an older one in its place. */
+/** The dialog shows the announced version: this puts the highlights of an older one in its place. */
 const showHighlightsOf = (version: string) => {
-  const latest = LATEST_RELEASE as { highlights: unknown };
-  const original = latest.highlights;
-  latest.highlights = RELEASE_NOTES.find(note => note.version === version)!.highlights;
+  const announced = ANNOUNCED_RELEASE as { highlights: unknown };
+  const original = announced.highlights;
+  announced.highlights = RELEASE_NOTES.find(note => note.version === version)!.highlights;
   return () => {
-    latest.highlights = original;
+    announced.highlights = original;
   };
 };
 
+const cardTitles = (dialog: HTMLElement) =>
+  within(dialog)
+    .getAllByRole('heading', { level: 3 })
+    .map(heading => heading.textContent?.trim());
+
 describe('WhatsNewDialog', () => {
-  it('announces the latest version once, until the user dismisses it', async () => {
+  it('announces its version once, until the user dismisses it', async () => {
     render(WhatsNewDialog);
 
     expect(await screen.findByText(title)).toBeInTheDocument();
@@ -68,14 +79,33 @@ describe('WhatsNewDialog', () => {
     expect(screen.queryByText(title)).not.toBeInTheDocument();
   });
 
-  it('opens again from the menu, with the same short notes', async () => {
+  it('opens again from the menu with the latest version', async () => {
     localStorage.setItem(`whats-new-seen:${ANNOUNCED_VERSION}:release`, '1');
     reopenRelease();
     render(WhatsNewDialog);
 
-    expect(await screen.findByText(title)).toBeInTheDocument();
+    const dialog = await screen.findByRole('dialog', { name: latestTitle });
+    expect(dialog).toHaveAccessibleDescription('Minor fixes and improvements · December 22, 2026');
+    expect(cardTitles(dialog)).toEqual([
+      'A Docker runner that survives its updates',
+      'One search field for every list',
+      'Keyboard focus stays in view',
+    ]);
     await userEvent.click(screen.getByRole('button', { name: 'Got it' }));
-    await waitFor(() => expect(screen.queryByText(title)).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText(latestTitle)).not.toBeInTheDocument());
+  });
+
+  it('opens the release notes page at the latest version once opened again', async () => {
+    localStorage.setItem(`whats-new-seen:${ANNOUNCED_VERSION}:release`, '1');
+    reopenRelease();
+    render(WhatsNewDialog);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'All the release notes' }));
+
+    expect(navigate.goToWorkspaceRoute).toHaveBeenCalledWith(
+      `help/changelog/${LATEST_RELEASE.version}`,
+    );
+    await waitFor(() => expect(screen.queryByText(latestTitle)).not.toBeInTheDocument());
   });
 
   it.each(['0.7.0', '0.7.3'])('shows again for a user who dismissed the %s dialog', async seen => {
@@ -85,18 +115,14 @@ describe('WhatsNewDialog', () => {
     expect(await screen.findByText(title)).toBeInTheDocument();
   });
 
-  it('shows the highlights of the latest version only, with no tab', async () => {
+  it('shows at launch the highlights of the announced version only, with no tab', async () => {
     render(WhatsNewDialog);
 
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('dialog', { name: "What's new in Scylla 0.8.0" });
     expect(dialog).toHaveAccessibleDescription(
       'Runners, navigation and polish · December 22, 2026',
     );
-    expect(
-      within(dialog)
-        .getAllByRole('heading', { level: 3 })
-        .map(heading => heading.textContent?.trim()),
-    ).toEqual([
+    expect(cardTitles(dialog)).toEqual([
       'Agents become runners',
       'Build your own runner',
       'A breadcrumb that shows the way',
@@ -108,14 +134,12 @@ describe('WhatsNewDialog', () => {
     expect(within(dialog).queryByText('A new look')).not.toBeInTheDocument();
   });
 
-  it('opens the release notes page at the latest version, and closes', async () => {
+  it('opens the release notes page at the announced version, and closes', async () => {
     render(WhatsNewDialog);
 
     await userEvent.click(await screen.findByRole('button', { name: 'All the release notes' }));
 
-    expect(navigate.goToWorkspaceRoute).toHaveBeenCalledWith(
-      `help/changelog/${LATEST_RELEASE.version}`,
-    );
+    expect(navigate.goToWorkspaceRoute).toHaveBeenCalledWith(`help/changelog/${ANNOUNCED_VERSION}`);
     await waitFor(() => expect(screen.queryByText(title)).not.toBeInTheDocument());
     expect(localStorage.getItem(`whats-new-seen:${ANNOUNCED_VERSION}:release`)).toBe('1');
   });

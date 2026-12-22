@@ -28,6 +28,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the clear actions of an empty list put the focus back in it. On a phone the field is 44 px high.
 - In Members and Users, a search with no match keeps the table and its header, and offers "Clear
   search" or "Clear filters", as the other lists do.
+- The "What's new" dialog that opens by itself shows the version that it announces (0.8.0). The
+  dialog that you open again from the user menu or the command bar shows the latest version.
 
 ### Fixed
 

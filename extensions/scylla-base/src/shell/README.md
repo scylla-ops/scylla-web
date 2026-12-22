@@ -68,7 +68,8 @@ makes a pasted link work, and why no wrapper syncs the other way.
 - The **parameters** the core cannot know: the slug of the active workspace for the links,
   the names of the workspace, project and pipeline for the crumbs.
 - The **user menu**, the **"New" badge** and the **release dialog**: the highlights of the
-  latest version of `RELEASE_NOTES` ([onboarding](../features/onboarding/README.md)).
+  announced version of `RELEASE_NOTES` at launch, and of the latest version when a person opens
+  the dialog again ([onboarding](../features/onboarding/README.md)).
 - The **error policy**: every query and mutation error goes to `reportQueryError`. An
   `UNAUTHENTICATED` response, or a query that cannot reach the control plane, clears the token
   and sends the user to `/login`; a mutation refused because the item changed since it was read
