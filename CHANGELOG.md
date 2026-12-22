@@ -111,6 +111,18 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   came and went when the page changed.
 - In the list of jobs, a timeline with many node statuses shows each one, in a narrow window too.
   A count that does not fit in its part of the timeline is only in the tooltip.
+- More dialogs keep the name of their item while they close: the roles of a member, of an app and
+  of a user, the edit of a secret and the replace of its value, the delete of a job, and the
+  disconnect of a Git connection. The compare, publish and pipeline dialogs of a fragment, and the
+  add dialog of a package, keep their content. The edit of a workspace now closes with an
+  animation.
+- Each delete has the same icon, in the headers, the menus and the workspaces.
+- A screen reader hears the item in the main action of a row: "Run deploy", "Fire nightly now",
+  "Edit secret API_KEY", and in the actions of a workspace: "Members of Acme". The tooltips do not
+  change.
+- A long name with no space stays inside more dialogs: the roles and the removal of a member, an
+  address in "Add members", the delete of an app or of a role, and the save and the publication of
+  a fragment.
 
 ## [0.8.1] - 2026-12-22
 
