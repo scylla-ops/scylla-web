@@ -356,7 +356,10 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   labels are whole there. Then the columns with no size share the rest: the ID and the timeline, or
   Source when it shows. The sum of the `minSize` values is 664 px at most without Source, the
   width of the table in a window of 1024 px: a wider column takes its room from another one.
-  With Source it is 776 px: below a window of 1136 px, the jobs are cards.
+  With Source it is 776 px: below a window of 1146 px, the jobs are cards.
+- **The box that scrolls the jobs keeps the room of its scroll bar** (`[scrollbar-gutter:stable]`), as
+  the frame does for the other lists. The cards are higher than the table: without this room, their
+  scroll bar makes the box narrower, and the form of the list depends on the last resize.
 
 ## Before done
 

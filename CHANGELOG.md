@@ -48,7 +48,7 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - In the list of jobs, the duration is under the time of the creation, and the Duration column is
   gone. The long statuses, for example "Waiting for approval", show whole in its place.
 - A list whose columns do not fit in the window shows cards, as on a phone, and does not scroll to
-  the side: for example the jobs of a repository in a window narrower than 1136 px.
+  the side: for example the jobs of a repository in a window narrower than 1146 px.
 - In the list of triggers, the second line of the status is a relative time ("2 hr. ago", "in
   3 hr."), or "disabled". The tooltip holds the whole date, or what a disabled webhook answers.
 

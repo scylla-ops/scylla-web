@@ -124,6 +124,13 @@ describe('PipelineJobsPage', () => {
     expect(scroller).toHaveClass('overflow-auto', '-m-1', 'p-1');
   });
 
+  it('keeps the room of the scroll bar: the cards and the table have the same width', async () => {
+    setUp(null, '', new Promise(() => {}));
+
+    const skeleton = await screen.findByRole('status', { name: 'Loading…' });
+    expect(skeleton.parentElement?.parentElement).toHaveClass('[scrollbar-gutter:stable]');
+  });
+
   it('offers no filter when the project has no linked repository: its jobs have no commit', async () => {
     setUp(null);
 
