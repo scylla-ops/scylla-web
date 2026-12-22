@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { cleanup, screen, within } from '@testing-library/svelte';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
+import { selectionStore } from '@scylla/ui/stores';
+import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { JobReports, VcsReport } from '@base/features/integrations';
 import type { JobEntity, JobSource } from '@base/features/jobs/domain/entities/job.entity.ts';
@@ -54,6 +56,7 @@ const notSent = (jobId: string): VcsReport => ({
 let cache: ReturnType<typeof withQueryClient>;
 let restoreRegistry: () => void;
 let listByJobs: ReturnType<typeof vi.fn>;
+let deleteById: ReturnType<typeof vi.fn>;
 // True once the server has the last state of the reports.
 let ended = false;
 
@@ -65,6 +68,7 @@ beforeEach(() => {
       scopes: [{ scope: PermissionScope.SYSTEM, scopeId: '', access: { kind: 'fullControl' } }],
     },
   });
+  deleteById = vi.fn(() => Promise.resolve());
   listByJobs = vi.fn((ids: string[]) =>
     Promise.resolve(
       ids.map((jobId): JobReports => ({
@@ -76,7 +80,7 @@ beforeEach(() => {
   );
   restoreRegistry = withRegistry({
     integrations: { vcsReportRepository: { listByJobs, retry: vi.fn() } },
-    jobs: { jobsRepository: {} },
+    jobs: { jobsRepository: { deleteById } },
   });
 });
 
@@ -87,6 +91,7 @@ afterEach(() => {
   cache.restore();
   restoreRegistry();
   permissionsStore.setState({ permissions: null });
+  selectionStore.setState({ selectedIds: {} });
 });
 
 describe('JobsTable', () => {
@@ -246,6 +251,50 @@ describe('JobsTable', () => {
 
     expect(screen.getByRole('columnheader', { name: 'Source' })).toBeInTheDocument();
     expect(listByJobs).not.toHaveBeenCalled();
+  });
+
+  describe('the delete of a job from its row', () => {
+    const selected = () => selectionStore.getState().selectedIds.jobs;
+    const pickDelete = async (answer: string) => {
+      render(JobsTable, {
+        jobs: [job('job-1'), job('job-2')],
+        pipelineId: 'pipeline-1',
+        withSource: false,
+      });
+      await userEvent.click(screen.getByRole('button', { name: 'Actions for job-1' }));
+      await userEvent.click(await findFloating('menuitem', 'Delete'));
+      await userEvent.click(await screen.findByRole('button', { name: answer }));
+    };
+
+    it.each([
+      ['drops the job from the selection, and keeps the others', ['job-1', 'job-2'], ['job-2']],
+      ['selects nothing when the job was not selected', ['job-2'], ['job-2']],
+    ])('%s', async (_, before, after) => {
+      selectionStore.setState({ selectedIds: { jobs: before } });
+      let end = () => {};
+      deleteById.mockReturnValue(new Promise<void>(resolve => (end = resolve)));
+
+      await pickDelete('Continue');
+      await waitFor(() => expect(deleteById).toHaveBeenCalledWith('job-1'));
+      expect(selected()).toEqual(before);
+
+      end();
+      await waitFor(() => expect(selected()).toEqual(after));
+    });
+
+    it('keeps the selection when the person cancels, and when the call fails', async () => {
+      selectionStore.setState({ selectedIds: { jobs: ['job-1'] } });
+      await pickDelete('Cancel');
+      expect(deleteById).not.toHaveBeenCalled();
+      expect(selected()).toEqual(['job-1']);
+
+      cleanup();
+      deleteById.mockRejectedValue(new Error('refused'));
+      await pickDelete('Continue');
+      await waitFor(() => expect(deleteById).toHaveBeenCalledOnce());
+      await new Promise(resolve => setTimeout(resolve));
+      expect(selected()).toEqual(['job-1']);
+    });
   });
 
   it('has no Source column and reads no report when no job has a commit', () => {

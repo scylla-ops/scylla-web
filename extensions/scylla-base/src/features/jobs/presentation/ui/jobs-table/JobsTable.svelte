@@ -47,6 +47,22 @@
   // One clock for the table, stopped when nothing runs.
   const now = createNow(() => jobs.some(job => isActiveStatus(job.status)));
 
+  const confirmDelete = () => {
+    const jobId = jobToDelete;
+    if (!jobId) return;
+
+    jobToDelete = null;
+    deleteJob
+      .mutateAsync(jobId)
+      // `select` is a toggle: it drops a selected row, and would select another one.
+      .then(() => {
+        if (selection.selectedIds.includes(jobId)) selection.select(jobId);
+      })
+      .catch(() => {
+        // The global mutation handler toasts the error.
+      });
+  };
+
   const durationOf = (job: JobEntity) => {
     void now.value;
     return calculateExecutionDuration(job.startedAt, job.finishedAt);
@@ -189,11 +205,7 @@
   onOpenChange={open => {
     if (!open) jobToDelete = null;
   }}
-  onContinue={() => {
-    if (!jobToDelete) return;
-    deleteJob.mutate(jobToDelete);
-    jobToDelete = null;
-  }}
+  onContinue={confirmDelete}
   title={t(jobsMessages.deleteJobTitle)}
   description={t(jobsMessages.deleteJobBody(jobToDelete ?? ''))}
 />
