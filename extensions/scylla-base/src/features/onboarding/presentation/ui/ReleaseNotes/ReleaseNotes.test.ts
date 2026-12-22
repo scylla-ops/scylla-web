@@ -198,10 +198,23 @@ describe('ReleaseNotes page', () => {
     // In the live region: a reader of the screen hears it.
     expect(screen.getByText('No result for “zzzz”').closest('[aria-live]')).not.toBeNull();
     // The x of the field, then the action of the empty state.
-    const [, action] = screen.getAllByRole('button', { name: 'Clear the search' });
+    const [, action] = screen.getAllByRole('button', { name: 'Clear search' });
     await userEvent.click(action);
 
     expect(versionHeadings()).toHaveLength(9);
+    // The focus goes back to the field, for the next search.
+    expect(screen.getByRole('searchbox', { name: 'Search the release notes' })).toHaveFocus();
+  });
+
+  it('puts the search field before the filter of the kinds, with "/" to reach it', async () => {
+    open();
+    const search = screen.getByRole('searchbox', { name: 'Search the release notes' });
+    const kinds = screen.getByRole('group', { name: 'Type of change' });
+
+    expect(search.compareDocumentPosition(kinds) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(search).toHaveAttribute('aria-keyshortcuts', '/');
+    await userEvent.keyboard('/');
+    expect(search).toHaveFocus();
   });
 
   it('names the kind of change when only the other kinds match, and shows them all', async () => {

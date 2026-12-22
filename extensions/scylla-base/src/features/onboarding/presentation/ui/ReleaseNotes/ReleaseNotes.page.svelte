@@ -6,6 +6,7 @@
   import { currentSearch, navigateTo, workspaceUrl } from '@platform/context';
   import {
     EmptyState,
+    SearchField,
     SegmentedControl,
     enter,
     fold,
@@ -23,7 +24,6 @@
     versionAnchor,
   } from '@base/features/onboarding/presentation/presenters/release-notes.presenter.ts';
   import PhoneFilters from './PhoneFilters.svelte';
-  import ReleaseSearchField from './ReleaseSearchField.svelte';
   import { createReleaseNotesPage } from './release-notes-page.state.svelte.ts';
   import { revealVersion, scrollToVersion } from './reveal-version.attachments.svelte.ts';
   import { followVersionLink } from './version-link.effect.svelte.ts';
@@ -69,6 +69,13 @@
   /** A search with no result in this kind, but with results in the others. */
   const otherKinds = $derived(page.kind !== 'all' && page.view.allResults > 0);
 
+  const SEARCH_ID = 'release-notes-search';
+  /** The clear actions under the list give the focus back to the search field. */
+  const clearSearch = () => {
+    page.clearSearch();
+    document.getElementById(SEARCH_ID)?.focus();
+  };
+
   const backToTop = () =>
     top?.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'start' });
 </script>
@@ -82,8 +89,18 @@
     <p class="text-sm text-muted-foreground">{t(m.subtitle)}</p>
   </header>
 
-  <!-- The filter and the search keep their place: only the list under them changes. -->
-  <div class="flex flex-col gap-3 @4xl/page:flex-row @4xl/page:items-center @4xl/page:justify-between">
+  <!-- The search and the filter keep their place: only the list under them changes. -->
+  <div class="flex flex-col gap-3 @4xl/page:flex-row @4xl/page:items-center">
+    <SearchField
+      id={SEARCH_ID}
+      class="md:w-full @4xl/page:w-72"
+      value={page.text}
+      placeholder={t(m.searchPlaceholder)}
+      label={t(m.search)}
+      shortcut
+      onInput={page.search}
+      onClear={page.clearSearch}
+    />
     <div class="hidden @4xl/page:block">
       <SegmentedControl
         size="sm"
@@ -93,15 +110,6 @@
         aria-label={t(m.kindFilter)}
       />
     </div>
-    <ReleaseSearchField
-      class="w-full @4xl/page:w-70"
-      value={page.text}
-      placeholder={t(m.searchPlaceholder)}
-      label={t(m.search)}
-      clearLabel={t(m.clearSearch)}
-      onInput={page.search}
-      onClear={page.clearSearch}
-    />
     <div class="@4xl/page:hidden">
       <PhoneFilters
         view={page.view}
@@ -156,7 +164,7 @@
             icon={SearchIcon}
             title={t(m.noResult(page.text.trim()))}
             description={t(m.noResultHint)}
-            action={{ label: t(m.clearSearch), onSelect: page.clearSearch, icon: XIcon }}
+            action={{ label: t(m.clearSearch), onSelect: clearSearch, icon: XIcon }}
           />
         {/if}
       </div>
@@ -179,7 +187,7 @@
         <div class="flex flex-wrap items-center justify-center gap-3 pt-10 text-center">
           {#if page.searching}
             <p class="text-sm text-muted-foreground">{t(m.noMoreResult(page.text.trim()))}</p>
-            <Button variant="ghost" size="sm" onclick={page.clearSearch}>
+            <Button variant="ghost" size="sm" onclick={clearSearch}>
               <XIcon aria-hidden="true" />
               {t(m.clearSearch)}
             </Button>

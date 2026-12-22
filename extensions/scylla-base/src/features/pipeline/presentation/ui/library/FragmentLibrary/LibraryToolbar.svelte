@@ -2,9 +2,9 @@
   import type { MessageDescriptor } from '@lingui/core';
   import StoreIcon from '@lucide/svelte/icons/store';
   import { scyllaNavigate } from '@platform/context';
+  import { SearchField } from '@scylla/ui';
   import {
     Button,
-    Input,
     Select,
     SelectContent,
     SelectItem,
@@ -49,14 +49,13 @@
       {t(title(library.shown.length))}
     </h1>
   {/if}
-  <Input
+  <SearchField
     id={LIBRARY_SEARCH_ID}
-    type="search"
     value={library.query}
-    oninput={event => (library.query = event.currentTarget.value)}
+    onInput={value => (library.query = value)}
     placeholder={t(libraryMessages.searchFragments)}
-    aria-label={t(libraryMessages.searchLibrary)}
-    class="w-64 bg-background"
+    label={t(libraryMessages.searchLibrary)}
+    shortcut
   />
   <Select
     type="single"

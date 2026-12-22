@@ -78,6 +78,15 @@
         class="w-full"
       />
     </Specimen>
+    <Specimen label="phone width, rows per page: one line, the picker shows with no label and stays on a page change">
+      <Pagination
+        paginationInfo={infoOf(page)}
+        onPageChange={next => (page = next)}
+        {pageSizeChoice}
+        onPageSizeChange={choice => (pageSizeChoice = choice)}
+        class="w-[343px]"
+      />
+    </Specimen>
   </div>
 </Story>
 
@@ -110,6 +119,15 @@
         {pageSizeChoice}
         onPageSizeChange={choice => (pageSizeChoice = choice)}
         class="w-full"
+      />
+    </Specimen>
+    <Specimen label="phone width, rows per page: one line, the picker shows with no label and stays on a page change">
+      <Pagination
+        paginationInfo={openOf(openPage)}
+        onPageChange={next => (openPage = next)}
+        {pageSizeChoice}
+        onPageSizeChange={choice => (pageSizeChoice = choice)}
+        class="w-[343px]"
       />
     </Specimen>
     <Specimen label="slot, no previous and no next page: hidden, keeps its height" class="w-full">

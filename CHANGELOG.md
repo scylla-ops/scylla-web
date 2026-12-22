@@ -11,8 +11,27 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Added
+
+- `@scylla/ui`: `SearchField`, one search field for the lists and the layers: a search icon,
+  the key `/` (with `shortcut`, it gives the field the focus from the page) and a clear button in
+  one place at the right. Escape clears the text, and a dialog around the field stays open.
+  `size="sm"` is 32 px at each width, for a dialog, a popover or a panel.
+
+### Changed
+
+- Each list has the same search field, first in its toolbar: Projects, Release notes, Runners,
+  Members, Users, Roles, Workspaces, Library and Marketplace, and the jobs of a runner. The key
+  `/` gives it the focus (not in the jobs of a runner). Escape and the clear button empty it, and
+  the clear actions of an empty list put the focus back in it. On a phone the field is 44 px high.
+- In Members and Users, a search with no match keeps the table and its header, and offers "Clear
+  search" or "Clear filters", as the other lists do.
+
 ### Fixed
 
+- A click on "previous" or "next" under a list does not move the "Rows per page" picker and the
+  buttons: the range and the page keep the width of their widest numbers, with tabular figures.
+  On a phone, the bar stays on one line: the picker shows with no label.
 - The Docker commands of a runner put the volume on the folder where the image keeps its key
   (`/var/lib/scylla-agent`). With the commands of 0.8.0, the key was not in the volume: the
   container of an update could not connect, and the runner went offline. A runner that you

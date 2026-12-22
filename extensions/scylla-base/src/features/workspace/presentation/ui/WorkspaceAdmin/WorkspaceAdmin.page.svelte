@@ -10,10 +10,10 @@
     ListSkeleton,
     Pagination,
     pageIn,
+    SearchField,
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
-    Input,
     Select,
     SelectContent,
     SelectItem,
@@ -139,15 +139,13 @@
   </header>
 
   <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
-    <Input
+    <SearchField
       id={SEARCH_ID}
-      class="md:w-72"
-      type="search"
-      placeholder={t(messages.search)}
-      aria-label={t(messages.search)}
-      autocomplete="off"
       value={admin.query}
-      oninput={event => (admin.query = event.currentTarget.value)}
+      onInput={value => (admin.query = value)}
+      placeholder={t(messages.search)}
+      label={t(messages.search)}
+      shortcut
     />
     <Select
       type="single"

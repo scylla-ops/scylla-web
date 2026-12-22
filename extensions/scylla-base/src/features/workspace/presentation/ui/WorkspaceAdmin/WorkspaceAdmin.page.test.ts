@@ -157,6 +157,16 @@ describe('WorkspaceAdmin', () => {
     expect(navigator.navigate).toHaveBeenCalledWith('/personal-ws-1/dashboard', undefined);
   });
 
+  it('reaches the search field with "/" from the page', async () => {
+    listAll.mockResolvedValue({ items: [], nextToken: '', total: 0 });
+    setUp('');
+    const search = await screen.findByRole('searchbox', { name: 'Find a workspace or an owner' });
+
+    expect(search).toHaveAttribute('aria-keyshortcuts', '/');
+    await userEvent.keyboard('/');
+    expect(search).toHaveFocus();
+  });
+
   it('keeps the table when no workspace matches, then clears the search and focuses it', async () => {
     listAll.mockResolvedValue({ items: [], nextToken: '', total: 0 });
     setUp('?q=nobody');

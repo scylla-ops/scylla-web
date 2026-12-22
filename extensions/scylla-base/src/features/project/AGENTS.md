@@ -173,7 +173,8 @@ presentation/
   presenters/group-color.presenter.ts   the change that a write sends
   ui/ProjectHeader.svelte            the counts of the workspace, "Select all", "New group",
                                      "New project"
-  ui/ProjectToolbar/                 the search field ("/" and Escape), the health filter, the order,
+  ui/ProjectToolbar/                 the search field (`SearchField` of `@scylla/ui`), the health
+                                     filter, the order,
                                      « Display », "Reorder", and in their places the hint,
                                      « Cancel » and « Done » of the reorder mode
   ui/ProjectResults/                 the empty states, "Show more"

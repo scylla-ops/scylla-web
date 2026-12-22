@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
   import { DataTable } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
@@ -27,10 +28,20 @@
     onView: (user: UserEntity) => void;
     /** The account of the session: its row shows the avatar of the reader. */
     selfId?: string;
+    /** The state of a table with no row, under its header. */
+    empty?: Snippet;
   }
 
-  let { data, canChangeRoles, canDelete, onChangeRoles, onDelete, onView, selfId }: Props =
-    $props();
+  let {
+    data,
+    canChangeRoles,
+    canDelete,
+    onChangeRoles,
+    onDelete,
+    onView,
+    selfId,
+    empty,
+  }: Props = $props();
 
   const columns = $derived(
     userColumns({
@@ -127,4 +138,5 @@
   data={data ?? []}
   getRowId={(user, index) => user.id || index.toString()}
   alignRowsCenter
+  {empty}
 />
