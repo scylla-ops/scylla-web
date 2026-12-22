@@ -11,6 +11,13 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Fixed
+
+- The Docker commands of a runner put the volume on the folder where the image keeps its key
+  (`/var/lib/scylla-agent`). With the commands of 0.8.0, the key was not in the volume: the
+  container of an update could not connect, and the runner went offline. A runner that you
+  started with a command of 0.8.0 needs a new join code when you replace its container.
+
 ## [0.8.0] - 2026-12-22
 
 Agents are now runners, the shell shows the full path of each page, and the whole interface got

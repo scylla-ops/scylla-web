@@ -66,6 +66,13 @@ const addressInContainer = (server: string): string => {
 
 const DOCKER_START = 'docker run -d --name scylla-runner --restart unless-stopped';
 
+/**
+ * The folder where the image of the runner keeps its key and its work. The image keeps the name of
+ * this folder from the time of the agent (`docker/runner.Dockerfile` of the server). A volume on
+ * another path stays empty, and the next container starts with no key.
+ */
+const IMAGE_DATA_DIR = '/var/lib/scylla-agent';
+
 const dockerCommand = (
   base: string,
   code: string,
@@ -75,17 +82,17 @@ const dockerCommand = (
   const capacityOption = capacity === 1 ? '' : ` -e SCYLLA_RUNNER_CAPACITY=${capacity}`;
   if (!dockerContainers) {
     const join = `-e SCYLLA_URL=${addressInContainer(base)} -e SCYLLA_JOIN_CODE=${code}`;
-    return `${DOCKER_START} ${join}${capacityOption} -v scylla-runner:/var/lib/scylla-runner ${image}`;
+    return `${DOCKER_START} ${join}${capacityOption} -v scylla-runner:${IMAGE_DATA_DIR} ${image}`;
   }
   const network = isLoopback(base) ? ' --network host' : '';
   const group = '--group-add "$(stat -c %g /var/run/docker.sock)"';
   const join = `-e SCYLLA_URL=${base} -e SCYLLA_JOIN_CODE=${code}`;
   const socket = '-v /var/run/docker.sock:/var/run/docker.sock';
   return (
-    'sudo install -d -o 10001 -g 10001 -m 700 /var/lib/scylla-runner\n' +
+    `sudo install -d -o 10001 -g 10001 -m 700 ${IMAGE_DATA_DIR}\n` +
     `${DOCKER_START}${network} ${group} ${join}${capacityOption} ` +
     `-e SCYLLA_RUNNER_CONTAINER_RUNTIME=docker ${socket} ` +
-    `-v /var/lib/scylla-runner:/var/lib/scylla-runner ${image}`
+    `-v ${IMAGE_DATA_DIR}:${IMAGE_DATA_DIR} ${image}`
   );
 };
 
@@ -147,9 +154,10 @@ export const uninstallCommand = (server: string, os: string): string | null =>
 
 /** Replaces the container of a runner. The volume keeps its key. */
 export const dockerUpdateCommand = (image: string): string =>
-  `docker rm -f scylla-runner\n${DOCKER_START} -v scylla-runner:/var/lib/scylla-runner ${image}`;
+  `docker rm -f scylla-runner\n${DOCKER_START} -v scylla-runner:${IMAGE_DATA_DIR} ${image}`;
 
-export const DOCKER_UNINSTALL_COMMAND = 'docker rm -f scylla-runner\ndocker volume rm scylla-runner';
+export const DOCKER_UNINSTALL_COMMAND =
+  'docker rm -f scylla-runner\ndocker volume rm scylla-runner';
 
 /**
  * The command that shows the logs of a runner, for each way. On Windows, the logs of the runner of
