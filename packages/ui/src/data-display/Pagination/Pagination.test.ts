@@ -119,6 +119,26 @@ describe('Pagination', () => {
     expect(part('pagination-range-reserve')).toBeNull();
     expect(part('pagination-page-reserve')).toBeNull();
   });
+
+  it.each([
+    { form: 'with a total', paginationInfo: TOTAL },
+    { form: 'with no total', paginationInfo: OPEN },
+  ])('shows the label of the picker in a wide bar only, on one line, $form', ({ paginationInfo }) => {
+    render(Pagination, {
+      paginationInfo,
+      onPageChange: vi.fn(),
+      pageSizeChoice: 20,
+      onPageSizeChange: vi.fn(),
+    });
+
+    // The width of the bar decides, not the one of the window: the bar is the container.
+    expect(part('pagination-bar')).toHaveClass('@container');
+    const label = part('pagination-size-label');
+    expect(label).toHaveTextContent('Rows per page');
+    expect(label).toHaveClass('hidden', '@lg:inline', 'whitespace-nowrap');
+    // With no visible label, the picker keeps its name.
+    expect(screen.getByRole('combobox', { name: 'Rows per page' })).toBeInTheDocument();
+  });
 });
 
 describe('PaginationSlot', () => {

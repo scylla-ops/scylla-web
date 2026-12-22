@@ -27,7 +27,14 @@
 </script>
 
 <div class="flex items-center gap-2">
-  <span aria-hidden="true">{t(paginationMessages.rowsPerPage)}</span>
+  <!-- In a narrow bar (a phone) the label goes, so the bar stays on one line. The picker keeps its name. -->
+  <span
+    data-part="pagination-size-label"
+    aria-hidden="true"
+    class="hidden whitespace-nowrap @lg:inline"
+  >
+    {t(paginationMessages.rowsPerPage)}
+  </span>
   <Select type="single" value={String(value)} onValueChange={select}>
     <SelectTrigger
       size="sm"

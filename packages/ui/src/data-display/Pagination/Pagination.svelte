@@ -19,7 +19,7 @@
     /** With no `totalCount` (a list by cursor), the bar shows the range and the page only. */
     paginationInfo: AnyPaginationInfo;
     onPageChange: (page: number) => void;
-    /** Shows « Rows per page » next to the range. */
+    /** Shows « Rows per page » next to the range. In a narrow bar, the picker shows with no label. */
     pageSizeChoice?: PageSizeChoice;
     onPageSizeChange?: (choice: PageSizeChoice) => void;
     class?: string;
@@ -54,8 +54,18 @@
   const reservedPage = $derived(total ? `${reserve.page} / ${reserve.page}` : `${reserve.page}`);
 </script>
 
-<!-- Under the table, not in it: the range and the page size on the left, the pages on the right. -->
-<div class={cn('flex items-center justify-between gap-4 px-4 text-xs text-muted-foreground', className)}>
+<!--
+  Under the table, not in it: the range and the page size on the left, the pages on the right.
+  A container: the label of the page size reads the width of the bar, not of the window. Its
+  parent gives the width, because a container does not take one from its content.
+-->
+<div
+  data-part="pagination-bar"
+  class={cn(
+    '@container flex items-center justify-between gap-4 px-4 text-xs text-muted-foreground',
+    className,
+  )}
+>
   <div class="flex items-center gap-4">
     <!-- The widest range, invisible, in the same cell: the picker after it does not move. -->
     <p data-part="pagination-range" class="grid whitespace-nowrap tabular-nums">

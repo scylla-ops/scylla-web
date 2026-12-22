@@ -78,7 +78,7 @@
         class="w-full"
       />
     </Specimen>
-    <Specimen label="phone width, rows per page: one line, the picker stays on a page change">
+    <Specimen label="phone width, rows per page: one line, the picker shows with no label and stays on a page change">
       <Pagination
         paginationInfo={infoOf(page)}
         onPageChange={next => (page = next)}
@@ -121,7 +121,7 @@
         class="w-full"
       />
     </Specimen>
-    <Specimen label="phone width, rows per page: one line, the picker stays on a page change">
+    <Specimen label="phone width, rows per page: one line, the picker shows with no label and stays on a page change">
       <Pagination
         paginationInfo={openOf(openPage)}
         onPageChange={next => (openPage = next)}

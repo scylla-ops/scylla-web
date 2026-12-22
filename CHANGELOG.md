@@ -31,7 +31,7 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 - A click on "previous" or "next" under a list does not move the "Rows per page" picker and the
   buttons: the range and the page keep the width of their widest numbers, with tabular figures.
-  On a phone, the range of a list with no total stays on one line.
+  On a phone, the bar stays on one line: the picker shows with no label.
 
 ## [0.8.0] - 2026-12-22
 
