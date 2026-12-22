@@ -220,6 +220,8 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   on the top line, whole: the reason wraps in a card and stays on one line in a row. The ID is in
   the bottom line, with the duration and the creation. A status that is wider than its place ends
   with an ellipsis, in a row too, and its `title` holds the whole text.
+- **`JobStatus` is also in the header of the page of a job** (`JobHeader`), out of a table row: a
+  long reason wraps there, and the header grows. Keep it: a touch cannot open a tooltip.
 - **`jobQueries.byPipeline` reads all the jobs of the pipeline, and the page cuts them**
   (`pageOf`). The server has no page numbers, so the repository reads the whole list anyway. The
   page size is not in the key: the height of the table area (and `NoRunnersBanner` above it)
@@ -344,7 +346,8 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
 - **The Source column shows only when a job of the page has a commit.**
 - **Every column of the jobs table has a size**: the free width goes to the columns in proportion
   to it, and Source and Timeline get the most. The sum of the `minSize` values is the width under
-  which the table scrolls: keep it under 900 px.
+  which the table scrolls: keep it under 900 px. Without Source it is 664 px, the width of the
+  table in a window of 1024 px: a wider column takes its room from another one.
 
 ## Before done
 
