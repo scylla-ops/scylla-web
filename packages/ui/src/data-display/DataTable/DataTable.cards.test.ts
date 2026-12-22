@@ -117,6 +117,20 @@ describe('DataTable as cards', () => {
     expect(screen.queryByText('Actions')).not.toBeInTheDocument();
   });
 
+  it('puts 8 px between two columns of actions: a focus ring does not touch the next control', () => {
+    const column = (id: string) => ({ id, header: id, cell: () => id, meta: { card: 'actions' } });
+    render(DataTable, {
+      columns: [column('switch'), column('menu')] as DataTableColumn<Datum>[],
+      data,
+    });
+    resizeTo(375);
+
+    const actions = within(cards()[0]).getByText('switch').parentElement;
+    expect(actions).toHaveTextContent('switch');
+    expect(actions).toHaveTextContent('menu');
+    expect(actions).toHaveClass('gap-2');
+  });
+
   it('tells a cell it is in a card, so it can pick a denser rendering', () => {
     render(DataTable, { columns, data });
     expect(screen.getAllByText('in a table')).toHaveLength(2);

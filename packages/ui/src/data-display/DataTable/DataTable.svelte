@@ -138,7 +138,8 @@
           {/each}
         </div>
         {#if slots.actions.length > 0}
-          <div class="flex shrink-0 items-center gap-1">
+          <!-- 8 px between two columns: a focus ring (4 px) does not touch the control beside it. -->
+          <div class="flex shrink-0 items-center gap-2">
             {#each slots.actions as cell (cell.id)}
               <div><FlexRender {cell} /></div>
             {/each}
