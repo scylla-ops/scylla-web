@@ -404,7 +404,7 @@ describe('OnboardingTour', () => {
     expect(go).toBeEnabled();
   });
 
-  it('says that the button folded into the menu, and repeats no button', async () => {
+  it('says that the person may not run the pipeline, and repeats no button', async () => {
     setUp(
       { kind: 'in-progress', tour: 'run', step: 'run-pipeline', subject: { projectId: 'p-1' } },
       '/acme/projects/p-1',
@@ -412,12 +412,27 @@ describe('OnboardingTour', () => {
     pageElement('<div data-tour="pipeline-actions"></div>', '[data-tour="pipeline-actions"]');
 
     expect(
-      await screen.findByText(
-        'Open the ⋯ menu of the pipeline, then click Run. Your runner picks the job.',
-      ),
+      await screen.findByText("You don't have permission to run this pipeline."),
     ).toBeInTheDocument();
     const card = document.querySelector('[data-tour-focus]') as HTMLElement;
     expect(within(card).queryByText('Run', { selector: 'button' })).not.toBeInTheDocument();
+  });
+
+  it('opens the menu of the pipeline from the card, for the step of its triggers', async () => {
+    setUp(
+      { kind: 'in-progress', tour: 'triggers', step: 'open-triggers', subject: { projectId: 'p-1' } },
+      '/acme/projects/p-1',
+    );
+    const row = pageElement(
+      '<div data-tour="pipeline-actions"><button data-part="row-actions-menu">Actions for nightly</button></div>',
+      '[data-part="row-actions-menu"]',
+    );
+    const onMenu = vi.fn();
+    row.querySelector('button')?.addEventListener('click', onMenu);
+
+    await userEvent.click(await screen.findByText('Open the menu', { selector: 'button' }));
+
+    expect(onMenu).toHaveBeenCalledOnce();
   });
 
   it('marks the document while a step shows, for what shares the corner with the card', async () => {

@@ -161,7 +161,8 @@ test('the places come back on a new device: a new node with Create, a saved node
 
   await page.locator('[data-tour="pipeline-submit"]').click();
   await page.waitForURL(url => !url.pathname.endsWith('/create'));
-  await page.getByRole('button', { name: 'Edit pipeline' }).first().click();
+  await page.getByRole('button', { name: 'Actions for places' }).click();
+  await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
   await page.waitForURL(/\/edit\//);
   await expect(scriptNode(page)).toBeVisible();
   expectSamePlace(await placeOf(scriptNode(page)), created.script);

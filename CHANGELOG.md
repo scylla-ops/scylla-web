@@ -34,11 +34,16 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   tooltip shows the whole text.
 - In the list of the Git connections, the events of a connection that polls are shorter: "Every
   5 min". The tooltip holds the whole sentence.
+- In the list of pipelines, each row shows Run, then a menu with the other actions: Edit (View for
+  a file pipeline), Duplicate, View jobs and Triggers. The actions are the same at each width and
+  on a phone, and the history has more room. The guided tour of the triggers points at this menu.
 - In the list of triggers, the second line of the status is a relative time ("2 hr. ago", "in
   3 hr."), or "disabled". The tooltip holds the whole date, or what a disabled webhook answers.
 
 ### Fixed
 
+- In the guided tour, the step that runs a pipeline tells a person who may not run it that the
+  permission is missing. It named a menu that did not hold Run.
 - In the lists of roles, the focus ring of the "+N" button of the permissions shows whole. On a
   phone, its edges were cut when no permission fits before the button.
 - In the lists of roles, the card of the "+N" button stays whole in the window. A list of

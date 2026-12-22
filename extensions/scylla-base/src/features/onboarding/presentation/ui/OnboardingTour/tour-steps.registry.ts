@@ -42,7 +42,7 @@ export interface TourAction {
   anchor: TourAnchor;
   label?: MessageDescriptor;
   ready?: { title: MessageDescriptor; body: readonly MessageDescriptor[] };
-  /** The body when the page does not show the button (it folded into a menu): no copy to press. */
+  /** The body when the page does not show the button: no copy to press. */
   absent?: { body: readonly MessageDescriptor[] };
 }
 
@@ -193,7 +193,10 @@ const actionButton =
     pipelineActions(root, subject)?.querySelector(`[data-tour="${part}"] button`) ?? null;
 
 const runButton = actionButton('pipeline-run');
-const triggersButton = actionButton('pipeline-triggers');
+
+/** Triggers is an item of this menu: the item is in the page only while the menu is open. */
+const pipelineMenu: TourAnchor = (root, subject) =>
+  pipelineActions(root, subject)?.querySelector('[data-part="row-actions-menu"]') ?? null;
 
 const pipelineRow: TourAnchor = (root, subject) => {
   const history = pipelineHistory(root, subject);
@@ -445,7 +448,11 @@ const runTour: TourDefinition = {
       title: m.runPipelineTitle,
       body: [m.runPipelineBody],
       targets: [either(runButton, pipelineActions)],
-      action: { anchor: runButton, label: m.runAction, absent: { body: [m.runPipelineMenuBody] } },
+      action: {
+        anchor: runButton,
+        label: m.runAction,
+        absent: { body: [m.runPipelineDeniedBody] },
+      },
       advance: {
         on: 'mutation',
         key: RUN_PIPELINE_MUTATION_KEY,
@@ -514,8 +521,8 @@ const triggersTour: TourDefinition = {
       page: projectPage,
       title: m.openTriggersTitle,
       body: [m.openTriggersBody],
-      targets: [either(triggersButton, pipelineActions)],
-      action: { anchor: triggersButton, absent: { body: [m.openTriggersMenuBody] } },
+      targets: [either(pipelineMenu, pipelineActions)],
+      action: { anchor: pipelineMenu, label: m.openTriggersAction },
       advance: { on: 'appear', anchor: select('[data-tour="triggers"]') },
     },
     {

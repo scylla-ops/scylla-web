@@ -232,8 +232,9 @@ presentation/
       DashboardPipeline/                     the page, its header, pipeline-dashboard.state.svelte.ts,
                                              StarterCards (the starters in the empty list)
       PipelineTable/                         the table, pipeline-table.columns.ts, bar-capacity.state.svelte.ts,
-                                             and the cells only it renders (PipelineActions, PipelineChart,
-                                             PipelineStatus, PipelineStatsCard). Each bar of
+                                             and the cells only it renders (PipelineActions: Run and the
+                                             menu of the row, PipelineChart, PipelineStatus,
+                                             PipelineStatsCard). Each bar of
                                              PipelineChart is a JobRunMark of `@shared/presentation/ui`
     editor/
       PipelineEditor.svelte
@@ -689,7 +690,9 @@ the page.
 - **`data-tour` attributes are anchors of the onboarding tour** (`pipelines` with `data-project-id`, `pipeline-editor`, `pipeline-submit`, and on each row
   `pipeline-history` / `pipeline-actions` / `pipeline-run` with `data-pipeline-id`,
   `data-pipeline-name`, `data-last-status`). Keep them on the same
-  element when you move markup. The bars of `pipeline-history` have `data-item-id`, the newest bar last. See [`features/onboarding`](../onboarding/AGENTS.md#anchors).
+  element when you move markup. The step of the triggers points at the menu button of the row
+  (`data-part="row-actions-menu"` of `RowActions`): Triggers is an item of this menu, which is in
+  the page only while the menu is open. The bars of `pipeline-history` have `data-item-id`, the newest bar last. See [`features/onboarding`](../onboarding/AGENTS.md#anchors).
 - **Export writes the saved version as a file of the repository** (`ExportPipeline`). Only the
   edit page has it (`PipelineEditor` gets `pipelineId`). The button checks `READ_PIPELINE`: the
   route `export_pipeline` is in the same catalog cell as `get_pipeline`. The dialog reads the file

@@ -171,10 +171,11 @@ one) and its `advance`:
 step that asks for a click on a real button, never on a card, a row or a run square. The copy
 reads the label (`aria-label`, else the text) and the disabled state of the real button on each
 frame, and a click on it calls `click()` on the real button, so the step moves on as if the user
-clicked the page. `action.label` replaces the label (the runner step says “Runner”).
+clicked the page. `action.label` replaces the label (the runner step says “Runner”, the step of the triggers “Open the
+menu”: the name of the real button holds the name of the pipeline).
 `action.ready` replaces the title and the body once the real button is enabled. `action.absent`
-replaces the body while the real button is not on the page (below 1280 px, Run and Triggers are in
-the actions menu). Without an `action`, the card shows Next (Finish on the last step) when the step
+replaces the body while the real button is not on the page (Run, for a person who may not run a
+pipeline). Without an `action`, the card shows Next (Finish on the last step) when the step
 moves on with Next.
 
 `nextWhen` shows a disabled Next until its condition is met; the user still clicks Next (the
@@ -201,7 +202,7 @@ Anchors are attributes on the real elements, never CSS classes:
   `add-runner-page`, `add-runner-form`, `app-join-code`, `runner-open` (the "Open runner" button), `projects`,
   `regular-project` (the card of a regular project on `/projects/new`), `add-project-form` (the form
   of `/projects/new/regular`), `project-card` (+ `data-project-id`), `pipelines` (+ `data-project-id`), `pipeline-editor`,
-  `pipeline-submit`, `pipeline-triggers`, `pipeline-history` / `pipeline-actions` (+ `data-pipeline-id`,
+  `pipeline-submit`, `pipeline-history` / `pipeline-actions` (+ `data-pipeline-id`,
   `data-pipeline-name`, `data-last-status`), `pipeline-run`, `job-details`, `triggers`,
   `trigger-general`, `trigger-when`, `trigger-submit`, `secrets`, `roles-list`, `role-new`,
   `role-details`, `role-permissions`, `role-submit`, `members`, `members-add`, `command-bar-trigger` (the
@@ -209,7 +210,9 @@ Anchors are attributes on the real elements, never CSS classes:
   and its page offer shows on `/dashboard`). A wrapper with
   `class="contents"` has no box: `measure` takes the union of its children.
 - `data-part="…"` in `@scylla/ui` (generic parts): `feature-header-new`, `data-table-row` (a row in
-  a table and a card below the width of a table).
+  a table and a card below the width of a table), `row-actions-menu` (the menu button of a row, in
+  the `pipeline-actions` cell). The step "Open the triggers" points at this button, not at the item:
+  the item is in a portal, and only while the menu is open.
 - `data-nav-url` on the core's sidebar links, `data-nav-group` on its folding groups,
   `data-item-id` on `StatusBar` segments and on the bars of `PipelineChart` (the history of the pipelines), and the `data-slot` of the primitives: the sidebar, the
   inset and the dialogs.

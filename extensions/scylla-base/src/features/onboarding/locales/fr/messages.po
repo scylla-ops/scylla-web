@@ -967,10 +967,6 @@ msgstr "Ouvrir Runners"
 msgid "Open Secrets"
 msgstr "Ouvrir Secrets"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:97
-msgid "Open the ⋯ menu of the pipeline, then click Run. Your runner picks the job."
-msgstr "Ouvrez le menu ⋯ de la pipeline, puis cliquez sur Exécuter. Votre runner prend le job."
-
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:542
 msgid "Open the administration"
 msgstr "Ouvrir l'administration"
@@ -1006,6 +1002,10 @@ msgstr "Ouvrir la bibliothèque"
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:953
 msgid "Open the marketplace"
 msgstr "Ouvrir la marketplace"
+
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:115
+msgid "Open the menu"
+msgstr "Ouvrir le menu"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:88
 msgid "Open the project"
@@ -1603,10 +1603,6 @@ msgid "Tour complete 🎉"
 msgstr "Visite terminée 🎉"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:114
-msgid "Triggers belong to a pipeline. Click ⚡ in the actions of the pipeline."
-msgstr "Les déclencheurs appartiennent à une pipeline. Cliquez sur ⚡ dans les actions de la pipeline."
-
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:115
 msgid "Triggers belong to a pipeline. Open the ⋯ menu of the pipeline, then click Triggers."
 msgstr "Les déclencheurs appartiennent à une pipeline. Ouvrez le menu ⋯ de la pipeline, puis cliquez sur Déclencheurs."
 
@@ -1742,6 +1738,10 @@ msgstr "Vous pouvez la lancer plus tard depuis Aide et visites."
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:182
 msgid "You connected a runner, created a pipeline and followed a job end to end. Triggers, secrets and roles are in Help & tours."
 msgstr "Vous avez connecté un runner, créé une pipeline et suivi un job de bout en bout. Déclencheurs, secrets et rôles vous attendent dans Aide et visites."
+
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:97
+msgid "You don't have permission to run this pipeline."
+msgstr "Vous n'avez pas la permission d'exécuter cette pipeline."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/release-notes.messages.ts:47
 msgid "You have read everything since {version}."

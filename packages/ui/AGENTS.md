@@ -714,7 +714,7 @@ The same cell snippets render in both layouts. Each column says where it goes in
 - **A click on a card is a click on the row** (`onRowClick`): on a phone a tap selects, like a
   click on the web. A selected card has `data-state="selected"`.
 - **A cell that must render differently in a card** reads `getDataTableLayout().isCard` while it
-  initialises (a Svelte context). `PipelineActions` and `TriggerActions` use it to show a menu.
+  initialises (a Svelte context). `TriggerActions` uses it to show a menu.
 - Body and meta cells are aligned left in a card, even when the cell centres itself for the
   table (`*:justify-start`).
 
@@ -932,7 +932,8 @@ the app: red, and the red comes from a variant.
   `feature-header-new` and `feature-header-selection-bar` (`FeatureHeader`), `code-snippet-copy` (`CodeSnippet`),
   `secret-reveal-secret` / `-next-step` / `-confirm` (`SecretRevealChecklist`), `data-table-row`
   (`DataTable`, in a table and in cards), `row-actions-menu` (the menu button of `RowActions`). The
-  onboarding tour of scylla-base uses `feature-header-new` and `data-table-row`. Keep them; do not use `data-slot` for this, a primitive
+  onboarding tour of scylla-base uses the three parts `feature-header-new`, `data-table-row` and
+  `row-actions-menu`. Keep them; do not use `data-slot` for this, a primitive
   sets its own.
 
 ## Before done

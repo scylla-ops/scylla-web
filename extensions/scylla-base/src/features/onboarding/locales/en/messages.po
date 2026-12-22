@@ -967,10 +967,6 @@ msgstr "Open Runners"
 msgid "Open Secrets"
 msgstr "Open Secrets"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:97
-msgid "Open the ⋯ menu of the pipeline, then click Run. Your runner picks the job."
-msgstr "Open the ⋯ menu of the pipeline, then click Run. Your runner picks the job."
-
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:542
 msgid "Open the administration"
 msgstr "Open the administration"
@@ -1006,6 +1002,10 @@ msgstr "Open the library"
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:953
 msgid "Open the marketplace"
 msgstr "Open the marketplace"
+
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:115
+msgid "Open the menu"
+msgstr "Open the menu"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:88
 msgid "Open the project"
@@ -1603,10 +1603,6 @@ msgid "Tour complete 🎉"
 msgstr "Tour complete 🎉"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:114
-msgid "Triggers belong to a pipeline. Click ⚡ in the actions of the pipeline."
-msgstr "Triggers belong to a pipeline. Click ⚡ in the actions of the pipeline."
-
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:115
 msgid "Triggers belong to a pipeline. Open the ⋯ menu of the pipeline, then click Triggers."
 msgstr "Triggers belong to a pipeline. Open the ⋯ menu of the pipeline, then click Triggers."
 
@@ -1742,6 +1738,10 @@ msgstr "You can start it later from Help & tours."
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:182
 msgid "You connected a runner, created a pipeline and followed a job end to end. Triggers, secrets and roles are in Help & tours."
 msgstr "You connected a runner, created a pipeline and followed a job end to end. Triggers, secrets and roles are in Help & tours."
+
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:97
+msgid "You don't have permission to run this pipeline."
+msgstr "You don't have permission to run this pipeline."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/release-notes.messages.ts:47
 msgid "You have read everything since {version}."

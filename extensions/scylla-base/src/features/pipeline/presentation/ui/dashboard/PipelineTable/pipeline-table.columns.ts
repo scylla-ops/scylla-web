@@ -37,9 +37,9 @@ export const pipelineColumns = (cells: PipelineCells): DataTableColumn<PipelineM
     id: 'actions',
     header: t(pipelineMessages.actions),
     cell: ({ row }) => renderSnippet(cells.actions, row.original),
-    // Five buttons of 32, 8 apart, in pl-2 pr-4.
-    size: 216,
-    minSize: 80,
-    meta: { card: 'actions', class: 'py-2 pr-4 pl-2' },
+    // `RowActions`: Run (32), the gap (4) and the menu (32), in px-4.
+    size: 100,
+    minSize: 100,
+    meta: { align: 'right', card: 'actions', srOnlyHeader: true },
   },
 ];
