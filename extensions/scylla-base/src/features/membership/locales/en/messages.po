@@ -69,6 +69,10 @@ msgstr "A project role needs a role in {workspace}"
 msgid "A project role needs a role in {workspace} first"
 msgstr "A project role needs a role in {workspace} first"
 
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:36
+msgid "Actions"
+msgstr "Actions"
+
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:80
 msgid "Add a member to this project"
 msgstr "Add a member to this project"
@@ -226,10 +230,6 @@ msgstr "Locked. You do not have {names}, so you cannot give it."
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:62
 msgid "Member"
 msgstr "Member"
-
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:36
-msgid "Member actions"
-msgstr "Member actions"
 
 #: extensions/scylla-base/src/features/membership/membership.module.ts:19
 #: extensions/scylla-base/src/features/membership/membership.module.ts:23

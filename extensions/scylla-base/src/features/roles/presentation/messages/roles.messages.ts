@@ -116,6 +116,7 @@ export const rolesMessages = {
   lockedCell: msg`You do not have it, or not at this level`,
   level: msg`Level`,
   holders: msg`Holders`,
+  columnActions: msg`Actions`,
   permissions: msg`Permissions`,
   builtIn: msg`Built-in`,
   custom: msg`Custom`,

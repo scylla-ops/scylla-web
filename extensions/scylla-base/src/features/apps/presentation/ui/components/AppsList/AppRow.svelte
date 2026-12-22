@@ -118,6 +118,7 @@
         <button
           type="button"
           class="min-w-0 truncate text-left font-mono font-medium hover:underline"
+          title={app.name}
           onclick={onOpen}
         >
           {app.name}
@@ -166,7 +167,7 @@
   <TableCell class="text-xs text-muted-foreground">
     {@render lastUse()}
   </TableCell>
-  <TableCell class="text-right">
+  <TableCell>
     <AppRowMenu {app} openLabel={t(messages.openApp)} {onOpen} {onDisable} {onEnable} {onDelete} />
   </TableCell>
 </TableRow>

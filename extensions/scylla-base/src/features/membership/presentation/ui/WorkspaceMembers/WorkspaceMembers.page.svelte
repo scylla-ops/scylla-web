@@ -11,6 +11,7 @@
   import { userQueries, type UserSummary } from '@base/features/user';
   import { invalidateWorkspaceMembers } from '@base/features/workspace';
   import { EmptyState, GatedButton, SearchField, SegmentedControl } from '@scylla/ui';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { toRune } from '@scylla/ui/stores';
   import {
@@ -65,8 +66,8 @@
   let search = $state('');
   let addOpen = $state(false);
   let changing = $state<MemberRow | null>(null);
-  let removing = $state<MemberRow | null>(null);
-  let lastOwner = $state<string | undefined>();
+  const removing = createDialogTarget<MemberRow>();
+  const lastOwner = createDialogTarget<string>();
   let choosingApp = $state(false);
   let addingApp = $state<ActorChoice | null>(null);
   let outside = $state<string | null>(null);
@@ -107,8 +108,8 @@
 
   /** The last owner stays: the dialog says so before a call that the server refuses. */
   const askToRemove = (row: MemberRow) => {
-    if (isOwner(row) && rows.filter(isOwner).length <= 1) lastOwner = row.name;
-    else removing = row;
+    if (isOwner(row) && rows.filter(isOwner).length <= 1) lastOwner.open(row.name);
+    else removing.open(row);
   };
 
   const candidates = $derived(
@@ -306,13 +307,19 @@
       onClose={() => (outside = null)}
     />
 
-    <LastOwnerDialog name={lastOwner} {workspaceName} onClose={() => (lastOwner = undefined)} />
+    <LastOwnerDialog
+      open={lastOwner.current !== null}
+      name={lastOwner.shown ?? ''}
+      {workspaceName}
+      onClose={lastOwner.close}
+    />
 
     <RemoveMemberDialog
-      row={removing}
+      open={removing.current !== null}
+      row={removing.shown}
       {workspaceId}
       {workspaceName}
-      onClose={() => (removing = null)}
+      onClose={removing.close}
       onRemoved={refresh}
     />
   </div>

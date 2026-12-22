@@ -69,6 +69,13 @@ describe('AlertDialog', () => {
     expect(className).not.toContain('sm:rounded-xl');
   });
 
+  it('keeps a long word with no space inside its card, with the buttons: one column that does not grow, and a text that breaks', async () => {
+    render(AlertDialogFixture, { open: true });
+
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog).toHaveClass('grid', 'grid-cols-[minmax(0,1fr)]', 'break-words');
+  });
+
   it('scrolls inside its card when its body is taller than the screen, as a dialog does', async () => {
     render(AlertDialogFixture, { open: true });
 

@@ -30,6 +30,8 @@
     </TableHead>
     <TableHead class="h-10 pl-0 text-sm">{t(rolesMessages.permissions)}</TableHead>
     <TableHead class="h-10 w-[184px] pl-0 text-sm">{t(rolesMessages.holders)}</TableHead>
-    <TableHead class="h-10 w-8 pl-0"></TableHead>
+    <TableHead class="h-10 w-8 pl-0">
+      <span class="sr-only">{t(rolesMessages.columnActions)}</span>
+    </TableHead>
   </tr>
 </TableHeader>

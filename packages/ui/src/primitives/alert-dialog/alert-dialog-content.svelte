@@ -25,7 +25,9 @@
       CLOSING_LAYER_CLASS,
       // A card at each width: 16 px from each side of a phone. `100%` of a fixed box is the view
       // without its scroll bar, where `left: 50%` centers it; `100vw` counts the scroll bar.
-      'grid w-[calc(100%-2rem)] max-w-lg gap-4 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-lg',
+      // One column that never grows with its content, and a text that breaks a word with no space (an
+      // address, a name): the title, the text and the buttons stay in the card.
+      'grid grid-cols-[minmax(0,1fr)] break-words w-[calc(100%-2rem)] max-w-lg gap-4 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-lg',
       className,
     )}
     {...rest}

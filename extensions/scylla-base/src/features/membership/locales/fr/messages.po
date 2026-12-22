@@ -69,6 +69,10 @@ msgstr "Un rôle de projet demande un rôle dans {workspace}"
 msgid "A project role needs a role in {workspace} first"
 msgstr "Un rôle de projet demande d'abord un rôle dans {workspace}"
 
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:36
+msgid "Actions"
+msgstr "Actions"
+
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:80
 msgid "Add a member to this project"
 msgstr "Ajouter un membre à ce projet"
@@ -226,10 +230,6 @@ msgstr "Verrouillé. Vous n'avez pas {names}, vous ne pouvez donc pas le donner.
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:62
 msgid "Member"
 msgstr "Membre"
-
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:36
-msgid "Member actions"
-msgstr "Actions du membre"
 
 #: extensions/scylla-base/src/features/membership/membership.module.ts:19
 #: extensions/scylla-base/src/features/membership/membership.module.ts:23

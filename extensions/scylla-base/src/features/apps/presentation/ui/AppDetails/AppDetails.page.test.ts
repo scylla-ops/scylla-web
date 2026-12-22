@@ -163,13 +163,30 @@ describe('AppDetails', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Actions of deploy-script' }));
+    await user.click(await screen.findByRole('button', { name: 'Actions for deploy-script' }));
     await user.click(await findFloating('menuitem', 'Revoke'));
     const confirm = await screen.findByRole('alertdialog');
     expect(within(confirm).getByText('Revoke deploy-script?')).toBeInTheDocument();
     await user.click(within(confirm).getByRole('button', { name: 'Revoke' }));
 
     await waitFor(() => expect(apps.revokeToken).toHaveBeenCalledWith(app.id, 't-1'));
+  });
+
+  it('keeps the texts and the button of the confirmation while it closes', async () => {
+    setUp();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Actions for deploy-script' }));
+    await user.click(await findFloating('menuitem', 'Revoke'));
+    const confirm = await screen.findByRole('alertdialog');
+    const button = within(confirm).getByRole('button', { name: 'Revoke' });
+    const text = confirm.textContent;
+
+    await user.click(within(confirm).getByRole('button', { name: 'Cancel' }));
+
+    expect(text).toContain('Revoke deploy-script?');
+    expect(confirm.textContent).toBe(text);
+    expect(button).toHaveTextContent('Revoke');
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
   });
 
   it('adds an API token and shows its secret once', async () => {
@@ -414,13 +431,21 @@ describe('AppDetails', () => {
     expect(apps.listCiIdentities).toHaveBeenCalledTimes(1);
   });
 
+  it('names the column of the menus for the screen readers only', async () => {
+    setUp();
+
+    await screen.findByRole('button', { name: 'Actions for deploy-script' });
+    const header = screen.getByRole('columnheader', { name: 'Actions' });
+    expect(within(header).getByText('Actions')).toHaveClass('sr-only');
+  });
+
   it('hides the actions that the user may not use', async () => {
     setUp([Permission.READ_APP]);
 
     expect(await screen.findByText('deploy-script')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add a credential' })).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Actions of deploy-script' }),
+      screen.queryByRole('button', { name: 'Actions for deploy-script' }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete app' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Disable' })).not.toBeInTheDocument();
@@ -485,6 +510,6 @@ describe('AppDetails on a phone', () => {
 
     expect(await screen.findByText('Deploy · all projects')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Actions of deploy-script' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Actions for deploy-script' })).toBeInTheDocument();
   });
 });

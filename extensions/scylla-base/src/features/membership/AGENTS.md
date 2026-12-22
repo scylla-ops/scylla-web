@@ -150,6 +150,10 @@ Sidebar: one entry only — section `workspace`, order `30`, icon `UsersRound`, 
   through the workspace is then simply not named. The project page waits for the
   workspace members and grants before it lists anyone, so no name flashes. A name in a
   sentence (a confirmation, a toast, a select) is `userName(user)`.
+- **The actions of a member are a menu only** (`MembersTable`, on `RowActions`): See the access,
+  and for a person who can manage, Change roles, then Remove. The menu has the name that the first
+  column shows (`userName` of the profile). A row of the project page has one text button of 28 px:
+  Change roles, or for a role from above, the link to the members of the workspace.
 - **A row gives its `kind` to `Identity`**: `identityKindOf(member)` makes the `actorKind` and
   the `runner` flag of the server into a person, a runner or another app. The workspace page
   marks the reader with "You" (`selfId`, from `userQueries.me`).

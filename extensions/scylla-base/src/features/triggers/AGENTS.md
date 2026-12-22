@@ -216,7 +216,8 @@ holding it that they are not split.
 - **The start node of a pipeline shows its triggers** through the zones of `pipelinePoints`
   (`pipeline`), filled by `PipelineTriggersWidgetInjection`, which the extension registers. The
   `pipeline` module cannot import this one: this one imports it. The panel shows the rows of the
-  file read only and the rows of Scylla with a switch and a menu. "Add trigger" offers a schedule
+  file read only and the rows of Scylla with a switch and a menu (`RowActions`). The lock of a row
+  of the file has the size of the button of the menu, at its place. "Add trigger" offers a schedule
   and a webhook only on a file pipeline or with no linked repository; a schedule opens an inline
   form, each other kind the full editor. A Git row of an editor pipeline shows no opt-in state
   of the admin yet.

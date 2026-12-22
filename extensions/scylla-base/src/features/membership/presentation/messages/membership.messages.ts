@@ -33,7 +33,7 @@ export const membershipMessages = {
   workspaceRolesColumn: msg`Workspace roles`,
   added: msg`Added`,
   noProjectRole: msg`No project role`,
-  memberActions: msg`Member actions`,
+  columnActions: msg`Actions`,
   seeAccess: msg`See the access`,
   changeRoles: msg`Change roles`,
   eachChangeApplies: msg`Each change applies at once.`,

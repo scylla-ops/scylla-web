@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
 import type { MemberRoleEntity } from '@base/features/access';
-import { render } from '@test/render.ts';
+import { findFloating, render } from '@test/render.ts';
 import { buildMemberRows } from '../../../presenters/member-rows.presenter.ts';
 import MembersTable from './MembersTable.svelte';
 
@@ -109,7 +110,68 @@ describe('MembersTable, a row', () => {
 
     expect(row).toHaveClass('h-14');
     // An inline button sits on the text baseline of the cell: the row is then 1 px too high.
-    expect(within(row).getByRole('button', { name: /Lina/ })).toHaveClass('block');
+    expect(within(row).getAllByRole('button', { name: /Lina/ })[0]).toHaveClass('block');
+  });
+});
+
+describe('MembersTable, the actions of a row', () => {
+  const openMenu = async (canManage: boolean) => {
+    const rows = buildMemberRows([
+      {
+        actorId: 'a',
+        actorKind: 'user',
+        displayName: 'Lina',
+        handle: 'lina',
+        runner: false,
+        roles: [admin],
+      },
+    ]);
+    const onRemove = vi.fn();
+    render(MembersTable, {
+      rows,
+      isLoading: false,
+      // The first column shows the name of the profile: the menu has the same one.
+      userFor: () => ({ id: 'a', username: 'lina', displayName: 'Lina Roux' }),
+      canManage,
+      onOpen: vi.fn(),
+      onChangeRoles: vi.fn(),
+      onRemove,
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Actions for Lina Roux' }));
+    await findFloating('menuitem', 'See the access');
+    return { items: screen.getAllByRole('menuitem', { hidden: true }), onRemove, row: rows[0] };
+  };
+
+  it('is a menu, with an icon for each item and the destructive item at the end', async () => {
+    const { items, onRemove, row } = await openMenu(true);
+
+    expect(items.map(item => item.textContent?.trim())).toEqual([
+      'See the access',
+      'Change roles',
+      'Remove from the workspace',
+    ]);
+    items.forEach(item => expect(item.querySelector('svg')).toBeInTheDocument());
+    expect(items.map(item => item.getAttribute('data-variant'))).toEqual([
+      'default',
+      'default',
+      'destructive',
+    ]);
+    expect(onRemove).not.toHaveBeenCalled();
+    await userEvent.click(items[2]);
+    expect(onRemove).toHaveBeenCalledWith(row);
+  });
+
+  it('gives only the access to a reader', async () => {
+    const { items } = await openMenu(false);
+
+    expect(items.map(item => item.textContent?.trim())).toEqual(['See the access']);
+  });
+
+  it('names the column for the screen readers only', async () => {
+    await openMenu(true);
+
+    const header = screen.getByRole('columnheader', { name: 'Actions', hidden: true });
+    expect(within(header).getByText('Actions')).toHaveClass('sr-only');
   });
 });
 

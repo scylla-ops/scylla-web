@@ -88,10 +88,6 @@ msgstr "Paramètres du compte"
 msgid "Actions"
 msgstr "Actions"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:17
-msgid "Actions of {name}"
-msgstr "Actions de {name}"
-
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:54
 msgid "Active"
 msgstr "Actif"
@@ -112,11 +108,11 @@ msgstr "Après enregistrement"
 msgid "All"
 msgstr "Tous"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:27
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:26
 msgid "An admin of {workspace} turned them off. Your tokens cannot reach its projects, pipelines or secrets. They still work in your other workspaces. For automation in {workspace}, use an app."
 msgstr "Un admin de {workspace} les a désactivés. Vos tokens ne peuvent pas atteindre ses projets, pipelines ou secrets. Ils marchent encore dans vos autres espaces de travail. Pour automatiser dans {workspace}, utilisez une app."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:24
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:23
 msgid "An instance admin turned them off. Your tokens do not work while it is off. For automation, use an app."
 msgstr "Un admin de l'instance les a désactivés. Vos tokens ne marchent pas tant que c'est le cas. Pour automatiser, utilisez une app."
 
@@ -148,15 +144,15 @@ msgstr "Retour à votre compte"
 msgid "bright day white"
 msgstr "clair jour blanc"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:41
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:40
 msgid "Call the API (HTTP/JSON):"
 msgstr "Appeler l'API (HTTP/JSON) :"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:20
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:19
 msgid "Calls with this token fail at once. Scripts that use it stop working. You cannot undo this."
 msgstr "Les appels avec ce token échouent tout de suite. Les scripts qui l'utilisent s'arrêtent. Vous ne pouvez pas annuler."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:33
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:32
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:133
 msgid "Cancel"
 msgstr "Annuler"
@@ -189,7 +185,7 @@ msgstr "Changement de votre e-mail…"
 msgid "Clear filters"
 msgstr "Effacer les filtres"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:35
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:34
 msgid "Close"
 msgstr "Fermer"
 
@@ -201,15 +197,15 @@ msgstr "Confirmer le mot de passe"
 msgid "Cookies and storage"
 msgstr "Cookies et stockage"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:42
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:41
 msgid "Copied"
 msgstr "Copié"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:31
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:30
 msgid "Copy"
 msgstr "Copier"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:39
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:38
 msgid "Copy it now: Scylla keeps only a hash. It acts as you until {day}."
 msgstr "Copiez-le maintenant : Scylla ne garde qu'un hash. Il agit en votre nom jusqu'au {day}."
 
@@ -221,7 +217,7 @@ msgstr "Copier l'identifiant utilisateur"
 msgid "Create a new user"
 msgstr "Créer un nouvel utilisateur"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:34
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:33
 msgid "Create token"
 msgstr "Créer le token"
 
@@ -455,7 +451,7 @@ msgstr "Thème clair"
 msgid "Limits"
 msgstr "Limites"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:40
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:39
 msgid "Limits never go beyond your roles."
 msgstr "Les limites ne dépassent jamais vos rôles."
 
@@ -504,7 +500,7 @@ msgstr "Nouvel export"
 msgid "New password"
 msgstr "Nouveau mot de passe"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:28
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:27
 msgid "New personal token"
 msgstr "Nouveau token personnel"
 
@@ -589,7 +585,7 @@ msgstr "Mot de passe défini. Vos autres sessions sont déconnectées."
 msgid "personal data export download cookies gdpr"
 msgstr "données personnelles export télécharger cookies rgpd"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:36
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:35
 msgid "Personal token"
 msgstr "Token personnel"
 
@@ -597,11 +593,11 @@ msgstr "Token personnel"
 msgid "Personal tokens"
 msgstr "Tokens personnels"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:25
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:24
 msgid "Personal tokens are turned off in this workspace"
 msgstr "Les tokens personnels sont désactivés dans cet espace de travail"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:23
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:22
 msgid "Personal tokens are turned off on this server"
 msgstr "Les tokens personnels sont désactivés sur ce serveur"
 
@@ -665,11 +661,11 @@ msgstr "Remplacer"
 msgid "Replace your profile photo?"
 msgstr "Remplacer votre photo de profil ?"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:18
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:17
 msgid "Revoke"
 msgstr "Révoquer"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:19
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:18
 msgid "Revoke {name}?"
 msgstr "Révoquer {name} ?"
 
@@ -709,7 +705,7 @@ msgstr "Sessions"
 msgid "Set a password"
 msgstr "Définir un mot de passe"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:37
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:36
 msgid "Shown once"
 msgstr "Affiché une fois"
 
@@ -733,7 +729,7 @@ msgstr "Déconnecter partout ailleurs"
 msgid "Status"
 msgstr "Statut"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:32
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:31
 msgid "Step {step} of 2"
 msgstr "Étape {step} sur 2"
 
@@ -859,11 +855,11 @@ msgid "To delete your account and your personal data, go to the"
 msgstr "Pour supprimer votre compte et vos données personnelles, allez dans la"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:8
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:30
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:29
 msgid "Token"
 msgstr "Token"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:21
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:20
 msgid "Token revoked"
 msgstr "Token révoqué"
 
@@ -883,7 +879,7 @@ msgstr "Réessayer"
 msgid "Try another filter or another search."
 msgstr "Essayez un autre filtre ou une autre recherche."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:22
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:21
 msgid "Turned off"
 msgstr "Désactivé"
 
@@ -1010,7 +1006,7 @@ msgstr "Votre image est supprimée. Vous ne pourrez pas la récupérer."
 msgid "Your initials, on the color you choose"
 msgstr "Vos initiales, sur la couleur de votre choix"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:29
+#: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:28
 msgid "Your new token"
 msgstr "Votre nouveau token"
 

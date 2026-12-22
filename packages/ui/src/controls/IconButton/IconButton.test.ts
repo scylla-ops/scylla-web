@@ -13,6 +13,14 @@ describe('IconButton', () => {
     expect(screen.getByRole('button', { name: 'Edit secret' })).toBeInTheDocument();
   });
 
+  it('takes a longer name for a screen reader, and keeps the tooltip short', async () => {
+    render(IconButton, { icon: PencilIcon, tooltip: 'Edit', label: 'Edit API_KEY' });
+
+    await userEvent.hover(screen.getByRole('button', { name: 'Edit API_KEY' }));
+
+    expect((await findTooltip()).textContent?.trim()).toBe('Edit');
+  });
+
   it('opens its tooltip on hover', async () => {
     render(IconButton, { icon: PencilIcon, tooltip: 'Edit secret' });
 

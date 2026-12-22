@@ -1,24 +1,19 @@
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity';
-  import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
   import GitBranchIcon from '@lucide/svelte/icons/git-branch';
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import LockIcon from '@lucide/svelte/icons/lock';
   import PlusIcon from '@lucide/svelte/icons/plus';
-  import TrashIcon from '@lucide/svelte/icons/trash';
+  import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import { createMutation } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog, StatusShape } from '@scylla/ui';
+  import { ConfirmOperationAlertDialog, RowActions, StatusShape } from '@scylla/ui';
   import {
     Button,
-    buttonVariants,
     Card,
     CardContent,
     CardHeader,
     CardTitle,
-    DropdownMenu,
-    DropdownMenuContent,
     DropdownMenuItem,
-    DropdownMenuTrigger,
     Table,
     TableBody,
     TableCell,
@@ -27,6 +22,7 @@
     TableHeader,
     TableRow,
   } from '@scylla/ui/primitives';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { tokenExpiryShape } from '@shared/presentation/presenters/token-labels.presenter.ts';
   import { cn } from '@scylla/ui/utils';
@@ -56,7 +52,7 @@
 
   const phone = new MediaQuery('(max-width: 639px)');
 
-  let ending = $state<CredentialRow | null>(null);
+  const ending = createDialogTarget<CredentialRow>();
   const now = new Date();
 
   const ICON = { token: KeyRoundIcon, ci: GitBranchIcon, key: LockIcon } as const;
@@ -72,22 +68,23 @@
   };
 
   const confirm = $derived.by(() => {
-    if (!ending) return null;
-    if (ending.kind === 'token') {
+    const row = ending.shown;
+    if (!row) return null;
+    if (row.kind === 'token') {
       return {
-        title: t(messages.revokeTokenTitle(ending.token.name)),
+        title: t(messages.revokeTokenTitle(row.token.name)),
         body: t(messages.revokeTokenBody),
         label: t(messages.revoke),
       };
     }
-    if (ending.kind === 'ci') {
+    if (row.kind === 'ci') {
       return {
         title: t(
           messages.removeIdentityTitle(
-            t(ending.identity.provider === 'github' ? messages.github : messages.gitlab),
+            t(row.identity.provider === 'github' ? messages.github : messages.gitlab),
           ),
         ),
-        body: t(identityBody(ending.identity)),
+        body: t(identityBody(row.identity)),
         label: t(messages.remove),
       };
     }
@@ -95,9 +92,9 @@
   });
 
   const end = () => {
-    const row = ending;
+    const row = ending.current;
     if (!row) return;
-    const done = { onSuccess: () => (ending = null) };
+    const done = { onSuccess: ending.close };
     if (row.kind === 'token') revokeToken.mutate(row.id, done);
     else if (row.kind === 'ci') removeIdentity.mutate(row.id, done);
     else revokeKey.mutate({ appId, keyId: row.id }, done);
@@ -124,20 +121,12 @@
 {/snippet}
 
 {#snippet rowMenu(row: CredentialRow, name: string)}
-  {#if canManage && live(row)}
-    <DropdownMenu>
-      <DropdownMenuTrigger class={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'size-8')}>
-        <EllipsisIcon class="size-4" aria-hidden="true" />
-        <span class="sr-only">{t(messages.actionsOf(name))}</span>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" class="w-40">
-        <DropdownMenuItem variant="destructive" onSelect={() => (ending = row)}>
-          <TrashIcon class="size-4" aria-hidden="true" />
-          {row.kind === 'ci' ? t(messages.remove) : t(messages.revoke)}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  {/if}
+  <RowActions {name} menu={canManage && live(row)}>
+    <DropdownMenuItem variant="destructive" onSelect={() => ending.open(row)}>
+      <Trash2Icon />
+      {row.kind === 'ci' ? t(messages.remove) : t(messages.revoke)}
+    </DropdownMenuItem>
+  </RowActions>
 {/snippet}
 
 <Card>
@@ -165,7 +154,7 @@
             <div class="flex items-center justify-between gap-2">
               <span class="flex min-w-0 items-center gap-2 text-sm font-medium">
                 <Icon class="size-4 shrink-0" aria-hidden="true" />
-                <span class="truncate">{labels.name}</span>
+                <span class="truncate" title={labels.name}>{labels.name}</span>
               </span>
               {@render rowMenu(row, labels.name)}
             </div>
@@ -190,7 +179,9 @@
             <TableHead>{t(messages.details)}</TableHead>
             <TableHead>{t(messages.expiry)}</TableHead>
             <TableHead>{t(messages.lastUsedColumn)}</TableHead>
-            <TableHead class="w-12"></TableHead>
+            <TableHead class="w-16">
+              <span class="sr-only">{t(messages.columnActions)}</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -215,7 +206,7 @@
               <TableCell class="text-xs">
                 {row.lastUsedAt ? getRelativeTime(row.lastUsedAt) : t(messages.never)}
               </TableCell>
-              <TableCell class="text-right">
+              <TableCell>
                 {@render rowMenu(row, labels.name)}
               </TableCell>
             </TableRow>
@@ -235,9 +226,9 @@
 </Card>
 
 <ConfirmOperationAlertDialog
-  open={!!ending}
+  open={!!ending.current}
   onOpenChange={open => {
-    if (!open) ending = null;
+    if (!open) ending.close();
   }}
   title={confirm?.title}
   description={confirm?.body}

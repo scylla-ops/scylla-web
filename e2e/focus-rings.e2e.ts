@@ -344,7 +344,7 @@ test('the controls of a row show their whole ring, in a table and in a card', as
     { name: 'pipelines', path: project, control: 'Actions for rows', first: 'Run' },
     { name: 'triggers', path: triggers, control: /^Actions for A trigger/, first: 'Copy' },
     { name: 'secrets', path: `${project}/secrets`, control: 'Actions for ROWS_TOKEN', first: 'Copy' },
-    { name: 'members', path: `/${slug}/access/members`, control: /actions/i, first: undefined },
+    { name: 'members', path: `/${slug}/access/members`, control: /^Actions for /, first: undefined },
   ];
   for (const size of [
     { width: 1280, height: 900 },

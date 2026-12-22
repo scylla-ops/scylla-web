@@ -126,7 +126,7 @@ export const runnerPageMessages = {
   noKey: msg`No machine joined yet.`,
   keysHint: msg`Each machine that joins adds a key, named after its host. The private key never leaves the machine.`,
   unnamed: msg`No name`,
-  keyActions: (name: string) => msg`Actions of the key ${name}`,
+  columnActions: msg`Actions`,
   rename: msg`Rename`,
   revoke: msg`Revoke`,
   renameTitle: msg`Rename key`,

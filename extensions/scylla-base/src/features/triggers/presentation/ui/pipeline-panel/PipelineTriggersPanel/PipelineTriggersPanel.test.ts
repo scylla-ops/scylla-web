@@ -135,6 +135,29 @@ describe('PipelineTriggersPanel', () => {
     expect(within(storedRow).getByRole('switch', { name: 'Enable nightly' })).toBeChecked();
   });
 
+  it('lets the buttons of its foot go on two lines: the panel cuts what is wider than it', async () => {
+    setUp('editor', [trigger()]);
+
+    const list = await screen.findByRole('button', { name: 'All triggers' });
+    const add = screen.getByRole('button', { name: 'Add trigger' });
+    // jsdom has no layout: the wrap of the row, then of a label that is wider than the panel.
+    expect(list.closest('footer')).toHaveClass('flex-wrap');
+    for (const button of [add, list]) {
+      expect(button).toHaveClass('max-w-full', 'whitespace-normal', 'h-auto', 'min-h-7');
+      expect(button).not.toHaveClass('whitespace-nowrap', 'h-7');
+    }
+  });
+
+  it('puts the lock of a trigger of the file in a box of the size of the menu', async () => {
+    setUp('file', [push, trigger()]);
+
+    const menu = await screen.findByRole('button', { name: 'Actions for nightly' });
+    const lock = within(rowOf('push')).getByRole('button');
+    expect(menu).toHaveClass('size-8');
+    expect(lock).toHaveClass('size-8');
+    expect(within(rowOf('push')).queryByRole('button', { name: /^Actions/ })).toBeNull();
+  });
+
   it('shows the triggers of an editor pipeline with no group, and says when it has none', async () => {
     setUp('editor', []);
 
@@ -164,7 +187,7 @@ describe('PipelineTriggersPanel', () => {
   it('deletes a trigger only after a confirmation', async () => {
     setUp('editor', [trigger()]);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Trigger actions' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Actions for nightly' }));
     await userEvent.click(await findFloating('menuitem', 'Delete'));
     expect(deleteById).not.toHaveBeenCalled();
     const dialog = await screen.findByRole('alertdialog');
@@ -176,7 +199,7 @@ describe('PipelineTriggersPanel', () => {
   it('edits a trigger in the full editor', async () => {
     setUp('editor', [trigger()]);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Trigger actions' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Actions for nightly' }));
     await userEvent.click(await findFloating('menuitem', 'Edit'));
 
     expect(navigator.navigate).toHaveBeenCalledWith(`${LIST_PATH}/trigger-1/edit`, undefined);

@@ -323,7 +323,7 @@ describe('PersonalTokensSection', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Actions of old-cli' }));
+    await user.click(await screen.findByRole('button', { name: 'Actions for old-cli' }));
     await user.click(await findFloating('menuitem', 'Revoke'));
     const confirm = await screen.findByRole('alertdialog');
     expect(within(confirm).getByText('Revoke old-cli?')).toBeInTheDocument();
@@ -332,12 +332,28 @@ describe('PersonalTokensSection', () => {
     await waitFor(() => expect(users.revokePersonalToken).toHaveBeenCalledWith('old-cli'));
   });
 
+  it('keeps the name of the token in the confirmation while it closes', async () => {
+    setUp();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Actions for old-cli' }));
+    await user.click(await findFloating('menuitem', 'Revoke'));
+    const confirm = await screen.findByRole('alertdialog');
+
+    await user.click(within(confirm).getByRole('button', { name: 'Cancel' }));
+
+    expect(confirm).toHaveTextContent('Revoke old-cli?');
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  });
+
   it('offers nothing to revoke on a revoked token', async () => {
     setUp({ tokens: [token('gone', 30, { revokedAt: at(-1) })] });
 
     expect(await screen.findByText('gone')).toBeInTheDocument();
     expect(screen.getByText(/Revoked on/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Actions of gone' })).not.toBeInTheDocument();
+    const row = screen.getByText('gone').closest('tr') as HTMLElement;
+    expect(within(row).queryByRole('button')).not.toBeInTheDocument();
+    // An empty box keeps the place of the menu.
+    expect(row.querySelector('[data-slot="row-actions"]')).toBeInTheDocument();
   });
 
   it('says that the server turned the tokens off, and offers no new one', async () => {
@@ -439,6 +455,6 @@ describe('PersonalTokensSection on a phone', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.getByText('Full · all projects')).toBeInTheDocument();
     expect(screen.getByText('Expires in 5 days').parentElement).toHaveClass('text-warning');
-    expect(screen.getByRole('button', { name: 'Actions of old-cli' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Actions for old-cli' })).toBeInTheDocument();
   });
 });
