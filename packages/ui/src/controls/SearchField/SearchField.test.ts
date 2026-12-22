@@ -212,6 +212,16 @@ describe('SearchField', () => {
     expect(field()).not.toHaveClass('h-11');
   });
 
+  it('gives the room of the clear button to the placeholder, but keeps the room of the key "/"', () => {
+    const { unmount } = render(SearchField, { label: 'Search the runners', size: 'sm' });
+    expect(field()).toHaveClass('pr-9', 'placeholder-shown:pr-3', 'placeholder-shown:text-ellipsis');
+    unmount();
+
+    render(SearchField, { label: 'Search the runners', shortcut: true });
+    expect(field()).toHaveClass('pr-9', 'placeholder-shown:text-ellipsis');
+    expect(field()).not.toHaveClass('placeholder-shown:pr-3');
+  });
+
   it('clears on Escape in a dialog, and the dialog stays open until the next Escape', async () => {
     render(SearchFieldFixture, { inDialog: true, value: 'web' });
     await waitFor(() => expect(field()).toBeInTheDocument());

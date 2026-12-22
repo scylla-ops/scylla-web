@@ -84,7 +84,9 @@
     aria-label={label}
     aria-keyshortcuts={shortcut ? '/' : undefined}
     class={cn(
-      'bg-background pr-9 pl-9 [&::-webkit-search-cancel-button]:appearance-none',
+      'bg-background pr-9 pl-9 placeholder-shown:text-ellipsis [&::-webkit-search-cancel-button]:appearance-none',
+      // Nothing is at the right of an empty field with no key: its placeholder takes the room.
+      !shortcut && 'placeholder-shown:pr-3',
       size === 'sm' ? 'h-8' : 'h-11 md:h-8',
     )}
     oninput={event => onInput?.(event.currentTarget.value)}
