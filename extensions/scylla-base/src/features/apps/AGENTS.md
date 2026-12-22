@@ -75,9 +75,9 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   `revoke_app_key`, as the routes of the server. The server also gives these three to the creator
   of the runner: the page gives them when `createdBy` is the user of the session. The other apps
   have their own page (`AppsList`).
-- **The actions of a row are a menu only, on `RowActions`**: `AppRowMenu` in the runners, the apps
-  and the card of an app, and the menus of the keys (`RunnerKeysCard`) and of the credentials
-  (`AppCredentialsCard`). A key or a credential with no action, for example a revoked one, has
+- **The actions of a row are a menu only, on `RowActions`**: `AppRowMenu` in the rows and
+  the phone cards of the runners and the apps, and the menus of the keys (`RunnerKeysCard`) and of
+  the credentials (`AppCredentialsCard`). A key or a credential with no action, for example a revoked one, has
   `menu={false}`: an empty box keeps the place of the button, thus the row keeps its height.
 - The apps page (`components/AppsList/`) is a table of the other apps. Each line reads its own
   credentials (`credentialQueries.allOf`, one query for each line) and shows the one that needs

@@ -182,6 +182,19 @@
   />
 {/snippet}
 
+<!-- The same menu in the row of the table and in the card of a phone. -->
+{#snippet actions(runner: AppEntity)}
+  <AppRowMenu
+    app={runner}
+    openLabel={t(messages.openRunner)}
+    onOpen={() => openRunner(runner.id)}
+    onConnect={canCreate ? () => connect(runner) : undefined}
+    onDisable={canManage ? () => (disabling = runner) : undefined}
+    onEnable={canManage ? () => enable.mutate(runner.id) : undefined}
+    onDelete={canManage ? () => (deleting = runner) : undefined}
+  />
+{/snippet}
+
 {#snippet blurb()}
   <p class="text-sm text-muted-foreground">{t(messages.blurb)}</p>
 {/snippet}
@@ -286,6 +299,7 @@
             total={runnerStats ? endedJobs(runnerStats.outcomes) : 0}
             onOpen={() => openRunner(runner.id)}
             onFinishSetup={canCreate ? () => connect(runner) : undefined}
+            {actions}
           />
         {:else}
           {@render noMatch()}
@@ -357,15 +371,7 @@
                 {/if}
               </TableCell>
               <TableCell>
-                <AppRowMenu
-                  app={runner}
-                  openLabel={t(messages.openRunner)}
-                  onOpen={() => openRunner(runner.id)}
-                  onConnect={canCreate ? () => connect(runner) : undefined}
-                  onDisable={canManage ? () => (disabling = runner) : undefined}
-                  onEnable={canManage ? () => enable.mutate(runner.id) : undefined}
-                  onDelete={canManage ? () => (deleting = runner) : undefined}
-                />
+                {@render actions(runner)}
               </TableCell>
             </TableRow>
           {:else}

@@ -466,6 +466,79 @@ describe('RunnersList on a phone', () => {
     expect(screen.queryByRole('radio', { name: /Never connected/ })).not.toBeInTheDocument();
   });
 
+  const menuOf = async (name: string) => {
+    await userEvent.click(await screen.findByRole('button', { name: `Actions for ${name}` }));
+    const items = await screen.findAllByRole('menuitem', { hidden: true });
+    return items.map(item => [item.textContent?.trim(), item.getAttribute('data-variant')]);
+  };
+
+  it.each([
+    ['build-linux-01', ['New join code', 'default'], ['Disable', 'destructive']],
+    ['gpu-runner-01', ['Finish setup', 'default'], ['Disable', 'destructive']],
+  ])('gives the card of %s the menu of its row, Delete last', async (name, connect, disable) => {
+    onAPhone();
+    setUp(ALL);
+
+    expect(await menuOf(name)).toEqual([
+      ['Open runner', 'default'],
+      ['Copy ID', 'default'],
+      connect,
+      disable,
+      ['Delete', 'destructive'],
+    ]);
+  });
+
+  it('offers Enable, and no join code, in the card of a disabled runner', async () => {
+    onAPhone();
+    setUp(ALL);
+
+    expect(await menuOf('old-runner')).toEqual([
+      ['Open runner', 'default'],
+      ['Copy ID', 'default'],
+      ['Enable', 'default'],
+      ['Delete', 'destructive'],
+    ]);
+  });
+
+  it.each([
+    ['no right on the apps', [], []],
+    ['the right to create', [Permission.CREATE_APP], ['New join code']],
+    ['the right to delete', [Permission.DELETE_APP], ['Disable', 'Delete']],
+  ])('gives a card only the items that the person may use: %s', async (_, more, items) => {
+    onAPhone();
+    setUp([Permission.LIST_APPS_BY_WORKSPACE, ...more]);
+
+    const labels = (await menuOf('build-linux-01')).map(([label]) => label);
+    expect(labels).toEqual(['Open runner', 'Copy ID', ...items]);
+  });
+
+  it('disables a runner from its card after a confirmation', async () => {
+    onAPhone();
+    setUp(ALL);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Actions for mac-mini-office' }));
+    await user.click(await findFloating('menuitem', 'Disable'));
+    const confirm = await screen.findByRole('alertdialog');
+    expect(within(confirm).getByText('Disable mac-mini-office?')).toBeInTheDocument();
+    await user.click(within(confirm).getByRole('button', { name: 'Disable' }));
+
+    await waitFor(() => expect(apps.disableApp).toHaveBeenCalledWith('a3'));
+  });
+
+  it('puts the menu at the end of the top line, and the mark of an old runner under it', async () => {
+    onAPhone();
+    setUp(ALL, [runner('a1', 'build-old', { compatibility: 'outdated' })]);
+
+    const name = await screen.findByRole('button', { name: 'build-old' });
+    const line = name.parentElement as HTMLElement;
+    const menu = within(line).getByRole('button', { name: 'Actions for build-old' });
+    expect(within(line).getAllByRole('button').at(-1)).toBe(menu);
+    // The status and the menu fill the line: with the mark there too, the name has no room.
+    expect(within(line).queryByText('Update needed')).not.toBeInTheDocument();
+    expect(screen.getByText('Update needed')).toBeInTheDocument();
+  });
+
   it('shows the shared state under the cards on a search with no match', async () => {
     onAPhone();
     setUp(ALL);
