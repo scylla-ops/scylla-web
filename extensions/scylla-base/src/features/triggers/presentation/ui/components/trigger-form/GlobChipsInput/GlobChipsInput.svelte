@@ -78,7 +78,7 @@
     {/each}
     <input
       {id}
-      class="h-6 min-w-32 flex-1 bg-transparent px-1.5 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+      class="h-6 min-w-32 flex-1 scroll-m-3 bg-transparent px-1.5 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
       value={text}
       {placeholder}
       {disabled}

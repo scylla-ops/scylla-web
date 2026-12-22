@@ -33,10 +33,11 @@
         option.taken ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-accent',
       )}
     >
+      <!-- The row shows the focus ring: 32 px of scroll margin hold the half of its height. -->
       <RadioGroupItem
         value={option.repository.externalId}
         disabled={option.taken}
-        class="sr-only"
+        class="sr-only scroll-my-8"
         aria-labelledby="{id}-{option.repository.externalId}"
         aria-describedby="{id}-{option.repository.externalId}-details"
       />

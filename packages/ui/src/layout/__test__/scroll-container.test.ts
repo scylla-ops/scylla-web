@@ -58,6 +58,18 @@ const NO_RING_ROOM: Record<string, string> = {
     'SEEDED: not measured',
 };
 
+/** A box that shows the focus ring of the control in it. */
+const SHOWS_RING = /(?:focus-within|has-\[:focus-visible\]):ring-\[/;
+const SCROLL_MARGIN = /(?<=[\s"'])scroll-m[xy]?-\d/;
+
+/** The boxes whose control has no scroll margin of its own, and why. */
+const RING_WITH_NO_MARGIN: Record<string, string> = {
+  'packages/ui/src/controls/SearchSelect/SearchSelect.svelte':
+    'the field fills the box: 1 px of border and 3 px of ring are the 4 px of the base margin',
+  'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/PipelineEditorHeader/PipelineNameField.svelte':
+    'the header of the editor does not scroll',
+};
+
 const sources = ['apps', 'packages', 'sdks', 'extensions'].flatMap(dir =>
   readdirSync(join(WORKSPACE, dir), { recursive: true, encoding: 'utf8' })
     .map(path => `${dir}/${path.replaceAll('\\', '/')}`)
@@ -107,6 +119,30 @@ describe('an element that scrolls', () => {
   it('keeps no stale exception', () => {
     const stale = Object.keys(POSITIONED_ELSEWHERE).filter(
       path => !scrollers.some(scroller => scroller.path === path && !scroller.positioned),
+    );
+
+    expect(stale).toEqual([]);
+  });
+});
+
+describe('a box that shows the focus ring of its control', () => {
+  const boxes = sources
+    .filter(path => path.endsWith('.svelte'))
+    .map(path => ({ path, source: readFileSync(join(WORKSPACE, path), 'utf8') }))
+    .filter(({ source }) => SHOWS_RING.test(source));
+
+  it('has a control whose scroll margin holds the box and its ring', () => {
+    const bare = boxes
+      .filter(({ path, source }) => !SCROLL_MARGIN.test(source) && !(path in RING_WITH_NO_MARGIN))
+      .map(({ path }) => path);
+
+    expect(boxes.length).toBeGreaterThan(5);
+    expect(bare, 'add `scroll-m-3` to the control').toEqual([]);
+  });
+
+  it('keeps no stale exception', () => {
+    const stale = Object.keys(RING_WITH_NO_MARGIN).filter(
+      path => !boxes.some(box => box.path === path && !SCROLL_MARGIN.test(box.source)),
     );
 
     expect(stale).toEqual([]);

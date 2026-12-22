@@ -17,7 +17,7 @@
 >
   <SearchIcon class="size-4 shrink-0" />
   <input
-    class="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+    class="min-w-0 flex-1 scroll-m-3 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
     placeholder={label}
     aria-label={label}
     bind:value
