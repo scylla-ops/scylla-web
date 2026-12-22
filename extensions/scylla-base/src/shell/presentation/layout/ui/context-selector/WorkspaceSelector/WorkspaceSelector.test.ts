@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
@@ -251,7 +251,7 @@ describe('WorkspaceSelector', () => {
       );
     });
 
-    it('forgets the text when the menu closes', async () => {
+    it('forgets the text when the menu closes with a choice', async () => {
       const { user, field } = await open();
 
       await user.keyboard('hoo{Enter}');
@@ -259,6 +259,21 @@ describe('WorkspaceSelector', () => {
       await user.click(screen.getByRole('button', { name: /Hooli/ }));
 
       await findMenuItem('Globex Inc');
+      expect(items()).toHaveLength(SIX.length);
+    });
+
+    it('forgets the text when a click out of the menu closes it with no choice', async () => {
+      const { user, field } = await open();
+      await user.keyboard('hoo');
+      expect(items()).toHaveLength(1);
+
+      // A menu has no box in jsdom: the press needs a position to be out of it.
+      await fireEvent.pointerDown(document.body, { clientX: 600, clientY: 600 });
+      await closed(field);
+      expect(navigator.navigate).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: /Acme Corp/ }));
+
+      expect(await filterField()).toHaveValue('');
       expect(items()).toHaveLength(SIX.length);
     });
   });
