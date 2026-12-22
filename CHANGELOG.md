@@ -54,6 +54,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ### Fixed
 
+- A save of a scheduled trigger keeps its hour when you do not change the schedule. Each such
+  save moved the hour by the offset between the time zone of the browser and UTC: the form sent
+  the stored UTC hour through the conversion to UTC again. The form of a new trigger also keeps
+  the hour that you chose when you select another type, then Schedule again. A trigger whose
+  hour already moved is not repaired: set its hour again.
 - In the guided tour, the step that runs a pipeline tells a person who may not run it that the
   permission is missing. It named a menu that did not hold Run. The step that opens the triggers of
   a pipeline tells it too to a person who may not manage them.
