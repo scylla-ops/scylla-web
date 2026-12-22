@@ -276,8 +276,8 @@ msgid "runner"
 msgstr "runner"
 
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:8
-msgid "Search fragments, steps, publishers…"
-msgstr "Rechercher des fragments, étapes, éditeurs…"
+msgid "Search fragments, publishers…"
+msgstr "Fragment ou éditeur"
 
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:82
 msgid "secret"
