@@ -69,6 +69,17 @@
       </div>
       <TourChooser {tours} {done} {onStart} />
       <p class="text-xs text-muted-foreground">{t(m.chooserLater)}</p>
+      <!-- Below 640 px the docs link leaves the footer: there it wraps and makes the row higher,
+           so the buttons go up. -->
+      <a
+        href={SCYLLA_DOCS_URL}
+        target="_blank"
+        rel="noreferrer"
+        data-part="intro-docs-body"
+        class="-mt-2 self-start text-[13px] font-semibold text-primary hover:underline sm:hidden"
+      >
+        {t(m.readTheDocs)}
+      </a>
     {/if}
   </div>
 {/key}
@@ -85,7 +96,8 @@
       href={SCYLLA_DOCS_URL}
       target="_blank"
       rel="noreferrer"
-      class="text-[13px] font-semibold text-primary hover:underline"
+      data-part="intro-docs-footer"
+      class="hidden text-[13px] font-semibold whitespace-nowrap text-primary hover:underline sm:inline"
     >
       {t(m.readTheDocs)}
     </a>

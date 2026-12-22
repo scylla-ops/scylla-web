@@ -127,6 +127,28 @@ describe('OnboardingTour', () => {
     expect(footer()).toContainElement(screen.getByRole('button', { name: 'Previous' }));
   });
 
+  it('puts the docs link of the chooser in the body on a phone: the footer row keeps its height', async () => {
+    setUp();
+    await screen.findByRole('button', { name: 'Next' });
+    for (let slide = 0; slide < 4; slide += 1) {
+      await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Choose a tour' }));
+    await screen.findByText('Start with a guided tour');
+    const dialog = screen.getByRole('dialog');
+    const footer = dialog.querySelector<HTMLElement>('[data-slot=dialog-footer]')!;
+
+    // One link for each width: below 640 px the body shows it, from 640 px up the footer row.
+    const body = dialog.querySelector<HTMLElement>('[data-part=intro-docs-body]');
+    const inRow = footer.querySelector<HTMLElement>('[data-part=intro-docs-footer]');
+    expect(body).toHaveAccessibleName('Read the docs ›');
+    expect(footer).not.toContainElement(body);
+    expect(inRow).toHaveAccessibleName('Read the docs ›');
+    expect(within(footer).getAllByRole('button').map(button => button.textContent?.trim())).toEqual(
+      ['Previous', 'Explore on my own'],
+    );
+  });
+
   it('starts the recommended tour from the welcome dialog', async () => {
     const { saveStatus } = setUp();
     for (let slide = 0; slide < 4; slide += 1) {
