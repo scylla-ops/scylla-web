@@ -115,10 +115,12 @@ describe('the release announcement', () => {
     expect(unseenRelease()).toBeNull();
   });
 
-  it('does not open again by itself for a user who dismissed the 0.7.3 dialog', () => {
+  it('opens one time for a user who dismissed the 0.7.3 dialog', () => {
     localStorage.setItem('whats-new-seen:0.7.3:release', '1');
+    expect(unseenRelease()).toBe(LATEST_RELEASE);
 
-    expect(ANNOUNCED_VERSION).toBe('0.7.3');
+    dismissRelease();
+    expect(localStorage.getItem('whats-new-seen:0.8.0:release')).toBe('1');
     expect(unseenRelease()).toBeNull();
   });
 });
@@ -205,7 +207,15 @@ describe('the flags on the server', () => {
   });
 });
 
-describe('the highlights of the minor versions', () => {
+describe('the highlights of 0.8.0', () => {
+  it('put no new badge in the sidebar', () => {
+    const highlights = RELEASE_NOTES.find(note => note.version === '0.8.0')!.highlights;
+
+    expect(highlights.filter(highlight => highlight.navUrl)).toEqual([]);
+  });
+});
+
+describe('the highlights of the minor versions of 0.7', () => {
   it('put no new badge in the sidebar: they have no link of the sidebar', () => {
     const minor = RELEASE_NOTES.filter(note =>
       ['0.7.4', '0.7.5', '0.7.6', '0.7.7'].includes(note.version),
@@ -216,7 +226,7 @@ describe('the highlights of the minor versions', () => {
     );
   });
 
-  it('keep the flag of the announced version, so that a person who saw 0.7.3 is not asked again', () => {
+  it('keep the flag of 0.7.3, the version that the dialog announced', () => {
     const minor = RELEASE_NOTES.filter(note =>
       ['0.7.4', '0.7.5', '0.7.6', '0.7.7'].includes(note.version),
     );
