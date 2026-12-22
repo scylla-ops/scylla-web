@@ -250,6 +250,18 @@ describe('the panel of the bell', () => {
     await waitFor(() => expect(repository.markRead).toHaveBeenCalledWith(['row-1'], true));
   });
 
+  // The keyboard brings the link into view, not the row: the link must have the size of the row.
+  it('covers the row with its link, which the title names one time', async () => {
+    lists(row());
+    panel();
+
+    const link = await screen.findByRole('link', { name: 'Your password changed.' });
+
+    expect(link).toHaveClass('absolute', 'inset-0');
+    expect(link).toBeEmptyDOMElement();
+    expect(screen.getByText('Your password changed.')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('opens the inbox from its footer', async () => {
     const onNavigate = vi.fn();
     lists();

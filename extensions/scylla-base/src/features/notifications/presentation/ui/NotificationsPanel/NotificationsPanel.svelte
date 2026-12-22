@@ -55,7 +55,7 @@
         </Button>
       {/if}
     </header>
-    <div class="relative min-h-0 flex-1 overflow-y-auto px-1 pb-1">
+    <div class="relative -mt-1 min-h-0 flex-1 overflow-y-auto p-1">
       <NotificationList
         rows={list.data?.items ?? []}
         isLoading={list.isLoading && !retrying}
