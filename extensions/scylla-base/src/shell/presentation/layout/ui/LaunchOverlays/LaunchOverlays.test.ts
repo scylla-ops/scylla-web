@@ -3,7 +3,7 @@ import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { render } from '@test/render.ts';
 import type * as Onboarding from '@base/features/onboarding';
-import { ANNOUNCED_VERSION, LATEST_RELEASE } from '@base/features/onboarding';
+import { ANNOUNCED_VERSION } from '@base/features/onboarding';
 import LaunchOverlays from './LaunchOverlays.svelte';
 import Tour from './Tour.fixture.svelte';
 
@@ -13,7 +13,7 @@ vi.mock('@base/features/onboarding', async importOriginal => ({
   loadOnboardingTour,
 }));
 
-const whatsNew = `What's new in Scylla ${LATEST_RELEASE.version}`;
+const whatsNew = `What's new in Scylla ${ANNOUNCED_VERSION}`;
 
 beforeEach(() => {
   localStorage.clear();

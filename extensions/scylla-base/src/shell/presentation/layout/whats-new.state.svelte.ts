@@ -1,5 +1,6 @@
 import { userState } from '@platform/user-state';
 import {
+  ANNOUNCED_RELEASE,
   ANNOUNCED_VERSION,
   LATEST_RELEASE,
   RELEASE_NOTES,
@@ -85,12 +86,15 @@ export const reopenRelease = (): void => {
 };
 
 /**
- * Reactive. The notes of the latest version while the announcement is not dismissed, or opened
- * again. A minor version keeps the flag of `ANNOUNCED_VERSION`: the dialog does not open again by
- * itself for a person who dismissed it.
+ * Reactive. The notes that the dialog shows: those of `ANNOUNCED_VERSION` while the announcement
+ * is not dismissed, then those of the latest version when the user opens the dialog again. A minor
+ * version keeps the flag of `ANNOUNCED_VERSION`: the dialog does not open again by itself for a
+ * person who dismissed it, and a person who did not still gets the announcement.
  */
-export const unseenRelease = (): ReleaseNote | null =>
-  reopened || isUnseen(RELEASE_ID) ? LATEST_RELEASE : null;
+export const unseenRelease = (): ReleaseNote | null => {
+  if (isUnseen(RELEASE_ID)) return ANNOUNCED_RELEASE;
+  return reopened ? LATEST_RELEASE : null;
+};
 
 export const dismissRelease = (): void => {
   reopened = false;

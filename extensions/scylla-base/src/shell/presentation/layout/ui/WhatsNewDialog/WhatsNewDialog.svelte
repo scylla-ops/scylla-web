@@ -40,7 +40,10 @@
   };
 </script>
 
-<!-- The highlights of the latest version only: the release notes page has all the versions. -->
+<!--
+  The highlights of one version: the announced one at launch, the latest one when the user opens
+  the dialog again. The release notes page has all the versions.
+-->
 {#if release}
   <ScyllaDialog
     open

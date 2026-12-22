@@ -5,7 +5,7 @@ starters of a new pipeline: tests at each push, a Docker image, a deploy), then 
 then offers the 3 main tours. A tour is a card that moves across the app and points at the element
 the user must use next. Each tour has 6 steps or fewer. The release notes are the text of each
 version (`presentation/release-notes.ts`): the page `/<workspace>/help/changelog` shows them all,
-and the "What's new" dialog of the shell shows the highlights of the latest one.
+and the "What's new" dialog of the shell shows the highlights of one version.
 
 **Layer** `features/` · **id** `onboarding` · **DI key** `onboardingRepository`
 
@@ -21,7 +21,8 @@ and the "What's new" dialog of the shell shows the highlights of the latest one.
 loadOnboardingTour   // loader of OnboardingTour.svelte
 startTourById        // starts a tour at its first step from anywhere
 RELEASE_NOTES        // the notes of each version, the newest first
-LATEST_RELEASE       // RELEASE_NOTES[0]: the "What's new" dialog, the hint of its menu entry
+LATEST_RELEASE       // RELEASE_NOTES[0]: the "What's new" dialog opened again, the hint of its menu entry
+ANNOUNCED_RELEASE    // the notes of ANNOUNCED_VERSION: the "What's new" dialog that opens by itself
 ANNOUNCED_VERSION    // the version of the flag of the dialog: bump it to open the dialog again
 ReleaseNote, ReleaseHighlight
 highlightAction      // reactive: what the link of a highlight does, or null for a user who may not use it
@@ -134,6 +135,9 @@ presentation/
   keeps it (0.7.4 to 0.7.7 kept 0.7.3; 0.8.0 changed it): a person who dismissed the dialog sees
   it again only from the user menu or the command bar, and the new highlights get no sidebar
   badge.
+- **The dialog that opens by itself shows `ANNOUNCED_RELEASE`**, also when a minor version is
+  newer: a person who did not open the app since the announcement still gets it. The dialog opened
+  again from the user menu or the command bar shows `LATEST_RELEASE`.
 - **A kind filter shows lines only**: the cards tell the story of a version, not a kind of change.
   The search reads the cards (the text of the link only when the user sees it) and the lines. It
   also reads the title and the summary of a version: a version that matches there and nowhere else
