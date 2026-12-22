@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { installTestNavigator } from '@test/navigator.ts';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { findTooltip, render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { WorkspaceRepository } from '@base/features/workspace/domain/repository/workspace.repository.ts';
 import type {
   WorkspaceEntity,
@@ -133,9 +133,9 @@ describe('WorkspaceList', () => {
     await screen.findByText('Acme Corp');
     await new Promise(resolve => setTimeout(resolve));
 
-    expect(screen.queryByRole('button', { name: 'Members' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /^(Members of|Edit|Delete)/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('shows the actions on a workspace that is not the active one', async () => {
@@ -143,10 +143,10 @@ describe('WorkspaceList', () => {
     setUp(() => Promise.resolve(workspaces));
     render(WorkspaceList);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Globex Inc' }));
 
     expect(await screen.findByLabelText('Address (optional)')).toHaveAttribute('placeholder', 'globex-inc');
-    expect(screen.getAllByRole('button', { name: 'Delete', hidden: true })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^Delete/, hidden: true })).toHaveLength(1);
   });
 
   it('keeps the room of the row actions while they are hidden: the name does not get shorter on hover', async () => {
@@ -154,12 +154,26 @@ describe('WorkspaceList', () => {
     setUp(() => Promise.resolve(workspaces));
     render(WorkspaceList);
 
-    const actions = (await screen.findByRole('button', { name: 'Edit' })).closest(
+    const actions = (await screen.findByRole('button', { name: 'Edit Globex Inc' })).closest(
       '[data-part="workspace-row-actions"]',
     );
     // `invisible` keeps the box, `hidden` would take it away until the hover.
     expect(actions).toHaveClass('invisible', 'group-hover:visible');
     expect(actions).not.toHaveClass('hidden');
+  });
+
+  it.each([
+    ['Members of Acme Corp', /^Members$/],
+    ['Edit Acme Corp', /^Edit$/],
+    ['Delete Acme Corp', /^Delete$/],
+  ])('names the workspace in each action of its row: %s, with a short tooltip', async (name, tooltip) => {
+    grant({ 'org-1': ['list_access', 'update_workspace', 'delete_workspace'] });
+    setUp(() => Promise.resolve(workspaces));
+    render(WorkspaceList);
+
+    await userEvent.hover(await screen.findByRole('button', { name }));
+
+    expect(await findTooltip()).toHaveTextContent(tooltip);
   });
 
   it('does not take the rights of the active workspace for another workspace', async () => {
@@ -178,11 +192,11 @@ describe('WorkspaceList', () => {
     setUp(() => Promise.resolve(workspaces));
     render(WorkspaceList);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Acme Corp' }));
 
     expect(await screen.findByLabelText('Address (optional)')).toHaveAttribute('placeholder', 'acme-corp');
-    expect(screen.queryByRole('button', { name: 'Delete', hidden: true })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Members', hidden: true })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /^Delete/, hidden: true })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^Members of/, hidden: true })).toHaveLength(1);
   });
 
   it('opens the members of a workspace without also selecting the row', async () => {
@@ -190,8 +204,7 @@ describe('WorkspaceList', () => {
     setUp(() => Promise.resolve(workspaces));
     render(WorkspaceList);
 
-    const [, globexMembers] = await screen.findAllByRole('button', { name: 'Members' });
-    await userEvent.click(globexMembers);
+    await userEvent.click(await screen.findByRole('button', { name: 'Members of Globex Inc' }));
 
     expect(navigator.navigate).toHaveBeenCalledTimes(1);
     expect(navigator.navigate).toHaveBeenCalledWith('/globex-inc/access/members', undefined);
@@ -203,8 +216,7 @@ describe('WorkspaceList', () => {
     setUp(() => Promise.resolve(workspaces));
     render(WorkspaceList);
 
-    const [acmeEdit] = await screen.findAllByRole('button', { name: 'Edit' });
-    await userEvent.click(acmeEdit);
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Acme Corp' }));
 
     expect(await screen.findByRole('dialog', { name: 'Edit workspace' })).toBeInTheDocument();
   });
@@ -213,7 +225,7 @@ describe('WorkspaceList', () => {
     grant({ 'org-1': ['update_workspace'] });
     setUp(() => Promise.resolve(workspaces));
     render(WorkspaceList);
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Acme Corp' }));
     const dialog = await screen.findByRole('dialog', { name: 'Edit workspace' });
     const text = dialog.textContent;
 
@@ -234,8 +246,7 @@ describe('WorkspaceList', () => {
     setUp(() => Promise.resolve(workspaces));
     render(WorkspaceList);
 
-    const [acmeDelete] = await screen.findAllByRole('button', { name: 'Delete' });
-    await userEvent.click(acmeDelete);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Acme Corp' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
 
     await waitFor(() => expect(remove).toHaveBeenCalledWith('org-1'));
@@ -250,8 +261,7 @@ describe('WorkspaceList', () => {
     setUp(() => Promise.resolve(workspaces));
     render(WorkspaceList);
 
-    const [, globexDelete] = await screen.findAllByRole('button', { name: 'Delete' });
-    await userEvent.click(globexDelete);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Globex Inc' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
 
     await waitFor(() => expect(remove).toHaveBeenCalledWith('org-2'));

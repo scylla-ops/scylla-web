@@ -205,6 +205,7 @@
                 <IconButton
                   icon={UsersIcon}
                   tooltip={t(workspaceMessages.members)}
+                  label={t(workspaceMessages.membersOf(workspace.name))}
                   onclick={event => {
                     event.stopPropagation();
                     // The members page reads the workspace from the context.
@@ -221,6 +222,7 @@
                 <IconButton
                   icon={PencilIcon}
                   tooltip={t(workspaceMessages.edit)}
+                  label={t(workspaceMessages.editNamed(workspace.name))}
                   onclick={event => {
                     event.stopPropagation();
                     editing.open(workspace);
@@ -233,6 +235,7 @@
                 <IconButton
                   icon={TrashIcon}
                   tooltip={t(workspaceMessages.delete)}
+                  label={t(workspaceMessages.deleteNamed(workspace.name))}
                   onclick={event => {
                     event.stopPropagation();
                     deleting.open(workspace.id);
