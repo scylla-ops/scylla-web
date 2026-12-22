@@ -35,8 +35,8 @@
 
 {#snippet pipelineIdLine()}
   <div class="flex items-center justify-between">
-    <div class="flex items-center gap-2">
-      <span class="text-sm text-muted-foreground font-medium">
+    <div class="flex min-w-0 items-center gap-2">
+      <span class="shrink-0 text-sm text-muted-foreground font-medium">
         {t(jobsMessages.pipelineIdLabel)}
       </span>
       <CopyableText value={pipelineId} class="text-sm text-muted-foreground font-medium" />

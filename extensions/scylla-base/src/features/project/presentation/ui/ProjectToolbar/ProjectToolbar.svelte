@@ -175,33 +175,36 @@
     size={phone ? 'sm' : 'default'}
     aria-label={t(projectMessages.healthLabel)}
     class={cn('shrink-0', phone && 'h-11')}
+    itemClass={phone ? 'max-[359px]:px-1.5' : undefined}
   />
 {/snippet}
 
 {#if phone}
   <div class="flex flex-col gap-4" data-part="project-toolbar">
     {@render search()}
-    <div class="flex items-center gap-3">
+    <!-- The two buttons go under the filter on a phone that is too narrow for one row. -->
+    <div class="flex flex-wrap items-center gap-3">
       {@render healthFilter()}
-      <div class="flex-1"></div>
-      {@render display()}
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-11 rounded-lg')}
-          aria-label={sortedBy}
-        >
-          <ArrowUpDownIcon class="size-5" aria-hidden="true" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" class="w-56">
-          <DropdownMenuRadioGroup value={order} onValueChange={pickOrder}>
-            {#each PAGE_ORDERS as item (item)}
-              <DropdownMenuRadioItem value={item} class="min-h-11">
-                {t(ORDER_LABELS[item].item)}
-              </DropdownMenuRadioItem>
-            {/each}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div class="ml-auto flex items-center gap-3">
+        {@render display()}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-11 rounded-lg')}
+            aria-label={sortedBy}
+          >
+            <ArrowUpDownIcon class="size-5" aria-hidden="true" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" class="w-56">
+            <DropdownMenuRadioGroup value={order} onValueChange={pickOrder}>
+              {#each PAGE_ORDERS as item (item)}
+                <DropdownMenuRadioItem value={item} class="min-h-11">
+                  {t(ORDER_LABELS[item].item)}
+                </DropdownMenuRadioItem>
+              {/each}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
     </div>
   </div>
 {:else}
