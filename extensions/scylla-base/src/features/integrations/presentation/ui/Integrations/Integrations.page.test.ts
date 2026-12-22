@@ -280,7 +280,7 @@ describe('Integrations page', () => {
     const bot = await row('scylla-bot');
     expect(within(bot).getByText('8 projects')).toBeInTheDocument();
     expect(within(bot).getByText('Polling every 2 min')).toBeInTheDocument();
-    expect(within(bot).getByText(/^The token expires on /)).toBeInTheDocument();
+    expect(within(bot).getByText(/^Expires on /)).toBeInTheDocument();
 
     const lea = await row('lea-martin');
     expect(within(lea).getByText('All repositories')).toBeInTheDocument();
@@ -311,11 +311,28 @@ describe('Integrations page', () => {
       ],
     });
 
-    const expiry = await screen.findByText(/^The token expires on /);
+    const expiry = await screen.findByText(/^Expires on /);
     const state = expiry.closest('[data-part="connection-state"]');
     expect(state).toContainElement(screen.getByText('Active'));
     expect(state).toHaveClass('gap-0.5');
     expect(state?.parentElement?.className).not.toMatch(/(^|\s)p[ytb]?-/);
+  });
+
+  it('cuts a long expiry in a row, and gives the whole text in its title', async () => {
+    setUp(ADMIN, {
+      connections: [
+        connection({
+          provider: 'gitlab',
+          account: 'scylla-bot',
+          tokenExpiresAt: '2099-11-01T00:00:00.000Z',
+        }),
+      ],
+    });
+
+    const expiry = await screen.findByText(/^Expires on /);
+    expect(expiry).toHaveClass('max-w-full', 'in-[tr]:truncate');
+    expect(expiry).toHaveAttribute('title', expiry.textContent);
+    expect(expiry.closest('[data-part="connection-state"]')).toHaveClass('max-w-full', 'min-w-0');
   });
 
   it('shows the uninstalled App in a banner and on its row, with a way to install it again', async () => {

@@ -74,11 +74,16 @@
   {@const expiry = tokenExpiryText(connection, now)}
   {@const repair = canManage ? repairActionOf(connection, now) : null}
   <div class="flex flex-col items-start gap-1.5 whitespace-normal">
-    <!-- 36 px at most: a token with an expiry date does not make its row higher. -->
-    <div class="flex flex-col items-start gap-0.5" data-part="connection-state">
+    <!-- 36 px at most in a row: a long expiry is cut there. A card has room for two lines. -->
+    <div
+      class="flex max-w-full min-w-0 flex-col items-start gap-0.5"
+      data-part="connection-state"
+    >
       <ConnectionStateChip state={connection.state} />
       {#if expiry}
-        <p class="text-xs text-muted-foreground">{expiry}</p>
+        <p class="max-w-full text-xs text-muted-foreground in-[tr]:truncate" title={expiry}>
+          {expiry}
+        </p>
       {/if}
     </div>
     {#if reason}

@@ -67,10 +67,10 @@ describe('connection presenter', () => {
     expect(tokenExpiryText(connection(), NOW)).toBe('');
     expect(
       tokenExpiryText(connection({ tokenExpiresAt: new Date(NOW + DAY).toISOString() }), NOW),
-    ).toMatch(/^The token expires on /);
+    ).toMatch(/^Expires on /);
     expect(
       tokenExpiryText(connection({ tokenExpiresAt: new Date(NOW - DAY).toISOString() }), NOW),
-    ).toMatch(/^The token expired on /);
+    ).toMatch(/^Expired on /);
   });
 
   it('offers the one action that repairs a connection', () => {
