@@ -442,10 +442,23 @@ describe('OnboardingTour', () => {
     expect(within(card).getByText('Skip')).toBeInTheDocument();
   });
 
-  it('does not blame the permission of a person who has it, in a project with no pipeline', async () => {
-    grant(Permission.MANAGE_TRIGGERS);
+  it.each([
+    [
+      'run',
+      'run-pipeline',
+      Permission.RUN_PIPELINE,
+      "You don't have permission to run this pipeline.",
+    ],
+    [
+      'triggers',
+      'open-triggers',
+      Permission.MANAGE_TRIGGERS,
+      "You don't have permission to manage triggers.",
+    ],
+  ])('does not blame a permission that the person has, in a project with no pipeline (%s)', async (tour, step, permission, denied) => {
+    grant(permission);
     setUp(
-      { kind: 'in-progress', tour: 'triggers', step: 'open-triggers', subject: { projectId: 'p-1' } },
+      { kind: 'in-progress', tour, step, subject: { projectId: 'p-1' } },
       '/acme/projects/p-1',
     );
 
@@ -454,7 +467,7 @@ describe('OnboardingTour', () => {
       {},
       { timeout: 4000 },
     );
-    expect(screen.queryByText("You don't have permission to manage triggers.")).toBeNull();
+    expect(screen.queryByText(denied)).toBeNull();
   });
 
   it('opens the menu of the pipeline from the card, for the step of its triggers', async () => {

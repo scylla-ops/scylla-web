@@ -454,6 +454,7 @@ const runTour: TourDefinition = {
         anchor: runButton,
         label: m.runAction,
         absent: { body: [m.runPipelineDeniedBody] },
+        permission: Permission.RUN_PIPELINE,
       },
       advance: {
         on: 'mutation',
