@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import {
   buildTriggerDraft,
   conditionsAreValid,
@@ -7,6 +7,7 @@ import {
   triggerToDraftInputs,
   triggerToGitRules,
 } from '../trigger-form.mapper.ts';
+import { convertCronToLocal } from '../cron-timezone.mapper.ts';
 import { isCronExpressionValid } from '@base/features/triggers/domain/structs/cron-expression.struct.ts';
 import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
 import type { WebhookCondition } from '@base/features/triggers/domain/structs/webhook-condition.struct.ts';
@@ -81,6 +82,83 @@ describe('buildTriggerDraft', () => {
     if (draft.source.kind === 'cron') {
       expect(isCronExpressionValid(draft.source.expression)).toBe(true);
     }
+  });
+});
+
+describe('buildTriggerDraft of a schedule', () => {
+  const hostZone = process.env.TZ;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date('2026-01-15T10:00:00Z') });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    if (hostZone === undefined) delete process.env.TZ;
+    else process.env.TZ = hostZone;
+  });
+
+  const sentExpression = (cronExpression: string, storedCronExpression?: string) => {
+    const { source } = buildTriggerDraft({
+      name: 'nightly',
+      kind: 'cron',
+      cronExpression,
+      storedCronExpression,
+      inputs: [],
+    });
+    return source.kind === 'cron' ? source.expression : undefined;
+  };
+
+  describe.each(['Europe/Paris', 'Asia/Kolkata', 'America/Los_Angeles', 'UTC'])('in %s', zone => {
+    beforeEach(() => {
+      process.env.TZ = zone;
+    });
+
+    it.each(['0 8 * * *', '30 23 * * 1-5', '15 2 1 * *'])(
+      'sends the stored %s back as it is when the form did not change it',
+      stored => {
+        expect(sentExpression(convertCronToLocal(stored), stored)).toBe(stored);
+      },
+    );
+
+    it.each(['*/15 * * * *', '0 9,18 * * *', '30 * * * *', '0 9 * *'])(
+      'sends %s as it was written: no hour to convert',
+      expression => {
+        expect(sentExpression(expression)).toBe(expression);
+        expect(sentExpression(expression, expression)).toBe(expression);
+        expect(sentExpression(expression, '0 8 * * *')).toBe(expression);
+      },
+    );
+  });
+
+  it.each([
+    ['Europe/Paris', '0 10 * * *', '0 9 * * *'],
+    ['Asia/Kolkata', '0 9 * * *', '30 3 * * *'],
+    ['America/Los_Angeles', '0 20 * * 1', '0 4 * * 2'],
+    ['UTC', '0 9 * * *', '0 9 * * *'],
+  ])('in %s, converts the local %s one time, to %s', (zone, local, utc) => {
+    process.env.TZ = zone;
+
+    expect(sentExpression(local)).toBe(utc);
+    expect(sentExpression(local, '0 12 * * *')).toBe(utc);
+  });
+
+  it('keeps a stored range of days that the local time moves across midnight', () => {
+    process.env.TZ = 'Europe/Paris';
+    const local = convertCronToLocal('30 23 * * 1-5');
+
+    expect(local).toBe('30 0 * * 2,3,4,5,6');
+    expect(sentExpression(local, '30 23 * * 1-5')).toBe('30 23 * * 1-5');
+  });
+
+  it('keeps a stored hour whose local time occurs two times on the day of the save', () => {
+    process.env.TZ = 'Europe/Paris';
+    vi.setSystemTime(new Date('2026-10-25T10:00:00Z'));
+    const local = convertCronToLocal('0 1 * * *');
+
+    expect(local).toBe('0 2 * * *');
+    expect(sentExpression(local)).toBe('0 0 * * *');
+    expect(sentExpression(local, '0 1 * * *')).toBe('0 1 * * *');
   });
 });
 
