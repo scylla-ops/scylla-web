@@ -144,6 +144,14 @@ describe('PipelineTriggersPanel', () => {
     expect(screen.queryByRole('heading')).not.toBeInTheDocument();
   });
 
+  it('gives the whole name of a trigger in its title: a long name ends with an ellipsis', async () => {
+    setUp('editor', [trigger({ name: 'The nightly build of the main branch' })]);
+
+    const name = await screen.findByText('The nightly build of the main branch');
+    expect(name).toHaveClass('truncate');
+    expect(name).toHaveAttribute('title', 'The nightly build of the main branch');
+  });
+
   it('stops a trigger with its switch, and keeps it', async () => {
     setUp('editor', [trigger()]);
 

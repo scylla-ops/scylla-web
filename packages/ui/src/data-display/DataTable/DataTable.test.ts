@@ -204,6 +204,20 @@ describe('DataTable', () => {
     expect(status).toHaveClass('text-center', 'justify-center');
   });
 
+  it('keeps the name of a column with srOnlyHeader for the screen readers only', () => {
+    render(DataTable, {
+      columns: [
+        { id: 'name', header: 'Name', accessorKey: 'name' },
+        { id: 'actions', header: 'Actions', cell: () => 'run', meta: { srOnlyHeader: true } },
+      ] satisfies DataTableColumn<Datum>[],
+      data,
+    });
+
+    expect(screen.getByRole('columnheader', { name: 'Actions' })).toBeInTheDocument();
+    expect(screen.getByText('Actions')).toHaveClass('sr-only');
+    expect(screen.getByText('Name')).not.toHaveClass('sr-only');
+  });
+
   it('gives the classes of meta.class to the header and to each cell of its column only', () => {
     render(DataTable, {
       columns: [

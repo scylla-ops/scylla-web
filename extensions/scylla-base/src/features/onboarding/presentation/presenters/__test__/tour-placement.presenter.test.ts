@@ -66,6 +66,34 @@ describe('placeCard', () => {
     expect(placement.y).toBeGreaterThanOrEqual(VIEWPORT_MARGIN);
   });
 
+  describe('with a side to try first', () => {
+    const button = { x: 1380, y: 400, width: 48, height: 48 };
+    const menu = { x: 1230, y: 452, width: 192, height: 170 };
+    const place = (target = button, avoid = [menu]) =>
+      placeCard(target, card, viewport, avoid, [], 'above');
+
+    it('stays in its place when a menu opens under the target', () => {
+      expect(place(button, [])).toEqual(place());
+      expect(place()).toMatchObject({ y: button.y - CARD_GAP - card.height });
+      // With no side to try first, the card is where the menu opens.
+      expect(placeCard(button, card, viewport).y).toBe(button.y + button.height + CARD_GAP);
+    });
+
+    it('comes close to the target on this side before it takes another side', () => {
+      const y = VIEWPORT_MARGIN + card.height + NEAR_GAP;
+
+      expect(place({ ...button, y }, [])).toMatchObject({ y: VIEWPORT_MARGIN, connector: null });
+    });
+
+    it('takes the first free side when this one has no room, or covers something', () => {
+      const high = { ...button, y: 60 };
+      const above = { x: 1200, y: 150, width: 200, height: 170 };
+
+      expect(place(high, [])).toEqual(placeCard(high, card, viewport));
+      expect(place(button, [above])).toEqual(placeCard(button, card, viewport, [above]));
+    });
+  });
+
   describe('with something to keep clear of', () => {
     const covers = (
       place: { x: number; y: number },

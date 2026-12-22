@@ -36,8 +36,8 @@ src/
   index.ts                 `@scylla/ui` — re-exports the groups below
   chart/                   ChartSegment, ChartDot, ChartLegendItem, ChartDelta, ChartHeatCell,
                            ChartSlot, ChartRing: the marks of the charts of a widget
-  controls/                IconButton, GatedButton, PasswordInput, SearchField, SearchSelect,
-                           SegmentedControl,
+  controls/                IconButton, RowActions, GatedButton, PasswordInput, SearchField,
+                           SearchSelect, SegmentedControl,
                            ShareLinkButton, StableLabel, ColorPicker, ColorSwatches, IconPicker,
                            IconField,
                            GhostItem, Chip, GlyphAvatarEditor, GlyphAvatarDialog,
@@ -115,6 +115,7 @@ they use the language of the browser or no language.
 | How much room the layout left a component | `createMeasuredHeight()` → `{ height, measure }`, and `{@attach measure}` on a container sized by the layout, never by its content |
 | A table | `DataTable` (+ `createPagination`) — row keys are business ids, never indices. Give each column `meta.card` (see "`DataTable` on a phone") |
 | A table that `DataTable` cannot express (rows of groups, a matrix) | `TableFrame` + `Table` + `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`. Never a `<table>` by hand. Inside a card that has its own border: no `TableFrame`, a `relative overflow-x-auto p-1.5` box; when the card has its own padding, add `-m-1.5`, thus the header starts at the same distance as the card title. A dense table of fixed sizes (a widget): `Table density="compact"` |
+| The actions of a row of a list | `RowActions` (`name`: what the first column shows, it names the menu "Actions for {name}"; `primary`: one main action at most, an `IconButton`; `children`: the other actions, `DropdownMenuItem`s with an icon and a label; `menuClass`: the width of the menu, `w-48` by default). The same actions show at each width and in a card. With no item for the person, `menu={false}`: an empty box keeps the place of the button, thus the main action has the same place in each row. See "The design of a table" for the column |
 | The pages of a table | `PaginationSlot` under the table, outside its frame: the range on the left, `‹ page / pages ›` on the right. With `pageSizeChoice` and `onPageSizeChange`, « Rows per page » (Auto, `PAGE_SIZE_OPTIONS`) sits next to the range. In a narrow bar (a phone) the label hides and the picker stays: the bar is a container and stays on one line, thus give it a parent with a width. A list with no known total (pages by cursor) gives an `OpenPaginationInfo` (`itemCount`: the rows of the page): the range is "21–40", the right side is `‹ 2 ›` ("Page 2" for a screen reader), and the slot hides when there is no previous and no next page |
 | The status of one run | `StatusShape` (`state`, `label`, `size`): the four dots of the logo take the form of the state. See "`StatusShape`" |
 | A row of statuses in time (the last runs) | `StatusTrail`: one dot per item, oldest first, linked by lines; the last dot is a little bigger. Each dot has `data-item-id`; with `onSelect` it is a button |
@@ -512,6 +513,14 @@ them. A row with `onclick` is `bg-muted/40` on hover; a selected row (`data-stat
   grows. The pipelines table is the exception: 80 px, for its history chart. `TableCell` has no
   default height: a table that is not a list of items (`PermissionGrid`, `MarkdownView`) keeps
   its own rows.
+- **The actions of a row are the last column**, aligned to the right, with a fixed width and no
+  visible header: 64 px for the menu only, 100 px for one main action and the menu (the `px-4` of
+  the cell, 32 px for each control, 4 px between them). In a `DataTable`, `size` = `minSize` and
+  `meta: { align: 'right', card: 'actions', srOnlyHeader: true }`: `srOnlyHeader` keeps the header
+  ("Actions") for the screen readers. A table with a fixed column gives no `size` to one column or
+  more: when each column has a `size`, `buildGridTemplate` makes them all grow, and the fixed one
+  too. In a `Table`, `TableHead class="w-16"` holds an `sr-only`
+  text. Never an empty `th`.
 - The background goes on the **cells**: a `tr` does not clip it to the rounded corners. A row
   that has its own color writes `[&>td]:bg-…`.
 - A cell does not wrap (`whitespace-nowrap`). A cell with long text writes `whitespace-normal`.
@@ -693,6 +702,10 @@ The `Chart*` parts are marks, not charts: the widget draws its chart with them.
 
 Below `CARD_LAYOUT_WIDTH_PX` (640 px) of its **own** width, `DataTable` renders one card per row
 instead of a table. It measures its box, not the viewport: the sidebar takes part of the screen.
+A table whose columns do not fit is a list of cards too, on a wider screen (`cardLayoutWidthOf`):
+its limit is the sum of the `minSize` of its columns and the 14 px of its frame (padding and border).
+So a `DataTable` does not scroll to the side: give a `minSize` to each column, the room of its text.
+`ListSkeleton` knows only the 640 px.
 The same cell snippets render in both layouts. Each column says where it goes in the card with
 `meta.card`:
 
@@ -707,7 +720,8 @@ The same cell snippets render in both layouts. Each column says where it goes in
 - **A click on a card is a click on the row** (`onRowClick`): on a phone a tap selects, like a
   click on the web. A selected card has `data-state="selected"`.
 - **A cell that must render differently in a card** reads `getDataTableLayout().isCard` while it
-  initialises (a Svelte context). `PipelineActions` and `TriggerActions` use it to show a menu.
+  initialises (a Svelte context). `JobSource` uses it to start at the left edge. The actions of a
+  row are the same in a card and in a table: they do not read it.
 - Body and meta cells are aligned left in a card, even when the cell centres itself for the
   table (`*:justify-start`).
 
@@ -727,7 +741,8 @@ the app: red, and the red comes from a variant.
 |---|---|
 | A menu | `DropdownMenuItem variant="destructive"`. The destructive items are the last items, after a `DropdownMenuSeparator` |
 | A button that stands alone: in a header, a settings section, a `DangerZone`, the footer of a dialog | `Button variant="destructive"` |
-| An action on each row of a table or a list, or in a side panel | `IconButton variant="destructive"`, or `Button variant="ghost-destructive"` |
+| An action on each row of a table or a list | A destructive item of the menu of `RowActions`, never a button in the row |
+| An action in a side panel or on a row of a form | `IconButton variant="destructive"`, or `Button variant="ghost-destructive"` |
 | The confirmation | `ConfirmOperationAlertDialog`: its button is destructive |
 
 - Do not make an action red with a class (`text-destructive`, `hover:bg-destructive-subtle`).
@@ -736,8 +751,8 @@ the app: red, and the red comes from a variant.
   is not destructive.
 - `extensions/scylla-base/src/shell/__test__/destructive-actions.test.ts` reads the labels of the
   actions of scylla-base. It fails when an action with a destructive label has no destructive
-  variant, when a class makes an action red, or when a destructive menu item is not at the end
-  after a separator.
+  variant, when a class makes an action red, when a destructive menu item is not at the end
+  after a separator, or when a `RowActions` holds a destructive button.
 
 ## Rules that bite here
 
@@ -923,8 +938,9 @@ the app: red, and the red comes from a variant.
 - `data-part` marks the inner parts of a composite that code outside may point at:
   `feature-header-new` and `feature-header-selection-bar` (`FeatureHeader`), `code-snippet-copy` (`CodeSnippet`),
   `secret-reveal-secret` / `-next-step` / `-confirm` (`SecretRevealChecklist`), `data-table-row`
-  (`DataTable`, in a table and in cards). The onboarding tour of scylla-base uses
-  `feature-header-new` and `data-table-row`. Keep them; do not use `data-slot` for this, a primitive
+  (`DataTable`, in a table and in cards), `row-actions-menu` (the menu button of `RowActions`). The
+  onboarding tour of scylla-base uses the three parts `feature-header-new`, `data-table-row` and
+  `row-actions-menu`. Keep them; do not use `data-slot` for this, a primitive
   sets its own.
 
 ## Before done

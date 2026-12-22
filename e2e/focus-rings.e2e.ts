@@ -305,6 +305,77 @@ test('a folded section of the projects shows the whole ring of its chips', async
   expect.soft(await measure(page, { scope }), 'the folded section at 375 px').toEqual([]);
 });
 
+// The cells of a row clip, and the frame of the members scrolls to the side on a phone.
+test('the controls of a row show their whole ring, in a table and in a card', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const slug = await signUpAndIn(page, newEmail('rings-rows'));
+
+  await page.goto(`/${slug}/projects/new/regular`);
+  await dismissOverlays(page);
+  await page.getByLabel('Project name').fill('Rows');
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await page.waitForURL(`**/${slug}/projects`);
+  await page.locator('[data-tour="project-card"]').click();
+  await page.waitForURL(/\/projects\/[^/]+/);
+  const project = new URL(page.url()).pathname;
+
+  await page.goto(`${project}/create`);
+  await page.getByLabel('Pipeline name').fill('rows');
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
+  await page.waitForURL(url => !url.pathname.endsWith('/create'));
+  await page.getByRole('button', { name: 'Actions for rows' }).click();
+  await page.getByRole('menuitem', { name: 'Triggers', exact: true }).click();
+  await page.waitForURL(/\/triggers$/);
+  const triggers = new URL(page.url()).pathname;
+  await page.goto(`${triggers}/new`);
+  await page.locator('#trigger-name').fill('A trigger with a long name that a row cuts');
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
+  await page.waitForURL(url => url.pathname === triggers);
+
+  await page.goto(`${project}/secrets`);
+  await page.getByRole('button', { name: 'New secret' }).first().click();
+  const secretDialog = page.getByRole('dialog', { name: 'Create secret' });
+  await secretDialog.getByLabel(/Secret name/).fill('ROWS_TOKEN');
+  await secretDialog.getByLabel(/^Value/).fill('rows');
+  await secretDialog.getByRole('button', { name: /^Create/ }).click();
+  await expect(secretDialog).toBeHidden();
+
+  const lists = [
+    { name: 'pipelines', path: project, control: 'Actions for rows', first: 'Run' },
+    { name: 'triggers', path: triggers, control: /^Actions for A trigger/, first: 'Copy' },
+    { name: 'secrets', path: `${project}/secrets`, control: 'Actions for ROWS_TOKEN', first: 'Copy' },
+    { name: 'members', path: `/${slug}/access/members`, control: /actions/i, first: undefined },
+  ];
+  for (const size of [
+    { width: 1280, height: 900 },
+    { width: 375, height: 812 },
+  ]) {
+    await page.setViewportSize(size);
+    for (const { name, path, control, first } of lists) {
+      const at = `the ${name} at ${size.width} px`;
+      await page.goto(path);
+      await dismissOverlays(page);
+      const row = page
+        .getByRole('main')
+        .locator('[data-part="data-table-row"], tbody tr')
+        .filter({ has: page.getByRole('button', { name: control }) })
+        .first();
+      const last = row.getByRole('button', { name: control });
+      await expect(last).toBeVisible();
+      expect.soft(await measure(page, { scope: 'main' }), at).toEqual([]);
+
+      // Real keys go through the row and back: the last control is out of view in a frame that
+      // scrolls to the side.
+      const start = first ? row.getByRole('button', { name: first, exact: true }) : last;
+      await start.focus();
+      const keys = [...Array<string>(4).fill('Shift+Tab'), ...Array<string>(6).fill('Tab')];
+      const { cuts, inside } = await clippedWhileKeying(page, keys, row);
+      expect.soft(cuts, `the keys in ${at}`).toEqual([]);
+      expect.soft(inside, `the keys that kept the focus in ${at}`).toBeGreaterThan(0);
+    }
+  }
+});
+
 // The last control of a scroller, and a list that is taller than the window: the scroller needs
 // room at its end, and a sticky list its own scroll.
 test('the keyboard shows whole the last controls of a small window', async ({ page }) => {

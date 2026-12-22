@@ -404,7 +404,7 @@ describe('OnboardingTour', () => {
     expect(go).toBeEnabled();
   });
 
-  it('says that the button folded into the menu, and repeats no button', async () => {
+  it('says that the person may not run the pipeline, and repeats no button', async () => {
     setUp(
       { kind: 'in-progress', tour: 'run', step: 'run-pipeline', subject: { projectId: 'p-1' } },
       '/acme/projects/p-1',
@@ -412,12 +412,94 @@ describe('OnboardingTour', () => {
     pageElement('<div data-tour="pipeline-actions"></div>', '[data-tour="pipeline-actions"]');
 
     expect(
-      await screen.findByText(
-        'Open the ⋯ menu of the pipeline, then click Run. Your runner picks the job.',
-      ),
+      await screen.findByText("You don't have permission to run this pipeline."),
     ).toBeInTheDocument();
     const card = document.querySelector('[data-tour-focus]') as HTMLElement;
     expect(within(card).queryByText('Run', { selector: 'button' })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['no menu', ''],
+    [
+      'a menu with no Triggers',
+      '<button data-part="row-actions-menu">Actions for nightly</button>',
+    ],
+  ])('says that the person may not manage the triggers, for a row with %s', async (_, menu) => {
+    setUp(
+      { kind: 'in-progress', tour: 'triggers', step: 'open-triggers', subject: { projectId: 'p-1' } },
+      '/acme/projects/p-1',
+    );
+    pageElement(
+      `<div data-tour="pipeline-actions">${menu}</div>`,
+      menu ? '[data-part="row-actions-menu"]' : '[data-tour="pipeline-actions"]',
+    );
+
+    expect(
+      await screen.findByText("You don't have permission to manage triggers."),
+    ).toBeInTheDocument();
+    const card = document.querySelector('[data-tour-focus]') as HTMLElement;
+    expect(within(card).queryByText('Open the menu', { selector: 'button' })).toBeNull();
+    expect(within(card).getByText('Skip')).toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      'run',
+      'run-pipeline',
+      Permission.RUN_PIPELINE,
+      "You don't have permission to run this pipeline.",
+    ],
+    [
+      'triggers',
+      'open-triggers',
+      Permission.MANAGE_TRIGGERS,
+      "You don't have permission to manage triggers.",
+    ],
+  ])('does not blame a permission that the person has, in a project with no pipeline (%s)', async (tour, step, permission, denied) => {
+    grant(permission);
+    setUp(
+      { kind: 'in-progress', tour, step, subject: { projectId: 'p-1' } },
+      '/acme/projects/p-1',
+    );
+
+    await screen.findByText(
+      'This page does not show what this step needs. Create it first, or skip the tour.',
+      {},
+      { timeout: 4000 },
+    );
+    expect(screen.queryByText(denied)).toBeNull();
+  });
+
+  it.each([
+    ['run', 'run-pipeline', "You don't have permission to run this pipeline."],
+    ['triggers', 'open-triggers', "You don't have permission to manage triggers."],
+  ])('gives the missing permission only, in a project with no pipeline (%s)', async (tour, step, denied) => {
+    grant();
+    setUp(
+      { kind: 'in-progress', tour, step, subject: { projectId: 'p-1' } },
+      '/acme/projects/p-1',
+    );
+
+    expect(await screen.findByText(denied, {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(screen.queryByText(/This page does not show what this step needs/)).toBeNull();
+  });
+
+  it('opens the menu of the pipeline from the card, for the step of its triggers', async () => {
+    grant(Permission.MANAGE_TRIGGERS);
+    setUp(
+      { kind: 'in-progress', tour: 'triggers', step: 'open-triggers', subject: { projectId: 'p-1' } },
+      '/acme/projects/p-1',
+    );
+    const row = pageElement(
+      '<div data-tour="pipeline-actions"><button data-part="row-actions-menu">Actions for nightly</button></div>',
+      '[data-part="row-actions-menu"]',
+    );
+    const onMenu = vi.fn();
+    row.querySelector('button')?.addEventListener('click', onMenu);
+
+    await userEvent.click(await screen.findByText('Open the menu', { selector: 'button' }));
+
+    expect(onMenu).toHaveBeenCalledOnce();
   });
 
   it('marks the document while a step shows, for what shares the corner with the card', async () => {

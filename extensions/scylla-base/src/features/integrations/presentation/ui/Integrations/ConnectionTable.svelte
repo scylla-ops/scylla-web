@@ -36,7 +36,7 @@
   const now = Date.now();
 
   const columns = $derived(
-    connectionColumns({ account, repositories, events, state: stateCell, actions }),
+    connectionColumns({ account, repositories, state: stateCell, actions }),
   );
 </script>
 
@@ -56,21 +56,23 @@
 {/snippet}
 
 {#snippet repositories(connection: VcsConnectionEntity)}
-  <span class="text-sm">{repositoriesLabel(connection)}</span>
-{/snippet}
-
-{#snippet events(connection: VcsConnectionEntity)}
-  <span
-    class="flex max-w-full min-w-0 items-center gap-1.5 text-sm"
-    title={eventsTitle(connection)}
-  >
-    {#if connection.deliveryMode === 'polling'}
-      <RefreshCwIcon class="size-4 shrink-0 text-info" aria-hidden="true" />
-    {:else}
-      <WebhookIcon class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-    {/if}
-    <span class="min-w-0 truncate">{eventsLabel(connection)}</span>
-  </span>
+  <!-- What the connection sees, then how its events come. -->
+  <div class="flex min-w-0 flex-col">
+    <span class="truncate text-sm" title={repositoriesLabel(connection)}>
+      {repositoriesLabel(connection)}
+    </span>
+    <span
+      class="flex max-w-full min-w-0 items-center gap-1.5 text-xs text-muted-foreground"
+      title={eventsTitle(connection)}
+    >
+      {#if connection.deliveryMode === 'polling'}
+        <RefreshCwIcon class="size-3.5 shrink-0 text-info" aria-hidden="true" />
+      {:else}
+        <WebhookIcon class="size-3.5 shrink-0" aria-hidden="true" />
+      {/if}
+      <span class="min-w-0 truncate">{eventsLabel(connection)}</span>
+    </span>
+  </div>
 {/snippet}
 
 {#snippet stateCell(connection: VcsConnectionEntity)}

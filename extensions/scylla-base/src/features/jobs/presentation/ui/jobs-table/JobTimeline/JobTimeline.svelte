@@ -11,7 +11,12 @@
   import { getStatusConfig } from '@shared/utils/status-config.ts';
   import type { JobNodeExecution } from '@base/features/jobs/domain/entities/job.entity.ts';
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
-  import { groupByStatus, nodeIdOf, shouldCollapse } from '@base/features/jobs/presentation/presenters/job-timeline.presenter.ts';
+  import {
+    groupByStatus,
+    nodeIdOf,
+    shouldCollapse,
+    type StatusGroup,
+  } from '@base/features/jobs/presentation/presenters/job-timeline.presenter.ts';
 
   interface Props {
     nodeExecutions: JobNodeExecution[];
@@ -24,6 +29,14 @@
   interface NodeItem extends StatusBarItem {
     node: JobNodeExecution;
   }
+
+  /** The classes of a count of 1, 2, 3 or 4 digits: the smallest group that holds it. */
+  const COUNT_FITS = [
+    '@min-[8px]:inline',
+    '@min-[12px]:inline',
+    '@min-[18px]:inline',
+    '@min-[24px]:inline',
+  ];
 
   const collapsed = $derived(shouldCollapse(nodeExecutions.length));
 
@@ -68,6 +81,20 @@
   </div>
 {/snippet}
 
+<!-- The count shows when it fits in its group. The tooltip and the button name always have it. -->
+{#snippet countOf(group: StatusGroup)}
+  {#if group.percent > 8}
+    <span
+      class={cn(
+        'hidden text-[10px] font-semibold text-primary-foreground drop-shadow-sm select-none',
+        COUNT_FITS[Math.min(String(group.count).length, COUNT_FITS.length) - 1],
+      )}
+    >
+      {group.count}
+    </span>
+  {/if}
+{/snippet}
+
 {#if !collapsed}
   <StatusBar {items} tooltip={nodeTooltip} emptyLabel={t(jobsMessages.noNodes)} />
 {:else}
@@ -78,7 +105,7 @@
     {#each groups as group (group.status)}
       {@const config = getStatusConfig(group.status)}
       {@const groupClass = cn(
-        'h-full rounded-sm transition-all duration-150 relative flex items-center justify-center',
+        '@container h-full rounded-sm transition-all duration-150 relative flex items-center justify-center',
         config.barClassName,
         config.barHoverClassName,
         onSelectNode && 'cursor-pointer',
@@ -99,13 +126,7 @@
                 class={groupClass}
                 style="width: {group.percent}%; min-width: {groupMinWidth}"
               >
-                {#if group.percent > 8}
-                  <span
-                    class="text-[10px] font-semibold text-primary-foreground drop-shadow-sm select-none"
-                  >
-                    {group.count}
-                  </span>
-                {/if}
+                {@render countOf(group)}
               </button>
             {:else}
               <div
@@ -113,13 +134,7 @@
                 class={groupClass}
                 style="width: {group.percent}%; min-width: {groupMinWidth}"
               >
-                {#if group.percent > 8}
-                  <span
-                    class="text-[10px] font-semibold text-primary-foreground drop-shadow-sm select-none"
-                  >
-                    {group.count}
-                  </span>
-                {/if}
+                {@render countOf(group)}
               </div>
             {/if}
           {/snippet}

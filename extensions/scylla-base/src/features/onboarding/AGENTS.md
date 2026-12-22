@@ -171,10 +171,13 @@ one) and its `advance`:
 step that asks for a click on a real button, never on a card, a row or a run square. The copy
 reads the label (`aria-label`, else the text) and the disabled state of the real button on each
 frame, and a click on it calls `click()` on the real button, so the step moves on as if the user
-clicked the page. `action.label` replaces the label (the runner step says “Runner”).
+clicked the page. `action.label` replaces the label (the runner step says “Runner”, the step of the triggers “Open the
+menu”: the name of the real button holds the name of the pipeline).
 `action.ready` replaces the title and the body once the real button is enabled. `action.absent`
-replaces the body while the real button is not on the page (below 1280 px, Run and Triggers are in
-the actions menu). Without an `action`, the card shows Next (Finish on the last step) when the step
+replaces the body while the real button is not on the page (the form of a new project). With
+`action.permission` (Run, and the menu that holds Triggers), `absent` shows for a person who does
+not hold this permission, and only for this person: a project with no pipeline has no button too,
+and the menu of a pipeline can be there with no Triggers in it. Without an `action`, the card shows Next (Finish on the last step) when the step
 moves on with Next.
 
 `nextWhen` shows a disabled Next until its condition is met; the user still clicks Next (the
@@ -201,7 +204,7 @@ Anchors are attributes on the real elements, never CSS classes:
   `add-runner-page`, `add-runner-form`, `app-join-code`, `runner-open` (the "Open runner" button), `projects`,
   `regular-project` (the card of a regular project on `/projects/new`), `add-project-form` (the form
   of `/projects/new/regular`), `project-card` (+ `data-project-id`), `pipelines` (+ `data-project-id`), `pipeline-editor`,
-  `pipeline-submit`, `pipeline-triggers`, `pipeline-history` / `pipeline-actions` (+ `data-pipeline-id`,
+  `pipeline-submit`, `pipeline-history` / `pipeline-actions` (+ `data-pipeline-id`,
   `data-pipeline-name`, `data-last-status`), `pipeline-run`, `job-details`, `triggers`,
   `trigger-general`, `trigger-when`, `trigger-submit`, `secrets`, `roles-list`, `role-new`,
   `role-details`, `role-permissions`, `role-submit`, `members`, `members-add`, `command-bar-trigger` (the
@@ -209,7 +212,9 @@ Anchors are attributes on the real elements, never CSS classes:
   and its page offer shows on `/dashboard`). A wrapper with
   `class="contents"` has no box: `measure` takes the union of its children.
 - `data-part="…"` in `@scylla/ui` (generic parts): `feature-header-new`, `data-table-row` (a row in
-  a table and a card below the width of a table).
+  a table and a card below the width of a table), `row-actions-menu` (the menu button of a row, in
+  the `pipeline-actions` cell). The step "Open the triggers" points at this button, not at the item:
+  the item is in a portal, and only while the menu is open.
 - `data-nav-url` on the core's sidebar links, `data-nav-group` on its folding groups,
   `data-item-id` on `StatusBar` segments and on the bars of `PipelineChart` (the history of the pipelines), and the `data-slot` of the primitives: the sidebar, the
   inset and the dialogs.
@@ -261,10 +266,14 @@ the run is `{ pipelineId, ref? }`: the step reads `pipelineId` from it.
   Previous closes the dialog. The Skip confirmation is not a `ScyllaDialog`, so Escape closes only
   the confirmation. `markTourActive` sets `data-tour-active` on `<html>`: a corner widget of a host
   build hides with it.
-- **Placement.** `placeCard` takes the first side with room and no overlap. If no side is free, it
-  takes the place that covers `avoid` the least (the open menus and lists, the `keepClear` of the
-  step), then the target, then the other targets of the step. The card moves at once to the place
-  of the final box of the target, and the connector shows only when the ring stops.
+- **Placement.** `placeCard` takes the first side with room and no overlap: right, below, left,
+  above. A step with `side` tries this side first: the step "Open the triggers" has its card above
+  the button, because the menu opens below, and the card must not move when the user opens it. The
+  card can still move when this side has no room, or when the menu opens above. If no side is
+  free, it takes the place that covers `avoid` the least (the open menus and lists, the
+  `keepClear` of the step), then the target, then the other targets of the step. The card moves at
+  once to the place of the final box of the target, and the connector shows only when the ring
+  stops.
 - **Holes.** Each target has a hole in the dim. Two holes that overlap become their bounding box,
   because the even-odd rule fills a hole inside a hole. A target that a scroller hides has no hole.
   The ring of a clipped target stops at the edge of its scroller.
@@ -293,7 +302,8 @@ the run is `{ pipelineId, ref? }`: the step reads `pipelineId` from it.
   the step, a step with a `fallback` goes back to it (a dialog the user closed). Otherwise the
   card waits in a corner, without dim nor blocking and without Next. On another page it says "This
   step is on another page" with a "Go back to it" button that opens `step.page(subject)`. On the
-  page of the step, it says that the page does not show what the step needs. A page change
+  page of the step, it says that the page does not show what the step needs, except to a person
+  who does not hold `action.permission`: the text on the permission is the only one. A page change
   restarts the clock. The tour never jumps forward on its own: a step skipped by hand would lose
   what the next ones need (the runner, the project, the pipeline).
 - **Runner offline.** `needsRunner` steps (run the pipeline, wait for the job) watch

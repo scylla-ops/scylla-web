@@ -59,6 +59,22 @@
       });
   };
 
+  const confirmDelete = () => {
+    const triggerId = deleteTargetId;
+    if (!triggerId) return;
+
+    deleteTargetId = null;
+    deleteTrigger
+      .mutateAsync(triggerId)
+      // `select` is a toggle: it drops a selected row, and would select another one.
+      .then(() => {
+        if (selection.selectedIds.includes(triggerId)) selection.select(triggerId);
+      })
+      .catch(() => {
+        // The global mutation handler toasts the error.
+      });
+  };
+
   const columns = $derived(
     triggerColumns({
       name: nameCell,
@@ -80,7 +96,7 @@
       <Icon class="size-4 text-primary" />
     </div>
     <div class="flex min-w-0 flex-col text-start">
-      <p class="truncate font-semibold text-foreground">{trigger.name}</p>
+      <p class="truncate font-semibold text-foreground" title={trigger.name}>{trigger.name}</p>
       <!-- In a row, the button of 24 px takes 16 px, the height of the line. A card has no room for
         the ring of this button. -->
       <CopyableText
@@ -117,23 +133,23 @@
 {/snippet}
 
 {#snippet actionsCell(trigger: TriggerEntity)}
-  {#if !trigger.fromFile}
-    <TriggerActions
-      isFiring={firingIds.has(trigger.id)}
-      onFire={event => {
-        event.stopPropagation();
-        handleFire(trigger);
-      }}
-      onEdit={event => {
-        event.stopPropagation();
-        triggersNavigation.toEdit(pipelineId, trigger.id);
-      }}
-      onDelete={event => {
-        event.stopPropagation();
-        deleteTargetId = trigger.id;
-      }}
-    />
-  {/if}
+  <TriggerActions
+    name={trigger.name}
+    fromFile={trigger.fromFile}
+    isFiring={firingIds.has(trigger.id)}
+    onFire={event => {
+      event.stopPropagation();
+      handleFire(trigger);
+    }}
+    onEdit={event => {
+      event.stopPropagation();
+      triggersNavigation.toEdit(pipelineId, trigger.id);
+    }}
+    onDelete={event => {
+      event.stopPropagation();
+      deleteTargetId = trigger.id;
+    }}
+  />
 {/snippet}
 
 <DataTable
@@ -153,9 +169,5 @@
     if (!open) deleteTargetId = null;
   }}
   continueLabel={t(triggersMessages.delete)}
-  onContinue={() => {
-    if (!deleteTargetId) return;
-    deleteTrigger.mutate(deleteTargetId);
-    deleteTargetId = null;
-  }}
+  onContinue={confirmDelete}
 />

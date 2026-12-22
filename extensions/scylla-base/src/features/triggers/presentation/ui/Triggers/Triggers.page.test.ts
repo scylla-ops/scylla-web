@@ -5,7 +5,7 @@ import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { selectionStore } from '@scylla/ui/stores';
 import { installTestNavigator } from '@test/navigator.ts';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type {
   TriggersRepository,
@@ -92,6 +92,12 @@ afterEach(() => {
   restoreRegistry();
   permissionsStore.setState({ permissions: null });
 });
+
+/** Opens the menu of the row, then picks an item. */
+const pickAction = async (item: string) => {
+  await userEvent.click(screen.getByRole('button', { name: 'Actions for nightly' }));
+  await userEvent.click(await findFloating('menuitem', item));
+};
 
 describe('TriggersPage', () => {
   it("lists the pipeline's triggers", async () => {
@@ -264,7 +270,7 @@ describe('TriggersPage', () => {
     render(TriggersPage, props);
     await screen.findByText('nightly');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    await pickAction('Edit');
 
     expect(navigator.navigate).toHaveBeenCalledWith(
       '/acme/projects/project-1/pipelines/pipeline-1/triggers/trigger-1/edit',
@@ -277,7 +283,7 @@ describe('TriggersPage', () => {
     render(TriggersPage, props);
     await screen.findByText('nightly');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    await pickAction('Delete');
     const dialog = await screen.findByRole('alertdialog');
     expect(deleteById).not.toHaveBeenCalled();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));

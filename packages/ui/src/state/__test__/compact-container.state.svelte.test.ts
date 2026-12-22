@@ -79,6 +79,21 @@ describe('createCompactContainer', () => {
     cleanup();
   });
 
+  it('follows a threshold that changes, with no new measurement', () => {
+    const cleanup = $effect.root(() => {
+      let threshold = $state(500);
+      const container = createCompactContainer(() => threshold);
+      attach(container);
+      notify?.([{ contentRect: { width: 600 } }]);
+      expect(container.isCompact).toBe(false);
+
+      threshold = 700;
+
+      expect(container.isCompact).toBe(true);
+    });
+    cleanup();
+  });
+
   it('disconnects the observer when its element is destroyed', () => {
     const cleanup = $effect.root(() => {
       const container = createCompactContainer();

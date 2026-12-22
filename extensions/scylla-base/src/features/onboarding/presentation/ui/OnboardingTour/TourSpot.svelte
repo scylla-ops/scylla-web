@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { can } from '@platform/authz';
   import { t } from '@scylla/ui/i18n';
   import { dialogHoldStore } from '@scylla/ui/stores';
   import {
@@ -51,7 +52,7 @@
   const others = $derived(presentRects(layout.final.slice(1)));
   const cardSize = $derived({ width: cardWidth, height: cardHeight });
   const card = $derived(
-    target ? placeCard(target, cardSize, viewport, layout.avoid, others) : null,
+    target ? placeCard(target, cardSize, viewport, layout.avoid, others, step.side) : null,
   );
   const connectors = $derived(card?.connector && !layout.moving ? [card.connector] : []);
   const lost = $derived(!card && lostAt?.stepId === step.id);
@@ -60,9 +61,13 @@
 
   const action = $derived(actionState?.stepId === step.id ? actionState.action : null);
   const ready = $derived(!!step.action && !!action && !action.disabled);
-  const absent = $derived(
-    actionState?.stepId === step.id && !action ? step.action?.absent : undefined,
-  );
+  const denied = $derived(!!step.action?.permission && !can(step.action.permission));
+  const absent = $derived.by(() => {
+    const missing = step.action?.permission
+      ? denied
+      : actionState?.stepId === step.id && !action;
+    return missing ? step.action?.absent : undefined;
+  });
   const shown = $derived.by(() => {
     if (ready && step.action?.ready) return step.action.ready;
     return absent ? { title: step.title, body: absent.body } : step;
@@ -114,7 +119,10 @@
 
   const notice = $derived.by(() => {
     if (lost && !step.go) {
-      if (lostAt?.onPage) return { text: t(onboardingMessages.lostAbsentNotice) };
+      if (lostAt?.onPage) {
+        // The body gives the missing permission: "Create it first" is of no use to this person.
+        return denied ? undefined : { text: t(onboardingMessages.lostAbsentNotice) };
+      }
       return {
         text: t(onboardingMessages.lostNotice),
         action: tour.canGoBack

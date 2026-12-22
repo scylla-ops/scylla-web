@@ -28,10 +28,8 @@ export const integrationsMessages = {
 
   account: msg({ context: 'git', message: 'Account' }),
   repositories: msg`Repositories`,
-  events: msg`Events`,
   state: msg`State`,
   actionsHeader: msg`Actions`,
-  actions: (account: string) => msg`Actions for ${account}`,
 
   organization: msg`Organization`,
   user: msg({ context: 'git-account', message: 'User' }),

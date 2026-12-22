@@ -218,7 +218,7 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
 - Lists go through `DataTable` + pagination. Row keys are job ids, never indices.
 - **The card of a job answers "did it pass, and if not, why?"** The status and its reason are alone
   on the top line, whole: the reason wraps in a card and stays on one line in a row. The ID is in
-  the bottom line, with the duration and the creation. A status that is wider than its place ends
+  the bottom line, with the creation and the duration. A status that is wider than its place ends
   with an ellipsis, in a row too, and its `title` holds the whole text.
 - **`JobStatus` is also in the header of the page of a job** (`JobHeader`), out of a table row: a
   long reason wraps there, and the header grows. Keep it: a touch cannot open a tooltip.
@@ -227,6 +227,14 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   page size is not in the key: the height of the table area (and `NoRunnersBanner` above it)
   changes the page with no call. `page` decides only the poll: the first page polls always,
   another page only while a job of that page runs.
+- **The duration is the second line of "Created"**, in a card on the same line. The table has no
+  Duration column: its room goes to the status, whose long labels are whole at 1024 px. A job that
+  has not started has no second line.
+- **A count of the timeline shows only when it fits in its group** (a container query, by its number
+  of digits). The tooltip and the name of the button always have it.
+- **The actions of a row are View and a menu** (`JobActions`, on `RowActions`): Re-run or Cancel,
+  then Delete. The menu has the name of the short ID: the first column shows a status, which does
+  not name the job.
 - **Re-run is on an ended job only** (`isFinishedStatus`), in the jobs table and in the job
   details header, and only with `CREATE_JOB` (`rerun_job` on the server, not `run_pipeline`).
   The new job runs the nodes and the inputs of the old job, not the pipeline as it is now. `jobMutations.rerun` refreshes the list and opens the
@@ -343,11 +351,15 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   `version` of the reports: at the end of the job, it reads them again at once, and keeps the old
   reports on the screen until the new read. Without the version, the poll stops at the end on a
   read from before the end, and the row stays "In progress" until a reload.
-- **The Source column shows only when a job of the page has a commit.**
-- **Every column of the jobs table has a size**: the free width goes to the columns in proportion
-  to it, and Source and Timeline get the most. The sum of the `minSize` values is the width under
-  which the table scrolls: keep it under 900 px. Without Source it is 664 px, the width of the
-  table in a window of 1024 px: a wider column takes its room from another one.
+- **The Source column shows only when a job of the list has a commit**, on any page: a change of page
+  does not add or remove a column, and does not turn the table into cards.
+- **The Status column of the jobs table takes the free width first**, up to 236 px: the longest
+  labels are whole there. Then the columns with no size share the rest: the ID and the timeline, or
+  Source when it shows. The sum of the `minSize` values is 664 px at most without Source, the
+  width of the table in a window of 1024 px: a wider column takes its room from another one.
+  With Source it is 776 px: below a window of 1136 px, the jobs are cards. Open point: from 1136
+  to 1145 px, the last resize decides between the table and the cards, because the cards show a
+  scroll bar and the table shows none.
 
 ## Before done
 

@@ -1,10 +1,12 @@
 <script lang="ts">
+  import TimerIcon from '@lucide/svelte/icons/timer';
   import { scyllaNavigate } from '@platform/context';
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
     CopyableText,
     DataTable,
+    enter,
   } from '@scylla/ui';
   import { createNow, createSelection } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
@@ -26,11 +28,14 @@
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
 
   interface Props {
+    /** The jobs of the page. */
     jobs: JobEntity[];
     pipelineId: string;
+    /** A job of the list, on any page, has a commit: the columns stay when the page changes. */
+    withSource: boolean;
   }
 
-  let { jobs, pipelineId }: Props = $props();
+  let { jobs, pipelineId, withSource }: Props = $props();
 
   const selection = createSelection('jobs');
   const deleteJob = createMutation(() => jobMutations.remove(pipelineId));
@@ -42,10 +47,28 @@
   // One clock for the table, stopped when nothing runs.
   const now = createNow(() => jobs.some(job => isActiveStatus(job.status)));
 
+  const confirmDelete = () => {
+    const jobId = jobToDelete;
+    if (!jobId) return;
+
+    jobToDelete = null;
+    deleteJob
+      .mutateAsync(jobId)
+      // `select` is a toggle: it drops a selected row, and would select another one.
+      .then(() => {
+        if (selection.selectedIds.includes(jobId)) selection.select(jobId);
+      })
+      .catch(() => {
+        // The global mutation handler toasts the error.
+      });
+  };
+
   const durationOf = (job: JobEntity) => {
     void now.value;
     return calculateExecutionDuration(job.startedAt, job.finishedAt);
   };
+
+  const shortId = (job: JobEntity) => job.id.slice(-8);
 
   const REPORTS_POLL_MS = 5000;
 
@@ -81,11 +104,10 @@
         id: idCell,
         source: sourceCell,
         timeline: timelineCell,
-        duration: durationCell,
         created: createdCell,
         actions: actionsCell,
       },
-      { withSource: sourceJobIds.length > 0 },
+      { withSource },
     ),
   );
 </script>
@@ -98,7 +120,12 @@
   <!-- The card aligns the root of a cell to the top: this box keeps the ID and
     its button on one line. -->
   <div>
-    <CopyableText value={job.id} display={job.id.slice(-8)} copyLabel={t(jobsMessages.copyId)} />
+    <CopyableText
+      value={job.id}
+      display={shortId(job)}
+      copyLabel={t(jobsMessages.copyId)}
+      copyButtonClass="in-[tr]:size-6"
+    />
   </div>
 {/snippet}
 
@@ -117,19 +144,27 @@
   />
 {/snippet}
 
-{#snippet durationCell(job: JobEntity)}
-  {@const duration = durationOf(job)}
-  <span class="text-sm font-medium whitespace-nowrap">
-    {duration === null ? '-' : formatDuration(duration)}
-  </span>
-{/snippet}
-
 {#snippet createdCell(job: JobEntity)}
-  <span class="text-sm whitespace-nowrap">{getRelativeTime(job.createdAt)}</span>
+  {@const duration = durationOf(job)}
+  <!-- Two lines in a row, one in a card. A job that has not started has no duration. The card
+    aligns the root of a cell to the top: the box keeps the two texts centred on one line. -->
+  <div>
+    <div class="flex items-center gap-x-2 whitespace-nowrap in-[tr]:flex-col">
+      <span class="text-sm">{getRelativeTime(job.createdAt)}</span>
+      {#if duration !== null}
+        <span class="flex items-center gap-1 text-xs text-muted-foreground tabular-nums" in:enter>
+          <TimerIcon class="size-3 shrink-0" aria-hidden="true" />
+          <span aria-hidden="true">{formatDuration(duration)}</span>
+          <span class="sr-only">{t(jobsMessages.nodeDuration(formatDuration(duration)))}</span>
+        </span>
+      {/if}
+    </div>
+  </div>
 {/snippet}
 
 {#snippet actionsCell(job: JobEntity)}
   <JobActions
+    name={shortId(job)}
     onView={event => {
       event.stopPropagation();
       scyllaNavigate.goToJobDetails(pipelineId, job.id);
@@ -170,11 +205,7 @@
   onOpenChange={open => {
     if (!open) jobToDelete = null;
   }}
-  onContinue={() => {
-    if (!jobToDelete) return;
-    deleteJob.mutate(jobToDelete);
-    jobToDelete = null;
-  }}
+  onContinue={confirmDelete}
   title={t(jobsMessages.deleteJobTitle)}
   description={t(jobsMessages.deleteJobBody(jobToDelete ?? ''))}
 />

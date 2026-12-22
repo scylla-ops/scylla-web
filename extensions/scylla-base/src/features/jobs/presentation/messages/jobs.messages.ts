@@ -33,7 +33,6 @@ export const jobsMessages = {
   cancel: msg`Cancel the job`,
   rerun: msg`Re-run`,
   delete: msg`Delete`,
-  jobActions: msg`Job actions`,
 
   deleteJobTitle: msg`Delete Job`,
   deleteJobBody: (jobId: string) =>

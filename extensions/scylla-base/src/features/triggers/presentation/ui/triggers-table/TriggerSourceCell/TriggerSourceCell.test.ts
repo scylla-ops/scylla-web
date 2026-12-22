@@ -138,4 +138,20 @@ describe('TriggerSourceCell', () => {
     expect(screen.getByText('—')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
+
+  it('ends a long line of a Git trigger with an ellipsis, and gives it whole in its title', () => {
+    render(TriggerSourceCell, {
+      trigger: trigger({
+        fromFile: true,
+        source: { kind: 'push', branches: ['main'], excludeBranches: [], skipCi: false },
+      }),
+      filePath: '.scylla/pipelines/deploy-the-storefront.yaml',
+    });
+
+    const origin = screen.getByText('Defined in .scylla/pipelines/deploy-the-storefront.yaml');
+    expect(origin).toHaveClass('max-w-full', 'truncate');
+    expect(origin).toHaveAttribute('title', origin.textContent?.trim());
+    const rules = document.querySelector('code');
+    expect(rules).toHaveAttribute('title', rules?.textContent?.trim());
+  });
 });

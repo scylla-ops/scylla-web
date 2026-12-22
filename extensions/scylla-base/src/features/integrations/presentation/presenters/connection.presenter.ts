@@ -37,7 +37,7 @@ export const repositoriesLabel = (connection: VcsConnectionEntity): string => {
 const pollMinutes = (connection: VcsConnectionEntity): number =>
   Math.max(1, Math.round(connection.pollIntervalSeconds / 60));
 
-/** Short: the header "Events" and the icon of the cell say the rest. */
+/** Short: the icon and the title of the line say the rest. */
 export const eventsLabel = (connection: VcsConnectionEntity): string =>
   connection.deliveryMode === 'polling'
     ? t(messages.everyMinutes(pollMinutes(connection)))

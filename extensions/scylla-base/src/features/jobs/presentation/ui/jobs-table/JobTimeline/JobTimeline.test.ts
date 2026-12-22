@@ -50,6 +50,18 @@ describe('JobTimeline', () => {
   });
 
   it.each([
+    [11, '@min-[12px]:inline'],
+    [120, '@min-[18px]:inline'],
+    [1200, '@min-[24px]:inline'],
+  ])('draws the count %i only in a group that holds it, and names the group with it', (count, fits) => {
+    render(JobTimeline, { nodeExecutions: many(count), onSelectNode: vi.fn() });
+
+    const group = screen.getByRole('button', { name: `${count} Success nodes` });
+    expect(group).toHaveClass('@container');
+    expect(screen.getByText(String(count))).toHaveClass('hidden', fits);
+  });
+
+  it.each([
     ['buttons', vi.fn()],
     ['plain bars', undefined],
   ])(

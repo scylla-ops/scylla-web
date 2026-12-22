@@ -52,6 +52,12 @@ let teardown: Array<() => void> = [];
 let navigator: ReturnType<typeof installTestNavigator>;
 let run: ReturnType<typeof vi.fn>;
 
+/** Picks an item in the menu of the row of this pipeline. */
+const pickAction = async (pipeline: string, item: string) => {
+  await userEvent.click(screen.getByRole('button', { name: `Actions for ${pipeline}` }));
+  await userEvent.click(await findFloating('menuitem', item));
+};
+
 const grantEverything = () =>
   permissionsStore.setState({
     permissions: {
@@ -431,11 +437,10 @@ describe('DashboardPipelinePage', () => {
     await screen.findByText('build');
 
     expect(screen.getByText('Removed')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Edit pipeline' })).not.toBeInTheDocument();
     await userEvent.hover(await screen.findByText('3 errors'));
     expect(await findTooltip()).toHaveTextContent('build.toml has 3 errors on main');
 
-    await userEvent.click(screen.getAllByRole('button', { name: 'View pipeline' })[0]);
+    await pickAction('build', 'View');
 
     expect(navigator.navigate).toHaveBeenCalledWith(
       '/acme/projects/project-1/pipelines/pipeline-1',
@@ -474,26 +479,17 @@ describe('DashboardPipelinePage', () => {
     expect(document.querySelector('[data-source]')).toBeNull();
   });
 
-  it('opens the editor, the jobs and the triggers of a pipeline', async () => {
+  it.each([
+    ['Edit', '/acme/projects/project-1/edit/pipeline-1'],
+    ['View Jobs', '/acme/projects/project-1/pipelines/pipeline-1/jobs'],
+    ['Triggers', '/acme/projects/project-1/pipelines/pipeline-1/triggers'],
+  ])('opens the page of the item %s of the menu of a pipeline', async (item, path) => {
     setUp(() => Promise.resolve(page(pipelines)));
     await screen.findByText('nightly');
 
-    await userEvent.click(screen.getAllByRole('button', { name: 'Edit pipeline' })[0]);
-    await userEvent.click(screen.getAllByRole('button', { name: 'View Jobs' })[0]);
-    await userEvent.click(screen.getAllByRole('button', { name: 'Triggers' })[0]);
+    await pickAction('nightly', item);
 
-    expect(navigator.navigate).toHaveBeenCalledWith(
-      '/acme/projects/project-1/edit/pipeline-1',
-      undefined,
-    );
-    expect(navigator.navigate).toHaveBeenCalledWith(
-      '/acme/projects/project-1/pipelines/pipeline-1/jobs',
-      undefined,
-    );
-    expect(navigator.navigate).toHaveBeenCalledWith(
-      '/acme/projects/project-1/pipelines/pipeline-1/triggers',
-      undefined,
-    );
+    expect(navigator.navigate).toHaveBeenCalledWith(path, undefined);
   });
 
   it('offers no jobs page to a reader of the pipelines who may not list the jobs', async () => {
@@ -511,7 +507,27 @@ describe('DashboardPipelinePage', () => {
     setUp(() => Promise.resolve(page(pipelines)));
     await screen.findByText('nightly');
 
-    expect(screen.queryByRole('button', { name: 'View Jobs' })).not.toBeInTheDocument();
+    // This person has no action at all on a row: neither Run nor the menu.
+    const actions = document.querySelector('[data-tour="pipeline-actions"]') as HTMLElement;
+    expect(within(actions).queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('names the column of the actions for the screen readers only', async () => {
+    setUp(() => Promise.resolve(page(pipelines)));
+    await screen.findByText('nightly');
+
+    const header = screen.getByRole('columnheader', { name: 'Actions' });
+    expect(within(header).getByText('Actions')).toHaveClass('sr-only');
+    expect(screen.getAllByRole('columnheader').at(-1)).toBe(header);
+  });
+
+  it('does not select a pipeline when the user opens its menu', async () => {
+    setUp(() => Promise.resolve(page(pipelines)));
+    await screen.findByText('nightly');
+
+    await pickAction('nightly', 'Triggers');
+
+    expect(selectionStore.getState().selectedIds.pipelines ?? []).toEqual([]);
   });
 
   it('opens the members and the secrets of the project from the header', async () => {

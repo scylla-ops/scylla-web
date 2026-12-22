@@ -11,6 +11,12 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Added
+
+- `@scylla/ui`: `RowActions`, the actions of a row of a list: one main action, then a menu with
+  the others. A column of `DataTable` with `meta.srOnlyHeader` shows no header text and keeps it
+  for the screen readers.
+
 ### Changed
 
 - The search fields of the dialogs, the menu of the workspaces, the sidebars and the icon picker
@@ -26,24 +32,58 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the chart of the last runs. The rows of a list that loads have the height of the real ones.
 - In the lists of roles and of connections, the second line of a name stays on one line. Its
   tooltip shows the whole text.
-- In the list of the Git connections, the events of a connection that polls are shorter: "Every
-  5 min". The tooltip holds the whole sentence.
+- In the list of the Git connections, the events are under the repositories, and the Events column
+  is gone. The events of a connection that polls are shorter: "Every 5 min". The tooltip holds the
+  whole sentence.
+- In the list of pipelines, each row shows Run, then a menu with the other actions: Edit (View for
+  a file pipeline), Duplicate, View jobs and Triggers. The actions are the same at each width and
+  on a phone, and the history has more room. The guided tour of the triggers points at this menu.
+- The lists of jobs, triggers, secrets, users and Git connections show their actions like the list
+  of pipelines: one main action, then a menu with the others. The main action is View for a job,
+  Fire now for a trigger and Edit for a secret; Delete is always the last item of the menu. The
+  actions have the same place on each row, and they are the same at each width and on a phone.
+- The columns of the lists have new widths. The status of a job, the ID of a secret and the
+  history of a pipeline have more room; the ID of a job, and in a narrow window the name
+  of a trigger and its address, have less.
+- In the list of jobs, the duration is under the time of the creation, and the Duration column is
+  gone. The long statuses, for example "Waiting for approval", show whole in its place.
+- A list whose columns do not fit in the window shows cards, as on a phone, and does not scroll to
+  the side: for example the jobs of a repository in a window narrower than 1136 px.
 - In the list of triggers, the second line of the status is a relative time ("2 hr. ago", "in
   3 hr."), or "disabled". The tooltip holds the whole date, or what a disabled webhook answers.
 
 ### Fixed
 
+- In the guided tour, the step that runs a pipeline tells a person who may not run it that the
+  permission is missing. It named a menu that did not hold Run. The step that opens the triggers of
+  a pipeline tells it too to a person who may not manage them.
 - In the lists of roles, the focus ring of the "+N" button of the permissions shows whole. On a
   phone, its edges were cut when no permission fits before the button.
 - In the lists of roles, the card of the "+N" button stays whole in the window. A list of
   permissions that is too long for it ends with a fade; the title and the last line always show.
 - On the page of the projects, the focus ring of the chips of a folded section shows whole.
 - On a phone and a tablet, the shadow of the cards of the jobs and the pipelines shows whole.
+- The shadow of a menu that opens near the bottom of the window shows whole. The menu could end 2 px
+  from the edge; it keeps 20 px there, and 8 px on the other sides.
 - On a phone, the card of a job shows its whole status and its whole reason on the top line. The
-  ID of the job is in the bottom line, with the duration and the creation.
-- In the list of jobs, a status that is too long for its place, for example "Waiting for approval",
+  ID of the job is in the bottom line, with the creation and the duration.
+- In the list of jobs, a status that is too long for its place, when the Source column shows,
   ends with an ellipsis, and its tooltip holds the whole text.
+- In a window of 1024 px, the lists of triggers and of Git connections no longer scroll to the
+  side: the actions of a connection are in view.
+- In French, the status « Jamais déclenché » of a trigger and the header « Dernière activité » of
+  the workspaces of the administration show whole, and so does the ID of a secret.
+- In French, the header of the last sign-in in the list of users is « Connexion »: the old one was
+  cut in a window of 1024 px.
+- A long name of a trigger, or of a workspace in the administration, shows whole in a tooltip.
+- In French, two texts about the files of pipelines name the status « Fichier de pipeline
+  invalide », as the list of jobs does, and not "Invalid pipeline file".
+- A secret, a job or a trigger that you delete from its row does not stay selected. The header
+  offered to delete it again.
+- In the list of jobs, the Source column shows on each page when a job of the list has a commit. It
+  came and went when the page changed.
 - In the list of jobs, a timeline with many node statuses shows each one, in a narrow window too.
+  A count that does not fit in its part of the timeline is only in the tooltip.
 
 ## [0.8.1] - 2026-12-22
 

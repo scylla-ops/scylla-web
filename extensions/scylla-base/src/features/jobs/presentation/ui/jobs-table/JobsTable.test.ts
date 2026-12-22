@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { cleanup, screen, within } from '@testing-library/svelte';
-import { minTableWidthOf } from '@scylla/ui';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
+import { selectionStore } from '@scylla/ui/stores';
+import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { JobReports, VcsReport } from '@base/features/integrations';
 import type { JobEntity, JobSource } from '@base/features/jobs/domain/entities/job.entity.ts';
@@ -55,6 +56,7 @@ const notSent = (jobId: string): VcsReport => ({
 let cache: ReturnType<typeof withQueryClient>;
 let restoreRegistry: () => void;
 let listByJobs: ReturnType<typeof vi.fn>;
+let deleteById: ReturnType<typeof vi.fn>;
 // True once the server has the last state of the reports.
 let ended = false;
 
@@ -66,6 +68,7 @@ beforeEach(() => {
       scopes: [{ scope: PermissionScope.SYSTEM, scopeId: '', access: { kind: 'fullControl' } }],
     },
   });
+  deleteById = vi.fn(() => Promise.resolve());
   listByJobs = vi.fn((ids: string[]) =>
     Promise.resolve(
       ids.map((jobId): JobReports => ({
@@ -77,7 +80,7 @@ beforeEach(() => {
   );
   restoreRegistry = withRegistry({
     integrations: { vcsReportRepository: { listByJobs, retry: vi.fn() } },
-    jobs: { jobsRepository: {} },
+    jobs: { jobsRepository: { deleteById } },
   });
 });
 
@@ -88,6 +91,7 @@ afterEach(() => {
   cache.restore();
   restoreRegistry();
   permissionsStore.setState({ permissions: null });
+  selectionStore.setState({ selectedIds: {} });
 });
 
 describe('JobsTable', () => {
@@ -95,6 +99,7 @@ describe('JobsTable', () => {
     render(JobsTable, {
       jobs: [job('job-1', { source: source() }), job('job-2')],
       pipelineId: 'pipeline-1',
+      withSource: true,
     });
 
     expect(screen.getByRole('columnheader', { name: 'Source' })).toBeInTheDocument();
@@ -111,6 +116,7 @@ describe('JobsTable', () => {
     const { rerender } = render(JobsTable, {
       jobs: [job('job-1', { source: source(), status: 'running' })],
       pipelineId: 'pipeline-1',
+      withSource: true,
     });
     expect(await screen.findByRole('img', { name: 'Report not sent' })).toBeInTheDocument();
 
@@ -118,13 +124,18 @@ describe('JobsTable', () => {
     await rerender({
       jobs: [job('job-1', { source: source(), status: 'completed' })],
       pipelineId: 'pipeline-1',
+      withSource: true,
     });
 
     expect(await screen.findByRole('img', { name: 'Report sent' })).toBeInTheDocument();
   });
 
   it('puts the commit on two lines: the title, then the SHA with the state of its report, the ref and the PRs', async () => {
-    render(JobsTable, { jobs: [job('job-1', { source: source() })], pipelineId: 'pipeline-1' });
+    render(JobsTable, {
+      jobs: [job('job-1', { source: source() })],
+      pipelineId: 'pipeline-1',
+      withSource: true,
+    });
 
     expect(screen.getByText('Refactor session store')).toHaveAttribute(
       'title',
@@ -141,7 +152,11 @@ describe('JobsTable', () => {
   });
 
   it('fits a 900 px container with the Source column, so the page does not scroll sideways', () => {
-    render(JobsTable, { jobs: [job('job-1', { source: source() })], pipelineId: 'pipeline-1' });
+    render(JobsTable, {
+      jobs: [job('job-1', { source: source() })],
+      pipelineId: 'pipeline-1',
+      withSource: true,
+    });
 
     expect(parseFloat(screen.getByRole('table').style.minWidth)).toBeLessThanOrEqual(900);
   });
@@ -155,6 +170,7 @@ describe('JobsTable', () => {
         }),
       ],
       pipelineId: 'pipeline-1',
+      withSource: true,
     });
 
     expect(screen.getByText('octocat:patch-1')).toBeInTheDocument();
@@ -176,6 +192,7 @@ describe('JobsTable', () => {
     const { container } = render(JobsTable, {
       jobs: [job('01a28626-1057-778e', { status: 'pending' })],
       pipelineId: 'pipeline-1',
+      withSource: false,
     });
 
     const card = container.querySelector<HTMLElement>('[data-slot="data-table-card"]')!;
@@ -193,14 +210,95 @@ describe('JobsTable', () => {
     expect(line?.parentElement?.parentElement?.tagName).toBe('DD');
   });
 
-  it('gives the status the room of a short label, and is not wider than its box at 1024 px', () => {
-    const columns = jobColumns({} as JobCells, { withSource: false });
-    expect(columns.find(({ header }) => header === 'Status')?.minSize).toBe(148);
-    expect(minTableWidthOf(columns)).toBeLessThanOrEqual(664);
+  it('shows how long a job ran under the time of its creation, and nothing before it starts', () => {
+    render(JobsTable, {
+      jobs: [
+        job('job-ended', {
+          startedAt: '2026-01-01T00:00:00.000Z',
+          finishedAt: '2026-01-01T00:01:12.000Z',
+        }),
+        job('job-waits', { status: 'pending' }),
+      ],
+      pipelineId: 'pipeline-1',
+      withSource: false,
+    });
+
+    expect(screen.queryByRole('columnheader', { name: 'Duration' })).not.toBeInTheDocument();
+    const created = screen
+      .getAllByRole('row')
+      .slice(1)
+      .map(row => within(row).getAllByRole('cell').at(-2)!);
+    const duration = within(created[0]).getByText('Duration: 1m 12s');
+    expect(duration).toHaveClass('sr-only');
+    // The two lines take the 36 px of a row: there is no gap between them.
+    const lines = duration.parentElement!.parentElement!;
+    expect(lines.children).toHaveLength(2);
+    expect(lines).toHaveClass('in-[tr]:flex-col');
+    expect(lines.className).not.toMatch(/\bgap(-y)?-\d/);
+    expect(created[1].querySelector('svg')).toBeNull();
+    expect(within(created[1]).queryByText(/^Duration/)).not.toBeInTheDocument();
+  });
+
+  it('gives the free width to the status first, up to the room of the longest label', () => {
+    for (const withSource of [false, true]) {
+      const status = jobColumns({} as JobCells, { withSource })[0];
+      expect(status).toMatchObject({ minSize: 148, size: 236 });
+    }
+  });
+
+  it('keeps the Source column on a page with no commit, when a job of another page has one', () => {
+    render(JobsTable, { jobs: [job('job-1')], pipelineId: 'pipeline-1', withSource: true });
+
+    expect(screen.getByRole('columnheader', { name: 'Source' })).toBeInTheDocument();
+    expect(listByJobs).not.toHaveBeenCalled();
+  });
+
+  describe('the delete of a job from its row', () => {
+    const selected = () => selectionStore.getState().selectedIds.jobs;
+    const pickDelete = async (answer: string) => {
+      render(JobsTable, {
+        jobs: [job('job-1'), job('job-2')],
+        pipelineId: 'pipeline-1',
+        withSource: false,
+      });
+      await userEvent.click(screen.getByRole('button', { name: 'Actions for job-1' }));
+      await userEvent.click(await findFloating('menuitem', 'Delete'));
+      await userEvent.click(await screen.findByRole('button', { name: answer }));
+    };
+
+    it.each([
+      ['drops the job from the selection, and keeps the others', ['job-1', 'job-2'], ['job-2']],
+      ['selects nothing when the job was not selected', ['job-2'], ['job-2']],
+    ])('%s', async (_, before, after) => {
+      selectionStore.setState({ selectedIds: { jobs: before } });
+      let end = () => {};
+      deleteById.mockReturnValue(new Promise<void>(resolve => (end = resolve)));
+
+      await pickDelete('Continue');
+      await waitFor(() => expect(deleteById).toHaveBeenCalledWith('job-1'));
+      expect(selected()).toEqual(before);
+
+      end();
+      await waitFor(() => expect(selected()).toEqual(after));
+    });
+
+    it('keeps the selection when the person cancels, and when the call fails', async () => {
+      selectionStore.setState({ selectedIds: { jobs: ['job-1'] } });
+      await pickDelete('Cancel');
+      expect(deleteById).not.toHaveBeenCalled();
+      expect(selected()).toEqual(['job-1']);
+
+      cleanup();
+      deleteById.mockRejectedValue(new Error('refused'));
+      await pickDelete('Continue');
+      await waitFor(() => expect(deleteById).toHaveBeenCalledOnce());
+      await new Promise(resolve => setTimeout(resolve));
+      expect(selected()).toEqual(['job-1']);
+    });
   });
 
   it('has no Source column and reads no report when no job has a commit', () => {
-    render(JobsTable, { jobs: [job('job-1')], pipelineId: 'pipeline-1' });
+    render(JobsTable, { jobs: [job('job-1')], pipelineId: 'pipeline-1', withSource: false });
 
     expect(screen.queryByRole('columnheader', { name: 'Source' })).not.toBeInTheDocument();
     expect(listByJobs).not.toHaveBeenCalled();

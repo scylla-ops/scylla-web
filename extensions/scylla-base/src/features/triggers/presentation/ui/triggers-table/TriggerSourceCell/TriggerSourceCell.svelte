@@ -38,6 +38,7 @@
       showFullOnHover
       copyLabel={t(triggersMessages.copyUrl)}
       class="min-w-0 justify-center"
+      copyButtonClass="in-[tr]:size-6"
     />
     {#if conditions.length > 0}
       <!-- The count of the conditions of the deliveries: the tooltip lists them. -->
@@ -70,18 +71,22 @@
     <code class="font-mono text-xs text-muted-foreground">—</code>
   </div>
 {:else}
+  {@const summary = gitSourceSummary(trigger.source)}
+  {@const origin = filePath
+    ? t(triggersMessages.definedIn(filePath))
+    : t(triggersMessages.definedInFile)}
   <!-- "Push · main, release/*": the kind, then its rules. -->
   <div class="flex min-w-0 flex-col items-center justify-center">
-    <div class="flex min-w-0 items-center justify-center gap-1.5 text-sm">
+    <div class="flex max-w-full min-w-0 items-center justify-center gap-1.5 text-sm">
       <span class="font-medium">{gitKindLabel(trigger.source.kind, provider)}</span>
       <span class="text-muted-foreground" aria-hidden="true">·</span>
-      <code class="truncate font-mono text-xs text-muted-foreground">
-        {gitSourceSummary(trigger.source)}
+      <code class="truncate font-mono text-xs text-muted-foreground" title={summary}>
+        {summary}
       </code>
     </div>
     {#if trigger.fromFile}
-      <span class="text-xs text-muted-foreground">
-        {filePath ? t(triggersMessages.definedIn(filePath)) : t(triggersMessages.definedInFile)}
+      <span class="max-w-full truncate text-xs text-muted-foreground" title={origin}>
+        {origin}
       </span>
     {/if}
   </div>

@@ -19,11 +19,9 @@ export const pipelineMessages = {
 
   run: msg`Run`,
   edit: msg`Edit`,
-  editPipeline: msg`Edit pipeline`,
   duplicate: msg`Duplicate`,
   viewJobs: msg`View Jobs`,
   triggers: msg`Triggers`,
-  pipelineActions: msg`Pipeline actions`,
 
   jobsForbidden: msg`You don't have permission to view this pipeline's jobs`,
   jobsError: msg`Error loading jobs`,

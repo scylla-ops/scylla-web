@@ -228,6 +228,17 @@ describe('Integrations page', () => {
     expect(screen.queryByRole('menuitem', { name: 'Disconnect' })).not.toBeInTheDocument();
   });
 
+  it('shows no menu for a connection with no action, and keeps its place', async () => {
+    setUp(VIEWER, { connections: [connection({ settingsUrl: '' })] });
+
+    const row = (await screen.findByText('acme')).closest('tr')!;
+    expect(within(row).queryByRole('button', { name: 'Actions for acme' })).not.toBeInTheDocument();
+    expect(row.querySelector('[data-slot="row-actions"]')?.lastElementChild).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+  });
+
   it('says why a provider cannot be connected on this server', async () => {
     setUp(ADMIN, {
       providers: [
@@ -276,6 +287,11 @@ describe('Integrations page', () => {
     expect(within(acme).getByText('12 repositories')).toBeInTheDocument();
     expect(within(acme).getByText('Webhooks').parentElement).not.toHaveAttribute('title');
     expect(within(acme).getByText('Active')).toBeInTheDocument();
+    // The events are the second line of the repositories, not a column.
+    expect(screen.queryByRole('columnheader', { name: 'Events' })).not.toBeInTheDocument();
+    expect(within(acme).getByText('Webhooks').closest('td')).toBe(
+      within(acme).getByText('12 repositories').closest('td'),
+    );
 
     const bot = await row('scylla-bot');
     expect(within(bot).getByText('8 projects')).toBeInTheDocument();

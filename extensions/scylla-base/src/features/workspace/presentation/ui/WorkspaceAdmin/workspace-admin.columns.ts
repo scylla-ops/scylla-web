@@ -60,8 +60,9 @@ export const workspaceColumns = (cells: WorkspaceCells): DataTableColumn<Workspa
     id: 'lastActivity',
     header: t(messages.lastActivity),
     cell: ({ row }) => renderSnippet(cells.lastActivity, row.original),
-    size: 120,
-    minSize: 96,
-    meta: { align: 'left', card: 'meta' },
+    size: 130,
+    // « Dernière activité » is 89 px, in px-2.
+    minSize: 106,
+    meta: { align: 'left', card: 'meta', class: 'px-2' },
   },
 ];

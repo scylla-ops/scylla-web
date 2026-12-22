@@ -13,7 +13,10 @@ import { parse, type AST } from 'svelte/compiler';
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-const ACTIONS = new Set(['Button', 'IconButton', 'GatedButton', 'DropdownMenuItem', 'button']);
+const BUTTONS = new Set(['Button', 'IconButton', 'GatedButton', 'button']);
+const ACTIONS = new Set([...BUTTONS, 'DropdownMenuItem']);
+/** The parts whose content is the items of a menu. */
+const MENUS = new Set(['DropdownMenuContent', 'RowActions']);
 /** The message key of a label that takes something away starts with one of these words. */
 const DESTRUCTIVE_KEY = /^(?:delete|remove|revoke|disable|deactivate)/;
 const LABEL_KEY = /\bt\(\s*\w+\.(\w+)/g;
@@ -62,10 +65,8 @@ interface Action {
   handMade: boolean;
 }
 
-const files = walkDir(SRC).map(path => {
-  const source = readFileSync(path, 'utf8');
-  const elements = elementsOf(parse(source, { modern: true, filename: path }).fragment);
-  const at = path.slice(SRC.length + 1).replaceAll('\\', '/');
+const readMarkup = (at: string, source: string) => {
+  const elements = elementsOf(parse(source, { modern: true, filename: at }).fragment);
   const attribute = (element: Element, name: string): string => {
     const found = element.attributes.find(attr => attr.type === 'Attribute' && attr.name === name);
     return found ? source.slice(found.start, found.end) : '';
@@ -85,7 +86,50 @@ const files = walkDir(SRC).map(path => {
   const isDestructive = (element: Element): boolean =>
     attribute(element, 'variant').includes('destructive');
   return { at, source, elements, classes, isDestructive };
-});
+};
+
+type Markup = ReturnType<typeof readMarkup>;
+
+const files = walkDir(SRC).map(path =>
+  readMarkup(path.slice(SRC.length + 1).replaceAll('\\', '/'), readFileSync(path, 'utf8')),
+);
+
+const within = ({ elements }: Markup, parent: Element): Element[] =>
+  elements.filter(element => element.start > parent.start && element.end < parent.end);
+
+/** The menus whose destructive items are not at the end, after a separator. */
+const misplacedIn = (file: Markup): string[] =>
+  file.elements
+    .filter(element => MENUS.has(element.name))
+    .flatMap(menu => {
+      const parts = within(file, menu)
+        .filter(
+          element =>
+            element.name === 'DropdownMenuItem' || element.name === 'DropdownMenuSeparator',
+        )
+        .map(element => ({
+          separator: element.name === 'DropdownMenuSeparator',
+          destructive: file.isDestructive(element),
+        }));
+      const first = parts.findIndex(part => !part.separator && part.destructive);
+      if (first === -1) return [];
+      const after = parts.slice(first);
+      const before = parts.slice(0, first);
+      const lastPlain = before.map(part => part.separator).lastIndexOf(false);
+      const separated = lastPlain === -1 || before.slice(lastPlain).some(part => part.separator);
+      const last = after.every(part => part.separator || part.destructive);
+      return separated && last ? [] : [`${file.at}: menu at ${menu.start}`];
+    });
+
+/** The destructive buttons beside the menu of a row. */
+const rowButtonsIn = (file: Markup): string[] =>
+  file.elements
+    .filter(element => element.name === 'RowActions')
+    .flatMap(row =>
+      within(file, row)
+        .filter(element => BUTTONS.has(element.name) && file.isDestructive(element))
+        .map(element => `${file.at}: <${element.name}> at ${element.start}`),
+    );
 
 const actions: Action[] = files.flatMap(({ at, source, elements, classes, isDestructive }) =>
   elements
@@ -135,36 +179,32 @@ describe('a destructive action', () => {
   });
 
   it('comes last in a menu, after a separator', () => {
-    const misplaced = files.flatMap(({ at, elements, isDestructive }) =>
-      elements
-        .filter(element => element.name === 'DropdownMenuContent')
-        .flatMap(menu => {
-          const parts = elements
-            .filter(
-              element =>
-                element.start > menu.start &&
-                element.end < menu.end &&
-                (element.name === 'DropdownMenuItem' || element.name === 'DropdownMenuSeparator'),
-            )
-            .map(element => ({
-              separator: element.name === 'DropdownMenuSeparator',
-              destructive: isDestructive(element),
-            }));
-          const first = parts.findIndex(part => !part.separator && part.destructive);
-          if (first === -1) return [];
-          const after = parts.slice(first);
-          const before = parts.slice(0, first);
-          const lastPlain = before.map(part => part.separator).lastIndexOf(false);
-          const separated =
-            lastPlain === -1 || before.slice(lastPlain).some(part => part.separator);
-          const last = after.every(part => part.separator || part.destructive);
-          return separated && last ? [] : [`${at}: menu at ${menu.start}`];
-        }),
-    );
+    const misplaced = files.flatMap(misplacedIn);
 
     expect(
       misplaced,
       'put the destructive items at the end, after a DropdownMenuSeparator',
+    ).toEqual([]);
+  });
+
+  it('is read in the menu of RowActions as in a DropdownMenuContent', () => {
+    const row = (items: string) => readMarkup('row', `<RowActions name="a">${items}</RowActions>`);
+    const remove = '<DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>';
+    const edit = '<DropdownMenuItem>Edit</DropdownMenuItem>';
+
+    expect(misplacedIn(row(`${remove}<DropdownMenuSeparator />${edit}`))).toHaveLength(1);
+    expect(misplacedIn(row(`${edit}${remove}`))).toHaveLength(1);
+    expect(misplacedIn(row(`${edit}<DropdownMenuSeparator />${remove}`))).toEqual([]);
+  });
+
+  it('is an item of the menu of a row, never a button beside the menu', () => {
+    const button = '<IconButton icon={X} tooltip="Delete" variant="destructive" />';
+    const row = `<RowActions name="a">{#snippet primary()}${button}{/snippet}</RowActions>`;
+    expect(rowButtonsIn(readMarkup('row', row))).toHaveLength(1);
+
+    expect(
+      files.flatMap(rowButtonsIn),
+      'use `DropdownMenuItem variant="destructive"` in the menu of RowActions',
     ).toEqual([]);
   });
 

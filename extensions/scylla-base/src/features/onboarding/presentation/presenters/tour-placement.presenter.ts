@@ -16,6 +16,8 @@ export interface TourPlacement {
   connector: string | null;
 }
 
+export type TourSide = 'right' | 'below' | 'left' | 'above';
+
 export const CARD_GAP = 56;
 export const NEAR_GAP = 16;
 export const VIEWPORT_MARGIN = 16;
@@ -61,8 +63,9 @@ const clipRect = (rect: TourRect, to: TourRect): TourRect => {
 };
 
 /**
- * The first side with room and no overlap, else the place that covers `avoid` the least, then the
- * target, then `others`: the other targets of the step, which the card may cover if it must.
+ * The side `prefer`, else the first side, with room and no overlap. If no side is free, the place
+ * that covers `avoid` the least, then the target, then `others`: the other targets of the step,
+ * which the card may cover if it must.
  */
 export const placeCard = (
   target: TourRect,
@@ -70,6 +73,7 @@ export const placeCard = (
   viewport: TourSize,
   avoid: readonly TourRect[] = [],
   others: readonly TourRect[] = [],
+  prefer?: TourSide,
 ): TourPlacement => {
   const right = target.x + target.width;
   const bottom = target.y + target.height;
@@ -88,15 +92,16 @@ export const placeCard = (
   const anchorY = (y: number) => clamp(centerY, y + 16, y + card.height - 16);
   const anchorX = (x: number) => clamp(centerX, x + 16, x + card.width - 16);
 
-  const beside = (gap: number): TourPlacement[] => {
+  const beside = (gap: number) => {
     const line = (from: { x: number; y: number }, to: { x: number; y: number }, axis: 'x' | 'y') =>
       gap === CARD_GAP ? curve(from, to, axis) : null;
-    const places: TourPlacement[] = [];
+    const places: (TourPlacement & { side: TourSide })[] = [];
     if (right + gap <= maxX) {
       const x = right + gap;
       const y = alignedY;
       const from = { x, y: anchorY(y) };
       places.push({
+        side: 'right',
         x,
         y,
         connector: line(from, { x: right, y: clamp(from.y, target.y, bottom) }, 'x'),
@@ -107,6 +112,7 @@ export const placeCard = (
       const y = bottom + gap;
       const from = { x: anchorX(x), y };
       places.push({
+        side: 'below',
         x,
         y,
         connector: line(from, { x: clamp(from.x, target.x, right), y: bottom }, 'y'),
@@ -117,6 +123,7 @@ export const placeCard = (
       const y = alignedY;
       const from = { x: x + card.width, y: anchorY(y) };
       places.push({
+        side: 'left',
         x,
         y,
         connector: line(from, { x: target.x, y: clamp(from.y, target.y, bottom) }, 'x'),
@@ -127,6 +134,7 @@ export const placeCard = (
       const y = target.y - gap - card.height;
       const from = { x: anchorX(x), y: y + card.height };
       places.push({
+        side: 'above',
         x,
         y,
         connector: line(from, { x: clamp(from.x, target.x, right), y: target.y }, 'y'),
@@ -141,7 +149,9 @@ export const placeCard = (
     );
 
   const sides = [...beside(CARD_GAP), ...beside(NEAR_GAP)];
-  const free = sides.find(place => covered(place).every(area => area === 0));
+  const free = [...sides.filter(({ side }) => side === prefer), ...sides].find(place =>
+    covered(place).every(area => area === 0),
+  );
   if (free) return free;
 
   const roomLeft = target.x;

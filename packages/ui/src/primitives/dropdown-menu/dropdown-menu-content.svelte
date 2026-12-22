@@ -8,6 +8,8 @@
   let {
     class: className,
     sideOffset = 4,
+    // The least room to each edge of the window. The shadow goes 20 px below the menu.
+    collisionPadding = { top: 8, right: 8, bottom: 20, left: 8 },
     children,
     onOpenAutoFocus,
     ref = $bindable(null),
@@ -31,6 +33,7 @@
     onOpenAutoFocus={focusMenu}
     data-slot="dropdown-menu-content"
     {sideOffset}
+    {collisionPadding}
     class={cn(
       // `--radix-dropdown-menu-content-*` become bits-ui's own names. Miss one
       // and the panel animates from the wrong corner, silently.

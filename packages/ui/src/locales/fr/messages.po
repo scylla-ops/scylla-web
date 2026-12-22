@@ -37,6 +37,10 @@ msgstr "{value} %"
 msgid "{value}°"
 msgstr "{value}°"
 
+#: packages/ui/src/controls/RowActions/row-actions.messages.ts:4
+msgid "Actions for {name}"
+msgstr "Actions pour {name}"
+
 #: packages/ui/src/widget/WidgetState/widget-state.messages.ts:10
 msgid "All clear"
 msgstr "Tout va bien"
