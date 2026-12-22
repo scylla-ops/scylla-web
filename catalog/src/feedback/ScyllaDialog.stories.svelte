@@ -14,6 +14,7 @@
   let open = $state(true);
   const SIZES = ['md', 'lg', 'xl', '2xl', '4xl'] as const;
   let size = $state<(typeof SIZES)[number]>('xl');
+  let tall = $state(false);
 </script>
 
 {#snippet reopen()}
@@ -61,6 +62,19 @@
   </ScyllaDialog>
 </Story>
 
+<!-- While its call runs: the close button is off in its place, Escape and a click outside do
+     nothing, and the dialog turns off its own Cancel. -->
+<Story name="Busy, while its call runs" asChild>
+  {@render reopen()}
+  <ScyllaDialog {open} onOpenChange={next => (open = next)} title="Invite a member" busy>
+    <Input aria-label="Email" placeholder="ada@example.com" />
+    <DialogFooter>
+      <Button variant="outline" data-dialog-dismiss disabled>Cancel</Button>
+      <Button disabled>Invite</Button>
+    </DialogFooter>
+  </ScyllaDialog>
+</Story>
+
 <Story name="Sizes" asChild>
   {@render reopen()}
   <div class="flex gap-2 p-4">
@@ -89,6 +103,32 @@
     <DialogFooter>
       <Button variant="outline" data-dialog-dismiss onclick={() => (open = false)}>Cancel</Button>
       <Button onclick={() => (open = false)}>Accept</Button>
+    </DialogFooter>
+  </ScyllaDialog>
+</Story>
+
+<!-- `stable` is measured at 1280 px. Below 640 px the card takes all the room under its top edge:
+     its bottom edge stays 16 px above the bottom of the screen at each step, the tall step
+     scrolls, and the footer stays at the bottom of the card. -->
+<Story name="Stable, on a phone" asChild globals={{ viewport: { value: '375-812' } }}>
+  {@render reopen()}
+  <ScyllaDialog
+    {open}
+    onOpenChange={next => (open = next)}
+    title="Add an app"
+    size="xl"
+    stable={30}
+  >
+    {#if tall}
+      {#each Array.from({ length: 16 }, (_, index) => index) as line (line)}
+        <p class="text-sm text-muted-foreground">Permission {line + 1}: a line of the tall step.</p>
+      {/each}
+    {:else}
+      <Input aria-label="Name" placeholder="release-bot" />
+    {/if}
+    <DialogFooter note={tall ? 'Step 2 of 2' : 'Step 1 of 2'}>
+      <Button variant="outline" onclick={() => (tall = false)} disabled={!tall}>Back</Button>
+      <Button onclick={() => (tall = true)} disabled={tall}>Next</Button>
     </DialogFooter>
   </ScyllaDialog>
 </Story>

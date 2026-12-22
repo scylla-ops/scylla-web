@@ -178,7 +178,8 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   "…" menu of the runner page), the workspace roles, the activity (the latest sign-in of a credential), the credentials
   (`credentialRows` in `app-credentials.struct.ts`: the tokens, the CI identities and the keys,
   with the expiry states of `@shared/domain/structs/api-token.struct.ts`), the icon card
-  (`SET_APP_ICON`), "Add a credential" and the delete zone. The header shows the icon of the
+  (`SET_APP_ICON`), "Add a credential" (`AddCredentialDialog/`: the dialog and its private form,
+  made again at each opening) and the delete zone. The header shows the icon of the
   app. The labels of a credential come from `presenters/credential-labels.presenter.ts`.
 - Both detail pages end with `pb-20` (80 px). The `main` of `PageTransition` is `absolute`, thus
   the shell adds no space under a page that is taller than the view. A shell overlay can float in
@@ -194,8 +195,8 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   gateway `POST /api/<package>.<Service>/<Method>`.
 - **Each form that creates an app has the icon** (`IconField` of `@scylla/ui`), for a user with
   `SET_APP_ICON` only: step 1 of "Add a runner" (`NameStep`) and step 1 of "Add an app"
-  (`RolesStep`). The editor of the icon is a second screen: `AddAppDialog` puts its content in a
-  `ScreenStack`, thus the dialog keeps its size, and Escape goes back first. `CreateApp` has no icon: `withIcon` (`apps.queries.ts`) sends it in a
+  (`RolesStep`). The editor of the icon is a second screen: `AddAppDialog` is a `ScyllaDialog`
+  with `screens` and `stable`, thus the dialog keeps its size, and Escape goes back first. `CreateApp` has no icon: `withIcon` (`apps.queries.ts`) sends it in a
   `SetAppIcon` just after, in the same action. When only the icon fails, the app stays and one
   error toast says that its icon is not saved. An app has no edit form (no `UpdateApp`): the icon
   card of its page edits the icon. An image goes as bytes at the submit only.

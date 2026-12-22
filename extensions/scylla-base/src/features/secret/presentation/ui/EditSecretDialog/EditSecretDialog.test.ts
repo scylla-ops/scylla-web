@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { PermissionScope, permissionsStore } from '@platform/authz';
@@ -75,6 +75,9 @@ describe('EditSecretDialog', () => {
     expect(warning).toHaveTextContent('Replace the value of DATABASE_URL?');
     expect(warning).toHaveTextContent('The current value is lost. You cannot recover it.');
     expect(warning).toHaveTextContent('Running jobs keep the old value.');
+    expect(within(warning).getByRole('button', { name: 'Cancel' })).toHaveAttribute(
+      'data-dialog-dismiss',
+    );
     const list = await screen.findByRole('list', { name: 'Pipelines that use this secret' });
     expect(list).toHaveTextContent('build');
     expect(list).toHaveTextContent('deploy');

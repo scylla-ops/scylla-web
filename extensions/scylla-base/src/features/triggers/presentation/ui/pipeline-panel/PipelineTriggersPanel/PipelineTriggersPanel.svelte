@@ -153,5 +153,6 @@
   onOpenChange={open => {
     if (!open) panel.cancelDelete();
   }}
+  continueLabel={t(triggersMessages.delete)}
   onContinue={() => panel.confirmDelete()}
 />

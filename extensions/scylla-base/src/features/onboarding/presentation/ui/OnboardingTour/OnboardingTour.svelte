@@ -7,7 +7,7 @@
     createOnboardingTour,
   } from './onboarding-tour.state.svelte.ts';
   import FinishTourDialog from './FinishTourDialog.svelte';
-  import IntroDialog from './IntroDialog.svelte';
+  import IntroDialog from './IntroDialog/IntroDialog.svelte';
   import SkipTourDialog from './SkipTourDialog.svelte';
   import TourOffer from './TourOffer.svelte';
   import TourSpot from './TourSpot.svelte';
@@ -25,16 +25,16 @@
   );
 </script>
 
-{#if tour.view === 'intro'}
-  <IntroDialog
-    open
-    tours={mainTours}
-    done={tour.done}
-    onStart={id => tour.startTour(id)}
-    onSkip={() => tour.requestSkip()}
-    onExplore={() => tour.skipIntro()}
-  />
-{:else if tour.view === 'finish' && tour.tour}
+<!-- Kept mounted: its exit motion plays when the intro ends. -->
+<IntroDialog
+  open={tour.view === 'intro'}
+  tours={mainTours}
+  done={tour.done}
+  onStart={id => tour.startTour(id)}
+  onSkip={() => tour.requestSkip()}
+  onExplore={() => tour.skipIntro()}
+/>
+{#if tour.view === 'finish' && tour.tour}
   <FinishTourDialog
     tour={tour.tour}
     tours={mainTours}

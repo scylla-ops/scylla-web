@@ -18,7 +18,7 @@
   import AppRolesCard from './AppRolesCard.svelte';
   import AppActivityCard from './AppActivityCard.svelte';
   import AppCredentialsCard from './AppCredentialsCard.svelte';
-  import AddCredentialDialog from './AddCredentialDialog.svelte';
+  import AddCredentialDialog from './AddCredentialDialog/AddCredentialDialog.svelte';
   import AppIconCard from '../components/AppIconCard/AppIconCard.svelte';
   import AppIconDialog from '../components/AppIconCard/AppIconDialog.svelte';
   import DeleteAppDialog from '../components/DeleteAppDialog/DeleteAppDialog.svelte';
@@ -126,15 +126,13 @@
     {/if}
   </div>
 
-  {#if adding}
-    <AddCredentialDialog
-      open={adding}
-      setOpen={open => (adding = open)}
-      {app}
-      {workspaceId}
-      keysBefore={details.data?.keys.length ?? 0}
-    />
-  {/if}
+  <AddCredentialDialog
+    open={adding}
+    setOpen={open => (adding = open)}
+    {app}
+    {workspaceId}
+    keysBefore={details.data?.keys.length ?? 0}
+  />
 
   {#if canSetIcon}
     <AppIconDialog

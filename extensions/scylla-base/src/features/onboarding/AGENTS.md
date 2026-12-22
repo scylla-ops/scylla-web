@@ -102,7 +102,9 @@ presentation/
                                      mutation events; createTourLauncher (used by the help page)
     TourSpot.svelte                  one spot step: tracking, spotlight, card
     TourSpotlight.svelte, TourCard.svelte, TourIcon.svelte
-    IntroDialog.svelte, IntroIllustration.svelte, TourChooser.svelte   the welcome dialog
+    IntroDialog/                     the welcome dialog: IntroDialog.svelte (the stable dialog) and
+                                     IntroSlides.svelte (the slides, made again at each opening)
+    IntroIllustration.svelte, TourChooser.svelte   the parts of the welcome dialog
     SkipTourDialog.svelte, FinishTourDialog.svelte
     TourOffer.svelte                 the offer of a tour on the first visit of its page
   ui/HelpPage/Help.page.svelte       the help page: every tour (Start / Restart), the welcome

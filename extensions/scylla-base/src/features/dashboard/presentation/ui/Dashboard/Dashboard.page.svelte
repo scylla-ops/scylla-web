@@ -25,10 +25,10 @@
   import { dashboardView } from '@base/features/dashboard/presentation/ui/dashboard-view.state.svelte.ts';
   import { createDashboards } from '@base/features/dashboard/presentation/ui/dashboards.state.svelte.ts';
   import { createDashboardWidgets } from '@base/features/dashboard/presentation/ui/widgets/dashboard-widgets.state.svelte.ts';
-  import AddWidgetDialog from '../DashboardEditor/AddWidgetDialog.svelte';
+  import AddWidgetDialog from '../DashboardEditor/AddWidgetDialog/AddWidgetDialog.svelte';
   import DashboardWidget from '../DashboardEditor/DashboardWidget.svelte';
   import EditableWidget from '../DashboardEditor/EditableWidget.svelte';
-  import NewDashboardDialog from '../DashboardEditor/NewDashboardDialog.svelte';
+  import NewDashboardDialog from '../DashboardEditor/NewDashboardDialog/NewDashboardDialog.svelte';
   import WidgetDrawer from '../DashboardEditor/WidgetDrawer.svelte';
   import { insertAt } from '@base/features/dashboard/presentation/presenters/grid-pack.presenter.ts';
   import { dragWidgets } from '@base/features/dashboard/presentation/ui/widget-drag.attachments.ts';
@@ -243,18 +243,17 @@
   }}
 />
 
-{#if dashboardView.adding && editing}
-  <AddWidgetDialog
-    kind={dashboardView.adding.kind}
-    {widgets}
-    {period}
-    onAdd={(data, size, target) => {
-      dashboardEditor.add(data, size, undefined, target);
-      dashboardView.closeAdd();
-    }}
-    onClose={() => dashboardView.closeAdd()}
-  />
-{/if}
+<AddWidgetDialog
+  open={!!dashboardView.adding && editing}
+  kind={dashboardView.adding?.kind}
+  {widgets}
+  {period}
+  onAdd={(data, size, target) => {
+    dashboardEditor.add(data, size, undefined, target);
+    dashboardView.closeAdd();
+  }}
+  onClose={() => dashboardView.closeAdd()}
+/>
 
 {#if drawerItem && editing}
   {#key drawerItem.id}
@@ -288,15 +287,14 @@
   cancelLabel={t(editorMessages.stay)}
 />
 
-{#if dashboardView.creating}
-  <NewDashboardDialog
-    current={dashboard ? { id: dashboard.id, name: dashboard.name } : null}
-    onCreate={async (name, start, makeDefault) => {
-      const created = await dashboards.create(name, start, makeDefault);
-      dashboardView.setCreating(false);
-      dashboardEditor.start(created.id, created.widgets);
-      scyllaNavigate.goToWorkspaceRoute(`/${dashboardPath(created.id, makeDefault)}`);
-    }}
-    onClose={() => dashboardView.setCreating(false)}
-  />
-{/if}
+<NewDashboardDialog
+  open={dashboardView.creating}
+  current={dashboard ? { id: dashboard.id, name: dashboard.name } : null}
+  onCreate={async (name, start, makeDefault) => {
+    const created = await dashboards.create(name, start, makeDefault);
+    dashboardView.setCreating(false);
+    dashboardEditor.start(created.id, created.widgets);
+    scyllaNavigate.goToWorkspaceRoute(`/${dashboardPath(created.id, makeDefault)}`);
+  }}
+  onClose={() => dashboardView.setCreating(false)}
+/>

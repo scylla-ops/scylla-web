@@ -148,6 +148,35 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   on top, and the buttons stay in view when the dialog scrolls. The message about the last owner
   and the message about an app outside the workspace are 448 px wide, and the lone "OK" of the
   first is outlined. The dialog that saves a fragment scrolls as a whole, as the other dialogs.
+- Fifteen more dialogs use the shared dialog, with its motion, its close button and its footer:
+  the five confirms of the runner, the repository, the editor and the secret, the access, the
+  labels and the key names of a runner, the three dialogs of the dashboard editor, "Add an app",
+  "Add a credential", "New personal token" and the welcome dialog of the tour. A dialog now
+  closes with its exit motion and opens again clean. "Add an app", "Add a credential", "New
+  personal token" and the welcome dialog keep one height in each step: the buttons stay in place,
+  and a lone "Close" keeps the place and the width of the main action. These three token dialogs
+  no longer close on Escape or on a click outside: a stray key does not lose a secret. Each button
+  that closes a dialog hides while the guided tour holds the dialogs.
+- "Remove member" has 16 px between its body and its footer, as each other dialog (12 px before).
+  On a phone, the dialog that shows a secret one time centers its title and its note, and its
+  "Done" takes the full width, as in each other dialog.
+- On a phone, a dialog that keeps one height (the token dialogs, the welcome dialog of the tour,
+  "Export pipeline" and the icon dialogs) takes the height of the screen: its bottom edge stays
+  in place at each step and tab, and its buttons stay in view when the body scrolls. In the token
+  dialogs, "Cancel" and "Back" are off while the token is made: a click then lost its secret. The
+  confirm of the delete of a trigger says "Delete", not "Continue".
+- A dialog stays open while its call runs: its close button is off in its place, and Escape and a
+  click outside do nothing. This applies to the token dialogs, "Change the labels" of a runner and
+  each form dialog ("Rename key", "Rename"). Two quick clicks on "Create token" make one token.
+  `ScyllaDialog` takes `busy` for this.
+- On a phone, "Add a widget" centers its title, stacks its buttons at full width and centers its
+  note above them, as each other dialog. Its footer has the side inset of its body.
+- After a token is made, its dialog keeps its close button and its footer buttons off for 500 ms:
+  a double click on "Create token" no longer closes the dialog or opens the app before the secret
+  shows. `createRevealHold` of `@scylla/ui/state` gives this hold.
+- Each step of a dialog of a fixed height starts at the top of its body, also after "Back"
+  (`startStepAtTop` of `@scylla/ui`). On a phone, the footer of the tour chooser keeps one line:
+  "Read the docs" moves to the body. "Workspace icon" has the height of its tallest tab.
 - Each page, section and card that cannot load offers "Try again". During the new try, the error
   state stays in place with a busy button: no skeleton comes back, and the state does not fade
   out and in again. The busy button keeps the keyboard focus. A try that fails too keeps the same

@@ -14,13 +14,14 @@
   let { open, onOpenChange, workspace }: Props = $props();
 </script>
 
-<!-- The form is built again at each opening: it starts on the icon of the workspace. -->
+<!-- The form is built again at each opening: it starts on the icon of the workspace. `stable`: the
+     tallest tab at 1280 x 900 (606 px, with the description), rounded up to 1 rem. -->
 <ScyllaDialog
   {open}
   {onOpenChange}
   title={t(workspaceMessages.iconTitle)}
   description={t(workspaceMessages.iconDescription)}
-  stable={37}
+  stable={38}
 >
   <WorkspaceIconForm {workspace} close={() => onOpenChange(false)} />
 </ScyllaDialog>

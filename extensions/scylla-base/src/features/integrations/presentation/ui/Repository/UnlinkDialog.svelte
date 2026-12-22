@@ -1,14 +1,5 @@
 <script lang="ts">
-  import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-  } from '@scylla/ui/primitives';
+  import { ConfirmOperationAlertDialog } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { repositoryMessages as messages } from '@base/features/integrations/presentation/messages/repository.messages.ts';
 
@@ -27,24 +18,21 @@
 </script>
 
 <!-- The parent owns `open`: the dialog stays open and disabled until the unlink settles. -->
-<AlertDialog {open} {onOpenChange}>
-  <AlertDialogContent>
-    <AlertDialogHeader>
-      <AlertDialogTitle>{t(messages.unlinkTitle(name))}</AlertDialogTitle>
-      <AlertDialogDescription>{t(messages.unlinkBody)}</AlertDialogDescription>
-    </AlertDialogHeader>
+<ConfirmOperationAlertDialog
+  {open}
+  {onOpenChange}
+  title={t(messages.unlinkTitle(name))}
+  description={t(messages.unlinkBody)}
+  cancelLabel={t(messages.cancel)}
+  continueLabel={t(messages.unlink)}
+  {onContinue}
+  isLoading={loading}
+>
+  {#snippet body()}
     <ul class="flex list-disc flex-col gap-1.5 pl-5 text-sm">
       {#each stops as stop (stop)}
         <li>{stop}</li>
       {/each}
     </ul>
-    <AlertDialogFooter>
-      <AlertDialogCancel onclick={() => onOpenChange(false)} disabled={loading}>
-        {t(messages.cancel)}
-      </AlertDialogCancel>
-      <AlertDialogAction variant="destructive" onclick={onContinue} disabled={loading}>
-        {t(messages.unlink)}
-      </AlertDialogAction>
-    </AlertDialogFooter>
-  </AlertDialogContent>
-</AlertDialog>
+  {/snippet}
+</ConfirmOperationAlertDialog>

@@ -1,15 +1,6 @@
 <script lang="ts">
   import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
-  import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-  } from '@scylla/ui/primitives';
+  import { ConfirmOperationAlertDialog } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { pipelineSourceMessages as messages } from '@base/features/integrations/presentation/messages/pipeline-source.messages.ts';
   import { repositoryMessages } from '@base/features/integrations/presentation/messages/repository.messages.ts';
@@ -35,21 +26,21 @@
 </script>
 
 <!-- The state owns `open`: the dialog stays open and disabled until the move settles. -->
-<AlertDialog
+<ConfirmOperationAlertDialog
   open={source.open}
   onOpenChange={open => {
     if (!open) source.cancel();
   }}
+  title={t(toFiles ? messages.toFilesTitle : messages.toEditorTitle)}
+  description={toFiles ? t(messages.toFilesBody(branch)) : t(messages.toEditorBody)}
+  variant="default"
+  cancelLabel={t(repositoryMessages.cancel)}
+  continueLabel={t(toFiles ? messages.useFiles : messages.useEditor)}
+  onContinue={source.confirm}
+  isLoading={source.pending}
+  continueDisabled={toFiles && source.filesQuery.isPending}
 >
-  <AlertDialogContent>
-    <AlertDialogHeader>
-      <AlertDialogTitle>
-        {t(toFiles ? messages.toFilesTitle : messages.toEditorTitle)}
-      </AlertDialogTitle>
-      <AlertDialogDescription>
-        {toFiles ? t(messages.toFilesBody(branch)) : t(messages.toEditorBody)}
-      </AlertDialogDescription>
-    </AlertDialogHeader>
+  {#snippet body()}
     {#if toFiles}
       <div class="rounded-lg border p-3">
         <PipelineFileList {files} failed={source.filesQuery.isError} {branch} />
@@ -64,16 +55,5 @@
         {source.error}
       </p>
     {/if}
-    <AlertDialogFooter>
-      <AlertDialogCancel onclick={source.cancel} disabled={source.pending}>
-        {t(repositoryMessages.cancel)}
-      </AlertDialogCancel>
-      <AlertDialogAction
-        onclick={source.confirm}
-        disabled={source.pending || (toFiles && source.filesQuery.isPending)}
-      >
-        {t(toFiles ? messages.useFiles : messages.useEditor)}
-      </AlertDialogAction>
-    </AlertDialogFooter>
-  </AlertDialogContent>
-</AlertDialog>
+  {/snippet}
+</ConfirmOperationAlertDialog>
