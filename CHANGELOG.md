@@ -63,6 +63,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   permissions that is too long for it ends with a fade; the title and the last line always show.
 - On the page of the projects, the focus ring of the chips of a folded section shows whole.
 - On a phone and a tablet, the shadow of the cards of the jobs and the pipelines shows whole.
+- The shadow of a menu that opens near the bottom of the window shows whole. The menu could end 2 px
+  from the edge; it keeps 20 px there, and 8 px on the other sides.
 - On a phone, the card of a job shows its whole status and its whole reason on the top line. The
   ID of the job is in the bottom line, with the creation and the duration.
 - In the list of jobs, a status that is too long for its place, when the Source column shows,
