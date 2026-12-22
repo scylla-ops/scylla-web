@@ -216,6 +216,9 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
 - **The page fills the viewport, and only the log scrolls.** The viewer takes the height of its
   pane (`h-full`, the editor `absolute inset-0`). Do not give the editor a fixed height.
 - Lists go through `DataTable` + pagination. Row keys are job ids, never indices.
+- **The card of a job answers "did it pass, and if not, why?"** The status and its reason are alone
+  on the top line, whole: the reason wraps in a card and stays on one line in a row. The ID is in
+  the bottom line, with the duration and the creation.
 - **`jobQueries.byPipeline` reads all the jobs of the pipeline, and the page cuts them**
   (`pageOf`). The server has no page numbers, so the repository reads the whole list anyway. The
   page size is not in the key: the height of the table area (and `NoRunnersBanner` above it)

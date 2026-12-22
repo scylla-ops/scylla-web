@@ -27,6 +27,21 @@ describe('JobStatus', () => {
     expect(screen.getByText('queued: waiting for a runner')).toBeInTheDocument();
   });
 
+  it('keeps the hint on one line in a row, and wraps it in a card', () => {
+    render(JobStatus, { job: job('pending') });
+    expect(screen.getByText('queued: waiting for a runner')).toHaveClass(
+      'whitespace-normal',
+      'in-[tr]:whitespace-nowrap',
+    );
+  });
+
+  it('cuts a label that is longer than its box with an ellipsis, inside the border of the badge', () => {
+    render(JobStatus, { job: job('completed') });
+    const label = screen.getByText('Success');
+    expect(label).toHaveClass('truncate');
+    expect(label.closest('[data-slot="badge"]')).toHaveClass('max-w-full');
+  });
+
   it('adds a "disconnected" hint only for an orphaned job', () => {
     render(JobStatus, { job: job('orphaned') });
     expect(screen.getByText('runner disconnected mid-run')).toBeInTheDocument();

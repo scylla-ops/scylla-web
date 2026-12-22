@@ -38,7 +38,8 @@ export const jobColumns = (
     cell: ({ row }) => renderSnippet(cells.id, row.original),
     size: 180,
     minSize: 160,
-    meta: { card: 'title', align: 'left' },
+    // Not a title of the card: the status and its reason need the whole width.
+    meta: { card: 'meta', align: 'left' },
   },
   ...(withSource
     ? [
