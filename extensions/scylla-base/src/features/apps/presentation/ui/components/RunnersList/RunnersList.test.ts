@@ -367,6 +367,24 @@ describe('RunnersList', () => {
     await waitFor(() => expect(apps.disableApp).toHaveBeenCalledWith('a3'));
   });
 
+  it.each([['Disable'], ['Delete']])(
+    'keeps the texts and the content of the confirmation of %s while it closes',
+    async action => {
+      setUp(ALL);
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole('button', { name: 'Actions for mac-mini-office' }));
+      await user.click(await findFloating('menuitem', action));
+      const confirm = await screen.findByRole('alertdialog');
+      const text = confirm.textContent;
+
+      await user.click(within(confirm).getByRole('button', { name: 'Cancel' }));
+
+      expect(text).toContain(`${action} mac-mini-office?`);
+      expect(confirm.textContent).toBe(text);
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    },
+  );
+
   it('opens the install step of a runner that never connected, with "Finish setup"', async () => {
     setUp(ALL);
     const user = userEvent.setup();

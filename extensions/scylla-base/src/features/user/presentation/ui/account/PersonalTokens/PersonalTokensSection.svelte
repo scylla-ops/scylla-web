@@ -25,6 +25,7 @@
     TableHeader,
     TableRow,
   } from '@scylla/ui/primitives';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
@@ -53,7 +54,7 @@
   const revoke = createMutation(() => personalTokenMutations.revoke());
 
   let newOpen = $state(false);
-  let revoking = $state<ApiToken | null>(null);
+  const revoking = createDialogTarget<ApiToken>();
 
   const now = new Date();
   const enabled = $derived(mine.data?.enabled ?? true);
@@ -62,7 +63,7 @@
 
 {#snippet tokenMenu(token: ApiToken)}
   <RowActions name={token.name} menu={expiryStateOf(token, now) !== 'revoked'}>
-    <DropdownMenuItem variant="destructive" onSelect={() => (revoking = token)}>
+    <DropdownMenuItem variant="destructive" onSelect={() => revoking.open(token)}>
       <Trash2Icon />
       {t(messages.revoke)}
     </DropdownMenuItem>
@@ -205,15 +206,15 @@
 <NewPersonalTokenDialog open={newOpen} setOpen={open => (newOpen = open)} {workspaceId} />
 
 <ConfirmOperationAlertDialog
-  open={!!revoking}
+  open={!!revoking.current}
   onOpenChange={open => {
-    if (!open) revoking = null;
+    if (!open) revoking.close();
   }}
-  title={t(messages.revokeTitle(revoking?.name ?? ''))}
+  title={t(messages.revokeTitle(revoking.shown?.name ?? ''))}
   description={t(messages.revokeBody)}
   continueLabel={t(messages.revoke)}
   isLoading={revoke.isPending}
   onContinue={() => {
-    if (revoking) revoke.mutate(revoking.id, { onSuccess: () => (revoking = null) });
+    if (revoking.current) revoke.mutate(revoking.current.id, { onSuccess: revoking.close });
   }}
 />

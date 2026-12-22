@@ -1,4 +1,5 @@
 export * from './compact-container.state.svelte.ts';
+export * from './dialog-target.state.svelte.ts';
 export * from './feature-selection.state.svelte.ts';
 export * from './measured-height.state.svelte.ts';
 export * from './now.state.svelte.ts';

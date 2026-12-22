@@ -29,6 +29,7 @@
     DropdownMenuItem,
     Skeleton,
   } from '@scylla/ui/primitives';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { accessQueries, roleLabel, workspaceRef } from '@base/features/access';
   import { identityKindOf, IdentityAvatar } from '@shared/presentation/ui';
@@ -76,7 +77,7 @@
   };
   const resend = createMutation(() => invitationMutations.resend());
   const revoke = createMutation(() => invitationMutations.revoke());
-  let revoking = $state<InvitationEntity | null>(null);
+  const revoking = createDialogTarget<InvitationEntity>();
 
   const isSending = (invitationId: string) =>
     resend.isPending && resend.variables?.invitationId === invitationId;
@@ -156,7 +157,7 @@
                     onclick={() => resend.mutate({ workspaceId, invitationId: invitation.id })}
                   />
                 {/snippet}
-                <DropdownMenuItem variant="destructive" onSelect={() => (revoking = invitation)}>
+                <DropdownMenuItem variant="destructive" onSelect={() => revoking.open(invitation)}>
                   <Trash2Icon />
                   {t(invitationMessages.revoke)}
                 </DropdownMenuItem>
@@ -169,19 +170,19 @@
   </Card>
 
   <ConfirmOperationAlertDialog
-    open={!!revoking}
+    open={!!revoking.current}
     onOpenChange={open => {
-      if (!open) revoking = null;
+      if (!open) revoking.close();
     }}
-    title={t(invitationMessages.revokeTitle(revoking?.email ?? ''))}
+    title={t(invitationMessages.revokeTitle(revoking.shown?.email ?? ''))}
     description={t(invitationMessages.revokeBody)}
     continueLabel={t(invitationMessages.revoke)}
     isLoading={revoke.isPending}
     onContinue={() => {
-      if (revoking)
+      if (revoking.current)
         revoke.mutate(
-          { workspaceId, invitationId: revoking.id },
-          { onSuccess: () => (revoking = null) },
+          { workspaceId, invitationId: revoking.current.id },
+          { onSuccess: revoking.close },
         );
     }}
   />

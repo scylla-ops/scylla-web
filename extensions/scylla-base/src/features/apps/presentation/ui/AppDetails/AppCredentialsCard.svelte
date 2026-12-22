@@ -22,6 +22,7 @@
     TableHeader,
     TableRow,
   } from '@scylla/ui/primitives';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { tokenExpiryShape } from '@shared/presentation/presenters/token-labels.presenter.ts';
   import { cn } from '@scylla/ui/utils';
@@ -51,7 +52,7 @@
 
   const phone = new MediaQuery('(max-width: 639px)');
 
-  let ending = $state<CredentialRow | null>(null);
+  const ending = createDialogTarget<CredentialRow>();
   const now = new Date();
 
   const ICON = { token: KeyRoundIcon, ci: GitBranchIcon, key: LockIcon } as const;
@@ -67,22 +68,23 @@
   };
 
   const confirm = $derived.by(() => {
-    if (!ending) return null;
-    if (ending.kind === 'token') {
+    const row = ending.shown;
+    if (!row) return null;
+    if (row.kind === 'token') {
       return {
-        title: t(messages.revokeTokenTitle(ending.token.name)),
+        title: t(messages.revokeTokenTitle(row.token.name)),
         body: t(messages.revokeTokenBody),
         label: t(messages.revoke),
       };
     }
-    if (ending.kind === 'ci') {
+    if (row.kind === 'ci') {
       return {
         title: t(
           messages.removeIdentityTitle(
-            t(ending.identity.provider === 'github' ? messages.github : messages.gitlab),
+            t(row.identity.provider === 'github' ? messages.github : messages.gitlab),
           ),
         ),
-        body: t(identityBody(ending.identity)),
+        body: t(identityBody(row.identity)),
         label: t(messages.remove),
       };
     }
@@ -90,9 +92,9 @@
   });
 
   const end = () => {
-    const row = ending;
+    const row = ending.current;
     if (!row) return;
-    const done = { onSuccess: () => (ending = null) };
+    const done = { onSuccess: ending.close };
     if (row.kind === 'token') revokeToken.mutate(row.id, done);
     else if (row.kind === 'ci') removeIdentity.mutate(row.id, done);
     else revokeKey.mutate({ appId, keyId: row.id }, done);
@@ -120,7 +122,7 @@
 
 {#snippet rowMenu(row: CredentialRow, name: string)}
   <RowActions {name} menu={canManage && live(row)}>
-    <DropdownMenuItem variant="destructive" onSelect={() => (ending = row)}>
+    <DropdownMenuItem variant="destructive" onSelect={() => ending.open(row)}>
       <Trash2Icon />
       {row.kind === 'ci' ? t(messages.remove) : t(messages.revoke)}
     </DropdownMenuItem>
@@ -224,9 +226,9 @@
 </Card>
 
 <ConfirmOperationAlertDialog
-  open={!!ending}
+  open={!!ending.current}
   onOpenChange={open => {
-    if (!open) ending = null;
+    if (!open) ending.close();
   }}
   title={confirm?.title}
   description={confirm?.body}

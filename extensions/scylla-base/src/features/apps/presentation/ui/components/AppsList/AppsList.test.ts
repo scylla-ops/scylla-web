@@ -237,6 +237,23 @@ describe('AppsList', () => {
     await waitFor(() => expect(repository.deleteApp).toHaveBeenCalledWith('ci'));
   });
 
+  it.each([['Disable'], ['Delete']])(
+    'keeps the name of the app in the confirmation of %s while it closes',
+    async action => {
+      setUp(ALL, [app('ci')]);
+      render(AppsList);
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole('button', { name: 'Actions for ci' }));
+      await user.click(await findFloating('menuitem', action));
+      const confirm = await screen.findByRole('alertdialog');
+
+      await user.click(within(confirm).getByRole('button', { name: 'Cancel' }));
+
+      expect(confirm).toHaveTextContent(`${action} ci?`);
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    },
+  );
+
   it('offers the first app to a user who may create one', async () => {
     setUp(ALL);
     render(AppsList);

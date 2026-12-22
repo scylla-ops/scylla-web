@@ -172,6 +172,23 @@ describe('AppDetails', () => {
     await waitFor(() => expect(apps.revokeToken).toHaveBeenCalledWith(app.id, 't-1'));
   });
 
+  it('keeps the texts and the button of the confirmation while it closes', async () => {
+    setUp();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Actions for deploy-script' }));
+    await user.click(await findFloating('menuitem', 'Revoke'));
+    const confirm = await screen.findByRole('alertdialog');
+    const button = within(confirm).getByRole('button', { name: 'Revoke' });
+    const text = confirm.textContent;
+
+    await user.click(within(confirm).getByRole('button', { name: 'Cancel' }));
+
+    expect(text).toContain('Revoke deploy-script?');
+    expect(confirm.textContent).toBe(text);
+    expect(button).toHaveTextContent('Revoke');
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  });
+
   it('adds an API token and shows its secret once', async () => {
     setUp();
     const user = userEvent.setup();

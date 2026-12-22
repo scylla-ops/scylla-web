@@ -332,6 +332,19 @@ describe('PersonalTokensSection', () => {
     await waitFor(() => expect(users.revokePersonalToken).toHaveBeenCalledWith('old-cli'));
   });
 
+  it('keeps the name of the token in the confirmation while it closes', async () => {
+    setUp();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Actions for old-cli' }));
+    await user.click(await findFloating('menuitem', 'Revoke'));
+    const confirm = await screen.findByRole('alertdialog');
+
+    await user.click(within(confirm).getByRole('button', { name: 'Cancel' }));
+
+    expect(confirm).toHaveTextContent('Revoke old-cli?');
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  });
+
   it('offers nothing to revoke on a revoked token', async () => {
     setUp({ tokens: [token('gone', 30, { revokedAt: at(-1) })] });
 

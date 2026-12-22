@@ -148,6 +148,17 @@ describe('PendingInvitations', () => {
     return screen.findByRole('alertdialog');
   };
 
+  it('keeps the address in the confirmation while it closes', async () => {
+    setUp();
+    const user = userEvent.setup();
+    const confirm = await askToRevoke(user);
+
+    await user.click(within(confirm).getByRole('button', { name: 'Cancel' }));
+
+    expect(confirm).toHaveTextContent('Revoke the invitation of ada@example.com?');
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  });
+
   it('keeps the confirmation open and ready for a new try when the server refuses to revoke', async () => {
     const repository = setUp();
     repository.revoke.mockRejectedValueOnce(new ScyllaError('down', { code: 'INTERNAL' }));

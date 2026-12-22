@@ -336,6 +336,23 @@ describe('WorkspaceMembersPage', () => {
     expect(screen.getByText('A project role needs a role in Acme')).toBeInTheDocument();
   });
 
+  it.each([
+    ['Bob', 'Cancel', 'Remove Bob from Acme?'],
+    ['Alice', 'OK', 'You cannot remove Alice'],
+  ])('keeps the texts and the content of the dialog about %s while it closes', async (name, close, title) => {
+    render(WorkspaceMembersPage);
+    await userEvent.click(await screen.findByRole('button', { name: `Actions for ${name}` }));
+    await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
+    const dialog = await screen.findByRole('dialog');
+    const text = dialog.textContent;
+
+    await userEvent.click(within(dialog).getByRole('button', { name: close }));
+
+    expect(text).toContain(title);
+    expect(dialog.textContent).toBe(text);
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
   it('marks Cancel of the remove dialog as a control that closes it', async () => {
     render(WorkspaceMembersPage);
     const bob = (await screen.findByText('Bob')).closest('tr') as HTMLElement;

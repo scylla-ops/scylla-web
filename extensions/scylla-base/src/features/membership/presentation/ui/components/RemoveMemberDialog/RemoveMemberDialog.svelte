@@ -24,6 +24,8 @@
   import ScopeLabel from '../ScopeLabel.svelte';
 
   interface Props {
+    open: boolean;
+    /** Stays while the dialog closes: its content does not go away during the animation. */
     row: MemberRow | null;
     workspaceId: string;
     workspaceName: string;
@@ -31,7 +33,7 @@
     onRemoved: () => void;
   }
 
-  let { row, workspaceId, workspaceName, onClose, onRemoved }: Props = $props();
+  let { open, row, workspaceId, workspaceName, onClose, onRemoved }: Props = $props();
 
   const revoke = createMutation(() => accessMutations.revoke());
   let pending = $state(false);
@@ -44,7 +46,7 @@
 
   /** The server takes the roles on the projects with the last role in the workspace. */
   const confirm = async () => {
-    if (!row) return;
+    if (!open || !row) return;
     pending = true;
     try {
       for (const role of row.projectRoles) {
@@ -80,9 +82,9 @@
 {/snippet}
 
 <ScyllaDialog
-  open={row !== null}
-  onOpenChange={open => {
-    if (!open) onClose();
+  {open}
+  onOpenChange={next => {
+    if (!next) onClose();
   }}
   title={row ? t(removeTitle(row.name, workspaceName)) : ''}
   description={t(membershipMessages.removeHint)}

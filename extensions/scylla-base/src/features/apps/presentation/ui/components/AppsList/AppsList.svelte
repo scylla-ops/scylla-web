@@ -19,6 +19,7 @@
     TableHeader,
     TableRow,
   } from '@scylla/ui/primitives';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
   import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
@@ -52,8 +53,8 @@
   const remove = createMutation(() => appMutations.remove());
 
   let addOpen = $state(false);
-  let disabling = $state<AppEntity | null>(null);
-  let deleting = $state<AppEntity | null>(null);
+  const disabling = createDialogTarget<AppEntity>();
+  const deleting = createDialogTarget<AppEntity>();
 
   const openApp = (id: string) => scyllaNavigate.goToWorkspaceRoute(`/apps/${id}`);
 </script>
@@ -98,9 +99,9 @@
             {canReadApp}
             asCard
             onOpen={() => openApp(app.id)}
-            onDisable={canManage ? () => (disabling = app) : undefined}
+            onDisable={canManage ? () => disabling.open(app) : undefined}
             onEnable={canManage ? () => enable.mutate(app.id) : undefined}
-            onDelete={canManage ? () => (deleting = app) : undefined}
+            onDelete={canManage ? () => deleting.open(app) : undefined}
           />
         {/each}
       </div>
@@ -128,9 +129,9 @@
               showRoles={canReadRoles}
               {canReadApp}
               onOpen={() => openApp(app.id)}
-              onDisable={canManage ? () => (disabling = app) : undefined}
+              onDisable={canManage ? () => disabling.open(app) : undefined}
               onEnable={canManage ? () => enable.mutate(app.id) : undefined}
-              onDelete={canManage ? () => (deleting = app) : undefined}
+              onDelete={canManage ? () => deleting.open(app) : undefined}
             />
           {/each}
         </TableBody>
@@ -145,29 +146,29 @@
 {/if}
 
 <ConfirmOperationAlertDialog
-  open={!!disabling}
+  open={!!disabling.current}
   onOpenChange={open => {
-    if (!open) disabling = null;
+    if (!open) disabling.close();
   }}
-  title={t(messages.disableTitle(disabling?.name ?? ''))}
+  title={t(messages.disableTitle(disabling.shown?.name ?? ''))}
   description={t(messages.disableBody)}
   continueLabel={t(messages.disable)}
   isLoading={disable.isPending}
   onContinue={() => {
-    if (disabling) disable.mutate(disabling.id, { onSuccess: () => (disabling = null) });
+    if (disabling.current) disable.mutate(disabling.current.id, { onSuccess: disabling.close });
   }}
 />
 
 <ConfirmOperationAlertDialog
-  open={!!deleting}
+  open={!!deleting.current}
   onOpenChange={open => {
-    if (!open) deleting = null;
+    if (!open) deleting.close();
   }}
-  title={t(messages.deleteTitle(deleting?.name ?? ''))}
+  title={t(messages.deleteTitle(deleting.shown?.name ?? ''))}
   description={t(messages.deleteBody)}
   continueLabel={t(messages.delete)}
   isLoading={remove.isPending}
   onContinue={() => {
-    if (deleting) remove.mutate(deleting.id, { onSuccess: () => (deleting = null) });
+    if (deleting.current) remove.mutate(deleting.current.id, { onSuccess: deleting.close });
   }}
 />
