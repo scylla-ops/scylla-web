@@ -98,6 +98,8 @@ const showInEachScroller = (control: HTMLElement) => {
       }
     }
     // A sticky part sticks in its nearest scroll container only, and moves with it in the next.
+    // One axis is enough to read: when one of them clips or scrolls, a browser never computes the
+    // other as `visible`.
     if (/auto|scroll|hidden/.test(scrollerStyle.overflowX)) held.clear();
     node = scroller;
   }
