@@ -76,8 +76,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - In French, the header of the last sign-in in the list of users is « Connexion »: the old one was
   cut in a window of 1024 px.
 - A long name of a trigger, or of a workspace in the administration, shows whole in a tooltip.
-- In French, two texts about the files of pipelines name the status « Fichier de pipeline invalide »,
-  as the list of jobs does, and not "Invalid pipeline file".
+- In French, two texts about the files of pipelines name the status « Fichier de pipeline
+  invalide », as the list of jobs does, and not "Invalid pipeline file".
 - A secret, a job or a trigger that you delete from its row does not stay selected. The header
   offered to delete it again.
 - In the list of jobs, the Source column shows on each page when a job of the list has a commit. It
