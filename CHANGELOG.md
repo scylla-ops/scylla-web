@@ -43,6 +43,7 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   ID of the job is in the bottom line, with the duration and the creation.
 - In the list of jobs, a status that is too long for its place, for example "Waiting for approval",
   ends with an ellipsis, and its tooltip holds the whole text.
+- In the list of jobs, a timeline with many node statuses shows each one, in a narrow window too.
 
 ## [0.8.1] - 2026-12-22
 
