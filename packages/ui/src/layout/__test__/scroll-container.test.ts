@@ -36,8 +36,6 @@ const NO_RING_ROOM: Record<string, string> = {
     'measured, no defect',
   'extensions/scylla-base/src/features/apps/presentation/ui/components/AddAppDialog/RolesStep.svelte':
     'SEEDED: not measured',
-  'extensions/scylla-base/src/features/dashboard/presentation/ui/DashboardPanel/ViewPanel.svelte':
-    'SEEDED: not measured',
   'extensions/scylla-base/src/features/dashboard/presentation/ui/widgets/QuickActionsWidget/QuickActionsWidget.svelte':
     'SEEDED: not measured',
   'extensions/scylla-base/src/features/membership/presentation/ui/components/ChangeRolesDialog/ChangeRolesForm.svelte':
@@ -139,7 +137,7 @@ describe('a focus ring that is larger than its control', () => {
     const paths = boxes.map(({ path }) => path);
 
     expect(paths).toContain(
-      'extensions/scylla-base/src/shared/presentation/ui/data-display/HighlightCard/HighlightCard.svelte',
+      'extensions/scylla-base/src/features/membership/presentation/ui/components/AddMembersDialog/AddMembersDialog.svelte',
     );
     expect(paths).toContain(
       'extensions/scylla-base/src/features/pipeline/presentation/ui/ProjectCardPipelines/ProjectCardPipelineRow.svelte',

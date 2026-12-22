@@ -851,8 +851,7 @@ the app: red, and the red comes from a variant.
   - **A field that turns off its own ring is in a box that shows it**: `focus-within:border-ring
     focus-within:ring-[3px] focus-within:ring-ring/50` on the box (the people of "Add members", a
     field with chips). The box is larger than the field, so the field takes a scroll margin that
-    holds the box and its ring: `scroll-m-3`, `scroll-my-8` for the hidden radio of a row, or
-    `scroll-mt-48 scroll-mb-8` for the link at the bottom of a card (`HighlightCard`).
+    holds the box and its ring: `scroll-m-3`, or `scroll-my-8` for the hidden radio of a row.
     `scroll-container.test.ts` fails when a file has a ring on `focus-within:`,
     `has-[:focus-visible]:` or `has-focus-visible:` and no `scroll-m*` class. It does not measure
     the margin: measure it in a browser.
