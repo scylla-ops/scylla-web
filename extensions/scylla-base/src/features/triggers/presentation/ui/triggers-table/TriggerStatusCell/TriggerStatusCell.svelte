@@ -24,13 +24,13 @@
   </span>
 {/snippet}
 
-{#snippet when(date: string)}
+{#snippet when(date: string, now?: number)}
   <time
     class="max-w-full truncate text-xs text-muted-foreground"
     datetime={date}
     title={formatDate(date)}
   >
-    {getRelativeTime(date)}
+    {getRelativeTime(date, now)}
   </time>
 {/snippet}
 
@@ -69,7 +69,8 @@
     </span>
   {:else if trigger.source.kind === 'cron'}
     {#if trigger.nextFireAt}
-      {@render when(trigger.nextFireAt)}
+      <!-- A next fire that is late is "now": "5 min. ago" reads as the last fire. -->
+      {@render when(trigger.nextFireAt, Math.min(Date.now(), Date.parse(trigger.nextFireAt)))}
     {/if}
   {:else if trigger.lastFiredAt}
     {@render when(trigger.lastFiredAt)}

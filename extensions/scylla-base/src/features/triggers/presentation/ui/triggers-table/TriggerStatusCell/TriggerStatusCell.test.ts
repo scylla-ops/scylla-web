@@ -133,6 +133,21 @@ describe('TriggerStatusCell', () => {
       expect(time).toHaveAttribute('title', formatDate(nextFireAt));
     });
 
+    it.each([
+      ['in 30 s', '2026-06-01T12:00:30.000Z'],
+      ['5 min ago', '2026-06-01T11:55:00.000Z'],
+      ['2 days ago', '2026-05-30T12:00:00.000Z'],
+    ])('says "now" for a next fire of a cron trigger %s, never a past time', (_, nextFireAt) => {
+      render(TriggerStatusCell, {
+        trigger: trigger({ nextFireAt, lastFiredAt: '2026-05-29T12:00:00.000Z' }),
+      });
+
+      const time = screen.getByRole('time');
+      expect(time).toHaveTextContent(/^now$/);
+      expect(time).toHaveAttribute('datetime', nextFireAt);
+      expect(time).toHaveAttribute('title', formatDate(nextFireAt));
+    });
+
     it('tells when an enabled webhook trigger fired, with the whole date in the title', () => {
       const lastFiredAt = '2026-06-01T10:00:00.000Z';
       render(TriggerStatusCell, {
