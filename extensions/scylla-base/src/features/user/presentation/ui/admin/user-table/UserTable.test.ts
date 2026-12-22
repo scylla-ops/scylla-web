@@ -68,6 +68,8 @@ describe('UserTable', () => {
     expect(items.every(item => item.querySelector('svg'))).toBe(true);
     expect(items[2]).toHaveAttribute('data-variant', 'destructive');
     expect(items[2].previousElementSibling).toHaveAttribute('role', 'separator');
+    // 240 px: « Changer les rôles d'instance » is on one line.
+    expect(items[0].closest('[data-slot="dropdown-menu-content"]')).toHaveClass('w-60');
   });
 
   it('offers only Open to an administrator who may not change the user', async () => {

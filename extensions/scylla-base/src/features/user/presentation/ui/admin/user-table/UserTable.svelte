@@ -97,7 +97,7 @@
 {/snippet}
 
 {#snippet actionsCell(user: UserEntity)}
-  <RowActions name={userName(user)} menuClass="w-56">
+  <RowActions name={userName(user)} menuClass="w-60">
     {#if canChangeRoles}
       <DropdownMenuItem onSelect={() => onChangeRoles(user)}>
         <ShieldCheckIcon />
