@@ -108,6 +108,14 @@ describe('RolesList', () => {
     expect(await findTooltip()).toHaveTextContent(text);
   });
 
+  it('names its last column for the screen readers: no header cell is empty', async () => {
+    render(RolesList);
+
+    const header = await screen.findByRole('columnheader', { name: 'Actions' });
+    expect(within(header).getByText('Actions')).toHaveClass('sr-only');
+    expect(screen.getAllByRole('columnheader').at(-1)).toBe(header);
+  });
+
   it('cuts a long name on its line, and gives it whole in its title', async () => {
     const long = 'a role with a very long name that does not fit in the column';
     repository.list.mockResolvedValue([{ ...owner, key: 'r-1', name: long, builtin: false }]);
