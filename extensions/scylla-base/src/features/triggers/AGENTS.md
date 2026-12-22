@@ -200,6 +200,10 @@ holding it that they are not split.
   composes an expression. Do not hand-roll cron strings in a component.
 - **`CronScheduleBuilder` does not emit on mount**, deliberately: its parent seeds its own state
   from the same string, so a mount-time emit only re-sends what the parent already has.
+- **The form holds the local expression.** `convertCronToLocal` runs at the seed,
+  `convertCronToUTC` runs in `buildTriggerDraft`, and nothing else in the form converts. An edit
+  gives `storedCronExpression` to `buildTriggerDraft`: a schedule that did not change goes back as
+  the server stored it. A place that copies a trigger sends `source.expression` as it is.
 - **The form is seeded once.** `TriggerForm` reads its `$state` initializers when it mounts, and
   the page mounts it again for another trigger. Do not add an effect that watches `trigger`.
 - **The Git kinds need a linked repository.** The editor and the list read
