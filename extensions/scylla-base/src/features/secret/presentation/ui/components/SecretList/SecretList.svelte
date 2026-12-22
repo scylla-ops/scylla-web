@@ -44,12 +44,17 @@
     const secretId = pendingDeletion;
     if (!secretId) return;
 
-    deleteSecret.mutate(secretId, {
-      onSuccess: () => toast.success(i18n._(ToastMessages.SECRET_DELETE)),
-    });
-    // `select` is a toggle: it drops a selected row, and would select another one.
-    if (selection.selectedIds.includes(secretId)) selection.select(secretId);
     pendingDeletion = null;
+    deleteSecret
+      .mutateAsync(secretId)
+      // `select` is a toggle: it drops a selected row, and would select another one.
+      .then(() => {
+        if (selection.selectedIds.includes(secretId)) selection.select(secretId);
+        toast.success(i18n._(ToastMessages.SECRET_DELETE));
+      })
+      .catch(() => {
+        // The global mutation handler toasts the error.
+      });
   };
 
   const columns = $derived(

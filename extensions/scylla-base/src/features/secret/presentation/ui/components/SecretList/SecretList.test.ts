@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor } from '@testing-library/svelte';
+import { cleanup, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { selectionStore } from '@scylla/ui/stores';
@@ -25,8 +25,8 @@ const secret = (overrides: Partial<SecretEntity> = {}): SecretEntity => ({
 let teardown: Array<() => void> = [];
 let deleteById: ReturnType<typeof vi.fn>;
 
-const setUp = (secrets: SecretEntity[] = [secret()]) => {
-  deleteById = vi.fn().mockResolvedValue(undefined);
+const setUp = (secrets: SecretEntity[] = [secret()], deleted: Promise<void> = Promise.resolve()) => {
+  deleteById = vi.fn(() => deleted);
   const repository = {
     listByProjectId: vi.fn().mockResolvedValue(secrets),
     create: vi.fn(),
@@ -130,21 +130,49 @@ describe('SecretList', () => {
     await waitFor(() => expect(toastSuccess).toHaveBeenCalled());
   });
 
-  it.each([
-    ['selects nothing', []],
-    ['drops the deleted secret from the selection, and keeps the others', ['secret-1', 'secret-2']],
-  ])('%s when a secret is deleted from its row', async (_, selected) => {
-    grant([Permission.DELETE_SECRET]);
-    selectionStore.setState({ selectedIds: { secrets: selected } });
-    setUp();
+  describe('the selection, when a secret is deleted from its row', () => {
+    const selected = () => selectionStore.getState().selectedIds.secrets;
 
-    await pickDelete();
-    await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    it.each([
+      ['drops the secret, and keeps the others', ['secret-1', 'secret-2'], ['secret-2']],
+      ['selects nothing when the secret was not selected', ['secret-2'], ['secret-2']],
+    ])('%s', async (_, before, after) => {
+      grant([Permission.DELETE_SECRET]);
+      selectionStore.setState({ selectedIds: { secrets: before } });
+      let end = () => {};
+      setUp([secret()], new Promise<void>(resolve => (end = resolve)));
 
-    await waitFor(() => expect(deleteById).toHaveBeenCalledWith('secret-1'));
-    expect(selectionStore.getState().selectedIds.secrets ?? []).toEqual(
-      selected.filter(id => id !== 'secret-1'),
-    );
+      await pickDelete();
+      await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+      await waitFor(() => expect(deleteById).toHaveBeenCalledWith('secret-1'));
+      expect(selected()).toEqual(before);
+
+      end();
+      await waitFor(() => expect(toastSuccess).toHaveBeenCalledOnce());
+      expect(selected()).toEqual(after);
+    });
+
+    it('stays the same when the person cancels, and when the call fails', async () => {
+      grant([Permission.DELETE_SECRET]);
+      selectionStore.setState({ selectedIds: { secrets: ['secret-1'] } });
+      setUp();
+      await pickDelete();
+      await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+      expect(deleteById).not.toHaveBeenCalled();
+      expect(selected()).toEqual(['secret-1']);
+
+      cleanup();
+      teardown.forEach(restore => restore());
+      const refused = Promise.reject(new Error('refused'));
+      refused.catch(() => {});
+      setUp([secret()], refused);
+      await pickDelete();
+      await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+      await waitFor(() => expect(deleteById).toHaveBeenCalledOnce());
+      await new Promise(resolve => setTimeout(resolve));
+      expect(selected()).toEqual(['secret-1']);
+      expect(toastSuccess).not.toHaveBeenCalled();
+    });
   });
 
   it('renders the empty state when the project has no secret', () => {
