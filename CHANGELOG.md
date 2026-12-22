@@ -114,15 +114,16 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - More dialogs keep the name of their item while they close: the roles of a member, of an app and
   of a user, the edit of a secret and the replace of its value, the delete of a job, and the
   disconnect of a Git connection. The compare, publish and pipeline dialogs of a fragment, and the
-  add dialog of a package, keep their content. The edit of a workspace now closes with an
-  animation.
-- Each delete has the same icon, in the headers, the menus and the workspaces.
+  add dialog of a package, keep their content. The edit of a workspace and "Save to library" now
+  close with an animation, and so does the panel of a dashboard widget after Remove.
 - A screen reader hears the item in the main action of a row: "Run deploy", "Fire nightly now",
   "Edit secret API_KEY", and in the actions of a workspace: "Members of Acme". The tooltips do not
   change.
 - A long name with no space stays inside more dialogs: the roles and the removal of a member, an
-  address in "Add members", the delete of an app or of a role, and the save and the publication of
-  a fragment.
+  address in "Add members", the delete of an app or of a role, the save and the publication of a
+  fragment, and "Add to library" of a package.
+- On a phone, the list of the branches in the Run dialog has the width of its field. It went out of
+  the window, and the page moved to the side.
 
 ## [0.8.1] - 2026-12-22
 
