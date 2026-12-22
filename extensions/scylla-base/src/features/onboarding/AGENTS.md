@@ -117,7 +117,7 @@ presentation/
                                          header
     VersionIndex.svelte              the versions on the left (followSections of @scylla/ui)
     PhoneFilters.svelte              below 56rem: the versions and the kinds as two Selects
-    VersionSection.svelte, VersionHeader.svelte, ChangeRow.svelte, ReleaseSearchField.svelte
+    VersionSection.svelte, VersionHeader.svelte, ChangeRow.svelte
 ```
 
 ## Release notes

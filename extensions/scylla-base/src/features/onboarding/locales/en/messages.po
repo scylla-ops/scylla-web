@@ -397,8 +397,8 @@ msgstr "Choose where each pipeline runs, and know why a job waits."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/release-notes.messages.ts:19
 msgctxt "release-notes"
-msgid "Clear the search"
-msgstr "Clear the search"
+msgid "Clear search"
+msgstr "Clear search"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:151
 msgid "Click “Add members”."

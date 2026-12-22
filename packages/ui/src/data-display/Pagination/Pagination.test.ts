@@ -24,6 +24,7 @@ const TOTAL: PaginationInfo = {
 };
 
 const slot = () => document.querySelector('[data-slot="pagination-slot"]');
+const part = (name: string) => document.querySelector<HTMLElement>(`[data-part="${name}"]`);
 
 describe('Pagination', () => {
   describe('with no total', () => {
@@ -32,7 +33,10 @@ describe('Pagination', () => {
 
       expect(screen.getByText('21–40')).toBeInTheDocument();
       expect(screen.getByText('Page 2')).toHaveClass('sr-only');
-      expect(screen.getByText('2')).toHaveAttribute('aria-hidden', 'true');
+      expect(screen.getByText('2').closest('[data-part="pagination-page"]')).toHaveAttribute(
+        'aria-hidden',
+        'true',
+      );
       expect(screen.queryByText(/ of /)).not.toBeInTheDocument();
       expect(screen.queryByText(/\//)).not.toBeInTheDocument();
     });
@@ -52,7 +56,16 @@ describe('Pagination', () => {
         onPageChange: vi.fn(),
       });
 
-      expect(screen.queryByText(/–/)).not.toBeInTheDocument();
+      expect(part('pagination-range-text')).toHaveTextContent(/^$/);
+    });
+
+    it('keeps the room of 3 digits in the range and of 2 in the page: "previous" moves nothing', () => {
+      render(Pagination, { paginationInfo: OPEN, onPageChange: vi.fn() });
+
+      // The widest texts are in the same grid cell as the real ones, invisible.
+      expect(part('pagination-range-reserve')).toHaveTextContent('999–999');
+      expect(part('pagination-range-reserve')).toHaveClass('invisible', 'col-start-1', 'row-start-1');
+      expect(part('pagination-page-reserve')).toHaveTextContent('99');
     });
 
     it('goes to the next and the previous page', async () => {
@@ -71,7 +84,60 @@ describe('Pagination', () => {
 
     expect(screen.getByText('1–20 of 54')).toBeInTheDocument();
     expect(screen.getByText('Page 1 of 3')).toHaveClass('sr-only');
-    expect(screen.getByText('1 / 3')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('1 / 3').closest('[data-part="pagination-page"]')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+  });
+
+  it('keeps the width of the last range and of the last page, thus the picker does not move', async () => {
+    const { rerender } = render(Pagination, {
+      paginationInfo: TOTAL,
+      onPageChange: vi.fn(),
+      pageSizeChoice: 20,
+      onPageSizeChange: vi.fn(),
+    });
+    const range = part('pagination-range');
+    // Tabular figures: each digit has one width. The range never wraps, also on a phone.
+    expect(range).toHaveClass('grid', 'whitespace-nowrap', 'tabular-nums');
+    expect(part('pagination-range-reserve')).toHaveTextContent('41–54 of 54');
+    expect(part('pagination-range-reserve')).toHaveAttribute('aria-hidden', 'true');
+    expect(part('pagination-page-reserve')).toHaveTextContent('3 / 3');
+
+    await rerender({ paginationInfo: { ...TOTAL, page: 2, hasPrevious: true } });
+
+    expect(part('pagination-range')).toBe(range);
+    expect(part('pagination-range-text')).toHaveTextContent('21–40 of 54');
+    expect(part('pagination-range-reserve')).toHaveTextContent('41–54 of 54');
+    expect(part('pagination-page-reserve')).toHaveTextContent('3 / 3');
+
+    // On the last page, the texts are the widest ones: no copy, each text shows once.
+    await rerender({ paginationInfo: { ...TOTAL, page: 3, hasNext: false, hasPrevious: true } });
+
+    expect(screen.getByText('41–54 of 54')).toBe(part('pagination-range-text'));
+    expect(screen.getByText('3 / 3')).toBeInTheDocument();
+    expect(part('pagination-range-reserve')).toBeNull();
+    expect(part('pagination-page-reserve')).toBeNull();
+  });
+
+  it.each([
+    { form: 'with a total', paginationInfo: TOTAL },
+    { form: 'with no total', paginationInfo: OPEN },
+  ])('shows the label of the picker in a wide bar only, on one line, $form', ({ paginationInfo }) => {
+    render(Pagination, {
+      paginationInfo,
+      onPageChange: vi.fn(),
+      pageSizeChoice: 20,
+      onPageSizeChange: vi.fn(),
+    });
+
+    // The width of the bar decides, not the one of the window: the bar is the container.
+    expect(part('pagination-bar')).toHaveClass('@container');
+    const label = part('pagination-size-label');
+    expect(label).toHaveTextContent('Rows per page');
+    expect(label).toHaveClass('hidden', '@lg:inline', 'whitespace-nowrap');
+    // With no visible label, the picker keeps its name.
+    expect(screen.getByRole('combobox', { name: 'Rows per page' })).toBeInTheDocument();
   });
 });
 

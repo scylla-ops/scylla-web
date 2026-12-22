@@ -61,7 +61,11 @@ describe('RolesList', () => {
     repository.list.mockReturnValue(new Promise(() => {}));
     render(RolesList);
 
-    expect(screen.getByRole('textbox', { name: 'Search roles' })).toBeInTheDocument();
+    const search = screen.getByRole('searchbox', { name: 'Search roles' });
+    const filter = screen.getByRole('group', { name: 'Filter the roles' });
+    // The search field is the first control of the toolbar, and "/" reaches it from the page.
+    expect(search.compareDocumentPosition(filter) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(search).toHaveAttribute('aria-keyshortcuts', '/');
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     // The header, the label of a group, then the roles, at the heights of the real rows.
     const header = skeleton.querySelector<HTMLElement>('[data-part="roles-skeleton-header"]');
@@ -104,7 +108,7 @@ describe('RolesList', () => {
     await screen.findByText('Workspace owner');
 
     await userEvent.click(screen.getByRole('radio', { name: /Instance/ }));
-    await userEvent.type(screen.getByRole('textbox', { name: 'Search roles' }), 'nobody');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search roles' }), 'nobody');
 
     const table = screen.getByRole('table');
     expect(within(table).getAllByRole('columnheader').length).toBeGreaterThan(0);
@@ -115,7 +119,7 @@ describe('RolesList', () => {
     await userEvent.click(within(table).getByRole('button', { name: 'Clear filters' }));
 
     expect(screen.getByText('Workspace owner')).toBeInTheDocument();
-    const search = screen.getByRole('textbox', { name: 'Search roles' });
+    const search = screen.getByRole('searchbox', { name: 'Search roles' });
     expect(search).toHaveValue('');
     expect(search).toHaveFocus();
     expect(screen.getByRole('radio', { name: /All/ })).toBeChecked();
@@ -125,7 +129,7 @@ describe('RolesList', () => {
     render(RolesList);
     await screen.findByText('Workspace owner');
 
-    await userEvent.type(screen.getByRole('textbox', { name: 'Search roles' }), 'nobody');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search roles' }), 'nobody');
 
     const heading = screen.getByRole('heading', { name: 'No role matches' });
     const state = heading.closest<HTMLElement>('[data-slot="empty-state"]')!;

@@ -397,7 +397,7 @@ msgstr "Choisissez où tourne chaque pipeline, et sachez pourquoi un job attend.
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/release-notes.messages.ts:19
 msgctxt "release-notes"
-msgid "Clear the search"
+msgid "Clear search"
 msgstr "Effacer la recherche"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:151

@@ -13,12 +13,13 @@
   import { t } from '../../i18n/lingui.adapter.svelte.ts';
   import { paginationMessages } from './pagination.messages.ts';
   import PageSizeSelect from './PageSizeSelect.svelte';
+  import { paginationReserve } from './pagination.reserve.ts';
 
   interface Props {
     /** With no `totalCount` (a list by cursor), the bar shows the range and the page only. */
     paginationInfo: AnyPaginationInfo;
     onPageChange: (page: number) => void;
-    /** Shows « Rows per page » next to the range. */
+    /** Shows « Rows per page » next to the range. In a narrow bar, the picker shows with no label. */
     pageSizeChoice?: PageSizeChoice;
     onPageSizeChange?: (choice: PageSizeChoice) => void;
     class?: string;
@@ -39,17 +40,42 @@
       ? Math.min(paginationInfo.page * paginationInfo.pageSize, paginationInfo.totalCount)
       : start + paginationInfo.itemCount - 1,
   );
+  const reserve = $derived(paginationReserve(paginationInfo));
+  const reservedRange = $derived(
+    total
+      ? t(paginationMessages.range(reserve.start, reserve.end, total.totalCount))
+      : `${reserve.start}–${reserve.end}`,
+  );
+  const rangeText = $derived.by(() => {
+    if (total) return t(paginationMessages.range(start, end, total.totalCount));
+    return end >= start ? `${start}–${end}` : '';
+  });
+  const pageText = $derived(total ? `${total.page} / ${total.totalPages}` : `${paginationInfo.page}`);
+  const reservedPage = $derived(total ? `${reserve.page} / ${reserve.page}` : `${reserve.page}`);
 </script>
 
-<!-- Under the table, not in it: the range and the page size on the left, the pages on the right. -->
-<div class={cn('flex items-center justify-between gap-4 px-4 text-xs text-muted-foreground', className)}>
+<!--
+  Under the table, not in it: the range and the page size on the left, the pages on the right.
+  A container: the label of the page size reads the width of the bar, not of the window. Its
+  parent gives the width, because a container does not take one from its content.
+-->
+<div
+  data-part="pagination-bar"
+  class={cn(
+    '@container flex items-center justify-between gap-4 px-4 text-xs text-muted-foreground',
+    className,
+  )}
+>
   <div class="flex items-center gap-4">
-    <p>
-      {#if total}
-        {t(paginationMessages.range(start, end, total.totalCount))}
-      {:else if end >= start}
-        {start}–{end}
+    <!-- The widest range, invisible, in the same cell: the picker after it does not move. -->
+    <p data-part="pagination-range" class="grid whitespace-nowrap tabular-nums">
+      <!-- On the widest page, the text itself holds the width: no copy. -->
+      {#if reservedRange !== rangeText}
+        <span data-part="pagination-range-reserve" class="invisible col-start-1 row-start-1" aria-hidden="true">
+          {reservedRange}
+        </span>
       {/if}
+      <span data-part="pagination-range-text" class="col-start-1 row-start-1">{rangeText}</span>
     </p>
     {#if pageSizeChoice !== undefined && onPageSizeChange}
       <PageSizeSelect value={pageSizeChoice} onChange={onPageSizeChange} />
@@ -75,8 +101,18 @@
             ? t(paginationMessages.pageOf(total.page, total.totalPages))
             : t(paginationMessages.page(paginationInfo.page))}
         </span>
-        <span aria-hidden="true" class="px-1 font-mono font-medium text-foreground">
-          {total ? `${total.page} / ${total.totalPages}` : paginationInfo.page}
+        <!-- The widest page, invisible, in the same cell: "previous" does not move. -->
+        <span
+          data-part="pagination-page"
+          aria-hidden="true"
+          class="grid justify-items-center px-1 font-mono font-medium whitespace-nowrap text-foreground"
+        >
+          {#if reservedPage !== pageText}
+            <span data-part="pagination-page-reserve" class="invisible col-start-1 row-start-1">
+              {reservedPage}
+            </span>
+          {/if}
+          <span class="col-start-1 row-start-1">{pageText}</span>
         </span>
       </PaginationItem>
 

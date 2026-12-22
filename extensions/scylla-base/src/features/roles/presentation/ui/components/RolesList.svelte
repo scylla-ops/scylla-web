@@ -2,11 +2,10 @@
   import SearchXIcon from '@lucide/svelte/icons/search-x';
   import XIcon from '@lucide/svelte/icons/x';
   import { createQuery, isRetrying, navigateTo, routePathname } from '@scylla/core-sdk';
-  import { EmptyState, SegmentedControl } from '@scylla/ui';
+  import { EmptyState, SearchField, SegmentedControl } from '@scylla/ui';
   import RolesLoadError from './RolesLoadError.svelte';
   import { t } from '@scylla/ui/i18n';
   import {
-    Input,
     Table,
     TableBody,
     TableCell,
@@ -87,21 +86,20 @@
   />
 {:else}
   <!-- The toolbar reads no data: it shows while the roles load. -->
-  <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+  <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
+    <SearchField
+      id={SEARCH_ID}
+      bind:value={search}
+      placeholder={t(rolesMessages.search)}
+      label={t(rolesMessages.search)}
+      shortcut
+    />
     <SegmentedControl
       value={filter}
       options={filterOptions}
       onChange={next => (filter = next)}
       aria-label={t(rolesMessages.filterLabel)}
       class="max-w-full flex-wrap max-sm:rounded-2xl"
-    />
-    <Input
-      id={SEARCH_ID}
-      class="md:w-64"
-      placeholder={t(rolesMessages.search)}
-      aria-label={t(rolesMessages.search)}
-      value={search}
-      oninput={event => (search = event.currentTarget.value)}
     />
   </div>
 
