@@ -470,6 +470,20 @@ describe('OnboardingTour', () => {
     expect(screen.queryByText(denied)).toBeNull();
   });
 
+  it.each([
+    ['run', 'run-pipeline', "You don't have permission to run this pipeline."],
+    ['triggers', 'open-triggers', "You don't have permission to manage triggers."],
+  ])('gives the missing permission only, in a project with no pipeline (%s)', async (tour, step, denied) => {
+    grant();
+    setUp(
+      { kind: 'in-progress', tour, step, subject: { projectId: 'p-1' } },
+      '/acme/projects/p-1',
+    );
+
+    expect(await screen.findByText(denied, {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(screen.queryByText(/This page does not show what this step needs/)).toBeNull();
+  });
+
   it('opens the menu of the pipeline from the card, for the step of its triggers', async () => {
     grant(Permission.MANAGE_TRIGGERS);
     setUp(

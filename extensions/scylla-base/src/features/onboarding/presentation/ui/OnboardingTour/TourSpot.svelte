@@ -61,9 +61,11 @@
 
   const action = $derived(actionState?.stepId === step.id ? actionState.action : null);
   const ready = $derived(!!step.action && !!action && !action.disabled);
+  const denied = $derived(!!step.action?.permission && !can(step.action.permission));
   const absent = $derived.by(() => {
-    const permission = step.action?.permission;
-    const missing = permission ? !can(permission) : actionState?.stepId === step.id && !action;
+    const missing = step.action?.permission
+      ? denied
+      : actionState?.stepId === step.id && !action;
     return missing ? step.action?.absent : undefined;
   });
   const shown = $derived.by(() => {
@@ -117,7 +119,10 @@
 
   const notice = $derived.by(() => {
     if (lost && !step.go) {
-      if (lostAt?.onPage) return { text: t(onboardingMessages.lostAbsentNotice) };
+      if (lostAt?.onPage) {
+        // The body gives the missing permission: "Create it first" is of no use to this person.
+        return denied ? undefined : { text: t(onboardingMessages.lostAbsentNotice) };
+      }
       return {
         text: t(onboardingMessages.lostNotice),
         action: tour.canGoBack

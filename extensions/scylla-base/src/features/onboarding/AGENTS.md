@@ -302,7 +302,8 @@ the run is `{ pipelineId, ref? }`: the step reads `pipelineId` from it.
   the step, a step with a `fallback` goes back to it (a dialog the user closed). Otherwise the
   card waits in a corner, without dim nor blocking and without Next. On another page it says "This
   step is on another page" with a "Go back to it" button that opens `step.page(subject)`. On the
-  page of the step, it says that the page does not show what the step needs. A page change
+  page of the step, it says that the page does not show what the step needs, except to a person
+  who does not hold `action.permission`: the text on the permission is the only one. A page change
   restarts the clock. The tour never jumps forward on its own: a step skipped by hand would lose
   what the next ones need (the runner, the project, the pipeline).
 - **Runner offline.** `needsRunner` steps (run the pipeline, wait for the job) watch
