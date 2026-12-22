@@ -45,6 +45,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - The lists of members, runners, apps, credentials, keys and personal tokens, and the triggers in
   the panel of a pipeline, show their actions in the same menu, at the same place on each row. Each
   item of the menu of a member has an icon. In the members of a project, each row has one button.
+- On a phone, the card of a runner has the menu of its row in the table: open it, copy its ID, get
+  a join code, disable or delete it. "Update needed" and "Incompatible" show under its name.
 - In the open invitations, Send again is an icon button, and Revoke is in the menu of the row.
   Scylla asks for a confirmation before it revokes an invitation.
 - The columns of the lists have new widths. The status of a job, the ID of a secret and the
