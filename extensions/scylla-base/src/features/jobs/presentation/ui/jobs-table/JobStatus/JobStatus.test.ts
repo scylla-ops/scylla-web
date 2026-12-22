@@ -35,11 +35,17 @@ describe('JobStatus', () => {
     );
   });
 
-  it('cuts a label that is longer than its box with an ellipsis, inside the border of the badge', () => {
-    render(JobStatus, { job: job('completed') });
-    const label = screen.getByText('Success');
+  it('cuts a label that is longer than its box with an ellipsis, and gives the whole text in its title', () => {
+    render(JobStatus, { job: job('awaiting_approval') });
+    const label = screen.getByText('Waiting for approval');
     expect(label).toHaveClass('truncate');
+    expect(label).toHaveAttribute('title', 'Waiting for approval');
     expect(label.closest('[data-slot="badge"]')).toHaveClass('max-w-full');
+  });
+
+  it('gives the letters of the label 1 px of room above and below in the box that clips them', () => {
+    render(JobStatus, { job: job('pending') });
+    expect(screen.getByText('Pending')).toHaveClass('truncate', '-my-px', 'py-px');
   });
 
   it('adds a "disconnected" hint only for an orphaned job', () => {

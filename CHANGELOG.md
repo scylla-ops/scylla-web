@@ -41,6 +41,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - On a phone and a tablet, the shadow of the cards of the jobs and the pipelines shows whole.
 - On a phone, the card of a job shows its whole status and its whole reason on the top line. The
   ID of the job is in the bottom line, with the duration and the creation.
+- In the list of jobs, a status that is too long for its place, for example "Waiting for approval",
+  ends with an ellipsis, and its tooltip holds the whole text.
 
 ## [0.8.1] - 2026-12-22
 

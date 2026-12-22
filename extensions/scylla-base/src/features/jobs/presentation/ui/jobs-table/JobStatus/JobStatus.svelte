@@ -24,7 +24,8 @@
   <StatusShape state={toStatusState(job.status)} label={t(config.label)} size={32} />
   <div class="flex min-w-0 flex-col">
     <Badge variant="outline" class={cn('w-fit max-w-full', config.badgeClassName)}>
-      <span class="truncate">{t(config.label)}</span>
+      <!-- `-my-px py-px`: the letters go out of the line of 12 px, and the clip keeps them. -->
+      <span class="-my-px truncate py-px" title={t(config.label)}>{t(config.label)}</span>
     </Badge>
     {#if hint}
       <!-- One line in a row, which keeps its height. A card shows it whole. -->

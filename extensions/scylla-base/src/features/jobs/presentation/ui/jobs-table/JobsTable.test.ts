@@ -185,6 +185,10 @@ describe('JobsTable', () => {
     expect(bottom.getByText('Job ID')).toBeInTheDocument();
     expect(bottom.getByText('057-778e')).toBeInTheDocument();
     expect(bottom.getByRole('button', { name: 'Copy ID' })).toBeInTheDocument();
+    // The card aligns the root of a cell to the top: the line of the ID and its button is in a box.
+    const line = bottom.getByText('057-778e').parentElement;
+    expect(line).toHaveClass('items-center');
+    expect(line?.parentElement?.parentElement?.tagName).toBe('DD');
   });
 
   it('has no Source column and reads no report when no job has a commit', () => {
