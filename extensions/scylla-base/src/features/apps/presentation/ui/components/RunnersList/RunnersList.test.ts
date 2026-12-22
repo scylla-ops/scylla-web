@@ -526,17 +526,33 @@ describe('RunnersList on a phone', () => {
     await waitFor(() => expect(apps.disableApp).toHaveBeenCalledWith('a3'));
   });
 
-  it('puts the menu at the end of the top line, and the mark of an old runner under it', async () => {
+  it.each([
+    ['outdated', 'Update needed'],
+    ['unsupported', 'Incompatible'],
+  ])('leaves the top line to the name and the menu: the status and the mark of an %s runner are under it', async (compatibility, mark) => {
     onAPhone();
-    setUp(ALL, [runner('a1', 'build-old', { compatibility: 'outdated' })]);
+    setUp(ALL, [runner('a1', 'build-old', { compatibility })]);
 
     const name = await screen.findByRole('button', { name: 'build-old' });
     const line = name.parentElement as HTMLElement;
     const menu = within(line).getByRole('button', { name: 'Actions for build-old' });
     expect(within(line).getAllByRole('button').at(-1)).toBe(menu);
-    // The status and the menu fill the line: with the mark there too, the name has no room.
-    expect(within(line).queryByText('Update needed')).not.toBeInTheDocument();
-    expect(screen.getByText('Update needed')).toBeInTheDocument();
+    // With the status in the line, a name of 14 characters is cut at 375 px.
+    expect(within(line).getAllByRole('button')).toHaveLength(2);
+    expect(within(line).queryByText('Online')).not.toBeInTheDocument();
+    expect(within(line).queryByText(mark)).not.toBeInTheDocument();
+    const state = screen.getByText(mark).parentElement as HTMLElement;
+    expect(within(state).getByText('Online')).toBeInTheDocument();
+    expect(state).toHaveClass('flex-wrap');
+  });
+
+  it('shows no mark on the card of a runner that is up to date', async () => {
+    onAPhone();
+    setUp(ALL, [runner('a1', 'build-new')]);
+
+    expect(await screen.findByRole('button', { name: 'build-new' })).toBeInTheDocument();
+    expect(screen.queryByText('Update needed')).not.toBeInTheDocument();
+    expect(screen.queryByText('Incompatible')).not.toBeInTheDocument();
   });
 
   it('shows the shared state under the cards on a search with no match', async () => {

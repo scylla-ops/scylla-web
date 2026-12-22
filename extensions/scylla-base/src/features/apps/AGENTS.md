@@ -79,6 +79,8 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   the phone cards of the runners and the apps, and the menus of the keys (`RunnerKeysCard`) and of
   the credentials (`AppCredentialsCard`). A key or a credential with no action, for example a revoked one, has
   `menu={false}`: an empty box keeps the place of the button, thus the row keeps its height.
+  The top line of `RunnerCard` holds the name and the menu only: the status and the compatibility
+  mark are under it, thus a usual name shows whole at 375 px.
 - The apps page (`components/AppsList/`) is a table of the other apps. Each line reads its own
   credentials (`credentialQueries.allOf`, one query for each line) and shows the one that needs
   attention first (`mainCredential` in `app-list.struct.ts`). A user may list the apps and not

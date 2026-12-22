@@ -46,15 +46,13 @@
       <IdentityAvatar profile={runnerProfile(runner)} kind="runner" size={24} />
       <span class="truncate hover:underline" title={runner.name}>{runner.name}</span>
     </button>
-    <span class="flex shrink-0 items-center gap-1">
-      <RunnerStatusPill {runner} />
-      {@render actions(runner)}
-    </span>
+    {@render actions(runner)}
   </div>
   <!-- Not in the top line: with the status and the menu there, the name has no room left. -->
-  {#if runner.compatibility === 'outdated' || runner.compatibility === 'unsupported'}
-    <span class="flex"><RunnerCompatibilityBadge {runner} /></span>
-  {/if}
+  <span class="flex flex-wrap items-center gap-2">
+    <RunnerStatusPill {runner} />
+    <RunnerCompatibilityBadge {runner} />
+  </span>
   {#if status === 'never' && onFinishSetup}
     <button
       type="button"
