@@ -38,6 +38,8 @@ declare module '@tanstack/table-core' {
     card?: CardSlot;
     /** The classes of the header and of the cells of the column in a table, e.g. their padding. */
     class?: string;
+    /** The header shows no text: only a screen reader reads it (the column of the row actions). */
+    srOnlyHeader?: boolean;
   }
   /* eslint-enable @typescript-eslint/no-unused-vars */
 }

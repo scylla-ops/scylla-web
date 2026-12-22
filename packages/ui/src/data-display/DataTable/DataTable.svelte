@@ -222,7 +222,11 @@
                   )}
                 >
                   {#if !header.isPlaceholder}
-                    <FlexRender {header} />
+                    {#if header.column.columnDef.meta?.srOnlyHeader}
+                      <span class="sr-only"><FlexRender {header} /></span>
+                    {:else}
+                      <FlexRender {header} />
+                    {/if}
                   {/if}
                 </TableHead>
               {/each}

@@ -11,6 +11,12 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Added
+
+- `@scylla/ui`: `RowActions`, the actions of a row of a list: one main action, then a menu with
+  the others. A column of `DataTable` with `meta.srOnlyHeader` shows no header text and keeps it
+  for the screen readers.
+
 ### Changed
 
 - The search fields of the dialogs, the menu of the workspaces, the sidebars and the icon picker

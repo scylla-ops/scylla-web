@@ -78,6 +78,27 @@ describe('DataTable as cards', () => {
     expect(first.queryByText('hidden value')).not.toBeInTheDocument();
   });
 
+  it('puts the actions at the end of the top line of the card, with no label', () => {
+    render(DataTable, {
+      columns: [
+        { id: 'name', header: 'Name', accessorKey: 'name', meta: { card: 'title' } },
+        {
+          id: 'actions',
+          header: 'Actions',
+          cell: () => 'run',
+          meta: { card: 'actions', srOnlyHeader: true },
+        },
+      ] satisfies DataTableColumn<Datum>[],
+      data,
+    });
+    resizeTo(375);
+
+    const topLine = cards()[0].firstElementChild?.firstElementChild;
+    expect(topLine?.firstElementChild).toHaveTextContent('build');
+    expect(topLine?.lastElementChild).toHaveTextContent('run');
+    expect(screen.queryByText('Actions')).not.toBeInTheDocument();
+  });
+
   it('tells a cell it is in a card, so it can pick a denser rendering', () => {
     render(DataTable, { columns, data });
     expect(screen.getAllByText('in a table')).toHaveLength(2);
