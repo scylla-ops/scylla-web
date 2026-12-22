@@ -27,6 +27,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - In the lists of roles and of connections, the second line of a name stays on one line. Its
   tooltip shows the whole text.
 
+### Fixed
+
+- In the lists of roles, the focus ring of the "+N" button of the permissions shows whole. On a
+  phone, its edges were cut when no permission fits before the button.
+
 ## [0.8.1] - 2026-12-22
 
 The Docker commands of a new runner keep the key of the runner in its volume, each list has the

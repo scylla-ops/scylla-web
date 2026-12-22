@@ -178,6 +178,44 @@ for (const size of [
   });
 }
 
+// On a phone in French, no permission fits before the "+N" of some roles: the button is then alone
+// in a line that clips.
+test('the "+N" of the permissions of a role shows its whole ring on a phone', async ({
+  page,
+  browser,
+}) => {
+  const slug = await signUpAndIn(page, newEmail('rings-roles'));
+  const context = await browser.newContext({
+    baseURL: new URL(page.url()).origin,
+    locale: 'fr',
+    reducedMotion: 'reduce',
+    storageState: await page.context().storageState(),
+    viewport: { width: 375, height: 812 },
+  });
+  const view = await context.newPage();
+  await view.goto(`/${slug}/access/roles`);
+  const more = view
+    .getByRole('main')
+    .getByRole('table')
+    .getByRole('button', { name: /^\+\d+$/ });
+  await expect(more.first()).toBeVisible();
+  const alone = await more.evaluateAll(
+    buttons => buttons.filter(button => !button.previousElementSibling).length,
+  );
+  expect(alone, 'the "+N" with no permission before them').toBeGreaterThan(0);
+
+  // The ring is the one of a chip, not the outline of the browser.
+  const index = await more.evaluateAll(buttons =>
+    buttons.findIndex(button => !button.previousElementSibling),
+  );
+  await view.keyboard.press('Shift');
+  await more.nth(index).focus();
+  await expect(more.nth(index)).toHaveCSS('outline-style', 'none');
+  await expect(more.nth(index)).toHaveCSS('box-shadow', /0px 0px 0px 3px/);
+  expect(await measure(view, { scope: 'main table' }), 'the table of the roles').toEqual([]);
+  await context.close();
+});
+
 // The last control of a scroller, and a list that is taller than the window: the scroller needs
 // room at its end, and a sticky list its own scroll.
 test('the keyboard shows whole the last controls of a small window', async ({ page }) => {

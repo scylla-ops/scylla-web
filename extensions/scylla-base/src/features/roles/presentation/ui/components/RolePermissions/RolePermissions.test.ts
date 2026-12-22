@@ -42,10 +42,14 @@ const role = (over: Partial<RoleEntity> = {}): RoleEntity => ({
 const rect = (width: number) =>
   ({ width, height: 0, x: 0, y: 0, top: 0, left: 0, right: width, bottom: 0 }) as DOMRect;
 
+/** The width of the cell. */
+let cell: number;
+
 /** The cell is 250 px wide, a chip 100 px and the "+N" pill 30 px: two chips fit beside the pill. */
 beforeEach(() => {
+  cell = 250;
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    if (this.querySelector(':scope > [data-measure]')) return rect(250);
+    if (this.querySelector(':scope > [data-measure]')) return rect(cell);
     if (this.parentElement?.hasAttribute('data-measure')) {
       return rect(this.textContent?.trim().startsWith('+') ? 30 : 100);
     }
@@ -110,6 +114,18 @@ describe('RolePermissions', () => {
     await waitFor(async () =>
       expect(await findTooltip()).toHaveTextContent('Open the role to see them all.'),
     );
+  });
+
+  it('gives the focus ring of "+N" 4 px of room in the two boxes that clip it, also with no chip', () => {
+    cell = 100;
+    render(RolePermissions, { role: role(), areas });
+
+    const more = screen.getByRole('button', { name: '+4' });
+    expect(more.previousElementSibling).toBeNull();
+    const line = more.parentElement;
+    expect(line).toHaveClass('overflow-hidden', '-m-1', 'p-1', 'min-h-8');
+    expect(line?.parentElement).toHaveClass('overflow-hidden', '-m-1', 'p-1');
+    expect(more).toHaveClass('outline-none', 'focus-visible:ring-[3px]');
   });
 
   it('clips the hidden copy of all the chips, so that it does not widen the scroll of the table', () => {

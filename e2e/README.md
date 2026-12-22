@@ -42,7 +42,8 @@ Each spec makes its own users, so a run needs no reset of the database.
   the motion on, the second screen of "Add an app" keeps its box at each frame while it slides
   back. A last test goes with the keyboard to the last controls of small windows: the versions of
   the release notes, the sidebar of the dashboard, the pages of a new project, the toolbar of the
-  projects. Run it alone with `pnpm e2e focus-rings`.
+  projects. Another test measures the table of the roles on a phone in French, where the "+N" of
+  the permissions is alone in its line. Run it alone with `pnpm e2e focus-rings`.
 - `search-placeholders.e2e.ts`: the placeholder of the search fields of Projects, the Library, the
   Marketplace (with a false empty list), the sidebar of the dashboard and "Add a widget" fits its
   field, in English and in French, at 1280 and 375 px. `scrollWidth` does not count a placeholder:
