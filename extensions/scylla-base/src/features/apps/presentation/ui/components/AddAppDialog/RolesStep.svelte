@@ -2,7 +2,7 @@
   import { slide } from 'svelte/transition';
   import FolderIcon from '@lucide/svelte/icons/folder';
   import { createQuery } from '@scylla/core-sdk';
-  import { IconField, type IconChoice } from '@scylla/ui';
+  import { IconField, SearchField, type IconChoice } from '@scylla/ui';
   import {
     Button,
     Input,
@@ -113,10 +113,10 @@
   </div>
   {#if showProjects}
     {#if allProjects.length >= FILTER_FROM}
-      <Input
+      <SearchField
+        size="sm"
+        label={t(messages.findProject)}
         placeholder={t(messages.findProject)}
-        aria-label={t(messages.findProject)}
-        autocomplete="off"
         bind:value={filter}
       />
     {/if}

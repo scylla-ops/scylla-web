@@ -27,9 +27,11 @@ any workspace, and the store of `can()` holds only the active one, so `can()` re
 `createWorkspacePermissions` asks the server once for each workspace with
 `accessQueries.myScope`, of [`access`](../access/AGENTS.md), and only while the list is mounted.
 
-From 6 workspaces, a filter field shows above the rows, and it holds the focus. Its `onkeydown` stops
+From 6 workspaces, a filter field (`SearchField size="sm"` of `@scylla/ui`) shows above the rows, and
+it holds the focus. Its `onkeydown` stops
 each key except Escape and Tab, because the type-ahead of the menu moves the focus to a row.
-ArrowDown goes to the first row. Enter opens the first row when the field has text.
+ArrowDown goes to the first row. Enter opens the first row when the field has text. Escape clears
+the text and the menu stays; Escape with no text closes the menu.
 
 **The switcher of a user with `LIST_ALL_WORKSPACES` (an instance admin) has two sections.** "Your
 workspaces" holds the workspaces where the user is an owner or has a role (`mine`). "Other

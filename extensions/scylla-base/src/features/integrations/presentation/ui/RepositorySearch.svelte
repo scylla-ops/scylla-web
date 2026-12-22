@@ -1,7 +1,6 @@
 <script lang="ts">
-  import SearchIcon from '@lucide/svelte/icons/search';
+  import { SearchField } from '@scylla/ui';
   import {
-    Input,
     Label,
     Select,
     SelectContent,
@@ -37,20 +36,13 @@
   </Select>
 </div>
 
-<div class="relative">
-  <SearchIcon
-    class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-    aria-hidden="true"
-  />
-  <Input
-    class="pl-9"
-    placeholder={t(messages.findRepository)}
-    aria-label={t(messages.findRepository)}
-    autocomplete="off"
-    bind:value={picker.typed}
-    onkeydown={event => {
-      // Enter in the search must not submit the form.
-      if (event.key === 'Enter') event.preventDefault();
-    }}
-  />
-</div>
+<SearchField
+  size="sm"
+  label={t(messages.findRepository)}
+  placeholder={t(messages.findRepository)}
+  bind:value={picker.typed}
+  onkeydown={event => {
+    // Enter in the search must not submit the form.
+    if (event.key === 'Enter') event.preventDefault();
+  }}
+/>

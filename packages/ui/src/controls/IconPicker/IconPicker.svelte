@@ -1,7 +1,6 @@
 <script lang="ts">
   import PaletteIcon from '@lucide/svelte/icons/palette';
   import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
-  import SearchIcon from '@lucide/svelte/icons/search';
   import SmileIcon from '@lucide/svelte/icons/smile';
   import UploadIcon from '@lucide/svelte/icons/upload';
   import { fade } from 'svelte/transition';
@@ -10,7 +9,6 @@
   import { motionDuration } from '../../motion/reduced-motion.ts';
   import {
     Button,
-    Input,
     Tabs,
     TabsContent,
     TabsList,
@@ -21,6 +19,7 @@
   import { randomGlyphAvatar } from '../GlyphAvatar/glyph-avatar.ts';
   import GlyphAvatarEditor from '../GlyphAvatar/GlyphAvatarEditor.svelte';
   import GlyphScrollArea from '../GlyphAvatar/GlyphScrollArea.svelte';
+  import SearchField from '../SearchField/SearchField.svelte';
   import ChoicePreview from './ChoicePreview.svelte';
   import IconImageDrop from './IconImageDrop.svelte';
   import { choiceIconProps, searchGlyphs, type IconChoice } from './icon-picker.ts';
@@ -165,19 +164,12 @@
     <TabsContent value="icon" class={cn(PANEL, bodyClass)} style={PANEL_STYLE}>
       <!-- A change of tab fades the new content in. -->
       <div class="flex flex-col gap-4" in:fade={{ duration: motionDuration(150) }}>
-        <div class="relative">
-          <SearchIcon
-            class="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            bind:value={search}
-            placeholder={t(m.search)}
-            aria-label={t(m.search)}
-            class="pl-8"
-          />
-        </div>
+        <SearchField
+          size="sm"
+          bind:value={search}
+          label={t(m.search)}
+          placeholder={t(m.search)}
+        />
 
         <!-- Four rows: the dialog keeps its height while the search filters the glyphs. `-m-1 p-1`:
              the ring of the selected glyph at an edge is not clipped, and the rows keep 188 px. -->

@@ -265,7 +265,7 @@ describe('WorkspaceList', () => {
 
       expect(screen.queryByText('Your workspaces')).not.toBeInTheDocument();
       expect(screen.queryByText('All workspaces…')).not.toBeInTheDocument();
-      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
       expect(listAll).not.toHaveBeenCalled();
     });
 
@@ -332,7 +332,7 @@ describe('WorkspaceList', () => {
       render(WorkspaceList);
       await screen.findByText('Bob Stone');
 
-      await userEvent.type(screen.getByRole('textbox'), 'martin');
+      await userEvent.type(screen.getByRole('searchbox'), 'martin');
 
       await waitFor(() =>
         expect(listAll).toHaveBeenLastCalledWith(expect.objectContaining({ query: 'martin' })),
@@ -351,7 +351,7 @@ describe('WorkspaceList', () => {
       render(WorkspaceList);
       await screen.findByText('Acme Corp');
 
-      await userEvent.type(screen.getByRole('textbox'), 'alice');
+      await userEvent.type(screen.getByRole('searchbox'), 'alice');
       await fireEvent.click(screen.getByText('All workspaces…'));
 
       expect(navigator.navigate).toHaveBeenCalledWith('/admin/workspaces?q=alice', undefined);

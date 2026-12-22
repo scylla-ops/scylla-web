@@ -159,7 +159,7 @@ describe('WorkspaceSelector', () => {
       await user.click(screen.getByRole('button', { name: /Acme Corp/ }));
       await findMenuItem('Globex Inc');
 
-      expect(screen.queryByRole('textbox', { hidden: true })).not.toBeInTheDocument();
+      expect(screen.queryByRole('searchbox', { hidden: true })).not.toBeInTheDocument();
     });
 
     it('holds the focus when the menu opens, also on the next open', async () => {
@@ -212,12 +212,33 @@ describe('WorkspaceSelector', () => {
       expect(document.activeElement).toHaveTextContent('Globex Inc');
     });
 
-    it('closes the menu on Escape', async () => {
+    it('clears the text on Escape and keeps the menu, then closes it on the next Escape', async () => {
       const { user, field } = await open();
 
       await user.keyboard('hoo{Escape}');
 
-      await waitFor(() => expect(field).not.toBeInTheDocument());
+      expect(field).toHaveValue('');
+      expect(field).toHaveFocus();
+      expect(items()).toHaveLength(SIX.length);
+      // A menu that closes keeps its element while it fades out: read its state.
+      await new Promise(resolve => setTimeout(resolve, 50));
+      expect(field.closest('[role="menu"]')).toHaveAttribute('data-state', 'open');
+
+      await user.keyboard('{Escape}');
+      await closed(field);
+    });
+
+    it('clears the text with its button, and the menu stays', async () => {
+      const { user, field } = await open();
+      await user.keyboard('hoo');
+
+      // By its label: the list has no position in jsdom, so its button has no accessible name.
+      await user.click(screen.getByLabelText('Clear search'));
+
+      expect(field).toHaveValue('');
+      expect(field).toHaveFocus();
+      expect(field.closest('[role="menu"]')).toHaveAttribute('data-state', 'open');
+      expect(items()).toHaveLength(SIX.length);
     });
 
     it('says when no workspace matches', async () => {
@@ -233,9 +254,9 @@ describe('WorkspaceSelector', () => {
     it('forgets the text when the menu closes', async () => {
       const { user, field } = await open();
 
-      await user.keyboard('hoo{Escape}');
+      await user.keyboard('hoo{Enter}');
       await closed(field);
-      await user.click(screen.getByRole('button', { name: /Acme Corp/ }));
+      await user.click(screen.getByRole('button', { name: /Hooli/ }));
 
       await findMenuItem('Globex Inc');
       expect(items()).toHaveLength(SIX.length);

@@ -19,12 +19,12 @@
     motionDuration,
     overscrollGlow,
     prefersReducedMotion,
+    SearchField,
     StatusShape,
     swapIn,
     swapOut,
   } from '@scylla/ui';
   import {
-    Input,
     Skeleton,
     Tooltip,
     TooltipContent,
@@ -186,13 +186,12 @@
         {/if}
         {#if search}
           <div class="shrink-0 px-2 pt-2 pb-2">
-            <Input
-              type="search"
+            <SearchField
+              size="sm"
               value={search.value}
-              oninput={event => search.onchange(event.currentTarget.value)}
+              onInput={search.onchange}
+              label={search.label}
               placeholder={search.placeholder}
-              aria-label={search.label}
-              class="h-8 bg-background"
             />
           </div>
         {/if}

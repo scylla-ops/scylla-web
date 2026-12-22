@@ -26,12 +26,12 @@ describe('TokenForm: projects', () => {
     await setup(7);
 
     await screen.findByRole('checkbox', { name: 'project-0' });
-    expect(screen.queryByRole('textbox', { name: 'Find a project' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('searchbox', { name: 'Find a project' })).not.toBeInTheDocument();
   });
 
   it('narrows a long list, and says when no project matches', async () => {
     await setup(8);
-    const field = await screen.findByRole('textbox', { name: 'Find a project' });
+    const field = await screen.findByRole('searchbox', { name: 'Find a project' });
 
     await userEvent.type(field, '-7');
     expect(screen.getByRole('checkbox', { name: 'project-7' })).toBeInTheDocument();
@@ -44,10 +44,10 @@ describe('TokenForm: projects', () => {
   it('keeps a checked project that the text hides', async () => {
     await setup(8);
     await userEvent.click(await screen.findByRole('checkbox', { name: 'project-0' }));
-    const field = screen.getByRole('textbox', { name: 'Find a project' });
+    const field = screen.getByRole('searchbox', { name: 'Find a project' });
 
     await userEvent.type(field, '-7');
-    await userEvent.clear(field);
+    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
 
     expect(screen.getByRole('checkbox', { name: 'project-0' })).toBeChecked();
   });

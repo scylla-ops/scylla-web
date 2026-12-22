@@ -1,7 +1,7 @@
 <script lang="ts">
-  import SearchIcon from '@lucide/svelte/icons/search';
   import { createQuery } from '@scylla/core-sdk';
-  import { Checkbox, Input, Label, RadioGroup, RadioGroupItem } from '@scylla/ui/primitives';
+  import { SearchField } from '@scylla/ui';
+  import { Checkbox, Label, RadioGroup, RadioGroupItem } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn, matchesSearch } from '@scylla/ui/utils';
   import { projectQueries } from '@base/features/project';
@@ -85,23 +85,16 @@
   </RadioGroup>
   {#if someProjects}
     {#if all.length >= FILTER_FROM}
-      <div class="relative">
-        <SearchIcon
-          class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
-        <Input
-          class="pl-9"
-          placeholder={t(messages.findProject)}
-          aria-label={t(messages.findProject)}
-          autocomplete="off"
-          bind:value={filter}
-          onkeydown={event => {
-            // A form can hold this field: Enter must not send it.
-            if (event.key === 'Enter') event.preventDefault();
-          }}
-        />
-      </div>
+      <SearchField
+        size="sm"
+        label={t(messages.findProject)}
+        placeholder={t(messages.findProject)}
+        bind:value={filter}
+        onkeydown={event => {
+          // A form can hold this field: Enter must not send it.
+          if (event.key === 'Enter') event.preventDefault();
+        }}
+      />
     {/if}
     <div class="relative max-h-48 overflow-y-auto rounded-md border px-3 py-1">
       {#each shown as project (project.id)}

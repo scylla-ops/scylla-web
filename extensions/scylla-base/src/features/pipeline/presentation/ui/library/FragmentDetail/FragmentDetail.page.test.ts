@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import type {
   FragmentEntity,
   FragmentVersion,
@@ -82,6 +82,15 @@ const grant = (permissions: Permission[]) =>
 
 let teardown: Array<() => void> = [];
 
+const pipeline = (name: string) => ({
+  id: name,
+  name,
+  projectId: 'store',
+  origin: { source: 'editor' },
+});
+const getMetadataByWorkspaceId = () =>
+  Promise.resolve({ items: [pipeline('api'), pipeline('legacy-web')], nextToken: '' });
+
 const renderPage = (fragment: FragmentEntity) => {
   const cache = withQueryClient();
   const fragmentRepository = {
@@ -92,7 +101,7 @@ const renderPage = (fragment: FragmentEntity) => {
   teardown = [
     cache.restore,
     withRegistry({
-      pipeline: { fragmentRepository },
+      pipeline: { fragmentRepository, pipelineRepository: { getMetadataByWorkspaceId } },
       user: {
         userRepository: {
           getMe: () => Promise.resolve({ id: 'rem', username: 'rem', displayName: 'Rem' }),
@@ -161,6 +170,27 @@ describe('FragmentDetailPage', () => {
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Accept v9/ })).not.toBeInTheDocument();
+  });
+
+  it('searches the pipelines of the picker: Escape clears the text, then closes the dialog', async () => {
+    renderPage(own);
+    await userEvent.click(await screen.findByRole('button', { name: /Use in a pipeline/ }));
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByRole('button', { name: 'api' });
+    await focusSettled();
+    const search = within(dialog).getByRole('searchbox', { name: 'Search pipelines…' });
+
+    await userEvent.type(search, 'legacy');
+    expect(within(dialog).queryByRole('button', { name: 'api' })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'legacy-web' })).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(search).toHaveValue('');
+    expect(within(dialog).getByRole('button', { name: 'api' })).toBeInTheDocument();
+    expect(dialog).toHaveAttribute('data-state', 'open');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('publishes a fragment of the workspace under its scope', async () => {
