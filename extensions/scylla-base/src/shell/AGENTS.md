@@ -28,6 +28,8 @@ __test__/choice-cards.test.ts           conformance: a radio, a checkbox or a sw
                                         on the label, here and in `@scylla/ui` (`@scylla/ui`, "Rules that bite here")
 __test__/dialog-family.test.ts          conformance: a `ScyllaDialog` takes its width from `size`, never from a
                                         `max-w-` class, here, in `@scylla/ui` and in the catalog (`@scylla/ui`, "A modal")
+__test__/table-primitives.test.ts       conformance: no `<table>` by hand in the workspace; only `Table` and `DataTable`
+                                        of `@scylla/ui` draw one (`@scylla/ui`, "A table that `DataTable` cannot express")
 presentation/
   shell-params.ts                       breadcrumbParams, linkParams, shareHint (from the context store)
   admin-space.ts                        ADMIN_SECTION, ADMIN_PATH, isAdminPath, adminHome (the first admin link)

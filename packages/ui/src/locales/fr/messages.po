@@ -61,7 +61,7 @@ msgstr "Êtes-vous absolument sûr ?"
 msgid "Ask an admin for access."
 msgstr "Demandez l'accès à un admin."
 
-#: packages/ui/src/data-display/Pagination/pagination.messages.ts:9
+#: packages/ui/src/data-display/Pagination/pagination.messages.ts:11
 msgid "Auto"
 msgstr "Auto"
 
@@ -342,6 +342,10 @@ msgstr "Rien ne demande votre attention."
 msgid "Nothing to show"
 msgstr "Rien à afficher"
 
+#: packages/ui/src/data-display/Pagination/pagination.messages.ts:8
+msgid "Page {page}"
+msgstr "Page {page}"
+
 #: packages/ui/src/data-display/Pagination/pagination.messages.ts:6
 msgid "Page {page} of {totalPages}"
 msgstr "Page {page} sur {totalPages}"
@@ -397,7 +401,7 @@ msgstr "Révélez d'abord le secret"
 msgid "Rotation"
 msgstr "Rotation"
 
-#: packages/ui/src/data-display/Pagination/pagination.messages.ts:7
+#: packages/ui/src/data-display/Pagination/pagination.messages.ts:9
 msgid "Rows per page"
 msgstr "Lignes par page"
 

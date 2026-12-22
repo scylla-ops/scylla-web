@@ -94,6 +94,7 @@ export { default as TableFrame } from './table/table-frame.svelte';
 export { default as TableHead } from './table/table-head.svelte';
 export { default as TableHeader } from './table/table-header.svelte';
 export { default as TableRow } from './table/table-row.svelte';
+export type { TableDensity } from './table/table-density.ts';
 
 export { default as Label } from './label/label.svelte';
 export { default as Field } from './field/field.svelte';

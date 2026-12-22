@@ -81,7 +81,7 @@
       class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between"
       aria-hidden="true"
     >
-      <Skeleton class="h-[34px] w-56 rounded-full" />
+      <Skeleton class="h-8 w-56 rounded-full" />
       <Skeleton class="h-8 w-full md:w-64" />
     </div>
     <ListSkeleton variant="table" rows={5} rowHeight={USER_SKELETON_ROW_PX} />

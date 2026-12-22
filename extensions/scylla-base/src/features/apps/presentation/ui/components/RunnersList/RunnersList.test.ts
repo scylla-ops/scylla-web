@@ -167,7 +167,8 @@ describe('RunnersList', () => {
     expect(stats).toHaveClass('grid-cols-2', 'lg:grid-cols-4');
     expect(stats?.children).toHaveLength(4);
     const filters = document.querySelector('[data-part="runner-filters-skeleton"]');
-    expect(filters).toHaveClass('flex-wrap');
+    // The track of the real control: 2 px around the segments of 28 px.
+    expect(filters).toHaveClass('flex-wrap', 'p-0.5');
     expect(filters?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(5);
   });
 

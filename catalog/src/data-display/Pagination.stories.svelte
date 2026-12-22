@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { Pagination, PaginationSlot } from '@scylla/ui';
-  import type { PageSizeChoice, PaginationInfo } from '@scylla/ui/structs';
+  import type { OpenPaginationInfo, PageSizeChoice, PaginationInfo } from '@scylla/ui/structs';
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
@@ -28,6 +28,23 @@
     hasPrevious: false,
   };
 
+  // A list by cursor: the server tells only if a next page exists. The last page holds 7 rows.
+  const openOf = (page: number): OpenPaginationInfo => ({
+    page,
+    pageSize: PAGE_SIZE,
+    itemCount: page < 3 ? PAGE_SIZE : 7,
+    hasNext: page < 3,
+    hasPrevious: page > 1,
+  });
+
+  const ONE_OPEN_PAGE: OpenPaginationInfo = {
+    page: 1,
+    pageSize: PAGE_SIZE,
+    itemCount: 4,
+    hasNext: false,
+    hasPrevious: false,
+  };
+
   const { Story } = defineMeta({
     title: 'Data display/Pagination',
     component: Pagination,
@@ -37,6 +54,7 @@
 
 <script lang="ts">
   let page = $state(2);
+  let openPage = $state(2);
   let pageSizeChoice = $state<PageSizeChoice>('auto');
 </script>
 
@@ -73,6 +91,29 @@
     </Specimen>
     <Specimen label="no info yet: hidden, keeps its height" class="w-full">
       <div class="w-full rounded-md border border-dashed"><PaginationSlot paginationInfo={undefined} onPageChange={() => {}} /></div>
+    </Specimen>
+  </div>
+</Story>
+
+<Story name="No total" asChild>
+  <div class="grid max-w-3xl gap-8">
+    <Specimen label="middle page: range and page only" class="w-full">
+      <Pagination paginationInfo={openOf(openPage)} onPageChange={next => (openPage = next)} class="w-full" />
+    </Specimen>
+    <Specimen label="last page: a short page" class="w-full">
+      <Pagination paginationInfo={openOf(3)} onPageChange={() => {}} class="w-full" />
+    </Specimen>
+    <Specimen label="with rows per page" class="w-full">
+      <Pagination
+        paginationInfo={openOf(openPage)}
+        onPageChange={next => (openPage = next)}
+        {pageSizeChoice}
+        onPageSizeChange={choice => (pageSizeChoice = choice)}
+        class="w-full"
+      />
+    </Specimen>
+    <Specimen label="slot, no previous and no next page: hidden, keeps its height" class="w-full">
+      <div class="w-full rounded-md border border-dashed"><PaginationSlot paginationInfo={ONE_OPEN_PAGE} onPageChange={() => {}} /></div>
     </Specimen>
   </div>
 </Story>
