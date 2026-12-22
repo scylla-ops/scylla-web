@@ -135,6 +135,19 @@ describe('PipelineTriggersPanel', () => {
     expect(within(storedRow).getByRole('switch', { name: 'Enable nightly' })).toBeChecked();
   });
 
+  it('lets the buttons of its foot go on two lines: the panel cuts what is wider than it', async () => {
+    setUp('editor', [trigger()]);
+
+    const list = await screen.findByRole('button', { name: 'All triggers' });
+    const add = screen.getByRole('button', { name: 'Add trigger' });
+    // jsdom has no layout: the wrap of the row, then of a label that is wider than the panel.
+    expect(list.closest('footer')).toHaveClass('flex-wrap');
+    for (const button of [add, list]) {
+      expect(button).toHaveClass('max-w-full', 'whitespace-normal', 'h-auto', 'min-h-7');
+      expect(button).not.toHaveClass('whitespace-nowrap', 'h-7');
+    }
+  });
+
   it('puts the lock of a trigger of the file in a box of the size of the menu', async () => {
     setUp('file', [push, trigger()]);
 

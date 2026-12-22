@@ -35,6 +35,8 @@
   let { context }: Props = $props();
 
   const panel = createPipelineTriggersPanel(() => context);
+
+  const FOOT_BUTTON_CLASS = 'h-auto min-h-7 max-w-full py-0.75 text-left whitespace-normal';
 </script>
 
 {#snippet group(title: string)}
@@ -100,10 +102,12 @@
     {/if}
   </div>
 
-  <footer class="flex items-center gap-2 border-t px-4 py-3">
+  <!-- The panel is 190 px wide in a small window: the second button goes under the first, and a
+       label that is wider than the panel takes two lines. Nothing is cut, nor a focus ring. -->
+  <footer class="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3">
     <DropdownMenu>
       <DropdownMenuTrigger
-        class={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+        class={cn(buttonVariants({ variant: 'outline', size: 'sm' }), FOOT_BUTTON_CLASS)}
         disabled={panel.adding || panel.isLoading}
       >
         <PlusIcon aria-hidden="true" />
@@ -139,7 +143,7 @@
         {/if}
       </DropdownMenuContent>
     </DropdownMenu>
-    <Button type="button" variant="ghost" size="sm" class="ml-auto" onclick={() => panel.toList()}>
+    <Button type="button" variant="ghost" size="sm" class={FOOT_BUTTON_CLASS} onclick={() => panel.toList()}>
       {t(triggerPanelMessages.triggersPage)}
       <ArrowRightIcon aria-hidden="true" />
     </Button>
