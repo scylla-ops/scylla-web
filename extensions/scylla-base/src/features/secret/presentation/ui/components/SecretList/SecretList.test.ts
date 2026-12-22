@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
+import { findFloating, findTooltip, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { selectionStore } from '@scylla/ui/stores';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import type { SecretEntity } from '@base/features/secret/domain/entities/secret.entity.ts';
@@ -202,19 +202,28 @@ describe('SecretList', () => {
   it('offers an edit action only with UPDATE_SECRET', () => {
     grant([Permission.LIST_SECRETS]);
     const { unmount } = setUp();
-    expect(screen.queryByRole('button', { name: 'Edit secret' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit secret DATABASE_URL' })).not.toBeInTheDocument();
     unmount();
 
     grant([Permission.LIST_SECRETS, Permission.UPDATE_SECRET]);
     setUp();
-    expect(screen.getByRole('button', { name: 'Edit secret' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit secret DATABASE_URL' })).toBeInTheDocument();
+  });
+
+  it('names the item in the main action: the tooltip stays short', async () => {
+    grant([Permission.UPDATE_SECRET]);
+    setUp([secret({ name: 'API_KEY' })]);
+
+    await userEvent.hover(screen.getByRole('button', { name: 'Edit secret API_KEY' }));
+
+    expect(await findTooltip()).toHaveTextContent(/^Edit secret$/);
   });
 
   it('opens the edit dialog on the secret, without selecting the row', async () => {
     grant([Permission.UPDATE_SECRET]);
     setUp();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Edit secret' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Edit secret DATABASE_URL' }));
 
     expect(await screen.findByRole('dialog')).toHaveTextContent('Edit secret DATABASE_URL');
     expect(selectionStore.getState().selectedIds.secrets ?? []).toEqual([]);

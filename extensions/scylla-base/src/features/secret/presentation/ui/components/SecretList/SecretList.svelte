@@ -20,6 +20,7 @@
   import { t } from '@scylla/ui/i18n';
   import type { SecretEntity } from '@base/features/secret/domain/entities/secret.entity.ts';
   import { secretMutations } from '@base/features/secret/presentation/secret.queries.ts';
+  import { editSecretMessages } from '@base/features/secret/presentation/messages/edit-secret.messages.ts';
   import { secretMessages } from '@base/features/secret/presentation/messages/secret.messages.ts';
   import EditSecretDialog from '../../EditSecretDialog/EditSecretDialog.svelte';
   import { secretColumns } from './secret-list.columns.ts';
@@ -94,6 +95,7 @@
         <IconButton
           icon={PencilIcon}
           tooltip={t(secretMessages.editSecret)}
+          label={t(editSecretMessages.title(secret.name))}
           onclick={event => {
             // A click on the row toggles its selection; an action must not.
             event.stopPropagation();

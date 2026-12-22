@@ -3,7 +3,7 @@ import { screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import { expectNoLayoutShift } from '@test/layout.ts';
-import { findFloating, render } from '@test/render.ts';
+import { findFloating, findTooltip, render } from '@test/render.ts';
 import TriggerActions from './TriggerActions.svelte';
 
 const handlers = () => ({ name: 'nightly', onFire: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn() });
@@ -33,7 +33,7 @@ describe('TriggerActions', () => {
     render(TriggerActions, { ...handlers() });
 
     expect(screen.getAllByRole('button')).toEqual([
-      screen.getByRole('button', { name: 'Fire now' }),
+      screen.getByRole('button', { name: 'Fire nightly now' }),
       menuButton(),
     ]);
     await userEvent.click(menuButton());
@@ -41,6 +41,14 @@ describe('TriggerActions', () => {
     expect(items.map(item => item.textContent?.trim())).toEqual(['Edit', 'Delete']);
     expect(items[1]).toHaveAttribute('data-variant', 'destructive');
     expect(items[1].previousElementSibling).toHaveAttribute('role', 'separator');
+  });
+
+  it('names the item in the main action: the tooltip stays short', async () => {
+    render(TriggerActions, handlers());
+
+    await userEvent.hover(screen.getByRole('button', { name: 'Fire nightly now' }));
+
+    expect(await findTooltip()).toHaveTextContent(/^Fire now$/);
   });
 
   it.each([
@@ -62,7 +70,7 @@ describe('TriggerActions', () => {
   it('keeps the two buttons in their place while the trigger fires', async () => {
     const props = handlers();
     const { rerender } = render(TriggerActions, props);
-    const fire = screen.getByRole('button', { name: 'Fire now' });
+    const fire = screen.getByRole('button', { name: 'Fire nightly now' });
 
     await expectNoLayoutShift(
       () => rerender({ ...props, isFiring: true }),

@@ -14,7 +14,7 @@
   import { pipelineMessages } from '@base/features/pipeline/presentation/messages/pipeline.messages.ts';
 
   interface Props {
-    /** The name of the pipeline: it names the menu. */
+    /** The name of the pipeline: it names the menu and the Run button. */
     name: string;
     onRun: (event: Event) => void;
     onEdit: (event: Event) => void;
@@ -53,6 +53,7 @@
         <IconButton
           icon={isRunning ? Loader2Icon : PlayIcon}
           tooltip={t(pipelineMessages.run)}
+          label={t(pipelineMessages.runNamed(name))}
           onclick={onRun}
           busy={isRunning}
           iconClass={isRunning ? 'animate-spin' : 'fill-current'}

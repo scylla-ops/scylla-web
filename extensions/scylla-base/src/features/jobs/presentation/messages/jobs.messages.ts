@@ -30,6 +30,7 @@ export const jobsMessages = {
   runnerLabels: msg`Labels`,
   orphanedHint: msg`runner disconnected mid-run`,
   view: msg`View`,
+  viewJob: (name: string) => msg`View job ${name}`,
   cancel: msg`Cancel the job`,
   rerun: msg`Re-run`,
   delete: msg`Delete`,
