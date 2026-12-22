@@ -18,6 +18,8 @@ export const invitationMessages = {
   invitedBy: (name: string) => msg`Invited by ${name}`,
   resend: msg`Send again`,
   revoke: msg`Revoke`,
+  revokeTitle: (email: string) => msg`Revoke the invitation of ${email}?`,
+  revokeBody: msg`The link of the email stops working. You can invite this person again.`,
   acceptTitle: msg`Join a workspace`,
   accepting: msg`Joining the workspace…`,
   signInFirst: msg`Sign in or create an account to accept the invitation.`,
