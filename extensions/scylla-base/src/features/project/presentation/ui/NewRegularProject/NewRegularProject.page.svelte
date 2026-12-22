@@ -92,7 +92,7 @@
   };
 </script>
 
-<div class="mx-auto flex w-full max-w-3xl flex-col gap-6" data-tour="add-project-form">
+<div class="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-20" data-tour="add-project-form">
   <header class="flex flex-col gap-1">
     <p class="text-xs font-medium text-muted-foreground">{t(messages.regularStep)}</p>
     <h1>{t(messages.nameTitle)}</h1>

@@ -37,5 +37,9 @@ Each spec makes its own users, so a run needs no reset of the database.
   measure is `clippedParts` of `clipped.ts`. Real Tab keys scroll the grid of the glyphs (Icon
   tab) of "Add an app" down and up, and `clippedWhileKeying` measures each glyph that they bring
   into view. It also counts the keys that give the focus to a glyph: a run where Tab does not go
-  into the grid fails. With the motion on, the second screen of "Add an app" keeps its box at each
-  frame while it slides back. Run it alone with `pnpm e2e focus-rings`.
+  into the grid fails. Tab and Shift+Tab go round "Add a widget" too: at 375 px, its list moves
+  for a chip that is partly in view, and does not move for a click or a focus from a script. With
+  the motion on, the second screen of "Add an app" keeps its box at each frame while it slides
+  back. A last test goes with the keyboard to the last controls of small windows: the versions of
+  the release notes, the sidebar of the dashboard, the pages of a new project, the toolbar of the
+  projects. Run it alone with `pnpm e2e focus-rings`.

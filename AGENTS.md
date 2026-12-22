@@ -513,9 +513,11 @@ The components and helpers below are in `@scylla/ui` (entry points `@scylla/ui`,
   (`@test/layout.ts`) and in a browser.
 - **A box that clips gives room to the focus ring.** A scroller, an `overflow-hidden` box, a pane
   or the window cuts the ring, the border and the shadow of a control at its edge. Give the box
-  `-m-1 p-1`: 4 px of room, and the content keeps its place. A control that the keyboard scrolls
-  into view stops 4 px from the edge (a base rule of `styles.css`); a scroller with a sticky part
-  or a fade over its content adds a scroll padding of its height. See `packages/ui/AGENTS.md`, "A
+  `-m-1 p-1`: 4 px of room, and the content keeps its place. A browser does not scroll a control
+  that is partly in view: `keepFocusInView` of `@scylla/ui`, which the core installs one time,
+  brings it whole into view for a navigation key only, 4 px from the edge (a base rule of
+  `styles.css`). A scroller with a sticky part or a fade over its content adds a scroll padding of
+  its height. See `packages/ui/AGENTS.md`, "A
   box that clips gives room", for the traps and the other cases. `scroll-container.test.ts` and
   `e2e/focus-rings.e2e.ts` check it.
 - **Drag and drop**: `@scylla/ui/dnd` for each drag (the pointer, the keyboard, the ghost, the

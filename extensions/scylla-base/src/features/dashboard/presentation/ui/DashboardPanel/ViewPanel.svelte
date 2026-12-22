@@ -111,7 +111,7 @@
 </script>
 
 <div
-  class="relative flex min-h-0 flex-1 flex-col overflow-y-auto"
+  class="relative flex min-h-0 flex-1 flex-col overflow-y-auto pb-1"
   {@attach overscrollGlow({ edges: 'bottom', size: 'sidebar' })}
 >
   <!-- The "+" of the title repeats "New dashboard" at the end of the list. A mouse sees it on hover. -->

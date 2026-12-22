@@ -27,8 +27,12 @@
   );
 </script>
 
-<!-- The versions of the page: the marker follows the scroll, a hidden version is greyed out. -->
-<nav aria-label={t(m.versions)} class="sticky top-8 flex flex-col gap-3">
+<!-- The versions of the page: the marker follows the scroll, a hidden version is greyed out. In a
+     window that is too short for the list, the list scrolls on its own. -->
+<nav
+  aria-label={t(m.versions)}
+  class="sticky top-7 -m-1 flex max-h-[calc(100svh-10rem)] flex-col gap-3 overflow-y-auto p-1"
+>
   <p class="text-xs font-medium text-muted-foreground">{t(m.versions)}</p>
   <ul class="relative flex flex-col border-l border-border">
     {#if activeIndex >= 0}

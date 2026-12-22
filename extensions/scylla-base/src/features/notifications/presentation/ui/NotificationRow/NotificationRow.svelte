@@ -45,6 +45,7 @@
     workspaces = [],
   }: Props = $props();
 
+  const id = $props.id();
   const view = $derived(viewOfRow(row, slug));
   const mark = $derived(rowMark(row, workspaces));
   const markRead = createMutation(() => notificationMutations.markRead());
@@ -62,9 +63,11 @@
   };
 
   const ACTION = 'size-6 text-muted-foreground hover:text-foreground';
-  // The link or the button of the title covers the row. The actions stay above it.
-  const STRETCHED =
-    'block text-left outline-hidden after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring';
+  // The link or the button of the row has the size of the row, whatever the height of its texts: a
+  // scroller then brings the whole row into view for the keyboard. The actions stay above it.
+  const COVER =
+    'absolute inset-0 rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-ring';
+  const covered = $derived(!!view.href || (!row.read && !row.needsAction));
   const title = $derived(cn('text-sm', !row.read && 'font-medium'));
 </script>
 
@@ -98,14 +101,17 @@
           {onNavigate}
         />
       {:else}
+        <!-- The title names the control that covers the row: a screen reader reads it one time. -->
+        <p id="{id}-title" class={title} aria-hidden={covered || undefined}>{view.text}</p>
         {#if view.href}
-          <a href={view.href} onclick={open} class={cn(title, STRETCHED)}>{view.text}</a>
-        {:else if !row.read && !row.needsAction}
-          <button type="button" class={cn(title, STRETCHED, 'cursor-pointer')} onclick={toggleRead}>
-            {view.text}
-          </button>
-        {:else}
-          <p class={title}>{view.text}</p>
+          <a href={view.href} onclick={open} class={COVER} aria-labelledby="{id}-title"></a>
+        {:else if covered}
+          <button
+            type="button"
+            class={cn(COVER, 'cursor-pointer')}
+            aria-labelledby="{id}-title"
+            onclick={toggleRead}
+          ></button>
         {/if}
         {#if row.occurrences > 1}
           <span class="text-xs text-muted-foreground">{t(messages.occurrences(row.occurrences))}</span>

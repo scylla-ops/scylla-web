@@ -61,11 +61,12 @@
   data-pipeline-id={row.id}
 >
   <StatusShape state={row.state} label={statusLabel} size={20} />
+  <!-- The row shows the focus ring: the scroll margin holds the row above and below its link. -->
   <a
     href={scyllaHref.jobs(projectId, row.id)}
     onclick={onOpen}
     aria-label={t(projectCardMessages.openJobs(row.name))}
-    class="flex min-w-0 flex-1 items-center gap-1.5 rounded-md outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring"
+    class="flex min-w-0 flex-1 scroll-my-3 items-center gap-1.5 rounded-md outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring max-md:scroll-my-4"
   >
     <span class="shrink-0 truncate text-sm font-medium text-foreground">{row.name}</span>
     {#if row.branch}

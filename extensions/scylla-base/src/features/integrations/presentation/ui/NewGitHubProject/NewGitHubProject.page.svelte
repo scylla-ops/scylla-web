@@ -30,7 +30,7 @@
   let connecting = $state(false);
 </script>
 
-<div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
+<div class="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-20">
   <header class="flex flex-col gap-1">
     <p class="text-xs font-medium text-muted-foreground">{t(messages.step(page.step))}</p>
     <h1>{t(page.step === 1 ? messages.pickTitle : messages.nameTitle)}</h1>

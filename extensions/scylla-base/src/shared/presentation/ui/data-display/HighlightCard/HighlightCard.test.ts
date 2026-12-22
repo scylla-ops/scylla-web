@@ -24,6 +24,17 @@ describe('HighlightCard', () => {
     expect(open).toHaveBeenCalledTimes(2);
   });
 
+  // The keyboard brings the control into view, not the card: it must have the size of the card.
+  it('covers the card with its control, which the label names one time', () => {
+    render(HighlightCard, { ...props, link: { label: 'Open the inbox', open: vi.fn() } });
+
+    const link = screen.getByRole('button', { name: 'Open the inbox' });
+
+    expect(link).toHaveClass('absolute', '-inset-px');
+    expect(link).toBeEmptyDOMElement();
+    expect(screen.getByText('Open the inbox').closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
   it('has no control with no link', () => {
     render(HighlightCard, props);
 

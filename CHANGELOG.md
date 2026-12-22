@@ -13,6 +13,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ### Added
 
+- `@scylla/ui`: `keepFocusInView`, the listener that brings a control whole into view when a
+  navigation key gives it the focus. The core installs it for the whole app.
 - `@scylla/ui`: `SearchField`, one search field for the lists and the layers: a search icon,
   the key `/` (with `shortcut`, it gives the field the focus from the page) and a clear button in
   one place at the right. Escape clears the text, and a dialog around the field stays open.
@@ -29,6 +31,15 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ### Fixed
 
+- With the keyboard, a control that a list, a table or a dialog cuts at its edge comes whole into
+  view, with its focus ring: the kinds of "Add a widget" on a phone, the headers of a table that
+  scrolls to the side, a row of a list of repositories, a card of the release notes, a pipeline of
+  a project card, a notification. A click moves nothing.
+- The field "People" of "Add members" shows its focus ring.
+- In a short window, the last control of the pages "New project" and of the sidebar of the dashboard
+  shows its whole focus ring, and the list of the versions of the release notes scrolls on its own.
+- On a phone, the page of the projects and the page of the jobs of a pipeline do not scroll to the
+  side.
 - A click on "previous" or "next" under a list does not move the "Rows per page" picker and the
   buttons: the range and the page keep the width of their widest numbers, with tabular figures.
   On a phone, the bar stays on one line: the picker shows with no label.
