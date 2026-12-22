@@ -21,10 +21,10 @@
   import { createCompactContainer } from '../../state/compact-container.state.svelte.ts';
   import { setDataTableLayout } from './data-table-layout.ts';
   import {
-    CARD_LAYOUT_WIDTH_PX,
     DATA_TABLE_FEATURES,
     alignClass,
     buildGridTemplate,
+    cardLayoutWidthOf,
     cellAlignClass,
     groupByCardSlot,
     headAlignClass,
@@ -88,7 +88,7 @@
   const defaultAlign = (centered: boolean): ColumnAlign => (centered ? 'center' : 'left');
 
   // Measured on the table's own box: the sidebar takes part of the viewport.
-  const layout = createCompactContainer(CARD_LAYOUT_WIDTH_PX);
+  const layout = createCompactContainer(() => cardLayoutWidthOf(columns));
   setDataTableLayout({
     get isCard() {
       return layout.isCompact;

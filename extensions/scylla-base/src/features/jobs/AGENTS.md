@@ -230,6 +230,8 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
 - **The duration is the second line of "Created"**, in a card on the same line. The table has no
   Duration column: its room goes to the status, whose long labels are whole at 1024 px. A job that
   has not started has no second line.
+- **A count of the timeline shows only when it fits in its group** (a container query, by its number
+  of digits). The tooltip and the name of the button always have it.
 - **The actions of a row are View and a menu** (`JobActions`, on `RowActions`): Re-run or Cancel,
   then Delete. The menu has the name of the short ID: the first column shows a status, which does
   not name the job.
@@ -354,6 +356,7 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   labels are whole there. Then the columns with no size share the rest: the ID and the timeline, or
   Source when it shows. The sum of the `minSize` values is 664 px at most without Source, the
   width of the table in a window of 1024 px: a wider column takes its room from another one.
+  With Source it is 776 px: below a window of 1136 px, the jobs are cards.
 
 ## Before done
 

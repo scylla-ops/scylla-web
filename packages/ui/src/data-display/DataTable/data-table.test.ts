@@ -1,6 +1,12 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { buildGridTemplate, DATA_TABLE_SKELETON_ROW_PX, minTableWidthOf } from './data-table.ts';
+import {
+  buildGridTemplate,
+  CARD_LAYOUT_WIDTH_PX,
+  cardLayoutWidthOf,
+  DATA_TABLE_SKELETON_ROW_PX,
+  minTableWidthOf,
+} from './data-table.ts';
 
 describe('buildGridTemplate', () => {
   it('lets a column with no size absorb the leftover space, floored at its minSize', () => {
@@ -31,6 +37,16 @@ describe('minTableWidthOf', () => {
 
   it('is zero when no column declares one, which is what leaves min-width unset', () => {
     expect(minTableWidthOf([{}, {}])).toBe(0);
+  });
+});
+
+describe('cardLayoutWidthOf', () => {
+  it('is the width of a phone for a table whose columns fit there', () => {
+    expect(cardLayoutWidthOf([{ minSize: 300 }, {}])).toBe(CARD_LAYOUT_WIDTH_PX);
+  });
+
+  it('is the minimum of a wider table and the 12 px of padding of its frame', () => {
+    expect(cardLayoutWidthOf([{ minSize: 400 }, { minSize: 376 }])).toBe(788);
   });
 });
 

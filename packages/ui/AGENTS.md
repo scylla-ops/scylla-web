@@ -702,6 +702,10 @@ The `Chart*` parts are marks, not charts: the widget draws its chart with them.
 
 Below `CARD_LAYOUT_WIDTH_PX` (640 px) of its **own** width, `DataTable` renders one card per row
 instead of a table. It measures its box, not the viewport: the sidebar takes part of the screen.
+A table whose columns do not fit is a list of cards too, on a wider screen (`cardLayoutWidthOf`):
+its limit is the sum of the `minSize` of its columns and the 12 px of padding of its frame. So a
+`DataTable` does not scroll to the side: give a `minSize` to each column, the room of its text.
+`ListSkeleton` knows only the 640 px.
 The same cell snippets render in both layouts. Each column says where it goes in the card with
 `meta.card`:
 

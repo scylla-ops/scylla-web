@@ -67,6 +67,24 @@ describe('DataTable as cards', () => {
     expect(screen.getByRole('table')).toBeInTheDocument();
   });
 
+  it('becomes cards when its columns do not fit in its frame, and follows its columns', async () => {
+    const wide = [
+      { ...columns[0], minSize: 400 },
+      { ...columns[1], minSize: 376 },
+    ] satisfies DataTableColumn<Datum>[];
+    const { rerender } = render(DataTable, { columns: wide, data });
+
+    resizeTo(788);
+    expect(screen.getByRole('table')).toBeInTheDocument();
+    resizeTo(787);
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(cards()).toHaveLength(2);
+
+    // The same box, with columns that fit in it.
+    await rerender({ columns, data });
+    expect(screen.getByRole('table')).toBeInTheDocument();
+  });
+
   it('labels a meta cell with its column header, and drops hidden columns', () => {
     render(DataTable, { columns, data });
     resizeTo(375);
