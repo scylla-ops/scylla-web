@@ -45,7 +45,9 @@ version. The release notes are now a page of the help section, `Help › Release
 version from the newest, the highlights as cards with a link that tries the feature, the details
 by area with a badge (New, Improved, Fixed), a filter by kind, a search that underlines its words
 as the command bar does, an index that follows the scroll, and a link to each version. The dialog
-stays, short: the highlights of the latest version and a link to the page. The design is the page
+stays, short: the highlights of one version and a link to the page. At launch it is the announced
+version, so a minor version that follows closely does not hide the announcement; opened again, it
+is the latest one. The design is the page
 "Notes de version · page 0.7" of the Scylla Figma file.
 
 The notes are data in the build, not a service: they change with the code of a version, in the

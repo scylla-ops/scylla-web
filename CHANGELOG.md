@@ -11,6 +11,12 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-22
+
+The Docker commands of a new runner keep the key of the runner in its volume, each list has the
+same search field, and the keyboard focus stays in view. This web app works with a server of
+`scylla-ce` 0.8.1 or 0.8.0.
+
 ### Added
 
 - `@scylla/ui`: `keepFocusInView`, the listener that brings a control whole into view when a
@@ -28,9 +34,15 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the clear actions of an empty list put the focus back in it. On a phone the field is 44 px high.
 - In Members and Users, a search with no match keeps the table and its header, and offers "Clear
   search" or "Clear filters", as the other lists do.
+- The "What's new" dialog that opens by itself shows the version that it announces (0.8.0). The
+  dialog that you open again from the user menu or the command bar shows the latest version.
 
 ### Fixed
 
+- The Docker commands of a runner put the volume on the folder where the image keeps its key
+  (`/var/lib/scylla-agent`). With the commands of 0.8.0, the key was not in the volume: the
+  container of an update could not connect, and the runner went offline. A runner that you
+  started with a command of 0.8.0 needs a new join code when you replace its container.
 - With the keyboard, a control that a list, a table or a dialog cuts at its edge comes whole into
   view, with its focus ring: the kinds of "Add a widget" on a phone, the headers of a table that
   scrolls to the side, a row of a list of repositories, a card of the release notes, a pipeline of
@@ -43,10 +55,6 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - A click on "previous" or "next" under a list does not move the "Rows per page" picker and the
   buttons: the range and the page keep the width of their widest numbers, with tabular figures.
   On a phone, the bar stays on one line: the picker shows with no label.
-- The Docker commands of a runner put the volume on the folder where the image keeps its key
-  (`/var/lib/scylla-agent`). With the commands of 0.8.0, the key was not in the volume: the
-  container of an update could not connect, and the runner went offline. A runner that you
-  started with a command of 0.8.0 needs a new join code when you replace its container.
 
 ## [0.8.0] - 2026-12-22
 
@@ -917,7 +925,8 @@ Changed.
 - The tab title shows the version of the app. It said 0.4: the title now comes from the
   version of `apps/web/package.json`.
 
-[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/scylla-ops/scylla-web/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/scylla-ops/scylla-web/compare/v0.7.7...v0.8.0
 [0.7.7]: https://github.com/scylla-ops/scylla-web/compare/v0.7.6...v0.7.7
 [0.7.6]: https://github.com/scylla-ops/scylla-web/compare/v0.7.5...v0.7.6
