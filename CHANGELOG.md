@@ -29,6 +29,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - The search fields of the dialogs, the menu of the workspaces, the sidebars and the icon picker are
   the same field: 32 px high, with a search icon and a clear button. Escape empties the field, and
   the dialog or the menu stays open; the next Escape closes it.
+- In a search field with no key `/`, the placeholder takes the room of the clear button while the field
+  is empty. The placeholder of the icon picker, and in French those of the workspaces, Projects, the
+  Library and the dashboard, are shorter: each one shows whole in its field.
 - In Members and Users, a search with no match keeps the table and its header, and offers "Clear
   search" or "Clear filters", as the other lists do.
 

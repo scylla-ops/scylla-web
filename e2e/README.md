@@ -43,3 +43,6 @@ Each spec makes its own users, so a run needs no reset of the database.
   back. A last test goes with the keyboard to the last controls of small windows: the versions of
   the release notes, the sidebar of the dashboard, the pages of a new project, the toolbar of the
   projects. Run it alone with `pnpm e2e focus-rings`.
+- `search-placeholders.e2e.ts`: the placeholder of the search fields of Projects, the Library, the
+  sidebar of the dashboard and "Add a widget" fits its field, in English and in French, at 1280 and
+  375 px. It measures the text, because `scrollWidth` does not count a placeholder.

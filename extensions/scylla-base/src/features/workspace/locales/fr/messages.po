@@ -104,12 +104,12 @@ msgstr "Trouver un fuseau horaire"
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:27
 msgid "Find a workspace"
-msgstr "Trouver un espace de travail"
+msgstr "Trouver un espace"
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:6
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:30
 msgid "Find a workspace or an owner"
-msgstr "Trouver un espace de travail ou un propriétaire"
+msgstr "Espace ou propriétaire"
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:4
 #: extensions/scylla-base/src/features/workspace/workspace.module.ts:52

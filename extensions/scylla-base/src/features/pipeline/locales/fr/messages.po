@@ -1913,11 +1913,11 @@ msgstr "Rechercher un nœud"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:11
 msgid "Search fragments"
-msgstr "Rechercher un fragment"
+msgstr "Trouver un fragment"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:12
 msgid "Search fragments, nodes, tags…"
-msgstr "Rechercher des fragments, nœuds, tags…"
+msgstr "Trouver un fragment, un nœud…"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:153
 msgid "Search pipelines…"
