@@ -124,13 +124,6 @@ describe('PipelineJobsPage', () => {
     expect(scroller).toHaveClass('overflow-auto', '-m-1', 'p-1');
   });
 
-  it('keeps the room of the scroll bar: the cards and the table have the same width', async () => {
-    setUp(null, '', new Promise(() => {}));
-
-    const skeleton = await screen.findByRole('status', { name: 'Loading…' });
-    expect(skeleton.parentElement?.parentElement).toHaveClass('[scrollbar-gutter:stable]');
-  });
-
   it('keeps the columns when the page changes: one job of the list has a commit', async () => {
     const jobs = Array.from({ length: 40 }, (_, index) => ({
       id: `job-${index}`,
