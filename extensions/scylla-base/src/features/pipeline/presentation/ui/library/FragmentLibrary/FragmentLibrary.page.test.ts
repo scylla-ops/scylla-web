@@ -203,7 +203,9 @@ describe('FragmentLibraryPage', () => {
     await userEvent.type(screen.getByRole('searchbox', { name: 'Search the library' }), 'docker');
 
     expect(screen.getByRole('heading', { name: 'No fragment matches' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    // The x of the field, then the action of the empty state: one name for one action.
+    const [, action] = screen.getAllByRole('button', { name: 'Clear search' });
+    await userEvent.click(action);
 
     expect(cardNames()).toEqual(expect.arrayContaining(['rust-ci', 'docker-publish']));
     const search = screen.getByRole('searchbox', { name: 'Search the library' });

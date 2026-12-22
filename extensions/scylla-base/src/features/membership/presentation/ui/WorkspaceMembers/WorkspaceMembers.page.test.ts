@@ -500,6 +500,8 @@ describe('WorkspaceMembersPage', () => {
       // The only action clears the search: a search with no match offers no "Add members".
       expect(within(await emptyState('No member matches')).getAllByRole('button')).toHaveLength(1);
 
+      // The x of the field and the action of the state do the same thing: they have one name.
+      expect(screen.getAllByRole('button', { name: 'Clear search' })).toHaveLength(2);
       await userEvent.click(table.getByRole('button', { name: 'Clear search' }));
 
       expect(search).toHaveValue('');

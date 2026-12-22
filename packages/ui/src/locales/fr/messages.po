@@ -112,7 +112,7 @@ msgid "Clear"
 msgstr "Effacer"
 
 #: packages/ui/src/controls/SearchField/search-field.messages.ts:4
-msgid "Clear the search"
+msgid "Clear search"
 msgstr "Effacer la recherche"
 
 #: packages/ui/src/primitives/dialog/dialog.messages.ts:4

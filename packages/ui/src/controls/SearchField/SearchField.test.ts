@@ -21,7 +21,7 @@ const setReducedMotion = () => {
 };
 
 const field = () => screen.getByRole('searchbox', { name: 'Search the runners' });
-const clearButton = () => screen.queryByRole('button', { name: 'Clear the search' });
+const clearButton = () => screen.queryByRole('button', { name: 'Clear search' });
 
 describe('SearchField', () => {
   beforeEach(setReducedMotion);

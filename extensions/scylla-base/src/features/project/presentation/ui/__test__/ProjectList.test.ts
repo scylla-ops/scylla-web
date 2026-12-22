@@ -117,7 +117,7 @@ describe('ProjectList', () => {
     expect(cards()).toHaveLength(2);
 
     const results = document.querySelector<HTMLElement>('[data-part="project-results"]')!;
-    await userEvent.click(within(results).getByRole('button', { name: 'Clear the search' }));
+    await userEvent.click(within(results).getByRole('button', { name: 'Clear search' }));
 
     expect(navigator.navigate).toHaveBeenLastCalledWith('/acme/projects', { replace: true });
     expect(await screen.findByText('6 of 43 projects')).toBeInTheDocument();
@@ -133,7 +133,7 @@ describe('ProjectList', () => {
     await screen.findByText('2 results for “web” · names, descriptions, repositories and pipelines');
 
     const box = field.closest<HTMLElement>('[data-slot="search-field"]')!;
-    await userEvent.click(within(box).getByRole('button', { name: 'Clear the search' }));
+    await userEvent.click(within(box).getByRole('button', { name: 'Clear search' }));
 
     expect(field).toHaveValue('');
     expect(field).toHaveFocus();
@@ -241,7 +241,7 @@ describe('ProjectList', () => {
     expect(cards()).toHaveLength(0);
 
     const empty = document.querySelector<HTMLElement>('[data-part="project-empty"]')!;
-    await userEvent.click(within(empty).getByRole('button', { name: 'Clear the search' }));
+    await userEvent.click(within(empty).getByRole('button', { name: 'Clear search' }));
     expect(screen.getByRole('searchbox', { name: 'Search the projects' })).toHaveFocus();
   });
 

@@ -16,7 +16,7 @@ export const releaseNotesMessages = {
 
   search: msg`Search the release notes`,
   searchPlaceholder: msg`Search the notes…`,
-  clearSearch: msg({ context: 'release-notes', message: 'Clear the search' }),
+  clearSearch: msg({ context: 'release-notes', message: 'Clear search' }),
   results: (total: number, query: string, versions: number, highlights: number, changes: number) =>
     msg`${plural(total, { one: '# result', other: '# results' })} for “${query}” in ${plural(versions, { one: '# version', other: '# versions' })}: ${plural(highlights, { one: '# highlight', other: '# highlights' })} and ${plural(changes, { one: '# change', other: '# changes' })}.`,
   noResult: (query: string) => msg`No result for “${query}”`,

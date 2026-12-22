@@ -74,7 +74,7 @@ export const projectMessages = {
   done: msg`Done`,
   results: (count: number, query: string) =>
     msg`${plural(count, { one: '# result', other: '# results' })} for “${query}” · names, descriptions, repositories and pipelines`,
-  clearSearch: msg`Clear the search`,
+  clearSearch: msg`Clear search`,
   noMatchTitle: msg`No project found`,
   noMatchBody: (query: string) =>
     msg`No project matches “${query}”. The search reads the name, the description, the repository and the pipeline names.`,

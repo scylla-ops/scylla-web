@@ -198,7 +198,7 @@ describe('ReleaseNotes page', () => {
     // In the live region: a reader of the screen hears it.
     expect(screen.getByText('No result for “zzzz”').closest('[aria-live]')).not.toBeNull();
     // The x of the field, then the action of the empty state.
-    const [, action] = screen.getAllByRole('button', { name: 'Clear the search' });
+    const [, action] = screen.getAllByRole('button', { name: 'Clear search' });
     await userEvent.click(action);
 
     expect(versionHeadings()).toHaveLength(9);

@@ -146,7 +146,7 @@ msgid "Choose how the pipelines of the project start. You can link a repository 
 msgstr "Choisissez comment les pipelines du projet démarrent. Vous pouvez lier un dépôt plus tard à un projet standard."
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:77
-msgid "Clear the search"
+msgid "Clear search"
 msgstr "Effacer la recherche"
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:71
