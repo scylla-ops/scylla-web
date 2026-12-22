@@ -60,3 +60,6 @@ Each spec makes its own users, so a run needs no reset of the database.
   fragment (save, publish, use in a pipeline). The spec makes a workspace where each name is one
   long word, with a second person who accepts an invitation. The measure reads the two edges of
   each part of the dialog, and each box that scrolls to the side or that cuts with no ellipsis.
+  "Add to library" of a package and the run of a pipeline with a repository use false answers
+  (`false-answers.ts`): a local server has no marketplace and no Git account. The list of the
+  branches must stay in the window.

@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 // The measure runs in the page: it reads the DOM types.
 import { expect, test, type Page } from '@playwright/test';
+import { answer, message } from './false-answers.ts';
 import { dismissOverlays, mailLink, newEmail, signIn, signUp, signUpAndIn } from './support.ts';
 
 /** A name with no place to break: the widest letter, 50 times. */
@@ -272,5 +273,58 @@ test('a long word stays inside the dialogs of the features', async ({ page, brow
   await check('PublishDialog', fragment, async () => {
     await button('Publish to marketplace').click();
     await expect(dialog).toBeVisible();
+  });
+
+  // A local server has no marketplace: the package is a false answer (`marketplace/v1/package.proto`).
+  const packageId = '00000000-0000-7000-8000-000000000009';
+  const secret = message([1, LONG], [2, 2]);
+  const content = message([1, 1], [3, secret], [4, 'first']);
+  await answer(
+    page,
+    'GetPackage',
+    message([
+      1,
+      message(
+        [1, message([1, packageId])],
+        [2, LONG_ID],
+        [3, LONG_ID],
+        [4, 'A package'],
+        [6, 1],
+        [8, message([1, 1], [3, content])],
+      ),
+    ]),
+  );
+  for (const action of ['Add to library', 'Fork']) {
+    await check(`AddToLibraryDialog, ${action}`, `/${slug}/marketplace/${packageId}`, async () => {
+      await page.getByRole('button', { name: action, exact: true }).first().click();
+      await expect(dialog.getByLabel('Name in the library')).toHaveValue(LONG_ID);
+    });
+  }
+
+  // The link of a repository and its branches (`integrations/v1/vcs.proto`): no Git account here.
+  await answer(
+    page,
+    'GetRepositoryLink',
+    message([1, message([1, message([1, project.split('/').at(-1)!])], [4, 1], [7, 'long/word'], [9, 'main'])]),
+  );
+  await answer(
+    page,
+    'ListRefs',
+    message([1, message([1, 'main'], [2, 1], [4, 1])], [1, message([1, LONG_ID], [2, 1])]),
+  );
+  await check('RunPipelineDialog', project, async () => {
+    await button(`Run ${LONG}`).click();
+    await dialog.getByLabel('Branch, tag or commit').click();
+    const list = page.getByRole('listbox');
+    await expect(list.getByRole('option', { name: LONG_ID })).toBeVisible();
+    // The list is a layer over the dialog: its place is measured in the window.
+    const { width } = page.viewportSize()!;
+    await expect
+      .soft(async () => {
+        const box = (await list.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+      }, `the list of the branches at ${width} px`)
+      .toPass({ timeout: 2000 });
   });
 });

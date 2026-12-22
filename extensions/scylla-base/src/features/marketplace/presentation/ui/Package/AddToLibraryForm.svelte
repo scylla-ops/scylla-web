@@ -64,9 +64,9 @@
 </script>
 
 <div class="flex flex-col gap-4">
-  <fieldset class="flex flex-col gap-2">
-    <legend class="mb-2 text-sm font-medium">{t(marketplaceMessages.howToUse(workspace))}</legend>
-    <RadioGroup value={form.mode} onValueChange={value => (form.mode = value as AddMode)} class="gap-2">
+  <fieldset class="flex min-w-0 flex-col gap-2">
+    <legend class="mb-2 max-w-full text-sm font-medium">{t(marketplaceMessages.howToUse(workspace))}</legend>
+    <RadioGroup value={form.mode} onValueChange={value => (form.mode = value as AddMode)} class="grid-cols-1 gap-2">
       {#each MODES as option (option.value)}
         <Label
           class={cn(
@@ -78,7 +78,7 @@
           <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-info/12 text-info">
             <option.icon class="size-4" />
           </span>
-          <span class="flex flex-col gap-1">
+          <span class="flex min-w-0 flex-col gap-1">
             <span class="flex items-center gap-2 text-sm font-medium">
               {option.title}
               {#if option.recommended}
@@ -94,7 +94,7 @@
     </RadioGroup>
   </fieldset>
 
-  <div class="grid gap-3 sm:grid-cols-2">
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
     <div class="flex flex-col gap-1.5">
       <Label>{t(marketplaceMessages.version)}</Label>
       <Select
@@ -141,7 +141,7 @@
   {#if form.secrets.length}
     <div class="flex gap-2.5 rounded-xl bg-muted p-3 text-sm">
       <KeyRoundIcon class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-      <div class="flex flex-col gap-0.5">
+      <div class="flex min-w-0 flex-col gap-0.5">
         <p class="font-medium">
           {t(marketplaceMessages.needsSecrets(form.secrets.length, form.secrets.join(', ')))}
         </p>
