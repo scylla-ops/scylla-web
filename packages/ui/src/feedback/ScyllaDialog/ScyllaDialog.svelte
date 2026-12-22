@@ -174,7 +174,7 @@
   >
     {#if screens && stable === undefined}
       <!-- The main screen keeps the column of the dialog. -->
-      <ScreenStack {stack} mainClass="grid gap-4">
+      <ScreenStack {stack} mainClass="grid grid-cols-[minmax(0,1fr)] gap-4">
         {@render content()}
       </ScreenStack>
     {:else if screens}

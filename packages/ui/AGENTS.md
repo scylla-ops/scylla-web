@@ -416,6 +416,10 @@ What a port has to get right, all of it invisible to the compiler:
 - **`AlertDialogAction` / `AlertDialogCancel` are plain `Button`s**, not bits-ui's own, which close
   the dialog on click. Every confirmation here keeps the dialog open and disabled while its
   mutation runs; the parent owns `open`. Do not "fix" this.
+- **`DialogContent` and `AlertDialogContent` have one column, `grid-cols-[minmax(0,1fr)]`, and
+  `break-words`.** An automatic column grows with a word that has no space (an address, a name),
+  and pushes the title, the text and the buttons out of the card. A `grid` inside a dialog has the
+  same column.
 - The alert dialog is a **real** `role="alertdialog"` that ignores an outside click.
 - **A modal content (`DialogContent`, `AlertDialogContent`, `SheetContent`) renders its element
   through the `child` snippet of bits-ui.** With `children`, bits-ui keeps `pointer-events: none`

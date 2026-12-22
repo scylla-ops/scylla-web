@@ -235,6 +235,13 @@ describe('ScyllaDialog', () => {
     expect(screen.getByRole('dialog').scrollTop).toBe(90);
   });
 
+  it('keeps its main screen in one column that a long word does not make wider', () => {
+    render(ScyllaDialogScreens);
+
+    const main = screen.getByRole('dialog').querySelector('[data-screen=main]');
+    expect(main?.firstElementChild).toHaveClass('grid', 'grid-cols-[minmax(0,1fr)]');
+  });
+
   describe('with screens and a stable height', () => {
     const stackOf = () =>
       screen.getByRole('dialog').querySelector<HTMLElement>('[data-slot=screen-stack]');
