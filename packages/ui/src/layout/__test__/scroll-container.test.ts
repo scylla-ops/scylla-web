@@ -58,9 +58,12 @@ const NO_RING_ROOM: Record<string, string> = {
     'SEEDED: not measured',
 };
 
-/** A box that shows the focus ring of the control in it. */
-const SHOWS_RING = /(?:focus-within|has-\[:focus-visible\]):ring-\[/;
-const SCROLL_MARGIN = /(?<=[\s"'])scroll-m[xy]?-\d/;
+/**
+ * A box that shows the focus ring of the control in it. It does not see a control that draws its
+ * ring on an `::after` over its row (`focus-visible:after:ring-2`).
+ */
+const SHOWS_RING = /(?:focus-within|has-\[:focus-visible\]|has-focus-visible):ring-(?:\[|\d)/;
+const SCROLL_MARGIN = /(?<=[\s"'])scroll-m[xytb]?-\d/;
 
 /** The boxes whose control has no scroll margin of its own, and why. */
 const RING_WITH_NO_MARGIN: Record<string, string> = {
@@ -137,7 +140,7 @@ describe('a box that shows the focus ring of its control', () => {
       .map(({ path }) => path);
 
     expect(boxes.length).toBeGreaterThan(5);
-    expect(bare, 'add `scroll-m-3` to the control').toEqual([]);
+    expect(bare, 'add a scroll margin that holds the box, as `scroll-m-3`, to the control').toEqual([]);
   });
 
   it('keeps no stale exception', () => {

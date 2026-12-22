@@ -50,10 +50,11 @@
     </svelte:element>
     <p class="text-sm text-muted-foreground"><MarkedText text={description} {words} /></p>
     {#if link}
+      <!-- The card shows the focus ring: the scroll margin holds the card above and below its link. -->
       <Button
         variant="link"
         size="sm"
-        class="h-auto self-start p-0 outline-hidden after:absolute after:inset-0 after:rounded-xl has-[>svg]:px-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+        class="h-auto scroll-mt-48 scroll-mb-8 self-start p-0 outline-hidden after:absolute after:inset-0 after:rounded-xl has-[>svg]:px-0 focus-visible:ring-0 focus-visible:ring-offset-0"
         onclick={link.open}
       >
         <span><MarkedText text={link.label} {words} /></span>
