@@ -3,6 +3,7 @@
   import { ScyllaDialog, StableLabel } from '@scylla/ui';
   import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { createRevealHold } from '@scylla/ui/state';
   import {
     httpExample,
     type CreatedToken,
@@ -76,6 +77,8 @@
    */
   let sending = $state(false);
   const pending = $derived(sending || create.isPending);
+  /** After the secret shows: a second click of a double click must not close the dialog. */
+  const hold = createRevealHold();
 
   const submit = () => {
     if (sending) return;
@@ -86,7 +89,13 @@
         expiry,
         limits: limitsOf(preset, keys, someProjects ? projectIds : []),
       },
-      { onSuccess: created => (ready = created), onSettled: () => (sending = false) },
+      {
+        onSuccess: created => {
+          ready = created;
+          hold.start();
+        },
+        onSettled: () => (sending = false),
+      },
     );
   };
 </script>
@@ -100,7 +109,7 @@
   title={t(ready ? messages.readyTitle : messages.dialogTitle)}
   size="xl"
   dismissible="button"
-  busy={pending}
+  busy={pending || hold.active}
   stable={STABLE_REM}
 >
   {#if ready}
@@ -162,7 +171,7 @@
       variant={ready ? 'outline' : 'default'}
       class={ready ? undefined : 'border border-transparent'}
       data-dialog-dismiss={ready ? '' : undefined}
-      disabled={!ready && (!canSubmit || pending)}
+      disabled={ready ? hold.active : !canSubmit || pending}
       onclick={ready ? close : submit}
     >
       <StableLabel text={t(ready ? messages.close : messages.create)} reserve={mainTexts} />

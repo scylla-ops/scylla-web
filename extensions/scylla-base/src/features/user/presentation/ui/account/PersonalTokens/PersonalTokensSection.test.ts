@@ -182,7 +182,10 @@ describe('PersonalTokensSection', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Create token' }));
     await within(dialog).findByText('scyp_SECRET');
     const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
-    await user.click(within(footer).getByRole('button', { name: 'Close' }));
+    // Close is off for the time of a double click after the secret shows.
+    const close = within(footer).getByRole('button', { name: 'Close' });
+    await waitFor(() => expect(close).toBeEnabled());
+    await user.click(close);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
     await user.click(screen.getByRole('button', { name: 'New token' }));
@@ -242,6 +245,46 @@ describe('PersonalTokensSection', () => {
 
     expect(await within(dialog).findByText('scyp_SECRET')).toBeInTheDocument();
     expect(users.createPersonalToken).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps its buttons off for 500 ms after the secret shows: a double click does not lose it', async () => {
+    setUp();
+    let user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.type(within(dialog).getByLabelText('Token name'), 'nightly');
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    const [, main] = within(footer).getAllByRole('button');
+    const cross = dialog.querySelector<HTMLElement>('[data-dialog-close]')!;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    try {
+      await user.click(main);
+      await vi.advanceTimersByTimeAsync(50);
+      expect(within(dialog).getByText('scyp_SECRET')).toBeInTheDocument();
+
+      // The second click of a double click lands on Close, which took the place of Create token.
+      await vi.advanceTimersByTimeAsync(150);
+      expect(main).toHaveAccessibleName('Close');
+      expect(main).toBeDisabled();
+      expect(cross).toBeDisabled();
+      await user.click(main);
+      await user.click(cross);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(dialog).toHaveAttribute('data-state', 'open');
+      expect(within(dialog).getByText('scyp_SECRET')).toBeInTheDocument();
+
+      await vi.advanceTimersByTimeAsync(300);
+      expect(main).toBeEnabled();
+      expect(cross).toBeEnabled();
+      await user.click(main);
+    } finally {
+      vi.useRealTimers();
+    }
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('keeps "New personal token" open on Escape: only one of its buttons closes it', async () => {

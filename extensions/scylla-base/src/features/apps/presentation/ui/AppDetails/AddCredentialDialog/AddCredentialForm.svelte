@@ -3,6 +3,7 @@
   import { StableLabel } from '@scylla/ui';
   import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import type { RevealHold } from '@scylla/ui/state';
   import type { TokenExpiry, TokenPreset } from '@shared/domain/structs/api-token.struct.ts';
   import {
     DEFAULT_EXPIRY,
@@ -37,10 +38,19 @@
      * that time does nothing (the pending state of a mutation comes in a later task).
      */
     busy?: boolean;
+    /** Started when the result shows: Close stays off for the time of a double click. */
+    hold: RevealHold;
     onClose: () => void;
   }
 
-  let { app, workspaceId, keysBefore, busy = $bindable(false), onClose: close }: Props = $props();
+  let {
+    app,
+    workspaceId,
+    keysBefore,
+    busy = $bindable(false),
+    hold,
+    onClose: close,
+  }: Props = $props();
 
   const server: string = import.meta.env.VITE_API_URL || window.location.origin;
 
@@ -127,7 +137,13 @@
     if (kind === 'token') {
       createToken.mutate(
         { name: tokenName.trim(), expiry, limits: limitsOf(preset, keys, someProjects ? projectIds : []) },
-        { onSuccess: token => (ready = readyWith({ token })), onSettled: settled },
+        {
+          onSuccess: token => {
+            ready = readyWith({ token });
+            hold.start();
+          },
+          onSettled: settled,
+        },
       );
       return;
     }
@@ -139,7 +155,13 @@
         ...ciRuleOf(provider, refKind, refValue),
         limits: { preset: 'full', actions: [], projectIds: [] },
       },
-      { onSuccess: identity => (ready = readyWith({ identity })), onSettled: settled },
+      {
+        onSuccess: identity => {
+          ready = readyWith({ identity });
+          hold.start();
+        },
+        onSettled: settled,
+      },
     );
   };
 </script>
@@ -199,7 +221,7 @@
     class={lone ? undefined : 'border border-transparent'}
     data-dialog-dismiss={lone ? '' : undefined}
     onclick={lone ? close : chosen ? submit : next}
-    disabled={!lone && (running || (chosen && !canSubmit))}
+    disabled={lone ? hold.active : running || (chosen && !canSubmit)}
   >
     <StableLabel text={mainText} reserve={nextTexts} />
   </Button>

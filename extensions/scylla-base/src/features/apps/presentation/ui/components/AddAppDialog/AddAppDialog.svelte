@@ -5,6 +5,7 @@
   import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { enter, ScyllaDialog, StableLabel, type IconChoice } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { createRevealHold } from '@scylla/ui/state';
   import type { TokenExpiry, TokenPreset } from '@shared/domain/structs/api-token.struct.ts';
   import {
     DEFAULT_EXPIRY,
@@ -148,6 +149,8 @@
    */
   let sending = $state(false);
   const pending = $derived(sending || create.isPending);
+  /** After the result shows: a second click of a double click must not close the dialog. */
+  const hold = createRevealHold();
 
   const submit = async () => {
     if (sending) return;
@@ -166,6 +169,7 @@
             ready = result;
             joinCode = result.created.joinCode;
             step = 2;
+            hold.start();
           },
           onSettled: () => (sending = false),
         },
@@ -211,7 +215,7 @@
     return t(kind === 'token' ? messages.createToken : messages.addIdentity);
   });
   const nextDisabled = $derived.by(() => {
-    if (done) return false;
+    if (done) return hold.active;
     if (step === 0) return !name.trim();
     if (step === 1) return pending;
     return !canSubmit || pending;
@@ -227,7 +231,7 @@
   title={done && kind !== 'keypair' ? t(messages.readyTitle(name.trim())) : t(messages.addApp)}
   size="xl"
   dismissible="button"
-  busy={pending}
+  busy={pending || hold.active}
   screens
   stable={STABLE_REM}
 >
@@ -278,7 +282,7 @@
       variant="outline"
       data-dialog-dismiss={done || step === 0 ? '' : undefined}
       onclick={done || step === 0 ? close : () => (step -= 1)}
-      disabled={pending}
+      disabled={pending || hold.active}
     >
       <StableLabel text={backText} reserve={backTexts} />
     </Button>

@@ -276,6 +276,41 @@ describe('AddAppDialog', () => {
     await waitFor(() => expect(close).toBeEnabled());
   });
 
+  it('keeps its buttons off for 500 ms after the secret shows: a double click does not open the app', async () => {
+    const { setOpen } = setUp();
+    let user = userEvent.setup();
+    const dialog = await throughRoles(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.type(await within(dialog).findByLabelText('Token name'), 'deploy-script');
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    const [back, next] = within(footer).getAllByRole('button');
+    const cross = dialog.querySelector<HTMLElement>('[data-dialog-close]')!;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    await user.click(next);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(within(dialog).getByText('scya_SECRET42')).toBeInTheDocument();
+
+    // The second click of a double click lands on Open app, which took the place of Create token.
+    await vi.advanceTimersByTimeAsync(150);
+    expect(next).toHaveAccessibleName('Open app');
+    expect(next).toBeDisabled();
+    expect(back).toBeDisabled();
+    expect(cross).toBeDisabled();
+    await user.click(next);
+    await user.click(back);
+    await user.click(cross);
+    expect(setOpen).not.toHaveBeenCalled();
+    expect(within(dialog).getByText('scya_SECRET42')).toBeInTheDocument();
+
+    await vi.advanceTimersByTimeAsync(300);
+    expect(next).toBeEnabled();
+    expect(cross).toBeEnabled();
+    await user.click(back);
+    expect(setOpen).toHaveBeenCalledWith(false);
+  });
+
   it('makes one app on two clicks of Create token in the same instant', async () => {
     const { apps } = setUp();
     const user = userEvent.setup();

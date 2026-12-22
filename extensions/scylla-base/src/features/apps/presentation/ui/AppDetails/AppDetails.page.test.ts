@@ -300,6 +300,47 @@ describe('AppDetails', () => {
     expect(apps.createToken).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the buttons of "Add a credential" off for 500 ms after the secret shows', async () => {
+    setUp();
+    let user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.type(await within(dialog).findByLabelText('Token name'), 'nightly');
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    const [, main] = within(footer).getAllByRole('button');
+    const cross = dialog.querySelector<HTMLElement>('[data-dialog-close]')!;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    try {
+      await user.click(main);
+      await vi.advanceTimersByTimeAsync(50);
+      expect(within(dialog).getByText('scya_NEW')).toBeInTheDocument();
+
+      // The second click of a double click lands on Close, which took the place of Create token.
+      await vi.advanceTimersByTimeAsync(150);
+      expect(main).toHaveAccessibleName('Close');
+      expect(main).toBeDisabled();
+      expect(cross).toBeDisabled();
+      await user.click(main);
+      await user.click(cross);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(dialog).toHaveAttribute('data-state', 'open');
+      expect(within(dialog).getByText('scya_NEW')).toBeInTheDocument();
+
+      await vi.advanceTimersByTimeAsync(300);
+      expect(main).toBeEnabled();
+      expect(cross).toBeEnabled();
+      await user.click(main);
+    } finally {
+      vi.useRealTimers();
+    }
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
   it('keeps "Add a credential" open on Escape: only one of its buttons closes it', async () => {
     setUp();
     const user = userEvent.setup();
