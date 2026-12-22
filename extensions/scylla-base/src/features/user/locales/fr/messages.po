@@ -432,7 +432,7 @@ msgstr "Dernière activité {time}"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:20
 msgid "Last sign-in"
-msgstr "Dernière connexion"
+msgstr "Connexion"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:11
 msgid "Last used"

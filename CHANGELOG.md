@@ -68,6 +68,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   side: the actions of a connection are in view.
 - In French, the status « Jamais déclenché » of a trigger and the header « Dernière activité » of
   the workspaces of the administration show whole, and so does the ID of a secret.
+- In French, the header of the last sign-in in the list of users is « Connexion »: the old one was
+  cut in a window of 1024 px.
 - In the list of jobs, a timeline with many node statuses shows each one, in a narrow window too.
 
 ## [0.8.1] - 2026-12-22
