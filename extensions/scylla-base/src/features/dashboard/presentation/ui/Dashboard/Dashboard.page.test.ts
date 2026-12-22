@@ -557,6 +557,8 @@ describe('The edit mode', () => {
       'Back',
       'Add widget',
     ]);
+    // Below 768 px the panes have 12 px of side padding: the footer has the same inset.
+    expect(footer).toHaveClass('px-3', 'md:px-6');
   });
 
   it('repeats "New dashboard" as a "+" on the title of the list of dashboards', async () => {

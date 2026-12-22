@@ -178,8 +178,12 @@
 </div>
 
 <!-- The footer of each dialog: on a phone the buttons are stacked, full width, the main action on
-     top, and the note is centered above them; from 640 px up the note is on the left. -->
-<DialogFooter class="shrink-0 border-t border-border px-6" note={t(messages.landsFirstFreeSpot)}>
+     top, and the note is centered above them; from 640 px up the note is on the left. Below 768 px
+     the panes have 12 px of side padding: the footer has the same inset. -->
+<DialogFooter
+  class="shrink-0 border-t border-border px-3 md:px-6"
+  note={t(messages.landsFirstFreeSpot)}
+>
   <Button variant="outline" data-dialog-dismiss onclick={onClose}>{t(messages.back)}</Button>
   <Button disabled={!data} onclick={() => data && onAdd(data, size, target)}>
     <PlusIcon aria-hidden="true" />
