@@ -103,7 +103,10 @@
   </label>
 
   <DialogFooter>
-    <Button variant="outline" data-dialog-dismiss onclick={onCancel}>{t(libraryMessages.cancel)}</Button>
+    <!-- The form stays on the page while the dialog closes: a button with no type would save it. -->
+    <Button type="button" variant="outline" data-dialog-dismiss onclick={onCancel}>
+      {t(libraryMessages.cancel)}
+    </Button>
     <Button type="submit" disabled={!draft.canSave}>
       {t(
         draft.existing
