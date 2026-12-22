@@ -1,34 +1,43 @@
 /// <reference lib="dom" />
 // The measure runs in the page: it reads the DOM types.
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { newEmail, signUpAndIn } from './support.ts';
 
-/** The placeholder that shows and the room of the text in the field, in px. */
+/** The placeholder, and the room that the field gives to its text at rest, in px. */
 const measure = async (field: Locator) => {
   await expect(field).toBeVisible();
   return field.evaluate(async element => {
     await document.fonts.ready;
     const input = element as HTMLInputElement;
-    const style = getComputedStyle(input);
-    const context = document.createElement('canvas').getContext('2d')!;
-    context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    const sides = [
-      style.paddingLeft,
-      style.paddingRight,
-      style.borderLeftWidth,
-      style.borderRightWidth,
-    ];
+    // `scrollWidth` does not count a placeholder. The same text as a value has the same font and the
+    // same box, thus it gives the real cut: it also counts what the browser puts in the field. No
+    // event goes to the app, and the padding of the empty field stays.
+    const { paddingRight } = getComputedStyle(input);
+    input.style.paddingRight = paddingRight;
+    input.value = input.placeholder;
+    const { scrollWidth, clientWidth } = input;
+    input.value = '';
+    input.style.paddingRight = '';
     return {
       lang: document.documentElement.lang,
       text: input.placeholder,
-      width: context.measureText(input.placeholder).width,
-      room: sides.reduce(
-        (room, side) => room - parseFloat(side),
-        input.getBoundingClientRect().width,
-      ),
+      scrollWidth,
+      clientWidth,
     };
   });
 };
+
+/** An empty list from the marketplace, which a local server does not have. */
+const emptyMarketplace = (page: Page) =>
+  page.route(/\/ListPackages$/, route => {
+    const trailer = 'grpc-status:0\r\n';
+    const message = [0, 0, 0, 0, 0];
+    const body = Buffer.from([...message, 0x80, 0, 0, 0, trailer.length, ...Buffer.from(trailer)]);
+    return route.fulfill({
+      contentType: 'application/grpc-web-text',
+      body: body.toString('base64'),
+    });
+  });
 
 const TEXTS = {
   en: { edit: 'Edit dashboard', add: 'Add a widget, or drop one here' },
@@ -36,7 +45,7 @@ const TEXTS = {
 };
 
 // A placeholder that is too long has no ellipsis while the field has the focus: the browser cuts it
-// in a letter. `scrollWidth` does not count a placeholder, thus the check measures the text.
+// in a letter.
 // A new user has no second sidebar with a search and no search in the menu of the workspaces.
 test('each placeholder of a narrow search field fits its field', async ({ page, browser }) => {
   const slug = await signUpAndIn(page, newEmail('placeholders'));
@@ -58,12 +67,15 @@ test('each placeholder of a narrow search field fits its field', async ({ page, 
       const view = await context.newPage();
       const texts = TEXTS[locale];
       const fits = async (field: Locator, place: string) => {
-        const { lang, text, width: used, room } = await measure(field);
+        const { lang, text, scrollWidth, clientWidth } = await measure(field);
         expect(lang).toBe(locale);
-        expect.soft(used, `${place}, ${locale}, ${width} px: "${text}"`).toBeLessThanOrEqual(room);
+        expect
+          .soft(scrollWidth, `${place}, ${locale}, ${width} px: "${text}"`)
+          .toBeLessThanOrEqual(clientWidth);
       };
 
-      for (const path of ['projects', 'library']) {
+      await emptyMarketplace(view);
+      for (const path of ['projects', 'library', 'marketplace']) {
         await view.goto(`/${slug}/${path}`);
         await fits(view.getByRole('main').getByRole('searchbox').first(), path);
       }
