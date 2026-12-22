@@ -222,6 +222,26 @@ describe('SearchField', () => {
     expect(field()).not.toHaveClass('placeholder-shown:pr-3');
   });
 
+  it('gives the room to the placeholder only when the clear button is gone', async () => {
+    // With the motion on: here an `out:` transition never ends, thus the button stays.
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
+    const { unmount } = render(SearchFieldFixture, { value: 'web' });
+
+    await userEvent.click(clearButton()!);
+
+    expect(field()).toHaveValue('');
+    expect(clearButton()).toBeInTheDocument();
+    expect(field()).toHaveClass('pr-9');
+    expect(field()).not.toHaveClass('placeholder-shown:pr-3');
+    unmount();
+
+    setReducedMotion();
+    render(SearchFieldFixture, { value: 'web' });
+    await userEvent.click(clearButton()!);
+    await waitFor(() => expect(clearButton()).not.toBeInTheDocument());
+    expect(field()).toHaveClass('placeholder-shown:pr-3');
+  });
+
   it('clears on Escape in a dialog, and the dialog stays open until the next Escape', async () => {
     render(SearchFieldFixture, { inDialog: true, value: 'web' });
     await waitFor(() => expect(field()).toBeInTheDocument());
