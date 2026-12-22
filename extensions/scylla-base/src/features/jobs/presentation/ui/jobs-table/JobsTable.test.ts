@@ -94,6 +94,7 @@ describe('JobsTable', () => {
     render(JobsTable, {
       jobs: [job('job-1', { source: source() }), job('job-2')],
       pipelineId: 'pipeline-1',
+      withSource: true,
     });
 
     expect(screen.getByRole('columnheader', { name: 'Source' })).toBeInTheDocument();
@@ -110,6 +111,7 @@ describe('JobsTable', () => {
     const { rerender } = render(JobsTable, {
       jobs: [job('job-1', { source: source(), status: 'running' })],
       pipelineId: 'pipeline-1',
+      withSource: true,
     });
     expect(await screen.findByRole('img', { name: 'Report not sent' })).toBeInTheDocument();
 
@@ -117,13 +119,18 @@ describe('JobsTable', () => {
     await rerender({
       jobs: [job('job-1', { source: source(), status: 'completed' })],
       pipelineId: 'pipeline-1',
+      withSource: true,
     });
 
     expect(await screen.findByRole('img', { name: 'Report sent' })).toBeInTheDocument();
   });
 
   it('puts the commit on two lines: the title, then the SHA with the state of its report, the ref and the PRs', async () => {
-    render(JobsTable, { jobs: [job('job-1', { source: source() })], pipelineId: 'pipeline-1' });
+    render(JobsTable, {
+      jobs: [job('job-1', { source: source() })],
+      pipelineId: 'pipeline-1',
+      withSource: true,
+    });
 
     expect(screen.getByText('Refactor session store')).toHaveAttribute(
       'title',
@@ -140,7 +147,11 @@ describe('JobsTable', () => {
   });
 
   it('fits a 900 px container with the Source column, so the page does not scroll sideways', () => {
-    render(JobsTable, { jobs: [job('job-1', { source: source() })], pipelineId: 'pipeline-1' });
+    render(JobsTable, {
+      jobs: [job('job-1', { source: source() })],
+      pipelineId: 'pipeline-1',
+      withSource: true,
+    });
 
     expect(parseFloat(screen.getByRole('table').style.minWidth)).toBeLessThanOrEqual(900);
   });
@@ -154,6 +165,7 @@ describe('JobsTable', () => {
         }),
       ],
       pipelineId: 'pipeline-1',
+      withSource: true,
     });
 
     expect(screen.getByText('octocat:patch-1')).toBeInTheDocument();
@@ -175,6 +187,7 @@ describe('JobsTable', () => {
     const { container } = render(JobsTable, {
       jobs: [job('01a28626-1057-778e', { status: 'pending' })],
       pipelineId: 'pipeline-1',
+      withSource: false,
     });
 
     const card = container.querySelector<HTMLElement>('[data-slot="data-table-card"]')!;
@@ -202,6 +215,7 @@ describe('JobsTable', () => {
         job('job-waits', { status: 'pending' }),
       ],
       pipelineId: 'pipeline-1',
+      withSource: false,
     });
 
     expect(screen.queryByRole('columnheader', { name: 'Duration' })).not.toBeInTheDocument();
@@ -227,8 +241,15 @@ describe('JobsTable', () => {
     }
   });
 
+  it('keeps the Source column on a page with no commit, when a job of another page has one', () => {
+    render(JobsTable, { jobs: [job('job-1')], pipelineId: 'pipeline-1', withSource: true });
+
+    expect(screen.getByRole('columnheader', { name: 'Source' })).toBeInTheDocument();
+    expect(listByJobs).not.toHaveBeenCalled();
+  });
+
   it('has no Source column and reads no report when no job has a commit', () => {
-    render(JobsTable, { jobs: [job('job-1')], pipelineId: 'pipeline-1' });
+    render(JobsTable, { jobs: [job('job-1')], pipelineId: 'pipeline-1', withSource: false });
 
     expect(screen.queryByRole('columnheader', { name: 'Source' })).not.toBeInTheDocument();
     expect(listByJobs).not.toHaveBeenCalled();

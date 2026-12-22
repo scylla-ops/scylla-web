@@ -28,11 +28,14 @@
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
 
   interface Props {
+    /** The jobs of the page. */
     jobs: JobEntity[];
     pipelineId: string;
+    /** A job of the list, on any page, has a commit: the columns stay when the page changes. */
+    withSource: boolean;
   }
 
-  let { jobs, pipelineId }: Props = $props();
+  let { jobs, pipelineId, withSource }: Props = $props();
 
   const selection = createSelection('jobs');
   const deleteJob = createMutation(() => jobMutations.remove(pipelineId));
@@ -88,7 +91,7 @@
         created: createdCell,
         actions: actionsCell,
       },
-      { withSource: sourceJobIds.length > 0 },
+      { withSource },
     ),
   );
 </script>

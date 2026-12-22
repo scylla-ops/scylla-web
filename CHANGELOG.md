@@ -75,6 +75,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - A long name of a trigger, or of a workspace in the administration, shows whole in a tooltip.
 - In French, two texts about the files of pipelines name the status « Fichier de pipeline invalide »,
   as the list of jobs does, and not "Invalid pipeline file".
+- In the list of jobs, the Source column shows on each page when a job of the list has a commit. It
+  came and went when the page changed.
 - In the list of jobs, a timeline with many node statuses shows each one, in a narrow window too.
   A count that does not fit in its part of the timeline is only in the tooltip.
 
