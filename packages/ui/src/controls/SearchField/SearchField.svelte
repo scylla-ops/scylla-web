@@ -86,7 +86,9 @@
     aria-label={label}
     aria-keyshortcuts={shortcut ? '/' : undefined}
     class={cn(
-      'bg-background pr-9 pl-9 placeholder-shown:text-ellipsis [&::-webkit-search-cancel-button]:appearance-none',
+      // The clear button of the browser goes away: with `appearance-none` it does not show, but it
+      // takes about 4 px of the text.
+      'bg-background pr-9 pl-9 placeholder-shown:text-ellipsis [&::-webkit-search-cancel-button]:hidden',
       // Nothing is at the right of an empty field with no key: its placeholder takes the room, once
       // the clear button is gone.
       !shortcut && !clearButton && 'placeholder-shown:pr-3',

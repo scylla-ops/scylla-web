@@ -222,6 +222,11 @@ describe('SearchField', () => {
     expect(field()).not.toHaveClass('placeholder-shown:pr-3');
   });
 
+  it('removes the clear button of the browser, which takes room from the text', () => {
+    render(SearchField, { label: 'Search the runners' });
+    expect(field()).toHaveClass('[&::-webkit-search-cancel-button]:hidden');
+  });
+
   it('gives the room to the placeholder only when the clear button is gone', async () => {
     // With the motion on: here an `out:` transition never ends, thus the button stays.
     window.matchMedia = vi.fn().mockReturnValue({ matches: false });
