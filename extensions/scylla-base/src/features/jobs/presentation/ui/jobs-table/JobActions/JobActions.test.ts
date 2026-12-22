@@ -119,4 +119,11 @@ describe('JobActions', () => {
 
     expect(await findFloating('menuitem', 'Re-run')).toHaveAttribute('data-disabled');
   });
+
+  it('turns Cancel off while a cancel is pending, so a second click sends nothing', async () => {
+    render(JobActions, { ...props(), onCancel: vi.fn(), isCancelling: true });
+    await openMenu();
+
+    expect(await findFloating('menuitem', 'Cancel the job')).toHaveAttribute('data-disabled');
+  });
 });
