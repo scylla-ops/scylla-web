@@ -42,6 +42,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   of pipelines: one main action, then a menu with the others. The main action is View for a job,
   Fire now for a trigger and Edit for a secret; Delete is always the last item of the menu. The
   actions have the same place on each row, and they are the same at each width and on a phone.
+- The lists of members, runners, apps, credentials, keys and personal tokens, and the triggers in
+  the panel of a pipeline, show their actions in the same menu, at the same place on each row. Each
+  item of the menu of a member has an icon. In the members of a project, each row has one button.
+- In the open invitations, Send again is an icon button, and Revoke is in the menu of the row.
+  Scylla asks for a confirmation before it revokes an invitation.
 - The columns of the lists have new widths. The status of a job, the ID of a secret and the
   history of a pipeline have more room; the ID of a job, and in a narrow window the name
   of a trigger and its address, have less.
@@ -81,6 +86,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - In French, the header of the last sign-in in the list of users is « Connexion »: the old one was
   cut in a window of 1024 px.
 - A long name of a trigger, or of a workspace in the administration, shows whole in a tooltip.
+- On a phone, a long name of a runner, an app, a credential, a key or a token shows whole in a
+  tooltip. So does the address of an open invitation.
+- The column of the actions has a name for the screen readers in the lists of members, roles,
+  credentials and keys.
 - In French, two texts about the files of pipelines name the status « Fichier de pipeline
   invalide », as the list of jobs does, and not "Invalid pipeline file".
 - A secret, a job or a trigger that you delete from its row does not stay selected. The header
