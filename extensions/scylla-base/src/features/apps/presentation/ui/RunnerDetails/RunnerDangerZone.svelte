@@ -1,5 +1,5 @@
 <script lang="ts">
-  import TrashIcon from '@lucide/svelte/icons/trash';
+  import TrashIcon from '@lucide/svelte/icons/trash-2';
   import { Button } from '@scylla/ui/primitives';
   import { DangerZone } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';

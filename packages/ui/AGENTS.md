@@ -752,6 +752,7 @@ the app: red, and the red comes from a variant.
 
 - Do not make an action red with a class (`text-destructive`, `hover:bg-destructive-subtle`).
   Use the variant.
+- The icon of a delete is `trash-2`. Lint refuses the import of `trash`.
 - A control that removes a row or a value of a form that is not saved yet (an argument, a chip)
   is not destructive.
 - `extensions/scylla-base/src/shell/__test__/destructive-actions.test.ts` reads the labels of the

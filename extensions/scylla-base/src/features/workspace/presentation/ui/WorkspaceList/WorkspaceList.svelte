@@ -5,7 +5,7 @@
   import CheckIcon from '@lucide/svelte/icons/check';
   import LayoutListIcon from '@lucide/svelte/icons/layout-list';
   import PencilIcon from '@lucide/svelte/icons/pencil';
-  import TrashIcon from '@lucide/svelte/icons/trash';
+  import TrashIcon from '@lucide/svelte/icons/trash-2';
   import UsersIcon from '@lucide/svelte/icons/users';
   import { can, Permission } from '@platform/authz';
   import { imageUrl } from '@platform/grpc';
