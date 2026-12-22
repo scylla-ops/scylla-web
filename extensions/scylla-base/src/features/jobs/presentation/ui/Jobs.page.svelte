@@ -87,7 +87,7 @@
       <banner.default hasPendingJobs={jobs?.some(job => job.status === 'pending') ?? false} />
     {/await}
 
-    <div {@attach pagination.measure} class="relative flex-1 min-h-0 overflow-auto">
+    <div {@attach pagination.measure} class="relative -m-1 min-h-0 flex-1 overflow-auto p-1">
       <div class="relative">
         {#if jobs && jobs.length > 0}
           <JobsTable {jobs} {pipelineId} />
