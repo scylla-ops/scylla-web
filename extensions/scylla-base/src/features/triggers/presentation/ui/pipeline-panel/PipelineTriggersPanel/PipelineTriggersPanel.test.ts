@@ -135,6 +135,16 @@ describe('PipelineTriggersPanel', () => {
     expect(within(storedRow).getByRole('switch', { name: 'Enable nightly' })).toBeChecked();
   });
 
+  it('puts the lock of a trigger of the file in a box of the size of the menu', async () => {
+    setUp('file', [push, trigger()]);
+
+    const menu = await screen.findByRole('button', { name: 'Actions for nightly' });
+    const lock = within(rowOf('push')).getByRole('button');
+    expect(menu).toHaveClass('size-8');
+    expect(lock).toHaveClass('size-8');
+    expect(within(rowOf('push')).queryByRole('button', { name: /^Actions/ })).toBeNull();
+  });
+
   it('shows the triggers of an editor pipeline with no group, and says when it has none', async () => {
     setUp('editor', []);
 
@@ -164,7 +174,7 @@ describe('PipelineTriggersPanel', () => {
   it('deletes a trigger only after a confirmation', async () => {
     setUp('editor', [trigger()]);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Trigger actions' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Actions for nightly' }));
     await userEvent.click(await findFloating('menuitem', 'Delete'));
     expect(deleteById).not.toHaveBeenCalled();
     const dialog = await screen.findByRole('alertdialog');
@@ -176,7 +186,7 @@ describe('PipelineTriggersPanel', () => {
   it('edits a trigger in the full editor', async () => {
     setUp('editor', [trigger()]);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Trigger actions' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Actions for nightly' }));
     await userEvent.click(await findFloating('menuitem', 'Edit'));
 
     expect(navigator.navigate).toHaveBeenCalledWith(`${LIST_PATH}/trigger-1/edit`, undefined);

@@ -28,7 +28,6 @@ export const triggersMessages = {
   actions: msg`Actions`,
   copyUrl: msg`Copy url`,
   toggleEnabled: (name: string) => msg`Enable ${name}`,
-  triggerActions: msg`Trigger actions`,
 
   neverFired: msg`Never fired`,
   error: msg`Error`,
