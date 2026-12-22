@@ -136,6 +136,8 @@ describe('the anchors of the pipeline steps', () => {
     expect(step.action?.anchor(document, { pipelineId: 'new' })?.id).toBe('menu-new');
     // The name of the button holds the name of the pipeline, which can be too long for the card.
     expect(step.action?.label?.message).toBe('Open the menu');
+    // The menu opens below: a card above does not move at the click.
+    expect(step.side).toBe('above');
   });
 
   it('spotlight the whole row of the run pipeline', () => {

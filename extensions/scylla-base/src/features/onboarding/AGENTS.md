@@ -266,10 +266,14 @@ the run is `{ pipelineId, ref? }`: the step reads `pipelineId` from it.
   Previous closes the dialog. The Skip confirmation is not a `ScyllaDialog`, so Escape closes only
   the confirmation. `markTourActive` sets `data-tour-active` on `<html>`: a corner widget of a host
   build hides with it.
-- **Placement.** `placeCard` takes the first side with room and no overlap. If no side is free, it
-  takes the place that covers `avoid` the least (the open menus and lists, the `keepClear` of the
-  step), then the target, then the other targets of the step. The card moves at once to the place
-  of the final box of the target, and the connector shows only when the ring stops.
+- **Placement.** `placeCard` takes the first side with room and no overlap: right, below, left,
+  above. A step with `side` tries this side first: the step "Open the triggers" has its card above
+  the button, because the menu opens below, and the card must not move when the user opens it. The
+  card can still move when this side has no room, or when the menu opens above. If no side is
+  free, it takes the place that covers `avoid` the least (the open menus and lists, the
+  `keepClear` of the step), then the target, then the other targets of the step. The card moves at
+  once to the place of the final box of the target, and the connector shows only when the ring
+  stops.
 - **Holes.** Each target has a hole in the dim. Two holes that overlap become their bounding box,
   because the even-odd rule fills a hole inside a hole. A target that a scroller hides has no hole.
   The ring of a clipped target stops at the edge of its scroller.

@@ -52,7 +52,7 @@
   const others = $derived(presentRects(layout.final.slice(1)));
   const cardSize = $derived({ width: cardWidth, height: cardHeight });
   const card = $derived(
-    target ? placeCard(target, cardSize, viewport, layout.avoid, others) : null,
+    target ? placeCard(target, cardSize, viewport, layout.avoid, others, step.side) : null,
   );
   const connectors = $derived(card?.connector && !layout.moving ? [card.connector] : []);
   const lost = $derived(!card && lostAt?.stepId === step.id);

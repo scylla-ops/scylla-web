@@ -7,6 +7,7 @@ import { CREATE_SECRET_MUTATION_KEY } from '@base/features/secret';
 import { CREATE_TRIGGER_MUTATION_KEY } from '@base/features/triggers';
 import { Permission } from '@platform/authz';
 import type { OnboardingSubject } from '@base/features/onboarding/domain/structs/onboarding-status.struct.ts';
+import type { TourSide } from '@base/features/onboarding/presentation/presenters/tour-placement.presenter.ts';
 import { onboardingMessages as m } from '@base/features/onboarding/presentation/messages/onboarding.messages.ts';
 
 export const SCYLLA_DOCS_URL = 'https://scylla-ops.com/docs';
@@ -73,6 +74,8 @@ export interface TourSpotStep {
   go?: (subject: OnboardingSubject) => string;
   /** The part of the target that the user must reach: the card stays off it. */
   keepClear?: TourAnchor;
+  /** The card tries this side first, e.g. away from the menu that the step opens. */
+  side?: TourSide;
   /** The user opens a result and the dialog closes: the tour goes on at this step. */
   picked?: string;
   /** The step lives in a dialog: only Skip leaves it, and Previous lands on its fallback. */
@@ -525,6 +528,7 @@ const triggersTour: TourDefinition = {
       title: m.openTriggersTitle,
       body: [m.openTriggersBody],
       targets: [either(pipelineMenu, pipelineActions)],
+      side: 'above',
       action: {
         anchor: pipelineMenu,
         label: m.openTriggersAction,
