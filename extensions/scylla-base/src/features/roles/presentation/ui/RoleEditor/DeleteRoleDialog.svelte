@@ -66,7 +66,7 @@
       <p class="text-sm text-muted-foreground">{t(holdersOnDelete(role.holderCount))}</p>
       <div class="flex flex-wrap gap-2">
         {#each names as name (name)}
-          <span class="rounded-full bg-muted px-2.5 py-1 text-xs">{name}</span>
+          <span class="max-w-full truncate rounded-full bg-muted px-2.5 py-1 text-xs" title={name}>{name}</span>
         {/each}
       </div>
       <div class="flex flex-col gap-2">

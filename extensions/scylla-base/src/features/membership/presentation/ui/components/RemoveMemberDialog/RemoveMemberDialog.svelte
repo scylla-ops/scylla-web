@@ -77,7 +77,7 @@
   <div class="flex min-w-0 items-center gap-2">
     <ScopeLabel {kind} {id} name={scope} />
     <ChevronRightIcon class="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
-    <span>{roles}</span>
+    <span class="min-w-0">{roles}</span>
   </div>
 {/snippet}
 

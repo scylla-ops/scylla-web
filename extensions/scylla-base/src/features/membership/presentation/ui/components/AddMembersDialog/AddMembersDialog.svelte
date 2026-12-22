@@ -312,12 +312,12 @@
               <Identity format="chip" profile={chip.user} onRemove={remove} />
             {:else}
               <span
-                class="flex items-center gap-1.5 rounded-full border bg-card py-[3px] pr-1.5 pl-2 text-xs font-medium"
+                class="flex max-w-full items-center gap-1.5 rounded-full border bg-card py-[3px] pr-1.5 pl-2 text-xs font-medium"
               >
-                {chip.email}
+                <span class="min-w-0 truncate" title={chip.email}>{chip.email}</span>
                 <button
                   type="button"
-                  class="text-muted-foreground hover:text-foreground"
+                  class="shrink-0 text-muted-foreground hover:text-foreground"
                   aria-label={t(membershipMessages.removeChip)}
                   onclick={remove}
                 >

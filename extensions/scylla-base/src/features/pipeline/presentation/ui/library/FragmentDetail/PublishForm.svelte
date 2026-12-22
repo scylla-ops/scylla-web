@@ -121,7 +121,7 @@
       <Label>{t(communityMessages.tags)}</Label>
       <p class="flex flex-wrap gap-1.5">
         {#each fragment.tags as tag (tag)}
-          <span class="rounded-full bg-muted px-2 py-0.5 text-xs">{tag}</span>
+          <span class="max-w-full truncate rounded-full bg-muted px-2 py-0.5 text-xs" title={tag}>{tag}</span>
         {/each}
       </p>
     </div>
@@ -140,7 +140,7 @@
         {@const text = publicationCheckText(check, workspace, form.secrets)}
         <li class="flex gap-2 text-sm">
           <Icon class="mt-0.5 size-4 shrink-0 {toneOf(check)}" />
-          <span class="flex flex-col">
+          <span class="flex min-w-0 flex-col">
             <span>{t(text.title)}</span>
             {#if text.detail}
               <span class="text-xs text-muted-foreground">{t(text.detail)}</span>

@@ -43,7 +43,9 @@
   </div>
 {/if}
 <form id="delete-runner" class="flex flex-col gap-1.5" onsubmit={submit}>
-  <Label for="delete-runner-name">{t(messages.typeToConfirm(appName))}</Label>
+  <Label for="delete-runner-name">
+    <span class="min-w-0">{t(messages.typeToConfirm(appName))}</span>
+  </Label>
   <Input id="delete-runner-name" bind:value={typed} autocomplete="off" />
 </form>
 <DialogFooter>

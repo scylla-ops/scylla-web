@@ -90,7 +90,7 @@
         />
         <span class="flex min-w-0 flex-col gap-1">
           <span class="flex items-center gap-2 text-sm font-medium">
-            {roleName(role)}
+            <span class="min-w-0">{roleName(role)}</span>
             <OriginTag builtin={role.builtin} />
           </span>
           <span class="text-xs text-muted-foreground">{roleDescription(role)}</span>
