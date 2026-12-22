@@ -37,7 +37,7 @@ export const connectionColumns = (
     header: t(messages.events),
     cell: ({ row }) => renderSnippet(cells.events, row.original),
     size: 170,
-    minSize: 150,
+    minSize: 156,
     meta: { align: 'left', card: 'meta' },
   },
   {

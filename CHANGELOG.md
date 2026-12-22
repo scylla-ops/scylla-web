@@ -26,6 +26,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the chart of the last runs. The rows of a list that loads have the height of the real ones.
 - In the lists of roles and of connections, the second line of a name stays on one line. Its
   tooltip shows the whole text.
+- In the list of the Git connections, the events of a connection that polls are shorter: "Every
+  5 min". The tooltip holds the whole sentence.
 
 ### Fixed
 

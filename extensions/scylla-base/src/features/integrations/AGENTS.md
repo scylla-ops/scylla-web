@@ -200,6 +200,9 @@ which links to it by its path: that module cannot import this one.
   connection, then the page opens Integrations with no `connected`. Any refusal of that refresh,
   or no code, shows "Your changes on GitHub are saved", never an error: the change is saved on
   GitHub.
+- **The cell "Events" is short** ("Every 5 min", `eventsLabel`): its header and its icon say the
+  rest, and its `title` holds the whole sentence (`eventsTitle`). The repository page has neither,
+  thus it keeps "Polling every 5 min" (`pollingEvery`).
 - **A GitHub App with no webhook polls.** The link has the reason `APP_HAS_NO_WEBHOOK`: the
   events line says it, and the test webhook says it in words, not with the text of the server.
 - **GitHub Enterprise Server and GitLab self-managed come later** (user decision 4): their cards

@@ -12,6 +12,7 @@
   import {
     connectionSubtitle,
     eventsLabel,
+    eventsTitle,
     repairActionOf,
     repositoriesLabel,
     stateReasonText,
@@ -59,13 +60,16 @@
 {/snippet}
 
 {#snippet events(connection: VcsConnectionEntity)}
-  <span class="inline-flex items-center gap-1.5 text-sm">
+  <span
+    class="flex max-w-full min-w-0 items-center gap-1.5 text-sm"
+    title={eventsTitle(connection)}
+  >
     {#if connection.deliveryMode === 'polling'}
-      <RefreshCwIcon class="size-4 text-info" aria-hidden="true" />
+      <RefreshCwIcon class="size-4 shrink-0 text-info" aria-hidden="true" />
     {:else}
-      <WebhookIcon class="size-4 text-muted-foreground" aria-hidden="true" />
+      <WebhookIcon class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
     {/if}
-    {eventsLabel(connection)}
+    <span class="min-w-0 truncate">{eventsLabel(connection)}</span>
   </span>
 {/snippet}
 

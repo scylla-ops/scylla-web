@@ -44,6 +44,13 @@ export const integrationsMessages = {
   webhooks: msg`Webhooks`,
   pollingEvery: (minutes: number) =>
     msg`${plural(minutes, { one: 'Polling every minute', other: 'Polling every # min' })}`,
+  everyMinutes: (minutes: number) =>
+    msg`${plural(minutes, { one: 'Every minute', other: 'Every # min' })}`,
+  pollsEvery: (minutes: number) =>
+    msg`${plural(minutes, {
+      one: 'Scylla polls the repositories every minute',
+      other: 'Scylla polls the repositories every # min',
+    })}`,
   tokenExpiresOn: (date: string) => msg`Expires on ${date}`,
   tokenExpiredOn: (date: string) => msg`Expired on ${date}`,
 
