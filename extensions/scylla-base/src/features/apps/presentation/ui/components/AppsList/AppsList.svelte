@@ -29,8 +29,6 @@
   import { appsListMessages as messages } from '@base/features/apps/presentation/messages/apps-list.messages.ts';
 
   const phone = new MediaQuery('(max-width: 639px)');
-  /** The height of a row of the table, in px: the skeleton draws its rows with it. */
-  const APP_SKELETON_ROW_PX = 52;
 
   const context = toRune(contextStore);
   const workspaceId = $derived(context().workspace.id ?? '');
@@ -81,12 +79,7 @@
   {:else if apps.isPending}
     <!-- Pending, not loading: the query waits for the permissions before its first call. -->
     <!-- Cards on a phone, else the table, which scrolls in a narrow box. -->
-    <ListSkeleton
-      variant="table"
-      rows={5}
-      rowHeight={APP_SKELETON_ROW_PX}
-      narrow={phone.current ? 'cards' : 'table'}
-    />
+    <ListSkeleton variant="table" rows={5} narrow={phone.current ? 'cards' : 'table'} />
   {:else if (apps.data ?? []).length === 0}
     <EmptyState
       icon={PlugIcon}

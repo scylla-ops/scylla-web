@@ -95,6 +95,17 @@ describe('TriggerSourceCell', () => {
     expect(screen.queryByText(/condition/)).not.toBeInTheDocument();
   });
 
+  it('puts the rules and the pipeline file on two lines with no gap: the row keeps its height', () => {
+    render(TriggerSourceCell, {
+      trigger: trigger({ source: { kind: 'tag', patterns: ['v*'] }, fromFile: true }),
+      filePath: '.scylla/build.yaml',
+    });
+
+    const lines = screen.getByText(/build\.yaml/).parentElement;
+    expect(lines).toHaveClass('flex-col');
+    expect(lines?.className).not.toMatch(/\bgap-/);
+  });
+
   it('shows a plain em dash for a source arm this build does not understand', () => {
     render(TriggerSourceCell, { trigger: trigger({ source: { kind: 'unknown' } }) });
 

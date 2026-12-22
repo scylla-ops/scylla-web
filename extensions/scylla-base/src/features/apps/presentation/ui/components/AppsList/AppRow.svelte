@@ -136,7 +136,7 @@
     </p>
   </article>
 {:else}
-<TableRow>
+<TableRow class="h-14">
   <TableCell>
     <span class="flex items-center gap-2">
       <IdentityAvatar profile={runnerProfile(app)} kind="app" />

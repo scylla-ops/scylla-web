@@ -123,6 +123,13 @@ describe('ProjectMembersPage', () => {
     expect(within(alice).getByText('Acme')).toBeInTheDocument();
   });
 
+  it('gives each row the height of a list row, also with roles from above only', async () => {
+    setUp();
+
+    expect((await screen.findByText('Alice')).closest('tr')).toHaveClass('h-14');
+    expect(screen.getByText('Bob').closest('tr')).toHaveClass('h-14', '[&>td]:bg-muted/50');
+  });
+
   it('sends a role from above to the place where it is given', async () => {
     setUp();
 

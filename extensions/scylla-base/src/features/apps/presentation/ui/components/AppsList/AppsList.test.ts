@@ -122,6 +122,13 @@ describe('AppsList', () => {
     expect(repository.listApps).toHaveBeenCalledWith('ws-1', false);
   });
 
+  it('gives each row the height of a list row', async () => {
+    setUp([Permission.LIST_APPS_BY_WORKSPACE], [app('ci')]);
+    render(AppsList);
+
+    expect((await screen.findByRole('button', { name: 'ci' })).closest('tr')).toHaveClass('h-14');
+  });
+
   it('grows with its list, so the last row scrolls above a floating button at the bottom right', async () => {
     setUp([Permission.LIST_APPS_BY_WORKSPACE], [app('ci')]);
     render(AppsList);

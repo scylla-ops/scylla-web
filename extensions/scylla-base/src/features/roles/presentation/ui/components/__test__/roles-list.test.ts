@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { RoleEntity } from '../../../../domain/entities/role.entity.ts';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { findTooltip, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import RolesList from '../RolesList.svelte';
 
@@ -73,7 +73,7 @@ describe('RolesList', () => {
     const group = skeleton.querySelector<HTMLElement>('[data-part="roles-skeleton-group"]');
     expect(group?.style.height).toBe('36px');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="roles-skeleton-row"]');
-    expect([...rows].map(row => row.style.height)).toEqual(Array(5).fill('79px'));
+    expect([...rows].map(row => row.style.height)).toEqual(Array(5).fill('56px'));
   });
 
   it('fades the table in with its frame only: the header row has no motion of its own', async () => {
@@ -91,16 +91,31 @@ describe('RolesList', () => {
     });
   });
 
-  it('writes the description after the level in one paragraph, so that it wraps under the level', async () => {
+  it('writes the level and the description on one line, with the whole text in a tooltip', async () => {
+    const text = 'Workspace · Full control of one workspace, also its deletion and its owners.';
     render(RolesList);
     // The toolbar shows before the rows: its filter "Workspace" is not the level of a row.
-    await screen.findByText('Workspace owner');
+    const name = await screen.findByText('Workspace owner');
+    expect(name.closest('tr')).toHaveClass('h-14');
 
-    const level = screen.getAllByText('Workspace').find(one => one.closest('td'));
-    expect(level?.parentElement).not.toHaveClass('flex');
-    expect(level?.parentElement).toHaveTextContent(
-      'Workspace · Full control of one workspace, also its deletion and its owners.',
-    );
+    const line = screen.getAllByText('Workspace').find(one => one.closest('td'))!.parentElement!;
+    expect(line).toHaveClass('truncate');
+    expect(line).toHaveTextContent(text);
+    // jsdom has no layout: give the line a text wider than its box.
+    Object.defineProperty(line, 'scrollWidth', { configurable: true, value: 400 });
+    Object.defineProperty(line, 'clientWidth', { configurable: true, value: 200 });
+    await userEvent.hover(line);
+    expect(await findTooltip()).toHaveTextContent(text);
+  });
+
+  it('cuts a long name on its line, and gives it whole in its title', async () => {
+    const long = 'a role with a very long name that does not fit in the column';
+    repository.list.mockResolvedValue([{ ...owner, key: 'r-1', name: long, builtin: false }]);
+    render(RolesList);
+
+    const name = await screen.findByRole('button', { name: long });
+    expect(name).toHaveClass('truncate');
+    expect(name).toHaveAttribute('title', long);
   });
 
   it('keeps the table and its header on a search with no match, then clears the filter and the search', async () => {

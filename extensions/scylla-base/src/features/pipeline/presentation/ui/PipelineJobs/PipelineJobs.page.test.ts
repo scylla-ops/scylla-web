@@ -113,7 +113,7 @@ describe('PipelineJobsPage', () => {
     expect(skeleton).toHaveAttribute('data-variant', 'table');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
     expect(rows.length).toBeGreaterThan(0);
-    for (const row of rows) expect(row.style.height).toBe('54px');
+    for (const row of rows) expect(row.style.height).toBe('56px');
   });
 
   it('offers no filter when the project has no linked repository: its jobs have no commit', async () => {

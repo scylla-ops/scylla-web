@@ -160,7 +160,7 @@ describe('RunnersList', () => {
     expect(skeleton).toHaveAttribute('data-variant', 'table');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
     expect(rows).toHaveLength(5);
-    expect(rows[0]?.style.height).toBe('60px');
+    expect(rows[0]?.style.height).toBe('56px');
     // The stat cards and the five filters wait for the counts: the grid of the four cells, and
     // the filters, which wrap as the real ones.
     const stats = document.querySelector('[data-part="runner-stats-skeleton"]');
@@ -174,6 +174,17 @@ describe('RunnersList', () => {
     const search = document.querySelector('[data-part="runner-search-skeleton"]')!;
     expect(search.compareDocumentPosition(filters!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(search).toHaveClass('h-11', 'md:h-8', 'md:w-72');
+  });
+
+  it('gives each row the height of a list row', async () => {
+    setUp(ALL);
+
+    const row = (await screen.findByText('build-linux-01')).closest('tr') as HTMLElement;
+    expect(row).toHaveClass('h-14');
+    // The state and its caption have no gap: 20 px and 16 px.
+    const status = within(row).getByText('Connected').parentElement;
+    expect(status).toHaveClass('flex-col');
+    expect(status?.className).not.toMatch(/\bgap-/);
   });
 
   it('puts the search field first in the toolbar, with "/" to reach it from the page', async () => {

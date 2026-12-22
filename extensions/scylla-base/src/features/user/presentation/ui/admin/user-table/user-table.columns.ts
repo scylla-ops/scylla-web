@@ -5,9 +5,6 @@ import { t } from '@scylla/ui/i18n';
 import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
 import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
 
-/** The height of a row of the table, in px: the skeleton of the page draws its rows with it. */
-export const USER_SKELETON_ROW_PX = 54.5;
-
 export interface UserCells {
   identity: Snippet<[UserEntity]>;
   roles: Snippet<[UserEntity]>;

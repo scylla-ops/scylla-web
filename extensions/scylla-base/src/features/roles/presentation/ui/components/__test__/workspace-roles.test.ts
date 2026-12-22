@@ -106,7 +106,7 @@ describe('WorkspaceRolesList', () => {
     const heights = [...own.querySelectorAll<HTMLElement>('[data-slot="skeleton"]')].map(
       bar => bar.style.height,
     );
-    expect(heights).toEqual(['40px', '79px', '79px']);
+    expect(heights).toEqual(['40px', '56px', '56px']);
   });
 
   it('shows the first holders as a stack of avatars, one for each actor, with their kind', async () => {
@@ -183,6 +183,8 @@ describe('WorkspaceRolesList', () => {
       screen
         .getAllByRole('button')
         .filter(button => !button.hasAttribute('aria-haspopup'))
+        // The description of a role is the trigger of its tooltip.
+        .filter(button => button.dataset.slot !== 'tooltip-trigger')
         .map(button => button.textContent?.trim())
         .filter(name => name !== 'Role');
 

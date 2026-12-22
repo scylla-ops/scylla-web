@@ -80,7 +80,7 @@ describe('WorkspaceAdmin', () => {
     // The frame of the table comes first: no second title bar above it.
     expect(skeleton.firstElementChild).toHaveAttribute('data-part', 'list-skeleton-frame');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
-    expect([...rows].map(row => row.style.height)).toEqual(Array(5).fill('54.5px'));
+    expect([...rows].map(row => row.style.height)).toEqual(Array(5).fill('56px'));
   });
 
   it('shows each workspace with its owner, its email and its counts', async () => {

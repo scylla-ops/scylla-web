@@ -28,6 +28,7 @@
     TableRow,
   } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
+  import { cn } from '@scylla/ui/utils';
   import { Identity } from '@shared/presentation/ui';
   import {
     membershipPoints,
@@ -183,7 +184,7 @@
           </TableHeader>
           <TableBody>
             {#each rows as row (row.actorId)}
-              <TableRow class={row.inheritedOnly ? '[&>td]:bg-muted/50' : ''}>
+              <TableRow class={cn('h-14', row.inheritedOnly && '[&>td]:bg-muted/50')}>
                 <TableCell>
                   <Identity
                     profile={memberProfile(row)}

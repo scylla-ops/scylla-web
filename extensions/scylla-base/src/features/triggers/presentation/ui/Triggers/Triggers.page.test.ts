@@ -228,7 +228,7 @@ describe('TriggersPage', () => {
     expect(skeleton).toHaveAttribute('data-variant', 'table');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
     expect(rows).toHaveLength(5);
-    expect(rows[0]?.style.height).toBe('72px');
+    expect(rows[0]?.style.height).toBe('56px');
     // The three cards of the overview come above the table: they wait in their place.
     const overview = document.querySelector('[data-part="triggers-overview-skeleton"]');
     expect(overview).toHaveClass('md:grid-cols-3');

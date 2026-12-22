@@ -70,6 +70,14 @@ describe('SecretList', () => {
     expect(screen.getByText('secret-1')).toBeInTheDocument();
   });
 
+  it('keeps the copy button of the id in the 16 px of its line, in a row only', () => {
+    setUp();
+
+    const copy = screen.getByRole('button', { name: 'Copy' });
+    expect(copy.closest('tr')).toHaveClass('min-h-14');
+    expect(copy).toHaveClass('in-[tr]:-my-1', 'in-[tr]:size-6');
+  });
+
   it('formats the creation day', () => {
     setUp([secret({ createdAt: '2026-03-15T00:00:00.000Z' })]);
 

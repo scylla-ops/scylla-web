@@ -73,13 +73,16 @@
 {#snippet nameCell(trigger: TriggerEntity)}
   {@const Icon = KIND_ICONS[trigger.source.kind]}
   <div class="flex w-full min-w-0 flex-row items-center gap-3">
-    <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+    <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
       <Icon class="size-4 text-primary" />
     </div>
     <div class="flex min-w-0 flex-col text-start">
       <p class="truncate font-semibold text-foreground">{trigger.name}</p>
+      <!-- In a row, the button of 24 px takes 16 px, the height of the line. A card has no room for
+        the ring of this button. -->
       <CopyableText
         class="text-xs text-muted-foreground/80"
+        copyButtonClass="in-[tr]:-my-1 in-[tr]:size-6"
         value={trigger.id}
         display={t(triggersMessages.idOf(trigger.id))}
       />

@@ -67,7 +67,7 @@
   </div>
 {:else}
   <!-- "Push · main, release/*": the kind, then its rules. -->
-  <div class="flex min-w-0 flex-col items-center justify-center gap-0.5">
+  <div class="flex min-w-0 flex-col items-center justify-center">
     <div class="flex min-w-0 items-center justify-center gap-1.5 text-sm">
       <span class="font-medium">{gitKindLabel(trigger.source.kind, provider)}</span>
       <span class="text-muted-foreground" aria-hidden="true">·</span>

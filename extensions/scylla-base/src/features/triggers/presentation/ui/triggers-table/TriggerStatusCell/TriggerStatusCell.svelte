@@ -25,7 +25,7 @@
 {/snippet}
 
 <!-- Last run, and the next fire or why it is off. -->
-<div class="flex flex-col items-center justify-center gap-1">
+<div class="flex flex-col items-center justify-center">
   {#if !hasFired}
     {@render outcome('idle', t(triggersMessages.neverFired))}
   {:else if result?.kind === 'failed'}

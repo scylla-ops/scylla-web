@@ -103,6 +103,16 @@ describe('MembersTable, the Project roles column', () => {
   });
 });
 
+describe('MembersTable, a row', () => {
+  it('has the height of a list row, and its member button adds no line box', () => {
+    const row = projectRolesCell(admin).closest('tr') as HTMLElement;
+
+    expect(row).toHaveClass('h-14');
+    // An inline button sits on the text baseline of the cell: the row is then 1 px too high.
+    expect(within(row).getByRole('button', { name: /Lina/ })).toHaveClass('block');
+  });
+});
+
 describe('MembersTable, while the members load', () => {
   it('shows the frame and the rows of the table at their height', () => {
     render(MembersTable, {
@@ -119,6 +129,6 @@ describe('MembersTable, while the members load', () => {
     expect(skeleton).toHaveAttribute('data-variant', 'table');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
     expect(rows).toHaveLength(5);
-    expect(rows[0]?.style.height).toBe('58px');
+    expect(rows[0]?.style.height).toBe('56px');
   });
 });

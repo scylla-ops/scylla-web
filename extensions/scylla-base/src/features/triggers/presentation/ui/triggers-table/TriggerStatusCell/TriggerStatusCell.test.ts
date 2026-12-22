@@ -26,6 +26,16 @@ describe('TriggerStatusCell', () => {
     expect(screen.getByText('Never fired')).toBeInTheDocument();
   });
 
+  it('puts the outcome and the date on two lines with no gap: the row keeps its height', () => {
+    render(TriggerStatusCell, {
+      trigger: trigger({ source: webhook, lastFiredAt: '2026-01-01T00:00:00.000Z' }),
+    });
+
+    const lines = screen.getByText(/2026/).parentElement;
+    expect(lines).toHaveClass('flex-col');
+    expect(lines?.className).not.toMatch(/\bgap-/);
+  });
+
   it('shows "Error" for a failed last fire', () => {
     render(TriggerStatusCell, {
       trigger: trigger({
