@@ -45,7 +45,9 @@ Each spec makes its own users, so a run needs no reset of the database.
   the release notes, the sidebar of the dashboard, the pages of a new project, the toolbar of the
   projects. Another test measures the table of the roles on a phone in French, where the "+N" of
   the permissions is alone in its line, and one folds a group of projects and measures its line
-  of chips at 1280 and 375 px. Run it alone with `pnpm e2e focus-rings`.
+  of chips at 1280 and 375 px. One test measures a bare button in a page of its own: the outline of
+  the browser is cut with 2 px of room, and whole with 4 px. Run it alone with
+  `pnpm e2e focus-rings`.
 - `search-placeholders.e2e.ts`: the placeholder of the search fields of Projects, the Library, the
   Marketplace (with a false empty list), the sidebar of the dashboard and "Add a widget" fits its
   field, in English and in French, at 1280 and 375 px. `scrollWidth` does not count a placeholder:

@@ -178,6 +178,23 @@ for (const size of [
   });
 }
 
+// A control with no ring class shows the outline of the browser. Its computed width is 1 px, and it
+// paints more: 2 px of room cut it, 4 px do not.
+test('the measure counts the outline that the browser draws', async ({ page }) => {
+  await page.setContent(`
+    <div style="overflow: hidden; width: max-content; padding: 2px"><button>Cut</button></div>
+    <div style="overflow: hidden; width: max-content; padding: 4px"><button>Whole</button></div>
+  `);
+  await page.keyboard.press('Shift');
+  await page.getByRole('button', { name: 'Cut' }).focus();
+  await expect(page.getByRole('button', { name: 'Cut' })).toHaveCSS('outline-style', 'auto');
+
+  expect(await clippedParts(page)).toEqual([
+    'focus: button "Cut": left 1 px ring, right 1 px ring, top 1 px ring, bottom 1 px ring, ' +
+      'cut by div (overflow hidden/hidden)',
+  ]);
+});
+
 // On a phone in French, no permission fits before the "+N" of some roles: the button is then alone
 // in a line that clips.
 test('the "+N" of the permissions of a role shows its whole ring on a phone', async ({
