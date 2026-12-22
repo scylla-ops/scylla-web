@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { OnboardingStatus } from '@base/features/onboarding/domain/structs/onboarding-status.struct.ts';
@@ -89,6 +90,63 @@ describe('OnboardingTour', () => {
     expect(screen.getByText('Recommended')).toBeInTheDocument();
     expect(screen.getByText('Connect a runner')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Start this tour' })).toBeInTheDocument();
+  });
+
+  it('keeps the welcome dialog open on Escape, and Next in its place from slide to slide', async () => {
+    const { saveStatus } = setUp();
+    const next = await screen.findByRole('button', { name: 'Next' });
+    const dialog = screen.getByRole('dialog');
+
+    expect(dialog).toHaveAttribute('data-size', 'xl');
+    expect(dialog).toHaveAttribute('data-tour', 'onboarding-intro');
+    await userEvent.keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBe(dialog);
+
+    // Previous comes at the left edge on the second slide: it does not push Next.
+    await expectNoLayoutShift(() => userEvent.click(next), next, {
+      within: next.parentElement!,
+      align: 'end',
+    });
+    expect(await screen.findByText('Your machines run the jobs')).toBeInTheDocument();
+    expect(saveStatus).not.toHaveBeenCalled();
+  });
+
+  it('keeps the actions of the welcome dialog in its sticky footer, in view when the body scrolls', async () => {
+    setUp();
+    const next = await screen.findByRole('button', { name: 'Next' });
+    const footer = () => screen.getByRole('dialog').querySelector('[data-slot=dialog-footer]');
+
+    expect(footer()).toContainElement(next);
+    for (let slide = 0; slide < 4; slide += 1) {
+      await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Choose a tour' }));
+
+    expect(await screen.findByText('Start with a guided tour')).toBeInTheDocument();
+    expect(footer()).toContainElement(screen.getByRole('button', { name: 'Explore on my own' }));
+    expect(footer()).toContainElement(screen.getByRole('button', { name: 'Previous' }));
+  });
+
+  it('puts the docs link of the chooser in the body on a phone: the footer row keeps its height', async () => {
+    setUp();
+    await screen.findByRole('button', { name: 'Next' });
+    for (let slide = 0; slide < 4; slide += 1) {
+      await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Choose a tour' }));
+    await screen.findByText('Start with a guided tour');
+    const dialog = screen.getByRole('dialog');
+    const footer = dialog.querySelector<HTMLElement>('[data-slot=dialog-footer]')!;
+
+    // One link for each width: below 640 px the body shows it, from 640 px up the footer row.
+    const body = dialog.querySelector<HTMLElement>('[data-part=intro-docs-body]');
+    const inRow = footer.querySelector<HTMLElement>('[data-part=intro-docs-footer]');
+    expect(body).toHaveAccessibleName('Read the docs ›');
+    expect(footer).not.toContainElement(body);
+    expect(inRow).toHaveAccessibleName('Read the docs ›');
+    expect(within(footer).getAllByRole('button').map(button => button.textContent?.trim())).toEqual(
+      ['Previous', 'Explore on my own'],
+    );
   });
 
   it('starts the recommended tour from the welcome dialog', async () => {

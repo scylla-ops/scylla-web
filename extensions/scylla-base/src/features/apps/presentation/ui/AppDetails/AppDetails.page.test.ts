@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import AppDetails from './AppDetails.page.svelte';
@@ -182,6 +183,196 @@ describe('AppDetails', () => {
       }),
     );
     expect(await within(dialog).findByText('scya_NEW')).toBeInTheDocument();
+  });
+
+  it('keeps the main action of "Add a credential" in place, up to a lone Close', async () => {
+    setUp();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    const [cancel, main] = within(footer).getAllByRole('button');
+    const watch = { within: footer, align: 'end' as const };
+
+    expect(dialog).toHaveAttribute('data-size', 'xl');
+    expect(cancel).toHaveAccessibleName('Cancel');
+    expect(cancel).toHaveAttribute('data-dialog-dismiss');
+    await expectNoLayoutShift(() => user.click(main), [cancel, main], watch);
+    expect(cancel).toHaveAccessibleName('Back');
+    expect(cancel).not.toHaveAttribute('data-dialog-dismiss');
+    expect(main).toHaveAccessibleName('Create token');
+
+    await user.type(await within(dialog).findByLabelText('Token name'), 'nightly');
+    await expectNoLayoutShift(
+      async () => {
+        await user.click(main);
+        await within(dialog).findByText('scya_NEW');
+      },
+      main,
+      watch,
+    );
+    expect(within(footer).getAllByRole('button')).toEqual([main]);
+    expect(main).toHaveAccessibleName('Close');
+    expect(main).toHaveAttribute('data-variant', 'outline');
+    expect(main).toHaveAttribute('data-dialog-dismiss');
+  });
+
+  it('turns Back of "Add a credential" off in its place while the token is made', async () => {
+    setUp();
+    const created = await (apps.createToken as () => Promise<unknown>)();
+    let answer = () => {};
+    apps.createToken.mockReturnValueOnce(new Promise(resolve => (answer = () => resolve(created))));
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.type(await within(dialog).findByLabelText('Token name'), 'nightly');
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    const [back, main] = within(footer).getAllByRole('button');
+
+    // A click on Back or Cancel at this time would lose the secret of a token that exists.
+    await expectNoLayoutShift(
+      async () => {
+        await user.click(main);
+        await waitFor(() => expect(back).toBeDisabled());
+      },
+      [back, main],
+      { within: footer, align: 'end' },
+    );
+    expect(back).toHaveAccessibleName('Back');
+
+    answer();
+    expect(await within(dialog).findByText('scya_NEW')).toBeInTheDocument();
+  });
+
+  it('keeps "Add a credential" open while the token is made: its close button is off', async () => {
+    setUp();
+    const created = await (apps.createToken as () => Promise<unknown>)();
+    let answer = () => {};
+    apps.createToken.mockReturnValueOnce(new Promise(resolve => (answer = () => resolve(created))));
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.type(await within(dialog).findByLabelText('Token name'), 'nightly');
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+
+    // A close at this time would lose the secret of a token that exists.
+    await expectNoLayoutShift(
+      async () => {
+        await user.click(within(dialog).getByRole('button', { name: 'Create token' }));
+        await waitFor(() => expect(close).toBeDisabled());
+      },
+      close,
+      { within: dialog, align: 'end' },
+    );
+    await user.click(close);
+    await user.keyboard('{Escape}');
+    expect(dialog).toBeInTheDocument();
+
+    answer();
+    expect(await within(dialog).findByText('scya_NEW')).toBeInTheDocument();
+    await waitFor(() => expect(close).toBeEnabled());
+  });
+
+  it('makes one token on two clicks of Create token in the same instant', async () => {
+    setUp();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.type(await within(dialog).findByLabelText('Token name'), 'nightly');
+    const create = within(dialog).getByRole('button', { name: 'Create token' });
+
+    // Two clicks before the page renders again: the button is not off yet.
+    await fireEvent.click(create);
+    await fireEvent.click(create);
+
+    expect(await within(dialog).findByText('scya_NEW')).toBeInTheDocument();
+    expect(apps.createToken).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the buttons of "Add a credential" off for 500 ms after the secret shows', async () => {
+    setUp();
+    let user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.type(await within(dialog).findByLabelText('Token name'), 'nightly');
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    const [, main] = within(footer).getAllByRole('button');
+    const cross = dialog.querySelector<HTMLElement>('[data-dialog-close]')!;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    try {
+      await user.click(main);
+      await vi.advanceTimersByTimeAsync(50);
+      expect(within(dialog).getByText('scya_NEW')).toBeInTheDocument();
+
+      // The second click of a double click lands on Close, which took the place of Create token.
+      await vi.advanceTimersByTimeAsync(150);
+      expect(main).toHaveAccessibleName('Close');
+      expect(main).toBeDisabled();
+      expect(cross).toBeDisabled();
+      await user.click(main);
+      await user.click(cross);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(dialog).toHaveAttribute('data-state', 'open');
+      expect(within(dialog).getByText('scya_NEW')).toBeInTheDocument();
+
+      await vi.advanceTimersByTimeAsync(300);
+      expect(main).toBeEnabled();
+      expect(cross).toBeEnabled();
+      await user.click(main);
+    } finally {
+      vi.useRealTimers();
+    }
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('keeps "Add a credential" open on Escape: only one of its buttons closes it', async () => {
+    setUp();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.keyboard('{Escape}');
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(screen.getByRole('dialog')).toBe(dialog);
+    expect(dialog).toHaveAttribute('data-state', 'open');
+
+    await user.click(dialog.querySelector<HTMLElement>('[data-dialog-close]')!);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('starts "Add a credential" again at the choice after a Close', async () => {
+    setUp();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    let dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.click(within(dialog).getByRole('radio', { name: /Key pair/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.click(await within(dialog).findByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    await user.click(screen.getByRole('button', { name: 'Add a credential' }));
+    dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('radio', { name: /API token/ })).toBeChecked();
+    expect(within(dialog).getByRole('button', { name: 'Next' })).toBeInTheDocument();
   });
 
   it('deletes the app only after its name is typed', async () => {

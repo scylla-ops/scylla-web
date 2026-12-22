@@ -1,17 +1,14 @@
 <script lang="ts">
   import FolderIcon from '@lucide/svelte/icons/folder';
   import { createMutation } from '@scylla/core-sdk';
+  import { ScyllaDialog } from '@scylla/ui';
   import {
     Button,
     Card,
     CardContent,
     CardHeader,
     CardTitle,
-    Dialog,
-    DialogContent,
     DialogFooter,
-    DialogHeader,
-    DialogTitle,
     Skeleton,
   } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
@@ -99,25 +96,27 @@
   </CardContent>
 </Card>
 
-<Dialog {open} onOpenChange={next => (open = next)}>
-  <DialogContent class="sm:max-w-md">
-    <DialogHeader>
-      <DialogTitle>{t(messages.changeTitle)}</DialogTitle>
-    </DialogHeader>
-    <ProjectChooser
-      {workspaceId}
-      bind:someProjects
-      bind:projectIds
-      hint={t(messages.changeHint)}
-    />
-    <DialogFooter>
-      <Button variant="outline" onclick={() => (open = false)}>{t(messages.cancel)}</Button>
-      <Button
-        onclick={save}
-        disabled={change.isPending || (someProjects && projectIds.length === 0)}
-      >
-        {t(messages.save)}
-      </Button>
-    </DialogFooter>
-  </DialogContent>
-</Dialog>
+<ScyllaDialog {open} onOpenChange={next => (open = next)} title={t(messages.changeTitle)}>
+  <ProjectChooser
+    {workspaceId}
+    bind:someProjects
+    bind:projectIds
+    hint={t(messages.changeHint)}
+  />
+  <DialogFooter>
+    <Button
+      variant="outline"
+      data-dialog-dismiss
+      disabled={change.isPending}
+      onclick={() => (open = false)}
+    >
+      {t(messages.cancel)}
+    </Button>
+    <Button
+      onclick={save}
+      disabled={change.isPending || (someProjects && projectIds.length === 0)}
+    >
+      {t(messages.save)}
+    </Button>
+  </DialogFooter>
+</ScyllaDialog>

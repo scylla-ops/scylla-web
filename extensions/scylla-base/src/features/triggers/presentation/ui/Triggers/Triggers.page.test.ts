@@ -29,6 +29,7 @@ const trigger = (overrides: Partial<TriggerEntity> = {}): TriggerEntity => ({
 let listByPipelineId: ReturnType<typeof vi.fn>;
 let getByProject: ReturnType<typeof vi.fn>;
 let getWithLayout: ReturnType<typeof vi.fn>;
+let deleteById: ReturnType<typeof vi.fn>;
 
 const withOrigin = (source: 'editor' | 'file') => ({
   pipeline: { id: 'pipeline-1', name: 'build', nodes: [] },
@@ -50,6 +51,7 @@ beforeEach(() => {
   listByPipelineId = vi.fn().mockResolvedValue([trigger()]);
   getByProject = vi.fn().mockResolvedValue(null);
   getWithLayout = vi.fn().mockResolvedValue(withOrigin('editor'));
+  deleteById = vi.fn().mockResolvedValue(undefined);
   navigator = installTestNavigator({
     pathname: '/acme/projects/project-1/pipelines/pipeline-1/triggers',
   });
@@ -61,7 +63,7 @@ beforeEach(() => {
         listByPipelineId,
         create: vi.fn(),
         update: vi.fn(),
-        deleteById: vi.fn(),
+        deleteById,
         setEnabled: vi.fn(),
         fireNow: vi.fn(),
         getById: vi.fn(),
@@ -257,6 +259,18 @@ describe('TriggersPage', () => {
       undefined,
     );
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('deletes a trigger from its row after a confirm whose action says Delete', async () => {
+    render(TriggersPage, props);
+    await screen.findByText('nightly');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(deleteById).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+    await vi.waitFor(() => expect(deleteById).toHaveBeenCalledWith('trigger-1'));
   });
 
   it('sums up a Git trigger as its kind and its rules, under the fixed rules of the forks', async () => {

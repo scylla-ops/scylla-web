@@ -5,7 +5,13 @@
   import PencilIcon from '@lucide/svelte/icons/pencil';
   import TrashIcon from '@lucide/svelte/icons/trash';
   import { createMutation } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog, StatusShape } from '@scylla/ui';
+  import {
+    ConfirmOperationAlertDialog,
+    FormDialog,
+    FormItemType,
+    StatusShape,
+    type FormItem,
+  } from '@scylla/ui';
   import {
     Button,
     buttonVariants,
@@ -13,18 +19,11 @@
     CardContent,
     CardHeader,
     CardTitle,
-    Dialog,
-    DialogContent,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-    Input,
-    Label,
     Table,
     TableBody,
     TableCell,
@@ -59,21 +58,26 @@
   const revoke = createMutation(() => appMutations.revokeKey());
 
   let renaming = $state<AppKeyEntity | null>(null);
-  let label = $state('');
   let revoking = $state<AppKeyEntity | null>(null);
 
   const nameOf = (key: AppKeyEntity) => key.label || t(messages.unnamed);
 
   const phone = new MediaQuery('(max-width: 639px)');
 
-  const startRename = (key: AppKeyEntity) => {
-    label = key.label;
-    renaming = key;
-  };
+  const renameItems = $derived<readonly FormItem<'label'>[]>([
+    {
+      id: 'label',
+      label: t(messages.keyName),
+      description: t(messages.renameHint),
+      defaultValue: renaming?.label ?? '',
+      type: FormItemType.Input,
+      inputType: 'text',
+      autocomplete: 'off',
+    },
+  ]);
 
-  const submitRename = (event: SubmitEvent) => {
-    event.preventDefault();
-    if (!renaming || !label.trim()) return;
+  const submitRename = ({ label }: { label: string }) => {
+    if (!renaming) return;
     rename.mutate(
       { appId: runnerId, keyId: renaming.id, label },
       { onSuccess: () => (renaming = null) },
@@ -89,7 +93,7 @@
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="w-40">
       {#if canRename}
-        <DropdownMenuItem onSelect={() => startRename(key)}>
+        <DropdownMenuItem onSelect={() => (renaming = key)}>
           <PencilIcon class="size-4" aria-hidden="true" />
           {t(messages.rename)}
         </DropdownMenuItem>
@@ -191,29 +195,18 @@
   </CardContent>
 </Card>
 
-<Dialog
+<FormDialog
   open={!!renaming}
   onOpenChange={next => {
     if (!next) renaming = null;
   }}
->
-  <DialogContent class="sm:max-w-md">
-    <DialogHeader>
-      <DialogTitle>{t(messages.renameTitle)}</DialogTitle>
-    </DialogHeader>
-    <form id="rename-key" class="flex flex-col gap-1.5" onsubmit={submitRename}>
-      <Label for="key-label">{t(messages.keyName)}</Label>
-      <Input id="key-label" bind:value={label} autocomplete="off" />
-      <p class="text-xs text-muted-foreground">{t(messages.renameHint)}</p>
-    </form>
-    <DialogFooter>
-      <Button variant="outline" onclick={() => (renaming = null)}>{t(messages.cancel)}</Button>
-      <Button type="submit" form="rename-key" disabled={!label.trim() || rename.isPending}>
-        {t(messages.rename)}
-      </Button>
-    </DialogFooter>
-  </DialogContent>
-</Dialog>
+  title={t(messages.renameTitle)}
+  items={renameItems}
+  submitLabel={t(messages.rename)}
+  pendingLabel={t(messages.rename)}
+  isPending={rename.isPending}
+  onSubmit={submitRename}
+/>
 
 <ConfirmOperationAlertDialog
   open={!!revoking}

@@ -53,7 +53,7 @@
       <Button
         variant="link"
         size="sm"
-        class="h-auto self-start p-0 outline-hidden after:absolute after:inset-0 after:rounded-xl has-[>svg]:px-0 focus-visible:ring-0"
+        class="h-auto self-start p-0 outline-hidden after:absolute after:inset-0 after:rounded-xl has-[>svg]:px-0 focus-visible:ring-0 focus-visible:ring-offset-0"
         onclick={link.open}
       >
         <span><MarkedText text={link.label} {words} /></span>

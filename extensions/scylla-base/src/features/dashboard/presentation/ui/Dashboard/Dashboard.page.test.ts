@@ -515,6 +515,52 @@ describe('The edit mode', () => {
     expect(screen.getByText('2 changes · not saved')).toBeInTheDocument();
   });
 
+  it('closes "Add a widget" with a marked Back, and opens it again on the next kind', async () => {
+    const user = userEvent.setup();
+    render(DashboardWithPanel);
+
+    await user.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
+    await user.click(panel().getByRole('button', { name: 'Health' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a widget' });
+    expect(dialog).toHaveAttribute('data-size', '4xl');
+    expect(within(dialog).getByRole('button', { name: /^Health/ })).toHaveAttribute('aria-pressed', 'true');
+    const back = within(dialog).getByRole('button', { name: 'Back' });
+    expect(back).toHaveAttribute('data-dialog-dismiss');
+    expect(back).toHaveAttribute('data-variant', 'outline');
+
+    await user.click(back);
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(panel().getByRole('button', { name: 'Ratio' }));
+
+    const again = await screen.findByRole('dialog', { name: 'Add a widget' });
+    expect(within(again).getByRole('button', { name: /^Ratio/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(again).getByRole('button', { name: /^Health/ })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('gives "Add a widget" the header and the footer of each dialog, for a phone too', async () => {
+    const user = userEvent.setup();
+    render(DashboardWithPanel);
+
+    await user.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
+    await user.click(panel().getByRole('button', { name: 'Health' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a widget' });
+
+    const header = dialog.querySelector<HTMLElement>('[data-slot="dialog-header"]');
+    expect(header).toContainElement(within(dialog).getByRole('heading', { name: 'Add a widget' }));
+    // The shared footer stacks the buttons and centers the note on a phone.
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    expect(within(footer).getByText(/^It lands in the first free spot/)).toHaveAttribute(
+      'data-slot',
+      'dialog-footer-note',
+    );
+    expect(within(footer).getAllByRole('button').map(button => button.textContent?.trim())).toEqual([
+      'Back',
+      'Add widget',
+    ]);
+    // Below 768 px the panes have 12 px of side padding: the footer has the same inset.
+    expect(footer).toHaveClass('px-3', 'md:px-6');
+  });
+
   it('repeats "New dashboard" as a "+" on the title of the list of dashboards', async () => {
     const user = userEvent.setup();
     render(DashboardWithPanel);

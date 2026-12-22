@@ -61,15 +61,15 @@ describe('WhatsNewDialog', () => {
     );
   });
 
-  it('stays closed for a user who dismissed the 0.7.3 dialog', () => {
-    localStorage.setItem('whats-new-seen:0.7.3:release', '1');
+  it('stays closed for a user who dismissed the dialog of the announced version', () => {
+    localStorage.setItem(`whats-new-seen:${ANNOUNCED_VERSION}:release`, '1');
     render(WhatsNewDialog);
 
     expect(screen.queryByText(title)).not.toBeInTheDocument();
   });
 
   it('opens again from the menu, with the same short notes', async () => {
-    localStorage.setItem('whats-new-seen:0.7.3:release', '1');
+    localStorage.setItem(`whats-new-seen:${ANNOUNCED_VERSION}:release`, '1');
     reopenRelease();
     render(WhatsNewDialog);
 
@@ -78,8 +78,8 @@ describe('WhatsNewDialog', () => {
     await waitFor(() => expect(screen.queryByText(title)).not.toBeInTheDocument());
   });
 
-  it('shows again for a user who dismissed the 0.7.0 dialog', async () => {
-    localStorage.setItem('whats-new-seen:0.7.0:release', '1');
+  it.each(['0.7.0', '0.7.3'])('shows again for a user who dismissed the %s dialog', async seen => {
+    localStorage.setItem(`whats-new-seen:${seen}:release`, '1');
     render(WhatsNewDialog);
 
     expect(await screen.findByText(title)).toBeInTheDocument();
@@ -89,14 +89,20 @@ describe('WhatsNewDialog', () => {
     render(WhatsNewDialog);
 
     const dialog = await screen.findByRole('dialog');
-    expect(dialog).toHaveAccessibleDescription('Minor fixes and improvements · December 7, 2026');
+    expect(dialog).toHaveAccessibleDescription(
+      'Runners, navigation and polish · December 22, 2026',
+    );
     expect(
       within(dialog)
         .getAllByRole('heading', { level: 3 })
         .map(heading => heading.textContent?.trim()),
     ).toEqual([
-      'Every node in its place',
-      'The Community server as a Docker image',
+      'Agents become runners',
+      'Build your own runner',
+      'A breadcrumb that shows the way',
+      'A lighter navigation',
+      'Pages that load without a jolt',
+      'Stronger accessibility',
     ]);
     expect(within(dialog).queryByRole('tab')).not.toBeInTheDocument();
     expect(within(dialog).queryByText('A new look')).not.toBeInTheDocument();

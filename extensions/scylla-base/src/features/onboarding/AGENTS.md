@@ -102,7 +102,9 @@ presentation/
                                      mutation events; createTourLauncher (used by the help page)
     TourSpot.svelte                  one spot step: tracking, spotlight, card
     TourSpotlight.svelte, TourCard.svelte, TourIcon.svelte
-    IntroDialog.svelte, IntroIllustration.svelte, TourChooser.svelte   the welcome dialog
+    IntroDialog/                     the welcome dialog: IntroDialog.svelte (the stable dialog) and
+                                     IntroSlides.svelte (the slides, made again at each opening)
+    IntroIllustration.svelte, TourChooser.svelte   the parts of the welcome dialog
     SkipTourDialog.svelte, FinishTourDialog.svelte
     TourOffer.svelte                 the offer of a tour on the first visit of its page
   ui/HelpPage/Help.page.svelte       the help page: every tour (Start / Restart), the welcome
@@ -121,15 +123,17 @@ presentation/
 ## Release notes
 
 - **A new version is a new entry at the top of `RELEASE_NOTES`**: its day, title, summary, the
-  highlights (2 to 4 cards, a `cta` when a page or an action shows the feature) and the changes by
-  area (`added`, `changed`, `fixed`). The text is the natural French product voice in the French
-  catalog. The page, the index, the counts, the command bar and the dialog follow.
+  highlights (2 to 4 cards, 6 at most for a large version, as 0.7.2 and 0.8.0; a `cta` when a
+  page or an action shows the feature) and the changes by area (`added`, `changed`, `fixed`). The
+  text is the natural French product voice in the French catalog. The page, the index, the
+  counts, the command bar and the dialog follow.
 - **A highlight keeps its `id` and its `since` for ever**: they are the key of its "seen" flag
   (`whats-new-seen:<since>:<id>`, in the shell). A highlight with `navUrl` puts a "New" badge on
   that sidebar link until the user opens it.
 - **The dialog opens again at launch only when `ANNOUNCED_VERSION` changes.** A minor version
-  keeps it (0.7.4 and 0.7.5 keep 0.7.3): a person who dismissed the dialog sees it again only from
-  the user menu or the command bar, and the new highlights get no sidebar badge.
+  keeps it (0.7.4 to 0.7.7 kept 0.7.3; 0.8.0 changed it): a person who dismissed the dialog sees
+  it again only from the user menu or the command bar, and the new highlights get no sidebar
+  badge.
 - **A kind filter shows lines only**: the cards tell the story of a version, not a kind of change.
   The search reads the cards (the text of the link only when the user sees it) and the lines. It
   also reads the title and the summary of a version: a version that matches there and nowhere else

@@ -67,6 +67,18 @@ describe('FormDialog', () => {
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
   });
 
+  it('stays open while the mutation runs: Escape does nothing and the close button is off', async () => {
+    const onOpenChange = vi.fn();
+    render(FormDialog, { ...base, open: true, onOpenChange, isPending: true });
+    const close = await screen.findByRole('button', { name: 'Close' });
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(close).toBeDisabled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
   it('uses caller-supplied submit and pending labels', async () => {
     const { rerender } = render(FormDialog, {
       ...base,

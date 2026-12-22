@@ -37,7 +37,8 @@
   const busyLabel = $derived(pendingLabel ?? t(formDialogMessages.creating));
 </script>
 
-<ScyllaDialog {open} {onOpenChange} {title} {description} dismissible={!hideCancel}>
+<!-- It stays open while the call runs: no Escape, no click outside, the close button off. -->
+<ScyllaDialog {open} {onOpenChange} {title} {description} dismissible={!hideCancel} busy={isPending}>
   <ScyllaForm {items} {isPending} {onSubmit}>
     {#snippet footer({ isValid, isPending: pending })}
       <DialogFooter>

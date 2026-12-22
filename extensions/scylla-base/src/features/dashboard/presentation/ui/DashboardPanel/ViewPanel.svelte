@@ -47,7 +47,7 @@
   import { dashboardEditor } from '@base/features/dashboard/presentation/ui/dashboard-editor.state.svelte.ts';
   import { dashboardView } from '@base/features/dashboard/presentation/ui/dashboard-view.state.svelte.ts';
   import { createDashboards } from '@base/features/dashboard/presentation/ui/dashboards.state.svelte.ts';
-  import RenameDialog from '../DashboardEditor/RenameDialog.svelte';
+  import RenameDialog from '../DashboardEditor/RenameDialog/RenameDialog.svelte';
   import CustomPeriodForm from '../PeriodPicker/CustomPeriodForm.svelte';
   import FitButtons from './FitButtons.svelte';
   import GatedTooltip from './GatedTooltip.svelte';
@@ -370,13 +370,12 @@
   </div>
 {/if}
 
-{#if renaming}
-  <RenameDialog
-    name={renaming.name}
-    onRename={name => {
-      if (renaming) dashboards.rename(renaming.id, name);
-      renaming = null;
-    }}
-    onClose={() => (renaming = null)}
-  />
-{/if}
+<RenameDialog
+  open={!!renaming}
+  name={renaming?.name ?? ''}
+  onRename={name => {
+    if (renaming) dashboards.rename(renaming.id, name);
+    renaming = null;
+  }}
+  onClose={() => (renaming = null)}
+/>

@@ -115,10 +115,12 @@ describe('the release announcement', () => {
     expect(unseenRelease()).toBeNull();
   });
 
-  it('does not open again by itself for a user who dismissed the 0.7.3 dialog', () => {
+  it('opens one time for a user who dismissed the 0.7.3 dialog', () => {
     localStorage.setItem('whats-new-seen:0.7.3:release', '1');
+    expect(unseenRelease()).toBe(LATEST_RELEASE);
 
-    expect(ANNOUNCED_VERSION).toBe('0.7.3');
+    dismissRelease();
+    expect(localStorage.getItem('whats-new-seen:0.8.0:release')).toBe('1');
     expect(unseenRelease()).toBeNull();
   });
 });
@@ -160,6 +162,34 @@ describe('the flags of 0.7.0', () => {
     await flush();
 
     expect(isUnseen('library')).toBe(false);
+    expect(isUnseen('release')).toBe(true);
+  });
+
+  it('are kept from a server entry of a later version, with the flags of that version', async () => {
+    // An entry that 0.7.3 saved holds the flags of 0.7.0, 0.7.2 and 0.7.3. In a browser with no
+    // local flag, no badge comes back as "New": only the dialog shows again.
+    server.getUserState.mockReturnValue({
+      response: Promise.resolve({
+        entries: [
+          {
+            key: 'whats-new-seen',
+            valueJson: JSON.stringify({
+              version: '0.7.3',
+              seen: ['release', 'library', 'agent-labels', 'projects-page'],
+            }),
+            version: 1n,
+          },
+        ],
+      }),
+    });
+
+    userState.load('joan');
+    await userState.whenLoaded();
+    await flush();
+
+    expect(isUnseen('library')).toBe(false);
+    expect(isUnseen('agent-labels')).toBe(false);
+    expect(isUnseen('projects-page')).toBe(false);
     expect(isUnseen('release')).toBe(true);
   });
 });
@@ -205,7 +235,15 @@ describe('the flags on the server', () => {
   });
 });
 
-describe('the highlights of the minor versions', () => {
+describe('the highlights of 0.8.0', () => {
+  it('put no new badge in the sidebar', () => {
+    const highlights = RELEASE_NOTES.find(note => note.version === '0.8.0')!.highlights;
+
+    expect(highlights.filter(highlight => highlight.navUrl)).toEqual([]);
+  });
+});
+
+describe('the highlights of the minor versions of 0.7', () => {
   it('put no new badge in the sidebar: they have no link of the sidebar', () => {
     const minor = RELEASE_NOTES.filter(note =>
       ['0.7.4', '0.7.5', '0.7.6', '0.7.7'].includes(note.version),
@@ -216,7 +254,7 @@ describe('the highlights of the minor versions', () => {
     );
   });
 
-  it('keep the flag of the announced version, so that a person who saw 0.7.3 is not asked again', () => {
+  it('keep the flag of 0.7.3, the version that the dialog announced', () => {
     const minor = RELEASE_NOTES.filter(note =>
       ['0.7.4', '0.7.5', '0.7.6', '0.7.7'].includes(note.version),
     );

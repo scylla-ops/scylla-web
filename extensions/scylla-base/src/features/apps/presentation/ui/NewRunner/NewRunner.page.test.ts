@@ -349,6 +349,9 @@ describe('the page of a new runner', () => {
     for (const name of ['Stay', 'Keep runner', 'Delete runner']) {
       expect(within(prompt).getByRole('button', { name })).toBeInTheDocument();
     }
+    expect(within(prompt).getByRole('button', { name: 'Stay' })).toHaveAttribute(
+      'data-dialog-dismiss',
+    );
 
     await userEvent.setup().click(within(prompt).getByRole('button', { name: 'Stay' }));
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());

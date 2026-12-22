@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { fakePollTimers } from '@test/queries.ts';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import AddAppDialog from './AddAppDialog.svelte';
@@ -92,13 +93,14 @@ const setUp = (extra: Permission[] = []) => {
     cache.restore,
     withRegistry({ apps: { appsRepository: apps }, project: { projectRepository: projects } }),
   ];
+  const setOpen = vi.fn();
   render(AddAppDialog, {
     open: true,
-    setOpen: vi.fn(),
+    setOpen,
     workspaceId: 'ws-1',
     workspaceName: 'acme',
   });
-  return { apps };
+  return { apps, setOpen };
 };
 
 const throughRoles = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -152,6 +154,202 @@ describe('AddAppDialog', () => {
     const dialog = await screen.findByRole('dialog');
 
     expect(within(dialog).queryByRole('group', { name: 'Icon' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the two buttons of the footer in place at each step, and marks the ones that close', async () => {
+    setUp();
+    const user = userEvent.setup();
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    const [back, next] = within(footer).getAllByRole('button');
+    // Both buttons are watched: Back has nothing before it, and Next has Back before it. The note
+    // of the step comes after them in the DOM, but it sits at the left edge and does not push them.
+    const watch = { within: footer };
+
+    expect(dialog).toHaveAttribute('data-size', 'xl');
+    expect(within(footer).getByText('Step 1 of 3')).toHaveAttribute(
+      'data-slot',
+      'dialog-footer-note',
+    );
+    expect(back).toHaveAccessibleName('Cancel');
+    expect(back).toHaveAttribute('data-dialog-dismiss');
+
+    await user.type(within(dialog).getByLabelText('Name'), 'release-bot');
+    await expectNoLayoutShift(() => user.click(next), [back, next], watch);
+    expect(back).toHaveAccessibleName('Back');
+    expect(back).not.toHaveAttribute('data-dialog-dismiss');
+    expect(within(footer).getByText('Step 2 of 3')).toBeInTheDocument();
+
+    await expectNoLayoutShift(() => user.click(next), [back, next], watch);
+    expect(next).toHaveAccessibleName('Create token');
+
+    await user.type(await within(dialog).findByLabelText('Token name'), 'deploy-script');
+    await expectNoLayoutShift(
+      async () => {
+        await user.click(next);
+        await screen.findByText('release-bot is ready');
+      },
+      [back, next],
+      watch,
+    );
+    expect(back).toHaveAccessibleName('Close');
+    expect(back).toHaveAttribute('data-dialog-dismiss');
+    expect(next).toHaveAccessibleName('Open app');
+  });
+
+  it('starts each step at the top of its body, also after Back: the title is in view', async () => {
+    setUp();
+    const user = userEvent.setup();
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    // jsdom has no layout: the scroll position of the card is a value that the test sets.
+    Object.defineProperty(dialog, 'scrollTop', { configurable: true, writable: true, value: 63 });
+
+    await user.type(within(dialog).getByLabelText('Name'), 'release-bot');
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await within(dialog).findByText('Step 2 of 3');
+    expect(dialog.scrollTop).toBe(0);
+
+    dialog.scrollTop = 40;
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await within(dialog).findByLabelText('Token name');
+    expect(dialog.scrollTop).toBe(0);
+
+    dialog.scrollTop = 40;
+    await user.click(within(dialog).getByRole('button', { name: 'Back' }));
+    await within(dialog).findByText('Step 2 of 3');
+    expect(dialog.scrollTop).toBe(0);
+  });
+
+  it('stays open on Escape and on a click outside: only one of its buttons closes it', async () => {
+    const { setOpen } = setUp();
+    const user = userEvent.setup();
+    const dialog = await throughRoles(user);
+
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBe(dialog);
+    expect(setOpen).not.toHaveBeenCalled();
+
+    // `fireEvent`: the open dialog puts `pointer-events: none` on `<body>`, which userEvent does
+    // not click through. The layer of the dialog reads a `pointerdown` of the document, out of the
+    // box of the dialog (jsdom gives it a box of 0 at the origin).
+    await fireEvent.pointerDown(document.body, { clientX: 600, clientY: 600 });
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(screen.getByRole('dialog')).toBe(dialog);
+    expect(setOpen).not.toHaveBeenCalled();
+
+    await user.click(dialog.querySelector<HTMLElement>('[data-dialog-close]')!);
+    expect(setOpen).toHaveBeenCalledWith(false);
+  });
+
+  it('turns Back off in its place while the app is made: a close then would lose the secret', async () => {
+    const { apps } = setUp();
+    const token = await apps.createToken();
+    let answer = () => {};
+    apps.createToken.mockReturnValueOnce(new Promise(resolve => (answer = () => resolve(token))));
+    const user = userEvent.setup();
+    const dialog = await throughRoles(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.type(await within(dialog).findByLabelText('Token name'), 'deploy-script');
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    const [back, next] = within(footer).getAllByRole('button');
+
+    await expectNoLayoutShift(
+      async () => {
+        await user.click(next);
+        await waitFor(() => expect(back).toBeDisabled());
+      },
+      [back, next],
+      { within: footer },
+    );
+    expect(back).toHaveAccessibleName('Back');
+
+    answer();
+    expect(await screen.findByText('release-bot is ready')).toBeInTheDocument();
+    await waitFor(() => expect(back).toBeEnabled());
+    expect(back).toHaveAccessibleName('Close');
+  });
+
+  it('stays open while the app is made: the close button is off in its place, Escape does nothing', async () => {
+    const { apps, setOpen } = setUp();
+    const token = await (apps.createToken as () => Promise<unknown>)();
+    let answer = () => {};
+    apps.createToken.mockReturnValueOnce(new Promise(resolve => (answer = () => resolve(token))));
+    const user = userEvent.setup();
+    const dialog = await throughRoles(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.type(await within(dialog).findByLabelText('Token name'), 'deploy-script');
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+
+    // A close at this time would lose the secret of a token that exists.
+    await expectNoLayoutShift(
+      async () => {
+        await user.click(within(dialog).getByRole('button', { name: 'Create token' }));
+        await waitFor(() => expect(close).toBeDisabled());
+      },
+      close,
+      { within: dialog, align: 'end' },
+    );
+    await user.click(close);
+    await user.keyboard('{Escape}');
+    expect(setOpen).not.toHaveBeenCalled();
+
+    answer();
+    expect(await screen.findByText('release-bot is ready')).toBeInTheDocument();
+    await waitFor(() => expect(close).toBeEnabled());
+  });
+
+  it('keeps its buttons off for 500 ms after the secret shows: a double click does not open the app', async () => {
+    const { setOpen } = setUp();
+    let user = userEvent.setup();
+    const dialog = await throughRoles(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.type(await within(dialog).findByLabelText('Token name'), 'deploy-script');
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    const [back, next] = within(footer).getAllByRole('button');
+    const cross = dialog.querySelector<HTMLElement>('[data-dialog-close]')!;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    await user.click(next);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(within(dialog).getByText('scya_SECRET42')).toBeInTheDocument();
+
+    // The second click of a double click lands on Open app, which took the place of Create token.
+    await vi.advanceTimersByTimeAsync(150);
+    expect(next).toHaveAccessibleName('Open app');
+    expect(next).toBeDisabled();
+    expect(back).toBeDisabled();
+    expect(cross).toBeDisabled();
+    await user.click(next);
+    await user.click(back);
+    await user.click(cross);
+    expect(setOpen).not.toHaveBeenCalled();
+    expect(within(dialog).getByText('scya_SECRET42')).toBeInTheDocument();
+
+    await vi.advanceTimersByTimeAsync(300);
+    expect(next).toBeEnabled();
+    expect(cross).toBeEnabled();
+    await user.click(back);
+    expect(setOpen).toHaveBeenCalledWith(false);
+  });
+
+  it('makes one app on two clicks of Create token in the same instant', async () => {
+    const { apps } = setUp();
+    const user = userEvent.setup();
+    const dialog = await throughRoles(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.type(await within(dialog).findByLabelText('Token name'), 'deploy-script');
+    const create = within(dialog).getByRole('button', { name: 'Create token' });
+
+    // Two clicks before the page renders again: the button is not off yet.
+    await fireEvent.click(create);
+    await fireEvent.click(create);
+
+    expect(await screen.findByText('release-bot is ready')).toBeInTheDocument();
+    expect(apps.createApp).toHaveBeenCalledTimes(1);
+    expect(apps.createToken).toHaveBeenCalledTimes(1);
   });
 
   it('makes an app with a read-only API token and shows its secret once', async () => {

@@ -115,4 +115,13 @@ describe('SecretRevealDialog', () => {
 
     expect(screen.getByText('This secret only works for 24h.')).toBeInTheDocument();
   });
+
+  it('puts its note in the note of the shared footer: above a full-width Done on a phone', () => {
+    render(SecretRevealDialog, props);
+
+    const footer = screen.getByRole('dialog').querySelector('[data-slot=dialog-footer]');
+    const note = footer?.querySelector('[data-slot=dialog-footer-note]');
+    expect(note).toHaveTextContent("You won't see this secret again.");
+    expect(footer).toContainElement(doneButton());
+  });
 });
