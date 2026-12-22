@@ -32,7 +32,8 @@ describe('fitChips', () => {
     const node = sized(width, [measure]);
     node.style.padding = '0px 4px';
     const onFit = vi.fn();
-    fitChips(6, onFit)(node);
+    const detach = fitChips(6, onFit)(node);
+    detach?.();
     return onFit.mock.lastCall?.[0] as number;
   };
 

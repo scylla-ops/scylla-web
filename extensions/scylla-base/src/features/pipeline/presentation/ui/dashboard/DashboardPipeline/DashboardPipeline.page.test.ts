@@ -135,6 +135,14 @@ describe('DashboardPipelinePage', () => {
     expect(rows[0]?.style.height).toBe('80px');
   });
 
+  it('gives the shadow of the cards 4 px of room on the four sides of the box that scrolls', () => {
+    setUp(() => new Promise(() => {}));
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    const scroller = skeleton.parentElement?.parentElement;
+    expect(scroller).toHaveClass('overflow-auto', '-m-1', 'p-1');
+  });
+
   it('lists the pipelines of the project with their count', async () => {
     setUp(() => Promise.resolve(page(pipelines)));
 

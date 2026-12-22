@@ -8,7 +8,10 @@ const part = (attributes: Record<string, string>, width: number) => {
   return node;
 };
 
-/** The count for a line of three chips of 100 px and "+N" of 40 px, 6 px apart, with a padding of 4 px. */
+/**
+ * The count for a line of three chips of 100 px and "+N" of 40 px, 6 px apart, with a padding of
+ * 4 px.
+ */
 const countIn = (clientWidth: number, slotWidth?: number) => {
   const line = document.createElement('div');
   line.style.columnGap = '6px';

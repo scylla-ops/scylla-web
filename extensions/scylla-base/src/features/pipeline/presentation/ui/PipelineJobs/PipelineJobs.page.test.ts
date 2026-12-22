@@ -116,6 +116,14 @@ describe('PipelineJobsPage', () => {
     for (const row of rows) expect(row.style.height).toBe('56px');
   });
 
+  it('gives the shadow of the cards 4 px of room on the four sides of the box that scrolls', async () => {
+    setUp(null, '', new Promise(() => {}));
+
+    const skeleton = await screen.findByRole('status', { name: 'Loading…' });
+    const scroller = skeleton.parentElement?.parentElement;
+    expect(scroller).toHaveClass('overflow-auto', '-m-1', 'p-1');
+  });
+
   it('offers no filter when the project has no linked repository: its jobs have no commit', async () => {
     setUp(null);
 
