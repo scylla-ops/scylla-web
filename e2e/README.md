@@ -40,4 +40,6 @@ Each spec makes its own users, so a run needs no reset of the database.
   into the grid fails. Tab and Shift+Tab go round "Add a widget" too: at 375 px, its list moves
   for a chip that is partly in view, and does not move for a click or a focus from a script. With
   the motion on, the second screen of "Add an app" keeps its box at each frame while it slides
-  back. Run it alone with `pnpm e2e focus-rings`.
+  back. A last test goes with the keyboard to the last controls of small windows: the versions of
+  the release notes, the sidebar of the dashboard, the pages of a new project, the toolbar of the
+  projects. Run it alone with `pnpm e2e focus-rings`.

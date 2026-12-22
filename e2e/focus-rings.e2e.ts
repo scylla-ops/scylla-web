@@ -106,6 +106,8 @@ for (const size of [
 
     // Real keys go round the dialog, then back. At 375 px, the edges of the list of the kinds cut
     // some chips: the list moves, and each one shows its whole ring.
+    // The measure before takes the focus off: the round starts from the first control.
+    await widgetDialog.getByRole('button').first().focus();
     const round = [...Array<string>(30).fill('Tab'), ...Array<string>(30).fill('Shift+Tab')];
     const rings = await clippedWhileKeying(page, round, widgetDialog);
     expect.soft(rings.cuts, 'the keys in the dialog "Add a widget"').toEqual([]);
@@ -175,3 +177,57 @@ for (const size of [
     ).toEqual(boxes.map(() => boxes[0].box));
   });
 }
+
+// The last control of a scroller, and a list that is taller than the window: the scroller needs
+// room at its end, and a sticky list its own scroll.
+test('the keyboard shows whole the last controls of a small window', async ({ page }) => {
+  const slug = await signUpAndIn(page, newEmail('rings-small'));
+
+  /** Presses `keys` from `start`: each ring shows whole, and the focus goes to `target`. */
+  const reach = async (name: string, start: Locator, keys: string[], target: Locator) => {
+    await start.focus();
+    const { cuts, inside } = await clippedWhileKeying(page, keys, target);
+    expect.soft(cuts, name).toEqual([]);
+    expect.soft(inside, `${name}: the keys that gave the focus to the target`).toBeGreaterThan(0);
+  };
+  const open = async (path: string, width: number, height: number) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/${slug}/${path}`);
+    await dismissOverlays(page);
+  };
+
+  await open('help/changelog', 1280, 420);
+  const versions = page.getByRole('navigation', { name: 'Versions' });
+  const links = versions.getByRole('link');
+  await expect(links.first()).toBeVisible();
+  const count = await links.count();
+  const round = [
+    ...Array<string>(count - 1).fill('Tab'),
+    ...Array<string>(count - 1).fill('Shift+Tab'),
+  ];
+  await reach('the versions of the release notes', links.first(), round, versions);
+
+  await open('dashboard', 1280, 320);
+  const edit = page.getByRole('button', { name: 'Edit dashboard', exact: true });
+  const scope = page.getByRole('combobox', { name: 'Scope' });
+  await reach('the sidebar of the dashboard', edit, ['Shift+Tab'], scope);
+
+  await open('projects/new', 375, 667);
+  const regular = page.getByRole('link', { name: 'Start a regular project' });
+  const github = page.getByRole('link', { name: 'Link a GitHub repository' });
+  await reach('the page "New project"', regular, ['Tab'], github);
+
+  await open('projects/new/regular', 375, 500);
+  const project = page.getByLabel('Project name');
+  const back = page.getByRole('link', { name: 'Back', exact: true });
+  await reach('the page of a regular project', project, Array<string>(4).fill('Tab'), back);
+
+  // The toolbar of the projects shows with one project.
+  await project.fill('Rings');
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await page.waitForURL(`**/${slug}/projects`);
+  await open('projects', 375, 812);
+  const display = page.locator('[data-part="project-density"]');
+  const sort = page.getByRole('button', { name: /^Sort/ });
+  await reach('the toolbar of the projects', display, ['Tab'], sort);
+});
