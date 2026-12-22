@@ -22,8 +22,8 @@ interface MeasureOptions {
  * when the clip can still scroll that way, or when the box itself is more than 6 px out (an inner
  * clip hides it: a scroll or a closed fold). At rest, the viewport cuts only a box that is out
  * of it: the shadow of a part inside the window is not compared with the window edge. With
- * `focused`, it reads the focused control only, and a side that can still scroll counts. The page
- * runs this function: it must stay self-contained.
+ * `focused`, it reads the focused control only, and a side that can still scroll counts, also when
+ * the box is far out of it. The page runs this function: it must stay self-contained.
  */
 function measureClips(options: MeasureOptions): string[] {
   const finishAnimations = () => {
@@ -219,7 +219,10 @@ function measureClips(options: MeasureOptions): string[] {
       const touches = (side: Side) => Math.abs(box[side] - edge[side]) < 1;
       const newlyBlocked: Side[] = [];
       for (const [first, second] of axes) {
-        if (out[first] > 6 || out[second] > 6) newlyBlocked.push(first, second);
+        // With `focused`, a control that is far out of a box that can still scroll to it is the
+        // defect to find: the keyboard gave it the focus, and the box did not move.
+        const hidden = (side: Side) => out[side] > 6 && !(options.focused && clip.can[side]);
+        if (hidden(first) || hidden(second)) newlyBlocked.push(first, second);
         if (!options.focused) {
           for (const side of [first, second]) if (clip.can[side]) newlyBlocked.push(side);
         }

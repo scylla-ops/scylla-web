@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 // A frame reader runs in the page: it reads the DOM types.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { clippedParts, clippedWhileKeying } from './clipped.ts';
 import { dismissOverlays, newEmail, signUpAndIn } from './support.ts';
 
@@ -41,6 +41,23 @@ const secondScreenFrames = (page: Page) =>
         read();
       }),
   );
+
+/**
+ * Scrolls the list of the widget kinds to its start and takes the focus off. Gives the first chip
+ * that the right edge of the list cuts, and a point on its visible part.
+ */
+const firstCutChip = (list: Locator) =>
+  list.evaluate(element => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    element.scrollLeft = 0;
+    const edge = element.getBoundingClientRect().right;
+    const index = [...element.querySelectorAll('button')].findIndex(button => {
+      const box = button.getBoundingClientRect();
+      return box.left < edge - 12 && box.right > edge;
+    });
+    const box = element.querySelectorAll('button')[index]?.getBoundingClientRect();
+    return box ? { index, x: box.left + 6, y: box.top + box.height / 2 } : null;
+  });
 
 // A container that clips cuts the focus ring, the border or the shadow of a control at its edge.
 // The measure focuses each control of the screens of a new user, then reads each part at rest.
@@ -86,6 +103,30 @@ for (const size of [
         'the dialog "Add a widget"',
       )
       .toEqual([]);
+
+    // Real keys go round the dialog, then back. At 375 px, the edges of the list of the kinds cut
+    // some chips: the list moves, and each one shows its whole ring.
+    const round = [...Array<string>(30).fill('Tab'), ...Array<string>(30).fill('Shift+Tab')];
+    const rings = await clippedWhileKeying(page, round, widgetDialog);
+    expect.soft(rings.cuts, 'the keys in the dialog "Add a widget"').toEqual([]);
+    expect.soft(rings.inside, 'the keys that kept the focus in the dialog').toBe(round.length);
+
+    if (size.width === 375) {
+      const kinds = widgetDialog.getByRole('list').last();
+      const offset = () => kinds.evaluate(element => element.scrollLeft);
+
+      const clicked = await firstCutChip(kinds);
+      if (!clicked) throw new Error('no chip is partly in view at 375 px');
+      const chip = kinds.getByRole('button').nth(clicked.index);
+      await page.mouse.click(clicked.x, clicked.y);
+      await expect(chip).toBeFocused();
+      expect.soft(await offset(), 'the list after a click on a cut chip').toBe(0);
+
+      await firstCutChip(kinds);
+      await chip.evaluate(element => element.focus());
+      await expect(chip).toBeFocused();
+      expect.soft(await offset(), 'the list after a focus from a script').toBe(0);
+    }
     await page.keyboard.press('Escape');
     await expect(widgetDialog).toBeHidden();
 
