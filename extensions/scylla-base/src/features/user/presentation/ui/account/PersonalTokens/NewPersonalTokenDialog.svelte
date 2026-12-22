@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createMutation, createQuery } from '@scylla/core-sdk';
-  import { ScyllaDialog, StableLabel } from '@scylla/ui';
+  import { ScyllaDialog, StableLabel, startStepAtTop } from '@scylla/ui';
   import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { createRevealHold } from '@scylla/ui/state';
@@ -113,7 +113,7 @@
   stable={STABLE_REM}
 >
   {#if ready}
-    <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-4" {@attach startStepAtTop}>
       <div class="flex flex-col gap-2">
         <span class="flex items-center gap-2 text-sm font-medium">
           {t(messages.personalToken)}

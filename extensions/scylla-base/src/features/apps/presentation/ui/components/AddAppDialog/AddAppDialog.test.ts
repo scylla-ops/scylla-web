@@ -198,6 +198,30 @@ describe('AddAppDialog', () => {
     expect(next).toHaveAccessibleName('Open app');
   });
 
+  it('starts each step at the top of its body, also after Back: the title is in view', async () => {
+    setUp();
+    const user = userEvent.setup();
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    // jsdom has no layout: the scroll position of the card is a value that the test sets.
+    Object.defineProperty(dialog, 'scrollTop', { configurable: true, writable: true, value: 63 });
+
+    await user.type(within(dialog).getByLabelText('Name'), 'release-bot');
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await within(dialog).findByText('Step 2 of 3');
+    expect(dialog.scrollTop).toBe(0);
+
+    dialog.scrollTop = 40;
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await within(dialog).findByLabelText('Token name');
+    expect(dialog.scrollTop).toBe(0);
+
+    dialog.scrollTop = 40;
+    await user.click(within(dialog).getByRole('button', { name: 'Back' }));
+    await within(dialog).findByText('Step 2 of 3');
+    expect(dialog.scrollTop).toBe(0);
+  });
+
   it('stays open on Escape and on a click outside: only one of its buttons closes it', async () => {
     const { setOpen } = setUp();
     const user = userEvent.setup();

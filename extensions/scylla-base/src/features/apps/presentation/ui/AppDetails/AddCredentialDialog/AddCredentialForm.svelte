@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createMutation, createQuery } from '@scylla/core-sdk';
-  import { StableLabel } from '@scylla/ui';
+  import { StableLabel, startStepAtTop } from '@scylla/ui';
   import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { RevealHold } from '@scylla/ui/state';
@@ -166,36 +166,42 @@
   };
 </script>
 
-{#if ready}
-  <ReadyStep {ready} {workspaceId} {server} />
-{:else if !chosen}
-  <ConnectionStep bind:kind />
-{:else if kind === 'keypair' && joinCode}
-  <KeyPairStep
-    {joinCode}
-    onNewCode={() => {
-      if (busy) return;
-      busy = true;
-      renew.mutate(app.id, { onSuccess: code => (joinCode = code), onSettled: settled });
-    }}
-    renewing={renew.isPending}
-    {joined}
-  />
-{:else if kind === 'token'}
-  <TokenForm
-    bind:name={tokenName}
-    bind:expiry
-    bind:preset
-    bind:keys
-    bind:someProjects
-    bind:projectIds
-    projects={projects.data?.items ?? []}
-    hint={t(credentialsMessages.limitsHint)}
-    idPrefix="credential-token"
-  />
-{:else}
-  <CiForm bind:provider bind:repository bind:refKind bind:refValue {server} />
-{/if}
+<!-- Made again at each step: the new step starts at the top of the body. `contents`: the steps
+     stay children of the column of the dialog. -->
+{#key `${chosen}-${!!ready}-${!!joinCode}`}
+  <div class="contents" {@attach startStepAtTop}>
+    {#if ready}
+      <ReadyStep {ready} {workspaceId} {server} />
+    {:else if !chosen}
+      <ConnectionStep bind:kind />
+    {:else if kind === 'keypair' && joinCode}
+      <KeyPairStep
+        {joinCode}
+        onNewCode={() => {
+          if (busy) return;
+          busy = true;
+          renew.mutate(app.id, { onSuccess: code => (joinCode = code), onSettled: settled });
+        }}
+        renewing={renew.isPending}
+        {joined}
+      />
+    {:else if kind === 'token'}
+      <TokenForm
+        bind:name={tokenName}
+        bind:expiry
+        bind:preset
+        bind:keys
+        bind:someProjects
+        bind:projectIds
+        projects={projects.data?.items ?? []}
+        hint={t(credentialsMessages.limitsHint)}
+        idPrefix="credential-token"
+      />
+    {:else}
+      <CiForm bind:provider bind:repository bind:refKind bind:refValue {server} />
+    {/if}
+  </div>
+{/key}
 
 <!-- A child of the dialog, so it stays at the bottom of the stable column. The same buttons in
      each state, with the labels of the state in one width: they stay under the pointer. -->

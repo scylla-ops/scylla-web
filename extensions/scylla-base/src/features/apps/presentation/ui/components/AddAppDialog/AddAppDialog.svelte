@@ -3,7 +3,7 @@
   import { scyllaNavigate } from '@platform/context';
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import { Button, DialogFooter } from '@scylla/ui/primitives';
-  import { enter, ScyllaDialog, StableLabel, type IconChoice } from '@scylla/ui';
+  import { enter, ScyllaDialog, StableLabel, startStepAtTop, type IconChoice } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { createRevealHold } from '@scylla/ui/state';
   import type { TokenExpiry, TokenPreset } from '@shared/domain/structs/api-token.struct.ts';
@@ -238,7 +238,7 @@
   <StepBar labels={STEPS} current={done && kind !== 'keypair' ? 3 : step} />
 
   {#key `${step}-${done}`}
-    <div in:enter>
+    <div in:enter {@attach startStepAtTop}>
       {#if step === 0}
         <RolesStep
           {workspaceId}

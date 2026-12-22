@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { enter, StableLabel } from '@scylla/ui';
+  import { enter, StableLabel, startStepAtTop } from '@scylla/ui';
   import { Button, DialogDescription, DialogFooter, DialogTitle } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import {
@@ -43,7 +43,7 @@
 </div>
 
 {#key index}
-  <div class="flex flex-col gap-4" in:enter>
+  <div class="flex flex-col gap-4" in:enter {@attach startStepAtTop}>
     {#if slide}
       <IntroIllustration kind={slide.kind} />
       <div class="flex flex-col gap-2">
