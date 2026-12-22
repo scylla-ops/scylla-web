@@ -7,6 +7,10 @@ import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { TriggersRepository } from '@base/features/triggers/domain/repository/triggers.repository.ts';
 import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
+import {
+  convertCronToLocal,
+  convertCronToUTC,
+} from '@base/features/triggers/presentation/mappers/cron-timezone.mapper.ts';
 import TriggerEditorPage from './TriggerEditor.page.svelte';
 
 const trigger = (overrides: Partial<TriggerEntity> = {}): TriggerEntity => ({
@@ -93,6 +97,13 @@ const chooseKind = async (label: string) => {
   await userEvent.click(screen.getByLabelText('Type'));
   await userEvent.click(await findFloating('option', label));
 };
+
+const chooseHour = async (hour: string) => {
+  await userEvent.click(screen.getByRole('combobox', { name: 'Hour' }));
+  await userEvent.click(await findFloating('option', hour));
+};
+
+const schedule = () => screen.getByRole('region', { name: 'Schedule' });
 
 const props = (overrides: Record<string, unknown> = {}) => ({
   pipelineId: 'pipeline-1',
@@ -239,6 +250,72 @@ describe('TriggerEditorPage — create mode', () => {
 
     expect(navigator.navigate).toHaveBeenCalledWith(LIST_PATH, undefined);
     expect(create).not.toHaveBeenCalled();
+  });
+});
+
+describe('TriggerEditorPage — the hour of a schedule', () => {
+  const hostZone = process.env.TZ;
+
+  // Never at the offset of UTC: a conversion that is missing or done two times shows.
+  beforeEach(() => {
+    process.env.TZ = 'Europe/Paris';
+  });
+
+  afterEach(() => {
+    if (hostZone === undefined) delete process.env.TZ;
+    else process.env.TZ = hostZone;
+  });
+
+  it('shows the stored schedule in local time', async () => {
+    render(TriggerEditorPage, props({ triggerId: 'trigger-1' }));
+    await screen.findByLabelText('Name');
+
+    const local = convertCronToLocal('0 9 * * *');
+    expect(local).not.toBe('0 9 * * *');
+    expect(within(schedule()).getByText(local)).toBeInTheDocument();
+  });
+
+  it('sends the stored schedule back when only the name changed', async () => {
+    render(TriggerEditorPage, props({ triggerId: 'trigger-1' }));
+    await focusSettled();
+
+    await userEvent.type(await screen.findByLabelText('Name'), '-v2');
+    await userEvent.click(submitButton('Save'));
+
+    await vi.waitFor(() => expect(update).toHaveBeenCalled());
+    const [, draft] = update.mock.calls[0];
+    expect(draft.name).toBe('nightly-v2');
+    expect(draft.source).toEqual({ kind: 'cron', expression: '0 9 * * *' });
+  });
+
+  it('sends a changed hour converted to UTC one time', async () => {
+    render(TriggerEditorPage, props({ triggerId: 'trigger-1' }));
+    await focusSettled();
+    await screen.findByLabelText('Name');
+
+    await chooseHour('20');
+    await userEvent.click(submitButton('Save'));
+
+    await vi.waitFor(() => expect(update).toHaveBeenCalled());
+    const [, draft] = update.mock.calls[0];
+    expect(draft.source).toEqual({ kind: 'cron', expression: convertCronToUTC('0 20 * * *') });
+  });
+
+  it('keeps the chosen hour of a new schedule after a change of the kind and back', async () => {
+    render(TriggerEditorPage, props());
+    await focusSettled();
+    await userEvent.type(screen.getByLabelText('Name'), 'nightly-build');
+
+    await chooseHour('11');
+    await chooseKind('Webhook');
+    await chooseKind('Schedule');
+
+    expect(within(schedule()).getByText('0 11 * * *')).toBeInTheDocument();
+    await userEvent.click(submitButton('Create'));
+
+    await vi.waitFor(() => expect(create).toHaveBeenCalled());
+    const [, draft] = create.mock.calls[0];
+    expect(draft.source).toEqual({ kind: 'cron', expression: convertCronToUTC('0 11 * * *') });
   });
 });
 
