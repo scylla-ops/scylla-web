@@ -31,6 +31,7 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 - In the lists of roles, the focus ring of the "+N" button of the permissions shows whole. On a
   phone, its edges were cut when no permission fits before the button.
+- On the page of the projects, the focus ring of the chips of a folded section shows whole.
 
 ## [0.8.1] - 2026-12-22
 

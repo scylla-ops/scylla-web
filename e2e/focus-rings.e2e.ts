@@ -216,6 +216,42 @@ test('the "+N" of the permissions of a role shows its whole ring on a phone', as
   await context.close();
 });
 
+// A folded section of the projects is one line of chips that clips: a chip touches its left edge.
+test('a folded section of the projects shows the whole ring of its chips', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const slug = await signUpAndIn(page, newEmail('rings-folded'));
+
+  const createProject = async (name: string) => {
+    await page.getByLabel('Project name').fill(name);
+    await page.getByRole('button', { name: 'Create project' }).click();
+    await page.waitForURL(`**/${slug}/projects`);
+  };
+  await page.goto(`/${slug}/projects/new/regular`);
+  await dismissOverlays(page);
+  await page.getByLabel('Group', { exact: true }).click();
+  await page.getByRole('option', { name: 'New group…' }).click();
+  await page.getByLabel('Name of the new group').fill('Folded');
+  await createProject('A first project with a long name');
+  const section = page.getByRole('region', { name: 'Folded' });
+  const group = await section.getAttribute('data-section');
+  for (const name of ['A second project with a long name', 'A third project with a long name']) {
+    await page.goto(`/${slug}/projects/new/regular?group=${group}`);
+    await createProject(name);
+  }
+
+  await dismissOverlays(page);
+  await section.getByRole('button', { name: /^Folded/, expanded: true }).click();
+  const chips = section.locator('[data-chip]');
+  await expect(chips).toHaveCount(3);
+  const scope = `[data-section="${group}"]`;
+  await expect(chips.last()).toBeVisible();
+  expect.soft(await measure(page, { scope }), 'the folded section at 1280 px').toEqual([]);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(section.locator('[data-more]')).toBeVisible();
+  expect.soft(await measure(page, { scope }), 'the folded section at 375 px').toEqual([]);
+});
+
 // The last control of a scroller, and a list that is taller than the window: the scroller needs
 // room at its end, and a sticky list its own scroll.
 test('the keyboard shows whole the last controls of a small window', async ({ page }) => {
