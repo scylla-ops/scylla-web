@@ -62,4 +62,22 @@ describe('startCore', () => {
 
     await vi.waitFor(() => expect(queryFn).toHaveBeenCalledTimes(2));
   });
+
+  it('brings a control that Tab focuses whole into view in its scroller', () => {
+    const scroller = document.createElement('div');
+    const button = document.createElement('button');
+    scroller.append(button);
+    document.body.append(scroller);
+    scroller.style.overflowY = 'auto';
+    Object.defineProperty(scroller, 'clientHeight', { value: 100 });
+    Object.defineProperty(scroller, 'scrollHeight', { value: 500 });
+    // Its bottom edge is 20 px out of the scroller, and it follows the scroll.
+    button.getBoundingClientRect = () => new DOMRect(0, 90 - scroller.scrollTop, 0, 30);
+
+    button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    button.focus();
+    button.dispatchEvent(new KeyboardEvent('keyup', { key: 'Tab', bubbles: true }));
+
+    expect(scroller.scrollTop).toBe(20);
+  });
 });
