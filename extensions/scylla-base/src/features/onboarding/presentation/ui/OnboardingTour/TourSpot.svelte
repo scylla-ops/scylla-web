@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { can } from '@platform/authz';
   import { t } from '@scylla/ui/i18n';
   import { dialogHoldStore } from '@scylla/ui/stores';
   import {
@@ -60,9 +61,11 @@
 
   const action = $derived(actionState?.stepId === step.id ? actionState.action : null);
   const ready = $derived(!!step.action && !!action && !action.disabled);
-  const absent = $derived(
-    actionState?.stepId === step.id && !action ? step.action?.absent : undefined,
-  );
+  const absent = $derived.by(() => {
+    const permission = step.action?.permission;
+    const missing = permission ? !can(permission) : actionState?.stepId === step.id && !action;
+    return missing ? step.action?.absent : undefined;
+  });
   const shown = $derived.by(() => {
     if (ready && step.action?.ready) return step.action.ready;
     return absent ? { title: step.title, body: absent.body } : step;

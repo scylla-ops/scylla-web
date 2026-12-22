@@ -175,7 +175,8 @@ clicked the page. `action.label` replaces the label (the runner step says “Run
 menu”: the name of the real button holds the name of the pipeline).
 `action.ready` replaces the title and the body once the real button is enabled. `action.absent`
 replaces the body while the real button is not on the page (Run, for a person who may not run a
-pipeline). Without an `action`, the card shows Next (Finish on the last step) when the step
+pipeline). With `action.permission`, `absent` shows for a person who does not hold this permission,
+and only for this person: the menu of a pipeline can be there with no Triggers in it. Without an `action`, the card shows Next (Finish on the last step) when the step
 moves on with Next.
 
 `nextWhen` shows a disabled Next until its condition is met; the user still clicks Next (the

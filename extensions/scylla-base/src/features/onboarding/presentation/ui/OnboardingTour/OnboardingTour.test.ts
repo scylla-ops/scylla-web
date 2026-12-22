@@ -418,7 +418,47 @@ describe('OnboardingTour', () => {
     expect(within(card).queryByText('Run', { selector: 'button' })).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['no menu', ''],
+    [
+      'a menu with no Triggers',
+      '<button data-part="row-actions-menu">Actions for nightly</button>',
+    ],
+  ])('says that the person may not manage the triggers, for a row with %s', async (_, menu) => {
+    setUp(
+      { kind: 'in-progress', tour: 'triggers', step: 'open-triggers', subject: { projectId: 'p-1' } },
+      '/acme/projects/p-1',
+    );
+    pageElement(
+      `<div data-tour="pipeline-actions">${menu}</div>`,
+      menu ? '[data-part="row-actions-menu"]' : '[data-tour="pipeline-actions"]',
+    );
+
+    expect(
+      await screen.findByText("You don't have permission to manage triggers."),
+    ).toBeInTheDocument();
+    const card = document.querySelector('[data-tour-focus]') as HTMLElement;
+    expect(within(card).queryByText('Open the menu', { selector: 'button' })).toBeNull();
+    expect(within(card).getByText('Skip')).toBeInTheDocument();
+  });
+
+  it('does not blame the permission of a person who has it, in a project with no pipeline', async () => {
+    grant(Permission.MANAGE_TRIGGERS);
+    setUp(
+      { kind: 'in-progress', tour: 'triggers', step: 'open-triggers', subject: { projectId: 'p-1' } },
+      '/acme/projects/p-1',
+    );
+
+    await screen.findByText(
+      'This page does not show what this step needs. Create it first, or skip the tour.',
+      {},
+      { timeout: 4000 },
+    );
+    expect(screen.queryByText("You don't have permission to manage triggers.")).toBeNull();
+  });
+
   it('opens the menu of the pipeline from the card, for the step of its triggers', async () => {
+    grant(Permission.MANAGE_TRIGGERS);
     setUp(
       { kind: 'in-progress', tour: 'triggers', step: 'open-triggers', subject: { projectId: 'p-1' } },
       '/acme/projects/p-1',

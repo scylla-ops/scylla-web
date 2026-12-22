@@ -112,6 +112,7 @@ export const onboardingMessages = {
   pickProjectSecretsBody: msg`Secrets belong to a project. Click the project to use.`,
   openTriggersTitle: msg`Open the triggers`,
   openTriggersBody: msg`Triggers belong to a pipeline. Open the ⋯ menu of the pipeline, then click Triggers.`,
+  openTriggersDeniedBody: msg`You don't have permission to manage triggers.`,
   openTriggersAction: msg`Open the menu`,
   typeNameWaiting: msg`Type a name to go on.`,
   newTriggerTitle: msg`New trigger`,

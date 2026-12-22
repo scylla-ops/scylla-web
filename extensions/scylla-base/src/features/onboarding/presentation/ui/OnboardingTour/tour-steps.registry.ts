@@ -44,6 +44,8 @@ export interface TourAction {
   ready?: { title: MessageDescriptor; body: readonly MessageDescriptor[] };
   /** The body when the page does not show the button: no copy to press. */
   absent?: { body: readonly MessageDescriptor[] };
+  /** What the button leads to needs it: without it, `absent` shows, also when the button is there. */
+  permission?: Permission;
 }
 
 export interface TourSpotStep {
@@ -522,7 +524,12 @@ const triggersTour: TourDefinition = {
       title: m.openTriggersTitle,
       body: [m.openTriggersBody],
       targets: [either(pipelineMenu, pipelineActions)],
-      action: { anchor: pipelineMenu, label: m.openTriggersAction },
+      action: {
+        anchor: pipelineMenu,
+        label: m.openTriggersAction,
+        absent: { body: [m.openTriggersDeniedBody] },
+        permission: Permission.MANAGE_TRIGGERS,
+      },
       advance: { on: 'appear', anchor: select('[data-tour="triggers"]') },
     },
     {

@@ -55,7 +55,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 ### Fixed
 
 - In the guided tour, the step that runs a pipeline tells a person who may not run it that the
-  permission is missing. It named a menu that did not hold Run.
+  permission is missing. It named a menu that did not hold Run. The step that opens the triggers of
+  a pipeline tells it too to a person who may not manage them.
 - In the lists of roles, the focus ring of the "+N" button of the permissions shows whole. On a
   phone, its edges were cut when no permission fits before the button.
 - In the lists of roles, the card of the "+N" button stays whole in the window. A list of

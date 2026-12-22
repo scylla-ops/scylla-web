@@ -382,6 +382,7 @@ describe('the actions of a pipeline that the person may not use', () => {
       expect(step.action?.anchor(document, {})).toBeNull();
     }
     expect(spot('run-pipeline').action?.absent?.body.length).toBe(1);
+    expect(spot('open-triggers').action?.absent?.body.length).toBe(1);
   });
 });
 
