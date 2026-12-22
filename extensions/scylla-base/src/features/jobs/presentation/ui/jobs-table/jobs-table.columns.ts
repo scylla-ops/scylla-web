@@ -38,9 +38,10 @@ export const jobColumns = (
     header: t(jobsMessages.jobId),
     cell: ({ row }) => renderSnippet(cells.id, row.original),
     size: 180,
-    minSize: 160,
+    // The short ID (67), the gap (8) and the copy button of 24 px, in px-2.
+    minSize: 116,
     // Not a title of the card: the status and its reason need the whole width.
-    meta: { card: 'meta', align: 'left' },
+    meta: { card: 'meta', align: 'left', class: 'px-2' },
   },
   ...(withSource
     ? [
@@ -82,8 +83,9 @@ export const jobColumns = (
     id: 'actions',
     header: t(jobsMessages.actions),
     cell: ({ row }) => renderSnippet(cells.actions, row.original),
-    size: 112,
-    minSize: 72,
-    meta: { card: 'actions' },
+    // `RowActions`: View (32), the gap (4) and the menu (32), in px-4.
+    size: 100,
+    minSize: 100,
+    meta: { align: 'right', card: 'actions', srOnlyHeader: true },
   },
 ];

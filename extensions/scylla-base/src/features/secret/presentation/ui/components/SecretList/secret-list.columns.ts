@@ -32,8 +32,9 @@ export const secretColumns = (cells: SecretCells): DataTableColumn<SecretEntity>
     id: 'actions',
     header: t(secretMessages.actions),
     cell: ({ row }) => renderSnippet(cells.actions, row.original),
+    // `RowActions`: Edit (32), the gap (4) and the menu (32), in px-4.
     size: 100,
     minSize: 100,
-    meta: { align: 'center', card: 'actions' },
+    meta: { align: 'right', card: 'actions', srOnlyHeader: true },
   },
 ];

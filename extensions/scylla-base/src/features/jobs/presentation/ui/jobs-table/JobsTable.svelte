@@ -47,6 +47,8 @@
     return calculateExecutionDuration(job.startedAt, job.finishedAt);
   };
 
+  const shortId = (job: JobEntity) => job.id.slice(-8);
+
   const REPORTS_POLL_MS = 5000;
 
   // One call for the reports of the jobs with a commit on this page.
@@ -98,7 +100,12 @@
   <!-- The card aligns the root of a cell to the top: this box keeps the ID and
     its button on one line. -->
   <div>
-    <CopyableText value={job.id} display={job.id.slice(-8)} copyLabel={t(jobsMessages.copyId)} />
+    <CopyableText
+      value={job.id}
+      display={shortId(job)}
+      copyLabel={t(jobsMessages.copyId)}
+      copyButtonClass="in-[tr]:size-6"
+    />
   </div>
 {/snippet}
 
@@ -130,6 +137,7 @@
 
 {#snippet actionsCell(job: JobEntity)}
   <JobActions
+    name={shortId(job)}
     onView={event => {
       event.stopPropagation();
       scyllaNavigate.goToJobDetails(pipelineId, job.id);

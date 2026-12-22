@@ -117,23 +117,23 @@
 {/snippet}
 
 {#snippet actionsCell(trigger: TriggerEntity)}
-  {#if !trigger.fromFile}
-    <TriggerActions
-      isFiring={firingIds.has(trigger.id)}
-      onFire={event => {
-        event.stopPropagation();
-        handleFire(trigger);
-      }}
-      onEdit={event => {
-        event.stopPropagation();
-        triggersNavigation.toEdit(pipelineId, trigger.id);
-      }}
-      onDelete={event => {
-        event.stopPropagation();
-        deleteTargetId = trigger.id;
-      }}
-    />
-  {/if}
+  <TriggerActions
+    name={trigger.name}
+    fromFile={trigger.fromFile}
+    isFiring={firingIds.has(trigger.id)}
+    onFire={event => {
+      event.stopPropagation();
+      handleFire(trigger);
+    }}
+    onEdit={event => {
+      event.stopPropagation();
+      triggersNavigation.toEdit(pipelineId, trigger.id);
+    }}
+    onDelete={event => {
+      event.stopPropagation();
+      deleteTargetId = trigger.id;
+    }}
+  />
 {/snippet}
 
 <DataTable

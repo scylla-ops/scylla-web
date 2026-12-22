@@ -176,7 +176,8 @@ which links to it by its path: that module cannot import this one.
 
 - **The buttons that change a connection need `MANAGE_VCS_CONNECTIONS`.** A reader sees the
   page, the connections and the links to the provider, but the connect buttons are inert and the
-  row menu has no Replace token and no Disconnect.
+  row menu has no Replace token and no Disconnect. A connection with no item has no menu button:
+  `RowActions` keeps its place.
 - **A GitLab token passes through once.** The dialog clears the field after the call, the
   mutation does not keep it, and no toast, log or cache gets it. A refusal shows under the
   field (`meta.showsOwnError`), in the words of `connection-errors.presenter.ts`.

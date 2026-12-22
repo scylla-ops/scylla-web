@@ -227,6 +227,9 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   page size is not in the key: the height of the table area (and `NoRunnersBanner` above it)
   changes the page with no call. `page` decides only the poll: the first page polls always,
   another page only while a job of that page runs.
+- **The actions of a row are View and a menu** (`JobActions`, on `RowActions`): Re-run or Cancel,
+  then Delete. The menu has the name of the short ID: the first column shows a status, which does
+  not name the job.
 - **Re-run is on an ended job only** (`isFinishedStatus`), in the jobs table and in the job
   details header, and only with `CREATE_JOB` (`rerun_job` on the server, not `run_pipeline`).
   The new job runs the nodes and the inputs of the old job, not the pipeline as it is now. `jobMutations.rerun` refreshes the list and opens the

@@ -1,160 +1,122 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { flushSync } from 'svelte';
 import { findFloating, render } from '@test/render.ts';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import JobActions from './JobActions.svelte';
 
-/** Captures the observer's callback so a test can report a width. */
-class ResizeObserverMock {
-  static instances: ResizeObserverMock[] = [];
-  callback: (entries: Array<{ contentRect: { width: number } }>) => void;
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
+const props = () => ({ name: '057-778e', onView: vi.fn(), onDelete: vi.fn() });
 
-  constructor(callback: (entries: Array<{ contentRect: { width: number } }>) => void) {
-    this.callback = callback;
-    ResizeObserverMock.instances.push(this);
-  }
+const grant = (permissions: Permission[]) =>
+  permissionsStore.setState({
+    permissions: {
+      scopes: [
+        { scope: PermissionScope.SYSTEM, scopeId: '', access: { kind: 'restricted', permissions } },
+      ],
+    },
+  });
 
-  fire(width: number) {
-    this.callback([{ contentRect: { width } }]);
-    flushSync();
-  }
-}
+const menuButton = () => screen.getByRole('button', { name: 'Actions for 057-778e' });
 
-const fullControl = () =>
+const openMenu = async (): Promise<(string | undefined)[]> => {
+  await userEvent.click(menuButton());
+  const items = await screen.findAllByRole('menuitem', { hidden: true });
+  return items.map(item => item.textContent?.trim());
+};
+
+beforeEach(() =>
   permissionsStore.setState({
     permissions: {
       scopes: [{ scope: PermissionScope.SYSTEM, scopeId: '', access: { kind: 'fullControl' } }],
     },
-  });
-
-beforeEach(() => {
-  ResizeObserverMock.instances = [];
-  vi.stubGlobal('ResizeObserver', ResizeObserverMock);
-  fullControl();
-});
+  }),
+);
 
 afterEach(() => permissionsStore.setState({ permissions: null }));
 
 describe('JobActions', () => {
-  it('in the wide layout, shows a view action next to delete', () => {
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn() });
+  it('shows View and the menu of the job: an ended job runs again or goes', async () => {
+    render(JobActions, { ...props(), onRerun: vi.fn() });
 
-    expect(screen.getAllByRole('button')).toHaveLength(2);
-    expect(screen.getByRole('button', { name: 'View' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button')).toEqual([
+      screen.getByRole('button', { name: 'View' }),
+      menuButton(),
+    ]);
+    expect(await openMenu()).toEqual(['Re-run', 'Delete']);
   });
 
-  it('hides the delete button without DELETE_JOB', () => {
-    permissionsStore.setState({ permissions: { scopes: [] } });
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn() });
+  it('offers to cancel a job that has not ended, and no re-run', async () => {
+    render(JobActions, { ...props(), onCancel: vi.fn() });
 
-    expect(screen.getAllByRole('button')).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'View' })).toBeInTheDocument();
+    expect(await openMenu()).toEqual(['Cancel the job', 'Delete']);
   });
 
-  it('collapses into a single, named dropdown trigger once the column is too narrow', () => {
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn() });
+  it.each([
+    ['Re-run', 'onRerun'],
+    ['Delete', 'onDelete'],
+  ] as const)('runs only its own action from the item %s', async (item, handler) => {
+    const handlers = { ...props(), onRerun: vi.fn() };
+    render(JobActions, handlers);
 
-    ResizeObserverMock.instances[0].fire(50);
+    await openMenu();
+    await userEvent.click(await findFloating('menuitem', item));
 
-    const buttons = screen.getAllByRole('button');
-    expect(buttons).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Job actions' })).toBeInTheDocument();
+    const called = (['onView', 'onRerun', 'onDelete'] as const).filter(
+      key => handlers[key].mock.calls.length > 0,
+    );
+    expect(called).toEqual([handler]);
   });
 
-  it('collapses into the menu while the column is narrower than three buttons, so no button is cut', () => {
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn(), onRerun: vi.fn() });
+  it('opens the job with one click on View', async () => {
+    const handlers = props();
+    render(JobActions, handlers);
 
-    ResizeObserverMock.instances[0].fire(100);
+    await userEvent.click(screen.getByRole('button', { name: 'View' }));
 
-    expect(screen.getAllByRole('button')).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Job actions' })).toBeInTheDocument();
+    expect(handlers.onView).toHaveBeenCalledOnce();
   });
 
-  it('the collapsed menu forwards a pick to the matching handler and no other', async () => {
-    const onView = vi.fn();
-    const onDelete = vi.fn();
-    render(JobActions, { onView, onDelete });
+  it('puts Delete last, after a separator, with the destructive variant', async () => {
+    render(JobActions, { ...props(), onRerun: vi.fn() });
+    await openMenu();
 
-    ResizeObserverMock.instances[0].fire(50);
-    await userEvent.click(screen.getByRole('button', { name: 'Job actions' }));
-    await userEvent.click(await findFloating('menuitem', 'View'));
-
-    expect(onView).toHaveBeenCalled();
-    expect(onDelete).not.toHaveBeenCalled();
+    const remove = await findFloating('menuitem', 'Delete');
+    expect(remove).toHaveAttribute('data-variant', 'destructive');
+    expect(remove.previousElementSibling).toHaveAttribute('role', 'separator');
+    expect(remove.nextElementSibling).toBeNull();
   });
 
-  it('the collapsed menu omits delete without DELETE_JOB', async () => {
-    permissionsStore.setState({ permissions: { scopes: [] } });
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn() });
+  it.each([
+    [Permission.CREATE_JOB, 'Re-run'],
+    [Permission.DELETE_JOB, 'Delete'],
+  ])('shows an item only with its permission (%s)', async (permission, item) => {
+    grant([permission]);
+    render(JobActions, { ...props(), onRerun: vi.fn() });
 
-    ResizeObserverMock.instances[0].fire(50);
-    await userEvent.click(screen.getByRole('button', { name: 'Job actions' }));
-
-    expect(await findFloating('menuitem', 'View')).toBeInTheDocument();
-    expect(screen.queryByText('Delete')).not.toBeInTheDocument();
+    expect(await openMenu()).toEqual([item]);
+    expect(document.querySelector('[role="separator"]')).toBeNull();
   });
 
-  it('shows a re-run action next to view when the job ended and the user may run the pipeline', async () => {
-    const onRerun = vi.fn();
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn(), onRerun });
+  it('offers to cancel only with UPDATE_JOB', async () => {
+    grant([Permission.UPDATE_JOB]);
+    render(JobActions, { ...props(), onCancel: vi.fn() });
 
-    expect(screen.getAllByRole('button')).toHaveLength(3);
-    await userEvent.click(screen.getByRole('button', { name: 'Re-run' }));
-
-    expect(onRerun).toHaveBeenCalled();
+    expect(await openMenu()).toEqual(['Cancel the job']);
   });
 
-  it('disables the re-run action while a re-run is pending, so a second click starts nothing', async () => {
-    const onRerun = vi.fn();
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn(), onRerun, isRerunning: true });
+  it('keeps the place of the menu for a reader, who has no item: View does not move', () => {
+    grant([]);
+    const { container } = render(JobActions, { ...props(), onRerun: vi.fn() });
 
-    const rerun = screen.getByRole('button', { name: 'Re-run' });
-    expect(rerun).toBeDisabled();
-    await userEvent.click(rerun);
-
-    expect(onRerun).not.toHaveBeenCalled();
+    expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: 'View' })]);
+    const last = container.querySelector('[data-slot="row-actions"]')?.lastElementChild;
+    expect(last).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('hides the re-run action from a runner of the pipeline without CREATE_JOB', () => {
-    permissionsStore.setState({
-      permissions: {
-        scopes: [
-          {
-            scope: PermissionScope.SYSTEM,
-            scopeId: '',
-            access: {
-              kind: 'restricted',
-              permissions: [Permission.DELETE_JOB, Permission.RUN_PIPELINE],
-            },
-          },
-        ],
-      },
-    });
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn(), onRerun: vi.fn() });
+  it('turns Re-run off while a re-run is pending, so a second click starts nothing', async () => {
+    render(JobActions, { ...props(), onRerun: vi.fn(), isRerunning: true });
+    await openMenu();
 
-    expect(screen.queryByRole('button', { name: 'Re-run' })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('button')).toHaveLength(2);
-  });
-
-  it('offers no re-run for a job that has not ended', () => {
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn() });
-
-    expect(screen.queryByRole('button', { name: 'Re-run' })).not.toBeInTheDocument();
-  });
-
-  it('the collapsed menu forwards a re-run pick', async () => {
-    const onRerun = vi.fn();
-    render(JobActions, { onView: vi.fn(), onDelete: vi.fn(), onRerun });
-
-    ResizeObserverMock.instances[0].fire(50);
-    await userEvent.click(screen.getByRole('button', { name: 'Job actions' }));
-    await userEvent.click(await findFloating('menuitem', 'Re-run'));
-
-    expect(onRerun).toHaveBeenCalled();
+    expect(await findFloating('menuitem', 'Re-run')).toHaveAttribute('data-disabled');
   });
 });

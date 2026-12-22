@@ -52,8 +52,9 @@ export const connectionColumns = (
     id: 'actions',
     header: t(messages.actionsHeader),
     cell: ({ row }) => renderSnippet(cells.actions, row.original),
+    // The menu of `RowActions` (32), in px-4.
     size: 64,
     minSize: 64,
-    meta: { align: 'center', card: 'actions' },
+    meta: { align: 'right', card: 'actions', srOnlyHeader: true },
   },
 ];

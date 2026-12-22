@@ -37,6 +37,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - In the list of pipelines, each row shows Run, then a menu with the other actions: Edit (View for
   a file pipeline), Duplicate, View jobs and Triggers. The actions are the same at each width and
   on a phone, and the history has more room. The guided tour of the triggers points at this menu.
+- The lists of jobs, triggers, secrets, users and Git connections show their actions like the list
+  of pipelines: one main action, then a menu with the others. The main action is View for a job,
+  Fire now for a trigger and Edit for a secret; Delete is always the last item of the menu. The
+  actions have the same place on each row, and they are the same at each width and on a phone.
 - In the list of triggers, the second line of the status is a relative time ("2 hr. ago", "in
   3 hr."), or "disabled". The tooltip holds the whole date, or what a disabled webhook answers.
 

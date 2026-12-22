@@ -51,9 +51,9 @@ export const triggerColumns = (cells: TriggerCells): DataTableColumn<TriggerEnti
     id: 'actions',
     header: t(triggersMessages.actions),
     cell: ({ row }) => renderSnippet(cells.actions, row.original),
-    // Keeps the compact menu reachable.
+    // `RowActions`: Fire now (32), the gap (4) and the menu (32), in px-4.
     size: 100,
-    minSize: 80,
-    meta: { card: 'actions' },
+    minSize: 100,
+    meta: { align: 'right', card: 'actions', srOnlyHeader: true },
   },
 ];

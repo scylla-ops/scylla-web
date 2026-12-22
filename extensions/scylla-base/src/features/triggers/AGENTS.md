@@ -189,6 +189,9 @@ holding it that they are not split.
 - **The webhook secret is shown by the editor page.** After a create that returns a secret, the
   page shows `SecretRevealDialog` and goes back to the list only when it is closed. Leaving
   earlier would lose a secret that cannot be fetched again.
+- **The actions of a row are Fire now and a menu** (`TriggerActions`, on `RowActions`): Edit, then
+  Delete. A trigger of a pipeline file has no action: an empty box of the same width keeps its
+  switch at the place of the others in a card.
 - **Enable/disable ≠ delete.** `setEnabled` is reversible and preserves configuration; deleting
   a webhook trigger invalidates its URL forever. Keep them distinct in the UI.
 - Webhook secrets follow the reveal-once rule: shown at creation, never re-fetchable. Never

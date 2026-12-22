@@ -1,19 +1,13 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
-  import { DataTable } from '@scylla/ui';
+  import EyeIcon from '@lucide/svelte/icons/eye';
+  import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
+  import Trash2Icon from '@lucide/svelte/icons/trash-2';
+  import { DataTable, RowActions } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import {
-    Badge,
-    Button,
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-  } from '@scylla/ui/primitives';
+  import { Badge, DropdownMenuItem, DropdownMenuSeparator } from '@scylla/ui/primitives';
   import { imageUrl } from '@platform/grpc';
-  import { Identity, WorkspaceIcon } from '@shared/presentation/ui';
+  import { Identity, userName, WorkspaceIcon } from '@shared/presentation/ui';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
   import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
@@ -102,35 +96,25 @@
 {/snippet}
 
 {#snippet actionsCell(user: UserEntity)}
-  <DropdownMenu>
-    <DropdownMenuTrigger>
-      {#snippet child({ props })}
-        <Button
-          {...props}
-          variant="ghost"
-          size="icon"
-          class="size-8"
-          aria-label={t(userMessages.userActions)}
-        >
-          <EllipsisIcon class="size-4" />
-        </Button>
-      {/snippet}
-    </DropdownMenuTrigger>
-    <DropdownMenuContent align="end">
-      {#if canChangeRoles}
-        <DropdownMenuItem onclick={() => onChangeRoles(user)}>
-          {t(userMessages.changeInstanceRoles)}
-        </DropdownMenuItem>
-      {/if}
-      <DropdownMenuItem onclick={() => onView(user)}>{t(userMessages.openUser)}</DropdownMenuItem>
-      {#if canDelete(user)}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onclick={() => onDelete(user)}>
-          {t(userMessages.deleteUser)}
-        </DropdownMenuItem>
-      {/if}
-    </DropdownMenuContent>
-  </DropdownMenu>
+  <RowActions name={userName(user)} menuClass="w-56">
+    {#if canChangeRoles}
+      <DropdownMenuItem onSelect={() => onChangeRoles(user)}>
+        <ShieldCheckIcon />
+        {t(userMessages.changeInstanceRoles)}
+      </DropdownMenuItem>
+    {/if}
+    <DropdownMenuItem onSelect={() => onView(user)}>
+      <EyeIcon />
+      {t(userMessages.openUser)}
+    </DropdownMenuItem>
+    {#if canDelete(user)}
+      <DropdownMenuSeparator />
+      <DropdownMenuItem variant="destructive" onSelect={() => onDelete(user)}>
+        <Trash2Icon />
+        {t(userMessages.deleteUser)}
+      </DropdownMenuItem>
+    {/if}
+  </RowActions>
 {/snippet}
 
 <DataTable

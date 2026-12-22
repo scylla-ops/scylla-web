@@ -21,7 +21,6 @@ export const userMessages = {
   neverSignedIn: msg`Never`,
   changeInstanceRoles: msg`Change instance roles`,
   openUser: msg`Open`,
-  userActions: msg`Actions of this user`,
   workspaceRolesTitle: msg`Workspace roles are given in each workspace`,
   workspaceRolesHint: msg`Open a workspace, then Access › Members. An app never gets an instance role: an app always belongs to one workspace.`,
   instanceRolesOf: (name: string) => msg`Instance roles of ${name}`,

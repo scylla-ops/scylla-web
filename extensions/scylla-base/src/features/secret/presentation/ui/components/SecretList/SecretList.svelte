@@ -5,8 +5,14 @@
   import { i18n } from '@lingui/core';
   import { Permission, can } from '@platform/authz';
   import { createMutation } from '@scylla/core-sdk';
-  import { Button } from '@scylla/ui/primitives';
-  import { ConfirmOperationAlertDialog, CopyableText, DataTable } from '@scylla/ui';
+  import { DropdownMenuItem } from '@scylla/ui/primitives';
+  import {
+    ConfirmOperationAlertDialog,
+    CopyableText,
+    DataTable,
+    IconButton,
+    RowActions,
+  } from '@scylla/ui';
   import { createSelection } from '@scylla/ui/state';
   import { formatDay } from '@shared/utils/date-utils.ts';
   import { toast } from '@scylla/ui/utils';
@@ -77,37 +83,25 @@
 {/snippet}
 
 {#snippet actionsCell(secret: SecretEntity)}
-  {#if canUpdate}
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      class="size-8"
-      onclick={event => {
-        event.stopPropagation();
-        editing = secret;
-      }}
-    >
-      <PencilIcon class="size-4" />
-      <span class="sr-only">{t(secretMessages.editSecret)}</span>
-    </Button>
-  {/if}
-  {#if canDelete}
-    <Button
-      type="button"
-      variant="ghost-destructive"
-      size="icon"
-      class="size-8"
-      onclick={event => {
-        // A click on the row toggles its selection; deleting must not.
-        event.stopPropagation();
-        pendingDeletion = secret.id;
-      }}
-    >
-      <Trash2Icon class="size-4" />
-      <span class="sr-only">{t(secretMessages.deleteSecret)}</span>
-    </Button>
-  {/if}
+  <RowActions name={secret.name} menu={canDelete}>
+    {#snippet primary()}
+      {#if canUpdate}
+        <IconButton
+          icon={PencilIcon}
+          tooltip={t(secretMessages.editSecret)}
+          onclick={event => {
+            // A click on the row toggles its selection; an action must not.
+            event.stopPropagation();
+            editing = secret;
+          }}
+        />
+      {/if}
+    {/snippet}
+    <DropdownMenuItem variant="destructive" onSelect={() => (pendingDeletion = secret.id)}>
+      <Trash2Icon />
+      {t(secretMessages.deleteSecret)}
+    </DropdownMenuItem>
+  </RowActions>
 {/snippet}
 
 <DataTable

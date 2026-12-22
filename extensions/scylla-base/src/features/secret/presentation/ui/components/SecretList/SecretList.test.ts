@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { selectionStore } from '@scylla/ui/stores';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import type { SecretEntity } from '@base/features/secret/domain/entities/secret.entity.ts';
@@ -62,6 +62,15 @@ const grant = (permissions: Permission[]) =>
     },
   });
 
+const openMenu = () =>
+  userEvent.click(screen.getByRole('button', { name: 'Actions for DATABASE_URL' }));
+
+/** Opens the menu of the secret, then picks Delete. */
+const pickDelete = async () => {
+  await openMenu();
+  await userEvent.click(await findFloating('menuitem', 'Delete secret'));
+};
+
 describe('SecretList', () => {
   it('shows a secret’s name and its copyable id, never a value', () => {
     setUp();
@@ -103,7 +112,7 @@ describe('SecretList', () => {
     grant([Permission.DELETE_SECRET]);
     setUp();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Delete secret' }));
+    await pickDelete();
 
     expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
     expect(deleteById).not.toHaveBeenCalled();
@@ -114,7 +123,7 @@ describe('SecretList', () => {
     grant([Permission.DELETE_SECRET]);
     setUp([secret({ id: 'secret-42' })]);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Delete secret' }));
+    await pickDelete();
     await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
 
     await waitFor(() => expect(deleteById).toHaveBeenCalledWith('secret-42'));
@@ -127,15 +136,22 @@ describe('SecretList', () => {
     expect(screen.getByText('No results')).toBeInTheDocument();
   });
 
-  it('offers a delete action only with DELETE_SECRET', () => {
-    grant([Permission.LIST_SECRETS]);
+  it('offers a delete action only with DELETE_SECRET, in the menu', async () => {
+    grant([Permission.LIST_SECRETS, Permission.UPDATE_SECRET]);
     const { unmount } = setUp();
-    expect(screen.queryByRole('button', { name: 'Delete secret' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Actions for/ })).not.toBeInTheDocument();
+    // The place of the menu stays: Edit has the same place in each list.
+    const actions = document.querySelector('[data-slot="row-actions"]');
+    expect(actions?.lastElementChild).toHaveAttribute('aria-hidden', 'true');
     unmount();
 
     grant([Permission.LIST_SECRETS, Permission.DELETE_SECRET]);
     setUp();
-    expect(screen.getByRole('button', { name: 'Delete secret' })).toBeInTheDocument();
+    await openMenu();
+    expect(await findFloating('menuitem', 'Delete secret')).toHaveAttribute(
+      'data-variant',
+      'destructive',
+    );
   });
 
   it('offers an edit action only with UPDATE_SECRET', () => {

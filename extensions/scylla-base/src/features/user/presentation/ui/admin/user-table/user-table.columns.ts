@@ -48,9 +48,11 @@ export const userColumns = (cells: UserCells): DataTableColumn<UserEntity>[] => 
   },
   {
     id: 'actions',
-    header: '',
+    header: t(userMessages.actions),
     cell: ({ row }) => renderSnippet(cells.actions, row.original),
-    size: 60,
-    meta: { align: 'center', card: 'actions' },
+    // The menu of `RowActions` (32), in px-4.
+    size: 64,
+    minSize: 64,
+    meta: { align: 'right', card: 'actions', srOnlyHeader: true },
   },
 ];

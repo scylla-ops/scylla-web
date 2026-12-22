@@ -714,7 +714,8 @@ The same cell snippets render in both layouts. Each column says where it goes in
 - **A click on a card is a click on the row** (`onRowClick`): on a phone a tap selects, like a
   click on the web. A selected card has `data-state="selected"`.
 - **A cell that must render differently in a card** reads `getDataTableLayout().isCard` while it
-  initialises (a Svelte context). `TriggerActions` uses it to show a menu.
+  initialises (a Svelte context). `JobSource` uses it to start at the left edge. The actions of a
+  row are the same in a card and in a table: they do not read it.
 - Body and meta cells are aligned left in a card, even when the cell centres itself for the
   table (`*:justify-start`).
 
