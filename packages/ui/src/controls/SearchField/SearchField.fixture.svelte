@@ -8,6 +8,7 @@
     value = '',
     shortcut = false,
     inDialog = false,
+    layer,
     onInput,
     onClear,
     onkeydown,
@@ -15,6 +16,8 @@
     value?: string;
     shortcut?: boolean;
     inDialog?: boolean;
+    /** A layer over the page, with this role and one button. */
+    layer?: 'dialog' | 'alertdialog' | 'menu' | 'listbox';
     onInput?: (value: string) => void;
     onClear?: () => void;
     onkeydown?: HTMLInputAttributes['onkeydown'];
@@ -47,4 +50,9 @@
   </div>
   <input aria-label="Note" />
   <p data-testid="text">{text}</p>
+  {#if layer}
+    <div role={layer} aria-label="Layer" tabindex="-1">
+      <button type="button">In the layer</button>
+    </div>
+  {/if}
 {/if}

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/svelte';
+import { createEvent, fireEvent, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { render } from '@test/render.ts';
@@ -57,6 +57,27 @@ describe('SearchField', () => {
     expect(screen.getByTestId('text')).toHaveTextContent('');
     expect(onInput).toHaveBeenLastCalledWith('');
     await waitFor(() => expect(clearButton()).not.toBeInTheDocument());
+  });
+
+  it('takes the default action of Escape only when it clears the text', async () => {
+    render(SearchFieldFixture, { value: 'web' });
+
+    const clearing = createEvent.keyDown(field(), { key: 'Escape' });
+    await fireEvent(field(), clearing);
+    expect(clearing.defaultPrevented).toBe(true);
+
+    const next = createEvent.keyDown(field(), { key: 'Escape' });
+    await fireEvent(field(), next);
+    expect(next.defaultPrevented).toBe(false);
+  });
+
+  it('keeps the text on an Escape that cancels the composition of an input method', async () => {
+    render(SearchFieldFixture, { value: 'web' });
+
+    await fireEvent.keyDown(field(), { key: 'Escape', isComposing: true });
+    await fireEvent.keyDown(field(), { key: 'Escape', keyCode: 229 });
+
+    expect(field()).toHaveValue('web');
   });
 
   it('clears the text with its button and gives the focus back to the field', async () => {
@@ -134,6 +155,32 @@ describe('SearchField', () => {
     screen.getByRole('button', { name: 'Online' }).focus();
     await userEvent.keyboard('/');
     expect(field()).not.toHaveFocus();
+  });
+
+  it.each(['dialog', 'alertdialog', 'menu', 'listbox'] as const)(
+    'leaves "/" to a layer over the page: %s',
+    async layer => {
+      render(SearchFieldFixture, { shortcut: true, layer });
+      const inLayer = screen.getByRole('button', { name: 'In the layer' });
+      inLayer.focus();
+
+      await userEvent.keyboard('/');
+
+      expect(inLayer).toHaveFocus();
+      expect(field()).not.toHaveFocus();
+    },
+  );
+
+  it('does not listen any more for "/" when it leaves the page', () => {
+    const added = vi.spyOn(window, 'addEventListener');
+    const removed = vi.spyOn(window, 'removeEventListener');
+    const { unmount } = render(SearchFieldFixture, { shortcut: true });
+    const listeners = added.mock.calls.filter(([type]) => type === 'keydown');
+    expect(listeners).toHaveLength(1);
+
+    unmount();
+
+    expect(removed).toHaveBeenCalledWith('keydown', listeners[0]?.[1]);
   });
 
   it('shows the key "/" in an empty field with the shortcut, and the clear button in its place', async () => {

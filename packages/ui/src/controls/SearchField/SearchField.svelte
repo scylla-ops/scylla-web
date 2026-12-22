@@ -53,6 +53,8 @@
   const onkeydown: HTMLInputAttributes['onkeydown'] = event => {
     callerKeydown?.(event);
     if (event.defaultPrevented || event.key !== 'Escape' || !value) return;
+    // An input method that composes takes Escape to cancel the composition, not the search.
+    if (event.isComposing || event.keyCode === 229) return;
     event.preventDefault();
     event.stopPropagation();
     clear();
