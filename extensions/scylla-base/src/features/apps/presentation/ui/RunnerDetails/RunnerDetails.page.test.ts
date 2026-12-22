@@ -886,6 +886,16 @@ describe('RunnerDetails', () => {
     expect(within(card).getByText('--capacity <n>')).toBeInTheDocument();
   });
 
+  it('gives each key the height of a list row, also a revoked one', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, MACHINE);
+
+    expect((await screen.findByText('Active')).closest('tr')).toHaveClass('h-14');
+    expect(screen.getByText(/Revoked on/).closest('tr')).toHaveClass(
+      'h-14',
+      'text-muted-foreground',
+    );
+  });
+
   it('renames a key', async () => {
     setUp(runner(), ALL, DEFAULT_KEYS, true, MACHINE);
     const user = userEvent.setup();

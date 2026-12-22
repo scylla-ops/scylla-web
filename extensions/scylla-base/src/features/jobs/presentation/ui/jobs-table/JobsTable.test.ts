@@ -130,6 +130,9 @@ describe('JobsTable', () => {
     const line = sha.parentElement as HTMLElement;
     expect(within(line).getByText('feature/login')).toBeInTheDocument();
     expect(within(line).getByText('#42')).toBeInTheDocument();
+    // No gap between the two lines: they fit in the 36 px of a row.
+    expect(line.parentElement).toHaveClass('flex-col');
+    expect(line.parentElement?.className).not.toMatch(/\bgap-/);
   });
 
   it('fits a 900 px container with the Source column, so the page does not scroll sideways', () => {

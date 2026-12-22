@@ -60,15 +60,13 @@
   const dateFormat = $derived(
     new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'short' }),
   );
-  /** The height of a row of the table, in px: the skeleton draws its rows with it. */
-  const MEMBER_SKELETON_ROW_PX = 58;
   const chipClass =
     'whitespace-nowrap rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium';
 </script>
 
 {#if isLoading}
   <!-- The real table scrolls in a narrow box: the skeleton keeps the table form. -->
-  <ListSkeleton variant="table" rows={5} rowHeight={MEMBER_SKELETON_ROW_PX} narrow="table" />
+  <ListSkeleton variant="table" rows={5} narrow="table" />
 {:else if rows.length === 0 && !noMatch}
   <EmptyState
     icon={UsersRoundIcon}
@@ -89,9 +87,9 @@
       </TableHeader>
       <TableBody>
         {#each rows as row (row.actorId)}
-          <TableRow>
+          <TableRow class="h-14">
             <TableCell>
-              <button type="button" class="text-left" onclick={() => onOpen(row)}>
+              <button type="button" class="block text-left" onclick={() => onOpen(row)}>
                 <Identity
                   profile={userFor(row.actorId) ?? memberProfile(row)}
                   kind={row.kind}

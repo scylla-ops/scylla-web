@@ -502,14 +502,22 @@ them. A row with `onclick` is `bg-muted/40` on hover; a selected row (`data-stat
   (`table-density.ts`), and each part chooses its base classes, thus a class of the caller wins
   (`pr-2`, `pb-1.5`). Never style the parts with a descendant selector on the table: it beats
   the classes of the callers.
+- **A row of a list is 56 px high.** `DataTable` sets it (`min-h-14` on a data row, which is a
+  grid). A list on the `Table` primitives writes `h-14` on each body `TableRow`: the height of a
+  `tr` is a minimum, and `min-height` does nothing there. The padding of a cell takes 20 px, thus
+  its content is 36 px at most: a title line of 20 px and a caption line of 16 px with no gap, or
+  an avatar or a tile of 32 or 36 px. A row whose data wraps (several role chips, a warning)
+  grows. The pipelines table is the exception: 80 px, for its history chart. `TableCell` has no
+  default height: a table that is not a list of items (`PermissionGrid`, `MarkdownView`) keeps
+  its own rows.
 - The background goes on the **cells**: a `tr` does not clip it to the rounded corners. A row
   that has its own color writes `[&>td]:bg-…`.
 - A cell does not wrap (`whitespace-nowrap`). A cell with long text writes `whitespace-normal`.
 - A column that hides at a breakpoint leaves the row without its `last:` corner: the cell before
   it writes `max-md:rounded-r-[10px]`.
 - The header of `DataTable` sticks. `computePageSize` counts the frame as 48 px
-  (`state/responsive-page-size.ts`): keep it in step with these classes. The height of a row
-  comes from its content, thus `createPagination` reads it from the rows on screen
+  (`state/responsive-page-size.ts`): keep it in step with these classes. The content can make a
+  row taller, thus `createPagination` reads the height from the rows on screen
   (`measured-row-height.state.svelte.ts`: the tallest row and the gap, a value that only grows).
   `rowHeight` is the estimate until a row is on screen.
 - An empty `DataTable` shows one row with a compact `EmptyState` ("No results", icon `SearchX`).
@@ -517,8 +525,8 @@ them. A row with `onclick` is `bg-muted/40` on hover; a selected row (`data-stat
   a first item to add. This row has no `data-part="data-table-row"`: it is not a measured row,
   because its height is not the height of a row. Do not put `morphHeight` on the body: the rows
   must stay the direct children of the `tbody`.
-- The skeleton of a `DataTable` page is `ListSkeleton variant="table"` with
-  `rowHeight={DATA_TABLE_SKELETON_ROW_PX}` (the row of `DEFAULT_ROW_HEIGHT`, with no gap). The
+- The skeleton of a `DataTable` page is `ListSkeleton variant="table"`: its `rowHeight` is
+  `DATA_TABLE_SKELETON_ROW_PX` by default (the row of `DEFAULT_ROW_HEIGHT`, with no gap). The
   frame classes are in `primitives/table/table-frame.ts`: the frame and the skeleton share them.
 
 ## Loading states
@@ -539,7 +547,8 @@ not move the page.
    14 + 32 + rows x (rowHeight + 2) px, as the real table. Below 640 px of its own width it
    follows the cards of `DataTable`: rows `h-24 rounded-xl`, 8 px apart, no frame. A table that
    is not a `DataTable` and scrolls in a narrow box keeps its frame and its rows there: set
-   `narrow="table"`. Keep the row height of each table in one constant beside the table.
+   `narrow="table"`. The default `rowHeight` is the 56 px of a list row: set it only for a
+   table with another height (the pipelines), from one constant beside that table.
 5. Rows: the page size when the page has `createPagination`, else 5; 2 in a card.
 6. One `role="status"` with `aria-busy="true"` and the label "Loading…" for each skeleton
    (`ListSkeleton` has them). No spinner for a page. `.skeleton` waits 250 ms, then breathes:

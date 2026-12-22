@@ -406,9 +406,17 @@ msgstr "Événements"
 msgid "Events: push, pull request, check run, check suite, installation. Scylla never pushes code and never writes to your repositories."
 msgstr "Événements : push, pull request, check run, check suite, installation. Scylla ne pousse jamais de code et n'écrit jamais dans vos dépôts."
 
+#: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:48
+msgid "Expired on {date}"
+msgstr "A expiré le {date}"
+
 #: extensions/scylla-base/src/features/integrations/presentation/messages/connect-gitlab.messages.ts:28
 msgid "Expires"
 msgstr "Expire"
+
+#: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:47
+msgid "Expires on {date}"
+msgstr "Expire le {date}"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/merge-block.messages.ts:45
 msgid "Export to file"
@@ -1148,14 +1156,6 @@ msgstr "Le webhook de test n'est pas arrivé : {error}"
 #: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:32
 msgid "The test webhook did not arrive."
 msgstr "Le webhook de test n'est pas arrivé."
-
-#: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:48
-msgid "The token expired on {date}."
-msgstr "Le token a expiré le {date}."
-
-#: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:47
-msgid "The token expires on {date}."
-msgstr "Le token expire le {date}."
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/connect-gitlab.messages.ts:42
 #: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:61

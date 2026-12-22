@@ -3,7 +3,7 @@
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import RefreshCwIcon from '@lucide/svelte/icons/refresh-cw';
   import WebhookIcon from '@lucide/svelte/icons/webhook';
-  import { DataTable } from '@scylla/ui';
+  import { DataTable, TruncatedText } from '@scylla/ui';
   import { Button, buttonVariants } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
@@ -44,9 +44,12 @@
     <ProviderTile provider={connection.provider} />
     <div class="flex min-w-0 flex-col">
       <span class="truncate text-sm font-medium">{connection.account}</span>
-      <span class="text-xs whitespace-normal text-muted-foreground">
+      <!-- One line in a row, which keeps its height. A card has room for two. -->
+      <TruncatedText
+        class="text-xs whitespace-normal text-muted-foreground in-[tr]:whitespace-nowrap"
+      >
         {connectionSubtitle(connection)}
-      </span>
+      </TruncatedText>
     </div>
   </div>
 {/snippet}
@@ -70,8 +73,19 @@
   {@const reason = stateReasonText(connection)}
   {@const expiry = tokenExpiryText(connection, now)}
   {@const repair = canManage ? repairActionOf(connection, now) : null}
-  <div class="flex flex-col items-start gap-1.5 py-1 whitespace-normal">
-    <ConnectionStateChip state={connection.state} />
+  <div class="flex flex-col items-start gap-1.5 whitespace-normal">
+    <!-- 36 px at most in a row: a long expiry is cut there. A card has room for two lines. -->
+    <div
+      class="flex max-w-full min-w-0 flex-col items-start gap-0.5"
+      data-part="connection-state"
+    >
+      <ConnectionStateChip state={connection.state} />
+      {#if expiry}
+        <p class="max-w-full text-xs text-muted-foreground in-[tr]:truncate" title={expiry}>
+          {expiry}
+        </p>
+      {/if}
+    </div>
     {#if reason}
       <p
         class={connection.state === 'disconnected'
@@ -80,9 +94,6 @@
       >
         {reason}
       </p>
-    {/if}
-    {#if expiry}
-      <p class="text-xs text-muted-foreground">{expiry}</p>
     {/if}
     {#if repair === 'install_again'}
       <Button size="sm" variant="outline" class="h-7" onclick={onInstallAgain}>

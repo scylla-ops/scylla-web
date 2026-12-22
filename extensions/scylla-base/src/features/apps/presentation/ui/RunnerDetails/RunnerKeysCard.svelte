@@ -157,7 +157,7 @@
         </TableHeader>
         <TableBody>
           {#each keys as key (key.id)}
-            <TableRow class={key.revokedAt ? 'text-muted-foreground' : ''}>
+            <TableRow class={cn('h-14', key.revokedAt && 'text-muted-foreground')}>
               <TableCell>{nameOf(key)}</TableCell>
               <TableCell class="font-mono text-xs">{key.id.slice(-10).toUpperCase()}</TableCell>
               <TableCell>{formatDay(key.createdAt)}</TableCell>

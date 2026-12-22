@@ -197,17 +197,17 @@
           {#each rows as row (`${row.kind}-${row.id}`)}
             {@const labels = credentialLabels(row, now)}
             {@const Icon = ICON[row.kind]}
-            <TableRow class={live(row) ? '' : 'text-muted-foreground'}>
+            <TableRow class={cn('h-14', !live(row) && 'text-muted-foreground')}>
               <TableCell>
                 <span class="flex items-center gap-2 font-medium">
                   <Icon class="size-4" aria-hidden="true" />
                   {labels.name}
                 </span>
-                <span class="text-xs text-muted-foreground">{labels.kind}</span>
+                <span class="block text-xs text-muted-foreground">{labels.kind}</span>
               </TableCell>
               <TableCell>
                 <span class="block font-mono text-xs">{labels.detail}</span>
-                <span class="text-xs text-muted-foreground">{labels.sub}</span>
+                <span class="block text-xs text-muted-foreground">{labels.sub}</span>
               </TableCell>
               <TableCell>
                 {@render expiry(row, labels.expiry)}

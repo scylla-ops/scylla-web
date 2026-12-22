@@ -43,7 +43,7 @@ describe('UserAdminPage', () => {
     expect(skeleton).toHaveAttribute('data-variant', 'table');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
     expect(rows).toHaveLength(5);
-    expect(rows[0]?.style.height).toBe('54.5px');
+    expect(rows[0]?.style.height).toBe('56px');
     // The bar of the search field comes first, at the height of the field: 44 px on a phone.
     const search = document.querySelector('[data-part="user-search-skeleton"]');
     expect(search?.parentElement?.firstElementChild).toBe(search);

@@ -120,7 +120,7 @@ describe('Integrations page', () => {
     const skeleton = document.querySelector('[data-slot="list-skeleton"]');
     expect(skeleton).toHaveAttribute('data-variant', 'table');
     const rows = skeleton!.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
-    expect([...rows].map(row => row.style.height)).toEqual(['72px', '72px']);
+    expect([...rows].map(row => row.style.height)).toEqual(['56px', '56px']);
   });
 
   it('shows the providers, the later ones disabled, and the empty state with no connection', async () => {
@@ -280,7 +280,7 @@ describe('Integrations page', () => {
     const bot = await row('scylla-bot');
     expect(within(bot).getByText('8 projects')).toBeInTheDocument();
     expect(within(bot).getByText('Polling every 2 min')).toBeInTheDocument();
-    expect(within(bot).getByText(/^The token expires on /)).toBeInTheDocument();
+    expect(within(bot).getByText(/^Expires on /)).toBeInTheDocument();
 
     const lea = await row('lea-martin');
     expect(within(lea).getByText('All repositories')).toBeInTheDocument();
@@ -288,6 +288,51 @@ describe('Integrations page', () => {
     expect(
       within(lea).getByText('An owner suspended the Scylla App on lea-martin.'),
     ).toBeInTheDocument();
+  });
+
+  it('keeps the kind of the account on one line in a row, which keeps its height', async () => {
+    setUp(ADMIN, { connections: [connection()] });
+
+    const caption = (await screen.findByText('acme'))
+      .closest('tr')!
+      .querySelector('[data-slot="tooltip-trigger"]');
+    expect(caption).toHaveTextContent('Organization · connected 2 min. ago');
+    expect(caption).toHaveClass('truncate', 'in-[tr]:whitespace-nowrap');
+  });
+
+  it('keeps the state and the expiry of a token in 36 px, with no padding in the cell', async () => {
+    setUp(ADMIN, {
+      connections: [
+        connection({
+          provider: 'gitlab',
+          account: 'scylla-bot',
+          tokenExpiresAt: '2099-11-01T00:00:00.000Z',
+        }),
+      ],
+    });
+
+    const expiry = await screen.findByText(/^Expires on /);
+    const state = expiry.closest('[data-part="connection-state"]');
+    expect(state).toContainElement(screen.getByText('Active'));
+    expect(state).toHaveClass('gap-0.5');
+    expect(state?.parentElement?.className).not.toMatch(/(^|\s)p[ytb]?-/);
+  });
+
+  it('cuts a long expiry in a row, and gives the whole text in its title', async () => {
+    setUp(ADMIN, {
+      connections: [
+        connection({
+          provider: 'gitlab',
+          account: 'scylla-bot',
+          tokenExpiresAt: '2099-11-01T00:00:00.000Z',
+        }),
+      ],
+    });
+
+    const expiry = await screen.findByText(/^Expires on /);
+    expect(expiry).toHaveClass('max-w-full', 'in-[tr]:truncate');
+    expect(expiry).toHaveAttribute('title', expiry.textContent);
+    expect(expiry.closest('[data-part="connection-state"]')).toHaveClass('max-w-full', 'min-w-0');
   });
 
   it('shows the uninstalled App in a banner and on its row, with a way to install it again', async () => {

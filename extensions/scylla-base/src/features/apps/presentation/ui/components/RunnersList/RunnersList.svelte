@@ -58,8 +58,6 @@
   import { runnersListMessages as messages } from '@base/features/apps/presentation/messages/runners-list.messages.ts';
 
   const phone = new MediaQuery('(max-width: 639px)');
-  /** The height of a row of the table, in px: the skeleton draws its rows with it. */
-  const RUNNER_SKELETON_ROW_PX = 60;
   /** The borders of the four cells of `RunnerStatCards`, for its skeleton. */
   const RUNNER_STAT_CELLS = [
     'border-b lg:border-r lg:border-b-0',
@@ -242,12 +240,7 @@
         {/each}
       </div>
     </div>
-    <ListSkeleton
-      variant="table"
-      rows={5}
-      rowHeight={RUNNER_SKELETON_ROW_PX}
-      narrow={phone.current ? 'cards' : 'table'}
-    />
+    <ListSkeleton variant="table" rows={5} narrow={phone.current ? 'cards' : 'table'} />
   {:else if all.length === 0}
     <EmptyState
       icon={BotIcon}
@@ -317,7 +310,7 @@
           {#each shown as runner (runner.id)}
             {@const runnerStats = stats.data?.get(runner.id)}
             {@const total = runnerStats ? endedJobs(runnerStats.outcomes) : 0}
-            <TableRow>
+            <TableRow class="h-14">
               <TableCell>
                 <button
                   type="button"

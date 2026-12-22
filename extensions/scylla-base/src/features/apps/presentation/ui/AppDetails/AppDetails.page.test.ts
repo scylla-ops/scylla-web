@@ -143,6 +143,14 @@ describe('AppDetails', () => {
     expect(screen.getByText('With CI identity (OIDC) GitHub Actions.')).toBeInTheDocument();
   });
 
+  it('gives each credential the height of a list row, with its kind as a line of its own', async () => {
+    setUp();
+
+    const row = (await screen.findByText('backup-01.acme.lan')).closest('tr') as HTMLElement;
+    expect(row).toHaveClass('h-14');
+    expect(within(row).getByText('Key pair')).toHaveClass('block');
+  });
+
   it('ends with a space under the last card, above a floating button at the bottom right', async () => {
     const { container } = setUp();
 

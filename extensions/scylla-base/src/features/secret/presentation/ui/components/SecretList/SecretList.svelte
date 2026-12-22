@@ -53,13 +53,21 @@
 
 {#snippet nameCell(secret: SecretEntity)}
   <div class="flex w-full min-w-0 flex-row items-center gap-4">
-    <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+    <div
+      class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10"
+      data-part="secret-tile"
+    >
       <KeyRoundIcon class="size-4 text-primary" />
     </div>
     <div class="flex min-w-0 flex-col text-start">
       <p class="truncate font-semibold text-foreground">{secret.name}</p>
-      <!-- The id: a secret's value never reaches the client. -->
-      <CopyableText class="text-xs text-muted-foreground/80" value={secret.id} />
+      <!-- The id: a secret's value never reaches the client. In a row, its button of 24 px takes
+        16 px, the height of the line. A card has no room for the ring of this button. -->
+      <CopyableText
+        class="text-xs text-muted-foreground/80"
+        copyButtonClass="in-[tr]:-my-1 in-[tr]:size-6"
+        value={secret.id}
+      />
     </div>
   </div>
 {/snippet}

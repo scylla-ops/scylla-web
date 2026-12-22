@@ -193,7 +193,7 @@
         <TableBody>
           {#each mine.data.tokens as token (token.id)}
             {@const state = expiryStateOf(token, now)}
-            <TableRow>
+            <TableRow class="h-14">
               <TableCell>
                 <span class="block font-medium">{token.name}</span>
                 <span class="block font-mono text-xs text-muted-foreground">{token.hint}</span>

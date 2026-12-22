@@ -82,6 +82,12 @@ describe('PersonalTokensSection', () => {
     expect(screen.getAllByText('Never').length).toBe(3);
   });
 
+  it('gives each row the height of a list row', async () => {
+    setUp();
+
+    expect((await screen.findByText('laptop-cli')).closest('tr')).toHaveClass('h-14');
+  });
+
   it('makes a token and shows its secret one time', async () => {
     setUp();
     const user = userEvent.setup();

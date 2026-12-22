@@ -79,10 +79,36 @@ describe('TriggerSourceCell', () => {
       }),
     });
 
-    await userEvent.hover(screen.getByText('2 conditions'));
+    // The badge shows the count only: its whole text is for a screen reader.
+    expect(screen.getByText('2')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('2 conditions')).toHaveClass('sr-only');
+
+    await userEvent.hover(screen.getByText('2'));
     const tooltip = await findTooltip();
     expect(tooltip).toHaveTextContent('X-GitHub-Event is push');
     expect(tooltip).toHaveTextContent('/ref matches refs/heads/*');
+  });
+
+  it('keeps the address, its copy button and the badge on one line: the row keeps its height', () => {
+    render(TriggerSourceCell, {
+      trigger: trigger({
+        source: {
+          kind: 'webhook',
+          webhookUrl: 'https://x/webhooks/1',
+          conditions: [{ source: 'header', field: 'X-Event', operator: 'is', values: ['push'] }],
+        },
+      }),
+    });
+
+    const badge = screen.getByText('1 condition').parentElement;
+    const line = badge?.parentElement;
+    expect(line).toHaveClass('flex', 'items-center', 'gap-2');
+    expect(line).not.toHaveClass('flex-col');
+    expect(line).toContainElement(screen.getByText('https://x/webhooks/1'));
+    expect(line).toContainElement(screen.getByRole('button', { name: 'Copy url' }));
+    // A long address is cut; the badge keeps its width.
+    expect(badge).toHaveClass('shrink-0');
+    expect(badge?.previousElementSibling).toHaveClass('min-w-0');
   });
 
   it('shows no badge for a webhook with no condition', () => {
@@ -93,6 +119,17 @@ describe('TriggerSourceCell', () => {
     });
 
     expect(screen.queryByText(/condition/)).not.toBeInTheDocument();
+  });
+
+  it('puts the rules and the pipeline file on two lines with no gap: the row keeps its height', () => {
+    render(TriggerSourceCell, {
+      trigger: trigger({ source: { kind: 'tag', patterns: ['v*'] }, fromFile: true }),
+      filePath: '.scylla/build.yaml',
+    });
+
+    const lines = screen.getByText(/build\.yaml/).parentElement;
+    expect(lines).toHaveClass('flex-col');
+    expect(lines?.className).not.toMatch(/\bgap-/);
   });
 
   it('shows a plain em dash for a source arm this build does not understand', () => {

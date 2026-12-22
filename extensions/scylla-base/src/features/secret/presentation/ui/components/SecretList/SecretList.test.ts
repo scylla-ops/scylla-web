@@ -70,6 +70,21 @@ describe('SecretList', () => {
     expect(screen.getByText('secret-1')).toBeInTheDocument();
   });
 
+  it('keeps the copy button of the id in the 16 px of its line, in a row only', () => {
+    setUp();
+
+    const copy = screen.getByRole('button', { name: 'Copy' });
+    expect(copy.closest('tr')).toHaveClass('min-h-14');
+    expect(copy).toHaveClass('in-[tr]:-my-1', 'in-[tr]:size-6');
+  });
+
+  it('keeps the tile in the 36 px that a row has for its content', () => {
+    setUp();
+
+    const row = screen.getByText('DATABASE_URL').closest('tr');
+    expect(row?.querySelector('[data-part="secret-tile"]')).toHaveClass('size-8');
+  });
+
   it('formats the creation day', () => {
     setUp([secret({ createdAt: '2026-03-15T00:00:00.000Z' })]);
 

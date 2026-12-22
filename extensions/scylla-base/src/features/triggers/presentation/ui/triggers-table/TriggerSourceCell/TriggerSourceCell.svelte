@@ -31,21 +31,25 @@
   </div>
 {:else if trigger.source.kind === 'webhook'}
   {@const conditions = trigger.source.conditions}
-  <div class="flex w-full min-w-0 flex-col items-center justify-center gap-1">
+  <!-- One line, also with conditions: the row keeps its height. -->
+  <div class="flex w-full min-w-0 items-center justify-center gap-2">
     <CopyableText
       value={trigger.source.webhookUrl}
       showFullOnHover
       copyLabel={t(triggersMessages.copyUrl)}
-      class="w-full justify-center"
+      class="min-w-0 justify-center"
     />
     {#if conditions.length > 0}
-      <!-- The conditions of the deliveries: the tooltip lists them. -->
+      <!-- The count of the conditions of the deliveries: the tooltip lists them. -->
       <Tooltip>
         <TooltipTrigger>
           {#snippet child({ props })}
             <Badge {...props} tabindex={0} variant="outline">
               <ListFilterIcon aria-hidden="true" />
-              <span class="[text-box:trim-both_cap_alphabetic]">
+              <span aria-hidden="true" class="tabular-nums [text-box:trim-both_cap_alphabetic]">
+                {conditions.length}
+              </span>
+              <span class="sr-only">
                 {t(triggersMessages.conditionCount(conditions.length))}
               </span>
             </Badge>
@@ -67,7 +71,7 @@
   </div>
 {:else}
   <!-- "Push · main, release/*": the kind, then its rules. -->
-  <div class="flex min-w-0 flex-col items-center justify-center gap-0.5">
+  <div class="flex min-w-0 flex-col items-center justify-center">
     <div class="flex min-w-0 items-center justify-center gap-1.5 text-sm">
       <span class="font-medium">{gitKindLabel(trigger.source.kind, provider)}</span>
       <span class="text-muted-foreground" aria-hidden="true">·</span>

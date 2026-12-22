@@ -20,6 +20,12 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the field is empty. The placeholders of the icon picker and the Marketplace, and in French
   those of the workspaces, Projects, the Library and the dashboard, are shorter: each one shows
   whole in its field.
+- Each list has rows of the same height, 56 px: jobs, triggers, secrets, members, runners, apps,
+  keys, credentials, tokens, users, workspaces, roles and integrations. A row grows only when its
+  data needs more lines, for example several roles. The pipelines keep their rows of 80 px, for
+  the chart of the last runs. The rows of a list that loads have the height of the real ones.
+- In the lists of roles and of connections, the second line of a name stays on one line. Its
+  tooltip shows the whole text.
 
 ## [0.8.1] - 2026-12-22
 

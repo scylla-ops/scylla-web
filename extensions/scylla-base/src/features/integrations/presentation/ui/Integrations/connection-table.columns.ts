@@ -5,9 +5,6 @@ import { t } from '@scylla/ui/i18n';
 import type { VcsConnectionEntity } from '@base/features/integrations/domain/entities/vcs-connection.entity.ts';
 import { integrationsMessages as messages } from '@base/features/integrations/presentation/messages/integrations.messages.ts';
 
-/** The height of a row of the table, in px: the skeleton of the page draws its rows with it. */
-export const CONNECTION_SKELETON_ROW_PX = 72;
-
 export interface ConnectionCells {
   account: Snippet<[VcsConnectionEntity]>;
   repositories: Snippet<[VcsConnectionEntity]>;

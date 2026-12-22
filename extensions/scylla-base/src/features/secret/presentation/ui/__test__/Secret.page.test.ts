@@ -58,7 +58,7 @@ describe('SecretPage', () => {
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     expect(skeleton).toHaveAttribute('data-variant', 'table');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
-    expect([...rows].map(row => row.style.height)).toEqual(Array(5).fill('72px'));
+    expect([...rows].map(row => row.style.height)).toEqual(Array(5).fill('56px'));
   });
 
   it('offers "New secret" in the empty list, and the secret goes to the project of the page', async () => {

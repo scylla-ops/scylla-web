@@ -1,8 +1,8 @@
 /**
- * The heights of the rows of the roles table, in px, as measured at 1280 px: the skeletons draw
- * their rows with them. A role row holds its name and its description on two lines.
+ * The heights of the rows of the roles table, in px: the skeletons draw their rows with them. A
+ * role row is a list row: its name, then its level and its description on one line.
  */
-export const ROLE_SKELETON_ROW_PX = 79;
+export const ROLE_SKELETON_ROW_PX = 56;
 /** The header row of the table. */
 export const ROLE_HEADER_ROW_PX = 40;
 /** The label row of a group of roles (the administration page). */

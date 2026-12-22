@@ -2,6 +2,7 @@
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
   import LockIcon from '@lucide/svelte/icons/lock';
   import PencilIcon from '@lucide/svelte/icons/pencil';
+  import { TruncatedText } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { TableCell, TableRow } from '@scylla/ui/primitives';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
@@ -22,24 +23,27 @@
 
   let { role, areas, workspaceId, canSeeHolders, onOpen }: Props = $props();
 
+  const name = $derived(roleName(role));
+  const level = $derived(t(levelLabels[role.level]));
   const description = $derived(roleDescription(role));
 </script>
 
-<TableRow onclick={() => onOpen(role.key)}>
-  <TableCell class="py-3 whitespace-normal">
+<TableRow class="h-14" onclick={() => onOpen(role.key)}>
+  <TableCell>
     <div class="flex items-center gap-3.5">
       <LevelTile level={role.level} />
-      <div class="flex min-w-0 flex-col gap-[3px]">
-        <div class="flex items-center gap-2">
+      <div class="flex min-w-0 flex-col">
+        <div class="flex min-w-0 items-center gap-2">
           <button
             type="button"
-            class="text-left font-medium text-foreground hover:underline"
+            class="min-w-0 truncate text-left font-medium text-foreground hover:underline"
+            title={name}
             onclick={event => {
               event.stopPropagation();
               onOpen(role.key);
             }}
           >
-            {roleName(role)}
+            {name}
           </button>
           {#if role.builtin}
             <span class="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
@@ -55,20 +59,23 @@
             </span>
           {/if}
         </div>
-        <p class="text-xs text-muted-foreground">
-          <span class="font-medium text-foreground">{t(levelLabels[role.level])}</span>
+        <TruncatedText
+          class="text-xs text-muted-foreground"
+          tooltip={description ? `${level} · ${description}` : level}
+        >
+          <span class="font-medium text-foreground">{level}</span>
           {#if description}
             · {description}
           {/if}
-        </p>
+        </TruncatedText>
       </div>
     </div>
   </TableCell>
-  <TableCell class="py-3 pl-0"><RolePermissions {role} {areas} /></TableCell>
-  <TableCell class="py-3 pl-0">
+  <TableCell class="pl-0"><RolePermissions {role} {areas} /></TableCell>
+  <TableCell class="pl-0">
     <HolderStack {role} {workspaceId} {canSeeHolders} />
   </TableCell>
-  <TableCell class="py-3 pl-0 text-muted-foreground">
+  <TableCell class="pl-0 text-muted-foreground">
     <ChevronRightIcon class="size-4" />
   </TableCell>
 </TableRow>

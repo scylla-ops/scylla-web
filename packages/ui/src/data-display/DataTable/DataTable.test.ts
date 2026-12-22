@@ -33,6 +33,29 @@ describe('DataTable', () => {
     expect(container.querySelectorAll('[data-part="data-table-row"]')).toHaveLength(data.length);
   });
 
+  it('gives a data row a minimum height of 56 px, not the header row nor the expanded row', () => {
+    const { container } = render(DataTable, {
+      columns,
+      data,
+      isRowExpanded: (row: Datum) => row.id === 'p-1',
+      expandedContent: logsSnippet,
+    });
+
+    const [header, first, expanded, second] = screen.getAllByRole('row');
+    expect(first).toHaveClass('min-h-14');
+    expect(second).toHaveClass('min-h-14');
+    expect(header).not.toHaveClass('min-h-14');
+    expect(expanded).toHaveTextContent('logs for build');
+    expect(expanded).not.toHaveClass('min-h-14');
+    expect(container.querySelectorAll('.min-h-14')).toHaveLength(data.length);
+  });
+
+  it('gives the empty row no minimum height: its state has its own', () => {
+    const { container } = render(DataTable, { columns, data: [] });
+
+    expect(container.querySelector('.min-h-14')).toBeNull();
+  });
+
   it('shows a single "No results" row for an empty dataset, not an empty body', () => {
     render(DataTable, { columns, data: [] });
 

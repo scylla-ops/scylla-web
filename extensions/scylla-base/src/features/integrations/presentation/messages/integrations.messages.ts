@@ -44,8 +44,8 @@ export const integrationsMessages = {
   webhooks: msg`Webhooks`,
   pollingEvery: (minutes: number) =>
     msg`${plural(minutes, { one: 'Polling every minute', other: 'Polling every # min' })}`,
-  tokenExpiresOn: (date: string) => msg`The token expires on ${date}.`,
-  tokenExpiredOn: (date: string) => msg`The token expired on ${date}.`,
+  tokenExpiresOn: (date: string) => msg`Expires on ${date}`,
+  tokenExpiredOn: (date: string) => msg`Expired on ${date}`,
 
   active: msg({ context: 'connection', message: 'Active' }),
   suspended: msg({ context: 'connection', message: 'Suspended' }),
