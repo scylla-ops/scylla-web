@@ -9,16 +9,16 @@
 
   let { detail }: { detail: FragmentDetail } = $props();
 
-  const comparison = $derived(detail.comparison);
+  const comparison = $derived(detail.comparison.shown);
   const changes = $derived(
     comparison ? versionDiff(comparison.from.version, comparison.to.version) : [],
   );
 </script>
 
 <ScyllaDialog
-  open={comparison !== null}
+  open={detail.comparison.current !== null}
   onOpenChange={open => {
-    if (!open) detail.comparison = null;
+    if (!open) detail.comparison.close();
   }}
   title={comparison
     ? t(communityMessages.compareTitle(detail.fragment?.name ?? '', comparison.from.label, comparison.to.label))
@@ -27,7 +27,7 @@
 >
   <VersionChanges {changes} notes={comparison?.to.version.changes} />
   <DialogFooter>
-    <Button variant="outline" data-dialog-dismiss onclick={() => (detail.comparison = null)}>
+    <Button variant="outline" data-dialog-dismiss onclick={detail.comparison.close}>
       {t(communityMessages.close)}
     </Button>
   </DialogFooter>

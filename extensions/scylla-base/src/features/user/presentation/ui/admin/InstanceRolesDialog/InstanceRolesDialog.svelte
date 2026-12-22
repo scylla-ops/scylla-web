@@ -15,9 +15,16 @@
   import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
 
-  let { user, onClose }: { user: UserEntity | null; onClose: () => void } = $props();
+  interface Props {
+    open: boolean;
+    /** It stays while the dialog closes: give `shown` of a dialog target. */
+    user: UserEntity | null;
+    onClose: () => void;
+  }
 
-  const rolesQuery = createQuery(() => roleQueries.list(undefined, { enabled: user !== null }));
+  let { open, user, onClose }: Props = $props();
+
+  const rolesQuery = createQuery(() => roleQueries.list(undefined, { enabled: open }));
   const change = createMutation(() => roleMutations.changeInstanceRoles());
 
   const roles = $derived((rolesQuery.data ?? []).filter(role => role.level === 'platform'));
@@ -25,8 +32,16 @@
     new Set((user?.instanceRoles ?? []).map(role => role.key)),
   );
 
-  /** The keys the user changed, on top of what the user holds. */
-  let toggled = $state<Set<string>>(new Set());
+  let openings = 0;
+  const opening = $derived(open ? ++openings : openings);
+  /**
+   * The keys the user changed, on top of what the user holds. Each opening starts with none, and
+   * they stay while the dialog closes.
+   */
+  let toggled = $derived.by(() => {
+    void opening;
+    return new Set<string>();
+  });
 
   const isChecked = (key: string): boolean => held.has(key) !== toggled.has(key);
   const name = $derived(user ? userName(user) : '');
@@ -38,11 +53,6 @@
       : new Set([...toggled, key]);
   };
 
-  const close = () => {
-    toggled = new Set();
-    onClose();
-  };
-
   const save = () => {
     if (!user) return;
     const changed = roles.filter(role => toggled.has(role.key));
@@ -52,15 +62,15 @@
         give: changed.filter(role => !held.has(role.key)).map(role => role.grantName),
         takeBack: changed.filter(role => held.has(role.key)).map(role => role.grantName),
       },
-      { onSuccess: close },
+      { onSuccess: onClose },
     );
   };
 </script>
 
 <ScyllaDialog
-  open={user !== null}
-  onOpenChange={open => {
-    if (!open) close();
+  {open}
+  onOpenChange={next => {
+    if (!next) onClose();
   }}
   title={i18n._(userMessages.instanceRolesOf(name))}
   description={i18n._(userMessages.instanceRolesHint(name))}
@@ -101,7 +111,7 @@
   </div>
 
   <DialogFooter>
-    <Button variant="outline" data-dialog-dismiss onclick={close}>{t(userMessages.cancel)}</Button>
+    <Button variant="outline" data-dialog-dismiss onclick={onClose}>{t(userMessages.cancel)}</Button>
     <Button disabled={toggled.size === 0 || change.isPending} onclick={save}>
       {t(userMessages.save)}
     </Button>

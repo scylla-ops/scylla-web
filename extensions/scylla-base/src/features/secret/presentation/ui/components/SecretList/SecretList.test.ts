@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { cleanup, screen, waitFor } from '@testing-library/svelte';
+import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { findFloating, findTooltip, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { selectionStore } from '@scylla/ui/stores';
@@ -217,6 +217,20 @@ describe('SecretList', () => {
     await userEvent.hover(screen.getByRole('button', { name: 'Edit secret API_KEY' }));
 
     expect(await findTooltip()).toHaveTextContent(/^Edit secret$/);
+  });
+
+  it('keeps the title of the edit dialog while the dialog closes', async () => {
+    grant([Permission.UPDATE_SECRET]);
+    setUp();
+    await userEvent.click(screen.getByRole('button', { name: 'Edit secret DATABASE_URL' }));
+    const dialog = await screen.findByRole('dialog');
+    const text = dialog.textContent;
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    expect(text).toContain('Edit secret DATABASE_URL');
+    expect(dialog.textContent).toBe(text);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('opens the edit dialog on the secret, without selecting the row', async () => {

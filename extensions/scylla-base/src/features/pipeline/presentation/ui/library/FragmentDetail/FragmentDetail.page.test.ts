@@ -241,6 +241,24 @@ describe('FragmentDetailPage', () => {
     expect(close?.closest('[data-slot=dialog-footer]')).not.toBeNull();
   });
 
+  it.each([
+    ['compare', linked, 'Compare v8 and v9', 'node-ci'],
+    ['publish', own, 'Publish to marketplace', 'rust-ci'],
+    ['picker', own, 'From a pipeline…', 'Publish rust-ci v2'],
+  ] as const)('keeps the title and the content of the %s dialog while it closes', async (_, fragment, action, name) => {
+    renderPage(fragment);
+    await userEvent.click(await screen.findByRole('button', { name: action }));
+    const dialog = await screen.findByRole('dialog');
+    await waitFor(() => expect(dialog).not.toHaveTextContent('Loading'));
+    const text = dialog.textContent;
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(text).toContain(name);
+    expect(dialog.textContent).toBe(text);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
   it('fades the page in one time when the fragment comes: its cards have no motion of their own', async () => {
     renderPage(own);
     const heading = await screen.findByRole('heading', { level: 1 });

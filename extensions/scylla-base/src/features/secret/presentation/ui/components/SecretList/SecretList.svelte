@@ -13,7 +13,7 @@
     IconButton,
     RowActions,
   } from '@scylla/ui';
-  import { createSelection } from '@scylla/ui/state';
+  import { createDialogTarget, createSelection } from '@scylla/ui/state';
   import { formatDay } from '@shared/utils/date-utils.ts';
   import { toast } from '@scylla/ui/utils';
   import { ToastMessages } from '@shared/utils/toast-messages.ts';
@@ -36,7 +36,7 @@
   const deleteSecret = createMutation(() => secretMutations.remove(projectId));
 
   let pendingDeletion = $state<string | null>(null);
-  let editing = $state<SecretEntity | null>(null);
+  const editing = createDialogTarget<SecretEntity>();
 
   const canUpdate = $derived(can(Permission.UPDATE_SECRET, { projectId }));
   const canDelete = $derived(can(Permission.DELETE_SECRET, { projectId }));
@@ -99,7 +99,7 @@
           onclick={event => {
             // A click on the row toggles its selection; an action must not.
             event.stopPropagation();
-            editing = secret;
+            editing.open(secret);
           }}
         />
       {/if}
@@ -120,7 +120,12 @@
   alignColumnsCenter
 />
 
-<EditSecretDialog secret={editing} {projectId} onClose={() => (editing = null)} />
+<EditSecretDialog
+  open={editing.current !== null}
+  secret={editing.shown}
+  {projectId}
+  onClose={editing.close}
+/>
 
 <ConfirmOperationAlertDialog
   open={pendingDeletion !== null}

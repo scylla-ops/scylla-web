@@ -20,6 +20,7 @@
     motionDuration,
     unfold,
   } from '@scylla/ui';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
   import { matchesSearch } from '@scylla/ui/utils';
@@ -116,7 +117,7 @@
   const context = toRune(contextStore);
   const currentWorkspaceId = $derived(context().workspace.id);
 
-  let editWorkspace = $state<WorkspaceEntity | null>(null);
+  const editing = createDialogTarget<WorkspaceEntity>();
   let deleteWorkspaceId = $state<string | null>(null);
 
   const selectWorkspace = (id: string, name: string, slug: string) => {
@@ -222,7 +223,7 @@
                   tooltip={t(workspaceMessages.edit)}
                   onclick={event => {
                     event.stopPropagation();
-                    editWorkspace = workspace;
+                    editing.open(workspace);
                   }}
                   class="size-6"
                   iconClass="size-3.5"
@@ -309,13 +310,13 @@
   {/if}
 {/if}
 
-{#if editWorkspace}
+{#if editing.shown}
   <EditWorkspaceDialog
-    open={!!editWorkspace}
+    open={editing.current !== null}
     setOpen={open => {
-      if (!open) editWorkspace = null;
+      if (!open) editing.close();
     }}
-    workspace={editWorkspace}
+    workspace={editing.shown}
   />
 {/if}
 

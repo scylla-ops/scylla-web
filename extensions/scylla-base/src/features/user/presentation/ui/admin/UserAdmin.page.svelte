@@ -13,6 +13,7 @@
     SearchField,
     SegmentedControl,
   } from '@scylla/ui';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { Button, Skeleton } from '@scylla/ui/primitives';
   import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
@@ -34,7 +35,7 @@
   let filter = $state<UserFilter>('all');
   let search = $state('');
   let addOpen = $state(false);
-  let rolesOf = $state<UserEntity | null>(null);
+  const rolesOf = createDialogTarget<UserEntity>();
   let toDelete = $state<UserEntity | null>(null);
 
   const shown = $derived(filterUsers(users, filter, search));
@@ -131,7 +132,7 @@
       data={shown}
       {canChangeRoles}
       canDelete={user => canDelete && user.id !== currentUserId}
-      onChangeRoles={user => (rolesOf = user)}
+      onChangeRoles={rolesOf.open}
       onDelete={user => (toDelete = user)}
       empty={noMatch}
       onView={user =>
@@ -142,7 +143,11 @@
   {/if}
 
   <AddUserDialog open={addOpen} setOpen={open => (addOpen = open)} />
-  <InstanceRolesDialog user={rolesOf} onClose={() => (rolesOf = null)} />
+  <InstanceRolesDialog
+    open={rolesOf.current !== null}
+    user={rolesOf.shown}
+    onClose={rolesOf.close}
+  />
   <ConfirmOperationAlertDialog
     open={toDelete !== null}
     onOpenChange={open => {

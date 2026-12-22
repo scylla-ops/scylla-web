@@ -282,6 +282,20 @@ describe('JobsTable', () => {
       await waitFor(() => expect(selected()).toEqual(after));
     });
 
+    it.each(['Cancel', 'Continue'])('keeps the job in the text while the dialog closes (%s)', async answer => {
+      render(JobsTable, { jobs: [job('job-1')], pipelineId: 'pipeline-1', withSource: false });
+      await userEvent.click(screen.getByRole('button', { name: 'Actions for job-1' }));
+      await userEvent.click(await findFloating('menuitem', 'Delete'));
+      const dialog = await screen.findByRole('alertdialog');
+      const text = dialog.textContent;
+
+      await userEvent.click(within(dialog).getByRole('button', { name: answer }));
+
+      expect(text).toContain('delete job job-1?');
+      expect(dialog.textContent).toBe(text);
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    });
+
     it('keeps the selection when the person cancels, and when the call fails', async () => {
       selectionStore.setState({ selectedIds: { jobs: ['job-1'] } });
       await pickDelete('Cancel');

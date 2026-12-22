@@ -11,12 +11,14 @@
   import { editSecretMessages as messages } from '@base/features/secret/presentation/messages/edit-secret.messages.ts';
 
   interface Props {
+    open: boolean;
+    /** It stays while the dialogs close: give `shown` of a dialog target. */
     secret: SecretEntity | null;
     projectId: string;
     onClose: () => void;
   }
 
-  let { secret, projectId, onClose }: Props = $props();
+  let { open, secret, projectId, onClose }: Props = $props();
 
   const update = createMutation(() => secretMutations.update(projectId));
 
@@ -45,9 +47,9 @@
 </script>
 
 <FormDialog
-  open={secret !== null && replacement === null}
-  onOpenChange={open => {
-    if (!open) onClose();
+  open={open && replacement === null}
+  onOpenChange={next => {
+    if (!next) onClose();
   }}
   title={t(messages.title(secret?.name ?? ''))}
   {items}

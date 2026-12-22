@@ -135,6 +135,19 @@ describe('PackagePage', () => {
     expect(cancel.closest('[data-slot=dialog-footer]')).not.toBeNull();
   });
 
+  it('keeps the content of the add dialog while the dialog closes', async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Add to library' }));
+    const dialog = await screen.findByRole('dialog');
+    const text = dialog.textContent;
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    expect(text).toContain('Needs 1 secret: NPM_TOKEN');
+    expect(dialog.textContent).toBe(text);
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
   it('refuses a name that the library already holds', async () => {
     renderPage([libraryFragment({ name: 'node-ci' })]);
 

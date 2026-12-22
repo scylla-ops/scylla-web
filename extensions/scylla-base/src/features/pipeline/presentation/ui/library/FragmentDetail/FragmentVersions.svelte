@@ -58,7 +58,7 @@
   <div class="flex items-center gap-2">
     <h2 class="flex-1">{t(libraryMessages.versions)}</h2>
     {#if detail.canPublishVersion}
-      <Button size="xs" variant="outline" onclick={() => (detail.picker = 'publish')}>
+      <Button size="xs" variant="outline" onclick={() => detail.picker.open('publish')}>
         {t(communityMessages.publishFromPipeline)}
       </Button>
     {/if}
@@ -98,7 +98,7 @@
               size="xs"
               variant="ghost"
               class="-ml-2 text-primary"
-              onclick={() => (detail.publishing = row.number)}
+              onclick={() => detail.publishing.open(row.number)}
             >
               {t(communityMessages.makePublic(row.number))}
             </Button>

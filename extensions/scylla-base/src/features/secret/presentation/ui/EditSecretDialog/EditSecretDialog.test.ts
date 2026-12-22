@@ -45,7 +45,7 @@ const setUp = (using = usage(['build', 'deploy'], 5)) => {
     },
   });
 
-  return render(EditSecretDialog, { secret, projectId: 'project-1', onClose });
+  return render(EditSecretDialog, { open: true, secret, projectId: 'project-1', onClose });
 };
 
 beforeEach(() => vi.clearAllMocks());
@@ -94,6 +94,30 @@ describe('EditSecretDialog', () => {
       }),
     );
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('keeps the name of the secret in the two dialogs while they close', async () => {
+    const user = userEvent.setup();
+    const { rerender } = setUp();
+    onClose.mockImplementation(() => void rerender({ open: false }));
+    await focusSettled();
+    const edit = screen.getByRole('dialog');
+    const editTitle = within(edit).getByRole('heading').textContent;
+    expect(editTitle).toBe('Edit secret DATABASE_URL');
+
+    await user.type(screen.getByLabelText('New value'), 'new');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    const warning = await screen.findByRole('alertdialog');
+    expect(within(edit).getByRole('heading', { hidden: true }).textContent).toBe(editTitle);
+    await within(warning).findByText('build');
+    const text = warning.textContent;
+
+    await user.click(within(warning).getByRole('button', { name: 'Cancel' }));
+
+    expect(text).toContain('Replace the value of DATABASE_URL?');
+    expect(warning.textContent).toBe(text);
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('says so when no pipeline uses the secret', async () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
@@ -207,6 +207,26 @@ describe('WorkspaceList', () => {
     await userEvent.click(acmeEdit);
 
     expect(await screen.findByRole('dialog', { name: 'Edit workspace' })).toBeInTheDocument();
+  });
+
+  it('keeps the edit dialog on the page while the dialog closes: it has its exit animation', async () => {
+    grant({ 'org-1': ['update_workspace'] });
+    setUp(() => Promise.resolve(workspaces));
+    render(WorkspaceList);
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit workspace' });
+    const text = dialog.textContent;
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    expect(dialog).toBeInTheDocument();
+    expect(dialog).toHaveAttribute('data-state', 'closed');
+    expect(dialog.textContent).toBe(text);
+    expect(within(dialog).getByLabelText('Address (optional)')).toHaveAttribute(
+      'placeholder',
+      'acme-corp',
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('moves to another workspace after deleting the active one', async () => {
