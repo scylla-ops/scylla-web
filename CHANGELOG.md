@@ -195,6 +195,16 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - After a bulk delete, the message counts only the items that were deleted, and says how many were
   not. It counted each selected item, also the ones that the server refused. A second bulk delete
   cannot start while one runs: it sent the same items again.
+- When data do not load, a page no longer says a fact that it does not know. "All clear." on the
+  dashboard and "No runner connected", after a run and above the jobs, need the data. The page of a
+  role, a fragment, a package or a trigger says that it does not exist only when the server says
+  so. In the other cases, it gives the reason and a "Try again" button.
+- When the library does not load, the page of a package of the marketplace says so in its status
+  card. It said that the package was not in the library, and offered to add it again.
+- In the dialog of the roles of a member, a role that you give or take back shows its new state,
+  also when the list of the members does not refresh. The old state came back.
+- In the legal settings of the instance, a refresh that fails keeps the page and the text that you
+  type. The error took their place, and the text was lost.
 
 ## [0.8.1] - 2026-12-22
 
