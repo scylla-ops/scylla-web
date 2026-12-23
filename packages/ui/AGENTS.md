@@ -209,7 +209,8 @@ Four rules bite here:
   error is in their place. A refresh keeps the data, so it keeps the selection. It needs an effect:
   call it during component initialisation, or in an `$effect.root`. During a page transition two
   lists have the same key: only the new one can take rows away (`claim` and `keepOnly` of the
-  store).
+  store). When a bulk delete ends, nothing stays selected in its list, and the selection of another
+  list does not change.
 - **`toRune(store)`** (`stores/to-rune.adapter.svelte.ts`) is how rune code reads a store. It is built on
   `createSubscriber`, so the subscription starts only while something is reading and the helpers
   stay testable in plain TypeScript, outside any component.
@@ -781,9 +782,12 @@ selected, "Select all", "Clear" and Delete go into a bar fixed at the bottom of 
 (`data-part="feature-header-selection-bar"`). Without a selection there is no bar.
 The confirmation of Delete names the count and the kind, from `label` and `pluralLabel` ("Delete 3
 secrets?"). It follows the selection while it is open, and closes when nothing is left. The message
-after it counts only what `onDeleteSelection` says it deleted (`BulkDeleteResult`).
+after it counts only what `onDeleteSelection` says it deleted (`BulkDeleteResult`). While the delete
+runs, the red button stays in its place, off, with the reason. A dialog that closes takes no click,
+so `FeatureHeader` stops the second click of a double click on "Delete": it would go to the page.
 A mode that takes no selection turns "Select all" off in its place (`selectDisabled`), and "New"
-off with `canNew` and its reason: the buttons do not move.
+off with `canNew` and its reason: the buttons do not move. If this mode does not show the selection,
+do not give `onClearSelection` and `onDeleteSelection`: they leave, and come back after it.
 
 ## Destructive actions
 
