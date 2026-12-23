@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ConfirmOperationAlertDialog, ListSkeleton } from '@scylla/ui';
+  import { ConfirmOperationAlertDialog, enter, ListSkeleton } from '@scylla/ui';
   import { Permission, can } from '@platform/authz';
   import { createQuery } from '@scylla/core-sdk';
   import { secretQueries } from '@base/features/secret/presentation/secret.queries.ts';
@@ -36,29 +36,34 @@
   {#snippet body()}
     <div class="flex flex-col gap-3 text-sm">
       <p>{t(messages.nextRun)}</p>
-      {#if !canList}
-        <p class="text-muted-foreground">{t(messages.usageDenied)}</p>
-      {:else if usageQuery.isError}
-        <p class="text-destructive">{t(messages.usageFailed)}</p>
-      {:else if usageQuery.data}
-        {#if pipelines.length === 0}
-          <p class="text-muted-foreground">{t(messages.noPipeline)}</p>
-        {:else}
-          <ul
-            aria-label={t(messages.usedBy)}
-            class="list-disc rounded-lg bg-muted/60 py-3 pr-4 pl-8"
-          >
-            {#each pipelines as pipeline (pipeline.id)}
-              <li>{pipeline.name}</li>
-            {/each}
-          </ul>
-          {#if more > 0}
-            <p class="text-muted-foreground">{t(messages.andMore(more))}</p>
-          {/if}
+      <!-- One height in each state: the dialog keeps its size when the pipelines arrive. -->
+      <div
+        class="relative h-24 overflow-y-auto rounded-lg bg-muted/60 px-4 py-3"
+        data-part="secret-usage"
+      >
+        {#if !canList}
+          <p class="text-muted-foreground">{t(messages.usageDenied)}</p>
+        {:else if usageQuery.isError}
+          <p in:enter class="text-destructive">{t(messages.usageFailed)}</p>
+        {:else if usageQuery.data}
+          <div in:enter>
+            {#if pipelines.length === 0}
+              <p class="text-muted-foreground">{t(messages.noPipeline)}</p>
+            {:else}
+              <ul aria-label={t(messages.usedBy)} class="list-disc pl-4">
+                {#each pipelines as pipeline (pipeline.id)}
+                  <li>{pipeline.name}</li>
+                {/each}
+              </ul>
+              {#if more > 0}
+                <p class="text-muted-foreground">{t(messages.andMore(more))}</p>
+              {/if}
+            {/if}
+          </div>
+        {:else if usageQuery.isLoading}
+          <ListSkeleton rows={2} rowClass="my-0.5 h-4 w-2/3" class="gap-0" />
         {/if}
-      {:else if usageQuery.isLoading}
-        <ListSkeleton rows={2} rowClass="h-5 w-2/3" />
-      {/if}
+      </div>
     </div>
   {/snippet}
 </ConfirmOperationAlertDialog>
