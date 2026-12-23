@@ -1,4 +1,4 @@
-import { createQuery } from '@scylla/core-sdk';
+import { createQuery, isRetrying } from '@scylla/core-sdk';
 import { projectQueries } from '@base/features/project';
 import type { ProviderRepository } from '@base/features/integrations/domain/entities/vcs-connection.entity.ts';
 import type { VcsProvider } from '@base/features/integrations/domain/structs/vcs-provider.struct.ts';
@@ -63,6 +63,14 @@ export const createRepositoryPicker = (params: RepositoryPickerParams) => {
     ),
   );
 
+  const retryingConnections = $derived(!connectionsQuery.data && isRetrying(connectionsQuery));
+  // A new try of a failed search shows the rows of the last search as its data.
+  const retryingRepositories = $derived(
+    repositoriesQuery.isPlaceholderData
+      ? repositoriesQuery.isFetching && repositoriesQuery.isFetchedAfterMount
+      : !repositoriesQuery.data && isRetrying(repositoriesQuery),
+  );
+
   let chosen = $state('');
 
   const projectName = (id: string | undefined) =>
@@ -85,6 +93,14 @@ export const createRepositoryPicker = (params: RepositoryPickerParams) => {
     get loadingConnections() {
       return connectionsQuery.isPending;
     },
+    /** The connections did not load, also while they load again: not the same as no connection. */
+    get connectionsFailed() {
+      return retryingConnections || (!connectionsQuery.data && connectionsQuery.isError);
+    },
+    get retryingConnections() {
+      return retryingConnections;
+    },
+    retryConnections: () => void connectionsQuery.refetch(),
     get connections() {
       return connections.map(item => ({ id: item.id, label: connectionOptionLabel(item) }));
     },
@@ -118,6 +134,14 @@ export const createRepositoryPicker = (params: RepositoryPickerParams) => {
     get loadingRepositories() {
       return !!connection && repositoriesQuery.isPending;
     },
+    /** The repositories did not load, also while they load again: not the same as no repository. */
+    get repositoriesFailed() {
+      return retryingRepositories || (!repositoriesQuery.data && repositoriesQuery.isError);
+    },
+    get retryingRepositories() {
+      return retryingRepositories;
+    },
+    retryRepositories: () => void repositoriesQuery.refetch(),
     get options() {
       return options;
     },

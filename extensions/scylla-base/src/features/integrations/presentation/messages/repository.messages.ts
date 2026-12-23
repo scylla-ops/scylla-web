@@ -76,6 +76,8 @@ export const repositoryMessages = {
   developer: msg`Developer`,
   maintainer: msg`Maintainer`,
   owner: msg({ context: 'gitlab-role', message: 'Owner' }),
+  connectionsLoadFailed: msg`Cannot load the connections`,
+  repositoriesLoadFailed: msg`Cannot load the repositories`,
   noRepository: msg`The connection cannot see a repository.`,
   noMatch: msg`No repository matches.`,
   moreRepositories: msg`Type a name to find the other repositories.`,

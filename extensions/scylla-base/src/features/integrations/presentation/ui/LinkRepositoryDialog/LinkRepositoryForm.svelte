@@ -1,7 +1,7 @@
 <script lang="ts">
   import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
-  import { enter, FieldMessage, ListSkeleton } from '@scylla/ui';
-  import { Button, buttonVariants, DialogFooter, Label, Skeleton } from '@scylla/ui/primitives';
+  import { enter, ErrorState, FieldMessage, ListSkeleton } from '@scylla/ui';
+  import { Button, buttonVariants, DialogFooter, Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { integrationsMessages } from '@base/features/integrations/presentation/messages/integrations.messages.ts';
   import { repositoryMessages as messages } from '@base/features/integrations/presentation/messages/repository.messages.ts';
@@ -38,21 +38,35 @@
     form.submit();
   }}
 >
-  {#if !picker.loadingConnections && !picker.connection}
-    <div in:enter class="flex flex-col items-center gap-3 rounded-lg border p-6 text-center">
-      <p class="max-w-sm text-sm text-muted-foreground">{t(messages.noConnection)}</p>
-      {#if canViewIntegrations && workspaceSlug}
-        <a href={integrationsUrl(workspaceSlug)} class={buttonVariants({ variant: 'outline' })}>
-          {t(messages.openIntegrations)}
-        </a>
-      {/if}
+  {#if picker.connectionsFailed}
+    <!-- In the center of the free room, as the text with no connection. -->
+    <div class="flex flex-1 flex-col justify-center">
+      <ErrorState
+        size="compact"
+        title={t(messages.connectionsLoadFailed)}
+        onRetry={picker.retryConnections}
+        retrying={picker.retryingConnections}
+        class="rounded-lg border"
+      />
+    </div>
+  {:else if !picker.loadingConnections && !picker.connection}
+    <div in:enter class="flex flex-1 flex-col justify-center">
+      <div class="flex flex-col items-center gap-3 rounded-lg border p-6 text-center">
+        <p class="max-w-sm text-sm text-muted-foreground">{t(messages.noConnection)}</p>
+        {#if canViewIntegrations && workspaceSlug}
+          <a href={integrationsUrl(workspaceSlug)} class={buttonVariants({ variant: 'outline' })}>
+            {t(messages.openIntegrations)}
+          </a>
+        {/if}
+      </div>
     </div>
   {:else}
     {#if picker.connection}
       <RepositorySearch {picker} />
     {:else}
       <div class="flex flex-col gap-2">
-        <Label>{t(messages.connection)}</Label>
+        <!-- Not a label: the select comes with the connections. -->
+        <span class="text-sm leading-none font-medium">{t(messages.connection)}</span>
         <Skeleton class="h-8 w-full" />
       </div>
       <Skeleton class="h-8 w-full" />
@@ -60,8 +74,16 @@
 
     <!-- One height in each state: the list scrolls, the parts under it keep their place. -->
     <div class="h-64 rounded-lg border" data-part="repository-list">
-      {#if picker.loadingConnections || picker.loadingRepositories}
-        <ListSkeleton rows={4} rowClass="h-13 w-full rounded-md" class="gap-1 p-1" />
+      {#if picker.repositoriesFailed}
+        <ErrorState
+          size="compact"
+          title={t(messages.repositoriesLoadFailed)}
+          onRetry={picker.retryRepositories}
+          retrying={picker.retryingRepositories}
+          class="h-full justify-center py-0"
+        />
+      {:else if picker.loadingConnections || picker.loadingRepositories}
+        <ListSkeleton rows={4} rowClass="h-[3.375rem] w-full rounded-md" class="gap-1 p-1" />
       {:else if picker.options.length === 0}
         <p
           in:enter
