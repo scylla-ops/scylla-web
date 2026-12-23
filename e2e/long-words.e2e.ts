@@ -324,6 +324,16 @@ test('a long word stays inside the dialogs of the features', async ({ page, brow
         const box = (await list.boundingBox())!;
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width).toBeLessThanOrEqual(width);
+        // The same margin on the two sides of a row, and a short name whole before its hint.
+        const row = (await list.getByRole('option').first().boundingBox())!;
+        expect(box.x + box.width - (row.x + row.width)).toBeCloseTo(row.x - box.x, 1);
+        const missing = await list.getByText('Use a commit SHA', { exact: true }).evaluate(name => {
+          const text = document.createRange();
+          text.selectNodeContents(name);
+          return text.getBoundingClientRect().width - name.getBoundingClientRect().width;
+        });
+        // A name that misses a tenth of a pixel already shows its ellipsis.
+        expect(missing).toBeLessThan(0.02);
       }, `the list of the branches at ${width} px`)
       .toPass({ timeout: 2000 });
   });
