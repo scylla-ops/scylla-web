@@ -211,6 +211,25 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   type. The error took their place, and the text was lost.
 - When a settings page, a legal page, an app, a runner or a list of tokens does not load, the error
   is in the language of the interface. It was a technical text, for example "Failed to fetch".
+- The pages of an app, a runner, a job, a user, the access of a member, a legal text and the
+  settings of the instance and of a workspace stay on the screen when a refresh fails. So do the
+  open sessions of an account.
+- When the figures of a runner do not load, its page says so and has a "Try again" button. Its
+  cards did not show, its Activity tab said "0 jobs", and the list of runners said "No job".
+- When the permissions do not load, the page of a role and the access of a member show the error in
+  the place of the table. They said "0 of 0". The editor of a role keeps the permissions that the
+  role has, and Save waits for them.
+- The lists to choose from say that they load, or that they did not load, with a "Try again"
+  button: the projects for an app, a token or a runner, the roles and the projects of "Add
+  members", the library in the pipeline editor, and the pipelines and triggers of "Quick actions".
+  They were empty, or said that there was none.
+- The field Group of a project says when the groups load or did not load. Each opening of the list
+  tries again.
+- On the page of the projects, a good "Try again" also gives the counts of the header.
+- On the page of an app, a role that you give or take back shows its new state, also when the
+  roles do not refresh.
+- When the library does not load, the marketplace keeps its packages, and its tabs of the workspace
+  show the error. They said that no package was added or published.
 
 ## [0.8.1] - 2026-12-22
 
