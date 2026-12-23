@@ -306,7 +306,9 @@ presentation/
                                              or block / the box selection / the start node
           StartPanel/                        the panel of the start node: its title, and the zone
                                              pipelinePoints.startPanel for its body
-          PalettePanel.svelte                the tabs Nodes and Library (LibraryPalette/)
+          PalettePanel.svelte                the tabs Nodes and Library (LibraryPalette/). With `loading` or
+                                             `failure` of `EditorLibrary`, the library is not "empty"
+                                             and a linked fragment is not "gone"
           FragmentInspector/                 a block: version, parameters, update, detach, remove
                                              (block-inspector.state.svelte.ts)
           SelectionPanel/                    the selected nodes and their parameters

@@ -5,6 +5,7 @@
   import { blueprintMessages } from '@base/features/pipeline/presentation/messages/blueprint.messages.ts';
   import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
   import type { CatalogEntry } from '@base/features/pipeline/presentation/presenters/catalog.presenter.ts';
+  import type { LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { PaletteDrag } from '../palette-drag/palette-drag.state.svelte.ts';
   import NodePalette from './NodePalette/NodePalette.svelte';
   import LibraryPalette from './LibraryPalette/LibraryPalette.svelte';
@@ -12,6 +13,10 @@
   interface Props {
     entries: readonly CatalogEntry[];
     fragments: readonly FragmentEntity[];
+    /** The library loads: `fragments` is empty. */
+    libraryLoading: boolean;
+    /** The library did not load. */
+    libraryFailure: LoadFailure | undefined;
     workspaceName: string;
     /** `false`: the pipeline cannot link a fragment yet, the tab says why. */
     linkable: boolean;
@@ -20,7 +25,17 @@
     onAddFragment: (fragment: FragmentEntity) => void;
   }
 
-  let { entries, fragments, workspaceName, linkable, drag, onAdd, onAddFragment }: Props = $props();
+  let {
+    entries,
+    fragments,
+    libraryLoading,
+    libraryFailure,
+    workspaceName,
+    linkable,
+    drag,
+    onAdd,
+    onAddFragment,
+  }: Props = $props();
 </script>
 
 <!-- What the canvas can receive: the nodes of the catalog, or the fragments of the library. -->
@@ -37,7 +52,14 @@
   </TabsContent>
   <TabsContent value="library" class="min-h-0 flex-1">
     {#if linkable}
-      <LibraryPalette {fragments} {workspaceName} onAdd={onAddFragment} {drag} />
+      <LibraryPalette
+        {fragments}
+        loading={libraryLoading}
+        failure={libraryFailure}
+        {workspaceName}
+        onAdd={onAddFragment}
+        {drag}
+      />
     {:else}
       <p class="p-4 text-sm text-muted-foreground">{t(libraryMessages.paletteNeedsSave)}</p>
     {/if}

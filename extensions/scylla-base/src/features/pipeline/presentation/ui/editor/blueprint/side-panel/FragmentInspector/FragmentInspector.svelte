@@ -2,6 +2,7 @@
   import LibraryBigIcon from '@lucide/svelte/icons/library-big';
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import XIcon from '@lucide/svelte/icons/x';
+  import { ErrorState, ListSkeleton } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { scyllaNavigate } from '@platform/context';
@@ -9,6 +10,7 @@
   import type { FragmentFlowNodeData } from '@base/features/pipeline/presentation/mappers/blueprint-flow.mapper.ts';
   import { blueprintMessages } from '@base/features/pipeline/presentation/messages/blueprint.messages.ts';
   import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
+  import type { LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { FragmentIcon } from '@shared/presentation/ui';
   import type { BlockContent } from '../../blueprint.state.svelte.ts';
   import { createBlockInspector } from './block-inspector.state.svelte.ts';
@@ -21,6 +23,10 @@
     blockId: string;
     block: FragmentFlowNodeData;
     fragment: FragmentEntity | undefined;
+    /** The library loads: nothing tells yet that the fragment is gone. */
+    loading: boolean;
+    /** The library did not load. */
+    failure: LoadFailure | undefined;
     workspaceName: string;
     /** Scopes the secret picker. */
     projectId?: string;
@@ -35,6 +41,8 @@
     blockId,
     block,
     fragment,
+    loading,
+    failure,
     workspaceName,
     projectId,
     onChange,
@@ -65,7 +73,11 @@
   </header>
 
   <div class="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto py-4">
-    {#if !inspector.fragment}
+    {#if failure}
+      <ErrorState size="compact" {...failure} />
+    {:else if loading}
+      <div class="px-4"><ListSkeleton rowClass="h-8 w-full" /></div>
+    {:else if !inspector.fragment}
       <p class="px-4 text-sm text-muted-foreground">{t(libraryMessages.unknownFragment)}</p>
     {:else}
       <BlockVersionPicker {inspector} />
