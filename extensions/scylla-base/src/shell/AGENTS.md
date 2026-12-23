@@ -175,6 +175,8 @@ Rules:
   not show this error.
 - A command has a `permission`. `apps/web/src/__test__/module-permissions.test.ts` fails if it has none.
   A command with no permission goes in `UNGATED_COMMANDS`, with the reason.
+- **The bar has one height as a person types**: the list has a fixed `h-*`, "Nothing matches" is in its
+  center, and the row of the sentence has the room of two lines on a phone and of one line above.
 - **The bar never deletes.** Add a delete command only with a new decision.
 - A row must not read the same as another row. `ui/CommandBar/command-bar-labels.test.ts` checks this,
   and checks the typing errors on the real labels in the two languages. Run it when you add a label.

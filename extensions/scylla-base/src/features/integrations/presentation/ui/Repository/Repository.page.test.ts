@@ -3,6 +3,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -374,6 +375,58 @@ describe('Repository page', () => {
       await waitFor(() =>
         expect(screen.getByRole('radio', { name: 'Repository files' })).toBeChecked(),
       );
+    });
+
+    it('keeps the box of the files when they arrive, and waits for them before a move', async () => {
+      setUp(EDITOR, { current: link() });
+      let arrive: (files: PipelineFiles) => void = () => undefined;
+      sources.listFiles.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+      const user = userEvent.setup();
+
+      await user.click(await screen.findByRole('radio', { name: 'Repository files' }));
+      const dialog = await screen.findByRole('alertdialog');
+      const status = within(dialog).getByRole('status', { name: 'Loading…' });
+      const box = dialog.querySelector<HTMLElement>('[data-part="source-files"]')!;
+      expect(box).toContainElement(status);
+      expect(box).toHaveClass('h-60', 'overflow-y-auto');
+      expect(box).toHaveAttribute('tabindex', '0');
+      expect(box).toHaveAttribute('role', 'group');
+      expect(box).toHaveAccessibleName('Repository files');
+      expect(box).toHaveClass('focus-visible:ring-[3px]');
+      expect(within(dialog).getByRole('button', { name: 'Use the files' })).toBeDisabled();
+
+      await expectNoLayoutShift(
+        async () => {
+          arrive(FILES);
+          await within(dialog).findByText('Found on main at a1b2c3d');
+        },
+        box,
+        { checkContent: false },
+      );
+      // The note on the errors comes with the files: it is in the box too.
+      expect(box).toHaveTextContent(/runs fail with "Invalid pipeline file"/);
+      expect(within(dialog).queryByRole('status')).not.toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: 'Use the files' })).toBeEnabled();
+    });
+
+    it('puts the text of an empty and of a failed list in the center of the box of the files', async () => {
+      const user = userEvent.setup();
+      const contentOf = async (text: string) => {
+        await user.click(await screen.findByRole('radio', { name: 'Repository files' }));
+        const dialog = await screen.findByRole('alertdialog');
+        await within(dialog).findByText(text);
+        return dialog.querySelector('[data-part="source-files"]')!.firstElementChild;
+      };
+      const centered = ['min-h-full', 'items-center', 'justify-center'];
+
+      setUp(EDITOR, { current: link(), files: { ...FILES, files: [] } });
+      expect(await contentOf('No pipeline file on main at a1b2c3d.')).toHaveClass(...centered);
+      cleanup();
+      teardown.forEach(restore => restore());
+
+      setUp(EDITOR, { current: link() });
+      sources.listFiles.mockRejectedValue(new ScyllaError('no', { code: 'PERMISSION_DENIED' }));
+      expect(await contentOf('Scylla cannot read the files of main now.')).toHaveClass(...centered);
     });
 
     it('keeps the source when the person cancels the move', async () => {

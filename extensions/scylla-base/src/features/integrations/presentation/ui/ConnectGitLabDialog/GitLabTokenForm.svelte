@@ -33,7 +33,7 @@
 </script>
 
 <form
-  class="flex flex-col gap-5"
+  class="flex flex-1 flex-col gap-5"
   novalidate
   onsubmit={event => {
     event.preventDefault();

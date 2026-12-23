@@ -124,6 +124,22 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   fragment, and "Add to library" of a package.
 - On a phone, the list of the branches in the Run dialog has the width of its field. It went out of
   the window, and the page moved to the side.
+- A dialog keeps one size from the moment it opens, while its content loads and after: the roles of
+  a member and of a user of the instance, "Add members", the delete of a role that people hold, the
+  replace of the value of a secret, "Use the repository files?", "Link a repository", the token of
+  GitLab and the choice of a pipeline for a fragment. The confirmations keep the room of their
+  list, so some are taller, and a long list scrolls inside, also with the keyboard.
+- The search bar (Ctrl K) keeps one height while you type, with many results, with few and with
+  none.
+- The delete of a role shows up to four of the people who hold it, then how many more there are.
+- When the roles of a member or of a user of the instance, the pipelines for a fragment, or the
+  connections and the repositories of "Link a repository" do not load, the dialog says so and has a
+  "Try again" button. It said that there was none, or it left the list empty. The page of a new
+  project linked to GitHub does the same for its connections and its repositories.
+- In "Add members", the text "What they get" names the role that you chose on a project and counts
+  its permissions. For "Project admin", it named "Workspace admin" and counted its permissions.
+  "See all permissions" lists only the roles that you chose. A role on a project that you can give
+  no longer keeps the button off when you cannot give the role of the workspace with that name.
 
 ## [0.8.1] - 2026-12-22
 

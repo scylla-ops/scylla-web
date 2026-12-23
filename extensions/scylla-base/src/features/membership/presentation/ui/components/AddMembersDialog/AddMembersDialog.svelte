@@ -11,9 +11,14 @@
   } from '@base/features/access';
   import { invitationMutations } from '@base/features/invitation';
   import { projectQueries } from '@base/features/project';
-  import { missingPermissionIds, roleQueries, roleName } from '@base/features/roles';
+  import {
+    missingPermissionIds,
+    roleQueries,
+    roleName,
+    type RoleEntity,
+  } from '@base/features/roles';
   import type { UserSummary } from '@base/features/user';
-  import { FieldMessage, ScyllaDialog, SearchSelect } from '@scylla/ui';
+  import { enter, FieldMessage, ListSkeleton, ScyllaDialog, SearchSelect } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
     Button,
@@ -27,7 +32,7 @@
   import { afterPress, matchesSearch, toast } from '@scylla/ui/utils';
   import { checkEmail } from '@shared/utils/account-validation.ts';
   import { Identity, userName } from '@shared/presentation/ui';
-  import { summaryLines } from '../../../presenters/add-members.presenter.ts';
+  import { byGrantName, summaryLines } from '../../../presenters/add-members.presenter.ts';
   import {
     addCount,
     membersAdded,
@@ -140,8 +145,8 @@
     ),
   );
   /** The server refuses a role with a permission that the caller does not hold. */
-  const isLocked = (name: string): boolean => {
-    const role = people.find(one => one.grantName === name);
+  const isLocked = (level: RoleEntity['level'], name: string): boolean => {
+    const role = byGrantName(people, level, name);
     return role !== undefined && heldQuery.data !== undefined
       ? missingPermissionIds(role, heldQuery.data, areas).length > 0
       : false;
@@ -150,9 +155,9 @@
   // The first role that the caller can give, when it cannot give the usual one.
   $effect(() => {
     if (!heldQuery.data || workspaceOptions.length === 0) return;
-    if (workspaceRoles.length === 1 && isLocked(workspaceRoles[0] ?? '')) {
+    if (workspaceRoles.length === 1 && isLocked('workspace', workspaceRoles[0] ?? '')) {
       workspaceRoles = [
-        workspaceOptions.find(role => !isLocked(role.grantName))?.grantName ?? '',
+        workspaceOptions.find(role => !isLocked('workspace', role.grantName))?.grantName ?? '',
       ];
     }
   });
@@ -160,11 +165,17 @@
   const canSubmit = $derived(
     pendingCount > 0 &&
       workspaceRoles.length > 0 &&
-      workspaceRoles.every(role => role && !isLocked(role)) &&
-      projectRows.every(row => row.projectId && row.role && !isLocked(row.role)) &&
+      workspaceRoles.every(role => role && !isLocked('workspace', role)) &&
+      projectRows.every(row => row.projectId && row.role && !isLocked('project', row.role)) &&
       (!hasEmails || inviteRole !== undefined) &&
       !pending,
   );
+
+  /** A list with each chosen role one time, at its own level. */
+  const chosenRoles = $derived([
+    ...workspaceOptions.filter(role => workspaceRoles.includes(role.grantName)),
+    ...projectOptions.filter(role => projectRows.some(row => row.role === role.grantName)),
+  ]);
 
   const summary = $derived(
     summaryLines({
@@ -468,10 +479,18 @@
           {t(membershipMessages.seeAllPermissions)}
         </button>
       </div>
-      <p class="mt-1 text-muted-foreground">{summary.join(' ')}</p>
+      <!-- The room of the text at the opening, in French: the dialog keeps its size when the roles
+        arrive. A longer text shows whole, and the dialog grows. -->
+      <div class="mt-1 min-h-12 text-muted-foreground sm:min-h-8" data-part="roles-summary">
+        {#if rolesQuery.isLoading || catalogQuery.isLoading}
+          <ListSkeleton rows={1} rowClass="my-0.5 h-3 w-2/3" />
+        {:else}
+          <p in:enter>{summary.join(' ')}</p>
+        {/if}
+      </div>
       {#if showAll}
         <ul class="mt-2 flex flex-col gap-1 text-muted-foreground">
-          {#each people.filter(role => workspaceRoles.includes(role.grantName) || projectRows.some(row => row.role === role.grantName)) as role (role.key)}
+          {#each chosenRoles as role (role.key)}
             <li>
               <span class="font-medium text-foreground">{roleName(role)}:</span>
               {role.permissions.join(', ')}

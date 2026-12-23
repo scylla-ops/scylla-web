@@ -1,7 +1,7 @@
 <script lang="ts">
   import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
   import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
-  import { GatedButton, ListSkeleton } from '@scylla/ui';
+  import { ErrorState, GatedButton, ListSkeleton } from '@scylla/ui';
   import { Button, buttonVariants } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { ProviderMark } from '@shared/presentation/ui';
@@ -42,6 +42,14 @@
 <section class="flex flex-col gap-4 rounded-xl border bg-card p-5">
   {#if !page.canLink}
     <p class="text-center text-sm text-muted-foreground">{t(messages.cannotLink)}</p>
+  {:else if picker.connectionsFailed}
+    <ErrorState
+      size="compact"
+      title={t(repositoryMessages.connectionsLoadFailed)}
+      onRetry={picker.retryConnections}
+      retrying={picker.retryingConnections}
+      class="rounded-lg border"
+    />
   {:else if picker.loadingConnections}
     <ListSkeleton rows={3} rowClass="h-10 w-full rounded-lg" />
   {:else if !picker.connection}
@@ -65,7 +73,15 @@
   {:else}
     <RepositorySearch {picker} />
 
-    {#if picker.loadingRepositories}
+    {#if picker.repositoriesFailed}
+      <ErrorState
+        size="compact"
+        title={t(repositoryMessages.repositoriesLoadFailed)}
+        onRetry={picker.retryRepositories}
+        retrying={picker.retryingRepositories}
+        class="rounded-lg border"
+      />
+    {:else if picker.loadingRepositories}
       <ListSkeleton rows={4} rowClass="h-13 w-full rounded-md" />
     {:else if picker.options.length === 0}
       <div role="status" class="flex flex-col items-center gap-3 rounded-lg border p-6 text-center">

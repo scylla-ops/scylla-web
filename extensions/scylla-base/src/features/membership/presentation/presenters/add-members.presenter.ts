@@ -14,8 +14,12 @@ export interface SummaryInput {
   workspaceName: string;
 }
 
-const byGrantName = (roles: readonly RoleEntity[], name: string) =>
-  roles.find(role => role.grantName === name);
+/** A role of the workspace and a role of a project can have the same grant name, for example `admin`. */
+export const byGrantName = (
+  roles: readonly RoleEntity[],
+  level: RoleEntity['level'],
+  name: string,
+): RoleEntity | undefined => roles.find(role => role.level === level && role.grantName === name);
 
 /** The text of "What they get": what each role adds on top of the roles of the workspace. */
 export const summaryLines = ({
@@ -25,7 +29,7 @@ export const summaryLines = ({
   workspaceName,
 }: SummaryInput): string[] => {
   const fromWorkspace = workspaceRoles
-    .map(name => byGrantName(roles, name))
+    .map(name => byGrantName(roles, 'workspace', name))
     .filter((role): role is RoleEntity => role !== undefined);
   const covered = new Set(fromWorkspace.flatMap(role => role.permissions));
 
@@ -33,7 +37,7 @@ export const summaryLines = ({
     i18n._(inEveryProject(roleName(role), workspaceName, role.permissions.length)),
   );
   for (const row of projectRows) {
-    const role = byGrantName(roles, row.role);
+    const role = byGrantName(roles, 'project', row.role);
     if (!role || !row.projectName) continue;
     const added = role.permissions.filter(id => !covered.has(id)).length;
     lines.push(

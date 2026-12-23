@@ -22,6 +22,7 @@
   {onOpenChange}
   title={t(messages.dialogTitle)}
   description={t(messages.dialogDescription)}
+  stable={37}
 >
   <LinkRepositoryForm
     {projectId}

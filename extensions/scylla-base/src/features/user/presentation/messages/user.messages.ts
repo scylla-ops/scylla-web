@@ -26,6 +26,7 @@ export const userMessages = {
   instanceRolesOf: (name: string) => msg`Instance roles of ${name}`,
   instanceRolesHint: (name: string) =>
     msg`Instance roles act on the whole server. ${name} keeps the roles in each workspace.`,
+  rolesLoadFailed: msg`Cannot load the roles`,
   afterYouSave: msg`After you save`,
   afterYouSaveRoles: (name: string, roles: string) =>
     msg`${name} gets these roles on the whole server: ${roles}. The change is live at once.`,

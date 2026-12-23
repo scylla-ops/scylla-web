@@ -344,6 +344,27 @@ jump at its end. All the rest stays where it is, first of all the element under 
   paddings in the two modes: the room of its handles is kept out of the mode too.
 - **A dialog has one size in all its tabs and states**, and a loading state has the size of the
   content that comes after it (a skeleton of the real size).
+- **The size of a dialog depends only on what is known at the click.** Its box is there from the
+  first frame, and the wait, the data, the empty text and the error use the same box. Three cases:
+  - The shape of the content is known: the wait is a `ListSkeleton` with the same rows.
+  - The length of a list is not known: the list scrolls in a box with a fixed `h-*`, never a
+    `max-h-*` alone. A box that clips keeps the room of the rings (`relative -m-1 p-1`).
+    A box that scrolls with no control inside takes a tab stop, in each state: `tabindex="0"`,
+    `role="group"`, an `aria-label` and a focus ring. Without it, the keyboard cannot scroll it:
+    the focus loop of a dialog does not stop on it.
+  - A list only illustrates a number (the people who hold a role): it does not scroll. It shows
+    the names that fit, then "+N". The number is known at the click and gives the rows.
+  - The states have other heights (a form, then its result): `stable` of `ScyllaDialog` has the
+    height of the tallest one, and the root of each state is `flex-1`.
+- **No line is reserved under a field.** This is a decision of the product. A message under a field
+  takes no room at rest: it opens when it comes (`FieldMessage`), and the dialog can grow.
+- **An error text is never cut**: no `line-clamp` and no `truncate` on it. A `title` does not show
+  on a touch screen or on a keyboard focus.
+- **A summary that follows the choices** ("After you save") is not under a field: it has a
+  minimum height (`min-h-*`), the room of its text at the opening in French, at 1280 px and at
+  375 px, with one empty line at most. It is never cut: a longer text makes the dialog grow.
+- **The limit:** a dialog can grow when a person adds a row, opens a part or gets a message under a
+  field. It does not change its size when data arrives.
 - **A preview takes the box of what it previews** (the text stays below it, `invisible`), so
   the parts under it do not move.
 - **The scroll area of the frame keeps the room of its scroll bar** (`[scrollbar-gutter:stable]`

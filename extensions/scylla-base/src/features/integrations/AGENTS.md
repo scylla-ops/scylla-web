@@ -256,6 +256,9 @@ which links to it by its path: that module cannot import this one.
   `returnTo` keeps the path in `sessionStorage`; the callback takes it one time and opens it with
   `?connection=<id>`, and the new GitHub project page shows this connection first. With no
   `returnTo`, the callback opens Integrations.
+- **A failed load of the picker is not an empty list.** `connectionsFailed` and `repositoriesFailed`
+  stay true while the query runs again: the link dialog and the new GitHub project page show an
+  `ErrorState` with a retry.
 - **The picker lists only the active connections.** A connection that stopped cannot list its
   repositories. A repository of another project shows, but cannot be picked.
 - **The manifest goes to GitHub in a form post.** `StartGitHubManifest` gives the page of GitHub
