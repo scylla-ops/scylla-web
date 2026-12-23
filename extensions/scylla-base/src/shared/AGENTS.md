@@ -70,7 +70,8 @@ presentation/presenters/job-run.presenter.ts  JobRun, jobShortId: the job of a J
 presentation/presenters/load-failure.presenter.ts  isLoadFailed, loadFailureOf: the error of a list
                                      shows only with no data, also during its new try; the props
                                      of its `ErrorState`, with the reason of the server, or the
-                                     text of `absent` for the codes that say "does not exist"
+                                     text of `absent` for the codes that say "does not exist".
+                                     errorTextOf: the text of an error, never the raw one
 presentation/presenters/workspace-icon.presenter.ts  workspaceIconProps, the default glyph and color
 presentation/presenters/search-marks.presenter.ts  searchWords, matchesWords, markParts: the words
                                      of a search (the case and the accents do not count), and the

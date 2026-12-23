@@ -30,6 +30,14 @@ export const isLoadFailed = (query: LoadedQuery): boolean => {
   return data === undefined && (isError || retrying);
 };
 
+/**
+ * The text of an error for an `ErrorState` that does not use `loadFailureOf`: the one of the app,
+ * never the raw text ("Failed to fetch"). None with no error: while the new try runs, `ErrorState`
+ * keeps the text that it had.
+ */
+export const errorTextOf = (error: unknown): string | undefined =>
+  error ? ScyllaError.from(error).userMessage() : undefined;
+
 const messageOf = (error: unknown, fallback: MessageDescriptor, absent?: Absence): string => {
   if (!(error instanceof ScyllaError)) return t(fallback);
   return absent?.codes.includes(error.code) ? t(absent.message) : error.userMessage();

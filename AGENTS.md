@@ -674,7 +674,9 @@ its element), and can be conditional (`{@attach enabled && fn}`).
 - **A list keeps its rows when a refresh fails: its error shows only with no data.** Several lists
   poll. In `scylla-base`, `isLoadFailed(query)` and `loadFailureOf(query, fallback)` of
   `@shared/presentation/presenters/load-failure.presenter.ts` hold this rule and the one of
-  `isRetrying`: use them for the error branch of a list, not `isError || retrying`.
+  `isRetrying`: use them for the error branch of a list, not `isError || retrying`. An `ErrorState`
+  with its own branch takes `errorTextOf(query.error)`, never `query.error?.message`: this text is
+  technical, in no language of the app (`shell/__test__/error-text.test.ts` fails on it).
 - **A page says "does not exist" only when the server says it.** Give `loadFailureOf` its third
   argument, `absent: { message, codes }`: the message shows for these codes only, and any other
   failure shows its reason. The server answers `PERMISSION_DENIED`, not `NOT_FOUND`, for an unknown

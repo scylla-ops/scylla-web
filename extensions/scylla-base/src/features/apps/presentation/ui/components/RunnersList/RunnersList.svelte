@@ -30,7 +30,7 @@
   import { createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
-  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { cn } from '@scylla/ui/utils';
   import { RunnerLabels, IdentityAvatar } from '@shared/presentation/ui';
   import { runnerProfile } from '@base/features/apps/presentation/presenters/runner-icon.presenter.ts';
@@ -217,7 +217,7 @@
 
   {#if isLoadFailed(runners)}
     <ErrorState
-      message={runners.error?.message}
+      message={errorTextOf(runners.error)}
       onRetry={() => void runners.refetch()}
       {retrying}
     />

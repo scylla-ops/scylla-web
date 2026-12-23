@@ -15,6 +15,7 @@
     stateReasonText,
     unavailableText,
   } from '@base/features/integrations/presentation/presenters/connection.presenter.ts';
+  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import ConnectGitHubDialog from '../ConnectGitHubDialog/ConnectGitHubDialog.svelte';
   import ConnectGitLabDialog from '../ConnectGitLabDialog/ConnectGitLabDialog.svelte';
   import ConnectionTable from './ConnectionTable.svelte';
@@ -105,7 +106,7 @@
     {#if !page.connections.data && (page.connections.isError || retrying)}
       <ErrorState
         size="compact"
-        message={page.connections.error?.message}
+        message={errorTextOf(page.connections.error)}
         onRetry={() => void page.connections.refetch()}
         {retrying}
       />

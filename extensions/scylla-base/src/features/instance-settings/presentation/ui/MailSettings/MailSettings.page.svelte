@@ -10,6 +10,7 @@
   } from '@base/features/instance-settings/presentation/instance-settings.queries.ts';
   import { mailSettingsMessages as messages } from '@base/features/instance-settings/presentation/messages/mail-settings.messages.ts';
   import { canSendTestMail } from '@base/features/instance-settings/presentation/presenters/mail-settings.presenter.ts';
+  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import MailRelayCard from './MailRelayCard.svelte';
   import TestMailCard from './TestMailCard.svelte';
 
@@ -32,7 +33,7 @@
 
   {#if !settings.data && (settings.isError || retrying)}
     <ErrorState
-      message={settings.error?.message}
+      message={errorTextOf(settings.error)}
       onRetry={() => void settings.refetch()}
       {retrying}
     />

@@ -28,7 +28,7 @@
   import { createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
-  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { cn } from '@scylla/ui/utils';
   import { expiryStateOf, type ApiToken } from '@shared/domain/structs/api-token.struct.ts';
   import {
@@ -134,7 +134,7 @@
   {#if isLoadFailed(mine)}
     <ErrorState
       size="compact"
-      message={mine.error?.message}
+      message={errorTextOf(mine.error)}
       onRetry={() => void mine.refetch()}
       {retrying}
     />

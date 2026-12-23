@@ -6,6 +6,7 @@
   import { DangerZone, ErrorState, GatedButton, ListSkeleton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { repositoryMessages as messages } from '@base/features/integrations/presentation/messages/repository.messages.ts';
+  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import LinkRepositoryDialog from '../LinkRepositoryDialog/LinkRepositoryDialog.svelte';
   import MergeBlockCard from './MergeBlockCard.svelte';
   import PipelineSourceCard from './PipelineSourceCard.svelte';
@@ -39,7 +40,7 @@
 
   {#if !page.linkQuery.data && (page.linkQuery.isError || retrying)}
     <ErrorState
-      message={page.linkQuery.error?.message}
+      message={errorTextOf(page.linkQuery.error)}
       onRetry={() => void page.linkQuery.refetch()}
       {retrying}
     />

@@ -9,6 +9,7 @@ import {
   type LegalRepository,
 } from '@platform/legal';
 import { getQueryClient } from '@scylla/core-sdk';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, render, withQueryClient } from '@test/render.ts';
 import LegalSettingsPage from './LegalSettings.page.svelte';
@@ -170,6 +171,15 @@ describe('LegalSettingsPage', () => {
     arrive(info);
     expect(await screen.findByLabelText('Contact')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('tells a cut network in the words of the app, not with the text of the browser', async () => {
+    const cut = new ScyllaError('Failed to fetch', { code: 'UNAVAILABLE', raw: true });
+    setUp(() => Promise.reject(cut));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Server unreachable');
+    expect(alert).not.toHaveTextContent('Failed to fetch');
   });
 
   it('saves the operator, and shows the banner as off while every tracker is exempt', async () => {

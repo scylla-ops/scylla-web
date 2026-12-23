@@ -10,6 +10,7 @@
   import { workspaceMutations } from '@base/features/workspace/presentation/workspace.queries.ts';
   import { createWorkspaceOf } from '@base/features/workspace/presentation/workspace-of.state.svelte.ts';
   import { workspaceSettingsMessages as messages } from '@base/features/workspace/presentation/messages/workspace-settings.messages.ts';
+  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import TimeZoneCard from './TimeZoneCard.svelte';
   import WorkspaceTitleIcon from './WorkspaceTitleIcon.svelte';
 
@@ -50,7 +51,7 @@
 
   {#if current.isError || current.isRetrying}
     <ErrorState
-      message={current.error?.message}
+      message={errorTextOf(current.error)}
       onRetry={current.retry}
       retrying={current.isRetrying}
     />

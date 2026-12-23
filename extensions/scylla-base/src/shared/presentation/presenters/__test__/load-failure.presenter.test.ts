@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { msg } from '@lingui/core/macro';
 import { ScyllaError, type ScyllaErrorCode } from '@shared/utils/scylla-error.ts';
-import { isLoadFailed, loadFailureOf } from '../load-failure.presenter.ts';
+import { errorTextOf, isLoadFailed, loadFailureOf } from '../load-failure.presenter.ts';
 
 const FALLBACK = msg`Error loading the jobs`;
 
@@ -77,5 +77,18 @@ describe('the failure of a list that did not load', () => {
       const { shown, generic } = failure(code);
       expect(shown?.message).toBe(generic);
     }
+  });
+});
+
+describe('the text of an error', () => {
+  it('is the one of the app, never the raw text', () => {
+    const cut = new ScyllaError('Failed to fetch', { code: 'UNAVAILABLE', raw: true });
+
+    expect(errorTextOf(cut)).toBe('Server unreachable');
+    expect(errorTextOf(new Error('raw text'))).toBe('An unexpected error occurred');
+  });
+
+  it('is none with no error: an ErrorState keeps its text while the new try runs', () => {
+    expect(errorTextOf(null)).toBeUndefined();
   });
 });
