@@ -57,6 +57,13 @@
     },
   ]);
 
+  const nameHint = $derived.by(() => {
+    if (form.nameIssue) return nodeIdIssueText(form.nameIssue);
+    return form.nameTaken
+      ? t(marketplaceMessages.nameTaken(form.name.trim()))
+      : t(marketplaceMessages.shownAs(form.name.trim(), pkg.publisher.handle));
+  });
+
   const versionLabel = (number: number) =>
     number === form.choices[0]?.number
       ? t(marketplaceMessages.latestVersion(number))
@@ -121,19 +128,15 @@
         oninput={event => (form.name = event.currentTarget.value)}
         aria-invalid={form.nameTaken || !!form.nameIssue}
       />
+      <!-- Two lines in each state: a name that a person types does not move the form. -->
       <p
         class={cn(
-          'text-xs',
+          'line-clamp-2 min-h-8 text-xs',
           form.nameTaken || form.nameIssue ? 'text-destructive' : 'text-muted-foreground',
         )}
+        title={nameHint}
       >
-        {#if form.nameIssue}
-          {nodeIdIssueText(form.nameIssue)}
-        {:else if form.nameTaken}
-          {t(marketplaceMessages.nameTaken(form.name.trim()))}
-        {:else}
-          {t(marketplaceMessages.shownAs(form.name.trim(), pkg.publisher.handle))}
-        {/if}
+        {nameHint}
       </p>
     </div>
   </div>
