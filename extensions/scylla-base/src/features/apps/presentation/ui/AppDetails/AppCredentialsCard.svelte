@@ -206,7 +206,9 @@
                 </span>
               </article>
             {:else}
-              <div class="rounded-lg border p-4 text-sm text-muted-foreground">{@render noRow()}</div>
+              <div class="rounded-lg border p-4 text-sm text-muted-foreground" in:unfold out:fold>
+                {@render noRow()}
+              </div>
             {/each}
           </div>
         {:else}
