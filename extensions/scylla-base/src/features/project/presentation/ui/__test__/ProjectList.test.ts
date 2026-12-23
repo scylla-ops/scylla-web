@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { installTestNavigator } from '@test/navigator.ts';
+import { selectionStore } from '@scylla/ui/stores';
 import { contextStore } from '@platform/context';
 import { permissionsStore, PermissionScope } from '@platform/authz';
 import type { ProjectEntity } from '@base/features/project/domain/entities/project.entity.ts';
@@ -253,5 +254,69 @@ describe('ProjectList', () => {
     expect(page).toContainElement(more);
     expect(page).toHaveClass('min-h-full', 'shrink-0', 'pb-20');
     expect(page).not.toHaveClass('h-full');
+  });
+});
+
+describe('the selection of the projects', () => {
+  const select = async (id: string) => {
+    const card = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>(`[data-project-id="${id}"]`);
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    await userEvent.click(within(card).getByRole('checkbox', { name: 'Select' }));
+  };
+  const selected = () => selectionStore.getState().selectedIds.projects ?? [];
+  const clear = () => screen.queryByRole('button', { name: 'Clear' });
+
+  beforeEach(() => selectionStore.setState({ selectedIds: {} }));
+
+  it('ends with the workspace: another workspace has nothing to delete', async () => {
+    const first = render(ProjectList, { workspaceId: 'org-1' });
+    await select('id-web');
+    expect(clear()).toBeInTheDocument();
+    first.unmount();
+
+    search.mockResolvedValue({
+      items: [{ ...project('other'), workspaceId: 'org-2' }],
+      counts: { total: 1, failed: 0, running: 0, pending: 0, pipelines: 0 },
+      hasMore: false,
+    });
+    render(ProjectList, { workspaceId: 'org-2' });
+    await waitFor(() =>
+      expect(document.querySelector('[data-project-id="id-other"]')).toBeInTheDocument(),
+    );
+
+    expect(clear()).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+  });
+
+  it('loses the project that a search hides, also when the search is cleared', async () => {
+    render(ProjectList, { workspaceId: 'org-1' });
+    await select('id-p-02');
+    expect(selected()).toEqual(['id-p-02']);
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search the projects' }), 'web');
+    await waitFor(() => expect(cards()).toHaveLength(2));
+    expect(selected()).toEqual([]);
+
+    await userEvent.clear(screen.getByRole('searchbox', { name: 'Search the projects' }));
+    await screen.findByText('6 of 43 projects');
+    expect(selected()).toEqual([]);
+  });
+
+  it('loses the project that a health filter hides', async () => {
+    const read = search.getMockImplementation()!;
+    search.mockImplementation(async input => {
+      const result = await read(input);
+      return input.health === 'failed' ? { ...result, items: [project('cloud-web')] } : result;
+    });
+    render(ProjectList, { workspaceId: 'org-1' });
+    await select('id-web');
+
+    await userEvent.click(screen.getByText('Failing'));
+
+    await waitFor(() => expect(cards()).toHaveLength(1));
+    expect(selected()).toEqual([]);
   });
 });
