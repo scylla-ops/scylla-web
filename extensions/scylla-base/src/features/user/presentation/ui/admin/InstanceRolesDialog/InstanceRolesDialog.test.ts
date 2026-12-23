@@ -52,6 +52,9 @@ afterEach(() => {
   permissionsStore.setState({ permissions: null });
 });
 
+const summaryBox = () =>
+  document.querySelector<HTMLElement>('[data-part="instance-roles-summary"]')!;
+
 describe('InstanceRolesDialog', () => {
   it('puts Cancel and Save in the shared footer of a dialog of the default size', async () => {
     render(InstanceRolesDialog, { open: true, user, onClose: vi.fn() });
@@ -90,7 +93,10 @@ describe('InstanceRolesDialog', () => {
 
     const status = await screen.findByRole('status', { name: 'Loading…' });
     const box = document.querySelector<HTMLElement>('[data-part="instance-roles"]')!;
-    expect(box).toHaveClass('h-37', 'overflow-y-auto');
+    expect(box).toHaveClass('h-45', 'sm:h-37', 'overflow-y-auto');
+    // The roles that the person holds are not known yet: no text says that there is none.
+    expect(summaryBox()).toHaveTextContent('');
+    expect(summaryBox().querySelector('[data-slot=skeleton]')).not.toBeNull();
     expect(box).toContainElement(status);
 
     await expectNoLayoutShift(
@@ -112,6 +118,7 @@ describe('InstanceRolesDialog', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Cannot load the roles');
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    expect(summaryBox()).toBeEmptyDOMElement();
 
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 
@@ -119,11 +126,13 @@ describe('InstanceRolesDialog', () => {
     expect(list).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps two lines for what a save does, when a tick changes the text', async () => {
+  it('keeps the room of what a save does, when a tick changes the text', async () => {
     render(InstanceRolesDialog, { open: true, user, onClose: vi.fn() });
     const box = await screen.findByRole('checkbox', { name: 'Auditor' });
     const summary = screen.getByText(/has no instance role/);
-    expect(summary).toHaveClass('min-h-8', 'line-clamp-2');
+    expect(summaryBox()).toHaveClass('min-h-16', 'sm:min-h-8');
+    expect(summaryBox()).toContainElement(summary);
+    expect(summary).toHaveClass('line-clamp-4', 'sm:line-clamp-2');
 
     await expectNoLayoutShift(() => userEvent.click(box), summary, { checkContent: false });
 
