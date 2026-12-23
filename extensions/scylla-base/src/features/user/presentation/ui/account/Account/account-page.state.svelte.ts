@@ -6,6 +6,7 @@ import {
   type ProfileValues,
 } from '@base/features/user/presentation/presenters/profile-form.presenter.ts';
 import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
+import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import {
   myIdentityQueries,
   userMutations,
@@ -24,7 +25,10 @@ export const createAccountPage = () => {
   const sessionsQuery = createQuery(() => userQueries.sessions(me?.id));
   const signInMethods = createQuery(() => myIdentityQueries.signInMethods());
   // An account made with a provider has no password: its first one needs no current password.
-  const hasPassword = $derived(signInMethods.data?.hasPassword ?? true);
+  const hasPassword = $derived(signInMethods.data?.hasPassword);
+  const signInMethodsFailure = $derived(
+    loadFailureOf(signInMethods, userMessages.passwordUnknown),
+  );
   const systemRole = $derived(me?.instanceAdmin ? i18n._(userMessages.instanceAdmin) : undefined);
 
   const profileUpdate = createMutation(() => userMutations.update());
@@ -67,13 +71,12 @@ export const createAccountPage = () => {
     get passwordForm() {
       return passwordForm;
     },
-    /** False until the server tells if the account has a password. */
-    get passwordKnown() {
-      // A new try keeps the form, and what the person typed in it.
-      return !signInMethods.isPending || isRetrying(signInMethods);
-    },
+    /** `undefined` until the server tells: no form then, it could ask for a password that is not there. */
     get hasPassword() {
       return hasPassword;
+    },
+    get signInMethodsFailure() {
+      return signInMethodsFailure;
     },
     get isChangingPassword() {
       return passwordChange.isPending;

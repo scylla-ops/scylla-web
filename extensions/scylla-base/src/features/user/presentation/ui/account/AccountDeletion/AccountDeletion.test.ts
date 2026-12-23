@@ -14,10 +14,14 @@ vi.mock('@base/features/login', async importOriginal => ({
 
 let teardown: Array<() => void> = [];
 let deleteAccount: ReturnType<typeof vi.fn>;
+let listSignInMethods: ReturnType<typeof vi.fn>;
 
 const open = (onOpenChange = vi.fn()) => {
   const cache = withQueryClient();
-  teardown = [cache.restore, withRegistry({ user: { userRepository: { deleteAccount } } })];
+  teardown = [
+    cache.restore,
+    withRegistry({ user: { userRepository: { deleteAccount, listSignInMethods } } }),
+  ];
   return render(AccountDeletion, { open: true, onOpenChange });
 };
 
@@ -25,7 +29,7 @@ const confirmWith = async (password: string) => {
   const user = userEvent.setup();
   const dialog = await screen.findByRole('dialog');
   await focusSettled();
-  await user.type(within(dialog).getByLabelText('Password'), password);
+  await user.type(await within(dialog).findByLabelText('Password'), password);
   await user.click(within(dialog).getByRole('button', { name: 'Delete my account' }));
   return dialog;
 };
@@ -33,6 +37,7 @@ const confirmWith = async (password: string) => {
 beforeEach(() => {
   vi.clearAllMocks();
   deleteAccount = vi.fn().mockResolvedValue(undefined);
+  listSignInMethods = vi.fn().mockResolvedValue({ identities: [], hasPassword: true });
 });
 
 afterEach(() => {
@@ -71,6 +76,21 @@ describe('AccountDeletion', () => {
 
     await screen.findByRole('dialog');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('asks for no password while the ways to sign in did not load, then follows the account', async () => {
+    listSignInMethods.mockRejectedValueOnce(new Error('raw text'));
+    listSignInMethods.mockResolvedValue({ identities: [], hasPassword: false });
+    open();
+    const dialog = await screen.findByRole('dialog');
+
+    const alert = await within(dialog).findByRole('alert');
+    expect(within(dialog).queryByLabelText('Password')).not.toBeInTheDocument();
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    await userEvent.click(await within(dialog).findByRole('button', { name: 'Delete my account' }));
+
+    expect(within(dialog).queryByLabelText('Password')).not.toBeInTheDocument();
+    await waitFor(() => expect(deleteAccount).toHaveBeenCalledWith(''));
   });
 
   it('has no link to the export: the account page is out of reach', async () => {

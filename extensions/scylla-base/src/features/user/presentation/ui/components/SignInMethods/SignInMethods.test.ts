@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { leaves } from '@test/layout.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import SignInMethods from './SignInMethods.svelte';
 
@@ -98,7 +99,7 @@ describe('SignInMethods', () => {
       answer();
 
       expect(await screen.findByText('GitHub')).toBeInTheDocument();
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(leaves(alert)).toBe(true);
     });
   });
 });

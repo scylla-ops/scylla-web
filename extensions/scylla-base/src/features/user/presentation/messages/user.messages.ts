@@ -70,6 +70,7 @@ export const userMessages = {
   newEmail: msg`New email`,
   currentPasswordForEmail: msg`Your password`,
   sendEmailLink: msg`Send the link`,
+  creating: msg`Creating...`,
   emailLinkSent: (email: string) =>
     msg`If no other account uses ${email}, a link is on its way there.`,
   confirmEmailTitle: msg`Change your email`,
@@ -105,6 +106,8 @@ export const userMessages = {
   passwordSet: msg`Password set. Your other sessions are signed out.`,
 
   signInMethodsLoadError: msg`Error loading the ways to sign in`,
+  signInMethodsNotLoaded: msg`The ways to sign in did not load`,
+  passwordUnknown: msg`This page cannot tell if your account has a password.`,
 
   sessions: msg`Sessions`,
   sessionsDescription: msg`The devices and apps where your account is signed in.`,

@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
 import { getQueryClient } from '@scylla/core-sdk';
 import { installTestNavigator } from '@test/navigator.ts';
+import { entersWith, leaves } from '@test/layout.ts';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { UserSessionEntity } from '@base/features/user/domain/entities/user-session.entity.ts';
@@ -390,21 +391,62 @@ describe('AccountPage', () => {
       expect(screen.getByLabelText('New password')).toHaveAttribute('autocomplete', 'new-password');
     });
 
-    it('keeps the form and what the user typed while the sign-in methods load again', async () => {
-      setUp('security', {
-        listSignInMethods: vi
-          .fn()
-          .mockRejectedValueOnce(new Error('raw text'))
-          .mockReturnValue(new Promise(() => {})),
+    describe('with sign-in methods that did not load', () => {
+      const refusedMethods = new ScyllaError('nope', { code: 'PERMISSION_DENIED' });
+
+      it('has no form, and says why, with a retry', async () => {
+        setUp('security', { listSignInMethods: vi.fn().mockRejectedValue(refusedMethods) });
+        await screen.findByRole('region', { name: 'Password' });
+
+        const alert = await within(section('Password')).findByRole('alert');
+
+        expect(alert).toHaveAttribute('data-size', 'compact');
+        expect(within(alert).getByText('The ways to sign in did not load')).toBeInTheDocument();
+        expect(within(alert).getByText(refusedMethods.userMessage())).toBeInTheDocument();
+        expect(screen.queryByLabelText('Current password')).not.toBeInTheDocument();
+        expect(screen.queryByLabelText('New password')).not.toBeInTheDocument();
+        // It does not say that the account has no password.
+        expect(
+          within(section('Password')).queryByText(/You sign in with a provider/),
+        ).not.toBeInTheDocument();
       });
-      const user = userEvent.setup();
-      await user.type(await screen.findByLabelText('New password'), 'new-password');
 
-      await user.click(
-        within(await screen.findByRole('alert')).getByRole('button', { name: 'Try again' }),
-      );
+      it('asks one time for the two sections, then shows the form of the account', async () => {
+        let answer!: (value: unknown) => void;
+        const listSignInMethods = vi.fn().mockRejectedValue(new Error('raw text'));
+        setUp('security', { listSignInMethods });
+        await screen.findByRole('region', { name: 'Password' });
+        const alert = await within(section('Password')).findByRole('alert');
+        expect(
+          within(alert).getByText('This page cannot tell if your account has a password.'),
+        ).toBeInTheDocument();
+        const calls = listSignInMethods.mock.calls.length;
+        listSignInMethods.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
 
-      expect(screen.getByLabelText('New password')).toHaveValue('new-password');
+        await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+        expect(within(section('Password')).getByRole('alert')).toBe(alert);
+        expect(within(section('Ways to sign in')).getByRole('alert')).toBeInTheDocument();
+        expect(listSignInMethods).toHaveBeenCalledTimes(calls + 1);
+        vi.mocked(Element.prototype.animate).mockClear();
+        answer({ identities: [], hasPassword: false });
+
+        const field = await screen.findByLabelText('New password');
+        expect(screen.queryByLabelText('Current password')).not.toBeInTheDocument();
+        expect(leaves(alert)).toBe(true);
+        expect(entersWith(field)).toBe(true);
+      });
+
+      it('asks for no password to delete the account', async () => {
+        setUp('danger-zone', { listSignInMethods: vi.fn().mockRejectedValue(refusedMethods) });
+        const zone = await screen.findByRole('region', { name: 'Delete my account' });
+        await userEvent.click(within(zone).getByRole('button', { name: 'Delete my account' }));
+        const dialog = await screen.findByRole('dialog');
+
+        const alert = await within(dialog).findByRole('alert');
+
+        expect(within(alert).getByText('The ways to sign in did not load')).toBeInTheDocument();
+        expect(within(dialog).queryByLabelText('Password')).not.toBeInTheDocument();
+      });
     });
 
     it('sets a first password with no current password, for an account made with a provider', async () => {
@@ -554,7 +596,7 @@ describe('AccountPage', () => {
       await user.click(within(zone).getByRole('button', { name: 'Delete my account' }));
       const dialog = await screen.findByRole('dialog');
       await focusSettled();
-      await user.type(within(dialog).getByLabelText('Password'), password);
+      await user.type(await within(dialog).findByLabelText('Password'), password);
       await user.click(within(dialog).getByRole('button', { name: 'Delete my account' }));
       return dialog;
     };
