@@ -149,19 +149,21 @@ describe('PackagePage', () => {
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
-  it('keeps two lines under the name of the add dialog, whatever the person types', async () => {
+  it('keeps the room of three lines under the name of the add dialog, and never cuts an issue', async () => {
     renderPage();
     await userEvent.click(await screen.findByRole('button', { name: 'Add to library' }));
     const dialog = await screen.findByRole('dialog');
     const name = within(dialog).getByRole('textbox', { name: 'Name in the library' });
     const hint = name.nextElementSibling!;
-    expect(hint).toHaveClass('min-h-8', 'line-clamp-2');
+    expect(hint).toHaveClass('min-h-12');
     const first = hint.textContent;
 
     await expectNoLayoutShift(() => userEvent.type(name, ' !'), hint, { checkContent: false });
 
     expect(hint.textContent).not.toBe(first);
-    expect(hint).toHaveClass('min-h-8', 'line-clamp-2');
+    const issue = hint.querySelector('.text-destructive')!;
+    expect(issue.textContent?.trim()).toBe(hint.textContent?.trim());
+    expect(hint.outerHTML).not.toMatch(/line-clamp|truncate/);
     expect(hint).toHaveAttribute('title', hint.textContent);
   });
 

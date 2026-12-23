@@ -128,15 +128,16 @@
         oninput={event => (form.name = event.currentTarget.value)}
         aria-invalid={form.nameTaken || !!form.nameIssue}
       />
-      <!-- Two lines in each state: a name that a person types does not move the form. -->
-      <p
-        class={cn(
-          'line-clamp-2 min-h-8 text-xs',
-          form.nameTaken || form.nameIssue ? 'text-destructive' : 'text-muted-foreground',
-        )}
-        title={nameHint}
-      >
-        {nameHint}
+      <!-- The room of the longest issue, three lines in French: a name that a person types does
+        not move the form. An issue is never cut. -->
+      <p class="min-h-12 text-xs" title={nameHint}>
+        <span
+          class={form.nameTaken || form.nameIssue
+            ? 'text-destructive'
+            : 'line-clamp-3 text-muted-foreground'}
+        >
+          {nameHint}
+        </span>
       </p>
     </div>
   </div>
