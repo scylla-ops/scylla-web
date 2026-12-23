@@ -202,7 +202,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - When the library does not load, the page of a package of the marketplace says so in its status
   card. "Add to library" and "Fork" stay in their place, off, until it loads. The page said that the
   package was not in the library, and offered to add it again.
-- On a narrow screen, the page of a package of the marketplace shows the whole name of the package.
+- On a narrow screen, the page of a package of the marketplace gives room to the name of the
+  package: it was cut after one letter. The page no longer moves down when the package loads.
 - In the dialog of the roles of a member, a role that you give or take back shows its new state,
   also when the list of the members does not refresh. The old state came back. A role given to a
   person who is not in the list yet shows after the next refresh.

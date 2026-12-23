@@ -28,7 +28,7 @@
 
 <header class="flex flex-wrap items-start gap-4">
   <FragmentIcon class="size-12 [&>svg]:size-6" />
-  <!-- The name stays whole: in a narrow header, the buttons go below the text, then the badges. -->
+  <!-- The name has room: in a narrow header, the buttons go below the text, then the badges. -->
   <div class="flex min-w-56 flex-1 flex-col gap-1">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
       <h1 class="truncate">{pkg.name}</h1>

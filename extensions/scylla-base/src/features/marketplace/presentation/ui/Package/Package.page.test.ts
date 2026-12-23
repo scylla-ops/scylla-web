@@ -77,8 +77,9 @@ describe('PackagePage', () => {
 
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     expect(screen.getAllByRole('status')).toHaveLength(1);
-    // The tile, two lines and two buttons; the tabs; the overview and three cards.
-    expect(skeleton.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(10);
+    // The tile, three lines and three buttons; the tabs; the overview and three cards.
+    expect(skeleton.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(12);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(skeleton.querySelector('[data-part="package-skeleton-overview"]')).toBeInTheDocument();
     expect(skeleton.querySelectorAll('[data-part="package-skeleton-card"]')).toHaveLength(3);
   });
@@ -165,6 +166,10 @@ describe('PackagePage', () => {
         vi.fn().mockRejectedValue(new ScyllaError('', { code: 'INTERNAL' })),
       );
 
+      // Before the clicks: a click moves the pointer, and the tooltip of the last button can stay.
+      await userEvent.hover(await screen.findByRole('button', { name: 'Fork' }));
+      expect(await findTooltip()).toHaveTextContent('The library could not be loaded.');
+
       for (const name of ['Fork', 'Add to library']) {
         const button = await screen.findByRole('button', { name });
         expect(button).toHaveAttribute('aria-disabled', 'true');
@@ -172,8 +177,6 @@ describe('PackagePage', () => {
         await userEvent.click(button);
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       }
-      await userEvent.hover(screen.getByRole('button', { name: 'Fork' }));
-      expect(await findTooltip()).toHaveTextContent('The library could not be loaded.');
     });
 
     it('moves no button of the header when the retry finds that the package is not in it', async () => {
