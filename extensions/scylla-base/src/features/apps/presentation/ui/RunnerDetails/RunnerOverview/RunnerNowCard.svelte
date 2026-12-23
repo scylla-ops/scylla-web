@@ -1,15 +1,16 @@
 <script lang="ts">
-  import { ChartSlot } from '@scylla/ui';
+  import { ChartSlot, enter, exit, MORPH_BOX_CLASS, morphHeight } from '@scylla/ui';
   import { Card, CardContent, CardHeader, CardTitle } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
   import type { AppEntity, AppJob } from '@base/features/apps/domain/entities/app.entity.ts';
+  import { runnersListMessages } from '@base/features/apps/presentation/messages/runners-list.messages.ts';
   import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
   import RunnerJobRow from '../RunnerJobRow.svelte';
 
   interface Props {
     runner: AppEntity;
-    /** The newest jobs: the running ones show here. `undefined` while they load. */
+    /** The newest jobs: the running ones show here. `undefined` with no list: only their count shows. */
     jobs: AppJob[] | undefined;
     projectName: (id: string) => string;
   }
@@ -48,16 +49,22 @@
         <span class="text-sm">{t(messages.slotsBusy(busy, capacity))}</span>
       </div>
     {/if}
-    {#if running.length > 0}
-      <ul class="flex flex-col gap-1">
-        {#each running as job (job.id)}
-          <RunnerJobRow {job} projectName={projectName(job.projectId)} />
-        {/each}
-      </ul>
-    {:else}
-      <p class="text-sm text-muted-foreground">
-        {t(runner.connected ? messages.waitingForJob : messages.noJobNow)}
-      </p>
-    {/if}
+    <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
+      {#if running.length > 0}
+        <ul class="flex flex-col gap-1" in:enter out:exit>
+          {#each running as job (job.id)}
+            <RunnerJobRow {job} projectName={projectName(job.projectId)} />
+          {/each}
+        </ul>
+      {:else}
+        <p class="text-sm text-muted-foreground" in:enter out:exit>
+          {#if runner.runningJobs > 0}
+            {t(runnersListMessages.jobsRunning(runner.runningJobs))}
+          {:else}
+            {t(runner.connected ? messages.waitingForJob : messages.noJobNow)}
+          {/if}
+        </p>
+      {/if}
+    </div>
   </CardContent>
 </Card>

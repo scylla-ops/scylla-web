@@ -56,6 +56,7 @@
   const rows = $derived(
     credentialRows(tokens.data ?? [], identities.data ?? [], details.data?.keys ?? [], new Date()),
   );
+  const credentialsLoading = $derived(tokens.isPending || identities.isPending);
 
   const tokensFailure = $derived(loadFailureOf(tokens, appPageMessages.credentialsLoadError));
   const identitiesFailure = $derived(
@@ -136,7 +137,11 @@
         />
       </div>
       <div class="flex flex-col gap-4">
-        <AppActivityCard latest={lastUsedOf(rows)} />
+        <AppActivityCard
+          latest={lastUsedOf(rows)}
+          loading={credentialsLoading}
+          failed={!!credentialsFailure}
+        />
         {#if canSetIcon}
           <AppIconCard {app} onChange={openIcon} />
         {/if}
@@ -146,7 +151,7 @@
     <AppCredentialsCard
       appId={app.id}
       {rows}
-      loading={tokens.isPending || identities.isPending}
+      loading={credentialsLoading}
       failure={credentialsFailure}
       onAdd={canCreate && !app.disabledAt ? () => (adding = true) : undefined}
       canManage={canCreate}

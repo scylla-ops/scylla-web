@@ -9,6 +9,7 @@ export const appPageMessages = {
   lastUsed: (when: string) => msg`Last used ${when}`,
   lastUsedWith: (credential: string) => msg`With ${credential}.`,
   neverUsed: msg`No credential signed in yet.`,
+  lastUseUnknown: msg`The last use is not known.`,
   credentials: msg`Credentials`,
   addCredential: msg`Add a credential`,
   credential: msg`Credential`,

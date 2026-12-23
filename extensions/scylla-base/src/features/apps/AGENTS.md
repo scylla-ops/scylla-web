@@ -95,9 +95,16 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
 - **A list in a card that does not load shows a compact `ErrorState` with a retry** (`AppRolesCard`,
   `RunnerJobs`, `RunnerRecentJobsCard`, `RunnerAccessCard`, `RunnerAccessSummary`), never the empty
   text or a skeleton with no end. A refresh that fails keeps the list. `loadFailureOf`
-  (`presenters/load-failure.presenter.ts`) gives the props of the `ErrorState` from the query.
+  (`@shared/presentation/presenters/load-failure.presenter.ts`) gives the props of the `ErrorState`
+  from the query. `RunnerJobs` has its own rule, because its list keeps the last one as a
+  placeholder: "Show 10 more" that fails keeps the jobs, with the error in the place of the button.
   `AppCredentialsCard` has several sources: it keeps the credentials that loaded, and its error names
   the missing ones (the API tokens, the CI identities or the two).
+- **A card says nothing about a list that it does not have**, while it loads and after a failure:
+  `RunnerNowCard` then gives the number of jobs that the runner runs, `RunnerStatsRow` a dash in the
+  place of the last run, and `AppActivityCard` "The last use is not known."
+- **`runnerAccess` and `appRoles` have `retry: false`**: each read inside them has its own new
+  tries. With new tries on the two levels, the error came after 35 s.
 - The runner page (`ui/RunnerDetails/`, route `/runners/:appId`) has one ViewModel
   (`runner-page.state.svelte.ts`: the permissions, the queries, the tabs and the dialogs). Under the
   header and a banner when it is disabled, it has five tabs (`Tabs` of `@scylla/ui/primitives`):

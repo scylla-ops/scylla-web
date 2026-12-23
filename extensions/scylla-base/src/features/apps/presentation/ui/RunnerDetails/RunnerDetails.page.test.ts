@@ -1421,6 +1421,39 @@ describe('the lists of the cards of a runner that do not load', () => {
     expect(entersWith(job)).toBe(true);
   });
 
+  it('says nothing false about the jobs while they load, and after they failed', async () => {
+    const answer = { fail: (_: unknown) => {} };
+    beforeRender = () =>
+      apps.listJobPage.mockReturnValueOnce(new Promise((_, reject) => (answer.fail = reject)));
+    setUp();
+    const now = within(await cardOf('Now'));
+    const figures = async () =>
+      within((await screen.findByText('Success rate')).closest<HTMLElement>('dl')!);
+
+    // The runner says that 2 of its slots are busy: it does not wait for a job.
+    expect(now.getByText('2 jobs running')).toBeInTheDocument();
+    expect(now.queryByText(/Waiting for a job/)).not.toBeInTheDocument();
+    expect((await figures()).queryByText('No run yet')).not.toBeInTheDocument();
+
+    apps.listJobPage.mockRejectedValue(refused);
+    answer.fail(refused);
+    await within(await cardOf('Recent jobs')).findByRole('alert');
+
+    expect(now.getByText('2 jobs running')).toBeInTheDocument();
+    expect((await figures()).queryByText('No run yet')).not.toBeInTheDocument();
+  });
+
+  it('does not say "No run yet" on the Activity tab when the jobs did not load', async () => {
+    onNovember4();
+    beforeRender = () => apps.listJobPage.mockRejectedValue(refused);
+    setUp(runner(), ALL, DEFAULT_KEYS, true, ACTIVITY);
+
+    const figures = (await screen.findByText('Success rate')).closest<HTMLElement>('dl')!;
+    await waitFor(() => expect(failedLists()).toContain('jobs'));
+
+    expect(within(figures).queryByText('No run yet')).not.toBeInTheDocument();
+  });
+
   it('names the jobs when their failure gives no reason', async () => {
     beforeRender = () => apps.listJobPage.mockRejectedValue(new Error('raw text'));
     setUp();

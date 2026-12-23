@@ -95,6 +95,10 @@ export const createRunnerPage = (appId: () => string) => {
     get recentJobs() {
       return recent.data?.jobs;
     },
+    /** The start of the newest job. `null`: no job. `undefined`: the page does not know. */
+    get lastRunAt() {
+      return recent.data ? (recent.data.jobs[0]?.createdAt ?? null) : undefined;
+    },
     get recentJobsFailure() {
       return loadFailureOf(recent, runnerPageMessages.jobsLoadError);
     },

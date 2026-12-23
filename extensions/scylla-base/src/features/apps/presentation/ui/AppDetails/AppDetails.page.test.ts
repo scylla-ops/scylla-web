@@ -661,6 +661,41 @@ describe('the credentials that do not load', () => {
     expect(await credentials.findByText(NONE)).toBeInTheDocument();
   });
 
+  describe('the Activity card', () => {
+    const activity = async () => {
+      const heading = await screen.findByRole('heading', { level: 2, name: 'Activity' });
+      return within(heading.closest<HTMLElement>('[data-slot="card"]')!);
+    };
+    const NEVER = 'No credential signed in yet.';
+
+    it('does not say that no credential signed in while they load', async () => {
+      let answer!: (value: unknown) => void;
+      beforeRender = () => {
+        withNoKey();
+        apps.listCiIdentities.mockResolvedValue([]);
+        apps.listTokens.mockReturnValue(new Promise(resolve => (answer = resolve)));
+      };
+      setUp();
+      const card = await activity();
+
+      expect(card.getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+      expect(card.queryByText(NEVER)).not.toBeInTheDocument();
+      answer([]);
+
+      expect(await card.findByText(NEVER)).toBeInTheDocument();
+    });
+
+    it('gives no last use when a part of the credentials did not load: it can be too old', async () => {
+      beforeRender = () => apps.listCiIdentities.mockRejectedValue(refused);
+      setUp();
+      const card = await activity();
+
+      expect(await card.findByText('The last use is not known.')).toBeInTheDocument();
+      expect(card.queryByText(/^Last used/)).not.toBeInTheDocument();
+      expect(card.queryByText(NEVER)).not.toBeInTheDocument();
+    });
+  });
+
   it('shows the error on a phone too', async () => {
     onAPhone();
     beforeRender = () => {

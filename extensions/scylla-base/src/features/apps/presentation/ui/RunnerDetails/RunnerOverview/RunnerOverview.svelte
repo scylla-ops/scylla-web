@@ -37,7 +37,7 @@
     {#if page.canReadStats && stats.level !== 'none'}
       <RunnerStatsRow
         stats={stats.stats}
-        lastRunAt={page.recentJobs?.[0]?.createdAt}
+        lastRunAt={page.lastRunAt}
         period={stats.period}
         today={stats.today}
       />
