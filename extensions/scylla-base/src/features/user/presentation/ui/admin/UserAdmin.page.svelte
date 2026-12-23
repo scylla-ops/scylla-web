@@ -14,7 +14,7 @@
     SegmentedControl,
   } from '@scylla/ui';
   import { createDialogTarget } from '@scylla/ui/state';
-  import { t } from '@scylla/ui/i18n';
+  import { intlLocale, t } from '@scylla/ui/i18n';
   import { Button, Skeleton } from '@scylla/ui/primitives';
   import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
@@ -106,7 +106,7 @@
     <ListSkeleton
       variant="table"
       rows={5}
-      rowClass={USER_SKELETON_CARD}
+      rowClass={USER_SKELETON_CARD[intlLocale()]}
       cardsBelow={USER_CARDS_BELOW_PX}
     />
     {@render workspaceRolesNote()}

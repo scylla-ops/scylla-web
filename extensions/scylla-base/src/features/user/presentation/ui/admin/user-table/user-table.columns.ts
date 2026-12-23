@@ -7,10 +7,13 @@ import { userMessages } from '@base/features/user/presentation/messages/user.mes
 
 /**
  * The height of the card of a user with one workspace and no instance role, for the skeleton of
- * the page. Its texts need fewer lines in a wider box (measured).
+ * the page. Its texts need fewer lines in a wider box, at widths that change with the language
+ * (measured).
  */
-export const USER_SKELETON_CARD =
-  'h-[138.5px] @min-[424px]:h-[116.5px] @min-[475px]:h-[112.5px] @min-[632px]:h-[90.5px]';
+export const USER_SKELETON_CARD: Record<string, string> = {
+  en: 'h-[138.5px] @min-[424px]:h-[116.5px] @min-[475px]:h-[112.5px] @min-[632px]:h-[90.5px]',
+  fr: 'h-[138.5px] @min-[479px]:h-[116.5px] @min-[579px]:h-[112.5px]',
+};
 
 /** The `cardLayoutWidthOf` of these columns, in px: the skeleton is cards below it too. */
 export const USER_CARDS_BELOW_PX = 678;

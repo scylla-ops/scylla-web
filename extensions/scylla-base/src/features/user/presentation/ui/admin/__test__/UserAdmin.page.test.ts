@@ -3,6 +3,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { cardLayoutWidthOf } from '@scylla/ui';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
+import { withLocale } from '@test/i18n.ts';
 import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -77,19 +78,37 @@ describe('UserAdminPage', () => {
     expect(skeletonCardHeights()).toEqual([]);
   });
 
-  it.each([
-    [333, '138.5px'],
-    [423, '138.5px'],
-    [424, '116.5px'],
-    [474, '116.5px'],
-    [475, '112.5px'],
-    [631, '112.5px'],
-    [632, '90.5px'],
-  ])('gives the skeleton cards the height of the usual card in a box of %i px: %s', (width, height) => {
-    sizeListSkeletons(width);
-    render(UserAdminPage);
+  const CARD_STEPS: Record<string, [width: number, height: string][]> = {
+    en: [
+      [333, '138.5px'],
+      [423, '138.5px'],
+      [424, '116.5px'],
+      [474, '116.5px'],
+      [475, '112.5px'],
+      [631, '112.5px'],
+      [632, '90.5px'],
+    ],
+    fr: [
+      [333, '138.5px'],
+      [478, '138.5px'],
+      [479, '116.5px'],
+      [578, '116.5px'],
+      [579, '112.5px'],
+      [677, '112.5px'],
+    ],
+  };
+  describe.each(Object.entries(CARD_STEPS))('in %s', (locale, steps) => {
+    withLocale(locale, {});
 
-    expect(skeletonCardHeights()).toEqual(Array(5).fill(height));
+    it.each(steps)(
+      'gives the skeleton cards the height of the usual card in a box of %i px: %s',
+      (width, height) => {
+        sizeListSkeletons(width);
+        render(UserAdminPage);
+
+        expect(skeletonCardHeights()).toEqual(Array(5).fill(height));
+      },
+    );
   });
 
   it('puts the search field first in the toolbar, with "/" to reach it from the page', async () => {

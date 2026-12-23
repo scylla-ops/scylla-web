@@ -592,7 +592,9 @@ not move the page.
      wider box, add a step: `h-[142.5px] @min-[500px]:h-[120.5px]` (the cards are in a
      `@container`: the step is a width of the box, not of the window). Exact values: a half pixel
      counts on each card. Each list has one constant for it, beside its columns or its card
-     component. The default is 136 px. A change of the real card needs a new measure.
+     component. The default is 136 px. A change of the real card needs a new measure. Measure in
+     each language: when its steps are far from the English ones, the constant has one value for
+     each language (`USER_SKELETON_CARD`).
    - `cardsBelow` is `cardLayoutWidthOf(columns)`: give it when the columns need more than 640 px.
      A test compares the constant with the columns.
    - The gap (10 px) and the corners (16 px) are those of `DataTable`. A list with its own cards
