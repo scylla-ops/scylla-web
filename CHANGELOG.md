@@ -19,6 +19,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - `@scylla/ui`: `createDialogTarget` in `@scylla/ui/state`, the item that a dialog is about: the
   dialog keeps its texts while it closes. `IconButton` takes a `label`, a longer name for the
   screen readers under the same tooltip.
+- `@scylla/ui`: `ListSkeleton` takes `cardHeight` and `cardsBelow`, the height of a card of the
+  real list and the width below which the list shows cards. `cardLayoutWidthOf` and
+  `CARD_LAYOUT_WIDTH_PX` give that width for the columns of a `DataTable`.
 
 ### Changed
 
@@ -145,6 +148,14 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - A double click on the confirm button deletes a role one time, and so does the Enter key when you
   hold it. The dialog stays open until the list takes its place. "Create role" and "Save" of a
   role, and the delete of a workspace, are also sent one time.
+- On a phone, the cards of a list that loads have the size and the place of the real ones, so the
+  page does not move when the data arrive: pipelines, jobs, triggers, secrets, Git connections,
+  users, workspaces, apps and runners. They were smaller, and each card grew. In a wider window
+  where the list shows cards, it shows cards while it loads too.
+- The lists of triggers, workspaces, apps and runners fade in when they load, as the other lists
+  do. So do the empty lists of triggers and of workspaces.
+- The banner that says that no runner is connected opens and closes with a motion above the list
+  of jobs. It came and went in one step.
 
 ## [0.8.1] - 2026-12-22
 
