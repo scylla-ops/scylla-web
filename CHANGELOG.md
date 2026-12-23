@@ -140,6 +140,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   its permissions. For "Project admin", it named "Workspace admin" and counted its permissions.
   "See all permissions" lists only the roles that you chose. A role on a project that you can give
   no longer keeps the button off when you cannot give the role of the workspace with that name.
+- The delete of a role shows only "The role is deleted." It also showed two times that you do not
+  have the permission, because the page read the deleted role again.
+- A double click on the confirm button deletes a role one time, and so does the Enter key when you
+  hold it. The dialog stays open until the list takes its place. "Create role" and "Save" of a
+  role, and the delete of a workspace, are also sent one time.
 
 ## [0.8.1] - 2026-12-22
 

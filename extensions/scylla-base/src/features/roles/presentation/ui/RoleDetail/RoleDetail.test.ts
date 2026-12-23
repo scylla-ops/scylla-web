@@ -1,9 +1,10 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import { getQueryClient } from '@scylla/core-sdk';
 import { installTestNavigator } from '@test/navigator.ts';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import RoleDetail from './RoleDetail.svelte';
 
@@ -22,6 +23,8 @@ const role = {
 
 let get: ReturnType<typeof vi.fn>;
 let holders: ReturnType<typeof vi.fn>;
+let list: ReturnType<typeof vi.fn>;
+let remove: ReturnType<typeof vi.fn<(id: string, moveTo?: string) => Promise<void>>>;
 let cache: ReturnType<typeof withQueryClient>;
 let restoreRegistry: () => void;
 let navigator: ReturnType<typeof installTestNavigator>;
@@ -29,6 +32,8 @@ let navigator: ReturnType<typeof installTestNavigator>;
 beforeEach(() => {
   get = vi.fn().mockResolvedValue(role);
   holders = vi.fn().mockResolvedValue({ holders: [], total: 0 });
+  list = vi.fn().mockResolvedValue([]);
+  remove = vi.fn().mockResolvedValue(undefined);
   cache = withQueryClient();
   navigator = installTestNavigator({ params: { roleKey: 'r-1' } });
   restoreRegistry = withRegistry({
@@ -37,7 +42,8 @@ beforeEach(() => {
         get,
         holders,
         catalog: vi.fn().mockResolvedValue([]),
-        list: vi.fn().mockResolvedValue([]),
+        list,
+        remove,
       },
     },
     access: { accessRepository: { heldPermissions: vi.fn().mockResolvedValue(new Set()) } },
@@ -137,5 +143,66 @@ describe('RoleDetail', () => {
     const person = await row('Ada Lovelace');
     expect(within(person).queryByText('Runner')).not.toBeInTheDocument();
     expect(within(person).getByText('AL')).toBeInTheDocument();
+  });
+
+  describe('reads nothing about a role after its delete', () => {
+    beforeEach(() => {
+      navigator.restore();
+      navigator = installTestNavigator({
+        pathname: '/admin/roles/r-1',
+        params: { roleKey: 'r-1' },
+      });
+    });
+
+    const openDelete = async () => {
+      render(RoleDetail, {});
+      await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+      return within(await screen.findByRole('dialog'));
+    };
+
+    const expectNoRead = async (confirm: HTMLElement) => {
+      const reads = { get: get.mock.calls.length, holders: holders.mock.calls.length };
+      const lists = list.mock.calls.length;
+      // The server refuses each read of a role that is gone.
+      remove.mockImplementation(() => {
+        get.mockRejectedValue(new ScyllaError('gone'));
+        holders.mockRejectedValue(new ScyllaError('gone'));
+        return Promise.resolve();
+      });
+
+      await userEvent.click(confirm);
+
+      await waitFor(() =>
+        expect(navigator.navigate).toHaveBeenCalledWith('/admin/roles', undefined),
+      );
+      await new Promise(resolve => setTimeout(resolve, 20));
+      expect(remove).toHaveBeenCalledOnce();
+      expect(get).toHaveBeenCalledTimes(reads.get);
+      expect(holders).toHaveBeenCalledTimes(reads.holders);
+      expect(list.mock.calls.length).toBeGreaterThan(lists);
+      // The page keeps the role until the list takes its place.
+      expect(screen.getByDisplayValue('Release')).toBeInTheDocument();
+    };
+
+    it('with no holder', async () => {
+      const dialog = await openDelete();
+      await expectNoRead(dialog.getByRole('button', { name: 'Delete' }));
+    });
+
+    it('with holders that move to another role', async () => {
+      get.mockResolvedValue({ ...role, holderCount: 1 });
+      holders.mockResolvedValue({
+        holders: [{ actorId: 'u-1', displayName: 'Ada Lovelace' }],
+        total: 1,
+      });
+      list.mockResolvedValue([role, { ...role, key: 'qa', name: 'Quality', grantName: 'grant-qa' }]);
+      const dialog = await openDelete();
+      expect(await dialog.findByText('Ada Lovelace')).toBeInTheDocument();
+      await userEvent.click(dialog.getByRole('combobox'));
+      await userEvent.click(await findFloating('option', 'Quality'));
+
+      await expectNoRead(dialog.getByRole('button', { name: 'Move holders and delete' }));
+      expect(remove).toHaveBeenCalledWith('r-1', 'grant-qa');
+    });
   });
 });

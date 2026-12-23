@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, within } from '@testing-library/svelte';
+import { fireEvent, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import { expectNoLayoutShift } from '@test/layout.ts';
@@ -199,5 +199,71 @@ describe('DeleteRoleDialog', () => {
     open({ ...doomed, holderCount: 0 });
     await screen.findByRole('button', { name: 'Delete' });
     expect(namesBox()).toBeNull();
+  });
+
+  describe('sends one delete', () => {
+    const openEmpty = async () => {
+      const onDeleted = vi.fn();
+      const onOpenChange = vi.fn();
+      render(DeleteRoleDialog, {
+        role: { ...doomed, holderCount: 0 },
+        workspaceId: 'w-1',
+        open: true,
+        onOpenChange,
+        onDeleted,
+      });
+      await focusSettled();
+      const confirm = screen.getByRole('button', { name: 'Delete' });
+      return { confirm, onDeleted, onOpenChange };
+    };
+
+    it('for two clicks in the same task', async () => {
+      const { confirm, onDeleted } = await openEmpty();
+
+      void fireEvent.click(confirm);
+      void fireEvent.click(confirm);
+
+      await vi.waitFor(() => expect(onDeleted).toHaveBeenCalled());
+      expect(remove).toHaveBeenCalledOnce();
+      expect(onDeleted).toHaveBeenCalledOnce();
+    });
+
+    it('for a held Enter', async () => {
+      const { confirm, onDeleted } = await openEmpty();
+
+      confirm.focus();
+      await userEvent.keyboard('{Enter>3/}');
+
+      await vi.waitFor(() => expect(onDeleted).toHaveBeenCalled());
+      expect(remove).toHaveBeenCalledOnce();
+    });
+
+    it('and keeps its buttons off after the success, until the page goes', async () => {
+      const { confirm, onDeleted, onOpenChange } = await openEmpty();
+
+      await userEvent.click(confirm);
+      await vi.waitFor(() => expect(onDeleted).toHaveBeenCalled());
+
+      expect(confirm).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+      await fireEvent.click(confirm);
+      await userEvent.keyboard('{Escape}');
+      expect(remove).toHaveBeenCalledOnce();
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it('and lets a new try after a refusal', async () => {
+      remove.mockRejectedValueOnce(new ScyllaError('no', { code: 'PERMISSION_DENIED' }));
+      const { confirm, onDeleted } = await openEmpty();
+
+      await userEvent.click(confirm);
+      await vi.waitFor(() => expect(confirm).toBeEnabled());
+      expect(onDeleted).not.toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
+
+      await userEvent.click(confirm);
+      await vi.waitFor(() => expect(onDeleted).toHaveBeenCalledOnce());
+      expect(remove).toHaveBeenCalledTimes(2);
+    });
   });
 });
