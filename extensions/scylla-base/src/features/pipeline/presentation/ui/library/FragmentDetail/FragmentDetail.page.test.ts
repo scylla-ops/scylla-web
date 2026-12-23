@@ -5,6 +5,7 @@ import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type {
   FragmentEntity,
   FragmentVersion,
@@ -222,6 +223,23 @@ describe('FragmentDetailPage', () => {
       { checkContent: false },
     );
     expect(box).toHaveTextContent('No pipeline matches.');
+  });
+
+  it('says that the pipelines of the picker cannot load, not that none matches, and tries again', async () => {
+    const load = vi
+      .fn(getMetadataByWorkspaceId)
+      .mockRejectedValueOnce(new ScyllaError('no', { code: 'PERMISSION_DENIED' }));
+    renderPage(own, load);
+    await userEvent.click(await screen.findByRole('button', { name: /Use in a pipeline/ }));
+    const dialog = await screen.findByRole('dialog');
+
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert).toHaveTextContent('Cannot load the pipelines');
+    expect(dialog.querySelector('[data-part="pipeline-choices"]')).toContainElement(alert);
+    expect(within(dialog).queryByText('No pipeline matches.')).not.toBeInTheDocument();
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await within(dialog).findByRole('button', { name: 'api' })).toBeInTheDocument();
   });
 
   it('publishes a fragment of the workspace under its scope', async () => {

@@ -470,6 +470,10 @@ msgstr "annuler"
 msgid "Cancel"
 msgstr "Annuler"
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:155
+msgid "Cannot load the pipelines"
+msgstr "Impossible de charger les pipelines"
+
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:75
 msgid "Cases"
 msgstr "Cas"
@@ -1225,7 +1229,7 @@ msgstr "Littéral"
 msgid "Loading the pipeline…"
 msgstr "Chargement de la pipeline…"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:155
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:156
 msgid "Loading the pipelines…"
 msgstr "Chargement des pipelines…"
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import WorkflowIcon from '@lucide/svelte/icons/workflow';
-  import { createQuery } from '@scylla/core-sdk';
-  import { enter, ListSkeleton, ScyllaDialog, SearchField } from '@scylla/ui';
+  import { createQuery, isRetrying } from '@scylla/core-sdk';
+  import { enter, ErrorState, ListSkeleton, ScyllaDialog, SearchField } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { scyllaNavigate } from '@platform/context';
   import { latestVersion } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
@@ -16,6 +16,9 @@
     ...pipelineQueries.allOfWorkspace(detail.fragment?.workspaceId ?? null),
     enabled: open && !!detail.fragment,
   }));
+
+  const retrying = $derived(!pipelinesQuery.data && isRetrying(pipelinesQuery));
+  const failed = $derived(retrying || (!pipelinesQuery.data && pipelinesQuery.isError));
 
   let query = $state('');
 
@@ -62,7 +65,15 @@
   <!-- 4 px of room for the ring of a row: the rows keep their place (`mt-2` + 4 px = 12 px).
     One height in each state: the dialog keeps its size when the pipelines arrive or a search. -->
   <div class="relative -mx-1 mt-2 -mb-1 h-74 overflow-y-auto p-1" data-part="pipeline-choices">
-    {#if pipelinesQuery.isLoading}
+    {#if failed}
+      <ErrorState
+        size="compact"
+        title={t(communityMessages.pipelinesLoadFailed)}
+        onRetry={() => void pipelinesQuery.refetch()}
+        {retrying}
+        class="min-h-full justify-center py-0"
+      />
+    {:else if pipelinesQuery.isLoading}
       <ListSkeleton
         rows={8}
         rowClass="h-9 w-full rounded-md"
