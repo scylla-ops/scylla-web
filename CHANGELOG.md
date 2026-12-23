@@ -11,6 +11,12 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-23
+
+A right click on a row opens a menu of its actions, each list shows its actions in the same way, a
+scheduled trigger keeps its hour, and a page that does not load says so and offers to try again.
+This web app works with a server of `scylla-ce` 0.8.2, 0.8.1 or 0.8.0.
+
 ### Added
 
 - `@scylla/ui`: `RowActions`, the actions of a row of a list: one main action, then a menu with
@@ -1135,7 +1141,8 @@ Changed.
 - The tab title shows the version of the app. It said 0.4: the title now comes from the
   version of `apps/web/package.json`.
 
-[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.8.2...HEAD
+[0.8.2]: https://github.com/scylla-ops/scylla-web/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/scylla-ops/scylla-web/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/scylla-ops/scylla-web/compare/v0.7.7...v0.8.0
 [0.7.7]: https://github.com/scylla-ops/scylla-web/compare/v0.7.6...v0.7.7
