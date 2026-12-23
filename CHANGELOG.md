@@ -21,9 +21,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   screen readers under the same tooltip.
 - A right click on a row opens a menu of its actions: the pipelines, the jobs, the triggers,
   the secrets, the members of a workspace, the apps, the runners and the projects. Shift+F10 and
-  the Menu key open it for the row that has the focus. A field and a selected text keep the menu
-  of the browser. `@scylla/ui` exports `ContextMenu`: give it the groups of items, and put it in
-  the row.
+  the Menu key open it for the row that has the focus. A field, a link and a selected text keep
+  the menu of the browser. A click outside only closes the menu. `@scylla/ui` exports
+  `ContextMenu`: give it the groups of items, and put it in the row.
 - `@scylla/ui`: `ListSkeleton` takes `cardsBelow`, the width below which the list shows cards.
   `cardLayoutWidthOf` and `CARD_LAYOUT_WIDTH_PX` give that width for the columns of a `DataTable`.
   In the card form, `rowClass` gives the height of the real card, with steps for a wider box.
@@ -59,6 +59,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - On a phone, the card of a runner has the menu of its row in the table: open it, copy its ID, get
   a join code, disable or delete it. Its status, "Update needed" and "Incompatible" show under
   its name, which has the whole top line.
+- "Copy ID" has the same icon in each menu: the `#` sign. The menus of an app and of a runner had
+  the icon of Duplicate.
 - In the open invitations, Send again is an icon button, and Revoke is in the menu of the row.
   Scylla asks for a confirmation before it revokes an invitation.
 - The columns of the lists have new widths. The status of a job, the ID of a secret and the
@@ -101,6 +103,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - On a phone and a tablet, the shadow of the cards of the jobs and the pipelines shows whole.
 - The shadow of a menu that opens near the bottom of the window shows whole. The menu could end 2 px
   from the edge; it keeps 20 px there, and 8 px on the other sides.
+- On a phone, a submenu shows whole in the window, for example "Move to group" of a project: it
+  opens under its item. The window cut the names of the groups.
 - On a phone, the card of a job shows its whole status and its whole reason on the top line. The
   ID of the job is in the bottom line, with the creation and the duration.
 - In the list of jobs, a status that is too long for its place, when the Source column shows,
