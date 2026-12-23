@@ -390,6 +390,23 @@ describe('AccountPage', () => {
       expect(screen.getByLabelText('New password')).toHaveAttribute('autocomplete', 'new-password');
     });
 
+    it('keeps the form and what the user typed while the sign-in methods load again', async () => {
+      setUp('security', {
+        listSignInMethods: vi
+          .fn()
+          .mockRejectedValueOnce(new Error('raw text'))
+          .mockReturnValue(new Promise(() => {})),
+      });
+      const user = userEvent.setup();
+      await user.type(await screen.findByLabelText('New password'), 'new-password');
+
+      await user.click(
+        within(await screen.findByRole('alert')).getByRole('button', { name: 'Try again' }),
+      );
+
+      expect(screen.getByLabelText('New password')).toHaveValue('new-password');
+    });
+
     it('sets a first password with no current password, for an account made with a provider', async () => {
       let hasPassword = false;
       setUp('security', {

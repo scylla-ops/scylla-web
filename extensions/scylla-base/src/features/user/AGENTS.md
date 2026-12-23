@@ -170,6 +170,8 @@ user who has no workspace.
 
 ## Rules that bite here
 
+- **Sign-in methods that do not load show a compact `ErrorState` with a retry** (`SignInMethods`): the
+  section then says nothing about the password, and gives no provider to link.
 - **The section `profile` has the photo of the user** (`UserAvatarCard`): an image (PNG, JPEG
   or WebP, 1 MB at most, checked with `imageFileProblem` before the upload), or the initials on a
   color: a swatch of `SWATCH_COLORS` or a free `#RRGGBB` color (`ColorSwatches` of `@scylla/ui`,

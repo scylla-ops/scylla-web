@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { createMutation, createQuery } from '@scylla/core-sdk';
-  import { ListSkeleton } from '@scylla/ui';
+  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { enter, ErrorState, ListSkeleton } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { toast } from '@scylla/ui/utils';
@@ -8,6 +8,7 @@
   import { loginQueries, providerStartUrl } from '@base/features/login';
   import { ProviderMark } from '@shared/presentation/ui';
   import { formatDate } from '@shared/utils/date-utils.ts';
+  import { ScyllaError } from '@shared/utils/scylla-error.ts';
   import {
     myIdentityQueries,
     userMutations,
@@ -17,6 +18,15 @@
   const methods = createQuery(() => myIdentityQueries.signInMethods());
   const providers = createQuery(() => loginQueries.signInMethods());
   const unlink = createMutation(() => userMutations.unlinkIdentity());
+
+  // Without the list, the section says nothing about the account: no password, no link to add.
+  const retrying = $derived(!methods.data && isRetrying(methods));
+  const failed = $derived(retrying || (!methods.data && methods.isError));
+  const errorMessage = $derived(
+    methods.error instanceof ScyllaError
+      ? methods.error.userMessage()
+      : t(userMessages.signInMethodsLoadError),
+  );
 
   const apiUrl: string = import.meta.env.VITE_API_URL ?? '';
   const providerOf = (slug: string) =>
@@ -34,11 +44,22 @@
   );
 </script>
 
-{#if methods.isPending}
+{#if failed}
+  <ErrorState
+    size="compact"
+    message={errorMessage}
+    onRetry={() => void methods.refetch()}
+    {retrying}
+  />
+{:else if methods.isPending}
   <!-- The password, then one identity. -->
   <ListSkeleton rows={2} rowClass="h-10 w-full" />
 {:else}
-<ul class="flex flex-col divide-y text-sm" aria-label={t(userMessages.signInMethods)}>
+<ul
+  class="flex flex-col divide-y text-sm"
+  aria-label={t(userMessages.signInMethods)}
+  in:enter
+>
   <li class="flex items-center gap-3 py-2">
     <span class="flex-1 font-medium">{t(userMessages.passwordMethod)}</span>
     {#if !methods.data?.hasPassword}
@@ -73,8 +94,8 @@
 </ul>
 {/if}
 
-{#if linkable.length > 0}
-  <div class="mt-3 flex flex-wrap gap-2">
+{#if !failed && linkable.length > 0}
+  <div class="mt-3 flex flex-wrap gap-2" in:enter>
     {#each linkable as provider (provider.slug)}
       <Button
         variant="outline"

@@ -69,7 +69,8 @@ export const createAccountPage = () => {
     },
     /** False until the server tells if the account has a password. */
     get passwordKnown() {
-      return !signInMethods.isPending;
+      // A new try keeps the form, and what the person typed in it.
+      return !signInMethods.isPending || isRetrying(signInMethods);
     },
     get hasPassword() {
       return hasPassword;

@@ -104,6 +104,8 @@ export const userMessages = {
   passwordChanged: msg`Password changed. Your other sessions are signed out.`,
   passwordSet: msg`Password set. Your other sessions are signed out.`,
 
+  signInMethodsLoadError: msg`Error loading the ways to sign in`,
+
   sessions: msg`Sessions`,
   sessionsDescription: msg`The devices and apps where your account is signed in.`,
   userSessionsDescription: msg`The devices and apps where this user is signed in.`,
