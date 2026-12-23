@@ -1,7 +1,6 @@
 <script lang="ts">
   import { Button, Checkbox, DialogFooter, Input, Label } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
-  import { cn } from '@scylla/ui/utils';
   import type { FragmentEntity } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
   import type { PipelineNodeEntity } from '@base/features/pipeline/domain/entities/pipeline-node.entity.ts';
   import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
@@ -37,6 +36,9 @@
     }
     return draft.existing ? '' : t(libraryMessages.nameHint(draft.name.trim()));
   });
+  const replaceDetail = $derived(
+    t(libraryMessages.replaceSelectionDetail(nodes.length, draft.name.trim() || '…')),
+  );
 </script>
 
 <!-- The body of the dialog scrolls, under its sticky footer: the form has no scroll of its own. -->
@@ -59,16 +61,12 @@
         aria-invalid={wrongName}
         aria-describedby="fragment-name-hint"
       />
-      <!-- Two lines in each state: a name that a person types does not move the form. -->
-      <p
-        id="fragment-name-hint"
-        class={cn(
-          'line-clamp-2 min-h-8 text-xs',
-          wrongName ? 'text-destructive' : 'text-muted-foreground',
-        )}
-        title={nameHint || undefined}
-      >
-        {nameHint}
+      <!-- The room of the longest issue, three lines in French: a name that a person types does
+        not move the form. An issue is never cut. -->
+      <p id="fragment-name-hint" class="min-h-12 text-xs" title={nameHint || undefined}>
+        <span class={wrongName ? 'text-destructive' : 'line-clamp-3 text-muted-foreground'}>
+          {nameHint}
+        </span>
       </p>
     </div>
     <TagsField {draft} />
@@ -106,11 +104,18 @@
     <Checkbox bind:checked={draft.replace} disabled={!replaceable} />
     <span class="min-w-0 text-sm">
       <span class="block font-medium">{t(libraryMessages.replaceSelection)}</span>
-      <span class="text-muted-foreground">
-        {replaceable
-          ? t(libraryMessages.replaceSelectionDetail(nodes.length, draft.name.trim() || '…'))
-          : t(libraryMessages.replaceBlockedByPort)}
-      </span>
+      {#if replaceable}
+        <!-- One box for each name: the text has the name that the person types. -->
+        <span
+          class="line-clamp-3 min-h-15 text-muted-foreground sm:line-clamp-2 sm:min-h-10"
+          title={replaceDetail}
+          data-part="replace-detail"
+        >
+          {replaceDetail}
+        </span>
+      {:else}
+        <span class="text-muted-foreground">{t(libraryMessages.replaceBlockedByPort)}</span>
+      {/if}
     </span>
   </label>
 

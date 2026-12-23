@@ -153,11 +153,11 @@ describe('SaveFragmentDialog in the blueprint', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
-  it('keeps two lines under the name: no name, a good name and a wrong name', async () => {
+  it('keeps the room of three lines under the name, and never cuts an issue', async () => {
     const dialog = await openDialog();
     const name = within(dialog).getByLabelText('Name');
     const hint = document.getElementById(name.getAttribute('aria-describedby')!)!;
-    expect(hint).toHaveClass('min-h-8', 'line-clamp-2');
+    expect(hint).toHaveClass('min-h-12');
     expect(hint).toHaveTextContent('');
     expect(hint).not.toHaveAttribute('title');
 
@@ -167,8 +167,25 @@ describe('SaveFragmentDialog in the blueprint', () => {
     expect(name).toHaveAttribute('aria-invalid', 'false');
 
     await expectNoLayoutShift(() => userEvent.type(name, ' !'), hint, { checkContent: false });
-    expect(hint).toHaveClass('min-h-8', 'line-clamp-2', 'text-destructive');
+    const issue = hint.querySelector('.text-destructive')!;
+    expect(issue.textContent?.trim()).toBe(hint.textContent?.trim());
+    expect(hint.outerHTML).not.toMatch(/line-clamp|truncate/);
     expect(hint).toHaveAttribute('title', hint.textContent);
     expect(name).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('keeps one box for the text on the linked block, whatever the length of the name', async () => {
+    const dialog = await openDialog();
+    const name = within(dialog).getByLabelText('Name');
+    const detail = dialog.querySelector<HTMLElement>('[data-part="replace-detail"]')!;
+    expect(detail).toHaveClass('min-h-15', 'line-clamp-3', 'sm:min-h-10', 'sm:line-clamp-2');
+
+    await expectNoLayoutShift(() => userEvent.type(name, 'notify-team-on-failure'), detail, {
+      checkContent: false,
+      align: 'end',
+    });
+
+    expect(detail).toHaveTextContent('The node becomes one notify-team-on-failure block');
+    expect(detail).toHaveAttribute('title', detail.textContent?.trim());
   });
 });
