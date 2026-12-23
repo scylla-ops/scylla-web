@@ -59,6 +59,9 @@ export const createPackagePage = (packageId: () => string) => {
   const inLibrary = $derived('fragment' in status ? status.fragment : null);
   const mayStar = $derived(status.kind !== 'own' && status.kind !== 'unknown');
 
+  /** A fragment in the library is in every pipeline editor: as saving one from the editor. */
+  const mayAdd = $derived(can(Permission.UPDATE_PIPELINE));
+
   const adding = createDialogTarget<AddMode>();
 
   const search = createSearchParams(['tab']);
@@ -91,9 +94,12 @@ export const createPackagePage = (packageId: () => string) => {
     get fragmentNames() {
       return fragments.map(fragment => fragment.name);
     },
-    /** A fragment in the library is in every pipeline editor: as saving one from the editor. */
+    /** With an `unknown` status, the buttons are there and off: they come on in their place. */
+    get showsAdd() {
+      return mayAdd && (status.kind === 'none' || status.kind === 'unknown');
+    },
     get canAdd() {
-      return status.kind === 'none' && can(Permission.UPDATE_PIPELINE);
+      return mayAdd && status.kind === 'none';
     },
     get canOpenInLibrary() {
       return inLibrary !== null;

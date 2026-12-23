@@ -39,7 +39,7 @@
 <!-- Where the package stands in the library: the first thing a reader checks before adding. -->
 <section
   class={cn(
-    'rounded-xl border',
+    'rounded-xl border transition-colors duration-150 motion-reduce:transition-none',
     page.status.kind === 'none' ? 'border-info/40 bg-info/10' : 'bg-muted/50',
   )}
 >

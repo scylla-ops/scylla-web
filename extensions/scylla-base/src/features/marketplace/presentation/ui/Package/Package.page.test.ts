@@ -3,8 +3,15 @@ import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
-import { endTransitions, render, withQueryClient, withRegistry } from '@test/render.ts';
+import {
+  endTransitions,
+  findTooltip,
+  render,
+  withQueryClient,
+  withRegistry,
+} from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { FragmentEntity } from '@base/features/pipeline';
 import {
@@ -128,7 +135,16 @@ describe('PackagePage', () => {
       },
     });
 
-    it('offers nothing that needs the library, and says why in the status card', async () => {
+    const readsAgain = () => {
+      let arrive: (value: unknown) => void = () => undefined;
+      const list = vi
+        .fn()
+        .mockRejectedValueOnce(new ScyllaError('raw text', { code: 'UNAVAILABLE' }))
+        .mockReturnValueOnce(new Promise(resolve => (arrive = resolve)));
+      return { list, arrive: (value: unknown) => arrive(value) };
+    };
+
+    it('turns off what needs the library, and says why in the status card', async () => {
       const error = new ScyllaError('raw text', { code: 'UNAVAILABLE' });
       renderPage([], undefined, vi.fn().mockRejectedValue(error));
 
@@ -138,20 +154,70 @@ describe('PackagePage', () => {
       expect(alert).toHaveAttribute('data-size', 'compact');
       expect(screen.getByRole('heading', { name: 'node-ci' })).toBeInTheDocument();
       expect(screen.queryByText(/Not in the Acme library/)).not.toBeInTheDocument();
-      for (const name of ['Add to library', 'Fork', 'Open in library'])
-        expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Open in library' })).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Star · 10' })).toBeDisabled();
     });
 
+    it('keeps Fork and Add to library in their place, where they do nothing and say why', async () => {
+      renderPage(
+        [],
+        undefined,
+        vi.fn().mockRejectedValue(new ScyllaError('', { code: 'INTERNAL' })),
+      );
+
+      for (const name of ['Fork', 'Add to library']) {
+        const button = await screen.findByRole('button', { name });
+        expect(button).toHaveAttribute('aria-disabled', 'true');
+        expect(button).toHaveAccessibleDescription('The library could not be loaded.');
+        await userEvent.click(button);
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      }
+      await userEvent.hover(screen.getByRole('button', { name: 'Fork' }));
+      expect(await findTooltip()).toHaveTextContent('The library could not be loaded.');
+    });
+
+    it('moves no button of the header when the retry finds that the package is not in it', async () => {
+      const { list, arrive } = readsAgain();
+      renderPage([], undefined, list);
+      const alert = await screen.findByRole('alert');
+      const star = screen.getByRole('button', { name: 'Star · 10' });
+      const header = star.closest('header') as HTMLElement;
+      const title = within(header).getByRole('heading', { name: 'node-ci' });
+      const retry = async () => {
+        await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+        arrive([]);
+        await screen.findByText('Not in the Acme library yet');
+      };
+
+      // The row of the buttons is on the right: what comes after a button pushes it.
+      await expectNoLayoutShift(retry, [title, star], { within: header, align: 'end' });
+
+      const add = screen.getByRole('button', { name: 'Add to library' });
+      expect(add).not.toHaveAttribute('aria-disabled');
+      await userEvent.click(add);
+      expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    });
+
+    it('offers nothing to a person who cannot add', async () => {
+      grant([]);
+      renderPage(
+        [],
+        undefined,
+        vi.fn().mockRejectedValue(new ScyllaError('', { code: 'INTERNAL' })),
+      );
+
+      await screen.findByRole('alert');
+      for (const name of ['Add to library', 'Fork'])
+        expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    });
+
     it('keeps the page and the alert while the library is read again, then shows the status', async () => {
-      let arrive: (value: unknown) => void = () => undefined;
-      const list = vi
-        .fn()
-        .mockRejectedValueOnce(new ScyllaError('raw text', { code: 'UNAVAILABLE' }))
-        .mockReturnValueOnce(new Promise(resolve => (arrive = resolve)));
+      const { list, arrive } = readsAgain();
       renderPage([], undefined, list);
       const alert = await screen.findByRole('alert');
       const title = screen.getByRole('heading', { name: 'node-ci' });
+      // The color of the frame changes with the content in it, not before.
+      expect(alert.closest('section')).toHaveClass('transition-colors', 'duration-150');
       const retry = within(alert).getByRole('button', { name: 'Try again' });
 
       await userEvent.click(retry);
