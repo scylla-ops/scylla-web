@@ -356,8 +356,87 @@ describe('AppsList on a phone', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(await screen.findByText('API token · Deploy · expires in 9 days')).toBeInTheDocument();
     expect(screen.getByText('Disabled')).toBeInTheDocument();
-    expect(await screen.findByText(/^Member of acme · Last used /)).toBeInTheDocument();
+    const lastUse = await screen.findByText(/^Last used /);
+    await waitFor(() =>
+      expect(lastUse.parentElement).toHaveTextContent(/^Member of acme · Last used /),
+    );
     expect(screen.getByRole('button', { name: 'Actions for release-bot' })).toBeInTheDocument();
+  });
+
+  /** The lines of the card under its name, and the bars that wait in them. */
+  const linesOf = async (name: string) => {
+    const card = (await screen.findByRole('button', { name })).closest('article')!;
+    const [, ...lines] = card.children;
+    return {
+      lines,
+      bars: () => card.querySelectorAll('[data-slot="skeleton"]').length,
+    };
+  };
+
+  it('keeps the room of the credentials while their call waits', async () => {
+    onAPhone();
+    setUp(ALL, [app('release-bot')]);
+    let arrive = (_tokens: unknown[]) => {};
+    repository.listTokens.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    render(AppsList);
+
+    const { lines, bars } = await linesOf('release-bot');
+    // The shape and the text of the credential, then the last use.
+    expect(bars()).toBe(3);
+    expect(lines).toHaveLength(2);
+    for (const line of lines) expect(line).toHaveClass('min-h-4', 'text-xs');
+
+    arrive([token()]);
+    const credential = await screen.findByText('API token · Deploy · expires in 9 days');
+    const lastUse = await screen.findByText(/^Last used /);
+
+    expect(bars()).toBe(0);
+    // The same two lines, with the same room: the text took the place of the bars.
+    expect(lines[0]).toContainElement(credential);
+    expect(lines[1]).toContainElement(lastUse);
+    for (const line of lines) expect(line).toHaveClass('min-h-4', 'text-xs');
+  });
+
+  it('plays the enter motion of the credential and of the last use, not of the card', async () => {
+    onAPhone();
+    setUp(ALL, [app('release-bot')]);
+    let arrive = (_tokens: unknown[]) => {};
+    repository.listTokens.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    render(AppsList);
+    const { lines } = await linesOf('release-bot');
+    vi.mocked(Element.prototype.animate).mockClear();
+
+    arrive([token()]);
+    await screen.findByText(/^Last used /);
+
+    const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
+    expect(new Set(animated.map(element => element.parentElement))).toEqual(new Set(lines));
+  });
+
+  it('keeps the two lines of the card when the credentials cannot be read', async () => {
+    onAPhone();
+    setUp([Permission.LIST_APPS_BY_WORKSPACE, Permission.READ_APP], [app('release-bot')]);
+    repository.listTokens.mockRejectedValue(new ScyllaError('down', { code: 'INTERNAL' }));
+    render(AppsList);
+
+    const { lines, bars } = await linesOf('release-bot');
+    expect(await screen.findByText('–')).toBeInTheDocument();
+    expect(bars()).toBe(0);
+    expect(lines).toHaveLength(2);
+    for (const line of lines) expect(line).toHaveClass('min-h-4', 'text-xs');
+  });
+
+  it('keeps no line for the credentials without the right to read the app', async () => {
+    onAPhone();
+    setUp([Permission.LIST_APPS_BY_WORKSPACE, Permission.LIST_WORKSPACE_MEMBERS], [app('ci')]);
+    access.listAccess.mockResolvedValue([{ actorId: 'ci', role: 'member' }]);
+    render(AppsList);
+
+    const { lines, bars } = await linesOf('ci');
+    expect(await screen.findByText('Member of acme')).toBe(lines[0]);
+    expect(lines).toHaveLength(1);
+    expect(bars()).toBe(0);
+    expect(repository.listTokens).not.toHaveBeenCalled();
   });
 
   it('says so when the app never did a call', async () => {

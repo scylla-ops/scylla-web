@@ -3,7 +3,8 @@
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import LockIcon from '@lucide/svelte/icons/lock';
   import { createQuery } from '@scylla/core-sdk';
-  import { Badge, TableCell, TableRow } from '@scylla/ui/primitives';
+  import { enter } from '@scylla/ui';
+  import { Badge, Skeleton, TableCell, TableRow } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { IdentityAvatar } from '@shared/presentation/ui';
@@ -54,6 +55,9 @@
 
   const credentials = createQuery(() => credentialQueries.allOf(app.id, canReadApp));
 
+  // Without the right to read the app there is no such call: the card has no line for it.
+  const credentialsWait = $derived(canReadApp && credentials.isPending);
+
   const now = new Date();
   const rows = $derived(
     credentials.data
@@ -75,6 +79,9 @@
     if (lastUsed) return t(messages.lastUsedWhen(getRelativeTime(lastUsed.lastUsedAt)));
     return credentials.data ? t(messages.neverUsed) : '';
   });
+  const cardRole = $derived(
+    firstRole && (credentialsWait || cardLastUse) ? `${firstRole} · ` : firstRole,
+  );
 </script>
 
 {#snippet credential()}
@@ -131,10 +138,22 @@
         <AppRowMenu {app} openLabel={t(messages.openApp)} {onOpen} {onDisable} {onEnable} {onDelete} />
       </span>
     </div>
-    {@render credential()}
-    <p class="text-xs text-muted-foreground">
-      {[firstRole, cardLastUse].filter(Boolean).join(' · ')}
-    </p>
+    <!-- The two lines keep their room while their calls wait: the card has one height. -->
+    {#if canReadApp}
+      <div class="flex min-h-4 items-center gap-2 text-xs">
+        {#if credentialsWait}
+          <Skeleton class="size-4 shrink-0" />
+          <Skeleton class="h-3 w-48" />
+        {:else}
+          <div class="min-w-0" in:enter>{@render credential()}</div>
+        {/if}
+      </div>
+    {/if}
+    <div class={cn('text-xs text-muted-foreground', (canReadApp || showRoles) && 'min-h-4')}>
+      {cardRole}{#if credentialsWait}<Skeleton
+          class="inline-block h-3 w-28 align-middle"
+        />{:else if cardLastUse}<span class="inline-block" in:enter>{cardLastUse}</span>{/if}
+    </div>
   </article>
 {:else}
 <TableRow class="h-14">
