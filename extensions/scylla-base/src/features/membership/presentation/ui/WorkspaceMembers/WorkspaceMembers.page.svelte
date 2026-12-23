@@ -27,7 +27,7 @@
   import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { toRune } from '@scylla/ui/stores';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { isLoadFailed, loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     membershipPoints,
     type WorkspaceMembersContext,
@@ -119,8 +119,9 @@
   const userFor = (id: string): UserSummary | undefined =>
     usersQuery.data?.items.find(user => user.id === id);
 
+  // With no list of the members, the page cannot say who is not one of them.
   const appChoices = $derived(
-    (appsQuery.data ?? [])
+    (membersQuery.data ? (appsQuery.data ?? []) : [])
       .filter(app => !rows.some(row => row.actorId === app.id))
       .map(appChoice),
   );
@@ -134,7 +135,9 @@
   };
 
   const candidates = $derived(
-    (usersQuery.data?.items ?? []).filter(user => !rows.some(row => row.actorId === user.id)),
+    (membersQuery.data ? (usersQuery.data?.items ?? []) : []).filter(
+      user => !rows.some(row => row.actorId === user.id),
+    ),
   );
 
   const reload = () => {
@@ -253,7 +256,8 @@
     {#if choosingApp}
       <ChooseActorRow
         choices={appChoices}
-        loading={appsQuery.isLoading}
+        loading={appsQuery.isLoading || membersQuery.isLoading}
+        failed={!!failure || isLoadFailed(appsQuery)}
         onChoose={app => {
           addingApp.open(app);
           choosingApp = false;
@@ -296,6 +300,7 @@
       {workspaceName}
       {candidates}
       canBrowse={canListUsers}
+      membersFailed={!!failure}
       onAdded={refresh}
     />
 
@@ -313,8 +318,9 @@
       onChanged={reload}
     />
 
+    <!-- Not before the members load: it would show a role that the app has as a role to give. -->
     <ChangeRolesDialog
-      open={addingApp.current !== null}
+      open={addingApp.current !== null && !!membersQuery.data}
       actorId={addingApp.shown?.id ?? ''}
       holder="apps"
       name={addingApp.shown?.name ?? ''}

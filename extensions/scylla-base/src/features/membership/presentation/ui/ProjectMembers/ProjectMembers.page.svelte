@@ -31,7 +31,7 @@
   import { toRune } from '@scylla/ui/stores';
   import { cn } from '@scylla/ui/utils';
   import { Identity } from '@shared/presentation/ui';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { isLoadFailed, loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     membershipPoints,
     type ProjectMembersContext,
@@ -93,12 +93,15 @@
   );
   const meQuery = createQuery(() => userQueries.me());
 
-  /** A person with a role in the workspace, or an app of the workspace, with no role here yet. */
+  /**
+   * A person with a role in the workspace, or an app of the workspace, with no role here yet. With
+   * no list of the members, the page cannot say who has none.
+   */
   const candidates = $derived([
     ...rows
       .filter(row => row.inheritedOnly)
       .map(row => memberChoice(row, usersQuery.data?.items.find(user => user.id === row.actorId))),
-    ...(appsQuery.data ?? [])
+    ...(membersQuery.data ? (appsQuery.data ?? []) : [])
       .filter(app => !rows.some(row => row.actorId === app.id))
       .map(appChoice),
   ]);
@@ -151,7 +154,8 @@
     {#if adding}
       <ChooseActorRow
         choices={candidates}
-        loading={appsQuery.isLoading}
+        loading={appsQuery.isLoading || membersQuery.isLoading}
+        failed={!!failure || isLoadFailed(appsQuery)}
         onChoose={choice => {
           startChange(choice.id, choice.name);
           adding = false;

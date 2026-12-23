@@ -267,6 +267,20 @@ describe('WorkspaceMembersPage', () => {
       expect(screen.getByRole('radio', { name: 'Apps' })).toBeInTheDocument();
     });
 
+    it('suggests no person to add, and says why: one of them can be a member', async () => {
+      listMembers.mockRejectedValue(new Error('raw text'));
+      getAll.mockResolvedValue({ items: [{ id: 'user-1', username: 'alice', isActive: true }] });
+      render(WorkspaceMembersPage);
+      await screen.findByRole('alert');
+      await userEvent.click(screen.getByRole('button', { name: 'Add members' }));
+      const dialog = await screen.findByRole('dialog');
+
+      await userEvent.click(within(dialog).getByLabelText('People'));
+
+      expect(within(dialog).getByText(/^Unable to load members\. /)).toBeInTheDocument();
+      expect(screen.queryByRole('option', { hidden: true, name: /alice/ })).not.toBeInTheDocument();
+    });
+
     it('keeps the list when a refresh fails', async () => {
       render(WorkspaceMembersPage);
       await screen.findByText('Alice');
@@ -572,6 +586,17 @@ describe('WorkspaceMembersPage', () => {
     });
 
     afterEach(() => navigator.restore());
+
+    it('opens no roles dialog before the members load: it would show no role as held', async () => {
+      listMembers.mockRejectedValueOnce(new Error('raw text'));
+      render(WorkspaceMembersPage);
+      const alert = await screen.findByRole('alert');
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+      expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    });
 
     it('keeps the name in the title of the roles dialog while it closes', async () => {
       render(WorkspaceMembersPage);
