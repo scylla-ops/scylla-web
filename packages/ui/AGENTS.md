@@ -361,8 +361,8 @@ jump at its end. All the rest stays where it is, first of all the element under 
 - **An error text is never cut**: no `line-clamp` and no `truncate` on it. A `title` does not show
   on a touch screen or on a keyboard focus.
 - **A summary that follows the choices** ("After you save") is not under a field: it keeps a fixed
-  area, with the room of its longest usual text in French, at 1280 px and at 375 px. There, a
-  `line-clamp-*` with the whole text in `title` is only the guard for an extreme case.
+  area, with the room of its text at rest in French, at 1280 px and at 375 px, and one empty line at
+  most. A longer text is cut (`line-clamp-*`), with the whole text in `title`.
 - **The limit:** a dialog can grow when a person adds a row, opens a part or gets a message under a
   field. It does not change its size when data arrives.
 - **A preview takes the box of what it previews** (the text stays below it, `invisible`), so
