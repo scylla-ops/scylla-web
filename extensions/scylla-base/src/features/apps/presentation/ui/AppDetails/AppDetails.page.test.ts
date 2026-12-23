@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
+import { tick } from 'svelte';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
 import { getQueryClient } from '@scylla/core-sdk';
@@ -497,9 +498,10 @@ describe('AppDetails', () => {
   });
 });
 
-const onAPhone = () => {
+/** `only`: the start of the queries that match. By default each one, with the reduced motion. */
+const onAPhone = (only = '') => {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches: true,
+    matches: query.startsWith(only),
     media: query,
     onchange: null,
     addEventListener: vi.fn(),
@@ -577,6 +579,13 @@ describe('the credentials that do not load', () => {
       .getQueryCache()
       .findAll({ queryKey: ['apps'], predicate: query => query.state.status === 'error' })
       .map(query => query.queryKey[1]);
+  /** The text in the part that stays: the part that it replaces fades out over it. */
+  const staying = async (credentials: Awaited<ReturnType<typeof card>>, text: string) =>
+    waitFor(() => {
+      const found = credentials.queryAllByText(text).filter(node => !leaves(node));
+      expect(found).toHaveLength(1);
+      return found[0];
+    });
   const withNoKey = () => apps.getApp.mockResolvedValue({ app, keys: [] });
 
   it('keeps the credentials that loaded, and says that the API tokens are missing', async () => {
@@ -588,8 +597,8 @@ describe('the credentials that do not load', () => {
     expect(alert).toHaveAttribute('data-size', 'compact');
     expect(within(alert).getByText('The API tokens did not load')).toBeInTheDocument();
     expect(within(alert).getByText(refused.userMessage())).toBeInTheDocument();
-    expect(await credentials.findByText('acme/release-tools')).toBeInTheDocument();
-    expect(credentials.getByText('backup-01.acme.lan')).toBeInTheDocument();
+    await staying(credentials, 'acme/release-tools');
+    await staying(credentials, 'backup-01.acme.lan');
 
     let answer!: (value: unknown) => void;
     apps.listTokens.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
@@ -619,7 +628,7 @@ describe('the credentials that do not load', () => {
 
     expect(within(alert).getByText('The CI identities did not load')).toBeInTheDocument();
     expect(within(alert).getByText('Error loading the credentials')).toBeInTheDocument();
-    expect(await credentials.findByText('deploy-script')).toBeInTheDocument();
+    await staying(credentials, 'deploy-script');
   });
 
   it('shows the error in the place of the list, and not an app with no credential', async () => {
@@ -712,6 +721,82 @@ describe('the credentials that do not load', () => {
 
     expect(await credentials.findByText('The API tokens did not load')).toBeInTheDocument();
     expect(credentials.queryByText(NONE)).not.toBeInTheDocument();
+  });
+
+  it('keeps the error with no new row until each answer of the new try came', async () => {
+    onAPhone();
+    beforeRender = () => {
+      withNoKey();
+      apps.listTokens.mockRejectedValue(refused);
+      apps.listCiIdentities.mockRejectedValue(refused);
+    };
+    setUp();
+    const credentials = await card();
+    await credentials.findByText('The API tokens and the CI identities did not load');
+    const alert = credentials.getByRole('alert');
+    let answer!: (value: unknown) => void;
+    apps.listTokens.mockResolvedValue([token]);
+    apps.listCiIdentities.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+
+    await userEvent.click(credentials.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(failedLists()).toEqual([]));
+    expect(credentials.getByRole('alert')).toBe(alert);
+    expect(leaves(alert)).toBe(false);
+    expect(credentials.queryByText('deploy-script')).not.toBeInTheDocument();
+    answer([identity]);
+
+    expect(await credentials.findByText('deploy-script')).toBeInTheDocument();
+    expect(credentials.getByText('acme/release-tools')).toBeInTheDocument();
+    expect(leaves(alert)).toBe(true);
+  });
+
+  it('keeps the error and the focus of its button when only a part of the new try works', async () => {
+    beforeRender = () => {
+      withNoKey();
+      apps.listTokens.mockRejectedValue(refused);
+      apps.listCiIdentities.mockRejectedValue(refused);
+    };
+    setUp();
+    const credentials = await card();
+    await credentials.findByText('The API tokens and the CI identities did not load');
+    const alert = credentials.getByRole('alert');
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    apps.listTokens.mockResolvedValue([token]);
+
+    await userEvent.click(retry);
+
+    expect(await credentials.findByText('deploy-script')).toBeInTheDocument();
+    expect(await credentials.findByText('The CI identities did not load')).toBeInTheDocument();
+    expect(credentials.getByRole('alert')).toBe(alert);
+    expect(retry).toHaveFocus();
+  });
+
+  it('puts the cards of a phone in the place of the bar, in one box, when they load', async () => {
+    onAPhone('(max-width');
+    const answers: Array<() => void> = [];
+    const held = (value: unknown) =>
+      new Promise(resolve => answers.push(() => resolve(value)));
+    beforeRender = () => {
+      withNoKey();
+      apps.listTokens.mockReturnValue(held([token]));
+      apps.listCiIdentities.mockReturnValue(held([identity]));
+    };
+    setUp();
+    const credentials = await card();
+    const bar = await credentials.findByRole('status', { name: 'Loading…' });
+    for (const answer of answers) {
+      answer();
+      await tick();
+    }
+
+    const name = await credentials.findByText('deploy-script');
+    expect(await credentials.findByText('acme/release-tools')).toBeInTheDocument();
+    // The bar stays in the box while it fades out: `morphHeight` moves the height one time.
+    const box = name.closest<HTMLElement>('.items-start')!;
+    const parts = [...box.children] as HTMLElement[];
+    expect(parts.map(part => part.contains(bar))).toEqual([true, false]);
+    expect(leaves(bar)).toBe(true);
+    expect(leaves(name)).toBe(false);
   });
 
   it('keeps the list when a refresh fails', async () => {
