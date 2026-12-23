@@ -18,8 +18,8 @@
 
   interface Props {
     stats: RunnerStats | undefined;
-    /** The start of the newest job, if any. */
-    lastRunAt: string | undefined;
+    /** The start of the newest job. `null`: no job. `undefined`: it loads, or it did not load. */
+    lastRunAt: string | null | undefined;
     period: StatsPeriod;
     today: Day;
     class?: string;
@@ -43,8 +43,10 @@
           {t(messages.dayCount(periodDays(period)))}
         {:else if lastRunAt}
           {t(messages.lastRun(getRelativeTime(lastRunAt)))}
-        {:else}
+        {:else if lastRunAt === null && stats && total === 0}
           {t(messages.noRun)}
+        {:else}
+          –
         {/if}
       </span>
     </dd>

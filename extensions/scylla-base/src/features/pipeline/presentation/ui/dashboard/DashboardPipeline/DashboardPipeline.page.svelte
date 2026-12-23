@@ -60,12 +60,8 @@
           {runPipeline}
           {runRequest}
         />
-      {:else if dashboard.isError}
-        <ErrorState
-          message={dashboard.errorMessage}
-          onRetry={dashboard.retry}
-          retrying={dashboard.isRetrying}
-        />
+      {:else if dashboard.failure}
+        <ErrorState {...dashboard.failure} />
       {:else if !dashboard.pipelines}
         <ListSkeleton
           variant="table"

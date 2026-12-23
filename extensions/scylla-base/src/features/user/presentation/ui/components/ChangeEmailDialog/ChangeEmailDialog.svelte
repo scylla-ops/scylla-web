@@ -1,6 +1,14 @@
 <script lang="ts">
   import { createMutation, createQuery } from '@scylla/core-sdk';
-  import { FormDialog, FormItemType, type FormItem, type FormValues } from '@scylla/ui';
+  import {
+    FormItemType,
+    ScyllaDialog,
+    ScyllaForm,
+    StableLabel,
+    type FormItem,
+    type FormValues,
+  } from '@scylla/ui';
+  import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { toast } from '@scylla/ui/utils';
   import { i18n } from '@lingui/core';
@@ -10,6 +18,8 @@
     userMutations,
   } from '@base/features/user/presentation/user.queries.ts';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import KnownPassword from '../KnownPassword.svelte';
 
   interface Props {
     open: boolean;
@@ -20,7 +30,8 @@
 
   // An account made with a provider has no password to give.
   const methods = createQuery(() => myIdentityQueries.signInMethods());
-  const hasPassword = $derived(methods.data?.hasPassword ?? true);
+  const hasPassword = $derived(methods.data?.hasPassword);
+  const failure = $derived(loadFailureOf(methods, userMessages.passwordUnknown));
 
   const request = createMutation(() => userMutations.requestEmailChange());
 
@@ -63,13 +74,33 @@
   };
 </script>
 
-<FormDialog
+<!-- Not `FormDialog`: the form comes only when the page knows if the account has a password. -->
+<ScyllaDialog
   {open}
   onOpenChange={setOpen}
   title={t(userMessages.changeEmail)}
   description={t(userMessages.emailDescription)}
-  {items}
-  isPending={request.isPending}
-  submitLabel={t(userMessages.sendEmailLink)}
-  onSubmit={handleSubmit}
-/>
+  busy={request.isPending}
+>
+  <KnownPassword {hasPassword} {failure} fields={2}>
+    <ScyllaForm {items} isPending={request.isPending} onSubmit={handleSubmit}>
+      {#snippet footer({ isValid, isPending: pending })}
+        {@const labels = [t(userMessages.sendEmailLink), t(userMessages.creating)]}
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            data-dialog-dismiss
+            disabled={pending}
+            onclick={() => setOpen(false)}
+          >
+            {t(userMessages.cancel)}
+          </Button>
+          <Button type="submit" disabled={!isValid || pending}>
+            <StableLabel text={labels[pending ? 1 : 0]} reserve={labels} />
+          </Button>
+        </DialogFooter>
+      {/snippet}
+    </ScyllaForm>
+  </KnownPassword>
+</ScyllaDialog>

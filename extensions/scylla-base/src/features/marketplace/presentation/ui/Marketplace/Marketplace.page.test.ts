@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -113,6 +114,21 @@ describe('MarketplacePage', () => {
     answer(PACKAGES);
     expect(await screen.findByRole('link', { name: /helm-deploy/ })).toBeInTheDocument();
     expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the packages when a refresh fails', async () => {
+    const list = vi
+      .fn<() => Promise<MarketPackage[]>>()
+      .mockResolvedValueOnce(PACKAGES)
+      .mockRejectedValue(new Error('down'));
+    renderPage(list);
+    await screen.findByRole('link', { name: 'helm-deploy' });
+
+    await getQueryClient().refetchQueries();
+
+    expect(list).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'helm-deploy' })).toBeInTheDocument();
   });
 
   it('lists the packages, the most recent first, and tells those in the library', async () => {

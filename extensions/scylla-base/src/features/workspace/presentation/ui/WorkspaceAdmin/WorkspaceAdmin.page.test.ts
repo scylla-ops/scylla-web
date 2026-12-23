@@ -3,6 +3,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/sv
 import userEvent from '@testing-library/user-event';
 import { cardLayoutWidthOf } from '@scylla/ui';
 import { contextStore } from '@platform/context';
+import { getQueryClient } from '@scylla/core-sdk';
 import { installTestNavigator } from '@test/navigator.ts';
 import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -88,6 +89,18 @@ describe('WorkspaceAdmin', () => {
     expect(skeleton.firstElementChild).toHaveAttribute('data-part', 'list-skeleton-frame');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
     expect([...rows].map(row => row.style.height)).toEqual(Array(5).fill('56px'));
+  });
+
+  it('keeps the workspaces when a refresh fails', async () => {
+    setUp();
+    await screen.findByText('Alice Martin');
+    listAll.mockRejectedValue(new Error('down'));
+
+    await getQueryClient().refetchQueries();
+
+    expect(listAll).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('Alice Martin')).toBeInTheDocument();
   });
 
   it('shows skeleton cards of the height of the real ones, below the width where the table is cards', () => {

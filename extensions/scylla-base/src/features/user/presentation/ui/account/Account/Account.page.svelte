@@ -122,6 +122,7 @@
       refusal={page.deleteRefusal}
       onConfirm={page.deleteAccount}
       hasPassword={page.hasPassword}
+      signInMethodsFailure={page.signInMethodsFailure}
     />
   </div>
 {/if}

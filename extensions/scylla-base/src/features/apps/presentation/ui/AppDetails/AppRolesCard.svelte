@@ -1,9 +1,16 @@
 <script lang="ts">
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import {
+    enter,
+    ErrorState,
+    exit,
+    ListSkeleton,
+    MORPH_BOX_CLASS,
+    morphHeight,
+  } from '@scylla/ui';
+  import {
     Badge,
     Card,
-    Skeleton,
     CardContent,
     CardDescription,
     CardHeader,
@@ -15,6 +22,8 @@
     SelectValue,
   } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { cn } from '@scylla/ui/utils';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import XIcon from '@lucide/svelte/icons/x';
   import {
     WORKSPACE_ROLES,
@@ -41,6 +50,9 @@
   const grant = createMutation(() => accessMutations.grant());
   const revoke = createMutation(() => accessMutations.revoke());
 
+  // Without the roles that the app has, the card cannot say which ones to add or to take back.
+  const failure = $derived(loadFailureOf(access, appsMessages.rolesLoadError));
+
   const held = $derived(
     (access.data ?? []).filter(entry => entry.actorId === appId).map(entry => entry.role),
   );
@@ -56,48 +68,60 @@
       <CardTitle><h2>{t(appsMessages.roles)}</h2></CardTitle>
       <CardDescription>{t(appsMessages.rolesDescription)}</CardDescription>
     </CardHeader>
-    <CardContent class="flex flex-wrap items-center gap-2">
-      {#if access.isPending}
-        <Skeleton class="h-6 w-20 rounded-full" />
-        <Skeleton class="h-6 w-24 rounded-full" />
-      {:else if held.length === 0}
-        <p class="text-sm text-muted-foreground">{t(appsMessages.noRoles)}</p>
-      {/if}
-      {#each held as role (role)}
-        <Badge variant="secondary" class="gap-1">
-          {roleLabel(role)}
-          {#if canManage}
-            <button
-              type="button"
-              aria-label={t(appsMessages.removeRole(roleLabel(role)))}
-              disabled={revoke.isPending}
-              onclick={() => revoke.mutate({ object, role, actorId: appId })}
-            >
-              <XIcon class="size-3" />
-            </button>
+    <CardContent class={MORPH_BOX_CLASS} {@attach morphHeight}>
+      {#if failure}
+        <div out:exit><ErrorState size="compact" {...failure} /></div>
+      {:else if !access.data}
+        <!-- The height of "Add a role" when it comes with the roles. -->
+        <div out:exit>
+          <ListSkeleton
+            rows={2}
+            rowClass="h-6 w-20 rounded-full"
+            class={cn('flex-row items-center', canManage && 'h-8')}
+          />
+        </div>
+      {:else}
+        <div class="flex flex-wrap items-center gap-2" in:enter out:exit>
+          {#if held.length === 0}
+            <p class="text-sm text-muted-foreground">{t(appsMessages.noRoles)}</p>
           {/if}
-        </Badge>
-      {/each}
-      {#if canManage && addable.length > 0}
-        <Select
-          type="single"
-          bind:value
-          disabled={grant.isPending}
-          onValueChange={role => {
-            if (!role) return;
-            value = '';
-            grant.mutate({ object, role, actorId: appId });
-          }}
-        >
-          <SelectTrigger size="sm" class="w-auto border-dashed text-xs">
-            <SelectValue placeholder={t(appsMessages.addRole)} />
-          </SelectTrigger>
-          <SelectContent>
-            {#each addable as role (role)}
-              <SelectItem value={role} label={roleLabel(role)}>{roleLabel(role)}</SelectItem>
-            {/each}
-          </SelectContent>
-        </Select>
+          {#each held as role (role)}
+            <Badge variant="secondary" class="gap-1">
+              {roleLabel(role)}
+              {#if canManage}
+                <button
+                  type="button"
+                  aria-label={t(appsMessages.removeRole(roleLabel(role)))}
+                  disabled={revoke.isPending}
+                  onclick={() => revoke.mutate({ object, role, actorId: appId })}
+                >
+                  <XIcon class="size-3" />
+                </button>
+              {/if}
+            </Badge>
+          {/each}
+          {#if canManage && addable.length > 0}
+            <Select
+              type="single"
+              bind:value
+              disabled={grant.isPending}
+              onValueChange={role => {
+                if (!role) return;
+                value = '';
+                grant.mutate({ object, role, actorId: appId });
+              }}
+            >
+              <SelectTrigger size="sm" class="w-auto border-dashed text-xs">
+                <SelectValue placeholder={t(appsMessages.addRole)} />
+              </SelectTrigger>
+              <SelectContent>
+                {#each addable as role (role)}
+                  <SelectItem value={role} label={roleLabel(role)}>{roleLabel(role)}</SelectItem>
+                {/each}
+              </SelectContent>
+            </Select>
+          {/if}
+        </div>
       {/if}
     </CardContent>
   </Card>

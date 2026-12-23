@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
 import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { installTestNavigator } from '@test/navigator.ts';
@@ -177,6 +178,18 @@ describe('RunnersList', () => {
     expect(search).toHaveClass('h-11', 'md:h-8', 'md:w-72');
   });
 
+  it('keeps the list when one of its polls fails', async () => {
+    setUp(ALL);
+    await screen.findByText('build-linux-01');
+    apps.listApps.mockRejectedValue(new Error('down'));
+
+    await getQueryClient().refetchQueries();
+
+    expect(apps.listApps).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('build-linux-01')).toBeInTheDocument();
+  });
+
   it('gives each row the height of a list row', async () => {
     setUp(ALL);
 
@@ -244,6 +257,18 @@ describe('RunnersList', () => {
     );
     expect(within(row('build-linux-01')).getByText('All projects')).toBeInTheDocument();
     expect(within(row('gpu-runner-01')).getByText('ml-training')).toBeInTheDocument();
+  });
+
+  it('keeps the button of a long name inside the frame, with the whole name in the tooltip', async () => {
+    const name = 'build-linux-of-the-continuous-integration-platform-team-europe';
+    setUp(ALL, [runner('a1', name)]);
+
+    // The frame is the container of `cqw`. A wider button scrolls the frame, which cuts its ring.
+    const text = await screen.findByText(name);
+    expect(text).toHaveClass('truncate');
+    expect(text).toHaveAttribute('title', name);
+    expect(text.closest('button')).toHaveClass('max-w-[calc(100cqw-2rem)]');
+    expect(text.closest('[data-slot="table-frame"]')).toHaveClass('@container');
   });
 
   it('shows the labels of each runner, the labels of an admin first', async () => {

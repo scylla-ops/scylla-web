@@ -1,6 +1,7 @@
 import { navigateTo } from '@platform/context';
 import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
 import { SvelteSet } from 'svelte/reactivity';
+import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import type {
   NotificationEntity,
   NotificationFilter,
@@ -46,7 +47,7 @@ export class NotificationsPageState {
   }
 
   get isError(): boolean {
-    return this.list.isError || this.isRetrying;
+    return isLoadFailed(this.list);
   }
 
   /** The list is read again after a failure: the error state stays, with a busy "Try again". */

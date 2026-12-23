@@ -23,6 +23,11 @@
   import AppIconDialog from '../components/AppIconCard/AppIconDialog.svelte';
   import DeleteAppDialog from '../components/DeleteAppDialog/DeleteAppDialog.svelte';
   import DisabledBanner from '../components/DisabledBanner.svelte';
+  import { appPageMessages } from '@base/features/apps/presentation/messages/app-page.messages.ts';
+  import {
+    loadFailureOf,
+    type LoadFailure,
+  } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { runnerPageMessages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
 
   let { appId = '' }: { appId?: string } = $props();
@@ -51,6 +56,31 @@
   const rows = $derived(
     credentialRows(tokens.data ?? [], identities.data ?? [], details.data?.keys ?? [], new Date()),
   );
+  const credentialsLoading = $derived(tokens.isPending || identities.isPending);
+
+  const tokensFailure = $derived(loadFailureOf(tokens, appPageMessages.credentialsLoadError));
+  const identitiesFailure = $derived(
+    loadFailureOf(identities, appPageMessages.credentialsLoadError),
+  );
+  // The card keeps the credentials that loaded, and its error names the ones that are missing.
+  const credentialsFailure = $derived.by((): LoadFailure | undefined => {
+    const first = tokensFailure ?? identitiesFailure;
+    if (!first) return undefined;
+    const missing = !identitiesFailure
+      ? appPageMessages.tokensNotLoaded
+      : !tokensFailure
+        ? appPageMessages.identitiesNotLoaded
+        : appPageMessages.tokensAndIdentitiesNotLoaded;
+    return {
+      title: t(missing),
+      message: first.message,
+      retrying: !!tokensFailure?.retrying || !!identitiesFailure?.retrying,
+      onRetry: () => {
+        tokensFailure?.onRetry();
+        identitiesFailure?.onRetry();
+      },
+    };
+  });
 
   let disabling = $state(false);
   let adding = $state(false);
@@ -107,7 +137,11 @@
         />
       </div>
       <div class="flex flex-col gap-4">
-        <AppActivityCard latest={lastUsedOf(rows)} />
+        <AppActivityCard
+          latest={lastUsedOf(rows)}
+          loading={credentialsLoading}
+          failed={!!credentialsFailure}
+        />
         {#if canSetIcon}
           <AppIconCard {app} onChange={openIcon} />
         {/if}
@@ -117,6 +151,8 @@
     <AppCredentialsCard
       appId={app.id}
       {rows}
+      loading={credentialsLoading}
+      failure={credentialsFailure}
       onAdd={canCreate && !app.disabledAt ? () => (adding = true) : undefined}
       canManage={canCreate}
     />

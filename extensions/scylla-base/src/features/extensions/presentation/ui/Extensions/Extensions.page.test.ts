@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen } from '@testing-library/svelte';
+import { getQueryClient } from '@scylla/core-sdk';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { InstalledExtensionEntity } from '@base/features/extensions/domain/entities/installed-extension.entity.ts';
@@ -79,6 +80,19 @@ describe('ExtensionsPage', () => {
       await screen.findByRole('heading', { name: 'No extension installed' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Extensions come with the build of this server.')).toBeInTheDocument();
+  });
+
+  it('keeps the extensions when a refresh fails', async () => {
+    getInstalledExtensions.mockResolvedValue([extension()]);
+    render(ExtensionsPage);
+    await screen.findByText('Scylla');
+    getInstalledExtensions.mockRejectedValue(new ScyllaError('boom'));
+
+    await getQueryClient().refetchQueries();
+
+    expect(getInstalledExtensions).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('Scylla')).toBeInTheDocument();
   });
 
   it('shows the error state when the extensions cannot be read', async () => {
