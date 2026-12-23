@@ -19,7 +19,7 @@
   import { appMutations } from '@base/features/apps/presentation/apps.queries.ts';
   import ProjectChooser from '../components/ProjectChooser/ProjectChooser.svelte';
   import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
-  import type { LoadFailure } from '@base/features/apps/presentation/presenters/load-failure.presenter.ts';
+  import type { LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
 
   interface Props {
     runnerId: string;

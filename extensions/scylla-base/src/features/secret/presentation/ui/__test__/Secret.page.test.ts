@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { getQueryClient } from '@scylla/core-sdk';
 import { CARD_LAYOUT_WIDTH_PX, cardLayoutWidthOf } from '@scylla/ui';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { selectionStore } from '@scylla/ui/stores';
@@ -124,6 +125,42 @@ describe('SecretPage', () => {
       // The one create button is the one of the header, which has no count.
       expect(screen.getAllByRole('button', { name: 'New secret' })).toHaveLength(1);
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Secrets$/);
+    });
+
+    it('keeps the list, its count and "Select all" when a refresh fails', async () => {
+      grant([Permission.LIST_SECRETS, Permission.DELETE_SECRET]);
+      listByProjectId.mockResolvedValue([secret]);
+      render(SecretPage, { projectId: 'project-1' });
+      await screen.findByText('TOKEN');
+      listByProjectId.mockRejectedValue(new Error('raw text'));
+
+      await getQueryClient().refetchQueries();
+
+      expect(listByProjectId).toHaveBeenCalledTimes(2);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getByText('TOKEN')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('1');
+      expect(screen.getByRole('button', { name: 'Select all' })).toBeInTheDocument();
+    });
+
+    it('has no "Select all" with no list', async () => {
+      grant([Permission.LIST_SECRETS, Permission.DELETE_SECRET]);
+      listByProjectId.mockRejectedValue(new Error('raw text'));
+      render(SecretPage, { projectId: 'project-1' });
+
+      await screen.findByRole('alert');
+
+      expect(screen.queryByRole('button', { name: 'Select all' })).not.toBeInTheDocument();
+    });
+
+    it('puts the error in the column of the page, as the triggers do', async () => {
+      grant([Permission.LIST_SECRETS]);
+      listByProjectId.mockRejectedValue(new Error('raw text'));
+      render(SecretPage, { projectId: 'project-1' });
+
+      const alert = await screen.findByRole('alert');
+
+      expect(alert.parentElement).toHaveAttribute('data-tour', 'secrets');
     });
 
     it('gives the reason of a refused call, with the retry', async () => {

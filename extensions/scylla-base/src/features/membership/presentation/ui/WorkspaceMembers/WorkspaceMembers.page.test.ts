@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach, type Mock } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import type { MemberEntity, MemberRoleEntity } from '@base/features/access';
@@ -264,6 +265,18 @@ describe('WorkspaceMembersPage', () => {
       expect(screen.getByRole('searchbox', { name: 'Search members' })).toBeInTheDocument();
       expect(screen.getByRole('radio', { name: 'People' })).toBeInTheDocument();
       expect(screen.getByRole('radio', { name: 'Apps' })).toBeInTheDocument();
+    });
+
+    it('keeps the list when a refresh fails', async () => {
+      render(WorkspaceMembersPage);
+      await screen.findByText('Alice');
+      listMembers.mockRejectedValue(new Error('raw text'));
+
+      await getQueryClient().refetchQueries();
+
+      expect(listMembers).toHaveBeenCalledTimes(2);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getByText('Alice')).toBeInTheDocument();
     });
 
     it('gives the reason of a refused call, with the retry', async () => {

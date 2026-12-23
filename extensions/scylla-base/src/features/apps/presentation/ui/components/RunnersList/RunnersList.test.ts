@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
 import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { installTestNavigator } from '@test/navigator.ts';
@@ -175,6 +176,18 @@ describe('RunnersList', () => {
     const search = document.querySelector('[data-part="runner-search-skeleton"]')!;
     expect(search.compareDocumentPosition(filters!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(search).toHaveClass('h-11', 'md:h-8', 'md:w-72');
+  });
+
+  it('keeps the list when one of its polls fails', async () => {
+    setUp(ALL);
+    await screen.findByText('build-linux-01');
+    apps.listApps.mockRejectedValue(new Error('down'));
+
+    await getQueryClient().refetchQueries();
+
+    expect(apps.listApps).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('build-linux-01')).toBeInTheDocument();
   });
 
   it('gives each row the height of a list row', async () => {

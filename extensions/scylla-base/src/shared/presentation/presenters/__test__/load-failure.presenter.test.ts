@@ -1,0 +1,58 @@
+import { describe, expect, it, vi } from 'vitest';
+import { msg } from '@lingui/core/macro';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { isLoadFailed, loadFailureOf } from '../load-failure.presenter.ts';
+
+const FALLBACK = msg`Error loading the jobs`;
+
+const query = (overrides: Record<string, unknown> = {}) => ({
+  data: undefined as unknown,
+  error: null as unknown,
+  isError: false,
+  isPending: true,
+  isFetchedAfterMount: false,
+  fetchStatus: 'fetching' as const,
+  refetch: vi.fn(),
+  ...overrides,
+});
+
+const failed = { error: new Error('raw text'), isError: true, isPending: false };
+
+describe('the failure of a list that did not load', () => {
+  it('is none while the first load runs', () => {
+    expect(isLoadFailed(query())).toBe(false);
+    expect(loadFailureOf(query(), FALLBACK)).toBeUndefined();
+  });
+
+  it('comes with no data, and stays while the new try runs', () => {
+    const idle = query({ ...failed, fetchStatus: 'idle' });
+    expect(isLoadFailed(idle)).toBe(true);
+    expect(loadFailureOf(idle, FALLBACK)).toMatchObject({
+      message: 'Error loading the jobs',
+      retrying: false,
+    });
+
+    const again = query({ isFetchedAfterMount: true });
+    expect(isLoadFailed(again)).toBe(true);
+    expect(loadFailureOf(again, FALLBACK)).toMatchObject({ retrying: true });
+  });
+
+  it.each([
+    ['a refresh that failed', { ...failed, fetchStatus: 'idle' }],
+    ['a refresh that runs again after a failure', { ...failed, fetchStatus: 'fetching' }],
+  ])('is none when there is data: %s', (_, state) => {
+    expect(isLoadFailed(query({ data: [], ...state }))).toBe(false);
+    expect(loadFailureOf(query({ data: [], ...state }), FALLBACK)).toBeUndefined();
+  });
+
+  it('gives the reason of the server, and asks again', () => {
+    const error = new ScyllaError('nope', { code: 'PERMISSION_DENIED' });
+    const one = query({ ...failed, error, fetchStatus: 'idle' });
+
+    const failure = loadFailureOf(one, FALLBACK);
+    failure?.onRetry();
+
+    expect(failure?.message).toBe(error.userMessage());
+    expect(one.refetch).toHaveBeenCalledOnce();
+  });
+});

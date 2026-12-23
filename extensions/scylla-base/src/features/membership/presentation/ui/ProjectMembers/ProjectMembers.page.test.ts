@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import type { MemberEntity, MemberRoleEntity } from '@base/features/access';
-import type { WidgetInjection } from '@scylla/core-sdk';
+import { getQueryClient, type WidgetInjection } from '@scylla/core-sdk';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { entersWith } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
@@ -273,6 +273,18 @@ describe('ProjectMembersPage', () => {
       expect(document.querySelector('[data-slot="empty-state"]')).not.toBeInTheDocument();
       // The one add button is the one of the header.
       expect(screen.getAllByRole('button', { name: 'Add to Web' })).toHaveLength(1);
+    });
+
+    it('keeps the list when a refresh fails', async () => {
+      setUp();
+      await screen.findByText('Alice');
+      listMembers.mockRejectedValue(new Error('raw text'));
+
+      await getQueryClient().refetchQueries();
+
+      expect(listMembers).toHaveBeenCalledTimes(2);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getByText('Alice')).toBeInTheDocument();
     });
 
     it('gives the reason of a refused call, with the retry', async () => {

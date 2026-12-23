@@ -5,7 +5,7 @@
   import { t } from '@scylla/ui/i18n';
   import type { AppJob } from '@base/features/apps/domain/entities/app.entity.ts';
   import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
-  import type { LoadFailure } from '@base/features/apps/presentation/presenters/load-failure.presenter.ts';
+  import type { LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import RunnerJobRow from './RunnerJobRow.svelte';
 
   interface Props {

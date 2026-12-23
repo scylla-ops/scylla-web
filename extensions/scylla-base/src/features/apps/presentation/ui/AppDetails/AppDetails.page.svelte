@@ -27,7 +27,7 @@
   import {
     loadFailureOf,
     type LoadFailure,
-  } from '@base/features/apps/presentation/presenters/load-failure.presenter.ts';
+  } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { runnerPageMessages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
 
   let { appId = '' }: { appId?: string } = $props();

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { getQueryClient } from '@scylla/core-sdk';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { RoleEntity } from '../../../../domain/entities/role.entity.ts';
 import { findTooltip, render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -89,6 +90,20 @@ describe('RolesList', () => {
       const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
       expect(animated.filter(element => element.contains(header))).toHaveLength(1);
     });
+  });
+
+  it('keeps the roles when a refresh of the roles or of the catalog fails', async () => {
+    render(RolesList);
+    await screen.findByText('Workspace owner');
+    repository.list.mockRejectedValue(new ScyllaError('down', { code: 'INTERNAL' }));
+    repository.catalog.mockRejectedValue(new ScyllaError('down', { code: 'INTERNAL' }));
+
+    await getQueryClient().refetchQueries();
+
+    expect(repository.list).toHaveBeenCalledTimes(2);
+    expect(repository.catalog).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('Workspace owner')).toBeInTheDocument();
   });
 
   it('writes the level and the description on one line, with the whole text in a tooltip', async () => {

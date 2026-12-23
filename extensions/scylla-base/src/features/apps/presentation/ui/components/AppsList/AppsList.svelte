@@ -23,6 +23,7 @@
   import { createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
   import { appMutations, appQueries } from '@base/features/apps/presentation/apps.queries.ts';
   import AddAppDialog from '../AddAppDialog/AddAppDialog.svelte';
@@ -77,7 +78,7 @@
     newDeniedReason={t(messages.needCreate(workspaceName))}
   />
 
-  {#if apps.isError || retrying}
+  {#if isLoadFailed(apps)}
     <ErrorState message={apps.error?.message} onRetry={() => void apps.refetch()} {retrying} />
   {:else if apps.isPending}
     <!-- Pending, not loading: the query waits for the permissions before its first call. -->

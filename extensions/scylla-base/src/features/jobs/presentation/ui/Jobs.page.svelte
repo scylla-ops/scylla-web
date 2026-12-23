@@ -9,12 +9,12 @@
   import PlayIcon from '@lucide/svelte/icons/play';
   import { loadNoRunnersBanner } from '@base/features/apps';
   import { can, Permission } from '@platform/authz';
-  import { createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createQuery } from '@scylla/core-sdk';
   import { EmptyState, ErrorState, ListSkeleton, PaginationSlot } from '@scylla/ui';
   import { createPagination } from '@scylla/ui/state';
   import { pageOf } from '@scylla/ui/structs';
   import { t } from '@scylla/ui/i18n';
-  import { ScyllaError } from '@shared/utils/scylla-error.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { jobQueries } from '../jobs.queries.ts';
   import JobsHeader from './JobsHeader/JobsHeader.svelte';
   import JobsTable from './jobs-table/JobsTable.svelte';
@@ -40,7 +40,7 @@
     jobQueries.byPipeline(pipelineId ?? '', pagination.paginationParams, { filter }),
   );
 
-  const retrying = $derived(isRetrying(jobsQuery));
+  const failure = $derived(loadFailureOf(jobsQuery, jobsMessages.loadError));
 
   // The whole list, cut here: a new page size is a new slice, not a new request.
   const page = $derived(
@@ -72,18 +72,12 @@
   $effect(() => {
     pagination.updatePaginationInfo(page?.pagination);
   });
-
-  const errorMessage = $derived(
-    jobsQuery.error instanceof ScyllaError
-      ? jobsQuery.error.userMessage()
-      : t(jobsMessages.loadError),
-  );
 </script>
 
 {#if !pipelineId}
   <ErrorState message={t(jobsMessages.pipelineIdMissing)} />
-{:else if jobsQuery.isError || retrying}
-  <ErrorState message={errorMessage} onRetry={() => void jobsQuery.refetch()} {retrying} />
+{:else if failure}
+  <ErrorState {...failure} />
 {:else}
   <!-- The frame renders first: the table area's height decides how many rows show. -->
   <div class="flex flex-col gap-4 w-full h-full min-h-0">

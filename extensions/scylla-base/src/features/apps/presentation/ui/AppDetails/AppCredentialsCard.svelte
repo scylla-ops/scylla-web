@@ -34,7 +34,7 @@
   import { appMutations } from '@base/features/apps/presentation/apps.queries.ts';
   import { credentialMutations } from '@base/features/apps/presentation/app-credentials.queries.ts';
   import { credentialLabels } from '@base/features/apps/presentation/presenters/credential-labels.presenter.ts';
-  import type { LoadFailure } from '@base/features/apps/presentation/presenters/load-failure.presenter.ts';
+  import type { LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { appPageMessages as messages } from '@base/features/apps/presentation/messages/app-page.messages.ts';
 
   interface Props {

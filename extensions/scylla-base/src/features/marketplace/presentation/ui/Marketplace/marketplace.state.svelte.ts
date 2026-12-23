@@ -1,6 +1,7 @@
 import { createQuery, isRetrying } from '@scylla/core-sdk';
 import { toRune } from '@scylla/ui/stores';
 import { contextStore } from '@platform/context';
+import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { fragmentQueries, type MarketplaceCategory } from '@base/features/pipeline';
 import type { PackageStack } from '@base/features/marketplace/domain/entities/market-package.entity.ts';
 import { marketplaceQueries } from '@base/features/marketplace/presentation/marketplace.queries.ts';
@@ -57,7 +58,7 @@ export const createMarketplace = () => {
       return (packagesQuery.isLoading || fragmentsQuery.isLoading) && !retrying;
     },
     get isError() {
-      return packagesQuery.isError || retrying;
+      return isLoadFailed(packagesQuery);
     },
     get isRetrying() {
       return retrying;

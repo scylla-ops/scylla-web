@@ -14,6 +14,7 @@
     SearchField,
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     Select,
     SelectContent,
@@ -177,7 +178,7 @@
       rowClass={WORKSPACE_SKELETON_CARD}
       cardsBelow={WORKSPACE_CARDS_BELOW_PX}
     />
-  {:else if list.isError || retrying}
+  {:else if isLoadFailed(list)}
     <ErrorState message={t(messages.loadError)} onRetry={() => void list.refetch()} {retrying} />
   {:else}
     <!-- The first list fades in here: `pageIn` plays only when the list changes. -->

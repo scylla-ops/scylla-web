@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { cardLayoutWidthOf } from '@scylla/ui';
+import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { withLocale } from '@test/i18n.ts';
 import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
@@ -177,6 +178,22 @@ describe('UserAdminPage', () => {
     expect(within(dialog).getByRole('heading', { level: 2, hidden: true })).toHaveTextContent('alice');
     expect(dialog.textContent).toBe(text);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('keeps the users when a refresh fails', async () => {
+    repository.getAll.mockResolvedValue({
+      items: [{ id: 'user-1', username: 'alice', isActive: true }],
+    });
+    render(UserAdminPage);
+    await screen.findByRole('button', { name: 'Actions for alice' });
+    const calls = repository.getAll.mock.calls.length;
+    repository.getAll.mockRejectedValue(new ScyllaError('down', { code: 'INTERNAL' }));
+
+    await getQueryClient().refetchQueries();
+
+    expect(repository.getAll.mock.calls.length).toBeGreaterThan(calls);
+    expect(screen.queryByText('Error loading users')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Actions for alice' })).toBeInTheDocument();
   });
 
   it('keeps the header above the error of the list', async () => {

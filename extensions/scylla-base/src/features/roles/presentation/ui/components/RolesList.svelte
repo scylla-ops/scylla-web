@@ -5,6 +5,7 @@
   import { EmptyState, SearchField, SegmentedControl } from '@scylla/ui';
   import RolesLoadError from './RolesLoadError.svelte';
   import { t } from '@scylla/ui/i18n';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     Table,
     TableBody,
@@ -43,9 +44,7 @@
     (rolesQuery.isLoading || catalogQuery.isLoading) && !rolesRetrying && !catalogRetrying,
   );
   /** One error state for the two reads: the roles and the catalog of the permissions. */
-  const loadFailed = $derived(
-    rolesQuery.isError || catalogQuery.isError || rolesRetrying || catalogRetrying,
-  );
+  const loadFailed = $derived(isLoadFailed(rolesQuery) || isLoadFailed(catalogQuery));
   /** "Try again" reads again each query that failed, so one click is enough. */
   const retryFailed = () => {
     if (rolesQuery.isError) void rolesQuery.refetch();

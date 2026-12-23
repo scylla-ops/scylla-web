@@ -7,7 +7,7 @@ import { appStateOf } from '@base/features/apps/domain/entities/app.entity.ts';
 import { hasNoActiveKey } from '@base/features/apps/domain/structs/runner-list.struct.ts';
 import { appMutations, appQueries } from '@base/features/apps/presentation/apps.queries.ts';
 import { runnerPageMessages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
-import { loadFailureOf } from '@base/features/apps/presentation/presenters/load-failure.presenter.ts';
+import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { createRunnerStats } from './runner-stats.state.svelte.ts';
 import { createRunnerTab, type RunnerTab } from './runner-tab.state.svelte.ts';
 

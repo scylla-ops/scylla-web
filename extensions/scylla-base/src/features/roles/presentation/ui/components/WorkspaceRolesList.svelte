@@ -3,6 +3,7 @@
   import { createQuery, isRetrying, navigateTo, routePathname } from '@scylla/core-sdk';
   import { EmptyState, enter } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { Skeleton, Table, TableBody } from '@scylla/ui/primitives';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
   import { rolesMessages, workspaceRolesTitle } from '../../messages/roles.messages.ts';
@@ -84,7 +85,7 @@
   </div>
 {/snippet}
 
-{#if (rolesQuery.isError || rolesRetrying) && !loading}
+{#if isLoadFailed(rolesQuery) && !loading}
   <RolesLoadError
     error={rolesQuery.error}
     onRetry={() => void rolesQuery.refetch()}

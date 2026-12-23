@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -207,6 +208,19 @@ describe('AppsList', () => {
     const row = await rowOf('secret');
     await waitFor(() => expect(row.getAllByText('–').length).toBe(2));
     expect(screen.queryByText('No credential')).not.toBeInTheDocument();
+  });
+
+  it('keeps the list when a refresh fails', async () => {
+    setUp([Permission.LIST_APPS_BY_WORKSPACE], [app('ci')]);
+    render(AppsList);
+    await screen.findByRole('button', { name: 'ci' });
+    repository.listApps.mockRejectedValue(new ScyllaError('down', { code: 'INTERNAL' }));
+
+    await getQueryClient().refetchQueries();
+
+    expect(repository.listApps).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'ci' })).toBeInTheDocument();
   });
 
   it('hides the access column without the right to read the members', async () => {

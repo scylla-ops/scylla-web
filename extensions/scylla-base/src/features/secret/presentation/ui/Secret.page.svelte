@@ -1,10 +1,10 @@
 <script lang="ts">
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import { can, Permission } from '@platform/authz';
-  import { EmptyState, ErrorState, ListSkeleton } from '@scylla/ui';
-  import { createQuery, isRetrying } from '@scylla/core-sdk';
+  import { EmptyState, enter, ErrorState, ListSkeleton } from '@scylla/ui';
+  import { createQuery } from '@scylla/core-sdk';
   import { t } from '@scylla/ui/i18n';
-  import { ScyllaError } from '@shared/utils/scylla-error.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { secretMessages } from '@base/features/secret/presentation/messages/secret.messages.ts';
   import { secretQueries } from '../secret.queries.ts';
   import CreateSecretDialog from './CreateSecretDialog/CreateSecretDialog.svelte';
@@ -21,12 +21,7 @@
   // The children need a defined id, so the page still checks it.
   const secretsQuery = createQuery(() => secretQueries.byProject(projectId ?? ''));
   const secrets = $derived(secretsQuery.data ?? []);
-  const retrying = $derived(isRetrying(secretsQuery));
-  const errorMessage = $derived(
-    secretsQuery.error instanceof ScyllaError
-      ? secretsQuery.error.userMessage()
-      : t(secretMessages.loadError),
-  );
+  const failure = $derived(loadFailureOf(secretsQuery, secretMessages.loadError));
 
   let isCreateDialogOpen = $state(false);
   const canCreate = $derived(can(Permission.CREATE_SECRET, { projectId }));
@@ -40,28 +35,32 @@
       secretIds={secrets.map(secret => secret.id)}
       onAddSecret={() => (isCreateDialogOpen = true)}
     />
-    <div class="-m-1 overflow-hidden p-1">
-      {#if secretsQuery.isLoading && !retrying}
-        <ListSkeleton variant="table" rows={5} rowClass={SECRET_SKELETON_CARD} />
-      {:else if secretsQuery.isError || retrying}
-        <ErrorState message={errorMessage} onRetry={() => void secretsQuery.refetch()} {retrying} />
-      {:else if secrets.length === 0}
-        <EmptyState
-          icon={KeyRoundIcon}
-          title={t(secretMessages.emptyTitle)}
-          description={t(secretMessages.emptyBody)}
-          action={canCreate
-            ? { label: t(secretMessages.newSecret), onSelect: () => (isCreateDialogOpen = true) }
-            : undefined}
-        />
-      {:else}
-        <SecretList {secrets} {projectId} />
-      {/if}
-      <CreateSecretDialog
-        {projectId}
-        open={isCreateDialogOpen}
-        setOpen={next => (isCreateDialogOpen = next)}
-      />
-    </div>
+    {#if failure}
+      <!-- A child of the page column, as in the triggers: it takes the height that is free. -->
+      <ErrorState {...failure} />
+    {:else if secretsQuery.isLoading}
+      <ListSkeleton variant="table" rows={5} rowClass={SECRET_SKELETON_CARD} />
+    {:else}
+      <!-- The fade is here: in a nested block, the table or the state would come with none. -->
+      <div class="-m-1 overflow-hidden p-1" in:enter>
+        {#if secrets.length === 0}
+          <EmptyState
+            icon={KeyRoundIcon}
+            title={t(secretMessages.emptyTitle)}
+            description={t(secretMessages.emptyBody)}
+            action={canCreate
+              ? { label: t(secretMessages.newSecret), onSelect: () => (isCreateDialogOpen = true) }
+              : undefined}
+          />
+        {:else}
+          <SecretList {secrets} {projectId} />
+        {/if}
+      </div>
+    {/if}
+    <CreateSecretDialog
+      {projectId}
+      open={isCreateDialogOpen}
+      setOpen={next => (isCreateDialogOpen = next)}
+    />
   </div>
 {/if}

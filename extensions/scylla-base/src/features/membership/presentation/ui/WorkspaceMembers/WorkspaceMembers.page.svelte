@@ -7,7 +7,6 @@
   import {
     createQuery,
     currentSearch,
-    isRetrying,
     navigateTo,
     routePathname,
     WidgetZone,
@@ -28,7 +27,7 @@
   import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { toRune } from '@scylla/ui/stores';
-  import { ScyllaError } from '@shared/utils/scylla-error.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     membershipPoints,
     type WorkspaceMembersContext,
@@ -100,12 +99,7 @@
     return { ...query, enabled: query.enabled && choosingApp };
   });
 
-  const retrying = $derived(isRetrying(membersQuery));
-  const errorMessage = $derived(
-    membersQuery.error instanceof ScyllaError
-      ? membersQuery.error.userMessage()
-      : t(membershipMessages.membersLoadError),
-  );
+  const failure = $derived(loadFailureOf(membersQuery, membershipMessages.membersLoadError));
 
   const rows = $derived(buildMemberRows(membersQuery.data ?? []));
   const shown = $derived(filterMemberRows(rows, tab, search));
@@ -268,8 +262,8 @@
       />
     {/if}
 
-    {#if membersQuery.isError || retrying}
-      <ErrorState message={errorMessage} onRetry={() => void membersQuery.refetch()} {retrying} />
+    {#if failure}
+      <ErrorState {...failure} />
     {:else}
       <!-- The fade is here: after an error, the table in its nested block would come with none. -->
       <div in:enter>

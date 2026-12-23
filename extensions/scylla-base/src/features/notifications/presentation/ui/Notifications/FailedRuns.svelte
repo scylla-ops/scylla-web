@@ -8,6 +8,7 @@
   import { EmptyState, enter, ErrorState, StatusShape } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Skeleton } from '@scylla/ui/primitives';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
   import { getStatusConfig } from '@shared/utils/status-config.ts';
   import { notificationMessages as messages } from '../../messages/notifications.messages.ts';
@@ -60,7 +61,7 @@
       </div>
     {/each}
   </div>
-{:else if jobs.isError || pipelines.isError || retrying}
+{:else if isLoadFailed(jobs) || isLoadFailed(pipelines)}
   <ErrorState size="compact" message={t(messages.loadRunsFailed)} onRetry={retry} {retrying} />
 {:else if failed.length === 0}
   <EmptyState

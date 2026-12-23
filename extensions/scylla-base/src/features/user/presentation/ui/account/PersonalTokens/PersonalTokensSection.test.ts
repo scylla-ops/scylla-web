@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { contextStore } from '@platform/context';
+import { getQueryClient } from '@scylla/core-sdk';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import PersonalTokensSection from './PersonalTokensSection.svelte';
@@ -403,6 +404,21 @@ describe('PersonalTokensSection', () => {
     );
     answer({ tokens: TOKENS, enabled: true, refusedWorkspaceIds: [] });
     expect(await screen.findByText('laptop-cli')).toBeInTheDocument();
+  });
+
+  it('keeps the tokens when a refresh fails', async () => {
+    const list = vi
+      .fn()
+      .mockResolvedValueOnce({ tokens: TOKENS, enabled: true, refusedWorkspaceIds: [] })
+      .mockRejectedValue(new Error('down'));
+    setUp({}, list);
+    await screen.findByText('laptop-cli');
+
+    await getQueryClient().refetchQueries();
+
+    expect(list).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('laptop-cli')).toBeInTheDocument();
   });
 
   it('says so when there is no token yet', async () => {
