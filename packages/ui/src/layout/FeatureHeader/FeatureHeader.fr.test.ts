@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, waitFor } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { messages } from '../../locales/fr/messages.ts';
 import { render } from '@test/render.ts';
@@ -17,6 +17,11 @@ withLocale('fr', messages);
 beforeEach(() => toastSuccess.mockClear());
 
 const deleteButton = () => screen.getByRole('button', { name: 'Supprimer' });
+/** The main action of the confirmation. */
+const confirm = async () =>
+  userEvent.click(
+    within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Supprimer' }),
+  );
 
 describe('FeatureHeader in French', () => {
   it('keeps the singular label for zero, as French does', () => {
@@ -57,7 +62,7 @@ describe('FeatureHeader in French', () => {
     });
 
     await userEvent.click(deleteButton());
-    await userEvent.click(await screen.findByRole('button', { name: 'Continuer' }));
+    await confirm();
 
     await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith('1 élément supprimé'));
   });
@@ -70,16 +75,26 @@ describe('FeatureHeader in French', () => {
     });
 
     await userEvent.click(deleteButton());
-    await userEvent.click(await screen.findByRole('button', { name: 'Continuer' }));
+    await confirm();
 
     await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith('3 éléments supprimés'));
   });
 
-  it('translates the confirmation dialog the delete action opens', async () => {
-    render(FeatureHeader, { label: 'pipeline', selectedCount: 2, onDeleteSelection: vi.fn() });
+  it.each([
+    [1, 'Projet', 'Projets', 'Supprimer 1 projet ?'],
+    [3, 'Déclencheur', 'Déclencheurs', 'Supprimer 3 déclencheurs ?'],
+    [2, 'API', 'APIs', 'Supprimer 2 APIs ?'],
+  ])('names what the confirmation deletes: %i %s', async (selectedCount, label, plural, title) => {
+    render(FeatureHeader, {
+      label,
+      pluralLabel: plural,
+      selectedCount,
+      onDeleteSelection: vi.fn(),
+    });
 
     await userEvent.click(deleteButton());
 
-    expect(await screen.findByText('Êtes-vous absolument sûr ?')).toBeInTheDocument();
+    const dialog = await screen.findByRole('alertdialog', { name: title });
+    expect(within(dialog).getByText('Cette action ne peut pas être annulée.')).toBeInTheDocument();
   });
 });

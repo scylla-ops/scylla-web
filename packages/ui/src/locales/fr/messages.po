@@ -17,11 +17,11 @@ msgstr ""
 msgid "(optional)"
 msgstr "(facultatif)"
 
-#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:12
+#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:14
 msgid "{selectedCount, plural, one {# item deleted} other {# items deleted}}"
 msgstr "{selectedCount, plural, one {# élément supprimé} other {# éléments supprimés}}"
 
-#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:14
+#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:16
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {# sélectionné} other {# sélectionnés}}"
 
@@ -196,6 +196,10 @@ msgstr "Thème sombre {ratio}:1 : la couleur sur sa teinte"
 msgid "Delete"
 msgstr "Supprimer"
 
+#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:9
+msgid "Delete {selectedCount} {noun}?"
+msgstr "Supprimer {selectedCount} {noun} ?"
+
 #: packages/ui/src/primitives/sidebar/sidebar.messages.ts:5
 msgid "Displays the mobile sidebar."
 msgstr "Affiche la barre latérale mobile."
@@ -318,7 +322,7 @@ msgstr "Miroir"
 msgid "More"
 msgstr "Plus"
 
-#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:9
+#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:11
 msgid "New {label}"
 msgstr "Nouveau {label}"
 
@@ -534,7 +538,7 @@ msgid "You cannot see this data"
 msgstr "Vous ne pouvez pas voir ces données"
 
 #: packages/ui/src/controls/GatedButton/gated-button.messages.ts:4
-#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:8
+#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:10
 msgid "You don't have permission to do this."
 msgstr "Vous n'avez pas la permission de faire cela."
 

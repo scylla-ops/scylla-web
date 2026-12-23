@@ -5,6 +5,8 @@ export const featureHeaderMessages = {
   selectAll: msg`Select all`,
   clear: msg`Clear`,
   delete: msg`Delete`,
+  /** `noun`: the kind of the items, in the form of the count (`countedNoun`). */
+  deleteTitle: (selectedCount: number, noun: string) => msg`Delete ${selectedCount} ${noun}?`,
   notPermitted: msg`You don't have permission to do this.`,
   newEntity: (label: string) => msg`New ${label}`,
   /** `selectedCount`, not `count`: the placeholder name is part of the msgid (see the `.fr` test). */

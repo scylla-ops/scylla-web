@@ -12,8 +12,9 @@
   import ConfirmOperationAlertDialog from '../../feedback/ConfirmOperationAlertDialog/ConfirmOperationAlertDialog.svelte';
   import { createCountRoll } from '../../motion/count-roll.ts';
   import { enter, exit } from '../../motion/enter.ts';
+  import { createDialogTarget } from '../../state/dialog-target.state.svelte.ts';
   import { featureHeaderMessages } from './feature-header.messages.ts';
-  import { countedLabel } from './feature-header.ts';
+  import { countedLabel, countedNoun } from './feature-header.ts';
 
   interface Props {
     count?: number;
@@ -62,7 +63,16 @@
     extraActions,
   }: Props = $props();
 
-  let deleteDialogOpen = $state(false);
+  /** The count of the confirmation: it stays in the title while the dialog closes. */
+  const deleting = createDialogTarget<number>();
+
+  // The list can lose a selected row under the open dialog: the title says what the action deletes
+  // now. With nothing left, the dialog closes, else the next selected row would open it again.
+  $effect(() => {
+    if (deleting.current === null) return;
+    if (selectedCount > 0) deleting.open(selectedCount);
+    else deleting.close();
+  });
 
   const { rollIn, rollOut } = createCountRoll(() => count ?? 0);
 
@@ -79,18 +89,26 @@
       ? (pluralLabel ?? label)
       : countedLabel(count, label, pluralLabel ?? label, activeLocale()),
   );
+  const deleteTitle = $derived.by(() => {
+    const shown = deleting.shown ?? selectedCount;
+    return t(
+      featureHeaderMessages.deleteTitle(
+        shown,
+        countedNoun(shown, label, pluralLabel ?? label, activeLocale()),
+      ),
+    );
+  });
   const newButtonLabel = $derived(newLabel ?? t(featureHeaderMessages.newEntity(label)));
 
   const handleDelete = async () => {
     // The delete clears the selection, so `selectedCount` reads 0 once it resolves.
     const deleted = selectedCount;
+    deleting.close();
     try {
-      deleteDialogOpen = false;
       await onDeleteSelection?.();
       toast.success(t(featureHeaderMessages.itemsDeleted(deleted)));
     } catch {
       // The error toast comes from the global mutation handler.
-      deleteDialogOpen = false;
     }
   };
 </script>
@@ -118,7 +136,7 @@
         tooltip={t(featureHeaderMessages.delete)}
         size="icon"
         variant="destructive"
-        onclick={() => (deleteDialogOpen = true)}
+        onclick={() => deleting.open(selectedCount)}
         class={onBar ? 'size-11' : 'h-9 w-9 cursor-pointer transition-all'}
       >
         <TrashIcon class="size-4" />
@@ -201,9 +219,11 @@
 
   {#if onDeleteSelection}
     <ConfirmOperationAlertDialog
-      open={deleteDialogOpen}
-      onOpenChange={next => (deleteDialogOpen = next)}
+      open={deleting.current !== null}
+      onOpenChange={next => !next && deleting.close()}
       onContinue={handleDelete}
+      title={deleteTitle}
+      continueLabel={t(featureHeaderMessages.delete)}
     />
   {/if}
 </div>

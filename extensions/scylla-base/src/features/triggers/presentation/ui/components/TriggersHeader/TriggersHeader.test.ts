@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen } from '@testing-library/svelte';
+import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
@@ -50,6 +50,12 @@ const props = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+/** The main action of the confirmation of the bulk delete. */
+const confirm = async () =>
+  userEvent.click(
+    within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }),
+  );
+
 describe('TriggersHeader', () => {
   it('shows the trigger count and the pipeline it belongs to', () => {
     render(TriggersHeader, props());
@@ -84,7 +90,7 @@ describe('TriggersHeader', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /select all/i }));
     await userEvent.click(screen.getByRole('button', { name: /delete/i }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    await confirm();
 
     await vi.waitFor(() => expect(deleteById).toHaveBeenCalledTimes(2));
     expect(deleteById.mock.calls.map(([id]) => id)).toEqual(['trigger-1', 'trigger-2']);
@@ -108,7 +114,7 @@ describe('TriggersHeader', () => {
     await rerender(props({ count: 1, triggerIds: ['trigger-9'] }));
     await userEvent.click(screen.getByRole('button', { name: /select all/i }));
     await userEvent.click(screen.getByRole('button', { name: /delete/i }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    await confirm();
 
     await vi.waitFor(() => expect(deleteById).toHaveBeenCalledWith('trigger-9'));
   });
