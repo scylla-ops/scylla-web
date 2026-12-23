@@ -1,7 +1,7 @@
 <script lang="ts">
   import WorkflowIcon from '@lucide/svelte/icons/workflow';
   import { createQuery } from '@scylla/core-sdk';
-  import { ScyllaDialog, SearchField } from '@scylla/ui';
+  import { enter, ListSkeleton, ScyllaDialog, SearchField } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { scyllaNavigate } from '@platform/context';
   import { latestVersion } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
@@ -59,14 +59,25 @@
     placeholder={t(communityMessages.searchPipelines)}
     bind:value={query}
   />
-  <!-- 4 px of room for the ring of a row: the rows keep their place (`mt-2` + 4 px = 12 px). -->
-  <div class="relative -mx-1 mt-2 -mb-1 max-h-74 overflow-y-auto p-1">
+  <!-- 4 px of room for the ring of a row: the rows keep their place (`mt-2` + 4 px = 12 px).
+    One height in each state: the dialog keeps its size when the pipelines arrive or a search. -->
+  <div class="relative -mx-1 mt-2 -mb-1 h-74 overflow-y-auto p-1" data-part="pipeline-choices">
     {#if pipelinesQuery.isLoading}
-      <p class="p-2 text-sm text-muted-foreground">{t(communityMessages.loadingPipelines)}</p>
+      <ListSkeleton
+        rows={8}
+        rowClass="h-9 w-full rounded-md"
+        class="gap-0"
+        label={t(communityMessages.loadingPipelines)}
+      />
     {:else if !pipelines.length}
-      <p class="p-2 text-sm text-muted-foreground">{t(communityMessages.noPipeline)}</p>
+      <p
+        in:enter
+        class="flex h-full items-center justify-center p-2 text-center text-sm text-muted-foreground"
+      >
+        {t(communityMessages.noPipeline)}
+      </p>
     {:else}
-      <ul class="flex flex-col">
+      <ul in:enter class="flex flex-col">
         {#each pipelines as pipeline (pipeline.id)}
           <li>
             <button

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Button, Checkbox, DialogFooter, Input, Label } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { cn } from '@scylla/ui/utils';
   import type { FragmentEntity } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
   import type { PipelineNodeEntity } from '@base/features/pipeline/domain/entities/pipeline-node.entity.ts';
   import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
@@ -25,6 +26,17 @@
 
   // svelte-ignore state_referenced_locally
   const draft = createSaveFragment({ nodes, replaceable, library, pipelineName, onSaved });
+
+  const wrongName = $derived(!!draft.name && !!draft.nameIssue);
+  const nameHint = $derived.by(() => {
+    if (!draft.name) return '';
+    if (draft.nameIssue) {
+      return draft.nameIssue.kind === 'taken'
+        ? t(libraryMessages.nameTaken)
+        : nodeIdIssueText(draft.nameIssue);
+    }
+    return draft.existing ? '' : t(libraryMessages.nameHint(draft.name.trim()));
+  });
 </script>
 
 <!-- The body of the dialog scrolls, under its sticky footer: the form has no scroll of its own. -->
@@ -44,19 +56,19 @@
         bind:value={draft.name}
         class="font-mono"
         autocomplete="off"
-        aria-invalid={!!draft.name && !!draft.nameIssue}
+        aria-invalid={wrongName}
         aria-describedby="fragment-name-hint"
       />
-      <p id="fragment-name-hint" class="text-xs text-muted-foreground">
-        {#if draft.name && draft.nameIssue}
-          <span class="text-destructive">
-            {draft.nameIssue.kind === 'taken'
-              ? t(libraryMessages.nameTaken)
-              : nodeIdIssueText(draft.nameIssue)}
-          </span>
-        {:else if draft.name && !draft.existing}
-          {t(libraryMessages.nameHint(draft.name.trim()))}
-        {/if}
+      <!-- Two lines in each state: a name that a person types does not move the form. -->
+      <p
+        id="fragment-name-hint"
+        class={cn(
+          'line-clamp-2 min-h-8 text-xs',
+          wrongName ? 'text-destructive' : 'text-muted-foreground',
+        )}
+        title={nameHint || undefined}
+      >
+        {nameHint}
       </p>
     </div>
     <TagsField {draft} />

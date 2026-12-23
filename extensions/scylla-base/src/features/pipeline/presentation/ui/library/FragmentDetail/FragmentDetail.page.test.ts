@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import type {
   FragmentEntity,
@@ -91,7 +92,7 @@ const pipeline = (name: string) => ({
 const getMetadataByWorkspaceId = () =>
   Promise.resolve({ items: [pipeline('api'), pipeline('legacy-web')], nextToken: '' });
 
-const renderPage = (fragment: FragmentEntity) => {
+const renderPage = (fragment: FragmentEntity, pipelines = getMetadataByWorkspaceId) => {
   const cache = withQueryClient();
   const fragmentRepository = {
     getById: vi.fn().mockResolvedValue(fragment),
@@ -101,7 +102,7 @@ const renderPage = (fragment: FragmentEntity) => {
   teardown = [
     cache.restore,
     withRegistry({
-      pipeline: { fragmentRepository, pipelineRepository: { getMetadataByWorkspaceId } },
+      pipeline: { fragmentRepository, pipelineRepository: { getMetadataByWorkspaceId: pipelines } },
       user: {
         userRepository: {
           getMe: () => Promise.resolve({ id: 'rem', username: 'rem', displayName: 'Rem' }),
@@ -191,6 +192,36 @@ describe('FragmentDetailPage', () => {
     expect(dialog).toHaveAttribute('data-state', 'open');
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('keeps the box of the pipelines of the picker while they load, and with no match', async () => {
+    let arrive: () => void = () => undefined;
+    const ready = new Promise<void>(resolve => (arrive = resolve));
+    renderPage(own, () => ready.then(getMetadataByWorkspaceId));
+    await userEvent.click(await screen.findByRole('button', { name: /Use in a pipeline/ }));
+    const dialog = await screen.findByRole('dialog');
+    const status = await within(dialog).findByRole('status', { name: 'Loading the pipelines…' });
+    const box = dialog.querySelector<HTMLElement>('[data-part="pipeline-choices"]')!;
+    expect(box).toHaveClass('h-74', 'overflow-y-auto');
+    expect(box).toContainElement(status);
+
+    await expectNoLayoutShift(
+      async () => {
+        arrive();
+        await within(dialog).findByRole('button', { name: 'api' });
+      },
+      box,
+      { checkContent: false },
+    );
+    expect(within(dialog).queryByRole('status')).not.toBeInTheDocument();
+    await focusSettled();
+
+    await expectNoLayoutShift(
+      () => userEvent.type(within(dialog).getByRole('searchbox'), 'zzz'),
+      box,
+      { checkContent: false },
+    );
+    expect(box).toHaveTextContent('No pipeline matches.');
   });
 
   it('publishes a fragment of the workspace under its scope', async () => {
