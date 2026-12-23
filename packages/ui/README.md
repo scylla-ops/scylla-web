@@ -41,7 +41,12 @@ and behave alike:
 - **`createSelection(key)`** over a single `selectionStore`. Selection is keyed by feature, so
   `createSelection('jobs')` and `createSelection('users')` are independent — which is why there is
   no per-feature selection store anywhere in the codebase.
-- **`FeatureHeader`** — the list header: item count, clear/delete selection, new-item button.
+- **`createFeatureSelection(key, () => ids)`** is the selection that a bulk action reads. The store
+  lives as long as the tab, and its keys name no project: a secret selected in one project stayed
+  selected in the next one, where the red button deleted it out of sight. So the selection now
+  belongs to the list on the screen: it starts empty, and holds only rows that the list shows.
+- **`FeatureHeader`** — the list header: item count, clear/delete selection, new-item button. Its
+  confirmation says how many items it deletes, and of which kind.
 - **On a phone, a table becomes cards.** A wide table made the user scroll sideways to see the
   date or the actions. `DataTable` now shows one card per row when its own box is narrow, and
   each column tells where it goes in the card (`meta.card`). It is one component, not a mobile

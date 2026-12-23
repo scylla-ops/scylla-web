@@ -172,7 +172,8 @@ presentation/
                                      the folder of a header, which saves at the close
   presenters/group-color.presenter.ts   the change that a write sends
   ui/ProjectHeader.svelte            the counts of the workspace, "Select all", "New group",
-                                     "New project"
+                                     "New project". It takes only the cards on the screen: a
+                                     folded section gives none (`projectIds` of the sections)
   ui/ProjectToolbar/                 the search field (`SearchField` of `@scylla/ui`), the health
                                      filter, the order,
                                      « Display », "Reorder", and in their places the hint,

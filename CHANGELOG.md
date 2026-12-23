@@ -158,6 +158,15 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   do. So do the empty lists of triggers and of workspaces.
 - The banner that says that no runner is connected opens and closes with a motion above the list
   of jobs. It came and went in one step.
+- A selection ends with its list: another project, pipeline or workspace, another page of the list.
+  It stayed, and the red button of the next list deleted items that this list did not show. This is
+  true for the secrets, pipelines, jobs, triggers and projects.
+- A bulk action takes only the rows on the screen. A row that a filter, a search, a folded group of
+  projects or a refresh takes away is no longer selected, also in the notifications.
+- The confirmation of a bulk delete says how many items it deletes, and of which kind: "Delete 3
+  secrets?". Its button says "Delete".
+- After a bulk delete, the message counts only the items that were deleted, and says how many were
+  not. It counted each selected item, also the ones that the server refused.
 
 ## [0.8.1] - 2026-12-22
 
