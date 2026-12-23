@@ -140,8 +140,13 @@
 
 {#snippet noRow()}
   {#if loading}
-    <!-- The lines of the sentence: two in the box of a phone, one in the table. -->
-    <ListSkeleton rows={1} rowClass="h-10 w-48 sm:h-5" />
+    <!-- The sentence, invisible, gives its height to the bar: its lines change with the language. -->
+    <div
+      class="grid *:[grid-area:1/1] before:invisible before:content-[attr(data-text)] before:[grid-area:1/1]"
+      data-text={t(messages.noCredential)}
+    >
+      <ListSkeleton rows={1} class="flex-1" rowClass="w-48 flex-1" />
+    </div>
   {:else}
     {t(messages.noCredential)}
   {/if}
