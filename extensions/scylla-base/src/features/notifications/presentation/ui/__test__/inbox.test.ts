@@ -454,6 +454,30 @@ describe('the full page', () => {
     expect(within(bar()!).getByRole('button', { name: 'Mark as done' })).toBeInTheDocument();
   });
 
+  it('takes the bulk actions away with the selected row that a key marks as done', async () => {
+    // The buttons leave with a motion, which jsdom does not end: less motion, at once.
+    const media = window.matchMedia;
+    window.matchMedia = vi.fn((query: string) => ({
+      ...media(query),
+      matches: query === '(prefers-reduced-motion: reduce)',
+    }));
+    repository.setDone.mockResolvedValue(undefined);
+    lists(row({ id: 'a' }), row({ id: 'b' }));
+    inbox();
+    await screen.findAllByText('Your password changed.');
+    const bar = () => screen.getByRole('checkbox', { name: 'Select all' }).closest('div')!;
+    await press('j');
+    await press('x');
+    expect(within(bar()).getByRole('button', { name: 'Mark as done' })).toBeInTheDocument();
+    lists(row({ id: 'b' }));
+
+    await press('e');
+
+    await waitFor(() => expect(repository.setDone).toHaveBeenCalledWith(['a'], true));
+    await waitFor(() => expect(screen.getAllByTestId('notification-row')).toHaveLength(1));
+    expect(within(bar()).queryByRole('button')).toBeNull();
+  });
+
   it('keeps the time labels', async () => {
     lists(row({ lastAt: new Date().toISOString() }));
     inbox();
