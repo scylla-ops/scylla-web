@@ -102,7 +102,9 @@ buttons hide without it.
 - With no library, the status of a package is `unknown` (`package-page.state`), never `none`.
   "Add to library" and "Fork" stay in their place, off (`GatedButton`, with the reason in the
   tooltip): after a retry they come on, and no button moves. There is no "Open in library", and the
-  star is off. The page stays, and the status card shows the error with its retry.
+  star is off. The page stays, and the status card shows the error with its retry. On the list, the
+  packages stay and « Explore » says nothing about the library; the tabs « Added » and « Published »
+  have no count and show the error (`tabFailure`), not an empty tab.
 - The facet counts are taken within the search and the verified switch, not within the other
   checkboxes: a reader sees what each one would keep.
 - Filter state is the criteria of the reader only. The packages stay in TanStack Query and the

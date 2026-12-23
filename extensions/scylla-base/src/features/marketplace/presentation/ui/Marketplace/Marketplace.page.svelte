@@ -51,92 +51,104 @@
           <TabsList>
             <TabsTrigger value="explore">{t(marketplaceMessages.explore)}</TabsTrigger>
             <TabsTrigger value="added">
-              {t(marketplaceMessages.addedTo(marketplace.workspaceName, marketplace.counts.added))}
+              {t(
+                marketplace.counts
+                  ? marketplaceMessages.addedTo(marketplace.workspaceName, marketplace.counts.added)
+                  : marketplaceMessages.addedToUnknown(marketplace.workspaceName),
+              )}
             </TabsTrigger>
             <TabsTrigger value="published">
-              {t(marketplaceMessages.publishedBy(marketplace.workspaceName, marketplace.counts.published))}
+              {t(
+                marketplace.counts
+                  ? marketplaceMessages.publishedBy(marketplace.workspaceName, marketplace.counts.published)
+                  : marketplaceMessages.publishedByUnknown(marketplace.workspaceName),
+              )}
             </TabsTrigger>
           </TabsList>
         </Tabs>
 
         <div class="grid items-start gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
           <MarketplaceFilters {marketplace} />
-          <section class="flex min-w-0 flex-col gap-3" aria-labelledby="marketplace-results">
-            <div class="flex items-baseline gap-2 text-sm">
-              <h2 id="marketplace-results" class="text-sm">
-                {t(marketplaceMessages.fragmentCount(marketplace.shown.length))}
-              </h2>
-              {#if marketplace.filter.verifiedOnly}
-                <span class="text-xs text-muted-foreground">{t(marketplaceMessages.verifiedPublishers)}</span>
+          {#if marketplace.tabFailure}
+            <div class="rounded-xl border"><ErrorState size="compact" {...marketplace.tabFailure} /></div>
+          {:else}
+            <section class="flex min-w-0 flex-col gap-3" aria-labelledby="marketplace-results">
+              <div class="flex items-baseline gap-2 text-sm">
+                <h2 id="marketplace-results" class="text-sm">
+                  {t(marketplaceMessages.fragmentCount(marketplace.shown.length))}
+                </h2>
+                {#if marketplace.filter.verifiedOnly}
+                  <span class="text-xs text-muted-foreground">{t(marketplaceMessages.verifiedPublishers)}</span>
+                {/if}
+                {#if marketplace.isFiltered}
+                  <button
+                    type="button"
+                    class="ml-auto text-xs font-medium text-primary hover:underline"
+                    onclick={() => marketplace.clear()}
+                  >
+                    {t(marketplaceMessages.clearFilters)}
+                  </button>
+                {/if}
+              </div>
+              {#if marketplace.shown.length}
+                <!-- Breakpoints are viewport-wide and the sidebars take ~29rem: late 2nd and 3rd columns. -->
+                <ul class="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
+                  {#each marketplace.shown as pkg (pkg.id)}
+                    <li><PackageCard {pkg} status={marketplace.statusOf(pkg.id)} /></li>
+                  {/each}
+                </ul>
+              {:else if marketplace.tabHasPackages}
+                <EmptyState
+                  size="compact"
+                  icon={SearchXIcon}
+                  title={t(marketplaceMessages.noMatch)}
+                  description={t(marketplaceMessages.noMatchHint)}
+                  action={{
+                    label: t(marketplaceMessages.clearFilters),
+                    icon: XIcon,
+                    onSelect: clearFilters,
+                  }}
+                />
+              {:else if marketplace.tab === 'added'}
+                <EmptyState
+                  icon={PackagePlusIcon}
+                  title={t(marketplaceMessages.noneAdded(marketplace.workspaceName))}
+                  description={t(marketplaceMessages.noneAddedHint)}
+                  action={{
+                    label: t(marketplaceMessages.exploreMarketplace),
+                    icon: StoreIcon,
+                    onSelect: () => (marketplace.tab = 'explore'),
+                  }}
+                />
+              {:else if marketplace.tab === 'published'}
+                <EmptyState
+                  icon={UploadIcon}
+                  title={t(marketplaceMessages.nonePublished(marketplace.workspaceName))}
+                  description={t(marketplaceMessages.nonePublishedHint)}
+                  action={canOpenLibrary
+                    ? {
+                        label: t(marketplaceMessages.openLibrary),
+                        icon: LibraryBigIcon,
+                        onSelect: openLibrary,
+                      }
+                    : undefined}
+                />
+              {:else}
+                <EmptyState
+                  icon={StoreIcon}
+                  title={t(marketplaceMessages.noneYet)}
+                  description={t(marketplaceMessages.noneYetHint)}
+                  action={canOpenLibrary
+                    ? {
+                        label: t(marketplaceMessages.publishFragment),
+                        icon: UploadIcon,
+                        onSelect: openLibrary,
+                      }
+                    : undefined}
+                />
               {/if}
-              {#if marketplace.isFiltered}
-                <button
-                  type="button"
-                  class="ml-auto text-xs font-medium text-primary hover:underline"
-                  onclick={() => marketplace.clear()}
-                >
-                  {t(marketplaceMessages.clearFilters)}
-                </button>
-              {/if}
-            </div>
-            {#if marketplace.shown.length}
-              <!-- Breakpoints are viewport-wide and the sidebars take ~29rem: late 2nd and 3rd columns. -->
-              <ul class="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
-                {#each marketplace.shown as pkg (pkg.id)}
-                  <li><PackageCard {pkg} status={marketplace.statusOf(pkg.id)} /></li>
-                {/each}
-              </ul>
-            {:else if marketplace.tabHasPackages}
-              <EmptyState
-                size="compact"
-                icon={SearchXIcon}
-                title={t(marketplaceMessages.noMatch)}
-                description={t(marketplaceMessages.noMatchHint)}
-                action={{
-                  label: t(marketplaceMessages.clearFilters),
-                  icon: XIcon,
-                  onSelect: clearFilters,
-                }}
-              />
-            {:else if marketplace.tab === 'added'}
-              <EmptyState
-                icon={PackagePlusIcon}
-                title={t(marketplaceMessages.noneAdded(marketplace.workspaceName))}
-                description={t(marketplaceMessages.noneAddedHint)}
-                action={{
-                  label: t(marketplaceMessages.exploreMarketplace),
-                  icon: StoreIcon,
-                  onSelect: () => (marketplace.tab = 'explore'),
-                }}
-              />
-            {:else if marketplace.tab === 'published'}
-              <EmptyState
-                icon={UploadIcon}
-                title={t(marketplaceMessages.nonePublished(marketplace.workspaceName))}
-                description={t(marketplaceMessages.nonePublishedHint)}
-                action={canOpenLibrary
-                  ? {
-                      label: t(marketplaceMessages.openLibrary),
-                      icon: LibraryBigIcon,
-                      onSelect: openLibrary,
-                    }
-                  : undefined}
-              />
-            {:else}
-              <EmptyState
-                icon={StoreIcon}
-                title={t(marketplaceMessages.noneYet)}
-                description={t(marketplaceMessages.noneYetHint)}
-                action={canOpenLibrary
-                  ? {
-                      label: t(marketplaceMessages.publishFragment),
-                      icon: UploadIcon,
-                      onSelect: openLibrary,
-                    }
-                  : undefined}
-              />
-            {/if}
-          </section>
+            </section>
+          {/if}
         </div>
       </div>
     {/if}

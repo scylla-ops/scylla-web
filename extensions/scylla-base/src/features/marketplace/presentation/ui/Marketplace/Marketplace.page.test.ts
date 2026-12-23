@@ -39,15 +39,16 @@ let teardown: Array<() => void> = [];
 /** `packages`: the list, or the read of the list when the test drives its answers. */
 const renderPage = (
   packages: MarketPackage[] | (() => Promise<MarketPackage[]>),
-  fragments: FragmentEntity[] = [],
+  fragments: FragmentEntity[] | (() => Promise<FragmentEntity[]>) = [],
 ) => {
   const cache = withQueryClient();
   const list = typeof packages === 'function' ? packages : () => Promise.resolve(packages);
+  const library = typeof fragments === 'function' ? fragments : () => Promise.resolve(fragments);
   teardown = [
     cache.restore,
     withRegistry({
       marketplace: { marketplaceRepository: { list } },
-      pipeline: { fragmentRepository: { list: () => Promise.resolve(fragments) } },
+      pipeline: { fragmentRepository: { list: library } },
     }),
   ];
   return render(MarketplacePage);
@@ -137,6 +138,49 @@ describe('MarketplacePage', () => {
     expect(await screen.findByRole('link', { name: 'helm-deploy' })).toBeInTheDocument();
     expect(cardNames()).toEqual(['node-ci', 'helm-deploy']);
     expect(screen.getByText('In library · v8')).toBeInTheDocument();
+  });
+
+  describe('with a library that did not load', () => {
+    const failing = () =>
+      vi.fn<() => Promise<FragmentEntity[]>>().mockRejectedValue(new Error('raw text'));
+
+    it('keeps the packages, and says nothing about the library', async () => {
+      renderPage(PACKAGES, failing());
+
+      expect(await screen.findByRole('link', { name: 'helm-deploy' })).toBeInTheDocument();
+      expect(cardNames()).toEqual(['node-ci', 'helm-deploy']);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      // No count: 0 would say that no package is in the library.
+      expect(screen.getByRole('tab', { name: 'Added to Acme' })).toBeInTheDocument();
+      expect(screen.getByRole('tab', { name: 'Published by Acme' })).toBeInTheDocument();
+    });
+
+    it.each(['Added to Acme', 'Published by Acme'])(
+      'shows the failure in the tab "%s", the same one while it tries again, then the packages',
+      async name => {
+        const list = failing();
+        renderPage(PACKAGES, list);
+        await screen.findByRole('link', { name: 'helm-deploy' });
+
+        await userEvent.click(screen.getByRole('tab', { name }));
+
+        const alert = screen.getByRole('alert');
+        expect(alert).toHaveAttribute('data-size', 'compact');
+        expect(alert).toHaveTextContent('The library could not be loaded.');
+        expect(screen.queryByText(/has not (added|published) a fragment yet/)).toBeNull();
+        expect(screen.queryByRole('heading', { name: /^0 / })).toBeNull();
+
+        let arrive!: (value: FragmentEntity[]) => void;
+        list.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+        await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+        expect(screen.getByRole('alert')).toBe(alert);
+        expect(screen.getByRole('tab', { name })).toBeInTheDocument();
+
+        arrive([LINKED]);
+        expect(await screen.findByRole('tab', { name: 'Added to Acme · 1' })).toBeInTheDocument();
+        expect(screen.queryByRole('alert')).toBeNull();
+      },
+    );
   });
 
   it('narrows the packages with the sidebar, then clears the filters', async () => {

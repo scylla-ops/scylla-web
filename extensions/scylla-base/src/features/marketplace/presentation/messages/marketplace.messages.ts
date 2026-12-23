@@ -15,6 +15,10 @@ export const marketplaceMessages = {
   publishFragment: msg`Publish a fragment`,
 
   explore: msg`Explore`,
+  /** With no count: the library is not known. */
+  addedToUnknown: (workspace: string) => msg`Added to ${workspace}`,
+  publishedByUnknown: (workspace: string) =>
+    msg({ context: 'marketplace tab', message: `Published by ${workspace}` }),
   addedTo: (workspace: string, count: number) => msg`Added to ${workspace} · ${count}`,
   publishedBy: (workspace: string, count: number) => msg`Published by ${workspace} · ${count}`,
 

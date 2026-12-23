@@ -1,9 +1,13 @@
 import { createQuery, isRetrying } from '@scylla/core-sdk';
 import { toRune } from '@scylla/ui/stores';
 import { contextStore } from '@platform/context';
-import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import {
+  isLoadFailed,
+  loadFailureOf,
+} from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { fragmentQueries, type MarketplaceCategory } from '@base/features/pipeline';
 import type { PackageStack } from '@base/features/marketplace/domain/entities/market-package.entity.ts';
+import { marketplaceMessages } from '@base/features/marketplace/presentation/messages/marketplace.messages.ts';
 import { marketplaceQueries } from '@base/features/marketplace/presentation/marketplace.queries.ts';
 import {
   facetCounts,
@@ -52,10 +56,14 @@ export const createMarketplace = () => {
   const inTab = $derived(tab === 'added' ? added : tab === 'published' ? published : packages);
   // The error of the page stays on screen while its new try runs.
   const loadFailed = $derived(isLoadFailed(packagesQuery));
+  const libraryFailure = $derived(
+    loadFailureOf(fragmentsQuery, marketplaceMessages.libraryLoadError),
+  );
 
   return {
+    /** The first load of the two. The page stays while the library is read again after a failure. */
     get isLoading() {
-      return (packagesQuery.isLoading || fragmentsQuery.isLoading) && !loadFailed;
+      return !loadFailed && (!packagesQuery.data || (!fragmentsQuery.data && !libraryFailure));
     },
     get isError() {
       return loadFailed;
@@ -75,8 +83,13 @@ export const createMarketplace = () => {
     set tab(next: MarketplaceTab) {
       tab = next;
     },
+    /** `null` with no library: it is not known which packages are in it. */
     get counts() {
-      return { added: added.length, published: published.length };
+      return fragmentsQuery.data ? { added: added.length, published: published.length } : null;
+    },
+    /** What the tab shows in the place of its packages: they come from a library that did not load. */
+    get tabFailure() {
+      return tab === 'explore' ? undefined : libraryFailure;
     },
     get filter() {
       return filter;
