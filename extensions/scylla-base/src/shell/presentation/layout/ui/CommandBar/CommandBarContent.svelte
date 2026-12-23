@@ -120,6 +120,9 @@
   const results = $derived(commandResults(rows, parsed.search, filter, order));
   const items = $derived(resultItems(results));
   const selected = $derived(items.find(item => item.id === highlighted));
+  const sentence = $derived(
+    selected?.kind === 'row' ? selected.row.sentence : (selected?.sentence ?? ''),
+  );
   const searching = $derived(!!parsed.search.trim() || !!filter);
   const tourHold = toRune(dialogHoldStore);
   const hinting = $derived(showCommandHints(recent.length, searching, tourHold().held));
@@ -313,7 +316,8 @@
       {/if}
     </div>
 
-    <CommandList class="max-h-[min(26rem,55dvh)] px-1 pb-1">
+    <!-- One height, with many results, with few and with none: the bar stays still as a person types. -->
+    <CommandList class="h-[min(26rem,55dvh)] px-1 pb-1">
       {#if hinting}
         <div class="flex flex-col gap-2 px-2 py-3 text-xs text-muted-foreground" data-tour="command-hints">
           <p>{t(messages.hintsTitle)}</p>
@@ -421,7 +425,10 @@
         </p>
       {/if}
       {#if searching && results.total === 0 && !sources.loading && search.searching.length === 0 && failed.length === 0}
-        <p class="px-2 py-6 text-center text-sm text-muted-foreground">
+        <p
+          in:fade={{ duration: motionDuration(150) }}
+          class="absolute inset-0 flex items-center justify-center px-3 text-center text-sm text-muted-foreground"
+        >
           {t(layoutMessages.searchNoResult)}
         </p>
       {/if}
@@ -431,12 +438,14 @@
       {#if searching}{t(messages.count(results.total))}{/if}
     </div>
 
+    <!-- The sentence of a result takes one line or two on a phone: the row has the room of two. -->
     <div
-      class="flex items-center gap-3 border-t border-border px-3 py-2 text-xs text-muted-foreground"
+      class="flex min-h-12.25 items-center gap-3 border-t border-border px-3 py-2 text-xs text-muted-foreground sm:min-h-0"
+      data-part="command-hint"
       aria-hidden="true"
     >
-      <span class="min-w-0 flex-1 line-clamp-2">
-        {selected?.kind === 'row' ? selected.row.sentence : (selected?.sentence ?? '')}
+      <span class="line-clamp-2 min-w-0 flex-1 sm:line-clamp-1" title={sentence || undefined}>
+        {sentence}
       </span>
       <span class="hidden shrink-0 items-center gap-3 sm:flex">
         {#if canOpenInTab}

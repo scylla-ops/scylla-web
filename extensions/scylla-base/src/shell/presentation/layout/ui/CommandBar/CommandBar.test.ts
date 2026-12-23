@@ -1262,6 +1262,23 @@ describe('CommandBar', () => {
       expect(await screen.findByText('Nothing matches this search.')).toBeInTheDocument();
     });
 
+    it('keeps one height with all the results, with few and with none', async () => {
+      const input = await open();
+      const list = document.querySelector<HTMLElement>('[data-slot="command-list"]')!;
+      const hint = document.querySelector<HTMLElement>('[data-part="command-hint"]')!;
+      // jsdom has no layout: the classes give the height.
+      expect(list).toHaveClass('h-[min(26rem,55dvh)]', 'overflow-y-auto', 'relative');
+      expect(hint).toHaveClass('min-h-12.25', 'sm:min-h-0');
+      expect(hint.firstElementChild).toHaveClass('line-clamp-2', 'sm:line-clamp-1');
+
+      await user().type(input, 'zzzzzz');
+      const nothing = await screen.findByText('Nothing matches this search.');
+
+      expect(list).toContainElement(nothing);
+      // In the center of the list, and out of its flow.
+      expect(nothing).toHaveClass('absolute', 'inset-0', 'items-center', 'justify-center');
+    });
+
     it('finds the workspace of another user by its owner, for an instance admin', async () => {
       const input = await open();
       await user().type(input, 'alice');
