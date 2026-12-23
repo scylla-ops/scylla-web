@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { msg } from '@lingui/core/macro';
 import { ScyllaError, type ScyllaErrorCode } from '@shared/utils/scylla-error.ts';
-import { errorTextOf, isLoadFailed, loadFailureOf } from '../load-failure.presenter.ts';
+import {
+  errorTextOf,
+  isLoadFailed,
+  loadFailureOf,
+  titledLoadFailureOf,
+} from '../load-failure.presenter.ts';
 
 const FALLBACK = msg`Error loading the jobs`;
 
@@ -54,6 +59,18 @@ describe('the failure of a list that did not load', () => {
 
     expect(failure?.message).toBe(error.userMessage());
     expect(one.refetch).toHaveBeenCalledOnce();
+  });
+
+  it('says in its title what did not load, and the reason under it', () => {
+    const error = new ScyllaError('nope', { code: 'PERMISSION_DENIED' });
+    const known = titledLoadFailureOf(query({ ...failed, error, fetchStatus: 'idle' }), FALLBACK);
+    expect(known).toMatchObject({ title: 'Error loading the jobs', message: error.userMessage() });
+
+    // The raw text of an unknown error never shows, and the title is not there two times.
+    const unknown = titledLoadFailureOf(query({ ...failed, fetchStatus: 'idle' }), FALLBACK);
+    expect(unknown?.title).toBe('Error loading the jobs');
+    expect(unknown?.message).not.toMatch(/raw text|Error loading the jobs/);
+    expect(titledLoadFailureOf(query({ data: [] }), FALLBACK)).toBeUndefined();
   });
 
   it('says that the item is not there only for the codes that mean it, with the same retry', () => {

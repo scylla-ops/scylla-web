@@ -12,7 +12,7 @@ import {
 } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
 import { fragmentQueries } from '@base/features/pipeline/presentation/fragment.queries.ts';
 import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
-import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import type { Blueprint, NodePlacement } from './blueprint.state.svelte.ts';
 
 const context = toRune(contextStore);
@@ -27,7 +27,7 @@ export const createEditorLibrary = (blueprint: Blueprint) => {
   const meQuery = createQuery(() => userQueries.me());
 
   const fragments = $derived(fragmentsQuery.data ?? []);
-  const failure = $derived(loadFailureOf(fragmentsQuery, libraryMessages.loadError));
+  const failure = $derived(titledLoadFailureOf(fragmentsQuery, libraryMessages.loadError));
 
   return {
     get fragments() {

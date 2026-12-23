@@ -12,7 +12,7 @@
   import { Checkbox, Label, RadioGroup, RadioGroupItem } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn, matchesSearch } from '@scylla/ui/utils';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { projectQueries } from '@base/features/project';
   import { addRunnerMessages as messages } from '@base/features/apps/presentation/messages/add-runner.messages.ts';
 
@@ -37,7 +37,7 @@
 
   const id = $props.id();
   const projects = createQuery(() => projectQueries.lookup(workspaceId));
-  const failure = $derived(loadFailureOf(projects, messages.projectsLoadError));
+  const failure = $derived(titledLoadFailureOf(projects, messages.projectsLoadError));
   const all = $derived(projects.data?.items ?? []);
   const noProject = $derived(projects.isSuccess && all.length === 0);
   let filter = $state('');

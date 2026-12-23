@@ -60,3 +60,17 @@ export const loadFailureOf = (
     onRetry: () => void query.refetch(),
   };
 };
+
+/**
+ * The failure of `loadFailureOf` with a title that says what did not load, and the reason under it.
+ * For a list in a dialog, a table or a tab: nothing around it tells what the error is about.
+ */
+export const titledLoadFailureOf = (
+  query: LoadedQuery & { error: unknown; refetch: () => unknown },
+  title: MessageDescriptor,
+): LoadFailure | undefined => {
+  const failure = loadFailureOf(query, title);
+  return (
+    failure && { ...failure, title: t(title), message: errorTextOf(query.error) ?? failure.message }
+  );
+};

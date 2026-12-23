@@ -24,7 +24,7 @@
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import {
-    loadFailureOf,
+    titledLoadFailureOf,
     type LoadFailure,
   } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { createRunPipeline } from '@base/features/pipeline';
@@ -80,13 +80,13 @@
   const pipelineChoices = $derived<Choices>({
     items: pipelines.map(item => ({ id: item.id, name: item.name, detail: item.projectName })),
     loading: isWaiting(widgets.summaries),
-    failure: loadFailureOf(widgets.summaries, quickActionMessages.pipelinesLoadError),
+    failure: titledLoadFailureOf(widgets.summaries, quickActionMessages.pipelinesLoadError),
     empty: t(messages.noPipelinesYet),
   });
   const triggerChoices = $derived<Choices>({
     items: triggers.map(item => ({ id: item.id, name: item.pipelineName, detail: item.name })),
     loading: isWaiting(widgets.schedules),
-    failure: loadFailureOf(widgets.schedules, quickActionMessages.triggersLoadError),
+    failure: titledLoadFailureOf(widgets.schedules, quickActionMessages.triggersLoadError),
     empty: t(quickActionMessages.noTrigger),
   });
 

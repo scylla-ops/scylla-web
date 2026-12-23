@@ -23,7 +23,7 @@ import {
 import { appQueries } from '@base/features/apps/presentation/apps.queries.ts';
 import { runnerPageMessages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
 import {
-  loadFailureOf,
+  titledLoadFailureOf,
   type LoadFailure,
 } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import {
@@ -76,7 +76,7 @@ type StatsQuery = RetryingQuery & {
  * placeholder: it is not the data of this one, and the error stays.
  */
 const failureOf = (query: StatsQuery): LoadFailure | undefined =>
-  loadFailureOf(
+  titledLoadFailureOf(
     {
       data: query.isPlaceholderData ? undefined : query.data,
       error: query.error,

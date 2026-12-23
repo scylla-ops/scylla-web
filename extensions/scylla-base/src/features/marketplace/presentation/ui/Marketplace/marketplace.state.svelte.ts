@@ -3,7 +3,7 @@ import { toRune } from '@scylla/ui/stores';
 import { contextStore } from '@platform/context';
 import {
   isLoadFailed,
-  loadFailureOf,
+  titledLoadFailureOf,
 } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { fragmentQueries, type MarketplaceCategory } from '@base/features/pipeline';
 import type { PackageStack } from '@base/features/marketplace/domain/entities/market-package.entity.ts';
@@ -57,7 +57,7 @@ export const createMarketplace = () => {
   // The error of the page stays on screen while its new try runs.
   const loadFailed = $derived(isLoadFailed(packagesQuery));
   const libraryFailure = $derived(
-    loadFailureOf(fragmentsQuery, marketplaceMessages.libraryLoadError),
+    titledLoadFailureOf(fragmentsQuery, marketplaceMessages.libraryLoadError),
   );
 
   return {

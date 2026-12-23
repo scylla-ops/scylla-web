@@ -8,7 +8,7 @@
   import { SegmentedControl } from '@scylla/ui';
   import { Button, Input, Label } from '@scylla/ui/primitives';
   import { untrack } from 'svelte';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { ScyllaError } from '@shared/utils/scylla-error.ts';
   import type { RoleEntity, RoleLevel } from '../../../domain/entities/role.entity.ts';
   import { permissionsFor, withoutImplicit } from '../../../domain/structs/catalog.struct.ts';
@@ -67,7 +67,7 @@
   const updateRole = createMutation(() => roleMutations.update());
 
   const areas = $derived(catalogQuery.data ?? []);
-  const catalogFailure = $derived(loadFailureOf(catalogQuery, rolesMessages.permissionsLoadError));
+  const catalogFailure = $derived(titledLoadFailureOf(catalogQuery, rolesMessages.permissionsLoadError));
 
   const draft = createRoleDraft(untrack(() => role), () => areas);
   let name = $state(untrack(() => role?.name ?? ''));

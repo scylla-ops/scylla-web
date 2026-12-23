@@ -24,7 +24,7 @@
   } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { matchesSearch } from '@scylla/ui/utils';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { PROJECT_ROLES, roleLabel, rolesOf } from '@base/features/access';
   import { projectQueries, recentColors } from '@base/features/project';
   import { credentialsMessages as messages } from '@base/features/apps/presentation/messages/credentials.messages.ts';
@@ -56,7 +56,7 @@
   }: Props = $props();
 
   const projects = createQuery(() => projectQueries.lookup(workspaceId));
-  const failure = $derived(loadFailureOf(projects, messages.projectsLoadError));
+  const failure = $derived(titledLoadFailureOf(projects, messages.projectsLoadError));
   const recent = recentColors();
   const WORKSPACE_CHOICES = rolesOf('workspace');
   /** Below this, all the rows show at once. */

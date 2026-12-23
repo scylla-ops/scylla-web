@@ -22,7 +22,7 @@
   import { t } from '@scylla/ui/i18n';
   import { Button } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
-  import { isLoadFailed, loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { isLoadFailed, titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { Identity, identityKindOf } from '@shared/presentation/ui';
   import {
     effectiveHint,
@@ -73,7 +73,7 @@
   const failed = $derived(isLoadFailed(accessQuery));
   const retrying = $derived(isRetrying(accessQuery));
   const catalogFailure = $derived(
-    loadFailureOf(catalogQuery, membershipMessages.permissionsLoadError),
+    titledLoadFailureOf(catalogQuery, membershipMessages.permissionsLoadError),
   );
 
   const name = $derived(member?.displayName ?? '');

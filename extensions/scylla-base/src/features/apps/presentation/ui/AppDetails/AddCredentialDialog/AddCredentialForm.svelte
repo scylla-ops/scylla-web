@@ -12,7 +12,7 @@
     type ActionKey,
   } from '@shared/domain/structs/token-actions.struct.ts';
   import { tokenFormMessages } from '@shared/presentation/messages/token-form.messages.ts';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { TokenForm } from '@shared/presentation/ui';
   import { projectQueries } from '@base/features/project';
   import type { AppEntity, JoinCode } from '@base/features/apps/domain/entities/app.entity.ts';
@@ -196,7 +196,7 @@
         bind:someProjects
         bind:projectIds
         projects={projects.data?.items}
-        projectsFailure={loadFailureOf(projects, tokenFormMessages.projectsLoadError)}
+        projectsFailure={titledLoadFailureOf(projects, tokenFormMessages.projectsLoadError)}
         hint={t(credentialsMessages.limitsHint)}
         idPrefix="credential-token"
       />

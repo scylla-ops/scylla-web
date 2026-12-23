@@ -4,7 +4,7 @@
   import { t } from '@scylla/ui/i18n';
   import { Button } from '@scylla/ui/primitives';
   import { Identity, identityKindOf } from '@shared/presentation/ui';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
   import { andMore, holderLabels, holdersTotal, rolesMessages } from '../../messages/roles.messages.ts';
   import { permissionCount, roleDescription, roleName } from '../../role-labels.ts';
@@ -39,7 +39,7 @@
 
   const catalogQuery = createQuery(() => roleQueries.catalog());
   const areas = $derived(catalogQuery.data);
-  const failure = $derived(loadFailureOf(catalogQuery, rolesMessages.permissionsLoadError));
+  const failure = $derived(titledLoadFailureOf(catalogQuery, rolesMessages.permissionsLoadError));
   const selected = $derived(new Set(role.permissions));
 
   const offeredIn = $derived(

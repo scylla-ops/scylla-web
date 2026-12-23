@@ -57,7 +57,7 @@ describe('the library of the editor', () => {
 
     await withLibrary(async library => {
       await waitFor(() => expect(library.failure).toBeDefined());
-      expect(library.failure?.message).toBe('The library could not be loaded.');
+      expect(library.failure?.title).toBe('The library could not be loaded.');
       expect(library.loading).toBe(false);
 
       list.mockResolvedValue([{ id: 'f1' }]);

@@ -41,7 +41,7 @@
     Label,
   } from '@scylla/ui/primitives';
   import { afterPress, matchesSearch, toast } from '@scylla/ui/utils';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { checkEmail } from '@shared/utils/account-validation.ts';
   import { Identity, userName } from '@shared/presentation/ui';
   import { byGrantName, summaryLines } from '../../../presenters/add-members.presenter.ts';
@@ -106,11 +106,11 @@
 
   /** The parts under the people need the roles and the catalog: one error for the two. */
   const rolesFailure = $derived(
-    loadFailureOf(rolesQuery, membershipMessages.rolesLoadFailed) ??
-      loadFailureOf(catalogQuery, membershipMessages.rolesLoadFailed),
+    titledLoadFailureOf(rolesQuery, membershipMessages.rolesLoadFailed) ??
+      titledLoadFailureOf(catalogQuery, membershipMessages.rolesLoadFailed),
   );
   const projectsFailure = $derived(
-    loadFailureOf(projectsQuery, membershipMessages.projectsLoadError),
+    titledLoadFailureOf(projectsQuery, membershipMessages.projectsLoadError),
   );
   const areas = $derived(catalogQuery.data ?? []);
   /** With no catalog, the permissions that each person has look absent: nothing locks yet. */
