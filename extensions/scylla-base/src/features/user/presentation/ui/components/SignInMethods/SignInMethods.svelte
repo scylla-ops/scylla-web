@@ -42,7 +42,9 @@
      height once: the sections below move once. -->
 <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
   {#if failure}
-    <div out:exit><ErrorState size="compact" {...failure} /></div>
+    <div out:exit>
+      <ErrorState size="compact" title={t(userMessages.signInMethodsNotLoaded)} {...failure} />
+    </div>
   {:else if !methods.data}
     <!-- The password, then one identity. -->
     <div out:exit><ListSkeleton rows={2} rowClass="h-10 w-full" /></div>
