@@ -39,7 +39,10 @@ const openWithPointer = async (groups: readonly ContextMenuGroup[] = GROUPS) => 
   return opened;
 };
 
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.clearAllMocks();
+});
 
 describe('ContextMenu', () => {
   it('opens on a right click on its element, in place of the menu of the browser', async () => {
@@ -280,11 +283,11 @@ describe('a press of the main button outside the open menu', () => {
 
   it('takes no later click when the press gives none', async () => {
     await openWithPointer();
+    vi.useFakeTimers();
     await fireEvent.pointerDown(outside(), { button: 0 });
     await fireEvent.pointerUp(outside(), { button: 0 });
-    await waitFor(() => expect(menu()).toBeNull());
 
-    await new Promise(resolve => setTimeout(resolve, CLICK_WAIT_MS));
+    await vi.advanceTimersByTimeAsync(CLICK_WAIT_MS);
     await fireEvent.click(outside());
 
     expect(onOutside).toHaveBeenCalledOnce();
@@ -389,6 +392,19 @@ describe('the menu of the browser', () => {
     render(ContextMenuFixture, { groups: GROUPS });
 
     expect(await rightClick(row(), selectName)).toBe(false);
+    expect(await findFloating('menu')).toBeInTheDocument();
+  });
+
+  it('drops this word, thus the next right click opens the menu too', async () => {
+    render(ContextMenuFixture, { groups: GROUPS });
+    // jsdom also loses the selection when the menu takes the focus: a browser keeps it.
+    const drop = vi.spyOn(document.getSelection()!, 'removeAllRanges');
+    await rightClick(row(), selectName);
+
+    expect(drop).toHaveBeenCalledOnce();
+    drop.mockRestore();
+    await findFloating('menu');
+    expect(await rightClick(row())).toBe(false);
     expect(await findFloating('menu')).toBeInTheDocument();
   });
 });

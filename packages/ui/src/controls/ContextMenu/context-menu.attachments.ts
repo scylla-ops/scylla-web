@@ -44,6 +44,7 @@ export const openContextMenu =
 
     const oncontextmenu = (event: MouseEvent) => {
       const selected = selectedAtPress ?? textSelected();
+      const selectedByPress = selectedAtPress === false && textSelected();
       selectedAtPress = undefined;
       if (event.defaultPrevented) return;
       // The browser can send its own event after the key that already opened the menu.
@@ -54,6 +55,8 @@ export const openContextMenu =
       if (!opener.canOpen()) return;
       if (wantsNativeMenu(event.target, selected)) return;
       event.preventDefault();
+      // Else the word stays selected, and the next right click finds a selected text.
+      if (selectedByPress) scope.ownerDocument.getSelection()?.removeAllRanges();
       opener.open(pointerAnchor(event, viewportOf(scope)), scope);
     };
 
