@@ -162,6 +162,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   says so and has a "Try again" button. It said that there was none, and offered to add the first.
 - The same in three cards: the roles of an app said "No role", the jobs of a runner stayed on their
   loading state, and the ways to sign in of your account said that you have no password.
+- The same for the recent jobs and the access on the page of a runner, which stayed on their loading
+  state. The credentials of an app keep the ones that loaded, and the card names the missing ones:
+  it showed fewer credentials than the app has, or said that there was none.
 - In the lists of members, runners and apps, a long name ends with an ellipsis when it is wider than
   the list, and its tooltip holds the whole name. Its focus ring shows whole: its ends were cut.
 
