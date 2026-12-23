@@ -41,6 +41,7 @@ The catalog of the permissions, the built-in roles, and the custom roles.
 - `depends_on` can name a permission of another area, and a dependency can have its own dependencies. `togglePermission` follows them all, as the server does. A cell tells on hover what a click on it also checks (`cellTitle` in `presenters/permission-table.presenter.ts`).
 - In a role of the platform, a permission of a workspace or of a project also needs `workspaces.view` (`needsOf` in `catalog.struct.ts`), because the server adds it: the holder must find the workspaces where it acts. The cell tells it on hover, `togglePermission` checks it, and `fitToRole` adds it when the level becomes the platform.
 - The holders of an instance role need `MANAGE_ROLES`: on the instance, `list_role_holders` comes with `create_role`, not with `list_roles`. "See members" shows only when the user can open the page of the people (`canSeePeople`).
+- With no catalog (`failure` and `areas` of `PermissionTable`), the table box shows a skeleton or a compact error with a retry, and the page gives no count: "N of 0" is false. The editor locks Save with the reason, and `role-draft.state.svelte.ts` keeps the permissions as they are until the catalog comes: to fit them to an empty catalog removes them all.
 - A built-in role does not change, so it never opens in the editor.
 - The server refuses an unknown role with `PERMISSION_DENIED`, as a role that the reader cannot see: `RoleDetail` has one text for the two. Another failure shows its reason.
 - New strings go in `messages/roles.messages.ts`.

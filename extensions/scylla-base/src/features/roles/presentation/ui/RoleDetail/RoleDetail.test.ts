@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import { getQueryClient } from '@scylla/core-sdk';
+import { leaves } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -23,6 +24,7 @@ const role = {
 };
 
 let get: ReturnType<typeof vi.fn>;
+let catalog: ReturnType<typeof vi.fn>;
 let holders: ReturnType<typeof vi.fn>;
 let list: ReturnType<typeof vi.fn>;
 let remove: ReturnType<typeof vi.fn<(id: string, moveTo?: string) => Promise<void>>>;
@@ -32,6 +34,7 @@ let navigator: ReturnType<typeof installTestNavigator>;
 
 beforeEach(() => {
   get = vi.fn().mockResolvedValue(role);
+  catalog = vi.fn().mockResolvedValue([]);
   holders = vi.fn().mockResolvedValue({ holders: [], total: 0 });
   list = vi.fn().mockResolvedValue([]);
   remove = vi.fn().mockResolvedValue(undefined);
@@ -42,7 +45,7 @@ beforeEach(() => {
       roleRepository: {
         get,
         holders,
-        catalog: vi.fn().mockResolvedValue([]),
+        catalog,
         list,
         remove,
       },
@@ -145,6 +148,68 @@ describe('RoleDetail', () => {
       const inPage = animated.filter(element => container.contains(element));
       expect(inPage).toHaveLength(1);
       expect(inPage[0]).toContainElement(title);
+    });
+  });
+
+  describe('the catalog of the permissions', () => {
+    const areas = [
+      {
+        id: 'workspace',
+        level: 'workspace',
+        machine: false,
+        permissions: [
+          { id: 'workspace.view', action: 'view', dependsOn: [], implicit: false },
+          { id: 'workspace.edit', action: 'edit', dependsOn: [], implicit: false },
+        ],
+      },
+    ];
+    const builtIn = { ...role, name: 'Viewer', builtin: true, permissions: ['workspace.view'] };
+
+    it('gives no count and no empty table while it loads', async () => {
+      get.mockResolvedValue(builtIn);
+      catalog.mockReturnValue(new Promise(() => {}));
+      render(RoleDetail, {});
+
+      await screen.findByRole('heading', { level: 1, name: 'Viewer' });
+      expect(screen.getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+      expect(screen.queryByText(/of 0/)).not.toBeInTheDocument();
+    });
+
+    it('shows its failure in the place of the table, then the table and the count after "Try again"', async () => {
+      get.mockResolvedValue(builtIn);
+      catalog.mockRejectedValue(new Error('raw text'));
+      render(RoleDetail, {});
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveAttribute('data-size', 'compact');
+      expect(alert).toHaveTextContent('The permissions did not load');
+      expect(screen.getByRole('heading', { level: 1, name: 'Viewer' })).toBeInTheDocument();
+      expect(screen.queryByText(/of 0/)).not.toBeInTheDocument();
+
+      let arrive: (value: unknown) => void = () => undefined;
+      catalog.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+      const retry = within(alert).getByRole('button', { name: 'Try again' });
+      await userEvent.click(retry);
+      await waitFor(() => expect(retry).toHaveAttribute('aria-disabled', 'true'));
+      expect(screen.getByRole('alert')).toBe(alert);
+
+      arrive(areas);
+      expect(await screen.findByRole('tab', { name: /^Workspace/ })).toBeInTheDocument();
+      expect(screen.getByText(/^1 of 2 ·/)).toBeInTheDocument();
+      expect(leaves(alert)).toBe(true);
+    });
+
+    it('keeps the table when a refresh fails', async () => {
+      get.mockResolvedValue(builtIn);
+      catalog.mockResolvedValue(areas);
+      render(RoleDetail, {});
+      const tab = await screen.findByRole('tab', { name: /^Workspace/ });
+      catalog.mockRejectedValue(new Error('raw text'));
+
+      await getQueryClient().refetchQueries();
+
+      expect(screen.getByRole('tab', { name: /^Workspace/ })).toBe(tab);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
   });
 

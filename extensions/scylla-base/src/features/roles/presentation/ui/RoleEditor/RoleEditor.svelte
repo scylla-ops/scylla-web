@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { FieldMessage, enter } from '@scylla/ui';
+  import { FieldMessage, GatedButton, enter } from '@scylla/ui';
   import BotIcon from '@lucide/svelte/icons/bot';
   import UserRoundIcon from '@lucide/svelte/icons/user-round';
   import { createMutation, createQuery, navigateTo } from '@scylla/core-sdk';
@@ -8,6 +8,7 @@
   import { SegmentedControl } from '@scylla/ui';
   import { Button, Input, Label } from '@scylla/ui/primitives';
   import { untrack } from 'svelte';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { ScyllaError } from '@shared/utils/scylla-error.ts';
   import type { RoleEntity, RoleLevel } from '../../../domain/entities/role.entity.ts';
   import { permissionsFor, withoutImplicit } from '../../../domain/structs/catalog.struct.ts';
@@ -66,6 +67,7 @@
   const updateRole = createMutation(() => roleMutations.update());
 
   const areas = $derived(catalogQuery.data ?? []);
+  const catalogFailure = $derived(loadFailureOf(catalogQuery, rolesMessages.permissionsLoadError));
 
   const draft = createRoleDraft(untrack(() => role), () => areas);
   let name = $state(untrack(() => role?.name ?? ''));
@@ -230,9 +232,17 @@
         {t(rolesMessages.cancel)}
       </Button>
       <span class="contents" data-tour="role-submit">
-        <Button disabled={!canSave} onclick={save}>
+        <!-- With no catalog, the editor does not show the permissions that it would save. -->
+        <GatedButton
+          allowed={!!catalogQuery.data}
+          deniedReason={t(
+            catalogFailure ? rolesMessages.permissionsLoadError : rolesMessages.loading,
+          )}
+          disabled={!canSave}
+          onclick={save}
+        >
           {editing ? t(rolesMessages.saveRole) : t(rolesMessages.createRole)}
-        </Button>
+        </GatedButton>
       </span>
     </div>
   </header>
@@ -311,8 +321,11 @@
       <div class="flex items-center gap-3 px-5 pt-5 pb-3.5">
         <div class="min-w-0 flex-1">
           <h2 class="text-xl">{t(rolesMessages.permissions)}</h2>
-          <p class="mt-1 text-xs text-muted-foreground tabular-nums">
-            {t(selectedOf(draft.selected.size, total))}
+          <!-- The line keeps its height while there is no count. -->
+          <p class="mt-1 min-h-4 text-xs text-muted-foreground tabular-nums">
+            {#if catalogQuery.data}
+              {t(selectedOf(draft.selected.size, total))}
+            {/if}
             {#if sourceName}
               · {t(copiedFrom(sourceName))} ·
               <button
@@ -328,7 +341,8 @@
         <CopyFromRole roles={sources} current={draft.source} onPick={draft.copy} />
       </div>
       <PermissionTable
-        {areas}
+        areas={catalogQuery.data}
+        failure={catalogFailure}
         level={draft.level}
         holder={draft.holder}
         selected={draft.selected}

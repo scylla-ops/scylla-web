@@ -26,9 +26,15 @@ export const createRoleDraft = (
   let source = $state<CopySource | null>(null);
   let before = $state<Snapshot | null>(null);
 
+  /** With no catalog, nothing tells what the level can hold: the editor calls `fit` when it comes. */
+  const fitted = (permissions: Set<string>) =>
+    areas().length === 0
+      ? permissions
+      : fitToRole(withoutImplicit(permissions, areas()), areas(), level, holder);
+
   /** Keeps what the level can hold, and adds what is always on. */
   const fit = () => {
-    selected = fitToRole(withoutImplicit(selected, areas()), areas(), level, holder);
+    selected = fitted(selected);
   };
 
   return {
@@ -66,8 +72,8 @@ export const createRoleDraft = (
         holder = from.holder;
       }
       const copied = from === 'empty' ? [] : from.permissions;
-      // eslint-disable-next-line svelte/prefer-svelte-reactivity -- read once by fitToRole
-      selected = fitToRole(new Set(copied), areas(), level, holder);
+      // eslint-disable-next-line svelte/prefer-svelte-reactivity -- replaced on each change, never changed in place
+      selected = fitted(new Set(copied));
       source = from;
     },
     /** Puts back the level, the holder and the permissions from before the last copy. */
@@ -75,7 +81,7 @@ export const createRoleDraft = (
       if (!before) return;
       level = before.level;
       holder = before.holder;
-      selected = before.selected;
+      selected = fitted(before.selected);
       before = null;
       source = null;
     },

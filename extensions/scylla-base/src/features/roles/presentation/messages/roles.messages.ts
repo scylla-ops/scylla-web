@@ -96,6 +96,7 @@ export const rolesMessages = {
   clearFilters: msg`Clear filters`,
   loadError: msg`The roles did not load`,
   loadErrorHint: msg`The server did not answer in time. Nothing changed. Try again, or look at the status page.`,
+  permissionsLoadError: msg`The permissions did not load`,
   ownRolesHint: msg`Admins of this workspace make and change them.`,
   fromInstance: msg`From the instance`,
   fromInstanceHint: msg`Instance admins manage these roles. You can give them, but you cannot change them.`,

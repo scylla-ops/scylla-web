@@ -4,6 +4,7 @@
   import { t } from '@scylla/ui/i18n';
   import { Button } from '@scylla/ui/primitives';
   import { Identity, identityKindOf } from '@shared/presentation/ui';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
   import { andMore, holderLabels, holdersTotal, rolesMessages } from '../../messages/roles.messages.ts';
   import { permissionCount, roleDescription, roleName } from '../../role-labels.ts';
@@ -37,7 +38,8 @@
   const more = $derived((holdersQuery.data?.total ?? 0) - shown.length);
 
   const catalogQuery = createQuery(() => roleQueries.catalog());
-  const areas = $derived(catalogQuery.data ?? []);
+  const areas = $derived(catalogQuery.data);
+  const failure = $derived(loadFailureOf(catalogQuery, rolesMessages.permissionsLoadError));
   const selected = $derived(new Set(role.permissions));
 
   const offeredIn = $derived(
@@ -73,10 +75,10 @@
         <div class="p-5">
           <h2>{t(rolesMessages.permissions)}</h2>
           <p class="mt-1 text-xs text-muted-foreground">
-            {permissionCount(role, areas)} · {t(rolesMessages.readOnlyHint)}
+            {#if areas}{permissionCount(role, areas)} · {/if}{t(rolesMessages.readOnlyHint)}
           </p>
         </div>
-        <PermissionTable {areas} level={role.level} holder={role.holder} {selected} />
+        <PermissionTable {areas} {failure} level={role.level} holder={role.holder} {selected} />
       </section>
 
       <aside class="rounded-2xl border bg-card">

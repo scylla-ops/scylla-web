@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PermissionScope, permissionsStore } from '@platform/authz';
@@ -133,6 +133,42 @@ describe('RoleEditor', () => {
 
     await userEvent.click(edit);
     expect(save).toBeDisabled();
+  });
+
+  it('does not save a role whose permissions did not load, and keeps the choices for them', async () => {
+    catalog.mockRejectedValue(new Error('raw text'));
+    render(RoleEditor, { listUrl: '/admin/roles' });
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('The permissions did not load');
+    expect(screen.queryByText(/of 0 selected/)).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Name'), 'Release');
+
+    const createButton = screen.getByRole('button', { name: 'Create role' });
+    expect(createButton).toHaveAttribute('aria-disabled', 'true');
+    expect(createButton).toHaveAccessibleDescription('The permissions did not load');
+    await userEvent.click(createButton);
+    expect(create).not.toHaveBeenCalled();
+    await userEvent.click(levels().project);
+
+    catalog.mockResolvedValue(areas);
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('0 of 1 selected')).toBeInTheDocument();
+    expect(createButton).toBeEnabled();
+    expect(createButton).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('keeps the permissions of a role that is changed before they load', async () => {
+    let arrive: (value: unknown) => void = () => undefined;
+    catalog.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    render(RoleEditor, { role: role({}), listUrl: '/admin/roles' });
+    expect(screen.getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+    expect(screen.queryByText(/of 0 selected/)).not.toBeInTheDocument();
+
+    await userEvent.click(levels().project);
+    arrive(areas);
+
+    expect(await screen.findByText('1 of 1 selected')).toBeInTheDocument();
   });
 
   it('sends no level when the level stays', async () => {

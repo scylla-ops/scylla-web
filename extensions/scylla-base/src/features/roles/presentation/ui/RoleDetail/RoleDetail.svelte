@@ -20,6 +20,8 @@
     ...roleQueries.byKey(key, workspaceId),
     enabled: key.length > 0,
   }));
+  // Read with the role: the page of the role shows its table at once.
+  createQuery(() => roleQueries.catalog());
   const role = $derived(roleQuery.data);
   // The server refuses a role that does not exist, as it refuses one that the reader cannot see.
   const failure = $derived(
