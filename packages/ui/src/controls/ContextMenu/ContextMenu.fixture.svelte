@@ -1,4 +1,4 @@
-<!-- Two rows with a context menu, a field and a link in the first one, and a control outside. -->
+<!-- Two rows with a context menu, a field and a link in the first one, and controls outside. -->
 <script lang="ts">
   import ContextMenu from './ContextMenu.svelte';
   import type { ContextMenuGroup } from './context-menu.ts';
@@ -11,6 +11,7 @@
   let { groups, onOutside }: Props = $props();
 </script>
 
+<button type="button">Before</button>
 <div data-context-menu-target data-testid="row">
   <button type="button">deploy-web</button>
   <input aria-label="Note" />

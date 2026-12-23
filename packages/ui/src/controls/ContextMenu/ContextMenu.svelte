@@ -11,7 +11,7 @@
   } from '../../primitives/index.ts';
   import { cn } from '../../utils/index.ts';
   import ColorGlyph from '../../data-display/ColorGlyph/ColorGlyph.svelte';
-  import { followOpenMenu, openContextMenu } from './context-menu.attachments.ts';
+  import { focusableOnce, followOpenMenu, openContextMenu } from './context-menu.attachments.ts';
   import {
     CONTEXT_MENU_TARGET,
     isSubmenu,
@@ -80,9 +80,14 @@
     if (element?.isConnected && free) element.focus({ preventScroll: true });
   };
 
-  // Tab leaves the menu, as in the menu of the browser.
+  // Tab closes the menu, and the browser then moves the focus from the element that gets it back.
+  // After a right click, no element had the focus: Tab starts from the element of the menu.
   const onkeydown = (event: KeyboardEvent) => {
-    if (event.key === 'Tab') close();
+    if (event.key !== 'Tab') return;
+    if (scope && (!returnFocus || returnFocus === scope.ownerDocument.body)) {
+      returnFocus = focusableOnce(scope);
+    }
+    close();
   };
 
   // On macOS and Linux, the menu opens on the press of the right button, or on Ctrl + click. The

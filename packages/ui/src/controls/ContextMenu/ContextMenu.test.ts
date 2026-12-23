@@ -137,6 +137,36 @@ describe('ContextMenu', () => {
     expect(await findFloating('menu')).toBeInTheDocument();
   });
 
+  // As the kebab menu of the row, which goes to the control after its button, or before it.
+  it.each([
+    ['after', '{Tab}', 'Note'],
+    ['before', '{Shift>}{Tab}{/Shift}', 'Before'],
+  ])('closes on Tab and goes to the control %s the one that had the focus', async (_, keys, name) => {
+    render(ContextMenuFixture, { groups: GROUPS });
+    const user = userEvent.setup();
+    screen.getByRole('button', { name: 'deploy-web' }).focus();
+    await user.keyboard('{Shift>}{F10}{/Shift}');
+    await focusSettled();
+
+    await user.keyboard(keys);
+
+    await waitFor(() => expect(menu()).toBeNull());
+    expect(document.activeElement).toHaveAccessibleName(name);
+  });
+
+  it.each([
+    ['the first control of its element', '{Tab}', 'deploy-web'],
+    ['the control before its element', '{Shift>}{Tab}{/Shift}', 'Before'],
+  ])('goes to %s on Tab after a right click', async (_, keys, name) => {
+    await openWithPointer();
+
+    await userEvent.setup().keyboard(keys);
+
+    await waitFor(() => expect(menu()).toBeNull());
+    expect(document.activeElement).toHaveAccessibleName(name);
+    expect(row()).not.toHaveAttribute('tabindex');
+  });
+
   it('moves between the items with the arrows, Home and End', async () => {
     await openWithPointer();
     const user = userEvent.setup();

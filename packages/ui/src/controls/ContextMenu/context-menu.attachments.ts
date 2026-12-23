@@ -77,6 +77,15 @@ export const openContextMenu =
     };
   };
 
+/** Lets an element with no `tabindex` take the focus one time. */
+export const focusableOnce = (element: HTMLElement): HTMLElement => {
+  if (!element.hasAttribute('tabindex')) {
+    element.tabIndex = -1;
+    element.addEventListener('blur', () => element.removeAttribute('tabindex'), { once: true });
+  }
+  return element;
+};
+
 /**
  * Keeps the rest of a press away from the page: its `mousedown` and its `click`. It ends with the
  * click, with the next press, or a moment after a release that gives no click (a drag).

@@ -814,8 +814,11 @@ with the same handlers: the menu adds no action of its own.
   `contextmenu`: the selection is thus read on `pointerdown`.
 - **The keyboard:** Shift+F10 and the Menu key open the menu of the row that has the focus,
   under the start of the row, also when the focus is on a link of the row. The arrows, Home, End, Enter and Space move and select (bits-ui).
-  ArrowRight opens a submenu and ArrowLeft closes it. Escape and Tab close the menu, and the
-  focus goes back to the element that had it, unless an action gave it to a dialog.
+  ArrowRight opens a submenu and ArrowLeft closes it. Escape closes the menu, and the focus goes
+  back to the element that had it, unless an action gave it to a dialog. Tab closes the menu and
+  goes to the control after the element that had the focus, and Shift+Tab to the control before it,
+  as in a kebab menu. After a right click, Tab goes to the first control of the row, and Shift+Tab
+  to the control before the row.
 - **The position:** the menu opens under the pointer (`pointerAnchor`) or under the row
   (`elementAnchor`), a point inside the viewport. floating-ui moves the menu sideways, and puts it
   above the point when there is no room below. The menu stays 8 px from the sides and 20 px from
