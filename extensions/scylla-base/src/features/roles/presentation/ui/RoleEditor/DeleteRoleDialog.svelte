@@ -64,18 +64,24 @@
   });
   const canDelete = $derived(!hasHolders || chosen !== undefined);
 
+  /** From the click until a refusal: after a success the dialog is still on the page that leaves. */
+  let sending = $state(false);
+
   /** The list reloads first and unmounts the page: a callback of `mutate` would not run. */
   const confirm = async () => {
+    if (sending) return;
+    sending = true;
     try {
       await remove.mutateAsync({ id: role.key, ...(hasHolders ? { moveTo: target } : {}) });
       onDeleted();
     } catch {
       // The global mutation handler toasts the error. The dialog stays open.
+      sending = false;
     }
   };
 </script>
 
-<ScyllaDialog {open} {onOpenChange} title={t(deleteTitle(roleName(role)))}>
+<ScyllaDialog {open} {onOpenChange} busy={sending} title={t(deleteTitle(roleName(role)))}>
   <div class="flex flex-col gap-4">
     {#if hasHolders}
       <p class="text-sm text-muted-foreground">{t(holdersOnDelete(role.holderCount))}</p>
@@ -123,10 +129,15 @@
       <p class="text-sm text-muted-foreground">{t(rolesMessages.deleteHint)}</p>
     {/if}
     <DialogFooter>
-      <Button variant="outline" data-dialog-dismiss onclick={() => onOpenChange(false)}>
+      <Button
+        variant="outline"
+        data-dialog-dismiss
+        disabled={sending}
+        onclick={() => onOpenChange(false)}
+      >
         {t(rolesMessages.cancel)}
       </Button>
-      <Button variant="destructive" disabled={!canDelete || remove.isPending} onclick={() => void confirm()}>
+      <Button variant="destructive" disabled={!canDelete || sending} onclick={() => void confirm()}>
         {hasHolders ? t(rolesMessages.moveAndDelete) : t(rolesMessages.deleteRole)}
       </Button>
     </DialogFooter>
