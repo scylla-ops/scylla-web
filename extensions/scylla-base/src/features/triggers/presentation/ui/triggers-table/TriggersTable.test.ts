@@ -1,8 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { selectionStore } from '@scylla/ui/stores';
-import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
+import {
+  findFloating,
+  openContextMenu,
+  render,
+  withQueryClient,
+  withRegistry,
+} from '@test/render.ts';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
 import TriggersTable from './TriggersTable.svelte';
@@ -22,6 +28,7 @@ const trigger = (overrides: Partial<TriggerEntity> = {}): TriggerEntity => ({
 
 let restore: Array<() => void> = [];
 let deleteById: ReturnType<typeof vi.fn>;
+let setEnabled: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   permissionsStore.setState({
@@ -30,9 +37,10 @@ beforeEach(() => {
     },
   });
   deleteById = vi.fn(() => Promise.resolve());
+  setEnabled = vi.fn((id: string, enabled: boolean) => Promise.resolve(trigger({ id, enabled })));
   restore = [
     withQueryClient().restore,
-    withRegistry({ triggers: { triggersRepository: { deleteById } } }),
+    withRegistry({ triggers: { triggersRepository: { deleteById, setEnabled } } }),
   ];
 });
 
@@ -111,6 +119,36 @@ describe('TriggersTable', () => {
       await waitFor(() => expect(deleteById).toHaveBeenCalledOnce());
       await new Promise(resolve => setTimeout(resolve));
       expect(selected()).toEqual(['trigger-1']);
+    });
+  });
+
+  describe('the context menu of a row', () => {
+    const rowOf = (index: number) => screen.getAllByRole('row')[index];
+
+    it.each([
+      [true, ['Fire now', 'Edit', 'Copy ID', 'Disable', 'Delete'], 'Disable'],
+      [false, ['Fire now', 'Edit', 'Enable', 'Copy ID', 'Delete'], 'Enable'],
+    ])('holds the actions and the switch of a trigger (enabled: %s)', async (enabled, items, item) => {
+      show([trigger({ enabled })]);
+
+      expect(await openContextMenu(rowOf(1))).toEqual(items);
+      await userEvent.click(await findFloating('menuitem', item));
+
+      await waitFor(() => expect(setEnabled).toHaveBeenCalledWith('trigger-1', !enabled));
+    });
+
+    it('holds no action that writes for a reader', async () => {
+      permissionsStore.setState({ permissions: { scopes: [] } });
+      show([trigger()]);
+
+      expect(await openContextMenu(rowOf(1))).toEqual(['Copy ID']);
+    });
+
+    it('is the one of the browser on a trigger of a pipeline file', async () => {
+      show([trigger({ fromFile: true })]);
+
+      expect(await fireEvent.contextMenu(rowOf(1))).toBe(true);
+      expect(screen.queryByRole('menu', { hidden: true })).toBeNull();
     });
   });
 });

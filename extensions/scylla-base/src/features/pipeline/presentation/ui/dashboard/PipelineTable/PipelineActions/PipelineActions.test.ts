@@ -3,7 +3,7 @@ import { screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { expectNoLayoutShift } from '@test/layout.ts';
-import { findFloating, findTooltip, render } from '@test/render.ts';
+import { findFloating, findTooltip, openContextMenu, render } from '@test/render.ts';
 import PipelineActions from './PipelineActions.svelte';
 
 const props = () => ({
@@ -126,5 +126,38 @@ describe('PipelineActions', () => {
     await openMenu();
 
     expect(await findFloating('menuitem', 'Duplicate')).toHaveAttribute('data-disabled');
+  });
+
+  describe('the context menu of the row', () => {
+    const showInRow = (overrides: Partial<ReturnType<typeof props>> & { fromFile?: boolean } = {}) => {
+      const row = document.body.appendChild(document.createElement('div'));
+      row.dataset.contextMenuTarget = '';
+      const handlers = { ...props(), ...overrides };
+      render(PipelineActions, { target: row, props: handlers });
+      return { row, handlers };
+    };
+
+    it('holds the actions of the pipeline and the copy of its id', async () => {
+      const { row, handlers } = showInRow();
+
+      expect(await openContextMenu(row)).toEqual([
+        'Run',
+        'Edit',
+        'Duplicate',
+        'Copy ID',
+        'View Jobs',
+        'Triggers',
+      ]);
+      await userEvent.click(await findFloating('menuitem', 'Run'));
+      expect(handlers.onRun).toHaveBeenCalledOnce();
+      expect(handlers.onEdit).not.toHaveBeenCalled();
+    });
+
+    it('holds no action that writes for a reader', async () => {
+      grant([]);
+      const { row } = showInRow();
+
+      expect(await openContextMenu(row)).toEqual(['Copy ID', 'View Jobs']);
+    });
   });
 });

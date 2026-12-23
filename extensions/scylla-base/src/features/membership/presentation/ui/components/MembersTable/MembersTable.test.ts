@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import type { MemberRoleEntity } from '@base/features/access';
-import { findFloating, render } from '@test/render.ts';
+import { findFloating, openContextMenu, render } from '@test/render.ts';
 import { buildMemberRows } from '../../../presenters/member-rows.presenter.ts';
 import MembersTable from './MembersTable.svelte';
 
@@ -193,6 +193,30 @@ describe('MembersTable, the actions of a row', () => {
 
     const header = screen.getByRole('columnheader', { name: 'Actions', hidden: true });
     expect(within(header).getByText('Actions')).toHaveClass('sr-only');
+  });
+});
+
+describe('MembersTable, the context menu of a row', () => {
+  const openMenu = async (canManage: boolean) => {
+    const rows = buildMemberRows([
+      { actorId: 'a', actorKind: 'user', displayName: 'Lina', handle: 'lina', runner: false, roles: [admin] },
+    ]);
+    const handlers = { onOpen: vi.fn(), onChangeRoles: vi.fn(), onRemove: vi.fn() };
+    render(MembersTable, { rows, isLoading: false, userFor: () => undefined, canManage, ...handlers });
+    return { items: await openContextMenu(screen.getAllByRole('row')[1]), handlers, row: rows[0] };
+  };
+
+  it('holds the actions of the member, the removal last', async () => {
+    const { items, handlers, row } = await openMenu(true);
+
+    expect(items).toEqual(['See the access', 'Change roles', 'Remove from the workspace']);
+    await userEvent.click(await findFloating('menuitem', 'Change roles'));
+    expect(handlers.onChangeRoles).toHaveBeenCalledWith(row);
+    expect(handlers.onRemove).not.toHaveBeenCalled();
+  });
+
+  it('holds only the access for a reader', async () => {
+    expect((await openMenu(false)).items).toEqual(['See the access']);
   });
 });
 
