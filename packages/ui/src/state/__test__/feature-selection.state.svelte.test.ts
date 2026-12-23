@@ -195,4 +195,37 @@ describe('the life of a selection', () => {
 
     expect(feature.selectedIds).toEqual(['d']);
   });
+
+  /** A delete of "a" that waits. The rows can change before `end`. */
+  const slowDelete = () => {
+    let end!: () => void;
+    const deleteItem = vi.fn(() => new Promise<void>(resolve => (end = resolve)));
+    const list = listOf(ids, { deleteItem });
+    list.feature.select('a');
+    const running = list.feature.headerProps.onDeleteSelection?.();
+    return { ...list, finish: () => (end(), running) };
+  };
+
+  it('leaves nothing selected after a delete, also a row that was selected while it ran', async () => {
+    const { feature, show, finish } = slowDelete();
+    feature.select('b');
+    // The list gets a new row, and loses the deleted one.
+    show(['new', 'b', 'c']);
+    feature.select('new');
+
+    await finish();
+
+    expect(feature.selectedIds).toEqual([]);
+    expect(stored()).toEqual([]);
+  });
+
+  it('keeps the selection of another page of the list when a slow delete ends', async () => {
+    const { feature, show, finish } = slowDelete();
+    show(['d', 'e']);
+    feature.select('d');
+
+    await finish();
+
+    expect(feature.selectedIds).toEqual(['d']);
+  });
 });

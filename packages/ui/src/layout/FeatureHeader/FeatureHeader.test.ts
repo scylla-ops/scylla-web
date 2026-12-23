@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { findTooltip, focusSettled, render, textSnippet } from '@test/render.ts';
@@ -302,6 +302,58 @@ describe('FeatureHeader', () => {
 
     expect(title).toHaveTextContent('Delete 3 secrets?');
     expect(texts).toEqual([]);
+  });
+
+  it('starts no second delete while one runs, and says why', async () => {
+    let end!: () => void;
+    const onDeleteSelection = vi.fn(() => new Promise<void>(resolve => (end = resolve)));
+    render(FeatureHeader, { label: 'Secret', selectedCount: 2, onDeleteSelection });
+    await userEvent.click(deleteButton());
+    await confirm();
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+
+    // The button stays in its place, turned off.
+    expect(deleteButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(deleteButton()).toHaveAccessibleDescription('The delete is in progress.');
+    await userEvent.click(deleteButton());
+    await focusSettled();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(onDeleteSelection).toHaveBeenCalledOnce();
+
+    end();
+    await waitFor(() => expect(deleteButton()).not.toHaveAttribute('aria-disabled'));
+  });
+
+  it('turns the delete on again after a call that fails', async () => {
+    const onDeleteSelection = vi.fn().mockRejectedValue(new Error('denied'));
+    render(FeatureHeader, { label: 'Secret', selectedCount: 2, onDeleteSelection });
+
+    await userEvent.click(deleteButton());
+    await confirm();
+
+    await waitFor(() => expect(onDeleteSelection).toHaveBeenCalledOnce());
+    await waitFor(() => expect(deleteButton()).not.toHaveAttribute('aria-disabled'));
+  });
+
+  it('stops the second click of a double click on "Delete", not the next click', async () => {
+    // The dialog that closes takes no click: the second one lands on what is under the button.
+    const under = document.body.appendChild(document.createElement('button'));
+    const onUnder = vi.fn();
+    under.addEventListener('click', onUnder);
+    render(FeatureHeader, { label: 'Secret', selectedCount: 2, onDeleteSelection: vi.fn() });
+    // Before a confirmation, a double click goes through.
+    await fireEvent.click(under, { detail: 2 });
+    expect(onUnder).toHaveBeenCalledOnce();
+    await userEvent.click(deleteButton());
+    await confirm();
+
+    await fireEvent.click(under, { detail: 2 });
+    expect(onUnder).toHaveBeenCalledOnce();
+
+    await fireEvent.click(under, { detail: 1 });
+    await fireEvent.click(under, { detail: 2 });
+    expect(onUnder).toHaveBeenCalledTimes(3);
+    under.remove();
   });
 
   it('disables the delete action with a tooltip when canDelete is false', async () => {

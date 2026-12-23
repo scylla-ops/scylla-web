@@ -12,8 +12,6 @@ interface SelectionState {
   claim: (key: string) => symbol;
   /** Drops the ids that are not in `ids`. No effect for an owner that another list replaced. */
   keepOnly: (key: string, owner: symbol, ids: readonly string[]) => void;
-  /** Drops these ids. */
-  deselect: (key: string, ids: readonly string[]) => void;
 }
 
 export const selectionStore = createStore<SelectionState>((set, get) => ({
@@ -65,12 +63,6 @@ export const selectionStore = createStore<SelectionState>((set, get) => ({
     const current = get().getSelectedIds(key);
     const kept = current.filter(id => ids.includes(id));
     // Each `set` calls the readers: no call when nothing changes.
-    if (kept.length < current.length) get().selectAll(key, kept);
-  },
-
-  deselect: (key, ids) => {
-    const current = get().getSelectedIds(key);
-    const kept = current.filter(id => !ids.includes(id));
     if (kept.length < current.length) get().selectAll(key, kept);
   },
 }));

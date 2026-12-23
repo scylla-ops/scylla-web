@@ -2,7 +2,10 @@ import { selectionStore } from '../stores/selection.store.ts';
 import { createSelection } from './selection.state.svelte.ts';
 
 export interface FeatureSelectionOptions {
-  /** When set, deleting the selection calls it for every selected id, then clears the selection. */
+  /**
+   * When set, deleting the selection calls it for every selected id. Nothing is selected in the list
+   * when the calls end.
+   */
   deleteItem?: (id: string) => Promise<unknown>;
 }
 
@@ -56,17 +59,23 @@ export const createFeatureSelection = (
     return selection.selectedIds.filter(id => ids.includes(id));
   });
 
-  $effect(() => selectionStore.getState().keepOnly(key, owner, allIds()));
+  let onScreen: readonly string[] = [];
+  $effect(() => {
+    onScreen = allIds();
+    selectionStore.getState().keepOnly(key, owner, onScreen);
+  });
 
   const selectAll = () => selection.selectAll(allIds());
 
   const deleteSelection = async (): Promise<BulkDeleteResult> => {
     if (!deleteItem) return { deletedCount: 0, failedCount: 0 };
     const ids = [...selectedIds];
+    const rows = allIds();
     // `allSettled`: one failed delete must not stop the others.
     const results = await Promise.allSettled(ids.map(id => deleteItem(id)));
-    // Not `clearSelection`: the person can have another list on the screen now.
-    selectionStore.getState().deselect(key, ids);
+    // Also a row that was selected while the calls ran. Not when another list is on the screen now:
+    // it has another owner, or another page of the list, which has none of these rows.
+    if (onScreen.some(id => rows.includes(id))) selectionStore.getState().keepOnly(key, owner, []);
     const deletedCount = results.filter(result => result.status === 'fulfilled').length;
     return { deletedCount, failedCount: ids.length - deletedCount };
   };

@@ -17,15 +17,15 @@ msgstr ""
 msgid "(optional)"
 msgstr "(optional)"
 
-#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:17
+#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:19
 msgid "{deletedCount, plural, one {# item deleted} other {# items deleted}}, {failedCount, plural, one {# not deleted} other {# not deleted}}"
 msgstr "{deletedCount, plural, one {# item deleted} other {# items deleted}}, {failedCount, plural, one {# not deleted} other {# not deleted}}"
 
-#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:14
+#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:16
 msgid "{selectedCount, plural, one {# item deleted} other {# items deleted}}"
 msgstr "{selectedCount, plural, one {# item deleted} other {# items deleted}}"
 
-#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:19
+#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:21
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {# selected} other {# selected}}"
 
@@ -326,7 +326,7 @@ msgstr "Mirror"
 msgid "More"
 msgstr "More"
 
-#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:11
+#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:13
 msgid "New {label}"
 msgstr "New {label}"
 
@@ -493,6 +493,10 @@ msgstr "Something went wrong"
 msgid "The browser did not let the page write to the clipboard."
 msgstr "The browser did not let the page write to the clipboard."
 
+#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:11
+msgid "The delete is in progress."
+msgstr "The delete is in progress."
+
 #: packages/ui/src/widget/WidgetState/widget-state.messages.ts:6
 msgid "The server did not answer."
 msgstr "The server did not answer."
@@ -542,7 +546,7 @@ msgid "You cannot see this data"
 msgstr "You cannot see this data"
 
 #: packages/ui/src/controls/GatedButton/gated-button.messages.ts:4
-#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:10
+#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:12
 msgid "You don't have permission to do this."
 msgstr "You don't have permission to do this."
 
