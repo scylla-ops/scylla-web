@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { installTestNavigator } from '@test/navigator.ts';
+import { selectionStore } from '@scylla/ui/stores';
 import { contextStore } from '@platform/context';
 import { Permission, permissionsStore, PermissionScope } from '@platform/authz';
 import type { ProjectGroupEntity } from '@base/features/project/domain/entities/project-group.entity.ts';
@@ -1189,3 +1190,67 @@ const stubGroupLayout = () => {
     Object.defineProperty(HTMLElement.prototype, 'offsetParent', parent!);
   };
 };
+
+describe('the selection of the sections', () => {
+  const selected = () => selectionStore.getState().selectedIds.projects ?? [];
+  const select = async (name: string, sectionName: string) =>
+    userEvent.click(
+      within(
+        section(sectionName).querySelector<HTMLElement>(`[data-project-id="id-${name}"]`)!,
+      ).getByRole('checkbox', { name: 'Select' }),
+    );
+
+  beforeEach(() => selectionStore.setState({ selectedIds: {} }));
+
+  it('loses a project when its group folds, and "Select all" leaves a folded group out', async () => {
+    render(ProjectList, { workspaceId: 'org-1' });
+    await screen.findByRole('region', { name: 'Deploys' });
+    await waitFor(() => expect(cardsOf('No group')).toHaveLength(3));
+    await select('web', 'Deploys');
+    await select('docs', 'No group');
+
+    await userEvent.click(headerOf('Deploys'));
+    await waitFor(() => expect(selected()).toEqual(['id-docs']));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Select all' }));
+    expect(selected()).toEqual(['id-docs', 'id-cli', 'id-status']);
+  });
+
+  it('keeps a project of a folded group that shows in the pins', async () => {
+    localStorage.setItem(PROJECT_PINS_KEY, JSON.stringify({ 'org-1': ['id-web'] }));
+    render(ProjectList, { workspaceId: 'org-1' });
+    await screen.findByRole('region', { name: 'Deploys' });
+    await waitFor(() => expect(cardsOf('Pinned')).toEqual(['id-web']));
+    await select('web', 'Pinned');
+    await waitFor(() => expect(cardsOf('Deploys')).toEqual(['id-web', 'id-api']));
+    await select('api', 'Deploys');
+
+    await userEvent.click(headerOf('Deploys'));
+
+    await waitFor(() => expect(selected()).toEqual(['id-web']));
+  });
+
+  it('selects no project while the page shows its error in place of the cards', async () => {
+    const read = search.getMockImplementation()!;
+    search.mockImplementation(input =>
+      input.section?.kind === 'group' ? Promise.reject(new Error('down')) : read(input),
+    );
+    render(ProjectList, { workspaceId: 'org-1' });
+    await screen.findByRole('alert');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Select all' }));
+
+    expect(selected()).toEqual([]);
+    expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
+  });
+
+  it('selects the cards of the only section, which has no header to unfold it', async () => {
+    groups.list.mockResolvedValue([]);
+    localStorage.setItem(PROJECT_SECTIONS_KEY, JSON.stringify({ 'org-1': ['ungrouped'] }));
+    render(ProjectList, { workspaceId: 'org-1' });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Select all' }));
+
+    await waitFor(() => expect(selected()).toEqual(['id-docs', 'id-cli', 'id-status']));
+  });
+});

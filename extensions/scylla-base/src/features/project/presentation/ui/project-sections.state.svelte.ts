@@ -294,9 +294,14 @@ export const createProjectSections = (options: SectionsOptions) => {
       if (!groups.data && groups.isError) void groups.refetch();
       for (const result of results) if (!result.data && result.isError) void result.refetch();
     },
-    /** Each card of the page, once. */
+    /** Each card on the screen, once: "Select all" and the bulk delete take no other project. */
     get projectIds() {
-      const ids = sections.flatMap(section => section.projects.map(project => project.id));
+      // The page shows its skeleton or its error in place of the cards.
+      if (this.loading || this.failed) return [];
+      // A folded section keeps its cards for its line of chips. The only section never folds.
+      const ids = sections
+        .filter(section => section.open || sections.length === 1)
+        .flatMap(section => section.projects.map(project => project.id));
       return ids.filter((id, index) => ids.indexOf(id) === index);
     },
     /** The cards of a section, in the order of the page: « Move up » and « Move down » use it. */
