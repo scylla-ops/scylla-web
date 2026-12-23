@@ -7,7 +7,13 @@ import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { installTestNavigator } from '@test/navigator.ts';
 import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
-import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
+import {
+  findFloating,
+  openContextMenu,
+  render,
+  withQueryClient,
+  withRegistry,
+} from '@test/render.ts';
 import RunnersList from './RunnersList.svelte';
 
 vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -440,6 +446,16 @@ describe('RunnersList', () => {
     expect(navigate).toHaveBeenCalledWith('/acme/runners/a1/connect', undefined);
   });
 
+  it.each([
+    ['all rights', ALL, ['Open runner', 'Copy ID', 'New join code', 'Disable', 'Delete']],
+    ['no right to write', [Permission.LIST_APPS_BY_WORKSPACE], ['Open runner', 'Copy ID']],
+  ])('opens the menu of a runner on a right click on its row, with %s', async (_, rights, items) => {
+    setUp(rights);
+    const row = (await screen.findByText('build-linux-01')).closest('tr')!;
+
+    expect(await openContextMenu(row)).toEqual(items);
+  });
+
   it('hides the projects and the actions that the user may not use', async () => {
     setUp([Permission.LIST_APPS_BY_WORKSPACE]);
     const user = userEvent.setup();
@@ -580,6 +596,18 @@ describe('RunnersList on a phone', () => {
 
     const labels = (await menuOf('build-linux-01')).map(([label]) => label);
     expect(labels).toEqual(['Open runner', 'Copy ID', ...items]);
+  });
+
+  it.each([
+    ['all rights', ALL, ['Open runner', 'Copy ID', 'New join code', 'Disable', 'Delete']],
+    ['no right to write', [Permission.LIST_APPS_BY_WORKSPACE], ['Open runner', 'Copy ID']],
+  ])('opens the menu of a runner on a right click on its card, with %s', async (_, rights, items) => {
+    onAPhone();
+    setUp(rights);
+    const card = (await screen.findByRole('button', { name: 'build-linux-01' })).closest('article')!;
+
+    expect(await openContextMenu(card)).toEqual(items);
+    expect(card).toHaveAttribute('data-context-menu', 'open');
   });
 
   it('disables a runner from its card after a confirmation', async () => {
