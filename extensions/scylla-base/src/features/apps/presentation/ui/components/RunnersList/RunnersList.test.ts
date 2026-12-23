@@ -5,8 +5,10 @@ import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { installTestNavigator } from '@test/navigator.ts';
+import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import RunnersList from './RunnersList.svelte';
+import { RUNNER_SKELETON_CARD_PX } from './runner-card.ts';
 
 vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -473,6 +475,17 @@ const onAPhone = () => {
 };
 
 describe('RunnersList on a phone', () => {
+  it('shows skeleton cards of the height, the gap and the corners of the real ones', () => {
+    onAPhone();
+    sizeListSkeletons(333);
+    setUp(ALL, 'pending');
+
+    expect(skeletonCardHeights()).toEqual(Array(5).fill(`${RUNNER_SKELETON_CARD_PX}px`));
+    const card = document.querySelector('[data-part="list-skeleton-card"]');
+    expect(card).toHaveClass('rounded-xl');
+    expect(card?.parentElement).toHaveClass('gap-3');
+  });
+
   it('shows a line of numbers and cards, not the stat cards and a table', async () => {
     onAPhone();
     setUp(ALL);

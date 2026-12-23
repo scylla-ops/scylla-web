@@ -4,8 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import AppsList from './AppsList.svelte';
+import { APP_SKELETON_CARD_PX } from './app-card.ts';
 
 vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -314,6 +316,19 @@ const onAPhone = () => {
 };
 
 describe('AppsList on a phone', () => {
+  it('shows skeleton cards of the height, the gap and the corners of the real ones', () => {
+    onAPhone();
+    sizeListSkeletons(333);
+    setUp([Permission.LIST_APPS_BY_WORKSPACE]);
+    repository.listApps.mockReturnValue(new Promise(() => {}));
+    render(AppsList);
+
+    expect(skeletonCardHeights()).toEqual(Array(5).fill(`${APP_SKELETON_CARD_PX}px`));
+    const card = document.querySelector('[data-part="list-skeleton-card"]');
+    expect(card).toHaveClass('rounded-xl');
+    expect(card?.parentElement).toHaveClass('gap-3');
+  });
+
   it('shows cards, not a table, with the same facts', async () => {
     onAPhone();
     setUp(ALL, [app('release-bot', { disabledAt: at(-1) })]);

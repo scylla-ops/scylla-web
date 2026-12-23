@@ -52,6 +52,7 @@
   import RunnerCard from './RunnerCard.svelte';
   import RunnerStatCards from './RunnerStatCards.svelte';
   import RunnerStatusCell from './RunnerStatusCell.svelte';
+  import { RUNNER_SKELETON_CARD_PX } from './runner-card.ts';
   import RunnerUninstallBoxes from '../RunnerUninstallBoxes.svelte';
   import { uninstallCommands } from '@base/features/apps/presentation/runner-uninstall.ts';
   import { runnerPageMessages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
@@ -254,7 +255,14 @@
         {/each}
       </div>
     </div>
-    <ListSkeleton variant="table" rows={5} narrow={phone.current ? 'cards' : 'table'} />
+    <ListSkeleton
+      variant="table"
+      rows={5}
+      narrow={phone.current ? 'cards' : 'table'}
+      cardHeight={RUNNER_SKELETON_CARD_PX}
+      class="gap-3"
+      rowClass="rounded-xl"
+    />
   {:else if all.length === 0}
     <EmptyState
       icon={BotIcon}
