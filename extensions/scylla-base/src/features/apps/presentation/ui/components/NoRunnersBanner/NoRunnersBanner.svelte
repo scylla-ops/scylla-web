@@ -1,5 +1,4 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
   import { can, Permission } from '@platform/authz';
   import { scyllaNavigate, contextStore } from '@platform/context';
   import { createQuery } from '@scylla/core-sdk';
@@ -27,42 +26,37 @@
 
   const runnersQuery = createQuery(() => appQueries.runners(workspaceId));
   const anyConnected = $derived((runnersQuery.data ?? []).some(runner => runner.connected));
+
+  const notice = $derived.by(() => {
+    if (!hasPendingJobs || runnersQuery.isLoading) return undefined;
+    if (!canListRunners) return 'cannot-look';
+    return anyConnected ? undefined : 'none-connected';
+  });
 </script>
 
 <!--
   Shown when jobs are queued and no runner is connected. Without the right to list the apps,
   the connection is unknown: the banner only points at the runners.
 -->
-{#snippet banner(children: Snippet)}
+{#if notice}
+  <!-- One block around the banner: in a nested one, it would come with no motion. -->
   <div
     class="flex items-center gap-2.5 rounded-md border px-3 py-2 text-xs text-muted-foreground"
     in:unfold
     out:fold
   >
     <span class="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-warning"></span>
-    {@render children()}
+    {#if notice === 'cannot-look'}
+      <span>{t(appsMessages.jobsQueuedCheckRunners)}</span>
+    {:else}
+      <span>{t(appsMessages.noRunnerConnected)}</span>
+      <button
+        type="button"
+        onclick={() => scyllaNavigate.goToWorkspaceRoute(canAdd ? '/runners/new' : '/runners')}
+        class="ml-auto shrink-0 font-medium text-primary hover:underline"
+      >
+        {t(appsMessages.setUpARunner)} →
+      </button>
+    {/if}
   </div>
-{/snippet}
-
-{#if hasPendingJobs && !runnersQuery.isLoading}
-  {#if !canListRunners}
-    {@render banner(cannotLook)}
-  {:else if !anyConnected}
-    {@render banner(noneConnected)}
-  {/if}
 {/if}
-
-{#snippet cannotLook()}
-  <span>{t(appsMessages.jobsQueuedCheckRunners)}</span>
-{/snippet}
-
-{#snippet noneConnected()}
-  <span>{t(appsMessages.noRunnerConnected)}</span>
-  <button
-    type="button"
-    onclick={() => scyllaNavigate.goToWorkspaceRoute(canAdd ? '/runners/new' : '/runners')}
-    class="ml-auto shrink-0 font-medium text-primary hover:underline"
-  >
-    {t(appsMessages.setUpARunner)} →
-  </button>
-{/snippet}
