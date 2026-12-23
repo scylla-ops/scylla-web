@@ -55,7 +55,7 @@
     { items: [{ label: 'View jobs', icon: ListChecksIcon, onSelect: noop }] },
     {
       items: [
-        { label: 'Delete', icon: TrashIcon, variant: 'destructive', dialog: true, onSelect: noop },
+        { label: 'Delete', icon: TrashIcon, variant: 'destructive', onSelect: noop },
       ],
     },
   ];
@@ -95,7 +95,6 @@
                           label: 'Delete',
                           icon: TrashIcon,
                           variant: 'destructive',
-                          dialog: true,
                           onSelect: noop,
                         },
                       ],

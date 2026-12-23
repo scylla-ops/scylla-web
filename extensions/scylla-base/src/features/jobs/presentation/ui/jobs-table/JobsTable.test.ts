@@ -1,9 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/svelte';
+import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { cardLayoutWidthOf } from '@scylla/ui';
 import { selectionStore } from '@scylla/ui/stores';
-import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
+import {
+  findFloating,
+  openContextMenu,
+  render,
+  withQueryClient,
+  withRegistry,
+} from '@test/render.ts';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { JobReports, VcsReport } from '@base/features/integrations';
 import type { JobEntity, JobSource } from '@base/features/jobs/domain/entities/job.entity.ts';
@@ -330,25 +336,31 @@ describe('JobsTable', () => {
     expect(listByJobs).not.toHaveBeenCalled();
   });
 
-  it('opens the actions of a job on a right click on its row, the delete last', async () => {
-    render(JobsTable, { jobs: [job('job-1', { source: source() })], pipelineId: 'pipeline-1', withSource: true });
-    const row = screen.getByRole('row', { name: /Refactor session store/ });
+  describe('the context menu of a row', () => {
+    const rowOfJob = () => screen.getAllByRole('row')[1];
+    const show = () =>
+      render(JobsTable, { jobs: [job('job-1')], pipelineId: 'pipeline-1', withSource: false });
 
-    expect(await fireEvent.contextMenu(row, { clientX: 40, clientY: 40 })).toBe(false);
+    it('holds the actions of the job, the delete last', async () => {
+      show();
 
-    const items = within(await findFloating('menu'))
-      .getAllByRole('menuitem', { hidden: true })
-      .map(item => item.textContent?.trim());
-    expect(items).toEqual(['View', 'Re-run', 'Copy ID', 'Delete…']);
-  });
+      expect(await openContextMenu(rowOfJob())).toEqual(['View', 'Re-run', 'Copy ID', 'Delete']);
+    });
 
-  it('asks to confirm the delete of the context menu, as the delete button does', async () => {
-    render(JobsTable, { jobs: [job('job-1')], pipelineId: 'pipeline-1', withSource: false });
-    const [, row] = screen.getAllByRole('row');
+    it('holds no action that writes for a reader', async () => {
+      permissionsStore.setState({ permissions: { scopes: [] } });
+      show();
 
-    await fireEvent.contextMenu(row, { clientX: 40, clientY: 40 });
-    await userEvent.setup().click(await findFloating('menuitem', 'Delete…'));
+      expect(await openContextMenu(rowOfJob())).toEqual(['View', 'Copy ID']);
+    });
 
-    expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+    it('asks to confirm the delete, as the kebab menu does', async () => {
+      show();
+
+      await openContextMenu(rowOfJob());
+      await userEvent.click(await findFloating('menuitem', 'Delete'));
+
+      expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+    });
   });
 });

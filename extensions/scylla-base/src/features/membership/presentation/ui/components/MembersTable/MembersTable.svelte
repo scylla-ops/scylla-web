@@ -73,7 +73,6 @@
         canManage && {
           label: t(membershipMessages.changeRoles),
           icon: ShieldCheckIcon,
-          dialog: true,
           onSelect: () => onChangeRoles(row),
         },
       ],
@@ -84,7 +83,6 @@
           label: t(membershipMessages.removeFromWorkspace),
           icon: Trash2Icon,
           variant: 'destructive',
-          dialog: true,
           onSelect: () => onRemove(row),
         },
       ],

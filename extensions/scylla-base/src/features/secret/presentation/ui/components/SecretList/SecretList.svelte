@@ -68,7 +68,6 @@
         canUpdate && {
           label: t(secretMessages.editSecret),
           icon: PencilIcon,
-          dialog: true,
           onSelect: () => editing.open(secret),
         },
       ],
@@ -88,7 +87,6 @@
           label: t(secretMessages.deleteSecret),
           icon: Trash2Icon,
           variant: 'destructive',
-          dialog: true,
           onSelect: () => deleting.open(secret.id),
         },
       ],

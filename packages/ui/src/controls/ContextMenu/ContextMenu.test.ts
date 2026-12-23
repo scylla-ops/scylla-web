@@ -1,9 +1,10 @@
-import { afterEach, describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, onTestFinished, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import FolderIcon from '@lucide/svelte/icons/folder';
 import { findFloating, focusSettled, render } from '@test/render.ts';
 import ContextMenuFixture from './ContextMenu.fixture.svelte';
-import { wantsNativeMenu, type ContextMenuGroup } from './context-menu.ts';
+import { CLICK_WAIT_MS, hasSelectedText, type ContextMenuGroup } from './context-menu.ts';
 
 const onRun = vi.fn();
 const onRerun = vi.fn();
@@ -21,15 +22,18 @@ const GROUPS: ContextMenuGroup[] = [
       },
     ],
   },
-  { items: [{ label: 'Delete', variant: 'destructive', dialog: true, onSelect: onDelete }] },
+  { items: [{ label: 'Delete', variant: 'destructive', onSelect: onDelete }] },
   { items: [{ label: 'Copy ID', onSelect: vi.fn(), shortcut: '⌘.' }] },
 ];
 
 const row = () => screen.getByTestId('row');
+const outside = () => screen.getByRole('button', { name: 'Outside' });
 const menu = () => screen.queryByRole('menu', { hidden: true });
 
+const onOutside = vi.fn();
+
 const openWithPointer = async (groups: readonly ContextMenuGroup[] = GROUPS) => {
-  render(ContextMenuFixture, { groups });
+  render(ContextMenuFixture, { groups, onOutside });
   const opened = fireEvent.contextMenu(row(), { clientX: 120, clientY: 60 });
   await focusSettled();
   return opened;
@@ -62,7 +66,7 @@ describe('ContextMenu', () => {
       '—',
       'Copy ID ⌘.',
       '—',
-      'Delete…',
+      'Delete',
     ]);
   });
 
@@ -140,7 +144,7 @@ describe('ContextMenu', () => {
     await user.keyboard('{ArrowDown}');
     expect(await findFloating('menuitem', 'Run')).toHaveFocus();
     await user.keyboard('{End}');
-    expect(await findFloating('menuitem', 'Delete…')).toHaveFocus();
+    expect(await findFloating('menuitem', 'Delete')).toHaveFocus();
     await user.keyboard('{Home}');
     expect(await findFloating('menuitem', 'Run')).toHaveFocus();
   });
@@ -173,29 +177,202 @@ describe('ContextMenu', () => {
   it('closes on a right click out of its element', async () => {
     await openWithPointer();
 
-    await fireEvent.contextMenu(screen.getByRole('button', { name: 'Outside' }));
+    await fireEvent.contextMenu(outside());
 
     await waitFor(() => expect(menu()).toBeNull());
   });
 
   it('moves to the point of a new right click in its element', async () => {
+    // jsdom has a page of 0 px, which leaves no room for a menu.
+    const page = document.documentElement;
+    const width = vi.spyOn(page, 'clientWidth', 'get').mockReturnValue(1024);
+    const height = vi.spyOn(page, 'clientHeight', 'get').mockReturnValue(768);
+    onTestFinished(() => [width, height].forEach(spy => spy.mockRestore()));
+    await openWithPointer();
+    const place = () => menu()?.parentElement?.style.transform;
+    await waitFor(() => expect(place()).toBe('translate(120px, 62px)'));
+
+    await fireEvent.contextMenu(screen.getByRole('button', { name: 'deploy-web' }), {
+      clientX: 200,
+      clientY: 90,
+    });
+
+    await waitFor(() => expect(place()).toBe('translate(200px, 92px)'));
+  });
+
+  it('opens the menu of another row at once on a right click there', async () => {
     await openWithPointer();
 
-    await fireEvent.contextMenu(screen.getByRole('button', { name: 'deploy-web' }));
+    await fireEvent.contextMenu(screen.getByTestId('other'), { clientX: 10, clientY: 90 });
 
+    await waitFor(() => expect(menu()).toHaveAttribute('aria-label', 'e2e'));
+  });
+
+  it('draws the icon in its color', async () => {
+    await openWithPointer([
+      { items: [{ label: 'Deploys', icon: FolderIcon, iconColor: 'chart-3', onSelect: vi.fn() }] },
+    ]);
+
+    const item = await findFloating('menuitem', 'Deploys');
+    expect(item.querySelector('[data-slot="color-glyph"] svg')).toHaveAttribute(
+      'stroke',
+      'var(--chart-3)',
+    );
+  });
+});
+
+describe('a press of the main button outside the open menu', () => {
+  it.each(['[MouseLeft]', '[TouchA]'])('only closes the menu (%s)', async keys => {
+    await openWithPointer();
+    const user = userEvent.setup();
+
+    await user.pointer({ keys, target: outside() });
+
+    await waitFor(() => expect(menu()).toBeNull());
+    expect(onOutside).not.toHaveBeenCalled();
+
+    await user.pointer({ keys, target: outside() });
+    expect(onOutside.mock.calls.map(([event]) => event.type)).toEqual([
+      'pointerdown',
+      'mousedown',
+      'click',
+    ]);
+  });
+
+  it('gives no focus to the field under it', async () => {
+    await openWithPointer();
+
+    await userEvent.setup().click(screen.getByRole('textbox', { name: 'Note' }));
+
+    await waitFor(() => expect(menu()).toBeNull());
+    expect(screen.getByRole('textbox', { name: 'Note' })).not.toHaveFocus();
+  });
+
+  it('takes no later click when the press gives none', async () => {
+    await openWithPointer();
+    await fireEvent.pointerDown(outside(), { button: 0 });
+    await fireEvent.pointerUp(outside(), { button: 0 });
+    await waitFor(() => expect(menu()).toBeNull());
+
+    await new Promise(resolve => setTimeout(resolve, CLICK_WAIT_MS));
+    await fireEvent.click(outside());
+
+    expect(onOutside).toHaveBeenCalledOnce();
+  });
+});
+
+describe('the listeners of the open menu', () => {
+  /** The number of the listeners that stay on the window, for the types that the menu listens to. */
+  const watchWindow = () => {
+    const add = vi.spyOn(window, 'addEventListener');
+    const remove = vi.spyOn(window, 'removeEventListener');
+    const types = ['pointerdown', 'mousedown', 'click', 'pointerup', 'scroll', 'resize', 'popstate'];
+    const removed = (type: string, listener: unknown) =>
+      remove.mock.calls.some(call => call[0] === type && call[1] === listener);
+    return {
+      left: () =>
+        add.mock.calls.filter(([type, listener]) => types.includes(type) && !removed(type, listener))
+          .length,
+      restore: () => [add, remove].forEach(spy => spy.mockRestore()),
+    };
+  };
+
+  it('leave with the menu, and with its component while the menu is open', async () => {
+    const watch = watchWindow();
+    const { unmount } = render(ContextMenuFixture, { groups: GROUPS });
+    const before = watch.left();
+    const open = async () => {
+      await fireEvent.contextMenu(row(), { clientX: 120, clientY: 60 });
+      await findFloating('menu');
+      expect(watch.left()).toBeGreaterThan(before);
+    };
+
+    await open();
+    await userEvent.setup().click(outside());
+    await waitFor(() => expect(menu()).toBeNull());
+    expect(watch.left()).toBe(before);
+
+    await open();
+    unmount();
+    expect(watch.left()).toBe(before);
+    watch.restore();
+  });
+});
+
+describe('a release on an item that had no press', () => {
+  it.each([
+    ['the right button', { button: 2 }],
+    ['Ctrl + click', { button: 0, ctrlKey: true }],
+  ])('does not run the item for %s', async (_, init) => {
+    await openWithPointer();
+
+    await fireEvent.pointerUp(await findFloating('menuitem', 'Run'), init);
+
+    expect(onRun).not.toHaveBeenCalled();
+    expect(menu()).not.toBeNull();
+  });
+
+  it('runs the item for the main button', async () => {
+    await openWithPointer();
+
+    await fireEvent.pointerUp(await findFloating('menuitem', 'Run'), { button: 0 });
+
+    expect(onRun).toHaveBeenCalledOnce();
+  });
+});
+
+describe('the menu of the browser', () => {
+  const selectName = () => {
+    const text = screen.getByRole('button', { name: 'deploy-web' }).firstChild as Text;
+    document.getSelection()?.setBaseAndExtent(text, 0, text, 6);
+  };
+  const rightClick = async (element: Element, onPress = () => {}) => {
+    await fireEvent.pointerDown(element, { button: 2 });
+    onPress();
+    return fireEvent.contextMenu(element);
+  };
+
+  afterEach(() => document.getSelection()?.removeAllRanges());
+
+  it('stays on a real link, and the keyboard opens the menu from the link', async () => {
+    render(ContextMenuFixture, { groups: GROUPS });
+    const link = screen.getByRole('link', { name: 'Jobs' });
+
+    expect(await rightClick(link)).toBe(true);
+    expect(menu()).toBeNull();
+
+    link.focus();
+    await userEvent.setup().keyboard('{Shift>}{F10}{/Shift}');
+    expect(await findFloating('menu')).toBeInTheDocument();
+  });
+
+  it('stays on a text that the user selected before the click', async () => {
+    render(ContextMenuFixture, { groups: GROUPS });
+    selectName();
+
+    expect(await rightClick(row())).toBe(true);
+    expect(menu()).toBeNull();
+  });
+
+  // Safari and Chrome on macOS select the word under the pointer before they send `contextmenu`.
+  it('does not stay on a word that the click itself selected', async () => {
+    render(ContextMenuFixture, { groups: GROUPS });
+
+    expect(await rightClick(row(), selectName)).toBe(false);
     expect(await findFloating('menu')).toBeInTheDocument();
   });
 });
 
-describe('wantsNativeMenu', () => {
+describe('hasSelectedText', () => {
   it('is true for a text that the user selected in the element', () => {
     render(ContextMenuFixture, { groups: GROUPS });
     const text = screen.getByRole('button', { name: 'deploy-web' }).firstChild as Text;
     const selection = document.getSelection();
     selection?.setBaseAndExtent(text, 0, text, 6);
 
-    expect(wantsNativeMenu(row(), row(), selection)).toBe(true);
+    expect(hasSelectedText(row(), selection)).toBe(true);
+    expect(hasSelectedText(outside(), selection)).toBe(false);
     selection?.removeAllRanges();
-    expect(wantsNativeMenu(row(), row(), selection)).toBe(false);
+    expect(hasSelectedText(row(), selection)).toBe(false);
   });
 });

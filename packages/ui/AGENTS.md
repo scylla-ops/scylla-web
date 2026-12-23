@@ -478,7 +478,7 @@ What a port has to get right, all of it invisible to the compiler:
 - **A submenu is in a portal, as its menu.** bits-ui puts `DropdownMenuSubContent` in the menu,
   `absolute`. The menu is a `relative` scroller, thus it clips the submenu, which is beside it:
   the submenu opens, but it is not visible. `dropdown-menu.test.ts` fails when the submenu is in
-  the menu.
+  the menu. Below 640 px, there is no room beside the menu: the submenu opens under its item.
 - **A menu gives the focus to its field marked `autofocus`.** Without this field, the menu takes the
   focus. If the field mounts after the menu opens, the field must also take the focus when it
   mounts (`{@attach}`), because Svelte's `autofocus` does nothing while another element has the focus.
@@ -800,24 +800,36 @@ with the same handlers: the menu adds no action of its own.
 
 - **`groups` is data.** A group is a list of items, and a separator goes between two groups. A
   falsy item is left out: write `canRun && { … }`. An item is an action (`label`, `icon`,
-  `onSelect`, `variant`, `disabled`, `shortcut`, `dialog`, `checked`) or a submenu (`label`,
-  `icon`, `value`, `groups`), one level deep. `dialog: true` adds the ellipsis of an action that
-  asks for a confirmation first.
+  `iconColor`, `onSelect`, `variant`, `disabled`, `shortcut`, `checked`) or a submenu (`label`,
+  `icon`, `value`, `groups`), one level deep. `iconColor` draws the icon with `ColorGlyph`: the
+  folder of a group of projects.
+- **The two menus of a row are one family.** The context menu has the measures of the
+  `DropdownMenu` primitives: do not give it a height, a radius, a padding or a shadow. An item has
+  the label and the icon of the same item in the kebab menu.
 - **The menu sorts the destructive actions.** They go last, after a separator, wherever the
   caller puts them.
-- **The browser keeps its menu** on a field, on a text that the user selected in the element, and
-  when no item is left (no permission).
+- **The browser keeps its menu** on a field, on a real link (`a[href]`: open in a new tab, copy the
+  address), on a text that the user selected in the element before the click, and when no item is
+  left (no permission). On macOS, the browser selects the word under the pointer before it sends
+  `contextmenu`: the selection is thus read on `pointerdown`.
 - **The keyboard:** Shift+F10 and the Menu key open the menu of the row that has the focus,
-  under the start of the row. The arrows, Home, End, Enter and Space move and select (bits-ui).
+  under the start of the row, also when the focus is on a link of the row. The arrows, Home, End, Enter and Space move and select (bits-ui).
   ArrowRight opens a submenu and ArrowLeft closes it. Escape and Tab close the menu, and the
   focus goes back to the element that had it, unless an action gave it to a dialog.
-- **The position:** the menu opens at the pointer (`pointerAnchor`) or under the row
-  (`elementAnchor`), a point inside the viewport. floating-ui then flips and shifts the menu to
-  keep it on the screen.
+- **The position:** the menu opens under the pointer (`pointerAnchor`) or under the row
+  (`elementAnchor`), a point inside the viewport. floating-ui moves the menu sideways, and puts it
+  above the point when there is no room below. The menu stays 8 px from the sides and 20 px from
+  the bottom, for its shadow. Do not use `side="right"`: at 375 px, the menu fits on no side of a
+  pointer at the center, and the window cuts it.
 - **It closes** on a click outside, on a right click out of its element, on a scroll, on a
   resize and on a move of the history. A route change unmounts it. While it is open, the element
-  has `data-context-menu="open"`: `TableRow` and the cards of `DataTable` keep the look of a
-  hovered row.
+  has `data-context-menu="open"`: `TableRow`, the cards of `DataTable`, `CompactCard`, `ListRow` and
+  `Tile` keep the look of a hovered row. An element of a feature sets this look itself.
+- **A click outside only closes the menu**, as for a kebab menu: the page gets no press and no
+  click. The page stays live under the menu (`preventScroll={false}`), so that a right click opens
+  the menu of another row at once, or moves the menu in the same row.
+- **The release of the right button selects no item.** On macOS and Linux, the menu opens on the
+  press, and bits-ui selects the item under a release for any button.
 - `shortcut` is a hint only. The menu does not bind the key.
 
 ## Destructive actions

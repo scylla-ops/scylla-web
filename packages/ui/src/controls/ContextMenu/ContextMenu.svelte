@@ -10,6 +10,7 @@
     DropdownMenuSubTrigger,
   } from '../../primitives/index.ts';
   import { cn } from '../../utils/index.ts';
+  import ColorGlyph from '../../data-display/ColorGlyph/ColorGlyph.svelte';
   import { followOpenMenu, openContextMenu } from './context-menu.attachments.ts';
   import {
     CONTEXT_MENU_TARGET,
@@ -45,7 +46,7 @@
   let scope = $state<HTMLElement | null>(null);
   let returnFocus: HTMLElement | null = null;
 
-  // With no point (a menu open from its prop), the menu opens beside its element.
+  // With no point (a menu open from its prop), the menu opens under its element.
   const customAnchor = $derived.by(() => {
     if (!anchor) return scope;
     const { x, y } = anchor;
@@ -84,12 +85,14 @@
     if (event.key === 'Tab') close();
   };
 
-  const ITEM_CLASS = 'h-7 gap-2 rounded-md px-2 py-0';
-</script>
+  // On macOS and Linux, the menu opens on the press of the right button, or on Ctrl + click. The
+  // release can then be on an item, which bits-ui selects for any button.
+  const onpointerupcapture = (event: PointerEvent) => {
+    if (event.button !== 0 || event.ctrlKey) event.preventDefault();
+  };
 
-{#snippet labelOf(action: ContextMenuAction)}
-  {action.label}{action.dialog ? '…' : ''}
-{/snippet}
+  const WIDTH_CLASS = 'w-max max-w-68 min-w-58';
+</script>
 
 {#snippet actionItem(action: ContextMenuAction)}
   <DropdownMenuItem
@@ -97,14 +100,15 @@
     disabled={action.disabled}
     onSelect={action.onSelect}
     aria-current={action.checked ? 'true' : undefined}
-    class={ITEM_CLASS}
   >
-    {#if action.icon}
-      <action.icon class="size-3.5" aria-hidden="true" />
+    {#if action.icon && action.iconColor}
+      <ColorGlyph icon={action.icon} color={action.iconColor} />
+    {:else if action.icon}
+      <action.icon class="size-4" aria-hidden="true" />
     {/if}
-    <span class="min-w-0 flex-1 truncate">{@render labelOf(action)}</span>
+    <span class="min-w-0 flex-1 truncate">{action.label}</span>
     {#if action.checked}
-      <CheckIcon class="size-3.5" aria-hidden="true" />
+      <CheckIcon class="size-4" aria-hidden="true" />
     {:else if action.shortcut}
       <kbd class="ml-auto font-sans text-xs tracking-widest text-muted-foreground">
         {action.shortcut}
@@ -129,16 +133,16 @@
     {#each section.items as item, position (position)}
       {#if isSubmenu(item) && !nested}
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger disabled={item.disabled} class={ITEM_CLASS}>
+          <DropdownMenuSubTrigger disabled={item.disabled}>
             {#if item.icon}
-              <item.icon class="size-3.5" aria-hidden="true" />
+              <item.icon class="size-4" aria-hidden="true" />
             {/if}
             <span class="min-w-0 flex-1 truncate">{item.label}</span>
             {#if item.value}
               <span class="max-w-24 truncate text-xs text-muted-foreground">{item.value}</span>
             {/if}
           </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent sideOffset={4} class="w-max max-w-68 min-w-58 rounded-lg p-1 shadow-md">
+          <DropdownMenuSubContent {onpointerupcapture} class={WIDTH_CLASS}>
             {@render sectionList(item.groups as ContextMenuSection[], true)}
           </DropdownMenuSubContent>
         </DropdownMenuSub>
@@ -155,17 +159,19 @@
   {#if sections.length > 0}
     <DropdownMenuContent
       {customAnchor}
-      side="right"
+      side="bottom"
       align="start"
       sideOffset={2}
+      sticky="always"
       preventScroll={false}
       onCloseAutoFocus={restoreFocus}
       {onkeydown}
+      {onpointerupcapture}
       aria-label={label}
       data-slot="context-menu-content"
-      class={cn('w-max max-w-68 min-w-58 rounded-lg p-1 shadow-md outline-none', className)}
+      class={cn(WIDTH_CLASS, 'outline-none', className)}
     >
-      <span hidden {@attach followOpenMenu(scope, close)}></span>
+      <span hidden {@attach followOpenMenu(scope, { isOpen: () => open, close })}></span>
       {@render sectionList(sections, false)}
     </DropdownMenuContent>
   {/if}

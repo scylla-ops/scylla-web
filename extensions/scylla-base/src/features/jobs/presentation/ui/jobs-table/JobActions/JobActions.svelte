@@ -76,7 +76,6 @@
           label: t(jobsMessages.delete),
           icon: TrashIcon,
           variant: 'destructive',
-          dialog: true,
           onSelect: onDelete,
         },
       ],

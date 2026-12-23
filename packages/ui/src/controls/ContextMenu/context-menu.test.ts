@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   KEYBOARD_INSET,
   VIEWPORT_MARGIN,
+  VIEWPORT_MARGIN_BOTTOM,
   clampToViewport,
   elementAnchor,
   isMenuKey,
@@ -76,10 +77,10 @@ describe('the anchor of the menu', () => {
     expect(pointerAnchor({ clientX: 320, clientY: 240 }, VIEWPORT)).toEqual({ x: 320, y: 240 });
   });
 
-  it('stays inside the viewport', () => {
+  it('stays inside the viewport, with room for the shadow at the bottom', () => {
     expect(clampToViewport({ x: -20, y: 900 }, VIEWPORT)).toEqual({
       x: VIEWPORT_MARGIN,
-      y: VIEWPORT.height - VIEWPORT_MARGIN,
+      y: VIEWPORT.height - VIEWPORT_MARGIN_BOTTOM,
     });
     expect(clampToViewport({ x: 2000, y: -5 }, VIEWPORT)).toEqual({
       x: VIEWPORT.width - VIEWPORT_MARGIN,
@@ -104,7 +105,7 @@ describe('the anchor of the menu', () => {
 
     expect(elementAnchor(box, VIEWPORT)).toEqual({
       x: VIEWPORT_MARGIN,
-      y: VIEWPORT.height - VIEWPORT_MARGIN,
+      y: VIEWPORT.height - VIEWPORT_MARGIN_BOTTOM,
     });
   });
 });

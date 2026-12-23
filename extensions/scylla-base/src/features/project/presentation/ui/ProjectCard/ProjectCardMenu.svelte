@@ -105,9 +105,14 @@
   const moves = $derived((!!layout && canEdit) || arranges);
   const edits = $derived(canEdit || (!!layout && canCreate));
 
-  const groupTarget = (groupId: string | undefined, name: string): ContextMenuAction => ({
+  const groupTarget = (
+    groupId: string | undefined,
+    name: string,
+    color?: string,
+  ): ContextMenuAction => ({
     label: name,
     icon: FolderIcon,
+    iconColor: color,
     checked: groupId === project.groupId,
     onSelect: () => moveTo(groupId, name),
   });
@@ -142,7 +147,7 @@
               },
               {
                 items: [
-                  ...layout.groups.map(group => groupTarget(group.id, group.name)),
+                  ...layout.groups.map(group => groupTarget(group.id, group.name, group.color)),
                   groupTarget(undefined, t(projectMessages.ungrouped)),
                 ],
               },
@@ -180,7 +185,6 @@
         canEdit && {
           label: t(projectMessages.editTitle),
           icon: PencilIcon,
-          dialog: true,
           onSelect: () => (editOpen = true),
         },
         layout &&
@@ -198,7 +202,6 @@
           label: t(projectMessages.delete),
           icon: Trash2Icon,
           variant: 'destructive',
-          dialog: true,
           onSelect: () => (deleteOpen = true),
         },
       ],

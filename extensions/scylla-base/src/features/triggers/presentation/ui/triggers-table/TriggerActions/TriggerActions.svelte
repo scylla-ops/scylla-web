@@ -87,7 +87,6 @@
           label: t(triggersMessages.delete),
           icon: Trash2Icon,
           variant: 'destructive',
-          dialog: true,
           onSelect: onDelete,
         },
       ],

@@ -1,6 +1,6 @@
 <script lang="ts">
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
-  import CopyIcon from '@lucide/svelte/icons/copy';
+  import HashIcon from '@lucide/svelte/icons/hash';
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import PowerIcon from '@lucide/svelte/icons/power';
   import PowerOffIcon from '@lucide/svelte/icons/power-off';
@@ -37,7 +37,7 @@
     {
       items: [
         { label: openLabel, icon: ArrowRightIcon, onSelect: onOpen },
-        { label: t(messages.copyId), icon: CopyIcon, onSelect: () => void copyId() },
+        { label: t(messages.copyId), icon: HashIcon, onSelect: () => void copyId() },
         !!onConnect &&
           !app.disabledAt && {
             label: never ? t(messages.finishSetup) : t(messages.newJoinCode),
@@ -54,14 +54,12 @@
             label: t(messages.disable),
             icon: PowerOffIcon,
             variant: 'destructive',
-            dialog: true,
             onSelect: onDisable,
           },
         !!onDelete && {
           label: t(messages.delete),
           icon: Trash2Icon,
           variant: 'destructive',
-          dialog: true,
           onSelect: onDelete,
         },
       ],
@@ -77,7 +75,7 @@
     {openLabel}
   </DropdownMenuItem>
   <DropdownMenuItem onSelect={copyId}>
-    <CopyIcon class="size-4" aria-hidden="true" />
+    <HashIcon class="size-4" aria-hidden="true" />
     {t(messages.copyId)}
   </DropdownMenuItem>
   {#if onConnect && !app.disabledAt}
