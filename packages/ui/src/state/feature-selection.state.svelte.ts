@@ -1,3 +1,4 @@
+import { selectionStore } from '../stores/selection.store.ts';
 import { createSelection } from './selection.state.svelte.ts';
 
 export interface FeatureSelectionOptions {
@@ -26,8 +27,13 @@ export interface FeatureSelection {
 }
 
 /**
- * Binds the keyed selection to a list of ids, shared by `FeatureHeader` and `DataTable`.
- * `allIds` is a getter: the list arrives and changes after the first render.
+ * The selection of the list on the screen, for its header and its bulk actions. `allIds` gives the
+ * ids of the rows on the screen, and only them: a bulk action never takes another id. It is a
+ * getter: the list arrives and changes after the first render.
+ *
+ * A new list starts with nothing selected, and a row that leaves the list is no longer selected,
+ * also when it comes back. Call it during component initialisation, or in an `$effect.root`: it
+ * needs an effect.
  */
 export const createFeatureSelection = (
   key: string,
@@ -35,29 +41,41 @@ export const createFeatureSelection = (
   { deleteItem }: FeatureSelectionOptions = {},
 ): FeatureSelection => {
   const selection = createSelection(key);
+  // During a page transition, the list that leaves has the same key: it loses it here.
+  const owner = selectionStore.getState().claim(key);
+
+  // Filtered here too: the effect below runs after the render.
+  const selectedIds = $derived.by(() => {
+    const ids = allIds();
+    return selection.selectedIds.filter(id => ids.includes(id));
+  });
+
+  $effect(() => selectionStore.getState().keepOnly(key, owner, allIds()));
 
   const selectAll = () => selection.selectAll(allIds());
 
   const deleteSelection = async (): Promise<void> => {
     if (!deleteItem) return;
+    const ids = [...selectedIds];
     // `allSettled`: one failed delete must not stop the others.
-    await Promise.allSettled(selection.selectedIds.map(id => deleteItem(id)));
-    selection.clearSelection();
+    await Promise.allSettled(ids.map(id => deleteItem(id)));
+    // Not `clearSelection`: the person can have another list on the screen now.
+    selectionStore.getState().deselect(key, ids);
   };
 
   return {
     get selectedIds() {
-      return selection.selectedIds;
+      return selectedIds;
     },
     get selectedCount() {
-      return selection.selectedIds.length;
+      return selectedIds.length;
     },
     get allSelected() {
       const ids = allIds();
-      return ids.length > 0 && selection.selectedIds.length >= ids.length;
+      return ids.length > 0 && selectedIds.length >= ids.length;
     },
     select: selection.select,
-    isSelected: (id: string) => selection.selectedIds.includes(id),
+    isSelected: (id: string) => selectedIds.includes(id),
     selectAll,
     clearSelection: selection.clearSelection,
 
