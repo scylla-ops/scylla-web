@@ -344,6 +344,17 @@ jump at its end. All the rest stays where it is, first of all the element under 
   paddings in the two modes: the room of its handles is kept out of the mode too.
 - **A dialog has one size in all its tabs and states**, and a loading state has the size of the
   content that comes after it (a skeleton of the real size).
+- **The size of a dialog depends only on what is known at the click.** Its box is there from the
+  first frame, and the wait, the data, the empty text and the error use the same box. Three cases:
+  - The shape of the content is known: the wait is a `ListSkeleton` with the same rows.
+  - The length of a list is not known: the list scrolls in a box with a fixed `h-*`, never a
+    `max-h-*` alone. A box that clips keeps the room of the rings (`relative -m-1 p-1`).
+  - The states have other heights (a form, then its result): `stable` of `ScyllaDialog` has the
+    height of the tallest one, and the root of each state is `flex-1`.
+- **A line under a field keeps two lines** in a dialog: `min-h-8 line-clamp-2` in `text-xs`, with
+  the whole text in `title`. A message that a person types into view does not move the form.
+- **The limit:** a dialog can grow when a person adds a row or opens a part. It does not change its
+  size when data arrives.
 - **A preview takes the box of what it previews** (the text stays below it, `invisible`), so
   the parts under it do not move.
 - **The scroll area of the frame keeps the room of its scroll bar** (`[scrollbar-gutter:stable]`
