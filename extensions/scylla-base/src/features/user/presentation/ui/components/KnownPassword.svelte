@@ -5,6 +5,7 @@
   import { cn } from '@scylla/ui/utils';
   import type { LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
+  import { revealInDialog, takeFocusFromError } from './known-password.attachments.ts';
 
   interface Props {
     /** `undefined` until the server tells. */
@@ -27,9 +28,11 @@
 -->
 <div class={cn(MORPH_BOX_CLASS, '-mx-6')} {@attach morphHeight}>
   {#if hasPassword !== undefined}
-    <div class="px-6" in:enter out:exit>{@render children(hasPassword)}</div>
+    <div class="px-6" in:enter out:exit {@attach takeFocusFromError}>
+      {@render children(hasPassword)}
+    </div>
   {:else if failure}
-    <div class="px-6" out:exit>
+    <div class="px-6" out:exit {@attach revealInDialog}>
       <ErrorState size="compact" title={t(userMessages.signInMethodsNotLoaded)} {...failure} />
     </div>
   {:else}

@@ -60,4 +60,14 @@ describe('ChangeEmailDialog', () => {
     expect(await dialog.findByLabelText('New email')).toBeInTheDocument();
     expect(dialog.queryByLabelText(PASSWORD)).not.toBeInTheDocument();
   });
+
+  it('gives the focus of "Try again" to the first field when the form takes its place', async () => {
+    listSignInMethods.mockRejectedValueOnce(new Error('raw text'));
+    const dialog = await open();
+    (await dialog.findByRole('button', { name: 'Try again' })).focus();
+
+    await userEvent.keyboard('{Enter}');
+
+    await waitFor(() => expect(dialog.getByLabelText('New email')).toHaveFocus());
+  });
 });
