@@ -169,7 +169,9 @@ Sidebar: one entry only — section `workspace`, order `30`, icon `UsersRound`, 
   way. An email chip has no avatar: it is an invitation, not an actor yet.
 - **The roles dialog has no copy of the roles.** `ChangeRolesForm` gives `known` to `grant`, and the
   mutations of `features/access` write the change in the lists of the cache. Thus the dialog, its
-  next opening and the row behind it agree, also when the refresh fails.
+  next opening and the row behind it agree, also when the refresh fails. One limit: a role given to
+  an actor that is not in the loaded list (its last role was just taken back, or it had none) shows
+  after the next good refresh.
 - **`MemberRoleOrigin` is the load-bearing distinction.** `DIRECT` = granted at this scope;
   `INHERITED` = granted at the workspace and visible on the project. Only `DIRECT` roles are
   revocable here — revoking an inherited role means going to the workspace. Never render the
