@@ -1317,7 +1317,7 @@ msgctxt "schedules"
 msgid "No cron trigger"
 msgstr "Aucun déclencheur cron"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/quick-actions.messages.ts:7
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/quick-actions.messages.ts:9
 msgctxt "quick actions"
 msgid "No cron trigger yet"
 msgstr "Aucun déclencheur cron"
@@ -2447,6 +2447,14 @@ msgstr "a désactivé le déclencheur {name}"
 msgctxt "activity"
 msgid "turned on the trigger {name}"
 msgstr "a activé le déclencheur {name}"
+
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/quick-actions.messages.ts:7
+msgid "Unable to load pipelines"
+msgstr "Impossible de charger les pipelines"
+
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/quick-actions.messages.ts:8
+msgid "Unable to load triggers"
+msgstr "Impossible de charger les déclencheurs"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:14
 msgid "Undo the last change"

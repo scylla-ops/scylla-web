@@ -1317,7 +1317,7 @@ msgctxt "schedules"
 msgid "No cron trigger"
 msgstr "No cron trigger"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/quick-actions.messages.ts:7
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/quick-actions.messages.ts:9
 msgctxt "quick actions"
 msgid "No cron trigger yet"
 msgstr "No cron trigger yet"
@@ -2447,6 +2447,14 @@ msgstr "turned off the trigger {name}"
 msgctxt "activity"
 msgid "turned on the trigger {name}"
 msgstr "turned on the trigger {name}"
+
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/quick-actions.messages.ts:7
+msgid "Unable to load pipelines"
+msgstr "Unable to load pipelines"
+
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/quick-actions.messages.ts:8
+msgid "Unable to load triggers"
+msgstr "Unable to load triggers"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:14
 msgid "Undo the last change"

@@ -8,10 +8,25 @@
   import { Permission, can } from '@platform/authz';
   import { contextStore, scyllaNavigate } from '@platform/context';
   import { createMutation } from '@scylla/core-sdk';
-  import { Widget, type WidgetSize, WidgetState, type LucideIcon } from '@scylla/ui';
+  import {
+    enter,
+    ErrorState,
+    exit,
+    ListSkeleton,
+    MORPH_BOX_CLASS,
+    morphHeight,
+    Widget,
+    type WidgetSize,
+    WidgetState,
+    type LucideIcon,
+  } from '@scylla/ui';
   import { Button, Popover, PopoverContent, PopoverTrigger } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
+  import {
+    loadFailureOf,
+    type LoadFailure,
+  } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { createRunPipeline } from '@base/features/pipeline';
   import { triggerMutations } from '@base/features/triggers';
   import { widgetMessages as messages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
@@ -36,6 +51,14 @@
     icon: Component;
   }
 
+  /** What the list of an action shows. */
+  interface Choices {
+    items: { id: string; name: string; detail: string }[];
+    loading: boolean;
+    failure: LoadFailure | undefined;
+    empty: string;
+  }
+
   const SMALL_ACTIONS = 4;
 
   const runner = createRunPipeline();
@@ -46,6 +69,26 @@
 
   const pipelines = $derived([...(widgets.summaries.data?.items ?? [])].sort((a, b) => a.name.localeCompare(b.name)));
   const triggers = $derived([...(widgets.schedules.data?.triggers ?? [])].sort((a, b) => a.pipelineName.localeCompare(b.pipelineName)));
+
+  /**
+   * No data yet, also when the read waits for the network. A query that is off (a user who cannot
+   * see the pipelines) does not wait.
+   */
+  const isWaiting = (query: { isPending: boolean; fetchStatus: string }) =>
+    query.isPending && query.fetchStatus !== 'idle';
+
+  const pipelineChoices = $derived<Choices>({
+    items: pipelines.map(item => ({ id: item.id, name: item.name, detail: item.projectName })),
+    loading: isWaiting(widgets.summaries),
+    failure: loadFailureOf(widgets.summaries, quickActionMessages.pipelinesLoadError),
+    empty: t(messages.noPipelinesYet),
+  });
+  const triggerChoices = $derived<Choices>({
+    items: triggers.map(item => ({ id: item.id, name: item.pipelineName, detail: item.name })),
+    loading: isWaiting(widgets.schedules),
+    failure: loadFailureOf(widgets.schedules, quickActionMessages.triggersLoadError),
+    empty: t(quickActionMessages.noTrigger),
+  });
 
   const actions = $derived(
     (
@@ -102,29 +145,41 @@
   {/if}
 {/snippet}
 
-{#snippet picker(action: Action, items: { id: string; name: string; detail: string }[], onPick: (id: string) => void, empty: string)}
+{#snippet picker(action: Action, { items, loading, failure, empty }: Choices, onPick: (id: string) => void)}
   <Popover open={picking === action.id} onOpenChange={open => (picking = open ? action.id : null)}>
     <PopoverTrigger>
       {#snippet child({ props })}{@render face(action, props)}{/snippet}
     </PopoverTrigger>
     <PopoverContent align="start" class="w-64 p-1">
       <p class="px-2 py-1.5 text-xs text-muted-foreground">{action.label}</p>
-      <ul class="relative max-h-64 overflow-y-auto">
-        {#each items as item (item.id)}
-          <li>
-            <button
-              type="button"
-              class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-muted"
-              onclick={() => onPick(item.id)}
-            >
-              <span class="truncate">{item.name}</span>
-              <span class="ml-auto truncate text-xs text-muted-foreground">{item.detail}</span>
-            </button>
-          </li>
-        {:else}
-          <li class="px-2 py-1.5 text-sm text-muted-foreground">{empty}</li>
-        {/each}
-      </ul>
+      <div class="relative max-h-64 overflow-y-auto">
+        <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
+          {#if failure}
+            <div out:exit><ErrorState size="compact" {...failure} /></div>
+          {:else if loading}
+            <div class="py-0.5" out:exit>
+              <ListSkeleton class="gap-1" rowClass="h-7 w-full rounded-sm" />
+            </div>
+          {:else}
+            <ul in:enter out:exit>
+              {#each items as item (item.id)}
+                <li>
+                  <button
+                    type="button"
+                    class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-muted"
+                    onclick={() => onPick(item.id)}
+                  >
+                    <span class="truncate">{item.name}</span>
+                    <span class="ml-auto truncate text-xs text-muted-foreground">{item.detail}</span>
+                  </button>
+                </li>
+              {:else}
+                <li class="px-2 py-1.5 text-sm text-muted-foreground">{empty}</li>
+              {/each}
+            </ul>
+          {/if}
+        </div>
+      </div>
     </PopoverContent>
   </Popover>
 {/snippet}
@@ -146,19 +201,17 @@
         {#if action.id === 'run'}
           {@render picker(
             action,
-            pipelines.map(item => ({ id: item.id, name: item.name, detail: item.projectName })),
+            pipelineChoices,
             run,
-            t(messages.noPipelinesYet),
           )}
         {:else if action.id === 'fire'}
           {@render picker(
             action,
-            triggers.map(item => ({ id: item.id, name: item.pipelineName, detail: item.name })),
+            triggerChoices,
             id => {
               const trigger = triggers.find(item => item.id === id);
               if (trigger) fire(trigger);
             },
-            t(quickActionMessages.noTrigger),
           )}
         {:else}
           {@render face(action, { onclick: () => go(action.id) })}

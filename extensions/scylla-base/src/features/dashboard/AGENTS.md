@@ -225,6 +225,8 @@ narrower permission without moving that redirect target too.
   (`create_project`). Without the right, no button.
 - **The list of dashboards has a "+" on its title**, as "New dashboard" at its end. A mouse sees it
   on hover and on focus.
+- The lists of Quick actions show a skeleton or a compact error with a retry until their query has
+  data: "No pipelines yet" is only for a list that loaded.
 - Activity is partial: the job ends only (no G1). Quick actions has no "Fire a trigger" (C1)
   and no "Add a secret" (a secret belongs to a project).
 - **The page has no header.** The Figma page "Dashboard" (`695:13437`, frame `1524:6327`) puts
