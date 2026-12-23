@@ -216,7 +216,10 @@
     {:else if !list.results.data}
       <ErrorState
         message={t(projectMessages.loadError)}
-        onRetry={() => void list.results.refetch()}
+        onRetry={() => {
+          void list.results.refetch();
+          list.retryCounts();
+        }}
         retrying={searchRetrying}
       />
     {:else if list.items.length === 0}
@@ -257,7 +260,10 @@
   {:else if sections.failed}
     <ErrorState
       message={t(projectMessages.loadError)}
-      onRetry={sections.retry}
+      onRetry={() => {
+        sections.retry();
+        list.retryCounts();
+      }}
       retrying={sections.retrying}
     />
   {:else if noCard}

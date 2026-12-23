@@ -63,6 +63,12 @@ export const createProjectList = (workspaceId: () => string) => {
     }),
   );
 
+  // Only `data` is read here: the result of a query is up to date only for the fields that a view
+  // reads. With no data, a read that still runs is joined, not sent again.
+  const retryCounts = () => {
+    if (!whole.data) void whole.refetch();
+  };
+
   const items = $derived(results.data?.items ?? []);
   const total = $derived(results.data ? countOfHealth(results.data.counts, health) : 0);
   const batchOf = $derived(
@@ -102,6 +108,8 @@ export const createProjectList = (workspaceId: () => string) => {
     get wholeCounts() {
       return whole.data?.counts;
     },
+    /** For "Try again" of the page: the counts of the header have no retry of their own. */
+    retryCounts,
     /** The projects of the search and of the health, on all the pages. */
     get total() {
       return total;

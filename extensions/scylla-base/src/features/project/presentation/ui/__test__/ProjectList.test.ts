@@ -204,6 +204,44 @@ describe('ProjectList', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['the sections', ''],
+    ['a search', '?q=web'],
+  ])('shows the counts of the header after a good "Try again" of %s', async (_, params) => {
+    teardown.push(installTestNavigator({ pathname: '/acme/projects', search: params }).restore);
+    const found = search.getMockImplementation()!;
+    search.mockRejectedValue(new Error('down'));
+    groups.list.mockRejectedValue(new Error('down'));
+    render(ProjectList, { workspaceId: 'org-1' });
+    const alert = await screen.findByRole('alert');
+    const line = '63 pipelines · 2 failing · 1 running · 4 pending';
+    expect(screen.queryByText(line)).not.toBeInTheDocument();
+
+    search.mockImplementation(found);
+    groups.list.mockResolvedValue([]);
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText(line)).toBeInTheDocument();
+  });
+
+  it('does not read the counts of the header again when they are there', async () => {
+    teardown.push(installTestNavigator({ pathname: '/acme/projects', search: '?q=web' }).restore);
+    const found = search.getMockImplementation()!;
+    search.mockImplementation(input =>
+      input.query ? Promise.reject(new Error('down')) : found(input),
+    );
+    render(ProjectList, { workspaceId: 'org-1' });
+    const alert = await screen.findByRole('alert');
+    const countReads = () => search.mock.calls.filter(([input]) => input.limit === 1).length;
+    expect(countReads()).toBe(1);
+
+    search.mockImplementation(found);
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(cards()).toHaveLength(2));
+
+    expect(countReads()).toBe(1);
+  });
+
   it('shows the full error state for a search that fails, as for the sections, and keeps it while "Try again" runs', async () => {
     teardown.push(installTestNavigator({ pathname: '/acme/projects', search: '?q=web' }).restore);
     const found = search.getMockImplementation()!;
