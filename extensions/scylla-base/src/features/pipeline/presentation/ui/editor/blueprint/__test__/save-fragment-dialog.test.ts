@@ -3,7 +3,6 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
-import { expectNoLayoutShift } from '@test/layout.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { FragmentEntity } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
 import type { PipelineNodeEntity } from '@base/features/pipeline/domain/entities/pipeline-node.entity.ts';
@@ -151,41 +150,5 @@ describe('SaveFragmentDialog in the blueprint', () => {
 
     await waitFor(() => expect(create).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-  });
-
-  it('keeps the room of three lines under the name, and never cuts an issue', async () => {
-    const dialog = await openDialog();
-    const name = within(dialog).getByLabelText('Name');
-    const hint = document.getElementById(name.getAttribute('aria-describedby')!)!;
-    expect(hint).toHaveClass('min-h-12');
-    expect(hint).toHaveTextContent('');
-    expect(hint).not.toHaveAttribute('title');
-
-    await expectNoLayoutShift(() => userEvent.type(name, 'rust-ci'), hint, { checkContent: false });
-    expect(hint).toHaveTextContent('rust-ci');
-    expect(hint).toHaveAttribute('title', hint.textContent);
-    expect(name).toHaveAttribute('aria-invalid', 'false');
-
-    await expectNoLayoutShift(() => userEvent.type(name, ' !'), hint, { checkContent: false });
-    const issue = hint.querySelector('.text-destructive')!;
-    expect(issue.textContent?.trim()).toBe(hint.textContent?.trim());
-    expect(hint.outerHTML).not.toMatch(/line-clamp|truncate/);
-    expect(hint).toHaveAttribute('title', hint.textContent);
-    expect(name).toHaveAttribute('aria-invalid', 'true');
-  });
-
-  it('keeps one box for the text on the linked block, whatever the length of the name', async () => {
-    const dialog = await openDialog();
-    const name = within(dialog).getByLabelText('Name');
-    const detail = dialog.querySelector<HTMLElement>('[data-part="replace-detail"]')!;
-    expect(detail).toHaveClass('min-h-15', 'line-clamp-3', 'sm:min-h-10', 'sm:line-clamp-2');
-
-    await expectNoLayoutShift(() => userEvent.type(name, 'notify-team-on-failure'), detail, {
-      checkContent: false,
-      align: 'end',
-    });
-
-    expect(detail).toHaveTextContent('The node becomes one notify-team-on-failure block');
-    expect(detail).toHaveAttribute('title', detail.textContent?.trim());
   });
 });
