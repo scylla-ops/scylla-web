@@ -134,7 +134,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - The delete of a role shows up to four of the people who hold it, then how many more there are.
 - When the roles of a member or of a user of the instance, the pipelines for a fragment, or the
   connections and the repositories of "Link a repository" do not load, the dialog says so and has a
-  "Try again" button. It said that there was none, or it left the list empty.
+  "Try again" button. It said that there was none, or it left the list empty. The page of a new
+  project linked to GitHub does the same for its connections and its repositories.
+- In "Add members", the text "What they get" names the role that you chose on a project and counts
+  its permissions. For "Project admin", it named "Workspace admin" and counted its permissions.
 
 ## [0.8.1] - 2026-12-22
 
