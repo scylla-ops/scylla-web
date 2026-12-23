@@ -170,6 +170,8 @@ describe('ConnectGitLabDialog', () => {
 
     await screen.findByRole('button', { name: 'Done' });
     expect(rootOf('Done')).toHaveClass('flex', 'flex-1', 'flex-col');
+    // The result enters: it does not take the place of the form in one frame.
+    expect(vi.mocked(Element.prototype.animate).mock.contexts).toContain(rootOf('Done'));
     expect(dialog.getAttribute('style')).toBe(style);
   });
 });
