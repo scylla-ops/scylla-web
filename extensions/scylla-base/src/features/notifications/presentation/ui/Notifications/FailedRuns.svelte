@@ -42,6 +42,7 @@
     );
   };
 
+  const loadFailed = $derived(isLoadFailed(jobs) || isLoadFailed(pipelines));
   const retrying = $derived(isRetrying(jobs) || isRetrying(pipelines));
   // Only the reads that failed: the pipelines are not read without their permission.
   const retry = () => {
@@ -51,7 +52,7 @@
 </script>
 
 <!-- The skeleton has the rows of the list: a status of 18 px, the name, the time. -->
-{#if (jobs.isLoading || pipelines.isLoading) && !retrying}
+{#if (jobs.isLoading || pipelines.isLoading) && !loadFailed}
   <div class="flex flex-col" role="status" aria-busy="true">
     {#each { length: SKELETON_ROWS }, index (index)}
       <div class="flex h-8 items-center gap-2 px-2">
@@ -61,7 +62,7 @@
       </div>
     {/each}
   </div>
-{:else if isLoadFailed(jobs) || isLoadFailed(pipelines)}
+{:else if loadFailed}
   <ErrorState size="compact" message={t(messages.loadRunsFailed)} onRetry={retry} {retrying} />
 {:else if failed.length === 0}
   <EmptyState

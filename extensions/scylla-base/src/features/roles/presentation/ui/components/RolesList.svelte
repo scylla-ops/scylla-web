@@ -40,11 +40,9 @@
   const catalogQuery = createQuery(() => roleQueries.catalog());
   const rolesRetrying = $derived(isRetrying(rolesQuery));
   const catalogRetrying = $derived(isRetrying(catalogQuery));
-  const loading = $derived(
-    (rolesQuery.isLoading || catalogQuery.isLoading) && !rolesRetrying && !catalogRetrying,
-  );
   /** One error state for the two reads: the roles and the catalog of the permissions. */
   const loadFailed = $derived(isLoadFailed(rolesQuery) || isLoadFailed(catalogQuery));
+  const loading = $derived((rolesQuery.isLoading || catalogQuery.isLoading) && !loadFailed);
   /** "Try again" reads again each query that failed, so one click is enough. */
   const retryFailed = () => {
     if (rolesQuery.isError) void rolesQuery.refetch();
@@ -77,7 +75,7 @@
   };
 </script>
 
-{#if loadFailed && !loading}
+{#if loadFailed}
   <RolesLoadError
     error={rolesQuery.error ?? catalogQuery.error}
     onRetry={retryFailed}

@@ -710,6 +710,27 @@ describe('the failed runs of the page', () => {
     expect(screen.getByRole('button', { name: /Nightly/ })).toBeInTheDocument();
   });
 
+  it('stays on its loading state while the pipelines load, when the runs refresh after a failure', async () => {
+    allow([Permission.LIST_JOBS_BY_WORKSPACE, Permission.LIST_PIPELINES_BY_WORKSPACE]);
+    jobs.getByWorkspaceId.mockResolvedValue({
+      items: [
+        { id: 'job-1', pipelineId: 'p1', status: 'failed', createdAt: '2026-11-06T10:00:00.000Z' },
+      ],
+    });
+    pipelines.getMetadataByWorkspaceId.mockReturnValue(new Promise(() => {}));
+    failedRuns();
+    await screen.findByRole('status');
+    jobs.getByWorkspaceId.mockRejectedValueOnce(new ScyllaError('down', { code: 'INTERNAL' }));
+    await getQueryClient().refetchQueries({ predicate: query => query.state.data !== undefined });
+    jobs.getByWorkspaceId.mockReturnValue(new Promise(() => {}));
+
+    void getQueryClient().refetchQueries({ predicate: query => query.state.data !== undefined });
+    await waitFor(() => expect(jobs.getByWorkspaceId).toHaveBeenCalledTimes(3));
+
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.queryByText(/No failed run/)).toBeNull();
+  });
+
   it('never says that no run failed when the read fails', async () => {
     allow([Permission.LIST_JOBS_BY_WORKSPACE, Permission.LIST_PIPELINES_BY_WORKSPACE]);
     jobs.getByWorkspaceId.mockRejectedValue(new ScyllaError('down', { code: 'INTERNAL' }));

@@ -31,7 +31,8 @@
   }));
   const catalogQuery = createQuery(() => roleQueries.catalog());
   const rolesRetrying = $derived(isRetrying(rolesQuery));
-  const loading = $derived((rolesQuery.isLoading || catalogQuery.isLoading) && !rolesRetrying);
+  const loadFailed = $derived(isLoadFailed(rolesQuery));
+  const loading = $derived((rolesQuery.isLoading || catalogQuery.isLoading) && !loadFailed);
 
   let sort = $state<RoleSort>('none');
 
@@ -85,7 +86,7 @@
   </div>
 {/snippet}
 
-{#if isLoadFailed(rolesQuery) && !loading}
+{#if loadFailed}
   <RolesLoadError
     error={rolesQuery.error}
     onRetry={() => void rolesQuery.refetch()}

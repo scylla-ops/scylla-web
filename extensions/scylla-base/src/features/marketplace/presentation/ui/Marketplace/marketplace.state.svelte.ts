@@ -51,17 +51,17 @@ export const createMarketplace = () => {
 
   const inTab = $derived(tab === 'added' ? added : tab === 'published' ? published : packages);
   // The error of the page stays on screen while its new try runs.
-  const retrying = $derived(isRetrying(packagesQuery));
+  const loadFailed = $derived(isLoadFailed(packagesQuery));
 
   return {
     get isLoading() {
-      return (packagesQuery.isLoading || fragmentsQuery.isLoading) && !retrying;
+      return (packagesQuery.isLoading || fragmentsQuery.isLoading) && !loadFailed;
     },
     get isError() {
-      return isLoadFailed(packagesQuery);
+      return loadFailed;
     },
     get isRetrying() {
-      return retrying;
+      return isRetrying(packagesQuery);
     },
     retry() {
       void packagesQuery.refetch();
