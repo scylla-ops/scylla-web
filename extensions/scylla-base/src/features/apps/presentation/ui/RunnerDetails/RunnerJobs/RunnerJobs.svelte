@@ -4,14 +4,11 @@
   import {
     enter,
     ErrorState,
-    exit,
-    fold,
     ListSkeleton,
-    MORPH_BOX_CLASS,
-    morphHeight,
     SearchField,
     SegmentedControl,
     StableLabel,
+    unfold,
   } from '@scylla/ui';
   import { Button, Card, CardContent } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
@@ -129,12 +126,13 @@
         {/each}
       </ul>
       {#if jobs.more || jobs.moreFailed}
-        <!-- The error takes the place of the button, under the jobs that stay. -->
-        <div class={MORPH_BOX_CLASS} {@attach morphHeight} out:fold>
+        <!-- The error takes the place of the button, under the jobs that stay. What goes has the time
+             and the curve of the jobs that come (`unfold`), so the card moves one time. -->
+        <div out:unfold>
           {#if jobs.moreFailed}
-            <div out:exit>{@render loadError()}</div>
+            <div in:unfold out:unfold>{@render loadError()}</div>
           {:else}
-            <div class="flex justify-center" in:enter out:exit>
+            <div class="flex justify-center" in:unfold out:unfold>
               <Button variant="outline" size="sm" onclick={jobs.showMore} disabled={jobs.loading}>
                 <StableLabel
                   text={t(messages.showMore(JOBS_STEP))}
