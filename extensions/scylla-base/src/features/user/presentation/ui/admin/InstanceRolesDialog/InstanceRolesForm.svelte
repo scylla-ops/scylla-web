@@ -65,9 +65,9 @@
   };
 </script>
 
-<!-- Two whole rows in each state: the dialog keeps its size when the roles arrive. A description
-  takes two lines on a phone. -->
-<div class="relative -m-1 h-45 overflow-y-auto p-1 sm:h-37" data-part="instance-roles">
+<!-- Two whole rows in each state: the dialog keeps its size when the roles arrive. On a
+  phone, the description or the name takes two lines. -->
+<div class="relative -m-1 h-46 overflow-y-auto p-1 sm:h-37" data-part="instance-roles">
   {#if failed}
     <ErrorState
       size="compact"

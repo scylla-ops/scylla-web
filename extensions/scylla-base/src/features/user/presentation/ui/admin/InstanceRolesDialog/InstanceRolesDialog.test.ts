@@ -93,7 +93,7 @@ describe('InstanceRolesDialog', () => {
 
     const status = await screen.findByRole('status', { name: 'Loading…' });
     const box = document.querySelector<HTMLElement>('[data-part="instance-roles"]')!;
-    expect(box).toHaveClass('h-45', 'sm:h-37', 'overflow-y-auto');
+    expect(box).toHaveClass('h-46', 'sm:h-37', 'overflow-y-auto');
     // The roles that the person holds are not known yet: no text says that there is none.
     expect(summaryBox()).toHaveTextContent('');
     expect(summaryBox().querySelector('[data-slot=skeleton]')).not.toBeNull();
