@@ -1,8 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { cardLayoutWidthOf } from '@scylla/ui';
 import { contextStore } from '@platform/context';
 import { installTestNavigator } from '@test/navigator.ts';
+import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import type {
   WorkspaceEntity,
@@ -10,6 +12,12 @@ import type {
   WorkspaceSearch,
 } from '@base/features/workspace/domain/entities/workspace.entity.ts';
 import WorkspaceAdmin from './WorkspaceAdmin.page.svelte';
+import {
+  WORKSPACE_CARDS_BELOW_PX,
+  WORKSPACE_SKELETON_CARD_PX,
+  workspaceColumns,
+  type WorkspaceCells,
+} from './workspace-admin.columns.ts';
 
 vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -81,6 +89,21 @@ describe('WorkspaceAdmin', () => {
     expect(skeleton.firstElementChild).toHaveAttribute('data-part', 'list-skeleton-frame');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
     expect([...rows].map(row => row.style.height)).toEqual(Array(5).fill('56px'));
+  });
+
+  it('shows skeleton cards of the height of the real ones, below the width where the table is cards', () => {
+    listAll = vi.fn(() => new Promise<WorkspacePage>(() => {}));
+    const limit = cardLayoutWidthOf(workspaceColumns({} as WorkspaceCells));
+    expect(WORKSPACE_CARDS_BELOW_PX).toBe(limit);
+
+    sizeListSkeletons(limit - 1);
+    setUp();
+    expect(skeletonCardHeights()).toEqual(Array(5).fill(`${WORKSPACE_SKELETON_CARD_PX}px`));
+    cleanup();
+
+    sizeListSkeletons(limit);
+    setUp();
+    expect(skeletonCardHeights()).toEqual([]);
   });
 
   it('shows each workspace with its owner, its email and its counts', async () => {

@@ -18,6 +18,10 @@
   import TriggersHeader from '../components/TriggersHeader/TriggersHeader.svelte';
   import TriggersOverview from '../components/TriggersOverview/TriggersOverview.svelte';
   import TriggersTable from '../triggers-table/TriggersTable.svelte';
+  import {
+    TRIGGER_CARDS_BELOW_PX,
+    TRIGGER_SKELETON_CARD_PX,
+  } from '../triggers-table/triggers-table.columns.ts';
   import { createPipelineOrigin } from '../pipeline-origin.state.svelte.ts';
   import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
 
@@ -84,7 +88,12 @@
           </div>
         {/each}
       </div>
-      <ListSkeleton variant="table" rows={5} />
+      <ListSkeleton
+        variant="table"
+        rows={5}
+        cardHeight={TRIGGER_SKELETON_CARD_PX}
+        cardsBelow={TRIGGER_CARDS_BELOW_PX}
+      />
     {:else if triggersQuery.isError || retrying}
       <ErrorState message={errorMessage} onRetry={() => void triggersQuery.refetch()} {retrying} />
     {:else}

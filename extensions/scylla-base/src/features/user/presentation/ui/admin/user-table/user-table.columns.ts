@@ -5,6 +5,12 @@ import { t } from '@scylla/ui/i18n';
 import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
 import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
 
+/** The usual height of a card on a phone, in px, for the skeleton of the page. */
+export const USER_SKELETON_CARD_PX = 138;
+
+/** The `cardLayoutWidthOf` of these columns, in px: the skeleton is cards below it too. */
+export const USER_CARDS_BELOW_PX = 678;
+
 export interface UserCells {
   identity: Snippet<[UserEntity]>;
   roles: Snippet<[UserEntity]>;
