@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { installTestNavigator } from '@test/navigator.ts';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { endTransitions, render, withQueryClient, withRegistry } from '@test/render.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { FragmentEntity } from '@base/features/pipeline';
 import {
   libraryFragment,
@@ -29,10 +30,11 @@ let teardown: Array<() => void> = [];
 const renderPage = (
   fragments: FragmentEntity[] = [],
   getById = vi.fn().mockResolvedValue(marketPackage()),
+  list = vi.fn().mockResolvedValue(fragments),
 ) => {
   const cache = withQueryClient();
   const fragmentRepository = {
-    list: vi.fn().mockResolvedValue(fragments),
+    list,
     addFromMarketplace: vi.fn().mockResolvedValue(libraryFragment({ id: 'added' })),
   };
   const marketplaceRepository = {
@@ -72,6 +74,98 @@ describe('PackagePage', () => {
     expect(skeleton.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(10);
     expect(skeleton.querySelector('[data-part="package-skeleton-overview"]')).toBeInTheDocument();
     expect(skeleton.querySelectorAll('[data-part="package-skeleton-card"]')).toHaveLength(3);
+  });
+
+  it('says that the package does not exist when the server does not find it', async () => {
+    renderPage([], vi.fn().mockRejectedValue(new ScyllaError('raw text', { code: 'NOT_FOUND' })));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This package does not exist, or is no longer in the marketplace.',
+    );
+  });
+
+  it.each(['UNAVAILABLE', 'PERMISSION_DENIED'] as const)(
+    'does not say that the package does not exist for %s, and tries again in place',
+    async code => {
+      const error = new ScyllaError('raw text', { code });
+      let arrive: (value: unknown) => void = () => undefined;
+      const getById = vi
+        .fn()
+        .mockRejectedValueOnce(error)
+        .mockReturnValueOnce(new Promise(resolve => (arrive = resolve)));
+      renderPage([], getById);
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent(error.userMessage());
+      expect(alert).not.toHaveTextContent('does not exist');
+      const retry = within(alert).getByRole('button', { name: 'Try again' });
+      await userEvent.click(retry);
+      await vi.waitFor(() => expect(retry).toHaveAttribute('aria-disabled', 'true'));
+      expect(screen.getByRole('alert')).toBe(alert);
+
+      arrive(marketPackage());
+      expect(await screen.findByRole('heading', { name: 'node-ci' })).toBeInTheDocument();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    },
+  );
+
+  it('shows an error with no retry for a package with no version', async () => {
+    renderPage([], vi.fn().mockResolvedValue(marketPackage({ versions: [] })));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('The marketplace could not be loaded.');
+    expect(within(alert).queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  describe('when the library does not load', () => {
+    const linkedFragment = libraryFragment({
+      source: {
+        kind: 'linked',
+        package: { packageId: 'pnpm.node-ci', publisher: 'pnpm', name: 'node-ci', verified: true },
+        addedAt: '',
+        upstream: [],
+        skipped: [],
+      },
+    });
+
+    it('offers nothing that needs the library, and says why in the status card', async () => {
+      const error = new ScyllaError('raw text', { code: 'UNAVAILABLE' });
+      renderPage([], undefined, vi.fn().mockRejectedValue(error));
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent('The library could not be loaded.');
+      expect(alert).toHaveTextContent(error.userMessage());
+      expect(alert).toHaveAttribute('data-size', 'compact');
+      expect(screen.getByRole('heading', { name: 'node-ci' })).toBeInTheDocument();
+      expect(screen.queryByText(/Not in the Acme library/)).not.toBeInTheDocument();
+      for (const name of ['Add to library', 'Fork', 'Open in library'])
+        expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Star · 10' })).toBeDisabled();
+    });
+
+    it('keeps the page and the alert while the library is read again, then shows the status', async () => {
+      let arrive: (value: unknown) => void = () => undefined;
+      const list = vi
+        .fn()
+        .mockRejectedValueOnce(new ScyllaError('raw text', { code: 'UNAVAILABLE' }))
+        .mockReturnValueOnce(new Promise(resolve => (arrive = resolve)));
+      renderPage([], undefined, list);
+      const alert = await screen.findByRole('alert');
+      const title = screen.getByRole('heading', { name: 'node-ci' });
+      const retry = within(alert).getByRole('button', { name: 'Try again' });
+
+      await userEvent.click(retry);
+      await vi.waitFor(() => expect(retry).toHaveAttribute('aria-disabled', 'true'));
+      expect(screen.getByRole('alert')).toBe(alert);
+      expect(screen.getByRole('heading', { name: 'node-ci' })).toBe(title);
+
+      arrive([linkedFragment]);
+      expect(await screen.findByText('In the Acme library · linked v8')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'node-ci' })).toBe(title);
+      expect(screen.getByRole('button', { name: 'Open in library' })).toBeInTheDocument();
+      endTransitions();
+      await vi.waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+    });
   });
 
   it('names the package in the trail of the top bar, and forgets the name when it leaves', async () => {

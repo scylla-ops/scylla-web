@@ -58,7 +58,7 @@
         <PlusIcon class="size-4" />
         {t(marketplaceMessages.addToLibrary)}
       </Button>
-    {:else if page.status.kind !== 'none'}
+    {:else if page.canOpenInLibrary}
       <Button onclick={() => page.openInLibrary()}>
         <LibraryBigIcon class="size-4" />
         {t(marketplaceMessages.openInLibrary)}

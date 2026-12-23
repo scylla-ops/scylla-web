@@ -33,10 +33,13 @@
   const SHOWN_VERSIONS = 3;
 </script>
 
-{#if page.isLoading}
+{#if page.failure}
+  <ErrorState {...page.failure} />
+{:else if page.isLoading || !pkg}
   <PackageSkeleton />
-{:else if !pkg || !latest}
-  <ErrorState message={t(marketplaceMessages.notFound)} />
+{:else if !latest}
+  <!-- It loaded with no version: a new read gives the same answer. -->
+  <ErrorState message={t(marketplaceMessages.loadError)} />
 {:else}
   <div class="flex min-h-full w-full flex-col gap-6 pb-20" in:enter>
     <PackageHeader {page} />
