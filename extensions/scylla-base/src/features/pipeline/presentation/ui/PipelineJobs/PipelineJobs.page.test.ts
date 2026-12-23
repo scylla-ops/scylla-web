@@ -162,14 +162,14 @@ describe('PipelineJobsPage', () => {
     await screen.findByText('job-1');
     open(pending());
     await screen.findByRole('status', { name: 'Loading…' });
-    expect(new Set(skeletonCardHeights())).toEqual(new Set(['186px']));
+    expect(new Set(skeletonCardHeights())).toEqual(new Set(['184px']));
 
     sizeListSkeletons(375);
     open(listOf());
     await screen.findByText('job-1');
     open(pending());
     await screen.findByRole('status', { name: 'Loading…' });
-    expect(new Set(skeletonCardHeights())).toEqual(new Set(['136px']));
+    expect(new Set(skeletonCardHeights())).toEqual(new Set(['160px']));
   });
 
   it('keeps the columns when the page changes: one job of the list has a commit', async () => {

@@ -9,7 +9,6 @@ import { focusSettled, render, withQueryClient, withRegistry } from '@test/rende
 import type { SecretRepository } from '@base/features/secret/domain/repository/secret.repository.ts';
 import SecretPage from '../Secret.page.svelte';
 import {
-  SECRET_SKELETON_CARD_PX,
   secretColumns,
   type SecretCells,
 } from '../components/SecretList/secret-list.columns.ts';
@@ -76,7 +75,7 @@ describe('SecretPage', () => {
 
     sizeListSkeletons(limit - 1);
     render(SecretPage, { projectId: 'project-1' });
-    expect(skeletonCardHeights()).toEqual(Array(5).fill(`${SECRET_SKELETON_CARD_PX}px`));
+    expect(skeletonCardHeights()).toEqual(Array(5).fill('108px'));
     cleanup();
 
     sizeListSkeletons(limit);

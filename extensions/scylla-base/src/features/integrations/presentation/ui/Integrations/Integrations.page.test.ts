@@ -11,7 +11,6 @@ import type { VcsConnectionEntity } from '@base/features/integrations/domain/ent
 import type { VcsProviderInfo } from '@base/features/integrations/domain/structs/vcs-provider.struct.ts';
 import IntegrationsPage from './Integrations.page.svelte';
 import {
-  CONNECTION_SKELETON_CARD_PX,
   connectionColumns,
   type ConnectionCells,
 } from './connection-table.columns.ts';
@@ -136,7 +135,7 @@ describe('Integrations page', () => {
 
     sizeListSkeletons(limit - 1);
     setUp(ADMIN, { connectionsLoad: new Promise(() => {}) });
-    expect(skeletonCardHeights()).toEqual(Array(2).fill(`${CONNECTION_SKELETON_CARD_PX}px`));
+    expect(skeletonCardHeights()).toEqual(Array(2).fill('136px'));
     cleanup();
 
     sizeListSkeletons(limit);

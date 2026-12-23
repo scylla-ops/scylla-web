@@ -23,7 +23,7 @@
   import InstanceRolesDialog from './InstanceRolesDialog/InstanceRolesDialog.svelte';
   import { filterUsers, holdsInstanceRole, type UserFilter } from './user-filter.ts';
   import UserTable from './user-table/UserTable.svelte';
-  import { USER_CARDS_BELOW_PX, USER_SKELETON_CARD_PX } from './user-table/user-table.columns.ts';
+  import { USER_CARDS_BELOW_PX, USER_SKELETON_CARD } from './user-table/user-table.columns.ts';
 
   const usersQuery = createQuery(() => userQueries.list());
   const users = $derived(usersQuery.data?.items ?? []);
@@ -106,7 +106,7 @@
     <ListSkeleton
       variant="table"
       rows={5}
-      cardHeight={USER_SKELETON_CARD_PX}
+      rowClass={USER_SKELETON_CARD}
       cardsBelow={USER_CARDS_BELOW_PX}
     />
     {@render workspaceRolesNote()}

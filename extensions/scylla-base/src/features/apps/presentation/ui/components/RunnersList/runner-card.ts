@@ -1,2 +1,2 @@
-/** The height of a `RunnerCard` with no label, in px, for the skeleton of the list. */
-export const RUNNER_SKELETON_CARD_PX = 146;
+/** The height of a `RunnerCard` with no label, for the skeleton of the list. */
+export const RUNNER_SKELETON_CARD = 'h-[146px]';

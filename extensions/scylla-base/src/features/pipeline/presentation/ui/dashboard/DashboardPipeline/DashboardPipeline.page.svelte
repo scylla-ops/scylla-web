@@ -18,7 +18,7 @@
   import StarterCards from './StarterCards.svelte';
   import PipelineTable from '../PipelineTable/PipelineTable.svelte';
   import {
-    PIPELINE_SKELETON_CARD_PX,
+    PIPELINE_SKELETON_CARD,
     PIPELINE_SKELETON_ROW_PX,
   } from '../PipelineTable/pipeline-table.columns.ts';
 
@@ -71,7 +71,7 @@
           variant="table"
           rows={dashboard.pagination.pageSize}
           rowHeight={PIPELINE_SKELETON_ROW_PX}
-          cardHeight={PIPELINE_SKELETON_CARD_PX}
+          rowClass={PIPELINE_SKELETON_CARD}
         />
       {:else}
         <EmptyState

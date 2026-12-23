@@ -27,7 +27,7 @@
   import { appMutations, appQueries } from '@base/features/apps/presentation/apps.queries.ts';
   import AddAppDialog from '../AddAppDialog/AddAppDialog.svelte';
   import AppRow from './AppRow.svelte';
-  import { APP_SKELETON_CARD_PX } from './app-card.ts';
+  import { APP_SKELETON_CARD } from './app-card.ts';
   import { appsMessages } from '@base/features/apps/presentation/messages/apps.messages.ts';
   import { appsListMessages as messages } from '@base/features/apps/presentation/messages/apps-list.messages.ts';
 
@@ -86,9 +86,8 @@
       variant="table"
       rows={5}
       narrow={phone.current ? 'cards' : 'table'}
-      cardHeight={APP_SKELETON_CARD_PX}
       class="gap-3"
-      rowClass="rounded-xl"
+      rowClass="{APP_SKELETON_CARD} rounded-xl"
     />
   {:else if (apps.data ?? []).length === 0}
     <EmptyState

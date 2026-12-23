@@ -14,7 +14,6 @@ import type {
 import WorkspaceAdmin from './WorkspaceAdmin.page.svelte';
 import {
   WORKSPACE_CARDS_BELOW_PX,
-  WORKSPACE_SKELETON_CARD_PX,
   workspaceColumns,
   type WorkspaceCells,
 } from './workspace-admin.columns.ts';
@@ -98,12 +97,24 @@ describe('WorkspaceAdmin', () => {
 
     sizeListSkeletons(limit - 1);
     setUp();
-    expect(skeletonCardHeights()).toEqual(Array(5).fill(`${WORKSPACE_SKELETON_CARD_PX}px`));
+    expect(skeletonCardHeights()).toEqual(Array(5).fill('120.5px'));
     cleanup();
 
     sizeListSkeletons(limit);
     setUp();
     expect(skeletonCardHeights()).toEqual([]);
+  });
+
+  it.each([
+    [333, '142.5px'],
+    [499, '142.5px'],
+    [500, '120.5px'],
+  ])('gives the skeleton cards the height of the usual card in a box of %i px: %s', (width, height) => {
+    listAll = vi.fn(() => new Promise<WorkspacePage>(() => {}));
+    sizeListSkeletons(width);
+    setUp();
+
+    expect(skeletonCardHeights()).toEqual(Array(5).fill(height));
   });
 
   it.each([

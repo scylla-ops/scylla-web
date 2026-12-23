@@ -26,9 +26,15 @@
       <ListSkeleton
         variant="table"
         rows={2}
-        cardHeight={114}
         class="gap-3"
-        rowClass="rounded-xl"
+        rowClass="h-[114px] rounded-xl"
+      />
+    </Specimen>
+    <Specimen label="cards of 142.5 px, 120.5 px in a box of 500 px and more" class="w-full max-w-xl">
+      <ListSkeleton
+        variant="table"
+        rows={2}
+        rowClass="h-[142.5px] @min-[500px]:h-[120.5px]"
       />
     </Specimen>
   </div>

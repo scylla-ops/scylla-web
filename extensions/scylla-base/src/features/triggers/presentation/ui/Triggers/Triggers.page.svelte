@@ -20,7 +20,7 @@
   import TriggersTable from '../triggers-table/TriggersTable.svelte';
   import {
     TRIGGER_CARDS_BELOW_PX,
-    TRIGGER_SKELETON_CARD_PX,
+    TRIGGER_SKELETON_CARD,
   } from '../triggers-table/triggers-table.columns.ts';
   import { createPipelineOrigin } from '../pipeline-origin.state.svelte.ts';
   import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
@@ -91,7 +91,7 @@
       <ListSkeleton
         variant="table"
         rows={5}
-        cardHeight={TRIGGER_SKELETON_CARD_PX}
+        rowClass={TRIGGER_SKELETON_CARD}
         cardsBelow={TRIGGER_CARDS_BELOW_PX}
       />
     {:else if triggersQuery.isError || retrying}

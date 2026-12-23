@@ -6,7 +6,6 @@
   import { createCompactContainer } from '../../state/compact-container.state.svelte.ts';
   import {
     CARD_LAYOUT_WIDTH_PX,
-    DATA_TABLE_SKELETON_CARD_PX,
     DATA_TABLE_SKELETON_ROW_PX,
   } from '../../data-display/DataTable/data-table.ts';
   import { listSkeletonMessages } from './list-skeleton.messages.ts';
@@ -23,16 +22,15 @@
      * the frame and the rows, for a table that scrolls in a narrow box.
      */
     narrow?: 'cards' | 'table';
-    /** The height of one card of the real list, in px. Card form only. */
-    cardHeight?: number;
     /**
      * The width of its own box, in px, below which the table form is cards: the
      * `cardLayoutWidthOf` of the columns of the real table.
      */
     cardsBelow?: number;
     /**
-     * The shape of one row: its height, its corners. Default: a list row. In the card form, the
-     * corners of a card. No effect in the table form.
+     * The shape of one row: its height, its corners. Default: a list row. In the card form, those
+     * of a card of the real list: `h-[142.5px] @min-[500px]:h-[120.5px]` when its height changes
+     * with the width of the box. No effect in the table form.
      */
     rowClass?: string;
     /**
@@ -51,7 +49,6 @@
     rows = 3,
     rowHeight = DATA_TABLE_SKELETON_ROW_PX,
     narrow = 'cards',
-    cardHeight = DATA_TABLE_SKELETON_CARD_PX,
     cardsBelow = CARD_LAYOUT_WIDTH_PX,
     rowClass,
     class: className,
@@ -65,13 +62,12 @@
 
 {#snippet tableRows()}
   {#if layout.isCompact && narrow === 'cards'}
-    <!-- The gap and the corners of the cards of `DataTable`. -->
-    <div class={cn('flex flex-col gap-2.5', className)}>
+    <!-- The usual height, the gap and the corners of the cards of `DataTable`. -->
+    <div class={cn('@container flex flex-col gap-2.5', className)}>
       {#each Array.from({ length: rows }) as _, index (index)}
         <Skeleton
           data-part="list-skeleton-card"
-          class={cn('w-full rounded-2xl', rowClass)}
-          style="height: {cardHeight}px"
+          class={cn('h-[136px] w-full rounded-2xl', rowClass)}
         />
       {/each}
     </div>

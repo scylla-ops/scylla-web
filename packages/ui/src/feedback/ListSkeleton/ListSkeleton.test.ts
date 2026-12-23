@@ -97,8 +97,7 @@ describe('ListSkeleton', () => {
     const cards = container.querySelectorAll<HTMLElement>('[data-part="list-skeleton-card"]');
     expect(cards).toHaveLength(2);
     // The usual card, the gap and the corners of `DataTable`.
-    expect(cards[0]?.style.height).toBe('136px');
-    expect(cards[0]).toHaveClass('w-full', 'rounded-2xl');
+    expect(cards[0]).toHaveClass('h-[136px]', 'w-full', 'rounded-2xl');
     expect(cards[0]?.parentElement).toHaveClass('flex-col', 'gap-2.5');
     // `createPagination` measures these: a skeleton card is not a row.
     expect(container.querySelector('[data-part="data-table-row"]')).toBeNull();
@@ -109,9 +108,8 @@ describe('ListSkeleton', () => {
     const { container } = render(ListSkeleton, {
       variant: 'table',
       rows: 3,
-      cardHeight: 114,
       class: 'gap-3',
-      rowClass: 'rounded-xl',
+      rowClass: 'h-[114px] rounded-xl',
     });
 
     expect(skeletonCardHeights()).toEqual(['114px', '114px', '114px']);
@@ -121,6 +119,23 @@ describe('ListSkeleton', () => {
     expect(card).not.toHaveClass('h-14');
     expect(card?.parentElement).toHaveClass('gap-3');
     expect(card?.parentElement).not.toHaveClass('gap-2.5');
+  });
+
+  it('gives the cards the height that the real card has at the width of the box', () => {
+    const heightAt = (width: number) => {
+      sizeListSkeletons(width);
+      const { unmount } = render(ListSkeleton, {
+        variant: 'table',
+        rows: 1,
+        rowClass: 'h-[142.5px] @min-[500px]:h-[120.5px]',
+      });
+      const heights = skeletonCardHeights();
+      unmount();
+      return heights;
+    };
+
+    expect(heightAt(499)).toEqual(['142.5px']);
+    expect(heightAt(500)).toEqual(['120.5px']);
   });
 
   it('becomes cards at the width where the real table does (cardsBelow), 640 px by default', () => {

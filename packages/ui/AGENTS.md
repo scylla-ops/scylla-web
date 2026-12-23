@@ -153,7 +153,7 @@ they use the language of the browser or no language.
 | Error state | `ErrorState` (`title`, `message`, `size`, `onRetry`, `retrying`, `children`, `class`): an icon tile in the tone of an error, a title in the text color, the message, and "Try again" when `onRetry` is set. Give `onRetry` only when a new try can give another answer: a query in error, `onRetry={() => void query.refetch()}` and `retrying={isRetrying(query)}` (`@scylla/core-sdk`: a fetch with no data clears `isError`, so the page keeps its error branch with this rule). While `retrying`, the button shows one spinner in its center (the icon and the label keep their room, hidden), keeps its size and its focus, and is `aria-disabled` (not `disabled`: a browser moves the focus off a button that becomes disabled; a click does nothing), and the state keeps the title and the message that it had before the retry (the page gives `query.error?.message`, which is `undefined` while the new try runs). No `onRetry` when a route parameter is missing, or when the item does not exist or the person cannot see it. `size="compact"` in a container that has its own frame (a card, a table body, a panel). `children` goes under the action: a trace, or another way out. The state has `role="alert"`: put no other live region around it |
 | A list, a table or a section with no item yet | `EmptyState` (`icon`, `title`, `description`, `action`: `{ label, onSelect, icon }`, `Plus` by default, `size`, `titleTag`). The action adds the first item in the context of the page (the project, the pipeline, the scope). Give it only to a person who can do it: with no `action`, no button shows, and the text tells who can do it. `children` goes under the action: other ways to begin, as the starters of a new pipeline. Never a bare sentence for an empty list. The icon and the title are one block, the text and the action are another, so a longer text does not move them. `size="compact"` (no frame, an icon of 16 px, an `h3`, an outline button) in a container that has its own frame (a card, a table body, a panel), and for a filter or a search with no match. `titleTag` changes the level of the title (`h2` full, `h3` compact by default) |
 | A filter or a search with no match | A compact `EmptyState` with the icon `SearchX`, a title "No … matches", and an action that clears the filter and the search (icon `X`, no permission). The handler of the action gives the focus to the search field: give the `SearchField` an `id` and focus the element of that id. In a table, the frame and the header stay: the state goes in the body (`DataTable` `empty`) |
-| A list or a table that loads | `ListSkeleton` (`rows`, `label`, "Loading…" by default; `variant="table"` with `rowHeight`, `cardHeight` and `cardsBelow` in px and `narrow`, else `rowClass` and `class`). See "Loading states" |
+| A list or a table that loads | `ListSkeleton` (`rows`, `label`, "Loading…" by default; `variant="table"` with `rowHeight` and `cardsBelow` in px, `narrow`, and `rowClass` and `class` for its cards, else `rowClass` and `class`). See "Loading states" |
 | Class names | `cn()` |
 | Toasts | `toast` from `@scylla/ui/utils` (`svelte-sonner`) |
 | Light/dark | `getTheme` / `currentTheme()` (reactive): the theme on screen. `getThemePreference` / `currentThemePreference()` / `setThemePreference(choice, origin?)`: the choice of the user (`light`, `dark` or `system`), from `@scylla/ui/stores` |
@@ -587,12 +587,16 @@ not move the page.
    pipelines), from one constant beside that table.
    In a narrow box the skeleton is cards, with no frame. **A skeleton card has the height, the gap
    and the corners of the real card**, and comes at the same width:
-   - `cardHeight` is the height of the usual card at 375 px, measured in a browser with no
-     optional line. Each list has one constant for it, beside its columns or its card component.
+   - `rowClass` gives the height of the usual card, measured in a browser with no optional line, at
+     each width of the box where the list is cards. When a text of the card takes fewer lines in a
+     wider box, add a step: `h-[142.5px] @min-[500px]:h-[120.5px]` (the cards are in a
+     `@container`: the step is a width of the box, not of the window). Exact values: a half pixel
+     counts on each card. Each list has one constant for it, beside its columns or its card
+     component. The default is 136 px. A change of the real card needs a new measure.
    - `cardsBelow` is `cardLayoutWidthOf(columns)`: give it when the columns need more than 640 px.
      A test compares the constant with the columns.
    - The gap (10 px) and the corners (16 px) are those of `DataTable`. A list with its own cards
-     gives its own: `class="gap-3" rowClass="rounded-xl"` (the apps and the runners).
+     gives its own: `class="gap-3" rowClass="h-[114px] rounded-xl"` (the apps and the runners).
 5. Rows: the page size when the page has `createPagination`, else 5; 2 in a card.
 6. One `role="status"` with `aria-busy="true"` and the label "Loading…" for each skeleton
    (`ListSkeleton` has them). No spinner for a page. `.skeleton` waits 250 ms, then breathes:

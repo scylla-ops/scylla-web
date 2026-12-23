@@ -31,7 +31,7 @@
   import { workspaceAdminMessages as messages } from '@base/features/workspace/presentation/messages/workspace-admin.messages.ts';
   import {
     WORKSPACE_CARDS_BELOW_PX,
-    WORKSPACE_SKELETON_CARD_PX,
+    WORKSPACE_SKELETON_CARD,
     workspaceColumns,
   } from './workspace-admin.columns.ts';
   import { createWorkspaceAdmin } from './workspace-admin.state.svelte.ts';
@@ -174,7 +174,7 @@
     <ListSkeleton
       variant="table"
       rows={5}
-      cardHeight={WORKSPACE_SKELETON_CARD_PX}
+      rowClass={WORKSPACE_SKELETON_CARD}
       cardsBelow={WORKSPACE_CARDS_BELOW_PX}
     />
   {:else if list.isError || retrying}

@@ -180,11 +180,15 @@ export const expectNoLayoutShift = async (
   });
 };
 
+/** The width that `sizeListSkeletons` gives. */
+let listSkeletonWidth = 0;
+
 /**
  * Gives each `ListSkeleton` a box of `width` px: jsdom has no layout. Call it before the render.
  * `test/setup.ts` puts back its stub of `ResizeObserver` before each test.
  */
 export const sizeListSkeletons = (width: number): void => {
+  listSkeletonWidth = width;
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -200,10 +204,27 @@ export const sizeListSkeletons = (width: number): void => {
   );
 };
 
-/** The heights of the skeleton cards on screen. Empty: the skeleton has its table form. */
+/** The height that the classes of `card` give in a box of `width` px. jsdom has no container query. */
+const heightIn = (card: Element, width: number): string => {
+  let height = '';
+  let from = -1;
+  for (const token of card.classList) {
+    const [, min, value] = /^(?:@min-\[(\d+)px\]:)?h-\[([\d.]+px)\]$/.exec(token) ?? [];
+    if (!value || (min && !card.closest('[class~="@container"]'))) continue;
+    if (Number(min ?? 0) > width || Number(min ?? 0) <= from) continue;
+    from = Number(min ?? 0);
+    height = value;
+  }
+  return height;
+};
+
+/**
+ * The heights of the skeleton cards on screen, in the box of `sizeListSkeletons`. Empty: the
+ * skeleton has its table form.
+ */
 export const skeletonCardHeights = (): string[] =>
-  [...document.querySelectorAll<HTMLElement>('[data-part="list-skeleton-card"]')].map(
-    card => card.style.height,
+  [...document.querySelectorAll('[data-part="list-skeleton-card"]')].map(card =>
+    heightIn(card, listSkeletonWidth),
   );
 
 /**

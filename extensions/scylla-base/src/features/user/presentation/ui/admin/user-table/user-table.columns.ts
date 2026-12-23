@@ -5,8 +5,12 @@ import { t } from '@scylla/ui/i18n';
 import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
 import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
 
-/** The usual height of a card on a phone, in px, for the skeleton of the page. */
-export const USER_SKELETON_CARD_PX = 138;
+/**
+ * The height of the card of a user with one workspace and no instance role, for the skeleton of
+ * the page. Its texts need fewer lines in a wider box (measured).
+ */
+export const USER_SKELETON_CARD =
+  'h-[138.5px] @min-[424px]:h-[116.5px] @min-[475px]:h-[112.5px] @min-[632px]:h-[90.5px]';
 
 /** The `cardLayoutWidthOf` of these columns, in px: the skeleton is cards below it too. */
 export const USER_CARDS_BELOW_PX = 678;

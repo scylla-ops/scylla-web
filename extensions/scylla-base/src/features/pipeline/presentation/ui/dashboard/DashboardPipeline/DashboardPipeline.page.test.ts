@@ -12,7 +12,6 @@ import { findFloating, findTooltip, render, withQueryClient, withRegistry } from
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import DashboardPipelinePage from './DashboardPipeline.page.svelte';
 import {
-  PIPELINE_SKELETON_CARD_PX,
   pipelineColumns,
   type PipelineCells,
 } from '../PipelineTable/pipeline-table.columns.ts';
@@ -154,7 +153,7 @@ describe('DashboardPipelinePage', () => {
 
     sizeListSkeletons(limit - 1);
     setUp(() => new Promise(() => {}));
-    expect(skeletonCardHeights()).toEqual(Array(5).fill(`${PIPELINE_SKELETON_CARD_PX}px`));
+    expect(skeletonCardHeights()).toEqual(Array(5).fill('162px'));
     cleanup();
 
     sizeListSkeletons(limit);

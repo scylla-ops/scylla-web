@@ -6,23 +6,20 @@ import type { JobEntity } from '@base/features/jobs/domain/entities/job.entity.t
 import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
 import { jobGitMessages } from '@base/features/jobs/presentation/messages/job-git.messages.ts';
 
-/** The height of the card of a job that did not start, in px. */
-const JOB_SKELETON_CARD_PX = 136;
-/** The Source line of a card and its gap. */
-const JOB_SOURCE_LINE_PX = 50;
+/** The height of the card of a job that ran: its duration goes on one more line below 400 px. */
+const JOB_SKELETON_CARD = 'h-[160px] @min-[400px]:h-[134px]';
+/** The same card with its Source line, 50 px with the gap. */
+const JOB_SOURCE_SKELETON_CARD = 'h-[210px] @min-[400px]:h-[184px]';
 /** The `cardLayoutWidthOf` of the columns with Source. */
 const JOB_SOURCE_CARDS_BELOW_PX = 790;
 
 /** The cards of the skeleton of the list, for `ListSkeleton`. */
 export const jobSkeletonCard = (
   withSource: boolean,
-): { cardHeight: number; cardsBelow: number } =>
+): { rowClass: string; cardsBelow: number } =>
   withSource
-    ? {
-        cardHeight: JOB_SKELETON_CARD_PX + JOB_SOURCE_LINE_PX,
-        cardsBelow: JOB_SOURCE_CARDS_BELOW_PX,
-      }
-    : { cardHeight: JOB_SKELETON_CARD_PX, cardsBelow: CARD_LAYOUT_WIDTH_PX };
+    ? { rowClass: JOB_SOURCE_SKELETON_CARD, cardsBelow: JOB_SOURCE_CARDS_BELOW_PX }
+    : { rowClass: JOB_SKELETON_CARD, cardsBelow: CARD_LAYOUT_WIDTH_PX };
 
 export interface JobCells {
   status: Snippet<[JobEntity]>;

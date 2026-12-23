@@ -5,8 +5,8 @@ import { t } from '@scylla/ui/i18n';
 import type { VcsConnectionEntity } from '@base/features/integrations/domain/entities/vcs-connection.entity.ts';
 import { integrationsMessages as messages } from '@base/features/integrations/presentation/messages/integrations.messages.ts';
 
-/** The height of a card with no problem, in px, for the skeleton of the page. */
-export const CONNECTION_SKELETON_CARD_PX = 136;
+/** The height of a card with no problem, for the skeleton of the page. */
+export const CONNECTION_SKELETON_CARD = 'h-[136px]';
 
 export interface ConnectionCells {
   account: Snippet<[VcsConnectionEntity]>;

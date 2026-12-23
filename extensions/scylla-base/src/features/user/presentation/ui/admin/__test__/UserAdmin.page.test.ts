@@ -9,7 +9,6 @@ import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import UserAdminPage from '../UserAdmin.page.svelte';
 import {
   USER_CARDS_BELOW_PX,
-  USER_SKELETON_CARD_PX,
   userColumns,
   type UserCells,
 } from '../user-table/user-table.columns.ts';
@@ -70,12 +69,27 @@ describe('UserAdminPage', () => {
 
     sizeListSkeletons(limit - 1);
     render(UserAdminPage);
-    expect(skeletonCardHeights()).toEqual(Array(5).fill(`${USER_SKELETON_CARD_PX}px`));
+    expect(skeletonCardHeights()).toEqual(Array(5).fill('90.5px'));
     cleanup();
 
     sizeListSkeletons(limit);
     render(UserAdminPage);
     expect(skeletonCardHeights()).toEqual([]);
+  });
+
+  it.each([
+    [333, '138.5px'],
+    [423, '138.5px'],
+    [424, '116.5px'],
+    [474, '116.5px'],
+    [475, '112.5px'],
+    [631, '112.5px'],
+    [632, '90.5px'],
+  ])('gives the skeleton cards the height of the usual card in a box of %i px: %s', (width, height) => {
+    sizeListSkeletons(width);
+    render(UserAdminPage);
+
+    expect(skeletonCardHeights()).toEqual(Array(5).fill(height));
   });
 
   it('puts the search field first in the toolbar, with "/" to reach it from the page', async () => {

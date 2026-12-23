@@ -20,7 +20,7 @@
   import ConnectionTable from './ConnectionTable.svelte';
   import PageBanner from './PageBanner.svelte';
   import ProviderCards from './ProviderCards.svelte';
-  import { CONNECTION_SKELETON_CARD_PX } from './connection-table.columns.ts';
+  import { CONNECTION_SKELETON_CARD } from './connection-table.columns.ts';
   import { createIntegrationsPage } from './integrations-page.state.svelte.ts';
 
   const page = createIntegrationsPage();
@@ -110,7 +110,7 @@
         {retrying}
       />
     {:else if page.connections.isPending}
-      <ListSkeleton variant="table" rows={2} cardHeight={CONNECTION_SKELETON_CARD_PX} />
+      <ListSkeleton variant="table" rows={2} rowClass={CONNECTION_SKELETON_CARD} />
     {:else if page.all.length === 0}
       <EmptyState
         icon={PlugIcon}

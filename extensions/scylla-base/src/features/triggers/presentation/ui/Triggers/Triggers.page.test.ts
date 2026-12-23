@@ -16,7 +16,6 @@ import type { TriggerEntity } from '@base/features/triggers/domain/entities/trig
 import TriggersPage from './Triggers.page.svelte';
 import {
   TRIGGER_CARDS_BELOW_PX,
-  TRIGGER_SKELETON_CARD_PX,
   triggerColumns,
   type TriggerCells,
 } from '../triggers-table/triggers-table.columns.ts';
@@ -268,7 +267,7 @@ describe('TriggersPage', () => {
 
     sizeListSkeletons(limit - 1);
     render(TriggersPage, props);
-    expect(skeletonCardHeights()).toEqual(Array(5).fill(`${TRIGGER_SKELETON_CARD_PX}px`));
+    expect(skeletonCardHeights()).toEqual(Array(5).fill('150px'));
     cleanup();
 
     sizeListSkeletons(limit);

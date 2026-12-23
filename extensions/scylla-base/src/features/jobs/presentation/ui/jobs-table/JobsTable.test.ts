@@ -250,7 +250,9 @@ describe('JobsTable', () => {
   it('gives the skeleton the width where these columns become cards, and one line more with Source', () => {
     for (const withSource of [false, true]) {
       expect(jobSkeletonCard(withSource)).toEqual({
-        cardHeight: withSource ? 186 : 136,
+        rowClass: withSource
+          ? 'h-[210px] @min-[400px]:h-[184px]'
+          : 'h-[160px] @min-[400px]:h-[134px]',
         cardsBelow: cardLayoutWidthOf(jobColumns({} as JobCells, { withSource })),
       });
     }
