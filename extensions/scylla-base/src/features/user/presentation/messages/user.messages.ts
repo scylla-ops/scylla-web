@@ -26,6 +26,7 @@ export const userMessages = {
   instanceRolesOf: (name: string) => msg`Instance roles of ${name}`,
   instanceRolesHint: (name: string) =>
     msg`Instance roles act on the whole server. ${name} keeps the roles in each workspace.`,
+  rolesLoadFailed: msg`Cannot load the roles`,
   afterYouSave: msg`After you save`,
   afterYouSaveRoles: (name: string, roles: string) =>
     msg`${name} gets these roles on the whole server: ${roles}. The change is live at once.`,
@@ -69,6 +70,7 @@ export const userMessages = {
   newEmail: msg`New email`,
   currentPasswordForEmail: msg`Your password`,
   sendEmailLink: msg`Send the link`,
+  creating: msg`Creating...`,
   emailLinkSent: (email: string) =>
     msg`If no other account uses ${email}, a link is on its way there.`,
   confirmEmailTitle: msg`Change your email`,
@@ -102,6 +104,10 @@ export const userMessages = {
   setPassword: msg`Set a password`,
   passwordChanged: msg`Password changed. Your other sessions are signed out.`,
   passwordSet: msg`Password set. Your other sessions are signed out.`,
+
+  signInMethodsLoadError: msg`Error loading the ways to sign in`,
+  signInMethodsNotLoaded: msg`The ways to sign in did not load`,
+  passwordUnknown: msg`This page cannot tell if your account has a password.`,
 
   sessions: msg`Sessions`,
   sessionsDescription: msg`The devices and apps where your account is signed in.`,

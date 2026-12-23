@@ -1,6 +1,7 @@
 import { createQuery, isRetrying } from '@scylla/core-sdk';
 import { toRune } from '@scylla/ui/stores';
 import { contextStore } from '@platform/context';
+import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { fragmentQueries } from '@base/features/pipeline/presentation/fragment.queries.ts';
 import {
   countInScope,
@@ -53,7 +54,7 @@ export const createFragmentLibrary = () => {
       return fragmentsQuery.isLoading && !retrying;
     },
     get isError() {
-      return fragmentsQuery.isError || retrying;
+      return isLoadFailed(fragmentsQuery);
     },
     get isRetrying() {
       return retrying;

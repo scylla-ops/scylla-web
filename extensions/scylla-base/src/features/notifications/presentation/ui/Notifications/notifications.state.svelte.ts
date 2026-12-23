@@ -1,6 +1,7 @@
 import { navigateTo } from '@platform/context';
 import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
-import { SvelteSet } from 'svelte/reactivity';
+import { createFeatureSelection, type FeatureSelection } from '@scylla/ui/state';
+import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import type {
   NotificationEntity,
   NotificationFilter,
@@ -16,10 +17,12 @@ const NO_ROW = -1;
 
 /**
  * One list, on its pages. A new filter needs a new state: it starts on its first page, with no
- * selection. Construct it during component initialisation: `createQuery` needs an owner.
+ * selection. Construct it during component initialisation: `createQuery` and the selection need
+ * an owner.
  */
 export class NotificationsPageState {
-  public readonly selected = new SvelteSet<string>();
+  /** The selected rows of the page on the screen: a row that leaves the list is not in it. */
+  public readonly selection: FeatureSelection;
   public activeIndex = $state(NO_ROW);
   /** The token of each page up to the one on the screen. */
   private tokens = $state<string[]>(['']);
@@ -35,6 +38,7 @@ export class NotificationsPageState {
     this.list = createQuery(() =>
       notificationQueries.list(filter(), PAGE_SIZE, this.tokens.at(-1) ?? ''),
     );
+    this.selection = createFeatureSelection('notifications', () => this.rows.map(row => row.id));
   }
 
   get rows(): readonly NotificationEntity[] {
@@ -46,7 +50,7 @@ export class NotificationsPageState {
   }
 
   get isError(): boolean {
-    return this.list.isError || this.isRetrying;
+    return isLoadFailed(this.list);
   }
 
   /** The list is read again after a failure: the error state stays, with a busy "Try again". */
@@ -66,10 +70,6 @@ export class NotificationsPageState {
     return this.rows[this.activeIndex]?.id ?? null;
   }
 
-  get allSelected(): boolean {
-    return this.rows.length > 0 && this.rows.every(row => this.selected.has(row.id));
-  }
-
   retry = (): void => {
     void this.list.refetch();
   };
@@ -87,24 +87,19 @@ export class NotificationsPageState {
     this.resetRows();
   };
 
-  toggle = (id: string): void => {
-    if (!this.selected.delete(id)) this.selected.add(id);
-  };
-
   toggleAll = (): void => {
-    const select = !this.allSelected;
-    this.selected.clear();
-    if (select) this.rows.forEach(row => this.selected.add(row.id));
+    if (this.selection.allSelected) this.selection.clearSelection();
+    else this.selection.selectAll();
   };
 
   markSelected = (read: boolean): void => {
-    this.read.mutate({ ids: [...this.selected], read });
-    this.selected.clear();
+    this.read.mutate({ ids: this.selection.selectedIds, read });
+    this.selection.clearSelection();
   };
 
   setSelectedDone = (done: boolean): void => {
-    this.done.mutate({ ids: [...this.selected], done });
-    this.selected.clear();
+    this.done.mutate({ ids: this.selection.selectedIds, done });
+    this.selection.clearSelection();
   };
 
   onKey = (event: KeyboardEvent): void => {
@@ -123,7 +118,7 @@ export class NotificationsPageState {
       this.read.mutate({ ids: [row.id], read: !row.read });
     }
     if (action === 'done') this.done.mutate({ ids: [row.id], done: !row.done });
-    if (action === 'select') this.toggle(row.id);
+    if (action === 'select') this.selection.select(row.id);
   };
 
   private move(step: number): void {
@@ -139,7 +134,7 @@ export class NotificationsPageState {
   }
 
   private resetRows(): void {
-    this.selected.clear();
+    this.selection.clearSelection();
     this.activeIndex = NO_ROW;
   }
 }

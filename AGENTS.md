@@ -469,8 +469,9 @@ no Result type: TanStack Query already holds the success or the failure of each 
   `MALFORMED_RESPONSE`, read with `required(response.agent, 'agent')`
   (`@shared/infrastructure/grpc/wrappers.ts`). With a value this build cannot read, from a newer
   server (a oneof arm, an access mode): `UNSUPPORTED_RESPONSE`. A value the client itself cannot
-  send is a bug: a raw `ScyllaError` with no code (`UNKNOWN_ERROR`). All three show the generic
-  text and go to the console as errors. Never a plain `Error`: it has no code to branch on.
+  send is a bug: a raw `ScyllaError` with no code (`UNKNOWN_ERROR`). All three go to the console as
+  errors. An unsupported response asks the user to reload the page, the other two show the generic
+  text. Never a plain `Error`: it has no code to branch on.
 - **To show a refusal beside a field, not in the toast,** use `refusalOf(call)`: it gives the
   message of a `FAILED_PRECONDITION` and throws any other error.
 - **Read an unknown value with `ScyllaError.from(error)`**: a `ScyllaError` stays as it is, an
@@ -500,8 +501,11 @@ The components and helpers below are in `@scylla/ui` (entry points `@scylla/ui`,
 `@scylla/ui/primitives`, `@scylla/ui/state`, `@scylla/ui/stores`, `@scylla/ui/i18n`,
 `@scylla/ui/utils`, `@scylla/ui/structs`, `@scylla/ui/dnd`).
 
-- **Selection**: `createSelection(key)` over the single `selectionStore`, keyed by feature. Used by
-  `DataTable` + `FeatureHeader`. No per-feature selection store.
+- **Selection**: `createSelection(key)` for the rows, over the single `selectionStore`, keyed by
+  feature. No per-feature selection store. A list with a bulk action uses
+  `createFeatureSelection(key, () => ids)`, and its getter gives only the rows on the screen: a
+  bulk action never takes another id, and the selection ends with the list (another project,
+  another page of the list, a filter).
 - **List headers**: `FeatureHeader` (count, clear/delete selection, new button).
 - **Modals**: `ScyllaDialog` for every modal, never `Dialog` + `DialogContent` directly — a
   `{#key}` around `DialogContent` leaves the modal impossible to close.
@@ -668,6 +672,18 @@ its element), and can be conditional (`{@attach enabled && fn}`).
   on screen during the retry, read `isRetrying(query)` of `@scylla/core-sdk`: the error branch gets
   `|| retrying`, each loading branch before it gets `&& !retrying`, and `ErrorState` gets
   `{retrying}`. Never `retrying={query.isFetching}` alone. See `sdks/core-sdk/AGENTS.md`.
+- **A list keeps its rows when a refresh fails: its error shows only with no data.** Several lists
+  poll. In `scylla-base`, `isLoadFailed(query)` and `loadFailureOf(query, fallback)` of
+  `@shared/presentation/presenters/load-failure.presenter.ts` hold this rule and the one of
+  `isRetrying`: use them for the error branch of a list, not `isError || retrying`. An `ErrorState`
+  with its own branch takes `errorTextOf(query.error)`, never `query.error?.message`: this text is
+  technical, in no language of the app (`shell/__test__/error-text.test.ts` fails on it).
+- **A page says "does not exist" only when the server says it.** Give `loadFailureOf` its third
+  argument, `absent: { message, codes }`: the message shows for these codes only, and any other
+  failure shows its reason. The server answers `PERMISSION_DENIED`, not `NOT_FOUND`, for an unknown
+  role or fragment: the text for these two is "…, or you cannot read it". The branches of the page
+  are the failure, no data (the skeleton: a read that waits for the network has `isLoading`
+  false), then the data.
 
 ### Component splitting
 
@@ -792,7 +808,7 @@ shared test code of the workspace:
 | `test/queries.ts` | `runQueryFn`, `runMutationFn`, `runOnSuccess`, `stubQuery`, `fakePollTimers`. |
 | `test/i18n.ts` | `withLocale(locale, messages)` — for the handful of tests that assert on a real translation. |
 | `test/grpc.ts` | `unaryCall`, `failedCall` — the calls a fake `I…ServiceClient` returns, to test a repository. |
-| `test/layout.ts` | `expectNoLayoutShift(action, elements, { within, align, checkContent })` — fails when a click moves a part that it is not about. See `packages/ui/AGENTS.md`, "Layout shifts". |
+| `test/layout.ts` | `expectNoLayoutShift(action, elements, { within, align, checkContent })` — fails when a click moves a part that it is not about. See `packages/ui/AGENTS.md`, "Layout shifts". `sizeListSkeletons(width)` gives the list skeletons a width, `skeletonCardHeights()` reads their cards, and `entersWith(node)` tells if the list around a node fades in. |
 
 ### The rules that bite here
 
@@ -928,7 +944,7 @@ turn a red run green. Generated proto code, compiled catalogs, `primitives/` (st
   that names an agent, no "Generated with …" line in a PR body. This rule overrides the default
   attribution of the agent. The CI enforces it (`scripts/check-commit-authors.mjs`). See
   [CONTRIBUTING.md](CONTRIBUTING.md#ai-tools).
-- Lint rules worth knowing (see `eslint.config.js`): `no-floating-promises` and `no-misused-promises` are errors — never fire-and-forget a promise; unused bindings must be prefixed `_` to be tolerated. The `no-unsafe-*` rules are off only because of the generated proto layer — that is not a licence to spread `any`. `no-restricted-imports` forbids `@tanstack/svelte-query` (use `@scylla/core-sdk`).
+- Lint rules worth knowing (see `eslint.config.js`): `no-floating-promises` and `no-misused-promises` are errors — never fire-and-forget a promise; unused bindings must be prefixed `_` to be tolerated. The `no-unsafe-*` rules are off only because of the generated proto layer — that is not a licence to spread `any`. `no-restricted-imports` forbids `@tanstack/svelte-query` (use `@scylla/core-sdk`) and the icon `trash` (use `trash-2`).
 
 ### Stack
 Svelte 5 (runes) · TypeScript 7 (`tsc`) + 6 (tool API) · TanStack Query 5 (`@tanstack/svelte-query`) · TanStack Table 9 · Lingui 6 · gRPC-Web (protobuf-ts) · bits-ui (primitives adapted from shadcn/ui) · lucide (`@lucide/svelte`) · svelte-sonner · `@xyflow/svelte` · CodeMirror 6 · Tailwind CSS 4 · Vite 8 · Vitest + Testing Library · Storybook 10 (the catalog of `@scylla/ui` only).

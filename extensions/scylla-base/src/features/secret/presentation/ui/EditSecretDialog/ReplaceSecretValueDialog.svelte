@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { ConfirmOperationAlertDialog, ListSkeleton } from '@scylla/ui';
+  import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
+  import { ConfirmOperationAlertDialog, enter, ListSkeleton } from '@scylla/ui';
   import { Permission, can } from '@platform/authz';
   import { createQuery } from '@scylla/core-sdk';
   import { secretQueries } from '@base/features/secret/presentation/secret.queries.ts';
@@ -36,29 +37,43 @@
   {#snippet body()}
     <div class="flex flex-col gap-3 text-sm">
       <p>{t(messages.nextRun)}</p>
-      {#if !canList}
-        <p class="text-muted-foreground">{t(messages.usageDenied)}</p>
-      {:else if usageQuery.isError}
-        <p class="text-destructive">{t(messages.usageFailed)}</p>
-      {:else if usageQuery.data}
-        {#if pipelines.length === 0}
-          <p class="text-muted-foreground">{t(messages.noPipeline)}</p>
-        {:else}
-          <ul
-            aria-label={t(messages.usedBy)}
-            class="list-disc rounded-lg bg-muted/60 py-3 pr-4 pl-8"
-          >
-            {#each pipelines as pipeline (pipeline.id)}
-              <li>{pipeline.name}</li>
-            {/each}
-          </ul>
-          {#if more > 0}
-            <p class="text-muted-foreground">{t(messages.andMore(more))}</p>
-          {/if}
+      <!-- One height in each state: the dialog keeps its size when the pipelines arrive. The box
+        scrolls and has no control: it takes the focus, so that the arrow keys scroll it. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div
+        role="group"
+        aria-label={t(messages.usedBy)}
+        tabindex="0"
+        class="relative h-24 overflow-y-auto rounded-lg bg-muted/60 px-4 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        data-part="secret-usage"
+      >
+        {#if !canList}
+          <p class="text-muted-foreground">{t(messages.usageDenied)}</p>
+        {:else if usageQuery.isError}
+          <!-- The tone is on the icon: a red text has too little contrast on this box. -->
+          <p in:enter class="flex gap-2">
+            <CircleAlertIcon class="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
+            <span class="min-w-0">{t(messages.usageFailed)}</span>
+          </p>
+        {:else if usageQuery.data}
+          <div in:enter>
+            {#if pipelines.length === 0}
+              <p class="text-muted-foreground">{t(messages.noPipeline)}</p>
+            {:else}
+              <ul aria-label={t(messages.usedBy)} class="list-disc pl-4">
+                {#each pipelines as pipeline (pipeline.id)}
+                  <li>{pipeline.name}</li>
+                {/each}
+              </ul>
+              {#if more > 0}
+                <p class="text-muted-foreground">{t(messages.andMore(more))}</p>
+              {/if}
+            {/if}
+          </div>
+        {:else if usageQuery.isLoading}
+          <ListSkeleton rows={2} rowClass="my-0.5 h-4 w-2/3" class="gap-0" />
         {/if}
-      {:else if usageQuery.isLoading}
-        <ListSkeleton rows={2} rowClass="h-5 w-2/3" />
-      {/if}
+      </div>
     </div>
   {/snippet}
 </ConfirmOperationAlertDialog>

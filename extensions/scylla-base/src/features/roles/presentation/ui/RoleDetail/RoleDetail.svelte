@@ -2,7 +2,7 @@
   import { can, Permission } from '@platform/authz';
   import { createQuery, routeParams, routePathname } from '@scylla/core-sdk';
   import { ErrorState } from '@scylla/ui';
-  import { t } from '@scylla/ui/i18n';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { rolesMessages } from '../../messages/roles.messages.ts';
   import { roleName } from '../../role-labels.ts';
   import { setRoleCrumbName } from '../../role-crumb.state.svelte.ts';
@@ -21,6 +21,13 @@
     enabled: key.length > 0,
   }));
   const role = $derived(roleQuery.data);
+  // The server refuses a role that does not exist, as it refuses one that the reader cannot see.
+  const failure = $derived(
+    loadFailureOf(roleQuery, rolesMessages.loadError, {
+      message: rolesMessages.notFound,
+      codes: ['NOT_FOUND', 'PERMISSION_DENIED'],
+    }),
+  );
 
   $effect(() => {
     setRoleCrumbName(role ? roleName(role) : undefined);
@@ -43,10 +50,10 @@
   const canSeeHolders = $derived(canSeeRoleHolders(workspaceId));
 </script>
 
-{#if roleQuery.isLoading}
-  <RoleDetailSkeleton />
+{#if failure}
+  <ErrorState {...failure} />
 {:else if !role}
-  <ErrorState message={t(rolesMessages.notFound)} />
+  <RoleDetailSkeleton />
 {:else if editable}
   {#key role.key}
     <RoleEditor {role} {listUrl} {workspaceId} />

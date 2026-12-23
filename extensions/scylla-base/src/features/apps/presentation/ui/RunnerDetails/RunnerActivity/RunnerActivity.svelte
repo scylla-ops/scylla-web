@@ -23,7 +23,7 @@
   interface Props {
     stats: RunnerStatsView;
     /** The start of the newest job, if any. */
-    lastRunAt: string | undefined;
+    lastRunAt: string | null | undefined;
     /** Opens the Jobs tab. */
     onShowJobs: () => void;
     /** The next step of a runner with no ended job. */

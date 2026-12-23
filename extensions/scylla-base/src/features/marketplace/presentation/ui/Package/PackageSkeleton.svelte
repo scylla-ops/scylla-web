@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { Skeleton } from '@scylla/ui/primitives';
+  import GitForkIcon from '@lucide/svelte/icons/git-fork';
+  import PlusIcon from '@lucide/svelte/icons/plus';
+  import { Button, Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { marketplaceMessages } from '@base/features/marketplace/presentation/messages/marketplace.messages.ts';
 </script>
@@ -13,13 +15,29 @@
 >
   <div class="flex flex-wrap items-start gap-4">
     <Skeleton class="size-12 rounded-xl" />
-    <div class="flex min-w-0 flex-1 flex-col gap-1">
-      <div class="flex h-10 items-center"><Skeleton class="h-7 w-56" /></div>
-      <div class="flex h-5 items-center"><Skeleton class="h-4 w-72" /></div>
+    <!-- On a phone, the title is smaller and the description usually takes two lines. -->
+    <div class="flex min-w-56 flex-1 flex-col gap-1">
+      <div class="flex h-[30px] items-center sm:h-10"><Skeleton class="h-7 w-56" /></div>
+      <div class="flex h-10 flex-col justify-around sm:h-5">
+        <Skeleton class="h-4 w-full max-w-72" />
+        <Skeleton class="h-4 w-24 sm:hidden" />
+      </div>
     </div>
-    <div class="flex shrink-0 items-center gap-2">
+    <!-- The hidden buttons give the width of their label in each language. -->
+    <div class="flex max-w-full shrink-0 flex-wrap items-center gap-2">
       <Skeleton class="h-8 w-28" />
-      <Skeleton class="h-8 w-28" />
+      <Skeleton>
+        <Button variant="outline" class="invisible">
+          <GitForkIcon class="size-4" />
+          {t(marketplaceMessages.fork)}
+        </Button>
+      </Skeleton>
+      <Skeleton>
+        <Button class="invisible">
+          <PlusIcon class="size-4" />
+          {t(marketplaceMessages.addToLibrary)}
+        </Button>
+      </Skeleton>
     </div>
   </div>
   <div class="flex flex-col gap-4">

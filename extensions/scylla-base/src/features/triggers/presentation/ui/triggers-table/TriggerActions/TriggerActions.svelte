@@ -16,7 +16,7 @@
   interface Props {
     /** The trigger of the row: the context menu copies its id. */
     triggerId: string;
-    /** The name of the trigger: it names the menu. */
+    /** The name of the trigger: it names the menu and the Fire now button. */
     name: string;
     onFire: (event: Event) => void;
     onEdit: (event: Event) => void;
@@ -109,6 +109,7 @@
       <IconButton
         icon={isFiring ? Loader2Icon : PlayIcon}
         tooltip={t(triggersMessages.fireNow)}
+        label={t(triggersMessages.fireNamed(name))}
         onclick={onFire}
         busy={isFiring}
         iconClass={isFiring ? 'animate-spin' : 'fill-current'}

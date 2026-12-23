@@ -14,7 +14,8 @@
   import { accessQueries, projectRef } from '@base/features/access';
   import { appQueries } from '@base/features/apps';
   import { userQueries } from '@base/features/user';
-  import { EmptyState, GatedButton } from '@scylla/ui';
+  import { EmptyState, ErrorState, GatedButton } from '@scylla/ui';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import {
     Button,
@@ -30,6 +31,7 @@
   import { toRune } from '@scylla/ui/stores';
   import { cn } from '@scylla/ui/utils';
   import { Identity } from '@shared/presentation/ui';
+  import { isLoadFailed, loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     membershipPoints,
     type ProjectMembersContext,
@@ -73,8 +75,9 @@
     accessQueries.members(object, { enabled: can(Permission.LIST_PROJECT_MEMBERS, target) }),
   );
   const rows = $derived(buildProjectMemberRows(membersQuery.data ?? []));
+  const failure = $derived(loadFailureOf(membersQuery, membershipMessages.membersLoadError));
 
-  let changing = $state<Changing | null>(null);
+  const changing = createDialogTarget<Changing>();
   // `?add` (the "Add members to this project" of the search bar) opens the row that chooses one.
   let adding = $state(
     new URLSearchParams(currentSearch()).has('add') && untrack(() => canManage),
@@ -90,22 +93,25 @@
   );
   const meQuery = createQuery(() => userQueries.me());
 
-  /** A person with a role in the workspace, or an app of the workspace, with no role here yet. */
+  /**
+   * A person with a role in the workspace, or an app of the workspace, with no role here yet. With
+   * no list of the members, the page cannot say who has none.
+   */
   const candidates = $derived([
     ...rows
       .filter(row => row.inheritedOnly)
       .map(row => memberChoice(row, usersQuery.data?.items.find(user => user.id === row.actorId))),
-    ...(appsQuery.data ?? [])
+    ...(membersQuery.data ? (appsQuery.data ?? []) : [])
       .filter(app => !rows.some(row => row.actorId === app.id))
       .map(appChoice),
   ]);
 
   const startChange = (id: string, name: string) => {
     const row = rows.find(one => one.actorId === id);
-    changing = { actorId: id, name, holder: row?.tab ?? 'apps' };
+    changing.open({ actorId: id, name, holder: row?.tab ?? 'apps' });
   };
 
-  const changingRoles = $derived(rows.find(row => row.actorId === changing?.actorId)?.roles ?? []);
+  const changingRoles = $derived(rows.find(row => row.actorId === changing.shown?.actorId)?.roles ?? []);
 
   const refresh = () => {
     void membersQuery.refetch();
@@ -148,7 +154,8 @@
     {#if adding}
       <ChooseActorRow
         choices={candidates}
-        loading={appsQuery.isLoading}
+        loading={appsQuery.isLoading || membersQuery.isLoading}
+        failed={!!failure || isLoadFailed(appsQuery)}
         onChoose={choice => {
           startChange(choice.id, choice.name);
           adding = false;
@@ -157,7 +164,9 @@
       />
     {/if}
 
-    {#if membersQuery.isLoading}
+    {#if failure}
+      <ErrorState {...failure} />
+    {:else if membersQuery.isLoading}
       <div role="status" aria-busy="true" class="flex flex-col gap-2">
         {#each [0, 1, 2] as index (index)}
           <Skeleton class="h-14 w-full rounded-xl" />
@@ -248,14 +257,16 @@
 
     {#if object && workspaceId}
       <ChangeRolesDialog
-        {...changing ? { actorId: changing.actorId, holder: changing.holder } : {}}
-        name={changing?.name ?? ''}
+        open={changing.current !== null}
+        actorId={changing.shown?.actorId ?? ''}
+        holder={changing.shown?.holder}
+        name={changing.shown?.name ?? ''}
         scopeName={projectName}
         roles={changingRoles.filter(role => role.scopeKind === 'project')}
         otherRoles={changingRoles.filter(role => role.scopeKind === 'workspace')}
         {workspaceId}
         {object}
-        onClose={() => (changing = null)}
+        onClose={changing.close}
         onChanged={() => membersQuery.refetch()}
       />
     {/if}

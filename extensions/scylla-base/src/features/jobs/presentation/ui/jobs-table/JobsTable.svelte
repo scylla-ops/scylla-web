@@ -8,7 +8,7 @@
     DataTable,
     enter,
   } from '@scylla/ui';
-  import { createNow, createSelection } from '@scylla/ui/state';
+  import { createDialogTarget, createNow, createSelection } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import {
     calculateExecutionDuration,
@@ -42,16 +42,16 @@
   const rerunJob = createMutation(() => jobMutations.rerun(pipelineId));
   const cancelJob = createMutation(() => jobMutations.cancel(pipelineId));
 
-  let jobToDelete = $state<string | null>(null);
+  const deleting = createDialogTarget<string>();
 
   // One clock for the table, stopped when nothing runs.
   const now = createNow(() => jobs.some(job => isActiveStatus(job.status)));
 
   const confirmDelete = () => {
-    const jobId = jobToDelete;
+    const jobId = deleting.current;
     if (!jobId) return;
 
-    jobToDelete = null;
+    deleting.close();
     deleteJob
       .mutateAsync(jobId)
       // `select` is a toggle: it drops a selected row, and would select another one.
@@ -172,7 +172,7 @@
     }}
     onDelete={event => {
       event.stopPropagation();
-      jobToDelete = job.id;
+      deleting.open(job.id);
     }}
     onRerun={isFinishedStatus(job.status)
       ? event => {
@@ -202,11 +202,11 @@
 />
 
 <ConfirmOperationAlertDialog
-  open={jobToDelete !== null}
+  open={deleting.current !== null}
   onOpenChange={open => {
-    if (!open) jobToDelete = null;
+    if (!open) deleting.close();
   }}
   onContinue={confirmDelete}
   title={t(jobsMessages.deleteJobTitle)}
-  description={t(jobsMessages.deleteJobBody(jobToDelete ?? ''))}
+  description={t(jobsMessages.deleteJobBody(deleting.shown ?? ''))}
 />

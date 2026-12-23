@@ -11,11 +11,13 @@
     choices: readonly ActorChoice[];
     /** Rows can still arrive. */
     loading?: boolean;
+    /** The members or the apps did not load: no row does not mean that no one is left. */
+    failed?: boolean;
     onChoose: (choice: ActorChoice) => void;
     onCancel: () => void;
   }
 
-  let { choices, loading = false, onChoose, onCancel }: Props = $props();
+  let { choices, loading = false, failed = false, onChoose, onCancel }: Props = $props();
 
   let chosen = $state('');
   const byId = $derived(new Map(choices.map(one => [one.id, one])));
@@ -60,7 +62,7 @@
     focusOnMount
     placeholder={t(membershipMessages.chooseMember)}
     aria-label={t(membershipMessages.member)}
-    emptyText={t(membershipMessages.noMemberToAdd)}
+    emptyText={t(failed ? membershipMessages.actorsLoadError : membershipMessages.noMemberToAdd)}
     {row}
     {chip}
   />

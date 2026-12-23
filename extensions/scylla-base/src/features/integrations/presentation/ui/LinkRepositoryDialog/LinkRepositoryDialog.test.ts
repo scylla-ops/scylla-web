@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { cleanup, screen, waitFor } from '@testing-library/svelte';
+import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type {
@@ -57,11 +58,29 @@ const onOpenChange = vi.fn();
 const setUp = ({
   workspaceConnections = [connection()],
   repositories = REPOSITORIES,
-}: { workspaceConnections?: VcsConnectionEntity[]; repositories?: ProviderRepository[] } = {}) => {
+  connectionsReady = Promise.resolve(),
+  repositoriesReady = Promise.resolve(),
+  firstConnectionsError,
+}: {
+  workspaceConnections?: VcsConnectionEntity[];
+  repositories?: ProviderRepository[];
+  connectionsReady?: Promise<void>;
+  repositoriesReady?: Promise<void>;
+  /** The first read of the connections fails, the next ones do not. */
+  firstConnectionsError?: ScyllaError;
+} = {}) => {
   connections = {
-    listByWorkspace: vi.fn().mockResolvedValue(workspaceConnections),
-    listRepositories: vi.fn().mockResolvedValue({ repositories, nextPageToken: '' }),
+    listByWorkspace: vi.fn(() => connectionsReady.then(() => workspaceConnections)),
+    listRepositories: vi.fn(({ search }: { search: string }) =>
+      repositoriesReady.then(() => ({
+        repositories: repositories.filter(item => item.fullName.includes(search)),
+        nextPageToken: '',
+      })),
+    ),
   };
+  if (firstConnectionsError) {
+    connections.listByWorkspace.mockRejectedValueOnce(firstConnectionsError);
+  }
   links = {
     link: vi.fn().mockResolvedValue({ projectId: 'p-1', fullName: 'acme/api' }),
   };
@@ -215,5 +234,107 @@ describe('Link a repository dialog', () => {
       '/acme/settings/integrations',
     );
     expect(connections.listRepositories).not.toHaveBeenCalled();
+  });
+
+  it('keeps the labels, the list box and the footer in one place in each state', async () => {
+    let connectionsArrive: () => void = () => undefined;
+    let repositoriesArrive: () => void = () => undefined;
+    setUp({
+      connectionsReady: new Promise(resolve => (connectionsArrive = resolve)),
+      repositoriesReady: new Promise(resolve => (repositoriesArrive = resolve)),
+    });
+    const user = userEvent.setup();
+
+    const status = await screen.findByRole('status', { name: 'Loading…' });
+    // A label names a control, and the select is not there yet.
+    expect(screen.getByText('Connection').tagName).toBe('SPAN');
+    const box = document.querySelector<HTMLElement>('[data-part="repository-list"]')!;
+    expect(box).toHaveClass('h-64');
+    expect(box).toContainElement(status);
+    const watched = [box, screen.getByRole('button', { name: 'Link repository' })];
+
+    await expectNoLayoutShift(
+      async () => {
+        connectionsArrive();
+        await screen.findByRole('combobox', { name: 'Connection' });
+      },
+      watched,
+      { checkContent: false, align: 'end' },
+    );
+    // The same skeleton waits for the repositories: it does not start again.
+    expect(screen.getByRole('status', { name: 'Loading…' })).toBe(status);
+
+    repositoriesArrive();
+    await screen.findByRole('radio', { name: 'acme/api' });
+    await focusSettled();
+    expect(watched[0]).toBeInTheDocument();
+    expect(watched[1]).toBeInTheDocument();
+    expect(box).toContainElement(screen.getByRole('radio', { name: 'acme/api' }));
+
+    await user.type(screen.getByRole('searchbox', { name: 'Find a repository' }), 'zzz');
+
+    const empty = await screen.findByText('No repository matches.');
+    expect(box).toContainElement(empty);
+    expect(empty).toHaveAttribute('role', 'status');
+    expect(watched[1]).toBeInTheDocument();
+  });
+
+  it('has the height of its largest state, also with no connection', async () => {
+    setUp({ workspaceConnections: [] });
+    await screen.findByRole('link', { name: 'Open Integrations' });
+
+    expect(screen.getByRole('dialog').getAttribute('style')).toContain('--dialog-stable');
+    // The form takes the free height: its footer stays at the bottom of the dialog.
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    expect(cancel.closest('form')).toHaveClass('flex-1');
+    const card = screen.getByRole('link', { name: 'Open Integrations' }).parentElement!;
+    expect(card.parentElement).toHaveClass('flex-1', 'justify-center');
+  });
+
+  const refused = () => new ScyllaError('no', { code: 'PERMISSION_DENIED' });
+
+  it('says that the connections cannot load, not that there is none, and tries again', async () => {
+    setUp({ firstConnectionsError: refused() });
+    const user = userEvent.setup();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Cannot load the connections');
+    expect(screen.queryByText(/No Git provider is connected/)).not.toBeInTheDocument();
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('radio', { name: 'acme/api' })).toBeInTheDocument();
+    expect(connections.listByWorkspace).toHaveBeenCalledTimes(2);
+  });
+
+  it('says that the repositories cannot load in the box of the list, and tries again', async () => {
+    setUp();
+    connections.listRepositories.mockRejectedValueOnce(refused());
+    const user = userEvent.setup();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Cannot load the repositories');
+    expect(document.querySelector('[data-part="repository-list"]')).toContainElement(alert);
+    expect(screen.queryByText('The connection cannot see a repository.')).not.toBeInTheDocument();
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('radio', { name: 'acme/api' })).toBeInTheDocument();
+  });
+
+  it('keeps the error of a search while it runs again, not the rows of the last search', async () => {
+    setUp();
+    const user = userEvent.setup();
+    await screen.findByRole('radio', { name: 'acme/api' });
+    await focusSettled();
+    connections.listRepositories.mockRejectedValueOnce(refused());
+    await user.type(screen.getByRole('searchbox', { name: 'Find a repository' }), 'docs');
+    const alert = await screen.findByRole('alert');
+    connections.listRepositories.mockReturnValueOnce(new Promise(() => {}));
+
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    await user.click(retry);
+
+    await waitFor(() => expect(retry).toHaveAttribute('aria-disabled', 'true'));
+    expect(alert).toBeInTheDocument();
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
   });
 });

@@ -2,12 +2,12 @@
   import ZapIcon from '@lucide/svelte/icons/zap';
   import { can, Permission } from '@platform/authz';
   import { contextStore } from '@platform/context';
-  import { createQuery, isRetrying } from '@scylla/core-sdk';
-  import { EmptyState, ErrorState, ListSkeleton } from '@scylla/ui';
+  import { createQuery } from '@scylla/core-sdk';
+  import { EmptyState, enter, ErrorState, ListSkeleton } from '@scylla/ui';
   import { Skeleton } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import { toRune } from '@scylla/ui/stores';
-  import { ScyllaError } from '@shared/utils/scylla-error.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { t } from '@scylla/ui/i18n';
   import { repositoryLinkQueries } from '@base/features/integrations';
   import { createGitEvents, GitEventsDialog, GitEventsNote } from '@base/features/pipeline';
@@ -18,6 +18,10 @@
   import TriggersHeader from '../components/TriggersHeader/TriggersHeader.svelte';
   import TriggersOverview from '../components/TriggersOverview/TriggersOverview.svelte';
   import TriggersTable from '../triggers-table/TriggersTable.svelte';
+  import {
+    TRIGGER_CARDS_BELOW_PX,
+    TRIGGER_SKELETON_CARD,
+  } from '../triggers-table/triggers-table.columns.ts';
   import { createPipelineOrigin } from '../pipeline-origin.state.svelte.ts';
   import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
 
@@ -33,7 +37,7 @@
 
   const triggersQuery = createQuery(() => triggerQueries.byPipeline(pipelineId ?? ''));
   const triggers = $derived(triggersQuery.data ?? []);
-  const retrying = $derived(isRetrying(triggersQuery));
+  const failure = $derived(loadFailureOf(triggersQuery, triggersMessages.loadError));
   // The triggers of a pipeline file have no row to delete.
   const ownTriggerIds = $derived(
     triggers.filter(trigger => !trigger.fromFile).map(trigger => trigger.id),
@@ -48,12 +52,6 @@
     projectId: () => projectId ?? '',
     pipelineId: () => pipelineId ?? '',
   });
-
-  const errorMessage = $derived(
-    triggersQuery.error instanceof ScyllaError
-      ? triggersQuery.error.userMessage()
-      : t(triggersMessages.loadError),
-  );
 </script>
 
 {#if !pipelineId || !projectId}
@@ -68,7 +66,9 @@
       onNew={() => triggersNavigation.toCreate(pipelineId)}
     />
 
-    {#if triggersQuery.isLoading && !retrying}
+    {#if failure}
+      <ErrorState {...failure} />
+    {:else if triggersQuery.isLoading}
       <!-- The three cards of `TriggersOverview`, then the table. Between 768 and 1024 px the
         text of the real cards wraps: they are 110 px high. -->
       <div data-part="triggers-overview-skeleton" class="grid gap-4 md:grid-cols-3" aria-hidden="true">
@@ -84,9 +84,12 @@
           </div>
         {/each}
       </div>
-      <ListSkeleton variant="table" rows={5} />
-    {:else if triggersQuery.isError || retrying}
-      <ErrorState message={errorMessage} onRetry={() => void triggersQuery.refetch()} {retrying} />
+      <ListSkeleton
+        variant="table"
+        rows={5}
+        rowClass={TRIGGER_SKELETON_CARD}
+        cardsBelow={TRIGGER_CARDS_BELOW_PX}
+      />
     {:else}
       <!-- An opt-in that is on stays visible, so that an admin can revoke it. -->
       {#if gitEvents.needed && (gitEvents.allowed || hasGitTrigger)}
@@ -97,7 +100,8 @@
         <TriggersOverview {triggers} />
       {/if}
 
-      <div class="-m-1 overflow-hidden p-1">
+      <!-- The fade is here: in a nested block, the table or the state would come with none. -->
+      <div class="-m-1 overflow-hidden p-1" in:enter>
         {#if triggers.length > 0}
           <TriggersTable
             {triggers}

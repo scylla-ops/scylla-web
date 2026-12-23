@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { installTestNavigator } from '@test/navigator.ts';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { getQueryClient } from '@scylla/core-sdk';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { NotificationEntity } from '../../../domain/entities/notification.entity.ts';
@@ -116,6 +117,19 @@ describe('the panel of the bell', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
     await screen.findByText('Your password changed.');
+  });
+
+  it('keeps the notifications when a refresh fails', async () => {
+    lists(row());
+    panel();
+    await screen.findByText('Your password changed.');
+    repository.list.mockRejectedValue(new ScyllaError('down', { code: 'INTERNAL' }));
+
+    await getQueryClient().refetchQueries();
+
+    expect(repository.list).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('Your password changed.')).toBeInTheDocument();
   });
 
   it('keeps the same error state, with a busy button and no skeleton, while "Try again" runs', async () => {
@@ -380,6 +394,19 @@ describe('the full page', () => {
     await screen.findByText('Your password changed.');
   });
 
+  it('keeps the rows of the page when a refresh fails', async () => {
+    lists(row());
+    inbox();
+    await screen.findByText('Your password changed.');
+    repository.list.mockRejectedValue(new ScyllaError('down', { code: 'INTERNAL' }));
+
+    await getQueryClient().refetchQueries();
+
+    expect(repository.list).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('Your password changed.')).toBeInTheDocument();
+  });
+
   it('marks the selected rows as read', async () => {
     lists(row({ id: 'a' }), row({ id: 'b' }));
     inbox();
@@ -452,6 +479,30 @@ describe('the full page', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
 
     expect(within(bar()!).getByRole('button', { name: 'Mark as done' })).toBeInTheDocument();
+  });
+
+  it('takes the bulk actions away with the selected row that a key marks as done', async () => {
+    // The buttons leave with a motion, which jsdom does not end: less motion, at once.
+    const media = window.matchMedia;
+    window.matchMedia = vi.fn((query: string) => ({
+      ...media(query),
+      matches: query === '(prefers-reduced-motion: reduce)',
+    }));
+    repository.setDone.mockResolvedValue(undefined);
+    lists(row({ id: 'a' }), row({ id: 'b' }));
+    inbox();
+    await screen.findAllByText('Your password changed.');
+    const bar = () => screen.getByRole('checkbox', { name: 'Select all' }).closest('div')!;
+    await press('j');
+    await press('x');
+    expect(within(bar()).getByRole('button', { name: 'Mark as done' })).toBeInTheDocument();
+    lists(row({ id: 'b' }));
+
+    await press('e');
+
+    await waitFor(() => expect(repository.setDone).toHaveBeenCalledWith(['a'], true));
+    await waitFor(() => expect(screen.getAllByTestId('notification-row')).toHaveLength(1));
+    expect(within(bar()).queryByRole('button')).toBeNull();
   });
 
   it('keeps the time labels', async () => {
@@ -657,6 +708,51 @@ describe('the failed runs of the page', () => {
     expect(pipelines.getMetadataByWorkspaceId).toHaveBeenCalledOnce();
     answer({ items: [] });
     expect(await screen.findByRole('heading', { name: 'No failed run' })).toBeInTheDocument();
+  });
+
+  it('keeps the failed runs when a refresh of the runs or of the pipelines fails', async () => {
+    allow([Permission.LIST_JOBS_BY_WORKSPACE, Permission.LIST_PIPELINES_BY_WORKSPACE]);
+    jobs.getByWorkspaceId.mockResolvedValue({
+      items: [
+        { id: 'job-1', pipelineId: 'p1', status: 'failed', createdAt: '2026-11-06T10:00:00.000Z' },
+      ],
+    });
+    pipelines.getMetadataByWorkspaceId.mockResolvedValue({
+      items: [{ id: 'p1', projectId: 'pr1', name: 'Nightly' }],
+    });
+    failedRuns();
+    await screen.findByRole('button', { name: /Nightly/ });
+    jobs.getByWorkspaceId.mockRejectedValue(new ScyllaError('down', { code: 'INTERNAL' }));
+    pipelines.getMetadataByWorkspaceId.mockRejectedValue(
+      new ScyllaError('down', { code: 'INTERNAL' }),
+    );
+
+    await getQueryClient().refetchQueries();
+
+    expect(jobs.getByWorkspaceId).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Nightly/ })).toBeInTheDocument();
+  });
+
+  it('stays on its loading state while the pipelines load, when the runs refresh after a failure', async () => {
+    allow([Permission.LIST_JOBS_BY_WORKSPACE, Permission.LIST_PIPELINES_BY_WORKSPACE]);
+    jobs.getByWorkspaceId.mockResolvedValue({
+      items: [
+        { id: 'job-1', pipelineId: 'p1', status: 'failed', createdAt: '2026-11-06T10:00:00.000Z' },
+      ],
+    });
+    pipelines.getMetadataByWorkspaceId.mockReturnValue(new Promise(() => {}));
+    failedRuns();
+    await screen.findByRole('status');
+    jobs.getByWorkspaceId.mockRejectedValueOnce(new ScyllaError('down', { code: 'INTERNAL' }));
+    await getQueryClient().refetchQueries({ predicate: query => query.state.data !== undefined });
+    jobs.getByWorkspaceId.mockReturnValue(new Promise(() => {}));
+
+    void getQueryClient().refetchQueries({ predicate: query => query.state.data !== undefined });
+    await waitFor(() => expect(jobs.getByWorkspaceId).toHaveBeenCalledTimes(3));
+
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.queryByText(/No failed run/)).toBeNull();
   });
 
   it('never says that no run failed when the read fails', async () => {

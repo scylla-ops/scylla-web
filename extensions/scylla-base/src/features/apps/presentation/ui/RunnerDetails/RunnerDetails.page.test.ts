@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
+import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import {
@@ -12,6 +13,8 @@ import {
   withQueryClient,
   withRegistry,
 } from '@test/render.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { entersWith, leaves } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import RunnerDetails from './RunnerDetails.page.svelte';
 
@@ -84,7 +87,10 @@ const ALL = [
 
 let teardown: Array<() => void> = [];
 let apps: Record<string, ReturnType<typeof vi.fn>>;
+let access: { listAccess: ReturnType<typeof vi.fn> };
 let navigate: ReturnType<typeof vi.fn>;
+/** Changes the fake answers before the page asks for them. */
+let beforeRender = () => {};
 
 const DEFAULT_KEYS = [
   key('k-active-01JBX9QF7T', 'build-linux-01.acme.lan'),
@@ -158,7 +164,7 @@ const setUp = (
     revokeKey: vi.fn().mockResolvedValue(undefined),
     deleteApp: vi.fn().mockResolvedValue(undefined),
   };
-  const access = {
+  access = {
     listAccess: vi.fn(({ kind }: { kind: string }) =>
       Promise.resolve(
         kind === 'workspace' && granted
@@ -188,6 +194,7 @@ const setUp = (
       project: { projectRepository: projects },
     }),
   ];
+  beforeRender();
   return render(RunnerDetails, { appId: details.id });
 };
 
@@ -221,6 +228,7 @@ const menuItems = () =>
 beforeEach(() => vi.clearAllMocks());
 afterEach(() => {
   teardown.forEach(restore => restore());
+  beforeRender = () => {};
   localStorage.removeItem('userId');
   permissionsStore.setState({ permissions: null });
   vi.useRealTimers();
@@ -1214,7 +1222,10 @@ describe('the jobs of a runner', () => {
     await user.click(screen.getByRole('button', { name: 'Show 10 more' }));
 
     await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(20));
-    expect(screen.queryByRole('button', { name: 'Show 10 more' })).not.toBeInTheDocument();
+    // The place of the button folds: it is inert until then.
+    for (const more of screen.queryAllByRole('button', { name: 'Show 10 more' })) {
+      expect(leaves(more)).toBe(true);
+    }
     expect(apps.listJobPage).toHaveBeenLastCalledWith('ws-1', '01JBX7AAAAAAAAAAAAAAAAK2M', {
       limit: 20,
       statuses: [],
@@ -1254,6 +1265,157 @@ describe('the jobs of a runner', () => {
     expect(search).toHaveFocus();
   });
 
+  it('shows the error with a retry in the card when the jobs do not load, and not a skeleton', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, '?tab=jobs');
+    apps.listJobPage.mockRejectedValue(new Error('raw text'));
+    const user = userEvent.setup();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'compact');
+    expect(within(alert).getByText('Error loading the jobs')).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Loading…' })).not.toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Search the jobs' })).toBeInTheDocument();
+
+    apps.listJobPage.mockResolvedValue(jobPage(2, false));
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findAllByRole('link', { name: /api/ })).toHaveLength(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('keeps the error of a filter while "Try again" runs, and not the list of the filter before', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, '?tab=jobs');
+    apps.listJobPage.mockResolvedValue(jobPage(3, false));
+    const user = userEvent.setup();
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(3));
+    const error = new ScyllaError('nope', { code: 'PERMISSION_DENIED' });
+    apps.listJobPage.mockRejectedValue(error);
+
+    await user.click(screen.getByRole('radio', { name: /Failed/ }));
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getByText(error.userMessage())).toBeInTheDocument();
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    let answer!: (value: unknown) => void;
+    apps.listJobPage.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+    await user.click(retry);
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(retry).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByRole('link', { name: /api/ })).not.toBeInTheDocument();
+    answer(jobPage(1, false));
+    expect(await screen.findAllByRole('link', { name: /api/ })).toHaveLength(1);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('keeps the jobs when "Show 10 more" fails, with the error in the place of the button', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, '?tab=jobs');
+    apps.listJobPage.mockResolvedValue(jobPage(10, true));
+    const user = userEvent.setup();
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(10));
+    const more = screen.getByRole('button', { name: 'Show 10 more' });
+    const list = screen.getAllByRole('link', { name: /api/ })[0].closest('ul');
+    const error = new ScyllaError('nope', { code: 'INTERNAL' });
+    apps.listJobPage.mockRejectedValue(error);
+
+    await user.click(more);
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'compact');
+    expect(within(alert).getByText(error.userMessage())).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(10);
+    expect(screen.getAllByRole('link', { name: /api/ })[0].closest('ul')).toBe(list);
+    expect(leaves(more)).toBe(true);
+
+    let answer!: (value: unknown) => void;
+    apps.listJobPage.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(10);
+    answer(jobPage(20, true));
+
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(20));
+    expect(leaves(alert)).toBe(true);
+    expect(await screen.findByRole('button', { name: 'Show 10 more' })).toBeEnabled();
+  });
+
+  it('unfolds the jobs that "Show 10 more" adds, and only them', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, '?tab=jobs');
+    apps.listJobPage.mockResolvedValue(jobPage(10, true));
+    const user = userEvent.setup();
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(10));
+    apps.listJobPage.mockResolvedValue(jobPage(20, false));
+
+    const more = screen.getByRole('button', { name: 'Show 10 more' });
+    await user.click(more);
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(20));
+
+    // `unfold` clips the row while it opens; `enter` only fades it.
+    const animate = vi.mocked(Element.prototype.animate);
+    const unfolded = screen
+      .getAllByRole('link', { name: /api/ })
+      .map(link => link.closest('li')!)
+      .map(row =>
+        animate.mock.calls.some(
+          ([frames], call) =>
+            animate.mock.contexts[call] === row && JSON.stringify(frames).includes('overflow'),
+        ),
+      );
+    expect(unfolded).toEqual(Array.from({ length: 20 }, (_, index) => index >= 10));
+  });
+
+  it('closes the error in the time in which the jobs unfold, so the card moves one time', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, '?tab=jobs');
+    apps.listJobPage.mockResolvedValue(jobPage(10, true));
+    const user = userEvent.setup();
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(10));
+    apps.listJobPage.mockRejectedValue(new ScyllaError('nope', { code: 'INTERNAL' }));
+    await user.click(screen.getByRole('button', { name: 'Show 10 more' }));
+    const alert = await screen.findByRole('alert');
+    apps.listJobPage.mockResolvedValue(jobPage(20, true));
+    const animate = vi.mocked(Element.prototype.animate);
+    // Svelte plays the delay, then the motion: two animations to end for a part that comes.
+    const endAnimations = () => {
+      for (let index = 0; index < animate.mock.results.length; index++) {
+        animate.mock.results[index].value.finish();
+      }
+    };
+    endAnimations();
+    animate.mockClear();
+
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(20));
+    const added = screen.getAllByRole('link', { name: /api/ })[19].closest('li')!;
+    const place = alert.parentElement!;
+    endAnimations();
+
+    const heightTime = (node: Element) =>
+      Math.max(
+        ...animate.mock.calls
+          .filter(
+            ([frames], call) =>
+              animate.mock.contexts[call] === node && JSON.stringify(frames).includes('overflow'),
+          )
+          .map(([, options]) => Number((options as KeyframeAnimationOptions).duration)),
+      );
+    expect(heightTime(added)).toBeGreaterThan(0);
+    expect(heightTime(place)).toBe(heightTime(added));
+  });
+
+  it('keeps no job of another filter when a filter fails after "Show 10 more"', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, '?tab=jobs');
+    apps.listJobPage.mockResolvedValue(jobPage(10, true));
+    const user = userEvent.setup();
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(10));
+    apps.listJobPage.mockResolvedValue(jobPage(20, true));
+    await user.click(screen.getByRole('button', { name: 'Show 10 more' }));
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(20));
+    apps.listJobPage.mockRejectedValue(new Error('raw text'));
+
+    await user.click(screen.getByRole('radio', { name: /Failed/ }));
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /api/ })).not.toBeInTheDocument();
+  });
+
   it('puts the search of the jobs first in the card, with no "/" key', async () => {
     setUp(runner(), ALL, DEFAULT_KEYS, true, '?tab=jobs');
     const states = await screen.findByRole('group', { name: 'State of the jobs' });
@@ -1263,5 +1425,180 @@ describe('the jobs of a runner', () => {
     // The jobs are a card of a detail page: "/" belongs to the search fields of the page lists.
     expect(search).not.toHaveAttribute('aria-keyshortcuts');
     expect(search.closest('[data-slot="search-field"]')?.querySelector('kbd')).toBeNull();
+  });
+});
+
+describe('the lists of the cards of a runner that do not load', () => {
+  const cardOf = async (title: string) => {
+    const heading = await screen.findByRole('heading', { level: 2, name: title });
+    return heading.closest<HTMLElement>('[data-slot="card"]')!;
+  };
+  /** A call that waits for its answer. */
+  const held = (call: ReturnType<typeof vi.fn>) => {
+    let answer!: (value: unknown) => void;
+    call.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+    return (value: unknown) => answer(value);
+  };
+  /** The lists of the cache whose last fetch failed. */
+  const failedLists = () =>
+    getQueryClient()
+      .getQueryCache()
+      .findAll({ queryKey: ['apps'], predicate: query => query.state.status === 'error' })
+      .map(query => query.queryKey[1]);
+  const refused = new ScyllaError('nope', { code: 'PERMISSION_DENIED' });
+  const roles = [
+    { actorId: runner().id, actorKind: 'app', displayName: '', handle: '', role: 'runner' },
+  ];
+
+  it('shows the error with a retry in "Recent jobs", then the jobs', async () => {
+    beforeRender = () => apps.listJobPage.mockRejectedValue(refused);
+    setUp();
+    const card = await cardOf('Recent jobs');
+
+    const alert = await within(card).findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'compact');
+    expect(within(alert).getByText(refused.userMessage())).toBeInTheDocument();
+    for (const bars of within(card).queryAllByRole('status', { name: 'Loading…' })) {
+      expect(leaves(bars)).toBe(true);
+    }
+    expect(within(card).queryByText('No job yet.')).not.toBeInTheDocument();
+
+    const answer = held(apps.listJobPage);
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    expect(within(card).getByRole('alert')).toBe(alert);
+    expect(retry).toHaveAttribute('aria-disabled', 'true');
+    vi.mocked(Element.prototype.animate).mockClear();
+    answer({
+      jobs: [
+        {
+          id: 'job-000001',
+          pipelineId: 'pl-1',
+          projectId: 'p-api',
+          status: 'completed',
+          createdAt: '2026-11-04T14:00:00.000Z',
+        },
+      ],
+      more: false,
+    });
+
+    const job = await within(card).findByRole('link', { name: /api/ });
+    expect(leaves(alert)).toBe(true);
+    expect(entersWith(job)).toBe(true);
+  });
+
+  it('says nothing false about the jobs while they load, and after they failed', async () => {
+    const answer = { fail: (_: unknown) => {} };
+    beforeRender = () =>
+      apps.listJobPage.mockReturnValueOnce(new Promise((_, reject) => (answer.fail = reject)));
+    setUp();
+    const now = within(await cardOf('Now'));
+    const figures = async () =>
+      within((await screen.findByText('Success rate')).closest<HTMLElement>('dl')!);
+
+    // The runner says that 2 of its slots are busy: it does not wait for a job.
+    expect(now.getByText('2 jobs running')).toBeInTheDocument();
+    expect(now.queryByText(/Waiting for a job/)).not.toBeInTheDocument();
+    expect((await figures()).queryByText('No run yet')).not.toBeInTheDocument();
+
+    apps.listJobPage.mockRejectedValue(refused);
+    answer.fail(refused);
+    await within(await cardOf('Recent jobs')).findByRole('alert');
+
+    expect(now.getByText('2 jobs running')).toBeInTheDocument();
+    expect((await figures()).queryByText('No run yet')).not.toBeInTheDocument();
+  });
+
+  it('does not say "No run yet" on the Activity tab when the jobs did not load', async () => {
+    onNovember4();
+    beforeRender = () => apps.listJobPage.mockRejectedValue(refused);
+    setUp(runner(), ALL, DEFAULT_KEYS, true, ACTIVITY);
+
+    const figures = (await screen.findByText('Success rate')).closest<HTMLElement>('dl')!;
+    await waitFor(() => expect(failedLists()).toContain('jobs'));
+
+    expect(within(figures).queryByText('No run yet')).not.toBeInTheDocument();
+  });
+
+  it('names the jobs when their failure gives no reason', async () => {
+    beforeRender = () => apps.listJobPage.mockRejectedValue(new Error('raw text'));
+    setUp();
+
+    const alert = await within(await cardOf('Recent jobs')).findByRole('alert');
+
+    expect(within(alert).getByText('Error loading the jobs')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['overview', 'Access and labels', ''],
+    ['settings', 'Access', SETTINGS],
+  ])('shows the error with a retry in the access card of the %s, then the access', async (_tab, title, search) => {
+    beforeRender = () => access.listAccess.mockRejectedValue(new Error('raw text'));
+    setUp(runner({ labels: ['gpu'] }), ALL, DEFAULT_KEYS, true, search);
+    const card = await cardOf(title);
+
+    const alert = await within(card).findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'compact');
+    expect(within(alert).getByText('Error loading the access')).toBeInTheDocument();
+    for (const bar of card.querySelectorAll('[data-slot="skeleton"]')) {
+      expect(leaves(bar)).toBe(true);
+    }
+    expect(within(card).queryByText('No access: this runner takes no job.')).not.toBeInTheDocument();
+    // The access is not known: nothing to change.
+    expect(within(card).queryByRole('button', { name: 'Change' })).not.toBeInTheDocument();
+    // The labels come with the runner: they stay.
+    if (!search) expect(within(card).getByText('gpu')).toBeInTheDocument();
+
+    const answer = held(access.listAccess);
+    access.listAccess.mockResolvedValue([]);
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    expect(within(card).getByRole('alert')).toBe(alert);
+    expect(retry).toHaveAttribute('aria-disabled', 'true');
+    vi.mocked(Element.prototype.animate).mockClear();
+    answer(roles);
+
+    const text = await within(card).findByText('All projects of acme');
+    expect(leaves(alert)).toBe(true);
+    expect(entersWith(text)).toBe(true);
+  });
+
+  it('gives the reason of a refused read of the access', async () => {
+    beforeRender = () => access.listAccess.mockRejectedValue(refused);
+    setUp();
+
+    const alert = await within(await cardOf('Access and labels')).findByRole('alert');
+
+    expect(within(alert).getByText(refused.userMessage())).toBeInTheDocument();
+  });
+
+  it('keeps the jobs and the access when a refresh fails', async () => {
+    setUp();
+    await within(await cardOf('Recent jobs')).findByRole('link', { name: /api/ });
+    await within(await cardOf('Access and labels')).findByText('All projects of acme');
+    apps.listJobPage.mockRejectedValue(refused);
+    access.listAccess.mockRejectedValue(refused);
+
+    await getQueryClient().refetchQueries({ queryKey: ['apps'] });
+
+    expect(failedLists()).toEqual(expect.arrayContaining(['jobs', 'access']));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(within(await cardOf('Recent jobs')).getByRole('link', { name: /api/ })).toBeVisible();
+    expect(screen.getByText('All projects of acme')).toBeInTheDocument();
+  });
+
+  it('shows no error to a user who may not read the jobs and the access', async () => {
+    beforeRender = () => {
+      apps.listJobPage.mockRejectedValue(refused);
+      access.listAccess.mockRejectedValue(refused);
+    };
+    setUp(runner(), [Permission.READ_APP]);
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Labels' })).toBeInTheDocument();
+
+    expect(screen.queryByText('Recent jobs')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(apps.listJobPage).not.toHaveBeenCalled();
+    expect(access.listAccess).not.toHaveBeenCalled();
   });
 });

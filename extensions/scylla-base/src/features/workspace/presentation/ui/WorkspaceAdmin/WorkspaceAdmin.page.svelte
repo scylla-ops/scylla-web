@@ -6,6 +6,7 @@
   import {
     DataTable,
     EmptyState,
+    enter,
     ErrorState,
     ListSkeleton,
     Pagination,
@@ -13,6 +14,7 @@
     SearchField,
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     Select,
     SelectContent,
@@ -28,7 +30,11 @@
     WorkspaceOrder,
   } from '@base/features/workspace/domain/entities/workspace.entity.ts';
   import { workspaceAdminMessages as messages } from '@base/features/workspace/presentation/messages/workspace-admin.messages.ts';
-  import { workspaceColumns } from './workspace-admin.columns.ts';
+  import {
+    WORKSPACE_CARDS_BELOW_PX,
+    WORKSPACE_SKELETON_CARD,
+    workspaceColumns,
+  } from './workspace-admin.columns.ts';
   import { createWorkspaceAdmin } from './workspace-admin.state.svelte.ts';
 
   // The switcher gives the text of its search: `?q=`.
@@ -166,28 +172,36 @@
   </div>
 
   {#if list.isPending && !retrying}
-    <ListSkeleton variant="table" rows={5} />
-  {:else if list.isError || retrying}
+    <ListSkeleton
+      variant="table"
+      rows={5}
+      rowClass={WORKSPACE_SKELETON_CARD}
+      cardsBelow={WORKSPACE_CARDS_BELOW_PX}
+    />
+  {:else if isLoadFailed(list)}
     <ErrorState message={t(messages.loadError)} onRetry={() => void list.refetch()} {retrying} />
   {:else}
-    {#key list.data}
-      <div
-        class="flex flex-col gap-3 transition-opacity motion-reduce:transition-none"
-        class:opacity-60={list.isPlaceholderData}
-        in:pageIn
-      >
-        <DataTable
-          {columns}
-          data={items}
-          getRowId={workspace => workspace.id}
-          onRowClick={row => open(row.original)}
-          alignRowsCenter
-          empty={noMatch}
-        />
-      </div>
-    {/key}
-    {#if admin.pagination.totalCount > 0}
-      <Pagination paginationInfo={admin.pagination} onPageChange={page => admin.goTo(page)} />
-    {/if}
+    <!-- The first list fades in here: `pageIn` plays only when the list changes. -->
+    <div class="flex flex-col gap-6" in:enter>
+      {#key list.data}
+        <div
+          class="flex flex-col gap-3 transition-opacity motion-reduce:transition-none"
+          class:opacity-60={list.isPlaceholderData}
+          in:pageIn
+        >
+          <DataTable
+            {columns}
+            data={items}
+            getRowId={workspace => workspace.id}
+            onRowClick={row => open(row.original)}
+            alignRowsCenter
+            empty={noMatch}
+          />
+        </div>
+      {/key}
+      {#if admin.pagination.totalCount > 0}
+        <Pagination paginationInfo={admin.pagination} onPageChange={page => admin.goTo(page)} />
+      {/if}
+    </div>
   {/if}
 </div>

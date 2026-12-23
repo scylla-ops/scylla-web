@@ -36,7 +36,7 @@
     draft.save();
   }}
 >
-  <div class="grid gap-4 sm:grid-cols-2">
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
     <div class="flex flex-col gap-1.5">
       <Label for="fragment-name">{t(libraryMessages.name)}</Label>
       <Input
@@ -68,7 +68,7 @@
       class="flex items-center gap-2.5 rounded-md border border-warning/40 bg-warning/10 px-3 py-2.5"
     >
       <Checkbox bind:checked={draft.confirmed} />
-      <span class="text-sm">
+      <span class="min-w-0 text-sm">
         <span class="block font-medium">
           {t(libraryMessages.newVersionOf(draft.existing.name, draft.versionNumber))}
         </span>
@@ -92,7 +92,7 @@
 
   <label class="flex items-center gap-2.5">
     <Checkbox bind:checked={draft.replace} disabled={!replaceable} />
-    <span class="text-sm">
+    <span class="min-w-0 text-sm">
       <span class="block font-medium">{t(libraryMessages.replaceSelection)}</span>
       <span class="text-muted-foreground">
         {replaceable
@@ -103,7 +103,10 @@
   </label>
 
   <DialogFooter>
-    <Button variant="outline" data-dialog-dismiss onclick={onCancel}>{t(libraryMessages.cancel)}</Button>
+    <!-- The form stays on the page while the dialog closes: a button with no type would save it. -->
+    <Button type="button" variant="outline" data-dialog-dismiss onclick={onCancel}>
+      {t(libraryMessages.cancel)}
+    </Button>
     <Button type="submit" disabled={!draft.canSave}>
       {t(
         draft.existing

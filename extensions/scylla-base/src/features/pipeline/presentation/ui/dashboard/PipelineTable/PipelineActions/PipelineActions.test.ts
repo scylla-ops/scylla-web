@@ -3,7 +3,7 @@ import { screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { expectNoLayoutShift } from '@test/layout.ts';
-import { findFloating, render } from '@test/render.ts';
+import { findFloating, findTooltip, render } from '@test/render.ts';
 import PipelineActions from './PipelineActions.svelte';
 
 const props = () => ({
@@ -48,10 +48,18 @@ describe('PipelineActions', () => {
     render(PipelineActions, props());
 
     expect(screen.getAllByRole('button')).toEqual([
-      screen.getByRole('button', { name: 'Run' }),
+      screen.getByRole('button', { name: 'Run nightly' }),
       menuButton(),
     ]);
     expect(await openMenu()).toEqual(['Edit', 'Duplicate', 'View Jobs', 'Triggers']);
+  });
+
+  it('names the item in the main action: the tooltip stays short', async () => {
+    render(PipelineActions, { ...props(), name: 'deploy' });
+
+    await userEvent.hover(screen.getByRole('button', { name: 'Run deploy' }));
+
+    expect(await findTooltip()).toHaveTextContent(/^Run$/);
   });
 
   it.each([
@@ -87,7 +95,7 @@ describe('PipelineActions', () => {
     grant([permission]);
     render(PipelineActions, { ...props(), onViewJobs: undefined });
 
-    expect(screen.queryByRole('button', { name: 'Run' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Run nightly' })).not.toBeInTheDocument();
     expect(await openMenu()).toEqual(items);
   });
 
@@ -95,13 +103,13 @@ describe('PipelineActions', () => {
     grant([Permission.RUN_PIPELINE]);
     render(PipelineActions, { ...props(), onViewJobs: undefined });
 
-    expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: 'Run' })]);
+    expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: 'Run nightly' })]);
   });
 
   it('keeps Run and the menu in their place while the run starts', async () => {
     const handlers = props();
     const { rerender } = render(PipelineActions, handlers);
-    const run = screen.getByRole('button', { name: 'Run' });
+    const run = screen.getByRole('button', { name: 'Run nightly' });
 
     await expectNoLayoutShift(
       () => rerender({ ...handlers, isRunning: true }),

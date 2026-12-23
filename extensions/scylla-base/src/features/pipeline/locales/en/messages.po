@@ -55,11 +55,11 @@ msgstr "{count, plural, one {# pins {key}={value} and keeps it: {names}.} other 
 msgid "{count, plural, one {# pipeline uses it: it keeps its nodes and still runs, but it no longer gets its versions.} other {# pipelines use it: they keep its nodes and still run, but they no longer get its versions.}} Its versions are lost."
 msgstr "{count, plural, one {# pipeline uses it: it keeps its nodes and still runs, but it no longer gets its versions.} other {# pipelines use it: they keep its nodes and still run, but they no longer get its versions.}} Its versions are lost."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:33
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:34
 msgid "{count, plural, one {# run in total} other {# runs in total}}"
 msgstr "{count, plural, one {# run in total} other {# runs in total}}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:59
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:60
 msgid "{count, plural, one {# runner label} other {# runner labels}}"
 msgstr "{count, plural, one {# runner label} other {# runner labels}}"
 
@@ -159,7 +159,7 @@ msgstr "{name} v{number} is available"
 msgid "{name} v{number} is now available in the library."
 msgstr "{name} v{number} is now available in the library."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:84
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:85
 msgid "{name}-copy"
 msgstr "{name}-copy"
 
@@ -338,7 +338,7 @@ msgctxt "rules"
 msgid "All"
 msgstr "All"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:50
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:51
 msgid "All changes saved"
 msgstr "All changes saved"
 
@@ -407,7 +407,7 @@ msgstr "before the first node, full history"
 msgid "Blank pipeline"
 msgstr "Blank pipeline"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:45
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:46
 msgid "Blueprint"
 msgstr "Blueprint"
 
@@ -469,6 +469,10 @@ msgstr "cancel"
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/run.messages.ts:23
 msgid "Cancel"
 msgstr "Cancel"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:155
+msgid "Cannot load the pipelines"
+msgstr "Cannot load the pipelines"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:75
 msgid "Cases"
@@ -597,7 +601,7 @@ msgstr "Copy"
 msgid "Copy all"
 msgstr "Copy all"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:87
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:88
 msgid "Copy ID"
 msgstr "Copy ID"
 
@@ -609,7 +613,7 @@ msgstr "Copy the node"
 msgid "Couldn't load the pipeline"
 msgstr "Couldn't load the pipeline"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:41
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:42
 msgid "Create"
 msgstr "Create"
 
@@ -621,7 +625,7 @@ msgstr "Create a pipeline"
 msgid "create add workflow"
 msgstr "create add workflow"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:62
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:63
 msgid "Create saves these labels with the pipeline."
 msgstr "Create saves these labels with the pipeline."
 
@@ -629,7 +633,7 @@ msgstr "Create saves these labels with the pipeline."
 msgid "Create your first pipeline to get started"
 msgstr "Create your first pipeline to get started"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:38
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:39
 msgid "Created"
 msgstr "Created"
 
@@ -653,7 +657,7 @@ msgstr "Delete"
 msgid "Delete {name}?"
 msgstr "Delete {name}?"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:66
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:67
 msgid "Delete edge"
 msgstr "Delete edge"
 
@@ -754,7 +758,7 @@ msgstr "does not contain"
 msgid "Download"
 msgstr "Download"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:46
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:47
 msgid "Draft: not created yet"
 msgstr "Draft: not created yet"
 
@@ -786,7 +790,7 @@ msgstr "Drop a fragment on a link to insert it, or on empty space to add it. Fra
 msgid "Drop on a node to wait for it. Hold Alt to keep the other dependencies."
 msgstr "Drop on a node to wait for it. Hold Alt to keep the other dependencies."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:22
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:23
 msgid "Duplicate"
 msgstr "Duplicate"
 
@@ -802,7 +806,7 @@ msgstr "e.g., ./services/api or /workspace"
 msgid "e.g., cargo build && cargo test"
 msgstr "e.g., cargo build && cargo test"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:70
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:71
 msgid "e.g., my-pipeline"
 msgstr "e.g., my-pipeline"
 
@@ -814,7 +818,7 @@ msgstr "each branch"
 msgid "each tag"
 msgstr "each tag"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:21
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:22
 msgid "Edit"
 msgstr "Edit"
 
@@ -842,7 +846,7 @@ msgstr "Enter a whole number from 1 to 604800."
 msgid "Environment"
 msgstr "Environment"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:27
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:28
 msgid "Error loading jobs"
 msgstr "Error loading jobs"
 
@@ -894,7 +898,7 @@ msgstr "Exposed"
 msgid "Exposed parameters are filled in each pipeline that uses the fragment. Secrets are never copied."
 msgstr "Exposed parameters are filled in each pipeline that uses the fragment. Secrets are never copied."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:36
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:37
 msgid "failed"
 msgstr "failed"
 
@@ -922,11 +926,11 @@ msgstr "File format"
 msgid "Filter the jobs"
 msgstr "Filter the jobs"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:76
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:77
 msgid "Fix the ID of these nodes before you save: {ids}"
 msgstr "Fix the ID of these nodes before you save: {ids}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:80
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:81
 msgid "Fix these nodes before you save: {ids}"
 msgstr "Fix these nodes before you save: {ids}"
 
@@ -978,7 +982,7 @@ msgstr "From file"
 msgid "Full document"
 msgstr "Full document"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:63
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:64
 msgid "Git events allowed"
 msgstr "Git events allowed"
 
@@ -986,7 +990,7 @@ msgstr "Git events allowed"
 msgid "Git events allowed by an admin"
 msgstr "Git events allowed by an admin"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:64
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:65
 msgid "Git events stopped"
 msgstr "Git events stopped"
 
@@ -999,7 +1003,7 @@ msgstr "head {sha}"
 msgid "History"
 msgstr "History"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:31
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:32
 msgid "History · last {count, plural, one {# run} other {# runs}}"
 msgstr "History · last {count, plural, one {# run} other {# runs}}"
 
@@ -1007,7 +1011,7 @@ msgstr "History · last {count, plural, one {# run} other {# runs}}"
 msgid "Hold Alt to drop with no link"
 msgstr "Hold Alt to drop with no link"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:88
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:89
 msgid "ID copied"
 msgstr "ID copied"
 
@@ -1055,7 +1059,7 @@ msgstr "Installs the dependencies and runs the tests. After Create, you add its 
 msgid "into {branches}"
 msgstr "into {branches}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:43
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:44
 msgid "Invalid JSON: {error}"
 msgstr "Invalid JSON: {error}"
 
@@ -1155,7 +1159,7 @@ msgstr "Kind of the left value"
 msgid "Kind of the right value"
 msgstr "Kind of the right value"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:37
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:38
 msgid "Last failure"
 msgstr "Last failure"
 
@@ -1163,15 +1167,15 @@ msgstr "Last failure"
 msgid "Last job {ago}"
 msgstr "Last job {ago}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:29
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:30
 msgid "Last run {when}"
 msgstr "Last run {when}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:54
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:55
 msgid "Leave without saving"
 msgstr "Leave without saving"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:51
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:52
 msgid "Leave without saving?"
 msgstr "Leave without saving?"
 
@@ -1233,7 +1237,7 @@ msgstr "Literal"
 msgid "Loading the pipeline…"
 msgstr "Loading the pipeline…"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:155
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:156
 msgid "Loading the pipelines…"
 msgstr "Loading the pipelines…"
 
@@ -1253,7 +1257,7 @@ msgstr "Manual run"
 msgid "Manual runs only"
 msgstr "Manual runs only"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:35
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:36
 msgid "median"
 msgstr "median"
 
@@ -1413,7 +1417,7 @@ msgstr "No pipeline yet"
 msgid "No reference to {workspace} in the nodes"
 msgstr "No reference to {workspace} in the nodes"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:28
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:29
 msgid "No run yet"
 msgstr "No run yet"
 
@@ -1499,7 +1503,7 @@ msgstr "One way for each case"
 msgid "Only {workspace} admins accept or skip an upstream version."
 msgstr "Only {workspace} admins accept or skip an upstream version."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:57
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:58
 msgid "Only a runner with each of these labels runs the jobs of this pipeline. With no label, any runner of the project runs them."
 msgstr "Only a runner with each of these labels runs the jobs of this pipeline. With no label, any runner of the project runs them."
 
@@ -1583,7 +1587,7 @@ msgstr "Parameter values set in pipelines are kept"
 msgid "Parameters"
 msgstr "Parameters"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:34
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:35
 msgid "passed"
 msgstr "passed"
 
@@ -1601,7 +1605,7 @@ msgstr "Pipeline"
 msgid "Pipeline file"
 msgstr "Pipeline file"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:69
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:70
 msgid "Pipeline name"
 msgstr "Pipeline name"
 
@@ -1802,6 +1806,7 @@ msgstr "Rules to match"
 msgid "Run"
 msgstr "Run"
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:21
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/run.messages.ts:5
 msgid "Run {name}"
 msgstr "Run {name}"
@@ -1818,11 +1823,11 @@ msgstr "Run the tests at each push"
 msgid "Runner"
 msgstr "Runner"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:56
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:57
 msgid "Runner labels"
 msgstr "Runner labels"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:61
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:62
 msgid "Runner labels saved"
 msgstr "Runner labels saved"
 
@@ -1838,19 +1843,19 @@ msgstr "runs history logs"
 msgid "Runs the tests, then runs your deploy command on your server over SSH."
 msgstr "Runs the tests, then runs your deploy command on your server over SSH."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:79
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:80
 msgid "Same ID as another node"
 msgstr "Same ID as another node"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:42
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:43
 msgid "Save"
 msgstr "Save"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:48
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:49
 msgid "Save failed"
 msgstr "Save failed"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:60
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:61
 msgid "Save labels"
 msgstr "Save labels"
 
@@ -1871,7 +1876,7 @@ msgstr "Save v{number}"
 msgid "Saved to library"
 msgstr "Saved to library"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:47
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:48
 msgid "Saving…"
 msgstr "Saving…"
 
@@ -1883,7 +1888,7 @@ msgstr "Script"
 msgid "Script view"
 msgstr "Script view"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:44
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:45
 msgid "Scripting"
 msgstr "Scripting"
 
@@ -1955,7 +1960,7 @@ msgstr "Security"
 msgid "Select"
 msgstr "Select"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:40
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:41
 msgid "Select a project first"
 msgstr "Select a project first"
 
@@ -2047,7 +2052,7 @@ msgstr "starts with"
 msgid "Status"
 msgstr "Status"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:53
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:54
 msgid "Stay"
 msgstr "Stay"
 
@@ -2121,7 +2126,7 @@ msgstr "the default branch"
 msgid "The default of {keys} names a private address. Other organizations cannot reach it: clear the default, or say it in the description."
 msgstr "The default of {keys} names a private address. Other organizations cannot reach it: clear the default, or say it in the description."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:75
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:76
 msgid "The file {path} already uses the key {key}. Choose another name."
 msgstr "The file {path} already uses the key {key}. Choose another name."
 
@@ -2157,11 +2162,11 @@ msgstr "The line that runs"
 msgid "The link {need} comes two times."
 msgstr "The link {need} comes two times."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:71
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:72
 msgid "The name cannot be longer than {max} characters."
 msgstr "The name cannot be longer than {max} characters."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:72
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:73
 msgid "The name must be on one line."
 msgstr "The name must be on one line."
 
@@ -2189,7 +2194,7 @@ msgstr "the nodes start in an empty folder"
 msgid "The pipeline as a file for the repository: put it at this path, then use the repository files as the source of the project."
 msgstr "The pipeline as a file for the repository: put it at this path, then use the repository files as the source of the project."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:73
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:74
 msgid "The pipeline needs a name."
 msgstr "The pipeline needs a name."
 
@@ -2254,8 +2259,8 @@ msgid "This fragment is not in the library of this workspace."
 msgstr "This fragment is not in the library of this workspace."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:156
-msgid "This fragment is not in the library."
-msgstr "This fragment is not in the library."
+msgid "This fragment is not in the library, or you cannot read it."
+msgstr "This fragment is not in the library, or you cannot read it."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/scripting.messages.ts:11
 msgid "This node cannot run as it is."
@@ -2294,7 +2299,7 @@ msgid "Trigger"
 msgstr "Trigger"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:52
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:24
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:25
 msgid "Triggers"
 msgstr "Triggers"
 
@@ -2315,11 +2320,11 @@ msgstr "Try another search."
 msgid "Two example steps that you replace with your own."
 msgstr "Two example steps that you replace with your own."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:78
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:79
 msgid "Two nodes or more have the ID {ids}. Give each node its own ID before you save."
 msgstr "Two nodes or more have the ID {ids}. Give each node its own ID before you save."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:81
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:82
 msgid "Two nodes or more have the same ID. Give each node its own ID in the Scripting tab: the blueprint shows them, but cannot change them."
 msgstr "Two nodes or more have the same ID. Give each node its own ID in the Scripting tab: the blueprint shows them, but cannot change them."
 
@@ -2343,11 +2348,11 @@ msgstr "Unable to load pipelines"
 msgid "Undo"
 msgstr "Undo"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:67
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:68
 msgid "Unnamed"
 msgstr "Unnamed"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:49
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:50
 msgid "Unsaved changes"
 msgstr "Unsaved changes"
 
@@ -2465,7 +2470,7 @@ msgstr "View file at {sha}"
 msgid "View file on {provider}"
 msgstr "View file on {provider}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:23
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:24
 msgid "View Jobs"
 msgstr "View Jobs"
 
@@ -2511,7 +2516,7 @@ msgstr "You don't have permission to create pipelines."
 msgid "You don't have permission to delete pipelines."
 msgstr "You don't have permission to delete pipelines."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:55
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:56
 msgid "You don't have permission to edit this pipeline."
 msgstr "You don't have permission to edit this pipeline."
 
@@ -2519,11 +2524,11 @@ msgstr "You don't have permission to edit this pipeline."
 msgid "You don't have permission to read this pipeline."
 msgstr "You don't have permission to read this pipeline."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:26
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:27
 msgid "You don't have permission to view this pipeline's jobs"
 msgstr "You don't have permission to view this pipeline's jobs"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:52
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:53
 msgid "Your changes to this pipeline are not saved. If you leave now, you lose them."
 msgstr "Your changes to this pipeline are not saved. If you leave now, you lose them."
 

@@ -17,7 +17,10 @@
   import PipelineDashboardHeader from './PipelineDashboardHeader.svelte';
   import StarterCards from './StarterCards.svelte';
   import PipelineTable from '../PipelineTable/PipelineTable.svelte';
-  import { PIPELINE_SKELETON_ROW_PX } from '../PipelineTable/pipeline-table.columns.ts';
+  import {
+    PIPELINE_SKELETON_CARD,
+    PIPELINE_SKELETON_ROW_PX,
+  } from '../PipelineTable/pipeline-table.columns.ts';
 
   interface Props {
     projectId?: string;
@@ -57,17 +60,14 @@
           {runPipeline}
           {runRequest}
         />
-      {:else if dashboard.isError}
-        <ErrorState
-          message={dashboard.errorMessage}
-          onRetry={dashboard.retry}
-          retrying={dashboard.isRetrying}
-        />
+      {:else if dashboard.failure}
+        <ErrorState {...dashboard.failure} />
       {:else if !dashboard.pipelines}
         <ListSkeleton
           variant="table"
           rows={dashboard.pagination.pageSize}
           rowHeight={PIPELINE_SKELETON_ROW_PX}
+          rowClass={PIPELINE_SKELETON_CARD}
         />
       {:else}
         <EmptyState

@@ -341,7 +341,7 @@ test('the controls of a row show their whole ring, in a table and in a card', as
   await expect(secretDialog).toBeHidden();
 
   const lists = [
-    { name: 'pipelines', path: project, control: 'Actions for rows', first: 'Run' },
+    { name: 'pipelines', path: project, control: 'Actions for rows', first: 'Run rows' },
     { name: 'triggers', path: triggers, control: /^Actions for A trigger/, first: 'Copy' },
     { name: 'secrets', path: `${project}/secrets`, control: 'Actions for ROWS_TOKEN', first: 'Copy' },
     { name: 'members', path: `/${slug}/access/members`, control: /^Actions for /, first: undefined },

@@ -6,7 +6,7 @@
   import PowerIcon from '@lucide/svelte/icons/power';
   import PowerOffIcon from '@lucide/svelte/icons/power-off';
   import TerminalIcon from '@lucide/svelte/icons/terminal';
-  import TrashIcon from '@lucide/svelte/icons/trash';
+  import TrashIcon from '@lucide/svelte/icons/trash-2';
   import {
     buttonVariants,
     DropdownMenu,

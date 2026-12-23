@@ -1,6 +1,7 @@
 <script lang="ts">
   import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+  import { enter, exit } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Button, Checkbox, Label } from '@scylla/ui/primitives';
   import type { NotificationFilter } from '../../../domain/entities/notification.entity.ts';
@@ -29,16 +30,18 @@
 {#if page.rows.length > 0}
   <div class="flex min-h-9 flex-wrap items-center gap-2 border-b pb-2">
     <Label class="flex items-center gap-2 pr-2 text-sm font-normal">
-      <Checkbox checked={page.allSelected} onCheckedChange={page.toggleAll} />
+      <Checkbox checked={page.selection.allSelected} onCheckedChange={page.toggleAll} />
       {t(messages.selectAll)}
     </Label>
-    {#if page.selected.size > 0}
-      <Button variant="outline" size="sm" onclick={() => page.markSelected(true)}>
-        {t(messages.markRead)}
-      </Button>
-      <Button variant="outline" size="sm" onclick={() => page.setSelectedDone(!filter.done)}>
-        {t(filter.done ? messages.putBack : messages.markDone)}
-      </Button>
+    {#if page.selection.selectedCount > 0}
+      <div class="flex flex-wrap items-center gap-2" in:enter out:exit>
+        <Button variant="outline" size="sm" onclick={() => page.markSelected(true)}>
+          {t(messages.markRead)}
+        </Button>
+        <Button variant="outline" size="sm" onclick={() => page.setSelectedDone(!filter.done)}>
+          {t(filter.done ? messages.putBack : messages.markDone)}
+        </Button>
+      </div>
     {/if}
   </div>
 {/if}
@@ -53,8 +56,8 @@
   done={filter.done}
   {onClearFilter}
   {slug}
-  isSelected={id => page.selected.has(id)}
-  onToggleSelect={page.toggle}
+  isSelected={page.selection.isSelected}
+  onToggleSelect={page.selection.select}
   activeId={page.activeId}
 />
 

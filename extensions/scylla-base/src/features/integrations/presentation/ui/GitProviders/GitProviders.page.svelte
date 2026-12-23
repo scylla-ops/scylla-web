@@ -5,6 +5,7 @@
   import { t } from '@scylla/ui/i18n';
   import { gitProvidersMessages as messages } from '@base/features/integrations/presentation/messages/git-providers.messages.ts';
   import { integrationsMessages } from '@base/features/integrations/presentation/messages/integrations.messages.ts';
+  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import ProviderTile from '../ProviderTile.svelte';
   import CreateGitHubApp from './CreateGitHubApp.svelte';
   import GitHubAppDetails from './GitHubAppDetails.svelte';
@@ -23,7 +24,7 @@
 
   {#if page.query.isError || retrying}
     <ErrorState
-      message={page.query.error?.message}
+      message={errorTextOf(page.query.error)}
       onRetry={() => void page.query.refetch()}
       {retrying}
     />

@@ -6,6 +6,7 @@ import { contextStore } from '@platform/context';
 import type { MemberRoleEntity } from '@base/features/access';
 import { toast } from '@scylla/ui/utils';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import ChangeRolesDialog from './ChangeRolesDialog.svelte';
@@ -44,9 +45,11 @@ const deployer = roleOption('deployer', { holder: 'apps' });
 
 let grant: ReturnType<typeof vi.fn>;
 let revoke: ReturnType<typeof vi.fn>;
+let list: ReturnType<typeof vi.fn>;
 let teardown: Array<() => void> = [];
 
 const setUp = (options: unknown[], permissions: string[] = []) => {
+  list = vi.fn().mockResolvedValue(options);
   const cache = withQueryClient();
   const restore = withRegistry({
     access: {
@@ -60,7 +63,7 @@ const setUp = (options: unknown[], permissions: string[] = []) => {
     roles: {
       roleRepository: {
         catalog: vi.fn().mockResolvedValue([secretsArea]),
-        list: vi.fn().mockResolvedValue(options),
+        list,
       },
     },
   });
@@ -68,6 +71,7 @@ const setUp = (options: unknown[], permissions: string[] = []) => {
 };
 
 const baseProps = {
+  open: true,
   actorId: 'user-1',
   holder: 'people' as const,
   name: 'test',
@@ -336,8 +340,8 @@ describe('ChangeRolesDialog', () => {
 
       await userEvent.click(await box('Runner'));
       await screen.findByRole('alert');
-      await rerender({ actorId: undefined });
-      await rerender({ actorId: 'app-2' });
+      await rerender({ open: false });
+      await rerender({ open: true, actorId: 'app-2' });
 
       await box('Runner');
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -516,6 +520,91 @@ describe('ChangeRolesDialog', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Change in Acme' }));
 
       expect(navigator.navigate).toHaveBeenCalledWith('/acme/access/members', undefined);
+    });
+  });
+
+  describe('one size for the dialog', () => {
+    const listBox = () => {
+      const part = document.querySelector<HTMLElement>('[data-part="role-choices"]');
+      expect(part).not.toBeNull();
+      return part!;
+    };
+
+    it('waits in the box of the list, and keeps this box when the roles arrive', async () => {
+      setUp([]);
+      let arrive: (roles: unknown[]) => void = () => undefined;
+      list.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+      render(ChangeRolesDialog, { ...baseProps, roles: [held('member')] });
+
+      const status = await screen.findByRole('status', { name: 'Loading…' });
+      expect(status).toHaveAttribute('aria-busy', 'true');
+      expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+      const part = listBox();
+      expect(part).toContainElement(status);
+      expect(part).toHaveClass('h-96', 'max-h-[50vh]', 'overflow-y-auto');
+
+      await expectNoLayoutShift(
+        async () => {
+          arrive([roleOption('member'), roleOption('viewer')]);
+          await box('viewer');
+        },
+        part,
+        { checkContent: false },
+      );
+      expect(part).toContainElement(await box('viewer'));
+      expect(part).toHaveClass('h-96', 'max-h-[50vh]');
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+
+    it('says in the box that the roles cannot load, never "No role" or the held roles only', async () => {
+      setUp([roleOption('member'), roleOption('viewer')]);
+      list.mockRejectedValueOnce(new ScyllaError('down', { code: 'PERMISSION_DENIED' }));
+      render(ChangeRolesDialog, { ...baseProps, roles: [held('member')] });
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent('Cannot load the roles');
+      expect(listBox()).toContainElement(alert);
+      expect(screen.queryByText('No role')).not.toBeInTheDocument();
+      expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+
+      await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+      expect(await box('viewer')).not.toBeChecked();
+      expect(await box('member')).toBeChecked();
+      expect(list).toHaveBeenCalledTimes(2);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('keeps the error state on the screen while it tries again', async () => {
+      setUp([]);
+      list.mockRejectedValueOnce(new ScyllaError('down', { code: 'PERMISSION_DENIED' }));
+      list.mockReturnValueOnce(new Promise(() => undefined));
+      render(ChangeRolesDialog, { ...baseProps, roles: [held('member')] });
+      const retry = await screen.findByRole('button', { name: 'Try again' });
+
+      await userEvent.click(retry);
+
+      await vi.waitFor(() => expect(retry).toHaveAttribute('aria-disabled', 'true'));
+      expect(screen.getByRole('alert')).toHaveTextContent('Cannot load the roles');
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+
+    it('brings the warning of a row into view: the list has a fixed height', async () => {
+      const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView');
+      // Reduced motion: the warning opens in 0 ms, thus its opening ends in this test.
+      const media = vi
+        .spyOn(window, 'matchMedia')
+        .mockImplementation(query => ({ matches: true, media: query }) as MediaQueryList);
+      setUp([roleOption('viewer'), roleOption('member')]);
+      render(ChangeRolesDialog, { ...baseProps, roles: [held('member')] });
+
+      await userEvent.click(await box('member'));
+
+      const row = screen.getByRole('button', { name: 'Keep' }).closest('li');
+      await vi.waitFor(() => expect(scrolled.mock.contexts).toContain(row));
+      expect(revoke).not.toHaveBeenCalled();
+      scrolled.mockRestore();
+      media.mockRestore();
     });
   });
 });

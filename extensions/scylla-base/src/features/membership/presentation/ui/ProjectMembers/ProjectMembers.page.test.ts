@@ -4,7 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import type { MemberEntity, MemberRoleEntity } from '@base/features/access';
-import type { WidgetInjection } from '@scylla/core-sdk';
+import { getQueryClient, type WidgetInjection } from '@scylla/core-sdk';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { entersWith } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry, withWidgetInjections } from '@test/render.ts';
 import { membershipPoints } from '@base/features/membership/presentation/membership.points.ts';
@@ -47,6 +49,7 @@ const inWorkspace = {
 let teardown: Array<() => void> = [];
 let listMembers: Mock<() => Promise<MemberEntity[]>>;
 let revokeRole: Mock<() => Promise<void>>;
+let listRoles: Mock<() => Promise<unknown[]>>;
 
 const grant = (permissions: Permission[] | 'all') =>
   permissionsStore.setState({
@@ -73,6 +76,7 @@ beforeEach(() => {
     member('user-2', 'Bob', [role(inWorkspace)]),
   ]);
   revokeRole = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+  listRoles = vi.fn<() => Promise<unknown[]>>().mockResolvedValue([]);
 
   const cache = withQueryClient();
   const restoreRegistry = withRegistry({
@@ -88,7 +92,7 @@ beforeEach(() => {
     roles: {
       roleRepository: {
         catalog: vi.fn().mockResolvedValue([]),
-        list: vi.fn().mockResolvedValue([]),
+        list: listRoles,
       },
     },
   });
@@ -221,6 +225,107 @@ describe('ProjectMembersPage', () => {
     expect(screen.getByRole('dialog')).toHaveTextContent('Change the roles of Alice');
   });
 
+  describe('a change of a role when the refresh of the members fails', () => {
+    const projectRole = (key: string, name: string, grantName: string) => ({
+      key,
+      name,
+      description: '',
+      level: 'project',
+      holder: 'people',
+      grantName,
+      builtin: false,
+      fullControl: false,
+      permissions: [],
+      holderCount: 0,
+    });
+
+    const aliceRow = () => screen.getByText('Alice').closest('tr') as HTMLElement;
+    const openRoles = async () => {
+      // A change reads the permissions again: the fake server gives none.
+      grant('all');
+      await userEvent.click(
+        await within(aliceRow()).findByRole('button', { name: 'Change roles' }),
+      );
+      const dialog = await screen.findByRole('dialog');
+      return (name: string) => within(dialog).findByRole('checkbox', { name });
+    };
+
+    beforeEach(() => {
+      listRoles.mockResolvedValue([
+        projectRole('project-editor', 'Project editor', 'editor'),
+        projectRole('tester', 'Tester', 'tester'),
+      ]);
+      listMembers
+        .mockResolvedValueOnce([
+          member('user-1', 'Alice', [
+            role({}),
+            role({ role: 'tester', roleKey: 'tester', roleName: 'Tester' }),
+          ]),
+        ])
+        .mockRejectedValue(new ScyllaError('down', { code: 'UNAVAILABLE' }));
+    });
+
+    it('shows a role as taken back, in the dialog, after a close and in the row', async () => {
+      setUp();
+      await screen.findByText('Alice');
+      const box = await openRoles();
+      expect(await box('Tester')).toBeChecked();
+
+      await userEvent.click(await box('Tester'));
+      await vi.waitFor(() => expect(listMembers.mock.calls.length).toBeGreaterThan(1));
+      await vi.waitFor(async () =>
+        expect(await box('Tester')).not.toHaveAttribute('aria-readonly', 'true'),
+      );
+
+      expect(await box('Tester')).not.toBeChecked();
+      expect(within(aliceRow()).queryByText('Tester')).not.toBeInTheDocument();
+
+      await userEvent.keyboard('{Escape}');
+      await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      const again = await openRoles();
+      expect(await again('Tester')).not.toBeChecked();
+      expect(await again('Project editor')).toBeChecked();
+    });
+
+    it('shows a role as given, in the dialog, after a close and in the row', async () => {
+      listMembers.mockReset();
+      listMembers
+        .mockResolvedValueOnce([member('user-1', 'Alice', [role({})])])
+        .mockRejectedValue(new ScyllaError('down', { code: 'UNAVAILABLE' }));
+      setUp();
+      await screen.findByText('Alice');
+      const box = await openRoles();
+
+      await userEvent.click(await box('Tester'));
+      await vi.waitFor(() => expect(listMembers.mock.calls.length).toBeGreaterThan(1));
+      await vi.waitFor(async () =>
+        expect(await box('Tester')).not.toHaveAttribute('aria-readonly', 'true'),
+      );
+
+      expect(await box('Tester')).toBeChecked();
+      expect(within(aliceRow()).getByText('Tester')).toBeInTheDocument();
+
+      await userEvent.keyboard('{Escape}');
+      await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(await (await openRoles())('Tester')).toBeChecked();
+    });
+  });
+
+  it('keeps the name in the title of the roles dialog while it closes', async () => {
+    setUp();
+    const alice = (await screen.findByText('Alice')).closest('tr') as HTMLElement;
+    await userEvent.click(within(alice).getByRole('button', { name: 'Change roles' }));
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByRole('checkbox', { name: 'Project editor' });
+    const text = dialog.textContent;
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(text).toContain('Change the roles of Alice');
+    expect(dialog.textContent).toBe(text);
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
   describe('the empty list', () => {
     const emptyState = async () =>
       (await screen.findByText('Nobody has access to this project yet.')).closest<HTMLElement>(
@@ -242,6 +347,71 @@ describe('ProjectMembersPage', () => {
       setUp();
 
       expect(within(await emptyState()).queryByRole('button')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('a list that does not load', () => {
+    it('shows the error with a retry, and not an empty list', async () => {
+      listMembers.mockRejectedValue(new Error('raw text'));
+      setUp();
+
+      const alert = await screen.findByRole('alert');
+      expect(within(alert).getByText('Unable to load members')).toBeInTheDocument();
+      expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+      expect(document.querySelector('[data-slot="empty-state"]')).not.toBeInTheDocument();
+      // The one add button is the one of the header.
+      expect(screen.getAllByRole('button', { name: 'Add to Web' })).toHaveLength(1);
+    });
+
+    it('keeps the list when a refresh fails', async () => {
+      setUp();
+      await screen.findByText('Alice');
+      listMembers.mockRejectedValue(new Error('raw text'));
+
+      await getQueryClient().refetchQueries();
+
+      expect(listMembers).toHaveBeenCalledTimes(2);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getByText('Alice')).toBeInTheDocument();
+    });
+
+    it('gives the reason of a refused call, with the retry', async () => {
+      const error = new ScyllaError('nope', { code: 'PERMISSION_DENIED' });
+      listMembers.mockRejectedValue(error);
+      setUp();
+
+      const alert = await screen.findByRole('alert');
+      expect(within(alert).getByText(error.userMessage())).toBeInTheDocument();
+      expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    });
+
+    it('keeps the error in place while "Try again" runs, also when it fails, then shows the list', async () => {
+      listMembers.mockRejectedValue(new Error('raw text'));
+      setUp();
+      const alert = await screen.findByRole('alert');
+      const retry = within(alert).getByRole('button', { name: 'Try again' });
+      let settle!: { resolve: (value: MemberEntity[]) => void; reject: (error: Error) => void };
+      const hold = () =>
+        listMembers.mockReturnValueOnce(
+          new Promise((resolve, reject) => (settle = { resolve, reject })),
+        );
+
+      hold();
+      await userEvent.click(retry);
+      expect(screen.getByRole('alert')).toBe(alert);
+      expect(retry).toHaveAttribute('aria-disabled', 'true');
+
+      settle.reject(new Error('raw text'));
+      await vi.waitFor(() => expect(retry).not.toHaveAttribute('aria-disabled'));
+      expect(screen.getByRole('alert')).toBe(alert);
+
+      hold();
+      await userEvent.click(retry);
+      vi.mocked(Element.prototype.animate).mockClear();
+      settle.resolve([member('user-9', 'Zoe', [role({})])]);
+      const name = await screen.findByText('Zoe');
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(entersWith(name)).toBe(true);
     });
   });
 

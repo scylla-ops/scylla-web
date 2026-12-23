@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import type { RoleEntity, RoleHolderEntry } from '../../../../domain/entities/role.entity.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -91,6 +92,18 @@ describe('WorkspaceRolesList', () => {
     expect(screen.getByText('Release manager')).toBeInTheDocument();
     expect(screen.getByText('From the instance')).toBeInTheDocument();
     expect(screen.getByText('4 holders')).toBeInTheDocument();
+  });
+
+  it('keeps the roles when a refresh fails', async () => {
+    render(WorkspaceRolesList, { workspaceId: 'w-1', workspaceName: 'acme' });
+    await screen.findByText('Release manager');
+    list.mockRejectedValue(new ScyllaError('down', { code: 'INTERNAL' }));
+
+    await getQueryClient().refetchQueries();
+
+    expect(list).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('Release manager')).toBeInTheDocument();
   });
 
   it('shows the two sections and their titles while the roles load, with the rows at their height', () => {

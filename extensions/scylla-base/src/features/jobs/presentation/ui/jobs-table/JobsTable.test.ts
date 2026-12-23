@@ -1,13 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { cardLayoutWidthOf } from '@scylla/ui';
 import { selectionStore } from '@scylla/ui/stores';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { JobReports, VcsReport } from '@base/features/integrations';
 import type { JobEntity, JobSource } from '@base/features/jobs/domain/entities/job.entity.ts';
 import JobsTable from './JobsTable.svelte';
-import { jobColumns, type JobCells } from './jobs-table.columns.ts';
+import { jobColumns, jobSkeletonCard, type JobCells } from './jobs-table.columns.ts';
 
 const source = (overrides: Partial<JobSource> = {}): JobSource => ({
   provider: 'github',
@@ -246,6 +247,17 @@ describe('JobsTable', () => {
     }
   });
 
+  it('gives the skeleton the width where these columns become cards, and one line more with Source', () => {
+    for (const withSource of [false, true]) {
+      expect(jobSkeletonCard(withSource)).toEqual({
+        rowClass: withSource
+          ? 'h-[210px] @min-[400px]:h-[184px]'
+          : 'h-[160px] @min-[400px]:h-[134px]',
+        cardsBelow: cardLayoutWidthOf(jobColumns({} as JobCells, { withSource })),
+      });
+    }
+  });
+
   it('keeps the Source column on a page with no commit, when a job of another page has one', () => {
     render(JobsTable, { jobs: [job('job-1')], pipelineId: 'pipeline-1', withSource: true });
 
@@ -280,6 +292,20 @@ describe('JobsTable', () => {
 
       end();
       await waitFor(() => expect(selected()).toEqual(after));
+    });
+
+    it.each(['Cancel', 'Continue'])('keeps the job in the text while the dialog closes (%s)', async answer => {
+      render(JobsTable, { jobs: [job('job-1')], pipelineId: 'pipeline-1', withSource: false });
+      await userEvent.click(screen.getByRole('button', { name: 'Actions for job-1' }));
+      await userEvent.click(await findFloating('menuitem', 'Delete'));
+      const dialog = await screen.findByRole('alertdialog');
+      const text = dialog.textContent;
+
+      await userEvent.click(within(dialog).getByRole('button', { name: answer }));
+
+      expect(text).toContain('delete job job-1?');
+      expect(dialog.textContent).toBe(text);
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
     });
 
     it('keeps the selection when the person cancels, and when the call fails', async () => {

@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import { toast } from 'svelte-sonner';
 import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import AddMembersDialog from './AddMembersDialog.svelte';
 
@@ -33,6 +34,7 @@ const open = (
   directory: { canBrowse: boolean } | null = null,
   people: readonly (typeof lina | typeof omar)[] = [lina],
   more: ReturnType<typeof role>[] = [],
+  rolesReady: Promise<unknown> = Promise.resolve(),
 ) => {
   grant = vi.fn().mockResolvedValue(undefined);
   create = vi.fn().mockResolvedValue({ id: 'i-1' });
@@ -51,11 +53,14 @@ const open = (
         catalog: vi.fn().mockResolvedValue([]),
         list: vi
           .fn()
-          .mockResolvedValue([
-            role('member', 'Workspace member', ['pipelines.edit']),
-            role('viewer', 'Workspace viewer', ['pipelines.view']),
-            ...more,
-          ]),
+          .mockImplementation(async () => {
+            await rolesReady;
+            return [
+              role('member', 'Workspace member', ['pipelines.edit']),
+              role('viewer', 'Workspace viewer', ['pipelines.view']),
+              ...more,
+            ];
+          }),
       },
     },
     invitation: { invitationRepository: { create } },
@@ -481,5 +486,82 @@ describe('AddMembersDialog', () => {
     await userEvent.keyboard('{Enter}');
 
     await waitFor(() => expect(project.value).toBe('web'));
+  });
+
+  it('keeps the room of what the person gets, before the roles load and after', async () => {
+    let arrive: (value?: unknown) => void = () => undefined;
+    open(['pipelines.edit'], null, [lina], [], new Promise(resolve => (arrive = resolve)));
+    const part = document.querySelector<HTMLElement>('[data-part="roles-summary"]')!;
+    expect(part).toHaveClass('min-h-12', 'sm:min-h-8');
+    expect(within(part).getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+
+    await expectNoLayoutShift(
+      async () => {
+        arrive();
+        await ready();
+      },
+      part,
+      { within: screen.getByRole('dialog'), checkContent: false, align: 'end' },
+    );
+
+    expect(within(part).queryByRole('status')).not.toBeInTheDocument();
+    const text = part.querySelector('p')!;
+    expect(text.textContent).not.toBe('');
+    // Many roles can take more lines than the room: the text shows whole, the dialog grows.
+    expect(text.className).not.toMatch(/line-clamp|truncate/);
+    expect(part.className).not.toMatch(/overflow|(^|\s)(sm:)?h-/);
+  });
+
+  describe('with a workspace role and a project role that have the same grant name', () => {
+    const sameName = (workspace: string[], project: string[]) => [
+      { ...role('admin', 'Workspace admin', workspace), key: 'admin' },
+      { ...role('admin', 'Project admin', project, 'project'), key: 'project-admin' },
+    ];
+    const pickProjectAdmin = async () => {
+      await userEvent.click(screen.getByRole('button', { name: '+ Add a project role' }));
+      await userEvent.type(screen.getByRole('combobox', { name: 'Project' }), 'api');
+      await findFloating('option', 'api');
+      await userEvent.keyboard('{Enter}');
+      await userEvent.type(screen.getByRole('combobox', { name: 'Project roles' }), 'project admin');
+      await waitFor(() =>
+        expect(screen.getAllByRole('option', { hidden: true })).toHaveLength(1),
+      );
+      await userEvent.keyboard('{Enter}');
+    };
+
+    it('sends the project role that the caller can give, not locked by the workspace role', async () => {
+      open(
+        ['pipelines.edit', 'pipelines.view'],
+        null,
+        [lina],
+        sameName(['pipelines.edit', 'members.manage'], ['pipelines.view']),
+      );
+      await ready();
+      await userEvent.type(screen.getByLabelText('People'), 'lina');
+      await userEvent.click(await findPerson('Lina Moreau lina@acme.dev'));
+      await pickProjectAdmin();
+
+      const add = screen.getByRole('button', { name: 'Add 1 member' });
+      expect(add).toBeEnabled();
+      await userEvent.click(add);
+      await vi.waitFor(() =>
+        expect(grant).toHaveBeenCalledWith({ kind: 'project', id: 'p-1' }, 'admin', 'u-1'),
+      );
+    });
+
+    it('lists only the chosen roles in all the permissions', async () => {
+      open(
+        ['pipelines.edit', 'pipelines.view'],
+        null,
+        [lina],
+        sameName(['pipelines.edit'], ['pipelines.view']),
+      );
+      await ready();
+      await pickProjectAdmin();
+      await userEvent.click(screen.getByRole('button', { name: 'See all permissions' }));
+
+      const items = screen.getAllByRole('listitem').map(item => item.textContent);
+      expect(items).toEqual(['Workspace member: pipelines.edit', 'Project admin: pipelines.view']);
+    });
   });
 });

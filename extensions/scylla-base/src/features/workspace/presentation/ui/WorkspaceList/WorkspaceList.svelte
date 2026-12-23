@@ -5,7 +5,7 @@
   import CheckIcon from '@lucide/svelte/icons/check';
   import LayoutListIcon from '@lucide/svelte/icons/layout-list';
   import PencilIcon from '@lucide/svelte/icons/pencil';
-  import TrashIcon from '@lucide/svelte/icons/trash';
+  import TrashIcon from '@lucide/svelte/icons/trash-2';
   import UsersIcon from '@lucide/svelte/icons/users';
   import { can, Permission } from '@platform/authz';
   import { imageUrl } from '@platform/grpc';
@@ -20,6 +20,7 @@
     motionDuration,
     unfold,
   } from '@scylla/ui';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
   import { matchesSearch } from '@scylla/ui/utils';
@@ -116,8 +117,8 @@
   const context = toRune(contextStore);
   const currentWorkspaceId = $derived(context().workspace.id);
 
-  let editWorkspace = $state<WorkspaceEntity | null>(null);
-  let deleteWorkspaceId = $state<string | null>(null);
+  const editing = createDialogTarget<WorkspaceEntity>();
+  const deleting = createDialogTarget<string>();
 
   const selectWorkspace = (id: string, name: string, slug: string) => {
     contextStore.getState().setWorkspace(id, name, slug);
@@ -128,13 +129,24 @@
     workspace.owner &&
     t(workspaceMessages.ownedBy(ownerName(workspace.owner), ownerHint(workspace.owner)));
 
+  /** From the click: `isPending` comes one render later, after the second click of a double click. */
+  let sending = $state(false);
+
   /** Deleting the current workspace moves the context to another one, or to none. */
   const onDeleteWorkspace = async () => {
-    if (!deleteWorkspaceId) return;
+    const deletedId = deleting.current;
+    if (!deletedId || sending) return;
 
-    const deletedId = deleteWorkspaceId;
-    await deleteWorkspace.mutateAsync(deletedId);
-    deleteWorkspaceId = null;
+    sending = true;
+    try {
+      await deleteWorkspace.mutateAsync(deletedId);
+      deleting.close();
+    } catch {
+      // The global mutation handler toasts the error. The dialog stays open.
+      return;
+    } finally {
+      sending = false;
+    }
 
     if (deletedId !== currentWorkspaceId) return;
 
@@ -204,6 +216,7 @@
                 <IconButton
                   icon={UsersIcon}
                   tooltip={t(workspaceMessages.members)}
+                  label={t(workspaceMessages.membersOf(workspace.name))}
                   onclick={event => {
                     event.stopPropagation();
                     // The members page reads the workspace from the context.
@@ -220,9 +233,10 @@
                 <IconButton
                   icon={PencilIcon}
                   tooltip={t(workspaceMessages.edit)}
+                  label={t(workspaceMessages.editNamed(workspace.name))}
                   onclick={event => {
                     event.stopPropagation();
-                    editWorkspace = workspace;
+                    editing.open(workspace);
                   }}
                   class="size-6"
                   iconClass="size-3.5"
@@ -232,9 +246,10 @@
                 <IconButton
                   icon={TrashIcon}
                   tooltip={t(workspaceMessages.delete)}
+                  label={t(workspaceMessages.deleteNamed(workspace.name))}
                   onclick={event => {
                     event.stopPropagation();
-                    deleteWorkspaceId = workspace.id;
+                    deleting.open(workspace.id);
                   }}
                   variant="destructive"
                   class="size-6"
@@ -309,20 +324,21 @@
   {/if}
 {/if}
 
-{#if editWorkspace}
+{#if editing.shown}
   <EditWorkspaceDialog
-    open={!!editWorkspace}
+    open={editing.current !== null}
     setOpen={open => {
-      if (!open) editWorkspace = null;
+      if (!open) editing.close();
     }}
-    workspace={editWorkspace}
+    workspace={editing.shown}
   />
 {/if}
 
 <ConfirmOperationAlertDialog
-  open={!!deleteWorkspaceId}
+  open={deleting.current !== null}
   onOpenChange={open => {
-    if (!open) deleteWorkspaceId = null;
+    if (!open) deleting.close();
   }}
   onContinue={onDeleteWorkspace}
+  isLoading={sending}
 />

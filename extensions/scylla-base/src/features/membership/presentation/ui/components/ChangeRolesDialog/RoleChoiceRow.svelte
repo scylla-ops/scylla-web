@@ -1,6 +1,7 @@
 <script lang="ts">
   import LockIcon from '@lucide/svelte/icons/lock';
   import { OriginTag } from '@base/features/roles';
+  import { prefersReducedMotion, unfold } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Button, Checkbox } from '@scylla/ui/primitives';
   import { membershipMessages } from '../../../messages/membership.messages.ts';
@@ -26,6 +27,13 @@
     $props();
 
   const hintId = $props.id();
+
+  /** The list has a fixed height: a part that opens at the end of a row can be out of view. */
+  const reveal = (event: { currentTarget: HTMLElement }) =>
+    event.currentTarget.parentElement?.scrollIntoView({
+      block: 'nearest',
+      behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+    });
 </script>
 
 <li class="rounded-xl border {checked ? 'border-primary' : ''}">
@@ -44,7 +52,7 @@
     />
     <span class="flex min-w-0 flex-1 flex-col gap-1">
       <span class="flex items-center gap-2 text-sm font-medium">
-        {choice.name}
+        <span class="min-w-0">{choice.name}</span>
         {#if choice.custom}
           <OriginTag builtin={false} />
         {/if}
@@ -58,15 +66,24 @@
     {/if}
   </label>
   {#if warning}
-    <div class="flex flex-col gap-2 border-t p-3">
+    <div in:unfold onintroend={reveal} class="flex flex-col gap-2 border-t p-3">
       <p class="text-xs">{warning}</p>
       <div class="flex justify-end gap-2">
         <Button variant="outline" size="sm" onclick={onKeep}>{t(membershipMessages.keep)}</Button>
-        <Button variant="destructive" size="sm" onclick={onConfirm}>{confirmLabel}</Button>
+        <Button class="min-w-0 shrink" variant="destructive" size="sm" onclick={onConfirm}>
+          <span class="truncate" title={confirmLabel}>{confirmLabel}</span>
+        </Button>
       </div>
     </div>
   {/if}
   {#if failure}
-    <p class="border-t px-3 py-2 text-sm text-destructive" role="alert">{failure}</p>
+    <p
+      in:unfold
+      onintroend={reveal}
+      class="border-t px-3 py-2 text-sm text-destructive"
+      role="alert"
+    >
+      {failure}
+    </p>
   {/if}
 </li>

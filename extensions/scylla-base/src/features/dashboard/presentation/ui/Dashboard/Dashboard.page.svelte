@@ -13,6 +13,7 @@
     widgetSpanStyle,
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { cn } from '@scylla/ui/utils';
   import type { LayoutWidget } from '@base/features/dashboard/domain/structs/dashboard-layout.struct.ts';
   import { dashboardMessages } from '@base/features/dashboard/presentation/messages/dashboard.messages.ts';
@@ -51,13 +52,8 @@
   const drag = $derived(dashboardEditor.drag);
   const over = $derived(dashboardEditor.over);
 
-  let drawerId = $state<string | null>(null);
-  let drawerOpen = $state(false);
-  const drawerItem = $derived(items.find(item => item.id === drawerId) ?? null);
-  const openDrawer = (id: string) => {
-    drawerId = id;
-    drawerOpen = true;
-  };
+  /** The widget of the drawer. It stays while the drawer closes: Remove takes it out of the grid. */
+  const drawer = createDialogTarget<LayoutWidget>();
 
   let leaving = $state<(() => void) | null>(null);
   const unsaved = $derived(editing && dashboardEditor.changes > 0);
@@ -179,7 +175,7 @@
                 item={resized}
                 title={titleOf(item)}
                 keysHintId={MOVE_KEYS_HINT}
-                onOpenData={() => openDrawer(item.id)}
+                onOpenData={() => drawer.open(item)}
               >
                 <DashboardWidget item={resized} {widgets} {period} />
               </EditableWidget>
@@ -255,22 +251,23 @@
   onClose={() => dashboardView.closeAdd()}
 />
 
-{#if drawerItem && editing}
-  {#key drawerItem.id}
+{#if drawer.shown && editing}
+  {@const widget = drawer.shown}
+  {#key widget.id}
   <WidgetDrawer
-    open={drawerOpen}
-    item={drawerItem}
+    open={drawer.current !== null}
+    item={widget}
     {widgets}
     {period}
     onApply={change => {
-      dashboardEditor.update(drawerItem.id, change);
-      drawerOpen = false;
+      dashboardEditor.update(widget.id, change);
+      drawer.close();
     }}
     onRemove={() => {
-      dashboardEditor.remove(drawerItem.id);
-      drawerOpen = false;
+      dashboardEditor.remove(widget.id);
+      drawer.close();
     }}
-    onClose={() => (drawerOpen = false)}
+    onClose={drawer.close}
   />
   {/key}
 {/if}

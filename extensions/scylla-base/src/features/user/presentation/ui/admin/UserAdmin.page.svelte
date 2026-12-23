@@ -13,8 +13,10 @@
     SearchField,
     SegmentedControl,
   } from '@scylla/ui';
-  import { t } from '@scylla/ui/i18n';
+  import { createDialogTarget } from '@scylla/ui/state';
+  import { intlLocale, t } from '@scylla/ui/i18n';
   import { Button, Skeleton } from '@scylla/ui/primitives';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
   import { userMutations, userQueries } from '@base/features/user/presentation/user.queries.ts';
@@ -22,6 +24,7 @@
   import InstanceRolesDialog from './InstanceRolesDialog/InstanceRolesDialog.svelte';
   import { filterUsers, holdsInstanceRole, type UserFilter } from './user-filter.ts';
   import UserTable from './user-table/UserTable.svelte';
+  import { USER_CARDS_BELOW_PX, USER_SKELETON_CARD } from './user-table/user-table.columns.ts';
 
   const usersQuery = createQuery(() => userQueries.list());
   const users = $derived(usersQuery.data?.items ?? []);
@@ -34,8 +37,8 @@
   let filter = $state<UserFilter>('all');
   let search = $state('');
   let addOpen = $state(false);
-  let rolesOf = $state<UserEntity | null>(null);
-  let toDelete = $state<UserEntity | null>(null);
+  const rolesOf = createDialogTarget<UserEntity>();
+  const deleting = createDialogTarget<UserEntity>();
 
   const shown = $derived(filterUsers(users, filter, search));
   const filterOptions = $derived([
@@ -52,7 +55,7 @@
   const canChangeRoles = $derived(can(Permission.MANAGE_SYSTEM_GRANTS));
 
   const confirmDelete = () => {
-    if (toDelete) deleteUser.mutate(toDelete.id, { onSuccess: () => (toDelete = null) });
+    if (deleting.current) deleteUser.mutate(deleting.current.id, { onSuccess: deleting.close });
   };
 
   const SEARCH_ID = 'users-search';
@@ -101,9 +104,14 @@
       <Skeleton data-part="user-search-skeleton" class="h-11 w-full md:h-8 md:w-72" />
       <Skeleton class="h-8 w-56 rounded-full" />
     </div>
-    <ListSkeleton variant="table" rows={5} />
+    <ListSkeleton
+      variant="table"
+      rows={5}
+      rowClass={USER_SKELETON_CARD[intlLocale()] ?? USER_SKELETON_CARD.en}
+      cardsBelow={USER_CARDS_BELOW_PX}
+    />
     {@render workspaceRolesNote()}
-  {:else if usersQuery.isError || retrying}
+  {:else if isLoadFailed(usersQuery)}
     <ErrorState
       message={t(userMessages.loadError)}
       onRetry={() => void usersQuery.refetch()}
@@ -131,8 +139,8 @@
       data={shown}
       {canChangeRoles}
       canDelete={user => canDelete && user.id !== currentUserId}
-      onChangeRoles={user => (rolesOf = user)}
-      onDelete={user => (toDelete = user)}
+      onChangeRoles={rolesOf.open}
+      onDelete={deleting.open}
       empty={noMatch}
       onView={user =>
         user.id === currentUserId ? scyllaNavigate.goToAccount() : scyllaNavigate.goToUser(user.id)}
@@ -142,11 +150,15 @@
   {/if}
 
   <AddUserDialog open={addOpen} setOpen={open => (addOpen = open)} />
-  <InstanceRolesDialog user={rolesOf} onClose={() => (rolesOf = null)} />
+  <InstanceRolesDialog
+    open={rolesOf.current !== null}
+    user={rolesOf.shown}
+    onClose={rolesOf.close}
+  />
   <ConfirmOperationAlertDialog
-    open={toDelete !== null}
+    open={deleting.current !== null}
     onOpenChange={open => {
-      if (!open) toDelete = null;
+      if (!open) deleting.close();
     }}
     onContinue={confirmDelete}
     isLoading={deleteUser.isPending}

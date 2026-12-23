@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { installTestNavigator } from '@test/navigator.ts';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { findTooltip, render, withQueryClient, withRegistry } from '@test/render.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { WorkspaceRepository } from '@base/features/workspace/domain/repository/workspace.repository.ts';
 import type {
   WorkspaceEntity,
@@ -133,9 +134,9 @@ describe('WorkspaceList', () => {
     await screen.findByText('Acme Corp');
     await new Promise(resolve => setTimeout(resolve));
 
-    expect(screen.queryByRole('button', { name: 'Members' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /^(Members of|Edit|Delete)/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('shows the actions on a workspace that is not the active one', async () => {
@@ -143,10 +144,10 @@ describe('WorkspaceList', () => {
     setUp(() => Promise.resolve(workspaces));
     render(WorkspaceList);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Globex Inc' }));
 
     expect(await screen.findByLabelText('Address (optional)')).toHaveAttribute('placeholder', 'globex-inc');
-    expect(screen.getAllByRole('button', { name: 'Delete', hidden: true })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^Delete/, hidden: true })).toHaveLength(1);
   });
 
   it('keeps the room of the row actions while they are hidden: the name does not get shorter on hover', async () => {
@@ -154,12 +155,26 @@ describe('WorkspaceList', () => {
     setUp(() => Promise.resolve(workspaces));
     render(WorkspaceList);
 
-    const actions = (await screen.findByRole('button', { name: 'Edit' })).closest(
+    const actions = (await screen.findByRole('button', { name: 'Edit Globex Inc' })).closest(
       '[data-part="workspace-row-actions"]',
     );
     // `invisible` keeps the box, `hidden` would take it away until the hover.
     expect(actions).toHaveClass('invisible', 'group-hover:visible');
     expect(actions).not.toHaveClass('hidden');
+  });
+
+  it.each([
+    ['Members of Acme Corp', /^Members$/],
+    ['Edit Acme Corp', /^Edit$/],
+    ['Delete Acme Corp', /^Delete$/],
+  ])('names the workspace in each action of its row: %s, with a short tooltip', async (name, tooltip) => {
+    grant({ 'org-1': ['list_access', 'update_workspace', 'delete_workspace'] });
+    setUp(() => Promise.resolve(workspaces));
+    render(WorkspaceList);
+
+    await userEvent.hover(await screen.findByRole('button', { name }));
+
+    expect(await findTooltip()).toHaveTextContent(tooltip);
   });
 
   it('does not take the rights of the active workspace for another workspace', async () => {
@@ -178,11 +193,11 @@ describe('WorkspaceList', () => {
     setUp(() => Promise.resolve(workspaces));
     render(WorkspaceList);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Acme Corp' }));
 
     expect(await screen.findByLabelText('Address (optional)')).toHaveAttribute('placeholder', 'acme-corp');
-    expect(screen.queryByRole('button', { name: 'Delete', hidden: true })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Members', hidden: true })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /^Delete/, hidden: true })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^Members of/, hidden: true })).toHaveLength(1);
   });
 
   it('opens the members of a workspace without also selecting the row', async () => {
@@ -190,8 +205,7 @@ describe('WorkspaceList', () => {
     setUp(() => Promise.resolve(workspaces));
     render(WorkspaceList);
 
-    const [, globexMembers] = await screen.findAllByRole('button', { name: 'Members' });
-    await userEvent.click(globexMembers);
+    await userEvent.click(await screen.findByRole('button', { name: 'Members of Globex Inc' }));
 
     expect(navigator.navigate).toHaveBeenCalledTimes(1);
     expect(navigator.navigate).toHaveBeenCalledWith('/globex-inc/access/members', undefined);
@@ -203,10 +217,29 @@ describe('WorkspaceList', () => {
     setUp(() => Promise.resolve(workspaces));
     render(WorkspaceList);
 
-    const [acmeEdit] = await screen.findAllByRole('button', { name: 'Edit' });
-    await userEvent.click(acmeEdit);
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Acme Corp' }));
 
     expect(await screen.findByRole('dialog', { name: 'Edit workspace' })).toBeInTheDocument();
+  });
+
+  it('keeps the edit dialog on the page while the dialog closes: it has its exit animation', async () => {
+    grant({ 'org-1': ['update_workspace'] });
+    setUp(() => Promise.resolve(workspaces));
+    render(WorkspaceList);
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Acme Corp' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit workspace' });
+    const text = dialog.textContent;
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    expect(dialog).toBeInTheDocument();
+    expect(dialog).toHaveAttribute('data-state', 'closed');
+    expect(dialog.textContent).toBe(text);
+    expect(within(dialog).getByLabelText('Address (optional)')).toHaveAttribute(
+      'placeholder',
+      'acme-corp',
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('moves to another workspace after deleting the active one', async () => {
@@ -214,8 +247,7 @@ describe('WorkspaceList', () => {
     setUp(() => Promise.resolve(workspaces));
     render(WorkspaceList);
 
-    const [acmeDelete] = await screen.findAllByRole('button', { name: 'Delete' });
-    await userEvent.click(acmeDelete);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Acme Corp' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
 
     await waitFor(() => expect(remove).toHaveBeenCalledWith('org-1'));
@@ -230,13 +262,55 @@ describe('WorkspaceList', () => {
     setUp(() => Promise.resolve(workspaces));
     render(WorkspaceList);
 
-    const [, globexDelete] = await screen.findAllByRole('button', { name: 'Delete' });
-    await userEvent.click(globexDelete);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Globex Inc' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
 
     await waitFor(() => expect(remove).toHaveBeenCalledWith('org-2'));
     expect(contextStore.getState().workspace.id).toBe('org-1');
     expect(navigator.navigate).not.toHaveBeenCalled();
+  });
+
+  it('sends one delete for a double click on the confirm', async () => {
+    grant({ 'org-2': ['delete_workspace'] });
+    setUp(() => Promise.resolve(workspaces));
+    let finish: () => void = () => undefined;
+    remove.mockReturnValue(new Promise<void>(resolve => (finish = resolve)));
+    render(WorkspaceList);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Globex Inc' }));
+    const confirm = await screen.findByRole('button', { name: 'Continue' });
+
+    // The two clicks of a fast double click come before the page draws again.
+    void fireEvent.click(confirm);
+    void fireEvent.click(confirm);
+
+    await waitFor(() => expect(confirm).toBeDisabled());
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    expect(remove).toHaveBeenCalledOnce();
+
+    finish();
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(remove).toHaveBeenCalledOnce();
+  });
+
+  // A refusal that nothing catches is an unhandled rejection: it fails the run.
+  it('lets a new try after a refusal, and handles the refusal', async () => {
+    grant({ 'org-1': ['delete_workspace'], 'org-2': ['delete_workspace'] });
+    setUp(() => Promise.resolve(workspaces));
+    remove.mockRejectedValueOnce(new ScyllaError('no', { code: 'PERMISSION_DENIED' }));
+    render(WorkspaceList);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Acme Corp' }));
+    const confirm = await screen.findByRole('button', { name: 'Continue' });
+
+    await userEvent.click(confirm);
+    await waitFor(() => expect(remove).toHaveBeenCalledOnce());
+    await waitFor(() => expect(confirm).toBeEnabled());
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
+    expect(contextStore.getState().workspace.id).toBe('org-1');
+    expect(navigator.navigate).not.toHaveBeenCalled();
+
+    await userEvent.click(confirm);
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(remove).toHaveBeenCalledTimes(2);
   });
 
   it('renders each row with the row component that the caller gives', async () => {

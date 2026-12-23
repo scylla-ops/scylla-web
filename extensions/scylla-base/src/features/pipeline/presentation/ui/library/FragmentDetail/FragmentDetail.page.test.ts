@@ -3,7 +3,9 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type {
   FragmentEntity,
   FragmentVersion,
@@ -91,17 +93,21 @@ const pipeline = (name: string) => ({
 const getMetadataByWorkspaceId = () =>
   Promise.resolve({ items: [pipeline('api'), pipeline('legacy-web')], nextToken: '' });
 
-const renderPage = (fragment: FragmentEntity) => {
+const renderPage = (
+  fragment: FragmentEntity,
+  pipelines = getMetadataByWorkspaceId,
+  getById = vi.fn().mockResolvedValue(fragment),
+) => {
   const cache = withQueryClient();
   const fragmentRepository = {
-    getById: vi.fn().mockResolvedValue(fragment),
+    getById,
     acceptUpstream: vi.fn().mockResolvedValue(fragment),
     publishToMarketplace: vi.fn().mockResolvedValue(fragment),
   };
   teardown = [
     cache.restore,
     withRegistry({
-      pipeline: { fragmentRepository, pipelineRepository: { getMetadataByWorkspaceId } },
+      pipeline: { fragmentRepository, pipelineRepository: { getMetadataByWorkspaceId: pipelines } },
       user: {
         userRepository: {
           getMe: () => Promise.resolve({ id: 'rem', username: 'rem', displayName: 'Rem' }),
@@ -141,6 +147,48 @@ describe('FragmentDetailPage', () => {
     expect(nodes).toHaveClass('shrink-0', 'skeleton-frame');
     expect(nodes?.children).toHaveLength(2);
     expect(nodes?.firstElementChild).toHaveClass('flex-wrap');
+  });
+
+  const ABSENT = 'This fragment is not in the library, or you cannot read it.';
+
+  it.each(['NOT_FOUND', 'PERMISSION_DENIED'] as const)(
+    'says that the fragment is not in the library, or that nobody shows it, for %s',
+    async code => {
+      renderPage(own, undefined, vi.fn().mockRejectedValue(new ScyllaError('raw text', { code })));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(ABSENT);
+    },
+  );
+
+  it('does not say that the fragment is not in the library when the server did not answer, and tries again in place', async () => {
+    const error = new ScyllaError('raw text', { code: 'UNAVAILABLE' });
+    let arrive: (value: unknown) => void = () => undefined;
+    const getById = vi
+      .fn()
+      .mockRejectedValueOnce(error)
+      .mockReturnValueOnce(new Promise(resolve => (arrive = resolve)));
+    renderPage(own, undefined, getById);
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(error.userMessage());
+    expect(alert).not.toHaveTextContent('not in the library');
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    await waitFor(() => expect(retry).toHaveAttribute('aria-disabled', 'true'));
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+    arrive(own);
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('rust-ci');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('shows an error with no retry for a fragment with no version', async () => {
+    renderPage({ ...own, versions: [] });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('The library could not be loaded.');
+    expect(within(alert).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('shows an admin what the upstream version changes, and accepts it', async () => {
@@ -193,6 +241,53 @@ describe('FragmentDetailPage', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
+  it('keeps the box of the pipelines of the picker while they load, and with no match', async () => {
+    let arrive: () => void = () => undefined;
+    const ready = new Promise<void>(resolve => (arrive = resolve));
+    renderPage(own, () => ready.then(getMetadataByWorkspaceId));
+    await userEvent.click(await screen.findByRole('button', { name: /Use in a pipeline/ }));
+    const dialog = await screen.findByRole('dialog');
+    const status = await within(dialog).findByRole('status', { name: 'Loading the pipelines…' });
+    const box = dialog.querySelector<HTMLElement>('[data-part="pipeline-choices"]')!;
+    expect(box).toHaveClass('h-74', 'overflow-y-auto');
+    expect(box).toContainElement(status);
+
+    await expectNoLayoutShift(
+      async () => {
+        arrive();
+        await within(dialog).findByRole('button', { name: 'api' });
+      },
+      box,
+      { checkContent: false },
+    );
+    expect(within(dialog).queryByRole('status')).not.toBeInTheDocument();
+    await focusSettled();
+
+    await expectNoLayoutShift(
+      () => userEvent.type(within(dialog).getByRole('searchbox'), 'zzz'),
+      box,
+      { checkContent: false },
+    );
+    expect(box).toHaveTextContent('No pipeline matches.');
+  });
+
+  it('says that the pipelines of the picker cannot load, not that none matches, and tries again', async () => {
+    const load = vi
+      .fn(getMetadataByWorkspaceId)
+      .mockRejectedValueOnce(new ScyllaError('no', { code: 'PERMISSION_DENIED' }));
+    renderPage(own, load);
+    await userEvent.click(await screen.findByRole('button', { name: /Use in a pipeline/ }));
+    const dialog = await screen.findByRole('dialog');
+
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert).toHaveTextContent('Cannot load the pipelines');
+    expect(dialog.querySelector('[data-part="pipeline-choices"]')).toContainElement(alert);
+    expect(within(dialog).queryByText('No pipeline matches.')).not.toBeInTheDocument();
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await within(dialog).findByRole('button', { name: 'api' })).toBeInTheDocument();
+  });
+
   it('publishes a fragment of the workspace under its scope', async () => {
     const repository = renderPage(own);
 
@@ -239,6 +334,24 @@ describe('FragmentDetailPage', () => {
       .find(button => button.dataset.variant === 'outline');
     expect(close).toHaveAttribute('data-dialog-dismiss');
     expect(close?.closest('[data-slot=dialog-footer]')).not.toBeNull();
+  });
+
+  it.each([
+    ['compare', linked, 'Compare v8 and v9', 'node-ci'],
+    ['publish', own, 'Publish to marketplace', 'rust-ci'],
+    ['picker', own, 'From a pipeline…', 'Publish rust-ci v2'],
+  ] as const)('keeps the title and the content of the %s dialog while it closes', async (_, fragment, action, name) => {
+    renderPage(fragment);
+    await userEvent.click(await screen.findByRole('button', { name: action }));
+    const dialog = await screen.findByRole('dialog');
+    await waitFor(() => expect(dialog).not.toHaveTextContent('Loading'));
+    const text = dialog.textContent;
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(text).toContain(name);
+    expect(dialog.textContent).toBe(text);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('fades the page in one time when the fragment comes: its cards have no motion of their own', async () => {

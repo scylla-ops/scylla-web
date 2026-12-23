@@ -2,6 +2,7 @@ import { can, Permission } from '@platform/authz';
 import { contextStore, currentPathname, currentSearch, navigateTo } from '@platform/context';
 import { createMutation, createQuery } from '@scylla/core-sdk';
 import { toRune } from '@scylla/ui/stores';
+import { createDialogTarget } from '@scylla/ui/state';
 import { t } from '@scylla/ui/i18n';
 import { toast } from '@scylla/ui/utils';
 import type { VcsConnectionEntity } from '@base/features/integrations/domain/entities/vcs-connection.entity.ts';
@@ -30,7 +31,7 @@ export const createIntegrationsPage = () => {
   const connections = createQuery(() => vcsConnectionQueries.byWorkspace(workspaceId));
   const remove = createMutation(() => vcsConnectionMutations.remove(workspaceId));
 
-  let dialog = $state<IntegrationsDialog | null>(null);
+  const dialog = createDialogTarget<IntegrationsDialog>();
 
   const all = $derived(connections.data ?? []);
   const connectedId = $derived(connectedIdIn(currentSearch()));
@@ -63,10 +64,14 @@ export const createIntegrationsPage = () => {
     dismissConnected: () => navigateTo(currentPathname(), { replace: true }),
 
     get dialog() {
-      return dialog;
+      return dialog.current;
     },
-    open: (next: IntegrationsDialog) => (dialog = next),
-    close: () => (dialog = null),
+    /** The last open dialog. It stays while the dialog closes: for its texts. */
+    get shownDialog() {
+      return dialog.shown;
+    },
+    open: dialog.open,
+    close: dialog.close,
 
     get removing() {
       return remove.isPending;
@@ -75,7 +80,7 @@ export const createIntegrationsPage = () => {
       remove.mutate(connection.id, {
         onSuccess: () => {
           toast.success(t(messages.disconnectedToast(connection.account)));
-          dialog = null;
+          dialog.close();
         },
       }),
   };

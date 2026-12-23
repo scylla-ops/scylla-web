@@ -7,6 +7,7 @@
   import {
     ConfirmOperationAlertDialog,
     EmptyState,
+    enter,
     ErrorState,
     FeatureHeader,
     ListSkeleton,
@@ -22,10 +23,12 @@
   import { createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
+  import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
   import { appMutations, appQueries } from '@base/features/apps/presentation/apps.queries.ts';
   import AddAppDialog from '../AddAppDialog/AddAppDialog.svelte';
   import AppRow from './AppRow.svelte';
+  import { APP_SKELETON_CARD } from './app-card.ts';
   import { appsMessages } from '@base/features/apps/presentation/messages/apps.messages.ts';
   import { appsListMessages as messages } from '@base/features/apps/presentation/messages/apps-list.messages.ts';
 
@@ -75,12 +78,18 @@
     newDeniedReason={t(messages.needCreate(workspaceName))}
   />
 
-  {#if apps.isError || retrying}
-    <ErrorState message={apps.error?.message} onRetry={() => void apps.refetch()} {retrying} />
+  {#if isLoadFailed(apps)}
+    <ErrorState message={errorTextOf(apps.error)} onRetry={() => void apps.refetch()} {retrying} />
   {:else if apps.isPending}
     <!-- Pending, not loading: the query waits for the permissions before its first call. -->
     <!-- Cards on a phone, else the table, which scrolls in a narrow box. -->
-    <ListSkeleton variant="table" rows={5} narrow={phone.current ? 'cards' : 'table'} />
+    <ListSkeleton
+      variant="table"
+      rows={5}
+      narrow={phone.current ? 'cards' : 'table'}
+      class="gap-3"
+      rowClass="{APP_SKELETON_CARD} rounded-xl"
+    />
   {:else if (apps.data ?? []).length === 0}
     <EmptyState
       icon={PlugIcon}
@@ -88,25 +97,24 @@
       description={canCreate ? t(messages.firstBody) : t(messages.askAdmin(workspaceName))}
       action={canCreate ? { label: t(messages.add), onSelect: () => (addOpen = true) } : undefined}
     />
+  {:else if phone.current}
+    <div class="flex flex-col gap-3" in:enter>
+      {#each apps.data ?? [] as app (app.id)}
+        <AppRow
+          {app}
+          roles={roles.data?.get(app.id)}
+          showRoles={canReadRoles}
+          {canReadApp}
+          asCard
+          onOpen={() => openApp(app.id)}
+          onDisable={canManage ? () => disabling.open(app) : undefined}
+          onEnable={canManage ? () => enable.mutate(app.id) : undefined}
+          onDelete={canManage ? () => deleting.open(app) : undefined}
+        />
+      {/each}
+    </div>
   {:else}
-    {#if phone.current}
-      <div class="flex flex-col gap-3">
-        {#each apps.data ?? [] as app (app.id)}
-          <AppRow
-            {app}
-            roles={roles.data?.get(app.id)}
-            showRoles={canReadRoles}
-            {canReadApp}
-            asCard
-            onOpen={() => openApp(app.id)}
-            onDisable={canManage ? () => disabling.open(app) : undefined}
-            onEnable={canManage ? () => enable.mutate(app.id) : undefined}
-            onDelete={canManage ? () => deleting.open(app) : undefined}
-          />
-        {/each}
-      </div>
-    {:else}
-    <TableFrame>
+    <TableFrame class="@container">
       <Table>
         <TableHeader>
           <TableRow>
@@ -137,7 +145,6 @@
         </TableBody>
       </Table>
     </TableFrame>
-    {/if}
   {/if}
 </div>
 

@@ -39,7 +39,14 @@ beforeEach(() => {
   navigator = installTestNavigator();
   termsStatus = vi.fn().mockResolvedValue(NOTHING_TO_ACCEPT);
   const cache = withQueryClient();
-  teardown = [cache.restore, withRegistry({ login: { loginRepository: { termsStatus } } })];
+  const listSignInMethods = vi.fn().mockResolvedValue({ identities: [], hasPassword: true });
+  teardown = [
+    cache.restore,
+    withRegistry({
+      login: { loginRepository: { termsStatus } },
+      user: { userRepository: { listSignInMethods } },
+    }),
+  ];
 });
 
 afterEach(() => {
@@ -119,7 +126,7 @@ describe('AuthGuard', () => {
       );
 
       const dialog = await screen.findByRole('dialog', { name: 'Delete my account' });
-      expect(within(dialog).getByLabelText('Password')).toBeInTheDocument();
+      expect(await within(dialog).findByLabelText('Password')).toBeInTheDocument();
       expect(screen.queryByTestId('outlet')).not.toBeInTheDocument();
     });
 

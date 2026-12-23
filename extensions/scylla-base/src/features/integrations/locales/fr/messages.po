@@ -84,7 +84,7 @@ msgstr "{minutes, plural, one {Interrogation chaque minute} other {Interrogation
 msgid "{minutes, plural, one {Scylla polls the repositories every minute} other {Scylla polls the repositories every # min}}"
 msgstr "{minutes, plural, one {Scylla interroge les dépôts chaque minute} other {Scylla interroge les dépôts toutes les # min}}"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:87
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:89
 msgid "{name} is linked"
 msgstr "{name} est lié"
 
@@ -244,6 +244,14 @@ msgstr "Bloquer le merge quand une pipeline Scylla échoue"
 #: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:62
 msgid "Cancel"
 msgstr "Annuler"
+
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:79
+msgid "Cannot load the connections"
+msgstr "Impossible de charger les connexions"
+
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:80
+msgid "Cannot load the repositories"
+msgstr "Impossible de charger les dépôts"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/new-project.messages.ts:15
 msgid "Change"
@@ -588,7 +596,7 @@ msgstr "Lier un dépôt"
 msgid "Link a repository to run pipelines on commits, check out the code and report the results on GitHub or GitLab."
 msgstr "Liez un dépôt pour lancer les pipelines sur les commits, récupérer le code et envoyer les résultats sur GitHub ou GitLab."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:84
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:86
 msgid "Link repository"
 msgstr "Lier le dépôt"
 
@@ -657,7 +665,7 @@ msgstr "Pas encore de pipeline. Chaque pipeline a sa règle ici."
 msgid "No repository linked"
 msgstr "Aucun dépôt lié"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:80
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:82
 msgid "No repository matches."
 msgstr "Aucun dépôt ne correspond."
 
@@ -677,7 +685,7 @@ msgstr "Non disponible"
 msgid "Not available yet"
 msgstr "Pas encore disponible"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:82
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:84
 msgid "Not in the list? Add the repository to the installation on GitHub."
 msgstr "Absent de la liste ? Ajoutez le dépôt à l'installation sur GitHub."
 
@@ -685,7 +693,7 @@ msgstr "Absent de la liste ? Ajoutez le dépôt à l'installation sur GitHub."
 msgid "Not in the list? Add the repository to the installation on GitHub. The list updates when you come back to this tab."
 msgstr "Absent de la liste ? Ajoutez le dépôt à l'installation sur GitHub. La liste se met à jour quand vous revenez sur cet onglet."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:83
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:85
 msgid "Not in the list? Add the service account to the project on GitLab, with the role Developer or more."
 msgstr "Absent de la liste ? Ajoutez le compte de service au projet sur GitLab, avec le rôle Developer ou plus."
 
@@ -1024,11 +1032,11 @@ msgstr "Les pipelines archivées de l'éditeur reviennent avec leurs déclencheu
 msgid "The checkout of the code before the first node."
 msgstr "La récupération du code avant le premier nœud."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:79
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:81
 msgid "The connection cannot see a repository."
 msgstr "La connexion ne voit aucun dépôt."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:86
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:88
 msgid "The connection cannot see this repository."
 msgstr "La connexion ne voit pas ce dépôt."
 
@@ -1178,7 +1186,7 @@ msgstr "Ce n'est pas un compte de service ni un bot. Les rapports s'arrêtent qu
 msgid "this project"
 msgstr "ce projet"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:85
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:87
 msgid "This project already has a repository. Unlink it first."
 msgstr "Ce projet a déjà un dépôt. Dissociez-le d'abord."
 
@@ -1211,7 +1219,7 @@ msgstr "TOML · YAML · JSON"
 msgid "Try again"
 msgstr "Réessayer"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:81
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:83
 msgid "Type a name to find the other repositories."
 msgstr "Tapez un nom pour trouver les autres dépôts."
 

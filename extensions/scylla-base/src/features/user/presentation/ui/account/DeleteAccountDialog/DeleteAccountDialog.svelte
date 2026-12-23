@@ -10,6 +10,8 @@
   import { t } from '@scylla/ui/i18n';
   import { privacyMessages as m } from '@base/features/user/presentation/messages/privacy.messages.ts';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
+  import type { LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import KnownPassword from '@base/features/user/presentation/ui/components/KnownPassword.svelte';
 
   interface Props {
     open: boolean;
@@ -20,8 +22,13 @@
     onConfirm: (password: string) => void;
     /** The link to the export. Off where the account page cannot open, as the terms step. */
     withExportLink?: boolean;
-    /** Off for an account made with a provider: it has no password to type. */
-    hasPassword?: boolean;
+    /**
+     * Off for an account made with a provider: it has no password to type. `undefined` until the
+     * server tells: the dialog then has no form.
+     */
+    hasPassword: boolean | undefined;
+    /** The ways to sign in did not load. */
+    signInMethodsFailure?: LoadFailure;
   }
 
   let {
@@ -31,7 +38,8 @@
     refusal,
     onConfirm,
     withExportLink = true,
-    hasPassword = true,
+    hasPassword,
+    signInMethodsFailure,
   }: Props = $props();
 
   const items: readonly FormItem<'password'>[] = $derived(
@@ -90,23 +98,25 @@
       {t(m.downloadFirst)}
     </a>
   {/if}
-  <ScyllaForm {items} {isPending} onSubmit={values => onConfirm(values.password ?? '')}>
-    {#snippet footer({ isValid, isPending: pending })}
-      <FieldMessage role="alert" size="sm" message={refusal} />
-      <DialogFooter>
-        <Button
-          type="button"
-          variant="outline"
-          data-dialog-dismiss
-          disabled={pending}
-          onclick={() => onOpenChange(false)}
-        >
-          {t(userMessages.cancel)}
-        </Button>
-        <Button type="submit" variant="destructive" disabled={!isValid || pending}>
-          {t(userMessages.deleteMyAccount)}
-        </Button>
-      </DialogFooter>
-    {/snippet}
-  </ScyllaForm>
+  <KnownPassword {hasPassword} failure={signInMethodsFailure} fields={1}>
+    <ScyllaForm {items} {isPending} onSubmit={values => onConfirm(values.password ?? '')}>
+      {#snippet footer({ isValid, isPending: pending })}
+        <FieldMessage role="alert" size="sm" message={refusal} />
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            data-dialog-dismiss
+            disabled={pending}
+            onclick={() => onOpenChange(false)}
+          >
+            {t(userMessages.cancel)}
+          </Button>
+          <Button type="submit" variant="destructive" disabled={!isValid || pending}>
+            {t(userMessages.deleteMyAccount)}
+          </Button>
+        </DialogFooter>
+      {/snippet}
+    </ScyllaForm>
+  </KnownPassword>
 </ScyllaDialog>

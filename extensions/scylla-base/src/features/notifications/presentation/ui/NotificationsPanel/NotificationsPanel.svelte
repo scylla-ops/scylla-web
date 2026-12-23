@@ -4,6 +4,7 @@
   import { t } from '@scylla/ui/i18n';
   import { Button } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { notificationMessages as messages } from '../../messages/notifications.messages.ts';
   import { notificationMutations, notificationQueries } from '../../notifications.queries.ts';
   import { canMarkAllRead, panelSkeletonRows } from '../../presenters/bell.presenter.ts';
@@ -60,7 +61,7 @@
         rows={list.data?.items ?? []}
         isLoading={list.isLoading && !retrying}
         skeletonRows={panelSkeletonRows(summary.data)}
-        isError={list.isError || retrying}
+        isError={isLoadFailed(list)}
         onRetry={() => void list.refetch()}
         {retrying}
         slug={workspace.slug}

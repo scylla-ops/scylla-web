@@ -1,13 +1,31 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import type * as UiState from '@scylla/ui/state';
+import { selectionStore } from '@scylla/ui/stores';
 import { loadJobsPage } from '@base/features/jobs';
+import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import PipelineJobsPage from './PipelineJobs.page.svelte';
 
+/** False: the box of the list has no height yet, so the page does not know its size. */
+const box = vi.hoisted(() => ({ measured: true }));
+vi.mock('@scylla/ui/state', async importOriginal => {
+  const state = await importOriginal<typeof UiState>();
+  return {
+    ...state,
+    createPagination: (...options: Parameters<typeof UiState.createPagination>) => {
+      const pagination = state.createPagination(...options);
+      return new Proxy(pagination, {
+        get: (target, key) =>
+          key === 'isPageSizeReady' && !box.measured ? false : Reflect.get(target, key),
+      });
+    },
+  };
+});
 vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), warning: vi.fn(), error: vi.fn() } }));
 
 const link = {
@@ -31,7 +49,10 @@ const empty = {
 };
 
 let teardown: Array<() => void> = [];
-let getByPipelineId: ReturnType<typeof vi.fn>;
+/** One pipeline for each test: the page remembers the columns of a list by its pipeline. */
+let pipelineId = '';
+let pipelineCount = 0;
+let getByPipelineId: ReturnType<typeof vi.fn<(...args: unknown[]) => Promise<unknown>>>;
 let run: ReturnType<typeof vi.fn>;
 
 const setUp = (linked: unknown, search = '', jobs: Promise<unknown> = Promise.resolve(empty)) => {
@@ -39,7 +60,7 @@ const setUp = (linked: unknown, search = '', jobs: Promise<unknown> = Promise.re
   run = vi.fn().mockResolvedValue({ needsContainer: false });
   const cache = withQueryClient();
   const navigator = installTestNavigator({
-    pathname: '/acme/projects/project-1/pipelines/pipeline-1/jobs',
+    pathname: `/acme/projects/project-1/pipelines/${pipelineId}/jobs`,
     search,
   });
   teardown = [
@@ -75,7 +96,7 @@ const setUp = (linked: unknown, search = '', jobs: Promise<unknown> = Promise.re
       apps: { appsRepository: { listApps: () => Promise.resolve([]) } },
     }),
   ];
-  render(PipelineJobsPage, { projectId: 'project-1', pipelineId: 'pipeline-1' });
+  render(PipelineJobsPage, { projectId: 'project-1', pipelineId });
 };
 
 beforeAll(async () => {
@@ -84,6 +105,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+  pipelineId = `pipeline-${++pipelineCount}`;
   permissionsStore.setState({
     permissions: {
       scopes: [{ scope: PermissionScope.SYSTEM, scopeId: '', access: { kind: 'fullControl' } }],
@@ -92,11 +114,14 @@ beforeEach(() => {
   contextStore.setState({
     workspace: { id: 'org-1', name: 'Acme', slug: 'acme' },
     project: { id: 'project-1', name: 'api' },
-    pipeline: { id: 'pipeline-1', name: 'build' },
+    pipeline: { id: pipelineId, name: 'build' },
   });
 });
 
-afterEach(() => teardown.forEach(restore => restore()));
+afterEach(() => {
+  box.measured = true;
+  teardown.forEach(restore => restore());
+});
 
 const lastFilter = () => getByPipelineId.mock.calls.at(-1)?.[2];
 
@@ -124,10 +149,89 @@ describe('PipelineJobsPage', () => {
     expect(scroller).toHaveClass('overflow-auto', '-m-1', 'p-1');
   });
 
+  const listOf = (source?: object) =>
+    Promise.resolve({
+      ...empty,
+      items: [
+        {
+          id: 'job-1',
+          pipelineId,
+          status: 'completed',
+          nodes: [],
+          nodeExecutions: [],
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:01:00.000Z',
+          source,
+        },
+      ],
+    });
+  const commit = { provider: 'gitlab', sha: 'a1b2c3d4', branch: 'main', tag: '', pullRequests: [] };
+  const pending = () => new Promise(() => {});
+  /** Leaves the page and opens the jobs of `pipeline` with an empty cache. */
+  const open = async (pipeline: string, jobs: Promise<unknown>) => {
+    cleanup();
+    teardown.forEach(restore => restore());
+    pipelineId = pipeline;
+    setUp(null, '', jobs);
+    await screen.findByRole('status', { name: 'Loading…' });
+  };
+
+  it.each([
+    [333, '160px', '210px'],
+    [399, '160px', '210px'],
+    [400, '134px', '184px'],
+  ])(
+    'sizes the skeleton cards in a box of %i px with the Source column that this list had',
+    async (width, plain, withSource) => {
+      const [first, second] = [`${pipelineId}-git`, `${pipelineId}-plain`];
+      sizeListSkeletons(width);
+      await open(first, pending());
+      expect(new Set(skeletonCardHeights())).toEqual(new Set([plain]));
+
+      await open(first, listOf(commit));
+      await screen.findByText('job-1');
+      await open(first, pending());
+      expect(new Set(skeletonCardHeights())).toEqual(new Set([withSource]));
+
+      // The list of another pipeline does not take the Source column of the first one.
+      await open(second, pending());
+      expect(new Set(skeletonCardHeights())).toEqual(new Set([plain]));
+      await open(second, listOf());
+      await screen.findByText('job-1');
+
+      // And the first one keeps its own.
+      await open(first, pending());
+      expect(new Set(skeletonCardHeights())).toEqual(new Set([withSource]));
+    },
+  );
+
+  it('forgets the Source column of a list that has it no more', async () => {
+    // In a box of 789 px, only the table with the Source column is cards.
+    sizeListSkeletons(789);
+    await open(pipelineId, listOf(commit));
+    await screen.findByText('job-1');
+    await open(pipelineId, pending());
+    expect(new Set(skeletonCardHeights())).toEqual(new Set(['184px']));
+
+    await open(pipelineId, listOf());
+    await screen.findByText('job-1');
+    await open(pipelineId, pending());
+    expect(skeletonCardHeights()).toEqual([]);
+  });
+
+  it('sizes the skeleton cards with the jobs of the cache while the size of the page is unknown', async () => {
+    sizeListSkeletons(333);
+    box.measured = false;
+    await open(pipelineId, listOf(commit));
+
+    await waitFor(() => expect(new Set(skeletonCardHeights())).toEqual(new Set(['210px'])));
+    expect(screen.queryByText('job-1')).not.toBeInTheDocument();
+  });
+
   it('keeps the columns when the page changes: one job of the list has a commit', async () => {
     const jobs = Array.from({ length: 40 }, (_, index) => ({
       id: `job-${index}`,
-      pipelineId: 'pipeline-1',
+      pipelineId,
       status: 'completed',
       nodes: [],
       nodeExecutions: [],
@@ -252,5 +356,79 @@ describe('PipelineJobsPage', () => {
     setUp(null);
 
     expect(within(await emptyState()).queryByRole('button')).not.toBeInTheDocument();
+  });
+});
+
+describe('the selection of the jobs', () => {
+  const jobsOf = (pipeline: string, count = 40) =>
+    Array.from({ length: count }, (_, index) => ({
+      id: `${pipeline}-${String(index).padStart(2, '0')}`,
+      pipelineId: pipeline,
+      status: 'completed',
+      nodes: [],
+      nodeExecutions: [],
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:01:00.000Z',
+    }));
+  const rows = () => document.querySelectorAll<HTMLElement>('tr[data-part="data-table-row"]');
+  const selectFirst = async () => {
+    await waitFor(() => expect(rows().length).toBeGreaterThan(1));
+    await userEvent.click(rows()[0]);
+  };
+  const selected = () => selectionStore.getState().selectedIds.jobs ?? [];
+  const clear = () => screen.queryByRole('button', { name: 'Clear' });
+
+  beforeEach(() => selectionStore.setState({ selectedIds: {} }));
+
+  it('ends with the pipeline: another pipeline has nothing to delete', async () => {
+    setUp(null, '', Promise.resolve({ ...empty, items: jobsOf(pipelineId) }));
+    await selectFirst();
+    expect(clear()).toBeInTheDocument();
+    cleanup();
+
+    const other = `${pipelineId}-other`;
+    getByPipelineId.mockResolvedValue({ ...empty, items: jobsOf(other) });
+    render(PipelineJobsPage, { projectId: 'project-1', pipelineId: other });
+    await waitFor(() => expect(rows().length).toBeGreaterThan(1));
+
+    expect(clear()).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+  });
+
+  it('ends with the page of the list, also on the way back', async () => {
+    setUp(null, '', Promise.resolve({ ...empty, items: jobsOf(pipelineId) }));
+    await selectFirst();
+    expect(selected()).toEqual([`${pipelineId}-00`]);
+
+    await userEvent.click(screen.getByRole('button', { name: /next/i }));
+    await waitFor(() => expect(selected()).toEqual([]));
+    expect(rows()[0]).not.toHaveTextContent(jobsOf(pipelineId)[0].id.slice(-8));
+
+    await userEvent.click(screen.getByRole('button', { name: /previous/i }));
+    await waitFor(() => expect(rows()[0]).toHaveTextContent(jobsOf(pipelineId)[0].id.slice(-8)));
+    expect(selected()).toEqual([]);
+  });
+
+  it('loses the job that a filter hides, also when the filter is cleared', async () => {
+    setUp(link);
+    const [hidden, kept] = jobsOf(pipelineId, 2);
+    getByPipelineId.mockImplementation((_id, _page, filter) =>
+      Promise.resolve({
+        ...empty,
+        items: (filter as { event?: string } | undefined)?.event ? [kept] : [hidden, kept],
+      }),
+    );
+    await screen.findByRole('group', { name: 'Filter the jobs' });
+    await selectFirst();
+    expect(selected()).toEqual([hidden.id]);
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'Event' }));
+    await userEvent.click(await findFloating('option', 'Pull request'));
+    await waitFor(() => expect(rows()).toHaveLength(1));
+    expect(selected()).toEqual([]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    await waitFor(() => expect(rows()).toHaveLength(2));
+    expect(selected()).toEqual([]);
   });
 });

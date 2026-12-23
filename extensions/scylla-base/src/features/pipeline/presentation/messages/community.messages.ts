@@ -152,5 +152,6 @@ export const communityMessages = {
     msg`Open the pipeline that holds the new nodes, select them, then save them to the library under the name ${name}.`,
   searchPipelines: msg`Search pipelines…`,
   noPipeline: msg`No pipeline matches.`,
+  pipelinesLoadFailed: msg`Cannot load the pipelines`,
   loadingPipelines: msg`Loading the pipelines…`,
 };

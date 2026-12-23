@@ -22,6 +22,7 @@
   import { setAppCrumbName } from '@base/features/apps/presentation/app-crumb.state.svelte.ts';
   import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
   import { runnersListMessages } from '@base/features/apps/presentation/messages/runners-list.messages.ts';
+  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import AppIconDialog from '../components/AppIconCard/AppIconDialog.svelte';
   import DeleteAppDialog from '../components/DeleteAppDialog/DeleteAppDialog.svelte';
   import DisabledBanner from '../components/DisabledBanner.svelte';
@@ -73,7 +74,7 @@
 
 {#if page.details.isError || retrying}
   <ErrorState
-    message={page.details.error?.message}
+    message={errorTextOf(page.details.error)}
     onRetry={() => void page.details.refetch()}
     {retrying}
   />
@@ -150,7 +151,7 @@
           {#if page.tab.current === 'activity'}
             <RunnerActivity
               stats={page.stats}
-              lastRunAt={page.recentJobs?.[0]?.createdAt}
+              lastRunAt={page.lastRunAt}
               onShowJobs={() => page.tab.select('jobs')}
               {emptyAction}
             />

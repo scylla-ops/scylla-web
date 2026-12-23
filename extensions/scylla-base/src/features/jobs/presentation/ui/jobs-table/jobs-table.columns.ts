@@ -1,10 +1,25 @@
 import type { Snippet } from 'svelte';
 import { renderSnippet } from '@tanstack/svelte-table';
-import type { DataTableColumn } from '@scylla/ui';
+import { CARD_LAYOUT_WIDTH_PX, type DataTableColumn } from '@scylla/ui';
 import { t } from '@scylla/ui/i18n';
 import type { JobEntity } from '@base/features/jobs/domain/entities/job.entity.ts';
 import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
 import { jobGitMessages } from '@base/features/jobs/presentation/messages/job-git.messages.ts';
+
+/** The height of the card of a job that ran: its duration goes on one more line below 400 px. */
+const JOB_SKELETON_CARD = 'h-[160px] @min-[400px]:h-[134px]';
+/** The same card with its Source line, 50 px with the gap. */
+const JOB_SOURCE_SKELETON_CARD = 'h-[210px] @min-[400px]:h-[184px]';
+/** The `cardLayoutWidthOf` of the columns with Source. */
+const JOB_SOURCE_CARDS_BELOW_PX = 790;
+
+/** The cards of the skeleton of the list, for `ListSkeleton`. */
+export const jobSkeletonCard = (
+  withSource: boolean,
+): { rowClass: string; cardsBelow: number } =>
+  withSource
+    ? { rowClass: JOB_SOURCE_SKELETON_CARD, cardsBelow: JOB_SOURCE_CARDS_BELOW_PX }
+    : { rowClass: JOB_SKELETON_CARD, cardsBelow: CARD_LAYOUT_WIDTH_PX };
 
 export interface JobCells {
   status: Snippet<[JobEntity]>;

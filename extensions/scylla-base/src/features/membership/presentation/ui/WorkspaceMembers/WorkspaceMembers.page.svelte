@@ -4,16 +4,30 @@
   import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
   import { contextStore } from '@platform/context';
-  import { createQuery, currentSearch, navigateTo, routePathname, WidgetZone } from '@scylla/core-sdk';
+  import {
+    createQuery,
+    currentSearch,
+    navigateTo,
+    routePathname,
+    WidgetZone,
+  } from '@scylla/core-sdk';
   import { accessQueries, workspaceRef } from '@base/features/access';
   import { appQueries } from '@base/features/apps';
   import { invitationQueries, loadPendingInvitations } from '@base/features/invitation';
   import { userQueries, type UserSummary } from '@base/features/user';
   import { invalidateWorkspaceMembers } from '@base/features/workspace';
-  import { EmptyState, GatedButton, SearchField, SegmentedControl } from '@scylla/ui';
+  import {
+    EmptyState,
+    enter,
+    ErrorState,
+    GatedButton,
+    SearchField,
+    SegmentedControl,
+  } from '@scylla/ui';
   import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { toRune } from '@scylla/ui/stores';
+  import { isLoadFailed, loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     membershipPoints,
     type WorkspaceMembersContext,
@@ -65,19 +79,19 @@
   let tab = $state<MemberTab>('people');
   let search = $state('');
   let addOpen = $state(false);
-  let changing = $state<MemberRow | null>(null);
+  const changing = createDialogTarget<MemberRow>();
   const removing = createDialogTarget<MemberRow>();
   const lastOwner = createDialogTarget<string>();
   let choosingApp = $state(false);
-  let addingApp = $state<ActorChoice | null>(null);
-  let outside = $state<string | null>(null);
+  const addingApp = createDialogTarget<ActorChoice>();
+  const outside = createDialogTarget<string>();
 
   // A direct link gives a role to an app: `?addApp=<id>`. Another workspace gets a clear refusal.
   const linkSearch = new URLSearchParams(currentSearch());
   const linked = linkSearch.get('addApp');
   if (linked) {
     tab = 'apps';
-    addingApp = { id: linked, name: t(linkedApp), kind: 'app' };
+    addingApp.open({ id: linked, name: t(linkedApp), kind: 'app' });
   }
 
   const appsQuery = createQuery(() => {
@@ -85,21 +99,29 @@
     return { ...query, enabled: query.enabled && choosingApp };
   });
 
+  const failure = $derived(loadFailureOf(membersQuery, membershipMessages.membersLoadError));
+
   const rows = $derived(buildMemberRows(membersQuery.data ?? []));
   const shown = $derived(filterMemberRows(rows, tab, search));
   const peopleCount = $derived(rows.filter(row => row.tab === 'people').length);
   const appCount = $derived(rows.filter(row => row.tab === 'apps').length);
+  // With no list there is no count: its chip keeps its room.
+  const countOf = (count: number) => ({
+    count: membersQuery.data ? count : undefined,
+    reserveCount: 9,
+  });
   const tabOptions = $derived([
-    { value: 'people' as const, label: t(membershipMessages.people), count: peopleCount },
-    { value: 'apps' as const, label: t(membershipMessages.apps), count: appCount },
+    { value: 'people' as const, label: t(membershipMessages.people), ...countOf(peopleCount) },
+    { value: 'apps' as const, label: t(membershipMessages.apps), ...countOf(appCount) },
   ]);
 
   /** The directory gives the email when the caller can read it. */
   const userFor = (id: string): UserSummary | undefined =>
     usersQuery.data?.items.find(user => user.id === id);
 
+  // With no list of the members, the page cannot say who is not one of them.
   const appChoices = $derived(
-    (appsQuery.data ?? [])
+    (membersQuery.data ? (appsQuery.data ?? []) : [])
       .filter(app => !rows.some(row => row.actorId === app.id))
       .map(appChoice),
   );
@@ -113,7 +135,9 @@
   };
 
   const candidates = $derived(
-    (usersQuery.data?.items ?? []).filter(user => !rows.some(row => row.actorId === user.id)),
+    (membersQuery.data ? (usersQuery.data?.items ?? []) : []).filter(
+      user => !rows.some(row => row.actorId === user.id),
+    ),
   );
 
   const reload = () => {
@@ -126,8 +150,8 @@
   };
 
   /** `changing` keeps the name when the last role goes. The roles come from the query. */
-  const changingRow = $derived(rows.find(row => row.actorId === changing?.actorId));
-  const addingRow = $derived(rows.find(row => row.actorId === addingApp?.id));
+  const changingRow = $derived(rows.find(row => row.actorId === changing.shown?.actorId));
+  const addingRow = $derived(rows.find(row => row.actorId === addingApp.shown?.id));
 
   const invitationsQuery = createQuery(() => invitationQueries.list(workspaceId));
 
@@ -232,28 +256,36 @@
     {#if choosingApp}
       <ChooseActorRow
         choices={appChoices}
-        loading={appsQuery.isLoading}
+        loading={appsQuery.isLoading || membersQuery.isLoading}
+        failed={!!failure || isLoadFailed(appsQuery)}
         onChoose={app => {
-          addingApp = app;
+          addingApp.open(app);
           choosingApp = false;
         }}
         onCancel={() => (choosingApp = false)}
       />
     {/if}
 
-    <MembersTable
-      rows={shown}
-      isLoading={membersQuery.isLoading}
-      {userFor}
-      selfId={meQuery.data?.id}
-      {canManage}
-      onOpen={openMember}
-      onChangeRoles={row => (changing = row)}
-      onRemove={askToRemove}
-      {emptyTitle}
-      {emptyAction}
-      noMatch={searching ? noMatch : undefined}
-    />
+    {#if failure}
+      <ErrorState {...failure} />
+    {:else}
+      <!-- The fade is here: after an error, the table in its nested block would come with none. -->
+      <div in:enter>
+        <MembersTable
+          rows={shown}
+          isLoading={membersQuery.isLoading}
+          {userFor}
+          selfId={meQuery.data?.id}
+          {canManage}
+          onOpen={openMember}
+          onChangeRoles={changing.open}
+          onRemove={askToRemove}
+          {emptyTitle}
+          {emptyAction}
+          noMatch={searching ? noMatch : undefined}
+        />
+      </div>
+    {/if}
 
     {#await loadPendingInvitations() then { default: PendingInvitations }}
       <PendingInvitations {workspaceId} onInvite={invite} />
@@ -268,43 +300,48 @@
       {workspaceName}
       {candidates}
       canBrowse={canListUsers}
+      membersFailed={!!failure}
       onAdded={refresh}
     />
 
     <ChangeRolesDialog
-      {...changing ? { actorId: changing.actorId, holder: changing.tab } : {}}
-      name={changing?.name ?? ''}
+      open={changing.current !== null}
+      actorId={changing.shown?.actorId ?? ''}
+      holder={changing.shown?.tab}
+      name={changing.shown?.name ?? ''}
       scopeName={workspaceName}
       roles={changingRow?.workspaceRoles ?? []}
       otherRoles={changingRow?.projectRoles ?? []}
       {workspaceId}
       object={workspaceRef(workspaceId)}
-      onClose={() => (changing = null)}
+      onClose={changing.close}
       onChanged={reload}
     />
 
+    <!-- Not before the members load: it would show a role that the app has as a role to give. -->
     <ChangeRolesDialog
-      {...addingApp ? { actorId: addingApp.id } : {}}
+      open={addingApp.current !== null && !!membersQuery.data}
+      actorId={addingApp.shown?.id ?? ''}
       holder="apps"
-      name={addingApp?.name ?? ''}
+      name={addingApp.shown?.name ?? ''}
       scopeName={workspaceName}
       roles={addingRow?.workspaceRoles ?? []}
       otherRoles={addingRow?.projectRoles ?? []}
       {workspaceId}
       object={workspaceRef(workspaceId)}
-      onClose={() => (addingApp = null)}
+      onClose={addingApp.close}
       onChanged={reload}
       onOutside={() => {
-        outside = addingApp?.name ?? '';
-        addingApp = null;
+        outside.open(addingApp.shown?.name ?? '');
+        addingApp.close();
       }}
     />
 
     <AppOutsideDialog
-      open={outside !== null}
-      name={outside ?? ''}
+      open={outside.current !== null}
+      name={outside.shown ?? ''}
       {workspaceName}
-      onClose={() => (outside = null)}
+      onClose={outside.close}
     />
 
     <LastOwnerDialog

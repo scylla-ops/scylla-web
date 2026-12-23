@@ -8,7 +8,7 @@
   import { secretMessages } from '@base/features/secret/presentation/messages/secret.messages.ts';
 
   interface Props {
-    /** `undefined` while the list loads: no `0` shows then. */
+    /** `undefined` with no list (it loads, or it did not load): no `0` shows then. */
     activeCount: number | undefined;
     secretIds: string[];
     projectId: string;

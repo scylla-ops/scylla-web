@@ -107,8 +107,8 @@ they use the language of the browser or no language.
 
 | Need | Use |
 |---|---|
-| Row selection | `createSelection(key)` over the single `selectionStore` — **no per-feature selection store** |
-| Selection for a list header | `createFeatureSelection(key, () => ids, { deleteItem })` → `headerProps` for `FeatureHeader` |
+| Row selection | `createSelection(key)` over the single `selectionStore` — **no per-feature selection store**. For the rows only: never for a bulk action |
+| Selection for a list header or a bulk action | `createFeatureSelection(key, () => ids, { deleteItem })` → `headerProps` for `FeatureHeader`. The getter gives **only the rows on the screen**. See "The life of a selection" |
 | List header (count, clear, delete, new) | `FeatureHeader` |
 | A form | `FormItem[]` → `ScyllaForm`; `FormDialog` wraps it; `createFormState(() => items)` owns values/validation. Declare the ids in the item type (`readonly FormItem<'name' \| 'description'>[]`) and `onSubmit` receives a typed `FormValues` record — never re-index the values by hand. A field that is not text or a choice (an `IconField`) goes in the `leading` snippet of `ScyllaForm`, before the items, or in `trailing`, after them (a group picker); the owner keeps its value and sends it with the values |
 | Pagination | `createPagination(options)` — local page merged with server `totalCount`/`totalPages`; `responsive: true` sizes the page to the container and its rows. The state is the first row shown: a new size keeps it on screen. A list that the client reads whole is cut with `pageOf`, so a resize sends no call |
@@ -151,10 +151,10 @@ they use the language of the browser or no language.
 | The section of a settings page with the actions that cannot be undone | `DangerZone` (`title`, `description`, `action`: the destructive button, centered on the text or under it in a narrow card, `children`) |
 | Show a one-time secret | `SecretRevealDialog` |
 | The buttons of a dialog | `DialogFooter` (`AlertDialogFooter` in a confirm): on the right, 8 px apart, the control that closes or goes back (`outline`) then the main action, last. Below 640 px they are stacked, full width, the main action on top, 8 px apart: the footer has one `gap-2` in the two directions, so a caller adds no gap. `note` puts a short text on the left (a step count, a hint), `text-xs`, above the buttons on a phone and centered there, as the title |
-| Error state | `ErrorState` (`title`, `message`, `size`, `onRetry`, `retrying`, `children`, `class`): an icon tile in the tone of an error, a title in the text color, the message, and "Try again" when `onRetry` is set. Give `onRetry` only when a new try can give another answer: a query in error, `onRetry={() => void query.refetch()}` and `retrying={isRetrying(query)}` (`@scylla/core-sdk`: a fetch with no data clears `isError`, so the page keeps its error branch with this rule). While `retrying`, the button shows one spinner in its center (the icon and the label keep their room, hidden), keeps its size and its focus, and is `aria-disabled` (not `disabled`: a browser moves the focus off a button that becomes disabled; a click does nothing), and the state keeps the title and the message that it had before the retry (the page gives `query.error?.message`, which is `undefined` while the new try runs). No `onRetry` when a route parameter is missing, or when the item does not exist or the person cannot see it. `size="compact"` in a container that has its own frame (a card, a table body, a panel). `children` goes under the action: a trace, or another way out. The state has `role="alert"`: put no other live region around it |
+| Error state | `ErrorState` (`title`, `message`, `size`, `onRetry`, `retrying`, `children`, `class`): an icon tile in the tone of an error, a title in the text color, the message, and "Try again" when `onRetry` is set. Give `onRetry` only when a new try can give another answer: a query in error, `onRetry={() => void query.refetch()}` and `retrying={isRetrying(query)}` (`@scylla/core-sdk`: a fetch with no data clears `isError`, so the page keeps its error branch with this rule). While `retrying`, the button shows one spinner in its center (the icon and the label keep their room, hidden), keeps its size and its focus, and is `aria-disabled` (not `disabled`: a browser moves the focus off a button that becomes disabled; a click does nothing), and the state keeps the title and the message that it had before the retry (the page gives a text made from `query.error`, never its raw `message`, and there is none while the new try runs). No `onRetry` when a route parameter is missing, or when the item does not exist or the person cannot see it. One exception: when the server gives the same answer for an item that does not exist and for a refusal, or when only the code of the error tells it, keep "Try again": a new right can change the answer, and the state must not change while the new try runs. `size="compact"` in a container that has its own frame (a card, a table body, a panel). `children` goes under the action: a trace, or another way out. The state has `role="alert"`: put no other live region around it |
 | A list, a table or a section with no item yet | `EmptyState` (`icon`, `title`, `description`, `action`: `{ label, onSelect, icon }`, `Plus` by default, `size`, `titleTag`). The action adds the first item in the context of the page (the project, the pipeline, the scope). Give it only to a person who can do it: with no `action`, no button shows, and the text tells who can do it. `children` goes under the action: other ways to begin, as the starters of a new pipeline. Never a bare sentence for an empty list. The icon and the title are one block, the text and the action are another, so a longer text does not move them. `size="compact"` (no frame, an icon of 16 px, an `h3`, an outline button) in a container that has its own frame (a card, a table body, a panel), and for a filter or a search with no match. `titleTag` changes the level of the title (`h2` full, `h3` compact by default) |
 | A filter or a search with no match | A compact `EmptyState` with the icon `SearchX`, a title "No … matches", and an action that clears the filter and the search (icon `X`, no permission). The handler of the action gives the focus to the search field: give the `SearchField` an `id` and focus the element of that id. In a table, the frame and the header stay: the state goes in the body (`DataTable` `empty`) |
-| A list or a table that loads | `ListSkeleton` (`rows`, `label`, "Loading…" by default; `variant="table"` with `rowHeight` in px and `narrow`, else `rowClass` and `class`). See "Loading states" |
+| A list or a table that loads | `ListSkeleton` (`rows`, `label`, "Loading…" by default; `variant="table"` with `rowHeight` and `cardsBelow` in px, `narrow`, and `rowClass` and `class` for its cards, else `rowClass` and `class`). See "Loading states" |
 | Class names | `cn()` |
 | Toasts | `toast` from `@scylla/ui/utils` (`svelte-sonner`) |
 | Light/dark | `getTheme` / `currentTheme()` (reactive): the theme on screen. `getThemePreference` / `currentThemePreference()` / `setThemePreference(choice, origin?)`: the choice of the user (`light`, `dark` or `system`), from `@scylla/ui/stores` |
@@ -203,6 +203,15 @@ Four rules bite here:
 - **A list that arrives later is passed as a getter, not an array.** `createFeatureSelection`
   takes `() => string[]` and `createFormState` takes `() => items`. Capturing the value once
   freezes the helper on whatever the first, usually empty, render held.
+- **The life of a selection.** `createFeatureSelection` owns its key: a new list starts with
+  nothing selected, and an id that leaves the getter is dropped, also when it comes back. A bulk
+  action thus takes only rows that the person sees. So the getter gives the rows on the screen: not
+  the other pages of the list, not the cards of a folded section, and nothing while a skeleton or an
+  error is in their place. A refresh keeps the data, so it keeps the selection. It needs an effect:
+  call it during component initialisation, or in an `$effect.root`. During a page transition two
+  lists have the same key: only the new one can take rows away (`claim` and `keepOnly` of the
+  store). When a bulk delete ends, nothing stays selected in its list, and the selection of another
+  list does not change.
 - **`toRune(store)`** (`stores/to-rune.adapter.svelte.ts`) is how rune code reads a store. It is built on
   `createSubscriber`, so the subscription starts only while something is reading and the helpers
   stay testable in plain TypeScript, outside any component.
@@ -345,6 +354,27 @@ jump at its end. All the rest stays where it is, first of all the element under 
   paddings in the two modes: the room of its handles is kept out of the mode too.
 - **A dialog has one size in all its tabs and states**, and a loading state has the size of the
   content that comes after it (a skeleton of the real size).
+- **The size of a dialog depends only on what is known at the click.** Its box is there from the
+  first frame, and the wait, the data, the empty text and the error use the same box. Three cases:
+  - The shape of the content is known: the wait is a `ListSkeleton` with the same rows.
+  - The length of a list is not known: the list scrolls in a box with a fixed `h-*`, never a
+    `max-h-*` alone. A box that clips keeps the room of the rings (`relative -m-1 p-1`).
+    A box that scrolls with no control inside takes a tab stop, in each state: `tabindex="0"`,
+    `role="group"`, an `aria-label` and a focus ring. Without it, the keyboard cannot scroll it:
+    the focus loop of a dialog does not stop on it.
+  - A list only illustrates a number (the people who hold a role): it does not scroll. It shows
+    the names that fit, then "+N". The number is known at the click and gives the rows.
+  - The states have other heights (a form, then its result): `stable` of `ScyllaDialog` has the
+    height of the tallest one, and the root of each state is `flex-1`.
+- **No line is reserved under a field.** This is a decision of the product. A message under a field
+  takes no room at rest: it opens when it comes (`FieldMessage`), and the dialog can grow.
+- **An error text is never cut**: no `line-clamp` and no `truncate` on it. A `title` does not show
+  on a touch screen or on a keyboard focus.
+- **A summary that follows the choices** ("After you save") is not under a field: it has a
+  minimum height (`min-h-*`), the room of its text at the opening in French, at 1280 px and at
+  375 px, with one empty line at most. It is never cut: a longer text makes the dialog grow.
+- **The limit:** a dialog can grow when a person adds a row, opens a part or gets a message under a
+  field. It does not change its size when data arrives.
 - **A preview takes the box of what it previews** (the text stays below it, `invisible`), so
   the parts under it do not move.
 - **The scroll area of the frame keeps the room of its scroll bar** (`[scrollbar-gutter:stable]`
@@ -561,11 +591,24 @@ not move the page.
    avatar or an icon tile keeps its size and radius. A button is `h-8`. A card is `rounded-xl`.
 4. A table is `ListSkeleton variant="table"` (`rows`, `rowHeight` in px): the frame of a table, a
    header pill of 32 px, then rows 2 px apart, each with three bars. Its height is
-   14 + 32 + rows x (rowHeight + 2) px, as the real table. Below 640 px of its own width it
-   follows the cards of `DataTable`: rows `h-24 rounded-xl`, 8 px apart, no frame. A table that
-   is not a `DataTable` and scrolls in a narrow box keeps its frame and its rows there: set
-   `narrow="table"`. The default `rowHeight` is the 56 px of a list row: set it only for a
-   table with another height (the pipelines), from one constant beside that table.
+   14 + 32 + rows x (rowHeight + 2) px, as the real table. A table that is not a `DataTable` and
+   scrolls in a narrow box keeps its frame and its rows there: set `narrow="table"`. The default
+   `rowHeight` is the 56 px of a list row: set it only for a table with another height (the
+   pipelines), from one constant beside that table.
+   In a narrow box the skeleton is cards, with no frame. **A skeleton card has the height, the gap
+   and the corners of the real card**, and comes at the same width:
+   - `rowClass` gives the height of the usual card, measured in a browser with no optional line, at
+     each width of the box where the list is cards. When a text of the card takes fewer lines in a
+     wider box, add a step: `h-[142.5px] @min-[500px]:h-[120.5px]` (the cards are in a
+     `@container`: the step is a width of the box, not of the window). Exact values: a half pixel
+     counts on each card. Each list has one constant for it, beside its columns or its card
+     component. The default is 136 px. A change of the real card needs a new measure. Measure in
+     each language: when its steps are far from the English ones, the constant has one value for
+     each language (`USER_SKELETON_CARD`).
+   - `cardsBelow` is `cardLayoutWidthOf(columns)`: give it when the columns need more than 640 px.
+     A test compares the constant with the columns.
+   - The gap (10 px) and the corners (16 px) are those of `DataTable`. A list with its own cards
+     gives its own: `class="gap-3" rowClass="h-[114px] rounded-xl"` (the apps and the runners).
 5. Rows: the page size when the page has `createPagination`, else 5; 2 in a card.
 6. One `role="status"` with `aria-busy="true"` and the label "Loading…" for each skeleton
    (`ListSkeleton` has them). No spinner for a page. `.skeleton` waits 250 ms, then breathes:
@@ -575,7 +618,9 @@ not move the page.
 
 The skeleton goes at once, with no `out:`. The content comes with `in:enter`: `Card`,
 `TableFrame` and `TableRow` have it, a plain `div` root gets it. The skeleton frame of a table has
-no `in:enter`.
+no `in:enter`. A transition plays only when its own block comes: put `in:enter` on an element that
+is a direct child of the block that replaces the skeleton. An element in a nested `{#if}`,
+`{#key}` or `{#each}` that comes at the same time shows with no fade.
 
 ## `StatusShape`
 
@@ -711,7 +756,8 @@ instead of a table. It measures its box, not the viewport: the sidebar takes par
 A table whose columns do not fit is a list of cards too, on a wider screen (`cardLayoutWidthOf`):
 its limit is the sum of the `minSize` of its columns and the 14 px of its frame (padding and border).
 So a `DataTable` does not scroll to the side: give a `minSize` to each column, the room of its text.
-`ListSkeleton` knows only the 640 px.
+`ListSkeleton` does not know the columns: give it the same limit with `cardsBelow` (see "Loading
+states", rule 4).
 The same cell snippets render in both layouts. Each column says where it goes in the card with
 `meta.card`:
 
@@ -735,8 +781,14 @@ The same cell snippets render in both layouts. Each column says where it goes in
 icon (`newIcon`, `Plus` by default) with its label for screen readers only, and when something is
 selected, "Select all", "Clear" and Delete go into a bar fixed at the bottom of the screen
 (`data-part="feature-header-selection-bar"`). Without a selection there is no bar.
+The confirmation of Delete names the count and the kind, from `label` and `pluralLabel` ("Delete 3
+secrets?"). It follows the selection while it is open, and closes when nothing is left. The message
+after it counts only what `onDeleteSelection` says it deleted (`BulkDeleteResult`). While the delete
+runs, the red button stays in its place, off, with the reason. A dialog that closes takes no click,
+so `FeatureHeader` stops the second click of a double click on "Delete": it would go to the page.
 A mode that takes no selection turns "Select all" off in its place (`selectDisabled`), and "New"
-off with `canNew` and its reason: the buttons do not move.
+off with `canNew` and its reason: the buttons do not move. If this mode does not show the selection,
+do not give `onClearSelection` and `onDeleteSelection`: they leave, and come back after it.
 
 ## `ContextMenu`
 
@@ -784,6 +836,7 @@ the app: red, and the red comes from a variant.
 
 - Do not make an action red with a class (`text-destructive`, `hover:bg-destructive-subtle`).
   Use the variant.
+- The icon of a delete is `trash-2`. Lint refuses the import of `trash`.
 - A control that removes a row or a value of a form that is not saved yet (an argument, a chip)
   is not destructive.
 - `extensions/scylla-base/src/shell/__test__/destructive-actions.test.ts` reads the labels of the
@@ -958,7 +1011,9 @@ the app: red, and the red comes from a variant.
     with the window edge, so check a floating card near the edge by eye. In a browser, read the box of
     the control, its `box-shadow` and `outline`, and the padding box of each ancestor that clips.
 - **`selectionStore` is keyed by feature.** `createSelection('jobs')` and
-  `createSelection('users')` are independent. Never add a second selection store.
+  `createSelection('users')` are independent. Never add a second selection store. The key names no
+  project, and the store lives as long as the tab: never give its ids to a server call, read
+  `createFeatureSelection`.
 - It, `dialogHoldStore` and `contextStore` (scylla-base, `@platform/context`) are the app's **only**
   global UI stores (`permissionsStore` in `@platform/authz` holds the permissions). Everything else
   is TanStack Query (server state) or local `$state`.

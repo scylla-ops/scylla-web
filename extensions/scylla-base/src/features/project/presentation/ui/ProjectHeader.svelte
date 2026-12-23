@@ -18,7 +18,10 @@
     projectIds: string[];
     /** A phone has no « Select all » and no « New group ». */
     phone: boolean;
-    /** The reorder mode turns off « Select all » and « New project » in their place. */
+    /**
+     * The reorder mode turns off « Select all » and « New project » in their place, and takes the
+     * actions of a selection away.
+     */
     reordering: boolean;
     /** « New group » shows: the person changes the groups. */
     canManageGroups: boolean;
@@ -36,9 +39,13 @@
   // Creating is an workspace capability; deleting is checked per project.
   const canCreate = $derived(can(Permission.CREATE_PROJECT));
   const canDelete = $derived(can(Permission.DELETE_PROJECT));
-  const headerProps = $derived(
-    phone ? { ...selection.headerProps, onSelectAll: undefined } : selection.headerProps,
-  );
+  const headerProps = $derived({
+    ...selection.headerProps,
+    ...(phone && { onSelectAll: undefined }),
+    // No card looks selected in the reorder mode: no action takes the selection there. It stays,
+    // and its actions come back after the mode.
+    ...(reordering && { onClearSelection: undefined, onDeleteSelection: undefined }),
+  });
 </script>
 
 {#snippet newGroup()}

@@ -9,6 +9,7 @@
     instanceSettingsQueries,
   } from '@base/features/instance-settings/presentation/instance-settings.queries.ts';
   import { instanceSettingsMessages as messages } from '@base/features/instance-settings/presentation/messages/instance-settings.messages.ts';
+  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import LimitSetting from './LimitSetting.svelte';
 
   const settings = createQuery(() => instanceSettingsQueries.get());
@@ -35,7 +36,7 @@
 
   {#if settings.isError || retrying}
     <ErrorState
-      message={settings.error?.message}
+      message={errorTextOf(settings.error)}
       onRetry={() => void settings.refetch()}
       {retrying}
     />

@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import PlusIcon from '@lucide/svelte/icons/plus';
-  import TrashIcon from '@lucide/svelte/icons/trash';
+  import TrashIcon from '@lucide/svelte/icons/trash-2';
   import { MediaQuery } from 'svelte/reactivity';
   import { Button } from '../../primitives/index.ts';
   import type { LucideIcon } from '../../icon.ts';
@@ -12,8 +12,10 @@
   import ConfirmOperationAlertDialog from '../../feedback/ConfirmOperationAlertDialog/ConfirmOperationAlertDialog.svelte';
   import { createCountRoll } from '../../motion/count-roll.ts';
   import { enter, exit } from '../../motion/enter.ts';
+  import type { BulkDeleteResult } from '../../state/feature-selection.state.svelte.ts';
+  import { createDialogTarget } from '../../state/dialog-target.state.svelte.ts';
   import { featureHeaderMessages } from './feature-header.messages.ts';
-  import { countedLabel } from './feature-header.ts';
+  import { countedLabel, countedNoun } from './feature-header.ts';
 
   interface Props {
     count?: number;
@@ -27,7 +29,8 @@
     /** Turns off "Select all" in its place, e.g. in a mode that selects nothing. */
     selectDisabled?: boolean;
     onClearSelection?: () => void;
-    onDeleteSelection?: () => Promise<void> | void;
+    /** Its result gives the counts of the message. With no result, each selected item is deleted. */
+    onDeleteSelection?: () => Promise<BulkDeleteResult | void> | void;
     onNew?: () => void;
     newLabel?: string;
     /** Before the label of "New". On a phone it stands alone, a plus by default. */
@@ -62,7 +65,16 @@
     extraActions,
   }: Props = $props();
 
-  let deleteDialogOpen = $state(false);
+  /** The count of the confirmation: it stays in the title while the dialog closes. */
+  const deleting = createDialogTarget<number>();
+
+  // The list can lose a selected row under the open dialog: the title says what the action deletes
+  // now. With nothing left, the dialog closes, else the next selected row would open it again.
+  $effect(() => {
+    if (deleting.current === null) return;
+    if (selectedCount > 0) deleting.open(selectedCount);
+    else deleting.close();
+  });
 
   const { rollIn, rollOut } = createCountRoll(() => count ?? 0);
 
@@ -79,21 +91,55 @@
       ? (pluralLabel ?? label)
       : countedLabel(count, label, pluralLabel ?? label, activeLocale()),
   );
+  const deleteTitle = $derived.by(() => {
+    const shown = deleting.shown ?? selectedCount;
+    return t(
+      featureHeaderMessages.deleteTitle(
+        shown,
+        countedNoun(shown, label, pluralLabel ?? label, activeLocale()),
+      ),
+    );
+  });
   const newButtonLabel = $derived(newLabel ?? t(featureHeaderMessages.newEntity(label)));
+
+  /** A bulk delete runs: its rows stay selected until it ends, so a second one would take them. */
+  let running = $state(false);
+
+  // The dialog that closes takes no click, so the second click of a double click on "Delete" lands
+  // on the page: it would select the row, or open the card, that is under the button.
+  let confirmed = false;
+  const stopSecondClick = (event: MouseEvent) => {
+    if (!confirmed) return;
+    if (event.detail > 1) {
+      event.preventDefault();
+      event.stopPropagation();
+    } else {
+      confirmed = false;
+    }
+  };
 
   const handleDelete = async () => {
     // The delete clears the selection, so `selectedCount` reads 0 once it resolves.
-    const deleted = selectedCount;
+    const asked = selectedCount;
+    confirmed = true;
+    running = true;
+    deleting.close();
     try {
-      deleteDialogOpen = false;
-      await onDeleteSelection?.();
-      toast.success(t(featureHeaderMessages.itemsDeleted(deleted)));
+      const { deletedCount, failedCount } = (await onDeleteSelection?.()) ?? {
+        deletedCount: asked,
+        failedCount: 0,
+      };
+      if (failedCount === 0) toast.success(t(featureHeaderMessages.itemsDeleted(deletedCount)));
+      else toast.warning(t(featureHeaderMessages.itemsPartlyDeleted(deletedCount, failedCount)));
     } catch {
       // The error toast comes from the global mutation handler.
-      deleteDialogOpen = false;
+    } finally {
+      running = false;
     }
   };
 </script>
+
+<svelte:window onclickcapture={stopSecondClick} />
 
 {#snippet selectionActions(variant: 'outline' | 'ghost')}
   {@const onBar = variant === 'ghost'}
@@ -113,12 +159,12 @@
   {#if selectedCount > 0 && onDeleteSelection}
     <span class="flex" in:enter out:exit>
       <GatedButton
-        allowed={canDelete}
-        deniedReason={deleteDeniedReason}
+        allowed={canDelete && !running}
+        deniedReason={running ? t(featureHeaderMessages.deleteRunning) : deleteDeniedReason}
         tooltip={t(featureHeaderMessages.delete)}
         size="icon"
         variant="destructive"
-        onclick={() => (deleteDialogOpen = true)}
+        onclick={() => deleting.open(selectedCount)}
         class={onBar ? 'size-11' : 'h-9 w-9 cursor-pointer transition-all'}
       >
         <TrashIcon class="size-4" />
@@ -201,9 +247,11 @@
 
   {#if onDeleteSelection}
     <ConfirmOperationAlertDialog
-      open={deleteDialogOpen}
-      onOpenChange={next => (deleteDialogOpen = next)}
+      open={deleting.current !== null}
+      onOpenChange={next => !next && deleting.close()}
       onContinue={handleDelete}
+      title={deleteTitle}
+      continueLabel={t(featureHeaderMessages.delete)}
     />
   {/if}
 </div>

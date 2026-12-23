@@ -1,10 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, within } from '@testing-library/svelte';
+import { cleanup, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { cardLayoutWidthOf } from '@scylla/ui';
+import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { selectionStore } from '@scylla/ui/stores';
 import { installTestNavigator } from '@test/navigator.ts';
+import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type {
@@ -12,6 +15,11 @@ import type {
 } from '@base/features/triggers/domain/repository/triggers.repository.ts';
 import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
 import TriggersPage from './Triggers.page.svelte';
+import {
+  TRIGGER_CARDS_BELOW_PX,
+  triggerColumns,
+  type TriggerCells,
+} from '../triggers-table/triggers-table.columns.ts';
 
 const trigger = (overrides: Partial<TriggerEntity> = {}): TriggerEntity => ({
   id: 'trigger-1',
@@ -131,7 +139,7 @@ describe('TriggersPage', () => {
     render(TriggersPage, props);
     await screen.findByText('nightly');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Fire now' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Fire nightly now' }));
 
     await vi.waitFor(() =>
       expect(navigator.navigate).toHaveBeenCalledWith(
@@ -165,11 +173,11 @@ describe('TriggersPage', () => {
     render(TriggersPage, props);
     await screen.findByText('nightly');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Fire now' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Fire nightly now' }));
 
     await vi.waitFor(() => expect(fireNow).toHaveBeenCalledWith('trigger-1'));
     await vi.waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Fire now' })).not.toHaveAttribute('aria-busy'),
+      expect(screen.getByRole('button', { name: 'Fire nightly now' })).not.toHaveAttribute('aria-busy'),
     );
     expect(navigator.navigate).not.toHaveBeenCalled();
   });
@@ -237,6 +245,19 @@ describe('TriggersPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Triggers' })).toBeInTheDocument();
   });
 
+  it('keeps the list when a refresh fails', async () => {
+    render(TriggersPage, props);
+    await screen.findByText('nightly');
+    listByPipelineId.mockRejectedValue(new ScyllaError('nope', { code: 'INTERNAL' }));
+
+    await getQueryClient().refetchQueries();
+
+    expect(listByPipelineId).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('nightly')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('1');
+  });
+
   it('shows the header with no count and the rows of the table at their height while the list loads', () => {
     listByPipelineId.mockReturnValue(new Promise(() => {}));
     render(TriggersPage, props);
@@ -251,6 +272,35 @@ describe('TriggersPage', () => {
     const overview = document.querySelector('[data-part="triggers-overview-skeleton"]');
     expect(overview).toHaveClass('md:grid-cols-3');
     expect(overview?.children).toHaveLength(3);
+  });
+
+  it('shows skeleton cards of the height of the real ones, below the width where the table is cards', () => {
+    listByPipelineId.mockReturnValue(new Promise(() => {}));
+    const limit = cardLayoutWidthOf(triggerColumns({} as TriggerCells));
+    expect(TRIGGER_CARDS_BELOW_PX).toBe(limit);
+
+    sizeListSkeletons(limit - 1);
+    render(TriggersPage, props);
+    expect(skeletonCardHeights()).toEqual(Array(5).fill('150px'));
+    cleanup();
+
+    sizeListSkeletons(limit);
+    render(TriggersPage, props);
+    expect(skeletonCardHeights()).toEqual([]);
+  });
+
+  it.each([
+    ['the list', [trigger()], 'nightly'],
+    ['the empty state', [], 'No triggers yet'],
+  ])('fades in %s when it replaces the skeleton', async (_, answer, text) => {
+    let arrive = (_list: TriggerEntity[]) => {};
+    listByPipelineId.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    render(TriggersPage, props);
+    vi.mocked(Element.prototype.animate).mockClear();
+
+    arrive(answer);
+
+    expect(entersWith(await screen.findByText(text))).toBe(true);
   });
 
   it('opens the editor page to create a trigger', async () => {
@@ -437,5 +487,25 @@ describe('TriggersPage', () => {
     expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Enable on.push' })).toBeDisabled();
+  });
+});
+
+describe('the selection of the triggers', () => {
+  it('ends with the pipeline: another pipeline has nothing to delete', async () => {
+    const first = render(TriggersPage, props);
+    await userEvent.click(
+      (await screen.findByText('nightly')).closest<HTMLElement>('[data-part="data-table-row"]')!,
+    );
+    expect(screen.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
+    first.unmount();
+
+    listByPipelineId.mockResolvedValue([
+      trigger({ id: 'trigger-9', pipelineId: 'pipeline-2', name: 'weekly' }),
+    ]);
+    render(TriggersPage, { ...props, pipelineId: 'pipeline-2' });
+    await screen.findByText('weekly');
+
+    expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
   });
 });

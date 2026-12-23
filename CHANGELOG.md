@@ -24,6 +24,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the Menu key open it for the row that has the focus. A field and a selected text keep the menu
   of the browser. `@scylla/ui` exports `ContextMenu`: give it the groups of items, and put it in
   the row.
+- `@scylla/ui`: `ListSkeleton` takes `cardsBelow`, the width below which the list shows cards.
+  `cardLayoutWidthOf` and `CARD_LAYOUT_WIDTH_PX` give that width for the columns of a `DataTable`.
+  In the card form, `rowClass` gives the height of the real card, with steps for a wider box.
 
 ### Changed
 
@@ -67,6 +70,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the side: for example the jobs of a repository in a window narrower than 1136 px.
 - In the list of triggers, the second line of the status is a relative time ("2 hr. ago", "in
   3 hr."), or "disabled". The tooltip holds the whole date, or what a disabled webhook answers.
+- **Breaking:** `createFeatureSelection` of `@scylla/ui/state` needs an effect: call it during the
+  initialisation of a component, or in an `$effect.root`. It empties its key when it is created, so
+  a second call with the same key takes the selection from the first one. Its getter gives only the
+  rows on the screen. `onDeleteSelection` of `FeatureHeader` can return a `BulkDeleteResult`, the
+  counts of its message; with no result, each selected item counts as deleted.
 
 ### Fixed
 
@@ -116,6 +124,98 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   came and went when the page changed.
 - In the list of jobs, a timeline with many node statuses shows each one, in a narrow window too.
   A count that does not fit in its part of the timeline is only in the tooltip.
+- More dialogs keep the name of their item while they close: the roles of a member, of an app and
+  of a user, the edit of a secret and the replace of its value, the delete of a job, and the
+  disconnect of a Git connection. The compare, publish and pipeline dialogs of a fragment, and the
+  add dialog of a package, keep their content. The edit of a workspace and "Save to library" now
+  close with an animation, and so does the panel of a dashboard widget after Remove.
+- A screen reader hears the item in the main action of a row: "Run deploy", "Fire nightly now",
+  "Edit secret API_KEY", and in the actions of a workspace: "Members of Acme". The tooltips do not
+  change.
+- A long name with no space stays inside more dialogs: the roles and the removal of a member, an
+  address in "Add members", the delete of an app or of a role, the save and the publication of a
+  fragment, and "Add to library" of a package.
+- On a phone, the list of the branches in the Run dialog has the width of its field. It went out of
+  the window, and the page moved to the side.
+- A dialog keeps one size from the moment it opens, while its content loads and after: the roles of
+  a member and of a user of the instance, "Add members", the delete of a role that people hold, the
+  replace of the value of a secret, "Use the repository files?", "Link a repository", the token of
+  GitLab and the choice of a pipeline for a fragment. The confirmations keep the room of their
+  list, so some are taller, and a long list scrolls inside, also with the keyboard.
+- The search bar (Ctrl K) keeps one height while you type, with many results, with few and with
+  none.
+- The delete of a role shows up to four of the people who hold it, then how many more there are.
+- When the roles of a member or of a user of the instance, the pipelines for a fragment, or the
+  connections and the repositories of "Link a repository" do not load, the dialog says so and has a
+  "Try again" button. It said that there was none, or it left the list empty. The page of a new
+  project linked to GitHub does the same for its connections and its repositories.
+- In "Add members", the text "What they get" names the role that you chose on a project and counts
+  its permissions. For "Project admin", it named "Workspace admin" and counted its permissions.
+  "See all permissions" lists only the roles that you chose. A role on a project that you can give
+  no longer keeps the button off when you cannot give the role of the workspace with that name.
+- The delete of a role shows only "The role is deleted." It also showed two times that you do not
+  have the permission, because the page read the deleted role again.
+- A double click on the confirm button deletes a role one time, and so does the Enter key when you
+  hold it. The dialog stays open until the list takes its place. "Create role" and "Save" of a
+  role, and the delete of a workspace, are also sent one time.
+- Where a list shows cards, on a phone or in a narrow window, it shows cards while it loads too,
+  with the size and the place of the usual real card: pipelines, jobs, triggers, secrets, Git
+  connections, users, workspaces, apps and runners. They were smaller, and each card grew. A card
+  with more text than usual is still higher than its place.
+- On a phone, the card of an app keeps its height while its credentials load, and they fade in.
+  Each card grew by 40 px when they arrived.
+- The lists of triggers, workspaces, apps and runners fade in when they load, as the other lists
+  do. So do the empty lists of triggers and of workspaces.
+- The banner that says that no runner is connected opens and closes with a motion above the list
+  of jobs. It came and went in one step.
+- When the secrets, the members of a workspace or the members of a project do not load, the page
+  says so and has a "Try again" button. It said that there was none, and offered to add the first.
+- A list stays on the screen when a refresh of it fails. The error took its place, also after one
+  poll that failed. This is true for each list page, for the notifications and for the failed runs.
+- The same error in three cards: the roles of an app said "No role", the jobs of a runner stayed on
+  their loading state, and the ways to sign in of your account said that you have no password.
+- The same for the recent jobs and the access on the page of a runner, which stayed on their loading
+  state. The credentials of an app keep the ones that loaded, and the card names the missing ones:
+  it showed fewer credentials than the app has, or said that there was none.
+- When the ways to sign in of your account do not load, the password section, the change of the
+  email and the delete of the account say so and have a "Try again" button. They asked for a
+  password, also from an account that has none.
+- When "Show 10 more" fails on the jobs of a runner, the jobs stay, with the error under them. The
+  jobs that it adds open with a motion: the list grew by 10 rows in one step.
+- While the jobs of a runner load, and when they do not load, its page no longer says "No run yet"
+  or that it waits for a job. The Activity card of an app does the same for its credentials.
+- When the members do not load, "Add members" suggests nobody and says why. It suggested people who
+  can be members, or said that nobody was left.
+- A card changes its height with a motion when its error comes and when its list comes back.
+- In the lists of members, runners and apps, a long name ends with an ellipsis when it is wider than
+  the list, and its tooltip holds the whole name. Its focus ring shows whole: its ends were cut.
+- A selection ends with its list: another project, pipeline or workspace, another page of the list.
+  It stayed, and the red button of the next list deleted items that this list did not show. This is
+  true for the secrets, pipelines, jobs, triggers and projects.
+- A bulk action takes only the rows on the screen. A row that a filter, a search, a folded group of
+  projects or a refresh takes away is no longer selected, also in the notifications. While you
+  reorder the projects, no card looks selected, so "Clear" and "Delete" leave until the end.
+- The confirmation of a bulk delete says how many items it deletes, and of which kind: "Delete 3
+  secrets?". Its button says "Delete".
+- After a bulk delete, the message counts only the items that were deleted, and says how many were
+  not. It counted each selected item, also the ones that the server refused. A second bulk delete
+  cannot start while one runs: it sent the same items again.
+- When data do not load, a page no longer says a fact that it does not know. "All clear." on the
+  dashboard and "No runner connected", after a run and above the jobs, need the data. The page of a
+  role, a fragment, a package or a trigger says that it does not exist only when the server says
+  so. In the other cases, it gives the reason and a "Try again" button.
+- When the library does not load, the page of a package of the marketplace says so in its status
+  card. "Add to library" and "Fork" stay in their place, off, until it loads. The page said that the
+  package was not in the library, and offered to add it again.
+- On a narrow screen, the page of a package of the marketplace gives room to the name of the
+  package: it was cut after one letter. The page no longer moves down when the package loads.
+- In the dialog of the roles of a member, a role that you give or take back shows its new state,
+  also when the list of the members does not refresh. The old state came back. A role given to a
+  person who is not in the list yet shows after the next refresh.
+- In the legal settings of the instance, a refresh that fails keeps the page and the text that you
+  type. The error took their place, and the text was lost.
+- When a settings page, a legal page, an app, a runner or a list of tokens does not load, the error
+  is in the language of the interface. It was a technical text, for example "Failed to fetch".
 
 ## [0.8.1] - 2026-12-22
 

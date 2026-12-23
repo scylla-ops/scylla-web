@@ -1,12 +1,11 @@
 import { untrack } from 'svelte';
-import { createQueries, createQuery, isRetrying } from '@scylla/core-sdk';
+import { createQueries, createQuery } from '@scylla/core-sdk';
 import { jobsByPipelinesQueries, type PipelineHistory } from '@base/features/jobs';
 import { createSearchParams } from '@platform/context';
 import { userState } from '@platform/user-state';
 import { createPagination } from '@scylla/ui/state';
 import { pageOf, type PageSizeChoice } from '@scylla/ui/structs';
-import { t } from '@scylla/ui/i18n';
-import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { pipelineMessages } from '@base/features/pipeline/presentation/messages/pipeline.messages.ts';
 import { pipelineQueries } from '@base/features/pipeline/presentation/pipeline.queries.ts';
 import { pipelinePageSize } from '@base/features/pipeline/presentation/pipeline-page-size.user-state.ts';
@@ -54,8 +53,7 @@ export const createPipelineDashboard = (projectId: () => string) => {
 
   // The whole list, cut here: a new page size is a new slice, not a new request.
   const pipelinesQuery = createQuery(() => pipelineQueries.byProject(projectId()));
-  // The error of the list stays on screen while its new try runs.
-  const retrying = $derived(isRetrying(pipelinesQuery));
+  const failure = $derived(loadFailureOf(pipelinesQuery, pipelineMessages.loadError));
 
   const page = $derived(
     pipelinesQuery.data && pagination.isPageSizeReady
@@ -96,19 +94,9 @@ export const createPipelineDashboard = (projectId: () => string) => {
     get totalCount() {
       return pagination.paginationInfo?.totalCount ?? pipelineIds.length;
     },
-    get isError() {
-      return pipelinesQuery.isError || retrying;
-    },
-    get isRetrying() {
-      return retrying;
-    },
-    retry() {
-      void pipelinesQuery.refetch();
-    },
-    get errorMessage() {
-      return pipelinesQuery.error instanceof ScyllaError
-        ? pipelinesQuery.error.userMessage()
-        : t(pipelineMessages.loadError);
+    /** The list did not load, and its new try has not ended. */
+    get failure() {
+      return failure;
     },
     get historyByPipelineId() {
       return jobs.historyByPipelineId;

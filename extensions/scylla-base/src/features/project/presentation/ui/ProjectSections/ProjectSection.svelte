@@ -93,8 +93,9 @@
   // The card that a chip opened: the page scrolls to it once it shows.
   let reveal = $state<string | null>(null);
   const density = $derived(densities.of(section.key));
+  const shown = $derived(sections.isShown(section));
   // The reorder mode keeps the line of chips: nothing in the page moves when the mode starts.
-  const folded = $derived(!headless && !section.open && section.projects.length > 0);
+  const folded = $derived(!shown && section.projects.length > 0);
   // One place in the header for the "+" and for the handle of a group (`place`: the person moves
   // the groups): the handle takes the place of the "+" in the reorder mode, so that nothing moves.
   const actionPlace = $derived(section.key !== PINS && (!!newProjectHref || !!place));
@@ -126,7 +127,6 @@
   );
   // The section takes the card at a new place: a quiet frame around it, out of the flow.
   const receiving = $derived(reorder.moved && reorder.target?.to === section.key);
-  const shown = $derived(section.open || headless);
 
   // A closed section opens when the dragged card stays on its header: the card can then go to a
   // place in it. A drop on the header puts the card last.

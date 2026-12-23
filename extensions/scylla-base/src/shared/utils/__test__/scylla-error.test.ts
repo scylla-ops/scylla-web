@@ -128,6 +128,9 @@ describe('ScyllaError', () => {
       expect(
         new ScyllaError('panic at db.rs:42', { code: 'INTERNAL', raw: true }).userMessage(),
       ).toBe('An unexpected error occurred');
+      expect(
+        new ScyllaError('security 9', { code: 'UNSUPPORTED_RESPONSE', raw: true }).userMessage(),
+      ).toBe('The server is newer than this page. Reload the page.');
       expect(ScyllaError.from(new TypeError('x is undefined')).userMessage()).toBe(
         'An unexpected error occurred',
       );

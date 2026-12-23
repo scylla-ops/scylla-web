@@ -1,5 +1,5 @@
 import { tick } from 'svelte';
-import { expect } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
 /**
  * `expectNoLayoutShift`: a click must not move the parts that it is not about (the rule "the UI
@@ -178,4 +178,74 @@ export const expectNoLayoutShift = async (
       before[index].around,
     );
   });
+};
+
+/** The width that `sizeListSkeletons` gives. */
+let listSkeletonWidth = 0;
+
+/**
+ * Gives each `ListSkeleton` a box of `width` px: jsdom has no layout. Call it before the render.
+ * `test/setup.ts` puts back its stub of `ResizeObserver` before each test.
+ */
+export const sizeListSkeletons = (width: number): void => {
+  listSkeletonWidth = width;
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(
+        private readonly notify: (entries: Array<{ contentRect: { width: number } }>) => void,
+      ) {}
+      observe = (node: Element) => {
+        if (node.matches('[data-slot="list-skeleton"]')) this.notify([{ contentRect: { width } }]);
+      };
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
+};
+
+/** The height that the classes of `card` give in a box of `width` px. jsdom has no container query. */
+const heightIn = (card: Element, width: number): string => {
+  let height = '';
+  let from = -1;
+  for (const token of card.classList) {
+    const [, min, value] = /^(?:@min-\[(\d+)px\]:)?h-\[([\d.]+px)\]$/.exec(token) ?? [];
+    if (!value || (min && !card.closest('[class~="@container"]'))) continue;
+    if (Number(min ?? 0) > width || Number(min ?? 0) <= from) continue;
+    from = Number(min ?? 0);
+    height = value;
+  }
+  return height;
+};
+
+/**
+ * The heights of the skeleton cards on screen, in the box of `sizeListSkeletons`. Empty: the
+ * skeleton has its table form.
+ */
+export const skeletonCardHeights = (): string[] =>
+  [...document.querySelectorAll('[data-part="list-skeleton-card"]')].map(card =>
+    heightIn(card, listSkeletonWidth),
+  );
+
+/**
+ * True when an element around `node` plays a transition: the list that comes with `in:enter`, not
+ * a part of one row. Clear the mock of `Element.prototype.animate` before the data arrive.
+ */
+export const entersWith = (node: Element): boolean => {
+  const animate = Reflect.get(Element.prototype, 'animate') as Mock;
+  return (animate.mock.contexts as Element[]).some(
+    element => element.contains(node) && !element.closest('tr, li, article'),
+  );
+};
+
+/**
+ * True when `node` left the page, or plays the end of a part with `out:`: that part is inert, and
+ * the stub of `animate` never ends.
+ */
+export const leaves = (node: Element): boolean => {
+  if (!node.isConnected) return true;
+  for (let part: Element | null = node; part; part = part.parentElement) {
+    if ((part as HTMLElement).inert) return true;
+  }
+  return false;
 };

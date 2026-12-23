@@ -21,11 +21,11 @@
     meQuery.data && { id: meQuery.data.id, name: meQuery.data.displayName || meQuery.data.username },
   );
 
-  const close = () => (page.adding = null);
+  const close = () => page.adding.close();
 </script>
 
 <ScyllaDialog
-  open={page.adding !== null}
+  open={page.adding.current !== null}
   onOpenChange={open => {
     if (!open) close();
   }}
@@ -37,10 +37,10 @@
     : ''}
   size="xl"
 >
-  {#if pkg && page.adding}
+  {#if pkg && page.adding.shown}
     <AddToLibraryForm
       {pkg}
-      mode={page.adding}
+      mode={page.adding.shown}
       workspace={page.workspaceName}
       takenNames={page.fragmentNames}
       pending={add.isPending || !author}

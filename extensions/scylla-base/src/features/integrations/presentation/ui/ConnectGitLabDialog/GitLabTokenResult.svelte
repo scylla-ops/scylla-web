@@ -1,6 +1,7 @@
 <script lang="ts">
   import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
   import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
+  import { enter } from '@scylla/ui';
   import { Badge, Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { formatDay } from '@shared/utils/date-utils.ts';
@@ -32,7 +33,7 @@
   );
 </script>
 
-<div class="flex flex-col gap-4">
+<div in:enter class="flex flex-1 flex-col gap-4">
   <p class="text-sm text-muted-foreground" role="status">{t(messages.accepted)}</p>
 
   <div class="flex flex-col gap-4 rounded-xl border bg-card p-4">
@@ -49,7 +50,7 @@
         {t(messages.valid)}
       </Badge>
     </div>
-    <dl class="grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-2 text-sm">
+    <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-6 gap-y-2 text-sm">
       <dt class="text-xs text-muted-foreground">{t(messages.scopes)}</dt>
       <dd class="flex flex-wrap items-center gap-1">
         {#each connection.scopes as scope (scope)}

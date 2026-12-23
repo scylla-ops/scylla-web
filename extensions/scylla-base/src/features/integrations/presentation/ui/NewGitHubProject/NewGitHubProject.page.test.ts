@@ -64,11 +64,16 @@ const open = ({
   workspaceConnections = [connection()],
   repositories = [repository(), repository({ externalId: '8', fullName: 'acme/web' })],
   search = '',
+  firstConnectionsError,
+  firstRepositoriesError,
 }: {
   permissions?: Permission[];
   workspaceConnections?: VcsConnectionEntity[];
   repositories?: ProviderRepository[];
   search?: string;
+  /** The first read fails, the next ones do not. */
+  firstConnectionsError?: ScyllaError;
+  firstRepositoriesError?: ScyllaError;
 } = {}) => {
   permissionsStore.setState({
     permissions: {
@@ -90,6 +95,12 @@ const open = ({
     listByWorkspace: vi.fn().mockResolvedValue(workspaceConnections),
     listRepositories: vi.fn().mockResolvedValue({ repositories, nextPageToken: '' }),
   };
+  if (firstConnectionsError) {
+    connections.listByWorkspace.mockRejectedValueOnce(firstConnectionsError);
+  }
+  if (firstRepositoriesError) {
+    connections.listRepositories.mockRejectedValueOnce(firstRepositoriesError);
+  }
   links = {
     link: vi.fn().mockResolvedValue({ projectId: 'p-1', fullName: 'acme/api' }),
     update: vi.fn().mockResolvedValue({ projectId: 'p-1' }),
@@ -321,5 +332,41 @@ describe('NewGitHubProjectPage', () => {
       'href',
       'https://github.com/organizations/acme/settings/installations/1',
     );
+  });
+
+  const refused = () => new ScyllaError('no', { code: 'PERMISSION_DENIED' });
+
+  it('says that the connections cannot load, not that GitHub is not connected, and tries again', async () => {
+    open({ firstConnectionsError: refused() });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Cannot load the connections');
+    expect(screen.queryByText('GitHub is not connected')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Connect GitHub' })).not.toBeInTheDocument();
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('radio', { name: 'acme/api' })).toBeInTheDocument();
+    expect(connections.listByWorkspace).toHaveBeenCalledTimes(2);
+  });
+
+  it('says that the repositories cannot load, keeps the error during the new try, then shows them', async () => {
+    open({ firstRepositoriesError: refused() });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Cannot load the repositories');
+    expect(screen.queryByText('The connection cannot see a repository.')).not.toBeInTheDocument();
+    // The connection and the search stay: another connection can have an answer.
+    expect(screen.getByRole('searchbox', { name: 'Find a repository' })).toBeInTheDocument();
+
+    let answer: (value: unknown) => void = () => undefined;
+    connections.listRepositories.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    await waitFor(() => expect(retry).toHaveAttribute('aria-disabled', 'true'));
+    expect(alert).toBeInTheDocument();
+
+    answer({ repositories: [repository()], nextPageToken: '' });
+    expect(await screen.findByRole('radio', { name: 'acme/api' })).toBeInTheDocument();
+    expect(alert).not.toBeInTheDocument();
   });
 });

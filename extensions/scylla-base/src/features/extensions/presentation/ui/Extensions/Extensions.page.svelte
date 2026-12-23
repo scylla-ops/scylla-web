@@ -4,6 +4,7 @@
   import { EmptyState, ErrorState, FeatureHeader } from '@scylla/ui';
   import { Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { extensionQueries } from '@base/features/extensions/presentation/extensions.queries.ts';
   import ExtensionCard from './ExtensionCard.svelte';
   import { extensionsMessages } from '@base/features/extensions/presentation/messages/extensions.messages.ts';
@@ -13,7 +14,7 @@
   const retrying = $derived(isRetrying(extensionsQuery));
 </script>
 
-{#if extensionsQuery.isError || retrying}
+{#if isLoadFailed(extensionsQuery)}
   <ErrorState
     message={t(extensionsMessages.loadError)}
     onRetry={() => void extensionsQuery.refetch()}

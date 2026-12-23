@@ -1,14 +1,20 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { CARD_LAYOUT_WIDTH_PX, cardLayoutWidthOf } from '@scylla/ui';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { selectionStore } from '@scylla/ui/stores';
 import { installTestNavigator } from '@test/navigator.ts';
+import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { getQueryClient } from '@scylla/core-sdk';
 import { findFloating, findTooltip, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import DashboardPipelinePage from './DashboardPipeline.page.svelte';
+import {
+  pipelineColumns,
+  type PipelineCells,
+} from '../PipelineTable/pipeline-table.columns.ts';
 
 vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), warning: vi.fn(), error: vi.fn() } }));
 
@@ -141,6 +147,20 @@ describe('DashboardPipelinePage', () => {
     expect(rows[0]?.style.height).toBe('80px');
   });
 
+  it('shows skeleton cards of the height of the real ones, below the width where the table is cards', () => {
+    const limit = cardLayoutWidthOf(pipelineColumns({} as PipelineCells));
+    expect(CARD_LAYOUT_WIDTH_PX).toBe(limit);
+
+    sizeListSkeletons(limit - 1);
+    setUp(() => new Promise(() => {}));
+    expect(skeletonCardHeights()).toEqual(Array(5).fill('162px'));
+    cleanup();
+
+    sizeListSkeletons(limit);
+    setUp(() => new Promise(() => {}));
+    expect(skeletonCardHeights()).toEqual([]);
+  });
+
   it('gives the shadow of the cards 4 px of room on the four sides of the box that scrolls', () => {
     setUp(() => new Promise(() => {}));
 
@@ -243,6 +263,21 @@ describe('DashboardPipelinePage', () => {
     expect(within(alert).getByText('backend is down')).toBeInTheDocument();
     answer(page(pipelines));
     expect(await screen.findByText('nightly')).toBeInTheDocument();
+  });
+
+  it('keeps the empty state when a refresh of an empty list fails', async () => {
+    const list = vi
+      .fn<() => Promise<unknown>>()
+      .mockResolvedValueOnce(page([]))
+      .mockRejectedValue(new ScyllaError('backend is down'));
+    setUp(list);
+    await screen.findByText('No pipeline found');
+
+    await getQueryClient().refetchQueries();
+
+    expect(list).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
+    expect(screen.getByText('No pipeline found')).toBeInTheDocument();
   });
 
   it('calls the list once when it fails in a frame taller than the smallest page', async () => {
@@ -380,8 +415,7 @@ describe('DashboardPipelinePage', () => {
     setUp(() => Promise.resolve(page(pipelines)));
     await screen.findByText('nightly');
 
-    const [runNightly] = screen.getAllByRole('button', { name: 'Run' });
-    await userEvent.click(runNightly);
+    await userEvent.click(screen.getByRole('button', { name: 'Run nightly' }));
 
     await waitFor(() => expect(run).toHaveBeenCalledWith('pipeline-1', undefined));
   });
@@ -392,7 +426,7 @@ describe('DashboardPipelinePage', () => {
     // The link comes after the list: the Run of the row waits for it.
     await waitFor(() => expect(getQueryClient().getQueryData(['repository-link', 'project-1'])).toBeTruthy());
 
-    await userEvent.click(screen.getAllByRole('button', { name: 'Run' })[0]);
+    await userEvent.click(screen.getByRole('button', { name: 'Run nightly' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Run nightly' });
     expect(dialog).toHaveTextContent('Scylla reports the result to GitHub on this commit.');
@@ -409,7 +443,7 @@ describe('DashboardPipelinePage', () => {
     setUp(() => Promise.resolve(page(pipelines)), link);
     await screen.findByText('nightly');
     await waitFor(() => expect(getQueryClient().getQueryData(['repository-link', 'project-1'])).toBeTruthy());
-    await userEvent.click(screen.getAllByRole('button', { name: 'Run' })[0]);
+    await userEvent.click(screen.getByRole('button', { name: 'Run nightly' }));
     const dialog = await screen.findByRole('dialog', { name: 'Run nightly' });
 
     await userEvent.click(within(dialog).getByRole('combobox', { name: 'Branch, tag or commit' }));
@@ -560,5 +594,49 @@ describe('DashboardPipelinePage', () => {
       '/acme/projects/project-1/pipelines/pipeline-2/jobs',
       undefined,
     );
+  });
+});
+
+describe('the selection of the pipelines', () => {
+  const select = async (name: string) =>
+    userEvent.click(
+      (await screen.findByText(name)).closest<HTMLElement>('[data-part="data-table-row"]')!,
+    );
+  const clear = () => screen.queryByRole('button', { name: 'Clear' });
+
+  it('ends with the project: another project has nothing to delete', async () => {
+    const list = vi
+      .fn()
+      .mockResolvedValueOnce(page(pipelines))
+      .mockResolvedValue(page([{ ...pipelines[0], id: 'pipeline-9', projectId: 'project-2', name: 'other' }]));
+    const first = setUp(list);
+    await select('nightly');
+    expect(clear()).toBeInTheDocument();
+    first.unmount();
+
+    render(DashboardPipelinePage, { projectId: 'project-2' });
+    await screen.findByText('other');
+
+    expect(clear()).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+  });
+
+  it('ends with the page of the list, also on the way back', async () => {
+    const many = Array.from({ length: 12 }, (_, index) => ({
+      ...pipelines[0],
+      id: `pipeline-${index}`,
+      name: `build-${String(index).padStart(2, '0')}`,
+    }));
+    setUp(() => Promise.resolve(page(many)));
+    await select('build-00');
+    expect(selectionStore.getState().selectedIds.pipelines).toEqual(['pipeline-0']);
+
+    await userEvent.click(screen.getByRole('button', { name: /next/i }));
+    await waitFor(() => expect(screen.queryByText('build-00')).not.toBeInTheDocument());
+    expect(selectionStore.getState().selectedIds.pipelines).toEqual([]);
+
+    await userEvent.click(screen.getByRole('button', { name: /previous/i }));
+    await screen.findByText('build-00');
+    expect(selectionStore.getState().selectedIds.pipelines).toEqual([]);
   });
 });

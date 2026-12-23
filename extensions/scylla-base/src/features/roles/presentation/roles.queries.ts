@@ -72,6 +72,17 @@ export const sessionUserId = (): string => localStorage.getItem('userId') ?? '';
 
 const invalidateRoles = () => getQueryClient().invalidateQueries({ queryKey: [ROLES_ROOT] });
 
+/**
+ * The page of the role stays open during the invalidation, and the server refuses each read of a
+ * deleted role. The workspace is last in the key: the role is at index 2.
+ */
+const removeQueriesOfRole = (key: string) =>
+  getQueryClient().removeQueries({
+    queryKey: [ROLES_ROOT],
+    predicate: ({ queryKey }) =>
+      (queryKey[1] === 'one' || queryKey[1] === 'holders') && queryKey[2] === key,
+  });
+
 export const roleMutations = {
   create: () =>
     mutationOptions({
@@ -98,8 +109,9 @@ export const roleMutations = {
     mutationOptions({
       mutationFn: ({ id, moveTo }: { id: string; moveTo?: string }) =>
         repository().remove(id, moveTo),
-      onSuccess: () => {
+      onSuccess: (_result, { id }) => {
         toast.success(i18n._(rolesMessages.deleted));
+        removeQueriesOfRole(id);
         return invalidateRoles();
       },
     }),

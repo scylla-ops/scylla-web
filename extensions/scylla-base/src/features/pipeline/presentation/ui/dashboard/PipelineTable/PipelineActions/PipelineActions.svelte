@@ -18,7 +18,7 @@
   interface Props {
     /** The pipeline of the row: the context menu copies its id. */
     pipelineId: string;
-    /** The name of the pipeline: it names the menu. */
+    /** The name of the pipeline: it names the menu and the Run button. */
     name: string;
     onRun: (event: Event) => void;
     onEdit: (event: Event) => void;
@@ -96,6 +96,7 @@
         <IconButton
           icon={isRunning ? Loader2Icon : PlayIcon}
           tooltip={t(pipelineMessages.run)}
+          label={t(pipelineMessages.runNamed(name))}
           onclick={onRun}
           busy={isRunning}
           iconClass={isRunning ? 'animate-spin' : 'fill-current'}

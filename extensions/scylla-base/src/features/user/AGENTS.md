@@ -170,6 +170,13 @@ user who has no workspace.
 
 ## Rules that bite here
 
+- **Sign-in methods that do not load show a compact `ErrorState` with a retry** (`SignInMethods`): the
+  section then says nothing about the password, and gives no provider to link.
+- **No form asks for a password that the account may not have.** `hasPassword` is `undefined` until
+  the server tells: never `?? true`. `KnownPassword` shows the form when it is known, else a skeleton
+  or the error with the retry of the same query. The password section, `ChangeEmailDialog` and
+  `DeleteAccountDialog` use it. In a dialog (`known-password.attachments.ts`), the content scrolls to
+  "Try again" when it is out of view, and the first field takes the focus of "Try again".
 - **The section `profile` has the photo of the user** (`UserAvatarCard`): an image (PNG, JPEG
   or WebP, 1 MB at most, checked with `imageFileProblem` before the upload), or the initials on a
   color: a swatch of `SWATCH_COLORS` or a free `#RRGGBB` color (`ColorSwatches` of `@scylla/ui`,

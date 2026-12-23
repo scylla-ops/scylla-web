@@ -15,11 +15,13 @@
     stateReasonText,
     unavailableText,
   } from '@base/features/integrations/presentation/presenters/connection.presenter.ts';
+  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import ConnectGitHubDialog from '../ConnectGitHubDialog/ConnectGitHubDialog.svelte';
   import ConnectGitLabDialog from '../ConnectGitLabDialog/ConnectGitLabDialog.svelte';
   import ConnectionTable from './ConnectionTable.svelte';
   import PageBanner from './PageBanner.svelte';
   import ProviderCards from './ProviderCards.svelte';
+  import { CONNECTION_SKELETON_CARD } from './connection-table.columns.ts';
   import { createIntegrationsPage } from './integrations-page.state.svelte.ts';
 
   const page = createIntegrationsPage();
@@ -43,10 +45,12 @@
   };
 
   const dialog = $derived(page.dialog);
-  const disconnecting = $derived(dialog?.kind === 'disconnect' ? dialog.connection : null);
+  // The texts of a dialog stay while it closes.
+  const shown = $derived(page.shownDialog);
+  const disconnecting = $derived(shown?.kind === 'disconnect' ? shown.connection : null);
   const gitLabTarget = $derived(
-    dialog?.kind === 'replace-token'
-      ? { workspaceId: page.workspaceId, connection: dialog.connection }
+    shown?.kind === 'replace-token'
+      ? { workspaceId: page.workspaceId, connection: shown.connection }
       : { workspaceId: page.workspaceId },
   );
 </script>
@@ -102,12 +106,12 @@
     {#if !page.connections.data && (page.connections.isError || retrying)}
       <ErrorState
         size="compact"
-        message={page.connections.error?.message}
+        message={errorTextOf(page.connections.error)}
         onRetry={() => void page.connections.refetch()}
         {retrying}
       />
     {:else if page.connections.isPending}
-      <ListSkeleton variant="table" rows={2} />
+      <ListSkeleton variant="table" rows={2} rowClass={CONNECTION_SKELETON_CARD} />
     {:else if page.all.length === 0}
       <EmptyState
         icon={PlugIcon}
@@ -150,7 +154,7 @@
 />
 
 <ConfirmOperationAlertDialog
-  open={!!disconnecting}
+  open={dialog?.kind === 'disconnect'}
   onOpenChange={closeDialog}
   title={disconnecting ? t(messages.disconnectTitle(disconnecting.account)) : ''}
   description={disconnecting
@@ -160,5 +164,5 @@
     : ''}
   continueLabel={t(messages.disconnect)}
   isLoading={page.removing}
-  onContinue={() => disconnecting && page.disconnect(disconnecting)}
+  onContinue={() => dialog?.kind === 'disconnect' && page.disconnect(dialog.connection)}
 />

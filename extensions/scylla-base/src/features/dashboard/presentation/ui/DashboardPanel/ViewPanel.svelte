@@ -30,6 +30,7 @@
     TooltipContent,
     TooltipTrigger,
   } from '@scylla/ui/primitives';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { toRune } from '@scylla/ui/stores';
   import { cn } from '@scylla/ui/utils';
@@ -89,7 +90,7 @@
   const newLevel = $derived(
     fitLevels(newRowWidth - ROW_CHROME_PX, 0, [{ full: newFullWidth, short: newShortWidth, icon: 0 }], [0])[0],
   );
-  let renaming = $state<{ id: string; name: string } | null>(null);
+  const renaming = createDialogTarget<{ id: string; name: string }>();
 
   const open = (id: string) =>
     scyllaNavigate.goToWorkspaceRoute(`/${dashboardPath(id, dashboards.isDefault(id))}`);
@@ -193,7 +194,7 @@
             {/snippet}
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" side="right" class="w-64">
-            <DropdownMenuItem onSelect={() => (renaming = { id: dashboard.id, name: dashboard.name })}>
+            <DropdownMenuItem onSelect={() => renaming.open({ id: dashboard.id, name: dashboard.name })}>
               <PencilIcon aria-hidden="true" />{t(editorMessages.rename)}
             </DropdownMenuItem>
             <DropdownMenuItem disabled={dashboards.isDefault(dashboard.id)} onSelect={() => dashboards.setDefault(dashboard.id)}>
@@ -371,11 +372,11 @@
 {/if}
 
 <RenameDialog
-  open={!!renaming}
-  name={renaming?.name ?? ''}
+  open={renaming.current !== null}
+  name={renaming.shown?.name ?? ''}
   onRename={name => {
-    if (renaming) dashboards.rename(renaming.id, name);
-    renaming = null;
+    if (renaming.current) dashboards.rename(renaming.current.id, name);
+    renaming.close();
   }}
-  onClose={() => (renaming = null)}
+  onClose={renaming.close}
 />

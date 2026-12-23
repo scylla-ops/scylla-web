@@ -50,10 +50,18 @@ export const createSaveFragment = ({
   let confirmedId = $state<string | null>(null);
   let hidden = $state<string[]>([]);
 
+  /**
+   * The library at the start of the save, until the save fails. A save that succeeds makes the
+   * library read again: the new fragment has the typed name, and the form would ask to publish a
+   * version of it while the dialog closes.
+   */
+  let sentWith = $state.raw<readonly FragmentEntity[] | null>(null);
+
   const create = createMutation(() => fragmentMutations.create());
   const publish = createMutation(() => fragmentMutations.publishVersion());
 
-  const existing = $derived(library.fragments.find(fragment => fragment.name === name.trim()));
+  const fragments = $derived(sentWith ?? library.fragments);
+  const existing = $derived(fragments.find(fragment => fragment.name === name.trim()));
   const canPublish = $derived(
     !!existing &&
       !!library.author &&
@@ -64,13 +72,19 @@ export const createSaveFragment = ({
   );
   const versionNumber = $derived(existing ? latestVersion(existing).number + 1 : 1);
   const parameters = $derived(detected.filter(parameter => !hidden.includes(parameter.key)));
-  const saving = $derived(create.isPending || publish.isPending);
+  /** Also after the save, while the dialog closes: a second Enter does not save again. */
+  const saving = $derived(sentWith !== null);
   const confirmed = $derived(!!existing && confirmedId === existing.id);
   const canSave = $derived(
     !nameIssue && (!existing || confirmed) && !!library.author && !!library.workspaceId && !saving,
   );
 
-  const done = (fragment: FragmentEntity) => onSaved(fragment, replace && replaceable);
+  const outcome = {
+    onSuccess: (fragment: FragmentEntity) => onSaved(fragment, replace && replaceable),
+    onError: () => {
+      sentWith = null;
+    },
+  };
 
   return {
     detected,
@@ -145,13 +159,14 @@ export const createSaveFragment = ({
       const author = library.author;
       if (!canSave || !author || !library.workspaceId) return;
       const content = { nodes: fragmentNodesOf(nodes), parameters, author };
+      sentWith = library.fragments;
 
       if (existing) {
         const lines = changes
           .split('\n')
           .map(line => line.trim())
           .filter(Boolean);
-        publish.mutate({ id: existing.id, ...content, changes: lines }, { onSuccess: done });
+        publish.mutate({ id: existing.id, ...content, changes: lines }, outcome);
         return;
       }
       create.mutate(
@@ -163,7 +178,7 @@ export const createSaveFragment = ({
           sourcePipeline: pipelineName,
           ...content,
         },
-        { onSuccess: done },
+        outcome,
       );
     },
   };

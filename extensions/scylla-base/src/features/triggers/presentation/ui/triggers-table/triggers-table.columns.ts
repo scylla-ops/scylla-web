@@ -5,6 +5,12 @@ import { t } from '@scylla/ui/i18n';
 import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
 import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
 
+/** The height of the card of a schedule, for the skeleton of the page. */
+export const TRIGGER_SKELETON_CARD = 'h-[150px]';
+
+/** The `cardLayoutWidthOf` of these columns, in px: the skeleton is cards below it too. */
+export const TRIGGER_CARDS_BELOW_PX = 678;
+
 export interface TriggerCells {
   name: Snippet<[TriggerEntity]>;
   source: Snippet<[TriggerEntity]>;

@@ -1,10 +1,16 @@
 import { describe, it, expect, vi } from 'vitest';
-import { screen } from '@testing-library/svelte';
+import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { focusSettled, render } from '@test/render.ts';
 import DeleteAccountDialog from './DeleteAccountDialog.svelte';
 
-const base = { open: true, onOpenChange: vi.fn(), isPending: false, onConfirm: vi.fn() };
+const base = {
+  open: true,
+  onOpenChange: vi.fn(),
+  isPending: false,
+  onConfirm: vi.fn(),
+  hasPassword: true,
+};
 
 describe('DeleteAccountDialog', () => {
   it('asks for the current password, with its autocomplete value', async () => {
@@ -37,6 +43,26 @@ describe('DeleteAccountDialog', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Delete my account' }));
 
     expect(onConfirm).toHaveBeenCalledWith('');
+  });
+
+  it('has no form while the page does not know if the account has a password', async () => {
+    const { rerender } = render(DeleteAccountDialog, { ...base, hasPassword: undefined });
+
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete my account' })).not.toBeInTheDocument();
+
+    const onRetry = vi.fn();
+    await rerender({ signInMethodsFailure: { message: 'nope', retrying: false, onRetry } });
+    const alert = await within(dialog).findByRole('alert');
+    expect(within(alert).getByText('The ways to sign in did not load')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(onRetry).toHaveBeenCalledOnce();
+
+    await rerender({ signInMethodsFailure: undefined, hasPassword: true });
+    expect(await screen.findByLabelText('Password')).toBeInTheDocument();
   });
 
   it('shows the refusal of the server', async () => {

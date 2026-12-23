@@ -37,7 +37,7 @@
     {#if page.canReadStats && stats.level !== 'none'}
       <RunnerStatsRow
         stats={stats.stats}
-        lastRunAt={page.recentJobs?.[0]?.createdAt}
+        lastRunAt={page.lastRunAt}
         period={stats.period}
         today={stats.today}
       />
@@ -45,6 +45,7 @@
     {#if page.canReadJobs}
       <RunnerRecentJobsCard
         jobs={page.recentJobs}
+        failure={page.recentJobsFailure}
         {projectName}
         onAll={() => page.tab.select('jobs')}
         {emptyAction}
@@ -56,6 +57,7 @@
     <RunnerAccessSummary
       {runner}
       access={page.access}
+      failure={page.accessFailure}
       canReadAccess={page.canReadAccess}
       workspaceName={page.workspaceName}
       onManage={() => page.tab.select('settings')}

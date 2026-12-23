@@ -92,6 +92,23 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   and 3fr. The text and the button are in the 3fr row. Thus a longer text does not move the icon
   or the title, unless the text and the button are taller than this row. Do not center the full
   group: its height changes with the text.
+- **A list in a card that does not load shows a compact `ErrorState` with a retry** (`AppRolesCard`,
+  `RunnerJobs`, `RunnerRecentJobsCard`, `RunnerAccessCard`, `RunnerAccessSummary`), never the empty
+  text or a skeleton with no end. A refresh that fails keeps the list. `loadFailureOf`
+  (`@shared/presentation/presenters/load-failure.presenter.ts`) gives the props of the `ErrorState`
+  from the query. `RunnerJobs` has its own rule, because its list keeps the last one as a
+  placeholder: "Show 10 more" that fails keeps the jobs, with the error in the place of the button.
+  The jobs that it adds unfold (`unfolds` of `RunnerJobRow`); a job that a refresh brings fades in.
+  The error that goes closes with `unfold` too, not `fold`: with one curve, the card moves one time.
+  `AppCredentialsCard` has several sources: it keeps the credentials that loaded, and its error names
+  the missing ones (the API tokens, the CI identities or the two). The error, the bar, the cards and
+  the table are the parts of one `morphHeight` box, so the height moves one time; while "Try again"
+  runs, the rows that come wait for its end.
+- **A card says nothing about a list that it does not have**, while it loads and after a failure:
+  `RunnerNowCard` then gives the number of jobs that the runner runs, `RunnerStatsRow` a dash in the
+  place of the last run, and `AppActivityCard` "The last use is not known."
+- **`runnerAccess` and `appRoles` have `retry: false`**: each read inside them has its own new
+  tries. With new tries on the two levels, the error came after 35 s.
 - The runner page (`ui/RunnerDetails/`, route `/runners/:appId`) has one ViewModel
   (`runner-page.state.svelte.ts`: the permissions, the queries, the tabs and the dialogs). Under the
   header and a banner when it is disabled, it has five tabs (`Tabs` of `@scylla/ui/primitives`):
@@ -206,8 +223,19 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   `SetAppIcon` just after, in the same action. When only the icon fails, the app stays and one
   error toast says that its icon is not saved. An app has no edit form (no `UpdateApp`): the icon
   card of its page edits the icon. An image goes as bytes at the submit only.
+- **The skeleton of a phone list has the height of its card**: `APP_SKELETON_CARD`
+  (`AppsList/app-card.ts`, 114 px) and `RUNNER_SKELETON_CARD` (`RunnersList/runner-card.ts`,
+  146 px, a runner with no label). Measure the card again when you change it.
+- **The phone card of an app does not grow when its calls end.** The credentials and the roles come
+  after the list: `AppRow` keeps one line of 16 px for each (`min-h-4`), with bars while the
+  credentials wait. A call that fails keeps the two lines, with a dash. Without `READ_APP` there is
+  no call for the credentials, so the card has no line for them. A text that wraps on two lines
+  makes the card higher: the card cannot know it before the call ends.
+- `NoRunnersBanner` has one `{#if}` around its box, with `in:unfold` and `out:fold`: in a nested
+  block, the banner would come with no motion.
 - `appQueries.runners` and `loadNoRunnersBanner` serve the pipelines and the jobs: they warn when
-  jobs wait and no runner is connected.
+  jobs wait and no runner is connected. While the runners load, or when they did not load, nobody
+  knows: the banner shows nothing, and the toast of a run says to check the runners.
 - `appQueries.server` serves the About section of the account (`user`): the edition and the
   version of the server.
 
