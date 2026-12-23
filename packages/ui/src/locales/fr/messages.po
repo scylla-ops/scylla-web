@@ -17,11 +17,15 @@ msgstr ""
 msgid "(optional)"
 msgstr "(facultatif)"
 
+#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:17
+msgid "{deletedCount, plural, one {# item deleted} other {# items deleted}}, {failedCount, plural, one {# not deleted} other {# not deleted}}"
+msgstr "{deletedCount, plural, one {# élément supprimé} other {# éléments supprimés}}, {failedCount, plural, one {# non supprimé} other {# non supprimés}}"
+
 #: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:14
 msgid "{selectedCount, plural, one {# item deleted} other {# items deleted}}"
 msgstr "{selectedCount, plural, one {# élément supprimé} other {# éléments supprimés}}"
 
-#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:16
+#: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:19
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {# sélectionné} other {# sélectionnés}}"
 

@@ -12,6 +12,9 @@ export const featureHeaderMessages = {
   /** `selectedCount`, not `count`: the placeholder name is part of the msgid (see the `.fr` test). */
   itemsDeleted: (selectedCount: number) =>
     msg`${plural(selectedCount, { one: '# item deleted', other: '# items deleted' })}`,
+  /** The server refused some items: they stay in the list. */
+  itemsPartlyDeleted: (deletedCount: number, failedCount: number) =>
+    msg`${plural(deletedCount, { one: '# item deleted', other: '# items deleted' })}, ${plural(failedCount, { one: '# not deleted', other: '# not deleted' })}`,
   selected: (selectedCount: number) =>
     msg`${plural(selectedCount, { one: '# selected', other: '# selected' })}`,
 };

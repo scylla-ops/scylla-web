@@ -6,12 +6,18 @@ export interface FeatureSelectionOptions {
   deleteItem?: (id: string) => Promise<unknown>;
 }
 
+/** What a bulk delete did: one refused item does not stop the others. */
+export interface BulkDeleteResult {
+  deletedCount: number;
+  failedCount: number;
+}
+
 export interface FeatureSelectionHeaderProps {
   selectedCount: number;
   allSelected: boolean;
   onSelectAll: () => void;
   onClearSelection: () => void;
-  onDeleteSelection?: () => Promise<void>;
+  onDeleteSelection?: () => Promise<BulkDeleteResult>;
 }
 
 export interface FeatureSelection {
@@ -54,13 +60,15 @@ export const createFeatureSelection = (
 
   const selectAll = () => selection.selectAll(allIds());
 
-  const deleteSelection = async (): Promise<void> => {
-    if (!deleteItem) return;
+  const deleteSelection = async (): Promise<BulkDeleteResult> => {
+    if (!deleteItem) return { deletedCount: 0, failedCount: 0 };
     const ids = [...selectedIds];
     // `allSettled`: one failed delete must not stop the others.
-    await Promise.allSettled(ids.map(id => deleteItem(id)));
+    const results = await Promise.allSettled(ids.map(id => deleteItem(id)));
     // Not `clearSelection`: the person can have another list on the screen now.
     selectionStore.getState().deselect(key, ids);
+    const deletedCount = results.filter(result => result.status === 'fulfilled').length;
+    return { deletedCount, failedCount: ids.length - deletedCount };
   };
 
   return {

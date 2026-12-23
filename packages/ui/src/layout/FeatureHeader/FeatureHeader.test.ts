@@ -6,11 +6,18 @@ import { findTooltip, focusSettled, render, textSnippet } from '@test/render.ts'
 import FeatureHeader from './FeatureHeader.svelte';
 
 const toastSuccess = vi.fn();
+const toastWarning = vi.fn();
 vi.mock('svelte-sonner', () => ({
-  toast: { success: (...args: unknown[]) => toastSuccess(...args) },
+  toast: {
+    success: (...args: unknown[]) => toastSuccess(...args),
+    warning: (...args: unknown[]) => toastWarning(...args),
+  },
 }));
 
-beforeEach(() => toastSuccess.mockClear());
+beforeEach(() => {
+  toastSuccess.mockClear();
+  toastWarning.mockClear();
+});
 
 const deleteButton = () => screen.getByRole('button', { name: 'Delete' });
 /** The main action of the confirmation. */
@@ -206,6 +213,24 @@ describe('FeatureHeader', () => {
     await confirm();
 
     await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith('2 items deleted'));
+  });
+
+  it.each([
+    [2, 1, '2 items deleted, 1 not deleted'],
+    [1, 2, '1 item deleted, 2 not deleted'],
+    [0, 3, '0 items deleted, 3 not deleted'],
+  ])('counts apart the items that were not deleted: %i and %i', async (deletedCount, failedCount, text) => {
+    render(FeatureHeader, {
+      label: 'Secret',
+      selectedCount: 3,
+      onDeleteSelection: vi.fn().mockResolvedValue({ deletedCount, failedCount }),
+    });
+
+    await userEvent.click(deleteButton());
+    await confirm();
+
+    await waitFor(() => expect(toastWarning).toHaveBeenCalledWith(text));
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 
   it('does not toast when the delete call fails, and closes the dialog anyway', async () => {

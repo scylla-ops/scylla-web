@@ -103,7 +103,7 @@ describe('createFeatureSelection', () => {
     expect(feature.selectedCount).toBe(0);
   });
 
-  it('still clears the selection when one delete rejects', async () => {
+  it('still clears the selection when one delete rejects, and counts it apart', async () => {
     const deleteItem = vi
       .fn()
       .mockResolvedValueOnce(undefined)
@@ -112,8 +112,9 @@ describe('createFeatureSelection', () => {
     const { feature } = listOf(ids, { deleteItem });
     feature.selectAll();
 
-    await feature.headerProps.onDeleteSelection?.();
+    const result = await feature.headerProps.onDeleteSelection?.();
 
+    expect(result).toEqual({ deletedCount: 2, failedCount: 1 });
     expect(deleteItem).toHaveBeenCalledTimes(3);
     expect(feature.selectedCount).toBe(0);
   });

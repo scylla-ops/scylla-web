@@ -12,6 +12,7 @@
   import ConfirmOperationAlertDialog from '../../feedback/ConfirmOperationAlertDialog/ConfirmOperationAlertDialog.svelte';
   import { createCountRoll } from '../../motion/count-roll.ts';
   import { enter, exit } from '../../motion/enter.ts';
+  import type { BulkDeleteResult } from '../../state/feature-selection.state.svelte.ts';
   import { createDialogTarget } from '../../state/dialog-target.state.svelte.ts';
   import { featureHeaderMessages } from './feature-header.messages.ts';
   import { countedLabel, countedNoun } from './feature-header.ts';
@@ -28,7 +29,8 @@
     /** Turns off "Select all" in its place, e.g. in a mode that selects nothing. */
     selectDisabled?: boolean;
     onClearSelection?: () => void;
-    onDeleteSelection?: () => Promise<void> | void;
+    /** Its result gives the counts of the message. With no result, each selected item is deleted. */
+    onDeleteSelection?: () => Promise<BulkDeleteResult | void> | void;
     onNew?: () => void;
     newLabel?: string;
     /** Before the label of "New". On a phone it stands alone, a plus by default. */
@@ -102,11 +104,15 @@
 
   const handleDelete = async () => {
     // The delete clears the selection, so `selectedCount` reads 0 once it resolves.
-    const deleted = selectedCount;
+    const asked = selectedCount;
     deleting.close();
     try {
-      await onDeleteSelection?.();
-      toast.success(t(featureHeaderMessages.itemsDeleted(deleted)));
+      const { deletedCount, failedCount } = (await onDeleteSelection?.()) ?? {
+        deletedCount: asked,
+        failedCount: 0,
+      };
+      if (failedCount === 0) toast.success(t(featureHeaderMessages.itemsDeleted(deletedCount)));
+      else toast.warning(t(featureHeaderMessages.itemsPartlyDeleted(deletedCount, failedCount)));
     } catch {
       // The error toast comes from the global mutation handler.
     }

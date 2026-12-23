@@ -8,13 +8,20 @@ import FeatureHeader from './FeatureHeader.svelte';
 
 /** The placeholder name is part of the msgid: a renamed placeholder would lose the French plural. */
 const toastSuccess = vi.fn();
+const toastWarning = vi.fn();
 vi.mock('svelte-sonner', () => ({
-  toast: { success: (...args: unknown[]) => toastSuccess(...args) },
+  toast: {
+    success: (...args: unknown[]) => toastSuccess(...args),
+    warning: (...args: unknown[]) => toastWarning(...args),
+  },
 }));
 
 withLocale('fr', messages);
 
-beforeEach(() => toastSuccess.mockClear());
+beforeEach(() => {
+  toastSuccess.mockClear();
+  toastWarning.mockClear();
+});
 
 const deleteButton = () => screen.getByRole('button', { name: 'Supprimer' });
 /** The main action of the confirmation. */
@@ -78,6 +85,22 @@ describe('FeatureHeader in French', () => {
     await confirm();
 
     await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith('3 éléments supprimés'));
+  });
+
+  it.each([
+    [2, 1, '2 éléments supprimés, 1 non supprimé'],
+    [0, 3, '0 élément supprimé, 3 non supprimés'],
+  ])('counts apart what was not deleted: %i and %i', async (deletedCount, failedCount, text) => {
+    render(FeatureHeader, {
+      label: 'pipeline',
+      selectedCount: 3,
+      onDeleteSelection: vi.fn().mockResolvedValue({ deletedCount, failedCount }),
+    });
+
+    await userEvent.click(deleteButton());
+    await confirm();
+
+    await waitFor(() => expect(toastWarning).toHaveBeenCalledWith(text));
   });
 
   it.each([
