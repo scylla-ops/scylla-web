@@ -14,7 +14,7 @@ import {
   withRegistry,
 } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
-import { entersWith } from '@test/layout.ts';
+import { entersWith, leaves } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import RunnerDetails from './RunnerDetails.page.svelte';
 
@@ -1346,7 +1346,9 @@ describe('the lists of the cards of a runner that do not load', () => {
     const alert = await within(card).findByRole('alert');
     expect(alert).toHaveAttribute('data-size', 'compact');
     expect(within(alert).getByText(refused.userMessage())).toBeInTheDocument();
-    expect(within(card).queryByRole('status', { name: 'Loading…' })).not.toBeInTheDocument();
+    for (const bars of within(card).queryAllByRole('status', { name: 'Loading…' })) {
+      expect(leaves(bars)).toBe(true);
+    }
     expect(within(card).queryByText('No job yet.')).not.toBeInTheDocument();
 
     const answer = held(apps.listJobPage);
@@ -1369,7 +1371,7 @@ describe('the lists of the cards of a runner that do not load', () => {
     });
 
     const job = await within(card).findByRole('link', { name: /api/ });
-    expect(within(card).queryByRole('alert')).not.toBeInTheDocument();
+    expect(leaves(alert)).toBe(true);
     expect(entersWith(job)).toBe(true);
   });
 
@@ -1393,7 +1395,9 @@ describe('the lists of the cards of a runner that do not load', () => {
     const alert = await within(card).findByRole('alert');
     expect(alert).toHaveAttribute('data-size', 'compact');
     expect(within(alert).getByText('Error loading the access')).toBeInTheDocument();
-    expect(card.querySelector('[data-slot="skeleton"]')).not.toBeInTheDocument();
+    for (const bar of card.querySelectorAll('[data-slot="skeleton"]')) {
+      expect(leaves(bar)).toBe(true);
+    }
     expect(within(card).queryByText('No access: this runner takes no job.')).not.toBeInTheDocument();
     // The access is not known: nothing to change.
     expect(within(card).queryByRole('button', { name: 'Change' })).not.toBeInTheDocument();
@@ -1410,7 +1414,7 @@ describe('the lists of the cards of a runner that do not load', () => {
     answer(roles);
 
     const text = await within(card).findByText('All projects of acme');
-    expect(within(card).queryByRole('alert')).not.toBeInTheDocument();
+    expect(leaves(alert)).toBe(true);
     expect(entersWith(text)).toBe(true);
   });
 

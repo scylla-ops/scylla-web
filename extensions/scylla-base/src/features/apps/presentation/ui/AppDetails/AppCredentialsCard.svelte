@@ -6,7 +6,15 @@
   import PlusIcon from '@lucide/svelte/icons/plus';
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import { createMutation } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog, enter, ErrorState, RowActions, StatusShape } from '@scylla/ui';
+  import {
+    ConfirmOperationAlertDialog,
+    ErrorState,
+    fold,
+    ListSkeleton,
+    RowActions,
+    StatusShape,
+    unfold,
+  } from '@scylla/ui';
   import {
     Button,
     Card,
@@ -14,7 +22,6 @@
     CardHeader,
     CardTitle,
     DropdownMenuItem,
-    Skeleton,
     Table,
     TableBody,
     TableCell,
@@ -129,7 +136,8 @@
 
 {#snippet noRow()}
   {#if loading}
-    <Skeleton class="h-5 w-48" />
+    <!-- The lines of the sentence: two in the box of a phone, one in the table. -->
+    <ListSkeleton rows={1} rowClass="h-10 w-48 sm:h-5" />
   {:else}
     {t(messages.noCredential)}
   {/if}
@@ -156,10 +164,10 @@
   </CardHeader>
   <CardContent class="flex flex-col gap-3">
     {#if failure}
-      <ErrorState size="compact" {...failure} />
+      <div in:unfold out:fold><ErrorState size="compact" {...failure} /></div>
     {/if}
     {#if rows.length > 0 || !failure}
-      <div in:enter>
+      <div in:unfold out:fold>
         {#if phone.current}
           <div class="flex flex-col gap-2">
             {#each rows as row (`${row.kind}-${row.id}`)}
@@ -170,6 +178,8 @@
                   'flex flex-col gap-1 rounded-lg border p-3 text-xs',
                   !live(row) && 'text-muted-foreground',
                 )}
+                in:unfold
+                out:fold
               >
                 <div class="flex items-center justify-between gap-2">
                   <span class="flex min-w-0 items-center gap-2 text-sm font-medium">
@@ -187,7 +197,7 @@
                 </span>
               </article>
             {:else}
-              <div class="rounded-lg border p-4 text-muted-foreground">{@render noRow()}</div>
+              <div class="rounded-lg border p-4 text-sm text-muted-foreground">{@render noRow()}</div>
             {/each}
           </div>
         {:else}

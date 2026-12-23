@@ -1,6 +1,6 @@
 <script lang="ts">
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
-  import { enter, ErrorState, ListSkeleton } from '@scylla/ui';
+  import { enter, ErrorState, exit, ListSkeleton, MORPH_BOX_CLASS, morphHeight } from '@scylla/ui';
   import { Button, Card, CardContent, CardHeader, CardTitle } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { AppJob } from '@base/features/apps/domain/entities/app.entity.ts';
@@ -33,13 +33,13 @@
       </Button>
     {/if}
   </CardHeader>
-  <CardContent>
+  <CardContent class={MORPH_BOX_CLASS} {@attach morphHeight}>
     {#if failure}
-      <ErrorState size="compact" {...failure} />
+      <div out:exit><ErrorState size="compact" {...failure} /></div>
     {:else if jobs === undefined}
-      <ListSkeleton rows={3} rowClass="h-9 w-full" />
+      <div out:exit><ListSkeleton rows={3} rowClass="h-9 w-full" /></div>
     {:else if jobs.length === 0}
-      <div class="flex flex-wrap items-center justify-between gap-3" in:enter>
+      <div class="flex flex-wrap items-center justify-between gap-3" in:enter out:exit>
         <p class="text-sm text-muted-foreground">{t(messages.noJob)}</p>
         {#if emptyAction}
           <Button variant="outline" size="sm" onclick={emptyAction.onSelect}>
@@ -48,7 +48,7 @@
         {/if}
       </div>
     {:else}
-      <ul class="flex flex-col gap-1" in:enter>
+      <ul class="flex flex-col gap-1" in:enter out:exit>
         {#each jobs as job (job.id)}
           <RunnerJobRow {job} projectName={projectName(job.projectId)} />
         {/each}

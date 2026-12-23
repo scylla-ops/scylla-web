@@ -6,7 +6,7 @@ import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
-import { entersWith, expectNoLayoutShift } from '@test/layout.ts';
+import { entersWith, expectNoLayoutShift, leaves } from '@test/layout.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import AppDetails from './AppDetails.page.svelte';
@@ -559,7 +559,7 @@ describe('the roles that do not load', () => {
     answer([]);
 
     const text = await screen.findByText('No role: the app can do nothing yet.');
-    expect(document.querySelector('[data-slot="error-state"]')).not.toBeInTheDocument();
+    expect(leaves(alert)).toBe(true);
     expect(entersWith(text)).toBe(true);
   });
 });
@@ -601,7 +601,7 @@ describe('the credentials that do not load', () => {
     answer([token]);
 
     expect(await credentials.findByText('deploy-script')).toBeInTheDocument();
-    expect(credentials.queryByRole('alert')).not.toBeInTheDocument();
+    expect(leaves(alert)).toBe(true);
     // Only the part that failed is asked again.
     expect(apps.listCiIdentities).toHaveBeenCalledTimes(1);
   });
@@ -630,9 +630,9 @@ describe('the credentials that do not load', () => {
     expect(
       await credentials.findByText('The API tokens and the CI identities did not load'),
     ).toBeInTheDocument();
-    expect(credentials.getAllByRole('alert')).toHaveLength(1);
+    const alert = credentials.getByRole('alert');
     expect(credentials.queryByText(NONE)).not.toBeInTheDocument();
-    expect(credentials.queryByRole('table')).not.toBeInTheDocument();
+    for (const table of credentials.queryAllByRole('table')) expect(leaves(table)).toBe(true);
 
     apps.listTokens.mockResolvedValue([]);
     apps.listCiIdentities.mockResolvedValue([]);
@@ -640,7 +640,7 @@ describe('the credentials that do not load', () => {
     await userEvent.click(credentials.getByRole('button', { name: 'Try again' }));
 
     const none = await credentials.findByText(NONE);
-    expect(credentials.queryByRole('alert')).not.toBeInTheDocument();
+    expect(leaves(alert)).toBe(true);
     expect(entersWith(none)).toBe(true);
   });
 

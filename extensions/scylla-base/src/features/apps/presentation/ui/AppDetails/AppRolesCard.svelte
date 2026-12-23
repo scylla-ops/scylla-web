@@ -1,10 +1,16 @@
 <script lang="ts">
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
-  import { enter, ErrorState } from '@scylla/ui';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
+  import {
+    enter,
+    ErrorState,
+    exit,
+    ListSkeleton,
+    MORPH_BOX_CLASS,
+    morphHeight,
+  } from '@scylla/ui';
   import {
     Badge,
     Card,
-    Skeleton,
     CardContent,
     CardDescription,
     CardHeader,
@@ -16,7 +22,8 @@
     SelectValue,
   } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
-  import { ScyllaError } from '@shared/utils/scylla-error.ts';
+  import { cn } from '@scylla/ui/utils';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import XIcon from '@lucide/svelte/icons/x';
   import {
     WORKSPACE_ROLES,
@@ -44,11 +51,7 @@
   const revoke = createMutation(() => accessMutations.revoke());
 
   // Without the roles that the app has, the card cannot say which ones to add or to take back.
-  const retrying = $derived(!access.data && isRetrying(access));
-  const failed = $derived(retrying || (!access.data && access.isError));
-  const errorMessage = $derived(
-    access.error instanceof ScyllaError ? access.error.userMessage() : t(appsMessages.rolesLoadError),
-  );
+  const failure = $derived(loadFailureOf(access, appsMessages.rolesLoadError));
 
   const held = $derived(
     (access.data ?? []).filter(entry => entry.actorId === appId).map(entry => entry.role),
@@ -65,20 +68,21 @@
       <CardTitle><h2>{t(appsMessages.roles)}</h2></CardTitle>
       <CardDescription>{t(appsMessages.rolesDescription)}</CardDescription>
     </CardHeader>
-    <CardContent>
-      {#if failed}
-        <ErrorState
-          size="compact"
-          message={errorMessage}
-          onRetry={() => void access.refetch()}
-          {retrying}
-        />
+    <CardContent class={MORPH_BOX_CLASS} {@attach morphHeight}>
+      {#if failure}
+        <div out:exit><ErrorState size="compact" {...failure} /></div>
+      {:else if !access.data}
+        <!-- The height of "Add a role" when it comes with the roles. -->
+        <div out:exit>
+          <ListSkeleton
+            rows={2}
+            rowClass="h-6 w-20 rounded-full"
+            class={cn('flex-row items-center', canManage && 'h-8')}
+          />
+        </div>
       {:else}
-        <div class="flex flex-wrap items-center gap-2" in:enter>
-          {#if access.isPending}
-            <Skeleton class="h-6 w-20 rounded-full" />
-            <Skeleton class="h-6 w-24 rounded-full" />
-          {:else if held.length === 0}
+        <div class="flex flex-wrap items-center gap-2" in:enter out:exit>
+          {#if held.length === 0}
             <p class="text-sm text-muted-foreground">{t(appsMessages.noRoles)}</p>
           {/if}
           {#each held as role (role)}

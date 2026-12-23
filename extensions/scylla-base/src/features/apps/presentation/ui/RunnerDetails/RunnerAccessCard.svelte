@@ -1,7 +1,15 @@
 <script lang="ts">
   import FolderIcon from '@lucide/svelte/icons/folder';
   import { createMutation } from '@scylla/core-sdk';
-  import { enter, ErrorState, ScyllaDialog } from '@scylla/ui';
+  import {
+    enter,
+    ErrorState,
+    exit,
+    ListSkeleton,
+    MORPH_BOX_CLASS,
+    morphHeight,
+    ScyllaDialog,
+  } from '@scylla/ui';
   import {
     Button,
     Card,
@@ -9,9 +17,9 @@
     CardHeader,
     CardTitle,
     DialogFooter,
-    Skeleton,
   } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { cn } from '@scylla/ui/utils';
   import {
     runnerChanges,
     type RunnerAccess,
@@ -65,14 +73,14 @@
       <Button variant="outline" size="sm" onclick={start}>{t(messages.change)}</Button>
     {/if}
   </CardHeader>
-  <CardContent class="text-sm">
+  <CardContent class={cn(MORPH_BOX_CLASS, 'text-sm')} {@attach morphHeight}>
     {#if failure}
-      <ErrorState size="compact" {...failure} />
+      <div out:exit><ErrorState size="compact" {...failure} /></div>
+    {:else if !access}
+      <div out:exit><ListSkeleton rows={1} rowClass="h-5 w-40" /></div>
     {:else}
-      <div class="flex flex-col gap-3" in:enter>
-        {#if !access}
-          <Skeleton class="h-5 w-40" />
-        {:else if access.kind === 'all'}
+      <div class="flex flex-col gap-3" in:enter out:exit>
+        {#if access.kind === 'all'}
           <p class="flex items-center gap-2">
             <FolderIcon class="size-4" aria-hidden="true" />
             {t(messages.allProjectsOf(workspaceName))}
