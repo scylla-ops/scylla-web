@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
-import { expectNoLayoutShift } from '@test/layout.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { entersWith, expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import AppDetails from './AppDetails.page.svelte';
@@ -62,6 +63,7 @@ const ALL = [
 
 let teardown: Array<() => void> = [];
 let apps: Record<string, ReturnType<typeof vi.fn>>;
+let access: { listAccess: ReturnType<typeof vi.fn> };
 let navigate: ReturnType<typeof vi.fn>;
 
 const setUp = (permissions = ALL) => {
@@ -99,7 +101,7 @@ const setUp = (permissions = ALL) => {
     deleteApp: vi.fn().mockResolvedValue(undefined),
     setIcon: vi.fn().mockResolvedValue(app),
   };
-  const access = { listAccess: vi.fn().mockResolvedValue([]) };
+  access = { listAccess: vi.fn().mockResolvedValue([]) };
   const projects = {
     getByWorkspaceId: vi.fn().mockResolvedValue({
       items: [],
@@ -511,5 +513,48 @@ describe('AppDetails on a phone', () => {
     expect(await screen.findByText('Deploy · all projects')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Actions for deploy-script' })).toBeInTheDocument();
+  });
+});
+
+describe('the roles that do not load', () => {
+  const compactError = () =>
+    waitFor(() => {
+      const state = document.querySelector<HTMLElement>('[data-slot="error-state"]');
+      expect(state).toHaveAttribute('data-size', 'compact');
+      return state!;
+    });
+
+  it('shows the error with a retry in the card, and not an app with no role', async () => {
+    setUp([...ALL, Permission.MANAGE_WORKSPACE_GRANTS]);
+    access.listAccess.mockRejectedValue(new Error('raw text'));
+
+    const alert = await compactError();
+
+    expect(within(alert).getByText('Error loading the roles')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Roles' })).toBeInTheDocument();
+    expect(screen.queryByText('No role: the app can do nothing yet.')).not.toBeInTheDocument();
+    // The card does not know which roles the app has: it offers none to add.
+    expect(screen.queryByText('Add a role')).not.toBeInTheDocument();
+  });
+
+  it('gives the reason of a refused call, then shows the roles after "Try again"', async () => {
+    setUp();
+    const error = new ScyllaError('nope', { code: 'PERMISSION_DENIED' });
+    access.listAccess.mockRejectedValue(error);
+    const alert = await compactError();
+    expect(within(alert).getByText(error.userMessage())).toBeInTheDocument();
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    let answer!: (value: unknown) => void;
+    access.listAccess.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+
+    await userEvent.click(retry);
+    expect(document.querySelector('[data-slot="error-state"]')).toBe(alert);
+    expect(retry).toHaveAttribute('aria-disabled', 'true');
+    vi.mocked(Element.prototype.animate).mockClear();
+    answer([]);
+
+    const text = await screen.findByText('No role: the app can do nothing yet.');
+    expect(document.querySelector('[data-slot="error-state"]')).not.toBeInTheDocument();
+    expect(entersWith(text)).toBe(true);
   });
 });

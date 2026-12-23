@@ -169,6 +169,7 @@ export const runnerPageMessages = {
   searchJobs: msg`Search the jobs`,
   searchHint: msg`Number, branch or pipeline`,
   noJobMatch: msg`No job matches.`,
+  jobsLoadError: msg`Error loading the jobs`,
   clearFilters: msg`Clear the filters`,
   showMore: (count: number) => msg`Show ${count} more`,
   noActivity: msg`No ended job yet`,

@@ -1,4 +1,4 @@
-import { createQuery } from '@scylla/core-sdk';
+import { createQuery, isRetrying } from '@scylla/core-sdk';
 import { appQueries } from '@base/features/apps/presentation/apps.queries.ts';
 import {
   JOB_FILTER_STATUSES,
@@ -39,6 +39,16 @@ export const createRunnerJobs = (props: () => Props) => {
     ),
   );
 
+  // A new try of a list that failed shows the last list as a placeholder: it is a retry too.
+  const retrying = $derived(
+    isRetrying({
+      fetchStatus: list.fetchStatus,
+      isError: list.isError && !list.data,
+      isPending: list.isPending || list.isPlaceholderData,
+      isFetchedAfterMount: list.isFetchedAfterMount,
+    }),
+  );
+
   return {
     get filter() {
       return filter;
@@ -72,6 +82,19 @@ export const createRunnerJobs = (props: () => Props) => {
     /** `undefined` while the first list loads. */
     get jobs() {
       return list.data?.jobs;
+    },
+    /** The list did not load, and its new try has not ended. A refresh that fails keeps the list. */
+    get failed() {
+      return retrying || (list.isError && !list.data);
+    },
+    get error() {
+      return list.error;
+    },
+    get retrying() {
+      return retrying;
+    },
+    retry() {
+      void list.refetch();
     },
     get more() {
       return list.data?.more ?? false;

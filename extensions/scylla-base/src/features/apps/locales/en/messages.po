@@ -33,7 +33,7 @@ msgstr "{count, plural, one {# job at once} other {# jobs at once}}"
 msgid "{count, plural, one {# job running} other {# jobs running}}"
 msgstr "{count, plural, one {# job running} other {# jobs running}}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:177
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:178
 msgid "{count, plural, one {# job since the runner joined today.} other {# jobs since the runner joined today.}}"
 msgstr "{count, plural, one {# job since the runner joined today.} other {# jobs since the runner joined today.}}"
 
@@ -53,7 +53,7 @@ msgstr "{count, plural, one {It takes jobs from # project.} other {It takes jobs
 msgid "{count, plural, one {Running # job} other {Running # jobs}}"
 msgstr "{count, plural, one {Running # job} other {Running # jobs}}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:179
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:180
 msgid "{count, plural, one {See the job} other {See the # jobs}}"
 msgstr "{count, plural, one {See the job} other {See the # jobs}}"
 
@@ -81,15 +81,15 @@ msgstr "{count} jobs, {range}"
 msgid "{count} project roles"
 msgstr "{count} project roles"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:15
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:16
 msgid "{name} is deleted."
 msgstr "{name} is deleted."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:23
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:24
 msgid "{name} is disabled"
 msgstr "{name} is disabled"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:24
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:25
 msgid "{name} is enabled"
 msgstr "{name} is enabled"
 
@@ -207,7 +207,7 @@ msgstr "Access"
 msgid "Access and labels"
 msgstr "Access and labels"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:17
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:18
 msgid "Access changed"
 msgstr "Access changed"
 
@@ -249,7 +249,7 @@ msgstr "Add a credential"
 msgid "Add a machine, run one command on it, and it starts to take jobs."
 msgstr "Add a machine, run one command on it, and it starts to take jobs."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:10
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:11
 msgid "Add a role"
 msgstr "Add a role"
 
@@ -371,7 +371,7 @@ msgstr "API tokens expire after 7, 30 or 90 days, or 1 year. A warning shows 14 
 msgid "App"
 msgstr "App"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:12
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:13
 msgid "App deleted"
 msgstr "App deleted"
 
@@ -484,7 +484,7 @@ msgstr "CI identity removed"
 msgid "Clear filters"
 msgstr "Clear filters"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:172
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:173
 msgid "Clear the filters"
 msgstr "Clear the filters"
 
@@ -543,7 +543,7 @@ msgstr "Copy it now: Scylla keeps only a hash. It expires on {day}."
 msgid "Copy the ID"
 msgstr "Copy the ID"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:14
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:15
 msgid "Copy uninstall command"
 msgstr "Copy uninstall command"
 
@@ -631,7 +631,7 @@ msgstr "Disable"
 msgid "Disable {name}?"
 msgstr "Disable {name}?"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:182
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:183
 msgid "Disable this runner"
 msgstr "Disable this runner"
 
@@ -670,7 +670,7 @@ msgstr "Each machine that joins adds a key, named after its host. The private ke
 msgid "Enable"
 msgstr "Enable"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:184
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:185
 msgid "Enable this runner"
 msgstr "Enable this runner"
 
@@ -685,6 +685,14 @@ msgstr "Environment"
 #: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:27
 msgid "environment {name}"
 msgstr "environment {name}"
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:172
+msgid "Error loading the jobs"
+msgstr "Error loading the jobs"
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:10
+msgid "Error loading the roles"
+msgstr "Error loading the roles"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:17
 msgid "Every project of the workspace, now and later."
@@ -761,7 +769,7 @@ msgstr "Hostname"
 msgid "How will it connect?"
 msgstr "How will it connect?"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:19
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:20
 msgid "Icon changed"
 msgstr "Icon changed"
 
@@ -833,7 +841,7 @@ msgstr "It cannot sign in. Its keys and access stay. Enable it to let it take jo
 msgid "It disconnects at once and cannot sign in until you enable it. Jobs that did not start go back to the queue. Its keys and access stay."
 msgstr "It disconnects at once and cannot sign in until you enable it. Jobs that did not start go back to the queue. Its keys and access stay."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:183
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:184
 msgid "It disconnects at once and takes no job until you enable it. Its keys and access stay."
 msgstr "It disconnects at once and takes no job until you enable it. Its keys and access stay."
 
@@ -914,11 +922,11 @@ msgstr "Its machine cannot sign in any more, and its roles go away. The jobs tha
 msgid "Jobs"
 msgstr "Jobs"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:25
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:26
 msgid "Jobs are waiting and no runner is connected."
 msgstr "Jobs are waiting and no runner is connected."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:26
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:27
 msgid "Jobs are waiting. Ask an admin whether a runner is connected."
 msgstr "Jobs are waiting. Ask an admin whether a runner is connected."
 
@@ -962,7 +970,7 @@ msgstr "Key"
 msgid "Key pair"
 msgstr "Key pair"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:16
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:17
 msgid "Key renamed"
 msgstr "Key renamed"
 
@@ -979,7 +987,7 @@ msgstr "Keys"
 msgid "Labels"
 msgstr "Labels"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:18
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:19
 msgid "Labels changed"
 msgstr "Labels changed"
 
@@ -1166,7 +1174,7 @@ msgstr "No credential yet. Add one so the app can sign in."
 msgid "No ended job"
 msgstr "No ended job"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:174
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:175
 msgid "No ended job yet"
 msgstr "No ended job yet"
 
@@ -1390,7 +1398,7 @@ msgstr "Remove"
 msgid "Remove the {provider} identity?"
 msgstr "Remove the {provider} identity?"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:185
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:186
 msgid "Remove the runner from its machine"
 msgstr "Remove the runner from its machine"
 
@@ -1455,7 +1463,7 @@ msgstr "Run your first runner"
 msgid "Runner"
 msgstr "Runner"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:13
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:14
 msgid "Runner deleted"
 msgstr "Runner deleted"
 
@@ -1545,7 +1553,7 @@ msgstr "Server version"
 msgid "Service ScyllaRunner. Starts with the machine."
 msgstr "Service ScyllaRunner. Starts with the machine."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:27
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:28
 msgid "Set up a runner"
 msgstr "Set up a runner"
 
@@ -1558,7 +1566,7 @@ msgstr "Settings"
 msgid "Shell"
 msgstr "Shell"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:173
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:174
 msgid "Show {count} more"
 msgstr "Show {count} more"
 
@@ -1630,7 +1638,7 @@ msgstr "System"
 msgid "System of the machine"
 msgstr "System of the machine"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:11
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:12
 msgid "Take back {role}"
 msgstr "Take back {role}"
 
@@ -1642,11 +1650,11 @@ msgstr "Takes jobs from"
 msgid "Terminal"
 msgstr "Terminal"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:20
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:21
 msgid "The app is created, but its icon is not saved: {reason}"
 msgstr "The app is created, but its icon is not saved: {reason}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:175
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:176
 msgid "The chart of the jobs shows when the first job of the runner ends."
 msgstr "The chart of the jobs shows when the first job of the runner ends."
 
@@ -1666,7 +1674,7 @@ msgstr "The code expires in {time}."
 msgid "The machine joined. Waiting for its connection."
 msgstr "The machine joined. Waiting for its connection."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:181
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:182
 msgid "The machine sets it. To change it, start the runner again with this option."
 msgstr "The machine sets it. To change it, start the runner again with this option."
 
@@ -1678,11 +1686,11 @@ msgstr "The machine with this key cannot sign in any more."
 msgid "The machine with this key cannot sign in any more. If it is the last key, the runner stops."
 msgstr "The machine with this key cannot sign in any more. If it is the last key, the runner stops."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:22
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:23
 msgid "The runner is created, but its icon is not saved: {reason}"
 msgstr "The runner is created, but its icon is not saved: {reason}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:180
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:181
 msgid "The runner joined on {day}. The chart shows each day since."
 msgstr "The runner joined on {day}. The chart shows each day since."
 

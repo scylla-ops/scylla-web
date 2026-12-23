@@ -12,6 +12,7 @@ import {
   withQueryClient,
   withRegistry,
 } from '@test/render.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import RunnerDetails from './RunnerDetails.page.svelte';
 
@@ -1252,6 +1253,48 @@ describe('the jobs of a runner', () => {
     expect(search).toHaveValue('');
     // The focus goes back to the field, for the next search.
     expect(search).toHaveFocus();
+  });
+
+  it('shows the error with a retry in the card when the jobs do not load, and not a skeleton', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, '?tab=jobs');
+    apps.listJobPage.mockRejectedValue(new Error('raw text'));
+    const user = userEvent.setup();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'compact');
+    expect(within(alert).getByText('Error loading the jobs')).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Loading…' })).not.toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Search the jobs' })).toBeInTheDocument();
+
+    apps.listJobPage.mockResolvedValue(jobPage(2, false));
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findAllByRole('link', { name: /api/ })).toHaveLength(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('keeps the error of a filter while "Try again" runs, and not the list of the filter before', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, '?tab=jobs');
+    apps.listJobPage.mockResolvedValue(jobPage(3, false));
+    const user = userEvent.setup();
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(3));
+    const error = new ScyllaError('nope', { code: 'PERMISSION_DENIED' });
+    apps.listJobPage.mockRejectedValue(error);
+
+    await user.click(screen.getByRole('radio', { name: /Failed/ }));
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getByText(error.userMessage())).toBeInTheDocument();
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    let answer!: (value: unknown) => void;
+    apps.listJobPage.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+    await user.click(retry);
+
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(retry).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByRole('link', { name: /api/ })).not.toBeInTheDocument();
+    answer(jobPage(1, false));
+    expect(await screen.findAllByRole('link', { name: /api/ })).toHaveLength(1);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('puts the search of the jobs first in the card, with no "/" key', async () => {

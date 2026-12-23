@@ -1,10 +1,18 @@
 <script lang="ts">
   import ListChecksIcon from '@lucide/svelte/icons/list-checks';
   import { createQuery } from '@scylla/core-sdk';
-  import { ListSkeleton, SearchField, SegmentedControl, StableLabel } from '@scylla/ui';
+  import {
+    enter,
+    ErrorState,
+    ListSkeleton,
+    SearchField,
+    SegmentedControl,
+    StableLabel,
+  } from '@scylla/ui';
   import { Button, Card, CardContent } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
+  import { ScyllaError } from '@shared/utils/scylla-error.ts';
   import { projectQueries } from '@base/features/project';
   import type { RunnerStats } from '@base/features/apps/domain/structs/runner-stats.struct.ts';
   import { jobFilterChoices } from '@base/features/apps/presentation/presenters/runner-jobs.presenter.ts';
@@ -29,6 +37,9 @@
   const projects = createQuery(() => projectQueries.lookup(workspaceId));
   const projectName = (id: string) =>
     projects.data?.items.find(project => project.id === id)?.name ?? '';
+  const errorMessage = $derived(
+    jobs.error instanceof ScyllaError ? jobs.error.userMessage() : t(messages.jobsLoadError),
+  );
   const choices = $derived(jobFilterChoices(stats?.outcomes, running));
 
   const SEARCH_ID = 'runner-jobs-search';
@@ -62,10 +73,20 @@
       />
     </div>
 
-    {#if jobs.jobs === undefined}
+    {#if jobs.failed}
+      <ErrorState
+        size="compact"
+        message={errorMessage}
+        onRetry={jobs.retry}
+        retrying={jobs.retrying}
+      />
+    {:else if jobs.jobs === undefined}
       <ListSkeleton rows={4} rowClass="h-9 w-full" />
     {:else if jobs.jobs.length === 0}
-      <div class="flex min-h-36 flex-col items-center justify-center gap-3 text-center">
+      <div
+        class="flex min-h-36 flex-col items-center justify-center gap-3 text-center"
+        in:enter
+      >
         <span
           class="flex size-10 items-center justify-center rounded-full bg-muted text-primary"
           aria-hidden="true"
@@ -86,7 +107,10 @@
         {/if}
       </div>
     {:else}
-      <ul class={cn('flex flex-col gap-1 transition-opacity', jobs.loading && 'opacity-60')}>
+      <ul
+        class={cn('flex flex-col gap-1 transition-opacity', jobs.loading && 'opacity-60')}
+        in:enter
+      >
         {#each jobs.jobs as job (job.id)}
           <RunnerJobRow {job} projectName={projectName(job.projectId)} withDuration />
         {/each}

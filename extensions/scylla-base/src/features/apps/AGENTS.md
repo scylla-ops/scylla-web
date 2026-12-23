@@ -92,6 +92,8 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   and 3fr. The text and the button are in the 3fr row. Thus a longer text does not move the icon
   or the title, unless the text and the button are taller than this row. Do not center the full
   group: its height changes with the text.
+- **A list in a card that does not load shows a compact `ErrorState` with a retry** (`AppRolesCard`,
+  `RunnerJobs`), never the empty text or a skeleton with no end. A refresh that fails keeps the list.
 - The runner page (`ui/RunnerDetails/`, route `/runners/:appId`) has one ViewModel
   (`runner-page.state.svelte.ts`: the permissions, the queries, the tabs and the dialogs). Under the
   header and a banner when it is disabled, it has five tabs (`Tabs` of `@scylla/ui/primitives`):
