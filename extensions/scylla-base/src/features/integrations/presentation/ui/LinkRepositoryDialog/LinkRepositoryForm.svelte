@@ -1,8 +1,7 @@
 <script lang="ts">
-  import { FieldMessage } from '@scylla/ui';
   import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
-  import { ListSkeleton } from '@scylla/ui';
-  import { Button, buttonVariants, DialogFooter } from '@scylla/ui/primitives';
+  import { enter, FieldMessage, ListSkeleton } from '@scylla/ui';
+  import { Button, buttonVariants, DialogFooter, Label, Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { integrationsMessages } from '@base/features/integrations/presentation/messages/integrations.messages.ts';
   import { repositoryMessages as messages } from '@base/features/integrations/presentation/messages/repository.messages.ts';
@@ -32,17 +31,15 @@
 </script>
 
 <form
-  class="flex flex-col gap-4"
+  class="flex flex-1 flex-col gap-4"
   novalidate
   onsubmit={event => {
     event.preventDefault();
     form.submit();
   }}
 >
-  {#if picker.loadingConnections}
-    <ListSkeleton rows={3} rowClass="h-10 w-full rounded-lg" />
-  {:else if !picker.connection}
-    <div class="flex flex-col items-center gap-3 rounded-lg border p-6 text-center">
+  {#if !picker.loadingConnections && !picker.connection}
+    <div in:enter class="flex flex-col items-center gap-3 rounded-lg border p-6 text-center">
       <p class="max-w-sm text-sm text-muted-foreground">{t(messages.noConnection)}</p>
       {#if canViewIntegrations && workspaceSlug}
         <a href={integrationsUrl(workspaceSlug)} class={buttonVariants({ variant: 'outline' })}>
@@ -51,36 +48,55 @@
       {/if}
     </div>
   {:else}
-    <RepositorySearch {picker} />
-
-    {#if picker.loadingRepositories}
-      <ListSkeleton rows={3} rowClass="h-13 w-full rounded-md" />
-    {:else if picker.options.length === 0}
-      <p role="status" class="rounded-lg border p-4 text-center text-sm text-muted-foreground">
-        {t(picker.searching ? messages.noMatch : messages.noRepository)}
-      </p>
+    {#if picker.connection}
+      <RepositorySearch {picker} />
     {:else}
-      <RepositoryOptions {picker} class="max-h-64" />
+      <div class="flex flex-col gap-2">
+        <Label>{t(messages.connection)}</Label>
+        <Skeleton class="h-8 w-full" />
+      </div>
+      <Skeleton class="h-8 w-full" />
     {/if}
+
+    <!-- One height in each state: the list scrolls, the parts under it keep their place. -->
+    <div class="h-64 rounded-lg border" data-part="repository-list">
+      {#if picker.loadingConnections || picker.loadingRepositories}
+        <ListSkeleton rows={4} rowClass="h-13 w-full rounded-md" class="gap-1 p-1" />
+      {:else if picker.options.length === 0}
+        <p
+          in:enter
+          role="status"
+          class="flex h-full items-center justify-center p-4 text-center text-sm text-muted-foreground"
+        >
+          {t(picker.searching ? messages.noMatch : messages.noRepository)}
+        </p>
+      {:else}
+        <div in:enter class="h-full">
+          <RepositoryOptions {picker} class="h-full border-0" />
+        </div>
+      {/if}
+    </div>
 
     {#if picker.more}
       <p class="text-xs text-muted-foreground">{t(messages.moreRepositories)}</p>
     {/if}
 
-    <p class="text-xs text-muted-foreground">
-      {t(github ? messages.notInListGitHub : messages.notInListGitLab)}
-      {#if github && picker.connection.settingsUrl}
-        <a
-          href={picker.connection.settingsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="ml-1 inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
-        >
-          {t(integrationsMessages.configureOnGitHub)}
-          <ExternalLinkIcon class="size-3" aria-hidden="true" />
-        </a>
-      {/if}
-    </p>
+    {#if picker.connection}
+      <p in:enter class="text-xs text-muted-foreground">
+        {t(github ? messages.notInListGitHub : messages.notInListGitLab)}
+        {#if github && picker.connection.settingsUrl}
+          <a
+            href={picker.connection.settingsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="ml-1 inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+          >
+            {t(integrationsMessages.configureOnGitHub)}
+            <ExternalLinkIcon class="size-3" aria-hidden="true" />
+          </a>
+        {/if}
+      </p>
+    {/if}
 
     <FieldMessage role="alert" size="sm" message={form.error} />
   {/if}

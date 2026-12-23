@@ -1,6 +1,6 @@
 <script lang="ts">
   import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
-  import { ConfirmOperationAlertDialog } from '@scylla/ui';
+  import { ConfirmOperationAlertDialog, enter, ListSkeleton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { pipelineSourceMessages as messages } from '@base/features/integrations/presentation/messages/pipeline-source.messages.ts';
   import { repositoryMessages } from '@base/features/integrations/presentation/messages/repository.messages.ts';
@@ -42,12 +42,22 @@
 >
   {#snippet body()}
     {#if toFiles}
+      <!-- One height in each state: the dialog keeps its size when the files arrive. -->
       <div class="rounded-lg border p-3">
-        <PipelineFileList {files} failed={source.filesQuery.isError} {branch} />
+        <div class="relative -m-1 h-26 overflow-y-auto p-1" data-part="source-files">
+          {#if !files && !source.filesQuery.isError}
+            <ListSkeleton rows={3} rowClass="h-4 w-full first:h-3 first:w-40" />
+          {:else}
+            <div in:enter class="flex flex-col gap-2">
+              <!-- First: a long list of files does not hide it. -->
+              {#if note}
+                <p class="text-sm text-muted-foreground">{note}</p>
+              {/if}
+              <PipelineFileList {files} failed={source.filesQuery.isError} {branch} />
+            </div>
+          {/if}
+        </div>
       </div>
-      {#if note}
-        <p class="text-sm text-muted-foreground">{note}</p>
-      {/if}
     {/if}
     {#if source.error}
       <p role="alert" class="flex items-center gap-2 text-sm">

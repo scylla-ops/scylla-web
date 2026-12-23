@@ -24,6 +24,14 @@
 </script>
 
 <!-- `button`: a stray Escape or click must not lose a token that the user pasted. -->
-<ScyllaDialog {open} {onOpenChange} {title} {description} dismissible="button">
+<!-- `stable`: the form of a new connection, or the result of a new token with its warnings. -->
+<ScyllaDialog
+  {open}
+  {onOpenChange}
+  {title}
+  {description}
+  stable={target.connection ? 31 : 35}
+  dismissible="button"
+>
   <GitLabTokenFlow {target} onClose={() => onOpenChange(false)} />
 </ScyllaDialog>

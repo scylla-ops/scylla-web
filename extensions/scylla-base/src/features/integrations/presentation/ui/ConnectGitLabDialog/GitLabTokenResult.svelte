@@ -32,7 +32,7 @@
   );
 </script>
 
-<div class="flex flex-col gap-4">
+<div class="flex flex-1 flex-col gap-4">
   <p class="text-sm text-muted-foreground" role="status">{t(messages.accepted)}</p>
 
   <div class="flex flex-col gap-4 rounded-xl border bg-card p-4">

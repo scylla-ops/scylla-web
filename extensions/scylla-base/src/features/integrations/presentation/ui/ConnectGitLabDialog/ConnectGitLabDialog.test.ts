@@ -153,4 +153,23 @@ describe('ConnectGitLabDialog', () => {
     );
     expect(await screen.findByText('The token expires in 6 days.')).toBeInTheDocument();
   });
+
+  it('keeps its height and the place of its footer when the result takes the place of the form', async () => {
+    const connectGitLab = vi.fn().mockResolvedValue({ connection: bot(), warnings: [] });
+    open({ connectGitLab });
+    const user = userEvent.setup();
+    const dialog = await screen.findByRole('dialog');
+    const style = dialog.getAttribute('style');
+    expect(style).toContain('--dialog-stable');
+    const rootOf = (name: string) =>
+      screen.getByRole('button', { name }).closest('[data-slot=dialog-footer]')!.parentElement;
+    expect(rootOf('Cancel')).toHaveClass('flex', 'flex-1', 'flex-col');
+
+    await user.type(await screen.findByLabelText('Token'), 'glpat-good');
+    await user.click(screen.getByRole('button', { name: 'Connect' }));
+
+    await screen.findByRole('button', { name: 'Done' });
+    expect(rootOf('Done')).toHaveClass('flex', 'flex-1', 'flex-col');
+    expect(dialog.getAttribute('style')).toBe(style);
+  });
 });
