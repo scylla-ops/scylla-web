@@ -5,6 +5,12 @@ import { t } from '@scylla/ui/i18n';
 import type { WorkspaceEntity } from '@base/features/workspace/domain/entities/workspace.entity.ts';
 import { workspaceAdminMessages as messages } from '@base/features/workspace/presentation/messages/workspace-admin.messages.ts';
 
+/** The height of a card, for the skeleton of the page: its facts are on one line from 500 px. */
+export const WORKSPACE_SKELETON_CARD = 'h-[142.5px] @min-[500px]:h-[120.5px]';
+
+/** The `cardLayoutWidthOf` of these columns, in px: the skeleton is cards below it too. */
+export const WORKSPACE_CARDS_BELOW_PX = 672;
+
 export interface WorkspaceCells {
   name: Snippet<[WorkspaceEntity]>;
   owner: Snippet<[WorkspaceEntity]>;

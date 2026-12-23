@@ -5,6 +5,9 @@ import { t } from '@scylla/ui/i18n';
 import type { SecretEntity } from '@base/features/secret/domain/entities/secret.entity.ts';
 import { secretMessages } from '@base/features/secret/presentation/messages/secret.messages.ts';
 
+/** The height of a card of the list, for the skeleton of the page. */
+export const SECRET_SKELETON_CARD = 'h-[108px]';
+
 export interface SecretCells {
   name: Snippet<[SecretEntity]>;
   createdAt: Snippet<[SecretEntity]>;

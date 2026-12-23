@@ -1,3 +1,8 @@
+<script module lang="ts">
+  /** If the last list of each pipeline had the Source column: its next skeleton expects the same. */
+  const lastWithSource: Record<string, boolean | undefined> = {};
+</script>
+
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import ListChecksIcon from '@lucide/svelte/icons/list-checks';
@@ -13,6 +18,7 @@
   import { jobQueries } from '../jobs.queries.ts';
   import JobsHeader from './JobsHeader/JobsHeader.svelte';
   import JobsTable from './jobs-table/JobsTable.svelte';
+  import { jobSkeletonCard } from './jobs-table/jobs-table.columns.ts';
   import { jobsMessages } from '../messages/jobs.messages.ts';
   import type { JobFilter } from '../../domain/entities/job.entity.ts';
 
@@ -53,6 +59,15 @@
 
   const jobs = $derived(page?.items);
 
+  const withSource = $derived(
+    jobsQuery.data
+      ? jobsQuery.data.some(job => job.source)
+      : (lastWithSource[pipelineId ?? ''] ?? false),
+  );
+  $effect(() => {
+    if (jobsQuery.data && pipelineId) lastWithSource[pipelineId] = withSource;
+  });
+
   // Clamps the page when the last row of the last page is deleted.
   $effect(() => {
     pagination.updatePaginationInfo(page?.pagination);
@@ -90,13 +105,13 @@
     <div {@attach pagination.measure} class="relative -m-1 min-h-0 flex-1 overflow-auto p-1">
       <div class="relative">
         {#if jobs && jobs.length > 0}
-          <JobsTable
-            {jobs}
-            {pipelineId}
-            withSource={jobsQuery.data?.some(job => job.source) ?? false}
-          />
+          <JobsTable {jobs} {pipelineId} {withSource} />
         {:else if !jobs}
-          <ListSkeleton variant="table" rows={pagination.pageSize} />
+          <ListSkeleton
+            variant="table"
+            rows={pagination.pageSize}
+            {...jobSkeletonCard(withSource)}
+          />
         {:else}
           <EmptyState
             icon={ListChecksIcon}

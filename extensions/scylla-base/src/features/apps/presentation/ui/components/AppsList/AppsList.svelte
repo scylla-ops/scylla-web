@@ -7,6 +7,7 @@
   import {
     ConfirmOperationAlertDialog,
     EmptyState,
+    enter,
     ErrorState,
     FeatureHeader,
     ListSkeleton,
@@ -26,6 +27,7 @@
   import { appMutations, appQueries } from '@base/features/apps/presentation/apps.queries.ts';
   import AddAppDialog from '../AddAppDialog/AddAppDialog.svelte';
   import AppRow from './AppRow.svelte';
+  import { APP_SKELETON_CARD } from './app-card.ts';
   import { appsMessages } from '@base/features/apps/presentation/messages/apps.messages.ts';
   import { appsListMessages as messages } from '@base/features/apps/presentation/messages/apps-list.messages.ts';
 
@@ -80,7 +82,13 @@
   {:else if apps.isPending}
     <!-- Pending, not loading: the query waits for the permissions before its first call. -->
     <!-- Cards on a phone, else the table, which scrolls in a narrow box. -->
-    <ListSkeleton variant="table" rows={5} narrow={phone.current ? 'cards' : 'table'} />
+    <ListSkeleton
+      variant="table"
+      rows={5}
+      narrow={phone.current ? 'cards' : 'table'}
+      class="gap-3"
+      rowClass="{APP_SKELETON_CARD} rounded-xl"
+    />
   {:else if (apps.data ?? []).length === 0}
     <EmptyState
       icon={PlugIcon}
@@ -88,24 +96,23 @@
       description={canCreate ? t(messages.firstBody) : t(messages.askAdmin(workspaceName))}
       action={canCreate ? { label: t(messages.add), onSelect: () => (addOpen = true) } : undefined}
     />
+  {:else if phone.current}
+    <div class="flex flex-col gap-3" in:enter>
+      {#each apps.data ?? [] as app (app.id)}
+        <AppRow
+          {app}
+          roles={roles.data?.get(app.id)}
+          showRoles={canReadRoles}
+          {canReadApp}
+          asCard
+          onOpen={() => openApp(app.id)}
+          onDisable={canManage ? () => disabling.open(app) : undefined}
+          onEnable={canManage ? () => enable.mutate(app.id) : undefined}
+          onDelete={canManage ? () => deleting.open(app) : undefined}
+        />
+      {/each}
+    </div>
   {:else}
-    {#if phone.current}
-      <div class="flex flex-col gap-3">
-        {#each apps.data ?? [] as app (app.id)}
-          <AppRow
-            {app}
-            roles={roles.data?.get(app.id)}
-            showRoles={canReadRoles}
-            {canReadApp}
-            asCard
-            onOpen={() => openApp(app.id)}
-            onDisable={canManage ? () => disabling.open(app) : undefined}
-            onEnable={canManage ? () => enable.mutate(app.id) : undefined}
-            onDelete={canManage ? () => deleting.open(app) : undefined}
-          />
-        {/each}
-      </div>
-    {:else}
     <TableFrame>
       <Table>
         <TableHeader>
@@ -137,7 +144,6 @@
         </TableBody>
       </Table>
     </TableFrame>
-    {/if}
   {/if}
 </div>
 

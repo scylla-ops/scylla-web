@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, within } from '@testing-library/svelte';
+import { cleanup, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { cardLayoutWidthOf } from '@scylla/ui';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { selectionStore } from '@scylla/ui/stores';
 import { installTestNavigator } from '@test/navigator.ts';
+import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type {
@@ -12,6 +14,11 @@ import type {
 } from '@base/features/triggers/domain/repository/triggers.repository.ts';
 import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
 import TriggersPage from './Triggers.page.svelte';
+import {
+  TRIGGER_CARDS_BELOW_PX,
+  triggerColumns,
+  type TriggerCells,
+} from '../triggers-table/triggers-table.columns.ts';
 
 const trigger = (overrides: Partial<TriggerEntity> = {}): TriggerEntity => ({
   id: 'trigger-1',
@@ -251,6 +258,35 @@ describe('TriggersPage', () => {
     const overview = document.querySelector('[data-part="triggers-overview-skeleton"]');
     expect(overview).toHaveClass('md:grid-cols-3');
     expect(overview?.children).toHaveLength(3);
+  });
+
+  it('shows skeleton cards of the height of the real ones, below the width where the table is cards', () => {
+    listByPipelineId.mockReturnValue(new Promise(() => {}));
+    const limit = cardLayoutWidthOf(triggerColumns({} as TriggerCells));
+    expect(TRIGGER_CARDS_BELOW_PX).toBe(limit);
+
+    sizeListSkeletons(limit - 1);
+    render(TriggersPage, props);
+    expect(skeletonCardHeights()).toEqual(Array(5).fill('150px'));
+    cleanup();
+
+    sizeListSkeletons(limit);
+    render(TriggersPage, props);
+    expect(skeletonCardHeights()).toEqual([]);
+  });
+
+  it.each([
+    ['the list', [trigger()], 'nightly'],
+    ['the empty state', [], 'No triggers yet'],
+  ])('fades in %s when it replaces the skeleton', async (_, answer, text) => {
+    let arrive = (_list: TriggerEntity[]) => {};
+    listByPipelineId.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    render(TriggersPage, props);
+    vi.mocked(Element.prototype.animate).mockClear();
+
+    arrive(answer);
+
+    expect(entersWith(await screen.findByText(text))).toBe(true);
   });
 
   it('opens the editor page to create a trigger', async () => {

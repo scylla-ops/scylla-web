@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { installTestNavigator } from '@test/navigator.ts';
+import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import RunnersList from './RunnersList.svelte';
 
@@ -56,7 +57,7 @@ let navigate: ReturnType<typeof installTestNavigator>['navigate'];
 let teardown: Array<() => void> = [];
 let apps: Record<string, ReturnType<typeof vi.fn>>;
 
-const setUp = (permissions: Permission[], runners: unknown[] | 'pending' = RUNNERS) => {
+const setUp = (permissions: Permission[], runners: unknown[] | 'pending' | Promise<unknown> = RUNNERS) => {
   permissionsStore.setState({
     permissions: {
       scopes: [
@@ -73,7 +74,7 @@ const setUp = (permissions: Permission[], runners: unknown[] | 'pending' = RUNNE
     listApps:
       runners === 'pending'
         ? vi.fn().mockReturnValue(new Promise(() => {}))
-        : vi.fn().mockResolvedValue(runners),
+        : vi.fn().mockReturnValue(Promise.resolve(runners)),
     listRunnerStats: vi.fn().mockResolvedValue([
       {
         runnerId: 'a1',
@@ -461,7 +462,8 @@ describe('RunnersList', () => {
 
 const onAPhone = () => {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches: true,
+    // Only the width: a phone does not ask for less motion.
+    matches: query.includes('max-width'),
     media: query,
     onchange: null,
     addEventListener: vi.fn(),
@@ -473,6 +475,31 @@ const onAPhone = () => {
 };
 
 describe('RunnersList on a phone', () => {
+  it.each([
+    ['the cards', onAPhone],
+    ['the table', () => {}],
+  ])('fades in %s when they replace the skeleton', async (_, device) => {
+    device();
+    let arrive = (_runners: unknown[]) => {};
+    setUp(ALL, new Promise(resolve => (arrive = resolve)));
+    vi.mocked(Element.prototype.animate).mockClear();
+
+    arrive(RUNNERS);
+
+    expect(entersWith(await screen.findByText('build-linux-01'))).toBe(true);
+  });
+
+  it('shows skeleton cards of the height, the gap and the corners of the real ones', () => {
+    onAPhone();
+    sizeListSkeletons(333);
+    setUp(ALL, 'pending');
+
+    expect(skeletonCardHeights()).toEqual(Array(5).fill('146px'));
+    const card = document.querySelector('[data-part="list-skeleton-card"]');
+    expect(card).toHaveClass('rounded-xl');
+    expect(card?.parentElement).toHaveClass('gap-3');
+  });
+
   it('shows a line of numbers and cards, not the stat cards and a table', async () => {
     onAPhone();
     setUp(ALL);

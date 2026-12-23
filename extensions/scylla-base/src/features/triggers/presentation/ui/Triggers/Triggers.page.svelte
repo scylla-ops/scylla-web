@@ -3,7 +3,7 @@
   import { can, Permission } from '@platform/authz';
   import { contextStore } from '@platform/context';
   import { createQuery, isRetrying } from '@scylla/core-sdk';
-  import { EmptyState, ErrorState, ListSkeleton } from '@scylla/ui';
+  import { EmptyState, enter, ErrorState, ListSkeleton } from '@scylla/ui';
   import { Skeleton } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import { toRune } from '@scylla/ui/stores';
@@ -18,6 +18,10 @@
   import TriggersHeader from '../components/TriggersHeader/TriggersHeader.svelte';
   import TriggersOverview from '../components/TriggersOverview/TriggersOverview.svelte';
   import TriggersTable from '../triggers-table/TriggersTable.svelte';
+  import {
+    TRIGGER_CARDS_BELOW_PX,
+    TRIGGER_SKELETON_CARD,
+  } from '../triggers-table/triggers-table.columns.ts';
   import { createPipelineOrigin } from '../pipeline-origin.state.svelte.ts';
   import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
 
@@ -84,7 +88,12 @@
           </div>
         {/each}
       </div>
-      <ListSkeleton variant="table" rows={5} />
+      <ListSkeleton
+        variant="table"
+        rows={5}
+        rowClass={TRIGGER_SKELETON_CARD}
+        cardsBelow={TRIGGER_CARDS_BELOW_PX}
+      />
     {:else if triggersQuery.isError || retrying}
       <ErrorState message={errorMessage} onRetry={() => void triggersQuery.refetch()} {retrying} />
     {:else}
@@ -97,7 +106,8 @@
         <TriggersOverview {triggers} />
       {/if}
 
-      <div class="-m-1 overflow-hidden p-1">
+      <!-- The fade is here: in a nested block, the table or the state would come with none. -->
+      <div class="-m-1 overflow-hidden p-1" in:enter>
         {#if triggers.length > 0}
           <TriggersTable
             {triggers}

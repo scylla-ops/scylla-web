@@ -1,10 +1,18 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { cardLayoutWidthOf } from '@scylla/ui';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
+import { withLocale } from '@test/i18n.ts';
+import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import UserAdminPage from '../UserAdmin.page.svelte';
+import {
+  USER_CARDS_BELOW_PX,
+  userColumns,
+  type UserCells,
+} from '../user-table/user-table.columns.ts';
 
 let teardown: Array<() => void> = [];
 let repository: Record<string, ReturnType<typeof vi.fn>>;
@@ -54,6 +62,64 @@ describe('UserAdminPage', () => {
     const search = document.querySelector('[data-part="user-search-skeleton"]');
     expect(search?.parentElement?.firstElementChild).toBe(search);
     expect(search).toHaveClass('h-11', 'md:h-8', 'md:w-72');
+  });
+
+  it('shows skeleton cards of the height of the real ones, below the width where the table is cards', () => {
+    const limit = cardLayoutWidthOf(userColumns({} as UserCells));
+    expect(USER_CARDS_BELOW_PX).toBe(limit);
+
+    sizeListSkeletons(limit - 1);
+    render(UserAdminPage);
+    expect(skeletonCardHeights()).toEqual(Array(5).fill('90.5px'));
+    cleanup();
+
+    sizeListSkeletons(limit);
+    render(UserAdminPage);
+    expect(skeletonCardHeights()).toEqual([]);
+  });
+
+  const CARD_STEPS: Record<string, [width: number, height: string][]> = {
+    en: [
+      [333, '138.5px'],
+      [423, '138.5px'],
+      [424, '116.5px'],
+      [474, '116.5px'],
+      [475, '112.5px'],
+      [631, '112.5px'],
+      [632, '90.5px'],
+    ],
+    fr: [
+      [333, '138.5px'],
+      [478, '138.5px'],
+      [479, '116.5px'],
+      [578, '116.5px'],
+      [579, '112.5px'],
+      [677, '112.5px'],
+    ],
+  };
+  describe.each(Object.entries(CARD_STEPS))('in %s', (locale, steps) => {
+    withLocale(locale, {});
+
+    it.each(steps)(
+      'gives the skeleton cards the height of the usual card in a box of %i px: %s',
+      (width, height) => {
+        sizeListSkeletons(width);
+        render(UserAdminPage);
+
+        expect(skeletonCardHeights()).toEqual(Array(5).fill(height));
+      },
+    );
+  });
+
+  describe('in a language with no measured steps', () => {
+    withLocale('de', {});
+
+    it('gives the skeleton cards the English steps', () => {
+      sizeListSkeletons(632);
+      render(UserAdminPage);
+
+      expect(skeletonCardHeights()).toEqual(Array(5).fill('90.5px'));
+    });
   });
 
   it('puts the search field first in the toolbar, with "/" to reach it from the page', async () => {

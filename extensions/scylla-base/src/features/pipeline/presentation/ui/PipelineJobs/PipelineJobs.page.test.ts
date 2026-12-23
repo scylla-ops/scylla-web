@@ -1,13 +1,30 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import type * as UiState from '@scylla/ui/state';
 import { loadJobsPage } from '@base/features/jobs';
+import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import PipelineJobsPage from './PipelineJobs.page.svelte';
 
+/** False: the box of the list has no height yet, so the page does not know its size. */
+const box = vi.hoisted(() => ({ measured: true }));
+vi.mock('@scylla/ui/state', async importOriginal => {
+  const state = await importOriginal<typeof UiState>();
+  return {
+    ...state,
+    createPagination: (...options: Parameters<typeof UiState.createPagination>) => {
+      const pagination = state.createPagination(...options);
+      return new Proxy(pagination, {
+        get: (target, key) =>
+          key === 'isPageSizeReady' && !box.measured ? false : Reflect.get(target, key),
+      });
+    },
+  };
+});
 vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), warning: vi.fn(), error: vi.fn() } }));
 
 const link = {
@@ -31,6 +48,9 @@ const empty = {
 };
 
 let teardown: Array<() => void> = [];
+/** One pipeline for each test: the page remembers the columns of a list by its pipeline. */
+let pipelineId = '';
+let pipelineCount = 0;
 let getByPipelineId: ReturnType<typeof vi.fn>;
 let run: ReturnType<typeof vi.fn>;
 
@@ -39,7 +59,7 @@ const setUp = (linked: unknown, search = '', jobs: Promise<unknown> = Promise.re
   run = vi.fn().mockResolvedValue({ needsContainer: false });
   const cache = withQueryClient();
   const navigator = installTestNavigator({
-    pathname: '/acme/projects/project-1/pipelines/pipeline-1/jobs',
+    pathname: `/acme/projects/project-1/pipelines/${pipelineId}/jobs`,
     search,
   });
   teardown = [
@@ -75,7 +95,7 @@ const setUp = (linked: unknown, search = '', jobs: Promise<unknown> = Promise.re
       apps: { appsRepository: { listApps: () => Promise.resolve([]) } },
     }),
   ];
-  render(PipelineJobsPage, { projectId: 'project-1', pipelineId: 'pipeline-1' });
+  render(PipelineJobsPage, { projectId: 'project-1', pipelineId });
 };
 
 beforeAll(async () => {
@@ -84,6 +104,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+  pipelineId = `pipeline-${++pipelineCount}`;
   permissionsStore.setState({
     permissions: {
       scopes: [{ scope: PermissionScope.SYSTEM, scopeId: '', access: { kind: 'fullControl' } }],
@@ -92,11 +113,14 @@ beforeEach(() => {
   contextStore.setState({
     workspace: { id: 'org-1', name: 'Acme', slug: 'acme' },
     project: { id: 'project-1', name: 'api' },
-    pipeline: { id: 'pipeline-1', name: 'build' },
+    pipeline: { id: pipelineId, name: 'build' },
   });
 });
 
-afterEach(() => teardown.forEach(restore => restore()));
+afterEach(() => {
+  box.measured = true;
+  teardown.forEach(restore => restore());
+});
 
 const lastFilter = () => getByPipelineId.mock.calls.at(-1)?.[2];
 
@@ -124,10 +148,89 @@ describe('PipelineJobsPage', () => {
     expect(scroller).toHaveClass('overflow-auto', '-m-1', 'p-1');
   });
 
+  const listOf = (source?: object) =>
+    Promise.resolve({
+      ...empty,
+      items: [
+        {
+          id: 'job-1',
+          pipelineId,
+          status: 'completed',
+          nodes: [],
+          nodeExecutions: [],
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:01:00.000Z',
+          source,
+        },
+      ],
+    });
+  const commit = { provider: 'gitlab', sha: 'a1b2c3d4', branch: 'main', tag: '', pullRequests: [] };
+  const pending = () => new Promise(() => {});
+  /** Leaves the page and opens the jobs of `pipeline` with an empty cache. */
+  const open = async (pipeline: string, jobs: Promise<unknown>) => {
+    cleanup();
+    teardown.forEach(restore => restore());
+    pipelineId = pipeline;
+    setUp(null, '', jobs);
+    await screen.findByRole('status', { name: 'Loading…' });
+  };
+
+  it.each([
+    [333, '160px', '210px'],
+    [399, '160px', '210px'],
+    [400, '134px', '184px'],
+  ])(
+    'sizes the skeleton cards in a box of %i px with the Source column that this list had',
+    async (width, plain, withSource) => {
+      const [first, second] = [`${pipelineId}-git`, `${pipelineId}-plain`];
+      sizeListSkeletons(width);
+      await open(first, pending());
+      expect(new Set(skeletonCardHeights())).toEqual(new Set([plain]));
+
+      await open(first, listOf(commit));
+      await screen.findByText('job-1');
+      await open(first, pending());
+      expect(new Set(skeletonCardHeights())).toEqual(new Set([withSource]));
+
+      // The list of another pipeline does not take the Source column of the first one.
+      await open(second, pending());
+      expect(new Set(skeletonCardHeights())).toEqual(new Set([plain]));
+      await open(second, listOf());
+      await screen.findByText('job-1');
+
+      // And the first one keeps its own.
+      await open(first, pending());
+      expect(new Set(skeletonCardHeights())).toEqual(new Set([withSource]));
+    },
+  );
+
+  it('forgets the Source column of a list that has it no more', async () => {
+    // In a box of 789 px, only the table with the Source column is cards.
+    sizeListSkeletons(789);
+    await open(pipelineId, listOf(commit));
+    await screen.findByText('job-1');
+    await open(pipelineId, pending());
+    expect(new Set(skeletonCardHeights())).toEqual(new Set(['184px']));
+
+    await open(pipelineId, listOf());
+    await screen.findByText('job-1');
+    await open(pipelineId, pending());
+    expect(skeletonCardHeights()).toEqual([]);
+  });
+
+  it('sizes the skeleton cards with the jobs of the cache while the size of the page is unknown', async () => {
+    sizeListSkeletons(333);
+    box.measured = false;
+    await open(pipelineId, listOf(commit));
+
+    await waitFor(() => expect(new Set(skeletonCardHeights())).toEqual(new Set(['210px'])));
+    expect(screen.queryByText('job-1')).not.toBeInTheDocument();
+  });
+
   it('keeps the columns when the page changes: one job of the list has a commit', async () => {
     const jobs = Array.from({ length: 40 }, (_, index) => ({
       id: `job-${index}`,
-      pipelineId: 'pipeline-1',
+      pipelineId,
       status: 'completed',
       nodes: [],
       nodeExecutions: [],

@@ -206,6 +206,16 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   `SetAppIcon` just after, in the same action. When only the icon fails, the app stays and one
   error toast says that its icon is not saved. An app has no edit form (no `UpdateApp`): the icon
   card of its page edits the icon. An image goes as bytes at the submit only.
+- **The skeleton of a phone list has the height of its card**: `APP_SKELETON_CARD`
+  (`AppsList/app-card.ts`, 114 px) and `RUNNER_SKELETON_CARD` (`RunnersList/runner-card.ts`,
+  146 px, a runner with no label). Measure the card again when you change it.
+- **The phone card of an app does not grow when its calls end.** The credentials and the roles come
+  after the list: `AppRow` keeps one line of 16 px for each (`min-h-4`), with bars while the
+  credentials wait. A call that fails keeps the two lines, with a dash. Without `READ_APP` there is
+  no call for the credentials, so the card has no line for them. A text that wraps on two lines
+  makes the card higher: the card cannot know it before the call ends.
+- `NoRunnersBanner` has one `{#if}` around its box, with `in:unfold` and `out:fold`: in a nested
+  block, the banner would come with no motion.
 - `appQueries.runners` and `loadNoRunnersBanner` serve the pipelines and the jobs: they warn when
   jobs wait and no runner is connected.
 - `appQueries.server` serves the About section of the account (`user`): the edition and the

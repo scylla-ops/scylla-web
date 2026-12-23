@@ -9,6 +9,7 @@
   import {
     ConfirmOperationAlertDialog,
     EmptyState,
+    enter,
     ErrorState,
     FeatureHeader,
     ListSkeleton,
@@ -52,6 +53,7 @@
   import RunnerCard from './RunnerCard.svelte';
   import RunnerStatCards from './RunnerStatCards.svelte';
   import RunnerStatusCell from './RunnerStatusCell.svelte';
+  import { RUNNER_SKELETON_CARD } from './runner-card.ts';
   import RunnerUninstallBoxes from '../RunnerUninstallBoxes.svelte';
   import { uninstallCommands } from '@base/features/apps/presentation/runner-uninstall.ts';
   import { runnerPageMessages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
@@ -254,7 +256,13 @@
         {/each}
       </div>
     </div>
-    <ListSkeleton variant="table" rows={5} narrow={phone.current ? 'cards' : 'table'} />
+    <ListSkeleton
+      variant="table"
+      rows={5}
+      narrow={phone.current ? 'cards' : 'table'}
+      class="gap-3"
+      rowClass="{RUNNER_SKELETON_CARD} rounded-xl"
+    />
   {:else if all.length === 0}
     <EmptyState
       icon={BotIcon}
@@ -289,105 +297,108 @@
       />
     </div>
 
-    {#if phone.current}
-      <div class="flex flex-col gap-3">
-        {#each shown as runner (runner.id)}
-          {@const runnerStats = stats.data?.get(runner.id)}
-          <RunnerCard
-            {runner}
-            access={canReadAccess ? accessLabel(access.data?.get(runner.id)) : ''}
-            jobs={runnerStats ? dailyJobs(runnerStats) : []}
-            total={runnerStats ? endedJobs(runnerStats.outcomes) : 0}
-            onOpen={() => openRunner(runner.id)}
-            onFinishSetup={canCreate ? () => connect(runner) : undefined}
-            {actions}
-          />
-        {:else}
-          {@render noMatch()}
-        {/each}
-      </div>
-    {:else}
-    <TableFrame class="@container">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t(messages.columnRunner)}</TableHead>
-            <TableHead>{t(messages.columnStatus)}</TableHead>
-            <TableHead>{t(messages.columnLabels)}</TableHead>
-            {#if canReadAccess}
-              <TableHead>{t(messages.columnAccess)}</TableHead>
-            {/if}
-            <TableHead>{t(messages.columnJobs)}</TableHead>
-            <TableHead class="w-16"><span class="sr-only">{t(messages.columnActions)}</span></TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
+    <!-- The fade is here: in a nested block, the cards or the table would come with none. -->
+    <div in:enter>
+      {#if phone.current}
+        <div class="flex flex-col gap-3">
           {#each shown as runner (runner.id)}
             {@const runnerStats = stats.data?.get(runner.id)}
-            {@const total = runnerStats ? endedJobs(runnerStats.outcomes) : 0}
-            <TableRow class="h-14">
-              <TableCell>
-                <button
-                  type="button"
-                  class="flex items-center gap-3 text-left"
-                  onclick={() => openRunner(runner.id)}
-                >
-                  <IdentityAvatar profile={runnerProfile(runner)} kind="runner" />
-                  <span class="flex min-w-0 flex-col">
-                    <span class="font-mono font-medium hover:underline">{runner.name}</span>
-                    <span class="text-xs text-muted-foreground">
-                      {runner.host?.hostname ?? t(messages.neverSaidHello)}
-                    </span>
-                  </span>
-                </button>
-              </TableCell>
-              <TableCell>
-                <RunnerStatusCell
-                  {runner}
-                  onFinishSetup={canCreate ? () => connect(runner) : undefined}
-                />
-              </TableCell>
-              <TableCell>
-                {#if runner.labels.length || runner.automaticLabels.length}
-                  <RunnerLabels
-                    labels={runner.labels}
-                    automatic={runner.automaticLabels}
-                    label={t(messages.columnLabels)}
-                  />
-                {:else}
-                  <span class="text-muted-foreground">–</span>
-                {/if}
-              </TableCell>
-              {#if canReadAccess}
-                <TableCell>{accessLabel(access.data?.get(runner.id))}</TableCell>
-              {/if}
-              <TableCell>
-                {#if runnerStats && total > 0}
-                  <span class="flex items-center gap-3">
-                    <Sparkline values={dailyJobs(runnerStats)} label={t(messages.jobsTotal(total))} />
-                    <span class="font-mono tabular-nums">{total}</span>
-                  </span>
-                {:else}
-                  <span class="text-muted-foreground" title={t(messages.noJob)}>–</span>
-                {/if}
-              </TableCell>
-              <TableCell>
-                {@render actions(runner)}
-              </TableCell>
-            </TableRow>
+            <RunnerCard
+              {runner}
+              access={canReadAccess ? accessLabel(access.data?.get(runner.id)) : ''}
+              jobs={runnerStats ? dailyJobs(runnerStats) : []}
+              total={runnerStats ? endedJobs(runnerStats.outcomes) : 0}
+              onOpen={() => openRunner(runner.id)}
+              onFinishSetup={canCreate ? () => connect(runner) : undefined}
+              {actions}
+            />
           {:else}
-            <!-- A plain row: only the state fades in. The state has the width of the frame (a
-              container), and stays in view when the narrow frame scrolls the table. -->
-            <tr>
-              <TableCell colspan={canReadAccess ? 6 : 5} class="p-0 whitespace-normal">
-                <div class="sticky left-0 w-[100cqw]">{@render noMatch()}</div>
-              </TableCell>
-            </tr>
+            {@render noMatch()}
           {/each}
-        </TableBody>
-      </Table>
-    </TableFrame>
-    {/if}
+        </div>
+      {:else}
+        <TableFrame class="@container">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t(messages.columnRunner)}</TableHead>
+                <TableHead>{t(messages.columnStatus)}</TableHead>
+                <TableHead>{t(messages.columnLabels)}</TableHead>
+                {#if canReadAccess}
+                  <TableHead>{t(messages.columnAccess)}</TableHead>
+                {/if}
+                <TableHead>{t(messages.columnJobs)}</TableHead>
+                <TableHead class="w-16"><span class="sr-only">{t(messages.columnActions)}</span></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {#each shown as runner (runner.id)}
+                {@const runnerStats = stats.data?.get(runner.id)}
+                {@const total = runnerStats ? endedJobs(runnerStats.outcomes) : 0}
+                <TableRow class="h-14">
+                  <TableCell>
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 text-left"
+                      onclick={() => openRunner(runner.id)}
+                    >
+                      <IdentityAvatar profile={runnerProfile(runner)} kind="runner" />
+                      <span class="flex min-w-0 flex-col">
+                        <span class="font-mono font-medium hover:underline">{runner.name}</span>
+                        <span class="text-xs text-muted-foreground">
+                          {runner.host?.hostname ?? t(messages.neverSaidHello)}
+                        </span>
+                      </span>
+                    </button>
+                  </TableCell>
+                  <TableCell>
+                    <RunnerStatusCell
+                      {runner}
+                      onFinishSetup={canCreate ? () => connect(runner) : undefined}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    {#if runner.labels.length || runner.automaticLabels.length}
+                      <RunnerLabels
+                        labels={runner.labels}
+                        automatic={runner.automaticLabels}
+                        label={t(messages.columnLabels)}
+                      />
+                    {:else}
+                      <span class="text-muted-foreground">–</span>
+                    {/if}
+                  </TableCell>
+                  {#if canReadAccess}
+                    <TableCell>{accessLabel(access.data?.get(runner.id))}</TableCell>
+                  {/if}
+                  <TableCell>
+                    {#if runnerStats && total > 0}
+                      <span class="flex items-center gap-3">
+                        <Sparkline values={dailyJobs(runnerStats)} label={t(messages.jobsTotal(total))} />
+                        <span class="font-mono tabular-nums">{total}</span>
+                      </span>
+                    {:else}
+                      <span class="text-muted-foreground" title={t(messages.noJob)}>–</span>
+                    {/if}
+                  </TableCell>
+                  <TableCell>
+                    {@render actions(runner)}
+                  </TableCell>
+                </TableRow>
+              {:else}
+                <!-- A plain row: only the state fades in. The state has the width of the frame (a
+                  container), and stays in view when the narrow frame scrolls the table. -->
+                <tr>
+                  <TableCell colspan={canReadAccess ? 6 : 5} class="p-0 whitespace-normal">
+                    <div class="sticky left-0 w-[100cqw]">{@render noMatch()}</div>
+                  </TableCell>
+                </tr>
+              {/each}
+            </TableBody>
+          </Table>
+        </TableFrame>
+      {/if}
+    </div>
   {/if}
 </div>
 
