@@ -12,11 +12,11 @@
   import { invitationMutations } from '@base/features/invitation';
   import { projectQueries } from '@base/features/project';
   import {
-  missingPermissionIds,
-  roleQueries,
-  roleName,
-  type RoleEntity,
-} from '@base/features/roles';
+    missingPermissionIds,
+    roleQueries,
+    roleName,
+    type RoleEntity,
+  } from '@base/features/roles';
   import type { UserSummary } from '@base/features/user';
   import { enter, FieldMessage, ListSkeleton, ScyllaDialog, SearchSelect } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
