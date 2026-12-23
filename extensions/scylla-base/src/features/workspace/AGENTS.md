@@ -149,6 +149,10 @@ from `ListUserAccess`; that module does not import this one for them.
   notifications also hold the name of the workspace. `create` and `remove` invalidate only the
   list: a full invalidation after a delete refetches the pages of the deleted workspace, and these
   give error toasts.
+- The confirm of a delete in `WorkspaceList` goes off at the click with a local flag (`sending`),
+  not with `isPending`: that value comes one render later, after the second click of a double click.
+  The flag goes back after a success or a refusal. After a refusal the dialog stays open, and the
+  `catch` is empty: the global mutation handler shows the error.
 - A blank field of `EditWorkspaceDialog` means no change, so a rename does not need a new address.
   When both fields are blank and the icon stays, the dialog closes with no call.
 - **A workspace has an icon**, as a project: a glyph in a color, or an image (`IconField` and
