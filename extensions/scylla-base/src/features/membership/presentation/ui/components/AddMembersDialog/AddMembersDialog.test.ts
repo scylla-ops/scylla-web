@@ -506,9 +506,62 @@ describe('AddMembersDialog', () => {
 
     expect(within(part).queryByRole('status')).not.toBeInTheDocument();
     const text = part.querySelector('p')!;
-    expect(text).toHaveClass('line-clamp-3', 'sm:line-clamp-2');
     expect(text.textContent).not.toBe('');
+    expect(text).toHaveClass('line-clamp-3', 'sm:line-clamp-2');
     // Many roles can take more lines than the room: the title has the text whole.
     expect(text).toHaveAttribute('title', text.textContent);
+  });
+
+  describe('with a workspace role and a project role that have the same grant name', () => {
+    const sameName = (workspace: string[], project: string[]) => [
+      { ...role('admin', 'Workspace admin', workspace), key: 'admin' },
+      { ...role('admin', 'Project admin', project, 'project'), key: 'project-admin' },
+    ];
+    const pickProjectAdmin = async () => {
+      await userEvent.click(screen.getByRole('button', { name: '+ Add a project role' }));
+      await userEvent.type(screen.getByRole('combobox', { name: 'Project' }), 'api');
+      await findFloating('option', 'api');
+      await userEvent.keyboard('{Enter}');
+      await userEvent.type(screen.getByRole('combobox', { name: 'Project roles' }), 'project admin');
+      await waitFor(() =>
+        expect(screen.getAllByRole('option', { hidden: true })).toHaveLength(1),
+      );
+      await userEvent.keyboard('{Enter}');
+    };
+
+    it('sends the project role that the caller can give, not locked by the workspace role', async () => {
+      open(
+        ['pipelines.edit', 'pipelines.view'],
+        null,
+        [lina],
+        sameName(['pipelines.edit', 'members.manage'], ['pipelines.view']),
+      );
+      await ready();
+      await userEvent.type(screen.getByLabelText('People'), 'lina');
+      await userEvent.click(await findPerson('Lina Moreau lina@acme.dev'));
+      await pickProjectAdmin();
+
+      const add = screen.getByRole('button', { name: 'Add 1 member' });
+      expect(add).toBeEnabled();
+      await userEvent.click(add);
+      await vi.waitFor(() =>
+        expect(grant).toHaveBeenCalledWith({ kind: 'project', id: 'p-1' }, 'admin', 'u-1'),
+      );
+    });
+
+    it('lists only the chosen roles in all the permissions', async () => {
+      open(
+        ['pipelines.edit', 'pipelines.view'],
+        null,
+        [lina],
+        sameName(['pipelines.edit'], ['pipelines.view']),
+      );
+      await ready();
+      await pickProjectAdmin();
+      await userEvent.click(screen.getByRole('button', { name: 'See all permissions' }));
+
+      const items = screen.getAllByRole('listitem').map(item => item.textContent);
+      expect(items).toEqual(['Workspace member: pipelines.edit', 'Project admin: pipelines.view']);
+    });
   });
 });

@@ -15,8 +15,11 @@ export interface SummaryInput {
 }
 
 /** A role of the workspace and a role of a project can have the same grant name, for example `admin`. */
-const byGrantName = (roles: readonly RoleEntity[], level: RoleEntity['level'], name: string) =>
-  roles.find(role => role.level === level && role.grantName === name);
+export const byGrantName = (
+  roles: readonly RoleEntity[],
+  level: RoleEntity['level'],
+  name: string,
+): RoleEntity | undefined => roles.find(role => role.level === level && role.grantName === name);
 
 /** The text of "What they get": what each role adds on top of the roles of the workspace. */
 export const summaryLines = ({
