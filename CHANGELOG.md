@@ -138,6 +138,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   project linked to GitHub does the same for its connections and its repositories.
 - In "Add members", the text "What they get" names the role that you chose on a project and counts
   its permissions. For "Project admin", it named "Workspace admin" and counted its permissions.
+  "See all permissions" lists only the roles that you chose. A role on a project that you can give
+  no longer keeps the button off when you cannot give the role of the workspace with that name.
 
 ## [0.8.1] - 2026-12-22
 
