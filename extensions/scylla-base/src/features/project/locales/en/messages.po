@@ -13,55 +13,55 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:169
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:171
 msgid "“{group}” is lifted, at place {place} of {count} in the groups. The arrow keys move it, Space drops it, and Escape cancels."
 msgstr "“{group}” is lifted, at place {place} of {count} in the groups. The arrow keys move it, Space drops it, and Escape cancels."
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:173
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:175
 msgid "“{group}” is now at place {place} of {count} in the groups"
 msgstr "“{group}” is now at place {place} of {count} in the groups"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:171
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:173
 msgid "“{group}”: place {place} of {count} in the groups"
 msgstr "“{group}”: place {place} of {count} in the groups"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:137
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:139
 msgid "“{project}” is already in {group}"
 msgstr "“{project}” is already in {group}"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:136
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:138
 msgid "“{project}” is already pinned"
 msgstr "“{project}” is already pinned"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:159
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:161
 msgid "“{project}” is back at its place"
 msgstr "“{project}” is back at its place"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:163
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:165
 msgid "“{project}” is lifted, at place {place} of {count} in {section}. The arrow keys move it, Space drops it, and Escape cancels."
 msgstr "“{project}” is lifted, at place {place} of {count} in {section}. The arrow keys move it, Space drops it, and Escape cancels."
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:157
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:159
 msgid "“{project}” is now at place {place} of {count} in {section}"
 msgstr "“{project}” is now at place {place} of {count} in {section}"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:158
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:160
 msgid "“{project}” is now in {section}"
 msgstr "“{project}” is now in {section}"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:161
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:163
 msgid "“{project}” is picked up, at place {place} of {count} in {section}"
 msgstr "“{project}” is picked up, at place {place} of {count} in {section}"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:155
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:157
 msgid "“{project}”: place {place} of {count} in {section}"
 msgstr "“{project}”: place {place} of {count} in {section}"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:151
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:153
 msgid "{count, plural, one {# more project} other {# more projects}}"
 msgstr "{count, plural, one {# more project} other {# more projects}}"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:149
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:151
 msgid "{count, plural, one {# project} other {# projects}} in {group}, folded"
 msgstr "{count, plural, one {# project} other {# projects}} in {group}, folded"
 
@@ -69,19 +69,19 @@ msgstr "{count, plural, one {# project} other {# projects}} in {group}, folded"
 msgid "{count, plural, one {# result} other {# results}} for “{query}” · names, descriptions, repositories and pipelines"
 msgstr "{count, plural, one {# result} other {# results}} for “{query}” · names, descriptions, repositories and pipelines"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:105
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:107
 msgid "{count} failing"
 msgstr "{count} failing"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:107
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:109
 msgid "{count} pending"
 msgstr "{count} pending"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:106
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:108
 msgid "{count} running"
 msgstr "{count} running"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:103
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:105
 msgid "{name} (copy)"
 msgstr "{name} (copy)"
 
@@ -109,15 +109,15 @@ msgstr "All"
 msgid "All projects"
 msgstr "All projects"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:135
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:137
 msgid "Already in {group}"
 msgstr "Already in {group}"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:134
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:136
 msgid "Already pinned"
 msgstr "Already pinned"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:179
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:181
 msgid "Apply to all sections"
 msgstr "Apply to all sections"
 
@@ -129,7 +129,7 @@ msgstr "Back"
 msgid "Cancel"
 msgstr "Cancel"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:115
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:117
 msgid "Change the folder color of {group}"
 msgstr "Change the folder color of {group}"
 
@@ -137,7 +137,7 @@ msgstr "Change the folder color of {group}"
 msgid "Change the icon…"
 msgstr "Change the icon…"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:129
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:131
 msgid "Choose “Pin” in the … menu of a card, or drag it here in the reorder mode."
 msgstr "Choose “Pin” in the … menu of a card, or drag it here in the reorder mode."
 
@@ -153,15 +153,15 @@ msgstr "Clear search"
 msgid "Clear the search to reorder."
 msgstr "Clear the search to reorder."
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:180
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:182
 msgid "Comfortable"
 msgstr "Comfortable"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:181
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:183
 msgid "Compact"
 msgstr "Compact"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:118
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:120
 msgid "Create"
 msgstr "Create"
 
@@ -173,7 +173,7 @@ msgstr "create add"
 msgid "Create project"
 msgstr "Create project"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:132
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:134
 msgid "Current group"
 msgstr "Current group"
 
@@ -185,11 +185,11 @@ msgstr "Custom order"
 msgid "Delete"
 msgstr "Delete"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:123
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:125
 msgid "Delete the group"
 msgstr "Delete the group"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:124
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:126
 msgid "Delete the group “{name}”?"
 msgstr "Delete the group “{name}”?"
 
@@ -201,19 +201,19 @@ msgstr "Delete the project “{name}”?"
 msgid "Description"
 msgstr "Description"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:175
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:177
 msgid "Display"
 msgstr "Display"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:177
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:179
 msgid "Display of the page"
 msgstr "Display of the page"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:178
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:180
 msgid "Display of this section"
 msgstr "Display of this section"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:176
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:178
 msgid "Display: {display}"
 msgstr "Display: {display}"
 
@@ -233,15 +233,15 @@ msgstr "Draw its pipelines in the Scylla editor. Link a repository later in Sett
 msgid "Draw the pipelines in the Scylla editor. Run them by hand, on a schedule or on a webhook."
 msgstr "Draw the pipelines in the Scylla editor. Run them by hand, on a schedule or on a webhook."
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:130
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:132
 msgid "Drop a card here to pin it."
 msgstr "Drop a card here to pin it."
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:131
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:133
 msgid "Drop a card here."
 msgstr "Drop a card here."
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:101
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:103
 msgid "Duplicate"
 msgstr "Duplicate"
 
@@ -249,7 +249,7 @@ msgstr "Duplicate"
 msgid "e.g., A short description of the project"
 msgstr "e.g., A short description of the project"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:112
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:114
 msgid "e.g., Deploys"
 msgstr "e.g., Deploys"
 
@@ -265,15 +265,15 @@ msgstr "Edit"
 msgid "Edit project"
 msgstr "Edit project"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:127
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:129
 msgid "Empty group. Choose “Move to group” in the … menu of a card, or drag cards here in the reorder mode."
 msgstr "Empty group. Choose “Move to group” in the … menu of a card, or drag cards here in the reorder mode."
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:119
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:121
 msgid "Enter to create · Escape to cancel"
 msgstr "Enter to create · Escape to cancel"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:120
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:122
 msgid "Enter to save · Escape to cancel"
 msgstr "Enter to save · Escape to cancel"
 
@@ -285,31 +285,31 @@ msgstr "Failing"
 msgid "Failing first"
 msgstr "Failing first"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:113
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:115
 msgid "Folder color"
 msgstr "Folder color"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:116
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:118
 msgid "Folder color of the new group"
 msgstr "Folder color of the new group"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:114
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:116
 msgid "Folder color…"
 msgstr "Folder color…"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:142
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:144
 msgid "Group"
 msgstr "Group"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:126
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:128
 msgid "Group deleted"
 msgstr "Group deleted"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:121
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:123
 msgid "Group menu"
 msgstr "Group menu"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:111
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:113
 msgid "Group name"
 msgstr "Group name"
 
@@ -317,7 +317,7 @@ msgstr "Group name"
 msgid "It shows on the card, in the sidebar and at the top of the project page."
 msgstr "It shows on the card, in the sidebar and at the top of the project page."
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:125
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:127
 msgid "Its projects move to “No group”. No project is deleted."
 msgstr "Its projects move to “No group”. No project is deleted."
 
@@ -333,27 +333,31 @@ msgstr "Leave the reorder mode first: “Done” or “Cancel”."
 msgid "Link a GitHub repository"
 msgstr "Link a GitHub repository"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:182
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:184
 msgid "List"
 msgstr "List"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:100
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:96
+msgid "Loading…"
+msgstr "Loading…"
+
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:102
 msgid "Move down"
 msgstr "Move down"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:166
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:168
 msgid "Move the group {group}"
 msgstr "Move the group {group}"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:98
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:100
 msgid "Move to group"
 msgstr "Move to group"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:99
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:101
 msgid "Move up"
 msgstr "Move up"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:104
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:106
 msgid "Moved to {group}"
 msgstr "Moved to {group}"
 
@@ -361,7 +365,7 @@ msgstr "Moved to {group}"
 msgid "Name (A → Z)"
 msgstr "Name (A → Z)"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:143
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:145
 msgid "Name of the new group"
 msgstr "Name of the new group"
 
@@ -369,11 +373,11 @@ msgstr "Name of the new group"
 msgid "Name the project"
 msgstr "Name the project"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:108
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:110
 msgid "New group"
 msgstr "New group"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:109
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:111
 msgid "New group…"
 msgstr "New group…"
 
@@ -387,15 +391,15 @@ msgstr "New project"
 msgid "New project · Regular project"
 msgstr "New project · Regular project"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:139
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:141
 msgid "New project here"
 msgstr "New project here"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:138
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:140
 msgid "New project in {group}"
 msgstr "New project in {group}"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:140
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:142
 msgid "New project with no group"
 msgstr "New project with no group"
 
@@ -407,7 +411,7 @@ msgstr "No description"
 msgid "No group"
 msgstr "No group"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:128
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:130
 msgid "No pinned project. Choose “Pin” in the … menu of a card to keep it here. Your pins are personal."
 msgstr "No pinned project. Choose “Pin” in the … menu of a card to keep it here. Your pins are personal."
 
@@ -419,7 +423,7 @@ msgstr "No project found"
 msgid "No project has a pending job."
 msgstr "No project has a pending job."
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:141
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:143
 msgid "No project in this group yet. Create one here, or move a card into it."
 msgstr "No project in this group yet. Create one here, or move a card into it."
 
@@ -451,7 +455,7 @@ msgstr "Pending"
 msgid "Pick a repository. Its pipelines run on its commits, and Scylla reports the results on GitHub."
 msgstr "Pick a repository. Its pipelines run on its commits, and Scylla reports the results on GitHub."
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:96
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:98
 msgid "Pin"
 msgstr "Pin"
 
@@ -459,7 +463,7 @@ msgstr "Pin"
 msgid "Pinned"
 msgstr "Pinned"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:133
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:135
 msgid "Pinned now"
 msgstr "Pinned now"
 
@@ -467,7 +471,7 @@ msgstr "Pinned now"
 msgid "Project"
 msgstr "Project"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:102
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:104
 msgid "Project duplicated"
 msgstr "Project duplicated"
 
@@ -501,15 +505,15 @@ msgstr "Projects"
 msgid "Regular project"
 msgstr "Regular project"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:152
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:154
 msgid "Release to move “{project}” into {group}"
 msgstr "Release to move “{project}” into {group}"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:153
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:155
 msgid "Release to pin “{project}”"
 msgstr "Release to pin “{project}”"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:122
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:124
 msgid "Rename"
 msgstr "Rename"
 
@@ -521,7 +525,7 @@ msgstr "Reorder"
 msgid "Reorder is only available in the custom order."
 msgstr "Reorder is only available in the custom order."
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:117
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:119
 msgid "Reset"
 msgstr "Reset"
 
@@ -549,7 +553,7 @@ msgstr "Search a project, a repository…"
 msgid "Search the projects"
 msgstr "Search the projects"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:174
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:176
 msgid "Section menu"
 msgstr "Section menu"
 
@@ -589,11 +593,11 @@ msgstr "Sort: last job"
 msgid "Sort: name (A → Z)"
 msgstr "Sort: name (A → Z)"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:164
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:166
 msgid "Space lifts the card. The arrow keys move it, also to another section, Space drops it, and Escape cancels."
 msgstr "Space lifts the card. The arrow keys move it, also to another section, Space drops it, and Escape cancels."
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:167
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:169
 msgid "Space lifts the group. The arrow keys move it, Space drops it, and Escape cancels."
 msgstr "Space lifts the group. The arrow keys move it, Space drops it, and Escape cancels."
 
@@ -601,7 +605,7 @@ msgstr "Space lifts the group. The arrow keys move it, Space drops it, and Escap
 msgid "Start a regular project"
 msgstr "Start a regular project"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:145
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:147
 msgid "The project is created, but it is not in its group: {reason}"
 msgstr "The project is created, but it is not in its group: {reason}"
 
@@ -609,11 +613,11 @@ msgstr "The project is created, but it is not in its group: {reason}"
 msgid "The project is created, but its icon is not saved: {reason}"
 msgstr "The project is created, but its icon is not saved: {reason}"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:147
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:149
 msgid "The project is saved, but it did not move to its group: {reason}"
 msgstr "The project is saved, but it did not move to its group: {reason}"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:110
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:112
 msgid "The project moves into the new group."
 msgstr "The project moves into the new group."
 
@@ -625,7 +629,7 @@ msgstr "This action cannot be undone."
 msgid "This workspace has reached its project limit."
 msgstr "This workspace has reached its project limit."
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:183
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:185
 msgid "Tiles"
 msgstr "Tiles"
 
@@ -634,6 +638,10 @@ msgid "Unable to load projects"
 msgstr "Unable to load projects"
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:97
+msgid "Unable to load the groups"
+msgstr "Unable to load the groups"
+
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:99
 msgid "Unpin"
 msgstr "Unpin"
 

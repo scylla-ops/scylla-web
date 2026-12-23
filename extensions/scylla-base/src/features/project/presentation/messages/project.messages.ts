@@ -93,6 +93,8 @@ export const projectMessages = {
 
   pinned: msg`Pinned`,
   ungrouped: msg`No group`,
+  groupsLoading: msg`Loading…`,
+  groupsLoadError: msg`Unable to load the groups`,
   pin: msg`Pin`,
   unpin: msg`Unpin`,
   moveToGroup: msg`Move to group`,

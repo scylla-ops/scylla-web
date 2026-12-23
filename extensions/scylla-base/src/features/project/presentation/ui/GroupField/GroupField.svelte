@@ -3,7 +3,7 @@
   import FolderPlusIcon from '@lucide/svelte/icons/folder-plus';
   import { can, Permission } from '@platform/authz';
   import { createQuery } from '@scylla/core-sdk';
-  import { ColorGlyph, fold, unfold } from '@scylla/ui';
+  import { ColorGlyph, enter, fold, unfold } from '@scylla/ui';
   import {
     Field,
     FieldLabel,
@@ -14,6 +14,7 @@
     SelectTrigger,
   } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { ProjectGroupChoice } from '@base/features/project/domain/entities/project-group.entity.ts';
   import { projectMessages } from '@base/features/project/presentation/messages/project.messages.ts';
   import { projectGroupQueries } from '../../project-group.queries.ts';
@@ -35,6 +36,16 @@
 
   const groups = createQuery(() => projectGroupQueries.list(workspaceId));
   const list = $derived(groups.data ?? []);
+  const failed = $derived(isLoadFailed(groups));
+  /** In the place of the groups that are not there: they load, or they did not load. */
+  const missing = $derived.by(() => {
+    if (groups.data) return undefined;
+    return t(failed ? projectMessages.groupsLoadError : projectMessages.groupsLoading);
+  });
+  /** The field has no "Try again": each opening of the list is a new try. */
+  const onOpenChange = (open: boolean) => {
+    if (open && failed) void groups.refetch();
+  };
   // A new group is a change of the groups of the workspace.
   const canCreateGroup = $derived(can(Permission.UPDATE_PROJECT, { workspaceId }));
   const selected = $derived(value.kind === 'group' ? value.id : value.kind === 'new' ? NEW : NONE);
@@ -67,7 +78,7 @@
 <!-- The group of the project: no group, a group of the workspace with its folder, or a new one. -->
 <Field class="gap-1" data-part="project-group-field">
   <FieldLabel for="{id}-group">{t(projectMessages.group)}</FieldLabel>
-  <Select type="single" value={selected} onValueChange={select} {disabled}>
+  <Select type="single" value={selected} onValueChange={select} {onOpenChange} {disabled}>
     <SelectTrigger id="{id}-group" class="w-full">
       <span class="flex min-w-0 items-center gap-2">
         {#if value.kind === 'new'}
@@ -76,7 +87,7 @@
         {:else}
           {@render folderOf(current?.color)}
           <span class="truncate">
-            {value.kind === 'group' ? (current?.name ?? '') : t(projectMessages.ungrouped)}
+            {value.kind === 'group' ? (current?.name ?? missing ?? '') : t(projectMessages.ungrouped)}
           </span>
         {/if}
       </span>
@@ -86,6 +97,9 @@
         {@render folderOf(undefined)}
         <span class="min-w-0 truncate">{t(projectMessages.ungrouped)}</span>
       </SelectItem>
+      {#if missing}
+        <p class="px-2 py-1.5 text-sm text-muted-foreground" role="status" in:enter>{missing}</p>
+      {/if}
       {#each list as group (group.id)}
         <SelectItem value={group.id} label={group.name}>
           {@render folderOf(group.color)}

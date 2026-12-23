@@ -236,6 +236,8 @@ choice card links to it by its path only.
   change the counts of the server, so each segment shows its count with any health. `running`
   counts the projects with a job that runs, and `pending` the projects with a job that waits for
   a runner or for an approval: a job that waits is never counted as running.
+  The counts have no "Try again" of their own: the one of the page reads them again if they are
+  not there (`retryCounts`).
 - **A part of a card reads the data of its whole batch.** The cards that came together have the
   same `batch`: the pipelines of a batch are one `ListPipelineSummaries`, the repositories of the
   workspace are one `ListRepositoryLinks`. Do not read in a zone by `projectId` alone.
@@ -375,6 +377,8 @@ choice card links to it by its path only.
   group… ». When only the group fails, the project stays: the success toast shows, and one error
   toast says that the project is not in its group. « New group… » shows only for a person with
   `UPDATE_PROJECT` (the server asks it for `CreateProjectGroup`).
+  While the groups load, or when they did not load, the list says it, and the trigger too for a
+  project in a group. Each opening of a list that did not load is a new try.
 - **A folded section shows one line of chips**, a chip for each first project that fits, then
   "+N". A chip opens the section, scrolls to its card and shows a ring that fades out. "+N" and the
   free part of the line open the section. A closed section thus reads its first cards, as an open
