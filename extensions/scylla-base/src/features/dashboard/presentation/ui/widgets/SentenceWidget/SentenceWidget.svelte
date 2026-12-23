@@ -29,6 +29,12 @@
 
   let { widgets, period, size = 'l', editing, now = Date.now }: Props = $props();
 
+  const canRead = $derived(widgets.canReadPipelines && widgets.canReadJobs);
+  /** The sentence speaks for all three: with one of them missing, it does not say that all is clear. */
+  const sources = $derived([widgets.summaries, widgets.live, widgets.attention]);
+  const retry = () => {
+    for (const source of sources) if (source.isError) void source.refetch();
+  };
 
   const live = $derived(liveJobs(widgets.liveJobs, widgets.pipelines, now()));
   const capacity = $derived(capacityOf(widgets.runners.data ?? []));
@@ -49,11 +55,11 @@
   <WidgetBody
     {size}
     retrySeconds={30}
-    permission={viewPermissionName('pipelines')}
-    locked={!widgets.canReadPipelines || !widgets.canReadJobs}
-    loading={widgets.summaries.isPending || widgets.live.isPending || widgets.attention.isPending}
-    error={widgets.summaries.isError || widgets.live.isError}
-    onRetry={() => void widgets.summaries.refetch()}
+    permission={canRead ? undefined : viewPermissionName('pipelines')}
+    locked={!canRead || widgets.attentionLocked}
+    loading={sources.some(source => source.isPending)}
+    error={sources.some(source => source.isError)}
+    onRetry={retry}
   >
     <div data-part="sentence" class="flex min-h-0 flex-1 flex-col">
       <p class="text-xs text-muted-foreground">{dateLine(new Date(now()), period.timeZone ?? 'UTC')}</p>
