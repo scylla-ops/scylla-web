@@ -8,6 +8,7 @@ import {
   type LegalInfo,
   type LegalRepository,
 } from '@platform/legal';
+import { getQueryClient } from '@scylla/core-sdk';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, render, withQueryClient } from '@test/render.ts';
 import LegalSettingsPage from './LegalSettings.page.svelte';
@@ -16,6 +17,7 @@ vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } })
 
 let teardown: Array<() => void> = [];
 let update: Mock<LegalRepository['update']>;
+let read: Mock<LegalRepository['info']>;
 
 const info: LegalInfo = {
   operator: { ...EMPTY_OPERATOR, name: 'Acme SAS' },
@@ -34,18 +36,16 @@ const info: LegalInfo = {
   ],
 };
 
-const setUp = () => {
+const setUp = (load: LegalRepository['info'] = () => Promise.resolve(info)) => {
   permissionsStore.setState({
     permissions: {
       scopes: [{ scope: PermissionScope.SYSTEM, scopeId: '', access: { kind: 'fullControl' } }],
     },
   } as never);
   update = vi.fn<LegalRepository['update']>().mockResolvedValue(info);
+  read = vi.fn<LegalRepository['info']>(load);
   const cache = withQueryClient();
-  teardown = [
-    cache.restore,
-    withLegalRepository({ info: vi.fn().mockResolvedValue(info), update }),
-  ];
+  teardown = [cache.restore, withLegalRepository({ info: read, update })];
   render(LegalSettingsPage);
 };
 
@@ -140,6 +140,36 @@ describe('LegalSettingsPage', () => {
       next,
     );
     expect(within(row).getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+  });
+
+  it('keeps the page and the text that is not saved when a refresh fails', async () => {
+    setUp();
+    const contact = await screen.findByLabelText('Contact');
+    await userEvent.type(contact, 'legal@acme.example');
+    read.mockRejectedValue(new Error('raw text'));
+
+    await getQueryClient().refetchQueries();
+
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Contact')).toBe(contact);
+    expect(contact).toHaveValue('legal@acme.example');
+  });
+
+  it('shows the error with a retry when the first load fails, and keeps it during the retry', async () => {
+    setUp(() => Promise.reject(new Error('raw text')));
+    const alert = await screen.findByRole('alert');
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+
+    let arrive: (value: LegalInfo) => void = () => undefined;
+    read.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    await userEvent.click(retry);
+    await waitFor(() => expect(retry).toHaveAttribute('aria-disabled', 'true'));
+    expect(screen.getByRole('alert')).toBe(alert);
+
+    arrive(info);
+    expect(await screen.findByLabelText('Contact')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('saves the operator, and shows the banner as off while every tracker is exempt', async () => {

@@ -11,6 +11,7 @@
   import { ErrorState, ListSkeleton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { legalSettingsMessages as messages } from '@base/features/legal/presentation/messages/legal-settings.messages.ts';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import ConsentBannerCard from './ConsentBannerCard.svelte';
   import DocumentRow from './DocumentRow.svelte';
   import LegalSection from './LegalSection.svelte';
@@ -33,9 +34,10 @@
     <p class="text-sm text-muted-foreground">{t(messages.description)}</p>
   </div>
 
-  {#if info.isError || retrying}
+  <!-- The cards hold text that is not saved: a refresh that fails keeps them. -->
+  {#if isLoadFailed(info)}
     <ErrorState message={info.error?.message} onRetry={() => void info.refetch()} {retrying} />
-  {:else if info.isPending}
+  {:else if !info.data}
     <ListSkeleton rows={3} rowClass="h-40 w-full rounded-xl" />
   {:else}
     <OperatorCard
