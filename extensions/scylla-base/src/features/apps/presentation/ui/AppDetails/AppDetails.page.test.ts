@@ -594,6 +594,48 @@ describe('the roles that do not load', () => {
   });
 });
 
+describe('a role change with a refresh that fails', () => {
+  const entry = (role: string) => ({
+    actorId: app.id,
+    actorKind: 'app',
+    displayName: app.name,
+    handle: '',
+    role,
+  });
+
+  const { setPermissions } = permissionsStore.getState();
+  afterEach(() => permissionsStore.setState({ setPermissions }));
+
+  it('shows the roles as they are now', async () => {
+    // A role change reads the permissions of the caller again: they stay the same here.
+    permissionsStore.setState({ setPermissions: vi.fn() });
+    const change = {
+      grant: vi.fn().mockResolvedValue(undefined),
+      revoke: vi.fn().mockResolvedValue(undefined),
+    };
+    beforeRender = () => {
+      Object.assign(access, change);
+      access.listAccess.mockResolvedValue([entry('viewer')]);
+    };
+    setUp([...ALL, Permission.MANAGE_WORKSPACE_GRANTS]);
+    const remove = await screen.findByRole('button', { name: 'Take back Viewer' });
+    access.listAccess.mockRejectedValue(new Error('raw text'));
+
+    await userEvent.click(screen.getByText('Add a role'));
+    await userEvent.click(await findFloating('option', 'Member'));
+    expect(await screen.findByRole('button', { name: 'Take back Member' })).toBeInTheDocument();
+    expect(change.grant).toHaveBeenCalledOnce();
+    await waitFor(() => expect(access.listAccess).toHaveBeenCalledTimes(2));
+
+    await userEvent.click(remove);
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Take back Viewer' })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('button', { name: 'Take back Member' })).toBeInTheDocument();
+    expect(document.querySelector('[data-slot="error-state"]')).toBeNull();
+  });
+});
+
 describe('the credentials that do not load', () => {
   const NONE = 'No credential yet. Add one so the app can sign in.';
   const refused = new ScyllaError('nope', { code: 'PERMISSION_DENIED' });

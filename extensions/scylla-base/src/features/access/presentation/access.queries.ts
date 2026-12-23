@@ -2,6 +2,11 @@ import { getModuleDomain, getQueryClient, mutationOptions, queryOptions } from '
 import { permissionsStore, type EffectiveScope } from '@platform/authz';
 import type { AccessModule } from '../access.module.ts';
 import {
+  withGrantedEntry,
+  withRevokedEntry,
+  type AccessEntryEntity,
+} from '../domain/entities/access-entry.entity.ts';
+import {
   showsObject,
   withGrantedRole,
   withRevokedRole,
@@ -181,6 +186,16 @@ const writeInMembers = (
   }
 };
 
+type Entries = readonly AccessEntryEntity[];
+
+/** As `writeInMembers`, for the list of the roles on the object. */
+const writeInEntries = (object: ObjectRef, change: (entries: Entries) => Entries) => {
+  getQueryClient().setQueryData<Entries>(
+    ACCESS_QUERY_KEY(object),
+    entries => entries && change(entries),
+  );
+};
+
 export const accessMutations = {
   grant: () =>
     mutationOptions({
@@ -194,6 +209,7 @@ export const accessMutations = {
             ? withGrantedRole(members, change)
             : members,
         );
+        writeInEntries(object, entries => withGrantedEntry(entries, change));
         afterAccessChange(object);
       },
     }),
@@ -204,6 +220,7 @@ export const accessMutations = {
         repository().revoke(object, role, actorId),
       onSuccess: (_result, change) => {
         writeInMembers(change.actorId, members => withRevokedRole(members, change));
+        writeInEntries(change.object, entries => withRevokedEntry(entries, change));
         afterAccessChange(change.object);
       },
     }),

@@ -28,7 +28,8 @@ The fixed roles of the server and the permissions of the caller.
   `memberAccess`), then read them again: when this refresh fails, the lists still show the change.
   The rules are `withGrantedRole` and `withRevokedRole` (`member.entity.ts`). `grant` needs `known`
   (the key and the name of the role, the name of the scope), else it writes nothing. The `sources`
-  of `memberAccess` wait for the server.
+  of `memberAccess` wait for the server. They also write it in the list of the roles on the object
+  (`withGrantedEntry` and `withRevokedEntry`, `access-entry.entity.ts`).
 - The roles are fixed (`fixed-role.struct.ts`): there is no roles editor.
 
 Every export is framework-free: no page, no component.
