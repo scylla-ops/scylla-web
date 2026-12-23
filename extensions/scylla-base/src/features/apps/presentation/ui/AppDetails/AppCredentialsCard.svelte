@@ -8,9 +8,13 @@
   import { createMutation } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
+    enter,
     ErrorState,
+    exit,
     fold,
     ListSkeleton,
+    MORPH_BOX_CLASS,
+    morphHeight,
     RowActions,
     StatusShape,
     unfold,
@@ -201,55 +205,62 @@
             {/each}
           </div>
         {:else}
-        <TableFrame>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t(messages.credential)}</TableHead>
-                <TableHead>{t(messages.details)}</TableHead>
-                <TableHead>{t(messages.expiry)}</TableHead>
-                <TableHead>{t(messages.lastUsedColumn)}</TableHead>
-                <TableHead class="w-16">
-                  <span class="sr-only">{t(messages.columnActions)}</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {#each rows as row (`${row.kind}-${row.id}`)}
-                {@const labels = credentialLabels(row, now)}
-                {@const Icon = ICON[row.kind]}
-                <TableRow class={cn('h-14', !live(row) && 'text-muted-foreground')}>
-                  <TableCell>
-                    <span class="flex items-center gap-2 font-medium">
-                      <Icon class="size-4" aria-hidden="true" />
-                      {labels.name}
-                    </span>
-                    <span class="block text-xs text-muted-foreground">{labels.kind}</span>
-                  </TableCell>
-                  <TableCell>
-                    <span class="block font-mono text-xs">{labels.detail}</span>
-                    <span class="block text-xs text-muted-foreground">{labels.sub}</span>
-                  </TableCell>
-                  <TableCell>
-                    {@render expiry(row, labels.expiry)}
-                  </TableCell>
-                  <TableCell class="text-xs">
-                    {row.lastUsedAt ? getRelativeTime(row.lastUsedAt) : t(messages.never)}
-                  </TableCell>
-                  <TableCell>
-                    {@render rowMenu(row, labels.name)}
-                  </TableCell>
-                </TableRow>
-              {:else}
-                <TableRow>
-                  <TableCell colspan={5} class="px-6 py-6 text-muted-foreground">
-                    {@render noRow()}
-                  </TableCell>
-                </TableRow>
-              {/each}
-            </TableBody>
-          </Table>
-        </TableFrame>
+          <!-- A row of a table cannot unfold: the table with all the rows takes the place of the one with a part of them. -->
+          <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
+            {#key loading || !!failure}
+              <div in:enter out:exit>
+                <TableFrame>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>{t(messages.credential)}</TableHead>
+                        <TableHead>{t(messages.details)}</TableHead>
+                        <TableHead>{t(messages.expiry)}</TableHead>
+                        <TableHead>{t(messages.lastUsedColumn)}</TableHead>
+                        <TableHead class="w-16">
+                          <span class="sr-only">{t(messages.columnActions)}</span>
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {#each rows as row (`${row.kind}-${row.id}`)}
+                        {@const labels = credentialLabels(row, now)}
+                        {@const Icon = ICON[row.kind]}
+                        <TableRow class={cn('h-14', !live(row) && 'text-muted-foreground')}>
+                          <TableCell>
+                            <span class="flex items-center gap-2 font-medium">
+                              <Icon class="size-4" aria-hidden="true" />
+                              {labels.name}
+                            </span>
+                            <span class="block text-xs text-muted-foreground">{labels.kind}</span>
+                          </TableCell>
+                          <TableCell>
+                            <span class="block font-mono text-xs">{labels.detail}</span>
+                            <span class="block text-xs text-muted-foreground">{labels.sub}</span>
+                          </TableCell>
+                          <TableCell>
+                            {@render expiry(row, labels.expiry)}
+                          </TableCell>
+                          <TableCell class="text-xs">
+                            {row.lastUsedAt ? getRelativeTime(row.lastUsedAt) : t(messages.never)}
+                          </TableCell>
+                          <TableCell>
+                            {@render rowMenu(row, labels.name)}
+                          </TableCell>
+                        </TableRow>
+                      {:else}
+                        <TableRow>
+                          <TableCell colspan={5} class="px-6 py-6 text-muted-foreground">
+                            {@render noRow()}
+                          </TableCell>
+                        </TableRow>
+                      {/each}
+                    </TableBody>
+                  </Table>
+                </TableFrame>
+              </div>
+            {/key}
+          </div>
         {/if}
       </div>
     {/if}

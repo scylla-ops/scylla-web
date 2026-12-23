@@ -602,6 +602,10 @@ describe('the credentials that do not load', () => {
 
     expect(await credentials.findByText('deploy-script')).toBeInTheDocument();
     expect(leaves(alert)).toBe(true);
+    // The table with all the rows takes the place of the other one: the height of the box moves.
+    const tables = credentials.getAllByRole('table');
+    expect(tables.filter(table => !leaves(table))).toHaveLength(1);
+    expect(tables.filter(leaves)).not.toHaveLength(0);
     // Only the part that failed is asked again.
     expect(apps.listCiIdentities).toHaveBeenCalledTimes(1);
   });
