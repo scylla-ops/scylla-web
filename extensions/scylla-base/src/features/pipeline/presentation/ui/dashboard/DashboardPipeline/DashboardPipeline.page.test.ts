@@ -1,14 +1,21 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { CARD_LAYOUT_WIDTH_PX, cardLayoutWidthOf } from '@scylla/ui';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { selectionStore } from '@scylla/ui/stores';
 import { installTestNavigator } from '@test/navigator.ts';
+import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { getQueryClient } from '@scylla/core-sdk';
 import { findFloating, findTooltip, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import DashboardPipelinePage from './DashboardPipeline.page.svelte';
+import {
+  PIPELINE_SKELETON_CARD_PX,
+  pipelineColumns,
+  type PipelineCells,
+} from '../PipelineTable/pipeline-table.columns.ts';
 
 vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), warning: vi.fn(), error: vi.fn() } }));
 
@@ -139,6 +146,20 @@ describe('DashboardPipelinePage', () => {
     // The size of a page before its measure.
     expect(rows).toHaveLength(5);
     expect(rows[0]?.style.height).toBe('80px');
+  });
+
+  it('shows skeleton cards of the height of the real ones, below the width where the table is cards', () => {
+    const limit = cardLayoutWidthOf(pipelineColumns({} as PipelineCells));
+    expect(CARD_LAYOUT_WIDTH_PX).toBe(limit);
+
+    sizeListSkeletons(limit - 1);
+    setUp(() => new Promise(() => {}));
+    expect(skeletonCardHeights()).toEqual(Array(5).fill(`${PIPELINE_SKELETON_CARD_PX}px`));
+    cleanup();
+
+    sizeListSkeletons(limit);
+    setUp(() => new Promise(() => {}));
+    expect(skeletonCardHeights()).toEqual([]);
   });
 
   it('gives the shadow of the cards 4 px of room on the four sides of the box that scrolls', () => {

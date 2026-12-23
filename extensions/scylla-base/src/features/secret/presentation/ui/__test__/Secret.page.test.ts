@@ -1,11 +1,18 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { CARD_LAYOUT_WIDTH_PX, cardLayoutWidthOf } from '@scylla/ui';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { selectionStore } from '@scylla/ui/stores';
+import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { SecretRepository } from '@base/features/secret/domain/repository/secret.repository.ts';
 import SecretPage from '../Secret.page.svelte';
+import {
+  SECRET_SKELETON_CARD_PX,
+  secretColumns,
+  type SecretCells,
+} from '../components/SecretList/secret-list.columns.ts';
 
 vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn() } }));
 
@@ -59,6 +66,22 @@ describe('SecretPage', () => {
     expect(skeleton).toHaveAttribute('data-variant', 'table');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
     expect([...rows].map(row => row.style.height)).toEqual(Array(5).fill('56px'));
+  });
+
+  it('shows skeleton cards of the height of the real ones, below the width where the table is cards', () => {
+    grant([Permission.LIST_SECRETS]);
+    listByProjectId.mockReturnValue(new Promise(() => {}));
+    const limit = cardLayoutWidthOf(secretColumns({} as SecretCells));
+    expect(CARD_LAYOUT_WIDTH_PX).toBe(limit);
+
+    sizeListSkeletons(limit - 1);
+    render(SecretPage, { projectId: 'project-1' });
+    expect(skeletonCardHeights()).toEqual(Array(5).fill(`${SECRET_SKELETON_CARD_PX}px`));
+    cleanup();
+
+    sizeListSkeletons(limit);
+    render(SecretPage, { projectId: 'project-1' });
+    expect(skeletonCardHeights()).toEqual([]);
   });
 
   it('offers "New secret" in the empty list, and the secret goes to the project of the page', async () => {

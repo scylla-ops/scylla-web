@@ -1,13 +1,20 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { CARD_LAYOUT_WIDTH_PX, cardLayoutWidthOf } from '@scylla/ui';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { installTestNavigator } from '@test/navigator.ts';
+import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { VcsConnectionEntity } from '@base/features/integrations/domain/entities/vcs-connection.entity.ts';
 import type { VcsProviderInfo } from '@base/features/integrations/domain/structs/vcs-provider.struct.ts';
 import IntegrationsPage from './Integrations.page.svelte';
+import {
+  CONNECTION_SKELETON_CARD_PX,
+  connectionColumns,
+  type ConnectionCells,
+} from './connection-table.columns.ts';
 
 vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -121,6 +128,20 @@ describe('Integrations page', () => {
     expect(skeleton).toHaveAttribute('data-variant', 'table');
     const rows = skeleton!.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
     expect([...rows].map(row => row.style.height)).toEqual(['56px', '56px']);
+  });
+
+  it('shows skeleton cards of the height of the real ones, below the width where the table is cards', () => {
+    const limit = cardLayoutWidthOf(connectionColumns({} as ConnectionCells));
+    expect(CARD_LAYOUT_WIDTH_PX).toBe(limit);
+
+    sizeListSkeletons(limit - 1);
+    setUp(ADMIN, { connectionsLoad: new Promise(() => {}) });
+    expect(skeletonCardHeights()).toEqual(Array(2).fill(`${CONNECTION_SKELETON_CARD_PX}px`));
+    cleanup();
+
+    sizeListSkeletons(limit);
+    setUp(ADMIN, { connectionsLoad: new Promise(() => {}) });
+    expect(skeletonCardHeights()).toEqual([]);
   });
 
   it('shows the providers, the later ones disabled, and the empty state with no connection', async () => {

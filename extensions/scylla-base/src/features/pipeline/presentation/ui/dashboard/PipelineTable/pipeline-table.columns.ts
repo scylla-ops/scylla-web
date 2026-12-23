@@ -8,6 +8,9 @@ import { pipelineMessages } from '@base/features/pipeline/presentation/messages/
 /** The height of a row of the table, in px: the skeleton of the page draws its rows with it. */
 export const PIPELINE_SKELETON_ROW_PX = 80;
 
+/** The height of a card of the list, in px, for the skeleton of the page. */
+export const PIPELINE_SKELETON_CARD_PX = 162;
+
 export interface PipelineCells {
   status: Snippet<[PipelineMetadata]>;
   history: Snippet<[PipelineMetadata]>;
