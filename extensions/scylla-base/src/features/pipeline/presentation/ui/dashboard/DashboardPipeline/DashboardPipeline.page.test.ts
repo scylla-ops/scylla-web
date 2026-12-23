@@ -596,3 +596,47 @@ describe('DashboardPipelinePage', () => {
     );
   });
 });
+
+describe('the selection of the pipelines', () => {
+  const select = async (name: string) =>
+    userEvent.click(
+      (await screen.findByText(name)).closest<HTMLElement>('[data-part="data-table-row"]')!,
+    );
+  const clear = () => screen.queryByRole('button', { name: 'Clear' });
+
+  it('ends with the project: another project has nothing to delete', async () => {
+    const list = vi
+      .fn()
+      .mockResolvedValueOnce(page(pipelines))
+      .mockResolvedValue(page([{ ...pipelines[0], id: 'pipeline-9', projectId: 'project-2', name: 'other' }]));
+    const first = setUp(list);
+    await select('nightly');
+    expect(clear()).toBeInTheDocument();
+    first.unmount();
+
+    render(DashboardPipelinePage, { projectId: 'project-2' });
+    await screen.findByText('other');
+
+    expect(clear()).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+  });
+
+  it('ends with the page of the list, also on the way back', async () => {
+    const many = Array.from({ length: 12 }, (_, index) => ({
+      ...pipelines[0],
+      id: `pipeline-${index}`,
+      name: `build-${String(index).padStart(2, '0')}`,
+    }));
+    setUp(() => Promise.resolve(page(many)));
+    await select('build-00');
+    expect(selectionStore.getState().selectedIds.pipelines).toEqual(['pipeline-0']);
+
+    await userEvent.click(screen.getByRole('button', { name: /next/i }));
+    await waitFor(() => expect(screen.queryByText('build-00')).not.toBeInTheDocument());
+    expect(selectionStore.getState().selectedIds.pipelines).toEqual([]);
+
+    await userEvent.click(screen.getByRole('button', { name: /previous/i }));
+    await screen.findByText('build-00');
+    expect(selectionStore.getState().selectedIds.pipelines).toEqual([]);
+  });
+});

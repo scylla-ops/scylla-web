@@ -1,18 +1,30 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { expectNoLayoutShift } from '@test/layout.ts';
-import { findTooltip, render, textSnippet } from '@test/render.ts';
+import { findTooltip, focusSettled, render, textSnippet } from '@test/render.ts';
 import FeatureHeader from './FeatureHeader.svelte';
 
 const toastSuccess = vi.fn();
+const toastWarning = vi.fn();
 vi.mock('svelte-sonner', () => ({
-  toast: { success: (...args: unknown[]) => toastSuccess(...args) },
+  toast: {
+    success: (...args: unknown[]) => toastSuccess(...args),
+    warning: (...args: unknown[]) => toastWarning(...args),
+  },
 }));
 
-beforeEach(() => toastSuccess.mockClear());
+beforeEach(() => {
+  toastSuccess.mockClear();
+  toastWarning.mockClear();
+});
 
 const deleteButton = () => screen.getByRole('button', { name: 'Delete' });
+/** The main action of the confirmation. */
+const confirm = async () =>
+  userEvent.click(
+    within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }),
+  );
 
 const setReducedMotion = (reduce: boolean) => {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
@@ -171,7 +183,7 @@ describe('FeatureHeader', () => {
     await screen.findByRole('alertdialog');
     expect(onDeleteSelection).not.toHaveBeenCalled();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    await confirm();
 
     await waitFor(() => expect(onDeleteSelection).toHaveBeenCalledOnce());
     expect(toastSuccess).toHaveBeenCalledWith('3 items deleted');
@@ -185,7 +197,7 @@ describe('FeatureHeader', () => {
     });
 
     await userEvent.click(deleteButton());
-    await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    await confirm();
 
     await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith('1 item deleted'));
   });
@@ -198,9 +210,27 @@ describe('FeatureHeader', () => {
     });
 
     await userEvent.click(deleteButton());
-    await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    await confirm();
 
     await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith('2 items deleted'));
+  });
+
+  it.each([
+    [2, 1, '2 items deleted, 1 not deleted'],
+    [1, 2, '1 item deleted, 2 not deleted'],
+    [0, 3, '0 items deleted, 3 not deleted'],
+  ])('counts apart the items that were not deleted: %i and %i', async (deletedCount, failedCount, text) => {
+    render(FeatureHeader, {
+      label: 'Secret',
+      selectedCount: 3,
+      onDeleteSelection: vi.fn().mockResolvedValue({ deletedCount, failedCount }),
+    });
+
+    await userEvent.click(deleteButton());
+    await confirm();
+
+    await waitFor(() => expect(toastWarning).toHaveBeenCalledWith(text));
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 
   it('does not toast when the delete call fails, and closes the dialog anyway', async () => {
@@ -211,10 +241,119 @@ describe('FeatureHeader', () => {
     });
 
     await userEvent.click(deleteButton());
-    await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    await confirm();
 
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     expect(toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [1, 'Secret', 'Secrets', 'Delete 1 secret?'],
+    [3, 'Secret', 'Secrets', 'Delete 3 secrets?'],
+    [2, 'API', 'APIs', 'Delete 2 APIs?'],
+    [2, 'Secret', undefined, 'Delete 2 secret?'],
+  ])('names what it deletes: %i %s', async (selectedCount, label, pluralLabel, title) => {
+    render(FeatureHeader, { label, pluralLabel, selectedCount, onDeleteSelection: vi.fn() });
+
+    await userEvent.click(deleteButton());
+
+    const dialog = await screen.findByRole('alertdialog', { name: title });
+    expect(within(dialog).getByText('This action cannot be undone.')).toBeInTheDocument();
+  });
+
+  it('follows the selection while the confirmation is open, and closes when nothing is left', async () => {
+    const props = {
+      label: 'Secret',
+      pluralLabel: 'Secrets',
+      selectedCount: 3,
+      onDeleteSelection: vi.fn(),
+    };
+    const { rerender } = render(FeatureHeader, props);
+    await userEvent.click(deleteButton());
+    await screen.findByRole('alertdialog', { name: 'Delete 3 secrets?' });
+
+    await rerender({ ...props, selectedCount: 1 });
+    expect(screen.getByRole('alertdialog')).toHaveAccessibleName('Delete 1 secret?');
+
+    await rerender({ ...props, selectedCount: 0 });
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+
+    await rerender({ ...props, selectedCount: 2 });
+    await focusSettled();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(props.onDeleteSelection).not.toHaveBeenCalled();
+  });
+
+  it.each(['Cancel', 'Delete'])('keeps its text while it closes (%s)', async answer => {
+    const props = { label: 'Secret', pluralLabel: 'Secrets', selectedCount: 3 };
+    const onDeleteSelection = vi.fn(() => rerender({ ...props, selectedCount: 0 }));
+    const { rerender } = render(FeatureHeader, { ...props, onDeleteSelection });
+    await userEvent.click(deleteButton());
+    const dialog = await screen.findByRole('alertdialog');
+    const title = within(dialog).getByRole('heading');
+    const texts: string[] = [];
+    const observer = new MutationObserver(() => texts.push(title.textContent ?? ''));
+    observer.observe(title, { characterData: true, childList: true, subtree: true });
+
+    await userEvent.click(within(dialog).getByRole('button', { name: answer }));
+    if (answer === 'Cancel') await rerender({ ...props, selectedCount: 0 });
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    observer.disconnect();
+
+    expect(title).toHaveTextContent('Delete 3 secrets?');
+    expect(texts).toEqual([]);
+  });
+
+  it('starts no second delete while one runs, and says why', async () => {
+    let end!: () => void;
+    const onDeleteSelection = vi.fn(() => new Promise<void>(resolve => (end = resolve)));
+    render(FeatureHeader, { label: 'Secret', selectedCount: 2, onDeleteSelection });
+    await userEvent.click(deleteButton());
+    await confirm();
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+
+    // The button stays in its place, turned off.
+    expect(deleteButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(deleteButton()).toHaveAccessibleDescription('The delete is in progress.');
+    await userEvent.click(deleteButton());
+    await focusSettled();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(onDeleteSelection).toHaveBeenCalledOnce();
+
+    end();
+    await waitFor(() => expect(deleteButton()).not.toHaveAttribute('aria-disabled'));
+  });
+
+  it('turns the delete on again after a call that fails', async () => {
+    const onDeleteSelection = vi.fn().mockRejectedValue(new Error('denied'));
+    render(FeatureHeader, { label: 'Secret', selectedCount: 2, onDeleteSelection });
+
+    await userEvent.click(deleteButton());
+    await confirm();
+
+    await waitFor(() => expect(onDeleteSelection).toHaveBeenCalledOnce());
+    await waitFor(() => expect(deleteButton()).not.toHaveAttribute('aria-disabled'));
+  });
+
+  it('stops the second click of a double click on "Delete", not the next click', async () => {
+    // The dialog that closes takes no click: the second one lands on what is under the button.
+    const under = document.body.appendChild(document.createElement('button'));
+    const onUnder = vi.fn();
+    under.addEventListener('click', onUnder);
+    render(FeatureHeader, { label: 'Secret', selectedCount: 2, onDeleteSelection: vi.fn() });
+    // Before a confirmation, a double click goes through.
+    await fireEvent.click(under, { detail: 2 });
+    expect(onUnder).toHaveBeenCalledOnce();
+    await userEvent.click(deleteButton());
+    await confirm();
+
+    await fireEvent.click(under, { detail: 2 });
+    expect(onUnder).toHaveBeenCalledOnce();
+
+    await fireEvent.click(under, { detail: 1 });
+    await fireEvent.click(under, { detail: 2 });
+    expect(onUnder).toHaveBeenCalledTimes(3);
+    under.remove();
   });
 
   it('disables the delete action with a tooltip when canDelete is false', async () => {

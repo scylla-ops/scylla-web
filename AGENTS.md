@@ -500,8 +500,11 @@ The components and helpers below are in `@scylla/ui` (entry points `@scylla/ui`,
 `@scylla/ui/primitives`, `@scylla/ui/state`, `@scylla/ui/stores`, `@scylla/ui/i18n`,
 `@scylla/ui/utils`, `@scylla/ui/structs`, `@scylla/ui/dnd`).
 
-- **Selection**: `createSelection(key)` over the single `selectionStore`, keyed by feature. Used by
-  `DataTable` + `FeatureHeader`. No per-feature selection store.
+- **Selection**: `createSelection(key)` for the rows, over the single `selectionStore`, keyed by
+  feature. No per-feature selection store. A list with a bulk action uses
+  `createFeatureSelection(key, () => ids)`, and its getter gives only the rows on the screen: a
+  bulk action never takes another id, and the selection ends with the list (another project,
+  another page of the list, a filter).
 - **List headers**: `FeatureHeader` (count, clear/delete selection, new button).
 - **Modals**: `ScyllaDialog` for every modal, never `Dialog` + `DialogContent` directly — a
   `{#key}` around `DialogContent` leaves the modal impossible to close.

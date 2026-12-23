@@ -25,7 +25,8 @@ The inbox of the signed-in user (`scylla.notifications.v1.NotificationService`).
 - The page is one route, `notifications/:view`, on the `workspace` and `personal` mounts. The views
   are in `notification-views.registry.ts`: its links are in the section `notifications` of the
   second sidebar, and the personal mount has `NotificationsNav` in the page. The list has a
-  selection, pages and the keys `J`, `K`, `Enter`, `U`, `E`, `X`.
+  selection, pages and the keys `J`, `K`, `Enter`, `U`, `E`, `X`. The selection is
+  `createFeatureSelection`: a row that leaves the list leaves it too.
 - A view is one link, so two views do not combine: there is no "unread in security". The workspace
   select is apart, and it stays on a change of view.
 - A category of an edition has no link. Its rows stay in "Inbox".

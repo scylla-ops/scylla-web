@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import type * as UiState from '@scylla/ui/state';
+import { selectionStore } from '@scylla/ui/stores';
 import { loadJobsPage } from '@base/features/jobs';
 import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
@@ -51,7 +52,7 @@ let teardown: Array<() => void> = [];
 /** One pipeline for each test: the page remembers the columns of a list by its pipeline. */
 let pipelineId = '';
 let pipelineCount = 0;
-let getByPipelineId: ReturnType<typeof vi.fn>;
+let getByPipelineId: ReturnType<typeof vi.fn<(...args: unknown[]) => Promise<unknown>>>;
 let run: ReturnType<typeof vi.fn>;
 
 const setUp = (linked: unknown, search = '', jobs: Promise<unknown> = Promise.resolve(empty)) => {
@@ -355,5 +356,79 @@ describe('PipelineJobsPage', () => {
     setUp(null);
 
     expect(within(await emptyState()).queryByRole('button')).not.toBeInTheDocument();
+  });
+});
+
+describe('the selection of the jobs', () => {
+  const jobsOf = (pipeline: string, count = 40) =>
+    Array.from({ length: count }, (_, index) => ({
+      id: `${pipeline}-${String(index).padStart(2, '0')}`,
+      pipelineId: pipeline,
+      status: 'completed',
+      nodes: [],
+      nodeExecutions: [],
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:01:00.000Z',
+    }));
+  const rows = () => document.querySelectorAll<HTMLElement>('tr[data-part="data-table-row"]');
+  const selectFirst = async () => {
+    await waitFor(() => expect(rows().length).toBeGreaterThan(1));
+    await userEvent.click(rows()[0]);
+  };
+  const selected = () => selectionStore.getState().selectedIds.jobs ?? [];
+  const clear = () => screen.queryByRole('button', { name: 'Clear' });
+
+  beforeEach(() => selectionStore.setState({ selectedIds: {} }));
+
+  it('ends with the pipeline: another pipeline has nothing to delete', async () => {
+    setUp(null, '', Promise.resolve({ ...empty, items: jobsOf(pipelineId) }));
+    await selectFirst();
+    expect(clear()).toBeInTheDocument();
+    cleanup();
+
+    const other = `${pipelineId}-other`;
+    getByPipelineId.mockResolvedValue({ ...empty, items: jobsOf(other) });
+    render(PipelineJobsPage, { projectId: 'project-1', pipelineId: other });
+    await waitFor(() => expect(rows().length).toBeGreaterThan(1));
+
+    expect(clear()).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+  });
+
+  it('ends with the page of the list, also on the way back', async () => {
+    setUp(null, '', Promise.resolve({ ...empty, items: jobsOf(pipelineId) }));
+    await selectFirst();
+    expect(selected()).toEqual([`${pipelineId}-00`]);
+
+    await userEvent.click(screen.getByRole('button', { name: /next/i }));
+    await waitFor(() => expect(selected()).toEqual([]));
+    expect(rows()[0]).not.toHaveTextContent(jobsOf(pipelineId)[0].id.slice(-8));
+
+    await userEvent.click(screen.getByRole('button', { name: /previous/i }));
+    await waitFor(() => expect(rows()[0]).toHaveTextContent(jobsOf(pipelineId)[0].id.slice(-8)));
+    expect(selected()).toEqual([]);
+  });
+
+  it('loses the job that a filter hides, also when the filter is cleared', async () => {
+    setUp(link);
+    const [hidden, kept] = jobsOf(pipelineId, 2);
+    getByPipelineId.mockImplementation((_id, _page, filter) =>
+      Promise.resolve({
+        ...empty,
+        items: (filter as { event?: string } | undefined)?.event ? [kept] : [hidden, kept],
+      }),
+    );
+    await screen.findByRole('group', { name: 'Filter the jobs' });
+    await selectFirst();
+    expect(selected()).toEqual([hidden.id]);
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'Event' }));
+    await userEvent.click(await findFloating('option', 'Pull request'));
+    await waitFor(() => expect(rows()).toHaveLength(1));
+    expect(selected()).toEqual([]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    await waitFor(() => expect(rows()).toHaveLength(2));
+    expect(selected()).toEqual([]);
   });
 });

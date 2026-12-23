@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { getQueryClient } from '@scylla/core-sdk';
+import { toast } from 'svelte-sonner';
 import { CARD_LAYOUT_WIDTH_PX, cardLayoutWidthOf } from '@scylla/ui';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
+import { getQueryClient } from '@scylla/core-sdk';
 import { selectionStore } from '@scylla/ui/stores';
 import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -15,10 +16,11 @@ import {
   type SecretCells,
 } from '../components/SecretList/secret-list.columns.ts';
 
-vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn() } }));
+vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), warning: vi.fn() } }));
 
 let teardown: Array<() => void> = [];
 let create: ReturnType<typeof vi.fn>;
+let deleteById: ReturnType<typeof vi.fn<(id: string) => Promise<void>>>;
 let listByProjectId: ReturnType<typeof vi.fn<(...args: unknown[]) => Promise<unknown>>>;
 
 const grant = (permissions: Permission[]) =>
@@ -39,13 +41,14 @@ const emptyState = async () =>
 
 beforeEach(() => {
   create = vi.fn().mockResolvedValue({ id: 'secret-1', projectId: 'project-1', name: 'TOKEN' });
+  deleteById = vi.fn<(id: string) => Promise<void>>().mockResolvedValue(undefined);
   listByProjectId = vi.fn().mockResolvedValue([]);
   const repository = {
     listByProjectId: (...args: unknown[]) => listByProjectId(...args),
     create,
     update: vi.fn(),
     listPipelinesUsing: vi.fn(),
-    deleteById: vi.fn(),
+    deleteById,
   } as unknown as SecretRepository;
   const cache = withQueryClient();
   teardown = [cache.restore, withRegistry({ secret: { secretRepository: repository } })];
@@ -205,5 +208,111 @@ describe('SecretPage', () => {
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
       expect(entersWith(name)).toBe(true);
     });
+  });
+});
+
+describe('the selection of the secrets', () => {
+  const secret = (projectId: string, name: string) => ({
+    id: `${projectId}-${name}`,
+    projectId,
+    name,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  });
+  const select = async (name: string) =>
+    userEvent.click(
+      (await screen.findByText(name)).closest<HTMLElement>('[data-part="data-table-row"]')!,
+    );
+  const clear = () => screen.queryByRole('button', { name: 'Clear' });
+  const bulkDelete = () => screen.queryByRole('button', { name: 'Delete' });
+
+  beforeEach(() => {
+    permissionsStore.setState({
+      permissions: {
+        scopes: [{ scope: PermissionScope.SYSTEM, scopeId: '', access: { kind: 'fullControl' } }],
+      },
+    });
+    listByProjectId.mockImplementation(projectId =>
+      Promise.resolve([
+        secret(projectId as string, 'TOKEN'),
+        secret(projectId as string, 'PASSWORD'),
+        secret(projectId as string, 'KEY'),
+      ]),
+    );
+  });
+
+  it('ends with the project: another project has nothing to delete, and neither has the way back', async () => {
+    const first = render(SecretPage, { projectId: 'project-1' });
+    await select('TOKEN');
+    expect(clear()).toBeInTheDocument();
+    first.unmount();
+
+    const second = render(SecretPage, { projectId: 'project-2' });
+    await screen.findByText('TOKEN');
+    expect(clear()).not.toBeInTheDocument();
+    expect(bulkDelete()).not.toBeInTheDocument();
+    second.unmount();
+
+    render(SecretPage, { projectId: 'project-1' });
+    await screen.findByText('TOKEN');
+    expect(clear()).not.toBeInTheDocument();
+  });
+
+  it('loses the secret that a refresh takes away, and deletes only the others', async () => {
+    render(SecretPage, { projectId: 'project-1' });
+    await select('TOKEN');
+    await select('KEY');
+    listByProjectId.mockResolvedValue([secret('project-1', 'PASSWORD'), secret('project-1', 'KEY')]);
+
+    await getQueryClient().refetchQueries();
+    await waitFor(() => expect(screen.queryByText('TOKEN')).not.toBeInTheDocument());
+
+    await userEvent.click(bulkDelete()!);
+    const dialog = await screen.findByRole('alertdialog', { name: 'Delete 1 secret?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+    await waitFor(() => expect(deleteById).toHaveBeenCalledWith('project-1-KEY'));
+    expect(deleteById).toHaveBeenCalledOnce();
+  });
+
+  it('ends with a bulk delete that the server refuses in part, and the message counts both', async () => {
+    let left = ['TOKEN', 'PASSWORD', 'KEY'];
+    listByProjectId.mockImplementation(() =>
+      Promise.resolve(left.map(name => secret('project-1', name))),
+    );
+    deleteById.mockImplementation(id => {
+      if (id === 'project-1-KEY') return Promise.reject(new Error('refused'));
+      left = left.filter(name => id !== `project-1-${name}`);
+      return Promise.resolve();
+    });
+    render(SecretPage, { projectId: 'project-1' });
+    await screen.findByText('TOKEN');
+    await userEvent.click(screen.getByRole('button', { name: 'Select all' }));
+
+    await userEvent.click(bulkDelete()!);
+    const dialog = await screen.findByRole('alertdialog', { name: 'Delete 3 secrets?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+    await waitFor(() => expect(toast.warning).toHaveBeenCalledWith('2 items deleted, 1 not deleted'));
+    await waitFor(() => expect(screen.queryByText('TOKEN')).not.toBeInTheDocument());
+    expect(screen.getByText('KEY')).toBeInTheDocument();
+    expect(selectionStore.getState().selectedIds.secrets).toEqual([]);
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('stays while a refresh runs, and when the refresh fails', async () => {
+    render(SecretPage, { projectId: 'project-1' });
+    await select('TOKEN');
+    let fail!: (error: Error) => void;
+    listByProjectId.mockReturnValue(new Promise((_, reject) => (fail = reject)));
+
+    const refresh = getQueryClient().refetchQueries();
+    await waitFor(() => expect(listByProjectId).toHaveBeenCalledTimes(2));
+    expect(clear()).toBeInTheDocument();
+    fail(new Error('down'));
+    await refresh;
+
+    expect(clear()).toBeInTheDocument();
+    expect(selectionStore.getState().selectedIds.secrets).toEqual(['project-1-TOKEN']);
   });
 });

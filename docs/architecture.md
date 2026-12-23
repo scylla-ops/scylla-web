@@ -605,13 +605,18 @@ const selection = createSelection('pipelines');
 selection.selectedIds;
 ```
 
-`DataTable` (row click) and `FeatureHeader` (clear / delete actions) use it. There is no
-selection store per feature.
+`DataTable` (row click) uses it. There is no selection store per feature.
+
+A list with a bulk action uses `createFeatureSelection(key, () => ids, { deleteItem })`, which gives
+the props of `FeatureHeader` (count, clear, delete). Its getter gives only the rows on the screen. A
+new list starts with nothing selected, and a row that leaves the list (another page, a filter, a
+refresh) is no longer selected. Thus a bulk action never takes an item that the person does not see.
 
 ### 8.2 List header — `FeatureHeader`
 
 The standard header of a list page: the title with the count, a button to clear the selection,
-a delete button with a confirmation dialog, and a create button.
+a delete button with a confirmation dialog that names the count and the kind of the items, and a
+create button.
 
 ### 8.3 Forms — `ScyllaForm`, `FormDialog`, `createFormState`
 

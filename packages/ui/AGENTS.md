@@ -107,8 +107,8 @@ they use the language of the browser or no language.
 
 | Need | Use |
 |---|---|
-| Row selection | `createSelection(key)` over the single `selectionStore` — **no per-feature selection store** |
-| Selection for a list header | `createFeatureSelection(key, () => ids, { deleteItem })` → `headerProps` for `FeatureHeader` |
+| Row selection | `createSelection(key)` over the single `selectionStore` — **no per-feature selection store**. For the rows only: never for a bulk action |
+| Selection for a list header or a bulk action | `createFeatureSelection(key, () => ids, { deleteItem })` → `headerProps` for `FeatureHeader`. The getter gives **only the rows on the screen**. See "The life of a selection" |
 | List header (count, clear, delete, new) | `FeatureHeader` |
 | A form | `FormItem[]` → `ScyllaForm`; `FormDialog` wraps it; `createFormState(() => items)` owns values/validation. Declare the ids in the item type (`readonly FormItem<'name' \| 'description'>[]`) and `onSubmit` receives a typed `FormValues` record — never re-index the values by hand. A field that is not text or a choice (an `IconField`) goes in the `leading` snippet of `ScyllaForm`, before the items, or in `trailing`, after them (a group picker); the owner keeps its value and sends it with the values |
 | Pagination | `createPagination(options)` — local page merged with server `totalCount`/`totalPages`; `responsive: true` sizes the page to the container and its rows. The state is the first row shown: a new size keeps it on screen. A list that the client reads whole is cut with `pageOf`, so a resize sends no call |
@@ -202,6 +202,15 @@ Four rules bite here:
 - **A list that arrives later is passed as a getter, not an array.** `createFeatureSelection`
   takes `() => string[]` and `createFormState` takes `() => items`. Capturing the value once
   freezes the helper on whatever the first, usually empty, render held.
+- **The life of a selection.** `createFeatureSelection` owns its key: a new list starts with
+  nothing selected, and an id that leaves the getter is dropped, also when it comes back. A bulk
+  action thus takes only rows that the person sees. So the getter gives the rows on the screen: not
+  the other pages of the list, not the cards of a folded section, and nothing while a skeleton or an
+  error is in their place. A refresh keeps the data, so it keeps the selection. It needs an effect:
+  call it during component initialisation, or in an `$effect.root`. During a page transition two
+  lists have the same key: only the new one can take rows away (`claim` and `keepOnly` of the
+  store). When a bulk delete ends, nothing stays selected in its list, and the selection of another
+  list does not change.
 - **`toRune(store)`** (`stores/to-rune.adapter.svelte.ts`) is how rune code reads a store. It is built on
   `createSubscriber`, so the subscription starts only while something is reading and the helpers
   stay testable in plain TypeScript, outside any component.
@@ -771,8 +780,14 @@ The same cell snippets render in both layouts. Each column says where it goes in
 icon (`newIcon`, `Plus` by default) with its label for screen readers only, and when something is
 selected, "Select all", "Clear" and Delete go into a bar fixed at the bottom of the screen
 (`data-part="feature-header-selection-bar"`). Without a selection there is no bar.
+The confirmation of Delete names the count and the kind, from `label` and `pluralLabel` ("Delete 3
+secrets?"). It follows the selection while it is open, and closes when nothing is left. The message
+after it counts only what `onDeleteSelection` says it deleted (`BulkDeleteResult`). While the delete
+runs, the red button stays in its place, off, with the reason. A dialog that closes takes no click,
+so `FeatureHeader` stops the second click of a double click on "Delete": it would go to the page.
 A mode that takes no selection turns "Select all" off in its place (`selectDisabled`), and "New"
-off with `canNew` and its reason: the buttons do not move.
+off with `canNew` and its reason: the buttons do not move. If this mode does not show the selection,
+do not give `onClearSelection` and `onDeleteSelection`: they leave, and come back after it.
 
 ## Destructive actions
 
@@ -964,7 +979,9 @@ the app: red, and the red comes from a variant.
     with the window edge, so check a floating card near the edge by eye. In a browser, read the box of
     the control, its `box-shadow` and `outline`, and the padding box of each ancestor that clips.
 - **`selectionStore` is keyed by feature.** `createSelection('jobs')` and
-  `createSelection('users')` are independent. Never add a second selection store.
+  `createSelection('users')` are independent. Never add a second selection store. The key names no
+  project, and the store lives as long as the tab: never give its ids to a server call, read
+  `createFeatureSelection`.
 - It, `dialogHoldStore` and `contextStore` (scylla-base, `@platform/context`) are the app's **only**
   global UI stores (`permissionsStore` in `@platform/authz` holds the permissions). Everything else
   is TanStack Query (server state) or local `$state`.

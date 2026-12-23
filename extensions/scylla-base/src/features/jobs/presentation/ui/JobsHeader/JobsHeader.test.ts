@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen } from '@testing-library/svelte';
+import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
@@ -52,6 +52,12 @@ const props = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+/** The main action of the confirmation of the bulk delete. */
+const confirm = async () =>
+  userEvent.click(
+    within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }),
+  );
+
 describe('JobsHeader', () => {
   it('shows the job count and the pipeline id', () => {
     render(JobsHeader, props());
@@ -95,7 +101,7 @@ describe('JobsHeader', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /select all/i }));
     await userEvent.click(screen.getByRole('button', { name: /delete/i }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    await confirm();
 
     await vi.waitFor(() => expect(deleteById).toHaveBeenCalledTimes(3));
     expect(deleteById.mock.calls.map(([id]) => id)).toEqual(['job-1', 'job-2', 'job-3']);

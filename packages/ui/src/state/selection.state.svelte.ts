@@ -13,6 +13,8 @@ export interface Selection {
 /**
  * One feature's view of the keyed selection store. `DataTable` and `FeatureHeader`
  * read the same key, so a list and its toolbar agree.
+ *
+ * For the rows only: it knows no list. A bulk action reads `createFeatureSelection`.
  */
 export const createSelection = (key: string): Selection => {
   const read = toRune(selectionStore);

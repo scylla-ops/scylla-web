@@ -489,3 +489,23 @@ describe('TriggersPage', () => {
     expect(screen.getByRole('switch', { name: 'Enable on.push' })).toBeDisabled();
   });
 });
+
+describe('the selection of the triggers', () => {
+  it('ends with the pipeline: another pipeline has nothing to delete', async () => {
+    const first = render(TriggersPage, props);
+    await userEvent.click(
+      (await screen.findByText('nightly')).closest<HTMLElement>('[data-part="data-table-row"]')!,
+    );
+    expect(screen.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
+    first.unmount();
+
+    listByPipelineId.mockResolvedValue([
+      trigger({ id: 'trigger-9', pipelineId: 'pipeline-2', name: 'weekly' }),
+    ]);
+    render(TriggersPage, { ...props, pipelineId: 'pipeline-2' });
+    await screen.findByText('weekly');
+
+    expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+  });
+});

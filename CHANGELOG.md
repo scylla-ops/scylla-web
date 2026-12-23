@@ -65,6 +65,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the side: for example the jobs of a repository in a window narrower than 1136 px.
 - In the list of triggers, the second line of the status is a relative time ("2 hr. ago", "in
   3 hr."), or "disabled". The tooltip holds the whole date, or what a disabled webhook answers.
+- **Breaking:** `createFeatureSelection` of `@scylla/ui/state` needs an effect: call it during the
+  initialisation of a component, or in an `$effect.root`. It empties its key when it is created, so
+  a second call with the same key takes the selection from the first one. Its getter gives only the
+  rows on the screen. `onDeleteSelection` of `FeatureHeader` can return a `BulkDeleteResult`, the
+  counts of its message; with no result, each selected item counts as deleted.
 
 ### Fixed
 
@@ -179,6 +184,17 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - A card changes its height with a motion when its error comes and when its list comes back.
 - In the lists of members, runners and apps, a long name ends with an ellipsis when it is wider than
   the list, and its tooltip holds the whole name. Its focus ring shows whole: its ends were cut.
+- A selection ends with its list: another project, pipeline or workspace, another page of the list.
+  It stayed, and the red button of the next list deleted items that this list did not show. This is
+  true for the secrets, pipelines, jobs, triggers and projects.
+- A bulk action takes only the rows on the screen. A row that a filter, a search, a folded group of
+  projects or a refresh takes away is no longer selected, also in the notifications. While you
+  reorder the projects, no card looks selected, so "Clear" and "Delete" leave until the end.
+- The confirmation of a bulk delete says how many items it deletes, and of which kind: "Delete 3
+  secrets?". Its button says "Delete".
+- After a bulk delete, the message counts only the items that were deleted, and says how many were
+  not. It counted each selected item, also the ones that the server refused. A second bulk delete
+  cannot start while one runs: it sent the same items again.
 
 ## [0.8.1] - 2026-12-22
 
