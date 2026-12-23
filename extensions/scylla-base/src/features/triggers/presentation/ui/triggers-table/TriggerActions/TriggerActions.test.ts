@@ -1,55 +1,30 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { flushSync } from 'svelte';
 import { PermissionScope, permissionsStore } from '@platform/authz';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, render } from '@test/render.ts';
 import TriggerActions from './TriggerActions.svelte';
 
-/** Drives the observer, to reach the narrow layout. */
-let notify: ((entries: Array<{ contentRect: { width: number } }>) => void) | null = null;
-
-const narrowTheColumn = async () => {
-  notify?.([{ contentRect: { width: 40 } }]);
-  flushSync();
-  await Promise.resolve();
-};
-
-const grantManage = () =>
-  permissionsStore.setState({
-    permissions: {
-      scopes: [{ scope: PermissionScope.SYSTEM, scopeId: '', access: { kind: 'fullControl' } }],
-    },
-  });
-
 const handlers = () => ({
   triggerId: 'trigger-1',
-  triggerName: 'nightly',
+  name: 'nightly',
   onFire: vi.fn(),
   onEdit: vi.fn(),
   onDelete: vi.fn(),
 });
 
-beforeEach(() => {
-  notify = null;
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      constructor(callback: (entries: Array<{ contentRect: { width: number } }>) => void) {
-        notify = callback;
-      }
-      observe = vi.fn();
-      unobserve = vi.fn();
-      disconnect = vi.fn();
-    },
-  );
-  grantManage();
-});
+const menuButton = () => screen.getByRole('button', { name: 'Actions for nightly' });
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-  permissionsStore.setState({ permissions: null });
-});
+beforeEach(() =>
+  permissionsStore.setState({
+    permissions: {
+      scopes: [{ scope: PermissionScope.SYSTEM, scopeId: '', access: { kind: 'fullControl' } }],
+    },
+  }),
+);
+
+afterEach(() => permissionsStore.setState({ permissions: null }));
 
 describe('TriggerActions', () => {
   it('offers no action at all without MANAGE_TRIGGERS', () => {
@@ -60,59 +35,55 @@ describe('TriggerActions', () => {
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
-  it('the wide layout shows fire, edit and delete as three separate buttons', () => {
+  it('shows Fire now and the menu of the trigger, with Edit then Delete', async () => {
     render(TriggerActions, { ...handlers() });
 
-    expect(screen.getByRole('button', { name: 'Fire now' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button')).toEqual([
+      screen.getByRole('button', { name: 'Fire now' }),
+      menuButton(),
+    ]);
+    await userEvent.click(menuButton());
+    const items = await screen.findAllByRole('menuitem', { hidden: true });
+    expect(items.map(item => item.textContent?.trim())).toEqual(['Edit', 'Delete']);
+    expect(items[1]).toHaveAttribute('data-variant', 'destructive');
+    expect(items[1].previousElementSibling).toHaveAttribute('role', 'separator');
   });
 
-  it('forwards each wide-layout action to its own callback', async () => {
+  it.each([
+    ['Edit', 'onEdit'],
+    ['Delete', 'onDelete'],
+  ] as const)('runs only its own action from the item %s', async (item, handler) => {
     const props = handlers();
     render(TriggerActions, props);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    await userEvent.click(menuButton());
+    await userEvent.click(await findFloating('menuitem', item));
 
-    expect(props.onEdit).toHaveBeenCalled();
-    expect(props.onFire).not.toHaveBeenCalled();
-    expect(props.onDelete).not.toHaveBeenCalled();
+    const called = (['onFire', 'onEdit', 'onDelete'] as const).filter(
+      key => props[key].mock.calls.length > 0,
+    );
+    expect(called).toEqual([handler]);
   });
 
-  it('fire now is disabled and marked busy while isFiring is set', () => {
-    render(TriggerActions, { ...handlers(), isFiring: true });
-
-    const fireButton = screen.getByRole('button', { name: 'Fire now' });
-    expect(fireButton).toBeDisabled();
-    expect(fireButton).toHaveAttribute('aria-busy', 'true');
-  });
-
-  it('collapses into a single named dropdown trigger once the column narrows', async () => {
-    render(TriggerActions, { ...handlers() });
-    await narrowTheColumn();
-
-    expect(screen.getByRole('button', { name: 'Trigger actions' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
-  });
-
-  it('forwards the action chosen from the compact dropdown', async () => {
+  it('keeps the two buttons in their place while the trigger fires', async () => {
     const props = handlers();
-    render(TriggerActions, props);
-    await narrowTheColumn();
+    const { rerender } = render(TriggerActions, props);
+    const fire = screen.getByRole('button', { name: 'Fire now' });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Trigger actions' }));
-    await userEvent.click(await findFloating('menuitem', 'Edit'));
+    await expectNoLayoutShift(
+      () => rerender({ ...props, isFiring: true }),
+      [fire, menuButton()],
+    );
 
-    expect(props.onEdit).toHaveBeenCalled();
-    expect(props.onFire).not.toHaveBeenCalled();
+    expect(fire).toBeDisabled();
+    expect(fire).toHaveAttribute('aria-busy', 'true');
   });
 
-  it("the dropdown's fire item is disabled while isFiring is set", async () => {
-    render(TriggerActions, { ...handlers(), isFiring: true });
-    await narrowTheColumn();
+  it('keeps the place of the actions of a file trigger, which has none', () => {
+    const { container } = render(TriggerActions, { ...handlers(), fromFile: true });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Trigger actions' }));
-
-    expect(await findFloating('menuitem', 'Fire now')).toHaveAttribute('data-disabled');
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    // 68 px, the width of `RowActions`: the switch before it has the same place in each card.
+    expect(container.querySelector('[data-part="trigger-no-actions"]')).toHaveClass('w-17', 'h-8');
   });
 });

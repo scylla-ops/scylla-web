@@ -30,6 +30,7 @@ const pipelineRows = (rows: { id: string; name: string; status?: string; runs?: 
         </div></td>
         <td><div data-tour="pipeline-actions" data-pipeline-id="${row.id}" data-pipeline-name="${row.name}">
           <span data-tour="pipeline-run" class="contents"><button id="run-${row.id}"></button></span>
+          <button data-part="row-actions-menu" id="menu-${row.id}"></button>
         </div></td>
       </tr>`,
     )
@@ -121,6 +122,22 @@ describe('the anchors of the pipeline steps', () => {
 
     expect(runButton(document, { pipelineName: 'my-pipeline' })?.id).toBe('run-new');
     expect(runButton(document, {})?.id).toBe('run-old');
+  });
+
+  it('point at the menu of the pipeline for its triggers, and repeat its button', () => {
+    pipelineRows([
+      { id: 'old', name: 'legacy' },
+      { id: 'new', name: 'my-pipeline' },
+    ]);
+
+    const step = spot('open-triggers');
+
+    expect(step.targets[0](document, { pipelineId: 'new' })?.id).toBe('menu-new');
+    expect(step.action?.anchor(document, { pipelineId: 'new' })?.id).toBe('menu-new');
+    // The name of the button holds the name of the pipeline, which can be too long for the card.
+    expect(step.action?.label?.message).toBe('Open the menu');
+    // The menu opens below: a card above does not move at the click.
+    expect(step.side).toBe('above');
   });
 
   it('spotlight the whole row of the run pipeline', () => {
@@ -354,27 +371,20 @@ describe('the last step of a tour', () => {
   });
 });
 
-describe('the buttons that fold into a menu', () => {
+describe('the actions of a pipeline that the person may not use', () => {
   const actions = (inner: string) =>
     `<div data-tour="pipeline-actions" id="actions">${inner}</div>`;
 
-  it.each([
-    ['run-pipeline', 'pipeline-run'],
-    ['open-triggers', 'pipeline-triggers'],
-  ])('%s repeats the real button only, and says so when it folded', (id, part) => {
-    const step = spot(id);
-    const [target] = step.targets;
+  it('leave the step on the cell of the actions, with no button to repeat', () => {
+    document.body.innerHTML = actions('');
 
-    document.body.innerHTML = actions(
-      `<span data-tour="${part}"><button id="real"></button></span>`,
-    );
-    expect(target(document, {})?.id).toBe('real');
-    expect(step.action?.anchor(document, {})?.id).toBe('real');
-
-    document.body.innerHTML = actions('<button id="menu"></button>');
-    expect(target(document, {})?.id).toBe('actions');
-    expect(step.action?.anchor(document, {})).toBeNull();
-    expect(step.action?.absent?.body.length).toBe(1);
+    for (const id of ['run-pipeline', 'open-triggers']) {
+      const step = spot(id);
+      expect(step.targets[0](document, {})?.id).toBe('actions');
+      expect(step.action?.anchor(document, {})).toBeNull();
+    }
+    expect(spot('run-pipeline').action?.absent?.body.length).toBe(1);
+    expect(spot('open-triggers').action?.absent?.body.length).toBe(1);
   });
 });
 

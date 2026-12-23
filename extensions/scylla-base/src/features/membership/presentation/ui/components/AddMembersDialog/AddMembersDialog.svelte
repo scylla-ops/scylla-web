@@ -301,7 +301,11 @@
         onValueChange={pickPerson}
         bind:open={() => showSuggestions, next => (peopleOpen = next)}
       >
-        <div bind:this={peopleAnchor} class="flex flex-wrap items-center gap-2 rounded-md border p-2">
+        <!-- The box shows the focus ring of the field, and the field leaves it its room (`scroll-m-3`). -->
+        <div
+          bind:this={peopleAnchor}
+          class="flex flex-wrap items-center gap-2 rounded-md border p-2 transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+        >
           {#each chips as chip, index (index)}
             {@const remove = () => (chips = chips.filter((_, i) => i !== index))}
             {#if 'user' in chip}
@@ -324,7 +328,7 @@
           {/each}
           <ComboboxInput
             id="add-members-people"
-            class="h-7 w-auto min-w-40 flex-1 rounded-none border-0 p-0 shadow-none focus-visible:ring-0"
+            class="h-7 w-auto min-w-40 flex-1 scroll-m-3 rounded-none border-0 p-0 shadow-none focus-visible:ring-0"
             placeholder={t(membershipMessages.addPeoplePlaceholder)}
             value={text}
             aria-haspopup="listbox"

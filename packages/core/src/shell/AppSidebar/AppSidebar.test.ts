@@ -81,6 +81,10 @@ const freeRoomOf = () => {
 
 const layerOf = (element: HTMLElement) => Number(/(?:^|\s)z-(\d+)/.exec(element.className)?.[1]);
 
+/** The box around a search field. */
+const boxOf = (field: HTMLElement) =>
+  field.closest('[data-slot="search-field"]')?.parentElement ?? null;
+
 const secondSidebar = () => {
   const aside = document.querySelector<HTMLElement>('aside[data-slot="sidebar"]');
   if (!aside) throw new Error('no second sidebar');
@@ -531,7 +535,7 @@ describe('the second sidebar', () => {
 
     it('keeps the place of the search field and of the placeholders of the rows', () => {
       const { unmount } = render(SecondSidebar, { ...props, ready: true, untitled: true, search });
-      expect(screen.getByRole('searchbox').parentElement).toHaveClass('px-2', 'pt-2', 'pb-2');
+      expect(boxOf(screen.getByRole('searchbox'))).toHaveClass('px-2', 'pt-2', 'pb-2');
       expect(screen.getByRole('button', { name: 'Runners' }).closest('ul')).not.toHaveClass('pt-2');
       unmount();
 
@@ -555,7 +559,7 @@ describe('the second sidebar', () => {
     render(AppSidebarFixture, { config: configWith({ entries: groupEntries, contributions }) });
 
     const field = within(secondSidebar()).getByRole('searchbox', { name: 'Search machines' });
-    expect(field.parentElement).toHaveClass('px-2', 'pt-2', 'pb-2');
+    expect(boxOf(field)).toHaveClass('px-2', 'pt-2', 'pb-2');
     const list = within(secondSidebar()).getByRole('button', { name: /Runners/ }).closest('ul');
     expect(list).not.toHaveClass('pt-2');
   });
@@ -745,6 +749,11 @@ describe('the second sidebar', () => {
 
       expect(within(secondSidebar()).queryByRole('button', { name: 'builder' })).toBeNull();
       expect(within(secondSidebar()).getByRole('button', { name: 'runner-1' })).toBeInTheDocument();
+
+      await userEvent.click(within(secondSidebar()).getByRole('button', { name: 'Clear search' }));
+
+      expect(query()).toBe('');
+      expect(within(secondSidebar()).getByRole('button', { name: 'builder' })).toBeInTheDocument();
     });
 
     it('says so when the search of the module matches no link', async () => {

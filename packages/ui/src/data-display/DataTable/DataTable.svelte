@@ -21,10 +21,10 @@
   import { createCompactContainer } from '../../state/compact-container.state.svelte.ts';
   import { setDataTableLayout } from './data-table-layout.ts';
   import {
-    CARD_LAYOUT_WIDTH_PX,
     DATA_TABLE_FEATURES,
     alignClass,
     buildGridTemplate,
+    cardLayoutWidthOf,
     cellAlignClass,
     groupByCardSlot,
     headAlignClass,
@@ -88,7 +88,7 @@
   const defaultAlign = (centered: boolean): ColumnAlign => (centered ? 'center' : 'left');
 
   // Measured on the table's own box: the sidebar takes part of the viewport.
-  const layout = createCompactContainer(CARD_LAYOUT_WIDTH_PX);
+  const layout = createCompactContainer(() => cardLayoutWidthOf(columns));
   setDataTableLayout({
     get isCard() {
       return layout.isCompact;
@@ -139,7 +139,8 @@
           {/each}
         </div>
         {#if slots.actions.length > 0}
-          <div class="flex shrink-0 items-center gap-1">
+          <!-- 8 px between two columns: a focus ring (4 px) does not touch the control beside it. -->
+          <div class="flex shrink-0 items-center gap-2">
             {#each slots.actions as cell (cell.id)}
               <div><FlexRender {cell} /></div>
             {/each}
@@ -223,7 +224,11 @@
                   )}
                 >
                   {#if !header.isPlaceholder}
-                    <FlexRender {header} />
+                    {#if header.column.columnDef.meta?.srOnlyHeader}
+                      <span class="sr-only"><FlexRender {header} /></span>
+                    {:else}
+                      <FlexRender {header} />
+                    {/if}
                   {/if}
                 </TableHead>
               {/each}
@@ -240,7 +245,7 @@
               data-state={selected ? 'selected' : undefined}
               onclick={onRowClick && (() => onRowClick(row))}
               style={rowStyle}
-              class="grid"
+              class="grid min-h-14"
             >
               {#each row.getAllCells() as cell (cell.id)}
                 {@const align = cell.column.columnDef.meta?.align ?? defaultAlign(alignRowsCenter)}

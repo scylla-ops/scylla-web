@@ -5,7 +5,7 @@
   import { blueprintMessages } from '@base/features/pipeline/presentation/messages/blueprint.messages.ts';
   import { CATALOG_GROUP_TITLES, catalogText } from '@base/features/pipeline/presentation/presenters/catalog.presenter.ts';
   import CatalogItem from '@base/features/pipeline/presentation/ui/editor/blueprint/catalog/CatalogItem.svelte';
-  import SearchField from '@base/features/pipeline/presentation/ui/editor/controls/SearchField.svelte';
+  import PaletteSearchField from '@base/features/pipeline/presentation/ui/editor/controls/PaletteSearchField.svelte';
   import { dragToCanvas } from '@base/features/pipeline/presentation/ui/editor/blueprint/palette-drag/palette-drag.attachments.ts';
   import type { PaletteDrag } from '@base/features/pipeline/presentation/ui/editor/blueprint/palette-drag/palette-drag.state.svelte.ts';
 
@@ -31,7 +31,7 @@
     {#if heading}
       <h2 class="px-1 text-sm">{t(blueprintMessages.addNode)}</h2>
     {/if}
-    <SearchField bind:value={query} label={t(blueprintMessages.searchNodes)} />
+    <PaletteSearchField bind:value={query} label={t(blueprintMessages.searchNodes)} />
   </div>
 
   <div class="relative min-h-0 flex-1 overflow-y-auto px-2 pb-2">

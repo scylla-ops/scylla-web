@@ -67,6 +67,24 @@ describe('DataTable as cards', () => {
     expect(screen.getByRole('table')).toBeInTheDocument();
   });
 
+  it('becomes cards when its columns do not fit in its frame, and follows its columns', async () => {
+    const wide = [
+      { ...columns[0], minSize: 400 },
+      { ...columns[1], minSize: 376 },
+    ] satisfies DataTableColumn<Datum>[];
+    const { rerender } = render(DataTable, { columns: wide, data });
+
+    resizeTo(790);
+    expect(screen.getByRole('table')).toBeInTheDocument();
+    resizeTo(789);
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(cards()).toHaveLength(2);
+
+    // The same box, with columns that fit in it.
+    await rerender({ columns, data });
+    expect(screen.getByRole('table')).toBeInTheDocument();
+  });
+
   it('labels a meta cell with its column header, and drops hidden columns', () => {
     render(DataTable, { columns, data });
     resizeTo(375);
@@ -76,6 +94,41 @@ describe('DataTable as cards', () => {
     expect(first.getByRole('term')).toHaveTextContent('Status');
     expect(first.getByRole('definition')).toHaveTextContent('running');
     expect(first.queryByText('hidden value')).not.toBeInTheDocument();
+  });
+
+  it('puts the actions at the end of the top line of the card, with no label', () => {
+    render(DataTable, {
+      columns: [
+        { id: 'name', header: 'Name', accessorKey: 'name', meta: { card: 'title' } },
+        {
+          id: 'actions',
+          header: 'Actions',
+          cell: () => 'run',
+          meta: { card: 'actions', srOnlyHeader: true },
+        },
+      ] satisfies DataTableColumn<Datum>[],
+      data,
+    });
+    resizeTo(375);
+
+    const topLine = cards()[0].firstElementChild?.firstElementChild;
+    expect(topLine?.firstElementChild).toHaveTextContent('build');
+    expect(topLine?.lastElementChild).toHaveTextContent('run');
+    expect(screen.queryByText('Actions')).not.toBeInTheDocument();
+  });
+
+  it('puts 8 px between two columns of actions: a focus ring does not touch the next control', () => {
+    const column = (id: string) => ({ id, header: id, cell: () => id, meta: { card: 'actions' } });
+    render(DataTable, {
+      columns: [column('switch'), column('menu')] as DataTableColumn<Datum>[],
+      data,
+    });
+    resizeTo(375);
+
+    const actions = within(cards()[0]).getByText('switch').parentElement;
+    expect(actions).toHaveTextContent('switch');
+    expect(actions).toHaveTextContent('menu');
+    expect(actions).toHaveClass('gap-2');
   });
 
   it('tells a cell it is in a card, so it can pick a denser rendering', () => {

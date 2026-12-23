@@ -886,6 +886,26 @@ describe('RunnerDetails', () => {
     expect(within(card).getByText('--capacity <n>')).toBeInTheDocument();
   });
 
+  it('gives each key the height of a list row, also a revoked one', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, MACHINE);
+
+    expect((await screen.findByText('Active')).closest('tr')).toHaveClass('h-14');
+    expect(screen.getByText(/Revoked on/).closest('tr')).toHaveClass(
+      'h-14',
+      'text-muted-foreground',
+    );
+  });
+
+  it('keeps the place of the menu on a revoked key, and names the column for the screen readers', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, MACHINE);
+
+    const revoked = (await screen.findByText(/Revoked on/)).closest('tr') as HTMLElement;
+    expect(within(revoked).queryByRole('button')).not.toBeInTheDocument();
+    expect(revoked.querySelector('[data-slot="row-actions"]')).toBeInTheDocument();
+    const header = screen.getByRole('columnheader', { name: 'Actions' });
+    expect(within(header).getByText('Actions')).toHaveClass('sr-only');
+  });
+
   it('renames a key', async () => {
     setUp(runner(), ALL, DEFAULT_KEYS, true, MACHINE);
     const user = userEvent.setup();
@@ -893,7 +913,7 @@ describe('RunnerDetails', () => {
     expect(await screen.findByText('Active')).toBeInTheDocument();
     expect(screen.getByText(/Revoked on/)).toBeInTheDocument();
     await user.click(
-      await screen.findByRole('button', { name: 'Actions of the key build-linux-01.acme.lan' }),
+      await screen.findByRole('button', { name: 'Actions for build-linux-01.acme.lan' }),
     );
     await user.click(await findFloating('menuitem', 'Rename'));
     const dialog = await screen.findByRole('dialog');
@@ -910,6 +930,110 @@ describe('RunnerDetails', () => {
         'gpu-box',
       ),
     );
+  });
+
+  it('renames a key in a form dialog that refuses a name of spaces only', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, MACHINE);
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Actions for build-linux-01.acme.lan' }),
+    );
+    await user.click(await findFloating('menuitem', 'Rename'));
+    const dialog = await screen.findByRole('dialog', { name: 'Rename key' });
+    await focusSettled();
+
+    expect(within(dialog).getByText('All fields are required.')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveAttribute(
+      'data-dialog-dismiss',
+    );
+    const input = within(dialog).getByLabelText('Name');
+    await user.clear(input);
+    await user.type(input, '   ');
+    expect(within(dialog).getByRole('button', { name: 'Rename' })).toBeDisabled();
+  });
+
+  it('keeps the dialog of the access open, with Cancel off, while the change runs', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, SETTINGS);
+    apps.changeRunner.mockReturnValue(new Promise(() => {}));
+    const user = userEvent.setup();
+
+    await screen.findByText('All projects of acme');
+    await user.click(screen.getByRole('button', { name: 'Change' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Change access' });
+    await focusSettled();
+    expect(dialog).toHaveAttribute('data-size', 'lg');
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' });
+    expect(cancel).toHaveAttribute('data-dialog-dismiss');
+
+    await user.click(within(dialog).getByRole('radio', { name: 'Some projects' }));
+    await user.click(await within(dialog).findByRole('checkbox', { name: 'web' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(cancel).toBeDisabled());
+    expect(screen.getByRole('dialog', { name: 'Change access' })).toBeInTheDocument();
+  });
+
+  it('keeps the dialog of the labels open, with Cancel off, while the change runs', async () => {
+    const permissions = [...ALL, Permission.SET_APP_LABELS];
+    setUp(runner({ labels: ['deploy'] }), permissions, DEFAULT_KEYS, true, SETTINGS);
+    apps.setLabels.mockReturnValue(new Promise(() => {}));
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Change the labels' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Change the labels' });
+    await focusSettled();
+    expect(dialog).toHaveAttribute('data-size', 'lg');
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' });
+    expect(cancel).toHaveAttribute('data-dialog-dismiss');
+
+    await user.click(within(dialog).getByRole('button', { name: 'Remove deploy' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(cancel).toBeDisabled());
+    expect(screen.getByRole('dialog', { name: 'Change the labels' })).toBeInTheDocument();
+  });
+
+  it('keeps the dialog of the labels open on Escape while the change runs', async () => {
+    const permissions = [...ALL, Permission.SET_APP_LABELS];
+    setUp(runner({ labels: ['deploy'] }), permissions, DEFAULT_KEYS, true, SETTINGS);
+    apps.setLabels.mockReturnValue(new Promise(() => {}));
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Change the labels' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Change the labels' });
+    await focusSettled();
+    await user.click(within(dialog).getByRole('button', { name: 'Remove deploy' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    await waitFor(() => expect(close).toBeDisabled());
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.getByRole('dialog', { name: 'Change the labels' })).toBeInTheDocument();
+  });
+
+  it('keeps the dialog of a key rename open on Escape while the rename runs', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, MACHINE);
+    apps.renameKey.mockReturnValue(new Promise(() => {}));
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Actions for build-linux-01.acme.lan' }),
+    );
+    await user.click(await findFloating('menuitem', 'Rename'));
+    const dialog = await screen.findByRole('dialog', { name: 'Rename key' });
+    await focusSettled();
+    const input = within(dialog).getByLabelText('Name');
+    await user.clear(input);
+    await user.type(input, 'build-01');
+    await user.click(within(dialog).getByRole('button', { name: 'Rename' }));
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    await waitFor(() => expect(close).toBeDisabled());
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.getByRole('dialog', { name: 'Rename key' })).toBeInTheDocument();
   });
 
   it('deletes the runner from the menu of the header, only after its name is typed', async () => {
@@ -1006,7 +1130,7 @@ describe('RunnerDetails', () => {
     expect(await screen.findByText('Active')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'New join code' })).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Actions of the key build-linux-01.acme.lan' }),
+      screen.queryByRole('button', { name: 'Actions for build-linux-01.acme.lan' }),
     ).not.toBeInTheDocument();
   });
 
@@ -1017,7 +1141,7 @@ describe('RunnerDetails', () => {
 
     expect(await screen.findByRole('button', { name: 'New join code' })).toBeInTheDocument();
     await user.click(
-      screen.getByRole('button', { name: 'Actions of the key build-linux-01.acme.lan' }),
+      screen.getByRole('button', { name: 'Actions for build-linux-01.acme.lan' }),
     );
     expect(await findFloating('menuitem', 'Rename')).toBeInTheDocument();
     expect(await findFloating('menuitem', 'Revoke')).toBeInTheDocument();
@@ -1124,6 +1248,20 @@ describe('the jobs of a runner', () => {
     await user.click(screen.getByRole('button', { name: 'Clear the filters' }));
 
     expect(screen.getByRole('radio', { name: /All/ })).toBeChecked();
-    expect(screen.getByRole('searchbox', { name: /Search/ })).toHaveValue('');
+    const search = screen.getByRole('searchbox', { name: 'Search the jobs' });
+    expect(search).toHaveValue('');
+    // The focus goes back to the field, for the next search.
+    expect(search).toHaveFocus();
+  });
+
+  it('puts the search of the jobs first in the card, with no "/" key', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, '?tab=jobs');
+    const states = await screen.findByRole('group', { name: 'State of the jobs' });
+    const search = screen.getByRole('searchbox', { name: 'Search the jobs' });
+
+    expect(search.compareDocumentPosition(states) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The jobs are a card of a detail page: "/" belongs to the search fields of the page lists.
+    expect(search).not.toHaveAttribute('aria-keyshortcuts');
+    expect(search.closest('[data-slot="search-field"]')?.querySelector('kbd')).toBeNull();
   });
 });

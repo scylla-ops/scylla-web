@@ -30,7 +30,7 @@ export const appPageMessages = {
   noSecret: msg`No secret to expire`,
   noExpiry: msg`No expiry`,
   never: msg`Never`,
-  actionsOf: (name: string) => msg`Actions of ${name}`,
+  columnActions: msg`Actions`,
   revoke: msg`Revoke`,
   remove: msg`Remove`,
   rename: msg`Rename`,

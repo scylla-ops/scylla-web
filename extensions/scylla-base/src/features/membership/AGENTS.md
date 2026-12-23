@@ -55,7 +55,7 @@ It composes, through public APIs only:
 - Only a role is a pill. A scope (the workspace or a project) is never a pill: `ScopeLabel` shows it as an icon and a name. The Roles card of a member (`MemberRolesCard`) gives each scope a header with its kind, and shows the projects inside the workspace, because a workspace role also applies in each project.
 - A scope with an id shows its own icon, as the switcher and the project cards show it (`createScopeIcon`: the cached list of the workspaces of the reader, or of the projects of the open workspace). While they load, or for a scope out of them, it shows the glyph of its kind.
 - An app gets a role from the Apps tab of the members, or on the members of a project. Only the apps of the workspace are in the list. `?addApp=<id>` is a direct link: an app of another workspace gets a dialog that says why not.
-- **An empty list has its add action** (`EmptyState`), for a person who can add: "Add members" on the workspace page (the add dialog in People, the app chooser in Apps), "Add to <project>" on a project. A search that finds nobody shows "No member matches this search", with no action.
+- **An empty list has its add action** (`EmptyState`), for a person who can add: "Add members" on the workspace page (the add dialog in People, the app chooser in Apps), "Add to <project>" on a project. A search that finds nobody keeps the table and its header, and shows "No member matches" with "Clear search": it empties the field, gives it the focus and keeps the tab. It has no add action.
 - **`?add` opens the add form** of the page for a person who can add: the add dialog of the workspace, the chooser row of a project. The search bar gives "Add members" and "Add members to this project" (`membership.commands.ts`) with this link.
 
 ## Layout
@@ -150,6 +150,10 @@ Sidebar: one entry only — section `workspace`, order `30`, icon `UsersRound`, 
   through the workspace is then simply not named. The project page waits for the
   workspace members and grants before it lists anyone, so no name flashes. A name in a
   sentence (a confirmation, a toast, a select) is `userName(user)`.
+- **The actions of a member are a menu only** (`MembersTable`, on `RowActions`): See the access,
+  and for a person who can manage, Change roles, then Remove. The menu has the name that the first
+  column shows (`userName` of the profile). A row of the project page has one text button of 28 px:
+  Change roles, or for a role from above, the link to the members of the workspace.
 - **A row gives its `kind` to `Identity`**: `identityKindOf(member)` makes the `actorKind` and
   the `runner` flag of the server into a person, a runner or another app. The workspace page
   marks the reader with "You" (`selfId`, from `userQueries.me`).

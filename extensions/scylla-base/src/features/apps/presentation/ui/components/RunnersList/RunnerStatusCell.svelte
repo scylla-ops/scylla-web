@@ -18,7 +18,7 @@
   const status = $derived(runnerStatusOf(runner));
 </script>
 
-<div class="flex flex-col items-start gap-1">
+<div class="flex flex-col items-start">
   <span class="flex flex-wrap items-center gap-2">
     <RunnerStatusPill {runner} />
     <RunnerCompatibilityBadge {runner} />

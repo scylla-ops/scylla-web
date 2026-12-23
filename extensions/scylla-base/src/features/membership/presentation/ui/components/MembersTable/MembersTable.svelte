@@ -1,24 +1,21 @@
 <script lang="ts">
-  import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
+  import type { Snippet } from 'svelte';
   import EyeIcon from '@lucide/svelte/icons/eye';
-  import UserCogIcon from '@lucide/svelte/icons/user-cog';
-  import UserMinusIcon from '@lucide/svelte/icons/user-minus';
+  import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
+  import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import UsersRoundIcon from '@lucide/svelte/icons/users-round';
   import {
     ContextMenu,
     EmptyState,
     ListSkeleton,
+    RowActions,
     type ContextMenuGroup,
     type EmptyStateAction,
   } from '@scylla/ui';
   import { intlLocale, t } from '@scylla/ui/i18n';
   import {
-    Button,
-    DropdownMenu,
-    DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuSeparator,
-    DropdownMenuTrigger,
     Table,
     TableBody,
     TableCell,
@@ -27,7 +24,7 @@
     TableHeader,
     TableRow,
   } from '@scylla/ui/primitives';
-  import { Identity } from '@shared/presentation/ui';
+  import { Identity, userName } from '@shared/presentation/ui';
   import type { UserSummary } from '@base/features/user';
   import { membershipMessages } from '../../../messages/membership.messages.ts';
   import { allProjectsRoleLabel, memberRoleName } from '../../../presenters/member-role-name.ts';
@@ -43,10 +40,12 @@
     onOpen: (row: MemberRow) => void;
     onChangeRoles: (row: MemberRow) => void;
     onRemove: (row: MemberRow) => void;
-    /** The title of an empty list: the tab or the search decides it. */
+    /** The title of an empty list: the tab decides it. */
     emptyTitle?: string;
     /** The add action of an empty list, for a person who can add. */
     emptyAction?: EmptyStateAction;
+    /** The state of a search with no match: it goes in the table, under its header. */
+    noMatch?: Snippet;
   }
 
   let {
@@ -60,6 +59,7 @@
     onRemove,
     emptyTitle,
     emptyAction,
+    noMatch,
   }: Props = $props();
 
   const dateFormat = $derived(
@@ -72,7 +72,7 @@
         { label: t(membershipMessages.seeAccess), icon: EyeIcon, onSelect: () => onOpen(row) },
         canManage && {
           label: t(membershipMessages.changeRoles),
-          icon: UserCogIcon,
+          icon: ShieldCheckIcon,
           dialog: true,
           onSelect: () => onChangeRoles(row),
         },
@@ -82,7 +82,7 @@
       items: [
         canManage && {
           label: t(membershipMessages.removeFromWorkspace),
-          icon: UserMinusIcon,
+          icon: Trash2Icon,
           variant: 'destructive',
           dialog: true,
           onSelect: () => onRemove(row),
@@ -91,23 +91,21 @@
     },
   ];
 
-  /** The height of a row of the table, in px: the skeleton draws its rows with it. */
-  const MEMBER_SKELETON_ROW_PX = 58;
   const chipClass =
     'whitespace-nowrap rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium';
 </script>
 
 {#if isLoading}
   <!-- The real table scrolls in a narrow box: the skeleton keeps the table form. -->
-  <ListSkeleton variant="table" rows={5} rowHeight={MEMBER_SKELETON_ROW_PX} narrow="table" />
-{:else if rows.length === 0}
+  <ListSkeleton variant="table" rows={5} narrow="table" />
+{:else if rows.length === 0 && !noMatch}
   <EmptyState
     icon={UsersRoundIcon}
     title={emptyTitle ?? t(membershipMessages.workspaceEmpty)}
     action={emptyAction}
   />
 {:else}
-  <TableFrame>
+  <TableFrame class="@container">
     <Table class="min-w-[840px]">
       <TableHeader>
         <TableRow>
@@ -115,19 +113,18 @@
           <TableHead>{t(membershipMessages.workspaceRolesColumn)}</TableHead>
           <TableHead>{t(membershipMessages.projectRoles)}</TableHead>
           <TableHead class="w-24">{t(membershipMessages.added)}</TableHead>
-          <TableHead class="w-12"></TableHead>
+          <TableHead class="w-16">
+            <span class="sr-only">{t(membershipMessages.columnActions)}</span>
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {#each rows as row (row.actorId)}
-          <TableRow>
+          {@const profile = userFor(row.actorId) ?? memberProfile(row)}
+          <TableRow class="h-14">
             <TableCell>
-              <button type="button" class="text-left" onclick={() => onOpen(row)}>
-                <Identity
-                  profile={userFor(row.actorId) ?? memberProfile(row)}
-                  kind={row.kind}
-                  self={row.actorId === selfId}
-                />
+              <button type="button" class="block text-left" onclick={() => onOpen(row)}>
+                <Identity {profile} kind={row.kind} self={row.actorId === selfId} />
               </button>
             </TableCell>
             <TableCell class="whitespace-normal">
@@ -157,37 +154,34 @@
               {row.addedAt ? dateFormat.format(row.addedAt) : '—'}
             </TableCell>
             <TableCell>
-              <ContextMenu groups={menuOf(row)} label={t(membershipMessages.memberActions)} />
-              <DropdownMenu>
-                <DropdownMenuTrigger>
-                  {#snippet child({ props })}
-                    <Button
-                      {...props}
-                      variant="ghost"
-                      size="icon"
-                      aria-label={t(membershipMessages.memberActions)}
-                    >
-                      <EllipsisIcon class="size-4" />
-                    </Button>
-                  {/snippet}
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onSelect={() => onOpen(row)}>
-                    {t(membershipMessages.seeAccess)}
+              <ContextMenu groups={menuOf(row)} label={userName(profile)} />
+              <RowActions name={userName(profile)} menuClass="w-60">
+                <DropdownMenuItem onSelect={() => onOpen(row)}>
+                  <EyeIcon />
+                  {t(membershipMessages.seeAccess)}
+                </DropdownMenuItem>
+                {#if canManage}
+                  <DropdownMenuItem onSelect={() => onChangeRoles(row)}>
+                    <ShieldCheckIcon />
+                    {t(membershipMessages.changeRoles)}
                   </DropdownMenuItem>
-                  {#if canManage}
-                    <DropdownMenuItem onSelect={() => onChangeRoles(row)}>
-                      {t(membershipMessages.changeRoles)}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem variant="destructive" onSelect={() => onRemove(row)}>
-                      {t(membershipMessages.removeFromWorkspace)}
-                    </DropdownMenuItem>
-                  {/if}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem variant="destructive" onSelect={() => onRemove(row)}>
+                    <Trash2Icon />
+                    {t(membershipMessages.removeFromWorkspace)}
+                  </DropdownMenuItem>
+                {/if}
+              </RowActions>
             </TableCell>
           </TableRow>
+        {:else}
+          <!-- A plain row: only the state fades in. The state has the width of the frame (a
+            container), and stays in view when the narrow frame scrolls the table. -->
+          <tr>
+            <TableCell colspan={5} class="p-0 whitespace-normal">
+              <div class="sticky left-0 w-[100cqw]">{@render noMatch?.()}</div>
+            </TableCell>
+          </tr>
         {/each}
       </TableBody>
     </Table>

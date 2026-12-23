@@ -173,7 +173,8 @@ presentation/
   presenters/group-color.presenter.ts   the change that a write sends
   ui/ProjectHeader.svelte            the counts of the workspace, "Select all", "New group",
                                      "New project"
-  ui/ProjectToolbar/                 the search field ("/" and Escape), the health filter, the order,
+  ui/ProjectToolbar/                 the search field (`SearchField` of `@scylla/ui`), the health
+                                     filter, the order,
                                      « Display », "Reorder", and in their places the hint,
                                      « Cancel » and « Done » of the reorder mode
   ui/ProjectResults/                 the empty states, "Show more"
@@ -374,9 +375,11 @@ choice card links to it by its path only.
 - **A folded section shows one line of chips**, a chip for each first project that fits, then
   "+N". A chip opens the section, scrolls to its card and shows a ring that fades out. "+N" and the
   free part of the line open the section. A closed section thus reads its first cards, as an open
-  one. The line measures its chips (`fitChips`): a phone shows fewer chips. The fold and the unfold
-  of a section, the chips, the cards that come in (one after the other) and the ring have a
-  transition, and none with a reduced motion; the first paint has none.
+  one. The line measures its chips (`fitChips`): a phone shows fewer chips. The line clips: its
+  `-m-1 p-1` is the room of the focus ring of the chips, and `fitChips` does not count this padding
+  in the width. The fold and the unfold of a section, the chips, the cards that come in (one after
+  the other) and the ring have a transition, and none with a reduced motion; the first paint has
+  none.
 - **A section folds and opens in one move.** The cards and the line of chips are two parts of one
   box (`morphHeight` of `@scylla/ui`): the part that goes fades over the part that comes, and the
   box moves its height once, from the one to the other. The two heights never add up. The first

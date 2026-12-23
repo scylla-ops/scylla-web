@@ -10,10 +10,10 @@
     ListSkeleton,
     Pagination,
     pageIn,
+    SearchField,
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
-    Input,
     Select,
     SelectContent,
     SelectItem,
@@ -28,7 +28,7 @@
     WorkspaceOrder,
   } from '@base/features/workspace/domain/entities/workspace.entity.ts';
   import { workspaceAdminMessages as messages } from '@base/features/workspace/presentation/messages/workspace-admin.messages.ts';
-  import { WORKSPACE_SKELETON_ROW_PX, workspaceColumns } from './workspace-admin.columns.ts';
+  import { workspaceColumns } from './workspace-admin.columns.ts';
   import { createWorkspaceAdmin } from './workspace-admin.state.svelte.ts';
 
   // The switcher gives the text of its search: `?q=`.
@@ -77,7 +77,7 @@
       type="button"
       class="block min-w-0 truncate rounded-sm text-left text-sm font-medium outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-ring"
       aria-label={t(messages.openWorkspace(workspace.name))}
-      title={workspace.slug}
+      title={`${workspace.name} (${workspace.slug})`}
       onclick={event => {
         event.stopPropagation();
         open(workspace);
@@ -139,15 +139,13 @@
   </header>
 
   <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
-    <Input
+    <SearchField
       id={SEARCH_ID}
-      class="md:w-72"
-      type="search"
-      placeholder={t(messages.search)}
-      aria-label={t(messages.search)}
-      autocomplete="off"
       value={admin.query}
-      oninput={event => (admin.query = event.currentTarget.value)}
+      onInput={value => (admin.query = value)}
+      placeholder={t(messages.search)}
+      label={t(messages.search)}
+      shortcut
     />
     <Select
       type="single"
@@ -168,7 +166,7 @@
   </div>
 
   {#if list.isPending && !retrying}
-    <ListSkeleton variant="table" rows={5} rowHeight={WORKSPACE_SKELETON_ROW_PX} />
+    <ListSkeleton variant="table" rows={5} />
   {:else if list.isError || retrying}
     <ErrorState message={t(messages.loadError)} onRetry={() => void list.refetch()} {retrying} />
   {:else}

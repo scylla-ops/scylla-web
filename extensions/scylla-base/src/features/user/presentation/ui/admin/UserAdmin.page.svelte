@@ -1,16 +1,20 @@
 <script lang="ts">
   import InfoIcon from '@lucide/svelte/icons/info';
+  import SearchXIcon from '@lucide/svelte/icons/search-x';
+  import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
   import { scyllaNavigate } from '@platform/context';
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
+    EmptyState,
     ErrorState,
     ListSkeleton,
+    SearchField,
     SegmentedControl,
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Button, Input, Skeleton } from '@scylla/ui/primitives';
+  import { Button, Skeleton } from '@scylla/ui/primitives';
   import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
   import { userMutations, userQueries } from '@base/features/user/presentation/user.queries.ts';
@@ -18,7 +22,6 @@
   import InstanceRolesDialog from './InstanceRolesDialog/InstanceRolesDialog.svelte';
   import { filterUsers, holdsInstanceRole, type UserFilter } from './user-filter.ts';
   import UserTable from './user-table/UserTable.svelte';
-  import { USER_SKELETON_ROW_PX } from './user-table/user-table.columns.ts';
 
   const usersQuery = createQuery(() => userQueries.list());
   const users = $derived(usersQuery.data?.items ?? []);
@@ -51,7 +54,24 @@
   const confirmDelete = () => {
     if (toDelete) deleteUser.mutate(toDelete.id, { onSuccess: () => (toDelete = null) });
   };
+
+  const SEARCH_ID = 'users-search';
+  const clearFilters = () => {
+    filter = 'all';
+    search = '';
+    document.getElementById(SEARCH_ID)?.focus();
+  };
 </script>
+
+{#snippet noMatch()}
+  <EmptyState
+    size="compact"
+    icon={SearchXIcon}
+    title={t(userMessages.noUserMatches)}
+    description={t(userMessages.noUserMatchesHint)}
+    action={{ label: t(userMessages.clearFilters), icon: XIcon, onSelect: clearFilters }}
+  />
+{/snippet}
 
 {#snippet workspaceRolesNote()}
   <aside class="flex gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-4">
@@ -77,14 +97,11 @@
 
   {#if usersQuery.isLoading && !retrying}
     <!-- The toolbar shows counts: one row of bars at its height, then the rows of the table. -->
-    <div
-      class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between"
-      aria-hidden="true"
-    >
-      <Skeleton class="h-[34px] w-56 rounded-full" />
-      <Skeleton class="h-8 w-full md:w-64" />
+    <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center" aria-hidden="true">
+      <Skeleton data-part="user-search-skeleton" class="h-11 w-full md:h-8 md:w-72" />
+      <Skeleton class="h-8 w-56 rounded-full" />
     </div>
-    <ListSkeleton variant="table" rows={5} rowHeight={USER_SKELETON_ROW_PX} />
+    <ListSkeleton variant="table" rows={5} />
     {@render workspaceRolesNote()}
   {:else if usersQuery.isError || retrying}
     <ErrorState
@@ -93,19 +110,19 @@
       {retrying}
     />
   {:else}
-    <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+    <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
+      <SearchField
+        id={SEARCH_ID}
+        bind:value={search}
+        placeholder={t(userMessages.searchUsers)}
+        label={t(userMessages.searchUsers)}
+        shortcut
+      />
       <SegmentedControl
         value={filter}
         options={filterOptions}
         onChange={next => (filter = next)}
         aria-label={t(userMessages.filterLabel)}
-      />
-      <Input
-        class="md:w-64"
-        placeholder={t(userMessages.searchUsers)}
-        aria-label={t(userMessages.searchUsers)}
-        value={search}
-        oninput={event => (search = event.currentTarget.value)}
       />
     </div>
 
@@ -116,6 +133,7 @@
       canDelete={user => canDelete && user.id !== currentUserId}
       onChangeRoles={user => (rolesOf = user)}
       onDelete={user => (toDelete = user)}
+      empty={noMatch}
       onView={user =>
         user.id === currentUserId ? scyllaNavigate.goToAccount() : scyllaNavigate.goToUser(user.id)}
     />

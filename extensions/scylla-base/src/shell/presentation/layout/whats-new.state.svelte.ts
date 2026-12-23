@@ -1,5 +1,6 @@
 import { userState } from '@platform/user-state';
 import {
+  ANNOUNCED_RELEASE,
   ANNOUNCED_VERSION,
   LATEST_RELEASE,
   RELEASE_NOTES,
@@ -34,13 +35,14 @@ const flags = (seen: (id: string) => boolean): SeenFlags => ({
 
 const seenFlags = userState.define<SeenFlags>({
   key: 'whats-new-seen',
-  // An entry of the current version has every flag. An older entry has only the flags that
-  // its version announced: the 0.7.0 flags stay, and the dialog shows again.
+  // An entry of the current version has every flag. An older entry keeps the flags of its
+  // highlights, of each version: a highlight that the person saw does not come back as "New".
+  // It loses only the flag of the announcement, so the dialog shows again.
   decode: value => {
     const { version, seen } = (value ?? {}) as Partial<SeenFlags>;
     if (typeof version !== 'string' || !Array.isArray(seen)) return null;
     const current = version === ANNOUNCED_VERSION;
-    return flags(id => seen.includes(id) && (current || versionOf(id) === version));
+    return flags(id => seen.includes(id) && (current || id !== RELEASE_ID));
   },
   readLocal: () => {
     const local = flags(hasFlag);
@@ -84,12 +86,15 @@ export const reopenRelease = (): void => {
 };
 
 /**
- * Reactive. The notes of the latest version while the announcement is not dismissed, or opened
- * again. A minor version keeps the flag of `ANNOUNCED_VERSION`: the dialog does not open again by
- * itself for a person who dismissed it.
+ * Reactive. The notes that the dialog shows: those of `ANNOUNCED_VERSION` while the announcement
+ * is not dismissed, then those of the latest version when the user opens the dialog again. A minor
+ * version keeps the flag of `ANNOUNCED_VERSION`: the dialog does not open again by itself for a
+ * person who dismissed it, and a person who did not still gets the announcement.
  */
-export const unseenRelease = (): ReleaseNote | null =>
-  reopened || isUnseen(RELEASE_ID) ? LATEST_RELEASE : null;
+export const unseenRelease = (): ReleaseNote | null => {
+  if (isUnseen(RELEASE_ID)) return ANNOUNCED_RELEASE;
+  return reopened ? LATEST_RELEASE : null;
+};
 
 export const dismissRelease = (): void => {
   reopened = false;

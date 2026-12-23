@@ -75,6 +75,12 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   `revoke_app_key`, as the routes of the server. The server also gives these three to the creator
   of the runner: the page gives them when `createdBy` is the user of the session. The other apps
   have their own page (`AppsList`).
+- **The actions of a row are a menu only, on `RowActions`**: `AppRowMenu` in the rows and
+  the phone cards of the runners and the apps, and the menus of the keys (`RunnerKeysCard`) and of
+  the credentials (`AppCredentialsCard`). A key or a credential with no action, for example a revoked one, has
+  `menu={false}`: an empty box keeps the place of the button, thus the row keeps its height.
+  The top line of `RunnerCard` holds the name and the menu only: the status and the compatibility
+  mark are under it, thus a usual name shows whole at 375 px.
 - The apps page (`components/AppsList/`) is a table of the other apps. Each line reads its own
   credentials (`credentialQueries.allOf`, one query for each line) and shows the one that needs
   attention first (`mainCredential` in `app-list.struct.ts`). A user may list the apps and not
@@ -178,7 +184,8 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   "…" menu of the runner page), the workspace roles, the activity (the latest sign-in of a credential), the credentials
   (`credentialRows` in `app-credentials.struct.ts`: the tokens, the CI identities and the keys,
   with the expiry states of `@shared/domain/structs/api-token.struct.ts`), the icon card
-  (`SET_APP_ICON`), "Add a credential" and the delete zone. The header shows the icon of the
+  (`SET_APP_ICON`), "Add a credential" (`AddCredentialDialog/`: the dialog and its private form,
+  made again at each opening) and the delete zone. The header shows the icon of the
   app. The labels of a credential come from `presenters/credential-labels.presenter.ts`.
 - Both detail pages end with `pb-20` (80 px). The `main` of `PageTransition` is `absolute`, thus
   the shell adds no space under a page that is taller than the view. A shell overlay can float in
@@ -194,8 +201,8 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   gateway `POST /api/<package>.<Service>/<Method>`.
 - **Each form that creates an app has the icon** (`IconField` of `@scylla/ui`), for a user with
   `SET_APP_ICON` only: step 1 of "Add a runner" (`NameStep`) and step 1 of "Add an app"
-  (`RolesStep`). The editor of the icon is a second screen: `AddAppDialog` puts its content in a
-  `ScreenStack`, thus the dialog keeps its size, and Escape goes back first. `CreateApp` has no icon: `withIcon` (`apps.queries.ts`) sends it in a
+  (`RolesStep`). The editor of the icon is a second screen: `AddAppDialog` is a `ScyllaDialog`
+  with `screens` and `stable`, thus the dialog keeps its size, and Escape goes back first. `CreateApp` has no icon: `withIcon` (`apps.queries.ts`) sends it in a
   `SetAppIcon` just after, in the same action. When only the icon fails, the app stays and one
   error toast says that its icon is not saved. An app has no edit form (no `UpdateApp`): the icon
   card of its page edits the icon. An image goes as bytes at the submit only.

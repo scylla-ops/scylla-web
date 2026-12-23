@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen } from '@testing-library/svelte';
+import { screen, within } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -42,7 +43,46 @@ describe('UserAdminPage', () => {
     expect(skeleton).toHaveAttribute('data-variant', 'table');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
     expect(rows).toHaveLength(5);
-    expect(rows[0]?.style.height).toBe('54.5px');
+    expect(rows[0]?.style.height).toBe('56px');
+    // The bar of the search field comes first, at the height of the field: 44 px on a phone.
+    const search = document.querySelector('[data-part="user-search-skeleton"]');
+    expect(search?.parentElement?.firstElementChild).toBe(search);
+    expect(search).toHaveClass('h-11', 'md:h-8', 'md:w-72');
+  });
+
+  it('puts the search field first in the toolbar, with "/" to reach it from the page', async () => {
+    repository.getAll.mockResolvedValue({
+      items: [{ id: 'user-1', username: 'alice', isActive: true }],
+    });
+    render(UserAdminPage);
+    const search = await screen.findByRole('searchbox', { name: 'Search users' });
+    const filter = screen.getByRole('group', { name: 'Filter the users' });
+
+    expect(search.compareDocumentPosition(filter) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(search).toHaveAttribute('aria-keyshortcuts', '/');
+    await userEvent.keyboard('/');
+    expect(search).toHaveFocus();
+  });
+
+  it('keeps the table on a search with no match, then clears the filter and the search', async () => {
+    repository.getAll.mockResolvedValue({
+      items: [{ id: 'user-1', username: 'alice', isActive: true }],
+    });
+    render(UserAdminPage);
+    const search = await screen.findByRole('searchbox', { name: 'Search users' });
+    await userEvent.click(screen.getByRole('radio', { name: 'With an instance role 0' }));
+    await userEvent.type(search, 'zoe');
+
+    const table = within(screen.getByRole('table'));
+    expect(table.getByRole('columnheader', { name: 'User' })).toBeInTheDocument();
+    expect(table.getByRole('heading', { name: 'No user matches' })).toBeInTheDocument();
+
+    await userEvent.click(table.getByRole('button', { name: 'Clear filters' }));
+
+    expect(search).toHaveValue('');
+    expect(search).toHaveFocus();
+    expect(screen.getByRole('radio', { name: 'All 1' })).toBeChecked();
+    expect(screen.getByText('alice')).toBeInTheDocument();
   });
 
   it('keeps the header above the error of the list', async () => {

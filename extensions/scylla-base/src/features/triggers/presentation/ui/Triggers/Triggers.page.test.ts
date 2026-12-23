@@ -5,7 +5,7 @@ import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { selectionStore } from '@scylla/ui/stores';
 import { installTestNavigator } from '@test/navigator.ts';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type {
   TriggersRepository,
@@ -29,6 +29,7 @@ const trigger = (overrides: Partial<TriggerEntity> = {}): TriggerEntity => ({
 let listByPipelineId: ReturnType<typeof vi.fn>;
 let getByProject: ReturnType<typeof vi.fn>;
 let getWithLayout: ReturnType<typeof vi.fn>;
+let deleteById: ReturnType<typeof vi.fn>;
 
 const withOrigin = (source: 'editor' | 'file') => ({
   pipeline: { id: 'pipeline-1', name: 'build', nodes: [] },
@@ -50,6 +51,7 @@ beforeEach(() => {
   listByPipelineId = vi.fn().mockResolvedValue([trigger()]);
   getByProject = vi.fn().mockResolvedValue(null);
   getWithLayout = vi.fn().mockResolvedValue(withOrigin('editor'));
+  deleteById = vi.fn().mockResolvedValue(undefined);
   navigator = installTestNavigator({
     pathname: '/acme/projects/project-1/pipelines/pipeline-1/triggers',
   });
@@ -61,7 +63,7 @@ beforeEach(() => {
         listByPipelineId,
         create: vi.fn(),
         update: vi.fn(),
-        deleteById: vi.fn(),
+        deleteById,
         setEnabled: vi.fn(),
         fireNow: vi.fn(),
         getById: vi.fn(),
@@ -91,6 +93,12 @@ afterEach(() => {
   permissionsStore.setState({ permissions: null });
 });
 
+/** Opens the menu of the row, then picks an item. */
+const pickAction = async (item: string) => {
+  await userEvent.click(screen.getByRole('button', { name: 'Actions for nightly' }));
+  await userEvent.click(await findFloating('menuitem', item));
+};
+
 describe('TriggersPage', () => {
   it("lists the pipeline's triggers", async () => {
     render(TriggersPage, props);
@@ -105,6 +113,18 @@ describe('TriggersPage', () => {
     await screen.findByText('nightly');
 
     expect(document.querySelector('[data-tour="triggers"]')).toHaveClass('shrink-0', 'pb-20');
+  });
+
+  it('keeps the tile in 32 px and the copy button of the id in the 16 px of its line, in a row', async () => {
+    render(TriggersPage, props);
+
+    const row = (await screen.findByText('nightly')).closest('tr') as HTMLElement;
+    expect(row).toHaveClass('min-h-14');
+    expect(row.querySelector('[data-part="trigger-tile"]')).toHaveClass('size-8');
+    expect(within(row).getByRole('button', { name: 'Copy' })).toHaveClass(
+      'in-[tr]:-my-1',
+      'in-[tr]:size-6',
+    );
   });
 
   it('opens the jobs of the pipeline after a fire', async () => {
@@ -226,7 +246,7 @@ describe('TriggersPage', () => {
     expect(skeleton).toHaveAttribute('data-variant', 'table');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
     expect(rows).toHaveLength(5);
-    expect(rows[0]?.style.height).toBe('72px');
+    expect(rows[0]?.style.height).toBe('56px');
     // The three cards of the overview come above the table: they wait in their place.
     const overview = document.querySelector('[data-part="triggers-overview-skeleton"]');
     expect(overview).toHaveClass('md:grid-cols-3');
@@ -250,13 +270,25 @@ describe('TriggersPage', () => {
     render(TriggersPage, props);
     await screen.findByText('nightly');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    await pickAction('Edit');
 
     expect(navigator.navigate).toHaveBeenCalledWith(
       '/acme/projects/project-1/pipelines/pipeline-1/triggers/trigger-1/edit',
       undefined,
     );
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('deletes a trigger from its row after a confirm whose action says Delete', async () => {
+    render(TriggersPage, props);
+    await screen.findByText('nightly');
+
+    await pickAction('Delete');
+    const dialog = await screen.findByRole('alertdialog');
+    expect(deleteById).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+    await vi.waitFor(() => expect(deleteById).toHaveBeenCalledWith('trigger-1'));
   });
 
   it('sums up a Git trigger as its kind and its rules, under the fixed rules of the forks', async () => {

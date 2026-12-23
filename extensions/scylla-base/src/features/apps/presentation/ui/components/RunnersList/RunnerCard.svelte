@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import FolderIcon from '@lucide/svelte/icons/folder';
   import { t } from '@scylla/ui/i18n';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
@@ -21,9 +22,11 @@
     onOpen: () => void;
     /** Absent: the user may not make a join code. */
     onFinishSetup?: () => void;
+    /** The menu of the row of this runner in the table. */
+    actions: Snippet<[AppEntity]>;
   }
 
-  let { runner, access, jobs, total, onOpen, onFinishSetup }: Props = $props();
+  let { runner, access, jobs, total, onOpen, onFinishSetup, actions }: Props = $props();
 
   const status = $derived(runnerStatusOf(runner));
   const place = $derived(
@@ -41,13 +44,15 @@
       onclick={onOpen}
     >
       <IdentityAvatar profile={runnerProfile(runner)} kind="runner" size={24} />
-      <span class="truncate hover:underline">{runner.name}</span>
+      <span class="truncate hover:underline" title={runner.name}>{runner.name}</span>
     </button>
-    <span class="flex shrink-0 items-center gap-2">
-      <RunnerCompatibilityBadge {runner} />
-      <RunnerStatusPill {runner} />
-    </span>
+    {@render actions(runner)}
   </div>
+  <!-- Not in the top line: with the status and the menu there, the name has no room left. -->
+  <span class="flex flex-wrap items-center gap-2">
+    <RunnerStatusPill {runner} />
+    <RunnerCompatibilityBadge {runner} />
+  </span>
   {#if status === 'never' && onFinishSetup}
     <button
       type="button"

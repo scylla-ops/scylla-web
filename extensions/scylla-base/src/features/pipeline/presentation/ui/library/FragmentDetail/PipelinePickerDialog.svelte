@@ -1,8 +1,7 @@
 <script lang="ts">
   import WorkflowIcon from '@lucide/svelte/icons/workflow';
   import { createQuery } from '@scylla/core-sdk';
-  import { ScyllaDialog } from '@scylla/ui';
-  import { Input } from '@scylla/ui/primitives';
+  import { ScyllaDialog, SearchField } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { scyllaNavigate } from '@platform/context';
   import { latestVersion } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
@@ -54,7 +53,12 @@
     : t(communityMessages.usePipelineDescription(name))}
   size="md"
 >
-  <Input bind:value={query} placeholder={t(communityMessages.searchPipelines)} />
+  <SearchField
+    size="sm"
+    label={t(communityMessages.searchPipelines)}
+    placeholder={t(communityMessages.searchPipelines)}
+    bind:value={query}
+  />
   <!-- 4 px of room for the ring of a row: the rows keep their place (`mt-2` + 4 px = 12 px). -->
   <div class="relative -mx-1 mt-2 -mb-1 max-h-74 overflow-y-auto p-1">
     {#if pipelinesQuery.isLoading}

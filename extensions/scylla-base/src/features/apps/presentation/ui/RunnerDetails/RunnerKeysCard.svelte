@@ -1,30 +1,25 @@
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity';
-  import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import PencilIcon from '@lucide/svelte/icons/pencil';
-  import TrashIcon from '@lucide/svelte/icons/trash';
+  import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import { createMutation } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog, StatusShape } from '@scylla/ui';
+  import {
+    ConfirmOperationAlertDialog,
+    FormDialog,
+    FormItemType,
+    RowActions,
+    StatusShape,
+    type FormItem,
+  } from '@scylla/ui';
   import {
     Button,
-    buttonVariants,
     Card,
     CardContent,
     CardHeader,
     CardTitle,
-    Dialog,
-    DialogContent,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DropdownMenu,
-    DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuSeparator,
-    DropdownMenuTrigger,
-    Input,
-    Label,
     Table,
     TableBody,
     TableCell,
@@ -59,21 +54,26 @@
   const revoke = createMutation(() => appMutations.revokeKey());
 
   let renaming = $state<AppKeyEntity | null>(null);
-  let label = $state('');
   let revoking = $state<AppKeyEntity | null>(null);
 
   const nameOf = (key: AppKeyEntity) => key.label || t(messages.unnamed);
 
   const phone = new MediaQuery('(max-width: 639px)');
 
-  const startRename = (key: AppKeyEntity) => {
-    label = key.label;
-    renaming = key;
-  };
+  const renameItems = $derived<readonly FormItem<'label'>[]>([
+    {
+      id: 'label',
+      label: t(messages.keyName),
+      description: t(messages.renameHint),
+      defaultValue: renaming?.label ?? '',
+      type: FormItemType.Input,
+      inputType: 'text',
+      autocomplete: 'off',
+    },
+  ]);
 
-  const submitRename = (event: SubmitEvent) => {
-    event.preventDefault();
-    if (!renaming || !label.trim()) return;
+  const submitRename = ({ label }: { label: string }) => {
+    if (!renaming) return;
     rename.mutate(
       { appId: runnerId, keyId: renaming.id, label },
       { onSuccess: () => (renaming = null) },
@@ -82,29 +82,23 @@
 </script>
 
 {#snippet keyMenu(key: AppKeyEntity)}
-  <DropdownMenu>
-    <DropdownMenuTrigger class={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'size-8')}>
-      <EllipsisIcon class="size-4" aria-hidden="true" />
-      <span class="sr-only">{t(messages.keyActions(nameOf(key)))}</span>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" class="w-40">
-      {#if canRename}
-        <DropdownMenuItem onSelect={() => startRename(key)}>
-          <PencilIcon class="size-4" aria-hidden="true" />
-          {t(messages.rename)}
-        </DropdownMenuItem>
-      {/if}
-      {#if canRename && canRevoke}
-        <DropdownMenuSeparator />
-      {/if}
-      {#if canRevoke}
-        <DropdownMenuItem variant="destructive" onSelect={() => (revoking = key)}>
-          <TrashIcon class="size-4" aria-hidden="true" />
-          {t(messages.revoke)}
-        </DropdownMenuItem>
-      {/if}
-    </DropdownMenuContent>
-  </DropdownMenu>
+  <RowActions name={nameOf(key)} menu={(canRename || canRevoke) && !key.revokedAt}>
+    {#if canRename}
+      <DropdownMenuItem onSelect={() => (renaming = key)}>
+        <PencilIcon />
+        {t(messages.rename)}
+      </DropdownMenuItem>
+    {/if}
+    {#if canRename && canRevoke}
+      <DropdownMenuSeparator />
+    {/if}
+    {#if canRevoke}
+      <DropdownMenuItem variant="destructive" onSelect={() => (revoking = key)}>
+        <Trash2Icon />
+        {t(messages.revoke)}
+      </DropdownMenuItem>
+    {/if}
+  </RowActions>
 {/snippet}
 
 <Card data-tour={tourAnchor ? 'runner-run' : undefined}>
@@ -123,7 +117,7 @@
         {#each keys as key (key.id)}
           <li class="flex items-start justify-between gap-2 text-sm">
             <div class={cn('min-w-0', key.revokedAt && 'text-muted-foreground')}>
-              <p class="truncate">{nameOf(key)}</p>
+              <p class="truncate" title={nameOf(key)}>{nameOf(key)}</p>
               <p class="text-xs text-muted-foreground">
                 <span class="font-mono">{key.id.slice(-10).toUpperCase()}</span> ·
                 {key.revokedAt
@@ -131,9 +125,7 @@
                   : `${t(messages.active)} · ${formatDay(key.createdAt)}`}
               </p>
             </div>
-            {#if (canRename || canRevoke) && !key.revokedAt}
-              {@render keyMenu(key)}
-            {/if}
+            {@render keyMenu(key)}
           </li>
         {:else}
           <li class="text-sm text-muted-foreground">{t(messages.noKey)}</li>
@@ -148,12 +140,14 @@
             <TableHead>{t(messages.key)}</TableHead>
             <TableHead>{t(messages.added)}</TableHead>
             <TableHead>{t(messages.state)}</TableHead>
-            <TableHead class="w-12"></TableHead>
+            <TableHead class="w-16">
+              <span class="sr-only">{t(messages.columnActions)}</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {#each keys as key (key.id)}
-            <TableRow class={key.revokedAt ? 'text-muted-foreground' : ''}>
+            <TableRow class={cn('h-14', key.revokedAt && 'text-muted-foreground')}>
               <TableCell>{nameOf(key)}</TableCell>
               <TableCell class="font-mono text-xs">{key.id.slice(-10).toUpperCase()}</TableCell>
               <TableCell>{formatDay(key.createdAt)}</TableCell>
@@ -170,10 +164,8 @@
                   <span aria-hidden="true">{keyState}</span>
                 </span>
               </TableCell>
-              <TableCell class="text-right">
-                {#if (canRename || canRevoke) && !key.revokedAt}
-                  {@render keyMenu(key)}
-                {/if}
+              <TableCell>
+                {@render keyMenu(key)}
               </TableCell>
             </TableRow>
           {:else}
@@ -191,29 +183,18 @@
   </CardContent>
 </Card>
 
-<Dialog
+<FormDialog
   open={!!renaming}
   onOpenChange={next => {
     if (!next) renaming = null;
   }}
->
-  <DialogContent class="sm:max-w-md">
-    <DialogHeader>
-      <DialogTitle>{t(messages.renameTitle)}</DialogTitle>
-    </DialogHeader>
-    <form id="rename-key" class="flex flex-col gap-1.5" onsubmit={submitRename}>
-      <Label for="key-label">{t(messages.keyName)}</Label>
-      <Input id="key-label" bind:value={label} autocomplete="off" />
-      <p class="text-xs text-muted-foreground">{t(messages.renameHint)}</p>
-    </form>
-    <DialogFooter>
-      <Button variant="outline" onclick={() => (renaming = null)}>{t(messages.cancel)}</Button>
-      <Button type="submit" form="rename-key" disabled={!label.trim() || rename.isPending}>
-        {t(messages.rename)}
-      </Button>
-    </DialogFooter>
-  </DialogContent>
-</Dialog>
+  title={t(messages.renameTitle)}
+  items={renameItems}
+  submitLabel={t(messages.rename)}
+  pendingLabel={t(messages.rename)}
+  isPending={rename.isPending}
+  onSubmit={submitRename}
+/>
 
 <ConfirmOperationAlertDialog
   open={!!revoking}

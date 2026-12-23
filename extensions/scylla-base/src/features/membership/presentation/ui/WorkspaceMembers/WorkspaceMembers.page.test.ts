@@ -200,10 +200,22 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     await screen.findByText('Alice');
 
-    await userEvent.type(screen.getByRole('textbox', { name: 'Search members' }), 'bob');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search members' }), 'bob');
 
     expect(screen.getByText('Bob')).toBeInTheDocument();
     expect(screen.queryByText('Alice')).not.toBeInTheDocument();
+  });
+
+  it('puts the search field first in the toolbar, with "/" to reach it from the page', async () => {
+    render(WorkspaceMembersPage);
+    await screen.findByText('Alice');
+    const search = screen.getByRole('searchbox', { name: 'Search members' });
+    const filter = screen.getByRole('group', { name: 'The kind of member' });
+
+    expect(search.compareDocumentPosition(filter) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(search).toHaveAttribute('aria-keyshortcuts', '/');
+    await userEvent.keyboard('/');
+    expect(search).toHaveFocus();
   });
 
   it('does not enumerate accounts without LIST_USERS', async () => {
@@ -237,7 +249,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     const alice = (await screen.findByText('Alice')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(alice).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(alice).getByRole('button', { name: 'Actions for Alice' }));
     await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
 
     expect(await screen.findByText('You cannot remove Alice')).toBeInTheDocument();
@@ -248,7 +260,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     const alice = (await screen.findByText('Alice')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(alice).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(alice).getByRole('button', { name: 'Actions for Alice' }));
     await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
 
     expect(await screen.findByRole('button', { name: 'OK' })).toHaveAttribute(
@@ -260,7 +272,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     const alice = (await screen.findByText('Alice')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(alice).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(alice).getByRole('button', { name: 'Actions for Alice' }));
     await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
 
     const ok = await screen.findByRole('button', { name: 'OK' });
@@ -285,7 +297,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     const carol = (await screen.findByText('Carol')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(carol).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(carol).getByRole('button', { name: 'Actions for Carol' }));
     await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
     await userEvent.click(await screen.findByRole('button', { name: 'Remove from the workspace' }));
 
@@ -303,7 +315,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     const carol = (await screen.findByText('Carol')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(carol).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(carol).getByRole('button', { name: 'Actions for Carol' }));
     await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
     expect(await screen.findByText(/This role stays/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Remove from the workspace' }));
@@ -317,18 +329,35 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     const bob = (await screen.findByText('Bob')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(bob).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(bob).getByRole('button', { name: 'Actions for Bob' }));
     await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
 
     expect(await screen.findByText('Remove Bob from Acme?')).toBeInTheDocument();
     expect(screen.getByText('A project role needs a role in Acme')).toBeInTheDocument();
   });
 
+  it.each([
+    ['Bob', 'Cancel', 'Remove Bob from Acme?'],
+    ['Alice', 'OK', 'You cannot remove Alice'],
+  ])('keeps the texts and the content of the dialog about %s while it closes', async (name, close, title) => {
+    render(WorkspaceMembersPage);
+    await userEvent.click(await screen.findByRole('button', { name: `Actions for ${name}` }));
+    await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
+    const dialog = await screen.findByRole('dialog');
+    const text = dialog.textContent;
+
+    await userEvent.click(within(dialog).getByRole('button', { name: close }));
+
+    expect(text).toContain(title);
+    expect(dialog.textContent).toBe(text);
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
   it('marks Cancel of the remove dialog as a control that closes it', async () => {
     render(WorkspaceMembersPage);
     const bob = (await screen.findByText('Bob')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(bob).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(bob).getByRole('button', { name: 'Actions for Bob' }));
     await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
 
     expect(await screen.findByRole('button', { name: 'Cancel' })).toHaveAttribute(
@@ -340,7 +369,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     const bob = (await screen.findByText('Bob')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(bob).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(bob).getByRole('button', { name: 'Actions for Bob' }));
     await userEvent.click(await findFloating('menuitem', 'Remove from the workspace'));
 
     const cancel = await screen.findByRole('button', { name: 'Cancel' });
@@ -356,7 +385,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     const bob = (await screen.findByText('Bob')).closest('tr') as HTMLElement;
 
-    await userEvent.click(within(bob).getByRole('button', { name: 'Member actions' }));
+    await userEvent.click(within(bob).getByRole('button', { name: 'Actions for Bob' }));
 
     expect(await findFloating('menuitem', 'See the access')).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Change roles', hidden: true })).not.toBeInTheDocument();
@@ -368,7 +397,7 @@ describe('WorkspaceMembersPage', () => {
     const openDialog = async () => {
       render(WorkspaceMembersPage);
       const bob = (await screen.findByText('Bob')).closest('tr') as HTMLElement;
-      await userEvent.click(within(bob).getByRole('button', { name: 'Member actions' }));
+      await userEvent.click(within(bob).getByRole('button', { name: 'Actions for Bob' }));
       await userEvent.click(await findFloating('menuitem', 'Change roles'));
       return { bob, dialog: await screen.findByRole('dialog') };
     };
@@ -475,14 +504,26 @@ describe('WorkspaceMembersPage', () => {
       expect(within(empty).queryByRole('button')).not.toBeInTheDocument();
     });
 
-    it('says that nobody matches a search, with no add action', async () => {
+    it('keeps the table on a search with no match, then clears the search and focuses it', async () => {
       render(WorkspaceMembersPage);
       await screen.findByText('Alice');
 
-      await userEvent.type(screen.getByRole('textbox', { name: 'Search members' }), 'zoe');
+      const search = screen.getByRole('searchbox', { name: 'Search members' });
+      await userEvent.type(search, 'zoe');
 
-      const empty = await emptyState('No member matches this search.');
-      expect(within(empty).queryByRole('button')).not.toBeInTheDocument();
+      const table = within(screen.getByRole('table'));
+      expect(table.getByRole('columnheader', { name: 'Member' })).toBeInTheDocument();
+      expect(table.getByRole('heading', { name: 'No member matches' })).toBeInTheDocument();
+      // The only action clears the search: a search with no match offers no "Add members".
+      expect(within(await emptyState('No member matches')).getAllByRole('button')).toHaveLength(1);
+
+      // The x of the field and the action of the state do the same thing: they have one name.
+      expect(screen.getAllByRole('button', { name: 'Clear search' })).toHaveLength(2);
+      await userEvent.click(table.getByRole('button', { name: 'Clear search' }));
+
+      expect(search).toHaveValue('');
+      expect(search).toHaveFocus();
+      expect(screen.getByText('Alice')).toBeInTheDocument();
     });
   });
 

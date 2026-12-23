@@ -106,6 +106,8 @@ presentation/
   renders the header and the list only. They were ported as they stood; the figures in the
   first are placeholders, and the second lost the bold on its three numbers, because `<Trans>`
   could wrap them in elements and a `t()` string cannot.
+- The actions of a row are Edit (`UPDATE_SECRET`) and a menu with Delete (`DELETE_SECRET`), on
+  `RowActions`. With no `DELETE_SECRET`, the place of the menu stays empty: Edit does not move.
 - A column's `cell` is a Svelte snippet, so it lives in `SecretList.svelte`; `secret-list.columns.ts`
   keeps the part that is data — `accessorKey`, `header`, `size`, `meta.align`.
 

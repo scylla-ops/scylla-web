@@ -37,6 +37,13 @@
     { value: 'failed', label: 'Failed', count: 0, dot: { color: 'text-status-failed' } },
     { value: 'queued', label: 'Queued', count: 3, dot: { color: 'text-status-queued', hollow: true } },
   ]);
+
+  let inbox = $state('open');
+  let loaded = $state(false);
+  const inboxFilters = $derived<SegmentedOption[]>([
+    { value: 'open', label: 'Open', count: loaded ? 7 : undefined, reserveCount: 99 },
+    { value: 'closed', label: 'Closed', count: loaded ? 42 : undefined, reserveCount: 99 },
+  ]);
 </script>
 
 <Story name="Sizes and options" asChild>
@@ -70,11 +77,43 @@
 
 <Story name="Counts and dots" asChild>
   <div class="grid gap-6">
-    <SegmentedControl options={filters} value={filter} onChange={next => (filter = next)} aria-label="Runs" />
+    <Specimen label="default (32 px)">
+      <SegmentedControl options={filters} value={filter} onChange={next => (filter = next)} aria-label="Runs" />
+    </Specimen>
+    <Specimen label="sm (28 px)">
+      <SegmentedControl
+        options={filters}
+        value={filter}
+        onChange={next => (filter = next)}
+        size="sm"
+        aria-label="Runs"
+      />
+    </Specimen>
     <div class="flex gap-2">
       <Button variant="outline" size="sm" onclick={() => (running += 1)}>One more running</Button>
       <Button variant="outline" size="sm" onclick={() => (running = Math.max(0, running - 1))}>
         One less running
+      </Button>
+    </div>
+  </div>
+</Story>
+
+<Story name="Reserved count" asChild>
+  <div class="grid gap-6">
+    <Specimen label="reserveCount: 99">
+      <div class="flex items-center gap-3">
+        <SegmentedControl
+          options={inboxFilters}
+          value={inbox}
+          onChange={next => (inbox = next)}
+          aria-label="Inbox"
+        />
+        <Button variant="outline" size="sm">Stays in place</Button>
+      </div>
+    </Specimen>
+    <div class="flex gap-2">
+      <Button variant="outline" size="sm" onclick={() => (loaded = !loaded)}>
+        {loaded ? 'Clear the counts' : 'Load the counts'}
       </Button>
     </div>
   </div>

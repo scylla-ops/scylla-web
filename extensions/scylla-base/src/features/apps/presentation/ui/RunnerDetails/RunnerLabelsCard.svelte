@@ -1,6 +1,7 @@
 <script lang="ts">
   import PlusIcon from '@lucide/svelte/icons/plus';
   import { createMutation } from '@scylla/core-sdk';
+  import { ScyllaDialog } from '@scylla/ui';
   import {
     Badge,
     Button,
@@ -8,12 +9,7 @@
     CardContent,
     CardHeader,
     CardTitle,
-    Dialog,
-    DialogContent,
-    DialogDescription,
     DialogFooter,
-    DialogHeader,
-    DialogTitle,
   } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import {
@@ -130,16 +126,23 @@
   </CardContent>
 </Card>
 
-<Dialog {open} onOpenChange={next => (open = next)}>
-  <DialogContent class="sm:max-w-md">
-    <DialogHeader>
-      <DialogTitle>{t(messages.changeLabelsTitle)}</DialogTitle>
-      <DialogDescription>{t(messages.changeLabelsHint)}</DialogDescription>
-    </DialogHeader>
-    <RunnerLabelsField labels={draft} onChange={next => (draft = next)} autofocus />
-    <DialogFooter>
-      <Button variant="outline" onclick={() => (open = false)}>{t(messages.cancel)}</Button>
-      <Button onclick={save} disabled={change.isPending}>{t(messages.save)}</Button>
-    </DialogFooter>
-  </DialogContent>
-</Dialog>
+<ScyllaDialog
+  {open}
+  onOpenChange={next => (open = next)}
+  title={t(messages.changeLabelsTitle)}
+  description={t(messages.changeLabelsHint)}
+  busy={change.isPending}
+>
+  <RunnerLabelsField labels={draft} onChange={next => (draft = next)} autofocus />
+  <DialogFooter>
+    <Button
+      variant="outline"
+      data-dialog-dismiss
+      disabled={change.isPending}
+      onclick={() => (open = false)}
+    >
+      {t(messages.cancel)}
+    </Button>
+    <Button onclick={save} disabled={change.isPending}>{t(messages.save)}</Button>
+  </DialogFooter>
+</ScyllaDialog>

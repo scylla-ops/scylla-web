@@ -12,6 +12,21 @@ export interface PaginationInfo {
   hasPrevious: boolean;
 }
 
+/**
+ * A page of a list with no known total, as a list by cursor. `itemCount` is the count of the rows
+ * on this page.
+ */
+export interface OpenPaginationInfo {
+  page: number;
+  pageSize: number;
+  itemCount: number;
+  hasNext: boolean;
+  hasPrevious: boolean;
+}
+
+/** `'totalCount' in info` tells the two forms apart. */
+export type AnyPaginationInfo = PaginationInfo | OpenPaginationInfo;
+
 export const DEFAULT_PAGE_SIZE = 10;
 
 /** The sizes that a person can pick under a list. */

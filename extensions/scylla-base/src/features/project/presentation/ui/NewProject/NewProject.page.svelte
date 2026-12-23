@@ -20,7 +20,7 @@
   const groupId = newProjectGroupIn(currentSearch());
 </script>
 
-<div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
+<div class="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-20">
   <header class="flex flex-col gap-1">
     <h1>{t(messages.newProject)}</h1>
     <p class="text-sm text-muted-foreground">{t(messages.newProjectDescription)}</p>

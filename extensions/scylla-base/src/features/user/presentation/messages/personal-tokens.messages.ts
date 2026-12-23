@@ -14,7 +14,6 @@ export const personalTokensMessages = {
   never: msg`Never`,
   empty: msg`No personal token yet.`,
   hint: msg`A personal token never gets more than your roles. If you lose a role, the token loses it too.`,
-  actionsOf: (name: string) => msg`Actions of ${name}`,
   revoke: msg`Revoke`,
   revokeTitle: (name: string) => msg`Revoke ${name}?`,
   revokeBody: msg`Calls with this token fail at once. Scripts that use it stop working. You cannot undo this.`,

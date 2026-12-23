@@ -16,9 +16,11 @@ const noLink = (_highlight: ReleaseHighlight) => false;
 const view = (kind: string, query = '', hasLink = withLink) =>
   releaseNotesView(RELEASE_NOTES, { kind: kindFilterOf(kind), query, hasLink });
 
-describe('the release notes of 0.7', () => {
+describe('the release notes', () => {
   it('list the versions from the newest, each with its day', () => {
     expect(RELEASE_NOTES.map(note => note.version)).toEqual([
+      '0.8.1',
+      '0.8.0',
       '0.7.7',
       '0.7.6',
       '0.7.5',
@@ -30,7 +32,10 @@ describe('the release notes of 0.7', () => {
     ]);
     const dates = RELEASE_NOTES.map(note => note.date);
     expect([...dates].sort().reverse()).toEqual(dates);
-    expect(RELEASE_NOTES.filter(note => note.major).map(note => note.version)).toEqual(['0.7.0']);
+    expect(RELEASE_NOTES.filter(note => note.major).map(note => note.version)).toEqual([
+      '0.8.0',
+      '0.7.0',
+    ]);
   });
 
   it('give each highlight its own id: the key of its seen flag', () => {
@@ -39,7 +44,7 @@ describe('the release notes of 0.7', () => {
   });
 
   it('count the lines of each kind for the filter', () => {
-    expect(view('all').counts).toEqual({ all: 59, added: 31, changed: 12, fixed: 16 });
+    expect(view('all').counts).toEqual({ all: 94, added: 40, changed: 27, fixed: 27 });
   });
 });
 
@@ -48,7 +53,7 @@ describe('releaseNotesView', () => {
     const { versions } = view('all');
 
     expect(versions.every(item => item.shown === item.total)).toBe(true);
-    expect(versions.reduce((sum, item) => sum + item.highlights.length, 0)).toBe(29);
+    expect(versions.reduce((sum, item) => sum + item.highlights.length, 0)).toBe(38);
   });
 
   it('keeps only the lines of a kind, and no card', () => {
@@ -56,9 +61,9 @@ describe('releaseNotesView', () => {
 
     expect(versions.flatMap(item => item.highlights)).toEqual([]);
     const lines = versions.flatMap(item => item.groups.flatMap(group => group.changes));
-    expect(lines).toHaveLength(16);
+    expect(lines).toHaveLength(27);
     expect(lines.every(change => change.kind === 'fixed')).toBe(true);
-    expect(counts.all).toBe(59);
+    expect(counts.all).toBe(94);
   });
 
   it('keeps the cards and the lines that hold each word of the search', () => {
@@ -93,7 +98,9 @@ describe('releaseNotesView', () => {
 
   it('searches the text of a link only when the user sees the link', () => {
     const inbox = (hasLink: (highlight: ReleaseHighlight) => boolean) =>
-      view('all', 'inbox', hasLink).versions[2]?.highlights.map(highlight => highlight.id);
+      view('all', 'inbox', hasLink)
+        .versions.find(item => item.note.version === '0.7.5')
+        ?.highlights.map(highlight => highlight.id);
 
     expect(inbox(withLink)).toContain('pending-job-limit');
     expect(inbox(noLink)).not.toContain('pending-job-limit');
@@ -127,8 +134,8 @@ describe('the parts of the page', () => {
   it('names a version in the list of a phone by its day, or its results', () => {
     const [latest, previous] = view('all').versions;
 
-    expect(versionLabel(latest, { latest: true, searching: false })).toBe('0.7.7 · Latest');
-    expect(versionLabel(previous, { latest: false, searching: false })).toBe('0.7.6 · Dec 2');
+    expect(versionLabel(latest, { latest: true, searching: false })).toBe('0.8.1 · Latest');
+    expect(versionLabel(previous, { latest: false, searching: false })).toBe('0.8.0 · Dec 22');
     const searched = view('all', 'avatar').versions.find(item => item.results === 0)!;
     expect(versionLabel(searched, { latest: false, searching: true })).toMatch(/ · —$/);
   });

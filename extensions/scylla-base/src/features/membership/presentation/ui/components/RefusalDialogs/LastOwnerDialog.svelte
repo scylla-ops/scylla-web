@@ -9,22 +9,23 @@
   } from '../../../messages/membership.messages.ts';
 
   interface Props {
-    /** Absent: the dialog is closed. */
-    name?: string;
+    open: boolean;
+    /** Stays while the dialog closes: its text does not change during the animation. */
+    name: string;
     workspaceName: string;
     onClose: () => void;
   }
 
-  let { name, workspaceName, onClose }: Props = $props();
+  let { open, name, workspaceName, onClose }: Props = $props();
 </script>
 
 <ScyllaDialog
-  open={name !== undefined}
-  onOpenChange={open => {
-    if (!open) onClose();
+  {open}
+  onOpenChange={next => {
+    if (!next) onClose();
   }}
-  title={t(cannotRemove(name ?? ''))}
-  description={t(lastOwnerBody(name ?? '', workspaceName))}
+  title={t(cannotRemove(name))}
+  description={t(lastOwnerBody(name, workspaceName))}
   size="md"
 >
   <DialogFooter>

@@ -2,10 +2,8 @@
   import CheckIcon from '@lucide/svelte/icons/check';
   import GripVerticalIcon from '@lucide/svelte/icons/grip-vertical';
   import XIcon from '@lucide/svelte/icons/x';
-  import { overscrollGlow, type LucideIcon } from '@scylla/ui';
-  import SearchIcon from '@lucide/svelte/icons/search';
+  import { overscrollGlow, SearchField, type LucideIcon } from '@scylla/ui';
   import Undo2Icon from '@lucide/svelte/icons/undo-2';
-  import { Input } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { editorMessages as messages } from '@base/features/dashboard/presentation/messages/editor.messages.ts';
@@ -50,10 +48,12 @@
 </script>
 
 <div class="px-4 pt-2 pb-2">
-  <label class="relative block">
-    <SearchIcon class="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-    <Input class="h-8 pl-8 text-sm" placeholder={t(messages.searchWidgets)} aria-label={t(messages.searchWidgets)} bind:value={query} />
-  </label>
+  <SearchField
+    size="sm"
+    label={t(messages.searchWidgets)}
+    placeholder={t(messages.searchWidgets)}
+    bind:value={query}
+  />
 </div>
 
 <div

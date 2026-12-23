@@ -7,6 +7,7 @@ export const startTourById = (tourId: string) =>
 
 /** The notes of each version: the release notes page, the What's new dialog and the sidebar badges. */
 export {
+  ANNOUNCED_RELEASE,
   ANNOUNCED_VERSION,
   LATEST_RELEASE,
   RELEASE_NOTES,

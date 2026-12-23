@@ -1,0 +1,74 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { i18n } from '@lingui/core';
+import { messages as en } from '@base/features/onboarding/locales/en/messages.ts';
+import { messages as fr } from '@base/features/onboarding/locales/fr/messages.ts';
+import {
+  ANNOUNCED_RELEASE,
+  ANNOUNCED_VERSION,
+  LATEST_RELEASE,
+  RELEASE_NOTES,
+} from '../release-notes.ts';
+
+const noteOf = (version: string) => RELEASE_NOTES.find(item => item.version === version)!;
+const announced = noteOf('0.8.0');
+const latest = noteOf('0.8.1');
+
+afterEach(() => {
+  i18n.activate('en');
+});
+
+describe('the release notes of 0.8.0', () => {
+  it('are the ones that the dialog announces', () => {
+    expect(ANNOUNCED_VERSION).toBe('0.8.0');
+    expect(announced).toBeDefined();
+    expect(ANNOUNCED_RELEASE).toBe(announced);
+    expect(announced.highlights.every(item => item.since === ANNOUNCED_VERSION)).toBe(true);
+  });
+});
+
+describe('the release notes of 0.8.1', () => {
+  it('are the latest version, a minor one of its day', () => {
+    expect(LATEST_RELEASE).toBe(latest);
+    expect(latest.date).toBe('2026-12-22');
+    expect(latest.major).toBeUndefined();
+    expect(latest.highlights.map(item => item.id)).toEqual([
+      'runner-docker-volume',
+      'list-search-field',
+      'focus-in-view',
+    ]);
+  });
+
+  it('keep the flag of 0.8.0, the version that the dialog announces', () => {
+    expect(latest.highlights.every(item => item.since === ANNOUNCED_VERSION)).toBe(true);
+  });
+});
+
+/** Each text of the two versions, by what it is. */
+const texts = [announced, latest].flatMap(note => [
+  [`the summary of ${note.version}`, [note.summary]] as const,
+  ...note.highlights.map(
+    item => [`the highlight ${item.id}`, [item.title, item.description]] as const,
+  ),
+  ...note.groups.flatMap(group =>
+    group.changes.map(change => [`the line "${change.text.message}"`, [change.text]] as const),
+  ),
+]);
+
+describe('the texts of 0.8', () => {
+  it.each(texts)('have a French translation: %s', (_, messages) => {
+    i18n.load({ en, fr });
+    for (const text of messages) {
+      expect(en).toHaveProperty([text.id]);
+      expect(fr).toHaveProperty([text.id]);
+      i18n.activate('en');
+      const english = i18n._(text);
+      i18n.activate('fr');
+      const french = i18n._(text);
+
+      expect(english).toBe(text.message);
+      expect(french).not.toBe('');
+      // A message with no translation compiles to its English source.
+      expect(french).not.toBe(english);
+    }
+  });
+});

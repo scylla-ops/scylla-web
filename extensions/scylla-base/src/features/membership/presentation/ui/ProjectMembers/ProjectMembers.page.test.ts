@@ -123,6 +123,13 @@ describe('ProjectMembersPage', () => {
     expect(within(alice).getByText('Acme')).toBeInTheDocument();
   });
 
+  it('gives each row the height of a list row, also with roles from above only', async () => {
+    setUp();
+
+    expect((await screen.findByText('Alice')).closest('tr')).toHaveClass('h-14');
+    expect(screen.getByText('Bob').closest('tr')).toHaveClass('h-14', '[&>td]:bg-muted/50');
+  });
+
   it('sends a role from above to the place where it is given', async () => {
     setUp();
 
@@ -146,6 +153,22 @@ describe('ProjectMembersPage', () => {
     const bob = (await screen.findByText('Bob')).closest('tr') as HTMLElement;
     expect(within(alice).getByRole('button', { name: 'Change roles' })).toBeInTheDocument();
     expect(within(bob).queryByRole('button', { name: 'Change roles' })).not.toBeInTheDocument();
+  });
+
+  it('gives one text button of 28 px to each row, in a column named for the screen readers', async () => {
+    setUp();
+
+    const alice = (await screen.findByText('Alice')).closest('tr') as HTMLElement;
+    const bob = (await screen.findByText('Bob')).closest('tr') as HTMLElement;
+    for (const button of [
+      within(alice).getByRole('button', { name: 'Change roles' }),
+      within(bob).getByRole('button', { name: 'Change in Acme' }),
+    ]) {
+      expect(button).toHaveAttribute('data-variant', 'ghost');
+      expect(button).toHaveAttribute('data-size', 'sm');
+    }
+    const header = screen.getByRole('columnheader', { name: 'Actions' });
+    expect(within(header).getByText('Actions')).toHaveClass('sr-only');
   });
 
   it('says that a project role needs a role in the workspace', async () => {

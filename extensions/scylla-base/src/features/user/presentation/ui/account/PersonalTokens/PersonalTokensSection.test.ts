@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { contextStore } from '@platform/context';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import PersonalTokensSection from './PersonalTokensSection.svelte';
 
@@ -81,6 +82,12 @@ describe('PersonalTokensSection', () => {
     expect(screen.getAllByText('Never').length).toBe(3);
   });
 
+  it('gives each row the height of a list row', async () => {
+    setUp();
+
+    expect((await screen.findByText('laptop-cli')).closest('tr')).toHaveClass('h-14');
+  });
+
   it('makes a token and shows its secret one time', async () => {
     setUp();
     const user = userEvent.setup();
@@ -103,6 +110,205 @@ describe('PersonalTokensSection', () => {
     expect(within(dialog).getByText(/ListWorkspacePipelines/)).toBeInTheDocument();
   });
 
+  it('keeps "Create token" in place, as a lone Close that is marked', async () => {
+    setUp();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    const [cancel, create] = within(footer).getAllByRole('button');
+
+    expect(dialog).toHaveAttribute('data-size', 'xl');
+    expect(within(footer).getByText('Step 1 of 2')).toHaveAttribute(
+      'data-slot',
+      'dialog-footer-note',
+    );
+    expect(cancel).toHaveAttribute('data-dialog-dismiss');
+    expect(create).not.toHaveAttribute('data-dialog-dismiss');
+
+    await user.type(within(dialog).getByLabelText('Token name'), 'nightly');
+    await expectNoLayoutShift(
+      async () => {
+        await user.click(create);
+        await within(dialog).findByText('scyp_SECRET');
+      },
+      create,
+      // Create is the last button at the right edge. The note of the step comes after it in the DOM,
+      // but it sits at the left edge and does not push it: the check stops at the button itself (the
+      // same node, the same content, the same parents).
+      { within: create },
+    );
+    expect(within(footer).getAllByRole('button')).toEqual([create]);
+    expect(create).toHaveAccessibleName('Close');
+    expect(create).toHaveAttribute('data-variant', 'outline');
+    expect(create).toHaveAttribute('data-dialog-dismiss');
+    expect(within(footer).getByText('Step 2 of 2')).toBeInTheDocument();
+  });
+
+  it('turns Cancel off in its place while the token is made: a close then would lose the secret', async () => {
+    setUp();
+    const created = await (users.createPersonalToken as () => Promise<unknown>)();
+    let answer = () => {};
+    users.createPersonalToken.mockReturnValueOnce(
+      new Promise(resolve => (answer = () => resolve(created))),
+    );
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    const [cancel, create] = within(footer).getAllByRole('button');
+    await user.type(within(dialog).getByLabelText('Token name'), 'nightly');
+
+    await expectNoLayoutShift(
+      async () => {
+        await user.click(create);
+        await waitFor(() => expect(cancel).toBeDisabled());
+      },
+      [cancel, create],
+      { within: footer, align: 'end' },
+    );
+    expect(cancel).toHaveAccessibleName('Cancel');
+
+    answer();
+    expect(await within(dialog).findByText('scyp_SECRET')).toBeInTheDocument();
+  });
+
+  it('starts "New personal token" again at an empty form after a Close', async () => {
+    setUp();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    let dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.type(within(dialog).getByLabelText('Token name'), 'nightly');
+    await user.click(within(dialog).getByRole('button', { name: 'Create token' }));
+    await within(dialog).findByText('scyp_SECRET');
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    // Close is off for the time of a double click after the secret shows.
+    const close = within(footer).getByRole('button', { name: 'Close' });
+    await waitFor(() => expect(close).toBeEnabled());
+    await user.click(close);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    await user.click(screen.getByRole('button', { name: 'New token' }));
+    dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByLabelText('Token name')).toHaveValue('');
+    expect(within(dialog).queryByText('scyp_SECRET')).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Create token' })).toBeInTheDocument();
+    expect(within(dialog).getByText('Step 1 of 2')).toBeInTheDocument();
+  });
+
+  it('keeps "New personal token" open while the token is made: its close button is off', async () => {
+    setUp();
+    const created = await (users.createPersonalToken as () => Promise<unknown>)();
+    let answer = () => {};
+    users.createPersonalToken.mockReturnValueOnce(
+      new Promise(resolve => (answer = () => resolve(created))),
+    );
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.type(within(dialog).getByLabelText('Token name'), 'nightly');
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+
+    // A close at this time would lose the secret of a token that exists.
+    await expectNoLayoutShift(
+      async () => {
+        await user.click(within(dialog).getByRole('button', { name: 'Create token' }));
+        await waitFor(() => expect(close).toBeDisabled());
+      },
+      close,
+      { within: dialog, align: 'end' },
+    );
+    await user.click(close);
+    await user.keyboard('{Escape}');
+    expect(dialog).toBeInTheDocument();
+
+    answer();
+    expect(await within(dialog).findByText('scyp_SECRET')).toBeInTheDocument();
+    await waitFor(() => expect(close).toBeEnabled());
+  });
+
+  it('makes one token on two clicks of Create token in the same instant', async () => {
+    setUp();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.type(within(dialog).getByLabelText('Token name'), 'nightly');
+    const create = within(dialog).getByRole('button', { name: 'Create token' });
+
+    // Two clicks before the page renders again: the button is not off yet.
+    await fireEvent.click(create);
+    await fireEvent.click(create);
+
+    expect(await within(dialog).findByText('scyp_SECRET')).toBeInTheDocument();
+    expect(users.createPersonalToken).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps its buttons off for 500 ms after the secret shows: a double click does not lose it', async () => {
+    setUp();
+    let user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.type(within(dialog).getByLabelText('Token name'), 'nightly');
+    const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
+    const [, main] = within(footer).getAllByRole('button');
+    const cross = dialog.querySelector<HTMLElement>('[data-dialog-close]')!;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    try {
+      await user.click(main);
+      await vi.advanceTimersByTimeAsync(50);
+      expect(within(dialog).getByText('scyp_SECRET')).toBeInTheDocument();
+
+      // The second click of a double click lands on Close, which took the place of Create token.
+      await vi.advanceTimersByTimeAsync(150);
+      expect(main).toHaveAccessibleName('Close');
+      expect(main).toBeDisabled();
+      expect(cross).toBeDisabled();
+      await user.click(main);
+      await user.click(cross);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(dialog).toHaveAttribute('data-state', 'open');
+      expect(within(dialog).getByText('scyp_SECRET')).toBeInTheDocument();
+
+      await vi.advanceTimersByTimeAsync(300);
+      expect(main).toBeEnabled();
+      expect(cross).toBeEnabled();
+      await user.click(main);
+    } finally {
+      vi.useRealTimers();
+    }
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('keeps "New personal token" open on Escape: only one of its buttons closes it', async () => {
+    setUp();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.keyboard('{Escape}');
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(screen.getByRole('dialog')).toBe(dialog);
+    expect(dialog).toHaveAttribute('data-state', 'open');
+
+    await user.click(dialog.querySelector<HTMLElement>('[data-dialog-close]')!);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
   it('asks for a name before it makes a token', async () => {
     setUp();
     const user = userEvent.setup();
@@ -117,7 +323,7 @@ describe('PersonalTokensSection', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Actions of old-cli' }));
+    await user.click(await screen.findByRole('button', { name: 'Actions for old-cli' }));
     await user.click(await findFloating('menuitem', 'Revoke'));
     const confirm = await screen.findByRole('alertdialog');
     expect(within(confirm).getByText('Revoke old-cli?')).toBeInTheDocument();
@@ -126,12 +332,28 @@ describe('PersonalTokensSection', () => {
     await waitFor(() => expect(users.revokePersonalToken).toHaveBeenCalledWith('old-cli'));
   });
 
+  it('keeps the name of the token in the confirmation while it closes', async () => {
+    setUp();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Actions for old-cli' }));
+    await user.click(await findFloating('menuitem', 'Revoke'));
+    const confirm = await screen.findByRole('alertdialog');
+
+    await user.click(within(confirm).getByRole('button', { name: 'Cancel' }));
+
+    expect(confirm).toHaveTextContent('Revoke old-cli?');
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  });
+
   it('offers nothing to revoke on a revoked token', async () => {
     setUp({ tokens: [token('gone', 30, { revokedAt: at(-1) })] });
 
     expect(await screen.findByText('gone')).toBeInTheDocument();
     expect(screen.getByText(/Revoked on/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Actions of gone' })).not.toBeInTheDocument();
+    const row = screen.getByText('gone').closest('tr') as HTMLElement;
+    expect(within(row).queryByRole('button')).not.toBeInTheDocument();
+    // An empty box keeps the place of the menu.
+    expect(row.querySelector('[data-slot="row-actions"]')).toBeInTheDocument();
   });
 
   it('says that the server turned the tokens off, and offers no new one', async () => {
@@ -233,6 +455,6 @@ describe('PersonalTokensSection on a phone', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.getByText('Full · all projects')).toBeInTheDocument();
     expect(screen.getByText('Expires in 5 days').parentElement).toHaveClass('text-warning');
-    expect(screen.getByRole('button', { name: 'Actions of old-cli' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Actions for old-cli' })).toBeInTheDocument();
   });
 });

@@ -121,6 +121,7 @@
         <button
           type="button"
           class="min-w-0 truncate text-left font-mono font-medium hover:underline"
+          title={app.name}
           onclick={onOpen}
         >
           {app.name}
@@ -139,7 +140,7 @@
     </p>
   </article>
 {:else}
-<TableRow>
+<TableRow class="h-14">
   <TableCell>
     <span class="flex items-center gap-2">
       <IdentityAvatar profile={runnerProfile(app)} kind="app" />
@@ -169,7 +170,7 @@
   <TableCell class="text-xs text-muted-foreground">
     {@render lastUse()}
   </TableCell>
-  <TableCell class="text-right">
+  <TableCell>
     <AppRowMenu {app} openLabel={t(messages.openApp)} {onOpen} {onDisable} {onEnable} {onDelete} />
   </TableCell>
 </TableRow>

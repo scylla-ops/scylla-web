@@ -1,18 +1,13 @@
 <script lang="ts">
-  import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
-  import { DataTable } from '@scylla/ui';
+  import type { Snippet } from 'svelte';
+  import EyeIcon from '@lucide/svelte/icons/eye';
+  import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
+  import Trash2Icon from '@lucide/svelte/icons/trash-2';
+  import { DataTable, RowActions } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import {
-    Badge,
-    Button,
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-  } from '@scylla/ui/primitives';
+  import { Badge, DropdownMenuItem, DropdownMenuSeparator } from '@scylla/ui/primitives';
   import { imageUrl } from '@platform/grpc';
-  import { Identity, WorkspaceIcon } from '@shared/presentation/ui';
+  import { Identity, userName, WorkspaceIcon } from '@shared/presentation/ui';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
   import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
@@ -27,10 +22,20 @@
     onView: (user: UserEntity) => void;
     /** The account of the session: its row shows the avatar of the reader. */
     selfId?: string;
+    /** The state of a table with no row, under its header. */
+    empty?: Snippet;
   }
 
-  let { data, canChangeRoles, canDelete, onChangeRoles, onDelete, onView, selfId }: Props =
-    $props();
+  let {
+    data,
+    canChangeRoles,
+    canDelete,
+    onChangeRoles,
+    onDelete,
+    onView,
+    selfId,
+    empty,
+  }: Props = $props();
 
   const columns = $derived(
     userColumns({
@@ -66,7 +71,7 @@
       {#each user.workspaceDetails as workspace (workspace.id)}
         <li data-part="user-workspace" class="flex min-w-0 items-center gap-1.5">
           <WorkspaceIcon icon={workspace.icon} {imageUrl} size={16} />
-          <span class="truncate">{workspace.name}</span>
+          <span class="truncate" title={workspace.name}>{workspace.name}</span>
           {#if workspace.owner}
             <Badge variant="secondary" class="shrink-0 rounded-full px-1.5 py-0 text-[11px] font-medium">
               {t(userMessages.workspaceOwner)}
@@ -80,7 +85,8 @@
       {/each}
     </ul>
   {:else}
-    <span class="block truncate">{user.workspaces?.join(', ')}</span>
+    {@const names = user.workspaces?.join(', ')}
+    <span class="block truncate" title={names}>{names}</span>
   {/if}
 {/snippet}
 
@@ -91,35 +97,25 @@
 {/snippet}
 
 {#snippet actionsCell(user: UserEntity)}
-  <DropdownMenu>
-    <DropdownMenuTrigger>
-      {#snippet child({ props })}
-        <Button
-          {...props}
-          variant="ghost"
-          size="icon"
-          class="size-8"
-          aria-label={t(userMessages.userActions)}
-        >
-          <EllipsisIcon class="size-4" />
-        </Button>
-      {/snippet}
-    </DropdownMenuTrigger>
-    <DropdownMenuContent align="end">
-      {#if canChangeRoles}
-        <DropdownMenuItem onclick={() => onChangeRoles(user)}>
-          {t(userMessages.changeInstanceRoles)}
-        </DropdownMenuItem>
-      {/if}
-      <DropdownMenuItem onclick={() => onView(user)}>{t(userMessages.openUser)}</DropdownMenuItem>
-      {#if canDelete(user)}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onclick={() => onDelete(user)}>
-          {t(userMessages.deleteUser)}
-        </DropdownMenuItem>
-      {/if}
-    </DropdownMenuContent>
-  </DropdownMenu>
+  <RowActions name={userName(user)} menuClass="w-60">
+    {#if canChangeRoles}
+      <DropdownMenuItem onSelect={() => onChangeRoles(user)}>
+        <ShieldCheckIcon />
+        {t(userMessages.changeInstanceRoles)}
+      </DropdownMenuItem>
+    {/if}
+    <DropdownMenuItem onSelect={() => onView(user)}>
+      <EyeIcon />
+      {t(userMessages.openUser)}
+    </DropdownMenuItem>
+    {#if canDelete(user)}
+      <DropdownMenuSeparator />
+      <DropdownMenuItem variant="destructive" onSelect={() => onDelete(user)}>
+        <Trash2Icon />
+        {t(userMessages.deleteUser)}
+      </DropdownMenuItem>
+    {/if}
+  </RowActions>
 {/snippet}
 
 <DataTable
@@ -127,4 +123,5 @@
   data={data ?? []}
   getRowId={(user, index) => user.id || index.toString()}
   alignRowsCenter
+  {empty}
 />

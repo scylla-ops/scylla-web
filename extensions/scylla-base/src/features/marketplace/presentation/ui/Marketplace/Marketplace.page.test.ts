@@ -85,7 +85,9 @@ describe('MarketplacePage', () => {
     renderPage(() => new Promise(() => {}));
 
     expect(screen.getByRole('heading', { level: 1, name: 'Marketplace' })).toBeInTheDocument();
-    expect(screen.getByRole('searchbox')).toBeInTheDocument();
+    const search = screen.getByRole('searchbox', { name: /Search fragments/ });
+    // "/" from the page reaches the search, also while the list loads.
+    expect(search).toHaveAttribute('aria-keyshortcuts', '/');
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     const grid = skeleton.querySelector('[data-part="marketplace-skeleton-grid"]');
     expect(grid?.querySelectorAll('[data-part="marketplace-skeleton-card"]')).toHaveLength(6);

@@ -27,13 +27,10 @@ const welcomeDialog = (page: Page) => page.getByRole('button', { name: 'Got it',
 const tourOffer = (page: Page) => page.getByRole('button', { name: 'Skip', exact: true });
 
 const newPipeline = async (page: Page, slug: string) => {
-  await page.goto(`/${slug}/projects`);
-  await page
-    .getByRole('button', { name: /New project/ })
-    .first()
-    .click();
-  await page.getByLabel(/Project name/).fill('places');
-  await page.getByRole('button', { name: 'Create Project' }).click();
+  await page.goto(`/${slug}/projects/new/regular`);
+  await page.getByLabel('Project name').fill('places');
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await page.waitForURL(`**/${slug}/projects`);
   await page.locator('[data-tour="project-card"]').click();
   await page.waitForURL(/\/projects\/[^/]+/);
   await page.goto(`${new URL(page.url()).pathname}/create`);
@@ -161,7 +158,8 @@ test('the places come back on a new device: a new node with Create, a saved node
 
   await page.locator('[data-tour="pipeline-submit"]').click();
   await page.waitForURL(url => !url.pathname.endsWith('/create'));
-  await page.getByRole('button', { name: 'Edit pipeline' }).first().click();
+  await page.getByRole('button', { name: 'Actions for places' }).click();
+  await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
   await page.waitForURL(/\/edit\//);
   await expect(scriptNode(page)).toBeVisible();
   expectSamePlace(await placeOf(scriptNode(page)), created.script);

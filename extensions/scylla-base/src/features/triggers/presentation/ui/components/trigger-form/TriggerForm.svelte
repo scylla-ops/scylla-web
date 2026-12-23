@@ -91,8 +91,11 @@
     !trigger ? initialKind : trigger.source.kind === 'unknown' ? 'cron' : trigger.source.kind,
   );
   // svelte-ignore state_referenced_locally
+  const storedCronExpression =
+    trigger?.source.kind === 'cron' ? trigger.source.expression : undefined;
+  /** In local time: `buildTriggerDraft` converts it to UTC. */
   let cronExpression = $state(
-    trigger?.source.kind === 'cron' ? trigger.source.expression : DEFAULT_CRON,
+    storedCronExpression === undefined ? DEFAULT_CRON : convertCronToLocal(storedCronExpression),
   );
   // svelte-ignore state_referenced_locally
   let inputs = $state<DraftInput[]>(triggerToDraftInputs(trigger));
@@ -117,12 +120,6 @@
       (kind === 'webhook' ? conditionsAreValid(conditions) : true),
   );
 
-  const initialCron = $derived(
-    trigger?.source.kind === 'cron'
-      ? convertCronToLocal(trigger.source.expression)
-      : DEFAULT_CRON,
-  );
-
   const changeRules = (source: GitSource) => {
     switch (source.kind) {
       case 'push':
@@ -138,7 +135,15 @@
   };
 
   const handleSubmit = async () => {
-    const draft = buildTriggerDraft({ name, kind, cronExpression, inputs, rules, conditions });
+    const draft = buildTriggerDraft({
+      name,
+      kind,
+      cronExpression,
+      storedCronExpression,
+      inputs,
+      rules,
+      conditions,
+    });
 
     try {
       if (isEdit && trigger) {
@@ -221,7 +226,7 @@
             hint={t(triggersMessages.scheduleSectionHint)}
           >
             <CronScheduleBuilder
-              initialValue={initialCron}
+              initialValue={cronExpression}
               onChange={expression => (cronExpression = expression)}
             />
           </TriggerFormSection>

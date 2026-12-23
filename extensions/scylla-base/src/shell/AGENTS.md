@@ -27,7 +27,12 @@ __test__/destructive-actions.test.ts    conformance: an action that deletes, rem
 __test__/choice-cards.test.ts           conformance: a radio, a checkbox or a switch in a label is centered
                                         on the label, here and in `@scylla/ui` (`@scylla/ui`, "Rules that bite here")
 __test__/dialog-family.test.ts          conformance: a `ScyllaDialog` takes its width from `size`, never from a
-                                        `max-w-` class, here, in `@scylla/ui` and in the catalog (`@scylla/ui`, "A modal")
+                                        `max-w-` class, here, in `@scylla/ui` and in the catalog; no `DialogContent`
+                                        or `AlertDialogContent` by hand in the app; in a dialog, each button that
+                                        closes it has `data-dialog-dismiss` (`NO_MARK`: the exceptions)
+                                        (`@scylla/ui`, "A modal")
+__test__/table-primitives.test.ts       conformance: no `<table>` by hand in the workspace; only `Table` and `DataTable`
+                                        of `@scylla/ui` draw one (`@scylla/ui`, "A table that `DataTable` cannot express")
 presentation/
   shell-params.ts                       breadcrumbParams, linkParams, shareHint (from the context store)
   admin-space.ts                        ADMIN_SECTION, ADMIN_PATH, isAdminPath, adminHome (the first admin link)
@@ -66,7 +71,8 @@ presentation/
                                         group and « No group » has a "+" (a new project there) for
                                         a person with CREATE_PROJECT
     whats-new.state.svelte.ts                 seen flags (reactive, key `whats-new-seen` of `platform/user-state`), markNavSeen,
-                                              unseenRelease: the latest version of `RELEASE_NOTES` (features/onboarding)
+                                              unseenRelease: `ANNOUNCED_RELEASE` while it is not dismissed, `LATEST_RELEASE`
+                                              when the user opens it again (features/onboarding)
     whats-new.commands.ts                     "What's new" in the command bar, with the latest version
     ui/WorkspaceGate/                loading screen / first workspace / the pages
       FirstWorkspace.svelte          welcome screen when the user has no workspace
@@ -88,8 +94,9 @@ presentation/
                                         (sidebar footer); green on the rail while the URL is on the account or the help page
     ui/SessionLine/                     "Signed in as … · Account · Sign out", one centered line, outside the sidebar
     ui/NewBadge.svelte                  "New" pill of a sidebar link (navBadge)
-    ui/WhatsNewDialog/                  first-launch release announcement: the highlights of the latest version
-                                        (HighlightCard), "All the release notes" (the page of features/onboarding) and
+    ui/WhatsNewDialog/                  first-launch release announcement: the highlights of the announced version,
+                                        or of the latest one when opened again (HighlightCard), "All the
+                                        release notes" (the page of features/onboarding) and
                                         "Got it". The link of a card closes the dialog, marks the highlight seen, then goes there
     ui/LaunchOverlays/                  THE overlay: the announcement first, then the onboarding tour
     ui/ConsentHost/                     over each page, public too (appOverlays): the banner and the cookie

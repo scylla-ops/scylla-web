@@ -214,6 +214,39 @@ describe('the language of the UI', () => {
   });
 });
 
+describe('getRelativeTime with a date to come', () => {
+  const now = Date.parse('2026-11-23T10:00:00.000Z');
+  const inSeconds = (seconds: number) =>
+    spaced(getRelativeTime(new Date(now + seconds * 1000).toISOString(), now));
+
+  afterEach(() => {
+    i18n.activate('en');
+  });
+
+  it('gives the time that stays, in the largest unit, rounded toward zero', () => {
+    expect(inSeconds(5 * 60 + 59)).toBe('in 5 min.');
+    expect(inSeconds(3 * 3600 + 3599)).toBe('in 3 hr.');
+    expect(inSeconds(24 * 3600)).toBe('tomorrow');
+    expect(inSeconds(5 * 24 * 3600)).toBe('in 5 days');
+  });
+
+  it('gives it in French', () => {
+    i18n.load('fr', {});
+    i18n.activate('fr');
+
+    expect(inSeconds(3 * 3600)).toBe('dans 3 h');
+    expect(inSeconds(24 * 3600)).toBe('demain');
+    expect(inSeconds(5 * 24 * 3600)).toBe('dans 5 j');
+  });
+
+  it('says "now" under 60 s: the clock of the server can be some seconds ahead', () => {
+    expect(inSeconds(3)).toBe('now');
+    expect(inSeconds(59)).toBe('now');
+    expect(inSeconds(60)).toBe('in 1 min.');
+    expect(inSeconds(-3)).toBe('3 sec. ago');
+  });
+});
+
 describe('getRelativeTime with the clock of the caller', () => {
   it('measures from the given instant, not from the system clock', () => {
     const now = Date.parse('2026-01-01T00:25:00.000Z');

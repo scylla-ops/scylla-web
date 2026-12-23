@@ -5,9 +5,6 @@ import { t } from '@scylla/ui/i18n';
 import type { WorkspaceEntity } from '@base/features/workspace/domain/entities/workspace.entity.ts';
 import { workspaceAdminMessages as messages } from '@base/features/workspace/presentation/messages/workspace-admin.messages.ts';
 
-/** The height of a row of the table, in px: the skeleton of the page draws its rows with it. */
-export const WORKSPACE_SKELETON_ROW_PX = 54.5;
-
 export interface WorkspaceCells {
   name: Snippet<[WorkspaceEntity]>;
   owner: Snippet<[WorkspaceEntity]>;
@@ -63,8 +60,9 @@ export const workspaceColumns = (cells: WorkspaceCells): DataTableColumn<Workspa
     id: 'lastActivity',
     header: t(messages.lastActivity),
     cell: ({ row }) => renderSnippet(cells.lastActivity, row.original),
-    size: 120,
-    minSize: 96,
-    meta: { align: 'left', card: 'meta' },
+    size: 130,
+    // « Dernière activité » is 89 px, in px-2.
+    minSize: 106,
+    meta: { align: 'left', card: 'meta', class: 'px-2' },
   },
 ];

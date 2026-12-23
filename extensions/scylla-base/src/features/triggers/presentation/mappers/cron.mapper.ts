@@ -1,4 +1,4 @@
-/** The builder's model of a cron expression (UTC). Unrecognised shapes stay `custom`. */
+/** The builder's model of a cron expression (local time). Unrecognised shapes stay `custom`. */
 export type CronFrequency = 'hourly' | 'daily' | 'weekly' | 'monthly' | 'custom';
 
 export interface CronModel {

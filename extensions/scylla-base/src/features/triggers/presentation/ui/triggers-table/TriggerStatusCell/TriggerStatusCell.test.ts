@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { findTooltip, render } from '@test/render.ts';
+import { formatDate } from '@shared/utils/date-utils.ts';
 import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
 import TriggerStatusCell from './TriggerStatusCell.svelte';
 
@@ -24,6 +25,16 @@ describe('TriggerStatusCell', () => {
   it('shows "Never fired" when there is no lastResult and no lastFiredAt', () => {
     render(TriggerStatusCell, { trigger: trigger() });
     expect(screen.getByText('Never fired')).toBeInTheDocument();
+  });
+
+  it('puts the outcome and the date on two lines with no gap: the row keeps its height', () => {
+    render(TriggerStatusCell, {
+      trigger: trigger({ source: webhook, lastFiredAt: '2026-01-01T00:00:00.000Z' }),
+    });
+
+    const lines = screen.getByRole('time').parentElement;
+    expect(lines).toHaveClass('flex-col');
+    expect(lines?.className).not.toMatch(/\bgap-/);
   });
 
   it('shows "Error" for a failed last fire', () => {
@@ -89,32 +100,65 @@ describe('TriggerStatusCell', () => {
 
   it('a disabled webhook trigger explains the URL returns 404', () => {
     render(TriggerStatusCell, { trigger: trigger({ enabled: false, source: webhook }) });
-    expect(screen.getByText('disabled: URL returns 404')).toBeInTheDocument();
+    expect(screen.getByText('disabled')).toHaveAttribute('title', 'disabled: URL returns 404');
   });
 
   it('a disabled cron trigger just says "disabled"', () => {
     render(TriggerStatusCell, { trigger: trigger({ enabled: false }) });
-    expect(screen.getByText('disabled')).toBeInTheDocument();
-  });
-
-  it('an enabled cron trigger with a next fire time shows "next <date>"', () => {
-    render(TriggerStatusCell, { trigger: trigger({ nextFireAt: '2026-06-01T00:00:00.000Z' }) });
-    expect(screen.getByText('next', { exact: false })).toBeInTheDocument();
+    expect(screen.getByText('disabled')).not.toHaveAttribute('title');
   });
 
   it('an enabled cron trigger with no next fire time shows nothing extra', () => {
     render(TriggerStatusCell, { trigger: trigger({ nextFireAt: undefined }) });
-    expect(screen.queryByText('next', { exact: false })).not.toBeInTheDocument();
+    expect(screen.queryByRole('time')).not.toBeInTheDocument();
   });
 
-  it('an enabled webhook trigger that has fired shows "last <date>"', () => {
-    render(TriggerStatusCell, {
-      trigger: trigger({
-        source: webhook,
-        lastFiredAt: '2026-06-01T00:00:00.000Z',
-        lastResult: { kind: 'succeeded' },
-      }),
+  describe('the time of a fire', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-06-01T12:00:00.000Z'));
     });
-    expect(screen.getByText('last', { exact: false })).toBeInTheDocument();
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('tells when an enabled cron trigger fires next, with the whole date in the title', () => {
+      const nextFireAt = '2026-06-01T15:00:00.000Z';
+      render(TriggerStatusCell, { trigger: trigger({ nextFireAt }) });
+
+      const time = screen.getByRole('time');
+      expect(time).toHaveTextContent(/^in 3 hr\.$/);
+      expect(time).toHaveAttribute('datetime', nextFireAt);
+      expect(time).toHaveAttribute('title', formatDate(nextFireAt));
+    });
+
+    it.each([
+      ['in 30 s', '2026-06-01T12:00:30.000Z'],
+      ['5 min ago', '2026-06-01T11:55:00.000Z'],
+      ['2 days ago', '2026-05-30T12:00:00.000Z'],
+    ])('says "now" for a next fire of a cron trigger %s, never a past time', (_, nextFireAt) => {
+      render(TriggerStatusCell, {
+        trigger: trigger({ nextFireAt, lastFiredAt: '2026-05-29T12:00:00.000Z' }),
+      });
+
+      const time = screen.getByRole('time');
+      expect(time).toHaveTextContent(/^now$/);
+      expect(time).toHaveAttribute('datetime', nextFireAt);
+      expect(time).toHaveAttribute('title', formatDate(nextFireAt));
+    });
+
+    it('tells when an enabled webhook trigger fired, with the whole date in the title', () => {
+      const lastFiredAt = '2026-06-01T10:00:00.000Z';
+      render(TriggerStatusCell, {
+        trigger: trigger({ source: webhook, lastFiredAt, lastResult: { kind: 'succeeded' } }),
+      });
+
+      const time = screen.getByRole('time');
+      expect(time).toHaveTextContent(/^2 hr\. ago$/);
+      expect(time).toHaveAttribute('datetime', lastFiredAt);
+      expect(time).toHaveAttribute('title', formatDate(lastFiredAt));
+      expect(time).toHaveClass('max-w-full', 'truncate');
+    });
   });
 });

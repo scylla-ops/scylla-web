@@ -11,8 +11,15 @@
   import { imageUrl } from '@platform/grpc';
   import { navigateTo, contextStore, workspaceUrl } from '@platform/context';
   import { createMutation, createQuery } from '@scylla/core-sdk';
-  import { Input, Skeleton } from '@scylla/ui/primitives';
-  import { ConfirmOperationAlertDialog, IconButton, fold, motionDuration, unfold } from '@scylla/ui';
+  import { Skeleton } from '@scylla/ui/primitives';
+  import {
+    ConfirmOperationAlertDialog,
+    IconButton,
+    SearchField,
+    fold,
+    motionDuration,
+    unfold,
+  } from '@scylla/ui';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
   import { matchesSearch } from '@scylla/ui/utils';
@@ -154,13 +161,12 @@
       seesAll ? workspaceMessages.findWorkspaceOrOwner : workspaceMessages.findWorkspace,
     )}
     <div class="px-1 pb-1">
-      <Input
-        class="h-7"
+      <SearchField
+        size="sm"
         autofocus
         {@attach takeFocus}
+        label={findLabel}
         placeholder={findLabel}
-        aria-label={findLabel}
-        autocomplete="off"
         bind:value={filter}
         onkeydown={onFilterKeydown}
       />

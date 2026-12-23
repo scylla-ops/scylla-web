@@ -43,7 +43,7 @@
 
 <!-- The commit of a job in two lines: its author and title, then its SHA with the state of its
   report, its ref and its pull requests. Only the title and the ref shrink. -->
-<div class={cn('flex min-w-0 flex-col gap-1', layout.isCard ? 'items-start' : 'items-center')}>
+<div class={cn('flex min-w-0 flex-col', layout.isCard ? 'items-start gap-1' : 'items-center')}>
   {#if source.title || source.authorLogin}
     <div class="flex max-w-full min-w-0 items-center gap-2">
       {#if source.authorLogin}

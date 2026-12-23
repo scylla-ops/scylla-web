@@ -86,6 +86,15 @@ describe('Dialog', () => {
     expect(className).not.toContain('sm:rounded-xl');
   });
 
+  it('keeps a long word with no space inside its card, with the buttons: one column that does not grow, and a text that breaks', async () => {
+    render(DialogFixture);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    const dialog = await screen.findByRole('dialog');
+
+    expect(dialog).toHaveClass('grid', 'grid-cols-[minmax(0,1fr)]', 'break-words');
+  });
+
   it('keeps its title clear of the close button: room on the two sides of a phone, on the right from 640 px up', async () => {
     render(DialogFixture);
 

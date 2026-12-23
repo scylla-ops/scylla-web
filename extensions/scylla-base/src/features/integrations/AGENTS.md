@@ -176,7 +176,11 @@ which links to it by its path: that module cannot import this one.
 
 - **The buttons that change a connection need `MANAGE_VCS_CONNECTIONS`.** A reader sees the
   page, the connections and the links to the provider, but the connect buttons are inert and the
-  row menu has no Replace token and no Disconnect.
+  row menu has no Replace token and no Disconnect. A connection with no item has no menu button:
+  `RowActions` keeps its place.
+- **The events of a connection are the second line of "Repositories"**, in a card too: the table
+  has no Events column, thus its actions are in view at 1024 px. The label is short ("Every
+  5 min") and its `title` holds the whole sentence.
 - **A GitLab token passes through once.** The dialog clears the field after the call, the
   mutation does not keep it, and no toast, log or cache gets it. A refusal shows under the
   field (`meta.showsOwnError`), in the words of `connection-errors.presenter.ts`.
@@ -200,6 +204,9 @@ which links to it by its path: that module cannot import this one.
   connection, then the page opens Integrations with no `connected`. Any refusal of that refresh,
   or no code, shows "Your changes on GitHub are saved", never an error: the change is saved on
   GitHub.
+- **The cell "Events" is short** ("Every 5 min", `eventsLabel`): its header and its icon say the
+  rest, and its `title` holds the whole sentence (`eventsTitle`). The repository page has neither,
+  thus it keeps "Polling every 5 min" (`pollingEvery`).
 - **A GitHub App with no webhook polls.** The link has the reason `APP_HAS_NO_WEBHOOK`: the
   events line says it, and the test webhook says it in words, not with the text of the server.
 - **GitHub Enterprise Server and GitLab self-managed come later** (user decision 4): their cards

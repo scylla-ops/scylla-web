@@ -13,7 +13,6 @@
   import { jobQueries } from '../jobs.queries.ts';
   import JobsHeader from './JobsHeader/JobsHeader.svelte';
   import JobsTable from './jobs-table/JobsTable.svelte';
-  import { JOB_SKELETON_ROW_PX } from './jobs-table/jobs-table.columns.ts';
   import { jobsMessages } from '../messages/jobs.messages.ts';
   import type { JobFilter } from '../../domain/entities/job.entity.ts';
 
@@ -88,16 +87,16 @@
       <banner.default hasPendingJobs={jobs?.some(job => job.status === 'pending') ?? false} />
     {/await}
 
-    <div {@attach pagination.measure} class="relative flex-1 min-h-0 overflow-auto">
+    <div {@attach pagination.measure} class="relative -m-1 min-h-0 flex-1 overflow-auto p-1">
       <div class="relative">
         {#if jobs && jobs.length > 0}
-          <JobsTable {jobs} {pipelineId} />
-        {:else if !jobs}
-          <ListSkeleton
-            variant="table"
-            rows={pagination.pageSize}
-            rowHeight={JOB_SKELETON_ROW_PX}
+          <JobsTable
+            {jobs}
+            {pipelineId}
+            withSource={jobsQuery.data?.some(job => job.source) ?? false}
           />
+        {:else if !jobs}
+          <ListSkeleton variant="table" rows={pagination.pageSize} />
         {:else}
           <EmptyState
             icon={ListChecksIcon}

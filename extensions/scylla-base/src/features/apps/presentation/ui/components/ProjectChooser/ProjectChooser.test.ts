@@ -61,13 +61,13 @@ describe('ProjectChooser', () => {
     setup(7);
 
     await screen.findByRole('checkbox', { name: 'project-0' });
-    expect(screen.queryByRole('textbox', { name: 'Find a project' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('searchbox', { name: 'Find a project' })).not.toBeInTheDocument();
   });
 
   it('narrows a long list', async () => {
     setup(8);
 
-    await userEvent.type(await screen.findByRole('textbox', { name: 'Find a project' }), '-7');
+    await userEvent.type(await screen.findByRole('searchbox', { name: 'Find a project' }), '-7');
 
     expect(screen.getAllByRole('checkbox')).toHaveLength(1);
     expect(screen.getByRole('checkbox', { name: 'project-7' })).toBeInTheDocument();
@@ -76,18 +76,18 @@ describe('ProjectChooser', () => {
   it('keeps a checked project that the text hides', async () => {
     setup(8);
     await userEvent.click(await screen.findByRole('checkbox', { name: 'project-0' }));
-    const field = screen.getByRole('textbox', { name: 'Find a project' });
+    const field = screen.getByRole('searchbox', { name: 'Find a project' });
 
     await userEvent.type(field, '-7');
     expect(screen.queryByRole('checkbox', { name: 'project-0' })).not.toBeInTheDocument();
-    await userEvent.clear(field);
+    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
 
     expect(screen.getByRole('checkbox', { name: 'project-0' })).toBeChecked();
   });
 
   it('cancels Enter in the field, because a form can hold it', async () => {
     setup(8);
-    const field = await screen.findByRole('textbox', { name: 'Find a project' });
+    const field = await screen.findByRole('searchbox', { name: 'Find a project' });
 
     const notCancelled = await fireEvent.keyDown(field, { key: 'Enter' });
 
@@ -97,7 +97,7 @@ describe('ProjectChooser', () => {
   it('says when no project matches', async () => {
     setup(8);
 
-    await userEvent.type(await screen.findByRole('textbox', { name: 'Find a project' }), 'zzz');
+    await userEvent.type(await screen.findByRole('searchbox', { name: 'Find a project' }), 'zzz');
 
     expect(screen.getByRole('status')).toHaveTextContent('No project matches this search.');
   });

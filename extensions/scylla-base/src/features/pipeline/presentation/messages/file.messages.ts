@@ -51,7 +51,6 @@ export const fileMessages = {
   nodeReadOnlyHint: msg`Read only. Change this node in the file of the repository.`,
 
   view: msg`View`,
-  viewPipeline: msg`View pipeline`,
   errorsOnBranch: (file: string, count: number, branch: string) =>
     msg`${file} has ${plural(count, { one: '# error', other: '# errors' })} on ${branch}`,
   removedFrom: (branch: string) => msg`Removed from ${branch}`,

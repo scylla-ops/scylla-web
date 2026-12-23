@@ -52,7 +52,8 @@
   };
 </script>
 
-<DialogHeader class="space-y-1 p-5 pb-3 text-left sm:pl-5">
+<!-- Centered on a phone and on the left from 640 px up, as the header of each dialog. -->
+<DialogHeader class="space-y-1 p-5 pb-3 sm:pl-5">
   <DialogTitle class="text-[15px]">{title}</DialogTitle>
   <DialogDescription class="text-[13px]">{description}</DialogDescription>
 </DialogHeader>
@@ -103,10 +104,9 @@
   {/if}
 </div>
 
-<DialogFooter class="items-center justify-between border-t p-4 sm:justify-between">
-  <span class="text-xs text-muted-foreground">
-    {footerNote ?? t(secretRevealMessages.noSecondChance)}
-  </span>
+<!-- The note and the button of each dialog footer: on a phone the note is centered above "Done",
+     which takes the full width; from 640 px up the note is on the left and "Done" on the right. -->
+<DialogFooter class="border-t p-4" note={footerNote ?? t(secretRevealMessages.noSecondChance)}>
   <Button
     bind:ref={confirmButton}
     disabled={!revealed}

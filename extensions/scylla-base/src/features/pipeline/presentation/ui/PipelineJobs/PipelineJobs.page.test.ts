@@ -113,7 +113,52 @@ describe('PipelineJobsPage', () => {
     expect(skeleton).toHaveAttribute('data-variant', 'table');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
     expect(rows.length).toBeGreaterThan(0);
-    for (const row of rows) expect(row.style.height).toBe('54px');
+    for (const row of rows) expect(row.style.height).toBe('56px');
+  });
+
+  it('gives the shadow of the cards 4 px of room on the four sides of the box that scrolls', async () => {
+    setUp(null, '', new Promise(() => {}));
+
+    const skeleton = await screen.findByRole('status', { name: 'Loading…' });
+    const scroller = skeleton.parentElement?.parentElement;
+    expect(scroller).toHaveClass('overflow-auto', '-m-1', 'p-1');
+  });
+
+  it('keeps the columns when the page changes: one job of the list has a commit', async () => {
+    const jobs = Array.from({ length: 40 }, (_, index) => ({
+      id: `job-${index}`,
+      pipelineId: 'pipeline-1',
+      status: 'completed',
+      nodes: [],
+      nodeExecutions: [],
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:01:00.000Z',
+      ...(index === 0 && {
+        source: {
+          provider: 'github',
+          repository: 'acme/api',
+          repositoryUrl: '',
+          sha: '9f8e7d6c5b4a9f8e7d6c5b4a9f8e7d6c5b4a9f8e',
+          commitUrl: '',
+          branch: 'main',
+          tag: '',
+          pullRequests: [],
+          fromFork: false,
+          forkRepository: '',
+          authorLogin: 'lea-martin',
+          authorAvatarUrl: '',
+          title: 'Refactor session store',
+          event: 'push',
+        },
+      }),
+    }));
+    setUp(null, '', Promise.resolve({ ...empty, items: jobs }));
+    await screen.findByText('Refactor session store');
+
+    await userEvent.click(screen.getByRole('button', { name: /next/i }));
+
+    await waitFor(() => expect(screen.queryByText('Refactor session store')).toBeNull());
+    expect(screen.getByRole('columnheader', { name: 'Source' })).toBeInTheDocument();
   });
 
   it('offers no filter when the project has no linked repository: its jobs have no commit', async () => {

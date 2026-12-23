@@ -1,12 +1,18 @@
 <script lang="ts">
   import MailIcon from '@lucide/svelte/icons/mail';
+  import Loader2Icon from '@lucide/svelte/icons/loader-2';
   import MailPlusIcon from '@lucide/svelte/icons/mail-plus';
+  import SendIcon from '@lucide/svelte/icons/send';
+  import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import { can, Permission } from '@platform/authz';
   import {
+    ConfirmOperationAlertDialog,
     EmptyState,
     ErrorState,
+    IconButton,
     MORPH_BOX_CLASS,
+    RowActions,
     enter,
     exit,
     fold,
@@ -15,14 +21,15 @@
     unfold,
   } from '@scylla/ui';
   import {
-    Button,
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
+    DropdownMenuItem,
     Skeleton,
   } from '@scylla/ui/primitives';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { accessQueries, roleLabel, workspaceRef } from '@base/features/access';
   import { identityKindOf, IdentityAvatar } from '@shared/presentation/ui';
@@ -31,6 +38,7 @@
     invitationMutations,
     invitationQueries,
   } from '@base/features/invitation/presentation/invitation.queries.ts';
+  import type { InvitationEntity } from '@base/features/invitation/domain/entities/invitation.entity.ts';
   import { invitationMessages } from '@base/features/invitation/presentation/messages/invitation.messages.ts';
 
   interface Props {
@@ -69,6 +77,10 @@
   };
   const resend = createMutation(() => invitationMutations.resend());
   const revoke = createMutation(() => invitationMutations.revoke());
+  const revoking = createDialogTarget<InvitationEntity>();
+
+  const isSending = (invitationId: string) =>
+    resend.isPending && resend.variables?.invitationId === invitationId;
 </script>
 
 {#if canManage}
@@ -112,6 +124,11 @@
         >
           {#each invitations.data ?? [] as invitation (invitation.id)}
             {@const inviter = inviterOf(invitation.invitedBy)}
+            {@const details = [
+              roleLabel(invitation.role),
+              t(invitationMessages.expires(formatDate(invitation.expiresAt))),
+              ...(inviter ? [t(invitationMessages.invitedBy(inviter.name))] : []),
+            ].join(' · ')}
             <li class="flex items-center gap-3 py-2" in:unfold out:fold animate:reflow>
               <!-- Who sent it, as in the list of the members. A member that left: no avatar. -->
               <span data-part="inviter" class="flex size-6 shrink-0 items-center justify-center">
@@ -122,36 +139,51 @@
                 {/if}
               </span>
               <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-medium">{invitation.email}</p>
-                <p class="truncate text-xs text-muted-foreground">
-                  {roleLabel(invitation.role)} · {t(
-                    invitationMessages.expires(formatDate(invitation.expiresAt)),
-                  )}{#if inviter}
-                    · {t(invitationMessages.invitedBy(inviter.name))}{/if}
+                <p class="truncate text-sm font-medium" title={invitation.email}>
+                  {invitation.email}
                 </p>
+                <p class="truncate text-xs text-muted-foreground" title={details}>{details}</p>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={resend.isPending}
-                aria-label={`${t(invitationMessages.resend)} ${invitation.email}`}
-                onclick={() => resend.mutate({ workspaceId, invitationId: invitation.id })}
-              >
-                {t(invitationMessages.resend)}
-              </Button>
-              <Button
-                variant="ghost-destructive"
-                size="sm"
-                disabled={revoke.isPending}
-                aria-label={`${t(invitationMessages.revoke)} ${invitation.email}`}
-                onclick={() => revoke.mutate({ workspaceId, invitationId: invitation.id })}
-              >
-                {t(invitationMessages.revoke)}
-              </Button>
+              <RowActions name={invitation.email}>
+                {#snippet primary()}
+                  {@const sending = isSending(invitation.id)}
+                  <IconButton
+                    icon={sending ? Loader2Icon : SendIcon}
+                    iconClass={sending ? 'animate-spin' : undefined}
+                    tooltip={t(invitationMessages.resend)}
+                    label={`${t(invitationMessages.resend)} ${invitation.email}`}
+                    busy={sending}
+                    disabled={resend.isPending}
+                    onclick={() => resend.mutate({ workspaceId, invitationId: invitation.id })}
+                  />
+                {/snippet}
+                <DropdownMenuItem variant="destructive" onSelect={() => revoking.open(invitation)}>
+                  <Trash2Icon />
+                  {t(invitationMessages.revoke)}
+                </DropdownMenuItem>
+              </RowActions>
             </li>
           {/each}
         </ul>
       {/if}
     </CardContent>
   </Card>
+
+  <ConfirmOperationAlertDialog
+    open={!!revoking.current}
+    onOpenChange={open => {
+      if (!open) revoking.close();
+    }}
+    title={t(invitationMessages.revokeTitle(revoking.shown?.email ?? ''))}
+    description={t(invitationMessages.revokeBody)}
+    continueLabel={t(invitationMessages.revoke)}
+    isLoading={revoke.isPending}
+    onContinue={() => {
+      if (revoking.current)
+        revoke.mutate(
+          { workspaceId, invitationId: revoking.current.id },
+          { onSuccess: revoking.close },
+        );
+    }}
+  />
 {/if}

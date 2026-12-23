@@ -5,7 +5,7 @@ import type { PackageOrder } from '@base/features/marketplace/presentation/prese
 export const marketplaceMessages = {
   title: msg`Marketplace`,
   subtitle: msg`Pipeline fragments shared by the Scylla community.`,
-  search: msg`Search fragments, steps, publishers…`,
+  search: msg`Search fragments, publishers…`,
   sortBy: msg`Sort by`,
   orders: {
     'most-starred': msg`Most starred`,

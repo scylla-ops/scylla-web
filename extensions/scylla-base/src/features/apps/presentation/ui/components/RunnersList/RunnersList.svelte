@@ -1,7 +1,6 @@
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity';
   import BotIcon from '@lucide/svelte/icons/bot';
-  import SearchIcon from '@lucide/svelte/icons/search';
   import SearchXIcon from '@lucide/svelte/icons/search-x';
   import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
@@ -13,11 +12,11 @@
     ErrorState,
     FeatureHeader,
     ListSkeleton,
+    SearchField,
     SegmentedControl,
     type SegmentedDot,
   } from '@scylla/ui';
   import {
-    Input,
     Skeleton,
     Table,
     TableBody,
@@ -27,6 +26,7 @@
     TableHeader,
     TableRow,
   } from '@scylla/ui/primitives';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
@@ -59,8 +59,6 @@
   import { runnersListMessages as messages } from '@base/features/apps/presentation/messages/runners-list.messages.ts';
 
   const phone = new MediaQuery('(max-width: 639px)');
-  /** The height of a row of the table, in px: the skeleton draws its rows with it. */
-  const RUNNER_SKELETON_ROW_PX = 60;
   /** The borders of the four cells of `RunnerStatCards`, for its skeleton. */
   const RUNNER_STAT_CELLS = [
     'border-b lg:border-r lg:border-b-0',
@@ -90,13 +88,13 @@
 
   let filter = $state<RunnerFilter>('all');
   let search = $state('');
-  let disabling = $state<AppEntity | null>(null);
-  let deleting = $state<AppEntity | null>(null);
+  const disabling = createDialogTarget<AppEntity>();
+  const deleting = createDialogTarget<AppEntity>();
   const remove = createMutation(() =>
     appMutations.remove(
       'runner',
       undefined,
-      isOfficialRunner({ program: deleting?.host?.program ?? '' }) ? deleting?.host?.os : undefined,
+      isOfficialRunner({ program: deleting.shown?.host?.program ?? '' }) ? deleting.shown?.host?.os : undefined,
     ),
   );
 
@@ -165,12 +163,12 @@
 </script>
 
 {#snippet uninstallBoxes()}
-  {#if uninstallCommands(deleting?.host?.os).script}
+  {#if uninstallCommands(deleting.shown?.host?.os).script}
     <div class="flex flex-col gap-2">
-      {#if isOfficialRunner({ program: deleting?.host?.program ?? '' })}
+      {#if isOfficialRunner({ program: deleting.shown?.host?.program ?? '' })}
         <p class="text-sm text-muted-foreground">{t(runnerPageMessages.deleteUninstallHint)}</p>
       {/if}
-      <RunnerUninstallBoxes os={deleting?.host?.os} program={deleting?.host?.program} />
+      <RunnerUninstallBoxes os={deleting.shown?.host?.os} program={deleting.shown?.host?.program} />
     </div>
   {/if}
 {/snippet}
@@ -182,6 +180,19 @@
     title={t(messages.noMatch)}
     description={t(messages.noMatchHint)}
     action={{ label: t(messages.clearFilters), icon: XIcon, onSelect: clearFilters }}
+  />
+{/snippet}
+
+<!-- The same menu in the row of the table and in the card of a phone. -->
+{#snippet actions(runner: AppEntity)}
+  <AppRowMenu
+    app={runner}
+    openLabel={t(messages.openRunner)}
+    onOpen={() => openRunner(runner.id)}
+    onConnect={canCreate ? () => connect(runner) : undefined}
+    onDisable={canManage ? () => disabling.open(runner) : undefined}
+    onEnable={canManage ? () => enable.mutate(runner.id) : undefined}
+    onDelete={canManage ? () => deleting.open(runner) : undefined}
   />
 {/snippet}
 
@@ -232,23 +243,18 @@
       </div>
     {/if}
     <div
-      class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between"
+      class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center"
       aria-hidden="true"
     >
+      <Skeleton data-part="runner-search-skeleton" class="h-11 w-full md:h-8 md:w-72" />
       <!-- The five filters wrap on two rows in a narrow column, as the real ones. -->
-      <div data-part="runner-filters-skeleton" class="flex max-w-full flex-wrap gap-0.5 p-[3px]">
+      <div data-part="runner-filters-skeleton" class="flex max-w-full flex-wrap gap-0.5 p-0.5">
         {#each RUNNER_FILTER_WIDTHS as width, index (index)}
           <Skeleton class={cn('h-7 rounded-full', width)} />
         {/each}
       </div>
-      <Skeleton class="h-8 w-full md:w-72" />
     </div>
-    <ListSkeleton
-      variant="table"
-      rows={5}
-      rowHeight={RUNNER_SKELETON_ROW_PX}
-      narrow={phone.current ? 'cards' : 'table'}
-    />
+    <ListSkeleton variant="table" rows={5} narrow={phone.current ? 'cards' : 'table'} />
   {:else if all.length === 0}
     <EmptyState
       icon={BotIcon}
@@ -266,28 +272,21 @@
       <RunnerStatCards {summary} {outcomes} />
     {/if}
 
-    <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+    <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
+      <SearchField
+        id={SEARCH_ID}
+        bind:value={search}
+        placeholder={t(messages.search)}
+        label={t(messages.search)}
+        shortcut
+      />
       <SegmentedControl
         value={filter}
         options={filterOptions}
         onChange={next => (filter = next)}
         aria-label={t(messages.filterLabel)}
-        class="max-w-full flex-wrap"
+        class="max-w-full flex-wrap max-sm:rounded-2xl"
       />
-      <div class="relative md:w-72">
-        <SearchIcon
-          class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
-        <Input
-          id={SEARCH_ID}
-          type="search"
-          class="pl-9"
-          placeholder={t(messages.search)}
-          aria-label={t(messages.search)}
-          bind:value={search}
-        />
-      </div>
     </div>
 
     {#if phone.current}
@@ -301,6 +300,7 @@
             total={runnerStats ? endedJobs(runnerStats.outcomes) : 0}
             onOpen={() => openRunner(runner.id)}
             onFinishSetup={canCreate ? () => connect(runner) : undefined}
+            {actions}
           />
         {:else}
           {@render noMatch()}
@@ -318,14 +318,14 @@
               <TableHead>{t(messages.columnAccess)}</TableHead>
             {/if}
             <TableHead>{t(messages.columnJobs)}</TableHead>
-            <TableHead class="w-12"><span class="sr-only">{t(messages.columnActions)}</span></TableHead>
+            <TableHead class="w-16"><span class="sr-only">{t(messages.columnActions)}</span></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {#each shown as runner (runner.id)}
             {@const runnerStats = stats.data?.get(runner.id)}
             {@const total = runnerStats ? endedJobs(runnerStats.outcomes) : 0}
-            <TableRow>
+            <TableRow class="h-14">
               <TableCell>
                 <button
                   type="button"
@@ -371,16 +371,8 @@
                   <span class="text-muted-foreground" title={t(messages.noJob)}>–</span>
                 {/if}
               </TableCell>
-              <TableCell class="text-right">
-                <AppRowMenu
-                  app={runner}
-                  openLabel={t(messages.openRunner)}
-                  onOpen={() => openRunner(runner.id)}
-                  onConnect={canCreate ? () => connect(runner) : undefined}
-                  onDisable={canManage ? () => (disabling = runner) : undefined}
-                  onEnable={canManage ? () => enable.mutate(runner.id) : undefined}
-                  onDelete={canManage ? () => (deleting = runner) : undefined}
-                />
+              <TableCell>
+                {@render actions(runner)}
               </TableCell>
             </TableRow>
           {:else}
@@ -400,30 +392,30 @@
 </div>
 
 <ConfirmOperationAlertDialog
-  open={!!disabling}
+  open={!!disabling.current}
   onOpenChange={open => {
-    if (!open) disabling = null;
+    if (!open) disabling.close();
   }}
-  title={t(messages.disableTitle(disabling?.name ?? ''))}
+  title={t(messages.disableTitle(disabling.shown?.name ?? ''))}
   description={t(messages.disableBody)}
   continueLabel={t(messages.disable)}
   isLoading={disable.isPending}
   onContinue={() => {
-    if (disabling) disable.mutate(disabling.id, { onSuccess: () => (disabling = null) });
+    if (disabling.current) disable.mutate(disabling.current.id, { onSuccess: disabling.close });
   }}
 />
 
 <ConfirmOperationAlertDialog
-  open={!!deleting}
+  open={!!deleting.current}
   onOpenChange={open => {
-    if (!open) deleting = null;
+    if (!open) deleting.close();
   }}
-  title={t(messages.deleteTitle(deleting?.name ?? ''))}
+  title={t(messages.deleteTitle(deleting.shown?.name ?? ''))}
   description={t(messages.deleteBody)}
   continueLabel={t(messages.delete)}
   isLoading={remove.isPending}
   body={uninstallBoxes}
   onContinue={() => {
-    if (deleting) remove.mutate(deleting.id, { onSuccess: () => (deleting = null) });
+    if (deleting.current) remove.mutate(deleting.current.id, { onSuccess: deleting.close });
   }}
 />

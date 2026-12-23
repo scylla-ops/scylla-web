@@ -1,7 +1,7 @@
 <script lang="ts">
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
   import type { LucideIcon } from '@scylla/ui';
-  import { Button } from '@scylla/ui/primitives';
+  import { buttonVariants } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import MarkedText from '../MarkedText.svelte';
 
@@ -27,6 +27,8 @@
     level = 3,
     class: className,
   }: Props = $props();
+
+  const id = $props.id();
 </script>
 
 <!-- A highlight of a release: the release notes page and the What's new dialog show it. -->
@@ -34,7 +36,7 @@
   class={cn(
     'relative flex items-center gap-3 rounded-xl border border-border bg-card p-4',
     link &&
-      'group transition-colors hover:bg-accent/40 has-focus-visible:ring-2 has-focus-visible:ring-ring motion-reduce:transition-none',
+      'group transition-colors hover:bg-accent/40 motion-reduce:transition-none',
     className,
   )}
 >
@@ -50,18 +52,28 @@
     </svelte:element>
     <p class="text-sm text-muted-foreground"><MarkedText text={description} {words} /></p>
     {#if link}
-      <Button
-        variant="link"
-        size="sm"
-        class="h-auto self-start p-0 outline-hidden after:absolute after:inset-0 after:rounded-xl has-[>svg]:px-0 focus-visible:ring-0"
-        onclick={link.open}
+      <!-- The label names the control that covers the card: a screen reader reads it one time. -->
+      <span
+        class={cn(
+          buttonVariants({ variant: 'link', size: 'sm' }),
+          'h-auto self-start p-0 group-hover:underline has-[>svg]:px-0',
+        )}
+        aria-hidden="true"
       >
-        <span><MarkedText text={link.label} {words} /></span>
+        <span id="{id}-link"><MarkedText text={link.label} {words} /></span>
         <ArrowRightIcon
           class="transition-transform duration-150 group-hover:translate-x-0.5 group-has-focus-visible:translate-x-0.5 motion-reduce:transition-none"
           aria-hidden="true"
         />
-      </Button>
+      </span>
+      <!-- The size of the card with its border, whatever the height of its texts: a scroller then
+           brings the whole card and its focus ring into view for the keyboard. -->
+      <button
+        type="button"
+        class="absolute -inset-px cursor-pointer rounded-xl outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        aria-labelledby="{id}-link"
+        onclick={link.open}
+      ></button>
     {/if}
   </div>
 </div>

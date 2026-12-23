@@ -170,6 +170,10 @@ holding it that they are not split.
   a wide screen, General and Schedule (or Webhook) are in the left column, and Inputs is in the
   right column. Only the sections scroll; the Cancel and Create bar stays below them, out of the
   scroll area.
+- **The second line of the status cell is short**: a relative time (the last fire of a webhook or a
+  Git trigger, the next fire of a cron) with the whole date in its `title`, or "disabled", with
+  "URL returns 404" in the `title` of a webhook. A longer text does not fit the column. A next fire
+  in the past shows "now", never "5 min. ago", which reads as the last fire.
 - **A webhook can have conditions on each delivery**: a header or a field of the JSON body (a
   JSON pointer), with `is`, `matches` (a glob) or `is one of`. All must match. They are in the
   right column, above Inputs. A field shows its error once it loses the focus, and Save stays off
@@ -177,12 +181,17 @@ holding it that they are not split.
   it as `skipped` with the reason, and the status cell shows "Skipped" with the reason in a
   tooltip. It is not a failure. A cron time also skips while a job of the trigger waits for a
   runner: the server makes no new job. `skipReasonText` (exported) gives that reason in the
-  language of the reader, and any other reason as the server wrote it. `FireTriggerNow` does not read the conditions. A condition with a
+  language of the reader, and any other reason as the server wrote it. `FireTriggerNow` does not read the conditions. In the
+  table, a badge beside the address shows the count of the conditions, on one line: the row stays
+  56 px high. A condition with a
   source or an operator newer than this build makes the webhook an `'unknown'` source, so the
   form never sends back a list it could not show.
 - **The webhook secret is shown by the editor page.** After a create that returns a secret, the
   page shows `SecretRevealDialog` and goes back to the list only when it is closed. Leaving
   earlier would lose a secret that cannot be fetched again.
+- **The actions of a row are Fire now and a menu** (`TriggerActions`, on `RowActions`): Edit, then
+  Delete. A trigger of a pipeline file has no action: an empty box of the same width keeps its
+  switch at the place of the others in a card.
 - **Enable/disable ≠ delete.** `setEnabled` is reversible and preserves configuration; deleting
   a webhook trigger invalidates its URL forever. Keep them distinct in the UI.
 - Webhook secrets follow the reveal-once rule: shown at creation, never re-fetchable. Never
@@ -191,6 +200,10 @@ holding it that they are not split.
   composes an expression. Do not hand-roll cron strings in a component.
 - **`CronScheduleBuilder` does not emit on mount**, deliberately: its parent seeds its own state
   from the same string, so a mount-time emit only re-sends what the parent already has.
+- **The form holds the local expression.** `convertCronToLocal` runs at the seed,
+  `convertCronToUTC` runs in `buildTriggerDraft`, and nothing else in the form converts. An edit
+  gives `storedCronExpression` to `buildTriggerDraft`: a schedule that did not change goes back as
+  the server stored it. A place that copies a trigger sends `source.expression` as it is.
 - **The form is seeded once.** `TriggerForm` reads its `$state` initializers when it mounts, and
   the page mounts it again for another trigger. Do not add an effect that watches `trigger`.
 - **The Git kinds need a linked repository.** The editor and the list read
@@ -203,7 +216,8 @@ holding it that they are not split.
 - **The start node of a pipeline shows its triggers** through the zones of `pipelinePoints`
   (`pipeline`), filled by `PipelineTriggersWidgetInjection`, which the extension registers. The
   `pipeline` module cannot import this one: this one imports it. The panel shows the rows of the
-  file read only and the rows of Scylla with a switch and a menu. "Add trigger" offers a schedule
+  file read only and the rows of Scylla with a switch and a menu (`RowActions`). The lock of a row
+  of the file has the size of the button of the menu, at its place. "Add trigger" offers a schedule
   and a webhook only on a file pipeline or with no linked repository; a schedule opens an inline
   form, each other kind the full editor. A Git row of an editor pipeline shows no opt-in state
   of the admin yet.

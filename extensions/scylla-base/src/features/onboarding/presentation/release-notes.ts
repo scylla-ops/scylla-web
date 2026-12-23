@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import type { MessageDescriptor } from '@lingui/core';
 import Bell from '@lucide/svelte/icons/bell';
+import Blocks from '@lucide/svelte/icons/blocks';
 import CalendarClock from '@lucide/svelte/icons/calendar-clock';
 import Command from '@lucide/svelte/icons/command';
 import Container from '@lucide/svelte/icons/container';
@@ -16,6 +17,9 @@ import ListOrdered from '@lucide/svelte/icons/list-ordered';
 import Maximize2 from '@lucide/svelte/icons/maximize-2';
 import Move from '@lucide/svelte/icons/move';
 import Palette from '@lucide/svelte/icons/palette';
+import PanelLeft from '@lucide/svelte/icons/panel-left';
+import PersonWheelchairMobility from '@lucide/svelte/icons/person-wheelchair-mobility';
+import Route from '@lucide/svelte/icons/route';
 import ScrollText from '@lucide/svelte/icons/scroll-text';
 import Search from '@lucide/svelte/icons/search';
 import Server from '@lucide/svelte/icons/server';
@@ -34,10 +38,10 @@ import type { LucideIcon } from '@scylla/ui';
  * The version of the flag of the What's new dialog: bump it to open the dialog at the next launch.
  * A minor release keeps the flag of the last major one, so the dialog does not open again.
  */
-export const ANNOUNCED_VERSION = '0.7.3';
+export const ANNOUNCED_VERSION = '0.8.0';
 
 /** The versions that announced a highlight: the version of its "seen" flag. */
-export const HIGHLIGHT_VERSIONS = ['0.7.0', '0.7.2', '0.7.3'] as const;
+export const HIGHLIGHT_VERSIONS = ['0.7.0', '0.7.2', '0.7.3', '0.8.0'] as const;
 export type HighlightVersion = (typeof HIGHLIGHT_VERSIONS)[number];
 
 /** What the link of a highlight does: opens a page, or runs an action. */
@@ -107,6 +111,8 @@ const area = {
   accessAndAccounts: msg({ context: 'release-notes', message: 'Access and accounts' }),
   help: msg({ context: 'release-notes', message: 'Help' }),
   selfHosting: msg({ context: 'release-notes', message: 'Self-hosting' }),
+  navigation: msg({ context: 'release-notes', message: 'Navigation' }),
+  accessibility: msg({ context: 'release-notes', message: 'Accessibility' }),
 };
 
 const minorFixes = msg`Minor fixes and improvements`;
@@ -128,6 +134,279 @@ const target = {
 
 /** The notes of each version, the newest first. The first one is the latest version. */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    version: '0.8.1',
+    date: '2026-12-22',
+    title: minorFixes,
+    summary: msg`The Docker command of a new runner now keeps the key of the runner across updates. Every list gets the same search field, and keyboard focus always stays in view.`,
+    highlights: [
+      {
+        id: 'runner-docker-volume',
+        since: '0.8.0',
+        icon: Container,
+        title: msg`A Docker runner that survives its updates`,
+        description: msg`The Docker command of “Add a runner” now stores the key of the runner in its volume: a new container reconnects by itself.`,
+        cta: { label: cta.runners, target: target.runners },
+      },
+      {
+        id: 'list-search-field',
+        since: '0.8.0',
+        icon: Search,
+        title: msg`One search field for every list`,
+        description: msg`Projects, runners, members, roles, the library: each list now has the same field, in the same place. Press / to go to it and Escape to clear it.`,
+        cta: { label: cta.projects, target: target.projects },
+      },
+      {
+        id: 'focus-in-view',
+        since: '0.8.0',
+        icon: PersonWheelchairMobility,
+        title: msg`Keyboard focus stays in view`,
+        description: msg`With Tab or the arrow keys, a control that a list or a dialog cuts at its edge now comes whole into view, with its focus ring.`,
+      },
+    ],
+    groups: [
+      {
+        area: area.runners,
+        changes: [
+          {
+            kind: 'fixed',
+            text: msg`The Docker commands of “Add a runner” now mount the volume on /var/lib/scylla-agent, where the image keeps the key of the runner. A runner started with a command of 0.8.0 needs a new join code when its container is replaced.`,
+          },
+        ],
+      },
+      {
+        area: area.interface,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`Every list has the same search field, first in its toolbar: press / to go to it, Escape or the clear button to empty it.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`In Members and Users, a search with no match keeps the table and offers to clear the search.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`Under a list, the Previous and Next buttons and the “Rows per page” picker no longer move from one page to the next.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`On a phone, the projects page and the jobs page of a pipeline no longer scroll sideways.`,
+          },
+        ],
+      },
+      {
+        area: area.accessibility,
+        changes: [
+          {
+            kind: 'fixed',
+            text: msg`With the keyboard, a control that a list, a table or a dialog cuts at its edge comes whole into view, with its focus ring. A click moves nothing.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`The “People” field of “Add members” shows its focus ring.`,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: '0.8.0',
+    date: '2026-12-22',
+    title: msg`Runners, navigation and polish`,
+    summary: msg`Agents become runners, with a library to build your own. Navigation gets a full breadcrumb, and the whole interface has been polished, from loading pages to dialogs.`,
+    major: true,
+    highlights: [
+      {
+        id: 'runners-everywhere',
+        since: '0.8.0',
+        icon: Server,
+        title: msg`Agents become runners`,
+        description: msg`The app, the commands and the Docker image now all say runner: scylla-runner. Your installs, your variables and your old links keep working.`,
+        cta: { label: cta.runners, target: target.runners },
+      },
+      {
+        id: 'runner-sdk',
+        since: '0.8.0',
+        icon: Blocks,
+        title: msg`Build your own runner`,
+        description: msg`The scylla-runner-sdk library lets you write a runner in Rust, with hooks before and after each job. Its page shows its program, its version and the labels it suggests.`,
+      },
+      {
+        id: 'full-breadcrumb',
+        since: '0.8.0',
+        icon: Route,
+        title: msg`A breadcrumb that shows the way`,
+        description: msg`The top bar now shows the full path: section, project, pipeline, job. Each level is a link, and a path that is too long folds into a menu.`,
+      },
+      {
+        id: 'lighter-navigation',
+        since: '0.8.0',
+        icon: PanelLeft,
+        title: msg`A lighter navigation`,
+        description: msg`The logo moves into the sidebar and the band at the top is gone. Labels come in one after the other when the sidebar opens, and each project has a way back to All projects.`,
+        cta: { label: cta.projects, target: target.projects },
+      },
+      {
+        id: 'smooth-loading',
+        since: '0.8.0',
+        icon: Sparkles,
+        title: msg`Pages that load without a jolt`,
+        description: msg`A page that loads already has the shape of the page to come. An empty list offers its first action, and an error always offers Try again.`,
+      },
+      {
+        id: 'accessibility-pass',
+        since: '0.8.0',
+        icon: PersonWheelchairMobility,
+        title: msg`Stronger accessibility`,
+        description: msg`Buttons reach the RGAA contrast thresholds, forms tell which fields are required, and the focus ring always shows whole.`,
+      },
+    ],
+    groups: [
+      {
+        area: area.runners,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`Agents are now runners in the app, the commands and the Docker image (scylla-runner). The old names, the old URLs and the installs in place keep working.`,
+          },
+          {
+            kind: 'added',
+            text: msg`The scylla-runner-sdk library: write a runner of your own in Rust, with hooks before and after each job and each node.`,
+          },
+          {
+            kind: 'added',
+            text: msg`The page of a runner shows its program and its version.`,
+          },
+          {
+            kind: 'added',
+            text: msg`A runner can suggest labels. An admin adds one in one click; until then, a suggested label places no job.`,
+          },
+          {
+            kind: 'added',
+            text: msg`A job shows the lines of the hooks of its runner in a step of their own.`,
+          },
+        ],
+      },
+      {
+        area: area.navigation,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`The logo is in the sidebar, and the band at the top of the window is gone.`,
+          },
+          {
+            kind: 'added',
+            text: msg`The breadcrumb shows the full path of the page, and each level is a link.`,
+          },
+          {
+            kind: 'added',
+            text: msg`A path that is too long folds into a "…" button that opens the hidden levels.`,
+          },
+          {
+            kind: 'added',
+            text: msg`In a project, a row All projects goes back to the list.`,
+          },
+          {
+            kind: 'added',
+            text: msg`The instance administration has its breadcrumb too.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`The labels of the sidebar come in one after the other when it opens.`,
+          },
+        ],
+      },
+      {
+        area: area.interface,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`A page that loads has the shape of the page to come: the frame of its table, its header and its cards.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`Each empty list shows the same empty state, with the action that adds the first item.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`A search with no match keeps the table and offers Clear filters.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`A page, a section or a card that cannot load offers Try again, and the error stays in place during the new try.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`The dialogs share one scale of widths and one row of buttons. On a phone, a dialog is a card with a margin on each side.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`A dialog with steps keeps its height from one step to the next, and its buttons stay in place.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`A dialog that shows a token no longer closes on a stray key or a click outside.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`In a long dialog, the field you type in no longer hides under the buttons.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`The toolbars of the list pages wrap on a narrow screen instead of overlapping.`,
+          },
+        ],
+      },
+      {
+        area: area.accessibility,
+        changes: [
+          {
+            kind: 'fixed',
+            text: msg`The contrast of the buttons reaches the RGAA thresholds in the two themes.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`A form tells which fields are required, and a screen reader announces them.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`The focus ring of a control always shows whole, also when the keyboard scrolls it into view.`,
+          },
+        ],
+      },
+      {
+        area: area.pipelines,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`Rows per page under the list of the pipelines: Auto, 10, 25, 50 or 100.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`A container node can no longer set a variable that the container runtime reads on the host, such as PATH, a proxy or DOCKER_*. A pipeline that sets one must change.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`The push of an annotated tag starts its run on the commit of the tag.`,
+          },
+        ],
+      },
+      {
+        area: area.selfHosting,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`The image of the runner is now ghcr.io/scylla-ops/scylla-runner. install.sh --update replaces an old install, which stays joined to the server.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`The upgrade from 0.7.7 keeps your data, and the runners of 0.7.7 keep working.`,
+          },
+        ],
+      },
+    ],
+  },
   {
     version: '0.7.7',
     date: '2026-12-07',
@@ -797,8 +1076,13 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   },
 ];
 
-/** The newest version: the What's new dialog and the user menu show it. */
+/** The newest version: the user menu names it, and the What's new dialog opened again shows it. */
 export const LATEST_RELEASE: ReleaseNote = RELEASE_NOTES[0];
+
+/** The version that the What's new dialog shows when it opens by itself. */
+export const ANNOUNCED_RELEASE: ReleaseNote = RELEASE_NOTES.find(
+  note => note.version === ANNOUNCED_VERSION,
+)!;
 
 /** The line of the versions on the page, e.g. `0.7`. */
 export const releaseLine = (version: string): string => version.split('.').slice(0, 2).join('.');

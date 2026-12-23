@@ -6,12 +6,14 @@
   import { i18n } from '@lingui/core';
   import { Permission, can } from '@platform/authz';
   import { createMutation } from '@scylla/core-sdk';
-  import { Button } from '@scylla/ui/primitives';
+  import { DropdownMenuItem } from '@scylla/ui/primitives';
   import {
     ConfirmOperationAlertDialog,
     ContextMenu,
     CopyableText,
     DataTable,
+    IconButton,
+    RowActions,
     type ContextMenuGroup,
   } from '@scylla/ui';
   import { createSelection } from '@scylla/ui/state';
@@ -45,12 +47,17 @@
     const secretId = pendingDeletion;
     if (!secretId) return;
 
-    deleteSecret.mutate(secretId, {
-      onSuccess: () => toast.success(i18n._(ToastMessages.SECRET_DELETE)),
-    });
-    // Drops the row from the selection, if it was selected.
-    selection.select(secretId);
     pendingDeletion = null;
+    deleteSecret
+      .mutateAsync(secretId)
+      // `select` is a toggle: it drops a selected row, and would select another one.
+      .then(() => {
+        if (selection.selectedIds.includes(secretId)) selection.select(secretId);
+        toast.success(i18n._(ToastMessages.SECRET_DELETE));
+      })
+      .catch(() => {
+        // The global mutation handler toasts the error.
+      });
   };
 
   // The menu of a right click on a row: the actions of its buttons, and the copy of the id.
@@ -94,13 +101,21 @@
 
 {#snippet nameCell(secret: SecretEntity)}
   <div class="flex w-full min-w-0 flex-row items-center gap-4">
-    <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+    <div
+      class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10"
+      data-part="secret-tile"
+    >
       <KeyRoundIcon class="size-4 text-primary" />
     </div>
     <div class="flex min-w-0 flex-col text-start">
       <p class="truncate font-semibold text-foreground">{secret.name}</p>
-      <!-- The id: a secret's value never reaches the client. -->
-      <CopyableText class="text-xs text-muted-foreground/80" value={secret.id} />
+      <!-- The id: a secret's value never reaches the client. In a row, its button of 24 px takes
+        16 px, the height of the line. A card has no room for the ring of this button. -->
+      <CopyableText
+        class="text-xs text-muted-foreground/80"
+        copyButtonClass="in-[tr]:-my-1 in-[tr]:size-6"
+        value={secret.id}
+      />
     </div>
   </div>
 {/snippet}
@@ -111,37 +126,25 @@
 
 {#snippet actionsCell(secret: SecretEntity)}
   <ContextMenu groups={menuOf(secret)} label={secret.name} />
-  {#if canUpdate}
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      class="size-8"
-      onclick={event => {
-        event.stopPropagation();
-        editing = secret;
-      }}
-    >
-      <PencilIcon class="size-4" />
-      <span class="sr-only">{t(secretMessages.editSecret)}</span>
-    </Button>
-  {/if}
-  {#if canDelete}
-    <Button
-      type="button"
-      variant="ghost-destructive"
-      size="icon"
-      class="size-8"
-      onclick={event => {
-        // A click on the row toggles its selection; deleting must not.
-        event.stopPropagation();
-        pendingDeletion = secret.id;
-      }}
-    >
-      <Trash2Icon class="size-4" />
-      <span class="sr-only">{t(secretMessages.deleteSecret)}</span>
-    </Button>
-  {/if}
+  <RowActions name={secret.name} menu={canDelete}>
+    {#snippet primary()}
+      {#if canUpdate}
+        <IconButton
+          icon={PencilIcon}
+          tooltip={t(secretMessages.editSecret)}
+          onclick={event => {
+            // A click on the row toggles its selection; an action must not.
+            event.stopPropagation();
+            editing = secret;
+          }}
+        />
+      {/if}
+    {/snippet}
+    <DropdownMenuItem variant="destructive" onSelect={() => (pendingDeletion = secret.id)}>
+      <Trash2Icon />
+      {t(secretMessages.deleteSecret)}
+    </DropdownMenuItem>
+  </RowActions>
 {/snippet}
 
 <DataTable

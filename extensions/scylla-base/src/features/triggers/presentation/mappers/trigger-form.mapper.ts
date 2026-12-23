@@ -12,7 +12,7 @@ import {
   type WebhookCondition,
 } from '@base/features/triggers/domain/structs/webhook-condition.struct.ts';
 
-import { convertCronToUTC } from './cron-timezone.mapper.ts';
+import { convertCronToLocal, convertCronToUTC } from './cron-timezone.mapper.ts';
 
 export interface DraftInput {
   key: string;
@@ -79,16 +79,25 @@ const conditionsOf = (conditions: readonly WebhookCondition[]): WebhookCondition
     };
   });
 
+/** The stored text when the form did not change it: the way to local and back can change the text. */
+const cronExpressionOf = (localExpression: string, storedExpression?: string): string => {
+  const local = localExpression.trim();
+  return storedExpression !== undefined && convertCronToLocal(storedExpression) === local
+    ? storedExpression
+    : convertCronToUTC(local);
+};
+
 /** Plain copies: the form holds its rules in `$state` proxies. */
 const sourceOf = (
   kind: TriggerDraftKind,
   cronExpression: string,
   rules: GitRulesDraft,
   conditions: readonly WebhookCondition[],
+  storedCronExpression?: string,
 ): TriggerDraft['source'] => {
   switch (kind) {
     case 'cron':
-      return { kind: 'cron', expression: convertCronToUTC(cronExpression.trim()) };
+      return { kind: 'cron', expression: cronExpressionOf(cronExpression, storedCronExpression) };
     case 'webhook':
       return { kind: 'webhook', conditions: conditionsOf(conditions) };
     case 'push':
@@ -113,7 +122,10 @@ const sourceOf = (
 export const buildTriggerDraft = (params: {
   name: string;
   kind: TriggerDraftKind;
+  /** In local time, as the form shows it. */
   cronExpression: string;
+  /** The expression of the trigger under edit, in UTC, as the server gave it. */
+  storedCronExpression?: string;
   inputs: DraftInput[];
   rules?: GitRulesDraft;
   conditions?: WebhookCondition[];
@@ -135,6 +147,7 @@ export const buildTriggerDraft = (params: {
       params.cronExpression,
       params.rules ?? triggerToGitRules(),
       params.conditions ?? [],
+      params.storedCronExpression,
     ),
     inputs,
   };

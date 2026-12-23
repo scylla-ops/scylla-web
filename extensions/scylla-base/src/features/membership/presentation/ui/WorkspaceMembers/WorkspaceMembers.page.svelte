@@ -1,5 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import SearchXIcon from '@lucide/svelte/icons/search-x';
+  import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
   import { contextStore } from '@platform/context';
   import { createQuery, currentSearch, navigateTo, routePathname, WidgetZone } from '@scylla/core-sdk';
@@ -8,9 +10,9 @@
   import { invitationQueries, loadPendingInvitations } from '@base/features/invitation';
   import { userQueries, type UserSummary } from '@base/features/user';
   import { invalidateWorkspaceMembers } from '@base/features/workspace';
-  import { GatedButton, SegmentedControl } from '@scylla/ui';
+  import { EmptyState, GatedButton, SearchField, SegmentedControl } from '@scylla/ui';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
-  import { Input } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
   import {
     membershipPoints,
@@ -64,8 +66,8 @@
   let search = $state('');
   let addOpen = $state(false);
   let changing = $state<MemberRow | null>(null);
-  let removing = $state<MemberRow | null>(null);
-  let lastOwner = $state<string | undefined>();
+  const removing = createDialogTarget<MemberRow>();
+  const lastOwner = createDialogTarget<string>();
   let choosingApp = $state(false);
   let addingApp = $state<ActorChoice | null>(null);
   let outside = $state<string | null>(null);
@@ -106,8 +108,8 @@
 
   /** The last owner stays: the dialog says so before a call that the server refuses. */
   const askToRemove = (row: MemberRow) => {
-    if (isOwner(row) && rows.filter(isOwner).length <= 1) lastOwner = row.name;
-    else removing = row;
+    if (isOwner(row) && rows.filter(isOwner).length <= 1) lastOwner.open(row.name);
+    else removing.open(row);
   };
 
   const candidates = $derived(
@@ -154,19 +156,29 @@
   if (linkSearch.has('add')) addOpen = untrack(() => showAdd && canManage);
 
   const searching = $derived(search.trim() !== '');
-  const emptyTitle = $derived(
-    searching
-      ? t(membershipMessages.noMemberMatch)
-      : tab === 'apps'
-        ? t(membershipMessages.appsEmpty)
-        : undefined,
-  );
+  const emptyTitle = $derived(tab === 'apps' ? t(membershipMessages.appsEmpty) : undefined);
   const emptyAction = $derived(
-    showAdd && canManage && !searching
+    showAdd && canManage
       ? { label: t(membershipMessages.addMembers), onSelect: startAdd }
       : undefined,
   );
+
+  const SEARCH_ID = 'members-search';
+  const clearSearch = () => {
+    search = '';
+    document.getElementById(SEARCH_ID)?.focus();
+  };
 </script>
+
+{#snippet noMatch()}
+  <EmptyState
+    size="compact"
+    icon={SearchXIcon}
+    title={t(membershipMessages.noMemberMatches)}
+    description={t(membershipMessages.noMemberMatchesHint)}
+    action={{ label: t(membershipMessages.clearSearch), icon: XIcon, onSelect: clearSearch }}
+  />
+{/snippet}
 
 {#snippet actions()}
   <WidgetZone point={membershipPoints.workspaceActions} context={zoneContext}>
@@ -201,19 +213,19 @@
       {@render actions()}
     </header>
 
-    <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+    <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
+      <SearchField
+        id={SEARCH_ID}
+        bind:value={search}
+        placeholder={t(membershipMessages.searchMembers)}
+        label={t(membershipMessages.searchMembers)}
+        shortcut
+      />
       <SegmentedControl
         value={tab}
         options={tabOptions}
         onChange={next => (tab = next)}
         aria-label={t(membershipMessages.memberKind)}
-      />
-      <Input
-        class="md:w-64"
-        placeholder={t(membershipMessages.searchMembers)}
-        aria-label={t(membershipMessages.searchMembers)}
-        value={search}
-        oninput={event => (search = event.currentTarget.value)}
       />
     </div>
 
@@ -240,6 +252,7 @@
       onRemove={askToRemove}
       {emptyTitle}
       {emptyAction}
+      noMatch={searching ? noMatch : undefined}
     />
 
     {#await loadPendingInvitations() then { default: PendingInvitations }}
@@ -294,13 +307,19 @@
       onClose={() => (outside = null)}
     />
 
-    <LastOwnerDialog name={lastOwner} {workspaceName} onClose={() => (lastOwner = undefined)} />
+    <LastOwnerDialog
+      open={lastOwner.current !== null}
+      name={lastOwner.shown ?? ''}
+      {workspaceName}
+      onClose={lastOwner.close}
+    />
 
     <RemoveMemberDialog
-      row={removing}
+      open={removing.current !== null}
+      row={removing.shown}
       {workspaceId}
       {workspaceName}
-      onClose={() => (removing = null)}
+      onClose={removing.close}
       onRemoved={refresh}
     />
   </div>

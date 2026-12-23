@@ -1,14 +1,9 @@
 <script lang="ts">
   import { createMutation, createQuery } from '@scylla/core-sdk';
-  import {
-    Button,
-    Dialog,
-    DialogContent,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-  } from '@scylla/ui/primitives';
+  import { StableLabel, startStepAtTop } from '@scylla/ui';
+  import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import type { RevealHold } from '@scylla/ui/state';
   import type { TokenExpiry, TokenPreset } from '@shared/domain/structs/api-token.struct.ts';
   import {
     DEFAULT_EXPIRY,
@@ -27,23 +22,35 @@
     type ConnectionKind,
     type ReadyApp,
   } from '@base/features/apps/presentation/app-credentials.queries.ts';
-  import CiForm from '../components/CiForm/CiForm.svelte';
-  import ConnectionStep from '../components/AddAppDialog/ConnectionStep.svelte';
-  import KeyPairStep from '../components/AddAppDialog/KeyPairStep.svelte';
-  import ReadyStep from '../components/AddAppDialog/ReadyStep.svelte';
+  import CiForm from '@base/features/apps/presentation/ui/components/CiForm/CiForm.svelte';
+  import ConnectionStep from '@base/features/apps/presentation/ui/components/AddAppDialog/ConnectionStep.svelte';
+  import KeyPairStep from '@base/features/apps/presentation/ui/components/AddAppDialog/KeyPairStep.svelte';
+  import ReadyStep from '@base/features/apps/presentation/ui/components/AddAppDialog/ReadyStep.svelte';
   import { credentialsMessages } from '@base/features/apps/presentation/messages/credentials.messages.ts';
-  import { appPageMessages as messages } from '@base/features/apps/presentation/messages/app-page.messages.ts';
 
   interface Props {
-    open: boolean;
-    setOpen: (open: boolean) => void;
     app: AppEntity;
     workspaceId: string;
-    /** The keys of the app now: a new one shows that a server joined. */
+    /** The keys of the app at the opening: a new one shows that a server joined. */
     keysBefore: number;
+    /**
+     * True from the click until the call ends: the dialog then stays open, and a second click in
+     * that time does nothing (the pending state of a mutation comes in a later task).
+     */
+    busy?: boolean;
+    /** Started when the result shows: Close stays off for the time of a double click. */
+    hold: RevealHold;
+    onClose: () => void;
   }
 
-  let { open, setOpen, app, workspaceId, keysBefore }: Props = $props();
+  let {
+    app,
+    workspaceId,
+    keysBefore,
+    busy = $bindable(false),
+    hold,
+    onClose: close,
+  }: Props = $props();
 
   const server: string = import.meta.env.VITE_API_URL || window.location.origin;
 
@@ -74,7 +81,10 @@
   );
   const joined = $derived(hasJoined(watched.data, baseline));
 
-  const busy = $derived(createToken.isPending || addIdentity.isPending || renew.isPending);
+  const running = $derived(
+    busy || createToken.isPending || addIdentity.isPending || renew.isPending,
+  );
+  const settled = () => (busy = false);
   const canSubmit = $derived(
     kind === 'token'
       ? !!tokenName.trim() && (!someProjects || projectIds.length > 0) &&
@@ -82,7 +92,22 @@
       : !!repository.trim(),
   );
 
-  const close = () => setOpen(false);
+  /** The result, or the join code of a key pair: Close is the one button left. */
+  const lone = $derived(!!ready || (chosen && kind === 'keypair'));
+  const mainText = $derived.by(() => {
+    if (lone) return t(credentialsMessages.close);
+    if (!chosen) return t(credentialsMessages.next);
+    return t(kind === 'token' ? credentialsMessages.createToken : credentialsMessages.addIdentity);
+  });
+
+  /** The labels of the two buttons at each step: each button has the longest, so none moves. */
+  const backTexts = $derived([t(credentialsMessages.cancel), t(credentialsMessages.back)]);
+  const nextTexts = $derived([
+    t(credentialsMessages.next),
+    t(credentialsMessages.createToken),
+    t(credentialsMessages.addIdentity),
+    t(credentialsMessages.close),
+  ]);
 
   const readyWith = (patch: Partial<ReadyApp>): ReadyApp => ({
     created: { app, joinCode: { code: '', expiresAt: '' }, accessGranted: true },
@@ -91,12 +116,15 @@
   });
 
   const next = () => {
+    if (busy) return;
     if (kind === 'keypair') {
+      busy = true;
       renew.mutate(app.id, {
         onSuccess: code => {
           joinCode = code;
           chosen = true;
         },
+        onSettled: settled,
       });
       return;
     }
@@ -104,10 +132,18 @@
   };
 
   const submit = () => {
+    if (busy) return;
+    busy = true;
     if (kind === 'token') {
       createToken.mutate(
         { name: tokenName.trim(), expiry, limits: limitsOf(preset, keys, someProjects ? projectIds : []) },
-        { onSuccess: token => (ready = readyWith({ token })) },
+        {
+          onSuccess: token => {
+            ready = readyWith({ token });
+            hold.start();
+          },
+          onSettled: settled,
+        },
       );
       return;
     }
@@ -119,22 +155,21 @@
         ...ciRuleOf(provider, refKind, refValue),
         limits: { preset: 'full', actions: [], projectIds: [] },
       },
-      { onSuccess: identity => (ready = readyWith({ identity })) },
+      {
+        onSuccess: identity => {
+          ready = readyWith({ identity });
+          hold.start();
+        },
+        onSettled: settled,
+      },
     );
   };
 </script>
 
-<Dialog
-  {open}
-  onOpenChange={next => {
-    if (!next) close();
-  }}
->
-  <DialogContent class="gap-5 sm:max-w-xl">
-    <DialogHeader>
-      <DialogTitle>{t(messages.addCredential)}</DialogTitle>
-    </DialogHeader>
-
+<!-- Made again at each step: the new step starts at the top of the body. `contents`: the steps
+     stay children of the column of the dialog. -->
+{#key `${chosen}-${!!ready}-${!!joinCode}`}
+  <div class="contents" {@attach startStepAtTop}>
     {#if ready}
       <ReadyStep {ready} {workspaceId} {server} />
     {:else if !chosen}
@@ -142,7 +177,11 @@
     {:else if kind === 'keypair' && joinCode}
       <KeyPairStep
         {joinCode}
-        onNewCode={() => renew.mutate(app.id, { onSuccess: code => (joinCode = code) })}
+        onNewCode={() => {
+          if (busy) return;
+          busy = true;
+          renew.mutate(app.id, { onSuccess: code => (joinCode = code), onSettled: settled });
+        }}
         renewing={renew.isPending}
         {joined}
       />
@@ -161,21 +200,35 @@
     {:else}
       <CiForm bind:provider bind:repository bind:refKind bind:refValue {server} />
     {/if}
+  </div>
+{/key}
 
-    <DialogFooter>
-      {#if ready || (chosen && kind === 'keypair')}
-        <Button onclick={close}>{t(credentialsMessages.close)}</Button>
-      {:else if !chosen}
-        <Button variant="outline" onclick={close}>{t(credentialsMessages.cancel)}</Button>
-        <Button onclick={next} disabled={busy}>{t(credentialsMessages.next)}</Button>
-      {:else}
-        <Button variant="outline" onclick={() => (chosen = false)}>
-          {t(credentialsMessages.back)}
-        </Button>
-        <Button onclick={submit} disabled={!canSubmit || busy}>
-          {kind === 'token' ? t(credentialsMessages.createToken) : t(credentialsMessages.addIdentity)}
-        </Button>
-      {/if}
-    </DialogFooter>
-  </DialogContent>
-</Dialog>
+<!-- A child of the dialog, so it stays at the bottom of the stable column. The same buttons in
+     each state, with the labels of the state in one width: they stay under the pointer. -->
+<DialogFooter>
+  {#if !lone}
+    <!-- Off while a call runs: a close then loses the secret of a token that exists. -->
+    <Button
+      variant="outline"
+      data-dialog-dismiss={chosen ? undefined : ''}
+      onclick={chosen ? () => (chosen = false) : close}
+      disabled={running}
+    >
+      <StableLabel
+        text={t(chosen ? credentialsMessages.back : credentialsMessages.cancel)}
+        reserve={backTexts}
+      />
+    </Button>
+  {/if}
+  <!-- Alone, Close is at the right edge with the width of the main action that it replaces: the
+       transparent border gives the main action the 1 px border of an outline button. -->
+  <Button
+    variant={lone ? 'outline' : 'default'}
+    class={lone ? undefined : 'border border-transparent'}
+    data-dialog-dismiss={lone ? '' : undefined}
+    onclick={lone ? close : chosen ? submit : next}
+    disabled={lone ? hold.active : running || (chosen && !canSubmit)}
+  >
+    <StableLabel text={mainText} reserve={nextTexts} />
+  </Button>
+</DialogFooter>

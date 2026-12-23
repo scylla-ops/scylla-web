@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { VcsConnectionEntity } from '@base/features/integrations/domain/entities/vcs-connection.entity.ts';
 import {
   eventsLabel,
+  eventsTitle,
   repairActionOf,
   repositoriesLabel,
   stateReasonText,
@@ -45,11 +46,21 @@ describe('connection presenter', () => {
 
   it('gives the event mode, with the poll interval in minutes', () => {
     expect(eventsLabel(connection())).toBe('Webhooks');
-    expect(eventsLabel(connection({ deliveryMode: 'polling', pollIntervalSeconds: 120 }))).toBe(
-      'Polling every 2 min',
+    expect(eventsLabel(connection({ deliveryMode: 'polling', pollIntervalSeconds: 300 }))).toBe(
+      'Every 5 min',
     );
     expect(eventsLabel(connection({ deliveryMode: 'polling', pollIntervalSeconds: 30 }))).toBe(
-      'Polling every minute',
+      'Every minute',
+    );
+  });
+
+  it('gives the whole sentence of a connection that polls, and none for webhooks', () => {
+    expect(eventsTitle(connection())).toBeUndefined();
+    expect(eventsTitle(connection({ deliveryMode: 'polling', pollIntervalSeconds: 300 }))).toBe(
+      'Scylla polls the repositories every 5 min',
+    );
+    expect(eventsTitle(connection({ deliveryMode: 'polling', pollIntervalSeconds: 60 }))).toBe(
+      'Scylla polls the repositories every minute',
     );
   });
 
@@ -67,10 +78,10 @@ describe('connection presenter', () => {
     expect(tokenExpiryText(connection(), NOW)).toBe('');
     expect(
       tokenExpiryText(connection({ tokenExpiresAt: new Date(NOW + DAY).toISOString() }), NOW),
-    ).toMatch(/^The token expires on /);
+    ).toMatch(/^Expires on /);
     expect(
       tokenExpiryText(connection({ tokenExpiresAt: new Date(NOW - DAY).toISOString() }), NOW),
-    ).toMatch(/^The token expired on /);
+    ).toMatch(/^Expired on /);
   });
 
   it('offers the one action that repairs a connection', () => {

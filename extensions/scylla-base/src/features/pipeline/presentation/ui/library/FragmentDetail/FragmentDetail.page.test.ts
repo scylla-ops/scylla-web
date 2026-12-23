@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import type {
   FragmentEntity,
   FragmentVersion,
@@ -82,6 +82,15 @@ const grant = (permissions: Permission[]) =>
 
 let teardown: Array<() => void> = [];
 
+const pipeline = (name: string) => ({
+  id: name,
+  name,
+  projectId: 'store',
+  origin: { source: 'editor' },
+});
+const getMetadataByWorkspaceId = () =>
+  Promise.resolve({ items: [pipeline('api'), pipeline('legacy-web')], nextToken: '' });
+
 const renderPage = (fragment: FragmentEntity) => {
   const cache = withQueryClient();
   const fragmentRepository = {
@@ -92,7 +101,7 @@ const renderPage = (fragment: FragmentEntity) => {
   teardown = [
     cache.restore,
     withRegistry({
-      pipeline: { fragmentRepository },
+      pipeline: { fragmentRepository, pipelineRepository: { getMetadataByWorkspaceId } },
       user: {
         userRepository: {
           getMe: () => Promise.resolve({ id: 'rem', username: 'rem', displayName: 'Rem' }),
@@ -163,6 +172,27 @@ describe('FragmentDetailPage', () => {
     expect(screen.queryByRole('button', { name: /Accept v9/ })).not.toBeInTheDocument();
   });
 
+  it('searches the pipelines of the picker: Escape clears the text, then closes the dialog', async () => {
+    renderPage(own);
+    await userEvent.click(await screen.findByRole('button', { name: /Use in a pipeline/ }));
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByRole('button', { name: 'api' });
+    await focusSettled();
+    const search = within(dialog).getByRole('searchbox', { name: 'Search pipelines…' });
+
+    await userEvent.type(search, 'legacy');
+    expect(within(dialog).queryByRole('button', { name: 'api' })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'legacy-web' })).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(search).toHaveValue('');
+    expect(within(dialog).getByRole('button', { name: 'api' })).toBeInTheDocument();
+    expect(dialog).toHaveAttribute('data-state', 'open');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
   it('publishes a fragment of the workspace under its scope', async () => {
     const repository = renderPage(own);
 
@@ -221,6 +251,39 @@ describe('FragmentDetailPage', () => {
       expect(cards).toHaveLength(0);
       expect(animated.filter(element => element.contains(heading))).toHaveLength(1);
     });
+  });
+
+  it('lists the parameters in a table of the app, and a long description wraps', async () => {
+    const description =
+      'The version of Node.js that installs the dependencies and runs the tests of the store.';
+    renderPage({
+      ...own,
+      versions: [
+        {
+          ...version(1, '20'),
+          author: REM,
+          parameters: [
+            { key: 'NODE_VERSION', kind: 'literal', default: '20', description },
+            { key: 'NPM_TOKEN', kind: 'secret' },
+          ],
+        },
+      ],
+    });
+
+    const head = await screen.findByRole('columnheader', { name: 'Default' });
+    const table = head.closest<HTMLElement>('[data-slot="table"]');
+    expect(table).not.toBeNull();
+    expect(table).toHaveAttribute('data-density', 'default');
+    expect(
+      within(table!)
+        .getAllByRole('columnheader')
+        .map(column => column.textContent?.trim()),
+    ).toEqual(['Name', 'Default', 'Description']);
+    const cell = within(table!).getByRole('cell', { name: description });
+    expect(cell).toHaveAttribute('data-slot', 'table-cell');
+    expect(cell).toHaveClass('whitespace-normal');
+    expect(cell).not.toHaveClass('whitespace-nowrap');
+    expect(within(table!).getByRole('cell', { name: 'Secret · required' })).toBeInTheDocument();
   });
 
   it('shows no separator dot in the byline when the description is empty', async () => {

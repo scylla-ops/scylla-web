@@ -34,10 +34,20 @@ export const repositoriesLabel = (connection: VcsConnectionEntity): string => {
     : t(messages.repositoryCount(connection.repositoryCount));
 };
 
+const pollMinutes = (connection: VcsConnectionEntity): number =>
+  Math.max(1, Math.round(connection.pollIntervalSeconds / 60));
+
+/** Short: the icon and the title of the line say the rest. */
 export const eventsLabel = (connection: VcsConnectionEntity): string =>
   connection.deliveryMode === 'polling'
-    ? t(messages.pollingEvery(Math.max(1, Math.round(connection.pollIntervalSeconds / 60))))
+    ? t(messages.everyMinutes(pollMinutes(connection)))
     : t(messages.webhooks);
+
+/** The whole sentence of a connection that polls. */
+export const eventsTitle = (connection: VcsConnectionEntity): string | undefined =>
+  connection.deliveryMode === 'polling'
+    ? t(messages.pollsEvery(pollMinutes(connection)))
+    : undefined;
 
 const STATE_LABELS = {
   active: messages.active,

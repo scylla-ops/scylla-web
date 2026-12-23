@@ -38,6 +38,8 @@ declare module '@tanstack/table-core' {
     card?: CardSlot;
     /** The classes of the header and of the cells of the column in a table, e.g. their padding. */
     class?: string;
+    /** The header shows no text: only a screen reader reads it (the column of the row actions). */
+    srOnlyHeader?: boolean;
   }
   /* eslint-enable @typescript-eslint/no-unused-vars */
 }
@@ -79,12 +81,19 @@ export const buildGridTemplate = (columns: { size?: number; minSize?: number }[]
     .join(' ');
 };
 
-/** Below this width the table scrolls. */
+/** Below this width the columns do not fit: the table scrolls. */
 export const minTableWidthOf = (columns: { minSize?: number }[]): number =>
   columns.reduce((total, column) => total + (column.minSize ?? 0), 0);
 
-/** Below this container width the table is a list of cards. */
+/** Below this container width each table is a list of cards. */
 export const CARD_LAYOUT_WIDTH_PX = 640;
+
+/** The padding (12 px) and the border (2 px) of the frame, left and right (`TABLE_FRAME_CLASS`). */
+const FRAME_INSET_PX = 14;
+
+/** Below this container width, this table is a list of cards: its columns do not fit in the frame. */
+export const cardLayoutWidthOf = (columns: { minSize?: number }[]): number =>
+  Math.max(CARD_LAYOUT_WIDTH_PX, minTableWidthOf(columns) + FRAME_INSET_PX);
 
 /**
  * The height of a row of `DataTable`, with no gap: the `rowHeight` of the table form of

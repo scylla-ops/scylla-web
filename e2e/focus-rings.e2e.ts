@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 // A frame reader runs in the page: it reads the DOM types.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { clippedParts, clippedWhileKeying } from './clipped.ts';
 import { dismissOverlays, newEmail, signUpAndIn } from './support.ts';
 
@@ -41,6 +41,23 @@ const secondScreenFrames = (page: Page) =>
         read();
       }),
   );
+
+/**
+ * Scrolls the list of the widget kinds to its start and takes the focus off. Gives the first chip
+ * that the right edge of the list cuts, and a point on its visible part.
+ */
+const firstCutChip = (list: Locator) =>
+  list.evaluate(element => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    element.scrollLeft = 0;
+    const edge = element.getBoundingClientRect().right;
+    const index = [...element.querySelectorAll('button')].findIndex(button => {
+      const box = button.getBoundingClientRect();
+      return box.left < edge - 12 && box.right > edge;
+    });
+    const box = element.querySelectorAll('button')[index]?.getBoundingClientRect();
+    return box ? { index, x: box.left + 6, y: box.top + box.height / 2 } : null;
+  });
 
 // A container that clips cuts the focus ring, the border or the shadow of a control at its edge.
 // The measure focuses each control of the screens of a new user, then reads each part at rest.
@@ -86,6 +103,32 @@ for (const size of [
         'the dialog "Add a widget"',
       )
       .toEqual([]);
+
+    // Real keys go round the dialog, then back. At 375 px, the edges of the list of the kinds cut
+    // some chips: the list moves, and each one shows its whole ring.
+    // The measure before takes the focus off: the round starts from the first control.
+    await widgetDialog.getByRole('button').first().focus();
+    const round = [...Array<string>(30).fill('Tab'), ...Array<string>(30).fill('Shift+Tab')];
+    const rings = await clippedWhileKeying(page, round, widgetDialog);
+    expect.soft(rings.cuts, 'the keys in the dialog "Add a widget"').toEqual([]);
+    expect.soft(rings.inside, 'the keys that kept the focus in the dialog').toBe(round.length);
+
+    if (size.width === 375) {
+      const kinds = widgetDialog.getByRole('list').last();
+      const offset = () => kinds.evaluate(element => element.scrollLeft);
+
+      const clicked = await firstCutChip(kinds);
+      if (!clicked) throw new Error('no chip is partly in view at 375 px');
+      const chip = kinds.getByRole('button').nth(clicked.index);
+      await page.mouse.click(clicked.x, clicked.y);
+      await expect(chip).toBeFocused();
+      expect.soft(await offset(), 'the list after a click on a cut chip').toBe(0);
+
+      await firstCutChip(kinds);
+      await chip.evaluate(element => element.focus());
+      await expect(chip).toBeFocused();
+      expect.soft(await offset(), 'the list after a focus from a script').toBe(0);
+    }
     await page.keyboard.press('Escape');
     await expect(widgetDialog).toBeHidden();
 
@@ -134,3 +177,255 @@ for (const size of [
     ).toEqual(boxes.map(() => boxes[0].box));
   });
 }
+
+// A control with no ring class shows the outline of the browser. Its computed width is 1 px, and it
+// paints more: 2 px of room cut it, 4 px do not.
+test('the measure counts the outline that the browser draws', async ({ page }) => {
+  await page.setContent(`
+    <div style="overflow: hidden; width: max-content; padding: 2px"><button>Cut</button></div>
+    <div style="overflow: hidden; width: max-content; padding: 4px"><button>Whole</button></div>
+  `);
+  await page.keyboard.press('Shift');
+  await page.getByRole('button', { name: 'Cut' }).focus();
+  await expect(page.getByRole('button', { name: 'Cut' })).toHaveCSS('outline-style', 'auto');
+
+  expect(await clippedParts(page)).toEqual([
+    'focus: button "Cut": left 1 px ring, right 1 px ring, top 1 px ring, bottom 1 px ring, ' +
+      'cut by div (overflow hidden/hidden)',
+  ]);
+});
+
+// On a phone in French, no permission fits before the "+N" of some roles: the button is then alone
+// in a line that clips.
+test('the "+N" of the permissions of a role shows its whole ring on a phone', async ({
+  page,
+  browser,
+}) => {
+  const slug = await signUpAndIn(page, newEmail('rings-roles'));
+  const context = await browser.newContext({
+    baseURL: new URL(page.url()).origin,
+    locale: 'fr',
+    reducedMotion: 'reduce',
+    storageState: await page.context().storageState(),
+    viewport: { width: 375, height: 812 },
+  });
+  const view = await context.newPage();
+  await view.goto(`/${slug}/access/roles`);
+  const more = view
+    .getByRole('main')
+    .getByRole('table')
+    .getByRole('button', { name: /^\+\d+$/ });
+  await expect(more.first()).toBeVisible();
+  const alone = await more.evaluateAll(
+    buttons => buttons.filter(button => !button.previousElementSibling).length,
+  );
+  expect(alone, 'the "+N" with no permission before them').toBeGreaterThan(0);
+
+  // The ring is the one of a chip, not the outline of the browser.
+  const index = await more.evaluateAll(buttons =>
+    buttons.findIndex(button => !button.previousElementSibling),
+  );
+  await view.keyboard.press('Shift');
+  await more.nth(index).focus();
+  await expect(more.nth(index)).toHaveCSS('outline-style', 'none');
+  await expect(more.nth(index)).toHaveCSS('box-shadow', /0px 0px 0px 3px/);
+  expect(await measure(view, { scope: 'main table' }), 'the table of the roles').toEqual([]);
+
+  // In a low window, the card of "+N" keeps 8 px from the edges: its list is cut, not its title or
+  // its last line.
+  await view.setViewportSize({ width: 1280, height: 420 });
+  await expect(more.first()).toBeVisible();
+  const count = await more.count();
+  let cut = 0;
+  for (let place = 0; place < count; place += 1) {
+    const button = more.nth(place);
+    const name = (await button.innerText()).trim();
+    await button.focus();
+    await expect(button).toHaveAttribute('aria-describedby', /.+/);
+    const card = view.locator(`[id="${await button.getAttribute('aria-describedby')}"]`);
+    await expect(card).toBeVisible();
+    // The zoom of the card changes its box.
+    const read = await card.evaluate(async element => {
+      await Promise.all(element.getAnimations().map(animation => animation.finished));
+      const box = element.getBoundingClientRect();
+      const inside = (part?: Element | null) => {
+        const { top, bottom } = part?.getBoundingClientRect() ?? { top: NaN, bottom: NaN };
+        return top >= box.top && bottom <= box.bottom;
+      };
+      return {
+        top: box.top,
+        below: window.innerHeight - box.bottom,
+        title: inside(element.querySelector('p')),
+        lastLine: inside(element.querySelector('ul + p')),
+        cut: !!element.querySelector('ul[data-cut]'),
+      };
+    });
+    expect.soft(read.top, `${name}: above the card`).toBeGreaterThanOrEqual(7.5);
+    expect.soft(read.below, `${name}: below the card`).toBeGreaterThanOrEqual(7.5);
+    expect.soft(read, name).toMatchObject({ title: true, lastLine: true });
+    if (read.cut) cut += 1;
+  }
+  expect(cut, 'the cards that are too high for the window').toBeGreaterThan(0);
+  await context.close();
+});
+
+// A folded section of the projects is one line of chips that clips: a chip touches its left edge.
+test('a folded section of the projects shows the whole ring of its chips', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const slug = await signUpAndIn(page, newEmail('rings-folded'));
+
+  const createProject = async (name: string) => {
+    await page.getByLabel('Project name').fill(name);
+    await page.getByRole('button', { name: 'Create project' }).click();
+    await page.waitForURL(`**/${slug}/projects`);
+  };
+  await page.goto(`/${slug}/projects/new/regular`);
+  await dismissOverlays(page);
+  await page.getByLabel('Group', { exact: true }).click();
+  await page.getByRole('option', { name: 'New group…' }).click();
+  await page.getByLabel('Name of the new group').fill('Folded');
+  await createProject('A first project with a long name');
+  const section = page.getByRole('region', { name: 'Folded' });
+  const group = await section.getAttribute('data-section');
+  for (const name of ['A second project with a long name', 'A third project with a long name']) {
+    await page.goto(`/${slug}/projects/new/regular?group=${group}`);
+    await createProject(name);
+  }
+
+  await dismissOverlays(page);
+  await section.getByRole('button', { name: /^Folded/, expanded: true }).click();
+  const chips = section.locator('[data-chip]');
+  await expect(chips).toHaveCount(3);
+  const scope = `[data-section="${group}"]`;
+  await expect(chips.last()).toBeVisible();
+  expect.soft(await measure(page, { scope }), 'the folded section at 1280 px').toEqual([]);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(section.locator('[data-more]')).toBeVisible();
+  expect.soft(await measure(page, { scope }), 'the folded section at 375 px').toEqual([]);
+});
+
+// The cells of a row clip, and the frame of the members scrolls to the side on a phone.
+test('the controls of a row show their whole ring, in a table and in a card', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const slug = await signUpAndIn(page, newEmail('rings-rows'));
+
+  await page.goto(`/${slug}/projects/new/regular`);
+  await dismissOverlays(page);
+  await page.getByLabel('Project name').fill('Rows');
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await page.waitForURL(`**/${slug}/projects`);
+  await page.locator('[data-tour="project-card"]').click();
+  await page.waitForURL(/\/projects\/[^/]+/);
+  const project = new URL(page.url()).pathname;
+
+  await page.goto(`${project}/create`);
+  await page.getByLabel('Pipeline name').fill('rows');
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
+  await page.waitForURL(url => !url.pathname.endsWith('/create'));
+  await page.getByRole('button', { name: 'Actions for rows' }).click();
+  await page.getByRole('menuitem', { name: 'Triggers', exact: true }).click();
+  await page.waitForURL(/\/triggers$/);
+  const triggers = new URL(page.url()).pathname;
+  await page.goto(`${triggers}/new`);
+  await page.locator('#trigger-name').fill('A trigger with a long name that a row cuts');
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
+  await page.waitForURL(url => url.pathname === triggers);
+
+  await page.goto(`${project}/secrets`);
+  await page.getByRole('button', { name: 'New secret' }).first().click();
+  const secretDialog = page.getByRole('dialog', { name: 'Create secret' });
+  await secretDialog.getByLabel(/Secret name/).fill('ROWS_TOKEN');
+  await secretDialog.getByLabel(/^Value/).fill('rows');
+  await secretDialog.getByRole('button', { name: /^Create/ }).click();
+  await expect(secretDialog).toBeHidden();
+
+  const lists = [
+    { name: 'pipelines', path: project, control: 'Actions for rows', first: 'Run' },
+    { name: 'triggers', path: triggers, control: /^Actions for A trigger/, first: 'Copy' },
+    { name: 'secrets', path: `${project}/secrets`, control: 'Actions for ROWS_TOKEN', first: 'Copy' },
+    { name: 'members', path: `/${slug}/access/members`, control: /^Actions for /, first: undefined },
+  ];
+  for (const size of [
+    { width: 1280, height: 900 },
+    { width: 375, height: 812 },
+  ]) {
+    await page.setViewportSize(size);
+    for (const { name, path, control, first } of lists) {
+      const at = `the ${name} at ${size.width} px`;
+      await page.goto(path);
+      await dismissOverlays(page);
+      const row = page
+        .getByRole('main')
+        .locator('[data-part="data-table-row"], tbody tr')
+        .filter({ has: page.getByRole('button', { name: control }) })
+        .first();
+      const last = row.getByRole('button', { name: control });
+      await expect(last).toBeVisible();
+      expect.soft(await measure(page, { scope: 'main' }), at).toEqual([]);
+
+      // Real keys go through the row and back: the last control is out of view in a frame that
+      // scrolls to the side.
+      const start = first ? row.getByRole('button', { name: first, exact: true }) : last;
+      await start.focus();
+      const keys = [...Array<string>(4).fill('Shift+Tab'), ...Array<string>(6).fill('Tab')];
+      const { cuts, inside } = await clippedWhileKeying(page, keys, row);
+      expect.soft(cuts, `the keys in ${at}`).toEqual([]);
+      expect.soft(inside, `the keys that kept the focus in ${at}`).toBeGreaterThan(0);
+    }
+  }
+});
+
+// The last control of a scroller, and a list that is taller than the window: the scroller needs
+// room at its end, and a sticky list its own scroll.
+test('the keyboard shows whole the last controls of a small window', async ({ page }) => {
+  const slug = await signUpAndIn(page, newEmail('rings-small'));
+
+  /** Presses `keys` from `start`: each ring shows whole, and the focus goes to `target`. */
+  const reach = async (name: string, start: Locator, keys: string[], target: Locator) => {
+    await start.focus();
+    const { cuts, inside } = await clippedWhileKeying(page, keys, target);
+    expect.soft(cuts, name).toEqual([]);
+    expect.soft(inside, `${name}: the keys that gave the focus to the target`).toBeGreaterThan(0);
+  };
+  const open = async (path: string, width: number, height: number) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/${slug}/${path}`);
+    await dismissOverlays(page);
+  };
+
+  await open('help/changelog', 1280, 420);
+  const versions = page.getByRole('navigation', { name: 'Versions' });
+  const links = versions.getByRole('link');
+  await expect(links.first()).toBeVisible();
+  const count = await links.count();
+  const round = [
+    ...Array<string>(count - 1).fill('Tab'),
+    ...Array<string>(count - 1).fill('Shift+Tab'),
+  ];
+  await reach('the versions of the release notes', links.first(), round, versions);
+
+  await open('dashboard', 1280, 320);
+  const edit = page.getByRole('button', { name: 'Edit dashboard', exact: true });
+  const scope = page.getByRole('combobox', { name: 'Scope' });
+  await reach('the sidebar of the dashboard', edit, ['Shift+Tab'], scope);
+
+  await open('projects/new', 375, 667);
+  const regular = page.getByRole('link', { name: 'Start a regular project' });
+  const github = page.getByRole('link', { name: 'Link a GitHub repository' });
+  await reach('the page "New project"', regular, ['Tab'], github);
+
+  await open('projects/new/regular', 375, 500);
+  const project = page.getByLabel('Project name');
+  const back = page.getByRole('link', { name: 'Back', exact: true });
+  await reach('the page of a regular project', project, Array<string>(4).fill('Tab'), back);
+
+  // The toolbar of the projects shows with one project.
+  await project.fill('Rings');
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await page.waitForURL(`**/${slug}/projects`);
+  await open('projects', 375, 812);
+  const display = page.locator('[data-part="project-density"]');
+  const sort = page.getByRole('button', { name: /^Sort/ });
+  await reach('the toolbar of the projects', display, ['Tab'], sort);
+});

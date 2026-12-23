@@ -55,7 +55,7 @@
           typed = '';
         })}
       placeholder={t(libraryMessages.addTag)}
-      class="min-w-16 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground"
+      class="min-w-16 flex-1 scroll-m-3 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground"
     />
   </div>
 </div>

@@ -325,6 +325,18 @@ describe('AddMembersDialog', () => {
     const people = () => screen.getByRole<HTMLInputElement>('combobox', { name: 'People' });
     const rows = () => screen.queryAllByRole('option', { hidden: true }).map(spokenText);
 
+    it('shows the focus ring of the field on the box of its chips', () => {
+      open(['pipelines.edit']);
+
+      // The field has no ring of its own: with none on the box, the keyboard user sees no focus.
+      expect(people()).toHaveClass('focus-visible:ring-0');
+      expect(people().parentElement).toHaveClass(
+        'focus-within:border-ring',
+        'focus-within:ring-[3px]',
+        'focus-within:ring-ring/50',
+      );
+    });
+
     it('shows the directory on a click, before any text', async () => {
       open(['pipelines.edit'], null, [lina, omar]);
       await ready();

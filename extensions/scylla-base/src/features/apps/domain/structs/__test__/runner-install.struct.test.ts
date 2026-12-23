@@ -37,7 +37,7 @@ describe('installCommands', () => {
     expect(commands.docker).toBe(
       'docker run -d --name scylla-runner --restart unless-stopped ' +
         '-e SCYLLA_URL=https://scylla.acme.dev -e SCYLLA_JOIN_CODE=CODE ' +
-        `-v scylla-runner:/var/lib/scylla-runner ${IMAGE}`,
+        `-v scylla-runner:/var/lib/scylla-agent ${IMAGE}`,
     );
     expect(commands.manual).toBe(
       'scylla-runner join https://scylla.acme.dev CODE\nscylla-runner run --capacity 1',
@@ -87,11 +87,11 @@ describe('installCommands', () => {
     const options = { ...DEFAULT_INSTALL_OPTIONS, dockerContainers: true };
     const [folder, run] = installCommands('https://s', 'C', IMAGE, options).docker.split('\n');
 
-    expect(folder).toBe('sudo install -d -o 10001 -g 10001 -m 700 /var/lib/scylla-runner');
+    expect(folder).toBe('sudo install -d -o 10001 -g 10001 -m 700 /var/lib/scylla-agent');
     expect(run).toContain('--group-add "$(stat -c %g /var/run/docker.sock)"');
     expect(run).toContain('-e SCYLLA_RUNNER_CONTAINER_RUNTIME=docker');
     expect(run).toContain('-v /var/run/docker.sock:/var/run/docker.sock');
-    expect(run).toContain(`-v /var/lib/scylla-runner:/var/lib/scylla-runner ${IMAGE}`);
+    expect(run).toContain(`-v /var/lib/scylla-agent:/var/lib/scylla-agent ${IMAGE}`);
     expect(run).not.toContain('--network host');
   });
 
@@ -134,11 +134,21 @@ describe('the commands of an installed runner', () => {
     expect(uninstallCommand('https://s', 'freebsd')).toBeNull();
   });
 
+  it('puts the volume on the folder of the image, for the first start and for an update', () => {
+    // The image of the runner writes its key in /var/lib/scylla-agent. With another path the
+    // key is not in the volume, and the container of an update cannot connect.
+    const first = installCommands('https://s', 'C', IMAGE, DEFAULT_INSTALL_OPTIONS).docker;
+    const volume = /-v scylla-runner:(\S+)/;
+
+    expect(volume.exec(first)?.[1]).toBe('/var/lib/scylla-agent');
+    expect(volume.exec(dockerUpdateCommand(IMAGE))?.[1]).toBe('/var/lib/scylla-agent');
+  });
+
   it('keeps the volume of the key when a container changes, and removes it at the end', () => {
     expect(dockerUpdateCommand(IMAGE)).toBe(
       'docker rm -f scylla-runner\n' +
         'docker run -d --name scylla-runner --restart unless-stopped ' +
-        `-v scylla-runner:/var/lib/scylla-runner ${IMAGE}`,
+        `-v scylla-runner:/var/lib/scylla-agent ${IMAGE}`,
     );
     expect(DOCKER_UNINSTALL_COMMAND).toContain('docker volume rm scylla-runner');
   });

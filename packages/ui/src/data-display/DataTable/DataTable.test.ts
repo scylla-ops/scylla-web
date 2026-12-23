@@ -33,6 +33,29 @@ describe('DataTable', () => {
     expect(container.querySelectorAll('[data-part="data-table-row"]')).toHaveLength(data.length);
   });
 
+  it('gives a data row a minimum height of 56 px, not the header row nor the expanded row', () => {
+    const { container } = render(DataTable, {
+      columns,
+      data,
+      isRowExpanded: (row: Datum) => row.id === 'p-1',
+      expandedContent: logsSnippet,
+    });
+
+    const [header, first, expanded, second] = screen.getAllByRole('row');
+    expect(first).toHaveClass('min-h-14');
+    expect(second).toHaveClass('min-h-14');
+    expect(header).not.toHaveClass('min-h-14');
+    expect(expanded).toHaveTextContent('logs for build');
+    expect(expanded).not.toHaveClass('min-h-14');
+    expect(container.querySelectorAll('.min-h-14')).toHaveLength(data.length);
+  });
+
+  it('gives the empty row no minimum height: its state has its own', () => {
+    const { container } = render(DataTable, { columns, data: [] });
+
+    expect(container.querySelector('.min-h-14')).toBeNull();
+  });
+
   it('shows a single "No results" row for an empty dataset, not an empty body', () => {
     render(DataTable, { columns, data: [] });
 
@@ -179,6 +202,20 @@ describe('DataTable', () => {
     const [name, status] = screen.getAllByRole('columnheader');
     expect(name).toHaveClass('text-right', 'justify-end');
     expect(status).toHaveClass('text-center', 'justify-center');
+  });
+
+  it('keeps the name of a column with srOnlyHeader for the screen readers only', () => {
+    render(DataTable, {
+      columns: [
+        { id: 'name', header: 'Name', accessorKey: 'name' },
+        { id: 'actions', header: 'Actions', cell: () => 'run', meta: { srOnlyHeader: true } },
+      ] satisfies DataTableColumn<Datum>[],
+      data,
+    });
+
+    expect(screen.getByRole('columnheader', { name: 'Actions' })).toBeInTheDocument();
+    expect(screen.getByText('Actions')).toHaveClass('sr-only');
+    expect(screen.getByText('Name')).not.toHaveClass('sr-only');
   });
 
   it('gives the classes of meta.class to the header and to each cell of its column only', () => {

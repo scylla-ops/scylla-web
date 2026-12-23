@@ -6,6 +6,8 @@
   interface Props {
     icon: LucideIcon;
     tooltip: string;
+    /** The name for a screen reader, when the tooltip is the same in each row. Default: the tooltip. */
+    label?: string;
     onclick?: (event: MouseEvent) => void;
     /** `destructive`: the action deletes, removes, revokes or disables. */
     variant?: 'default' | 'destructive';
@@ -19,6 +21,7 @@
   let {
     icon: Icon,
     tooltip,
+    label = tooltip,
     onclick,
     variant = 'default',
     class: className,
@@ -29,7 +32,7 @@
 </script>
 
 <!--
-  The tooltip text is also in the button, visually hidden: a closed tooltip gives
+  The name (the tooltip text, or `label`) is also in the button, visually hidden: a closed tooltip gives
   the button no accessible name.
 -->
 <Tooltip>
@@ -49,7 +52,7 @@
     )}
   >
     <Icon class={cn('h-4 w-4', iconClass)} />
-    <span class="sr-only">{tooltip}</span>
+    <span class="sr-only">{label}</span>
   </TooltipTrigger>
   <TooltipContent>
     <p>{tooltip}</p>

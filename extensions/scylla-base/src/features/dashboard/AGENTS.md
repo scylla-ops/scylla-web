@@ -114,8 +114,9 @@ presentation/
                                         modes, and the name of the edited dashboard below it
   ui/Dashboard/MobileBar.svelte         the controls of the page on a phone
   ui/DashboardEditor/                   DashboardWidget (data → component), EditableWidget (handles,
-                                        toolbar, resize), AddWidgetDialog, WidgetDrawer,
-                                        NewDashboardDialog, RenameDialog, previews and thumbnails
+                                        toolbar, resize), AddWidgetDialog/, WidgetDrawer,
+                                        NewDashboardDialog/, RenameDialog/ (each dialog in its
+                                        folder, with its form and its test), previews and thumbnails
   messages/dashboard.messages.ts        every string on the page
   presenters/zoned-day.presenter.ts     days and midnights in an IANA zone — pure, node-tested
   presenters/period.presenter.ts        the periods, their instants and their bucket — pure, node-tested

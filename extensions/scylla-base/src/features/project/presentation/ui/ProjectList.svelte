@@ -13,7 +13,7 @@
   import { createGroupReorder } from './group-reorder.state.svelte.ts';
   import { setProjectLayout } from './project-layout.context.ts';
   import { createProjectDensity } from './project-density.state.svelte.ts';
-  import { createProjectList } from './project-list.state.svelte.ts';
+  import { createProjectList, PROJECT_SEARCH_ID } from './project-list.state.svelte.ts';
   import { createProjectReorder } from './project-reorder.state.svelte.ts';
   import { createProjectSections } from './project-sections.state.svelte.ts';
   import { focusGroup } from './group-focus.attachments.svelte.ts';
@@ -39,6 +39,11 @@
   let { workspaceId }: Props = $props();
 
   const list = createProjectList(() => workspaceId);
+  /** The clear actions of the results give the focus back to the search field. */
+  const clearSearch = () => {
+    list.clearSearch();
+    document.getElementById(PROJECT_SEARCH_ID)?.focus();
+  };
   const searchRetrying = $derived(isRetrying(list.results));
   const reorder = createProjectReorder({
     isPinned: id => sections.isPinned(id),
@@ -215,13 +220,13 @@
         retrying={searchRetrying}
       />
     {:else if list.items.length === 0}
-      <ProjectEmpty query={list.query} health={list.health} onClearSearch={list.clearSearch} />
+      <ProjectEmpty query={list.query} health={list.health} onClearSearch={clearSearch} />
     {:else}
       <div class="flex flex-wrap items-center gap-x-2" data-part="project-results">
         <p class="text-sm font-medium text-muted-foreground">
           {t(projectMessages.results(list.total, list.query))}
         </p>
-        <Button variant="link" class="h-auto p-0" onclick={list.clearSearch}>
+        <Button variant="link" class="h-auto p-0" onclick={clearSearch}>
           {t(projectMessages.clearSearch)}
         </Button>
       </div>
@@ -256,7 +261,7 @@
       retrying={sections.retrying}
     />
   {:else if noCard}
-    <ProjectEmpty query="" health={list.health} onClearSearch={list.clearSearch} />
+    <ProjectEmpty query="" health={list.health} onClearSearch={clearSearch} />
   {:else}
     <ProjectSections
       {workspaceId}

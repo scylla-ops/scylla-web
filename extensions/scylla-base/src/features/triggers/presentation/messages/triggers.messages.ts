@@ -28,7 +28,6 @@ export const triggersMessages = {
   actions: msg`Actions`,
   copyUrl: msg`Copy url`,
   toggleEnabled: (name: string) => msg`Enable ${name}`,
-  triggerActions: msg`Trigger actions`,
 
   neverFired: msg`Never fired`,
   error: msg`Error`,
@@ -38,8 +37,6 @@ export const triggersMessages = {
   stillWaits: msg`A run of this trigger still waits for a runner`,
   disabledWebhook: msg`disabled: URL returns 404`,
   disabled: msg`disabled`,
-  next: msg`next`,
-  last: msg`last`,
 
   fireNow: msg`Fire now`,
   edit: msg`Edit`,

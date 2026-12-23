@@ -120,7 +120,7 @@ describe('Integrations page', () => {
     const skeleton = document.querySelector('[data-slot="list-skeleton"]');
     expect(skeleton).toHaveAttribute('data-variant', 'table');
     const rows = skeleton!.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
-    expect([...rows].map(row => row.style.height)).toEqual(['72px', '72px']);
+    expect([...rows].map(row => row.style.height)).toEqual(['56px', '56px']);
   });
 
   it('shows the providers, the later ones disabled, and the empty state with no connection', async () => {
@@ -228,6 +228,17 @@ describe('Integrations page', () => {
     expect(screen.queryByRole('menuitem', { name: 'Disconnect' })).not.toBeInTheDocument();
   });
 
+  it('shows no menu for a connection with no action, and keeps its place', async () => {
+    setUp(VIEWER, { connections: [connection({ settingsUrl: '' })] });
+
+    const row = (await screen.findByText('acme')).closest('tr')!;
+    expect(within(row).queryByRole('button', { name: 'Actions for acme' })).not.toBeInTheDocument();
+    expect(row.querySelector('[data-slot="row-actions"]')?.lastElementChild).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+  });
+
   it('says why a provider cannot be connected on this server', async () => {
     setUp(ADMIN, {
       providers: [
@@ -274,13 +285,19 @@ describe('Integrations page', () => {
     const acme = await row('acme');
     expect(within(acme).getByText('Organization · connected 2 min. ago')).toBeInTheDocument();
     expect(within(acme).getByText('12 repositories')).toBeInTheDocument();
-    expect(within(acme).getByText('Webhooks')).toBeInTheDocument();
+    expect(within(acme).getByText('Webhooks').parentElement).not.toHaveAttribute('title');
     expect(within(acme).getByText('Active')).toBeInTheDocument();
+    // The events are the second line of the repositories, not a column.
+    expect(screen.queryByRole('columnheader', { name: 'Events' })).not.toBeInTheDocument();
+    expect(within(acme).getByText('Webhooks').closest('td')).toBe(
+      within(acme).getByText('12 repositories').closest('td'),
+    );
 
     const bot = await row('scylla-bot');
     expect(within(bot).getByText('8 projects')).toBeInTheDocument();
-    expect(within(bot).getByText('Polling every 2 min')).toBeInTheDocument();
-    expect(within(bot).getByText(/^The token expires on /)).toBeInTheDocument();
+    const events = within(bot).getByTitle('Scylla polls the repositories every 2 min');
+    expect(within(events).getByText('Every 2 min')).toHaveClass('truncate');
+    expect(within(bot).getByText(/^Expires on /)).toBeInTheDocument();
 
     const lea = await row('lea-martin');
     expect(within(lea).getByText('All repositories')).toBeInTheDocument();
@@ -288,6 +305,51 @@ describe('Integrations page', () => {
     expect(
       within(lea).getByText('An owner suspended the Scylla App on lea-martin.'),
     ).toBeInTheDocument();
+  });
+
+  it('keeps the kind of the account on one line in a row, which keeps its height', async () => {
+    setUp(ADMIN, { connections: [connection()] });
+
+    const caption = (await screen.findByText('acme'))
+      .closest('tr')!
+      .querySelector('[data-slot="tooltip-trigger"]');
+    expect(caption).toHaveTextContent('Organization · connected 2 min. ago');
+    expect(caption).toHaveClass('truncate', 'in-[tr]:whitespace-nowrap');
+  });
+
+  it('keeps the state and the expiry of a token in 36 px, with no padding in the cell', async () => {
+    setUp(ADMIN, {
+      connections: [
+        connection({
+          provider: 'gitlab',
+          account: 'scylla-bot',
+          tokenExpiresAt: '2099-11-01T00:00:00.000Z',
+        }),
+      ],
+    });
+
+    const expiry = await screen.findByText(/^Expires on /);
+    const state = expiry.closest('[data-part="connection-state"]');
+    expect(state).toContainElement(screen.getByText('Active'));
+    expect(state).toHaveClass('gap-0.5');
+    expect(state?.parentElement?.className).not.toMatch(/(^|\s)p[ytb]?-/);
+  });
+
+  it('cuts a long expiry in a row, and gives the whole text in its title', async () => {
+    setUp(ADMIN, {
+      connections: [
+        connection({
+          provider: 'gitlab',
+          account: 'scylla-bot',
+          tokenExpiresAt: '2099-11-01T00:00:00.000Z',
+        }),
+      ],
+    });
+
+    const expiry = await screen.findByText(/^Expires on /);
+    expect(expiry).toHaveClass('max-w-full', 'in-[tr]:truncate');
+    expect(expiry).toHaveAttribute('title', expiry.textContent);
+    expect(expiry.closest('[data-part="connection-state"]')).toHaveClass('max-w-full', 'min-w-0');
   });
 
   it('shows the uninstalled App in a banner and on its row, with a way to install it again', async () => {

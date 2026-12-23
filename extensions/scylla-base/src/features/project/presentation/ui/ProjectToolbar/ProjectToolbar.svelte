@@ -3,7 +3,7 @@
   import ArrowUpDownIcon from '@lucide/svelte/icons/arrow-up-down';
   import CheckIcon from '@lucide/svelte/icons/check';
   import MoveIcon from '@lucide/svelte/icons/move';
-  import { GatedButton, SegmentedControl, type SegmentedOption } from '@scylla/ui';
+  import { GatedButton, SearchField, SegmentedControl, type SegmentedOption } from '@scylla/ui';
   import {
     Button,
     buttonVariants,
@@ -32,7 +32,7 @@
   } from '@base/features/project/presentation/presenters/project-list.presenter.ts';
   import type { ProjectDensity } from '@base/features/project/presentation/presenters/project-density.presenter.ts';
   import DensityMenu from '../ProjectDensity/DensityMenu.svelte';
-  import ProjectSearchField from './ProjectSearchField.svelte';
+  import { PROJECT_SEARCH_ID } from '../project-list.state.svelte.ts';
 
   interface Props {
     text: string;
@@ -145,14 +145,15 @@
 </script>
 
 {#snippet search()}
-  <ProjectSearchField
+  <SearchField
+    id={PROJECT_SEARCH_ID}
     value={text}
     placeholder={t(phone ? projectMessages.searchPlaceholderShort : projectMessages.searchPlaceholder)}
     label={t(projectMessages.searchLabel)}
-    showKey={!phone}
+    shortcut
     onInput={onType}
     {onClear}
-    class={phone ? 'w-full' : 'max-w-[340px] min-w-48 flex-1'}
+    class={phone ? undefined : 'max-w-[340px] min-w-48 flex-1'}
   />
 {/snippet}
 
@@ -174,33 +175,36 @@
     size={phone ? 'sm' : 'default'}
     aria-label={t(projectMessages.healthLabel)}
     class={cn('shrink-0', phone && 'h-11')}
+    itemClass={phone ? 'max-[359px]:px-1.5' : undefined}
   />
 {/snippet}
 
 {#if phone}
   <div class="flex flex-col gap-4" data-part="project-toolbar">
     {@render search()}
-    <div class="flex items-center gap-3">
+    <!-- The two buttons go under the filter on a phone that is too narrow for one row. -->
+    <div class="flex flex-wrap items-center gap-3">
       {@render healthFilter()}
-      <div class="flex-1"></div>
-      {@render display()}
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-11 rounded-lg')}
-          aria-label={sortedBy}
-        >
-          <ArrowUpDownIcon class="size-5" aria-hidden="true" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" class="w-56">
-          <DropdownMenuRadioGroup value={order} onValueChange={pickOrder}>
-            {#each PAGE_ORDERS as item (item)}
-              <DropdownMenuRadioItem value={item} class="min-h-11">
-                {t(ORDER_LABELS[item].item)}
-              </DropdownMenuRadioItem>
-            {/each}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div class="ml-auto flex items-center gap-3">
+        {@render display()}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-11 rounded-lg')}
+            aria-label={sortedBy}
+          >
+            <ArrowUpDownIcon class="size-5" aria-hidden="true" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" class="w-56">
+            <DropdownMenuRadioGroup value={order} onValueChange={pickOrder}>
+              {#each PAGE_ORDERS as item (item)}
+                <DropdownMenuRadioItem value={item} class="min-h-11">
+                  {t(ORDER_LABELS[item].item)}
+                </DropdownMenuRadioItem>
+              {/each}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
     </div>
   </div>
 {:else}

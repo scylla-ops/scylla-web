@@ -30,13 +30,9 @@ const NO_RING_ROOM: Record<string, string> = {
   'packages/ui/src/primitives/command/command-list.svelte': 'measured, no defect',
   'packages/ui/src/primitives/select/select-content.svelte': 'measured, no defect',
   'packages/ui/src/primitives/sidebar/sidebar-content.svelte': 'measured, no defect',
-  'extensions/scylla-base/src/features/jobs/presentation/ui/Jobs.page.svelte':
-    'measured, no defect',
   'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/ExportPipelineDialog/ExportPipelineDialog.svelte':
     'measured, no defect',
   'extensions/scylla-base/src/features/apps/presentation/ui/components/AddAppDialog/RolesStep.svelte':
-    'SEEDED: not measured',
-  'extensions/scylla-base/src/features/dashboard/presentation/ui/DashboardPanel/ViewPanel.svelte':
     'SEEDED: not measured',
   'extensions/scylla-base/src/features/dashboard/presentation/ui/widgets/QuickActionsWidget/QuickActionsWidget.svelte':
     'SEEDED: not measured',
@@ -56,6 +52,22 @@ const NO_RING_ROOM: Record<string, string> = {
     'measured, no defect',
   'extensions/scylla-base/src/shared/presentation/ui/data-display/CopyBox/CopyBox.svelte':
     'SEEDED: not measured',
+};
+
+/**
+ * A focus ring that is larger than its control: on the box around it (`focus-within:ring-2`), or
+ * on a pseudo-element that covers its row (`focus-visible:after:ring-2`).
+ */
+const SHOWS_RING =
+  /(?:focus-within|has-\[:focus-visible\]|has-focus-visible|focus-visible:(?:after|before)):(?:ring|outline)-(?:\[|\d)/;
+const SCROLL_MARGIN = /(?<=[\s"'])scroll-m[xytb]?-\d/;
+
+/** The boxes whose control has no scroll margin of its own, and why. */
+const RING_WITH_NO_MARGIN: Record<string, string> = {
+  'packages/ui/src/controls/SearchSelect/SearchSelect.svelte':
+    'the field fills the box: 1 px of border and 3 px of ring are the 4 px of the base margin',
+  'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/PipelineEditorHeader/PipelineNameField.svelte':
+    'the header of the editor does not scroll',
 };
 
 const sources = ['apps', 'packages', 'sdks', 'extensions'].flatMap(dir =>
@@ -107,6 +119,41 @@ describe('an element that scrolls', () => {
   it('keeps no stale exception', () => {
     const stale = Object.keys(POSITIONED_ELSEWHERE).filter(
       path => !scrollers.some(scroller => scroller.path === path && !scroller.positioned),
+    );
+
+    expect(stale).toEqual([]);
+  });
+});
+
+describe('a focus ring that is larger than its control', () => {
+  const boxes = sources
+    .filter(path => path.endsWith('.svelte'))
+    .map(path => ({ path, source: readFileSync(join(WORKSPACE, path), 'utf8') }))
+    .filter(({ source }) => SHOWS_RING.test(source));
+
+  it('is found on the box around the control, and on a pseudo-element of the control', () => {
+    const paths = boxes.map(({ path }) => path);
+
+    expect(paths).toContain(
+      'extensions/scylla-base/src/features/membership/presentation/ui/components/AddMembersDialog/AddMembersDialog.svelte',
+    );
+    expect(paths).toContain(
+      'extensions/scylla-base/src/features/pipeline/presentation/ui/ProjectCardPipelines/ProjectCardPipelineRow.svelte',
+    );
+  });
+
+  it('has a control whose scroll margin holds the box and its ring', () => {
+    const bare = boxes
+      .filter(({ path, source }) => !SCROLL_MARGIN.test(source) && !(path in RING_WITH_NO_MARGIN))
+      .map(({ path }) => path);
+
+    expect(boxes.length).toBeGreaterThan(5);
+    expect(bare, 'add a scroll margin that holds the box, as `scroll-m-3`, to the control').toEqual([]);
+  });
+
+  it('keeps no stale exception', () => {
+    const stale = Object.keys(RING_WITH_NO_MARGIN).filter(
+      path => !boxes.some(box => box.path === path && !SCROLL_MARGIN.test(box.source)),
     );
 
     expect(stale).toEqual([]);

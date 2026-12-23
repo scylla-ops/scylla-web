@@ -10,7 +10,7 @@
   import type { RunPipeline } from '@base/features/pipeline/presentation/ui/run-pipeline.state.svelte.ts';
   import type { RunRequest } from '@base/features/pipeline/presentation/ui/RunPipelineDialog/run-request.state.svelte.ts';
   import PipelineChart from './PipelineChart.svelte';
-  import PipelineActions from './PipelineActions.svelte';
+  import PipelineActions from './PipelineActions/PipelineActions.svelte';
   import PipelineStatus from './PipelineStatus.svelte';
   import { createBarCapacity } from './bar-capacity.state.svelte.ts';
   import { pipelineColumns } from './pipeline-table.columns.ts';
@@ -97,7 +97,7 @@
   >
     <PipelineActions
       pipelineId={pipeline.id}
-      pipelineName={pipeline.name}
+      name={pipeline.name}
       onRun={event => {
         // The row is a selection target: an action is not a selection.
         event.stopPropagation();

@@ -5,6 +5,7 @@
   import { scyllaNavigate } from '@platform/context';
   import { ChartSegment, ChartSlot, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import { runnerProfile, type AppEntity } from '@base/features/apps';
   import { IdentityAvatar } from '@shared/presentation/ui';
@@ -99,21 +100,21 @@
 {/snippet}
 
 {#snippet table()}
-  <table data-part="capacity-table" class="w-full table-fixed text-left text-xs">
-    <thead>
-      <tr class="text-muted-foreground">
-        <th class="w-6 pb-2 font-normal"><span class="sr-only">{t(messages.runner)}</span></th>
-        <th class="pb-2 font-normal">{t(messages.runner)}</th>
-        <th class="w-[78px] pb-2 font-normal">{t(messages.slots)}</th>
-        <th class="w-[92px] pb-2 font-normal">{t(messages.cpu)}</th>
-        <th class="w-[84px] pb-2 font-normal">{t(messages.ram)}</th>
-      </tr>
-    </thead>
-    <tbody>
+  <Table density="compact" data-part="capacity-table" class="table-fixed text-xs">
+    <TableHeader>
+      <TableRow>
+        <TableHead class="w-6 pb-2"><span class="sr-only">{t(messages.runner)}</span></TableHead>
+        <TableHead class="pb-2">{t(messages.runner)}</TableHead>
+        <TableHead class="w-[78px] pb-2">{t(messages.slots)}</TableHead>
+        <TableHead class="w-[92px] pb-2">{t(messages.cpu)}</TableHead>
+        <TableHead class="w-[84px] pb-2">{t(messages.ram)}</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
       {#each runners as runner (runner.id)}
-        <tr class="h-6">
-          <td>{@render runnerIcon(runner)}</td>
-          <td class="pr-2">
+        <TableRow class="h-6">
+          <TableCell>{@render runnerIcon(runner)}</TableCell>
+          <TableCell class="pr-2">
             <span class="flex min-w-0 items-baseline gap-1.5">
               <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class={cn('shrink-0 font-mono text-[13px]', !runner.connected && 'text-muted-foreground')}>
                 {runner.name}
@@ -122,18 +123,18 @@
                 {runner.connected ? hostLine(runner) : t(messages.offlineFor(shortAgo(runner.lastSeenAt)))}
               </span>
             </span>
-          </td>
-          <td>
+          </TableCell>
+          <TableCell>
             <span class="flex gap-[3px]">
               {#each slotsOf(runner).slice(0, 4) as state, index (index)}<ChartSlot {state} />{/each}
             </span>
-          </td>
-          <td><span class="flex items-center gap-1.5 pr-2">{@render meter(cpu(runner), (cpu(runner) ?? 0) >= HOT_CPU)}</span></td>
-          <td><span class="flex items-center gap-1.5">{@render meter(ram(runner), false)}</span></td>
-        </tr>
+          </TableCell>
+          <TableCell><span class="flex items-center gap-1.5 pr-2">{@render meter(cpu(runner), (cpu(runner) ?? 0) >= HOT_CPU)}</span></TableCell>
+          <TableCell><span class="flex items-center gap-1.5">{@render meter(ram(runner), false)}</span></TableCell>
+        </TableRow>
       {/each}
-    </tbody>
-  </table>
+    </TableBody>
+  </Table>
 {/snippet}
 
 {#snippet aside()}

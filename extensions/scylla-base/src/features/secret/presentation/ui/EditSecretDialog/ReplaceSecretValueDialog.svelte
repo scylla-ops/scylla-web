@@ -1,18 +1,8 @@
 <script lang="ts">
-  import { ListSkeleton } from '@scylla/ui';
+  import { ConfirmOperationAlertDialog, ListSkeleton } from '@scylla/ui';
   import { Permission, can } from '@platform/authz';
   import { createQuery } from '@scylla/core-sdk';
   import { secretQueries } from '@base/features/secret/presentation/secret.queries.ts';
-  import {
-    AlertDialog,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    Button,
-  } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { editSecretMessages as messages } from '@base/features/secret/presentation/messages/edit-secret.messages.ts';
 
@@ -32,17 +22,18 @@
   const more = $derived(Math.max(0, (usageQuery.data?.totalCount ?? 0) - pipelines.length));
 </script>
 
-<AlertDialog
+<ConfirmOperationAlertDialog
   {open}
   onOpenChange={next => {
     if (!next) onCancel();
   }}
+  title={t(messages.replaceTitle(secretName))}
+  description={t(messages.valueLost)}
+  cancelLabel={t(messages.cancel)}
+  continueLabel={t(messages.replaceValue)}
+  onContinue={onConfirm}
 >
-  <AlertDialogContent>
-    <AlertDialogHeader>
-      <AlertDialogTitle>{t(messages.replaceTitle(secretName))}</AlertDialogTitle>
-      <AlertDialogDescription>{t(messages.valueLost)}</AlertDialogDescription>
-    </AlertDialogHeader>
+  {#snippet body()}
     <div class="flex flex-col gap-3 text-sm">
       <p>{t(messages.nextRun)}</p>
       {#if !canList}
@@ -69,9 +60,5 @@
         <ListSkeleton rows={2} rowClass="h-5 w-2/3" />
       {/if}
     </div>
-    <AlertDialogFooter>
-      <AlertDialogCancel onclick={onCancel}>{t(messages.cancel)}</AlertDialogCancel>
-      <Button variant="destructive" onclick={onConfirm}>{t(messages.replaceValue)}</Button>
-    </AlertDialogFooter>
-  </AlertDialogContent>
-</AlertDialog>
+  {/snippet}
+</ConfirmOperationAlertDialog>

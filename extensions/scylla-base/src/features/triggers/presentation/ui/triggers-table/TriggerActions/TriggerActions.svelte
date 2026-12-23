@@ -2,34 +2,28 @@
   import EditIcon from '@lucide/svelte/icons/pencil';
   import HashIcon from '@lucide/svelte/icons/hash';
   import Loader2Icon from '@lucide/svelte/icons/loader-2';
-  import MoreHorizontalIcon from '@lucide/svelte/icons/more-horizontal';
   import PlayIcon from '@lucide/svelte/icons/play';
   import PowerIcon from '@lucide/svelte/icons/power';
   import PowerOffIcon from '@lucide/svelte/icons/power-off';
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import { can, Permission } from '@platform/authz';
-  import {
-    buttonVariants,
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-  } from '@scylla/ui/primitives';
-  import { ContextMenu, IconButton, getDataTableLayout, type ContextMenuGroup } from '@scylla/ui';
-  import { createCompactContainer } from '@scylla/ui/state';
-  import { cn, copyToClipboard } from '@scylla/ui/utils';
+  import { DropdownMenuItem, DropdownMenuSeparator } from '@scylla/ui/primitives';
+  import { ContextMenu, IconButton, RowActions, type ContextMenuGroup } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { copyToClipboard } from '@scylla/ui/utils';
   import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
 
   interface Props {
-    /** The trigger of the row: the context menu copies its id and has its name. */
+    /** The trigger of the row: the context menu copies its id. */
     triggerId: string;
-    triggerName: string;
+    /** The name of the trigger: it names the menu. */
+    name: string;
     onFire: (event: Event) => void;
     onEdit: (event: Event) => void;
     onDelete: (event: Event) => void;
     isFiring?: boolean;
+    /** A trigger of a pipeline file: only the file changes it. */
+    fromFile?: boolean;
     /** The state of the switch of the row, which the context menu also changes. */
     enabled?: boolean;
     onSetEnabled?: (enabled: boolean) => void;
@@ -37,20 +31,17 @@
 
   let {
     triggerId,
-    triggerName,
+    name,
     onFire,
     onEdit,
     onDelete,
     isFiring = false,
+    fromFile = false,
     enabled,
     onSetEnabled,
   }: Props = $props();
 
   const canManage = $derived(can(Permission.MANAGE_TRIGGERS));
-
-  const container = createCompactContainer();
-  const layout = getDataTableLayout();
-  const asMenu = $derived(container.isCompact || layout.isCard);
 
   // The menu of a right click on the row: the actions of the buttons and of the switch, and the
   // copy of the id.
@@ -104,43 +95,17 @@
   ]);
 </script>
 
-<ContextMenu groups={menu} label={triggerName} />
+{#if !fromFile}
+  <ContextMenu groups={menu} label={name} />
+{/if}
 
-<!-- Every action writes: all hidden without `MANAGE_TRIGGERS`. A menu when the column is narrow. -->
-{#if canManage}
-  <div
-    {@attach container.measure}
-    class="flex w-full shrink-0 items-center justify-center gap-1"
-  >
-    {#if asMenu}
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          class={cn(
-            buttonVariants({ variant: 'ghost', size: 'icon' }),
-            'h-8 w-8 shrink-0 rounded-full text-muted-foreground hover:text-foreground',
-          )}
-          onclick={(event: MouseEvent) => event.stopPropagation()}
-        >
-          <MoreHorizontalIcon class="h-4 w-4" />
-          <span class="sr-only">{t(triggersMessages.triggerActions)}</span>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" class="w-40">
-          <DropdownMenuItem onSelect={onFire} disabled={isFiring}>
-            <PlayIcon class="mr-2 h-4 w-4" />
-            {t(triggersMessages.fireNow)}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={onEdit}>
-            <EditIcon class="mr-2 h-4 w-4" />
-            {t(triggersMessages.edit)}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-            <Trash2Icon class="mr-2 h-4 w-4" />
-            {t(triggersMessages.delete)}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    {:else}
+<!-- Every action writes: all hidden without `MANAGE_TRIGGERS`. -->
+{#if canManage && fromFile}
+  <!-- The width of `RowActions`: in a card, the switch has the same place as in the others. -->
+  <span class="block h-8 w-17" aria-hidden="true" data-part="trigger-no-actions"></span>
+{:else if canManage}
+  <RowActions {name}>
+    {#snippet primary()}
       <IconButton
         icon={isFiring ? Loader2Icon : PlayIcon}
         tooltip={t(triggersMessages.fireNow)}
@@ -148,13 +113,15 @@
         busy={isFiring}
         iconClass={isFiring ? 'animate-spin' : 'fill-current'}
       />
-      <IconButton icon={EditIcon} tooltip={t(triggersMessages.edit)} onclick={onEdit} />
-      <IconButton
-        icon={Trash2Icon}
-        tooltip={t(triggersMessages.delete)}
-        onclick={onDelete}
-        variant="destructive"
-      />
-    {/if}
-  </div>
+    {/snippet}
+    <DropdownMenuItem onSelect={onEdit}>
+      <EditIcon />
+      {t(triggersMessages.edit)}
+    </DropdownMenuItem>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+      <Trash2Icon />
+      {t(triggersMessages.delete)}
+    </DropdownMenuItem>
+  </RowActions>
 {/if}

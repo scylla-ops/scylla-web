@@ -2,7 +2,8 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { expectNoLayoutShift } from '@test/layout.ts';
+import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import PendingInvitations from './PendingInvitations.svelte';
 
@@ -91,15 +92,98 @@ describe('PendingInvitations', () => {
     expect(avatar).toHaveTextContent('GH');
   });
 
-  it('sends one again and revokes one', async () => {
+  it('sends one again in one click, with a busy button that keeps its place', async () => {
+    const repository = setUp();
+    let answer!: (value: typeof invitation) => void;
+    repository.resend.mockReturnValue(new Promise(resolve => (answer = resolve)));
+    const send = await screen.findByRole('button', { name: 'Send again ada@example.com' });
+
+    await expectNoLayoutShift(
+      () => userEvent.click(send),
+      [send, screen.getByRole('button', { name: 'Actions for ada@example.com' })],
+    );
+
+    expect(repository.resend).toHaveBeenCalledWith('ws-1', 'inv-1');
+    expect(send).toHaveAttribute('aria-busy', 'true');
+    answer(invitation);
+    await waitFor(() => expect(send).not.toHaveAttribute('aria-busy'));
+  });
+
+  it('marks only the invitation that it sends as busy', async () => {
+    const other = { ...invitation, id: 'inv-2', email: 'alan@example.com' };
+    const repository = setUp(true, { list: vi.fn().mockResolvedValue([invitation, other]) });
+    repository.resend.mockReturnValue(new Promise(() => undefined));
+    const first = await screen.findByRole('button', { name: 'Send again ada@example.com' });
+    const second = screen.getByRole('button', { name: 'Send again alan@example.com' });
+
+    await userEvent.click(first);
+
+    await waitFor(() => expect(first).toHaveAttribute('aria-busy', 'true'));
+    expect(second).not.toHaveAttribute('aria-busy');
+    expect(second).toBeDisabled();
+  });
+
+  it('revokes one from its menu, only after a confirmation that names the address', async () => {
     const repository = setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Send again ada@example.com' }));
-    await waitFor(() => expect(repository.resend).toHaveBeenCalledWith('ws-1', 'inv-1'));
+    await user.click(await screen.findByRole('button', { name: 'Actions for ada@example.com' }));
+    const item = await findFloating('menuitem', 'Revoke');
+    expect(item).toHaveAttribute('data-variant', 'destructive');
+    await user.click(item);
+    const confirm = await screen.findByRole('alertdialog');
+    expect(
+      within(confirm).getByText('Revoke the invitation of ada@example.com?'),
+    ).toBeInTheDocument();
+    expect(repository.revoke).not.toHaveBeenCalled();
+    await user.click(within(confirm).getByRole('button', { name: 'Revoke' }));
 
-    await user.click(screen.getByRole('button', { name: 'Revoke ada@example.com' }));
     await waitFor(() => expect(repository.revoke).toHaveBeenCalledWith('ws-1', 'inv-1'));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  });
+
+  const askToRevoke = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(await screen.findByRole('button', { name: 'Actions for ada@example.com' }));
+    await user.click(await findFloating('menuitem', 'Revoke'));
+    return screen.findByRole('alertdialog');
+  };
+
+  it('keeps the address in the confirmation while it closes', async () => {
+    setUp();
+    const user = userEvent.setup();
+    const confirm = await askToRevoke(user);
+
+    await user.click(within(confirm).getByRole('button', { name: 'Cancel' }));
+
+    expect(confirm).toHaveTextContent('Revoke the invitation of ada@example.com?');
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  });
+
+  it('keeps the confirmation open and ready for a new try when the server refuses to revoke', async () => {
+    const repository = setUp();
+    repository.revoke.mockRejectedValueOnce(new ScyllaError('down', { code: 'INTERNAL' }));
+    const user = userEvent.setup();
+    const confirm = await askToRevoke(user);
+    const button = within(confirm).getByRole('button', { name: 'Revoke' });
+
+    await user.click(button);
+    await waitFor(() => expect(repository.revoke).toHaveBeenCalledOnce());
+
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(screen.getByRole('alertdialog')).toBe(confirm);
+    expect(confirm).toHaveTextContent('Revoke the invitation of ada@example.com?');
+    expect(screen.getByText('ada@example.com')).toBeInTheDocument();
+    await user.click(button);
+    await waitFor(() => expect(repository.revoke).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  });
+
+  it('gives the whole address in a title: a long one ends with an ellipsis', async () => {
+    setUp();
+
+    const email = await screen.findByText('ada@example.com');
+    expect(email).toHaveClass('truncate');
+    expect(email).toHaveAttribute('title', 'ada@example.com');
   });
 
   it('offers to invite by email in the empty card, with the action of the page', async () => {

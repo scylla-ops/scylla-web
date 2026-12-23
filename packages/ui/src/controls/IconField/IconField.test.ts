@@ -160,6 +160,31 @@ describe('IconField in a dialog with screens', () => {
   });
 });
 
+describe('the search of the glyphs in a dialog with screens', () => {
+  it('clears on Escape first, goes back on the next one, and closes the dialog last', async () => {
+    render(IconFieldDialogFixture, {});
+    await focusSettled();
+    await userEvent.click(change());
+    const search = within(editor()).getByRole('searchbox');
+    await userEvent.type(search, 'rocket');
+    expect(within(editor()).queryByRole('button', { name: 'bot' })).not.toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(search).toHaveValue('');
+    expect(search).toHaveFocus();
+    expect(within(editor()).getByRole('button', { name: 'bot' })).toBeInTheDocument();
+    expect(mainScreen().inert).toBe(true);
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(change()).toHaveFocus());
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+});
+
 describe('the Avatar tab of IconField', () => {
   it('shows only for a person or an App', async () => {
     render(IconFieldFixture, {});

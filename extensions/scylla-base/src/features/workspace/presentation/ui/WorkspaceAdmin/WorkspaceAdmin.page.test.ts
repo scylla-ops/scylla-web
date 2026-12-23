@@ -80,7 +80,7 @@ describe('WorkspaceAdmin', () => {
     // The frame of the table comes first: no second title bar above it.
     expect(skeleton.firstElementChild).toHaveAttribute('data-part', 'list-skeleton-frame');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
-    expect([...rows].map(row => row.style.height)).toEqual(Array(5).fill('54.5px'));
+    expect([...rows].map(row => row.style.height)).toEqual(Array(5).fill('56px'));
   });
 
   it('shows each workspace with its owner, its email and its counts', async () => {
@@ -89,6 +89,8 @@ describe('WorkspaceAdmin', () => {
     expect(await screen.findByText('Alice Martin')).toBeInTheDocument();
     expect(screen.getByText('alice@example.test')).toBeInTheDocument();
     const name = screen.getByRole('button', { name: 'Open the workspace Personal' });
+    // A long name ends with an ellipsis: its title holds it whole, with the slug.
+    expect(name).toHaveAttribute('title', 'Personal (personal-ws-1)');
     // The icon of the workspace, before its name.
     expect(name.parentElement?.querySelector('[data-slot="workspace-icon"] svg')).toHaveAttribute(
       'stroke',
@@ -155,6 +157,16 @@ describe('WorkspaceAdmin', () => {
     });
     expect(navigator.navigate).toHaveBeenCalledTimes(1);
     expect(navigator.navigate).toHaveBeenCalledWith('/personal-ws-1/dashboard', undefined);
+  });
+
+  it('reaches the search field with "/" from the page', async () => {
+    listAll.mockResolvedValue({ items: [], nextToken: '', total: 0 });
+    setUp('');
+    const search = await screen.findByRole('searchbox', { name: 'Find a workspace or an owner' });
+
+    expect(search).toHaveAttribute('aria-keyshortcuts', '/');
+    await userEvent.keyboard('/');
+    expect(search).toHaveFocus();
   });
 
   it('keeps the table when no workspace matches, then clears the search and focuses it', async () => {

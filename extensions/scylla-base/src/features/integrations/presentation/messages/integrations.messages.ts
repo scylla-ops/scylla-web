@@ -28,10 +28,8 @@ export const integrationsMessages = {
 
   account: msg({ context: 'git', message: 'Account' }),
   repositories: msg`Repositories`,
-  events: msg`Events`,
   state: msg`State`,
   actionsHeader: msg`Actions`,
-  actions: (account: string) => msg`Actions for ${account}`,
 
   organization: msg`Organization`,
   user: msg({ context: 'git-account', message: 'User' }),
@@ -44,8 +42,15 @@ export const integrationsMessages = {
   webhooks: msg`Webhooks`,
   pollingEvery: (minutes: number) =>
     msg`${plural(minutes, { one: 'Polling every minute', other: 'Polling every # min' })}`,
-  tokenExpiresOn: (date: string) => msg`The token expires on ${date}.`,
-  tokenExpiredOn: (date: string) => msg`The token expired on ${date}.`,
+  everyMinutes: (minutes: number) =>
+    msg`${plural(minutes, { one: 'Every minute', other: 'Every # min' })}`,
+  pollsEvery: (minutes: number) =>
+    msg`${plural(minutes, {
+      one: 'Scylla polls the repositories every minute',
+      other: 'Scylla polls the repositories every # min',
+    })}`,
+  tokenExpiresOn: (date: string) => msg`Expires on ${date}`,
+  tokenExpiredOn: (date: string) => msg`Expired on ${date}`,
 
   active: msg({ context: 'connection', message: 'Active' }),
   suspended: msg({ context: 'connection', message: 'Suspended' }),

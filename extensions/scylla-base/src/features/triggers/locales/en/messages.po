@@ -13,7 +13,7 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:96
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:93
 msgid "{count, plural, one {# condition} other {# conditions}}"
 msgstr "{count, plural, one {# condition} other {# conditions}}"
 
@@ -25,15 +25,15 @@ msgstr "{count, plural, one {# trigger} other {# triggers}}"
 msgid "{days} at {time}"
 msgstr "{days} at {time}"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:97
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:94
 msgid "{field} is {value}"
 msgstr "{field} is {value}"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:99
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:96
 msgid "{field} is one of {values}"
 msgstr "{field} is one of {values}"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:98
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:95
 msgid "{field} matches {value}"
 msgstr "{field} matches {value}"
 
@@ -41,67 +41,67 @@ msgstr "{field} matches {value}"
 msgid "{name} webhook secret"
 msgstr "{name} webhook secret"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:115
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:112
 msgid "5-field cron (min hour day month weekday), evaluated in your local time."
 msgstr "5-field cron (min hour day month weekday), evaluated in your local time."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:55
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:52
 msgid "A call to the webhook starts a run. The secret shows once, after you create the trigger."
 msgstr "A call to the webhook starts a run. The secret shows once, after you create the trigger."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:94
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:91
 msgid "A condition has at most 32 values."
 msgstr "A condition has at most 32 values."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:73
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:70
 msgid "A delivery starts a run only when all the conditions match. The other deliveries show as skipped."
 msgstr "A delivery starts a run only when all the conditions match. The other deliveries show as skipped."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:146
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:143
 msgid "A glob has at most 255 characters."
 msgstr "A glob has at most 255 characters."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:89
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:86
 msgid "A header name has no space, for example X-GitHub-Event."
 msgstr "A header name has no space, for example X-GitHub-Event."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:90
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:87
 msgid "A JSON pointer starts with /, for example /ref."
 msgstr "A JSON pointer starts with /, for example /ref."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:148
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:145
 msgid "A list has at most 32 globs."
 msgstr "A list has at most 32 globs."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:135
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:132
 msgid "A merge request into a matching branch starts a run, on its head commit."
 msgstr "A merge request into a matching branch starts a run, on its head commit."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:136
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:133
 msgid "A new tag that matches a pattern starts a run."
 msgstr "A new tag that matches a pattern starts a run."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:134
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:131
 msgid "A pull request into a matching branch starts a run, on its head commit."
 msgstr "A pull request into a matching branch starts a run, on its head commit."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:133
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:130
 msgid "A push to a matching branch of {repository} starts a run."
 msgstr "A push to a matching branch of {repository} starts a run."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:132
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:129
 msgid "A push to a matching branch starts a run."
 msgstr "A push to a matching branch starts a run."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:38
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:37
 msgid "A run of this trigger still waits for a runner"
 msgstr "A run of this trigger still waits for a runner"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:49
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:46
 msgid "A trigger starts a run of this pipeline automatically."
 msgstr "A trigger starts a run of this pipeline automatically."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:92
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:89
 msgid "A value has at most 1024 characters."
 msgstr "A value has at most 1024 characters."
 
@@ -109,7 +109,7 @@ msgstr "A value has at most 1024 characters."
 msgid "Actions"
 msgstr "Actions"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:141
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:138
 msgid "Add a branch or a glob"
 msgstr "Add a branch or a glob"
 
@@ -117,19 +117,19 @@ msgstr "Add a branch or a glob"
 msgid "Add a cron schedule or webhook to start runs automatically."
 msgstr "Add a cron schedule or webhook to start runs automatically."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:142
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:139
 msgid "Add a tag or a glob"
 msgstr "Add a tag or a glob"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:87
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:84
 msgid "Add a value"
 msgstr "Add a value"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:74
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:71
 msgid "Add condition"
 msgstr "Add condition"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:66
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:63
 msgid "Add input"
 msgstr "Add input"
 
@@ -145,59 +145,59 @@ msgstr "Add trigger"
 msgid "All triggers"
 msgstr "All triggers"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:187
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:184
 msgid "Allow Git events"
 msgstr "Allow Git events"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:77
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:74
 msgid "and"
 msgstr "and"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:111
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:108
 msgid "at"
 msgstr "at"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:113
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:110
 msgid "at minute"
 msgstr "at minute"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:80
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:77
 msgid "Body field"
 msgstr "Body field"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:168
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:165
 msgid "Branch name"
 msgstr "Branch name"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:138
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:135
 msgid "Branches to exclude"
 msgstr "Branches to exclude"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:137
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:134
 msgid "Branches to include"
 msgstr "Branches to include"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:61
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:58
 msgid "Cancel"
 msgstr "Cancel"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:155
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:152
 msgid "Choose at least one event."
 msgstr "Choose at least one event."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:166
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:163
 msgid "Commit SHA"
 msgstr "Commit SHA"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:82
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:79
 msgid "Comparison"
 msgstr "Comparison"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:72
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:69
 msgid "Conditions"
 msgstr "Conditions"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:190
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:187
 msgid "Copy ID"
 msgstr "Copy ID"
 
@@ -209,7 +209,7 @@ msgstr "Copy the secret below. It is shown only once."
 msgid "Copy url"
 msgstr "Copy url"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:63
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:60
 msgid "Create"
 msgstr "Create"
 
@@ -217,7 +217,7 @@ msgstr "Create"
 msgid "create add webhook schedule cron"
 msgstr "create add webhook schedule cron"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:109
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:106
 msgid "Custom"
 msgstr "Custom"
 
@@ -225,7 +225,7 @@ msgstr "Custom"
 msgid "Custom schedule"
 msgstr "Custom schedule"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:103
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:100
 msgid "Daily"
 msgstr "Daily"
 
@@ -234,72 +234,72 @@ msgstr "Daily"
 msgid "Day {0} of each month at {time}"
 msgstr "Day {0} of each month at {time}"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:118
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:115
 msgid "Day of the month"
 msgstr "Day of the month"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:120
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:117
 msgid "Days of the week"
 msgstr "Days of the week"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:182
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:179
 msgid "Defined in {path}"
 msgstr "Defined in {path}"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:181
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:178
 msgid "Defined in the pipeline file"
 msgstr "Defined in the pipeline file"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:46
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:43
 msgid "Delete"
 msgstr "Delete"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:193
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:190
 msgid "Disable"
 msgstr "Disable"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:40
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:39
 msgid "disabled"
 msgstr "disabled"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:39
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:38
 msgid "disabled: URL returns 404"
 msgstr "disabled: URL returns 404"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:180
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:177
 msgid "drafts skipped"
 msgstr "drafts skipped"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:177
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:174
 msgid "each branch"
 msgstr "each branch"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:165
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:162
 msgid "Each node gets these values. Read only."
 msgstr "Each node gets these values. Read only."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:178
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:175
 msgid "each tag"
 msgstr "each tag"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:45
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:42
 msgid "Edit"
 msgstr "Edit"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:48
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:45
 #: extensions/scylla-base/src/features/triggers/triggers.module.ts:39
 msgid "Edit trigger"
 msgstr "Edit trigger"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:143
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:140
 msgid "Empty: each branch."
 msgstr "Empty: each branch."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:144
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:141
 msgid "Empty: each tag."
 msgstr "Empty: each tag."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:192
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:189
 msgid "Enable"
 msgstr "Enable"
 
@@ -315,15 +315,15 @@ msgstr "enabled"
 msgid "Enabled"
 msgstr "Enabled"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:34
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:33
 msgid "Error"
 msgstr "Error"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:150
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:147
 msgid "Events"
 msgstr "Events"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:104
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:101
 msgid "Every day"
 msgstr "Every day"
 
@@ -331,7 +331,7 @@ msgstr "Every day"
 msgid "Every day at {time}"
 msgstr "Every day at {time}"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:102
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:99
 msgid "Every hour"
 msgstr "Every hour"
 
@@ -340,7 +340,7 @@ msgstr "Every hour"
 msgid "Every hour at :{0}"
 msgstr "Every hour at :{0}"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:44
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:41
 msgid "Fire now"
 msgstr "Fire now"
 
@@ -348,7 +348,7 @@ msgstr "Fire now"
 msgid "For inputs, open the full editor."
 msgstr "For inputs, open the full editor."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:119
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:116
 msgid "Frequency"
 msgstr "Frequency"
 
@@ -364,39 +364,39 @@ msgstr "From the file"
 msgid "Full editor"
 msgstr "Full editor"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:167
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:164
 msgid "Full ref, refs/heads/main"
 msgstr "Full ref, refs/heads/main"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:51
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:48
 msgid "General"
 msgstr "General"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:88
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:85
 msgid "Give a header name."
 msgstr "Give a header name."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:91
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:88
 msgid "Give a value."
 msgstr "Give a value."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:79
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:76
 msgid "Header"
 msgstr "Header"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:81
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:78
 msgid "Header name"
 msgstr "Header name"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:116
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:113
 msgid "Hour"
 msgstr "Hour"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:101
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:98
 msgid "Hourly"
 msgstr "Hourly"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:191
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:188
 msgid "ID copied"
 msgstr "ID copied"
 
@@ -404,7 +404,7 @@ msgstr "ID copied"
 msgid "ID: {id}"
 msgstr "ID: {id}"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:186
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:183
 msgid "In a project of files, push, pull request and tag of a Scylla pipeline need the opt-in of a workspace admin."
 msgstr "In a project of files, push, pull request and tag of a Scylla pipeline need the opt-in of a workspace admin."
 
@@ -412,63 +412,59 @@ msgstr "In a project of files, push, pull request and tag of a Scylla pipeline n
 msgid "Incomplete schedule"
 msgstr "Incomplete schedule"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:65
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:62
 msgid "Inputs"
 msgstr "Inputs"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:179
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:176
 msgid "into {branches}"
 msgstr "into {branches}"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:83
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:80
 msgid "is"
 msgstr "is"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:85
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:82
 msgid "is one of"
 msgstr "is one of"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:69
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:66
 msgid "JSON pointer"
 msgstr "JSON pointer"
-
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:42
-msgid "last"
-msgstr "last"
 
 #: extensions/scylla-base/src/features/triggers/presentation/messages/trigger-panel.messages.ts:7
 msgid "Last run {time}"
 msgstr "Last run {time}"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:129
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:126
 msgid "Link a repository first"
 msgstr "Link a repository first"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:68
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:65
 msgid "Literal"
 msgstr "Literal"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:194
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:191
 msgid "Loading…"
 msgstr "Loading…"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:112
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:109
 msgid "local time"
 msgstr "local time"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:84
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:81
 msgid "matches"
 msgstr "matches"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:126
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:123
 msgid "Merge request"
 msgstr "Merge request"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:160
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:157
 msgid "Merge requests from forks wait for approval by a project editor. Fork runs never get secrets."
 msgstr "Merge requests from forks wait for approval by a project editor. Fork runs never get secrets."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:117
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:114
 msgid "Minute"
 msgstr "Minute"
 
@@ -476,7 +472,7 @@ msgstr "Minute"
 msgid "Mon"
 msgstr "Mon"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:107
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:104
 msgid "Monthly"
 msgstr "Monthly"
 
@@ -484,11 +480,11 @@ msgstr "Monthly"
 msgid "Name"
 msgstr "Name"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:33
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:32
 msgid "Never fired"
 msgstr "Never fired"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:152
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:149
 msgid "New commits"
 msgstr "New commits"
 
@@ -502,10 +498,6 @@ msgstr "New schedule"
 msgid "New trigger"
 msgstr "New trigger"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:41
-msgid "next"
-msgstr "next"
-
 #: extensions/scylla-base/src/features/triggers/presentation/messages/trigger-panel.messages.ts:8
 msgid "Next run {time}"
 msgstr "Next run {time}"
@@ -514,7 +506,7 @@ msgstr "Next run {time}"
 msgid "next scheduled run (local time)"
 msgstr "next scheduled run (local time)"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:75
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:72
 msgid "No condition: each delivery starts a run."
 msgstr "No condition: each delivery starts a run."
 
@@ -530,47 +522,47 @@ msgstr "No trigger yet. Only a manual run starts this pipeline."
 msgid "No triggers yet"
 msgstr "No triggers yet"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:171
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:168
 msgid "Number, on a merge request"
 msgstr "Number, on a merge request"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:170
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:167
 msgid "Number, on a pull request"
 msgstr "Number, on a pull request"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:35
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:34
 msgid "OK"
 msgstr "OK"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:108
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:105
 msgid "On a day of the month"
 msgstr "On a day of the month"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:106
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:103
 msgid "On chosen days"
 msgstr "On chosen days"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:114
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:111
 msgid "on day"
 msgstr "on day"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:162
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:159
 msgid "One run per commit: a push and a merge request on the same commit share one run."
 msgstr "One run per commit: a push and a merge request on the same commit share one run."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:161
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:158
 msgid "One run per commit: a push and a pull request on the same commit share one run."
 msgstr "One run per commit: a push and a pull request on the same commit share one run."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:151
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:148
 msgid "Opened"
 msgstr "Opened"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:67
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:64
 msgid "Optional values injected into the run as environment variables."
 msgstr "Optional values injected into the run as environment variables."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:172
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:169
 msgid "owner/repository"
 msgstr "owner/repository"
 
@@ -586,43 +578,43 @@ msgstr "Pipeline ID is missing"
 msgid "Pipeline ID:"
 msgstr "Pipeline ID:"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:125
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:122
 msgid "Pull request"
 msgstr "Pull request"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:159
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:156
 msgid "Pull requests from forks wait for approval by a project editor. Fork runs never get secrets."
 msgstr "Pull requests from forks wait for approval by a project editor. Fork runs never get secrets."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:124
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:121
 msgid "Push"
 msgstr "Push"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:128
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:125
 msgid "Push, pull request and tag need a repository."
 msgstr "Push, pull request and tag need a repository."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:174
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:171
 msgid "push, pull_request, tag, manual"
 msgstr "push, pull_request, tag, manual"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:154
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:151
 msgid "Ready for review"
 msgstr "Ready for review"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:145
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:142
 msgid "Remove {glob}"
 msgstr "Remove {glob}"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:76
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:73
 msgid "Remove condition"
 msgstr "Remove condition"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:70
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:67
 msgid "Remove input"
 msgstr "Remove input"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:153
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:150
 msgid "Reopened"
 msgstr "Reopened"
 
@@ -630,28 +622,28 @@ msgstr "Reopened"
 msgid "Sat"
 msgstr "Sat"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:62
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:59
 msgid "Save"
 msgstr "Save"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:59
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:122
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:56
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:119
 msgid "Schedule"
 msgstr "Schedule"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:157
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:154
 msgid "Skip draft merge requests"
 msgstr "Skip draft merge requests"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:156
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:153
 msgid "Skip draft pull requests"
 msgstr "Skip draft pull requests"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:149
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:146
 msgid "Skip when the commit message has [skip ci]"
 msgstr "Skip when the commit message has [skip ci]"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:37
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:36
 msgid "Skipped"
 msgstr "Skipped"
 
@@ -679,55 +671,55 @@ msgstr "Stored in Scylla"
 msgid "Sun"
 msgstr "Sun"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:127
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:124
 msgid "Tag"
 msgstr "Tag"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:169
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:166
 msgid "Tag name, on a tag"
 msgstr "Tag name, on a tag"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:140
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:137
 msgid "Tag patterns"
 msgstr "Tag patterns"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:139
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:136
 msgid "Target branches"
 msgstr "Target branches"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:173
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:170
 msgid "The address of the repository"
 msgstr "The address of the repository"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:52
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:49
 msgid "The name of the trigger and the way it starts a run."
 msgstr "The name of the trigger and the way it starts a run."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:183
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:180
 msgid "The on table of the pipeline file gives its push, pull request and tag triggers."
 msgstr "The on table of the pipeline file gives its push, pull request and tag triggers."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:60
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:57
 msgid "The sender signs the body with HMAC-SHA256 and the secret of the trigger, in the header X-Scylla-Signature-256 or X-Hub-Signature-256."
 msgstr "The sender signs the body with HMAC-SHA256 and the secret of the trigger, in the header X-Scylla-Signature-256 or X-Hub-Signature-256."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:56
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:53
 msgid "The values that each run receives."
 msgstr "The values that each run receives."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:147
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:144
 msgid "This glob is already in the list."
 msgstr "This glob is already in the list."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:184
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:181
 msgid "This trigger comes from the pipeline file. Change the file to change it."
 msgstr "This trigger comes from the pipeline file. Change the file to change it."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:50
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:47
 msgid "This trigger does not exist."
 msgstr "This trigger does not exist."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:93
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:90
 msgid "This value is already in the list."
 msgstr "This value is already in the list."
 
@@ -739,10 +731,6 @@ msgstr "Thu"
 msgid "Trigger"
 msgstr "Trigger"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:31
-msgid "Trigger actions"
-msgstr "Trigger actions"
-
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:14
 #: extensions/scylla-base/src/features/triggers/triggers.module.ts:27
 msgid "Triggers"
@@ -752,7 +740,7 @@ msgstr "Triggers"
 msgid "Triggers of this pipeline"
 msgstr "Triggers of this pipeline"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:175
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:172
 msgid "true for a fork run"
 msgstr "true for a fork run"
 
@@ -760,11 +748,11 @@ msgstr "true for a fork run"
 msgid "Tue"
 msgstr "Tue"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:57
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:54
 msgid "Type"
 msgstr "Type"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:58
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:55
 msgid "Type can't be changed. Delete and recreate to switch."
 msgstr "Type can't be changed. Delete and recreate to switch."
 
@@ -772,20 +760,20 @@ msgstr "Type can't be changed. Delete and recreate to switch."
 msgid "Unable to load triggers"
 msgstr "Unable to load triggers"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:36
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:35
 msgid "Unknown"
 msgstr "Unknown"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:86
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:83
 msgid "Value"
 msgstr "Value"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:164
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:161
 msgid "Variables"
 msgstr "Variables"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:54
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:123
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:51
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:120
 msgid "Webhook"
 msgstr "Webhook"
 
@@ -801,23 +789,23 @@ msgstr "webhook schedule cron"
 msgid "Wed"
 msgstr "Wed"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:105
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:102
 msgid "Weekly"
 msgstr "Weekly"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:131
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:128
 msgid "When"
 msgstr "When"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:53
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:50
 msgid "When the pipeline runs, in your local time."
 msgstr "When the pipeline runs, in your local time."
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:78
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:75
 msgid "Where the condition reads"
 msgstr "Where the condition reads"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:110
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:107
 msgid "Write a cron expression"
 msgstr "Write a cron expression"
 

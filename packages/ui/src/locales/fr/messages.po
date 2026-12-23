@@ -37,6 +37,10 @@ msgstr "{value} %"
 msgid "{value}°"
 msgstr "{value}°"
 
+#: packages/ui/src/controls/RowActions/row-actions.messages.ts:4
+msgid "Actions for {name}"
+msgstr "Actions pour {name}"
+
 #: packages/ui/src/widget/WidgetState/widget-state.messages.ts:10
 msgid "All clear"
 msgstr "Tout va bien"
@@ -61,7 +65,7 @@ msgstr "Êtes-vous absolument sûr ?"
 msgid "Ask an admin for access."
 msgstr "Demandez l'accès à un admin."
 
-#: packages/ui/src/data-display/Pagination/pagination.messages.ts:9
+#: packages/ui/src/data-display/Pagination/pagination.messages.ts:11
 msgid "Auto"
 msgstr "Auto"
 
@@ -110,6 +114,10 @@ msgstr "Choisissez une figure et ses couleurs. L'aperçu est l'image que les aut
 #: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:6
 msgid "Clear"
 msgstr "Effacer"
+
+#: packages/ui/src/controls/SearchField/search-field.messages.ts:4
+msgid "Clear search"
+msgstr "Effacer la recherche"
 
 #: packages/ui/src/primitives/dialog/dialog.messages.ts:4
 msgid "Close"
@@ -342,6 +350,10 @@ msgstr "Rien ne demande votre attention."
 msgid "Nothing to show"
 msgstr "Rien à afficher"
 
+#: packages/ui/src/data-display/Pagination/pagination.messages.ts:8
+msgid "Page {page}"
+msgstr "Page {page}"
+
 #: packages/ui/src/data-display/Pagination/pagination.messages.ts:6
 msgid "Page {page} of {totalPages}"
 msgstr "Page {page} sur {totalPages}"
@@ -397,7 +409,7 @@ msgstr "Révélez d'abord le secret"
 msgid "Rotation"
 msgstr "Rotation"
 
-#: packages/ui/src/data-display/Pagination/pagination.messages.ts:7
+#: packages/ui/src/data-display/Pagination/pagination.messages.ts:9
 msgid "Rows per page"
 msgstr "Lignes par page"
 
@@ -414,8 +426,8 @@ msgid "Scylla head"
 msgstr "Tête Scylla"
 
 #: packages/ui/src/controls/IconPicker/icon-picker.messages.ts:8
-msgid "Search for an icon (rocket, server, database…)"
-msgstr "Rechercher une icône (rocket, serveur, base…)"
+msgid "Search for an icon (rocket…)"
+msgstr "Rechercher une icône (rocket…)"
 
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:14
 msgid "Second color"

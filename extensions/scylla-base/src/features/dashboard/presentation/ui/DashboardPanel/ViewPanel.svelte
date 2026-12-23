@@ -47,7 +47,7 @@
   import { dashboardEditor } from '@base/features/dashboard/presentation/ui/dashboard-editor.state.svelte.ts';
   import { dashboardView } from '@base/features/dashboard/presentation/ui/dashboard-view.state.svelte.ts';
   import { createDashboards } from '@base/features/dashboard/presentation/ui/dashboards.state.svelte.ts';
-  import RenameDialog from '../DashboardEditor/RenameDialog.svelte';
+  import RenameDialog from '../DashboardEditor/RenameDialog/RenameDialog.svelte';
   import CustomPeriodForm from '../PeriodPicker/CustomPeriodForm.svelte';
   import FitButtons from './FitButtons.svelte';
   import GatedTooltip from './GatedTooltip.svelte';
@@ -111,7 +111,7 @@
 </script>
 
 <div
-  class="relative flex min-h-0 flex-1 flex-col overflow-y-auto"
+  class="relative flex min-h-0 flex-1 flex-col overflow-y-auto pb-1"
   {@attach overscrollGlow({ edges: 'bottom', size: 'sidebar' })}
 >
   <!-- The "+" of the title repeats "New dashboard" at the end of the list. A mouse sees it on hover. -->
@@ -370,13 +370,12 @@
   </div>
 {/if}
 
-{#if renaming}
-  <RenameDialog
-    name={renaming.name}
-    onRename={name => {
-      if (renaming) dashboards.rename(renaming.id, name);
-      renaming = null;
-    }}
-    onClose={() => (renaming = null)}
-  />
-{/if}
+<RenameDialog
+  open={!!renaming}
+  name={renaming?.name ?? ''}
+  onRename={name => {
+    if (renaming) dashboards.rename(renaming.id, name);
+    renaming = null;
+  }}
+  onClose={() => (renaming = null)}
+/>
