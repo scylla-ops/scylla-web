@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { loadJobsPage } from '@base/features/jobs';
+import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import PipelineJobsPage from './PipelineJobs.page.svelte';
@@ -122,6 +123,53 @@ describe('PipelineJobsPage', () => {
     const skeleton = await screen.findByRole('status', { name: 'Loading…' });
     const scroller = skeleton.parentElement?.parentElement;
     expect(scroller).toHaveClass('overflow-auto', '-m-1', 'p-1');
+  });
+
+  it('sizes the skeleton cards with the Source column that the last list of jobs had', async () => {
+    const listOf = (source?: object) =>
+      Promise.resolve({
+        ...empty,
+        items: [
+          {
+            id: 'job-1',
+            pipelineId: 'pipeline-1',
+            status: 'completed',
+            nodes: [],
+            nodeExecutions: [],
+            createdAt: '2026-01-01T00:00:00.000Z',
+            updatedAt: '2026-01-01T00:01:00.000Z',
+            source,
+          },
+        ],
+      });
+    const commit = { provider: 'gitlab', sha: 'a1b2c3d4', branch: 'main', tag: '', pullRequests: [] };
+    const open = (jobs: Promise<unknown>) => {
+      cleanup();
+      teardown.forEach(restore => restore());
+      setUp(null, '', jobs);
+    };
+    const pending = () => new Promise(() => {});
+
+    // In a box of 789 px, only the table with the Source column is cards.
+    sizeListSkeletons(789);
+    open(listOf());
+    await screen.findByText('job-1');
+    open(pending());
+    await screen.findByRole('status', { name: 'Loading…' });
+    expect(skeletonCardHeights()).toEqual([]);
+
+    open(listOf(commit));
+    await screen.findByText('job-1');
+    open(pending());
+    await screen.findByRole('status', { name: 'Loading…' });
+    expect(new Set(skeletonCardHeights())).toEqual(new Set(['186px']));
+
+    sizeListSkeletons(375);
+    open(listOf());
+    await screen.findByText('job-1');
+    open(pending());
+    await screen.findByRole('status', { name: 'Loading…' });
+    expect(new Set(skeletonCardHeights())).toEqual(new Set(['136px']));
   });
 
   it('keeps the columns when the page changes: one job of the list has a commit', async () => {

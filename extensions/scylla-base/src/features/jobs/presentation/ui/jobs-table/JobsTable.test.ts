@@ -1,13 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { cardLayoutWidthOf } from '@scylla/ui';
 import { selectionStore } from '@scylla/ui/stores';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { JobReports, VcsReport } from '@base/features/integrations';
 import type { JobEntity, JobSource } from '@base/features/jobs/domain/entities/job.entity.ts';
 import JobsTable from './JobsTable.svelte';
-import { jobColumns, type JobCells } from './jobs-table.columns.ts';
+import { jobColumns, jobSkeletonCard, type JobCells } from './jobs-table.columns.ts';
 
 const source = (overrides: Partial<JobSource> = {}): JobSource => ({
   provider: 'github',
@@ -243,6 +244,15 @@ describe('JobsTable', () => {
     for (const withSource of [false, true]) {
       const status = jobColumns({} as JobCells, { withSource })[0];
       expect(status).toMatchObject({ minSize: 148, size: 236 });
+    }
+  });
+
+  it('gives the skeleton the width where these columns become cards, and one line more with Source', () => {
+    for (const withSource of [false, true]) {
+      expect(jobSkeletonCard(withSource)).toEqual({
+        cardHeight: withSource ? 186 : 136,
+        cardsBelow: cardLayoutWidthOf(jobColumns({} as JobCells, { withSource })),
+      });
     }
   });
 
