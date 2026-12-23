@@ -79,8 +79,12 @@
   <div class="flex flex-col gap-4">
     {#if hasHolders}
       <p class="text-sm text-muted-foreground">{t(holdersOnDelete(role.holderCount))}</p>
-      <!-- The count gives the number of rows: the dialog keeps its size when the names arrive. -->
-      <div class={role.holderCount > 2 ? 'h-14' : 'h-6'} data-part="holder-names">
+      <!-- The count gives the number of rows: the dialog keeps its size when the names arrive. An
+        old count can give fewer rows than the names take: the box clips them. -->
+      <div
+        class={cn('overflow-hidden', role.holderCount > 2 ? 'h-14' : 'h-6')}
+        data-part="holder-names"
+      >
         {#if stack}
           <ul
             in:enter

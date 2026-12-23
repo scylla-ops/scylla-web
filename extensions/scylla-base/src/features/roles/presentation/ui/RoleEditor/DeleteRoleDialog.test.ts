@@ -166,7 +166,7 @@ describe('DeleteRoleDialog', () => {
       const list = await screen.findByRole('list', { name: 'Holders' });
 
       expect(namesBox()).toHaveClass(box);
-      expect(namesBox()!.className).not.toMatch(/overflow/);
+      expect(namesBox()!.className).not.toMatch(/overflow-(\w-)?(auto|scroll)/);
       const items = within(list).getAllByRole('listitem');
       expect(items.map(item => item.textContent)).toEqual(chips);
       // A name that is cut keeps its text in the title.
@@ -175,6 +175,15 @@ describe('DeleteRoleDialog', () => {
       unmount();
       cache.restore();
     }
+  });
+
+  it('clips the names when the count is older than the list', async () => {
+    holders.mockResolvedValue(answer(['Ada', 'Grace', 'Alan', 'Katherine']));
+    open(doomed);
+
+    // The count says two holders: one row. The second row must not go over the label below.
+    expect(await screen.findByText('Katherine')).toBeInTheDocument();
+    expect(namesBox()).toHaveClass('h-6', 'overflow-hidden');
   });
 
   it('says in the same box that the names cannot load', async () => {
