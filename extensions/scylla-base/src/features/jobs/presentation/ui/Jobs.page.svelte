@@ -1,6 +1,6 @@
 <script module lang="ts">
-  /** The last list of the session had the Source column: the skeleton of the next list expects it. */
-  let lastWithSource = false;
+  /** If the last list of each pipeline had the Source column: its next skeleton expects the same. */
+  const lastWithSource: Record<string, boolean | undefined> = {};
 </script>
 
 <script lang="ts">
@@ -60,10 +60,12 @@
   const jobs = $derived(page?.items);
 
   const withSource = $derived(
-    jobsQuery.data ? jobsQuery.data.some(job => job.source) : lastWithSource,
+    jobsQuery.data
+      ? jobsQuery.data.some(job => job.source)
+      : (lastWithSource[pipelineId ?? ''] ?? false),
   );
   $effect(() => {
-    if (jobsQuery.data) lastWithSource = withSource;
+    if (jobsQuery.data && pipelineId) lastWithSource[pipelineId] = withSource;
   });
 
   // Clamps the page when the last row of the last page is deleted.

@@ -353,8 +353,9 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   read from before the end, and the row stays "In progress" until a reload.
 - **The Source column shows only when a job of the list has a commit**, on any page: a change of page
   does not add or remove a column, and does not turn the table into cards. The skeleton cannot know
-  it before the data: `Jobs.page.svelte` keeps the last value of the session, and
-  `jobSkeletonCard(withSource)` (beside the columns) gives the height and the width of the cards.
+  it before the data: `Jobs.page.svelte` remembers, for the session, the pipelines whose list had
+  the column, and `jobSkeletonCard(withSource)` (beside the columns) gives the height and the width
+  of the cards. The first list of a pipeline shows the skeleton with no Source.
 - **The Status column of the jobs table takes the free width first**, up to 236 px: the longest
   labels are whole there. Then the columns with no size share the rest: the ID and the timeline, or
   Source when it shows. The sum of the `minSize` values is 664 px at most without Source, the
