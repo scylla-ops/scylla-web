@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
 import InstanceRolesDialog from './InstanceRolesDialog.svelte';
 
@@ -29,11 +31,13 @@ const user: UserEntity = {
 
 let cache: ReturnType<typeof withQueryClient>;
 let restoreRegistry: () => void;
+let list: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   cache = withQueryClient();
+  list = vi.fn().mockResolvedValue([auditor]);
   restoreRegistry = withRegistry({
-    roles: { roleRepository: { list: vi.fn().mockResolvedValue([auditor]) } },
+    roles: { roleRepository: { list } },
   });
   permissionsStore.setState({
     permissions: {
@@ -77,5 +81,53 @@ describe('InstanceRolesDialog', () => {
 
     await rerender({ open: true });
     expect(await screen.findByRole('checkbox', { name: 'Auditor' })).not.toBeChecked();
+  });
+
+  it('waits in the box of the roles, and keeps this box when the roles arrive', async () => {
+    let arrive: (roles: unknown[]) => void = () => undefined;
+    list.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    render(InstanceRolesDialog, { open: true, user, onClose: vi.fn() });
+
+    const status = await screen.findByRole('status', { name: 'Loading…' });
+    const box = document.querySelector<HTMLElement>('[data-part="instance-roles"]')!;
+    expect(box).toHaveClass('h-37', 'overflow-y-auto');
+    expect(box).toContainElement(status);
+
+    await expectNoLayoutShift(
+      async () => {
+        arrive([auditor]);
+        await screen.findByRole('checkbox', { name: 'Auditor' });
+      },
+      box,
+      { checkContent: false },
+    );
+    expect(box).toContainElement(screen.getByRole('checkbox', { name: 'Auditor' }));
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('says that the roles cannot load, and tries again', async () => {
+    list.mockRejectedValueOnce(new ScyllaError('down', { code: 'PERMISSION_DENIED' }));
+    render(InstanceRolesDialog, { open: true, user, onClose: vi.fn() });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Cannot load the roles');
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('checkbox', { name: 'Auditor' })).toBeInTheDocument();
+    expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps two lines for what a save does, when a tick changes the text', async () => {
+    render(InstanceRolesDialog, { open: true, user, onClose: vi.fn() });
+    const box = await screen.findByRole('checkbox', { name: 'Auditor' });
+    const summary = screen.getByText(/has no instance role/);
+    expect(summary).toHaveClass('min-h-8', 'line-clamp-2');
+
+    await expectNoLayoutShift(() => userEvent.click(box), summary, { checkContent: false });
+
+    expect(summary).toHaveTextContent('Lina gets these roles on the whole server: Auditor.');
+    expect(summary).toHaveAttribute('title', summary.textContent);
   });
 });
