@@ -45,6 +45,7 @@
     {#if page.canReadJobs}
       <RunnerRecentJobsCard
         jobs={page.recentJobs}
+        failure={page.recentJobsFailure}
         {projectName}
         onAll={() => page.tab.select('jobs')}
         {emptyAction}
@@ -56,6 +57,7 @@
     <RunnerAccessSummary
       {runner}
       access={page.access}
+      failure={page.accessFailure}
       canReadAccess={page.canReadAccess}
       workspaceName={page.workspaceName}
       onManage={() => page.tab.select('settings')}

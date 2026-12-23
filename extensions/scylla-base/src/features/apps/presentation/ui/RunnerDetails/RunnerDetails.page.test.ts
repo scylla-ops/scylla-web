@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
+import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import {
@@ -13,6 +14,7 @@ import {
   withRegistry,
 } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { entersWith } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import RunnerDetails from './RunnerDetails.page.svelte';
 
@@ -85,7 +87,10 @@ const ALL = [
 
 let teardown: Array<() => void> = [];
 let apps: Record<string, ReturnType<typeof vi.fn>>;
+let access: { listAccess: ReturnType<typeof vi.fn> };
 let navigate: ReturnType<typeof vi.fn>;
+/** Changes the fake answers before the page asks for them. */
+let beforeRender = () => {};
 
 const DEFAULT_KEYS = [
   key('k-active-01JBX9QF7T', 'build-linux-01.acme.lan'),
@@ -159,7 +164,7 @@ const setUp = (
     revokeKey: vi.fn().mockResolvedValue(undefined),
     deleteApp: vi.fn().mockResolvedValue(undefined),
   };
-  const access = {
+  access = {
     listAccess: vi.fn(({ kind }: { kind: string }) =>
       Promise.resolve(
         kind === 'workspace' && granted
@@ -189,6 +194,7 @@ const setUp = (
       project: { projectRepository: projects },
     }),
   ];
+  beforeRender();
   return render(RunnerDetails, { appId: details.id });
 };
 
@@ -222,6 +228,7 @@ const menuItems = () =>
 beforeEach(() => vi.clearAllMocks());
 afterEach(() => {
   teardown.forEach(restore => restore());
+  beforeRender = () => {};
   localStorage.removeItem('userId');
   permissionsStore.setState({ permissions: null });
   vi.useRealTimers();
@@ -1306,5 +1313,143 @@ describe('the jobs of a runner', () => {
     // The jobs are a card of a detail page: "/" belongs to the search fields of the page lists.
     expect(search).not.toHaveAttribute('aria-keyshortcuts');
     expect(search.closest('[data-slot="search-field"]')?.querySelector('kbd')).toBeNull();
+  });
+});
+
+describe('the lists of the cards of a runner that do not load', () => {
+  const cardOf = async (title: string) => {
+    const heading = await screen.findByRole('heading', { level: 2, name: title });
+    return heading.closest<HTMLElement>('[data-slot="card"]')!;
+  };
+  /** A call that waits for its answer. */
+  const held = (call: ReturnType<typeof vi.fn>) => {
+    let answer!: (value: unknown) => void;
+    call.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+    return (value: unknown) => answer(value);
+  };
+  /** The lists of the cache whose last fetch failed. */
+  const failedLists = () =>
+    getQueryClient()
+      .getQueryCache()
+      .findAll({ queryKey: ['apps'], predicate: query => query.state.status === 'error' })
+      .map(query => query.queryKey[1]);
+  const refused = new ScyllaError('nope', { code: 'PERMISSION_DENIED' });
+  const roles = [
+    { actorId: runner().id, actorKind: 'app', displayName: '', handle: '', role: 'runner' },
+  ];
+
+  it('shows the error with a retry in "Recent jobs", then the jobs', async () => {
+    beforeRender = () => apps.listJobPage.mockRejectedValue(refused);
+    setUp();
+    const card = await cardOf('Recent jobs');
+
+    const alert = await within(card).findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'compact');
+    expect(within(alert).getByText(refused.userMessage())).toBeInTheDocument();
+    expect(within(card).queryByRole('status', { name: 'Loading…' })).not.toBeInTheDocument();
+    expect(within(card).queryByText('No job yet.')).not.toBeInTheDocument();
+
+    const answer = held(apps.listJobPage);
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    expect(within(card).getByRole('alert')).toBe(alert);
+    expect(retry).toHaveAttribute('aria-disabled', 'true');
+    vi.mocked(Element.prototype.animate).mockClear();
+    answer({
+      jobs: [
+        {
+          id: 'job-000001',
+          pipelineId: 'pl-1',
+          projectId: 'p-api',
+          status: 'completed',
+          createdAt: '2026-11-04T14:00:00.000Z',
+        },
+      ],
+      more: false,
+    });
+
+    const job = await within(card).findByRole('link', { name: /api/ });
+    expect(within(card).queryByRole('alert')).not.toBeInTheDocument();
+    expect(entersWith(job)).toBe(true);
+  });
+
+  it('names the jobs when their failure gives no reason', async () => {
+    beforeRender = () => apps.listJobPage.mockRejectedValue(new Error('raw text'));
+    setUp();
+
+    const alert = await within(await cardOf('Recent jobs')).findByRole('alert');
+
+    expect(within(alert).getByText('Error loading the jobs')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['overview', 'Access and labels', ''],
+    ['settings', 'Access', SETTINGS],
+  ])('shows the error with a retry in the access card of the %s, then the access', async (_tab, title, search) => {
+    beforeRender = () => access.listAccess.mockRejectedValue(new Error('raw text'));
+    setUp(runner({ labels: ['gpu'] }), ALL, DEFAULT_KEYS, true, search);
+    const card = await cardOf(title);
+
+    const alert = await within(card).findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'compact');
+    expect(within(alert).getByText('Error loading the access')).toBeInTheDocument();
+    expect(card.querySelector('[data-slot="skeleton"]')).not.toBeInTheDocument();
+    expect(within(card).queryByText('No access: this runner takes no job.')).not.toBeInTheDocument();
+    // The access is not known: nothing to change.
+    expect(within(card).queryByRole('button', { name: 'Change' })).not.toBeInTheDocument();
+    // The labels come with the runner: they stay.
+    if (!search) expect(within(card).getByText('gpu')).toBeInTheDocument();
+
+    const answer = held(access.listAccess);
+    access.listAccess.mockResolvedValue([]);
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    expect(within(card).getByRole('alert')).toBe(alert);
+    expect(retry).toHaveAttribute('aria-disabled', 'true');
+    vi.mocked(Element.prototype.animate).mockClear();
+    answer(roles);
+
+    const text = await within(card).findByText('All projects of acme');
+    expect(within(card).queryByRole('alert')).not.toBeInTheDocument();
+    expect(entersWith(text)).toBe(true);
+  });
+
+  it('gives the reason of a refused read of the access', async () => {
+    beforeRender = () => access.listAccess.mockRejectedValue(refused);
+    setUp();
+
+    const alert = await within(await cardOf('Access and labels')).findByRole('alert');
+
+    expect(within(alert).getByText(refused.userMessage())).toBeInTheDocument();
+  });
+
+  it('keeps the jobs and the access when a refresh fails', async () => {
+    setUp();
+    await within(await cardOf('Recent jobs')).findByRole('link', { name: /api/ });
+    await within(await cardOf('Access and labels')).findByText('All projects of acme');
+    apps.listJobPage.mockRejectedValue(refused);
+    access.listAccess.mockRejectedValue(refused);
+
+    await getQueryClient().refetchQueries({ queryKey: ['apps'] });
+
+    expect(failedLists()).toEqual(expect.arrayContaining(['jobs', 'access']));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(within(await cardOf('Recent jobs')).getByRole('link', { name: /api/ })).toBeVisible();
+    expect(screen.getByText('All projects of acme')).toBeInTheDocument();
+  });
+
+  it('shows no error to a user who may not read the jobs and the access', async () => {
+    beforeRender = () => {
+      apps.listJobPage.mockRejectedValue(refused);
+      access.listAccess.mockRejectedValue(refused);
+    };
+    setUp(runner(), [Permission.READ_APP]);
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Labels' })).toBeInTheDocument();
+
+    expect(screen.queryByText('Recent jobs')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(apps.listJobPage).not.toHaveBeenCalled();
+    expect(access.listAccess).not.toHaveBeenCalled();
   });
 });

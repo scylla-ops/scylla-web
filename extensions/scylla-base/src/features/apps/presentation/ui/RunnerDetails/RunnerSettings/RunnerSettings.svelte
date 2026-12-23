@@ -32,6 +32,7 @@
         workspaceId={page.workspaceId}
         workspaceName={page.workspaceName}
         access={page.access}
+        failure={page.accessFailure}
         canChange={page.canChangeAccess}
       />
     {/if}

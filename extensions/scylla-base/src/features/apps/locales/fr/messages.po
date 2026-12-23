@@ -33,7 +33,7 @@ msgstr "{count, plural, one {# job en parallèle} other {# jobs en parallèle}}"
 msgid "{count, plural, one {# job running} other {# jobs running}}"
 msgstr "{count, plural, one {# job en cours} other {# jobs en cours}}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:178
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:179
 msgid "{count, plural, one {# job since the runner joined today.} other {# jobs since the runner joined today.}}"
 msgstr "{count, plural, one {# job depuis l'arrivée du runner aujourd'hui.} other {# jobs depuis l'arrivée du runner aujourd'hui.}}"
 
@@ -53,7 +53,7 @@ msgstr "{count, plural, one {Il prend les jobs de # projet.} other {Il prend les
 msgid "{count, plural, one {Running # job} other {Running # jobs}}"
 msgstr "{count, plural, one {# job en cours} other {# jobs en cours}}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:180
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:181
 msgid "{count, plural, one {See the job} other {See the # jobs}}"
 msgstr "{count, plural, one {Voir le job} other {Voir les # jobs}}"
 
@@ -484,7 +484,7 @@ msgstr "Identité CI supprimée"
 msgid "Clear filters"
 msgstr "Effacer les filtres"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:173
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:174
 msgid "Clear the filters"
 msgstr "Effacer les filtres"
 
@@ -631,7 +631,7 @@ msgstr "Désactiver"
 msgid "Disable {name}?"
 msgstr "Désactiver {name} ?"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:183
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:184
 msgid "Disable this runner"
 msgstr "Désactiver ce runner"
 
@@ -670,7 +670,7 @@ msgstr "Chaque machine qui se rattache ajoute une clé, nommée d'après son hô
 msgid "Enable"
 msgstr "Activer"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:185
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:186
 msgid "Enable this runner"
 msgstr "Activer ce runner"
 
@@ -685,6 +685,10 @@ msgstr "Environnement"
 #: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:27
 msgid "environment {name}"
 msgstr "environnement {name}"
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:173
+msgid "Error loading the access"
+msgstr "Erreur lors du chargement de l'accès"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:172
 msgid "Error loading the jobs"
@@ -841,7 +845,7 @@ msgstr "Il ne peut pas se connecter. Ses clés et ses accès restent. Activez-le
 msgid "It disconnects at once and cannot sign in until you enable it. Jobs that did not start go back to the queue. Its keys and access stay."
 msgstr "Il se déconnecte aussitôt et ne peut plus se connecter jusqu'à ce que vous l'activiez. Les jobs non démarrés retournent dans la file. Ses clés et ses accès restent."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:184
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:185
 msgid "It disconnects at once and takes no job until you enable it. Its keys and access stay."
 msgstr "Il se déconnecte aussitôt et ne prend plus de job jusqu'à ce que vous le réactiviez. Ses clés et ses accès sont conservés."
 
@@ -1174,7 +1178,7 @@ msgstr "Aucun identifiant pour l'instant. Ajoutez-en un pour que l'app puisse se
 msgid "No ended job"
 msgstr "Aucun job terminé"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:175
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:176
 msgid "No ended job yet"
 msgstr "Aucun job terminé pour l'instant"
 
@@ -1398,7 +1402,7 @@ msgstr "Supprimer"
 msgid "Remove the {provider} identity?"
 msgstr "Supprimer l'identité {provider} ?"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:186
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:187
 msgid "Remove the runner from its machine"
 msgstr "Retirer le runner de sa machine"
 
@@ -1566,7 +1570,7 @@ msgstr "Réglages"
 msgid "Shell"
 msgstr "Shell"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:174
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:175
 msgid "Show {count} more"
 msgstr "Afficher {count} de plus"
 
@@ -1654,7 +1658,7 @@ msgstr "Terminal"
 msgid "The app is created, but its icon is not saved: {reason}"
 msgstr "L'app est créée, mais son icône n'est pas enregistrée : {reason}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:176
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:177
 msgid "The chart of the jobs shows when the first job of the runner ends."
 msgstr "Le graphique des jobs apparaît dès que le premier job du runner se termine."
 
@@ -1674,7 +1678,7 @@ msgstr "Le code expire dans {time}."
 msgid "The machine joined. Waiting for its connection."
 msgstr "La machine a rejoint. En attente de sa connexion."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:182
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:183
 msgid "The machine sets it. To change it, start the runner again with this option."
 msgstr "La machine le fixe. Pour le changer, relancez le runner avec cette option."
 
@@ -1690,7 +1694,7 @@ msgstr "La machine avec cette clé ne peut plus se connecter. Si c'est la derni�
 msgid "The runner is created, but its icon is not saved: {reason}"
 msgstr "Le runner est créé, mais son icône n'est pas enregistrée : {reason}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:181
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:182
 msgid "The runner joined on {day}. The chart shows each day since."
 msgstr "Le runner est arrivé le {day}. Le graphique montre chaque jour depuis."
 
