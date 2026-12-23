@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createMutation, createQuery } from '@scylla/core-sdk';
-  import { ScyllaDialog, SearchSelect } from '@scylla/ui';
+  import { enter, ListSkeleton, ScyllaDialog, SearchSelect } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Button, DialogFooter, Label } from '@scylla/ui/primitives';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
@@ -64,10 +64,24 @@
   <div class="flex flex-col gap-4">
     {#if hasHolders}
       <p class="text-sm text-muted-foreground">{t(holdersOnDelete(role.holderCount))}</p>
-      <div class="flex flex-wrap gap-2">
-        {#each names as name (name)}
-          <span class="max-w-full truncate rounded-full bg-muted px-2.5 py-1 text-xs" title={name}>{name}</span>
-        {/each}
+      <!-- One row of names for one holder, else two: the dialog keeps its size when they arrive. -->
+      <div
+        class="relative -m-1 overflow-y-auto p-1 {role.holderCount === 1 ? 'h-8' : 'h-16'}"
+        data-part="holder-names"
+      >
+        {#if holdersQuery.isLoading}
+          <ListSkeleton
+            rows={Math.min(role.holderCount, 4)}
+            class="flex-row flex-wrap"
+            rowClass="h-6 w-24 rounded-full"
+          />
+        {:else}
+          <div in:enter class="flex flex-wrap gap-2">
+            {#each names as name (name)}
+              <span class="max-w-full truncate rounded-full bg-muted px-2.5 py-1 text-xs" title={name}>{name}</span>
+            {/each}
+          </div>
+        {/if}
       </div>
       <div class="flex flex-col gap-2">
         <Label>{t(rolesMessages.moveHoldersTo)}</Label>

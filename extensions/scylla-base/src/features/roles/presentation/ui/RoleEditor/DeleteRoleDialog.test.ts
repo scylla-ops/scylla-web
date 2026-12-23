@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen } from '@testing-library/svelte';
+import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
 import DeleteRoleDialog from './DeleteRoleDialog.svelte';
@@ -23,6 +24,7 @@ const role = (key: string, name: string, level = 'workspace'): RoleEntity =>
 const doomed = role('doomed', 'Doomed');
 
 let remove: ReturnType<typeof vi.fn>;
+let holders: ReturnType<typeof vi.fn>;
 let teardown: Array<() => void> = [];
 
 beforeEach(() => {
@@ -32,6 +34,7 @@ beforeEach(() => {
     },
   });
   remove = vi.fn().mockResolvedValue(undefined);
+  holders = vi.fn().mockResolvedValue({ holders: [] });
   const cache = withQueryClient();
   const restore = withRegistry({
     roles: {
@@ -44,7 +47,7 @@ beforeEach(() => {
             role('ops', 'Operations'),
             role('other', 'Other level', 'project'),
           ]),
-        holders: vi.fn().mockResolvedValue({ holders: [] }),
+        holders,
         remove,
       },
     },
@@ -105,5 +108,48 @@ describe('DeleteRoleDialog', () => {
     expect(confirm).toBeEnabled();
     await userEvent.click(confirm);
     await vi.waitFor(() => expect(remove).toHaveBeenCalledWith('doomed', 'grant-qa'));
+  });
+
+  const open = (doomedRole: RoleEntity) =>
+    render(DeleteRoleDialog, {
+      role: doomedRole,
+      workspaceId: 'w-1',
+      open: true,
+      onOpenChange: vi.fn(),
+      onDeleted: vi.fn(),
+    });
+  const namesBox = () => document.querySelector<HTMLElement>('[data-part="holder-names"]');
+
+  it('keeps the box of the names of the holders when they arrive', async () => {
+    let arrive: (value: unknown) => void = () => undefined;
+    holders.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    open(doomed);
+
+    await screen.findByRole('dialog');
+    const box = namesBox()!;
+    expect(within(box).getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+    expect(box).toHaveClass('h-16', 'overflow-y-auto');
+
+    await expectNoLayoutShift(
+      async () => {
+        arrive({ holders: [{ displayName: 'Lina' }, { displayName: 'Omar' }] });
+        await screen.findByText('Omar');
+      },
+      box,
+      { checkContent: false },
+    );
+    expect(box).toContainElement(screen.getByText('Lina'));
+    expect(within(box).queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('keeps one row for one holder, and no box for a role with no holder', async () => {
+    const { unmount } = open({ ...doomed, holderCount: 1 });
+    await screen.findByRole('dialog');
+    expect(namesBox()).toHaveClass('h-8');
+    unmount();
+
+    open({ ...doomed, holderCount: 0 });
+    await screen.findByRole('button', { name: 'Delete' });
+    expect(namesBox()).toBeNull();
   });
 });
