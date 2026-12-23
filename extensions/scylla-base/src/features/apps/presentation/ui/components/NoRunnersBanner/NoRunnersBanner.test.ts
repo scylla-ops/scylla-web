@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { tick } from 'svelte';
 import { cleanup, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
@@ -14,6 +15,7 @@ const LIST = [Permission.LIST_RUNNERS, Permission.LIST_APPS_BY_WORKSPACE];
 
 let teardown: Array<() => void> = [];
 let listApps: ReturnType<typeof vi.fn>;
+let queryClient: ReturnType<typeof withQueryClient>['queryClient'];
 let navigate: ReturnType<typeof installTestNavigator>['navigate'];
 
 const grant = (permissions: Permission[]) =>
@@ -36,6 +38,7 @@ beforeEach(() => {
   listApps = vi.fn().mockResolvedValue([{ id: 'r-1', runner: true, connected: false }]);
   contextStore.setState({ workspace: { id: 'ws-1', name: 'Acme', slug: 'acme' } });
   const cache = withQueryClient();
+  queryClient = cache.queryClient;
   const navigator = installTestNavigator({ pathname: '/acme/jobs' });
   navigate = navigator.navigate;
   teardown = [
@@ -86,8 +89,8 @@ describe('NoRunnersBanner', () => {
     listApps.mockResolvedValue([{ id: 'r-1', runner: true, connected }]);
     render(NoRunnersBanner, { hasPendingJobs });
 
-    await waitFor(() => expect(listApps).toHaveBeenCalled());
-    await new Promise(resolve => setTimeout(resolve, 0));
+    await waitFor(() => expect(queryClient.getQueryCache().getAll()[0]?.state.data).toBeDefined());
+    await tick();
     expect(screen.queryByText(/Jobs are waiting/)).not.toBeInTheDocument();
   });
 
