@@ -42,6 +42,7 @@ const NOT_A_FIELD_ERROR = new Set([
   'extensions/scylla-base/src/features/user/presentation/ui/components/SessionList.svelte',
   'extensions/scylla-base/src/features/integrations/presentation/ui/Integrations/ConnectionTable.svelte',
   // A hint line that is always there and turns red: it reserves its line on purpose.
+  'extensions/scylla-base/src/features/marketplace/presentation/ui/Package/AddToLibraryForm.svelte',
   'extensions/scylla-base/src/features/pipeline/presentation/ui/RunPipelineDialog/RunPipelineForm.svelte',
   // An alert of a panel or of the canvas, not under a field.
   'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/blueprint/canvas/nodes/PipelineNodeDetailed.svelte',

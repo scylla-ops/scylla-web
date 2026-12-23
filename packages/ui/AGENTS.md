@@ -356,14 +356,15 @@ jump at its end. All the rest stays where it is, first of all the element under 
     the names that fit, then "+N". The number is known at the click and gives the rows.
   - The states have other heights (a form, then its result): `stable` of `ScyllaDialog` has the
     height of the tallest one, and the root of each state is `flex-1`.
-- **A line under a field keeps the room of its longest known text** in a dialog, in French, at
-  1280 px and at 375 px: for example `min-h-12` for three lines of `text-xs`. A message that a
-  person types into view does not move the form. **An error text is never cut**: no `line-clamp`
-  and no `truncate` on it, because a `title` does not show on a touch screen or on a keyboard
-  focus. On another text, a `line-clamp-*` with the whole text in `title` is only the guard for
-  an extreme case (a name of 128 characters): the usual texts show whole.
-- **The limit:** a dialog can grow when a person adds a row or opens a part. It does not change its
-  size when data arrives.
+- **No line is reserved under a field.** This is a decision of the product. A message under a field
+  takes no room at rest: it opens when it comes (`FieldMessage`), and the dialog can grow.
+- **An error text is never cut**: no `line-clamp` and no `truncate` on it. A `title` does not show
+  on a touch screen or on a keyboard focus.
+- **A summary that follows the choices** ("After you save") is not under a field: it keeps a fixed
+  area, with the room of its longest usual text in French, at 1280 px and at 375 px. There, a
+  `line-clamp-*` with the whole text in `title` is only the guard for an extreme case.
+- **The limit:** a dialog can grow when a person adds a row, opens a part or gets a message under a
+  field. It does not change its size when data arrives.
 - **A preview takes the box of what it previews** (the text stays below it, `invisible`), so
   the parts under it do not move.
 - **The scroll area of the frame keeps the room of its scroll bar** (`[scrollbar-gutter:stable]`
