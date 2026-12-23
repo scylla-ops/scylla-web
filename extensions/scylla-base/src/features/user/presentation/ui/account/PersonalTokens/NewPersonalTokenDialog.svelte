@@ -16,6 +16,8 @@
     presetKeys,
     type ActionKey,
   } from '@shared/domain/structs/token-actions.struct.ts';
+  import { tokenFormMessages } from '@shared/presentation/messages/token-form.messages.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { CopyBox, TokenForm } from '@shared/presentation/ui';
   import { formatDay } from '@shared/utils/date-utils.ts';
   import { projectQueries } from '@base/features/project';
@@ -145,7 +147,8 @@
       bind:keys
       bind:someProjects
       bind:projectIds
-      projects={projects.data?.items ?? []}
+      projects={workspaceId ? projects.data?.items : []}
+      projectsFailure={loadFailureOf(projects, tokenFormMessages.projectsLoadError)}
       hint={t(messages.limitsHint)}
       idPrefix="personal-token"
     />

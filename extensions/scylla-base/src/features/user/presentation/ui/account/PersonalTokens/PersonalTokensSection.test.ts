@@ -35,6 +35,11 @@ let teardown: Array<() => void> = [];
 let users: Record<string, ReturnType<typeof vi.fn>>;
 
 /** `list`: the read of the tokens, when the test drives its answers. */
+/** The answer to the read of the projects. */
+let listProjects: ReturnType<typeof vi.fn>;
+/** Changes the fake answers before the page asks for them. */
+let beforeRender = () => {};
+
 const setUp = (state: Record<string, unknown> = {}, list?: ReturnType<typeof vi.fn>) => {
   contextStore.setState({ workspace: { id: 'ws-1', name: 'acme', slug: 'acme' } });
   users = {
@@ -49,12 +54,12 @@ const setUp = (state: Record<string, unknown> = {}, list?: ReturnType<typeof vi.
     }),
     revokePersonalToken: vi.fn().mockResolvedValue(undefined),
   };
-  const projects = {
-    getByWorkspaceId: vi.fn().mockResolvedValue({
-      items: [],
-      pagination: { page: 1, pageSize: 100, total: 0 },
-    }),
-  };
+  listProjects = vi.fn().mockResolvedValue({
+    items: [],
+    pagination: { page: 1, pageSize: 100, total: 0 },
+  });
+  const projects = { getByWorkspaceId: listProjects };
+  beforeRender();
   const cache = withQueryClient();
   teardown = [
     cache.restore,
@@ -67,7 +72,10 @@ const setUp = (state: Record<string, unknown> = {}, list?: ReturnType<typeof vi.
 };
 
 beforeEach(() => vi.clearAllMocks());
-afterEach(() => teardown.forEach(restore => restore()));
+afterEach(() => {
+  teardown.forEach(restore => restore());
+  beforeRender = () => {};
+});
 
 describe('PersonalTokensSection', () => {
   it('lists the tokens with their limits, their expiry and their last use', async () => {
@@ -109,6 +117,35 @@ describe('PersonalTokensSection', () => {
     expect(await within(dialog).findByText('scyp_SECRET')).toBeInTheDocument();
     expect(within(dialog).getByText('Your new token')).toBeInTheDocument();
     expect(within(dialog).getByText(/ListWorkspacePipelines/)).toBeInTheDocument();
+  });
+
+  const openTheProjects = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.click(within(dialog).getByRole('button', { name: 'Change' }));
+    await user.click(within(dialog).getByRole('radio', { name: 'Some projects' }));
+    return dialog;
+  };
+
+  it('says in the dialog that the projects did not load, never "No project yet."', async () => {
+    beforeRender = () => listProjects.mockRejectedValue(new Error('raw text'));
+    setUp();
+
+    const dialog = await openTheProjects(userEvent.setup());
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('The projects did not load');
+    expect(within(dialog).queryByText('No project yet.')).not.toBeInTheDocument();
+  });
+
+  it('has no project to choose, and does not wait for them, with no workspace', async () => {
+    beforeRender = () => contextStore.setState({ workspace: { id: null, name: null, slug: null } });
+    setUp();
+
+    const dialog = await openTheProjects(userEvent.setup());
+
+    expect(within(dialog).getByText('No project yet.')).toBeInTheDocument();
+    expect(listProjects).not.toHaveBeenCalled();
   });
 
   it('keeps "Create token" in place, as a lone Close that is marked', async () => {

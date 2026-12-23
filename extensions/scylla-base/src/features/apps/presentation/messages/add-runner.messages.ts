@@ -19,6 +19,7 @@ export const addRunnerMessages = {
   someProjectsBody: msg`Only the projects that you choose.`,
   noProjectInWorkspace: msg`No project in this workspace yet.`,
   projectCount: (count: number) => msg`${plural(count, { one: '# project', other: '# projects' })}`,
+  projectsLoadError: msg`The projects did not load`,
   findProject: msg`Find a project`,
   noProjectMatch: msg`No project matches this search.`,
   cancel: msg`Cancel`,

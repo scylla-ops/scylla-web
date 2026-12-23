@@ -34,6 +34,7 @@ export const tokenFormMessages = {
   changeProjects: msg`Change`,
   allProjectsChoice: msg`All projects`,
   someProjectsChoice: msg`Some projects`,
+  projectsLoadError: msg`The projects did not load`,
   noProject: msg`No project yet.`,
   findProject: msg`Find a project`,
   noProjectMatch: msg`No project matches this search.`,

@@ -13,6 +13,8 @@
     presetKeys,
     type ActionKey,
   } from '@shared/domain/structs/token-actions.struct.ts';
+  import { tokenFormMessages } from '@shared/presentation/messages/token-form.messages.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { TokenForm } from '@shared/presentation/ui';
   import { projectQueries } from '@base/features/project';
   import type { JoinCode } from '@base/features/apps/domain/entities/app.entity.ts';
@@ -263,7 +265,8 @@
           bind:keys
           bind:someProjects
           bind:projectIds
-          projects={projects.data?.items ?? []}
+          projects={projects.data?.items}
+          projectsFailure={loadFailureOf(projects, tokenFormMessages.projectsLoadError)}
           hint={t(messages.limitsHint)}
           idPrefix="app-token"
         />

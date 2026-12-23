@@ -26,7 +26,7 @@ const limits = { preset: 'read_only', actions: [], projectIds: [] };
 
 let teardown: Array<() => void> = [];
 
-const setUp = (extra: Permission[] = []) => {
+const setUp = (extra: Permission[] = [], { projectsFail = false } = {}) => {
   permissionsStore.setState({
     permissions: {
       scopes: [
@@ -82,12 +82,12 @@ const setUp = (extra: Permission[] = []) => {
         keys: [{ id: 'k-1', label: 'backup-01', createdAt: '', revokedAt: '', lastUsedAt: '' }],
       }),
   };
-  const projects = {
-    getByWorkspaceId: vi.fn().mockResolvedValue({
-      items: [{ id: 'p-1', name: 'api' }],
-      pagination: { page: 1, pageSize: 100, total: 1 },
-    }),
-  };
+  const listProjects = vi.fn().mockResolvedValue({
+    items: [{ id: 'p-1', name: 'api' }],
+    pagination: { page: 1, pageSize: 100, total: 1 },
+  });
+  if (projectsFail) listProjects.mockRejectedValue(new Error('raw text'));
+  const projects = { getByWorkspaceId: listProjects };
   const cache = withQueryClient();
   teardown = [
     cache.restore,
@@ -147,6 +147,25 @@ describe('AddAppDialog', () => {
     expect(apps.setIcon.mock.invocationCallOrder[0]).toBeLessThan(
       apps.createToken.mock.invocationCallOrder[0],
     );
+  });
+
+  it('says that the projects did not load, for the roles and for the limits of the token', async () => {
+    setUp([], { projectsFail: true });
+    const user = userEvent.setup();
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Add project roles' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('The projects did not load');
+
+    await throughRoles(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.click(await within(dialog).findByRole('button', { name: 'Change' }));
+    await user.click(within(dialog).getByRole('radio', { name: 'Some projects' }));
+
+    const box = within(dialog).getByRole('radio', { name: 'Some projects' }).closest('fieldset')!;
+    expect(await within(box).findByRole('alert')).toHaveTextContent('The projects did not load');
+    expect(within(dialog).queryByText('No project yet.')).not.toBeInTheDocument();
   });
 
   it('has no icon field for a user who may not change the icon of an app', async () => {

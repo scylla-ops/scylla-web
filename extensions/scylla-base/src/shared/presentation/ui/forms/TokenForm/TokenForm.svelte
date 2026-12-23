@@ -3,7 +3,16 @@
   import { slide } from 'svelte/transition';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
   import FolderIcon from '@lucide/svelte/icons/folder';
-  import { SearchField, SegmentedControl } from '@scylla/ui';
+  import {
+    enter,
+    ErrorState,
+    exit,
+    ListSkeleton,
+    MORPH_BOX_CLASS,
+    morphHeight,
+    SearchField,
+    SegmentedControl,
+  } from '@scylla/ui';
   import {
     Button,
     Checkbox,
@@ -25,6 +34,7 @@
     type ActionId,
     type ActionKey,
   } from '@shared/domain/structs/token-actions.struct.ts';
+  import type { LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { formatDay } from '@shared/utils/date-utils.ts';
   import { tokenFormMessages as messages } from '@shared/presentation/messages/token-form.messages.ts';
 
@@ -36,8 +46,10 @@
     keys: ActionKey[];
     someProjects: boolean;
     projectIds: string[];
-    /** The projects that the user can choose. */
-    projects: readonly { id: string; name: string }[];
+    /** The projects that the user can choose. `undefined` while they load. */
+    projects: readonly { id: string; name: string }[] | undefined;
+    /** The projects did not load. */
+    projectsFailure?: LoadFailure;
     /** Below the limits: whose roles bound them. */
     hint: string;
     /** For the ids of the fields. */
@@ -51,7 +63,8 @@
     keys = $bindable(),
     someProjects = $bindable(),
     projectIds = $bindable(),
-    projects,
+    projects: loadedProjects,
+    projectsFailure,
     hint,
     idPrefix = 'token',
   }: Props = $props();
@@ -62,6 +75,7 @@
   /** Below this, all the rows show at once. */
   const PROJECT_FILTER_FROM = 8;
   let projectFilter = $state('');
+  const projects = $derived(loadedProjects ?? []);
   const shownProjects = $derived(
     projects.filter(project => matchesSearch(projectFilter, [project.name])),
   );
@@ -246,19 +260,29 @@
             />
           {/if}
           <div class="relative max-h-40 overflow-y-auto rounded-md border px-3 py-1">
-            {#each shownProjects as project (project.id)}
-              <Label class="flex items-center gap-2 py-1.5 font-normal">
-                <Checkbox
-                  checked={projectIds.includes(project.id)}
-                  onCheckedChange={value => chooseProject(project.id, value === true)}
-                />
-                {project.name}
-              </Label>
-            {:else}
-              <p role="status" class="py-1.5 text-xs text-muted-foreground">
-                {projects.length === 0 ? t(messages.noProject) : t(messages.noProjectMatch)}
-              </p>
-            {/each}
+            <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
+              {#if projectsFailure}
+                <div out:exit><ErrorState size="compact" {...projectsFailure} /></div>
+              {:else if !loadedProjects}
+                <div out:exit><ListSkeleton class="gap-3 py-1.5" rowClass="h-5 w-full" /></div>
+              {:else}
+                <div in:enter out:exit>
+                  {#each shownProjects as project (project.id)}
+                    <Label class="flex items-center gap-2 py-1.5 font-normal">
+                      <Checkbox
+                        checked={projectIds.includes(project.id)}
+                        onCheckedChange={value => chooseProject(project.id, value === true)}
+                      />
+                      {project.name}
+                    </Label>
+                  {:else}
+                    <p role="status" class="py-1.5 text-xs text-muted-foreground">
+                      {projects.length === 0 ? t(messages.noProject) : t(messages.noProjectMatch)}
+                    </p>
+                  {/each}
+                </div>
+              {/if}
+            </div>
           </div>
         {/if}
       </div>

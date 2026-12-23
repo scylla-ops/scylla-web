@@ -66,6 +66,7 @@ const ALL = [
 let teardown: Array<() => void> = [];
 let apps: Record<string, ReturnType<typeof vi.fn>>;
 let access: { listAccess: ReturnType<typeof vi.fn> };
+let listProjects: ReturnType<typeof vi.fn>;
 let navigate: ReturnType<typeof vi.fn>;
 /** Changes the fake answers before the page asks for them. */
 let beforeRender = () => {};
@@ -106,12 +107,11 @@ const setUp = (permissions = ALL) => {
     setIcon: vi.fn().mockResolvedValue(app),
   };
   access = { listAccess: vi.fn().mockResolvedValue([]) };
-  const projects = {
-    getByWorkspaceId: vi.fn().mockResolvedValue({
-      items: [],
-      pagination: { page: 1, pageSize: 100, total: 0 },
-    }),
-  };
+  listProjects = vi.fn().mockResolvedValue({
+    items: [],
+    pagination: { page: 1, pageSize: 100, total: 0 },
+  });
+  const projects = { getByWorkspaceId: listProjects };
   const cache = withQueryClient();
   const navigator = installTestNavigator({ pathname: '/acme/apps/x' });
   navigate = navigator.navigate;
@@ -228,6 +228,22 @@ describe('AppDetails', () => {
       }),
     );
     expect(await within(dialog).findByText('scya_NEW')).toBeInTheDocument();
+  });
+
+  it('says in "Add a credential" that the projects did not load, never "No project yet."', async () => {
+    beforeRender = () => listProjects.mockRejectedValue(new Error('raw text'));
+    setUp();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.click(await within(dialog).findByRole('button', { name: 'Change' }));
+    await user.click(within(dialog).getByRole('radio', { name: 'Some projects' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('The projects did not load');
+    expect(within(dialog).queryByText('No project yet.')).not.toBeInTheDocument();
   });
 
   it('keeps the main action of "Add a credential" in place, up to a lone Close', async () => {

@@ -1,10 +1,10 @@
-import { describe, it, expect } from 'vitest';
-import { screen } from '@testing-library/svelte';
+import { describe, it, expect, vi } from 'vitest';
+import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { render } from '@test/render.ts';
 import TokenForm from './TokenForm.svelte';
 
-const setup = async (count: number) => {
+const setup = async (count: number, more: Record<string, unknown> = {}) => {
   render(TokenForm, {
     name: '',
     expiry: 90,
@@ -17,11 +17,33 @@ const setup = async (count: number) => {
       name: `project-${index}`,
     })),
     hint: '',
+    ...more,
   } as never);
   await userEvent.click(screen.getByRole('button', { name: 'Change' }));
 };
 
 describe('TokenForm: projects', () => {
+  it('does not say that there is no project while they load', async () => {
+    await setup(0, { projects: undefined });
+
+    expect(screen.getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+    expect(screen.queryByText('No project yet.')).not.toBeInTheDocument();
+  });
+
+  it('shows in the list box that the projects did not load, with a retry', async () => {
+    const onRetry = vi.fn();
+    await setup(0, {
+      projects: undefined,
+      projectsFailure: { message: 'The projects did not load', retrying: false, onRetry },
+    });
+
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'compact');
+    expect(alert).toHaveTextContent('The projects did not load');
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(onRetry).toHaveBeenCalledOnce();
+  });
+
   it('has no field for a short list', async () => {
     await setup(7);
 

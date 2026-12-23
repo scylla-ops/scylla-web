@@ -187,7 +187,7 @@ msgstr "Expire dans"
 msgid "Failed"
 msgstr "Échoué"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:38
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:39
 msgid "Find a project"
 msgstr "Trouver un projet"
 
@@ -252,11 +252,11 @@ msgstr "Aucun compte n'est lié à cette identité"
 msgid "No data"
 msgstr "Aucune donnée"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:39
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:40
 msgid "No project matches this search."
 msgstr "Aucun projet ne correspond à cette recherche."
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:37
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:38
 msgid "No project yet."
 msgstr "Aucun projet pour l'instant."
 
@@ -476,6 +476,10 @@ msgstr "Le mot de passe ne peut pas contenir que des espaces."
 #: extensions/scylla-base/src/shared/utils/account-validation.messages.ts:5
 msgid "The password must have 8 to 128 characters."
 msgstr "Le mot de passe doit contenir de 8 à 128 caractères."
+
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:37
+msgid "The projects did not load"
+msgstr "Les projets n'ont pas pu être chargés"
 
 #: extensions/scylla-base/src/shared/presentation/messages/job-run.messages.ts:8
 msgid "The queue of the pipeline was full"

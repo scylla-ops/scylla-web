@@ -229,6 +229,9 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   `SetAppIcon` just after, in the same action. When only the icon fails, the app stays and one
   error toast says that its icon is not saved. An app has no edit form (no `UpdateApp`): the icon
   card of its page edits the icon. An image goes as bytes at the submit only.
+- **A list of projects to choose shows its load in its box** (`ProjectChooser`, `RolesStep`, and
+  `TokenForm` with `projects` and `projectsFailure`): a skeleton, or a compact error with a retry.
+  With `projects` `undefined`, `TokenForm` waits: a dialog that reads no project gives an empty list.
 - **The skeleton of a phone list has the height of its card**: `APP_SKELETON_CARD`
   (`AppsList/app-card.ts`, 114 px) and `RUNNER_SKELETON_CARD` (`RunnersList/runner-card.ts`,
   146 px, a runner with no label). Measure the card again when you change it.

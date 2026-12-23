@@ -1,9 +1,18 @@
 <script lang="ts">
   import { createQuery } from '@scylla/core-sdk';
-  import { SearchField } from '@scylla/ui';
+  import {
+    enter,
+    ErrorState,
+    exit,
+    ListSkeleton,
+    MORPH_BOX_CLASS,
+    morphHeight,
+    SearchField,
+  } from '@scylla/ui';
   import { Checkbox, Label, RadioGroup, RadioGroupItem } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn, matchesSearch } from '@scylla/ui/utils';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { projectQueries } from '@base/features/project';
   import { addRunnerMessages as messages } from '@base/features/apps/presentation/messages/add-runner.messages.ts';
 
@@ -28,6 +37,7 @@
 
   const id = $props.id();
   const projects = createQuery(() => projectQueries.lookup(workspaceId));
+  const failure = $derived(loadFailureOf(projects, messages.projectsLoadError));
   const all = $derived(projects.data?.items ?? []);
   const noProject = $derived(projects.isSuccess && all.length === 0);
   let filter = $state('');
@@ -97,21 +107,31 @@
       />
     {/if}
     <div class="relative max-h-48 overflow-y-auto rounded-md border px-3 py-1">
-      {#each shown as project (project.id)}
-        <Label class="flex items-center gap-2 py-1.5 font-normal">
-          <Checkbox
-            checked={projectIds.includes(project.id)}
-            onCheckedChange={value => choose(project.id, value === true)}
-          />
-          {project.name}
-        </Label>
-      {:else}
-        {#if all.length > 0}
-          <p role="status" class="py-1.5 text-xs text-muted-foreground">
-            {t(messages.noProjectMatch)}
-          </p>
+      <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
+        {#if failure}
+          <div out:exit><ErrorState size="compact" {...failure} /></div>
+        {:else if !projects.data}
+          <div out:exit><ListSkeleton class="gap-3 py-1.5" rowClass="h-5 w-full" /></div>
+        {:else}
+          <div in:enter out:exit>
+            {#each shown as project (project.id)}
+              <Label class="flex items-center gap-2 py-1.5 font-normal">
+                <Checkbox
+                  checked={projectIds.includes(project.id)}
+                  onCheckedChange={value => choose(project.id, value === true)}
+                />
+                {project.name}
+              </Label>
+            {:else}
+              {#if all.length > 0}
+                <p role="status" class="py-1.5 text-xs text-muted-foreground">
+                  {t(messages.noProjectMatch)}
+                </p>
+              {/if}
+            {/each}
+          </div>
         {/if}
-      {/each}
+      </div>
     </div>
   {/if}
   {#if hint}
