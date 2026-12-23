@@ -2251,8 +2251,8 @@ msgid "This fragment is not in the library of this workspace."
 msgstr "Ce fragment n'est pas dans la bibliothèque de ce workspace."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:156
-msgid "This fragment is not in the library."
-msgstr "Ce fragment n'est pas dans la bibliothèque."
+msgid "This fragment is not in the library, or you cannot read it."
+msgstr "Ce fragment n'est pas dans la bibliothèque, ou vous ne pouvez pas le consulter."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/scripting.messages.ts:11
 msgid "This node cannot run as it is."

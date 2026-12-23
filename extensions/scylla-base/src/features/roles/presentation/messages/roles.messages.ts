@@ -160,7 +160,7 @@ export const rolesMessages = {
   everyWorkspace: msg`Every workspace`,
   thisWorkspace: msg`This workspace`,
   theInstance: msg`The whole server`,
-  notFound: msg`This role does not exist.`,
+  notFound: msg`This role does not exist, or you cannot read it.`,
   created: msg`The role is created.`,
   updated: msg`The role is saved.`,
   deleted: msg`The role is deleted.`,

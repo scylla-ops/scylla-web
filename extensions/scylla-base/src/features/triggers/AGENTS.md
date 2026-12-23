@@ -164,7 +164,9 @@ holding it that they are not split.
 - **The trigger editor is a page, not a dialog.** The form has a name, a type, a schedule builder
   or a signature header, and a list of inputs: too much for a modal. The edit page reads the
   trigger from the same list query as the triggers page, so it adds no repository call. An id that
-  is not in the pipeline shows an error, not the form. `create` and `update` are the same
+  is not in the list that loaded shows "does not exist". A list that did not load shows its error
+  with a retry, and an edit with no list shows the skeleton: the form with no trigger is the one
+  that creates. `create` and `update` are the same
   mutations as before.
 - **The editor page has the layout of the role editor.** It uses the full width of the frame. On
   a wide screen, General and Schedule (or Webhook) are in the left column, and Inputs is in the

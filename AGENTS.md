@@ -675,6 +675,12 @@ its element), and can be conditional (`{@attach enabled && fn}`).
   poll. In `scylla-base`, `isLoadFailed(query)` and `loadFailureOf(query, fallback)` of
   `@shared/presentation/presenters/load-failure.presenter.ts` hold this rule and the one of
   `isRetrying`: use them for the error branch of a list, not `isError || retrying`.
+- **A page says "does not exist" only when the server says it.** Give `loadFailureOf` its third
+  argument, `absent: { message, codes }`: the message shows for these codes only, and any other
+  failure shows its reason. The server answers `PERMISSION_DENIED`, not `NOT_FOUND`, for an unknown
+  role or fragment: the text for these two is "…, or you cannot read it". The branches of the page
+  are the failure, no data (the skeleton: a read that waits for the network has `isLoading`
+  false), then the data.
 
 ### Component splitting
 

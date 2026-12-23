@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { msg } from '@lingui/core/macro';
-import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { ScyllaError, type ScyllaErrorCode } from '@shared/utils/scylla-error.ts';
 import { isLoadFailed, loadFailureOf } from '../load-failure.presenter.ts';
 
 const FALLBACK = msg`Error loading the jobs`;
@@ -54,5 +54,28 @@ describe('the failure of a list that did not load', () => {
 
     expect(failure?.message).toBe(error.userMessage());
     expect(one.refetch).toHaveBeenCalledOnce();
+  });
+
+  it('says that the item is not there only for the codes that mean it, with the same retry', () => {
+    const absent = { message: msg`This role does not exist.`, codes: ['NOT_FOUND'] as const };
+    const failure = (code: ScyllaErrorCode) => {
+      const error = new ScyllaError('raw text', { code });
+      const shown = loadFailureOf(
+        query({ ...failed, error, fetchStatus: 'idle' }),
+        FALLBACK,
+        absent,
+      );
+      return { shown, generic: error.userMessage() };
+    };
+
+    expect(failure('NOT_FOUND').shown).toMatchObject({
+      message: 'This role does not exist.',
+      retrying: false,
+      onRetry: expect.any(Function),
+    });
+    for (const code of ['UNAVAILABLE', 'PERMISSION_DENIED'] as const) {
+      const { shown, generic } = failure(code);
+      expect(shown?.message).toBe(generic);
+    }
   });
 });

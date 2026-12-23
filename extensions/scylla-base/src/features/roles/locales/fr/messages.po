@@ -810,8 +810,8 @@ msgid "They keep their other roles. Compare the two roles before you move the ho
 msgstr "Ils gardent leurs autres rôles. Comparez les deux rôles avant de déplacer les détenteurs."
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:163
-msgid "This role does not exist."
-msgstr "Ce rôle n'existe pas."
+msgid "This role does not exist, or you cannot read it."
+msgstr "Ce rôle n'existe pas, ou vous ne pouvez pas le consulter."
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:161
 msgid "This workspace"

@@ -4,6 +4,8 @@ import { repositoryLinkQueries, type RepositoryLink } from '@base/features/integ
 import { createGitEvents } from '@base/features/pipeline';
 import { triggerQueries } from '@base/features/triggers/presentation/triggers.queries.ts';
 import * as triggersNavigation from '@base/features/triggers/presentation/mappers/triggers-navigation.mapper.ts';
+import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
+import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { createPipelineOrigin } from '../../../pipeline-origin.state.svelte.ts';
 
 /**
@@ -35,6 +37,9 @@ export const createTriggerEditorView = (
     return (query.data ?? []).find(candidate => candidate.id === id) ?? null;
   });
 
+  // Only an edit reads the list: the cache can hold a failure of the page of the triggers.
+  const failure = $derived(isEdit ? loadFailureOf(query, triggersMessages.loadError) : undefined);
+
   return {
     get isEdit() {
       return isEdit;
@@ -43,12 +48,17 @@ export const createTriggerEditorView = (
     get trigger() {
       return trigger;
     },
-    get isLoading() {
-      return isEdit && query.isLoading;
+    /** The triggers did not load: nobody knows if the edited one exists. */
+    get failure() {
+      return failure;
     },
-    /** Edit asked for a trigger that is not in the pipeline. */
+    /** An edit with no list and no failure: also while the read waits for the network. */
+    get isLoading() {
+      return isEdit && !query.data && !failure;
+    },
+    /** Edit asked for a trigger that is not in the pipeline: the list loaded without it. */
     get isUnavailable() {
-      return isEdit && !query.isLoading && trigger === null;
+      return isEdit && query.data !== undefined && trigger === null;
     },
     /** A trigger of the `on` table of a pipeline file: only the file changes it. */
     get isFromFile() {

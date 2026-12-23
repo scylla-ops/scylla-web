@@ -1,8 +1,10 @@
+import { onlineManager } from '@tanstack/query-core';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { TriggersRepository } from '@base/features/triggers/domain/repository/triggers.repository.ts';
@@ -358,6 +360,44 @@ describe('TriggerEditorPage — edit mode', () => {
     expect(draft.name).toBe('nightly-v2');
     expect(create).not.toHaveBeenCalled();
     await vi.waitFor(() => expect(navigator.navigate).toHaveBeenCalledWith(LIST_PATH, undefined));
+  });
+
+  it('does not say that the trigger does not exist when the triggers did not load, and tries again in place', async () => {
+    const error = new ScyllaError('raw text', { code: 'UNAVAILABLE' });
+    listByPipelineId.mockRejectedValue(error);
+    render(TriggerEditorPage, props({ triggerId: 'trigger-1' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(error.userMessage());
+    expect(screen.queryByText('This trigger does not exist.')).not.toBeInTheDocument();
+
+    let arrive: (value: TriggerEntity[]) => void = () => undefined;
+    listByPipelineId.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    await vi.waitFor(() => expect(retry).toHaveAttribute('aria-disabled', 'true'));
+    expect(screen.getByRole('alert')).toBe(alert);
+    // The form with no trigger creates one: it never shows on an edit.
+    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
+
+    arrive([trigger()]);
+    expect(await screen.findByLabelText('Name')).toHaveValue('nightly');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('keeps the skeleton while the triggers wait for the network, never a form that creates', async () => {
+    onlineManager.setOnline(false);
+    try {
+      render(TriggerEditorPage, props({ triggerId: 'trigger-1' }));
+      await new Promise(resolve => setTimeout(resolve, 20));
+
+      expect(listByPipelineId).not.toHaveBeenCalled();
+      expect(screen.getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+      expect(screen.queryByText('This trigger does not exist.')).not.toBeInTheDocument();
+      expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 
   it('says so for a trigger that is not in the pipeline', async () => {

@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { isRetrying, type RetryingQuery } from '@scylla/core-sdk';
 import { t } from '@scylla/ui/i18n';
-import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { ScyllaError, type ScyllaErrorCode } from '@shared/utils/scylla-error.ts';
 
 type LoadedQuery = RetryingQuery & { data: unknown };
 
@@ -11,6 +11,12 @@ export interface LoadFailure {
   message: string;
   retrying: boolean;
   onRetry: () => void;
+}
+
+/** What the page of one item says when the server answers that the item is not there. */
+export interface Absence {
+  message: MessageDescriptor;
+  codes: readonly ScyllaErrorCode[];
 }
 
 /**
@@ -24,14 +30,24 @@ export const isLoadFailed = (query: LoadedQuery): boolean => {
   return data === undefined && (isError || retrying);
 };
 
-/** The failure of `isLoadFailed`, with the reason of the server, or else `fallback`. */
+const messageOf = (error: unknown, fallback: MessageDescriptor, absent?: Absence): string => {
+  if (!(error instanceof ScyllaError)) return t(fallback);
+  return absent?.codes.includes(error.code) ? t(absent.message) : error.userMessage();
+};
+
+/**
+ * The failure of `isLoadFailed`, with the reason of the server, or else `fallback`. For one of the
+ * codes of `absent`, its message. The retry stays for each code: while it runs, the query has no
+ * error, so an alert with no retry for these codes would change.
+ */
 export const loadFailureOf = (
   query: LoadedQuery & { error: unknown; refetch: () => unknown },
   fallback: MessageDescriptor,
+  absent?: Absence,
 ): LoadFailure | undefined => {
   if (!isLoadFailed(query)) return undefined;
   return {
-    message: query.error instanceof ScyllaError ? query.error.userMessage() : t(fallback),
+    message: messageOf(query.error, fallback, absent),
     retrying: isRetrying(query),
     onRetry: () => void query.refetch(),
   };

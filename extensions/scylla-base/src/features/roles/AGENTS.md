@@ -42,6 +42,7 @@ The catalog of the permissions, the built-in roles, and the custom roles.
 - In a role of the platform, a permission of a workspace or of a project also needs `workspaces.view` (`needsOf` in `catalog.struct.ts`), because the server adds it: the holder must find the workspaces where it acts. The cell tells it on hover, `togglePermission` checks it, and `fitToRole` adds it when the level becomes the platform.
 - The holders of an instance role need `MANAGE_ROLES`: on the instance, `list_role_holders` comes with `create_role`, not with `list_roles`. "See members" shows only when the user can open the page of the people (`canSeePeople`).
 - A built-in role does not change, so it never opens in the editor.
+- The server refuses an unknown role with `PERMISSION_DENIED`, as a role that the reader cannot see: `RoleDetail` has one text for the two. Another failure shows its reason.
 - New strings go in `messages/roles.messages.ts`.
 
 ## Before done

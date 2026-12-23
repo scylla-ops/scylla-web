@@ -92,6 +92,8 @@
         <Skeleton class="h-8 w-full sm:w-24" />
       </div>
     </div>
+  {:else if editor.failure}
+    <ErrorState {...editor.failure} />
   {:else if editor.isUnavailable}
     <ErrorState message={t(triggersMessages.triggerNotFound)} />
   {:else if editor.isFromFile}
