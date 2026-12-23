@@ -113,7 +113,7 @@
       {/each}
     </div>
   {:else}
-    <TableFrame>
+    <TableFrame class="@container">
       <Table>
         <TableHeader>
           <TableRow>

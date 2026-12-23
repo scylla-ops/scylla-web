@@ -337,15 +337,25 @@
                 {@const total = runnerStats ? endedJobs(runnerStats.outcomes) : 0}
                 <TableRow class="h-14">
                   <TableCell>
+                    <!-- Not wider than the frame less the padding of the cell: the focus ring stays
+                      whole. -->
                     <button
                       type="button"
-                      class="flex items-center gap-3 text-left"
+                      class="flex max-w-[calc(100cqw-2rem)] items-center gap-3 text-left"
                       onclick={() => openRunner(runner.id)}
                     >
                       <IdentityAvatar profile={runnerProfile(runner)} kind="runner" />
                       <span class="flex min-w-0 flex-col">
-                        <span class="font-mono font-medium hover:underline">{runner.name}</span>
-                        <span class="text-xs text-muted-foreground">
+                        <span
+                          class="truncate font-mono font-medium hover:underline"
+                          title={runner.name}
+                        >
+                          {runner.name}
+                        </span>
+                        <span
+                          class="truncate text-xs text-muted-foreground"
+                          title={runner.host?.hostname}
+                        >
                           {runner.host?.hostname ?? t(messages.neverSaidHello)}
                         </span>
                       </span>

@@ -112,6 +112,27 @@ describe('MembersTable, a row', () => {
     // An inline button sits on the text baseline of the cell: the row is then 1 px too high.
     expect(within(row).getAllByRole('button', { name: /Lina/ })[0]).toHaveClass('block');
   });
+
+  it('keeps the button of a long name inside the frame, with the whole name in the tooltip', () => {
+    const name = 'Maximiliano Fernandez de la Reguera Ortega y Gasset';
+    render(MembersTable, {
+      rows: buildMemberRows([
+        { actorId: 'a', actorKind: 'user', displayName: name, handle: 'max', runner: false, roles: [admin] },
+      ]),
+      isLoading: false,
+      userFor: () => undefined,
+      canManage: false,
+      onOpen: vi.fn(),
+      onChangeRoles: vi.fn(),
+      onRemove: vi.fn(),
+    });
+
+    // The frame is the container of `cqw`. A wider button scrolls the frame, which cuts its ring.
+    const button = screen.getAllByRole('button', { name: new RegExp(name) })[0];
+    expect(button).toHaveClass('max-w-[calc(100cqw-2rem)]');
+    expect(button.closest('[data-slot="table-frame"]')).toHaveClass('@container');
+    expect(within(button).getByText(name)).toHaveAttribute('title', name);
+  });
 });
 
 describe('MembersTable, the actions of a row', () => {

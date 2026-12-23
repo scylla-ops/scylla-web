@@ -130,6 +130,19 @@ describe('AppsList', () => {
     expect((await screen.findByRole('button', { name: 'ci' })).closest('tr')).toHaveClass('h-14');
   });
 
+  it('keeps the button of a long name inside the frame, with the whole name in the tooltip', async () => {
+    const name = 'deploy-bot-of-the-continuous-integration-platform-team-europe';
+    setUp([Permission.LIST_APPS_BY_WORKSPACE], [app(name)]);
+    render(AppsList);
+
+    // The frame is the container of `cqw`. A wider button scrolls the frame, which cuts its ring.
+    const button = await screen.findByRole('button', { name });
+    expect(button).toHaveClass('min-w-0', 'truncate');
+    expect(button).toHaveAttribute('title', name);
+    expect(button.parentElement).toHaveClass('max-w-[calc(100cqw-2rem)]');
+    expect(button.closest('[data-slot="table-frame"]')).toHaveClass('@container');
+  });
+
   it('grows with its list, so the last row scrolls above a floating button at the bottom right', async () => {
     setUp([Permission.LIST_APPS_BY_WORKSPACE], [app('ci')]);
     render(AppsList);

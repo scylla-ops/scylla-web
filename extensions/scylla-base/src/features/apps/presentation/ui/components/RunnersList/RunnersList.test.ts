@@ -246,6 +246,18 @@ describe('RunnersList', () => {
     expect(within(row('gpu-runner-01')).getByText('ml-training')).toBeInTheDocument();
   });
 
+  it('keeps the button of a long name inside the frame, with the whole name in the tooltip', async () => {
+    const name = 'build-linux-of-the-continuous-integration-platform-team-europe';
+    setUp(ALL, [runner('a1', name)]);
+
+    // The frame is the container of `cqw`. A wider button scrolls the frame, which cuts its ring.
+    const text = await screen.findByText(name);
+    expect(text).toHaveClass('truncate');
+    expect(text).toHaveAttribute('title', name);
+    expect(text.closest('button')).toHaveClass('max-w-[calc(100cqw-2rem)]');
+    expect(text.closest('[data-slot="table-frame"]')).toHaveClass('@container');
+  });
+
   it('shows the labels of each runner, the labels of an admin first', async () => {
     setUp(ALL, [
       runner('a1', 'prod-01', { labels: ['deploy'], automaticLabels: ['linux', 'x64'] }),
