@@ -283,10 +283,11 @@
       />
     </div>
 
-    <!-- The row scrolls in its own box and fades at the edges: it never widens the dialog. -->
+    <!-- The row scrolls in its own box and fades at the edges: it never widens the dialog. The `!`
+      wins over the scroll bar of `styles.css`: a bar that comes and goes changes the height. -->
     <div
       bind:this={chipRow}
-      class="relative flex min-w-0 items-center gap-1 overflow-x-auto border-b border-border px-3 py-1.5 [mask-image:linear-gradient(to_right,transparent,black_0.75rem,black_calc(100%-0.75rem),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      class="relative flex min-w-0 items-center gap-1 overflow-x-auto border-b border-border px-3 py-1.5 [mask-image:linear-gradient(to_right,transparent,black_0.75rem,black_calc(100%-0.75rem),transparent)] [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden"
     >
       <!-- A chip comes when its list loads: it grows in, and the others make room. -->
       {#each chips as { filter: value, title } (value ?? 'all')}

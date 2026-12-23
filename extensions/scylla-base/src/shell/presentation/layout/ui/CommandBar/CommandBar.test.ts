@@ -1269,6 +1269,9 @@ describe('CommandBar', () => {
       // jsdom has no layout: the classes give the height.
       expect(list).toHaveClass('h-[min(26rem,55dvh)]', 'overflow-y-auto', 'relative');
       expect(hint).toHaveClass('min-h-12.25', 'sm:min-h-0');
+      // A scroll bar under the chips, when they do not fit, would add its height.
+      const chips = screen.getByRole('button', { name: 'All' }).parentElement!;
+      expect(chips).toHaveClass('[scrollbar-width:none]!');
       expect(hint.firstElementChild).toHaveClass('line-clamp-2', 'sm:line-clamp-1');
 
       await user().type(input, 'zzzzzz');
