@@ -145,6 +145,20 @@ describe('RoleEditor', () => {
     expect(update.mock.calls[0]?.[0]).not.toHaveProperty('level');
   });
 
+  it('sends one update for a double click on Save, and keeps Save off until the page goes', async () => {
+    await open(role({}));
+    await userEvent.type(screen.getByLabelText('Description'), 'x');
+    const save = screen.getByRole('button', { name: 'Save' });
+
+    // The two clicks of a fast double click come before the page draws again.
+    void fireEvent.click(save);
+    void fireEvent.click(save);
+
+    await waitFor(() => expect(navigator.navigate).toHaveBeenCalledWith('/admin/roles', undefined));
+    expect(save).toBeDisabled();
+    expect(update).toHaveBeenCalledOnce();
+  });
+
   it('locks the level of a role with a holder', async () => {
     await open(role({ holderCount: 2 }));
 
