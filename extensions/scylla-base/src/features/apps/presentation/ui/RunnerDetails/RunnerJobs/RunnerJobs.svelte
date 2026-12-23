@@ -4,7 +4,10 @@
   import {
     enter,
     ErrorState,
+    exit,
     ListSkeleton,
+    MORPH_BOX_CLASS,
+    morphHeight,
     SearchField,
     SegmentedControl,
     StableLabel,
@@ -50,6 +53,15 @@
   };
 </script>
 
+{#snippet loadError()}
+  <ErrorState
+    size="compact"
+    message={errorMessage}
+    onRetry={jobs.retry}
+    retrying={jobs.retrying}
+  />
+{/snippet}
+
 <!-- The search and the filter on one line, the list under them, "Show 10 more" at its end. -->
 <Card class="gap-4">
   <CardContent class="flex flex-col gap-4">
@@ -74,12 +86,7 @@
     </div>
 
     {#if jobs.failed}
-      <ErrorState
-        size="compact"
-        message={errorMessage}
-        onRetry={jobs.retry}
-        retrying={jobs.retrying}
-      />
+      {@render loadError()}
     {:else if jobs.jobs === undefined}
       <ListSkeleton rows={4} rowClass="h-9 w-full" />
     {:else if jobs.jobs.length === 0}
@@ -115,15 +122,22 @@
           <RunnerJobRow {job} projectName={projectName(job.projectId)} withDuration />
         {/each}
       </ul>
-      {#if jobs.more}
-        <div class="flex justify-center">
-          <Button variant="outline" size="sm" onclick={jobs.showMore} disabled={jobs.loading}>
-            <StableLabel
-              text={t(messages.showMore(JOBS_STEP))}
-              reserve={[]}
-              busy={jobs.loading}
-            />
-          </Button>
+      {#if jobs.more || jobs.moreFailed}
+        <!-- The error takes the place of the button, under the jobs that stay. -->
+        <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
+          {#if jobs.moreFailed}
+            <div out:exit>{@render loadError()}</div>
+          {:else}
+            <div class="flex justify-center" in:enter out:exit>
+              <Button variant="outline" size="sm" onclick={jobs.showMore} disabled={jobs.loading}>
+                <StableLabel
+                  text={t(messages.showMore(JOBS_STEP))}
+                  reserve={[]}
+                  busy={jobs.loading}
+                />
+              </Button>
+            </div>
+          {/if}
         </div>
       {/if}
     {/if}

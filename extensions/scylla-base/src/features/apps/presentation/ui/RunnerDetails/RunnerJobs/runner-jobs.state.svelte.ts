@@ -39,6 +39,17 @@ export const createRunnerJobs = (props: () => Props) => {
     ),
   );
 
+  // The list before "Show 10 more", from the cache: it stays on the screen when the longer one fails.
+  const shorter = createQuery(() => ({
+    ...appQueries.jobPage(
+      props().workspaceId,
+      props().appId,
+      { limit: limit - JOBS_STEP, statuses: JOB_FILTER_STATUSES[filter], text: search },
+      false,
+    ),
+    placeholderData: undefined,
+  }));
+
   // A new try of a list that failed shows the last list as a placeholder: it is a retry too.
   const retrying = $derived(
     isRetrying({
@@ -48,6 +59,7 @@ export const createRunnerJobs = (props: () => Props) => {
       isFetchedAfterMount: list.isFetchedAfterMount,
     }),
   );
+  const listFailed = $derived(retrying || (list.isError && !list.data));
 
   return {
     get filter() {
@@ -81,11 +93,15 @@ export const createRunnerJobs = (props: () => Props) => {
     },
     /** `undefined` while the first list loads. */
     get jobs() {
-      return list.data?.jobs;
+      return (list.data ?? shorter.data)?.jobs;
     },
     /** The list did not load, and its new try has not ended. A refresh that fails keeps the list. */
     get failed() {
-      return retrying || (list.isError && !list.data);
+      return listFailed && !shorter.data;
+    },
+    /** "Show 10 more" failed, and its new try has not ended: the shorter list stays. */
+    get moreFailed() {
+      return listFailed && !!shorter.data;
     },
     get error() {
       return list.error;
@@ -101,7 +117,7 @@ export const createRunnerJobs = (props: () => Props) => {
     },
     /** A longer list or a new filter loads, and the last list stays on the screen. */
     get loading() {
-      return list.isFetching && list.isPlaceholderData;
+      return list.isFetching && list.isPlaceholderData && !retrying;
     },
     showMore() {
       limit += JOBS_STEP;

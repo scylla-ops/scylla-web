@@ -1304,6 +1304,52 @@ describe('the jobs of a runner', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('keeps the jobs when "Show 10 more" fails, with the error in the place of the button', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, '?tab=jobs');
+    apps.listJobPage.mockResolvedValue(jobPage(10, true));
+    const user = userEvent.setup();
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(10));
+    const more = screen.getByRole('button', { name: 'Show 10 more' });
+    const list = screen.getAllByRole('link', { name: /api/ })[0].closest('ul');
+    const error = new ScyllaError('nope', { code: 'INTERNAL' });
+    apps.listJobPage.mockRejectedValue(error);
+
+    await user.click(more);
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'compact');
+    expect(within(alert).getByText(error.userMessage())).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(10);
+    expect(screen.getAllByRole('link', { name: /api/ })[0].closest('ul')).toBe(list);
+    expect(leaves(more)).toBe(true);
+
+    let answer!: (value: unknown) => void;
+    apps.listJobPage.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(10);
+    answer(jobPage(20, true));
+
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(20));
+    expect(leaves(alert)).toBe(true);
+    expect(await screen.findByRole('button', { name: 'Show 10 more' })).toBeEnabled();
+  });
+
+  it('keeps no job of another filter when a filter fails after "Show 10 more"', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, '?tab=jobs');
+    apps.listJobPage.mockResolvedValue(jobPage(10, true));
+    const user = userEvent.setup();
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(10));
+    apps.listJobPage.mockResolvedValue(jobPage(20, true));
+    await user.click(screen.getByRole('button', { name: 'Show 10 more' }));
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(20));
+    apps.listJobPage.mockRejectedValue(new Error('raw text'));
+
+    await user.click(screen.getByRole('radio', { name: /Failed/ }));
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /api/ })).not.toBeInTheDocument();
+  });
+
   it('puts the search of the jobs first in the card, with no "/" key', async () => {
     setUp(runner(), ALL, DEFAULT_KEYS, true, '?tab=jobs');
     const states = await screen.findByRole('group', { name: 'State of the jobs' });
