@@ -143,7 +143,7 @@
           class="min-h-full justify-center"
         />
       {:else if loading}
-        <ListSkeleton rows={5} rowClass="h-[4.125rem] w-full rounded-xl" />
+        <ListSkeleton rows={5} rowClass="h-[5.125rem] w-full rounded-xl sm:h-[4.125rem]" />
       {:else if choices.length === 0}
         <p
           in:enter

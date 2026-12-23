@@ -488,11 +488,11 @@ describe('AddMembersDialog', () => {
     await waitFor(() => expect(project.value).toBe('web'));
   });
 
-  it('keeps two lines for what the person gets, before the roles load and after', async () => {
+  it('keeps the room of what the person gets, before the roles load and after', async () => {
     let arrive: (value?: unknown) => void = () => undefined;
     open(['pipelines.edit'], null, [lina], [], new Promise(resolve => (arrive = resolve)));
     const part = document.querySelector<HTMLElement>('[data-part="roles-summary"]')!;
-    expect(part).toHaveClass('min-h-8');
+    expect(part).toHaveClass('min-h-16', 'sm:min-h-12');
     expect(within(part).getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
 
     await expectNoLayoutShift(
@@ -506,9 +506,9 @@ describe('AddMembersDialog', () => {
 
     expect(within(part).queryByRole('status')).not.toBeInTheDocument();
     const text = part.querySelector('p')!;
-    expect(text).toHaveClass('line-clamp-2');
+    expect(text).toHaveClass('line-clamp-4', 'sm:line-clamp-3');
     expect(text.textContent).not.toBe('');
-    // The text can be longer than two lines: the title has it whole.
+    // Many roles can take more lines than the room: the title has the text whole.
     expect(text).toHaveAttribute('title', text.textContent);
   });
 });
