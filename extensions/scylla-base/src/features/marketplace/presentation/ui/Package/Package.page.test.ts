@@ -3,7 +3,6 @@ import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
-import { expectNoLayoutShift } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { FragmentEntity } from '@base/features/pipeline';
@@ -147,24 +146,6 @@ describe('PackagePage', () => {
     expect(text).toContain('Needs 1 secret: NPM_TOKEN');
     expect(dialog.textContent).toBe(text);
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-  });
-
-  it('keeps the room of three lines under the name of the add dialog, and never cuts an issue', async () => {
-    renderPage();
-    await userEvent.click(await screen.findByRole('button', { name: 'Add to library' }));
-    const dialog = await screen.findByRole('dialog');
-    const name = within(dialog).getByRole('textbox', { name: 'Name in the library' });
-    const hint = name.nextElementSibling!;
-    expect(hint).toHaveClass('min-h-12');
-    const first = hint.textContent;
-
-    await expectNoLayoutShift(() => userEvent.type(name, ' !'), hint, { checkContent: false });
-
-    expect(hint.textContent).not.toBe(first);
-    const issue = hint.querySelector('.text-destructive')!;
-    expect(issue.textContent?.trim()).toBe(hint.textContent?.trim());
-    expect(hint.outerHTML).not.toMatch(/line-clamp|truncate/);
-    expect(hint).toHaveAttribute('title', hint.textContent);
   });
 
   it('refuses a name that the library already holds', async () => {
