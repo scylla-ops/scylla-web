@@ -98,8 +98,11 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   (`@shared/presentation/presenters/load-failure.presenter.ts`) gives the props of the `ErrorState`
   from the query. `RunnerJobs` has its own rule, because its list keeps the last one as a
   placeholder: "Show 10 more" that fails keeps the jobs, with the error in the place of the button.
+  The jobs that it adds unfold (`unfolds` of `RunnerJobRow`); a job that a refresh brings fades in.
   `AppCredentialsCard` has several sources: it keeps the credentials that loaded, and its error names
-  the missing ones (the API tokens, the CI identities or the two).
+  the missing ones (the API tokens, the CI identities or the two). The error, the bar, the cards and
+  the table are the parts of one `morphHeight` box, so the height moves one time; while "Try again"
+  runs, the rows that come wait for its end.
 - **A card says nothing about a list that it does not have**, while it loads and after a failure:
   `RunnerNowCard` then gives the number of jobs that the runner runs, `RunnerStatsRow` a dash in the
   place of the last run, and `AppActivityCard` "The last use is not known."

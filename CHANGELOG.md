@@ -170,7 +170,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - When the ways to sign in of your account do not load, the password section, the change of the
   email and the delete of the account say so and have a "Try again" button. They asked for a
   password, also from an account that has none.
-- When "Show 10 more" fails on the jobs of a runner, the jobs stay, with the error under them.
+- When "Show 10 more" fails on the jobs of a runner, the jobs stay, with the error under them. The
+  jobs that it adds open with a motion: the list grew by 10 rows in one step.
 - While the jobs of a runner load, and when they do not load, its page no longer says "No run yet"
   or that it waits for a job. The Activity card of an app does the same for its credentials.
 - When the members do not load, "Add members" suggests nobody and says why. It suggested people who
