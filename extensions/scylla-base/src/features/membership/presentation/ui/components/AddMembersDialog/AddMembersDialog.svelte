@@ -188,7 +188,6 @@
       workspaceName,
     }),
   );
-  const summaryText = $derived(summary.join(' '));
 
   const addChip = (chip: Chip) => {
     chips = [...chips, chip];
@@ -480,13 +479,13 @@
           {t(membershipMessages.seeAllPermissions)}
         </button>
       </div>
-      <!-- The room of one workspace role in French, and one line at most for a project role. A
-        longer text is cut: the dialog keeps its size when the roles arrive or change. -->
+      <!-- The room of the text at the opening, in French: the dialog keeps its size when the roles
+        arrive. A longer text shows whole, and the dialog grows. -->
       <div class="mt-1 min-h-12 text-muted-foreground sm:min-h-8" data-part="roles-summary">
         {#if rolesQuery.isLoading || catalogQuery.isLoading}
           <ListSkeleton rows={1} rowClass="my-0.5 h-3 w-2/3" />
         {:else}
-          <p in:enter class="line-clamp-3 sm:line-clamp-2" title={summaryText}>{summaryText}</p>
+          <p in:enter>{summary.join(' ')}</p>
         {/if}
       </div>
       {#if showAll}

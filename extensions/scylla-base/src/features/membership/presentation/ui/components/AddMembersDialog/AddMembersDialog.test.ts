@@ -507,9 +507,9 @@ describe('AddMembersDialog', () => {
     expect(within(part).queryByRole('status')).not.toBeInTheDocument();
     const text = part.querySelector('p')!;
     expect(text.textContent).not.toBe('');
-    expect(text).toHaveClass('line-clamp-3', 'sm:line-clamp-2');
-    // Many roles can take more lines than the room: the title has the text whole.
-    expect(text).toHaveAttribute('title', text.textContent);
+    // Many roles can take more lines than the room: the text shows whole, the dialog grows.
+    expect(text.className).not.toMatch(/line-clamp|truncate/);
+    expect(part.className).not.toMatch(/overflow|(^|\s)(sm:)?h-/);
   });
 
   describe('with a workspace role and a project role that have the same grant name', () => {

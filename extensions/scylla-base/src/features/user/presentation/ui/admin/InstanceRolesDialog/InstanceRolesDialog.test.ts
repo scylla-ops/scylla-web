@@ -132,11 +132,11 @@ describe('InstanceRolesDialog', () => {
     const summary = screen.getByText(/has no instance role/);
     expect(summaryBox()).toHaveClass('min-h-12', 'sm:min-h-8');
     expect(summaryBox()).toContainElement(summary);
-    expect(summary).toHaveClass('line-clamp-3', 'sm:line-clamp-2');
+    // A text with more lines than the room shows whole: the dialog grows.
+    expect(summary.className).not.toMatch(/line-clamp|truncate/);
 
     await expectNoLayoutShift(() => userEvent.click(box), summary, { checkContent: false });
 
     expect(summary).toHaveTextContent('Lina gets these roles on the whole server: Auditor.');
-    expect(summary).toHaveAttribute('title', summary.textContent);
   });
 });
