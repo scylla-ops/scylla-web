@@ -43,10 +43,12 @@
   };
 
   const dialog = $derived(page.dialog);
-  const disconnecting = $derived(dialog?.kind === 'disconnect' ? dialog.connection : null);
+  // The texts of a dialog stay while it closes.
+  const shown = $derived(page.shownDialog);
+  const disconnecting = $derived(shown?.kind === 'disconnect' ? shown.connection : null);
   const gitLabTarget = $derived(
-    dialog?.kind === 'replace-token'
-      ? { workspaceId: page.workspaceId, connection: dialog.connection }
+    shown?.kind === 'replace-token'
+      ? { workspaceId: page.workspaceId, connection: shown.connection }
       : { workspaceId: page.workspaceId },
   );
 </script>
@@ -150,7 +152,7 @@
 />
 
 <ConfirmOperationAlertDialog
-  open={!!disconnecting}
+  open={dialog?.kind === 'disconnect'}
   onOpenChange={closeDialog}
   title={disconnecting ? t(messages.disconnectTitle(disconnecting.account)) : ''}
   description={disconnecting
@@ -160,5 +162,5 @@
     : ''}
   continueLabel={t(messages.disconnect)}
   isLoading={page.removing}
-  onContinue={() => disconnecting && page.disconnect(disconnecting)}
+  onContinue={() => dialog?.kind === 'disconnect' && page.disconnect(dialog.connection)}
 />

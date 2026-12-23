@@ -48,9 +48,10 @@
   {@const Icon = ICONS[(option as RefOption).kind]}
   <span class="flex min-w-0 items-center gap-2">
     <Icon class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-    <span class="truncate font-mono text-sm">{option.label}</span>
+    <span class="truncate font-mono text-sm" title={option.label}>{option.label}</span>
     {#if option.hint}
-      <span class="truncate text-xs text-muted-foreground">{option.hint}</span>
+      <!-- The hint takes only the room that the name leaves. -->
+      <span class="flex-1 truncate text-xs text-muted-foreground">{option.hint}</span>
     {/if}
   </span>
 {/snippet}
@@ -66,6 +67,7 @@
       placeholder={t(runMessages.searchRefs)}
       loading={target.loading}
       emptyText={t(runMessages.noRefs)}
+      contentClass="max-sm:w-(--bits-combobox-anchor-width) max-sm:*:min-w-0"
       row={refRow}
     />
   </div>

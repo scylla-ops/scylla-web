@@ -50,11 +50,11 @@
       {t(pkg.starred ? marketplaceMessages.starred(stars) : marketplaceMessages.star(stars))}
     </Button>
     {#if page.canAdd}
-      <Button variant="outline" onclick={() => (page.adding = 'forked')}>
+      <Button variant="outline" onclick={() => page.adding.open('forked')}>
         <GitForkIcon class="size-4" />
         {t(marketplaceMessages.fork)}
       </Button>
-      <Button onclick={() => (page.adding = 'linked')}>
+      <Button onclick={() => page.adding.open('linked')}>
         <PlusIcon class="size-4" />
         {t(marketplaceMessages.addToLibrary)}
       </Button>

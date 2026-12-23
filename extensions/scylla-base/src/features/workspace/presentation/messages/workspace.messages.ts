@@ -5,6 +5,9 @@ export const workspaceMessages = {
   current: msg`Current workspace`,
   edit: msg`Edit`,
   delete: msg`Delete`,
+  membersOf: (name: string) => msg`Members of ${name}`,
+  editNamed: (name: string) => msg`Edit ${name}`,
+  deleteNamed: (name: string) => msg`Delete ${name}`,
 
   createTitle: msg`Create a new workspace`,
   createDescription: msg`Enter a name for your new workspace, and an address if you want to choose it. You can change both later.`,

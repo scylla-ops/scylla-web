@@ -62,7 +62,9 @@ describe('TriggersTable', () => {
     expect(
       within(stored).getByRole('button', { name: 'Actions for The nightly build of the main branch' }),
     ).toBeInTheDocument();
-    expect(within(stored).getByRole('button', { name: 'Fire now' })).toBeInTheDocument();
+    expect(
+      within(stored).getByRole('button', { name: 'Fire The nightly build of the main branch now' }),
+    ).toBeInTheDocument();
     expect(within(file).queryByRole('button', { name: /^Actions for|^Fire/ })).toBeNull();
     expect(within(file).getByRole('switch', { name: 'Enable push' })).toBeDisabled();
   });

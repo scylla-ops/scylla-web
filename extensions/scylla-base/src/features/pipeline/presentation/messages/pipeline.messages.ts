@@ -18,6 +18,7 @@ export const pipelineMessages = {
   actions: msg`Actions`,
 
   run: msg`Run`,
+  runNamed: (name: string) => msg`Run ${name}`,
   edit: msg`Edit`,
   duplicate: msg`Duplicate`,
   viewJobs: msg`View Jobs`,

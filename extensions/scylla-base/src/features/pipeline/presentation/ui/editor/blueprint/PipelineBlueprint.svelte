@@ -4,7 +4,7 @@
   import { createQuery } from '@scylla/core-sdk';
   import { t } from '@scylla/ui/i18n';
   import { ResizableHandle, ResizablePane, ResizablePaneGroup } from '@scylla/ui/primitives';
-  import { createCompactContainer } from '@scylla/ui/state';
+  import { createCompactContainer, createDialogTarget } from '@scylla/ui/state';
   import { cn } from '@scylla/ui/utils';
   import {
     latestVersion,
@@ -106,19 +106,32 @@
   const library = createEditorLibrary(blueprint);
   const proposal = $derived(locked ? null : firstProposal(blueprint.links, library.fragmentOf));
 
-  /** The nodes that the dialog saves: read when it opens, so a change of selection does not alter it. */
-  let saving = $state<PipelineNodeEntity[] | null>(null);
+  interface SaveTarget {
+    nodes: PipelineNodeEntity[];
+    /** `false`: a port leaves the nodes, so a block cannot take their place. */
+    replaceable: boolean;
+  }
+
+  /**
+   * What the save dialog is about: read when it opens, so a change of the selection or of the graph
+   * does not alter it. The save itself takes the nodes away, while the dialog closes.
+   */
+  const saving = createDialogTarget<SaveTarget>();
   const saveNodes = $derived(
-    linkable && !locked ? (nodes: PipelineNodeEntity[]) => (saving = nodes) : undefined,
+    linkable && !locked
+      ? (nodes: PipelineNodeEntity[]) =>
+          saving.open({ nodes, replaceable: !blueprint.portLeaving(nodes.map(node => node.id)) })
+      : undefined,
   );
   const saveSelection = $derived(saveNodes && (() => saveNodes(blueprint.selectedNodes)));
 
   const placeSaved = (fragment: FragmentEntity, replace: boolean) => {
-    if (!replace || !saving) return;
+    if (!replace || !saving.current) return;
+    const { nodes } = saving.current;
     const version = latestVersion(fragment);
     blueprint.replaceWithBlock(
-      saving.map(node => node.id),
-      { fragment, version, values: valuesOf(saving, version.parameters) },
+      nodes.map(node => node.id),
+      { fragment, version, values: valuesOf(nodes, version.parameters) },
     );
   };
 
@@ -219,14 +232,14 @@
     </ResizablePaneGroup>
   </div>
   <PaletteDragGhost {drag} />
-  {#if saving}
+  {#if saving.shown}
     <SaveFragmentDialog
-      open
+      open={saving.current !== null}
       onOpenChange={open => {
-        if (!open) saving = null;
+        if (!open) saving.close();
       }}
-      nodes={saving}
-      replaceable={!blueprint.portLeaving(saving.map(node => node.id))}
+      nodes={saving.shown.nodes}
+      replaceable={saving.shown.replaceable}
       {library}
       {pipelineName}
       onSaved={placeSaved}

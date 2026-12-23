@@ -62,7 +62,7 @@
     </div>
   </div>
   <div class="flex flex-wrap items-center gap-2 sm:pl-16">
-    <Button onclick={() => (detail.picker = 'use')}>
+    <Button onclick={() => detail.picker.open('use')}>
       <PlusIcon class="size-4" />
       {t(communityMessages.useInPipeline)}
     </Button>
@@ -75,7 +75,7 @@
         {t(communityMessages.viewOnMarketplace)}
       </Button>
     {:else if detail.canPublishToMarketplace}
-      <Button variant="outline" onclick={() => (detail.publishing = latestVersion(fragment).number)}>
+      <Button variant="outline" onclick={() => detail.publishing.open(latestVersion(fragment).number)}>
         <GlobeIcon class="size-4" />
         {t(communityMessages.publishToMarketplace)}
       </Button>

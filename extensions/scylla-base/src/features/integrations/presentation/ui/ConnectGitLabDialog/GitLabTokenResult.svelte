@@ -49,7 +49,7 @@
         {t(messages.valid)}
       </Badge>
     </div>
-    <dl class="grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-2 text-sm">
+    <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-6 gap-y-2 text-sm">
       <dt class="text-xs text-muted-foreground">{t(messages.scopes)}</dt>
       <dd class="flex flex-wrap items-center gap-1">
         {#each connection.scopes as scope (scope)}

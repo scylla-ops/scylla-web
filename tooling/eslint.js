@@ -123,6 +123,10 @@ export const scyllaEslintConfig = rootDir => {
                   'Import createQuery / createMutation from @scylla/core-sdk — they carry the ' +
                   "app's QueryClient.",
               },
+              {
+                name: '@lucide/svelte/icons/trash',
+                message: 'Use @lucide/svelte/icons/trash-2: the app has one delete icon.',
+              },
             ],
           },
         ],

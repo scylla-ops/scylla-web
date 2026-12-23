@@ -11,7 +11,7 @@
 
   let { detail }: { detail: FragmentDetail } = $props();
 
-  const open = $derived(detail.picker !== null);
+  const open = $derived(detail.picker.current !== null);
   const pipelinesQuery = createQuery(() => ({
     ...pipelineQueries.allOfWorkspace(detail.fragment?.workspaceId ?? null),
     enabled: open && !!detail.fragment,
@@ -31,7 +31,7 @@
 
   const close = () => {
     query = '';
-    detail.picker = null;
+    detail.picker.close();
   };
 
   const openPipeline = (projectId: string, pipelineId: string) => {
@@ -45,10 +45,10 @@
   onOpenChange={isOpen => {
     if (!isOpen) close();
   }}
-  title={detail.picker === 'publish'
+  title={detail.picker.shown === 'publish'
     ? t(communityMessages.publishVersionTitle(name, next))
     : t(communityMessages.usePipelineTitle(name))}
-  description={detail.picker === 'publish'
+  description={detail.picker.shown === 'publish'
     ? t(communityMessages.publishVersionDescription(name))
     : t(communityMessages.usePipelineDescription(name))}
   size="md"

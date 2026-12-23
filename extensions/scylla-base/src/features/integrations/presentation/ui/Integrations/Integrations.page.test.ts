@@ -418,6 +418,33 @@ describe('Integrations page', () => {
     await waitFor(() => expect(repository.deleteById).toHaveBeenCalledWith('c-1'));
   });
 
+  it.each(['Cancel', 'Disconnect'])('keeps the account in the disconnect dialog while it closes (%s)', async answer => {
+    setUp(ADMIN, { connections: [connection()] });
+    await userEvent.click(await screen.findByRole('button', { name: 'Actions for acme' }));
+    await userEvent.click(await findFloating('menuitem', 'Disconnect'));
+    const confirm = await screen.findByRole('alertdialog', { name: 'Disconnect acme?' });
+    const text = confirm.textContent;
+
+    await userEvent.click(within(confirm).getByRole('button', { name: answer }));
+    await waitFor(() => expect(confirm).toHaveAttribute('data-state', 'closed'));
+
+    expect(confirm.textContent).toBe(text);
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  });
+
+  it('keeps the account in the replace token dialog while it closes', async () => {
+    setUp(ADMIN, { connections: [connection({ provider: 'gitlab', state: 'disconnected' })] });
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Replace token' }))[0]);
+    const dialog = await screen.findByRole('dialog');
+    const text = dialog.textContent;
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    expect(text).toContain('acme');
+    expect(dialog.textContent).toBe(text);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
   it('shows the next step after a new connection, until the user dismisses it', async () => {
     setUp(ADMIN, { connections: [connection()], search: '?connected=c-1' });
     const user = userEvent.setup();

@@ -131,7 +131,7 @@ describe('TriggersPage', () => {
     render(TriggersPage, props);
     await screen.findByText('nightly');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Fire now' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Fire nightly now' }));
 
     await vi.waitFor(() =>
       expect(navigator.navigate).toHaveBeenCalledWith(
@@ -165,11 +165,11 @@ describe('TriggersPage', () => {
     render(TriggersPage, props);
     await screen.findByText('nightly');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Fire now' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Fire nightly now' }));
 
     await vi.waitFor(() => expect(fireNow).toHaveBeenCalledWith('trigger-1'));
     await vi.waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Fire now' })).not.toHaveAttribute('aria-busy'),
+      expect(screen.getByRole('button', { name: 'Fire nightly now' })).not.toHaveAttribute('aria-busy'),
     );
     expect(navigator.navigate).not.toHaveBeenCalled();
   });

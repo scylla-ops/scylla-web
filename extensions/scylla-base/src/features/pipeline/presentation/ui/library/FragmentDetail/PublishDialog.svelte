@@ -11,11 +11,11 @@
 
   const publish = createMutation(() => fragmentMutations.publishToMarketplace());
 
-  const close = () => (detail.publishing = null);
+  const close = () => detail.publishing.close();
 </script>
 
 <ScyllaDialog
-  open={detail.publishing !== null}
+  open={detail.publishing.current !== null}
   onOpenChange={open => {
     if (!open) close();
   }}
@@ -23,12 +23,12 @@
   description={t(communityMessages.publishDescription(detail.workspaceName))}
   size="xl"
 >
-  {#if detail.fragment && detail.me && detail.publishing !== null}
+  {#if detail.fragment && detail.me && detail.publishing.shown !== null}
     <PublishForm
       fragment={detail.fragment}
       scope={detail.scope}
       workspace={detail.workspaceName}
-      version={detail.publishing}
+      version={detail.publishing.shown}
       pending={publish.isPending}
       onCancel={close}
       onPublish={input => publish.mutate({ ...input, author: detail.me! }, { onSuccess: close })}

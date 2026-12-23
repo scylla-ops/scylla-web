@@ -456,6 +456,23 @@ describe('The edit mode', () => {
     expect(panel().getByRole('button', { name: 'Edit dashboard' })).toBeInTheDocument();
   });
 
+  it.each(['Cancel', 'Apply', 'Remove'])('closes the drawer of a widget with its content and its exit animation: %s', async action => {
+    const user = userEvent.setup();
+    render(DashboardWithPanel);
+    await user.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
+    await user.click(screen.getByRole('button', { name: 'Success rate', pressed: false }));
+    await user.click(screen.getByRole('button', { name: 'Data' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Success rate' });
+    const text = drawer.textContent;
+
+    await user.click(within(drawer).getByRole('button', { name: action }));
+
+    // A drawer that leaves with no animation is still `open` when it goes.
+    expect(drawer).toHaveAttribute('data-state', 'closed');
+    expect(drawer.textContent).toBe(text);
+    await vi.waitFor(() => expect(drawer).not.toBeInTheDocument());
+  });
+
   it('keeps the widgets in their place when the edit mode starts', async () => {
     const user = userEvent.setup();
     render(DashboardWithPanel);

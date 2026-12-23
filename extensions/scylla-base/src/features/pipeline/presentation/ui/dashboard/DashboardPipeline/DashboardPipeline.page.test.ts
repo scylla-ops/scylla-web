@@ -380,8 +380,7 @@ describe('DashboardPipelinePage', () => {
     setUp(() => Promise.resolve(page(pipelines)));
     await screen.findByText('nightly');
 
-    const [runNightly] = screen.getAllByRole('button', { name: 'Run' });
-    await userEvent.click(runNightly);
+    await userEvent.click(screen.getByRole('button', { name: 'Run nightly' }));
 
     await waitFor(() => expect(run).toHaveBeenCalledWith('pipeline-1', undefined));
   });
@@ -392,7 +391,7 @@ describe('DashboardPipelinePage', () => {
     // The link comes after the list: the Run of the row waits for it.
     await waitFor(() => expect(getQueryClient().getQueryData(['repository-link', 'project-1'])).toBeTruthy());
 
-    await userEvent.click(screen.getAllByRole('button', { name: 'Run' })[0]);
+    await userEvent.click(screen.getByRole('button', { name: 'Run nightly' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Run nightly' });
     expect(dialog).toHaveTextContent('Scylla reports the result to GitHub on this commit.');
@@ -409,7 +408,7 @@ describe('DashboardPipelinePage', () => {
     setUp(() => Promise.resolve(page(pipelines)), link);
     await screen.findByText('nightly');
     await waitFor(() => expect(getQueryClient().getQueryData(['repository-link', 'project-1'])).toBeTruthy());
-    await userEvent.click(screen.getAllByRole('button', { name: 'Run' })[0]);
+    await userEvent.click(screen.getByRole('button', { name: 'Run nightly' }));
     const dialog = await screen.findByRole('dialog', { name: 'Run nightly' });
 
     await userEvent.click(within(dialog).getByRole('combobox', { name: 'Branch, tag or commit' }));

@@ -28,6 +28,7 @@
     TableHeader,
     TableRow,
   } from '@scylla/ui/primitives';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { formatDay } from '@shared/utils/date-utils.ts';
@@ -53,8 +54,8 @@
   const rename = createMutation(() => appMutations.renameKey());
   const revoke = createMutation(() => appMutations.revokeKey());
 
-  let renaming = $state<AppKeyEntity | null>(null);
-  let revoking = $state<AppKeyEntity | null>(null);
+  const renaming = createDialogTarget<AppKeyEntity>();
+  const revoking = createDialogTarget<AppKeyEntity>();
 
   const nameOf = (key: AppKeyEntity) => key.label || t(messages.unnamed);
 
@@ -65,7 +66,7 @@
       id: 'label',
       label: t(messages.keyName),
       description: t(messages.renameHint),
-      defaultValue: renaming?.label ?? '',
+      defaultValue: renaming.shown?.label ?? '',
       type: FormItemType.Input,
       inputType: 'text',
       autocomplete: 'off',
@@ -73,10 +74,10 @@
   ]);
 
   const submitRename = ({ label }: { label: string }) => {
-    if (!renaming) return;
+    if (!renaming.current) return;
     rename.mutate(
-      { appId: runnerId, keyId: renaming.id, label },
-      { onSuccess: () => (renaming = null) },
+      { appId: runnerId, keyId: renaming.current.id, label },
+      { onSuccess: renaming.close },
     );
   };
 </script>
@@ -84,7 +85,7 @@
 {#snippet keyMenu(key: AppKeyEntity)}
   <RowActions name={nameOf(key)} menu={(canRename || canRevoke) && !key.revokedAt}>
     {#if canRename}
-      <DropdownMenuItem onSelect={() => (renaming = key)}>
+      <DropdownMenuItem onSelect={() => renaming.open(key)}>
         <PencilIcon />
         {t(messages.rename)}
       </DropdownMenuItem>
@@ -93,7 +94,7 @@
       <DropdownMenuSeparator />
     {/if}
     {#if canRevoke}
-      <DropdownMenuItem variant="destructive" onSelect={() => (revoking = key)}>
+      <DropdownMenuItem variant="destructive" onSelect={() => revoking.open(key)}>
         <Trash2Icon />
         {t(messages.revoke)}
       </DropdownMenuItem>
@@ -184,9 +185,9 @@
 </Card>
 
 <FormDialog
-  open={!!renaming}
+  open={renaming.current !== null}
   onOpenChange={next => {
-    if (!next) renaming = null;
+    if (!next) renaming.close();
   }}
   title={t(messages.renameTitle)}
   items={renameItems}
@@ -197,16 +198,19 @@
 />
 
 <ConfirmOperationAlertDialog
-  open={!!revoking}
+  open={revoking.current !== null}
   onOpenChange={next => {
-    if (!next) revoking = null;
+    if (!next) revoking.close();
   }}
   title={t(messages.revokeTitle)}
   description={t(messages.revokeBody)}
   continueLabel={t(messages.revoke)}
   isLoading={revoke.isPending}
   onContinue={() => {
-    if (revoking)
-      revoke.mutate({ appId: runnerId, keyId: revoking.id }, { onSuccess: () => (revoking = null) });
+    if (revoking.current)
+      revoke.mutate(
+        { appId: runnerId, keyId: revoking.current.id },
+        { onSuccess: revoking.close },
+      );
   }}
 />

@@ -1,4 +1,5 @@
 import { createMutation, createQuery } from '@scylla/core-sdk';
+import { createDialogTarget } from '@scylla/ui/state';
 import { toRune } from '@scylla/ui/stores';
 import { Permission, can } from '@platform/authz';
 import { contextStore, scyllaNavigate } from '@platform/context';
@@ -59,9 +60,10 @@ export const createFragmentDetail = (fragmentId: () => string) => {
   const person = $derived({ id: me?.id ?? '', admin: can(Permission.UPDATE_WORKSPACE) });
   const pending = $derived(fragment ? pendingUpstream(fragment) : null);
 
-  let publishing = $state<number | null>(null);
-  let comparison = $state<Comparison | null>(null);
-  let picker = $state<PickerIntent | null>(null);
+  /** The version that the publish dialog makes public. */
+  const publishing = createDialogTarget<number>();
+  const comparison = createDialogTarget<Comparison>();
+  const picker = createDialogTarget<PickerIntent>();
 
   return {
     get query() {
@@ -111,25 +113,9 @@ export const createFragmentDetail = (fragmentId: () => string) => {
       );
     },
 
-    /** The version that the publish dialog makes public. `null`: the dialog is closed. */
-    get publishing() {
-      return publishing;
-    },
-    set publishing(next: number | null) {
-      publishing = next;
-    },
-    get comparison() {
-      return comparison;
-    },
-    set comparison(next: Comparison | null) {
-      comparison = next;
-    },
-    get picker() {
-      return picker;
-    },
-    set picker(next: PickerIntent | null) {
-      picker = next;
-    },
+    publishing,
+    comparison,
+    picker,
 
     accept(version: number) {
       if (fragment) accept.mutate({ id: fragment.id, version });
@@ -182,10 +168,10 @@ export const createFragmentDetail = (fragmentId: () => string) => {
     /** The latest version of the library beside the release of the publisher. */
     compareUpstream(fromLabel: string, toLabel: string) {
       if (!fragment || !pending) return;
-      comparison = {
+      comparison.open({
         from: { label: fromLabel, version: latestVersion(fragment) },
         to: { label: toLabel, version: pending },
-      };
+      });
     },
   };
 };

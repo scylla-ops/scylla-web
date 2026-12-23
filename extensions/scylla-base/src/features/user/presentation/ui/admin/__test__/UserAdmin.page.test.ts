@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, within } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import UserAdminPage from '../UserAdmin.page.svelte';
 
@@ -26,7 +26,13 @@ beforeEach(() => {
     getMe: vi.fn().mockResolvedValue({ id: 'admin-1', username: 'root', isActive: true }),
   };
   const cache = withQueryClient();
-  teardown = [cache.restore, withRegistry({ user: { userRepository: repository } })];
+  teardown = [
+    cache.restore,
+    withRegistry({
+      user: { userRepository: repository },
+      roles: { roleRepository: { list: vi.fn().mockResolvedValue([]) } },
+    }),
+  ];
 });
 
 afterEach(() => {
@@ -83,6 +89,28 @@ describe('UserAdminPage', () => {
     expect(search).toHaveFocus();
     expect(screen.getByRole('radio', { name: 'All 1' })).toBeChecked();
     expect(screen.getByText('alice')).toBeInTheDocument();
+  });
+
+  it('keeps the name in the title of the roles dialog while the dialog closes', async () => {
+    permissionsStore.setState({
+      permissions: {
+        scopes: [{ scope: PermissionScope.SYSTEM, scopeId: '', access: { kind: 'fullControl' } }],
+      },
+    });
+    repository.getAll.mockResolvedValue({
+      items: [{ id: 'user-1', username: 'alice', isActive: true }],
+    });
+    render(UserAdminPage);
+    await userEvent.click(await screen.findByRole('button', { name: 'Actions for alice' }));
+    await userEvent.click(await findFloating('menuitem', 'Change instance roles'));
+    const dialog = await screen.findByRole('dialog');
+    const text = dialog.textContent;
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    expect(within(dialog).getByRole('heading', { level: 2, hidden: true })).toHaveTextContent('alice');
+    expect(dialog.textContent).toBe(text);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('keeps the header above the error of the list', async () => {

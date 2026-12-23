@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import PlusIcon from '@lucide/svelte/icons/plus';
-  import TrashIcon from '@lucide/svelte/icons/trash';
+  import TrashIcon from '@lucide/svelte/icons/trash-2';
   import { MediaQuery } from 'svelte/reactivity';
   import { Button } from '../../primitives/index.ts';
   import type { LucideIcon } from '../../icon.ts';

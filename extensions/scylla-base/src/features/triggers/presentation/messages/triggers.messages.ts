@@ -39,6 +39,7 @@ export const triggersMessages = {
   disabled: msg`disabled`,
 
   fireNow: msg`Fire now`,
+  fireNamed: (name: string) => msg`Fire ${name} now`,
   edit: msg`Edit`,
   delete: msg`Delete`,
 

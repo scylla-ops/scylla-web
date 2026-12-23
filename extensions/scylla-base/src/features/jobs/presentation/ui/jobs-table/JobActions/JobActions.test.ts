@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { findFloating, render } from '@test/render.ts';
+import { findFloating, findTooltip, render } from '@test/render.ts';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import JobActions from './JobActions.svelte';
 
@@ -39,10 +39,18 @@ describe('JobActions', () => {
     render(JobActions, { ...props(), onRerun: vi.fn() });
 
     expect(screen.getAllByRole('button')).toEqual([
-      screen.getByRole('button', { name: 'View' }),
+      screen.getByRole('button', { name: 'View job 057-778e' }),
       menuButton(),
     ]);
     expect(await openMenu()).toEqual(['Re-run', 'Delete']);
+  });
+
+  it('names the item in the main action: the tooltip stays short', async () => {
+    render(JobActions, { ...props(), name: '1a2b3c4d' });
+
+    await userEvent.hover(screen.getByRole('button', { name: 'View job 1a2b3c4d' }));
+
+    expect(await findTooltip()).toHaveTextContent(/^View$/);
   });
 
   it('offers to cancel a job that has not ended, and no re-run', async () => {
@@ -71,7 +79,7 @@ describe('JobActions', () => {
     const handlers = props();
     render(JobActions, handlers);
 
-    await userEvent.click(screen.getByRole('button', { name: 'View' }));
+    await userEvent.click(screen.getByRole('button', { name: 'View job 057-778e' }));
 
     expect(handlers.onView).toHaveBeenCalledOnce();
   });
@@ -108,7 +116,7 @@ describe('JobActions', () => {
     grant([]);
     const { container } = render(JobActions, { ...props(), onRerun: vi.fn() });
 
-    expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: 'View' })]);
+    expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: 'View job 057-778e' })]);
     const last = container.querySelector('[data-slot="row-actions"]')?.lastElementChild;
     expect(last).toHaveAttribute('aria-hidden', 'true');
   });

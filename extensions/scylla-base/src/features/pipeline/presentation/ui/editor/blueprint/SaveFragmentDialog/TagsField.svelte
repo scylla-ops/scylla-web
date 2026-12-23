@@ -33,8 +33,10 @@
     class="flex min-h-8 flex-wrap items-center gap-1 rounded-lg border border-border px-1.5 py-1 shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
   >
     {#each draft.tags as tag (tag)}
-      <span class="flex items-center gap-0.5 rounded-full bg-muted py-0.5 pr-1 pl-2 text-xs font-medium">
-        {tag}
+      <span
+        class="flex max-w-full items-center gap-0.5 rounded-full bg-muted py-0.5 pr-1 pl-2 text-xs font-medium"
+      >
+        <span class="min-w-0 truncate" title={tag}>{tag}</span>
         <IconButton
           icon={XIcon}
           tooltip={t(libraryMessages.removeTag(tag))}

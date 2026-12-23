@@ -13,6 +13,7 @@
     SearchField,
     SegmentedControl,
   } from '@scylla/ui';
+  import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { Button, Skeleton } from '@scylla/ui/primitives';
   import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
@@ -34,8 +35,8 @@
   let filter = $state<UserFilter>('all');
   let search = $state('');
   let addOpen = $state(false);
-  let rolesOf = $state<UserEntity | null>(null);
-  let toDelete = $state<UserEntity | null>(null);
+  const rolesOf = createDialogTarget<UserEntity>();
+  const deleting = createDialogTarget<UserEntity>();
 
   const shown = $derived(filterUsers(users, filter, search));
   const filterOptions = $derived([
@@ -52,7 +53,7 @@
   const canChangeRoles = $derived(can(Permission.MANAGE_SYSTEM_GRANTS));
 
   const confirmDelete = () => {
-    if (toDelete) deleteUser.mutate(toDelete.id, { onSuccess: () => (toDelete = null) });
+    if (deleting.current) deleteUser.mutate(deleting.current.id, { onSuccess: deleting.close });
   };
 
   const SEARCH_ID = 'users-search';
@@ -131,8 +132,8 @@
       data={shown}
       {canChangeRoles}
       canDelete={user => canDelete && user.id !== currentUserId}
-      onChangeRoles={user => (rolesOf = user)}
-      onDelete={user => (toDelete = user)}
+      onChangeRoles={rolesOf.open}
+      onDelete={deleting.open}
       empty={noMatch}
       onView={user =>
         user.id === currentUserId ? scyllaNavigate.goToAccount() : scyllaNavigate.goToUser(user.id)}
@@ -142,11 +143,15 @@
   {/if}
 
   <AddUserDialog open={addOpen} setOpen={open => (addOpen = open)} />
-  <InstanceRolesDialog user={rolesOf} onClose={() => (rolesOf = null)} />
+  <InstanceRolesDialog
+    open={rolesOf.current !== null}
+    user={rolesOf.shown}
+    onClose={rolesOf.close}
+  />
   <ConfirmOperationAlertDialog
-    open={toDelete !== null}
+    open={deleting.current !== null}
     onOpenChange={open => {
-      if (!open) toDelete = null;
+      if (!open) deleting.close();
     }}
     onContinue={confirmDelete}
     isLoading={deleteUser.isPending}

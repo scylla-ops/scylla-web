@@ -1,4 +1,5 @@
 import { createMutation, createQuery } from '@scylla/core-sdk';
+import { createDialogTarget } from '@scylla/ui/state';
 import { toRune } from '@scylla/ui/stores';
 import { Permission, can } from '@platform/authz';
 import { contextStore, createSearchParams, scyllaNavigate } from '@platform/context';
@@ -37,7 +38,7 @@ export const createPackagePage = (packageId: () => string) => {
   const pkg = $derived(packageQuery.data);
   const status = $derived(pkg ? libraryStatus(pkg, fragments) : { kind: 'none' as const });
 
-  let adding = $state<AddMode | null>(null);
+  const adding = createDialogTarget<AddMode>();
 
   const search = createSearchParams(['tab']);
   const tab = $derived<PackageTab>(
@@ -68,12 +69,7 @@ export const createPackagePage = (packageId: () => string) => {
     get canStar() {
       return status.kind !== 'own' && !star.isPending;
     },
-    get adding() {
-      return adding;
-    },
-    set adding(next: AddMode | null) {
-      adding = next;
-    },
+    adding,
     get tab() {
       return tab;
     },

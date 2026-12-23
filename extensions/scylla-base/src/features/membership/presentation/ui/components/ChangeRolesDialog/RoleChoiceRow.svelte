@@ -44,7 +44,7 @@
     />
     <span class="flex min-w-0 flex-1 flex-col gap-1">
       <span class="flex items-center gap-2 text-sm font-medium">
-        {choice.name}
+        <span class="min-w-0">{choice.name}</span>
         {#if choice.custom}
           <OriginTag builtin={false} />
         {/if}
@@ -62,7 +62,9 @@
       <p class="text-xs">{warning}</p>
       <div class="flex justify-end gap-2">
         <Button variant="outline" size="sm" onclick={onKeep}>{t(membershipMessages.keep)}</Button>
-        <Button variant="destructive" size="sm" onclick={onConfirm}>{confirmLabel}</Button>
+        <Button class="min-w-0 shrink" variant="destructive" size="sm" onclick={onConfirm}>
+          <span class="truncate" title={confirmLabel}>{confirmLabel}</span>
+        </Button>
       </div>
     </div>
   {/if}

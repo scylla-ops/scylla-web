@@ -55,3 +55,11 @@ Each spec makes its own users, so a run needs no reset of the database.
   Marketplace (with a false empty list), the sidebar of the dashboard and "Add a widget" fits its
   field, in English and in French, at 1280 and 375 px. `scrollWidth` does not count a placeholder:
   the spec puts the text in the field as a value for the time of the measure.
+- `long-words.e2e.ts`: a name of 50 letters with no space stays inside the dialogs of the features,
+  at 1280 and 375 px: the workspace, its members and their roles, a secret, an app, a role, and a
+  fragment (save, publish, use in a pipeline). The spec makes a workspace where each name is one
+  long word, with a second person who accepts an invitation. The measure reads the two edges of
+  each part of the dialog, and each box that scrolls to the side or that cuts with no ellipsis.
+  "Add to library" of a package and the run of a pipeline with a repository use false answers
+  (`false-answers.ts`): a local server has no marketplace and no Git account. The list of the
+  branches must stay in the window.
