@@ -74,9 +74,12 @@
   const loading = $derived(
     [rolesQuery.isLoading, catalogQuery.isLoading, heldQuery.isLoading].some(Boolean),
   );
+  const options = $derived(
+    (rolesQuery.data ?? []).filter(role => role.level === level && role.holder === holder),
+  );
   const choices = $derived(
     roleChoices(
-      (rolesQuery.data ?? []).filter(role => role.level === level && role.holder === holder),
+      options,
       roles,
       heldQuery.data,
       catalogQuery.data ?? [],
@@ -108,7 +111,9 @@
     confirming = null;
     failure = null;
     saving = { grantName: choice.grantName, held };
-    const input = { object, role: choice.grantName, actorId };
+    const role = options.find(one => one.grantName === choice.grantName);
+    const known = role && { roleKey: role.key, roleName: role.name, scopeName };
+    const input = { object, role: choice.grantName, actorId, ...(known && { known }) };
     try {
       await (held ? grant : revoke).mutateAsync(input);
       await onChanged();
