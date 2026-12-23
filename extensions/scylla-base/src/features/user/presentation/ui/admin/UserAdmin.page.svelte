@@ -106,7 +106,7 @@
     <ListSkeleton
       variant="table"
       rows={5}
-      rowClass={USER_SKELETON_CARD[intlLocale()]}
+      rowClass={USER_SKELETON_CARD[intlLocale()] ?? USER_SKELETON_CARD.en}
       cardsBelow={USER_CARDS_BELOW_PX}
     />
     {@render workspaceRolesNote()}

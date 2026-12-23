@@ -111,6 +111,17 @@ describe('UserAdminPage', () => {
     );
   });
 
+  describe('in a language with no measured steps', () => {
+    withLocale('de', {});
+
+    it('gives the skeleton cards the English steps', () => {
+      sizeListSkeletons(632);
+      render(UserAdminPage);
+
+      expect(skeletonCardHeights()).toEqual(Array(5).fill('90.5px'));
+    });
+  });
+
   it('puts the search field first in the toolbar, with "/" to reach it from the page', async () => {
     repository.getAll.mockResolvedValue({
       items: [{ id: 'user-1', username: 'alice', isActive: true }],
