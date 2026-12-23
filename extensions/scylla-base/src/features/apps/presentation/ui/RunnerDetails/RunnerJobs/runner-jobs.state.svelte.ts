@@ -122,6 +122,8 @@ export const createRunnerJobs = (props: () => Props) => {
     showMore() {
       limit += JOBS_STEP;
     },
+    /** The last "Show 10 more" added the job at this place of the list. */
+    isAdded: (index: number) => limit > JOBS_STEP && index >= limit - JOBS_STEP,
   };
 };
 

@@ -5,6 +5,7 @@
     enter,
     ErrorState,
     exit,
+    fold,
     ListSkeleton,
     MORPH_BOX_CLASS,
     morphHeight,
@@ -118,13 +119,18 @@
         class={cn('flex flex-col gap-1 transition-opacity', jobs.loading && 'opacity-60')}
         in:enter
       >
-        {#each jobs.jobs as job (job.id)}
-          <RunnerJobRow {job} projectName={projectName(job.projectId)} withDuration />
+        {#each jobs.jobs as job, index (job.id)}
+          <RunnerJobRow
+            {job}
+            projectName={projectName(job.projectId)}
+            withDuration
+            unfolds={jobs.isAdded(index)}
+          />
         {/each}
       </ul>
       {#if jobs.more || jobs.moreFailed}
         <!-- The error takes the place of the button, under the jobs that stay. -->
-        <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
+        <div class={MORPH_BOX_CLASS} {@attach morphHeight} out:fold>
           {#if jobs.moreFailed}
             <div out:exit>{@render loadError()}</div>
           {:else}

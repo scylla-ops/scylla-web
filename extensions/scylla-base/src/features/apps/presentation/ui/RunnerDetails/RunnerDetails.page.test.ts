@@ -1222,7 +1222,10 @@ describe('the jobs of a runner', () => {
     await user.click(screen.getByRole('button', { name: 'Show 10 more' }));
 
     await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(20));
-    expect(screen.queryByRole('button', { name: 'Show 10 more' })).not.toBeInTheDocument();
+    // The place of the button folds: it is inert until then.
+    for (const more of screen.queryAllByRole('button', { name: 'Show 10 more' })) {
+      expect(leaves(more)).toBe(true);
+    }
     expect(apps.listJobPage).toHaveBeenLastCalledWith('ws-1', '01JBX7AAAAAAAAAAAAAAAAK2M', {
       limit: 20,
       statuses: [],
@@ -1332,6 +1335,31 @@ describe('the jobs of a runner', () => {
     await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(20));
     expect(leaves(alert)).toBe(true);
     expect(await screen.findByRole('button', { name: 'Show 10 more' })).toBeEnabled();
+  });
+
+  it('unfolds the jobs that "Show 10 more" adds, and only them', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, '?tab=jobs');
+    apps.listJobPage.mockResolvedValue(jobPage(10, true));
+    const user = userEvent.setup();
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(10));
+    apps.listJobPage.mockResolvedValue(jobPage(20, false));
+
+    const more = screen.getByRole('button', { name: 'Show 10 more' });
+    await user.click(more);
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(20));
+
+    // `unfold` clips the row while it opens; `enter` only fades it.
+    const animate = vi.mocked(Element.prototype.animate);
+    const unfolded = screen
+      .getAllByRole('link', { name: /api/ })
+      .map(link => link.closest('li')!)
+      .map(row =>
+        animate.mock.calls.some(
+          ([frames], call) =>
+            animate.mock.contexts[call] === row && JSON.stringify(frames).includes('overflow'),
+        ),
+      );
+    expect(unfolded).toEqual(Array.from({ length: 20 }, (_, index) => index >= 10));
   });
 
   it('keeps no job of another filter when a filter fails after "Show 10 more"', async () => {
