@@ -141,6 +141,9 @@
     try {
       await deleteWorkspace.mutateAsync(deletedId);
       deleting.close();
+    } catch {
+      // The global mutation handler toasts the error. The dialog stays open.
+      return;
     } finally {
       sending = false;
     }

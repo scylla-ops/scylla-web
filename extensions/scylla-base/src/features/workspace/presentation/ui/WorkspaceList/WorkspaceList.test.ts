@@ -5,6 +5,7 @@ import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findTooltip, render, withQueryClient, withRegistry } from '@test/render.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { WorkspaceRepository } from '@base/features/workspace/domain/repository/workspace.repository.ts';
 import type {
   WorkspaceEntity,
@@ -289,6 +290,27 @@ describe('WorkspaceList', () => {
     finish();
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
     expect(remove).toHaveBeenCalledOnce();
+  });
+
+  // A refusal that nothing catches is an unhandled rejection: it fails the run.
+  it('lets a new try after a refusal, and handles the refusal', async () => {
+    grant({ 'org-1': ['delete_workspace'], 'org-2': ['delete_workspace'] });
+    setUp(() => Promise.resolve(workspaces));
+    remove.mockRejectedValueOnce(new ScyllaError('no', { code: 'PERMISSION_DENIED' }));
+    render(WorkspaceList);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Acme Corp' }));
+    const confirm = await screen.findByRole('button', { name: 'Continue' });
+
+    await userEvent.click(confirm);
+    await waitFor(() => expect(remove).toHaveBeenCalledOnce());
+    await waitFor(() => expect(confirm).toBeEnabled());
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
+    expect(contextStore.getState().workspace.id).toBe('org-1');
+    expect(navigator.navigate).not.toHaveBeenCalled();
+
+    await userEvent.click(confirm);
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(remove).toHaveBeenCalledTimes(2);
   });
 
   it('renders each row with the row component that the caller gives', async () => {
