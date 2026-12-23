@@ -1,6 +1,6 @@
 <script lang="ts">
   import { activeWorkspaceSlug } from '@platform/context';
-  import { enter, StatusShape } from '@scylla/ui';
+  import { enter, StatusShape, unfold } from '@scylla/ui';
   import { jobShortId } from '@shared/presentation/ui';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
   import { toStatusState } from '@shared/utils/job-status.utils.ts';
@@ -15,9 +15,13 @@
     projectName: string;
     /** Shows how long the job ran, on a wide screen. */
     withDuration?: boolean;
+    /** The row opens and moves what is under it: a row that a click adds at the end of the list. */
+    unfolds?: boolean;
   }
 
-  let { job, projectName, withDuration = false }: Props = $props();
+  let { job, projectName, withDuration = false, unfolds = false }: Props = $props();
+
+  const arrive = (node: Element) => (unfolds ? unfold(node) : enter(node));
 
   const label = $derived(jobStatusLabel(job.status));
   const duration = $derived(withDuration ? jobDuration(job) : null);
@@ -26,9 +30,9 @@
   );
 </script>
 
-<!-- One job on one line: the state, the project and the number, then the times. A new row fades in. -->
+<!-- One job on one line: the state, the project and the number, then the times. A new row fades in, or unfolds. -->
 <li
-  in:enter
+  in:arrive
   class="grid min-h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 text-sm sm:grid-cols-[minmax(6.5rem,auto)_minmax(0,1fr)_auto]"
 >
   <!-- On a phone, the shape alone gives the state: its name is its accessible name. -->

@@ -671,6 +671,10 @@ its element), and can be conditional (`{@attach enabled && fn}`).
   on screen during the retry, read `isRetrying(query)` of `@scylla/core-sdk`: the error branch gets
   `|| retrying`, each loading branch before it gets `&& !retrying`, and `ErrorState` gets
   `{retrying}`. Never `retrying={query.isFetching}` alone. See `sdks/core-sdk/AGENTS.md`.
+- **A list keeps its rows when a refresh fails: its error shows only with no data.** Several lists
+  poll. In `scylla-base`, `isLoadFailed(query)` and `loadFailureOf(query, fallback)` of
+  `@shared/presentation/presenters/load-failure.presenter.ts` hold this rule and the one of
+  `isRetrying`: use them for the error branch of a list, not `isError || retrying`.
 
 ### Component splitting
 

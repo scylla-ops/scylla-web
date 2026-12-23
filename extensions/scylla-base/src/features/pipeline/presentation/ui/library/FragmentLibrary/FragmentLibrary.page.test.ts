@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { contextStore } from '@platform/context';
+import { getQueryClient } from '@scylla/core-sdk';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { FragmentEntity } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
 import FragmentLibraryPage from './FragmentLibrary.page.svelte';
@@ -113,6 +114,21 @@ describe('FragmentLibraryPage', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     answer(LIBRARY);
     expect(await screen.findByRole('link', { name: 'rust-ci' })).toBeInTheDocument();
+  });
+
+  it('keeps the cards when a refresh fails', async () => {
+    const list = vi
+      .fn<() => Promise<FragmentEntity[]>>()
+      .mockResolvedValueOnce(LIBRARY)
+      .mockRejectedValue(new Error('down'));
+    renderPage(list);
+    await screen.findByRole('link', { name: 'rust-ci' });
+
+    await getQueryClient().refetchQueries();
+
+    expect(list).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'rust-ci' })).toBeInTheDocument();
   });
 
   it('shows a card for each fragment of the workspace', async () => {

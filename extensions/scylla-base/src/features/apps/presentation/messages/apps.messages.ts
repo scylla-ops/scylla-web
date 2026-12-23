@@ -7,6 +7,7 @@ export const appsMessages = {
   roles: msg`Roles`,
   rolesDescription: msg`An app gets the roles of the workspace that it needs. A runner needs Runner to run jobs.`,
   noRoles: msg`No role: the app can do nothing yet.`,
+  rolesLoadError: msg`Error loading the roles`,
   addRole: msg`Add a role`,
   removeRole: (role: string) => msg`Take back ${role}`,
   deleted: msg`App deleted`,

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import { myIdentityQueries, userMutations } from '@base/features/user/presentation/user.queries.ts';
+  import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import DeleteAccountDialog from '../DeleteAccountDialog/DeleteAccountDialog.svelte';
 
   interface Props {
@@ -30,5 +32,6 @@
   refusal={deletion.data ?? undefined}
   onConfirm={password => deletion.mutate(password)}
   withExportLink={false}
-  hasPassword={signInMethods.data?.hasPassword ?? true}
+  hasPassword={signInMethods.data?.hasPassword}
+  signInMethodsFailure={loadFailureOf(signInMethods, userMessages.passwordUnknown)}
 />

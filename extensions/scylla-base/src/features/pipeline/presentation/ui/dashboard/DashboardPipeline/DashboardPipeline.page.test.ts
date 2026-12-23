@@ -265,6 +265,21 @@ describe('DashboardPipelinePage', () => {
     expect(await screen.findByText('nightly')).toBeInTheDocument();
   });
 
+  it('keeps the empty state when a refresh of an empty list fails', async () => {
+    const list = vi
+      .fn<() => Promise<unknown>>()
+      .mockResolvedValueOnce(page([]))
+      .mockRejectedValue(new ScyllaError('backend is down'));
+    setUp(list);
+    await screen.findByText('No pipeline found');
+
+    await getQueryClient().refetchQueries();
+
+    expect(list).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
+    expect(screen.getByText('No pipeline found')).toBeInTheDocument();
+  });
+
   it('calls the list once when it fails in a frame taller than the smallest page', async () => {
     const frame = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(800);
     let calls = 0;

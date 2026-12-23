@@ -237,3 +237,15 @@ export const entersWith = (node: Element): boolean => {
     element => element.contains(node) && !element.closest('tr, li, article'),
   );
 };
+
+/**
+ * True when `node` left the page, or plays the end of a part with `out:`: that part is inert, and
+ * the stub of `animate` never ends.
+ */
+export const leaves = (node: Element): boolean => {
+  if (!node.isConnected) return true;
+  for (let part: Element | null = node; part; part = part.parentElement) {
+    if ((part as HTMLElement).inert) return true;
+  }
+  return false;
+};

@@ -53,6 +53,8 @@
     candidates: readonly UserSummary[];
     /** Whether the caller can read the directory. Without it, only an email adds someone. */
     canBrowse: boolean;
+    /** The members did not load: the dialog suggests no one, and an email still adds someone. */
+    membersFailed?: boolean;
     onAdded: () => void;
   }
 
@@ -63,6 +65,7 @@
     workspaceName,
     candidates,
     canBrowse,
+    membersFailed = false,
     onAdded,
   }: Props = $props();
 
@@ -379,6 +382,7 @@
       </Combobox>
       <FieldMessage id={peopleErrorId} message={typeError && t(typeError)} />
       <p id={peopleHintId} class="text-xs text-muted-foreground">
+        {#if canBrowse && membersFailed}{t(membershipMessages.membersLoadError)}.{/if}
         {canBrowse ? t(membershipMessages.addPeopleHint) : t(membershipMessages.emailOnlyHint)}
       </p>
     </div>

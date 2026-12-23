@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -130,6 +131,19 @@ describe('AppsList', () => {
     expect((await screen.findByRole('button', { name: 'ci' })).closest('tr')).toHaveClass('h-14');
   });
 
+  it('keeps the button of a long name inside the frame, with the whole name in the tooltip', async () => {
+    const name = 'deploy-bot-of-the-continuous-integration-platform-team-europe';
+    setUp([Permission.LIST_APPS_BY_WORKSPACE], [app(name)]);
+    render(AppsList);
+
+    // The frame is the container of `cqw`. A wider button scrolls the frame, which cuts its ring.
+    const button = await screen.findByRole('button', { name });
+    expect(button).toHaveClass('min-w-0', 'truncate');
+    expect(button).toHaveAttribute('title', name);
+    expect(button.parentElement).toHaveClass('max-w-[calc(100cqw-2rem)]');
+    expect(button.closest('[data-slot="table-frame"]')).toHaveClass('@container');
+  });
+
   it('grows with its list, so the last row scrolls above a floating button at the bottom right', async () => {
     setUp([Permission.LIST_APPS_BY_WORKSPACE], [app('ci')]);
     render(AppsList);
@@ -194,6 +208,19 @@ describe('AppsList', () => {
     const row = await rowOf('secret');
     await waitFor(() => expect(row.getAllByText('–').length).toBe(2));
     expect(screen.queryByText('No credential')).not.toBeInTheDocument();
+  });
+
+  it('keeps the list when a refresh fails', async () => {
+    setUp([Permission.LIST_APPS_BY_WORKSPACE], [app('ci')]);
+    render(AppsList);
+    await screen.findByRole('button', { name: 'ci' });
+    repository.listApps.mockRejectedValue(new ScyllaError('down', { code: 'INTERNAL' }));
+
+    await getQueryClient().refetchQueries();
+
+    expect(repository.listApps).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'ci' })).toBeInTheDocument();
   });
 
   it('hides the access column without the right to read the members', async () => {

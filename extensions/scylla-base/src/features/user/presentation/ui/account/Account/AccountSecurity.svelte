@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { ListSkeleton } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { AccountPage } from './account-page.state.svelte.ts';
   import ChangePasswordForm from './ChangePasswordForm.svelte';
   import ChangeEmailDialog from '@base/features/user/presentation/ui/components/ChangeEmailDialog/ChangeEmailDialog.svelte';
   import SignInMethods from '@base/features/user/presentation/ui/components/SignInMethods/SignInMethods.svelte';
+  import KnownPassword from '@base/features/user/presentation/ui/components/KnownPassword.svelte';
   import SessionList from '@base/features/user/presentation/ui/components/SessionList.svelte';
   import SettingsSection from '@base/features/user/presentation/ui/components/SettingsSection.svelte';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
@@ -36,22 +36,24 @@
 <SettingsSection
   title={t(userMessages.password)}
   description={t(
-    page.hasPassword ? userMessages.passwordDescription : userMessages.firstPasswordDescription,
+    page.hasPassword === false
+      ? userMessages.firstPasswordDescription
+      : userMessages.passwordDescription,
   )}
   actionBar
 >
-  {#if !page.passwordKnown}
-    <ListSkeleton rows={2} rowClass="h-16 w-full" class="pb-6" />
-  {:else}
-    {#key page.passwordForm}
-      <ChangePasswordForm
-        hasPassword={page.hasPassword}
-        isPending={page.isChangingPassword}
-        refusal={page.passwordRefusal}
-        onSubmit={page.changePassword}
-      />
-    {/key}
-  {/if}
+  <KnownPassword hasPassword={page.hasPassword} failure={page.signInMethodsFailure} fields={2}>
+    {#snippet children(hasPassword)}
+      {#key page.passwordForm}
+        <ChangePasswordForm
+          {hasPassword}
+          isPending={page.isChangingPassword}
+          refusal={page.passwordRefusal}
+          onSubmit={page.changePassword}
+        />
+      {/key}
+    {/snippet}
+  </KnownPassword>
 </SettingsSection>
 
 <SettingsSection title={t(userMessages.sessions)} description={t(userMessages.sessionsDescription)}>

@@ -30,6 +30,7 @@
   import { createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { cn } from '@scylla/ui/utils';
   import { RunnerLabels, IdentityAvatar } from '@shared/presentation/ui';
   import { runnerProfile } from '@base/features/apps/presentation/presenters/runner-icon.presenter.ts';
@@ -214,7 +215,7 @@
     newDeniedReason={t(messages.onlyAdmins)}
   />
 
-  {#if runners.isError || retrying}
+  {#if isLoadFailed(runners)}
     <ErrorState
       message={runners.error?.message}
       onRetry={() => void runners.refetch()}
@@ -337,15 +338,25 @@
                 {@const total = runnerStats ? endedJobs(runnerStats.outcomes) : 0}
                 <TableRow class="h-14">
                   <TableCell>
+                    <!-- Not wider than the frame less the padding of the cell: the focus ring stays
+                      whole. -->
                     <button
                       type="button"
-                      class="flex items-center gap-3 text-left"
+                      class="flex max-w-[calc(100cqw-2rem)] items-center gap-3 text-left"
                       onclick={() => openRunner(runner.id)}
                     >
                       <IdentityAvatar profile={runnerProfile(runner)} kind="runner" />
                       <span class="flex min-w-0 flex-col">
-                        <span class="font-mono font-medium hover:underline">{runner.name}</span>
-                        <span class="text-xs text-muted-foreground">
+                        <span
+                          class="truncate font-mono font-medium hover:underline"
+                          title={runner.name}
+                        >
+                          {runner.name}
+                        </span>
+                        <span
+                          class="truncate text-xs text-muted-foreground"
+                          title={runner.host?.hostname}
+                        >
                           {runner.host?.hostname ?? t(messages.neverSaidHello)}
                         </span>
                       </span>

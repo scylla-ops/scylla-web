@@ -90,7 +90,10 @@ const canList = (workspaceId: string) =>
 const canReadStats = (workspaceId: string) =>
   authorizationReady() && can(Permission.READ_APP_STATS, { workspaceId: workspaceId });
 
-/** The roles on the workspace, and on each of its projects. */
+/**
+ * The roles on the workspace, and on each of its projects. Each read has its own new tries: a query
+ * that runs it has none (`retry: false`), or each of its tries would start them all again.
+ */
 const rolesInWorkspace = async (workspaceId: string) => {
   const client = getQueryClient();
   const roles = (object: ObjectRef) =>
@@ -198,6 +201,7 @@ export const appQueries = {
         const { workspace, byProject } = await rolesInWorkspace(workspaceId);
         return new Map(runnerIds.map(id => [id, runnerAccessOf(id, workspace, byProject)]));
       },
+      retry: false,
       enabled: enabled && !!workspaceId && runnerIds.length > 0,
     }),
 
@@ -215,6 +219,7 @@ export const appQueries = {
         const named = { name: workspaceName, entries: workspace };
         return new Map(appIds.map(id => [id, appRolesOf(id, named, byProject)]));
       },
+      retry: false,
       enabled: enabled && !!workspaceId && appIds.length > 0,
     }),
 

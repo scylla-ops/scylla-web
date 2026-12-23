@@ -158,6 +158,27 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   do. So do the empty lists of triggers and of workspaces.
 - The banner that says that no runner is connected opens and closes with a motion above the list
   of jobs. It came and went in one step.
+- When the secrets, the members of a workspace or the members of a project do not load, the page
+  says so and has a "Try again" button. It said that there was none, and offered to add the first.
+- A list stays on the screen when a refresh of it fails. The error took its place, also after one
+  poll that failed. This is true for each list page, for the notifications and for the failed runs.
+- The same error in three cards: the roles of an app said "No role", the jobs of a runner stayed on
+  their loading state, and the ways to sign in of your account said that you have no password.
+- The same for the recent jobs and the access on the page of a runner, which stayed on their loading
+  state. The credentials of an app keep the ones that loaded, and the card names the missing ones:
+  it showed fewer credentials than the app has, or said that there was none.
+- When the ways to sign in of your account do not load, the password section, the change of the
+  email and the delete of the account say so and have a "Try again" button. They asked for a
+  password, also from an account that has none.
+- When "Show 10 more" fails on the jobs of a runner, the jobs stay, with the error under them. The
+  jobs that it adds open with a motion: the list grew by 10 rows in one step.
+- While the jobs of a runner load, and when they do not load, its page no longer says "No run yet"
+  or that it waits for a job. The Activity card of an app does the same for its credentials.
+- When the members do not load, "Add members" suggests nobody and says why. It suggested people who
+  can be members, or said that nobody was left.
+- A card changes its height with a motion when its error comes and when its list comes back.
+- In the lists of members, runners and apps, a long name ends with an ellipsis when it is wider than
+  the list, and its tooltip holds the whole name. Its focus ring shows whole: its ends were cut.
 - A selection ends with its list: another project, pipeline or workspace, another page of the list.
   It stayed, and the red button of the next list deleted items that this list did not show. This is
   true for the secrets, pipelines, jobs, triggers and projects.

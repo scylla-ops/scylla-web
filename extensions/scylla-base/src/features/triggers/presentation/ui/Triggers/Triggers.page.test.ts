@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { cardLayoutWidthOf } from '@scylla/ui';
+import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { selectionStore } from '@scylla/ui/stores';
@@ -242,6 +243,19 @@ describe('TriggersPage', () => {
     expect(await screen.findByText(error.userMessage())).toBeInTheDocument();
     // The header stays above the error, as in the other states.
     expect(screen.getByRole('heading', { level: 1, name: 'Triggers' })).toBeInTheDocument();
+  });
+
+  it('keeps the list when a refresh fails', async () => {
+    render(TriggersPage, props);
+    await screen.findByText('nightly');
+    listByPipelineId.mockRejectedValue(new ScyllaError('nope', { code: 'INTERNAL' }));
+
+    await getQueryClient().refetchQueries();
+
+    expect(listByPipelineId).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('nightly')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('1');
   });
 
   it('shows the header with no count and the rows of the table at their height while the list loads', () => {

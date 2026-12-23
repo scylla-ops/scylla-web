@@ -158,13 +158,19 @@
 {:else}
 <TableRow class="h-14">
   <TableCell>
-    <span class="flex items-center gap-2">
+    <!-- Not wider than the frame less the padding of the cell: the focus ring stays whole. -->
+    <span class="flex max-w-[calc(100cqw-2rem)] items-center gap-2">
       <IdentityAvatar profile={runnerProfile(app)} kind="app" />
-      <button type="button" class="font-mono font-medium hover:underline" onclick={onOpen}>
+      <button
+        type="button"
+        class="min-w-0 truncate font-mono font-medium hover:underline"
+        title={app.name}
+        onclick={onOpen}
+      >
         {app.name}
       </button>
       {#if app.disabledAt}
-        <Badge variant="outline">{t(messages.disabled)}</Badge>
+        <Badge variant="outline" class="shrink-0">{t(messages.disabled)}</Badge>
       {/if}
     </span>
   </TableCell>

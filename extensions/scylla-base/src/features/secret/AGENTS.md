@@ -92,6 +92,9 @@ presentation/
   project for the row action, `LIST_PIPELINES_BY_PROJECT` for the list in the warning. Without
   that permission, or when the list does not load, the warning says so in one line: the user
   must not read a missing list as "no pipeline".
+- **A list that does not load shows `ErrorState` with a retry**, never "No secret yet": the user
+  must not read a failure as an empty project. The header then has no count and no "Select all".
+  A refresh that fails keeps the list.
 - **Never render a secret value.** `listByProjectId` returns metadata (name, scope, timestamps)
   and the backend does not return values at all. If something looks like a value, it isn't —
   check the mapper before displaying it.

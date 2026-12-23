@@ -150,7 +150,7 @@
           {#if page.tab.current === 'activity'}
             <RunnerActivity
               stats={page.stats}
-              lastRunAt={page.recentJobs?.[0]?.createdAt}
+              lastRunAt={page.lastRunAt}
               onShowJobs={() => page.tab.select('jobs')}
               {emptyAction}
             />

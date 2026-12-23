@@ -90,7 +90,12 @@
           {@const profile = userFor(row.actorId) ?? memberProfile(row)}
           <TableRow class="h-14">
             <TableCell>
-              <button type="button" class="block text-left" onclick={() => onOpen(row)}>
+              <!-- Not wider than the frame less the padding of the cell: the focus ring stays whole. -->
+              <button
+                type="button"
+                class="block max-w-[calc(100cqw-2rem)] text-left"
+                onclick={() => onOpen(row)}
+              >
                 <Identity {profile} kind={row.kind} self={row.actorId === selfId} />
               </button>
             </TableCell>

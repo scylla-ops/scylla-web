@@ -1,11 +1,13 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach, type Mock } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import type { MemberEntity, MemberRoleEntity } from '@base/features/access';
 import { loadPendingInvitations } from '@base/features/invitation';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { entersWith } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import WorkspaceMembersPage from './WorkspaceMembers.page.svelte';
@@ -246,6 +248,89 @@ describe('WorkspaceMembersPage', () => {
       'aria-disabled',
       'true',
     );
+  });
+
+  describe('a list that does not load', () => {
+    it('shows the error with a retry, and not an empty list', async () => {
+      listMembers.mockRejectedValue(new Error('raw text'));
+      render(WorkspaceMembersPage);
+
+      const alert = await screen.findByRole('alert');
+      expect(within(alert).getByText('Unable to load members')).toBeInTheDocument();
+      expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+      expect(document.querySelector('[data-slot="empty-state"]')).not.toBeInTheDocument();
+      // The one add button is the one of the header.
+      expect(screen.getAllByRole('button', { name: 'Add members' })).toHaveLength(1);
+      // The search and the tabs stay, and the tabs have no count.
+      expect(screen.getByRole('searchbox', { name: 'Search members' })).toBeInTheDocument();
+      expect(screen.getByRole('radio', { name: 'People' })).toBeInTheDocument();
+      expect(screen.getByRole('radio', { name: 'Apps' })).toBeInTheDocument();
+    });
+
+    it('suggests no person to add, and says why: one of them can be a member', async () => {
+      listMembers.mockRejectedValue(new Error('raw text'));
+      getAll.mockResolvedValue({ items: [{ id: 'user-1', username: 'alice', isActive: true }] });
+      render(WorkspaceMembersPage);
+      await screen.findByRole('alert');
+      await userEvent.click(screen.getByRole('button', { name: 'Add members' }));
+      const dialog = await screen.findByRole('dialog');
+
+      await userEvent.click(within(dialog).getByLabelText('People'));
+
+      expect(within(dialog).getByText(/^Unable to load members\. /)).toBeInTheDocument();
+      expect(screen.queryByRole('option', { hidden: true, name: /alice/ })).not.toBeInTheDocument();
+    });
+
+    it('keeps the list when a refresh fails', async () => {
+      render(WorkspaceMembersPage);
+      await screen.findByText('Alice');
+      listMembers.mockRejectedValue(new Error('raw text'));
+
+      await getQueryClient().refetchQueries();
+
+      expect(listMembers).toHaveBeenCalledTimes(2);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getByText('Alice')).toBeInTheDocument();
+    });
+
+    it('gives the reason of a refused call, with the retry', async () => {
+      const error = new ScyllaError('nope', { code: 'PERMISSION_DENIED' });
+      listMembers.mockRejectedValue(error);
+      render(WorkspaceMembersPage);
+
+      const alert = await screen.findByRole('alert');
+      expect(within(alert).getByText(error.userMessage())).toBeInTheDocument();
+      expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    });
+
+    it('keeps the error in place while "Try again" runs, also when it fails, then shows the list', async () => {
+      listMembers.mockRejectedValue(new Error('raw text'));
+      render(WorkspaceMembersPage);
+      const alert = await screen.findByRole('alert');
+      const retry = within(alert).getByRole('button', { name: 'Try again' });
+      let settle!: { resolve: (value: MemberEntity[]) => void; reject: (error: Error) => void };
+      const hold = () =>
+        listMembers.mockReturnValueOnce(
+          new Promise((resolve, reject) => (settle = { resolve, reject })),
+        );
+
+      hold();
+      await userEvent.click(retry);
+      expect(screen.getByRole('alert')).toBe(alert);
+      expect(retry).toHaveAttribute('aria-disabled', 'true');
+
+      settle.reject(new Error('raw text'));
+      await vi.waitFor(() => expect(retry).not.toHaveAttribute('aria-disabled'));
+      expect(screen.getByRole('alert')).toBe(alert);
+
+      hold();
+      await userEvent.click(retry);
+      vi.mocked(Element.prototype.animate).mockClear();
+      settle.resolve([member('user-9', 'Zoe', [role({})])]);
+      const name = await screen.findByText('Zoe');
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(entersWith(name)).toBe(true);
+    });
   });
 
   it('says why the last owner stays, and asks the server nothing', async () => {
@@ -501,6 +586,17 @@ describe('WorkspaceMembersPage', () => {
     });
 
     afterEach(() => navigator.restore());
+
+    it('opens no roles dialog before the members load: it would show no role as held', async () => {
+      listMembers.mockRejectedValueOnce(new Error('raw text'));
+      render(WorkspaceMembersPage);
+      const alert = await screen.findByRole('alert');
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+      expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    });
 
     it('keeps the name in the title of the roles dialog while it closes', async () => {
       render(WorkspaceMembersPage);

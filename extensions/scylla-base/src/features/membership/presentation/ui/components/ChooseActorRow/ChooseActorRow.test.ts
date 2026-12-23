@@ -21,7 +21,7 @@ const options = () => screen.findAllByRole('option', { hidden: true });
 const kindOf = (element: HTMLElement) =>
   element.querySelector('[data-kind]')?.getAttribute('data-kind');
 
-const setup = (props: Partial<{ choices: typeof choices; loading: boolean }> = {}) => {
+const setup = (props: Partial<{ choices: typeof choices; loading: boolean; failed: boolean }> = {}) => {
   const onChoose = vi.fn();
   const onCancel = vi.fn();
   render(ChooseActorRow, { choices, onChoose, onCancel, ...props });
@@ -33,6 +33,18 @@ describe('ChooseActorRow', () => {
     setup();
 
     await waitFor(() => expect(field()).toHaveFocus());
+  });
+
+  it.each([
+    [false, 'No member left to add'],
+    [true, 'Unable to load the list'],
+  ])('gives the reason of an empty list (failed: %s)', async (failed, text) => {
+    setup({ choices: [], failed });
+
+    await userEvent.click(field());
+
+    // The text of the list, and the one that a screen reader gets.
+    expect((await screen.findAllByText(text)).length).toBeGreaterThan(0);
   });
 
   it('shows each actor with its avatar and its kind', async () => {

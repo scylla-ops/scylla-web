@@ -16,6 +16,7 @@
   import { createDialogTarget } from '@scylla/ui/state';
   import { intlLocale, t } from '@scylla/ui/i18n';
   import { Button, Skeleton } from '@scylla/ui/primitives';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
   import { userMutations, userQueries } from '@base/features/user/presentation/user.queries.ts';
@@ -110,7 +111,7 @@
       cardsBelow={USER_CARDS_BELOW_PX}
     />
     {@render workspaceRolesNote()}
-  {:else if usersQuery.isError || retrying}
+  {:else if isLoadFailed(usersQuery)}
     <ErrorState
       message={t(userMessages.loadError)}
       onRetry={() => void usersQuery.refetch()}
