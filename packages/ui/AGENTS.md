@@ -349,10 +349,19 @@ jump at its end. All the rest stays where it is, first of all the element under 
   - The shape of the content is known: the wait is a `ListSkeleton` with the same rows.
   - The length of a list is not known: the list scrolls in a box with a fixed `h-*`, never a
     `max-h-*` alone. A box that clips keeps the room of the rings (`relative -m-1 p-1`).
+    A box that scrolls with no control inside takes a tab stop, in each state: `tabindex="0"`,
+    `role="group"`, an `aria-label` and a focus ring. Without it, the keyboard cannot scroll it:
+    the focus loop of a dialog does not stop on it.
+  - A list only illustrates a number (the people who hold a role): it does not scroll. It shows
+    the names that fit, then "+N". The number is known at the click and gives the rows.
   - The states have other heights (a form, then its result): `stable` of `ScyllaDialog` has the
     height of the tallest one, and the root of each state is `flex-1`.
-- **A line under a field keeps two lines** in a dialog: `min-h-8 line-clamp-2` in `text-xs`, with
-  the whole text in `title`. A message that a person types into view does not move the form.
+- **A line under a field keeps the room of its longest known text** in a dialog, in French, at
+  1280 px and at 375 px: for example `min-h-12` for three lines of `text-xs`. A message that a
+  person types into view does not move the form. **An error text is never cut**: no `line-clamp`
+  and no `truncate` on it, because a `title` does not show on a touch screen or on a keyboard
+  focus. On another text, a `line-clamp-*` with the whole text in `title` is only the guard for
+  an extreme case (a name of 128 characters): the usual texts show whole.
 - **The limit:** a dialog can grow when a person adds a row or opens a part. It does not change its
   size when data arrives.
 - **A preview takes the box of what it previews** (the text stays below it, `invisible`), so
