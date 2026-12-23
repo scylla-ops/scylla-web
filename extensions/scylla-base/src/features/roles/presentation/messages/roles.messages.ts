@@ -106,6 +106,7 @@ export const rolesMessages = {
   noAccessLink: msg`The Access menu does not show Roles to you. You opened this page from a link.`,
   seeMembers: msg`See members`,
   seeAllMembers: msg`See all members`,
+  holderNamesFailed: msg`Cannot load the names.`,
   moveHoldersTo: msg`Move the holders to`,
   moveHoldersHint: msg`They keep their other roles. Compare the two roles before you move the holders.`,
   moveAndDelete: msg`Move holders and delete`,

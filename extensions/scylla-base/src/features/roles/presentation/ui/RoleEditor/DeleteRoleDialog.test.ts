@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
 import DeleteRoleDialog from './DeleteRoleDialog.svelte';
 
@@ -23,6 +24,11 @@ const role = (key: string, name: string, level = 'workspace'): RoleEntity =>
 
 const doomed = role('doomed', 'Doomed');
 
+const answer = (names: string[], total = names.length) => ({
+  holders: names.map(displayName => ({ actorId: `id-${displayName}`, displayName })),
+  total,
+});
+
 let remove: ReturnType<typeof vi.fn>;
 let holders: ReturnType<typeof vi.fn>;
 let teardown: Array<() => void> = [];
@@ -34,7 +40,7 @@ beforeEach(() => {
     },
   });
   remove = vi.fn().mockResolvedValue(undefined);
-  holders = vi.fn().mockResolvedValue({ holders: [] });
+  holders = vi.fn().mockResolvedValue(answer([]));
   const cache = withQueryClient();
   const restore = withRegistry({
     roles: {
@@ -128,11 +134,11 @@ describe('DeleteRoleDialog', () => {
     await screen.findByRole('dialog');
     const box = namesBox()!;
     expect(within(box).getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
-    expect(box).toHaveClass('h-16', 'overflow-y-auto');
+    expect(box).toHaveClass('h-6');
 
     await expectNoLayoutShift(
       async () => {
-        arrive({ holders: [{ displayName: 'Lina' }, { displayName: 'Omar' }] });
+        arrive(answer(['Lina', 'Omar']));
         await screen.findByText('Omar');
       },
       box,
@@ -142,12 +148,45 @@ describe('DeleteRoleDialog', () => {
     expect(within(box).queryByRole('status')).not.toBeInTheDocument();
   });
 
-  it('keeps one row for one holder, and no box for a role with no holder', async () => {
-    const { unmount } = open({ ...doomed, holderCount: 1 });
-    await screen.findByRole('dialog');
-    expect(namesBox()).toHaveClass('h-8');
-    unmount();
+  it('reserves the rows that the count gives, and shows the names that fit, then "+N more"', async () => {
+    const all = ['Ada', 'Grace', 'Alan', 'Katherine', 'Barbara', 'Margaret'];
+    const cases = [
+      { count: 1, box: 'h-6', chips: ['Ada'] },
+      { count: 2, box: 'h-6', chips: ['Ada', 'Grace'] },
+      { count: 3, box: 'h-14', chips: ['Ada', 'Grace', 'Alan'] },
+      { count: 4, box: 'h-14', chips: ['Ada', 'Grace', 'Alan', 'Katherine'] },
+      { count: 5, box: 'h-14', chips: ['Ada', 'Grace', 'Alan', '+2 more'] },
+      // The server sends at most 100 grants: the others count too.
+      { count: 120, box: 'h-14', chips: ['Ada', 'Grace', 'Alan', '+117 more'] },
+    ];
+    for (const { count, box, chips } of cases) {
+      const cache = withQueryClient();
+      holders.mockResolvedValue(answer(all.slice(0, count), count));
+      const { unmount } = open({ ...doomed, holderCount: count });
+      const list = await screen.findByRole('list', { name: 'Holders' });
 
+      expect(namesBox()).toHaveClass(box);
+      expect(namesBox()!.className).not.toMatch(/overflow/);
+      const items = within(list).getAllByRole('listitem');
+      expect(items.map(item => item.textContent)).toEqual(chips);
+      // A name that is cut keeps its text in the title.
+      expect(items[0]).toHaveClass('truncate');
+      expect(items[0]).toHaveAttribute('title', 'Ada');
+      unmount();
+      cache.restore();
+    }
+  });
+
+  it('says in the same box that the names cannot load', async () => {
+    holders.mockRejectedValue(new ScyllaError('no', { code: 'PERMISSION_DENIED' }));
+    open(doomed);
+
+    const text = await screen.findByText('Cannot load the names.');
+    expect(namesBox()).toHaveClass('h-6');
+    expect(namesBox()).toContainElement(text);
+  });
+
+  it('has no box of names for a role with no holder', async () => {
     open({ ...doomed, holderCount: 0 });
     await screen.findByRole('button', { name: 'Delete' });
     expect(namesBox()).toBeNull();

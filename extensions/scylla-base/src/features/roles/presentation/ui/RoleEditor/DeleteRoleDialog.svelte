@@ -2,9 +2,16 @@
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import { enter, ListSkeleton, ScyllaDialog, SearchSelect } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { cn } from '@scylla/ui/utils';
   import { Button, DialogFooter, Label } from '@scylla/ui/primitives';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
-  import { deleteTitle, holdersOnDelete, rolesMessages } from '../../messages/roles.messages.ts';
+  import {
+    deleteTitle,
+    holdersOnDelete,
+    moreHolders,
+    rolesMessages,
+  } from '../../messages/roles.messages.ts';
+  import { holderStack } from '../../presenters/holder-stack.presenter.ts';
   import { roleName } from '../../role-labels.ts';
   import { roleMutations, roleQueries } from '../../roles.queries.ts';
 
@@ -42,11 +49,19 @@
     targets.map(other => ({ value: other.grantName, label: roleName(other) })),
   );
 
+  const CHIP = 'max-w-full truncate rounded-full bg-muted px-2.5 py-1 text-xs';
+
   let target = $state('');
   const chosen = $derived(targets.find(other => other.grantName === target));
-  const names = $derived(
-    [...new Set((holdersQuery.data?.holders ?? []).map(holder => holder.displayName))].slice(0, 8),
-  );
+
+  /** Two rows of two: the names only illustrate the count, so they do not scroll. */
+  const MAX_CHIPS = 4;
+  const stack = $derived.by(() => {
+    if (!holdersQuery.data) return undefined;
+    const all = holderStack(holdersQuery.data, MAX_CHIPS);
+    // "+N" takes the place of the last name.
+    return all.more > 0 ? holderStack(holdersQuery.data, MAX_CHIPS - 1) : all;
+  });
   const canDelete = $derived(!hasHolders || chosen !== undefined);
 
   /** The list reloads first and unmounts the page: a callback of `mutate` would not run. */
@@ -64,23 +79,29 @@
   <div class="flex flex-col gap-4">
     {#if hasHolders}
       <p class="text-sm text-muted-foreground">{t(holdersOnDelete(role.holderCount))}</p>
-      <!-- One row of names for one holder, else two: the dialog keeps its size when they arrive. -->
-      <div
-        class="relative -m-1 overflow-y-auto p-1 {role.holderCount === 1 ? 'h-8' : 'h-16'}"
-        data-part="holder-names"
-      >
-        {#if holdersQuery.isLoading}
+      <!-- The count gives the number of rows: the dialog keeps its size when the names arrive. -->
+      <div class={role.holderCount > 2 ? 'h-14' : 'h-6'} data-part="holder-names">
+        {#if stack}
+          <ul
+            in:enter
+            aria-label={t(rolesMessages.holders)}
+            class={cn('grid justify-items-start gap-2', role.holderCount > 1 && 'grid-cols-2')}
+          >
+            {#each stack.shown as holder (holder.actorId)}
+              <li class={CHIP} title={holder.displayName}>{holder.displayName}</li>
+            {/each}
+            {#if stack.more > 0}
+              <li class={cn(CHIP, 'text-muted-foreground')}>{t(moreHolders(stack.more))}</li>
+            {/if}
+          </ul>
+        {:else if holdersQuery.isError}
+          <p in:enter class="text-sm text-muted-foreground">{t(rolesMessages.holderNamesFailed)}</p>
+        {:else}
           <ListSkeleton
-            rows={Math.min(role.holderCount, 4)}
-            class="flex-row flex-wrap"
+            rows={Math.min(role.holderCount, MAX_CHIPS)}
+            class={role.holderCount > 1 ? 'grid grid-cols-2' : undefined}
             rowClass="h-6 w-24 rounded-full"
           />
-        {:else}
-          <div in:enter class="flex flex-wrap gap-2">
-            {#each names as name (name)}
-              <span class="max-w-full truncate rounded-full bg-muted px-2.5 py-1 text-xs" title={name}>{name}</span>
-            {/each}
-          </div>
         {/if}
       </div>
       <div class="flex flex-col gap-2">
