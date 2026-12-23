@@ -18,7 +18,18 @@
     type RoleEntity,
   } from '@base/features/roles';
   import type { UserSummary } from '@base/features/user';
-  import { enter, FieldMessage, ListSkeleton, ScyllaDialog, SearchSelect } from '@scylla/ui';
+  import {
+    enter,
+    ErrorState,
+    exit,
+    FieldMessage,
+    GatedButton,
+    ListSkeleton,
+    MORPH_BOX_CLASS,
+    morphHeight,
+    ScyllaDialog,
+    SearchSelect,
+  } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
     Button,
@@ -30,6 +41,7 @@
     Label,
   } from '@scylla/ui/primitives';
   import { afterPress, matchesSearch, toast } from '@scylla/ui/utils';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { checkEmail } from '@shared/utils/account-validation.ts';
   import { Identity, userName } from '@shared/presentation/ui';
   import { byGrantName, summaryLines } from '../../../presenters/add-members.presenter.ts';
@@ -92,7 +104,17 @@
   const grant = createMutation(() => accessMutations.grant());
   const invite = createMutation(() => invitationMutations.create());
 
+  /** The parts under the people need the roles and the catalog: one error for the two. */
+  const rolesFailure = $derived(
+    loadFailureOf(rolesQuery, membershipMessages.rolesLoadFailed) ??
+      loadFailureOf(catalogQuery, membershipMessages.rolesLoadFailed),
+  );
+  const projectsFailure = $derived(
+    loadFailureOf(projectsQuery, membershipMessages.projectsLoadError),
+  );
   const areas = $derived(catalogQuery.data ?? []);
+  /** With no catalog, the permissions that each person has look absent: nothing locks yet. */
+  const held = $derived(catalogQuery.data ? heldQuery.data : undefined);
   const people = $derived((rolesQuery.data ?? []).filter(role => role.holder === 'people'));
   const workspaceOptions = $derived(people.filter(role => role.level === 'workspace'));
   const projectOptions = $derived(people.filter(role => role.level === 'project'));
@@ -150,14 +172,14 @@
   /** The server refuses a role with a permission that the caller does not hold. */
   const isLocked = (level: RoleEntity['level'], name: string): boolean => {
     const role = byGrantName(people, level, name);
-    return role !== undefined && heldQuery.data !== undefined
-      ? missingPermissionIds(role, heldQuery.data, areas).length > 0
+    return role !== undefined && held !== undefined
+      ? missingPermissionIds(role, held, areas).length > 0
       : false;
   };
 
   // The first role that the caller can give, when it cannot give the usual one.
   $effect(() => {
-    if (!heldQuery.data || workspaceOptions.length === 0) return;
+    if (!held || workspaceOptions.length === 0) return;
     if (workspaceRoles.length === 1 && isLocked('workspace', workspaceRoles[0] ?? '')) {
       workspaceRoles = [
         workspaceOptions.find(role => !isLocked('workspace', role.grantName))?.grantName ?? '',
@@ -387,120 +409,144 @@
       </p>
     </div>
 
-    <div class="flex flex-col gap-2">
-      <Label>{t(membershipMessages.workspaceRole)}</Label>
-      {#each workspaceRoles as role, index (index)}
-        <div class="flex items-center gap-2">
-          <RolePicker
-            roles={workspaceOptions}
-            value={role}
-            held={heldQuery.data}
-            {areas}
-            label={t(membershipMessages.workspaceRole)}
-            onChange={next => (workspaceRoles = workspaceRoles.map((r, i) => (i === index ? next : r)))}
-          />
-          {#if workspaceRoles.length > 1}
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t(membershipMessages.removeRow)}
-              onclick={() => (workspaceRoles = workspaceRoles.filter((_, i) => i !== index))}
+    <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
+      {#if rolesFailure}
+        <div out:exit><ErrorState size="compact" {...rolesFailure} /></div>
+      {:else}
+        <div class="flex flex-col gap-5" in:enter out:exit>
+          <div class="flex flex-col gap-2">
+            <Label>{t(membershipMessages.workspaceRole)}</Label>
+            {#each workspaceRoles as role, index (index)}
+              <div class="flex items-center gap-2">
+                <RolePicker
+                  roles={workspaceOptions}
+                  value={role}
+                  {held}
+                  {areas}
+                  loading={rolesQuery.isLoading}
+                  label={t(membershipMessages.workspaceRole)}
+                  onChange={next => (workspaceRoles = workspaceRoles.map((r, i) => (i === index ? next : r)))}
+                />
+                {#if workspaceRoles.length > 1}
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t(membershipMessages.removeRow)}
+                    onclick={() => (workspaceRoles = workspaceRoles.filter((_, i) => i !== index))}
+                  >
+                    <XIcon class="size-4" />
+                  </Button>
+                {/if}
+              </div>
+            {/each}
+            <button
+              type="button"
+              class="w-fit text-xs font-medium text-primary hover:underline"
+              onclick={() => (workspaceRoles = [...workspaceRoles, ''])}
             >
-              <XIcon class="size-4" />
-            </Button>
-          {/if}
-        </div>
-      {/each}
-      <button
-        type="button"
-        class="w-fit text-xs font-medium text-primary hover:underline"
-        onclick={() => (workspaceRoles = [...workspaceRoles, ''])}
-      >
-        {t(membershipMessages.addWorkspaceRole)}
-      </button>
-      {#if hasEmails && workspaceRoles.includes(OWNER_KEY)}
-        <p class="text-xs text-muted-foreground">{t(membershipMessages.ownerNotInvited)}</p>
-      {/if}
-    </div>
+              {t(membershipMessages.addWorkspaceRole)}
+            </button>
+            {#if hasEmails && workspaceRoles.includes(OWNER_KEY)}
+              <p class="text-xs text-muted-foreground">{t(membershipMessages.ownerNotInvited)}</p>
+            {/if}
+          </div>
 
-    <div class="flex flex-col gap-2">
-      <Label>
-        {t(membershipMessages.projectRoles)}
-        <span class="ml-1 text-xs font-normal text-muted-foreground">
-          {t(membershipMessages.optional)}
-        </span>
-      </Label>
-      {#each projectRows as row, index (index)}
-        <div class="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
-          <SearchSelect
-            options={projectChoices}
-            value={row.projectId}
-            onValueChange={next =>
-              (projectRows = projectRows.map((r, i) => (i === index ? { ...r, projectId: next } : r)))}
-            loading={projectsQuery.isLoading}
-            placeholder={t(membershipMessages.chooseProject)}
-            aria-label={t(membershipMessages.project)}
-          />
-          <RolePicker
-            roles={projectOptions}
-            value={row.role}
-            held={heldQuery.data}
-            {areas}
-            label={t(membershipMessages.projectRoles)}
-            onChange={next =>
-              (projectRows = projectRows.map((r, i) => (i === index ? { ...r, role: next } : r)))}
-          />
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t(membershipMessages.removeRow)}
-            onclick={() => (projectRows = projectRows.filter((_, i) => i !== index))}
-          >
-            <XIcon class="size-4" />
-          </Button>
-        </div>
-      {/each}
-      <button
-        type="button"
-        class="w-fit text-xs font-medium text-primary hover:underline"
-        onclick={() => (projectRows = [...projectRows, { projectId: '', role: '' }])}
-      >
-        {t(membershipMessages.addProjectRole)}
-      </button>
-      {#if hasEmails}
-        <p class="text-xs text-muted-foreground">{t(membershipMessages.inviteHint)}</p>
-      {/if}
-    </div>
+          <div class="flex flex-col gap-2">
+            <Label>
+              {t(membershipMessages.projectRoles)}
+              <span class="ml-1 text-xs font-normal text-muted-foreground">
+                {t(membershipMessages.optional)}
+              </span>
+            </Label>
+            <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
+              {#if projectsFailure && projectRows.length > 0}
+                <div out:exit>
+                  <ErrorState size="compact" {...projectsFailure}>
+                    <Button variant="ghost" size="sm" onclick={() => (projectRows = [])}>
+                      {t(membershipMessages.withoutProjectRole)}
+                    </Button>
+                  </ErrorState>
+                </div>
+              {:else}
+                <div class="flex flex-col gap-2" in:enter out:exit>
+                  {#each projectRows as row, index (index)}
+                    <div class="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
+                      <SearchSelect
+                        options={projectChoices}
+                        value={row.projectId}
+                        onValueChange={next =>
+                          (projectRows = projectRows.map((r, i) => (i === index ? { ...r, projectId: next } : r)))}
+                        loading={projectsQuery.isLoading}
+                        placeholder={t(membershipMessages.chooseProject)}
+                        aria-label={t(membershipMessages.project)}
+                      />
+                      <RolePicker
+                        roles={projectOptions}
+                        value={row.role}
+                        {held}
+                        {areas}
+                        loading={rolesQuery.isLoading}
+                        label={t(membershipMessages.projectRoles)}
+                        onChange={next =>
+                          (projectRows = projectRows.map((r, i) => (i === index ? { ...r, role: next } : r)))}
+                      />
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t(membershipMessages.removeRow)}
+                        onclick={() => (projectRows = projectRows.filter((_, i) => i !== index))}
+                      >
+                        <XIcon class="size-4" />
+                      </Button>
+                    </div>
+                  {/each}
+                  <button
+                    type="button"
+                    class="w-fit text-xs font-medium text-primary hover:underline"
+                    onclick={() => (projectRows = [...projectRows, { projectId: '', role: '' }])}
+                  >
+                    {t(membershipMessages.addProjectRole)}
+                  </button>
+                </div>
+              {/if}
+            </div>
+            {#if hasEmails}
+              <p class="text-xs text-muted-foreground">{t(membershipMessages.inviteHint)}</p>
+            {/if}
+          </div>
 
-    <div class="rounded-md bg-muted p-3 text-xs">
-      <div class="flex items-center justify-between">
-        <span class="font-medium">{t(membershipMessages.whatTheyGet)}</span>
-        <button
-          type="button"
-          class="font-medium text-primary hover:underline"
-          onclick={() => (showAll = !showAll)}
-        >
-          {t(membershipMessages.seeAllPermissions)}
-        </button>
-      </div>
-      <!-- The room of the text at the opening, in French: the dialog keeps its size when the roles
-        arrive. A longer text shows whole, and the dialog grows. -->
-      <div class="mt-1 min-h-12 text-muted-foreground sm:min-h-8" data-part="roles-summary">
-        {#if rolesQuery.isLoading || catalogQuery.isLoading}
-          <ListSkeleton rows={1} rowClass="my-0.5 h-3 w-2/3" />
-        {:else}
-          <p in:enter>{summary.join(' ')}</p>
-        {/if}
-      </div>
-      {#if showAll}
-        <ul class="mt-2 flex flex-col gap-1 text-muted-foreground">
-          {#each chosenRoles as role (role.key)}
-            <li>
-              <span class="font-medium text-foreground">{roleName(role)}:</span>
-              {role.permissions.join(', ')}
-            </li>
-          {/each}
-        </ul>
+          <div class="rounded-md bg-muted p-3 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-medium">{t(membershipMessages.whatTheyGet)}</span>
+              <button
+                type="button"
+                class="font-medium text-primary hover:underline"
+                onclick={() => (showAll = !showAll)}
+              >
+                {t(membershipMessages.seeAllPermissions)}
+              </button>
+            </div>
+            <!-- The room of the text at the opening, in French: the dialog keeps its size when the roles
+              arrive. A longer text shows whole, and the dialog grows. -->
+            <div class="mt-1 min-h-12 text-muted-foreground sm:min-h-8" data-part="roles-summary">
+              {#if rolesQuery.isLoading || catalogQuery.isLoading}
+                <ListSkeleton rows={1} rowClass="my-0.5 h-3 w-2/3" />
+              {:else}
+                <p in:enter>{summary.join(' ')}</p>
+              {/if}
+            </div>
+            {#if showAll}
+              <ul class="mt-2 flex flex-col gap-1 text-muted-foreground">
+                {#each chosenRoles as role (role.key)}
+                  <li>
+                    <span class="font-medium text-foreground">{roleName(role)}:</span>
+                    {role.permissions.join(', ')}
+                  </li>
+                {/each}
+              </ul>
+            {/if}
+          </div>
+        </div>
       {/if}
     </div>
 
@@ -509,9 +555,14 @@
         {t(membershipMessages.cancel)}
       </Button>
       <span class="contents" data-tour="members-submit">
-        <Button disabled={!canSubmit} onclick={() => void submit()}>
+        <GatedButton
+          allowed={!rolesFailure}
+          deniedReason={t(membershipMessages.rolesLoadFailed)}
+          disabled={!canSubmit}
+          onclick={() => void submit()}
+        >
           {t(addCount(pendingCount))}
-        </Button>
+        </GatedButton>
       </span>
     </DialogFooter>
   </div>

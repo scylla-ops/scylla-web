@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import { toast } from 'svelte-sonner';
 import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
-import { expectNoLayoutShift } from '@test/layout.ts';
+import { expectNoLayoutShift, leaves } from '@test/layout.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import AddMembersDialog from './AddMembersDialog.svelte';
 
@@ -24,6 +24,10 @@ const role = (grantName: string, name: string, permissions: string[], level = 'w
 
 let grant: ReturnType<typeof vi.fn>;
 let create: ReturnType<typeof vi.fn>;
+let listRoles: ReturnType<typeof vi.fn>;
+let listProjects: ReturnType<typeof vi.fn>;
+/** Changes the fake answers before the dialog asks for them. */
+let beforeRender = () => {};
 let teardown: Array<() => void> = [];
 
 const lina = { id: 'u-1', username: 'lina', displayName: 'Lina Moreau', email: 'lina@acme.dev' };
@@ -38,6 +42,21 @@ const open = (
 ) => {
   grant = vi.fn().mockResolvedValue(undefined);
   create = vi.fn().mockResolvedValue({ id: 'i-1' });
+  listRoles = vi.fn().mockImplementation(async () => {
+    await rolesReady;
+    return [
+      role('member', 'Workspace member', ['pipelines.edit']),
+      role('viewer', 'Workspace viewer', ['pipelines.view']),
+      ...more,
+    ];
+  });
+  listProjects = vi.fn().mockResolvedValue({
+    items: [
+      { id: 'p-1', name: 'api' },
+      { id: 'p-2', name: 'web' },
+    ],
+  });
+  beforeRender();
   const cache = withQueryClient();
   const restore = withRegistry({
     access: {
@@ -51,27 +70,13 @@ const open = (
     roles: {
       roleRepository: {
         catalog: vi.fn().mockResolvedValue([]),
-        list: vi
-          .fn()
-          .mockImplementation(async () => {
-            await rolesReady;
-            return [
-              role('member', 'Workspace member', ['pipelines.edit']),
-              role('viewer', 'Workspace viewer', ['pipelines.view']),
-              ...more,
-            ];
-          }),
+        list: listRoles,
       },
     },
     invitation: { invitationRepository: { create } },
     project: {
       projectRepository: {
-        getByWorkspaceId: vi.fn().mockResolvedValue({
-          items: [
-            { id: 'p-1', name: 'api' },
-            { id: 'p-2', name: 'web' },
-          ],
-        }),
+        getByWorkspaceId: listProjects,
       },
     },
   });
@@ -120,6 +125,7 @@ beforeEach(() => {
 
 afterEach(() => {
   teardown.forEach(restore => restore());
+  beforeRender = () => {};
   permissionsStore.setState({ permissions: null });
 });
 
@@ -471,6 +477,65 @@ describe('AddMembersDialog', () => {
 
       const list = await findFloating('listbox');
       expect(people()).toHaveAttribute('aria-controls', list.id);
+    });
+  });
+
+  describe('when a list does not load', () => {
+    const typeAnEmail = async () => {
+      const people = await screen.findByRole('combobox', { name: 'People' });
+      await userEvent.type(people, 'new@acme.dev,');
+    };
+    const add = () => screen.getByRole('button', { name: 'Add 1 member' });
+
+    it('puts one error in the place of the roles, with Add off, then the roles after "Try again"', async () => {
+      beforeRender = () => listRoles.mockRejectedValueOnce(new Error('raw text'));
+      open(['pipelines.edit']);
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveAttribute('data-size', 'compact');
+      expect(alert).toHaveTextContent('Cannot load the roles');
+      for (const label of ['Workspace role', 'What they get']) {
+        for (const part of screen.queryAllByText(label)) expect(leaves(part)).toBe(true);
+      }
+
+      await typeAnEmail();
+      expect(add()).toHaveAttribute('aria-disabled', 'true');
+      expect(add()).toHaveAccessibleDescription('Cannot load the roles');
+
+      await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+      expect(await screen.findByDisplayValue('Workspace member')).toBeInTheDocument();
+      expect(leaves(alert)).toBe(true);
+      expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeEnabled();
+    });
+
+    it('says that the roles load, not that none matches', async () => {
+      open(['pipelines.edit'], null, [lina], [], new Promise(() => {}));
+      const field = await screen.findByRole('combobox', { name: 'Workspace role' });
+
+      await userEvent.click(field);
+
+      const line = field.parentElement?.querySelector('[role="status"]');
+      await waitFor(() => expect(line).toHaveTextContent('Loading…'));
+    });
+
+    it('puts the error of the projects in the place of the project rows, with a way out', async () => {
+      beforeRender = () => listProjects.mockRejectedValue(new Error('raw text'));
+      open(['pipelines.edit']);
+      await ready();
+      // No project is asked: the dialog works without the list.
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      await typeAnEmail();
+
+      await userEvent.click(screen.getByRole('button', { name: '+ Add a project role' }));
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent('The projects did not load');
+      expect(screen.queryByRole('combobox', { name: 'Project' })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeDisabled();
+
+      await userEvent.click(within(alert).getByRole('button', { name: 'Continue with no project role' }));
+      expect(leaves(alert)).toBe(true);
+      expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeEnabled();
     });
   });
 

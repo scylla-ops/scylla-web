@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import type { MemberEntity } from '@base/features/access';
+import { getQueryClient } from '@scylla/core-sdk';
+import { leaves } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import MemberAccessPage from './MemberAccess.page.svelte';
@@ -29,6 +31,7 @@ const bob: MemberEntity = {
 let teardown: Array<() => void> = [];
 let navigate: ReturnType<typeof installTestNavigator>['navigate'];
 let memberAccess: ReturnType<typeof vi.fn>;
+let catalog: ReturnType<typeof vi.fn>;
 let current: MemberEntity | undefined;
 let me: { id: string; username: string };
 
@@ -43,6 +46,8 @@ beforeEach(() => {
   memberAccess = vi.fn(() =>
     Promise.resolve({ member: current, sources: new Map<string, never>() }),
   );
+
+  catalog = vi.fn().mockResolvedValue([]);
 
   const cache = withQueryClient();
   const restoreRegistry = withRegistry({
@@ -60,7 +65,7 @@ beforeEach(() => {
     },
     roles: {
       roleRepository: {
-        catalog: vi.fn().mockResolvedValue([]),
+        catalog,
         list: vi.fn().mockResolvedValue([]),
       },
     },
@@ -159,6 +164,75 @@ describe('MemberAccessPage', () => {
     await userEvent.keyboard('{Escape}');
 
     expect(navigate).toHaveBeenCalledWith('/acme/access/members', undefined);
+  });
+});
+
+describe('MemberAccess when a read fails', () => {
+  const areas = [
+    {
+      id: 'pipelines',
+      level: 'project',
+      machine: false,
+      permissions: [{ id: 'pipelines.view', action: 'view', dependsOn: [], implicit: false }],
+    },
+  ];
+
+  it('keeps the page when a refresh fails', async () => {
+    catalog.mockResolvedValue(areas);
+    render(MemberAccessPage);
+    const title = await screen.findByRole('heading', { level: 1, name: 'Bob' });
+    const table = await screen.findByRole('table');
+    memberAccess.mockRejectedValue(new Error('raw text'));
+    catalog.mockRejectedValue(new Error('raw text'));
+
+    await getQueryClient().refetchQueries();
+
+    expect(memberAccess).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Bob' })).toBe(title);
+    expect(screen.getByRole('table')).toBe(table);
+  });
+
+  it('keeps the same error while "Try again" runs, then shows the member', async () => {
+    memberAccess.mockRejectedValue(new Error('raw text'));
+    render(MemberAccessPage);
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('This member did not load.');
+
+    let arrive: (value: unknown) => void = () => undefined;
+    memberAccess.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(screen.queryByRole('status', { name: 'Loading…' })).not.toBeInTheDocument();
+
+    arrive({ member: bob, sources: new Map() });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bob' })).toBeInTheDocument();
+  });
+
+  it('shows the member while the permissions load, with a skeleton in the place of the table', async () => {
+    catalog.mockReturnValue(new Promise(() => {}));
+    render(MemberAccessPage);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bob' })).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('shows the error of the permissions in the place of the table, then the table', async () => {
+    catalog.mockRejectedValue(new Error('raw text'));
+    render(MemberAccessPage);
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'compact');
+    expect(alert).toHaveTextContent('The permissions did not load');
+    expect(screen.getByRole('heading', { level: 1, name: 'Bob' })).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+    catalog.mockResolvedValue(areas);
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('table')).toBeInTheDocument();
+    expect(leaves(alert)).toBe(true);
   });
 });
 

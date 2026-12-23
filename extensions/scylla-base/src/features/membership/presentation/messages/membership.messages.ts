@@ -64,6 +64,9 @@ export const membershipMessages = {
   cancel: msg`Cancel`,
   noRole: msg`No role`,
   rolesLoadFailed: msg`Cannot load the roles`,
+  permissionsLoadError: msg`The permissions did not load`,
+  projectsLoadError: msg`The projects did not load`,
+  withoutProjectRole: msg`Continue with no project role`,
   membersLoadError: msg`Unable to load members`,
   actorsLoadError: msg`Unable to load the list`,
 

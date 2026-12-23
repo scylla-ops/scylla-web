@@ -22,6 +22,7 @@
   import { t } from '@scylla/ui/i18n';
   import { Button } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
+  import { isLoadFailed, loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { Identity, identityKindOf } from '@shared/presentation/ui';
   import {
     effectiveHint,
@@ -69,7 +70,11 @@
   const catalogQuery = createQuery(() => roleQueries.catalog());
   const meQuery = createQuery(() => userQueries.me());
   const member = $derived(accessQuery.data?.member);
+  const failed = $derived(isLoadFailed(accessQuery));
   const retrying = $derived(isRetrying(accessQuery));
+  const catalogFailure = $derived(
+    loadFailureOf(catalogQuery, membershipMessages.permissionsLoadError),
+  );
 
   const name = $derived(member?.displayName ?? '');
   $effect(() => {
@@ -93,14 +98,14 @@
 </script>
 
 <div class="flex w-full flex-col gap-6 pb-20">
-  {#if (accessQuery.isLoading || catalogQuery.isLoading) && !retrying}
+  {#if !accessQuery.data && !failed}
     <MemberAccessSkeleton />
-  {:else if accessQuery.isError || retrying || !member}
+  {:else if !member}
     <!-- No retry when the read gave no member: a new read gives the same answer. -->
     <ErrorState
       message={t(membershipMessages.memberNotFound)}
-      onRetry={accessQuery.isError || retrying ? () => void accessQuery.refetch() : undefined}
-      {retrying}
+      onRetry={failed ? () => void accessQuery.refetch() : undefined}
+      retrying={failed && retrying}
     />
   {:else}
     <!-- One part fades in: the header, the roles and the access start with it, so their own
@@ -148,7 +153,8 @@
               />
             </div>
             <EffectiveAccessTable
-              areas={catalogQuery.data ?? []}
+              areas={catalogQuery.data}
+              failure={catalogFailure}
               level={scopeId ? 'project' : 'workspace'}
               scopeId={scopeId || (workspaceId ?? '')}
               {scopeName}
