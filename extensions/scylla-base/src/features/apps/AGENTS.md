@@ -99,6 +99,7 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   from the query. `RunnerJobs` has its own rule, because its list keeps the last one as a
   placeholder: "Show 10 more" that fails keeps the jobs, with the error in the place of the button.
   The jobs that it adds unfold (`unfolds` of `RunnerJobRow`); a job that a refresh brings fades in.
+  The error that goes closes with `unfold` too, not `fold`: with one curve, the card moves one time.
   `AppCredentialsCard` has several sources: it keeps the credentials that loaded, and its error names
   the missing ones (the API tokens, the CI identities or the two). The error, the bar, the cards and
   the table are the parts of one `morphHeight` box, so the height moves one time; while "Try again"

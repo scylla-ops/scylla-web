@@ -1362,6 +1362,44 @@ describe('the jobs of a runner', () => {
     expect(unfolded).toEqual(Array.from({ length: 20 }, (_, index) => index >= 10));
   });
 
+  it('closes the error in the time in which the jobs unfold, so the card moves one time', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, '?tab=jobs');
+    apps.listJobPage.mockResolvedValue(jobPage(10, true));
+    const user = userEvent.setup();
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(10));
+    apps.listJobPage.mockRejectedValue(new ScyllaError('nope', { code: 'INTERNAL' }));
+    await user.click(screen.getByRole('button', { name: 'Show 10 more' }));
+    const alert = await screen.findByRole('alert');
+    apps.listJobPage.mockResolvedValue(jobPage(20, true));
+    const animate = vi.mocked(Element.prototype.animate);
+    // Svelte plays the delay, then the motion: two animations to end for a part that comes.
+    const endAnimations = () => {
+      for (let index = 0; index < animate.mock.results.length; index++) {
+        animate.mock.results[index].value.finish();
+      }
+    };
+    endAnimations();
+    animate.mockClear();
+
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /api/ })).toHaveLength(20));
+    const added = screen.getAllByRole('link', { name: /api/ })[19].closest('li')!;
+    const place = alert.parentElement!;
+    endAnimations();
+
+    const heightTime = (node: Element) =>
+      Math.max(
+        ...animate.mock.calls
+          .filter(
+            ([frames], call) =>
+              animate.mock.contexts[call] === node && JSON.stringify(frames).includes('overflow'),
+          )
+          .map(([, options]) => Number((options as KeyframeAnimationOptions).duration)),
+      );
+    expect(heightTime(added)).toBeGreaterThan(0);
+    expect(heightTime(place)).toBe(heightTime(added));
+  });
+
   it('keeps no job of another filter when a filter fails after "Show 10 more"', async () => {
     setUp(runner(), ALL, DEFAULT_KEYS, true, '?tab=jobs');
     apps.listJobPage.mockResolvedValue(jobPage(10, true));
