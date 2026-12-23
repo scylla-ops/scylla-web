@@ -62,7 +62,7 @@
     focusOnMount
     placeholder={t(membershipMessages.chooseMember)}
     aria-label={t(membershipMessages.member)}
-    emptyText={t(failed ? membershipMessages.membersLoadError : membershipMessages.noMemberToAdd)}
+    emptyText={t(failed ? membershipMessages.actorsLoadError : membershipMessages.noMemberToAdd)}
     {row}
     {chip}
   />
