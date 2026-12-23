@@ -39,4 +39,10 @@ describe('CompactCard', () => {
 
     expect(onclick).toHaveBeenCalledOnce();
   });
+
+  it('keeps the look of a hovered card while its context menu is open', () => {
+    const { container } = render(CompactCard, { title: 'Payments', icon: textSnippet('icon') });
+
+    expect(container.querySelector('[data-slot="compact-card"]')).toHaveClass('data-[context-menu=open]:border-primary/50');
+  });
 });

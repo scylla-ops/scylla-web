@@ -44,4 +44,10 @@ describe('Tile', () => {
     expect(onclick).toHaveBeenCalledOnce();
     expect(container.querySelector('[data-slot="tile"]')).toHaveAttribute('data-selected');
   });
+
+  it('keeps the look of a hovered tile while its context menu is open', () => {
+    const { container } = render(Tile, { title: 'Payments', icon: textSnippet('icon') });
+
+    expect(container.querySelector('[data-slot="tile"]')).toHaveClass('data-[context-menu=open]:border-primary/50');
+  });
 });
