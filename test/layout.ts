@@ -1,5 +1,5 @@
 import { tick } from 'svelte';
-import { expect } from 'vitest';
+import { expect, vi } from 'vitest';
 
 /**
  * `expectNoLayoutShift`: a click must not move the parts that it is not about (the rule "the UI
@@ -179,3 +179,29 @@ export const expectNoLayoutShift = async (
     );
   });
 };
+
+/**
+ * Gives each `ListSkeleton` a box of `width` px: jsdom has no layout. Call it before the render.
+ * `test/setup.ts` puts back its stub of `ResizeObserver` before each test.
+ */
+export const sizeListSkeletons = (width: number): void => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(
+        private readonly notify: (entries: Array<{ contentRect: { width: number } }>) => void,
+      ) {}
+      observe = (node: Element) => {
+        if (node.matches('[data-slot="list-skeleton"]')) this.notify([{ contentRect: { width } }]);
+      };
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
+};
+
+/** The heights of the skeleton cards on screen. Empty: the skeleton has its table form. */
+export const skeletonCardHeights = (): string[] =>
+  [...document.querySelectorAll<HTMLElement>('[data-part="list-skeleton-card"]')].map(
+    card => card.style.height,
+  );

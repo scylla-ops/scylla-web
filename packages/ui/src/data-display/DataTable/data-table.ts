@@ -101,6 +101,9 @@ export const cardLayoutWidthOf = (columns: { minSize?: number }[]): number =>
  */
 export const DATA_TABLE_SKELETON_ROW_PX = DEFAULT_ROW_HEIGHT - TABLE_ROW_GAP_PX;
 
+/** The usual height of a card of `DataTable`: the default `cardHeight` of `ListSkeleton`. */
+export const DATA_TABLE_SKELETON_CARD_PX = 136;
+
 /** The cells of a row, by card slot, in column order. */
 export const groupByCardSlot = <
   TCell extends { column: { columnDef: { meta?: { card?: CardSlot } } } },

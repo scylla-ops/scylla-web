@@ -3,7 +3,9 @@ export { default as DataTable } from './DataTable/DataTable.svelte';
 export { default as TruncatedText } from './TruncatedText/TruncatedText.svelte';
 export {
   buildGridTemplate,
+  cardLayoutWidthOf,
   minTableWidthOf,
+  CARD_LAYOUT_WIDTH_PX,
   DATA_TABLE_SKELETON_ROW_PX,
   type CardSlot,
   type ColumnAlign,

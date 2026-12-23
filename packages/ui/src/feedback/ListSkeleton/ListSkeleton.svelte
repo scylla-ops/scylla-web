@@ -6,6 +6,7 @@
   import { createCompactContainer } from '../../state/compact-container.state.svelte.ts';
   import {
     CARD_LAYOUT_WIDTH_PX,
+    DATA_TABLE_SKELETON_CARD_PX,
     DATA_TABLE_SKELETON_ROW_PX,
   } from '../../data-display/DataTable/data-table.ts';
   import { listSkeletonMessages } from './list-skeleton.messages.ts';
@@ -18,13 +19,26 @@
     /** The height of one row of the real table, in px, with no gap. Table form only. */
     rowHeight?: number;
     /**
-     * The table form in a box narrower than 640 px. `cards`: the cards of `DataTable`. `table`:
+     * The table form in a narrow box (`cardsBelow`). `cards`: the cards of `DataTable`. `table`:
      * the frame and the rows, for a table that scrolls in a narrow box.
      */
     narrow?: 'cards' | 'table';
-    /** The shape of one row: its height, its corners. Default: a list row. List form only. */
+    /** The height of one card of the real list, in px. Card form only. */
+    cardHeight?: number;
+    /**
+     * The width of its own box, in px, below which the table form is cards: the
+     * `cardLayoutWidthOf` of the columns of the real table.
+     */
+    cardsBelow?: number;
+    /**
+     * The shape of one row: its height, its corners. Default: a list row. In the card form, the
+     * corners of a card. No effect in the table form.
+     */
     rowClass?: string;
-    /** The layout of the rows, e.g. a grid of cards. Default: one column. List form only. */
+    /**
+     * The layout of the rows, e.g. a grid of cards. Default: one column. In the card form, the
+     * gap of the cards. No effect in the table form.
+     */
     class?: string;
     /** A title bar first, in the place of the `FeatureHeader` of the page. */
     header?: boolean;
@@ -37,21 +51,28 @@
     rows = 3,
     rowHeight = DATA_TABLE_SKELETON_ROW_PX,
     narrow = 'cards',
-    rowClass = 'h-14 w-full',
+    cardHeight = DATA_TABLE_SKELETON_CARD_PX,
+    cardsBelow = CARD_LAYOUT_WIDTH_PX,
+    rowClass,
     class: className,
     header = false,
     label,
   }: Props = $props();
 
   // As `DataTable`: below this width of its own box, the table is a list of cards.
-  const layout = createCompactContainer(CARD_LAYOUT_WIDTH_PX);
+  const layout = createCompactContainer(() => cardsBelow);
 </script>
 
 {#snippet tableRows()}
   {#if layout.isCompact && narrow === 'cards'}
-    <div class="flex flex-col gap-2">
+    <!-- The gap and the corners of the cards of `DataTable`. -->
+    <div class={cn('flex flex-col gap-2.5', className)}>
       {#each Array.from({ length: rows }) as _, index (index)}
-        <Skeleton class="h-24 w-full rounded-xl" />
+        <Skeleton
+          data-part="list-skeleton-card"
+          class={cn('w-full rounded-2xl', rowClass)}
+          style="height: {cardHeight}px"
+        />
       {/each}
     </div>
   {:else}
@@ -96,7 +117,7 @@
   {:else}
     <div class={cn('flex flex-col gap-2', className)}>
       {#each Array.from({ length: rows }) as _, index (index)}
-        <Skeleton class={rowClass} />
+        <Skeleton class={rowClass ?? 'h-14 w-full'} />
       {/each}
     </div>
   {/if}

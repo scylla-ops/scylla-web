@@ -19,5 +19,17 @@
     <Specimen label="table with rows of 60 px" class="w-full">
       <ListSkeleton variant="table" rows={3} rowHeight={60} />
     </Specimen>
+    <Specimen label="table in a narrow box: the cards of DataTable (136 px)" class="w-80">
+      <ListSkeleton variant="table" rows={2} />
+    </Specimen>
+    <Specimen label="table in a narrow box: cards of 114 px, 12 px apart" class="w-80">
+      <ListSkeleton
+        variant="table"
+        rows={2}
+        cardHeight={114}
+        class="gap-3"
+        rowClass="rounded-xl"
+      />
+    </Specimen>
   </div>
 </Story>
