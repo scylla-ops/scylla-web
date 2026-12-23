@@ -2,6 +2,7 @@
   import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
   import { ConfirmOperationAlertDialog, enter, ListSkeleton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { cn } from '@scylla/ui/utils';
   import { pipelineSourceMessages as messages } from '@base/features/integrations/presentation/messages/pipeline-source.messages.ts';
   import { repositoryMessages } from '@base/features/integrations/presentation/messages/repository.messages.ts';
   import { hasBlockingIssues } from '@base/features/integrations/presentation/presenters/pipeline-files.presenter.ts';
@@ -23,6 +24,8 @@
     if (files.files.length === 0) return t(messages.toFilesEmpty);
     return hasBlockingIssues(files) ? t(messages.toFilesErrors) : '';
   });
+  /** No file, or a failed load: the text is alone in the box. */
+  const noList = $derived(!files?.files.length);
 </script>
 
 <!-- The state owns `open`: the dialog stays open and disabled until the move settles. -->
@@ -42,21 +45,33 @@
 >
   {#snippet body()}
     {#if toFiles}
-      <!-- One height in each state: the dialog keeps its size when the files arrive. -->
-      <div class="rounded-lg border p-3">
-        <div class="relative -m-1 h-26 overflow-y-auto p-1" data-part="source-files">
-          {#if !files && !source.filesQuery.isError}
-            <ListSkeleton rows={3} rowClass="h-4 w-full first:h-3 first:w-40" />
-          {:else}
-            <div in:enter class="flex flex-col gap-2">
-              <!-- First: a long list of files does not hide it. -->
-              {#if note}
-                <p class="text-sm text-muted-foreground">{note}</p>
-              {/if}
-              <PipelineFileList {files} failed={source.filesQuery.isError} {branch} />
-            </div>
-          {/if}
-        </div>
+      <!-- One height in each state: the dialog keeps its size when the files arrive. The box
+        scrolls and has no control: it takes the focus, so that the arrow keys scroll it. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div
+        role="group"
+        aria-label={t(messages.files)}
+        tabindex="0"
+        class="relative h-60 overflow-y-auto rounded-lg border p-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        data-part="source-files"
+      >
+        {#if !files && !source.filesQuery.isError}
+          <ListSkeleton rows={5} rowClass="h-5 w-full first:h-3 first:w-40" />
+        {:else}
+          <div
+            in:enter
+            class={cn(
+              'flex min-h-full flex-col gap-2',
+              noList && 'items-center justify-center text-center',
+            )}
+          >
+            <!-- First: a long list of files does not hide it. -->
+            {#if note}
+              <p class="text-sm text-muted-foreground">{note}</p>
+            {/if}
+            <PipelineFileList {files} failed={source.filesQuery.isError} {branch} />
+          </div>
+        {/if}
       </div>
     {/if}
     {#if source.error}
