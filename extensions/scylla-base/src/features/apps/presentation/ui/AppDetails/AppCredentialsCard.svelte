@@ -212,9 +212,9 @@
             {/each}
           </div>
         {:else}
-          <!-- A row of a table cannot unfold: the table with all the rows takes the place of the one with a part of them. -->
+          <!-- A row of a table cannot unfold: with one more or one less, a new table takes the place of the old one. -->
           <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
-            {#key loading || !!failure}
+            {#key rows.length}
               <div in:enter out:exit>
                 <TableFrame>
                   <Table>
