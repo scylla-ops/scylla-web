@@ -7,6 +7,7 @@
   import {
     createQuery,
     currentSearch,
+    isRetrying,
     navigateTo,
     routePathname,
     WidgetZone,
@@ -14,7 +15,7 @@
   import { accessQueries, projectRef } from '@base/features/access';
   import { appQueries } from '@base/features/apps';
   import { userQueries } from '@base/features/user';
-  import { EmptyState, GatedButton } from '@scylla/ui';
+  import { EmptyState, ErrorState, GatedButton } from '@scylla/ui';
   import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import {
@@ -31,6 +32,7 @@
   import { toRune } from '@scylla/ui/stores';
   import { cn } from '@scylla/ui/utils';
   import { Identity } from '@shared/presentation/ui';
+  import { ScyllaError } from '@shared/utils/scylla-error.ts';
   import {
     membershipPoints,
     type ProjectMembersContext,
@@ -74,6 +76,12 @@
     accessQueries.members(object, { enabled: can(Permission.LIST_PROJECT_MEMBERS, target) }),
   );
   const rows = $derived(buildProjectMemberRows(membersQuery.data ?? []));
+  const retrying = $derived(isRetrying(membersQuery));
+  const errorMessage = $derived(
+    membersQuery.error instanceof ScyllaError
+      ? membersQuery.error.userMessage()
+      : t(membershipMessages.membersLoadError),
+  );
 
   const changing = createDialogTarget<Changing>();
   // `?add` (the "Add members to this project" of the search bar) opens the row that chooses one.
@@ -158,7 +166,9 @@
       />
     {/if}
 
-    {#if membersQuery.isLoading}
+    {#if membersQuery.isError || retrying}
+      <ErrorState message={errorMessage} onRetry={() => void membersQuery.refetch()} {retrying} />
+    {:else if membersQuery.isLoading}
       <div role="status" aria-busy="true" class="flex flex-col gap-2">
         {#each [0, 1, 2] as index (index)}
           <Skeleton class="h-14 w-full rounded-xl" />

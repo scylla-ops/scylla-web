@@ -57,6 +57,7 @@ It composes, through public APIs only:
 - A scope with an id shows its own icon, as the switcher and the project cards show it (`createScopeIcon`: the cached list of the workspaces of the reader, or of the projects of the open workspace). While they load, or for a scope out of them, it shows the glyph of its kind.
 - An app gets a role from the Apps tab of the members, or on the members of a project. Only the apps of the workspace are in the list. `?addApp=<id>` is a direct link: an app of another workspace gets a dialog that says why not.
 - **An empty list has its add action** (`EmptyState`), for a person who can add: "Add members" on the workspace page (the add dialog in People, the app chooser in Apps), "Add to <project>" on a project. A search that finds nobody keeps the table and its header, and shows "No member matches" with "Clear search": it empties the field, gives it the focus and keeps the tab. It has no add action.
+- **A list that does not load shows `ErrorState` with a retry**, in the place of the list, on the two pages: never the empty list, and no add action in it. The search and the tabs stay, and the tabs have no count until the list loads.
 - **`?add` opens the add form** of the page for a person who can add: the add dialog of the workspace, the chooser row of a project. The search bar gives "Add members" and "Add members to this project" (`membership.commands.ts`) with this link.
 
 ## Layout

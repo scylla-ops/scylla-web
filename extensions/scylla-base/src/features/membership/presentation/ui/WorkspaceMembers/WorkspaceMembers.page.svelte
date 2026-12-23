@@ -4,16 +4,31 @@
   import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
   import { contextStore } from '@platform/context';
-  import { createQuery, currentSearch, navigateTo, routePathname, WidgetZone } from '@scylla/core-sdk';
+  import {
+    createQuery,
+    currentSearch,
+    isRetrying,
+    navigateTo,
+    routePathname,
+    WidgetZone,
+  } from '@scylla/core-sdk';
   import { accessQueries, workspaceRef } from '@base/features/access';
   import { appQueries } from '@base/features/apps';
   import { invitationQueries, loadPendingInvitations } from '@base/features/invitation';
   import { userQueries, type UserSummary } from '@base/features/user';
   import { invalidateWorkspaceMembers } from '@base/features/workspace';
-  import { EmptyState, GatedButton, SearchField, SegmentedControl } from '@scylla/ui';
+  import {
+    EmptyState,
+    enter,
+    ErrorState,
+    GatedButton,
+    SearchField,
+    SegmentedControl,
+  } from '@scylla/ui';
   import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { toRune } from '@scylla/ui/stores';
+  import { ScyllaError } from '@shared/utils/scylla-error.ts';
   import {
     membershipPoints,
     type WorkspaceMembersContext,
@@ -85,13 +100,25 @@
     return { ...query, enabled: query.enabled && choosingApp };
   });
 
+  const retrying = $derived(isRetrying(membersQuery));
+  const errorMessage = $derived(
+    membersQuery.error instanceof ScyllaError
+      ? membersQuery.error.userMessage()
+      : t(membershipMessages.membersLoadError),
+  );
+
   const rows = $derived(buildMemberRows(membersQuery.data ?? []));
   const shown = $derived(filterMemberRows(rows, tab, search));
   const peopleCount = $derived(rows.filter(row => row.tab === 'people').length);
   const appCount = $derived(rows.filter(row => row.tab === 'apps').length);
+  // With no list there is no count: its chip keeps its room.
+  const countOf = (count: number) => ({
+    count: membersQuery.data ? count : undefined,
+    reserveCount: 9,
+  });
   const tabOptions = $derived([
-    { value: 'people' as const, label: t(membershipMessages.people), count: peopleCount },
-    { value: 'apps' as const, label: t(membershipMessages.apps), count: appCount },
+    { value: 'people' as const, label: t(membershipMessages.people), ...countOf(peopleCount) },
+    { value: 'apps' as const, label: t(membershipMessages.apps), ...countOf(appCount) },
   ]);
 
   /** The directory gives the email when the caller can read it. */
@@ -241,19 +268,26 @@
       />
     {/if}
 
-    <MembersTable
-      rows={shown}
-      isLoading={membersQuery.isLoading}
-      {userFor}
-      selfId={meQuery.data?.id}
-      {canManage}
-      onOpen={openMember}
-      onChangeRoles={changing.open}
-      onRemove={askToRemove}
-      {emptyTitle}
-      {emptyAction}
-      noMatch={searching ? noMatch : undefined}
-    />
+    {#if membersQuery.isError || retrying}
+      <ErrorState message={errorMessage} onRetry={() => void membersQuery.refetch()} {retrying} />
+    {:else}
+      <!-- The fade is here: after an error, the table in its nested block would come with none. -->
+      <div in:enter>
+        <MembersTable
+          rows={shown}
+          isLoading={membersQuery.isLoading}
+          {userFor}
+          selfId={meQuery.data?.id}
+          {canManage}
+          onOpen={openMember}
+          onChangeRoles={changing.open}
+          onRemove={askToRemove}
+          {emptyTitle}
+          {emptyAction}
+          noMatch={searching ? noMatch : undefined}
+        />
+      </div>
+    {/if}
 
     {#await loadPendingInvitations() then { default: PendingInvitations }}
       <PendingInvitations {workspaceId} onInvite={invite} />

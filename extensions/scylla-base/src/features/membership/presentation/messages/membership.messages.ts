@@ -64,6 +64,7 @@ export const membershipMessages = {
   cancel: msg`Cancel`,
   noRole: msg`No role`,
   rolesLoadFailed: msg`Cannot load the roles`,
+  membersLoadError: msg`Unable to load members`,
 
   selectAnWorkspace: msg`Select a workspace to see its members.`,
   workspaceNewDenied: msg`You don't have permission to admit members here.`,
