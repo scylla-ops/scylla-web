@@ -52,15 +52,15 @@
         sections.sections.flatMap(section => section.projects).find(project => project.id === id)
           ?.groupId,
       ),
-    // One section with no header shows its cards, open or not.
     layout: () =>
       sections.sections.map(section => ({
         key: section.key,
-        open: section.open || sections.sections.length === 1,
+        open: sections.isShown(section),
         ids: section.projects.map(project => project.id),
       })),
   });
   const groups = createGroupReorder();
+  let creating = $state(false);
   const densities = createProjectDensity(() => workspaceId);
   const sections = createProjectSections({
     workspaceId: () => workspaceId,
@@ -70,6 +70,7 @@
     moves: () => reorder.moves,
     groupOrder: () => groups.order,
     density: key => densities.of(key),
+    creating: () => creating,
   });
   const move = createMutation(() => projectGroupMutations.move());
   const arrange = createMutation(() => projectGroupMutations.arrange());
@@ -82,7 +83,6 @@
   const canManage = $derived(can(Permission.UPDATE_PROJECT, { workspaceId }));
   // Each section offers a new project in it: the right to create a project in the workspace.
   const canCreate = $derived(can(Permission.CREATE_PROJECT, { workspaceId }));
-  let creating = $state(false);
 
   setProjectLayout({
     get groups() {

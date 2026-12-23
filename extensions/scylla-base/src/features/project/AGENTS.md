@@ -140,7 +140,8 @@ presentation/
   ui/project-list.state.svelte.ts    createProjectList: the search, the health and the order in
                                      the URL, the search delay, "Show more", the batches
   ui/project-sections.state.svelte.ts   createProjectSections: one search for each section, the
-                                     pins, the closed sections, "Show more" for each section
+                                     pins, the closed sections, "Show more" for each section.
+                                     `isShown`: the one rule for a section that shows its cards
   ui/project-reorder.state.svelte.ts    createProjectReorder: the drops of the reorder mode, the
                                      dragged card, its slot, its ghost (`createDragGhost`), its
                                      keyboard places, the section that has the card already
@@ -173,7 +174,8 @@ presentation/
   presenters/group-color.presenter.ts   the change that a write sends
   ui/ProjectHeader.svelte            the counts of the workspace, "Select all", "New group",
                                      "New project". It takes only the cards on the screen: a
-                                     folded section gives none (`projectIds` of the sections)
+                                     folded section gives none (`projectIds` of the sections).
+                                     The reorder mode has no action on the selection
   ui/ProjectToolbar/                 the search field (`SearchField` of `@scylla/ui`), the health
                                      filter, the order,
                                      « Display », "Reorder", and in their places the hint,

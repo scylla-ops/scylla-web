@@ -1253,4 +1253,103 @@ describe('the selection of the sections', () => {
 
     await waitFor(() => expect(selected()).toEqual(['id-docs', 'id-cli', 'id-status']));
   });
+
+  /** The page with the filter "Failing": only "Deploys" has failing projects, so it is alone. */
+  const showFailing = async () => {
+    const read = search.getMockImplementation()!;
+    search.mockImplementation(async input => {
+      const result = await read(input);
+      const failed = input.section?.kind === 'group' ? result.items.length : 0;
+      return {
+        ...result,
+        items: failed ? result.items : [],
+        counts: { ...result.counts, failed },
+      };
+    });
+    teardown.push(
+      installTestNavigator({ pathname: '/acme/projects', search: '?health=failed' }).restore,
+    );
+    render(ProjectList, { workspaceId: 'org-1' });
+    await screen.findByRole('region', { name: 'Deploys' });
+    await waitFor(() => expect(screen.getAllByRole('region')).toHaveLength(1));
+  };
+
+  it('takes no card of a folded group that a health filter leaves alone on the page', async () => {
+    localStorage.setItem(PROJECT_SECTIONS_KEY, JSON.stringify({ 'org-1': ['g-1'] }));
+    await showFailing();
+    expect(cardsOf('Deploys')).toEqual([]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Select all' }));
+
+    expect(selected()).toEqual([]);
+    expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
+  });
+
+  it('loses a project when the only group of a health filter folds', async () => {
+    await showFailing();
+    await waitFor(() => expect(cardsOf('Deploys')).toEqual(['id-web', 'id-api']));
+    await select('web', 'Deploys');
+    expect(selected()).toEqual(['id-web']);
+
+    await userEvent.click(headerOf('Deploys'));
+
+    await waitFor(() => expect(selected()).toEqual([]));
+  });
+
+  it('takes no card of the folded "No group" when the row of a new group gives it a header', async () => {
+    groups.list.mockResolvedValue([]);
+    localStorage.setItem(PROJECT_SECTIONS_KEY, JSON.stringify({ 'org-1': ['ungrouped'] }));
+    render(ProjectList, { workspaceId: 'org-1' });
+    await waitFor(() => expect(cardsOf('No group')).toHaveLength(3));
+
+    await userEvent.click(newGroupOfHeader());
+    await waitFor(() => expect(cardsOf('No group')).toEqual([]));
+    await userEvent.click(screen.getByRole('button', { name: 'Select all' }));
+
+    expect(selected()).toEqual([]);
+  });
+
+  it('has no bulk action in the reorder mode, where no card looks selected, then has it again', async () => {
+    render(ProjectList, { workspaceId: 'org-1' });
+    await screen.findByRole('region', { name: 'Deploys' });
+    await waitFor(() => expect(cardsOf('No group')).toHaveLength(3));
+    await select('docs', 'No group');
+    const actions = () =>
+      ['Clear', 'Delete'].filter(name => screen.queryByRole('button', { name }) !== null);
+    expect(actions()).toEqual(['Clear', 'Delete']);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reorder' }));
+    await waitFor(() => expect(actions()).toEqual([]));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(actions()).toEqual(['Clear', 'Delete']));
+    expect(selected()).toEqual(['id-docs']);
+  });
+
+  it('loses the selected projects when an error comes in place of the cards', async () => {
+    const more = Array.from({ length: 8 }, (_, index) => project(`more-${index}`));
+    const read = search.getMockImplementation()!;
+    search.mockImplementation(async input => {
+      if (input.section?.kind !== 'ungrouped') return read(input);
+      // The first cards load, the next ones do not.
+      if (input.limit > 6) throw new Error('down');
+      const result = await read(input);
+      return {
+        items: more.slice(0, input.limit),
+        counts: { ...result.counts, total: more.length },
+        hasMore: true,
+      };
+    });
+    render(ProjectList, { workspaceId: 'org-1' });
+    await waitFor(() => expect(cardsOf('No group')).toHaveLength(6));
+    await select('web', 'Deploys');
+    await select('more-0', 'No group');
+    expect(selected()).toEqual(['id-web', 'id-more-0']);
+
+    await userEvent.click(screen.getByRole('button', { name: /^Show .*more/ }));
+    await screen.findByRole('alert');
+
+    await waitFor(() => expect(selected()).toEqual([]));
+    expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
+  });
 });

@@ -62,6 +62,8 @@ interface SectionsOptions {
   groupOrder?: () => readonly string[] | null;
   /** The density of a section: a denser section reads more cards in each batch. */
   density?: (key: SectionKey) => ProjectDensity;
+  /** « New group » shows its row: the projects with no group then have their header. */
+  creating?: () => boolean;
 }
 
 type SearchResult = {
@@ -238,6 +240,12 @@ export const createProjectSections = (options: SectionsOptions) => {
         section => reordering || options.health() === 'all' || section.loading || section.total > 0,
       ),
   );
+  // With no pin and no group, the page shows the cards with no header, as one list. A group that a
+  // health filter leaves alone keeps its header, so it folds.
+  const headless = $derived(
+    sections.every(section => section.key === UNGROUPED) && !options.creating?.(),
+  );
+  const isShown = (section: SectionView) => section.open || headless;
   const batchOf = $derived(
     Object.fromEntries(
       sections.flatMap(section =>
@@ -271,6 +279,12 @@ export const createProjectSections = (options: SectionsOptions) => {
     get sections() {
       return sections;
     },
+    /** The page has no section header: its cards show, also when the section is closed. */
+    get headless() {
+      return headless;
+    },
+    /** The section shows its cards, not its line of chips. */
+    isShown,
     get pins(): readonly string[] {
       return pins;
     },
@@ -298,9 +312,9 @@ export const createProjectSections = (options: SectionsOptions) => {
     get projectIds() {
       // The page shows its skeleton or its error in place of the cards.
       if (this.loading || this.failed) return [];
-      // A folded section keeps its cards for its line of chips. The only section never folds.
+      // A folded section keeps its cards for its line of chips.
       const ids = sections
-        .filter(section => section.open || sections.length === 1)
+        .filter(isShown)
         .flatMap(section => section.projects.map(project => project.id));
       return ids.filter((id, index) => ids.indexOf(id) === index);
     },

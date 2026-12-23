@@ -81,8 +81,7 @@
   const groupSections = $derived(sections.sections.filter(section => !!section.group));
   const ungrouped = $derived(sections.sections.filter(section => section.key === UNGROUPED));
   const lastKey = $derived(sections.sections.at(-1)?.key);
-  // With no pin and no group, the page shows the cards with no header, as one list.
-  const headless = $derived(pins.length === 0 && groupSections.length === 0 && !creating);
+  const headless = $derived(sections.headless);
 
   // The pins stay first and « No group » last: only the groups move. A pointer drag shows a line
   // at the new place of the group; the line takes no height, so that no group moves before the drop.
