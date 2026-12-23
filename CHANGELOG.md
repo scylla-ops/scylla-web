@@ -158,6 +158,12 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   do. So do the empty lists of triggers and of workspaces.
 - The banner that says that no runner is connected opens and closes with a motion above the list
   of jobs. It came and went in one step.
+- When the secrets, the members of a workspace or the members of a project do not load, the page
+  says so and has a "Try again" button. It said that there was none, and offered to add the first.
+- The same in three cards: the roles of an app said "No role", the jobs of a runner stayed on their
+  loading state, and the ways to sign in of your account said that you have no password.
+- In the lists of members, runners and apps, a long name ends with an ellipsis when it is wider than
+  the list, and its tooltip holds the whole name. Its focus ring shows whole: its ends were cut.
 
 ## [0.8.1] - 2026-12-22
 
