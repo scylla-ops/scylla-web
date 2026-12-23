@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { contextStore } from '@platform/context';
 import { PermissionScope, permissionsStore } from '@platform/authz';
+import { getQueryClient } from '@scylla/core-sdk';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import WorkspaceSettingsPage from './WorkspaceSettings.page.svelte';
 
@@ -49,6 +50,18 @@ beforeEach(() => vi.clearAllMocks());
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('WorkspaceSettingsPage', () => {
+  it('keeps the page when a refresh fails', async () => {
+    setUp(true);
+    const control = await theSwitch();
+    workspaces.getMine.mockRejectedValue(new Error('raw text'));
+
+    await getQueryClient().refetchQueries();
+
+    expect(workspaces.getMine).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(await theSwitch()).toBe(control);
+  });
+
   it('keeps the same error state, with a busy button and no skeleton, while "Try again" runs', async () => {
     let answer!: (value: unknown) => void;
     const getMine = vi

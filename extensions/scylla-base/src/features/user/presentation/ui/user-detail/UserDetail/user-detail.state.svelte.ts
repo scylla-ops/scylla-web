@@ -4,6 +4,7 @@ import { createResourceError, scyllaNavigate } from '@platform/context';
 import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
 import { t } from '@scylla/ui/i18n';
 import { toast } from '@scylla/ui/utils';
+import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import type { PasswordResetDelivery } from '@base/features/login';
 import {
   profileChanges,
@@ -26,8 +27,8 @@ export const createUserDetail = (userId: () => string | undefined) => {
 
   const userQuery = createQuery(() => userQueries.byId(userId(), { enabled: !isSelf && canRead }));
   const user = $derived(userQuery.data);
-  // The error of the page stays on screen while its new try runs.
-  const retrying = $derived(isRetrying(userQuery));
+  // The error of the page stays on screen while its new try runs. A refresh that fails keeps the user.
+  const failed = $derived(isLoadFailed(userQuery));
   const sessionsQuery = createQuery(() =>
     userQueries.sessions(userId(), { enabled: !isSelf && canRead }),
   );
@@ -74,13 +75,13 @@ export const createUserDetail = (userId: () => string | undefined) => {
       return user;
     },
     get isLoading() {
-      return userQuery.isLoading && !retrying;
+      return userQuery.isPending && userQuery.fetchStatus !== 'idle' && !failed;
     },
     get isError() {
-      return userQuery.isError || retrying;
+      return failed;
     },
     get isRetrying() {
-      return retrying;
+      return isRetrying(userQuery);
     },
     retry() {
       void userQuery.refetch();
@@ -95,7 +96,7 @@ export const createUserDetail = (userId: () => string | undefined) => {
       return sessionsQuery.isLoading;
     },
     get sessionsError() {
-      return sessionsQuery.isError;
+      return isLoadFailed(sessionsQuery);
     },
 
     get canUpdate() {

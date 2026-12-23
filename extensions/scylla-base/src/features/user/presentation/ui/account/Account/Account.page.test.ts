@@ -533,6 +533,19 @@ describe('AccountPage', () => {
       expect(await within(list).findByText('No active session.')).toBeInTheDocument();
     });
 
+    it('keeps the sessions when a refresh fails', async () => {
+      setUp('security');
+      const list = await screen.findByRole('region', { name: 'Sessions' });
+      const row = await within(list).findByText('Chrome on macOS');
+      repository.listSessions.mockRejectedValue(new ScyllaError('Failed.', { code: 'UNAVAILABLE' }));
+
+      await getQueryClient().refetchQueries();
+
+      expect(repository.listSessions).toHaveBeenCalledTimes(2);
+      expect(within(list).queryByText('Error loading the sessions')).not.toBeInTheDocument();
+      expect(within(list).getByText('Chrome on macOS')).toBe(row);
+    });
+
     it('shows an error when the sessions cannot be read', async () => {
       setUp('security', { listSessions: vi.fn().mockRejectedValue(refused('down')) });
 

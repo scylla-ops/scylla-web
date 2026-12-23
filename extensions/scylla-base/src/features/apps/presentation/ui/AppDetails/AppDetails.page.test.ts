@@ -136,6 +136,18 @@ afterEach(() => {
 });
 
 describe('AppDetails', () => {
+  it('keeps the page when a refresh fails', async () => {
+    setUp();
+    const title = await screen.findByRole('heading', { name: 'release-bot' });
+    apps.getApp.mockRejectedValue(new Error('raw text'));
+
+    await getQueryClient().refetchQueries();
+
+    expect(apps.getApp).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'release-bot' })).toBe(title);
+  });
+
   it('lists the credentials of the app, with their expiry and their last use', async () => {
     setUp();
 

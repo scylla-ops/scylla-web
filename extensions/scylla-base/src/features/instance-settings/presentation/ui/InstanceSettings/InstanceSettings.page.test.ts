@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
+import { getQueryClient } from '@scylla/core-sdk';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import InstanceSettingsPage from './InstanceSettings.page.svelte';
 
@@ -70,6 +71,21 @@ afterEach(() => {
 });
 
 describe('InstanceSettingsPage', () => {
+  it('keeps the page and the number that is not saved when a refresh fails', async () => {
+    setUp(true);
+    const input = (await limitSection('Workspaces per user')).getByLabelText('Workspaces per user');
+    await userEvent.clear(input);
+    await userEvent.type(input, '7');
+    repository.get.mockRejectedValue(new Error('raw text'));
+
+    await getQueryClient().refetchQueries();
+
+    expect(repository.get).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(document.body).toContainElement(input);
+    expect(input).toHaveValue(7);
+  });
+
   it('saves the limit of the workspaces, and only a new valid number', async () => {
     setUp(true);
     const user = userEvent.setup();

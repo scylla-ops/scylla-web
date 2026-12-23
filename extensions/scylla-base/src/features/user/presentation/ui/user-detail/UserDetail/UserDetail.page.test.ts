@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { getQueryClient } from '@scylla/core-sdk';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -360,6 +361,24 @@ describe('UserDetailPage', () => {
 
     await waitFor(() => expect(repository.delete).toHaveBeenCalledWith('user-2'));
     await waitFor(() => expect(navigator.navigate).toHaveBeenCalledWith('..', undefined));
+  });
+
+  it('keeps the page, its sessions and the email that is not saved when a refresh fails', async () => {
+    setUp();
+    const title = await screen.findByRole('heading', { level: 1, name: 'Grace Hopper' });
+    const email = await screen.findByLabelText('Email');
+    await userEvent.type(email, '.uk');
+    await screen.findByText('Chrome on macOS');
+    repository.listSessions.mockRejectedValue(new ScyllaError('Failed.', { code: 'UNAVAILABLE' }));
+    repository.getById.mockRejectedValue(new ScyllaError('Failed.', { code: 'UNAVAILABLE' }));
+
+    await getQueryClient().refetchQueries();
+
+    expect(repository.getById).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Grace Hopper' })).toBe(title);
+    expect(screen.getByLabelText('Email')).toHaveValue('grace@example.com.uk');
+    expect(screen.getByText('Chrome on macOS')).toBeInTheDocument();
   });
 
   it('shows an error when the user cannot be read', async () => {

@@ -9,7 +9,7 @@
     instanceSettingsQueries,
   } from '@base/features/instance-settings/presentation/instance-settings.queries.ts';
   import { instanceSettingsMessages as messages } from '@base/features/instance-settings/presentation/messages/instance-settings.messages.ts';
-  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import LimitSetting from './LimitSetting.svelte';
 
   const settings = createQuery(() => instanceSettingsQueries.get());
@@ -34,13 +34,14 @@
     <p class="text-sm text-muted-foreground">{t(messages.description)}</p>
   </div>
 
-  {#if settings.isError || retrying}
+  <!-- The limits hold a number that is not saved: a refresh that fails keeps them. -->
+  {#if isLoadFailed(settings)}
     <ErrorState
       message={errorTextOf(settings.error)}
       onRetry={() => void settings.refetch()}
       {retrying}
     />
-  {:else if settings.isPending}
+  {:else if !settings.data}
     <ListSkeleton rows={1} rowClass="h-32 w-full rounded-xl" />
   {:else}
     <ApiAccessCard

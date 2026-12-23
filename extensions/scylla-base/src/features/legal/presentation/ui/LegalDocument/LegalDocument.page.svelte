@@ -24,7 +24,7 @@
     TRACKERS_SECTION,
     legalPage,
   } from '@base/features/legal/presentation/presenters/legal-page.presenter.ts';
-  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import MarkdownView from '../MarkdownView/MarkdownView.svelte';
 
   let { kind }: { kind?: string } = $props();
@@ -84,7 +84,7 @@
   </header>
 
   <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 py-10 print:py-0">
-    {#if info.isError || retrying}
+    {#if isLoadFailed(info)}
       <ErrorState message={errorTextOf(info.error)} onRetry={() => void info.refetch()} {retrying} />
     {:else if !page}
       <ListSkeleton rows={6} rowClass="h-5 w-full rounded-md" />

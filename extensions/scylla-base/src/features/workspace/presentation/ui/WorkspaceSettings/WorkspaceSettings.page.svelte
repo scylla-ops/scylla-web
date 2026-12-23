@@ -49,7 +49,7 @@
     </div>
   </div>
 
-  {#if current.isError || current.isRetrying}
+  {#if current.isError}
     <ErrorState
       message={errorTextOf(current.error)}
       onRetry={current.retry}

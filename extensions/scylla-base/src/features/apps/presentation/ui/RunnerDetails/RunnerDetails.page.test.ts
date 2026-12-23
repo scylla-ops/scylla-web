@@ -235,6 +235,19 @@ afterEach(() => {
 });
 
 describe('RunnerDetails', () => {
+  it('keeps the page and its open tab when a refresh fails', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, SETTINGS);
+    const title = await screen.findByRole('heading', { name: 'build-linux-01' });
+    apps.getApp.mockRejectedValue(new Error('raw text'));
+
+    await getQueryClient().refetchQueries();
+
+    expect(apps.getApp).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'build-linux-01' })).toBe(title);
+    expect(screen.getByRole('tab', { name: 'Settings' })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('opens on the overview: the state now, the figures, the jobs, the machine and the access', async () => {
     onNovember4();
     setUp();

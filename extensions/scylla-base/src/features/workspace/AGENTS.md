@@ -46,8 +46,9 @@ switcher of the other users does not change: no section, no owner, no call to `l
 instance admin (`only_with_role`). The others come one page at a time from `listAll`. A workspace
 that is not in `mine` (the workspace of another user that an admin opens) comes from `bySlug` or
 `byId`. `createWorkspaceOf(id)` gives it from `mine`, else from `byId`: the settings page and the
-time zone of the dashboard use it. Its `isRetrying` and `retry()` let a page keep its error state
-while `mine` is read again (`isRetrying` of `@scylla/core-sdk`).
+time zone of the dashboard use it. Its `isError` is true only with no list (`isLoadFailed`), also
+while `retry()` reads `mine` again (`isRetrying`): a page keeps its error state during the retry,
+and its content when a refresh fails.
 
 ## Public API — `index.ts`
 

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
+import { getQueryClient } from '@scylla/core-sdk';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { VcsAppEntity } from '@base/features/integrations/domain/entities/vcs-app.entity.ts';
@@ -68,6 +69,20 @@ afterEach(() => {
 });
 
 describe('Git providers page', () => {
+  it('keeps the page and the typed login when a refresh fails', async () => {
+    setUp(null);
+    const login = await screen.findByLabelText('Organization');
+    await userEvent.type(login, 'acme');
+    repository.get.mockRejectedValue(new Error('raw text'));
+
+    await getQueryClient().refetchQueries();
+
+    expect(repository.get).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Organization')).toBe(login);
+    expect(login).toHaveValue('acme');
+  });
+
   it('creates the App of an organization: the page posts the manifest to GitHub', async () => {
     const submit = vi.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(() => {});
     setUp(null);

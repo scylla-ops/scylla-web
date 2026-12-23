@@ -26,6 +26,7 @@
   import { appPageMessages } from '@base/features/apps/presentation/messages/app-page.messages.ts';
   import {
     errorTextOf,
+    isLoadFailed,
     loadFailureOf,
     type LoadFailure,
   } from '@shared/presentation/presenters/load-failure.presenter.ts';
@@ -95,7 +96,7 @@
   };
 </script>
 
-{#if details.isError || retrying}
+{#if isLoadFailed(details)}
   <ErrorState
     message={errorTextOf(details.error)}
     onRetry={() => void details.refetch()}

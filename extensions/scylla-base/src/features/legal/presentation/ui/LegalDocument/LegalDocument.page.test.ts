@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import { EMPTY_OPERATOR, withLegalRepository, type LegalInfo } from '@platform/legal';
+import { getQueryClient } from '@scylla/core-sdk';
 import { render, withQueryClient } from '@test/render.ts';
 import LegalDocumentPage from './LegalDocument.page.svelte';
 
 let teardown: Array<() => void> = [];
+let read: ReturnType<typeof vi.fn<() => Promise<LegalInfo>>>;
 
 const markdown = (kind: LegalInfo['documents'][number]['kind'], text: string, title = '') => ({
   kind,
@@ -32,10 +34,11 @@ const info: LegalInfo = {
 };
 
 const open = (kind: string) => {
+  read = vi.fn<() => Promise<LegalInfo>>().mockResolvedValue(info);
   const cache = withQueryClient();
   teardown = [
     cache.restore,
-    withLegalRepository({ info: vi.fn().mockResolvedValue(info), update: vi.fn() }),
+    withLegalRepository({ info: read, update: vi.fn() }),
   ];
   return render(LegalDocumentPage, { kind });
 };
@@ -43,6 +46,18 @@ const open = (kind: string) => {
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('LegalDocumentPage', () => {
+  it('keeps the text when a refresh fails', async () => {
+    open('privacy');
+    const title = await screen.findByRole('heading', { level: 1, name: 'Privacy policy' });
+    read.mockRejectedValue(new Error('raw text'));
+
+    await getQueryClient().refetchQueries();
+
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBe(title);
+  });
+
   it('shows the text with its title, its date, its version and its table of contents', async () => {
     open('privacy');
 

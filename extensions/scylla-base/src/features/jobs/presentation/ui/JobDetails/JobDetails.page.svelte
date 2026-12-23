@@ -4,6 +4,7 @@
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import { ErrorState, enter } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { isFinishedStatus } from '@shared/domain/structs/job-status.struct.ts';
   import { jobMutations, jobQueries } from '@base/features/jobs/presentation/jobs.queries.ts';
   import { createLogDisplay } from '@base/features/jobs/presentation/ui/jobs-log/log-display-settings.state.svelte.ts';
@@ -57,15 +58,14 @@
   <ErrorState message={t(jobsMessages.jobIdMissing)} />
 {:else if resourceError.redirecting}
   <!-- The redirect is in flight. -->
-{:else if jobQuery.isLoading && !retrying}
-  <JobDetailsSkeleton />
-{:else if jobQuery.isError || retrying || !job}
-  <!-- No retry when the read gave no job: a new read gives the same answer. -->
+{:else if isLoadFailed(jobQuery)}
   <ErrorState
     message={t(jobsMessages.jobLoadError)}
-    onRetry={jobQuery.isError || retrying ? () => void jobQuery.refetch() : undefined}
+    onRetry={() => void jobQuery.refetch()}
     {retrying}
   />
+{:else if !job}
+  <JobDetailsSkeleton />
 {:else}
   <div data-tour="job-details" class="flex h-full min-h-0 w-full flex-col gap-3" in:enter>
     <!-- The parts start with the page: only the page fades in, one time. -->

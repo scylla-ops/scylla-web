@@ -672,10 +672,10 @@ its element), and can be conditional (`{@attach enabled && fn}`).
   on screen during the retry, read `isRetrying(query)` of `@scylla/core-sdk`: the error branch gets
   `|| retrying`, each loading branch before it gets `&& !retrying`, and `ErrorState` gets
   `{retrying}`. Never `retrying={query.isFetching}` alone. See `sdks/core-sdk/AGENTS.md`.
-- **A list keeps its rows when a refresh fails: its error shows only with no data.** Several lists
-  poll. In `scylla-base`, `isLoadFailed(query)` and `loadFailureOf(query, fallback)` of
+- **A list, a card or a page keeps its data when a refresh fails: its error shows only with no
+  data.** Several lists poll. In `scylla-base`, `isLoadFailed(query)` and `loadFailureOf(query, fallback)` of
   `@shared/presentation/presenters/load-failure.presenter.ts` hold this rule and the one of
-  `isRetrying`: use them for the error branch of a list, not `isError || retrying`. An `ErrorState`
+  `isRetrying`: use them for each error branch, not `isError || retrying`. An `ErrorState`
   with its own branch takes `errorTextOf(query.error)`, never `query.error?.message`: this text is
   technical, in no language of the app (`shell/__test__/error-text.test.ts` fails on it).
 - **A page says "does not exist" only when the server says it.** Give `loadFailureOf` its third

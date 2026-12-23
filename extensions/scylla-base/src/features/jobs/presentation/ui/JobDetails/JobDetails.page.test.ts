@@ -694,6 +694,29 @@ describe('JobDetailsPage', () => {
     expect(await screen.findByText('Unable to load this job')).toBeInTheDocument();
   });
 
+  it('keeps the job when a refresh fails, and leaves the page when the job is gone', async () => {
+    const getById = vi.fn().mockResolvedValue(job());
+    restoreRegistry = withRegistry({
+      jobs: { jobsRepository: { getById } as unknown as JobsRepository },
+    });
+    navigator = installTestNavigator({ pathname: PATHNAME });
+    permissionsStore.setState({ permissions: null });
+    render(JobDetailsPage, { jobId: 'job-1' });
+    const title = await screen.findByRole('heading', { name: 'Job' });
+
+    getById.mockRejectedValue(new ScyllaError('boom', { code: 'UNAVAILABLE' }));
+    await cache.queryClient.refetchQueries();
+
+    expect(getById).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Job' })).toBe(title);
+
+    getById.mockRejectedValue(new ScyllaError('gone', { code: 'NOT_FOUND' }));
+    await cache.queryClient.refetchQueries();
+
+    await waitFor(() => expect(navigator.navigate).toHaveBeenCalled());
+  });
+
   it('refuses to query at all without a job id', async () => {
     const getById = vi.fn();
     restoreRegistry = withRegistry({
