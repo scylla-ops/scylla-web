@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
+import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -65,6 +66,8 @@ let teardown: Array<() => void> = [];
 let apps: Record<string, ReturnType<typeof vi.fn>>;
 let access: { listAccess: ReturnType<typeof vi.fn> };
 let navigate: ReturnType<typeof vi.fn>;
+/** Changes the fake answers before the page asks for them. */
+let beforeRender = () => {};
 
 const setUp = (permissions = ALL) => {
   permissionsStore.setState({
@@ -120,12 +123,14 @@ const setUp = (permissions = ALL) => {
       project: { projectRepository: projects },
     }),
   ];
+  beforeRender();
   return render(AppDetails, { appId: app.id });
 };
 
 beforeEach(() => vi.clearAllMocks());
 afterEach(() => {
   teardown.forEach(restore => restore());
+  beforeRender = () => {};
   permissionsStore.setState({ permissions: null });
 });
 
@@ -556,5 +561,133 @@ describe('the roles that do not load', () => {
     const text = await screen.findByText('No role: the app can do nothing yet.');
     expect(document.querySelector('[data-slot="error-state"]')).not.toBeInTheDocument();
     expect(entersWith(text)).toBe(true);
+  });
+});
+
+describe('the credentials that do not load', () => {
+  const NONE = 'No credential yet. Add one so the app can sign in.';
+  const refused = new ScyllaError('nope', { code: 'PERMISSION_DENIED' });
+  const card = async () => {
+    const heading = await screen.findByRole('heading', { level: 2, name: 'Credentials' });
+    return within(heading.closest<HTMLElement>('[data-slot="card"]')!);
+  };
+  /** The lists of the cache whose last fetch failed. */
+  const failedLists = () =>
+    getQueryClient()
+      .getQueryCache()
+      .findAll({ queryKey: ['apps'], predicate: query => query.state.status === 'error' })
+      .map(query => query.queryKey[1]);
+  const withNoKey = () => apps.getApp.mockResolvedValue({ app, keys: [] });
+
+  it('keeps the credentials that loaded, and says that the API tokens are missing', async () => {
+    beforeRender = () => apps.listTokens.mockRejectedValue(refused);
+    setUp();
+    const credentials = await card();
+
+    const alert = await credentials.findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'compact');
+    expect(within(alert).getByText('The API tokens did not load')).toBeInTheDocument();
+    expect(within(alert).getByText(refused.userMessage())).toBeInTheDocument();
+    expect(await credentials.findByText('acme/release-tools')).toBeInTheDocument();
+    expect(credentials.getByText('backup-01.acme.lan')).toBeInTheDocument();
+
+    let answer!: (value: unknown) => void;
+    apps.listTokens.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    expect(credentials.getByRole('alert')).toBe(alert);
+    expect(retry).toHaveAttribute('aria-disabled', 'true');
+    expect(within(alert).getByText('The API tokens did not load')).toBeInTheDocument();
+    answer([token]);
+
+    expect(await credentials.findByText('deploy-script')).toBeInTheDocument();
+    expect(credentials.queryByRole('alert')).not.toBeInTheDocument();
+    // Only the part that failed is asked again.
+    expect(apps.listCiIdentities).toHaveBeenCalledTimes(1);
+  });
+
+  it('says that the CI identities are missing, next to the tokens', async () => {
+    beforeRender = () => apps.listCiIdentities.mockRejectedValue(new Error('raw text'));
+    setUp();
+    const credentials = await card();
+
+    const alert = await credentials.findByRole('alert');
+
+    expect(within(alert).getByText('The CI identities did not load')).toBeInTheDocument();
+    expect(within(alert).getByText('Error loading the credentials')).toBeInTheDocument();
+    expect(await credentials.findByText('deploy-script')).toBeInTheDocument();
+  });
+
+  it('shows the error in the place of the list, and not an app with no credential', async () => {
+    beforeRender = () => {
+      withNoKey();
+      apps.listTokens.mockRejectedValue(refused);
+      apps.listCiIdentities.mockRejectedValue(refused);
+    };
+    setUp();
+    const credentials = await card();
+
+    expect(
+      await credentials.findByText('The API tokens and the CI identities did not load'),
+    ).toBeInTheDocument();
+    expect(credentials.getAllByRole('alert')).toHaveLength(1);
+    expect(credentials.queryByText(NONE)).not.toBeInTheDocument();
+    expect(credentials.queryByRole('table')).not.toBeInTheDocument();
+
+    apps.listTokens.mockResolvedValue([]);
+    apps.listCiIdentities.mockResolvedValue([]);
+    vi.mocked(Element.prototype.animate).mockClear();
+    await userEvent.click(credentials.getByRole('button', { name: 'Try again' }));
+
+    const none = await credentials.findByText(NONE);
+    expect(credentials.queryByRole('alert')).not.toBeInTheDocument();
+    expect(entersWith(none)).toBe(true);
+  });
+
+  it('does not say that the app has no credential while a part of them loads', async () => {
+    let answer!: (value: unknown) => void;
+    beforeRender = () => {
+      withNoKey();
+      apps.listCiIdentities.mockResolvedValue([]);
+      apps.listTokens.mockReturnValue(new Promise(resolve => (answer = resolve)));
+    };
+    setUp();
+    const credentials = await card();
+    await waitFor(() => expect(apps.listTokens).toHaveBeenCalled());
+
+    expect(credentials.queryByText(NONE)).not.toBeInTheDocument();
+    answer([]);
+
+    expect(await credentials.findByText(NONE)).toBeInTheDocument();
+  });
+
+  it('shows the error on a phone too', async () => {
+    onAPhone();
+    beforeRender = () => {
+      withNoKey();
+      apps.listTokens.mockRejectedValue(refused);
+      apps.listCiIdentities.mockResolvedValue([]);
+    };
+    setUp();
+    const credentials = await card();
+
+    expect(await credentials.findByText('The API tokens did not load')).toBeInTheDocument();
+    expect(credentials.queryByText(NONE)).not.toBeInTheDocument();
+  });
+
+  it('keeps the list when a refresh fails', async () => {
+    setUp();
+    const credentials = await card();
+    await credentials.findByText('deploy-script');
+    await credentials.findByText('acme/release-tools');
+    apps.listTokens.mockRejectedValue(refused);
+    apps.listCiIdentities.mockRejectedValue(refused);
+
+    await getQueryClient().refetchQueries({ queryKey: ['apps'] });
+
+    expect(failedLists()).toEqual(['tokens', 'ci']);
+    expect(credentials.queryByRole('alert')).not.toBeInTheDocument();
+    expect(credentials.getByText('deploy-script')).toBeInTheDocument();
+    expect(credentials.getByText('acme/release-tools')).toBeInTheDocument();
   });
 });

@@ -96,6 +96,8 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   `RunnerJobs`, `RunnerRecentJobsCard`, `RunnerAccessCard`, `RunnerAccessSummary`), never the empty
   text or a skeleton with no end. A refresh that fails keeps the list. `loadFailureOf`
   (`presenters/load-failure.presenter.ts`) gives the props of the `ErrorState` from the query.
+  `AppCredentialsCard` has several sources: it keeps the credentials that loaded, and its error names
+  the missing ones (the API tokens, the CI identities or the two).
 - The runner page (`ui/RunnerDetails/`, route `/runners/:appId`) has one ViewModel
   (`runner-page.state.svelte.ts`: the permissions, the queries, the tabs and the dialogs). Under the
   header and a banner when it is disabled, it has five tabs (`Tabs` of `@scylla/ui/primitives`):
