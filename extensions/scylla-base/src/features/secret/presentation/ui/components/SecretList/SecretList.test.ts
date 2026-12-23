@@ -1,7 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { findFloating, findTooltip, render, withQueryClient, withRegistry } from '@test/render.ts';
+import {
+  findFloating,
+  findTooltip,
+  openContextMenu,
+  render,
+  withQueryClient,
+  withRegistry,
+} from '@test/render.ts';
 import { selectionStore } from '@scylla/ui/stores';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import type { SecretEntity } from '@base/features/secret/domain/entities/secret.entity.ts';
@@ -241,5 +248,26 @@ describe('SecretList', () => {
 
     expect(await screen.findByRole('dialog')).toHaveTextContent('Edit secret DATABASE_URL');
     expect(selectionStore.getState().selectedIds.secrets ?? []).toEqual([]);
+  });
+
+  describe('the context menu of a row', () => {
+    const row = () => screen.getAllByRole('row')[1];
+
+    it('holds the actions of the secret, the delete last, and opens its dialog', async () => {
+      grant([Permission.UPDATE_SECRET, Permission.DELETE_SECRET]);
+      setUp();
+
+      expect(await openContextMenu(row())).toEqual(['Edit secret', 'Copy ID', 'Delete secret']);
+      await userEvent.click(await findFloating('menuitem', 'Edit secret'));
+
+      expect(await screen.findByRole('dialog')).toHaveTextContent('Edit secret DATABASE_URL');
+    });
+
+    it('holds no action that writes for a reader', async () => {
+      grant([Permission.LIST_SECRETS]);
+      setUp();
+
+      expect(await openContextMenu(row())).toEqual(['Copy ID']);
+    });
   });
 });

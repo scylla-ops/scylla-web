@@ -83,4 +83,8 @@ export const pipelineMessages = {
 
   /** A pipeline name is one word: the copy keeps it one word. */
   copyOf: (name: string) => msg`${name}-copy`,
+
+  // The context menu of a row.
+  copyId: msg`Copy ID`,
+  idCopied: msg`ID copied`,
 };

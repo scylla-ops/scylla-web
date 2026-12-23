@@ -197,6 +197,10 @@ msgstr "Comparison"
 msgid "Conditions"
 msgstr "Conditions"
 
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:188
+msgid "Copy ID"
+msgstr "Copy ID"
+
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:10
 msgid "Copy the secret below. It is shown only once."
 msgstr "Copy the secret below. It is shown only once."
@@ -250,6 +254,10 @@ msgstr "Defined in the pipeline file"
 msgid "Delete"
 msgstr "Delete"
 
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:191
+msgid "Disable"
+msgstr "Disable"
+
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:39
 msgid "disabled"
 msgstr "disabled"
@@ -290,6 +298,10 @@ msgstr "Empty: each branch."
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:142
 msgid "Empty: each tag."
 msgstr "Empty: each tag."
+
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:190
+msgid "Enable"
+msgstr "Enable"
 
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:30
 msgid "Enable {name}"
@@ -388,6 +400,10 @@ msgstr "Hour"
 msgid "Hourly"
 msgstr "Hourly"
 
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:189
+msgid "ID copied"
+msgstr "ID copied"
+
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:18
 msgid "ID: {id}"
 msgstr "ID: {id}"
@@ -432,7 +448,7 @@ msgstr "Link a repository first"
 msgid "Literal"
 msgstr "Literal"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:186
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:192
 msgid "Loading…"
 msgstr "Loading…"
 

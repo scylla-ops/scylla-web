@@ -3,7 +3,13 @@ import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { cardLayoutWidthOf } from '@scylla/ui';
 import { selectionStore } from '@scylla/ui/stores';
-import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
+import {
+  findFloating,
+  openContextMenu,
+  render,
+  withQueryClient,
+  withRegistry,
+} from '@test/render.ts';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { JobReports, VcsReport } from '@base/features/integrations';
 import type { JobEntity, JobSource } from '@base/features/jobs/domain/entities/job.entity.ts';
@@ -328,5 +334,33 @@ describe('JobsTable', () => {
 
     expect(screen.queryByRole('columnheader', { name: 'Source' })).not.toBeInTheDocument();
     expect(listByJobs).not.toHaveBeenCalled();
+  });
+
+  describe('the context menu of a row', () => {
+    const rowOfJob = () => screen.getAllByRole('row')[1];
+    const show = () =>
+      render(JobsTable, { jobs: [job('job-1')], pipelineId: 'pipeline-1', withSource: false });
+
+    it('holds the actions of the job, the delete last', async () => {
+      show();
+
+      expect(await openContextMenu(rowOfJob())).toEqual(['View', 'Re-run', 'Copy ID', 'Delete']);
+    });
+
+    it('holds no action that writes for a reader', async () => {
+      permissionsStore.setState({ permissions: { scopes: [] } });
+      show();
+
+      expect(await openContextMenu(rowOfJob())).toEqual(['View', 'Copy ID']);
+    });
+
+    it('asks to confirm the delete, as the kebab menu does', async () => {
+      show();
+
+      await openContextMenu(rowOfJob());
+      await userEvent.click(await findFloating('menuitem', 'Delete'));
+
+      expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+    });
   });
 });

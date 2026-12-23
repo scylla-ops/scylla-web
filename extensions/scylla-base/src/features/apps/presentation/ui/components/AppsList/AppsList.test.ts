@@ -6,7 +6,14 @@ import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
-import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
+import {
+  findFloating,
+  focusSettled,
+  openContextMenu,
+  render,
+  withQueryClient,
+  withRegistry,
+} from '@test/render.ts';
 import AppsList from './AppsList.svelte';
 
 vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -249,6 +256,17 @@ describe('AppsList', () => {
         ['Delete', 'destructive'],
       ],
     );
+  });
+
+  it.each([
+    ['all rights', ALL, ['Open app', 'Copy ID', 'Disable', 'Delete']],
+    ['no right to write', [Permission.LIST_APPS_BY_WORKSPACE], ['Open app', 'Copy ID']],
+  ])('opens the menu of an app on a right click on its row, with %s', async (_, rights, items) => {
+    setUp(rights, [app('ci')]);
+    render(AppsList);
+    const row = (await screen.findByRole('button', { name: 'ci' })).closest('tr')!;
+
+    expect(await openContextMenu(row)).toEqual(items);
   });
 
   it('deletes an app from its menu after a confirmation', async () => {

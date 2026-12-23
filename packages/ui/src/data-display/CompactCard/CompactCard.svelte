@@ -41,7 +41,7 @@
   data-slot="compact-card"
   data-selected={selected || undefined}
   class={cn(
-    'group flex h-full flex-col justify-between gap-2 p-3 transition-all duration-200 hover:border-primary/50 hover:shadow-md motion-reduce:transition-none',
+    'group flex h-full flex-col justify-between gap-2 p-3 transition-all duration-200 hover:border-primary/50 hover:shadow-md data-[context-menu=open]:border-primary/50 motion-reduce:transition-none',
     interactive && 'cursor-pointer active:scale-[0.98]',
     selected && 'border-primary ring-2 ring-primary',
     className,

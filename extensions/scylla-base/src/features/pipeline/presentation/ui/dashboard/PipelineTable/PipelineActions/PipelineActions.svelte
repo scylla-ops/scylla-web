@@ -1,6 +1,7 @@
 <script lang="ts">
   import CopyIcon from '@lucide/svelte/icons/copy';
   import EyeIcon from '@lucide/svelte/icons/eye';
+  import HashIcon from '@lucide/svelte/icons/hash';
   import ListChecksIcon from '@lucide/svelte/icons/list-checks';
   import Loader2Icon from '@lucide/svelte/icons/loader-2';
   import PencilIcon from '@lucide/svelte/icons/pencil';
@@ -8,12 +9,15 @@
   import ZapIcon from '@lucide/svelte/icons/zap';
   import { Permission, can } from '@platform/authz';
   import { DropdownMenuItem } from '@scylla/ui/primitives';
-  import { IconButton, RowActions } from '@scylla/ui';
+  import { ContextMenu, IconButton, RowActions, type ContextMenuGroup } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { copyToClipboard } from '@scylla/ui/utils';
   import { fileMessages } from '@base/features/pipeline/presentation/messages/file.messages.ts';
   import { pipelineMessages } from '@base/features/pipeline/presentation/messages/pipeline.messages.ts';
 
   interface Props {
+    /** The pipeline of the row: the context menu copies its id. */
+    pipelineId: string;
     /** The name of the pipeline: it names the menu and the Run button. */
     name: string;
     onRun: (event: Event) => void;
@@ -28,6 +32,7 @@
   }
 
   let {
+    pipelineId,
     name,
     onRun,
     onEdit,
@@ -44,7 +49,45 @@
   const EditIcon = $derived(fromFile ? EyeIcon : PencilIcon);
   const canDuplicate = $derived(can(Permission.CREATE_PIPELINE));
   const showTriggers = $derived(!!onViewTriggers && can(Permission.MANAGE_TRIGGERS));
+
+  // The menu of a right click on the row: the actions of the buttons, and the copy of the id.
+  const menu: ContextMenuGroup[] = $derived([
+    {
+      items: [
+        canRun && { label: t(pipelineMessages.run), icon: PlayIcon, disabled: isRunning, onSelect: onRun },
+        canEdit && {
+          label: fromFile ? t(fileMessages.view) : t(pipelineMessages.edit),
+          icon: EditIcon,
+          onSelect: onEdit,
+        },
+        canDuplicate && {
+          label: t(pipelineMessages.duplicate),
+          icon: CopyIcon,
+          disabled: isDuplicating,
+          onSelect: onDuplicate,
+        },
+      ],
+    },
+    {
+      items: [
+        {
+          label: t(pipelineMessages.copyId),
+          icon: HashIcon,
+          onSelect: () => void copyToClipboard(pipelineId, { copied: t(pipelineMessages.idCopied) }),
+        },
+      ],
+    },
+    {
+      items: [
+        onViewJobs && { label: t(pipelineMessages.viewJobs), icon: ListChecksIcon, onSelect: onViewJobs },
+        showTriggers &&
+          onViewTriggers && { label: t(pipelineMessages.triggers), icon: ZapIcon, onSelect: onViewTriggers },
+      ],
+    },
+  ]);
 </script>
+
+<ContextMenu groups={menu} label={name} />
 
 <RowActions {name} menu={canEdit || canDuplicate || !!onViewJobs || showTriggers}>
   {#snippet primary()}
