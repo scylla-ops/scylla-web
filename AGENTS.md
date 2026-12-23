@@ -792,7 +792,7 @@ shared test code of the workspace:
 | `test/queries.ts` | `runQueryFn`, `runMutationFn`, `runOnSuccess`, `stubQuery`, `fakePollTimers`. |
 | `test/i18n.ts` | `withLocale(locale, messages)` — for the handful of tests that assert on a real translation. |
 | `test/grpc.ts` | `unaryCall`, `failedCall` — the calls a fake `I…ServiceClient` returns, to test a repository. |
-| `test/layout.ts` | `expectNoLayoutShift(action, elements, { within, align, checkContent })` — fails when a click moves a part that it is not about. See `packages/ui/AGENTS.md`, "Layout shifts". `sizeListSkeletons(width)` gives the list skeletons a width, and `skeletonCardHeights()` reads their cards. |
+| `test/layout.ts` | `expectNoLayoutShift(action, elements, { within, align, checkContent })` — fails when a click moves a part that it is not about. See `packages/ui/AGENTS.md`, "Layout shifts". `sizeListSkeletons(width)` gives the list skeletons a width, `skeletonCardHeights()` reads their cards, and `entersWith(node)` tells if the list around a node fades in. |
 
 ### The rules that bite here
 

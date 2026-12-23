@@ -602,7 +602,9 @@ not move the page.
 
 The skeleton goes at once, with no `out:`. The content comes with `in:enter`: `Card`,
 `TableFrame` and `TableRow` have it, a plain `div` root gets it. The skeleton frame of a table has
-no `in:enter`.
+no `in:enter`. A transition plays only when its own block comes: put `in:enter` on an element that
+is a direct child of the block that replaces the skeleton. An element in a nested `{#if}`,
+`{#key}` or `{#each}` that comes at the same time shows with no fade.
 
 ## `StatusShape`
 

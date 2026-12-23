@@ -6,6 +6,7 @@
   import {
     DataTable,
     EmptyState,
+    enter,
     ErrorState,
     ListSkeleton,
     Pagination,
@@ -179,24 +180,27 @@
   {:else if list.isError || retrying}
     <ErrorState message={t(messages.loadError)} onRetry={() => void list.refetch()} {retrying} />
   {:else}
-    {#key list.data}
-      <div
-        class="flex flex-col gap-3 transition-opacity motion-reduce:transition-none"
-        class:opacity-60={list.isPlaceholderData}
-        in:pageIn
-      >
-        <DataTable
-          {columns}
-          data={items}
-          getRowId={workspace => workspace.id}
-          onRowClick={row => open(row.original)}
-          alignRowsCenter
-          empty={noMatch}
-        />
-      </div>
-    {/key}
-    {#if admin.pagination.totalCount > 0}
-      <Pagination paginationInfo={admin.pagination} onPageChange={page => admin.goTo(page)} />
-    {/if}
+    <!-- The first list fades in here: `pageIn` plays only when the list changes. -->
+    <div class="flex flex-col gap-6" in:enter>
+      {#key list.data}
+        <div
+          class="flex flex-col gap-3 transition-opacity motion-reduce:transition-none"
+          class:opacity-60={list.isPlaceholderData}
+          in:pageIn
+        >
+          <DataTable
+            {columns}
+            data={items}
+            getRowId={workspace => workspace.id}
+            onRowClick={row => open(row.original)}
+            alignRowsCenter
+            empty={noMatch}
+          />
+        </div>
+      {/key}
+      {#if admin.pagination.totalCount > 0}
+        <Pagination paginationInfo={admin.pagination} onPageChange={page => admin.goTo(page)} />
+      {/if}
+    </div>
   {/if}
 </div>

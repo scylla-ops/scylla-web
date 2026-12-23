@@ -1,5 +1,5 @@
 import { tick } from 'svelte';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
 /**
  * `expectNoLayoutShift`: a click must not move the parts that it is not about (the rule "the UI
@@ -205,3 +205,14 @@ export const skeletonCardHeights = (): string[] =>
   [...document.querySelectorAll<HTMLElement>('[data-part="list-skeleton-card"]')].map(
     card => card.style.height,
   );
+
+/**
+ * True when an element around `node` plays a transition: the list that comes with `in:enter`, not
+ * a part of one row. Clear the mock of `Element.prototype.animate` before the data arrive.
+ */
+export const entersWith = (node: Element): boolean => {
+  const animate = Reflect.get(Element.prototype, 'animate') as Mock;
+  return (animate.mock.contexts as Element[]).some(
+    element => element.contains(node) && !element.closest('tr, li, article'),
+  );
+};

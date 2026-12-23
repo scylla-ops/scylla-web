@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { cardLayoutWidthOf } from '@scylla/ui';
 import { contextStore } from '@platform/context';
 import { installTestNavigator } from '@test/navigator.ts';
-import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
+import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import type {
   WorkspaceEntity,
@@ -104,6 +104,20 @@ describe('WorkspaceAdmin', () => {
     sizeListSkeletons(limit);
     setUp();
     expect(skeletonCardHeights()).toEqual([]);
+  });
+
+  it.each([
+    ['the list', { items: [alice], nextToken: '', total: 1 }, 'Alice Martin'],
+    ['the empty state', { items: [], nextToken: '', total: 0 }, 'No workspace matches'],
+  ])('fades in %s when it replaces the skeleton', async (_, answer, text) => {
+    let arrive = (_page: WorkspacePage) => {};
+    listAll = vi.fn(() => new Promise<WorkspacePage>(resolve => (arrive = resolve)));
+    setUp();
+    vi.mocked(Element.prototype.animate).mockClear();
+
+    arrive(answer);
+
+    expect(entersWith(await screen.findByText(text))).toBe(true);
   });
 
   it('shows each workspace with its owner, its email and its counts', async () => {

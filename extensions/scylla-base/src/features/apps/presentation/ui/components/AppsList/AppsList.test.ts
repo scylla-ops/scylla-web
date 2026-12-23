@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
-import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
+import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import AppsList from './AppsList.svelte';
 import { APP_SKELETON_CARD_PX } from './app-card.ts';
@@ -304,7 +304,8 @@ describe('AppsList', () => {
 
 const onAPhone = () => {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches: true,
+    // Only the width: a phone does not ask for less motion.
+    matches: query.includes('max-width'),
     media: query,
     onchange: null,
     addEventListener: vi.fn(),
@@ -316,6 +317,22 @@ const onAPhone = () => {
 };
 
 describe('AppsList on a phone', () => {
+  it.each([
+    ['the cards', onAPhone],
+    ['the table', () => {}],
+  ])('fades in %s when they replace the skeleton', async (_, device) => {
+    device();
+    setUp(ALL);
+    let arrive = (_apps: unknown[]) => {};
+    repository.listApps.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    render(AppsList);
+    vi.mocked(Element.prototype.animate).mockClear();
+
+    arrive([app('release-bot')]);
+
+    expect(entersWith(await screen.findByRole('button', { name: 'release-bot' }))).toBe(true);
+  });
+
   it('shows skeleton cards of the height, the gap and the corners of the real ones', () => {
     onAPhone();
     sizeListSkeletons(333);

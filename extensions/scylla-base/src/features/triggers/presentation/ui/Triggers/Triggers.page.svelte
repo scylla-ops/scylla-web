@@ -3,7 +3,7 @@
   import { can, Permission } from '@platform/authz';
   import { contextStore } from '@platform/context';
   import { createQuery, isRetrying } from '@scylla/core-sdk';
-  import { EmptyState, ErrorState, ListSkeleton } from '@scylla/ui';
+  import { EmptyState, enter, ErrorState, ListSkeleton } from '@scylla/ui';
   import { Skeleton } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import { toRune } from '@scylla/ui/stores';
@@ -106,7 +106,8 @@
         <TriggersOverview {triggers} />
       {/if}
 
-      <div class="-m-1 overflow-hidden p-1">
+      <!-- The fade is here: in a nested block, the table or the state would come with none. -->
+      <div class="-m-1 overflow-hidden p-1" in:enter>
         {#if triggers.length > 0}
           <TriggersTable
             {triggers}

@@ -6,7 +6,7 @@ import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { selectionStore } from '@scylla/ui/stores';
 import { installTestNavigator } from '@test/navigator.ts';
-import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
+import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type {
@@ -274,6 +274,20 @@ describe('TriggersPage', () => {
     sizeListSkeletons(limit);
     render(TriggersPage, props);
     expect(skeletonCardHeights()).toEqual([]);
+  });
+
+  it.each([
+    ['the list', [trigger()], 'nightly'],
+    ['the empty state', [], 'No triggers yet'],
+  ])('fades in %s when it replaces the skeleton', async (_, answer, text) => {
+    let arrive = (_list: TriggerEntity[]) => {};
+    listByPipelineId.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    render(TriggersPage, props);
+    vi.mocked(Element.prototype.animate).mockClear();
+
+    arrive(answer);
+
+    expect(entersWith(await screen.findByText(text))).toBe(true);
   });
 
   it('opens the editor page to create a trigger', async () => {

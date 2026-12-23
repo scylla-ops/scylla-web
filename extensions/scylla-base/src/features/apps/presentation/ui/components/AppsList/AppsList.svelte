@@ -7,6 +7,7 @@
   import {
     ConfirmOperationAlertDialog,
     EmptyState,
+    enter,
     ErrorState,
     FeatureHeader,
     ListSkeleton,
@@ -96,24 +97,23 @@
       description={canCreate ? t(messages.firstBody) : t(messages.askAdmin(workspaceName))}
       action={canCreate ? { label: t(messages.add), onSelect: () => (addOpen = true) } : undefined}
     />
+  {:else if phone.current}
+    <div class="flex flex-col gap-3" in:enter>
+      {#each apps.data ?? [] as app (app.id)}
+        <AppRow
+          {app}
+          roles={roles.data?.get(app.id)}
+          showRoles={canReadRoles}
+          {canReadApp}
+          asCard
+          onOpen={() => openApp(app.id)}
+          onDisable={canManage ? () => disabling.open(app) : undefined}
+          onEnable={canManage ? () => enable.mutate(app.id) : undefined}
+          onDelete={canManage ? () => deleting.open(app) : undefined}
+        />
+      {/each}
+    </div>
   {:else}
-    {#if phone.current}
-      <div class="flex flex-col gap-3">
-        {#each apps.data ?? [] as app (app.id)}
-          <AppRow
-            {app}
-            roles={roles.data?.get(app.id)}
-            showRoles={canReadRoles}
-            {canReadApp}
-            asCard
-            onOpen={() => openApp(app.id)}
-            onDisable={canManage ? () => disabling.open(app) : undefined}
-            onEnable={canManage ? () => enable.mutate(app.id) : undefined}
-            onDelete={canManage ? () => deleting.open(app) : undefined}
-          />
-        {/each}
-      </div>
-    {:else}
     <TableFrame>
       <Table>
         <TableHeader>
@@ -145,7 +145,6 @@
         </TableBody>
       </Table>
     </TableFrame>
-    {/if}
   {/if}
 </div>
 
