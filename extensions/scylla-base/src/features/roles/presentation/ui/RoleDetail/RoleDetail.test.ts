@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/query-core';
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -73,11 +74,52 @@ describe('RoleDetail', () => {
     expect(skeleton.querySelector('[data-part="role-skeleton-about"]')).toBeInTheDocument();
   });
 
-  it('shows an error when the role cannot be read', async () => {
-    get.mockRejectedValue(new ScyllaError('gone'));
+  const ABSENT = 'This role does not exist, or you cannot read it.';
+
+  it.each(['NOT_FOUND', 'PERMISSION_DENIED'] as const)(
+    'says that the role does not exist, or that nobody shows it, for %s',
+    async code => {
+      get.mockRejectedValue(new ScyllaError('raw text', { code }));
+      render(RoleDetail, {});
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(ABSENT);
+    },
+  );
+
+  it('does not say that the role does not exist when the server did not answer, and tries again in place', async () => {
+    const error = new ScyllaError('raw text', { code: 'UNAVAILABLE' });
+    get.mockRejectedValue(error);
     render(RoleDetail, {});
 
-    expect(await screen.findByText('Something went wrong')).toBeInTheDocument();
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(error.userMessage());
+    expect(alert).not.toHaveTextContent('does not exist');
+
+    let arrive: (value: unknown) => void = () => undefined;
+    get.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    await waitFor(() => expect(retry).toHaveAttribute('aria-disabled', 'true'));
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+    arrive(role);
+    expect(await screen.findByDisplayValue('Release')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('keeps the skeleton while the read waits for the network', async () => {
+    onlineManager.setOnline(false);
+    try {
+      render(RoleDetail, {});
+      await new Promise(resolve => setTimeout(resolve, 20));
+
+      expect(get).not.toHaveBeenCalled();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 
   it('keeps the draft of the editor when a refetch fails', async () => {

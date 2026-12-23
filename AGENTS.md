@@ -469,8 +469,9 @@ no Result type: TanStack Query already holds the success or the failure of each 
   `MALFORMED_RESPONSE`, read with `required(response.agent, 'agent')`
   (`@shared/infrastructure/grpc/wrappers.ts`). With a value this build cannot read, from a newer
   server (a oneof arm, an access mode): `UNSUPPORTED_RESPONSE`. A value the client itself cannot
-  send is a bug: a raw `ScyllaError` with no code (`UNKNOWN_ERROR`). All three show the generic
-  text and go to the console as errors. Never a plain `Error`: it has no code to branch on.
+  send is a bug: a raw `ScyllaError` with no code (`UNKNOWN_ERROR`). All three go to the console as
+  errors. An unsupported response asks the user to reload the page, the other two show the generic
+  text. Never a plain `Error`: it has no code to branch on.
 - **To show a refusal beside a field, not in the toast,** use `refusalOf(call)`: it gives the
   message of a `FAILED_PRECONDITION` and throws any other error.
 - **Read an unknown value with `ScyllaError.from(error)`**: a `ScyllaError` stays as it is, an
@@ -674,7 +675,15 @@ its element), and can be conditional (`{@attach enabled && fn}`).
 - **A list keeps its rows when a refresh fails: its error shows only with no data.** Several lists
   poll. In `scylla-base`, `isLoadFailed(query)` and `loadFailureOf(query, fallback)` of
   `@shared/presentation/presenters/load-failure.presenter.ts` hold this rule and the one of
-  `isRetrying`: use them for the error branch of a list, not `isError || retrying`.
+  `isRetrying`: use them for the error branch of a list, not `isError || retrying`. An `ErrorState`
+  with its own branch takes `errorTextOf(query.error)`, never `query.error?.message`: this text is
+  technical, in no language of the app (`shell/__test__/error-text.test.ts` fails on it).
+- **A page says "does not exist" only when the server says it.** Give `loadFailureOf` its third
+  argument, `absent: { message, codes }`: the message shows for these codes only, and any other
+  failure shows its reason. The server answers `PERMISSION_DENIED`, not `NOT_FOUND`, for an unknown
+  role or fragment: the text for these two is "…, or you cannot read it". The branches of the page
+  are the failure, no data (the skeleton: a read that waits for the network has `isLoading`
+  false), then the data.
 
 ### Component splitting
 

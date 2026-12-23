@@ -39,8 +39,8 @@
 
   const compact = $derived(size === 'compact');
 
-  // While the retry runs, the texts of the failure stay: the page gives `query.error?.message`,
-  // which is `undefined` until the new try settles.
+  // While the retry runs, the texts of the failure stay: the page makes them from `query.error`,
+  // which is empty until the new try settles.
   let held: { title?: string; message?: string } | undefined;
   const texts = $derived.by(() => {
     if (!retrying || !held) held = { title, message };

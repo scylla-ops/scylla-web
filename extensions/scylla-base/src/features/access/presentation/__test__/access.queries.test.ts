@@ -1,9 +1,17 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { Permission, PermissionScope } from '@platform/authz';
-import { runQueryFn } from '@test/queries.ts';
-import { withRegistry } from '@test/render.ts';
-import { accessQueries } from '../access.queries.ts';
-import { workspaceRef } from '@base/features/access/domain/structs/object-ref.struct.ts';
+import { runOnSuccess, runQueryFn } from '@test/queries.ts';
+import { withQueryClient, withRegistry } from '@test/render.ts';
+import { accessMutations, accessQueries } from '../access.queries.ts';
+import type {
+  MemberAccessEntity,
+  MemberEntity,
+  MemberRoleEntity,
+} from '@base/features/access/domain/entities/member.entity.ts';
+import {
+  projectRef,
+  workspaceRef,
+} from '@base/features/access/domain/structs/object-ref.struct.ts';
 
 let restore: () => void = () => undefined;
 
@@ -32,5 +40,120 @@ describe('accessQueries.myScope', () => {
     );
 
     expect(first).not.toEqual(second);
+  });
+});
+
+describe('accessMutations: the lists of the members, before their refresh', () => {
+  const viewer: MemberRoleEntity = {
+    scopeKind: 'workspace',
+    scopeId: 'w-1',
+    scopeName: 'Acme',
+    role: 'viewer',
+    roleKey: 'workspace-viewer',
+    roleName: 'Workspace viewer',
+  };
+  const editor: MemberRoleEntity = {
+    scopeKind: 'project',
+    scopeId: 'p-1',
+    scopeName: 'api',
+    role: 'editor',
+    roleKey: 'project-editor',
+    roleName: 'Project editor',
+  };
+  const ada = (...roles: MemberRoleEntity[]): MemberEntity => ({
+    actorId: 'ada',
+    actorKind: 'user',
+    displayName: 'Ada',
+    handle: 'ada',
+    runner: false,
+    roles,
+  });
+  const input = { object: projectRef('p-1'), role: 'editor', actorId: 'ada' };
+  const known = { roleKey: 'project-editor', roleName: 'Project editor', scopeName: 'api' };
+
+  const LISTS = {
+    project: accessQueries.members(projectRef('p-1')).queryKey,
+    workspace: accessQueries.members(workspaceRef('w-1')).queryKey,
+    other: accessQueries.members(workspaceRef('w-2')).queryKey,
+    access: accessQueries.memberAccess('ada', workspaceRef('w-1')).queryKey,
+  };
+  const sources = new Map([['jobs.view', [viewer]]]);
+  let client: ReturnType<typeof withQueryClient>['queryClient'];
+
+  const seed = (...roles: MemberRoleEntity[]) => {
+    const cache = withQueryClient();
+    client = cache.queryClient;
+    const restoreRegistry = withRegistry({
+      access: { accessRepository: { check: vi.fn().mockResolvedValue(new Set()) } },
+    });
+    restore = () => {
+      restoreRegistry();
+      cache.restore();
+    };
+    client.setQueryData(LISTS.project, [ada(...roles)]);
+    client.setQueryData(LISTS.workspace, [ada(...roles)]);
+    client.setQueryData(LISTS.other, [ada({ ...viewer, scopeId: 'w-2' })]);
+    client.setQueryData(LISTS.access, { member: ada(...roles), sources });
+  };
+  const rolesIn = (key: readonly unknown[]) =>
+    client.getQueryData<MemberEntity[]>(key)?.map(member => member.roles);
+  const access = () => client.getQueryData<MemberAccessEntity>(LISTS.access);
+
+  it('takes the role back in each list in the cache, and leaves what the roles give', () => {
+    seed(viewer, editor);
+
+    runOnSuccess(accessMutations.revoke(), undefined, input);
+
+    expect(rolesIn(LISTS.project)).toEqual([[viewer]]);
+    expect(rolesIn(LISTS.workspace)).toEqual([[viewer]]);
+    expect(access()?.member?.roles).toEqual([viewer]);
+    expect(access()?.sources).toBe(sources);
+  });
+
+  it('gives no member to the page of a member with no role left, as the server does', () => {
+    seed(viewer);
+
+    runOnSuccess(accessMutations.revoke(), undefined, {
+      object: workspaceRef('w-1'),
+      role: 'viewer',
+      actorId: 'ada',
+    });
+
+    expect(rolesIn(LISTS.workspace)).toEqual([]);
+    expect(access()).toEqual({ sources });
+  });
+
+  it('adds a given role to the list of its object, and to each list that shows this object', () => {
+    seed(viewer);
+    client.setQueryData(LISTS.workspace, [ada(viewer), { ...ada(viewer, editor), actorId: 'bob' }]);
+
+    runOnSuccess(accessMutations.grant(), undefined, { ...input, known });
+
+    expect(rolesIn(LISTS.project)).toEqual([[viewer, editor]]);
+    expect(rolesIn(LISTS.workspace)).toEqual([
+      [viewer, editor],
+      [viewer, editor],
+    ]);
+    // No list tells if the project is in this workspace.
+    expect(rolesIn(LISTS.other)).toEqual([[{ ...viewer, scopeId: 'w-2' }]]);
+  });
+
+  it('writes nothing for a given role that the caller does not describe, and makes no list', () => {
+    seed(viewer);
+    client.removeQueries({ queryKey: LISTS.other });
+
+    runOnSuccess(accessMutations.grant(), undefined, input);
+
+    expect(rolesIn(LISTS.project)).toEqual([[viewer]]);
+    expect(client.getQueryData(LISTS.other)).toBeUndefined();
+  });
+
+  it('still reads the lists again', () => {
+    seed(viewer, editor);
+
+    runOnSuccess(accessMutations.revoke(), undefined, input);
+
+    expect(client.getQueryState(LISTS.project)?.isInvalidated).toBe(true);
+    expect(client.getQueryState(LISTS.access)?.isInvalidated).toBe(true);
   });
 });

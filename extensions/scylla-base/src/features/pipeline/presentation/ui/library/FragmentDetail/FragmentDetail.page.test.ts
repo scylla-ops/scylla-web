@@ -93,10 +93,14 @@ const pipeline = (name: string) => ({
 const getMetadataByWorkspaceId = () =>
   Promise.resolve({ items: [pipeline('api'), pipeline('legacy-web')], nextToken: '' });
 
-const renderPage = (fragment: FragmentEntity, pipelines = getMetadataByWorkspaceId) => {
+const renderPage = (
+  fragment: FragmentEntity,
+  pipelines = getMetadataByWorkspaceId,
+  getById = vi.fn().mockResolvedValue(fragment),
+) => {
   const cache = withQueryClient();
   const fragmentRepository = {
-    getById: vi.fn().mockResolvedValue(fragment),
+    getById,
     acceptUpstream: vi.fn().mockResolvedValue(fragment),
     publishToMarketplace: vi.fn().mockResolvedValue(fragment),
   };
@@ -143,6 +147,48 @@ describe('FragmentDetailPage', () => {
     expect(nodes).toHaveClass('shrink-0', 'skeleton-frame');
     expect(nodes?.children).toHaveLength(2);
     expect(nodes?.firstElementChild).toHaveClass('flex-wrap');
+  });
+
+  const ABSENT = 'This fragment is not in the library, or you cannot read it.';
+
+  it.each(['NOT_FOUND', 'PERMISSION_DENIED'] as const)(
+    'says that the fragment is not in the library, or that nobody shows it, for %s',
+    async code => {
+      renderPage(own, undefined, vi.fn().mockRejectedValue(new ScyllaError('raw text', { code })));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(ABSENT);
+    },
+  );
+
+  it('does not say that the fragment is not in the library when the server did not answer, and tries again in place', async () => {
+    const error = new ScyllaError('raw text', { code: 'UNAVAILABLE' });
+    let arrive: (value: unknown) => void = () => undefined;
+    const getById = vi
+      .fn()
+      .mockRejectedValueOnce(error)
+      .mockReturnValueOnce(new Promise(resolve => (arrive = resolve)));
+    renderPage(own, undefined, getById);
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(error.userMessage());
+    expect(alert).not.toHaveTextContent('not in the library');
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    await waitFor(() => expect(retry).toHaveAttribute('aria-disabled', 'true'));
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+    arrive(own);
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('rust-ci');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('shows an error with no retry for a fragment with no version', async () => {
+    renderPage({ ...own, versions: [] });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('The library could not be loaded.');
+    expect(within(alert).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('shows an admin what the upstream version changes, and accepts it', async () => {

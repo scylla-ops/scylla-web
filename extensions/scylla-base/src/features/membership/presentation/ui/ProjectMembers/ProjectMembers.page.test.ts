@@ -49,6 +49,7 @@ const inWorkspace = {
 let teardown: Array<() => void> = [];
 let listMembers: Mock<() => Promise<MemberEntity[]>>;
 let revokeRole: Mock<() => Promise<void>>;
+let listRoles: Mock<() => Promise<unknown[]>>;
 
 const grant = (permissions: Permission[] | 'all') =>
   permissionsStore.setState({
@@ -75,6 +76,7 @@ beforeEach(() => {
     member('user-2', 'Bob', [role(inWorkspace)]),
   ]);
   revokeRole = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+  listRoles = vi.fn<() => Promise<unknown[]>>().mockResolvedValue([]);
 
   const cache = withQueryClient();
   const restoreRegistry = withRegistry({
@@ -90,7 +92,7 @@ beforeEach(() => {
     roles: {
       roleRepository: {
         catalog: vi.fn().mockResolvedValue([]),
-        list: vi.fn().mockResolvedValue([]),
+        list: listRoles,
       },
     },
   });
@@ -221,6 +223,92 @@ describe('ProjectMembersPage', () => {
       expect(within(dialog).queryByRole('checkbox', { name: 'Project editor' })).not.toBeInTheDocument(),
     );
     expect(screen.getByRole('dialog')).toHaveTextContent('Change the roles of Alice');
+  });
+
+  describe('a change of a role when the refresh of the members fails', () => {
+    const projectRole = (key: string, name: string, grantName: string) => ({
+      key,
+      name,
+      description: '',
+      level: 'project',
+      holder: 'people',
+      grantName,
+      builtin: false,
+      fullControl: false,
+      permissions: [],
+      holderCount: 0,
+    });
+
+    const aliceRow = () => screen.getByText('Alice').closest('tr') as HTMLElement;
+    const openRoles = async () => {
+      // A change reads the permissions again: the fake server gives none.
+      grant('all');
+      await userEvent.click(
+        await within(aliceRow()).findByRole('button', { name: 'Change roles' }),
+      );
+      const dialog = await screen.findByRole('dialog');
+      return (name: string) => within(dialog).findByRole('checkbox', { name });
+    };
+
+    beforeEach(() => {
+      listRoles.mockResolvedValue([
+        projectRole('project-editor', 'Project editor', 'editor'),
+        projectRole('tester', 'Tester', 'tester'),
+      ]);
+      listMembers
+        .mockResolvedValueOnce([
+          member('user-1', 'Alice', [
+            role({}),
+            role({ role: 'tester', roleKey: 'tester', roleName: 'Tester' }),
+          ]),
+        ])
+        .mockRejectedValue(new ScyllaError('down', { code: 'UNAVAILABLE' }));
+    });
+
+    it('shows a role as taken back, in the dialog, after a close and in the row', async () => {
+      setUp();
+      await screen.findByText('Alice');
+      const box = await openRoles();
+      expect(await box('Tester')).toBeChecked();
+
+      await userEvent.click(await box('Tester'));
+      await vi.waitFor(() => expect(listMembers.mock.calls.length).toBeGreaterThan(1));
+      await vi.waitFor(async () =>
+        expect(await box('Tester')).not.toHaveAttribute('aria-readonly', 'true'),
+      );
+
+      expect(await box('Tester')).not.toBeChecked();
+      expect(within(aliceRow()).queryByText('Tester')).not.toBeInTheDocument();
+
+      await userEvent.keyboard('{Escape}');
+      await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      const again = await openRoles();
+      expect(await again('Tester')).not.toBeChecked();
+      expect(await again('Project editor')).toBeChecked();
+    });
+
+    it('shows a role as given, in the dialog, after a close and in the row', async () => {
+      listMembers.mockReset();
+      listMembers
+        .mockResolvedValueOnce([member('user-1', 'Alice', [role({})])])
+        .mockRejectedValue(new ScyllaError('down', { code: 'UNAVAILABLE' }));
+      setUp();
+      await screen.findByText('Alice');
+      const box = await openRoles();
+
+      await userEvent.click(await box('Tester'));
+      await vi.waitFor(() => expect(listMembers.mock.calls.length).toBeGreaterThan(1));
+      await vi.waitFor(async () =>
+        expect(await box('Tester')).not.toHaveAttribute('aria-readonly', 'true'),
+      );
+
+      expect(await box('Tester')).toBeChecked();
+      expect(within(aliceRow()).getByText('Tester')).toBeInTheDocument();
+
+      await userEvent.keyboard('{Escape}');
+      await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(await (await openRoles())('Tester')).toBeChecked();
+    });
   });
 
   it('keeps the name in the title of the roles dialog while it closes', async () => {

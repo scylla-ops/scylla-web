@@ -3,6 +3,7 @@
   import LibraryBigIcon from '@lucide/svelte/icons/library-big';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import StarIcon from '@lucide/svelte/icons/star';
+  import { GatedButton } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
@@ -27,8 +28,9 @@
 
 <header class="flex flex-wrap items-start gap-4">
   <FragmentIcon class="size-12 [&>svg]:size-6" />
-  <div class="flex min-w-0 flex-1 flex-col gap-1">
-    <div class="flex items-center gap-2">
+  <!-- The name has room: in a narrow header, the buttons go below the text, then the badges. -->
+  <div class="flex min-w-56 flex-1 flex-col gap-1">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
       <h1 class="truncate">{pkg.name}</h1>
       <VersionBadge number={latestPackageVersion(pkg).number} filled />
       {#if publisherBadge}
@@ -39,7 +41,7 @@
       {pkg.description} · {t(marketplaceMessages.byPublisher(pkg.publisher.handle))}
     </p>
   </div>
-  <div class="flex shrink-0 flex-wrap items-center gap-2">
+  <div class="flex max-w-full shrink-0 flex-wrap items-center gap-2">
     <Button
       variant="outline"
       aria-pressed={pkg.starred}
@@ -49,16 +51,25 @@
       <StarIcon class={cn('size-4', pkg.starred && 'fill-current text-warning')} />
       {t(pkg.starred ? marketplaceMessages.starred(stars) : marketplaceMessages.star(stars))}
     </Button>
-    {#if page.canAdd}
-      <Button variant="outline" onclick={() => page.adding.open('forked')}>
+    {#if page.showsAdd}
+      <GatedButton
+        variant="outline"
+        allowed={page.canAdd}
+        deniedReason={t(marketplaceMessages.libraryLoadError)}
+        onclick={() => page.adding.open('forked')}
+      >
         <GitForkIcon class="size-4" />
         {t(marketplaceMessages.fork)}
-      </Button>
-      <Button onclick={() => page.adding.open('linked')}>
+      </GatedButton>
+      <GatedButton
+        allowed={page.canAdd}
+        deniedReason={t(marketplaceMessages.libraryLoadError)}
+        onclick={() => page.adding.open('linked')}
+      >
         <PlusIcon class="size-4" />
         {t(marketplaceMessages.addToLibrary)}
-      </Button>
-    {:else if page.status.kind !== 'none'}
+      </GatedButton>
+    {:else if page.canOpenInLibrary}
       <Button onclick={() => page.openInLibrary()}>
         <LibraryBigIcon class="size-4" />
         {t(marketplaceMessages.openInLibrary)}

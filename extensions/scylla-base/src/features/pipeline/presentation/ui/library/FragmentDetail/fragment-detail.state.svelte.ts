@@ -21,6 +21,8 @@ import {
   fragmentMutations,
   fragmentQueries,
 } from '@base/features/pipeline/presentation/fragment.queries.ts';
+import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
+import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 
 const context = toRune(contextStore);
 
@@ -51,6 +53,12 @@ export const createFragmentDetail = (fragmentId: () => string) => {
   const remove = createMutation(() => fragmentMutations.remove(workspace.id ?? ''));
 
   const fragment = $derived(fragmentQuery.data);
+  const failure = $derived(
+    loadFailureOf(fragmentQuery, libraryMessages.loadError, {
+      message: libraryMessages.notFound,
+      codes: ['NOT_FOUND', 'PERMISSION_DENIED'],
+    }),
+  );
   const me = $derived<FragmentAuthor | undefined>(
     meQuery.data && {
       id: meQuery.data.id,
@@ -66,8 +74,9 @@ export const createFragmentDetail = (fragmentId: () => string) => {
   const picker = createDialogTarget<PickerIntent>();
 
   return {
-    get query() {
-      return fragmentQuery;
+    /** Set only with no fragment to show. */
+    get failure() {
+      return failure;
     },
     get fragment() {
       return fragment;

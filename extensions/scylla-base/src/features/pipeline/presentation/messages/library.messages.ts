@@ -153,7 +153,7 @@ export const libraryMessages = {
   parameterName: msg`Name`,
   parameterDefault: msg`Default`,
   parameterDescription: msg`Description`,
-  notFound: msg`This fragment is not in the library.`,
+  notFound: msg`This fragment is not in the library, or you cannot read it.`,
   loadError: msg`The library could not be loaded.`,
   loading: msg`Loading…`,
 };

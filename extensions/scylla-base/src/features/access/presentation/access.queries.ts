@@ -2,6 +2,15 @@ import { getModuleDomain, getQueryClient, mutationOptions, queryOptions } from '
 import { permissionsStore, type EffectiveScope } from '@platform/authz';
 import type { AccessModule } from '../access.module.ts';
 import {
+  showsObject,
+  withGrantedRole,
+  withRevokedRole,
+  type KnownRole,
+  type MemberAccessEntity,
+  type MemberEntity,
+  type MemberRoleChange,
+} from '../domain/entities/member.entity.ts';
+import {
   platformRef,
   projectRef,
   workspaceRef,
@@ -138,24 +147,64 @@ const afterAccessChange = (object: ObjectRef) => {
   void refreshMyPermissions();
 };
 
-export interface RoleChange {
-  object: ObjectRef;
-  role: string;
-  actorId: string;
+export interface RoleChange extends MemberRoleChange {
+  /** For `grant`: what the lists of the members show of the role before their refresh. */
+  known?: KnownRole;
 }
+
+type Members = readonly MemberEntity[];
+
+/**
+ * Writes a role change in the lists that the cache holds: a refresh that fails keeps them, and
+ * they would show the role as it was. `change` gets the members of a list and the object of the
+ * list. What the roles of a member give (`sources`) stays: only the server computes it.
+ */
+const writeInMembers = (
+  actorId: string,
+  change: (members: Members, list: { kind: string; id: string }) => Members,
+) => {
+  const queryClient = getQueryClient();
+  const entries = queryClient.getQueriesData<Members | MemberAccessEntity>({
+    queryKey: [MEMBERS_QUERY_ROOT],
+  });
+  for (const [key, data] of entries) {
+    if (!data) continue;
+    const [kind, id] = key.slice(-2) as [string, string];
+    const ofOneMember = 'sources' in data;
+    const before = ofOneMember ? (data.member?.actorId === actorId ? [data.member] : []) : data;
+    const after = change(before, { kind, id });
+    if (after === before) continue;
+    queryClient.setQueryData(
+      key,
+      ofOneMember ? { sources: data.sources, ...(after[0] && { member: after[0] }) } : after,
+    );
+  }
+};
 
 export const accessMutations = {
   grant: () =>
     mutationOptions({
       mutationFn: ({ object, role, actorId }: RoleChange) =>
         repository().grant(object, role, actorId),
-      onSuccess: (_result, { object }) => afterAccessChange(object),
+      onSuccess: (_result, change) => {
+        const { object } = change;
+        // A role on a project also shows in the workspace of the project, which no key names.
+        writeInMembers(change.actorId, (members, list) =>
+          (list.kind === object.kind && list.id === object.id) || showsObject(members, object)
+            ? withGrantedRole(members, change)
+            : members,
+        );
+        afterAccessChange(object);
+      },
     }),
 
   revoke: () =>
     mutationOptions({
       mutationFn: ({ object, role, actorId }: RoleChange) =>
         repository().revoke(object, role, actorId),
-      onSuccess: (_result, { object }) => afterAccessChange(object),
+      onSuccess: (_result, change) => {
+        writeInMembers(change.actorId, members => withRevokedRole(members, change));
+        afterAccessChange(change.object);
+      },
     }),
 };

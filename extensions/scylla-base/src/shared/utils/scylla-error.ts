@@ -166,6 +166,9 @@ export class ScyllaError extends Error {
   public userMessage(): string {
     if (this.isNetworkError()) return t`Server unreachable`;
     if (this.isForbidden()) return t`You don't have permission to perform this action`;
+    if (this.code === 'UNSUPPORTED_RESPONSE') {
+      return t`The server is newer than this page. Reload the page.`;
+    }
     const known = this.reason ? reasonMessage(this.reason, this.metadata) : undefined;
     if (known) return known;
     if (this.message && (!this.raw || USER_FACING_CODES.has(this.code))) return this.message;

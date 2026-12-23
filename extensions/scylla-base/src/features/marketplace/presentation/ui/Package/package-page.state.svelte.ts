@@ -8,7 +8,12 @@ import {
   marketplaceMutations,
   marketplaceQueries,
 } from '@base/features/marketplace/presentation/marketplace.queries.ts';
-import { libraryStatus } from '@base/features/marketplace/presentation/presenters/library-status.presenter.ts';
+import { marketplaceMessages } from '@base/features/marketplace/presentation/messages/marketplace.messages.ts';
+import {
+  libraryStatus,
+  type LibraryStatus,
+} from '@base/features/marketplace/presentation/presenters/library-status.presenter.ts';
+import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 
 const context = toRune(contextStore);
 
@@ -36,7 +41,26 @@ export const createPackagePage = (packageId: () => string) => {
   const star = createMutation(() => marketplaceMutations.setStar());
 
   const pkg = $derived(packageQuery.data);
-  const status = $derived(pkg ? libraryStatus(pkg, fragments) : { kind: 'none' as const });
+  const failure = $derived(
+    loadFailureOf(packageQuery, marketplaceMessages.loadError, {
+      message: marketplaceMessages.notFound,
+      codes: ['NOT_FOUND'],
+    }),
+  );
+  const libraryFailure = $derived(
+    loadFailureOf(fragmentsQuery, marketplaceMessages.libraryLoadError),
+  );
+  /** `unknown` with no library: the page does not say that the package is not in it. */
+  const status = $derived<LibraryStatus | { kind: 'unknown' }>(
+    pkg && fragmentsQuery.data ? libraryStatus(pkg, fragmentsQuery.data) : { kind: 'unknown' },
+  );
+
+  /** The fragment of the library that comes from this package. */
+  const inLibrary = $derived('fragment' in status ? status.fragment : null);
+  const mayStar = $derived(status.kind !== 'own' && status.kind !== 'unknown');
+
+  /** A fragment in the library is in every pipeline editor: as saving one from the editor. */
+  const mayAdd = $derived(can(Permission.UPDATE_PIPELINE));
 
   const adding = createDialogTarget<AddMode>();
 
@@ -46,8 +70,17 @@ export const createPackagePage = (packageId: () => string) => {
   );
 
   return {
+    /** The first load of the two. The page stays while the library is read again after a failure. */
     get isLoading() {
-      return fragmentsQuery.isLoading || packageQuery.isLoading;
+      return (!pkg && !failure) || (!fragmentsQuery.data && !libraryFailure);
+    },
+    /** Set only with no package to show. */
+    get failure() {
+      return failure;
+    },
+    /** Set only while the status is `unknown`. */
+    get libraryFailure() {
+      return libraryFailure;
     },
     get pkg() {
       return pkg;
@@ -61,13 +94,19 @@ export const createPackagePage = (packageId: () => string) => {
     get fragmentNames() {
       return fragments.map(fragment => fragment.name);
     },
-    /** A fragment in the library is in every pipeline editor: as saving one from the editor. */
+    /** With an `unknown` status, the buttons are there and off: they come on in their place. */
+    get showsAdd() {
+      return mayAdd && (status.kind === 'none' || status.kind === 'unknown');
+    },
     get canAdd() {
-      return status.kind === 'none' && can(Permission.UPDATE_PIPELINE);
+      return mayAdd && status.kind === 'none';
+    },
+    get canOpenInLibrary() {
+      return inLibrary !== null;
     },
     /** A package of the workspace is starred by the others only. */
     get canStar() {
-      return status.kind !== 'own' && !star.isPending;
+      return mayStar && !star.isPending;
     },
     adding,
     get tab() {
@@ -78,11 +117,10 @@ export const createPackagePage = (packageId: () => string) => {
     },
 
     toggleStar() {
-      if (pkg && status.kind !== 'own') star.mutate({ id: pkg.id, starred: !pkg.starred });
+      if (pkg && mayStar) star.mutate({ id: pkg.id, starred: !pkg.starred });
     },
     openInLibrary() {
-      if (status.kind !== 'none')
-        scyllaNavigate.goToWorkspaceRoute(`library/${status.fragment.id}`);
+      if (inLibrary) scyllaNavigate.goToWorkspaceRoute(`library/${inLibrary.id}`);
     },
   };
 };

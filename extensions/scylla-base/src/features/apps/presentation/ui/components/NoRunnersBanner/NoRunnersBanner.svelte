@@ -25,12 +25,13 @@
   const canAdd = $derived(can(Permission.CREATE_APP, { workspaceId: workspaceId || undefined }));
 
   const runnersQuery = createQuery(() => appQueries.runners(workspaceId));
-  const anyConnected = $derived((runnersQuery.data ?? []).some(runner => runner.connected));
 
   const notice = $derived.by(() => {
-    if (!hasPendingJobs || runnersQuery.isLoading) return undefined;
+    if (!hasPendingJobs) return undefined;
     if (!canListRunners) return 'cannot-look';
-    return anyConnected ? undefined : 'none-connected';
+    // The runners load, or they did not load: nobody knows if one is connected.
+    if (!runnersQuery.data) return undefined;
+    return runnersQuery.data.some(runner => runner.connected) ? undefined : 'none-connected';
   });
 </script>
 

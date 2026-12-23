@@ -43,10 +43,13 @@
   });
 </script>
 
-{#if detail.query.isLoading}
+{#if detail.failure}
+  <ErrorState {...detail.failure} />
+{:else if !fragment}
   <FragmentDetailSkeleton />
-{:else if !fragment || !latest}
-  <ErrorState message={t(libraryMessages.notFound)} />
+{:else if !latest}
+  <!-- It loaded with no version: a new read gives the same answer. -->
+  <ErrorState message={t(libraryMessages.loadError)} />
 {:else}
   <div class="flex min-h-full w-full flex-col gap-6 pb-20" in:enter>
     <!-- The parts start with the page: only the page fades in, one time. -->

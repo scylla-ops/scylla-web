@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { i18n } from '@lingui/core';
 import { flushSync } from 'svelte';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { ToastMessages } from '@shared/utils/toast-messages.ts';
 import { createRunPipeline } from '../run-pipeline.state.svelte.ts';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), warning: vi.fn(), error: vi.fn() }));
@@ -21,7 +23,9 @@ const grant = (...permissions: Permission[]) =>
     },
   });
 
-const setUp = (runners: { connected: boolean; host?: { containerRuntime: string } }[]) => {
+type Runners = { connected: boolean; host?: { containerRuntime: string } }[];
+
+const setUp = (runners: Runners, listApps = () => Promise.resolve(runners)) => {
   runRepository = vi.fn().mockResolvedValue({ needsContainer: false });
   const cache = withQueryClient();
   teardown = [
@@ -30,7 +34,7 @@ const setUp = (runners: { connected: boolean; host?: { containerRuntime: string 
       pipeline: { pipelineRepository: { run: runRepository } },
       apps: {
         appsRepository: {
-          listApps: vi.fn().mockResolvedValue(runners),
+          listApps,
         },
       },
     }),
@@ -131,6 +135,22 @@ describe('createRunPipeline with the runner list', () => {
 
     expect(toast.success).toHaveBeenCalledTimes(1);
     expect(toast.warning).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['did not load', () => Promise.reject(new ScyllaError('down', { code: 'UNAVAILABLE' }))],
+    ['still load', () => new Promise<Runners>(() => {})],
+  ])('says to check the runners, not that none is connected, when they %s', async (_, listApps) => {
+    grant(Permission.LIST_RUNNERS, Permission.LIST_APPS_BY_WORKSPACE);
+    setUp([], listApps);
+
+    await runIn(async runner => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      await runner.run('pipeline-1');
+    });
+
+    expect(toast.warning).not.toHaveBeenCalled();
+    expect(toast.success).toHaveBeenCalledWith(i18n._(ToastMessages.PIPELINE_RUN_CHECK_RUNNERS));
   });
 
   const runContainerJob = async (runners: Parameters<typeof setUp>[0]) => {

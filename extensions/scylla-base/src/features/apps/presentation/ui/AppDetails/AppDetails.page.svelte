@@ -25,6 +25,7 @@
   import DisabledBanner from '../components/DisabledBanner.svelte';
   import { appPageMessages } from '@base/features/apps/presentation/messages/app-page.messages.ts';
   import {
+    errorTextOf,
     loadFailureOf,
     type LoadFailure,
   } from '@shared/presentation/presenters/load-failure.presenter.ts';
@@ -96,7 +97,7 @@
 
 {#if details.isError || retrying}
   <ErrorState
-    message={details.error?.message}
+    message={errorTextOf(details.error)}
     onRetry={() => void details.refetch()}
     {retrying}
   />

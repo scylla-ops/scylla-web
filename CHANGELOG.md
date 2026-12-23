@@ -195,6 +195,22 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - After a bulk delete, the message counts only the items that were deleted, and says how many were
   not. It counted each selected item, also the ones that the server refused. A second bulk delete
   cannot start while one runs: it sent the same items again.
+- When data do not load, a page no longer says a fact that it does not know. "All clear." on the
+  dashboard and "No runner connected", after a run and above the jobs, need the data. The page of a
+  role, a fragment, a package or a trigger says that it does not exist only when the server says
+  so. In the other cases, it gives the reason and a "Try again" button.
+- When the library does not load, the page of a package of the marketplace says so in its status
+  card. "Add to library" and "Fork" stay in their place, off, until it loads. The page said that the
+  package was not in the library, and offered to add it again.
+- On a narrow screen, the page of a package of the marketplace gives room to the name of the
+  package: it was cut after one letter. The page no longer moves down when the package loads.
+- In the dialog of the roles of a member, a role that you give or take back shows its new state,
+  also when the list of the members does not refresh. The old state came back. A role given to a
+  person who is not in the list yet shows after the next refresh.
+- In the legal settings of the instance, a refresh that fails keeps the page and the text that you
+  type. The error took their place, and the text was lost.
+- When a settings page, a legal page, an app, a runner or a list of tokens does not load, the error
+  is in the language of the interface. It was a technical text, for example "Failed to fetch".
 
 ## [0.8.1] - 2026-12-22
 
