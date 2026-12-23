@@ -13,7 +13,8 @@ import { pipelineMutations } from '../pipeline.queries.ts';
 
 /**
  * Runs a pipeline and warns when no runner is connected (the job would wait).
- * Without `LIST_RUNNERS`, connectivity is unknown: the message says to check the runners.
+ * Without `LIST_RUNNERS`, or with no list of the runners yet, connectivity is unknown: the
+ * message says to check the runners.
  */
 export const createRunPipeline = () => {
   const context = toRune(contextStore);
@@ -31,12 +32,13 @@ export const createRunPipeline = () => {
     });
 
   const announce = ({ needsContainer }: PipelineRun) => {
-    if (!canListRunners) {
+    const runners = runnersQuery.data;
+    if (!canListRunners || !runners) {
       toast.success(i18n._(ToastMessages.PIPELINE_RUN_CHECK_RUNNERS));
       return;
     }
 
-    const connected = (runnersQuery.data ?? []).filter(runner => runner.connected);
+    const connected = runners.filter(runner => runner.connected);
     if (connected.length === 0) {
       warn(ToastMessages.PIPELINE_JOB_QUEUED_WARNING);
       return;

@@ -234,7 +234,8 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
 - `NoRunnersBanner` has one `{#if}` around its box, with `in:unfold` and `out:fold`: in a nested
   block, the banner would come with no motion.
 - `appQueries.runners` and `loadNoRunnersBanner` serve the pipelines and the jobs: they warn when
-  jobs wait and no runner is connected.
+  jobs wait and no runner is connected. While the runners load, or when they did not load, nobody
+  knows: the banner shows nothing, and the toast of a run says to check the runners.
 - `appQueries.server` serves the About section of the account (`user`): the edition and the
   version of the server.
 

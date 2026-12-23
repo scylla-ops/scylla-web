@@ -4,6 +4,7 @@ import { cleanup, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import NoRunnersBanner from './NoRunnersBanner.svelte';
@@ -78,6 +79,18 @@ describe('NoRunnersBanner', () => {
     listApps.mockReturnValue(new Promise(() => {}));
     render(NoRunnersBanner, { hasPendingJobs: true });
 
+    expect(screen.queryByText(/Jobs are waiting/)).not.toBeInTheDocument();
+  });
+
+  it('shows nothing when the runners did not load: no one knows if one is connected', async () => {
+    grant(LIST);
+    listApps.mockRejectedValue(new ScyllaError('down', { code: 'UNAVAILABLE' }));
+    render(NoRunnersBanner, { hasPendingJobs: true });
+
+    await waitFor(() =>
+      expect(queryClient.getQueryCache().getAll()[0]?.state.status).toBe('error'),
+    );
+    await tick();
     expect(screen.queryByText(/Jobs are waiting/)).not.toBeInTheDocument();
   });
 
