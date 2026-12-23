@@ -130,9 +130,9 @@ describe('InstanceRolesDialog', () => {
     render(InstanceRolesDialog, { open: true, user, onClose: vi.fn() });
     const box = await screen.findByRole('checkbox', { name: 'Auditor' });
     const summary = screen.getByText(/has no instance role/);
-    expect(summaryBox()).toHaveClass('min-h-16', 'sm:min-h-8');
+    expect(summaryBox()).toHaveClass('min-h-12', 'sm:min-h-8');
     expect(summaryBox()).toContainElement(summary);
-    expect(summary).toHaveClass('line-clamp-4', 'sm:line-clamp-2');
+    expect(summary).toHaveClass('line-clamp-3', 'sm:line-clamp-2');
 
     await expectNoLayoutShift(() => userEvent.click(box), summary, { checkContent: false });
 

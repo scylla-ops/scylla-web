@@ -107,13 +107,13 @@
 
 <div class="mt-4 rounded-xl bg-muted p-3">
   <p class="text-xs font-medium">{t(userMessages.afterYouSave)}</p>
-  <!-- The room of three roles in French: a tick does not move the footer. -->
+  <!-- The room of two roles in French: a tick does not move the footer. -->
   <div
-    class="mt-1 min-h-16 text-xs text-muted-foreground sm:min-h-8"
+    class="mt-1 min-h-12 text-xs text-muted-foreground sm:min-h-8"
     data-part="instance-roles-summary"
   >
     {#if rolesQuery.data}
-      <p in:enter class="line-clamp-4 sm:line-clamp-2" title={summary}>{summary}</p>
+      <p in:enter class="line-clamp-3 sm:line-clamp-2" title={summary}>{summary}</p>
     {:else if !failed}
       <!-- The list above says that the roles load: this line is only its shape. -->
       <Skeleton class="my-0.5 h-3 w-2/3" />
