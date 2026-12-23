@@ -19,6 +19,8 @@
     /** The jobs of each day. Empty with no job. */
     jobs: readonly number[];
     total: number;
+    /** The tooltip of the dash with no job. Absent while the page does not know. */
+    noJobReason?: string;
     onOpen: () => void;
     /** Absent: the user may not make a join code. */
     onFinishSetup?: () => void;
@@ -26,7 +28,7 @@
     actions: Snippet<[AppEntity]>;
   }
 
-  let { runner, access, jobs, total, onOpen, onFinishSetup, actions }: Props = $props();
+  let { runner, access, jobs, total, noJobReason, onOpen, onFinishSetup, actions }: Props = $props();
 
   const status = $derived(runnerStatusOf(runner));
   const place = $derived(
@@ -84,7 +86,7 @@
         <span class="font-mono text-xs tabular-nums">{total}</span>
       </span>
     {:else}
-      <span class="text-muted-foreground" title={t(messages.noJob)}>–</span>
+      <span class="text-muted-foreground" title={noJobReason}>–</span>
     {/if}
   </div>
 </article>

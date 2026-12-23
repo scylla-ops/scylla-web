@@ -57,6 +57,8 @@ const day = (completed: number, failed: number) => ({
 let navigate: ReturnType<typeof installTestNavigator>['navigate'];
 let teardown: Array<() => void> = [];
 let apps: Record<string, ReturnType<typeof vi.fn>>;
+/** The figures of the server, in place of those of `setUp`. */
+let listRunnerStats: ReturnType<typeof vi.fn> | undefined;
 
 const setUp = (permissions: Permission[], runners: unknown[] | 'pending' | Promise<unknown> = RUNNERS) => {
   permissionsStore.setState({
@@ -76,7 +78,9 @@ const setUp = (permissions: Permission[], runners: unknown[] | 'pending' | Promi
       runners === 'pending'
         ? vi.fn().mockReturnValue(new Promise(() => {}))
         : vi.fn().mockReturnValue(Promise.resolve(runners)),
-    listRunnerStats: vi.fn().mockResolvedValue([
+    listRunnerStats:
+      listRunnerStats ??
+      vi.fn().mockResolvedValue([
       {
         runnerId: 'a1',
         outcomes: { completed: 9, failed: 1, cancelled: 0, orphaned: 0 },
@@ -144,7 +148,10 @@ const ALL = [
   Permission.LIST_WORKSPACE_MEMBERS,
 ];
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  listRunnerStats = undefined;
+});
 afterEach(() => {
   // Unmounted first: a tooltip and the skeleton still read the ResizeObserver stub of the setup.
   cleanup();
@@ -498,6 +505,41 @@ const onAPhone = () => {
     dispatchEvent: vi.fn(),
   }));
 };
+
+describe('the dash of a runner with no figures', () => {
+  const states: [string, () => Promise<unknown>, string | null][] = [
+    ['says nothing while the figures load', () => new Promise(() => {}), null],
+    [
+      'says that the figures did not load',
+      () => Promise.reject(new Error('raw text')),
+      'The figures did not load',
+    ],
+    ['says "No job" when the figures loaded', () => Promise.resolve([]), 'No job'],
+  ];
+  const dash = async () => {
+    const name = await screen.findByText('win-dev-01');
+    const item = name.closest<HTMLElement>('tr, article')!;
+    // The last one: a runner with no label has a dash too.
+    return within(item).getAllByText('–').at(-1)!;
+  };
+  const inTable = () => {};
+
+  it.each(states.flatMap(state => [inTable, onAPhone].map(device => [...state, device] as const)))(
+    '%s',
+    async (_name, answer, reason, device) => {
+      device();
+      listRunnerStats = vi.fn(answer);
+      setUp(ALL);
+
+      expect(await dash()).toBeInTheDocument();
+      if (reason === null) {
+        expect(screen.queryByTitle('No job')).not.toBeInTheDocument();
+      } else {
+        await waitFor(async () => expect(await dash()).toHaveAttribute('title', reason));
+      }
+    },
+  );
+});
 
 describe('RunnersList on a phone', () => {
   it.each([

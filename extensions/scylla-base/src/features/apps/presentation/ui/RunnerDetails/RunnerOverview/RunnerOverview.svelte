@@ -1,5 +1,7 @@
 <script lang="ts">
   import { createQuery } from '@scylla/core-sdk';
+  import { enter, ErrorState, exit, MORPH_BOX_CLASS, morphHeight } from '@scylla/ui';
+  import { Card } from '@scylla/ui/primitives';
   import { projectQueries } from '@base/features/project';
   import type { RunnerPage } from '../runner-page.state.svelte.ts';
   import RunnerConnectCard from '../RunnerConnectCard.svelte';
@@ -35,12 +37,22 @@
       <RunnerNowCard {runner} jobs={page.recentJobs} {projectName} />
     {/if}
     {#if page.canReadStats && stats.level !== 'none'}
-      <RunnerStatsRow
-        stats={stats.stats}
-        lastRunAt={page.lastRunAt}
-        period={stats.period}
-        today={stats.today}
-      />
+      <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
+        {#if stats.periodFailure}
+          <div out:exit>
+            <Card class="py-0"><ErrorState size="compact" {...stats.periodFailure} /></Card>
+          </div>
+        {:else}
+          <div in:enter out:exit>
+            <RunnerStatsRow
+              stats={stats.stats}
+              lastRunAt={page.lastRunAt}
+              period={stats.period}
+              today={stats.today}
+            />
+          </div>
+        {/if}
+      </div>
     {/if}
     {#if page.canReadJobs}
       <RunnerRecentJobsCard

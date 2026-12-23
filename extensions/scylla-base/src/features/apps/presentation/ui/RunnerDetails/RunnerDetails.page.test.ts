@@ -1585,6 +1585,45 @@ describe('the lists of the cards of a runner that do not load', () => {
     expect(within(alert).getByText(refused.userMessage())).toBeInTheDocument();
   });
 
+  it('shows the error with a retry in the place of the figures, then the figures', async () => {
+    onNovember4();
+    beforeRender = () => apps.getRunnerStats.mockRejectedValue(refused);
+    setUp();
+
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getByText(refused.userMessage())).toBeInTheDocument();
+    for (const figure of screen.queryAllByText('Success rate')) expect(leaves(figure)).toBe(true);
+
+    const answer = held(apps.getRunnerStats);
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(retry).toHaveAttribute('aria-disabled', 'true');
+    answer({
+      runnerId: runner().id,
+      outcomes: outcomes(396, 16),
+      medianMs: 192_000,
+      p95Ms: 520_000,
+      days: [],
+    });
+
+    expect(await screen.findByText('412')).toBeInTheDocument();
+    expect(leaves(alert)).toBe(true);
+  });
+
+  it('keeps the figures when their poll fails', async () => {
+    onNovember4();
+    setUp();
+    const total = await screen.findByText('412');
+    apps.getRunnerStats.mockRejectedValue(refused);
+
+    await getQueryClient().refetchQueries({ queryKey: ['apps', 'stats'] });
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('412')).toBe(total);
+    expect(screen.getByRole('img', { name: '23 jobs in the last 14 days, by day' })).toBeVisible();
+  });
+
   it('keeps the jobs and the access when a refresh fails', async () => {
     setUp();
     await within(await cardOf('Recent jobs')).findByRole('link', { name: /api/ });

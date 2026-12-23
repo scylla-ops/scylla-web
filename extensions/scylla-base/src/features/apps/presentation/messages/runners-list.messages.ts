@@ -57,6 +57,7 @@ export const runnersListMessages = {
   allProjects: msg`All projects`,
   noProject: msg`No project`,
   noJob: msg`No job`,
+  figuresNotLoaded: msg`The figures did not load`,
   jobsTotal: (count: number) => msg`${count} jobs in 30 days`,
   actions: (name: string) => msg`Actions of ${name}`,
   openRunner: msg`Open runner`,

@@ -107,6 +107,12 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
 - **A card says nothing about a list that it does not have**, while it loads and after a failure:
   `RunnerNowCard` then gives the number of jobs that the runner runs, `RunnerStatsRow` a dash in the
   place of the last run, and `AppActivityCard` "The last use is not known."
+- **The figures of a runner keep to the same rule** (`runner-stats.state.svelte.ts`): `level` is `none`
+  only when the server says that no job ended, and `timelineFailure` and `periodFailure` give the two
+  errors. The first takes the place of the Activity card, the second the place of the stats row (and
+  of `JobsPerDay/`), under the timeline. While a new try runs, `runnerStatsOf` gives the last period as
+  a placeholder: it is not the answer, and the error stays. In the list, the dash of a runner has a
+  tooltip only when the page knows its reason.
 - **`runnerAccess` and `appRoles` have `retry: false`**: each read inside them has its own new
   tries. With new tries on the two levels, the error came after 35 s.
 - The runner page (`ui/RunnerDetails/`, route `/runners/:appId`) has one ViewModel

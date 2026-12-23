@@ -107,6 +107,14 @@
   const shown = $derived(
     all.filter(runner => matchesFilter(runner, filter) && matchesSearch(runner, search)),
   );
+  /** Why a runner shows no job: nothing while the page does not know. */
+  const noJobReason = $derived(
+    stats.data
+      ? t(messages.noJob)
+      : isLoadFailed(stats)
+        ? t(messages.figuresNotLoaded)
+        : undefined,
+  );
   const outcomes = $derived(
     stats.data ? sumOutcomes([...stats.data.values()].map(item => item.outcomes)) : null,
   );
@@ -309,6 +317,7 @@
               access={canReadAccess ? accessLabel(access.data?.get(runner.id)) : ''}
               jobs={runnerStats ? dailyJobs(runnerStats) : []}
               total={runnerStats ? endedJobs(runnerStats.outcomes) : 0}
+              {noJobReason}
               onOpen={() => openRunner(runner.id)}
               onFinishSetup={canCreate ? () => connect(runner) : undefined}
               {actions}
@@ -389,7 +398,7 @@
                         <span class="font-mono tabular-nums">{total}</span>
                       </span>
                     {:else}
-                      <span class="text-muted-foreground" title={t(messages.noJob)}>–</span>
+                      <span class="text-muted-foreground" title={noJobReason}>–</span>
                     {/if}
                   </TableCell>
                   <TableCell>
