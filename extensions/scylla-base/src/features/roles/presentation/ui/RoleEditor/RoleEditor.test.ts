@@ -1,9 +1,10 @@
-import { screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
 import type { CatalogArea } from '../../../domain/structs/catalog.struct.ts';
 import RoleEditor from './RoleEditor.svelte';
@@ -46,6 +47,7 @@ const levels = () => ({
   project: screen.getByRole('radio', { name: /^Project/ }),
 });
 
+let create: ReturnType<typeof vi.fn>;
 let update: ReturnType<typeof vi.fn>;
 let catalog: ReturnType<typeof vi.fn>;
 let list: ReturnType<typeof vi.fn>;
@@ -54,13 +56,14 @@ let restoreRegistry: () => void;
 let navigator: ReturnType<typeof installTestNavigator>;
 
 beforeEach(() => {
+  create = vi.fn().mockResolvedValue(role({}));
   update = vi.fn().mockResolvedValue(role({}));
   catalog = vi.fn().mockResolvedValue(areas);
   list = vi.fn().mockResolvedValue([]);
   cache = withQueryClient();
   navigator = installTestNavigator();
   restoreRegistry = withRegistry({
-    roles: { roleRepository: { update, catalog, list } },
+    roles: { roleRepository: { create, update, catalog, list } },
     access: {
       accessRepository: {
         heldPermissions: vi.fn().mockResolvedValue(new Set(['workspace.edit', 'pipelines.view'])),
@@ -157,6 +160,40 @@ describe('RoleEditor', () => {
     const { instance, project } = levels();
     expect(instance).toBeDisabled();
     expect(project).toBeEnabled();
+  });
+});
+
+describe('RoleEditor: a new role', () => {
+  const openNew = async () => {
+    render(RoleEditor, { listUrl: '/admin/roles' });
+    await waitFor(() => expect(screen.getAllByRole('checkbox').length).toBeGreaterThan(0));
+    await userEvent.type(screen.getByLabelText('Name'), 'Release');
+    return screen.getByRole('button', { name: 'Create role' });
+  };
+
+  it('sends one create for a double click, and keeps Create off until the page goes', async () => {
+    const button = await openNew();
+
+    void fireEvent.click(button);
+    void fireEvent.click(button);
+
+    await waitFor(() => expect(navigator.navigate).toHaveBeenCalledWith('/admin/roles', undefined));
+    expect(button).toBeDisabled();
+    await fireEvent.click(button);
+    expect(create).toHaveBeenCalledOnce();
+  });
+
+  it('lets a new try after a refusal', async () => {
+    create.mockRejectedValueOnce(new ScyllaError('no', { code: 'PERMISSION_DENIED' }));
+    const button = await openNew();
+
+    await userEvent.click(button);
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(button).toBeEnabled();
+
+    await userEvent.click(button);
+    await waitFor(() => expect(navigator.navigate).toHaveBeenCalledOnce());
+    expect(create).toHaveBeenCalledTimes(2);
   });
 });
 

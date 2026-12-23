@@ -129,13 +129,21 @@
     workspace.owner &&
     t(workspaceMessages.ownedBy(ownerName(workspace.owner), ownerHint(workspace.owner)));
 
+  /** From the click: `isPending` comes one render later, after the second click of a double click. */
+  let sending = $state(false);
+
   /** Deleting the current workspace moves the context to another one, or to none. */
   const onDeleteWorkspace = async () => {
     const deletedId = deleting.current;
-    if (!deletedId) return;
+    if (!deletedId || sending) return;
 
-    await deleteWorkspace.mutateAsync(deletedId);
-    deleting.close();
+    sending = true;
+    try {
+      await deleteWorkspace.mutateAsync(deletedId);
+      deleting.close();
+    } finally {
+      sending = false;
+    }
 
     if (deletedId !== currentWorkspaceId) return;
 
@@ -329,4 +337,5 @@
     if (!open) deleting.close();
   }}
   onContinue={onDeleteWorkspace}
+  isLoading={sending}
 />

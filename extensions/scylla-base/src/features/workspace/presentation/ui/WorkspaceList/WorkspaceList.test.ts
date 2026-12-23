@@ -269,6 +269,28 @@ describe('WorkspaceList', () => {
     expect(navigator.navigate).not.toHaveBeenCalled();
   });
 
+  it('sends one delete for a double click on the confirm', async () => {
+    grant({ 'org-2': ['delete_workspace'] });
+    setUp(() => Promise.resolve(workspaces));
+    let finish: () => void = () => undefined;
+    remove.mockReturnValue(new Promise<void>(resolve => (finish = resolve)));
+    render(WorkspaceList);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Globex Inc' }));
+    const confirm = await screen.findByRole('button', { name: 'Continue' });
+
+    // The two clicks of a fast double click come before the page draws again.
+    void fireEvent.click(confirm);
+    void fireEvent.click(confirm);
+
+    await waitFor(() => expect(confirm).toBeDisabled());
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    expect(remove).toHaveBeenCalledOnce();
+
+    finish();
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(remove).toHaveBeenCalledOnce();
+  });
+
   it('renders each row with the row component that the caller gives', async () => {
     setUp(() => Promise.resolve(workspaces));
     render(WorkspaceListFixture);

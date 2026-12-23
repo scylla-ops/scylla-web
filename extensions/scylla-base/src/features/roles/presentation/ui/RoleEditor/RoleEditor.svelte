@@ -96,7 +96,8 @@
         ? roleName(draft.source)
         : null,
   );
-  const pending = $derived(createRole.isPending || updateRole.isPending);
+  /** From the click until a refusal: after a success the editor is still on the page that leaves. */
+  let pending = $state(false);
 
   /** A role name is unique for each owner, in any case. */
   const nameUsed = (text: string) =>
@@ -150,6 +151,8 @@
 
   /** The list reloads first and can unmount the page: a callback of `mutate` would not run. */
   const send = async () => {
+    if (pending) return;
+    pending = true;
     saveError = null;
     confirmSave = false;
     const permissions = [...draft.selected];
@@ -169,6 +172,7 @@
       }
       toList();
     } catch (thrown) {
+      pending = false;
       onFailed(thrown);
     }
   };
