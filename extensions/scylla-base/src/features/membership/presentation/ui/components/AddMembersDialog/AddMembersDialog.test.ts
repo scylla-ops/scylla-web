@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import { toast } from 'svelte-sonner';
 import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
+import { expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import AddMembersDialog from './AddMembersDialog.svelte';
 
@@ -33,6 +34,7 @@ const open = (
   directory: { canBrowse: boolean } | null = null,
   people: readonly (typeof lina | typeof omar)[] = [lina],
   more: ReturnType<typeof role>[] = [],
+  rolesReady: Promise<unknown> = Promise.resolve(),
 ) => {
   grant = vi.fn().mockResolvedValue(undefined);
   create = vi.fn().mockResolvedValue({ id: 'i-1' });
@@ -51,11 +53,14 @@ const open = (
         catalog: vi.fn().mockResolvedValue([]),
         list: vi
           .fn()
-          .mockResolvedValue([
-            role('member', 'Workspace member', ['pipelines.edit']),
-            role('viewer', 'Workspace viewer', ['pipelines.view']),
-            ...more,
-          ]),
+          .mockImplementation(async () => {
+            await rolesReady;
+            return [
+              role('member', 'Workspace member', ['pipelines.edit']),
+              role('viewer', 'Workspace viewer', ['pipelines.view']),
+              ...more,
+            ];
+          }),
       },
     },
     invitation: { invitationRepository: { create } },
@@ -481,5 +486,29 @@ describe('AddMembersDialog', () => {
     await userEvent.keyboard('{Enter}');
 
     await waitFor(() => expect(project.value).toBe('web'));
+  });
+
+  it('keeps two lines for what the person gets, before the roles load and after', async () => {
+    let arrive: (value?: unknown) => void = () => undefined;
+    open(['pipelines.edit'], null, [lina], [], new Promise(resolve => (arrive = resolve)));
+    const part = document.querySelector<HTMLElement>('[data-part="roles-summary"]')!;
+    expect(part).toHaveClass('min-h-8');
+    expect(within(part).getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+
+    await expectNoLayoutShift(
+      async () => {
+        arrive();
+        await ready();
+      },
+      part,
+      { within: screen.getByRole('dialog'), checkContent: false, align: 'end' },
+    );
+
+    expect(within(part).queryByRole('status')).not.toBeInTheDocument();
+    const text = part.querySelector('p')!;
+    expect(text).toHaveClass('line-clamp-2');
+    expect(text.textContent).not.toBe('');
+    // The text can be longer than two lines: the title has it whole.
+    expect(text).toHaveAttribute('title', text.textContent);
   });
 });

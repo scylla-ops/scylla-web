@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { can, Permission } from '@platform/authz';
-  import { createMutation, createQuery } from '@scylla/core-sdk';
+  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import {
     accessMutations,
     accessQueries,
@@ -9,8 +9,9 @@
     type ObjectRef,
   } from '@base/features/access';
   import { roleQueries, type RoleLevel } from '@base/features/roles';
+  import { enter, ErrorState, ListSkeleton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Button, DialogFooter, Skeleton } from '@scylla/ui/primitives';
+  import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { toast } from '@scylla/ui/utils';
   import { ScyllaError } from '@shared/utils/scylla-error.ts';
   import {
@@ -68,6 +69,8 @@
     meta: { showsOwnError: true },
   }));
 
+  const retrying = $derived(!rolesQuery.data && isRetrying(rolesQuery));
+  const failed = $derived(retrying || (!rolesQuery.data && rolesQuery.isError));
   const loading = $derived(
     [rolesQuery.isLoading, catalogQuery.isLoading, heldQuery.isLoading].some(Boolean),
   );
@@ -129,34 +132,43 @@
 <div class="flex min-w-0 flex-col gap-4">
   <section class="flex flex-col gap-2">
     <h3 class="text-sm">{t(rolesIn(scopeName))}</h3>
-    {#if loading}
-      <div role="status" aria-busy="true" class="flex flex-col gap-2">
-        {#each [0, 1, 2] as index (index)}
-          <Skeleton class="h-16 w-full rounded-xl" />
-        {/each}
-      </div>
-    {:else if choices.length === 0}
-      <p class="text-sm text-muted-foreground">{t(membershipMessages.noRole)}</p>
-    {:else}
-      <ul
-        class="relative flex max-h-[50vh] flex-col gap-2 overflow-y-auto"
-        aria-busy={saving !== null}
-      >
-        {#each choices as choice (choice.grantName)}
-          <RoleChoiceRow
-            {choice}
-            checked={shownAsHeld(choice)}
-            busy={saving !== null}
-            warning={confirming === choice.grantName ? t(lastRoleWarning(name, scopeName)) : null}
-            confirmLabel={t(removeFrom(scopeName))}
-            failure={failure?.grantName === choice.grantName ? failure.message : null}
-            onToggle={() => toggle(choice)}
-            onKeep={() => (confirming = null)}
-            onConfirm={() => void change(choice)}
-          />
-        {/each}
-      </ul>
-    {/if}
+    <!-- One height in each state: the dialog keeps its size when the roles arrive. -->
+    <div class="relative h-96 max-h-[50vh] overflow-y-auto" data-part="role-choices">
+      {#if failed}
+        <ErrorState
+          size="compact"
+          title={t(membershipMessages.rolesLoadFailed)}
+          onRetry={() => void rolesQuery.refetch()}
+          {retrying}
+          class="min-h-full justify-center"
+        />
+      {:else if loading}
+        <ListSkeleton rows={5} rowClass="h-[4.125rem] w-full rounded-xl" />
+      {:else if choices.length === 0}
+        <p
+          in:enter
+          class="flex h-full items-center justify-center text-center text-sm text-muted-foreground"
+        >
+          {t(membershipMessages.noRole)}
+        </p>
+      {:else}
+        <ul in:enter class="flex flex-col gap-2" aria-busy={saving !== null}>
+          {#each choices as choice (choice.grantName)}
+            <RoleChoiceRow
+              {choice}
+              checked={shownAsHeld(choice)}
+              busy={saving !== null}
+              warning={confirming === choice.grantName ? t(lastRoleWarning(name, scopeName)) : null}
+              confirmLabel={t(removeFrom(scopeName))}
+              failure={failure?.grantName === choice.grantName ? failure.message : null}
+              onToggle={() => toggle(choice)}
+              onKeep={() => (confirming = null)}
+              onConfirm={() => void change(choice)}
+            />
+          {/each}
+        </ul>
+      {/if}
+    </div>
   </section>
 
   {#if others.length > 0}

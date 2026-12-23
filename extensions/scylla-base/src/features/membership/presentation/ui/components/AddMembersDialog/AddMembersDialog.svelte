@@ -13,7 +13,7 @@
   import { projectQueries } from '@base/features/project';
   import { missingPermissionIds, roleQueries, roleName } from '@base/features/roles';
   import type { UserSummary } from '@base/features/user';
-  import { FieldMessage, ScyllaDialog, SearchSelect } from '@scylla/ui';
+  import { enter, FieldMessage, ListSkeleton, ScyllaDialog, SearchSelect } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
     Button,
@@ -177,6 +177,7 @@
       workspaceName,
     }),
   );
+  const summaryText = $derived(summary.join(' '));
 
   const addChip = (chip: Chip) => {
     chips = [...chips, chip];
@@ -468,7 +469,14 @@
           {t(membershipMessages.seeAllPermissions)}
         </button>
       </div>
-      <p class="mt-1 text-muted-foreground">{summary.join(' ')}</p>
+      <!-- Two lines in each state: the dialog keeps its size when the roles arrive or change. -->
+      <div class="mt-1 min-h-8 text-muted-foreground" data-part="roles-summary">
+        {#if rolesQuery.isLoading || catalogQuery.isLoading}
+          <ListSkeleton rows={1} rowClass="my-0.5 h-3 w-2/3" />
+        {:else}
+          <p in:enter class="line-clamp-2" title={summaryText}>{summaryText}</p>
+        {/if}
+      </div>
       {#if showAll}
         <ul class="mt-2 flex flex-col gap-1 text-muted-foreground">
           {#each people.filter(role => workspaceRoles.includes(role.grantName) || projectRows.some(row => row.role === role.grantName)) as role (role.key)}
