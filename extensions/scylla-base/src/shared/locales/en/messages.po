@@ -85,7 +85,7 @@ msgstr "An invitation is already pending for this email"
 msgid "An invitation is required to sign up"
 msgstr "An invitation is required to sign up"
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:172
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:175
 msgid "An unexpected error occurred"
 msgstr "An unexpected error occurred"
 
@@ -429,7 +429,7 @@ msgstr "Skipped"
 msgid "Some projects"
 msgstr "Some projects"
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:178
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:181
 msgid "Someone else changed this item in the meantime. Check the latest version and try again."
 msgstr "Someone else changed this item in the meantime. Check the latest version and try again."
 
@@ -484,6 +484,10 @@ msgstr "The queue of the pipeline was full"
 #: extensions/scylla-base/src/shared/utils/error-reasons.ts:39
 msgid "The server has no key to encrypt secrets"
 msgstr "The server has no key to encrypt secrets"
+
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:170
+msgid "The server is newer than this page. Reload the page."
+msgstr "The server is newer than this page. Reload the page."
 
 #: extensions/scylla-base/src/shared/utils/error-reasons.ts:21
 msgid "The server needs at least one other administrator"

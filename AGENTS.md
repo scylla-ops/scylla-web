@@ -469,8 +469,9 @@ no Result type: TanStack Query already holds the success or the failure of each 
   `MALFORMED_RESPONSE`, read with `required(response.agent, 'agent')`
   (`@shared/infrastructure/grpc/wrappers.ts`). With a value this build cannot read, from a newer
   server (a oneof arm, an access mode): `UNSUPPORTED_RESPONSE`. A value the client itself cannot
-  send is a bug: a raw `ScyllaError` with no code (`UNKNOWN_ERROR`). All three show the generic
-  text and go to the console as errors. Never a plain `Error`: it has no code to branch on.
+  send is a bug: a raw `ScyllaError` with no code (`UNKNOWN_ERROR`). All three go to the console as
+  errors. An unsupported response asks the user to reload the page, the other two show the generic
+  text. Never a plain `Error`: it has no code to branch on.
 - **To show a refusal beside a field, not in the toast,** use `refusalOf(call)`: it gives the
   message of a `FAILED_PRECONDITION` and throws any other error.
 - **Read an unknown value with `ScyllaError.from(error)`**: a `ScyllaError` stays as it is, an

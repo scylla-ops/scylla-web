@@ -8,10 +8,11 @@ import { dirname, join } from 'node:path';
  * Reads the markup of each component. The `message` of an error is technical text ("Failed to
  * fetch"), in no language of the app: an `ErrorState` shows the text of `loadFailureOf` or of
  * `errorTextOf` (`@shared/presentation/presenters/load-failure.presenter.ts`).
+ * It does not see a raw text that goes through a variable of the script.
  */
 
 const SOURCE = join(dirname(fileURLToPath(import.meta.url)), '../..');
-const RAW_TEXT = /\bmessage=\{[^}]*\berror\??\.message\b/;
+const RAW_TEXT = /\b(?:message|title)=\{[^}]*\berror\b[^}]*\.message\b/i;
 
 const components = readdirSync(SOURCE, { recursive: true, encoding: 'utf8' })
   .filter(path => path.endsWith('.svelte'))
