@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
   import { ConfirmOperationAlertDialog, enter, ListSkeleton } from '@scylla/ui';
   import { Permission, can } from '@platform/authz';
   import { createQuery } from '@scylla/core-sdk';
@@ -36,15 +37,24 @@
   {#snippet body()}
     <div class="flex flex-col gap-3 text-sm">
       <p>{t(messages.nextRun)}</p>
-      <!-- One height in each state: the dialog keeps its size when the pipelines arrive. -->
+      <!-- One height in each state: the dialog keeps its size when the pipelines arrive. The box
+        scrolls and has no control: it takes the focus, so that the arrow keys scroll it. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <div
-        class="relative h-24 overflow-y-auto rounded-lg bg-muted/60 px-4 py-3"
+        role="group"
+        aria-label={t(messages.usedBy)}
+        tabindex="0"
+        class="relative h-24 overflow-y-auto rounded-lg bg-muted/60 px-4 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         data-part="secret-usage"
       >
         {#if !canList}
           <p class="text-muted-foreground">{t(messages.usageDenied)}</p>
         {:else if usageQuery.isError}
-          <p in:enter class="text-destructive">{t(messages.usageFailed)}</p>
+          <!-- The tone is on the icon: a red text has too little contrast on this box. -->
+          <p in:enter class="flex gap-2">
+            <CircleAlertIcon class="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
+            <span class="min-w-0">{t(messages.usageFailed)}</span>
+          </p>
         {:else if usageQuery.data}
           <div in:enter>
             {#if pipelines.length === 0}

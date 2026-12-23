@@ -53,6 +53,11 @@ const setUp = (using = usage(['build', 'deploy'], 5)) => {
 const usageBox = () => {
   const box = document.querySelector<HTMLElement>('[data-part="secret-usage"]');
   expect(box).toHaveClass('h-24', 'overflow-y-auto');
+  // The box scrolls and has no control: the keyboard reaches it by its own tab stop.
+  expect(box).toHaveAttribute('tabindex', '0');
+  expect(box).toHaveAttribute('role', 'group');
+  expect(box).toHaveAccessibleName('Pipelines that use this secret');
+  expect(box).toHaveClass('focus-visible:ring-[3px]');
   return box!;
 };
 
@@ -181,8 +186,30 @@ describe('EditSecretDialog', () => {
       await screen.findByText('Could not load the pipelines that use this secret.'),
     ).toBeInTheDocument();
     expect(usageBox()).toHaveTextContent('Could not load the pipelines that use this secret.');
+    // A red text has too little contrast on the box: only the icon is red.
+    expect(usageBox().querySelector('p.text-destructive')).toBeNull();
+    expect(usageBox().querySelector('svg.text-destructive')).not.toBeNull();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Replace value' })).toBeEnabled();
+  });
+
+  it('reaches the box of the pipelines with Tab and Shift+Tab, each time', async () => {
+    const user = userEvent.setup();
+    setUp();
+    await focusSettled();
+    await user.type(screen.getByLabelText('New value'), 'new');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    const warning = await screen.findByRole('alertdialog');
+    await within(warning).findByText('build');
+    const box = usageBox();
+    within(warning).getByRole('button', { name: 'Cancel' }).focus();
+
+    await user.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(box).toHaveFocus();
+    await user.keyboard('{Tab}');
+    expect(within(warning).getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    await user.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(box).toHaveFocus();
   });
 
   it('waits in the box of the pipelines, and keeps this box when they arrive', async () => {

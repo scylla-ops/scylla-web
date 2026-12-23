@@ -37,7 +37,6 @@ const NOT_A_FIELD_ERROR = new Set([
   'extensions/scylla-base/src/features/pipeline/presentation/ui/file/FilePipeline/FileNotice.svelte',
   'extensions/scylla-base/src/features/pipeline/presentation/ui/library/FragmentDetail/UpstreamUpdateCard.svelte',
   'extensions/scylla-base/src/features/roles/presentation/ui/components/RolesLoadError.svelte',
-  'extensions/scylla-base/src/features/secret/presentation/ui/EditSecretDialog/ReplaceSecretValueDialog.svelte',
   'extensions/scylla-base/src/features/triggers/presentation/ui/pipeline-panel/PipelineTriggersPanel/PipelineTriggersPanel.svelte',
   'extensions/scylla-base/src/features/user/presentation/ui/account/ChangeEmail/ChangeEmail.page.svelte',
   'extensions/scylla-base/src/features/user/presentation/ui/components/SessionList.svelte',
