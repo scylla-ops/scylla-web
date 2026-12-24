@@ -30,7 +30,7 @@
   {#if job}
     <!-- The key starts with its parts: the status has no motion of its own when the job comes. -->
     {#key job.id}
-      <Badge variant="outline" class="gap-1 pr-1 font-mono text-xs">
+      <Badge variant="outline" class="max-w-full gap-1 pr-1 font-mono text-xs">
         <CopyableText value={job.id} copyLabel={t(jobsMessages.copyJobId)} />
       </Badge>
       <div class="min-w-0">

@@ -159,7 +159,7 @@
     </TabsList>
   </div>
 
-  <div class="flex shrink-0 items-center gap-3 @max-2xl:ml-auto @max-2xl:min-w-0 @max-2xl:shrink">
+  <div class="flex shrink-0 items-center gap-3 @max-2xl:ml-auto @max-2xl:min-w-0 @max-2xl:shrink @max-2xl:flex-wrap @max-2xl:justify-end @max-sm:gap-2">
     {#if missing}
       <!-- No status for a document that is not here. -->
     {:else if issue}
