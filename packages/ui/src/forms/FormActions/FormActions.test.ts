@@ -20,7 +20,12 @@ describe('FormActions', () => {
   it('stays in view in a long form, but not on a phone, where the stack would hide the fields', () => {
     render(Fixture, { sticky: true });
 
-    expect(row()).toHaveClass('sm:sticky', 'sm:bottom-16');
+    // 64 px from the bottom of the view, less the bottom padding of the frame.
+    expect(row()).toHaveClass(
+      'sm:sticky',
+      'sm:bottom-[calc(4rem-max(0.5rem,var(--shell-bottom-inset,0px)))]',
+      'md:bottom-[calc(4rem-max(2rem,var(--shell-bottom-inset,0px)))]',
+    );
     expect(row()).not.toHaveClass('sticky');
   });
 });
