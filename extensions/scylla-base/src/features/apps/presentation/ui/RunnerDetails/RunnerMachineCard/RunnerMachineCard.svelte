@@ -79,7 +79,6 @@
                     {...props}
                     tabindex={0}
                     variant={refused ? 'destructive' : 'warning'}
-                    class="h-4.5"
                   >
                     <TriangleAlertIcon aria-hidden="true" />
                     {@render text(host.version)}
@@ -99,7 +98,7 @@
           </dd>
           <dt class="text-muted-foreground">{t(messages.serverVersion)}</dt>
           <dd class="flex items-center justify-end">
-            <Badge variant="secondary" class="h-4.5">
+            <Badge variant="secondary">
               {@render text(server.data?.version ?? '–')}
             </Badge>
           </dd>
@@ -116,12 +115,12 @@
         <dt class="text-muted-foreground">{t(messages.runtime)}</dt>
         <dd class="flex items-center justify-end">
           {#if host.containerRuntime}
-            <Badge variant="secondary" class="h-4.5">
+            <Badge variant="secondary">
               <ContainerIcon aria-hidden="true" />
               {@render text(host.containerRuntime)}
             </Badge>
           {:else}
-            <Badge variant="secondary" class="h-4.5 text-muted-foreground">
+            <Badge variant="secondary" class="text-muted-foreground">
               {@render text(t(messages.noRuntime))}
             </Badge>
           {/if}

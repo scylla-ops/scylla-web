@@ -1,6 +1,7 @@
 <script lang="ts">
   import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
   import { StatusShape } from '@scylla/ui';
+  import { Badge } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { formatDuration } from '@shared/utils/date-utils.ts';
@@ -67,13 +68,11 @@
   </span>
   <span class="flex items-center justify-end gap-2 text-xs text-muted-foreground">
     {#if errorCount > 0}
-      <span
-        class="flex h-5 items-center justify-center gap-1 rounded-full bg-destructive-subtle px-1.5 font-medium text-destructive tabular-nums"
-      >
-        <CircleAlertIcon class="size-3 shrink-0" aria-hidden="true" />
+      <Badge variant="secondary" size="count" class="px-1.5 [&>svg]:text-destructive">
+        <CircleAlertIcon aria-hidden="true" />
         <span aria-hidden="true">{errorCount}</span>
         <span class="sr-only">{t(jobLogMessages.errorCount(errorCount))}</span>
-      </span>
+      </Badge>
     {/if}
     {#if !compact}
       <span class="tabular-nums">{duration === null ? '-' : formatDuration(duration)}</span>

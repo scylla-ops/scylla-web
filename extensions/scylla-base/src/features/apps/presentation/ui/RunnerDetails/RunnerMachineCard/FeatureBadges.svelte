@@ -19,7 +19,7 @@
 </script>
 
 {#each host.features as feature (feature)}
-  <Badge class="h-4.5 pl-[7px]">
+  <Badge>
     <CheckIcon aria-hidden="true" />
     <span class="[text-box:trim-both_cap_alphabetic]">{feature}</span>
   </Badge>
@@ -28,7 +28,7 @@
   <Tooltip>
     <TooltipTrigger>
       {#snippet child({ props })}
-        <Badge {...props} tabindex={0} variant="warning" class="h-4.5 pl-1.5">
+        <Badge {...props} tabindex={0} variant="warning">
           <XIcon aria-hidden="true" />
           <span class="[text-box:trim-both_cap_alphabetic]">{feature}</span>
         </Badge>
@@ -38,7 +38,7 @@
   </Tooltip>
 {/each}
 {#if !host.features.length && !missing.length}
-  <Badge variant="secondary" class="h-4.5 text-muted-foreground">
+  <Badge variant="secondary" class="text-muted-foreground">
     <span class="[text-box:trim-both_cap_alphabetic]">{t(messages.noFeature)}</span>
   </Badge>
 {/if}

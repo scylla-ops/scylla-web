@@ -13,6 +13,7 @@
   import { createQuery, routeParams } from '@scylla/core-sdk';
   import { SegmentedControl, overscrollGlow, type LucideIcon } from '@scylla/ui';
   import {
+    Badge,
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
@@ -160,14 +161,10 @@
               <UsersIcon class="size-3.5 shrink-0 text-muted-foreground" aria-label={t(editorMessages.shared)} />
             {/if}
             {#if dashboard.teamDefault && !dashboards.isDefault(dashboard.id)}
-              <span class="shrink-0 rounded-md bg-background px-1.5 py-0.5 text-[11px] text-muted-foreground">
-                {t(editorMessages.teamBadge)}
-              </span>
+              <Badge variant="secondary">{t(editorMessages.teamBadge)}</Badge>
             {/if}
             {#if dashboards.isDefault(dashboard.id)}
-              <span class="shrink-0 rounded-md bg-background px-1.5 py-0.5 text-[11px] font-medium @max-[200px]/row:hidden">
-                {t(messages.defaultBadge)}
-              </span>
+              <Badge variant="secondary" class="@max-[200px]/row:hidden">{t(messages.defaultBadge)}</Badge>
               <span
                 role="img"
                 aria-label={t(messages.defaultBadge)}

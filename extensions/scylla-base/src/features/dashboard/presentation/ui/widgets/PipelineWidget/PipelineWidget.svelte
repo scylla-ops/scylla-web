@@ -7,7 +7,7 @@
   import PlayIcon from '@lucide/svelte/icons/play';
   import XIcon from '@lucide/svelte/icons/x';
   import { ChartDot, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
-  import { Button } from '@scylla/ui/primitives';
+  import { Badge, badgeVariants, Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { JobRunMark } from '@shared/presentation/ui';
@@ -81,7 +81,7 @@
 {/snippet}
 
 {#snippet project()}
-  <span class="rounded-full border border-border px-2 py-0.5 text-xs">{summary?.projectName}</span>
+  <Badge variant="outline" size="md">{summary?.projectName}</Badge>
 {/snippet}
 
 {#snippet runButton()}
@@ -184,7 +184,7 @@
                 <WidgetLink
                   link={view.newestId ? view.jobLink(view.newestId, stage.id) : null}
                   title={t(linkMessages.openNode(stage.id))}
-                  class="flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs hover:bg-muted"
+                  class={cn(badgeVariants({ variant: 'outline', size: 'md' }), 'gap-1.5 hover:bg-muted')}
                 >
                   <ChartDot tone={stage.tone} />{stage.id}
                 </WidgetLink>

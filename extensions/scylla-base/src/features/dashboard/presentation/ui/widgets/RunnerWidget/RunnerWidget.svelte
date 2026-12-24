@@ -3,7 +3,7 @@
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
   import ServerIcon from '@lucide/svelte/icons/server';
   import { ChartSegment, ChartSlot, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
-  import { Button } from '@scylla/ui/primitives';
+  import { Badge, Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { JobRunMark } from '@shared/presentation/ui';
@@ -47,9 +47,9 @@
 {/snippet}
 
 {#snippet state()}
-  <span class={cn('rounded-full px-2 py-0.5 text-xs', runner?.connected ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground')}>
+  <Badge variant="tint" tone={runner?.connected ? 'success' : 'muted'} size="md">
     {runner?.connected ? t(messages.online) : t(messages.offline)}
-  </span>
+  </Badge>
 {/snippet}
 
 {#snippet slots()}
@@ -60,7 +60,7 @@
 
 {#snippet chips()}
   <span class="flex flex-wrap gap-1.5">
-    {#each view.facts as fact (fact)}<span class="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{fact}</span>{/each}
+    {#each view.facts as fact (fact)}<Badge variant="secondary" size="md">{fact}</Badge>{/each}
   </span>
 {/snippet}
 

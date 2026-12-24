@@ -1,7 +1,7 @@
 <script lang="ts">
   import { fade, fly } from 'svelte/transition';
   import { motionDuration } from '@scylla/ui';
-  import { Button } from '@scylla/ui/primitives';
+  import { Badge, Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import {
     onboardingMessages as m,
@@ -57,11 +57,7 @@
         <TourIcon icon={tour.icon} class="shrink-0 text-primary" />
         <h2 class="text-base leading-tight">{t(tour.title)}</h2>
         <span class="flex-1"></span>
-        <span
-          class="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-primary"
-        >
-          {t(m.tourLengthShort(tour.steps.length, tour.minutes))}
-        </span>
+        <Badge variant="tint" tone="primary" class="tabular-nums">{t(m.tourLengthShort(tour.steps.length, tour.minutes))}</Badge>
       </div>
     </div>
     <div class="flex flex-col gap-1">

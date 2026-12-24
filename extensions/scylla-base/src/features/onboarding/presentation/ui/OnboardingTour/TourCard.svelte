@@ -2,7 +2,7 @@
   import { fade, fly, slide } from 'svelte/transition';
   import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
   import { motionDuration } from '@scylla/ui';
-  import { Button } from '@scylla/ui/primitives';
+  import { Badge, Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import {
@@ -89,12 +89,7 @@
   <div class="flex items-center gap-2">
     <h2 class="text-base leading-tight">{title}</h2>
     {#if count}
-      <span
-        class="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-primary"
-        data-tour-count
-      >
-        {t(onboardingMessages.stepCount(count.step, count.total))}
-      </span>
+      <Badge variant="tint" tone="primary" class="tabular-nums" data-tour-count>{t(onboardingMessages.stepCount(count.step, count.total))}</Badge>
     {/if}
     <span class="flex-1"></span>
     <button

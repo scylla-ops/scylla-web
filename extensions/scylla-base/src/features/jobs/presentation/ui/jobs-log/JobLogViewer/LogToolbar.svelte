@@ -9,6 +9,7 @@
   import WrapTextIcon from '@lucide/svelte/icons/wrap-text';
   import type { Attachment } from 'svelte/attachments';
   import {
+    Badge,
     buttonVariants,
     DropdownMenu,
     DropdownMenuContent,
@@ -58,15 +59,12 @@
 
   {#if errorCount > 0}
     <div class="flex items-center gap-0.5" role="group" aria-label={t(messages.errors)}>
-      <span
-        role="status"
-        class="flex h-6 items-center gap-1 rounded-full bg-destructive-subtle px-2 text-xs font-medium text-destructive tabular-nums"
-      >
-        <CircleAlertIcon class="size-3.5 shrink-0" aria-hidden="true" />
+      <Badge variant="secondary" size="md" role="status" class="tabular-nums [&>svg]:text-destructive">
+        <CircleAlertIcon aria-hidden="true" />
         {viewer.errors.index < 0
           ? t(messages.errorCount(errorCount))
           : t(messages.errorOf(viewer.errors.index + 1, errorCount))}
-      </span>
+      </Badge>
       <ToolbarButton
         icon={ChevronUpIcon}
         label={t(messages.previousError)}

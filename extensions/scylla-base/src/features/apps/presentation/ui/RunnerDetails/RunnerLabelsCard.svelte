@@ -111,7 +111,7 @@
                   {label}
                 </Button>
               {:else}
-                <Badge variant="outline" class="h-4.5 border-dashed font-mono text-muted-foreground">
+                <Badge variant="outline" class="border-dashed font-mono text-muted-foreground">
                   <span class="[text-box:trim-both_cap_alphabetic]">{label}</span>
                 </Badge>
               {/if}

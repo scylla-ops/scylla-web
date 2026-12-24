@@ -111,11 +111,11 @@
     {#each entry.reports as report (report.context)}
       {@const line = lineOf(report)}
       <li class="flex max-w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-        <Badge variant="outline" class="h-5 max-w-full min-w-0 shrink gap-1.5 font-normal">
+        <Badge variant="outline" size="md" class="max-w-full min-w-0 shrink gap-1.5 font-normal">
           <ProviderMark kind={report.provider} class="size-3 shrink-0 text-foreground" />
-          <span class="truncate font-mono">{reportTitle(report)}</span>
+          <span class="-my-px truncate py-px font-mono">{reportTitle(report)}</span>
         </Badge>
-        <span class="flex h-5 max-w-full min-w-0 items-center gap-1.5">
+        <span class="flex h-5.5 max-w-full min-w-0 items-center gap-1.5">
           {@render toneIcon(line.tone)}
           <span class="truncate font-medium text-foreground">{line.text}</span>
         </span>
