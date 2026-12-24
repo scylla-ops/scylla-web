@@ -22,12 +22,19 @@
 
   const update = createMutation(() => secretMutations.update(projectId));
 
-  let replacement = $state<UpdateSecretValues | null>(null);
+  /**
+   * The typed value, for the form when the person comes back from the warning. A secret value must
+   * not stay in memory: it goes when the dialogs close.
+   */
+  let typed = $state.raw<UpdateSecretValues | null>(null);
+  /** The warning is open, over the form that waits. */
+  let confirming = $state(false);
 
   const items = $derived<readonly FormItem<'value'>[]>([
     {
       id: 'value',
       label: t(messages.newValue),
+      defaultValue: typed?.secretId === secret?.id ? typed?.value : undefined,
       type: FormItemType.Input,
       inputType: 'text',
     },
@@ -36,24 +43,26 @@
   /** A new value breaks what the old one gave: the pipelines that use it are listed first. */
   const handleSubmit = ({ value }: FormValues<'value'>) => {
     if (!secret || !value.trim()) return;
-    replacement = { secretId: secret.id, value };
+    typed = { secretId: secret.id, value };
+    confirming = true;
   };
 
   const finish = () => {
-    replacement = null;
+    confirming = false;
+    typed = null;
     onClose();
   };
 
   /** Closes on success only: after a refusal, the person tries again with the same value. */
   const replace = () => {
-    if (replacement) update.mutate(replacement, { onSuccess: finish });
+    if (typed) update.mutate(typed, { onSuccess: finish });
   };
 </script>
 
 <FormDialog
-  open={open && replacement === null}
+  open={open && !confirming}
   onOpenChange={next => {
-    if (!next) onClose();
+    if (!next) finish();
   }}
   title={t(messages.title(secret?.name ?? ''))}
   {items}
@@ -62,10 +71,10 @@
 />
 
 <ReplaceSecretValueDialog
-  open={replacement !== null}
+  open={confirming}
   {projectId}
   secretName={secret?.name ?? ''}
   pending={update.isPending}
-  onCancel={finish}
+  onCancel={() => (confirming = false)}
   onConfirm={replace}
 />
