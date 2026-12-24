@@ -136,6 +136,20 @@ describe('SaveFragmentDialog in the blueprint', () => {
     expect(onNodesChange).toHaveBeenCalled();
   });
 
+  it('says that the library did not load, then warns for a name that it has', async () => {
+    list.mockRejectedValue(new Error('down'));
+    const dialog = await openDialog();
+    await userEvent.type(within(dialog).getByLabelText('Name'), 'rust-ci');
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert).toHaveTextContent('The library could not be loaded.');
+
+    list.mockResolvedValue([saved]);
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await within(dialog).findByText('rust-ci is in the library: saving publishes its version 2.')).toBeInTheDocument();
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it('lets the person save again after a save that failed', async () => {
     create.mockRejectedValueOnce(new Error('down'));
     const dialog = await openDialog();

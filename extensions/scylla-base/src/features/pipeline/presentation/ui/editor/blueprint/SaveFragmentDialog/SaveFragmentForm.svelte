@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ErrorState, fold, unfold } from '@scylla/ui';
   import { Button, Checkbox, DialogFooter, Input, Label } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { FragmentEntity } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
@@ -61,6 +62,13 @@
     </div>
     <TagsField {draft} />
   </div>
+
+  <!-- With no library, the form cannot tell a new fragment from a new version of one. -->
+  {#if library.failure}
+    <div class="rounded-md border border-border" in:unfold out:fold>
+      <ErrorState size="compact" {...library.failure} />
+    </div>
+  {/if}
 
   {#if draft.existing && !draft.nameIssue}
     <!-- The name of another fragment: saving changes it for each pipeline that links it. -->
