@@ -91,7 +91,6 @@
     <HoverCardContent
       side="top"
       sideOffset={6}
-      collisionPadding={8}
       class="flex w-[336px] max-w-[calc(100vw-16px)] flex-col gap-1.5 rounded-[10px] border bg-card px-1.5 pt-2.5 pb-1.5 text-card-foreground shadow-[0_1px_3px_0_rgba(0,0,0,0.06),0_4px_12px_-2px_rgba(0,0,0,0.08)]"
     >
       <HolderCard {card} />

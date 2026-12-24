@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { MENU_COLLISION_PADDING } from '../menu-collision.ts';
 
 const PRIMITIVES = join(dirname(fileURLToPath(import.meta.url)), '..');
+const WORKSPACE = join(PRIMITIVES, '../../../..');
 /** The end of `shadow-lg` under a panel: the offset, the blur and the spread of its first shadow. */
 const SHADOW_PX = 10 + 15 - 3;
 /** `translate-y-1` of the lists of `Select` and `Combobox`. */
@@ -16,6 +17,17 @@ const panels = readdirSync(PRIMITIVES, { recursive: true, encoding: 'utf8' })
   .filter(path => path.endsWith('-content.svelte'))
   .map(path => ({ path, source: readFileSync(join(PRIMITIVES, path), 'utf8') }))
   .filter(({ source }) => /--bits-floating-transform-origin/.test(source) && /shadow-/.test(source));
+
+/** The values that the callers give, in place of the one of the panel. */
+const callers = ['packages', 'extensions'].flatMap(dir =>
+  readdirSync(join(WORKSPACE, dir), { recursive: true, encoding: 'utf8' })
+    .filter(path => path.endsWith('.svelte') && !/node_modules/.test(path))
+    .flatMap(path =>
+      [...readFileSync(join(WORKSPACE, dir, path), 'utf8').matchAll(/collisionPadding=\{(.*)\}/g)].map(
+        ([, value]) => ({ path: path.replaceAll('\\', '/'), value }),
+      ),
+    ),
+);
 
 describe('the room between a panel and the edges of the window', () => {
   it('holds the whole shadow at the bottom', () => {
@@ -32,5 +44,10 @@ describe('the room between a panel and the edges of the window', () => {
     expect(
       panels.filter(({ source }) => !source.includes('{collisionPadding}')).map(({ path }) => path),
     ).toEqual([]);
+  });
+
+  it('keeps the room of the shadow when a caller changes it', () => {
+    expect(callers.length).toBeGreaterThan(0);
+    expect(callers.filter(({ value }) => !value.includes('MENU_COLLISION_PADDING'))).toEqual([]);
   });
 });

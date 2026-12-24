@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from '@scylla/ui/i18n';
-  import { Badge, badgeVariants, Tooltip, TooltipContent, TooltipTrigger } from '@scylla/ui/primitives';
+  import { Badge, badgeVariants, MENU_COLLISION_PADDING, Tooltip, TooltipContent, TooltipTrigger } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import type { RoleEntity } from '@base/features/roles/domain/entities/role.entity.ts';
   import type { CatalogArea } from '@base/features/roles/domain/structs/catalog.struct.ts';
@@ -110,7 +110,7 @@
             <TooltipContent
               side="top"
               sideOffset={6}
-              collisionPadding={8}
+              collisionPadding={MENU_COLLISION_PADDING}
               arrow={false}
               class="flex max-h-(--bits-tooltip-content-available-height) w-max max-w-[min(320px,var(--bits-tooltip-content-available-width))] min-w-[232px] flex-col gap-1.5 rounded-[10px] border bg-card px-1.5 pt-2.5 pb-1.5 text-card-foreground shadow-[0_1px_3px_0_rgba(0,0,0,0.06),0_4px_12px_-2px_rgba(0,0,0,0.08)]"
             >
