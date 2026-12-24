@@ -37,6 +37,7 @@
   import { canSeeRoleHolders, roleQueries } from '../../roles.queries.ts';
   import { ROLE_CARDS_BELOW_PX } from './roles-table.ts';
   import RoleRow from './RoleRow.svelte';
+  import RolesSortButton from './RolesSortButton.svelte';
   import RolesTableHeader from './RolesTableHeader.svelte';
   import RolesTableSkeleton from './RolesTableSkeleton.svelte';
 
@@ -121,6 +122,11 @@
       onChange={next => (filter = next)}
       aria-label={t(rolesMessages.filterLabel)}
     />
+    {#if layout.isCompact}
+      <div class="flex">
+        <RolesSortButton {sort} onSortChange={next => (sort = next)} standalone />
+      </div>
+    {/if}
   </div>
 
   {#if loading}

@@ -37,6 +37,13 @@
   const description = $derived(roleDescription(role));
 </script>
 
+{#snippet levelLine()}
+  <span class="font-medium text-foreground">{level}</span>
+  {#if description}
+    · {description}
+  {/if}
+{/snippet}
+
 {#snippet identity()}
   <div class="flex items-center gap-3.5">
     <LevelTile level={role.level} />
@@ -71,15 +78,17 @@
           </span>
         {/if}
       </div>
-      <TruncatedText
-        class="text-xs text-muted-foreground"
-        tooltip={description ? `${level} · ${description}` : level}
-      >
-        <span class="font-medium text-foreground">{level}</span>
-        {#if description}
-          · {description}
-        {/if}
-      </TruncatedText>
+      {#if asCard}
+        <!-- Whole in a card: a phone shows no hint. -->
+        <p class="text-xs wrap-anywhere text-muted-foreground">{@render levelLine()}</p>
+      {:else}
+        <TruncatedText
+          class="text-xs text-muted-foreground"
+          tooltip={description ? `${level} · ${description}` : level}
+        >
+          {@render levelLine()}
+        </TruncatedText>
+      {/if}
     </div>
   </div>
 {/snippet}
@@ -87,7 +96,8 @@
 {#if asCard}
   <article class={ROLE_CARD_CLASS}>
     {@render identity()}
-    <div class={cn(OVER_CARD, 'w-fit max-w-full')}><RolePermissions {role} {areas} /></div>
+    <!-- The full width: the chips count how many of them fit in it. -->
+    <div class={OVER_CARD}><RolePermissions {role} {areas} /></div>
     <div class={cn(OVER_CARD, 'flex min-h-6 w-fit max-w-full items-center')}>
       <HolderStack {role} {workspaceId} {canSeeHolders} />
     </div>

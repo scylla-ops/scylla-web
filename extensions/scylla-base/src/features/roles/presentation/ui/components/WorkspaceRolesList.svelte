@@ -14,6 +14,7 @@
   import { canSeeRoleHolders, roleQueries } from '../../roles.queries.ts';
   import RoleRow from './RoleRow.svelte';
   import RolesLoadError from './RolesLoadError.svelte';
+  import RolesSortButton from './RolesSortButton.svelte';
   import RolesTableHeader from './RolesTableHeader.svelte';
   import { ROLE_CARDS_BELOW_PX, ROLE_HEADER_ROW_PX, ROLE_SKELETON_CARD_PX, ROLE_SKELETON_ROW_PX } from './roles-table.ts';
 
@@ -65,6 +66,19 @@
   const open = (key: string) => navigateTo(`${routePathname()}/${encodeURIComponent(key)}`);
 </script>
 
+<!-- The cards have no header row: the button of the sort is in the header of the section. -->
+{#snippet sectionHeader(title: string, hint: string, sortable: boolean)}
+  <div class="flex items-start justify-between gap-3 p-5">
+    <div class="min-w-0">
+      <h2 class="wrap-anywhere">{title}</h2>
+      <p class="mt-1 text-xs text-muted-foreground">{hint}</p>
+    </div>
+    {#if layout.isCompact && sortable}
+      <RolesSortButton {sort} onSortChange={next => (sort = next)} standalone />
+    {/if}
+  </div>
+{/snippet}
+
 {#snippet rows(list: readonly RoleEntity[])}
   <!-- The table fades in as one part: its rows have no motion of their own here. -->
   <div class={layout.isCompact ? 'flex flex-col gap-2 p-1.5' : 'relative overflow-x-auto p-1.5'} in:enter>
@@ -113,10 +127,7 @@
 {:else}
   <!-- The frames and the titles of the sections read no data: they show while the roles load. -->
   <section class="overflow-hidden rounded-2xl border bg-card" {@attach layout.measure}>
-    <div class="p-5">
-      <h2>{t(workspaceRolesTitle(workspaceName))}</h2>
-      <p class="mt-1 text-xs text-muted-foreground">{t(rolesMessages.ownRolesHint)}</p>
-    </div>
+    {@render sectionHeader(t(workspaceRolesTitle(workspaceName)), t(rolesMessages.ownRolesHint), loading || own.length > 0)}
     {#if loading}
       {@render loadingRows(2, true)}
     {:else if own.length > 0}
@@ -136,10 +147,7 @@
   </section>
 
   <section class="overflow-hidden rounded-2xl border bg-card">
-    <div class="p-5">
-      <h2>{t(rolesMessages.fromInstance)}</h2>
-      <p class="mt-1 text-xs text-muted-foreground">{t(rolesMessages.fromInstanceHint)}</p>
-    </div>
+    {@render sectionHeader(t(rolesMessages.fromInstance), t(rolesMessages.fromInstanceHint), true)}
     {#if loading}
       {@render loadingRows(5, false)}
     {:else}

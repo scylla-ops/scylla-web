@@ -2,7 +2,7 @@ import { msg, plural } from '@lingui/core/macro';
 import { i18n, type MessageDescriptor } from '@lingui/core';
 import type { CatalogArea } from '../../domain/structs/catalog.struct.ts';
 import type { RoleHolder, RoleLevel } from '../../domain/entities/role.entity.ts';
-import type { RoleFilter, RoleGroupId } from '../presenters/roles-list.presenter.ts';
+import type { RoleFilter, RoleGroupId, RoleSort } from '../presenters/roles-list.presenter.ts';
 
 export const countOf = (count: number, total: number) => msg`${count} of ${total}`;
 
@@ -12,6 +12,13 @@ export const workspaceRolesHint = (workspace: string, again: string) =>
   msg`The roles that you can give in ${workspace}. Roles of ${again} are only seen there. Roles from the instance are the same in every workspace.`;
 
 export const noAccessTitle = (workspace: string) => msg`You don't have access to the roles of ${workspace}`;
+
+/** After "Sort by name", for the screen readers. */
+export const sortStates: Record<RoleSort, MessageDescriptor> = {
+  none: msg`(not sorted)`,
+  asc: msg`(A to Z)`,
+  desc: msg`(Z to A)`,
+};
 
 export const deleteTitle = (role: string) => msg`Delete ${role}?`;
 
@@ -95,6 +102,7 @@ export const rolesMessages = {
   noRoleMatchesHint: msg`Try another filter or another search.`,
   clearFilters: msg`Clear filters`,
   loadError: msg`We couldn't load the roles`,
+  sortByName: msg`Sort by name`,
   permissionsLoadError: msg`We couldn't load the permissions`,
   ownRolesHint: msg`Admins of this workspace make and change them.`,
   fromInstance: msg`From the instance`,

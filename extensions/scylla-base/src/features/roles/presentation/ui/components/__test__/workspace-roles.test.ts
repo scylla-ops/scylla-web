@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import type { RoleEntity, RoleHolderEntry } from '../../../../domain/entities/role.entity.ts';
+import { sizeBoxes } from '@test/layout.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import DeleteRoleDialog from '../../RoleEditor/DeleteRoleDialog.svelte';
@@ -94,6 +95,18 @@ describe('WorkspaceRolesList', () => {
     expect(screen.getByText('Release manager')).toBeInTheDocument();
     expect(screen.getByText('From the instance')).toBeInTheDocument();
     expect(screen.getByText('4 holders')).toBeInTheDocument();
+  });
+
+  it('sorts the cards of the two sections with one order, from the header of each', async () => {
+    sizeBoxes(799);
+    render(WorkspaceRolesList, { workspaceId: 'w-1', workspaceName: 'acme' });
+    await screen.findByText('Release manager');
+
+    const [first, second] = screen.getAllByRole('button', { name: /^Sort by name/ });
+    await userEvent.click(first);
+
+    expect(first).toHaveAccessibleName('Sort by name (A to Z)');
+    expect(second).toHaveAccessibleName('Sort by name (A to Z)');
   });
 
   it('keeps the roles when a refresh fails', async () => {

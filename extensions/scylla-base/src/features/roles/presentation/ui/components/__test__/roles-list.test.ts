@@ -69,6 +69,43 @@ describe('RolesList', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
+  it('sorts the cards by name with a button that tells the order, and keeps the sort of the table', async () => {
+    const other = { ...owner, key: 'admin', name: 'Workspace admin' };
+    repository.list.mockResolvedValue([owner, other]);
+    sizeBoxes(799);
+    render(RolesList);
+    const names = () => screen.getAllByRole('article').map(card => within(card).getAllByRole('button')[0].textContent?.trim());
+    const button = screen.getByRole('button', { name: 'Sort by name (not sorted)' });
+    await screen.findByText('Workspace owner');
+
+    await userEvent.click(button);
+    expect(names()).toEqual(['Workspace admin', 'Workspace owner']);
+    expect(button).toHaveAccessibleName('Sort by name (A to Z)');
+
+    await userEvent.click(button);
+    expect(names()).toEqual(['Workspace owner', 'Workspace admin']);
+    expect(button).toHaveAccessibleName('Sort by name (Z to A)');
+
+    await userEvent.click(button);
+    expect(button).toHaveAccessibleName('Sort by name (not sorted)');
+  });
+
+  it('gives the chips of a card its whole width, and shows the whole description', async () => {
+    sizeBoxes(799);
+    repository.list.mockResolvedValue([{ ...owner, fullControl: false, permissions: ['project.edit'] }]);
+    repository.catalog.mockResolvedValue([
+      { id: 'project', level: 'project', permissions: ['view', 'edit'].map(action => ({ id: `project.${action}`, action, implies: [] })) },
+    ]);
+    render(RolesList);
+
+    const card = (await screen.findByText('Workspace owner')).closest('article')!;
+    // The chips measure their box: a box as wide as its chips never takes a chip back.
+    for (let box = card.querySelector('[data-measure]')!.parentElement!; box !== card; box = box.parentElement!) {
+      expect(box.className).not.toMatch(/\bw-fit\b/);
+    }
+    expect(within(card).getByText(/its owners/)).not.toHaveClass('truncate');
+  });
+
   it('shows the toolbar and the rows of the table at their height while the roles load', () => {
     repository.list.mockReturnValue(new Promise(() => {}));
     render(RolesList);
