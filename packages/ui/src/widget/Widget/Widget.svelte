@@ -85,7 +85,7 @@
         <h3
           id={titleId}
           {@attach bare ? undefined : watchTitle}
-          class={cn('min-w-0 truncate', compact ? 'text-xs text-muted-foreground' : 'font-display text-[15px] font-medium', size === 's' && '@max-3xl:text-sm')}
+          class={cn('min-w-0 truncate', compact ? 'text-xs text-muted-foreground' : 'font-display text-base leading-5 font-medium', size === 's' && '@max-3xl:text-sm')}
         >
           {#if titleCut && !bare}
             <Tooltip>

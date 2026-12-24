@@ -54,8 +54,8 @@
 
 <!-- Centered on a phone and on the left from 640 px up, as the header of each dialog. -->
 <DialogHeader class="space-y-1 p-5 pb-3 sm:pl-5">
-  <DialogTitle class="text-[15px]">{title}</DialogTitle>
-  <DialogDescription class="text-[13px]">{description}</DialogDescription>
+  <DialogTitle class="text-base">{title}</DialogTitle>
+  <DialogDescription class="text-sm">{description}</DialogDescription>
 </DialogHeader>
 
 <div class="space-y-1 px-5 pb-4">
@@ -67,7 +67,7 @@
       {/if}
     </div>
     <div class="min-w-0 flex-1 pb-4">
-      <p class="mb-2 mt-0.5 text-[13px] font-medium">
+      <p class="mb-2 mt-0.5 text-sm font-medium">
         {secretStepTitle ?? t(secretRevealMessages.copySecret)}
         <span class="font-normal text-muted-foreground">
           · {t(secretRevealMessages.shownOnce)}
@@ -95,7 +95,7 @@
         data-part="secret-reveal-next-step"
         class={cn('min-w-0 flex-1 transition-opacity', revealed ? 'opacity-100' : 'opacity-40')}
       >
-        <p class="mb-2 mt-0.5 text-[13px] font-medium">{secondStep.title}</p>
+        <p class="mb-2 mt-0.5 text-sm font-medium">{secondStep.title}</p>
         {#if revealed}{@render secondStep.content()}{/if}
       </div>
     </div>
@@ -133,7 +133,7 @@
 {#snippet stepBullet(n: number, active: boolean)}
   <span
     class={cn(
-      'flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[11px] font-medium transition-colors',
+      'flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-xs font-medium transition-colors',
       active
         ? 'bg-primary text-primary-foreground'
         : 'border-[1.5px] border-border text-muted-foreground',

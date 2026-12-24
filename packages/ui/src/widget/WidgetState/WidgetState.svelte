@@ -83,7 +83,7 @@
         actionAlone && '@max-3xl:sr-only',
       )}>
       <p
-        class={cn('font-medium', compact ? 'truncate text-xs @max-3xl:line-clamp-2 @max-3xl:leading-4 @max-3xl:whitespace-normal' : 'font-display text-[15px]')}
+        class={cn('font-medium', compact ? 'truncate text-xs @max-3xl:line-clamp-2 @max-3xl:leading-4 @max-3xl:whitespace-normal' : 'font-display text-base')}
         title={compact ? (title ?? t(appearance.title)) : undefined}
       >
         {title ?? t(appearance.title)}

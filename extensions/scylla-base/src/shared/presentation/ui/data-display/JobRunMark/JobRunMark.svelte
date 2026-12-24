@@ -92,7 +92,7 @@
       <div class="flex items-center justify-between gap-4">
         <span class="font-mono font-medium text-foreground">{jobShortId(run.id)}</span>
         {#if run.ref}
-          <span class="max-w-30 truncate font-mono text-[10px] text-muted-foreground">{run.ref}</span>
+          <span class="max-w-30 truncate font-mono text-2xs text-muted-foreground">{run.ref}</span>
         {/if}
       </div>
       <div class="flex items-center gap-2">
@@ -107,7 +107,7 @@
       {#if run.title}
         <span class="truncate text-muted-foreground">{run.title}</span>
       {/if}
-      <span class="mt-1 border-t pt-1 text-[10px] text-muted-foreground italic">
+      <span class="mt-1 border-t pt-1 text-2xs text-muted-foreground italic">
         {run.finishedAt
           ? t(messages.finishedAt(getRelativeTime(run.finishedAt)))
           : t(messages.startedAt(getRelativeTime(run.startedAt ?? run.createdAt)))}

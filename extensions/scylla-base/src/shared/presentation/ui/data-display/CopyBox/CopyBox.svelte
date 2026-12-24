@@ -81,7 +81,7 @@
   <div class="relative">
     <pre
       class={cn(
-        'px-3.5 py-3 font-mono text-[13px] leading-relaxed text-foreground',
+        'px-3.5 py-3 font-mono text-sm leading-relaxed text-foreground',
         inset,
         layout === 'wrap'
           ? 'break-all whitespace-pre-wrap'

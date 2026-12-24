@@ -35,8 +35,8 @@
 
   const SIZES = {
     16: { box: 'size-4 text-[8px]', icon: 'size-2.5', dot: 'size-1.5' },
-    20: { box: 'size-5 text-[9px]', icon: 'size-3', dot: 'size-1.5' },
-    24: { box: 'size-6 text-[10px]', icon: 'size-3.5', dot: 'size-2' },
+    20: { box: 'size-5 text-2xs', icon: 'size-3', dot: 'size-1.5' },
+    24: { box: 'size-6 text-2xs', icon: 'size-3.5', dot: 'size-2' },
     32: { box: 'size-8 text-xs', icon: 'size-4', dot: 'size-2.5' },
     40: { box: 'size-10 text-sm', icon: 'size-5', dot: 'size-2.5' },
     48: { box: 'size-12 text-base', icon: 'size-6', dot: 'size-3' },
