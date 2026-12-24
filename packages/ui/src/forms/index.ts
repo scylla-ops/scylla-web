@@ -1,3 +1,4 @@
+export { default as FormActions } from './FormActions/FormActions.svelte';
 export { default as FormDialog } from './FormDialog/FormDialog.svelte';
 export { default as FieldMessage } from './FieldMessage/FieldMessage.svelte';
 export { default as ScyllaForm } from './ScyllaForm/ScyllaForm.svelte';
