@@ -5,6 +5,7 @@ export { default as PageTransition } from './PageTransition/PageTransition.svelt
 export { default as ScyllaLoadingScreen } from './ScyllaLoadingScreen.svelte';
 export { followSections } from './follow-sections.attachments.ts';
 export { keepFocusInView } from './focus-in-view.attachments.ts';
+export { keepHeight } from './keep-height.attachments.svelte.ts';
 export { keepFitted } from './keep-fitted.attachments.ts';
 export { default as PreviewBlock } from './PreviewBlock.svelte';
 export { default as ScreenStack } from './ScreenStack/ScreenStack.svelte';
