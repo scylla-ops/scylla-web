@@ -10,10 +10,10 @@ describe('fitLevels', () => {
     expect(fitLevels(300, 8, [cancel, save], [1, 0])).toEqual(['full', 'full']);
   });
 
-  it('shortens the first action of the order, then gives it its icon, before the next one', () => {
-    expect(fitLevels(200, 8, [cancel, save], [1, 0])).toEqual(['full', 'short']);
-    expect(fitLevels(140, 8, [cancel, save], [1, 0])).toEqual(['full', 'icon']);
-    expect(fitLevels(100, 8, [cancel, save], [1, 0])).toEqual(['icon', 'icon']);
+  it('shortens each label before an icon takes its place, and the last of the order keeps its text', () => {
+    expect(fitLevels(200, 8, [cancel, save], [0, 1])).toEqual(['full', 'short']);
+    expect(fitLevels(140, 8, [cancel, save], [0, 1])).toEqual(['icon', 'short']);
+    expect(fitLevels(100, 8, [cancel, save], [0, 1])).toEqual(['icon', 'icon']);
   });
 
   it('skips a short label that is not narrower', () => {

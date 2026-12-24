@@ -73,7 +73,7 @@
               disabled={!ready}
               title={ready ? t(item.text) : t(messages.soon)}
               class={cn(
-                'group/kind relative flex w-full items-center gap-3 rounded-lg border border-transparent p-1 text-left text-sm',
+                'group/kind relative flex w-full items-center gap-2 rounded-lg border border-transparent p-1 text-left text-sm',
                 ready ? 'cursor-grab touch-none hover:border-primary/50 hover:bg-background' : 'opacity-45',
               )}
               data-part="widget-kind"
@@ -116,7 +116,7 @@
     </button>
   </div>
   <FitButtons
-    collapseOrder={['save', 'cancel']}
+    collapseOrder={['cancel', 'save']}
     actions={[
       {
         key: 'cancel',
