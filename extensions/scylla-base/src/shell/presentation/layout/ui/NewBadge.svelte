@@ -14,6 +14,6 @@
 {#if highlightId && isUnseen(highlightId)}
   <span class={cn('relative ml-auto inline-flex', SIDEBAR_FADE)}>
     <span class="absolute inset-0 animate-ping rounded-full bg-primary opacity-40"></span>
-    <Badge class="relative">{t(layoutMessages.newBadge)}</Badge>
+    <Badge class="relative px-1.5">{t(layoutMessages.newBadge)}</Badge>
   </span>
 {/if}

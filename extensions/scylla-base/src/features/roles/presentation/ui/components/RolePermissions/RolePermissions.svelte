@@ -64,7 +64,7 @@
   {#if summary.kind === 'full'}
     <Badge variant="tint" tone="primary" size="md" class="max-w-full">
       <span class="shrink-0 font-medium text-foreground">{t(rolesMessages.fullControl)}</span>
-      <span class="-my-px truncate py-px font-normal text-muted-foreground" title={summary.hint}>{summary.hint}</span>
+      <span class="-my-px truncate py-px font-normal text-foreground" title={summary.hint}>{summary.hint}</span>
     </Badge>
   {:else if summary.kind === 'viewOnly'}
     <Badge variant="secondary" size="md" class="max-w-full">

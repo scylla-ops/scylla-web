@@ -43,7 +43,7 @@ afterEach(() => {
 describe('PipelineEditorHeader', () => {
   it('shows its controls only, and no line of its code', () => {
     grantOnly(Permission.UPDATE_PIPELINE);
-    renderHeader();
+    renderHeader({ pipelineId: 'p-1', runnerLabels: ['linux'] });
     expect(document.body).not.toHaveTextContent(/const |=>|\/\*\*/);
   });
 
