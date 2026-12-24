@@ -61,7 +61,7 @@
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
       {#if view.state === 'applying'}
         <LoaderCircleIcon
-          class="size-3.5 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none"
+          class="size-3.5 shrink-0 animate-spin text-muted-foreground"
           aria-hidden="true"
         />
       {/if}

@@ -447,14 +447,28 @@
   /* `animate-in` covers the tw-animate-css enter animations (route changes,
      dialogs, tooltips); the attribute selector covers the arbitrary-value form
      `animate-[name_duration_…]` the named keyframes above are used through. */
+  .animate-spin,
+  .animate-bounce,
   .animate-ping,
   .animate-pulse,
   .animate-in,
   .animate-out,
+  [class*=':animate-spin'],
+  [class*=':animate-bounce'],
+  [class*=':animate-ping'],
+  [class*=':animate-pulse'],
   [class*=':animate-in'],
   [class*=':animate-out'],
   [class*='animate-['] {
     animation: none !important;
+  }
+  /* A chevron, a card or a tile changes at once. A color, a shadow and a fade do not move. */
+  .transition-transform {
+    transition: none !important;
+  }
+  .transition-all {
+    transition-property:
+      color, background-color, border-color, fill, stroke, box-shadow, opacity !important;
   }
   .secret-blur,
   .secret-shown {
