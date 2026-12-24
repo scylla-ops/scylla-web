@@ -185,4 +185,5 @@ export const projectMessages = {
   densityCompact: msg`Compact`,
   densityList: msg`List`,
   densityTiles: msg`Tiles`,
+  openCreated: msg`Open the project`,
 };

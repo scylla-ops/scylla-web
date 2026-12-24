@@ -1,6 +1,6 @@
 import { getQueryClient, mutationOptions, queryOptions, getModuleDomain } from '@scylla/core-sdk';
 import { Permission, authorizationReady, can } from '@platform/authz';
-import { contextStore } from '@platform/context';
+import { contextStore, scyllaNavigate } from '@platform/context';
 import { i18n, type MessageDescriptor } from '@lingui/core';
 import { toast } from '@scylla/ui/utils';
 import { ToastMessages } from '@shared/utils/toast-messages.ts';
@@ -235,7 +235,13 @@ export const projectMutations = {
       mutationKey: CREATE_PROJECT_MUTATION_KEY,
       mutationFn: (input: CreateProjectInput) => createProject(input),
       onSuccess: (created, { icon }) => {
-        toast.success(i18n._(ToastMessages.PROJECT_CREATE));
+        // The project is last in its section, often under "Show more": the message leads to it.
+        toast.success(i18n._(ToastMessages.PROJECT_CREATE), {
+          action: {
+            label: i18n._(projectMessages.openCreated),
+            onClick: () => scyllaNavigate.goToProject(created.id, created.name),
+          },
+        });
         if (created.icon) keepColorOf(icon);
         return invalidateProjects();
       },

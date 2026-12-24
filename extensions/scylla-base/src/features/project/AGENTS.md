@@ -277,6 +277,8 @@ choice card links to it by its path only.
 - **A new project is a page, not a dialog.** "New project" in the header and the command of the
   search bar open `projects/new`. The GitHub card stays inert, with its reason, for a person
   without `MANAGE_REPOSITORY_LINK` on the workspace.
+- **The toast "Project created" has the action "Open the project"**: the new project is last in its
+  section, often under "Show more", so no card shows it.
 - **`projectMutations.update` also writes `contextStore`** when the project is the active one. The
   crumb, the sidebar title, the members page of the project and the search bar read that copy of the
   name. No effect that follows the list is mounted on the project list, so the mutation must write it.
