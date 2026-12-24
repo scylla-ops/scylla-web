@@ -159,7 +159,8 @@
                 {label}
               </dt>
             {/if}
-            <dd class="min-w-0 *:items-start *:justify-start"><FlexRender {cell} /></dd>
+            <!-- `*:*:max-w-full`: a column that starts at the left has the width of its longest text. -->
+            <dd class="min-w-0 *:items-start *:justify-start *:*:max-w-full"><FlexRender {cell} /></dd>
           </div>
         {/each}
       </dl>

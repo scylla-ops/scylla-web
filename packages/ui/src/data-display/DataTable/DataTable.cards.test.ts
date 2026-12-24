@@ -96,6 +96,14 @@ describe('DataTable as cards', () => {
     expect(first.queryByText('hidden value')).not.toBeInTheDocument();
   });
 
+  it('keeps a long word in the width of the card, also in a cell that stacks its content', () => {
+    render(DataTable, { columns, data });
+    resizeTo(375);
+
+    // A stack that starts at the left gives each part the width of its longest text.
+    for (const value of document.querySelectorAll('dd')) expect(value).toHaveClass('*:*:max-w-full');
+  });
+
   it('puts the actions at the end of the top line of the card, with no label', () => {
     render(DataTable, {
       columns: [
