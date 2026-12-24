@@ -50,7 +50,7 @@
 </MailField>
 
 <div class="flex flex-col gap-2">
-  <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_7rem_11rem]">
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_7rem_11rem]">
     <MailField id={`${id}-host`} label={t(messages.host)} error={form.errorOf('host')}>
       {#snippet children(describedBy)}
         <Input

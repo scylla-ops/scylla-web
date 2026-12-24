@@ -27,7 +27,7 @@
 
 {#snippet badges()}
   {#if user}
-    {#if user.username}<Badge variant="outline">@{user.username}</Badge>{/if}
+    {#if user.username}<Badge variant="outline" class="max-w-full"><span class="truncate" title={user.username}>@{user.username}</span></Badge>{/if}
     <UserStatusBadge isActive={user.isActive} />
   {/if}
 {/snippet}

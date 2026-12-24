@@ -79,7 +79,7 @@
           </TabsList>
         </Tabs>
 
-        <div class="grid items-start gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
+        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
           <MarketplaceFilters {marketplace} />
           {#if marketplace.tabFailure}
             <div class="rounded-xl border"><ErrorState size="compact" {...marketplace.tabFailure} /></div>

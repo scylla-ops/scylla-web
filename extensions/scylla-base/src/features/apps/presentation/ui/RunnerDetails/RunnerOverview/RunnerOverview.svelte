@@ -29,7 +29,7 @@
 </script>
 
 <!-- The main facts on the left, the details of the runner on the right: on a phone, one column. -->
-<div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+<div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
   <div class="flex min-w-0 flex-col gap-4">
     {#if page.never && page.canNewCode}
       <RunnerConnectCard onConnect={page.connect} />

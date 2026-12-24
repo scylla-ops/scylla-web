@@ -29,7 +29,7 @@
     />
   {:else if extensionsQuery.isLoading}
     <div
-      class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+      class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
       role="status"
       aria-busy="true"
       aria-label={t(extensionsMessages.loading)}
@@ -45,7 +45,7 @@
       description={t(extensionsMessages.noExtensionsHint)}
     />
   {:else}
-    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {#each extensions as extension (extension.id)}
         <ExtensionCard {extension} />
       {/each}

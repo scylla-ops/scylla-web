@@ -67,7 +67,7 @@
 </script>
 
 <div bind:this={content} class="flex flex-col gap-4">
-  <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
     <div class="flex flex-col gap-1.5">
       <Label for="public-name">{t(communityMessages.publicName)}</Label>
       <Input id="public-name" value={form.name} readonly class="font-mono" />
@@ -107,7 +107,7 @@
     message={errors.errorOf('version')}
   />
 
-  <div class="grid gap-3 sm:grid-cols-2">
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
     <div class="flex flex-col gap-1.5">
       <Label>{t(communityMessages.license)}</Label>
       <Select type="single" value={form.license} onValueChange={value => (form.license = value)}>

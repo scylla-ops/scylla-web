@@ -22,12 +22,12 @@
 
 <!-- Beside the name of an actor that is the title of its page: "You", its kind, or its handle. -->
 {#if kind === 'person' && self}
-  <Badge class="h-[22px]">{t(userIdentityMessages.you)}</Badge>
+  <Badge size="md">{t(userIdentityMessages.you)}</Badge>
 {:else if kind !== 'person'}
-  <Badge variant="secondary" class="h-[22px]">
+  <Badge variant="secondary" size="md">
     {#if kind === 'runner'}<BotIcon />{:else}<BlocksIcon />{/if}
     {identityKindLabel(kind)}
   </Badge>
 {:else if profile.username}
-  <Badge variant="secondary" class="h-[22px]">@{profile.username}</Badge>
+  <Badge variant="secondary" size="md" class="max-w-full"><span class="truncate" title={profile.username}>@{profile.username}</span></Badge>
 {/if}

@@ -54,9 +54,9 @@
 
 {#snippet rolesCell(user: UserEntity)}
   {#if user.instanceRoles?.length}
-    <span class="flex flex-wrap gap-1.5">
+    <span class="flex min-w-0 flex-wrap gap-1.5">
       {#each user.instanceRoles as role (role.key)}
-        <Badge variant="secondary" class="rounded-full font-medium">{role.name}</Badge>
+        <Badge variant="secondary" class="max-w-full"><span class="truncate" title={role.name}>{role.name}</span></Badge>
       {/each}
     </span>
   {:else}

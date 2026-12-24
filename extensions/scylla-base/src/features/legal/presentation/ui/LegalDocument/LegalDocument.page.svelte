@@ -104,7 +104,7 @@
         </a>
       </div>
     {:else}
-      <div class="grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
         <nav aria-label={t(messages.onThisPage)} class="hidden lg:block print:hidden">
           {#if page.contents.length > 0}
             <div class="sticky top-10 flex flex-col gap-3">
@@ -148,7 +148,7 @@
                 <h2 id={OPERATOR_SECTION} data-section class="scroll-mt-6 text-xl">
                   {t(messages.operator)}
                 </h2>
-                <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[12rem_minmax(0,1fr)]">
+                <dl class="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-[12rem_minmax(0,1fr)]">
                   {#each page.operator as line (line.label)}
                     <dt class="text-muted-foreground">{line.label}</dt>
                     <dd class="whitespace-pre-line">{line.value}</dd>

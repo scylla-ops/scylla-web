@@ -122,7 +122,7 @@
     />
   {:else if !app}
     <div class="flex flex-col gap-6" aria-busy="true">
-      <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Skeleton class="h-40 w-full rounded-xl" />
         <Skeleton class="h-40 w-full rounded-xl" />
       </div>
@@ -137,7 +137,7 @@
       />
     {/if}
 
-    <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div class="min-w-0">
         <AppRolesCard
           {appId}

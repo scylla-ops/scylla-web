@@ -50,7 +50,7 @@
 <div in:enter>
   <!-- The parts start with the page: only this box fades in, one time. -->
   {#key role.key}
-    <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <section class="overflow-hidden rounded-2xl border bg-card">
         <div class="p-5">
           <h2>{t(rolesMessages.permissions)}</h2>

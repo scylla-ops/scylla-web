@@ -189,7 +189,7 @@
     <RadioGroup
       value={preset === 'custom' ? '' : preset}
       onValueChange={value => choosePreset(value as Exclude<TokenPreset, 'custom'>)}
-      class="grid gap-2 sm:grid-cols-3"
+      class="grid grid-cols-1 gap-2 sm:grid-cols-3"
     >
       {#each PRESETS as item (item.value)}
         <Label

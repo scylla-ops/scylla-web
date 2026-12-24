@@ -17,7 +17,7 @@
     {t(m.orStartFrom)}
   </p>
   <!-- On a wide screen each card shares 3 rows: the icons, the titles and the texts line up. -->
-  <ul class="grid w-full gap-3 sm:grid-cols-3 sm:grid-rows-[auto_auto_1fr]">
+  <ul class="grid grid-cols-1 w-full gap-3 sm:grid-cols-3 sm:grid-rows-[auto_auto_1fr]">
     {#each STARTER_VIEWS as starter (starter.id)}
       <li class="flex sm:row-span-3 sm:grid sm:grid-rows-subgrid">
         <a

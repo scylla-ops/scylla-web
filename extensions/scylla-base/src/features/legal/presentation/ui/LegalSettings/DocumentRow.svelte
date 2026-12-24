@@ -133,7 +133,7 @@
   </div>
 
   {#if draft.mode !== 'off'}
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div class="flex flex-col gap-2 sm:col-span-2">
         <Label for={`${id}-title`}>{t(messages.documentTitle)}</Label>
         <Input

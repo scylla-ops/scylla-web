@@ -29,7 +29,7 @@
   );
 </script>
 
-<div class="grid gap-4 md:grid-cols-3">
+<div class="grid grid-cols-1 gap-4 md:grid-cols-3">
   <Card class="rounded-2xl border-primary/20 bg-primary/5 py-3">
     <CardContent class="flex items-center gap-3">
       <PowerIcon class="size-4 text-primary" />

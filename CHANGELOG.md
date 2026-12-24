@@ -142,10 +142,14 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - On a phone, the menu selects one link: the page that you see. It selected the section and the
   page.
 - On a phone, the path of a page has more room, and "Copy link" is in its menu.
-- On a phone, a widget of the dashboard keeps its title, its message and its button whole. The table
-  of the pipelines keeps the name and the success rate.
+- On a phone, a widget of the dashboard gives the room of its header to its title. A title that is
+  still too long ends with "…", and shows whole when you point at it or give it the focus. The
+  content of each widget stays inside its card. The table of the pipelines keeps the name and the
+  success rate.
 - On a phone, the search and the filters of the projects fit on two lines.
-- A name of one long word no longer pushes a page to the side, on a phone or in a narrow window.
+- A name of one long word no longer pushes a page to the side, on a phone or in a narrow window. The
+  page of a role of the server, and the users of the administration, did it too.
+- On a phone, a tour of the help shows its whole text: its button is under it when there is no room.
 - A choice that is too long for its field ends with "…". It was cut in the middle of a letter.
 - A screen reader hears one loading on the roles of a workspace. It heard one for each section.
 - In the workspace selector, Escape in "Edit workspace" closes the dialog only, and the focus goes

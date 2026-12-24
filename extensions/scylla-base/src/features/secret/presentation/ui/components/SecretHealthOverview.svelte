@@ -14,7 +14,7 @@
 </script>
 
 <!-- Not mounted: placeholder figures. See AGENTS.md. -->
-<div class="grid gap-4 md:grid-cols-3">
+<div class="grid grid-cols-1 gap-4 md:grid-cols-3">
   <Card class="gap-2 rounded-2xl border-info/30 bg-info/5 py-3">
     <CardHeader class="pb-1">
       <CardTitle class="flex items-center gap-2 text-sm md:text-base">

@@ -98,7 +98,7 @@
   {:else if !runner}
     <div class="flex flex-col gap-6" aria-busy="true">
       <Skeleton class="h-9 w-full rounded-lg sm:w-[30rem]" />
-      <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Skeleton class="h-64 w-full rounded-xl" />
         <Skeleton class="h-64 w-full rounded-xl" />
       </div>

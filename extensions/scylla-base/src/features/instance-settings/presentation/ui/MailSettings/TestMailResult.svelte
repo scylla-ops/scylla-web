@@ -22,7 +22,7 @@
       <p class="text-sm font-medium">{t(messages.testRefused)}</p>
     {/if}
   </div>
-  <dl class="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
+  <dl class="grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
     {#if result.host}
       <dt class="text-muted-foreground">{t(messages.testHost)}</dt>
       <dd class="font-mono break-all">{result.host}</dd>

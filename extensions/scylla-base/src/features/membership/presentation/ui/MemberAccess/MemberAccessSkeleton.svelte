@@ -6,7 +6,7 @@
 
 <!-- The access of a member that loads: the roles, then the table of the permissions. -->
 <div role="status" aria-busy="true" aria-label={t(membershipMessages.loading)}>
-  <div class="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
     <Skeleton data-part="member-skeleton-roles" class="h-[193px] w-full rounded-xl" />
     <div class="skeleton-frame flex flex-col overflow-hidden rounded-2xl border">
       <div class="flex items-start justify-between gap-4 p-5">

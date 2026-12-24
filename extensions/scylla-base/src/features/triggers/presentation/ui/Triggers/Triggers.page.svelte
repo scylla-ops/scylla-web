@@ -74,7 +74,7 @@
     {:else if triggersQuery.isLoading}
       <!-- The three cards of `TriggersOverview`, then the table. Between 768 and 1024 px the
         text of the real cards wraps: they are 110 px high. -->
-      <div data-part="triggers-overview-skeleton" class="grid gap-4 md:grid-cols-3" aria-hidden="true">
+      <div data-part="triggers-overview-skeleton" class="grid grid-cols-1 gap-4 md:grid-cols-3" aria-hidden="true">
         {#each ['h-8', 'h-5', 'h-8'] as line, index (index)}
           <div
             class="skeleton-frame flex items-center gap-3 rounded-2xl border px-6 py-3 md:max-lg:min-h-[110px]"

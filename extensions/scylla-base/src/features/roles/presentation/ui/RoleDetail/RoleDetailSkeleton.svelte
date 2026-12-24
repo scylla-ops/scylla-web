@@ -6,7 +6,7 @@
 
 <!-- The role that loads: the table of the permissions, then the card "About this role". -->
 <div role="status" aria-busy="true" aria-label={t(rolesMessages.loading)}>
-  <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
     <div class="skeleton-frame flex flex-col overflow-hidden rounded-2xl border">
       <div class="flex flex-col gap-1 p-5">
         <div class="flex h-7 items-center"><Skeleton class="h-5 w-40" /></div>

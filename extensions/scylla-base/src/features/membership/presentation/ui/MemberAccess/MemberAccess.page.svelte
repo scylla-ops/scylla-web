@@ -148,7 +148,7 @@
       does not play. -->
     <div in:enter>
       {#key member.actorId}
-        <div class="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
           <MemberRolesCard roles={member.roles} workspaceId={workspaceId ?? undefined} {workspaceName} />
 
           <section class="overflow-hidden rounded-2xl border bg-card">

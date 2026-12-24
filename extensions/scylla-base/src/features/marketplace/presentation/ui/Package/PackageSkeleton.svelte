@@ -12,7 +12,7 @@
 >
   <div class="flex flex-col gap-4">
     <Skeleton class="h-8 w-72 rounded-lg" />
-    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <Skeleton data-part="package-skeleton-overview" class="h-[30rem] w-full rounded-xl" />
       <div class="flex flex-col gap-4">
         <Skeleton data-part="package-skeleton-card" class="h-40 w-full rounded-xl" />

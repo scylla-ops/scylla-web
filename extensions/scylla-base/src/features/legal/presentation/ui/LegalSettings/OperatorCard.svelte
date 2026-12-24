@@ -50,7 +50,7 @@
     novalidate
     onsubmit={submit}
   >
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div class="flex flex-col gap-2">
         <Label for={`${id}-name`}>{t(messages.name)}</Label>
         <Input

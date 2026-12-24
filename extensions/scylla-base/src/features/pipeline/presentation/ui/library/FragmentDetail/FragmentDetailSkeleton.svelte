@@ -26,7 +26,7 @@
     </div>
     <div class="h-[28rem] p-4"><Skeleton class="size-full rounded-lg" /></div>
   </div>
-  <div class="grid shrink-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+  <div class="grid grid-cols-1 shrink-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
     <Skeleton class="h-52 w-full rounded-xl" />
     <div class="flex flex-col gap-4">
       <Skeleton class="h-48 w-full rounded-xl" />

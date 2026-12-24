@@ -25,7 +25,7 @@
 
 <!-- What decides the jobs of the runner first, then its look, then the actions that stop it. -->
 <div class="flex flex-col gap-4">
-  <div class="grid items-stretch gap-4 lg:grid-cols-2">
+  <div class="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
     {#if page.canReadAccess}
       <RunnerAccessCard
         runnerId={runner.id}
