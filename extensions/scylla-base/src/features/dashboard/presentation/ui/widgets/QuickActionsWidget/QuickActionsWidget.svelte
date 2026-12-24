@@ -152,7 +152,7 @@
     </PopoverTrigger>
     <PopoverContent align="start" class="w-64 p-1">
       <p class="px-2 py-1.5 text-xs text-muted-foreground">{action.label}</p>
-      <div class="relative max-h-64 overflow-y-auto">
+      <div class="relative -m-1 max-h-66 overflow-y-auto p-1">
         <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
           {#if failure}
             <div out:exit><ErrorState size="compact" {...failure} /></div>

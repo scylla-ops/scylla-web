@@ -60,6 +60,9 @@ describe.each([
     expect(INDEX).toMatch(
       new RegExp(`${html} \\{\\s*background: ${tokens.sidebar};\\s*color-scheme: ${theme};`),
     );
+    // The bar of a phone browser, in the first script of the page.
+    expect(INDEX).toMatch(/\.content = dark \? '#\w{6}' : '#\w{6}';/);
+    expect(INDEX.match(/\.content = .*/)?.[0]).toContain(tokens.sidebar);
   });
 
   it('gives the color code the values of its tokens: the card and the colors of a picker', () => {

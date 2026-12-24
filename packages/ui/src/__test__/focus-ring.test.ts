@@ -23,6 +23,13 @@ const CONTROL = /<(?:button|a|[A-Z]\w*Trigger)\s(?:[^>{]|=>|\{(?:[^{}]|\{[^{}]*\
 const NO_OUTLINE = /(?<![\w:-])(?:focus-visible:|focus:)?outline-(?:none|hidden)(?![\w-])/;
 const OWN_FOCUS = /focus-visible:(?:after:)?(?:-?outline-(?!none|hidden)|ring-|border-|bg-)/;
 
+const OWN_RING = /focus-visible:ring-(?:\[|[1-9])/;
+
+/** The controls with their own ring whose `outline-none` is in another file. */
+const OUTLINE_OFF_ELSEWHERE: Record<string, string> = {
+  'packages/ui/src/controls/SegmentedControl/Segment.svelte': 'in `toggle-variants.ts`',
+};
+
 /** The buttons with no ring, and why. */
 const NO_RING: Record<string, string> = {
   'extensions/scylla-base/src/shell/presentation/layout/ui/CommandBar/CommandBarContent.svelte':
@@ -48,6 +55,13 @@ describe('the focus ring', () => {
         .map(classes => `${file}: ${classes}`),
     );
     expect(pale).toEqual([]);
+  });
+
+  it('is one ring: a control with its own ring turns the outline off', () => {
+    const double = SOURCES.filter(
+      ({ source }) => OWN_RING.test(source) && !/outline-(?:none|hidden)/.test(source),
+    ).map(({ file }) => file);
+    expect(double).toEqual(Object.keys(OUTLINE_OFF_ELSEWHERE));
   });
 
   it('is never turned off on a button or a link with nothing in its place', () => {

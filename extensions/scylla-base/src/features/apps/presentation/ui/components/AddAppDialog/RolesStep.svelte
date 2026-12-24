@@ -132,7 +132,7 @@
         bind:value={filter}
       />
     {/if}
-    <div class="relative max-h-48 overflow-y-auto" transition:slide={{ duration: 200 }}>
+    <div class="relative -m-1 max-h-50 overflow-y-auto p-1" transition:slide={{ duration: 200 }}>
       <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
         {#if failure}
           <div out:exit><ErrorState size="compact" {...failure} /></div>

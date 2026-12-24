@@ -956,7 +956,8 @@ the app: red, and the red comes from a variant.
   keyboard focus. A raw control adds no class for it. Only a control with a border keeps its own
   (`outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50`: the
   fields), and a control in a box with no room takes a solid inset ring. Never a ring with an alpha
-  alone, and never `outline-none` on a button or a link with nothing in its place:
+  alone, never a ring of its own with the outline too (`outline-none` turns it off), and never
+  `outline-none` on a button or a link with nothing in its place:
   `src/__test__/focus-ring.test.ts` fails. A segment with no gap to its neighbours adds
   `focus-visible:relative focus-visible:z-10`.
 - **A button whose call runs takes `pending`, not `disabled`.** `Button pending` is `aria-disabled`
