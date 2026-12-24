@@ -5,7 +5,12 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const WORKSPACE = join(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const CLASS_STRING = /(?<=["'`}])[^"'`{}\n]*(?=["'`{])/g;
+/** The limits of a class: a class string can take more than one line. */
+const LIMITS = /[\s"'`{}]+/;
+/** `md:`, `data-[state=open]:`. The colon of `text-[length:13px]` is in the value. */
+const VARIANTS = /^(?:(?:\[[^\]]*\]|[^[:])+:)+/;
+/** The words of a comment are not classes. */
+const COMMENTS = /<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm;
 
 const sources = ['apps', 'packages', 'sdks', 'extensions'].flatMap(dir =>
   readdirSync(join(WORKSPACE, dir), { recursive: true, encoding: 'utf8' })
@@ -20,9 +25,10 @@ const sources = ['apps', 'packages', 'sdks', 'extensions'].flatMap(dir =>
 /** `path: class` for each class that `matches`, with its variants removed. */
 const classesThat = (matches: (utility: string) => boolean) =>
   sources.flatMap(path =>
-    (readFileSync(join(WORKSPACE, path), 'utf8').match(CLASS_STRING) ?? [])
-      .flatMap(classes => classes.split(/\s+/))
-      .filter(token => matches(token.replace(/^\S*:/, '').replace(/^!|!$/g, '')))
+    readFileSync(join(WORKSPACE, path), 'utf8')
+      .replace(COMMENTS, '')
+      .split(LIMITS)
+      .filter(token => matches(token.replace(VARIANTS, '').replace(/^!|!$/g, '')))
       .map(token => `${path}: ${token}`),
   );
 
@@ -37,7 +43,7 @@ const ALLOWED_SIZES: Readonly<Record<string, string>> = {
 };
 
 describe('the size of a text', () => {
-  const isArbitrary = (utility: string) => /^text-\[[\d.]+(px|rem)\]/.test(utility);
+  const isArbitrary = (utility: string) => /^text-\[(length:)?[\d.]+(px|rem)\]/.test(utility);
 
   it('is a size of the scale', () => {
     const allowed = Object.keys(ALLOWED_SIZES);
