@@ -5,7 +5,7 @@ import ListIcon from '@lucide/svelte/icons/list';
 import { render } from '@test/render.ts';
 import SegmentedControlFixture from './SegmentedControl.fixture.svelte';
 import type { SegmentedOption } from './segmented-control.ts';
-import { REDUCED_MS, SETTLE, STRETCH_MS, type Box } from './thumb-motion.ts';
+import { SETTLE, STRETCH_MS, type Box } from './thumb-motion.ts';
 import { ENTER_MS } from '../../motion/enter.ts';
 
 const OPTIONS: SegmentedOption[] = [
@@ -207,13 +207,14 @@ describe('SegmentedControl', () => {
     expect(frames.at(-1)).toMatchObject({ left: '135px', width: '76px', offset: 1 });
   });
 
-  it('moves the thumb in a short slide when the user asks for less motion', async () => {
+  it('puts the thumb in its new place at once when the user asks for less motion', async () => {
     setReducedMotion(true);
     render(SegmentedControlFixture, { options: OPTIONS, initial: 'all' });
 
     await userEvent.click(screen.getByRole('radio', { name: 'Online 2' }));
 
-    expect(lastMove()![1]).toEqual({ duration: REDUCED_MS });
+    expect(lastMove()).toBeNull();
+    expect(thumb()).toBeVisible();
   });
 
   it('keeps the name of a segment on its new count while the old one rolls away', async () => {
