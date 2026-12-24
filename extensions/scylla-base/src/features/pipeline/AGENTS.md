@@ -830,10 +830,11 @@ the page.
 - **A rename of a node follows into the outputs that a switch reads** (`withRenamedReference`).
 - **The checks of the server are in the domain.** `switchIssue` and `needIssue` check one node,
   `nodeIssues` adds what the pipeline decides (a port that its node does not have, an output of a
-  node that does not run a step before the switch). `pipelineIssue` refuses the switch and need
-  issues (`nodes`), so `SavePipelineUseCase` sends nothing. It does not refuse a node that cannot
-  run yet (no command, empty script), as before: the server says it. The canvas, the list and the
-  properties read the issue from `nodeIssues` of the document (`issueOf`), not of the node alone.
+  node that does not run a step before the switch). `pipelineIssue` refuses each of these issues
+  (`nodes`), and a node that cannot run yet (no command, empty script): the server always refuses it,
+  and its text is not translated. So Save is off, the header names the nodes, and
+  `SavePipelineUseCase` sends nothing. The edit itself is never held back. The canvas, the list and
+  the properties read the issue from `nodeIssues` of the document (`issueOf`), not of the node alone.
 - **The JSON tab writes a need as a text** (`dependencyText`, `parseDependency`): `build`, or
   `is-main:true`. A node id and a port never hold a `:`; an empty port reads as no port. A switch
   is `kind: 'switch', switch: { cases, otherwise, allMatches }` (`otherwise: null` for none), a

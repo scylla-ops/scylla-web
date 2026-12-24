@@ -347,6 +347,18 @@ describe('pipelineMutations.update', () => {
     expect(repository.edit).not.toHaveBeenCalled();
   });
 
+  it('names the nodes with an empty step, and sends nothing', async () => {
+    const nodes = [
+      { id: 'lint', deps: [], env: [], kind: 'script' as const, shell: 'sh' as const, script: '' },
+      { id: 'test', deps: [], env: [], kind: 'exec' as const, command: '', args: [] },
+    ];
+
+    await expect(runMutationFn(pipelineMutations.update(), { ...edited, nodes })).rejects.toThrow(
+      'Fix these nodes before you save: lint, test',
+    );
+    expect(repository.edit).not.toHaveBeenCalled();
+  });
+
   it('writes the new name into the context at once, for the crumb', () => {
     contextStore.setState({ pipeline: { id: 'pipeline-1', name: 'old' } });
 

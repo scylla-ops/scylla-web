@@ -143,7 +143,7 @@ export interface NodesChange {
   id: NodeId;
 }
 
-/** What stops a pipeline from being saved. `nodes`: their switch or their needs break a rule of the server. */
+/** What stops a pipeline from being saved. `nodes`: their step, their switch or their needs break a rule of the server. */
 export type PipelineIssue =
   | { kind: 'name'; issue: PipelineNameIssue }
   | { kind: 'repeated-ids'; ids: NodeId[] }
@@ -207,7 +207,7 @@ export const nodeIssues = (nodes: PipelineNodes): Map<NodeId, NodeIssue> => {
 
 /**
  * The first reason the pipeline cannot be saved, or `null`. The server refuses the whole pipeline
- * for one node id, one switch or one need. A node that cannot run yet is not one: the server says it.
+ * for one node id, one empty step, one switch or one need.
  */
 export const pipelineIssue = ({
   name,
@@ -222,9 +222,7 @@ export const pipelineIssue = ({
   const ids = nodes.filter(node => nodeIdIssue(node.id)).map(node => node.id);
   if (ids.length) return { kind: 'node-ids', ids };
 
-  const broken = [...nodeIssues(nodes)]
-    .filter(([, issue]) => issue.kind === 'switch' || issue.kind === 'need')
-    .map(([id]) => id);
+  const broken = [...nodeIssues(nodes).keys()];
   return broken.length ? { kind: 'nodes', ids: broken } : null;
 };
 
