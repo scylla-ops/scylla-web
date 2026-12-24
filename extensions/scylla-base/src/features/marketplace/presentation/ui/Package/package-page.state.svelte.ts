@@ -13,7 +13,7 @@ import {
   libraryStatus,
   type LibraryStatus,
 } from '@base/features/marketplace/presentation/presenters/library-status.presenter.ts';
-import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 
 const context = toRune(contextStore);
 
@@ -42,13 +42,13 @@ export const createPackagePage = (packageId: () => string) => {
 
   const pkg = $derived(packageQuery.data);
   const failure = $derived(
-    loadFailureOf(packageQuery, marketplaceMessages.loadError, {
+    titledLoadFailureOf(packageQuery, marketplaceMessages.packageLoadError, {
       message: marketplaceMessages.notFound,
       codes: ['NOT_FOUND'],
     }),
   );
   const libraryFailure = $derived(
-    loadFailureOf(fragmentsQuery, marketplaceMessages.libraryLoadError),
+    titledLoadFailureOf(fragmentsQuery, marketplaceMessages.libraryLoadError),
   );
   /** `unknown` with no library: the page does not say that the package is not in it. */
   const status = $derived<LibraryStatus | { kind: 'unknown' }>(

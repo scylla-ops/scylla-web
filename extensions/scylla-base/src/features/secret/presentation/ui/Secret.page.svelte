@@ -8,7 +8,7 @@
   import { createSelection } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { askAdminOf } from '@shared/presentation/messages/ask-admin.messages.ts';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { secretMessages } from '@base/features/secret/presentation/messages/secret.messages.ts';
   import { secretQueries } from '../secret.queries.ts';
   import CreateSecretDialog from './CreateSecretDialog/CreateSecretDialog.svelte';
@@ -25,7 +25,7 @@
   // The children need a defined id, so the page still checks it.
   const secretsQuery = createQuery(() => secretQueries.byProject(projectId ?? ''));
   const secrets = $derived(secretsQuery.data ?? []);
-  const failure = $derived(loadFailureOf(secretsQuery, secretMessages.loadError));
+  const failure = $derived(titledLoadFailureOf(secretsQuery, secretMessages.loadError));
 
   const context = toRune(contextStore);
   const selection = createSelection('secrets');

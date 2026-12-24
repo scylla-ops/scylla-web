@@ -18,8 +18,18 @@ describe('WidgetState', () => {
     expect(screen.queryByText("Couldn't load")).toBeNull();
   });
 
+  it('says that the server does not answer only when it does not', async () => {
+    const { rerender } = render(WidgetState, { state: 'error', size: 'm', retrySeconds: 30 });
+    expect(
+      screen.getByText('Something went wrong on the server. Next try in 30 s.'),
+    ).toBeInTheDocument();
+
+    await rerender({ unreachable: true });
+    expect(screen.getByText("We can't reach the server. Next try in 30 s.")).toBeInTheDocument();
+  });
+
   it.each([
-    ['error', "Couldn't load", "We can't reach the server."],
+    ['error', "Couldn't load", "Something went wrong on the server."],
     ['empty', 'Nothing to show', 'No data matches the period or the scope of this widget.'],
     ['all-clear', 'All clear', 'Nothing needs you now.'],
     ['locked', 'You cannot see this data', 'Ask an admin for access.'],
@@ -101,14 +111,14 @@ describe('WidgetState', () => {
     size => {
       render(WidgetState, { state: 'error', size });
 
-      expect(screen.getByText("We can't reach the server.")).toHaveClass('@max-3xl:sr-only');
+      expect(screen.getByText("Something went wrong on the server.")).toHaveClass('@max-3xl:sr-only');
     },
   );
 
   it('shows the icon and the description over the full width of the narrow grid', () => {
     const { container } = render(WidgetState, { state: 'error', size: 'l' });
 
-    expect(screen.getByText("We can't reach the server.")).not.toHaveClass('@max-3xl:sr-only');
+    expect(screen.getByText("Something went wrong on the server.")).not.toHaveClass('@max-3xl:sr-only');
     expect(container.querySelector('[data-slot="widget-state"] > span')).not.toHaveClass(
       '@max-3xl:hidden',
     );
@@ -121,7 +131,7 @@ describe('WidgetState', () => {
     expect(container.querySelector('[data-slot="widget-state"] > span')).toHaveClass(
       '@max-3xl:hidden',
     );
-    expect(screen.getByText("We can't reach the server.")).not.toHaveClass('@max-3xl:sr-only');
+    expect(screen.getByText("Something went wrong on the server.")).not.toHaveClass('@max-3xl:sr-only');
   });
 
   it('gives the title two lines in the size xs, and the description to a screen reader', () => {

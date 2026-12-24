@@ -24,7 +24,7 @@
     TRACKERS_SECTION,
     legalPage,
   } from '@base/features/legal/presentation/presenters/legal-page.presenter.ts';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import MarkdownView from '../MarkdownView/MarkdownView.svelte';
 
   let { kind }: { kind?: string } = $props();
@@ -35,7 +35,7 @@
   ];
 
   const info = createQuery(() => legalQueries.info());
-  const failure = $derived(loadFailureOf(info));
+  const failure = $derived(titledLoadFailureOf(info, messages.loadError));
   const page = $derived(info.data ? legalPage(info.data, kind) : null);
 
   let active = $state<string | null>(null);

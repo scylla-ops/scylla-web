@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 
 export const appPageMessages = {
+  appLoadError: msg`We couldn't load this app`,
   appBadge: msg`App`,
   icon: msg`App icon`,
   iconDescription: msg`Helps you recognize the app in lists, on its page and among members. Only workspace admins can change it.`,

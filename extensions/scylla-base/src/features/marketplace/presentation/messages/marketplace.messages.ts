@@ -3,6 +3,7 @@ import type { MessageDescriptor } from '@lingui/core';
 import type { PackageOrder } from '@base/features/marketplace/presentation/presenters/package-filter.presenter.ts';
 
 export const marketplaceMessages = {
+  packageLoadError: msg`We couldn't load the package`,
   title: msg`Marketplace`,
   /** The title of the page of a package that did not load. */
   package: msg`Package`,

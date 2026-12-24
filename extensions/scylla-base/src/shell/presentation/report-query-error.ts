@@ -9,6 +9,22 @@ const signOutAndReturn = (): void => {
   window.location.href = loginPathBackTo(window.location);
 };
 
+/** The reads of one page fail together: the time to know if one of them shows the failure, in ms. */
+const SAME_FAILURE_MS = 400;
+
+/** Whether a place of the page shows this failure: a read with no data, and no wish for a toast. */
+const shownInPlace = (error: ScyllaError): boolean =>
+  getQueryClient()
+    .getQueryCache()
+    .findAll({ type: 'active' })
+    .some(
+      query =>
+        query.state.status === 'error' &&
+        query.state.data === undefined &&
+        ScyllaError.from(query.state.error).code === error.code &&
+        !query.observers.some(place => place.options.meta?.toastsLoadError === true),
+    );
+
 /**
  * The only error toast of the app: never add an `onError` toast in a query or a
  * mutation. A failure on the network never ends the session: only the server ends
@@ -20,7 +36,8 @@ const signOutAndReturn = (): void => {
  * sign-out on the network, but a lost session still ends here. A query that failed at its last
  * fetch too gets no new toast: during an outage, each focus and each poll fails again. A query with
  * no data gets none either: the place of the data shows the error. `meta: { toastsLoadError: true }`
- * is for a read with no such place, such as the one that a click starts.
+ * is for a read with no such place, such as the one that a click starts. When the page shows the same
+ * failure in the place of its list, the reads around it add no toast: one failure, one message.
  */
 export const reportQueryError: QueryErrorHandler = (thrown, source, options) => {
   const error = ScyllaError.from(thrown);
@@ -40,6 +57,13 @@ export const reportQueryError: QueryErrorHandler = (thrown, source, options) => 
   // In an outage, each query of the page fails at the same time: the banner of the shell
   // (`ServiceBanner`) tells the user once, so a query gets no toast.
   if (source === 'query' && error.isNetworkError()) return;
+
+  if (source === 'query' && options?.noData) {
+    setTimeout(() => {
+      if (!shownInPlace(error)) toast.error(error.userMessage());
+    }, SAME_FAILURE_MS);
+    return;
+  }
 
   if (source === 'mutation' && error.isConflict()) {
     toast.warning(error.mutationMessage());

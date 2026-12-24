@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { QueryObserver } from '@tanstack/query-core';
 import { getQueryClient } from '@scylla/core-sdk';
+import { withQueryClient } from '@test/render.ts';
 import { ScyllaError, type ScyllaErrorCode } from '@shared/utils/scylla-error.ts';
 import { reportQueryError } from '../report-query-error.ts';
 
@@ -17,6 +19,7 @@ vi.mock('@platform/grpc', () => ({ browserSession: { close } }));
 
 const errorWith = (code: ScyllaErrorCode) => new ScyllaError('boom', { code });
 let location: Location;
+let cache: ReturnType<typeof withQueryClient>;
 
 const at = (pathname: string, hash = '', search = '') =>
   Object.defineProperty(window, 'location', {
@@ -29,6 +32,7 @@ const returnPathOf = (href: string) =>
   new URLSearchParams(href.slice(href.indexOf('#') + 1)).get('next');
 
 beforeEach(() => {
+  cache = withQueryClient();
   vi.clearAllMocks();
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -38,6 +42,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  cache.restore();
+  vi.useRealTimers();
   Object.defineProperty(window, 'location', { value: location, configurable: true });
   vi.restoreAllMocks();
 });
@@ -58,11 +64,34 @@ describe('reportQueryError', () => {
     ['a read with no place for its error', 'query', { noData: true, toastsLoadError: true }, 1],
     ['a mutation', 'mutation', {}, 1],
   ] as const)('gives %s its count of toasts', (_, source, options, count) => {
+    vi.useFakeTimers();
     reportQueryError(errorWith('NOT_FOUND'), source, options);
+    vi.runAllTimers();
 
     expect(toastError).toHaveBeenCalledTimes(count);
     // The console has the error in each case.
     expect(console.warn).toHaveBeenCalled();
+  });
+
+  it.each([
+    ['the page shows the same failure in the place of its list', 'INTERNAL', undefined, 0],
+    ['the page shows another failure', 'NOT_FOUND', undefined, 1],
+    ['no place of the page shows it', 'INTERNAL', { toastsLoadError: true }, 1],
+  ] as const)('gives one message for a read around a list when %s', async (_, code, meta, count) => {
+    vi.useFakeTimers();
+    const observer = new QueryObserver(getQueryClient(), {
+      queryKey: ['list'],
+      queryFn: () => Promise.reject(errorWith(code)),
+      retry: false,
+      meta,
+    });
+    const stop = observer.subscribe(() => {});
+
+    reportQueryError(errorWith('INTERNAL'), 'query', { noData: true, toastsLoadError: true });
+    await vi.runAllTimersAsync();
+
+    expect(toastError).toHaveBeenCalledTimes(count);
+    stop();
   });
 
   it('ends a lost session on a first load too', () => {

@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 
 export const personalTokensMessages = {
+  loadError: msg`We couldn't load the personal tokens`,
   navTitle: msg`Tokens`,
   title: msg`Personal tokens`,
   description: msg`Let your scripts and tools act on your behalf, with your roles.`,

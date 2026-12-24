@@ -14,6 +14,7 @@
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { VcsProvider } from '@base/features/integrations/domain/structs/vcs-provider.struct.ts';
+  import { repositoryMessages } from '@base/features/integrations/presentation/messages/repository.messages.ts';
   import { integrationsMessages as messages } from '@base/features/integrations/presentation/messages/integrations.messages.ts';
   import {
     repairActionOf,
@@ -21,7 +22,7 @@
     stateReasonText,
     unavailableText,
   } from '@base/features/integrations/presentation/presenters/connection.presenter.ts';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import ConnectGitHubDialog from '../ConnectGitHubDialog/ConnectGitHubDialog.svelte';
   import ConnectGitLabDialog from '../ConnectGitLabDialog/ConnectGitLabDialog.svelte';
   import ConnectionTable from './ConnectionTable.svelte';
@@ -31,7 +32,7 @@
   import { createIntegrationsPage } from './integrations-page.state.svelte.ts';
 
   const page = createIntegrationsPage();
-  const failure = $derived(loadFailureOf(page.connections));
+  const failure = $derived(titledLoadFailureOf(page.connections, repositoryMessages.connectionsLoadFailed));
 
   const connect = (provider: VcsProvider) => page.open({ kind: provider });
 

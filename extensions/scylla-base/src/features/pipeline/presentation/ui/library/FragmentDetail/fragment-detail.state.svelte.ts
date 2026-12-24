@@ -22,7 +22,7 @@ import {
   fragmentQueries,
 } from '@base/features/pipeline/presentation/fragment.queries.ts';
 import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
-import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 
 const context = toRune(contextStore);
 
@@ -54,7 +54,7 @@ export const createFragmentDetail = (fragmentId: () => string) => {
 
   const fragment = $derived(fragmentQuery.data);
   const failure = $derived(
-    loadFailureOf(fragmentQuery, libraryMessages.loadError, {
+    titledLoadFailureOf(fragmentQuery, libraryMessages.fragmentLoadError, {
       message: libraryMessages.notFound,
       codes: ['NOT_FOUND', 'PERMISSION_DENIED'],
     }),

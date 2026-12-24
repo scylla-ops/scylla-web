@@ -41,7 +41,7 @@
   import { cn } from '@scylla/ui/utils';
   import { askAdminOf } from '@shared/presentation/messages/ask-admin.messages.ts';
   import { Identity } from '@shared/presentation/ui';
-  import { isLoadFailed, loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { isLoadFailed, titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     membershipPoints,
     type ProjectMembersContext,
@@ -95,7 +95,7 @@
     accessQueries.members(object, { enabled: can(Permission.LIST_PROJECT_MEMBERS, target) }),
   );
   const rows = $derived(buildProjectMemberRows(membersQuery.data ?? []));
-  const failure = $derived(loadFailureOf(membersQuery, membershipMessages.membersLoadError));
+  const failure = $derived(titledLoadFailureOf(membersQuery, membershipMessages.membersLoadError));
 
   const changing = createDialogTarget<Changing>();
   /** The row that chooses a member shows. */

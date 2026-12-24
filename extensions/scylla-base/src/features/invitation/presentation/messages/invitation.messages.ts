@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 
 export const invitationMessages = {
+  loadError: msg`We couldn't load the invitations`,
   invite: msg`Invite by email`,
   inviteTitle: msg`Invite a person`,
   inviteDescription: msg`We send a link to this address. The person joins the workspace with the role.`,

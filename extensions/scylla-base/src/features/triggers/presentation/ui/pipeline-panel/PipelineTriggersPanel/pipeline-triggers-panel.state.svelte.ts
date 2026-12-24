@@ -3,7 +3,7 @@ import { toast } from '@scylla/ui/utils';
 import { ToastMessages } from '@shared/utils/toast-messages.ts';
 import { createMutation, createQuery } from '@scylla/core-sdk';
 import { createDialogTarget } from '@scylla/ui/state';
-import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { repositoryLinkQueries } from '@base/features/integrations';
 import { createGitEvents, type PipelineStartPanelContext } from '@base/features/pipeline';
 import {
@@ -53,7 +53,7 @@ export const createPipelineTriggersPanel = (context: () => PipelineStartPanelCon
     },
     /** The first load failed. A failed refetch keeps the rows. */
     get failure() {
-      return loadFailureOf(query, triggersMessages.loadError);
+      return titledLoadFailureOf(query, triggersMessages.loadError);
     },
     get triggers() {
       return triggers;

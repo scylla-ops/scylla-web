@@ -45,7 +45,7 @@ msgstr "{value}°"
 msgid "Actions for {name}"
 msgstr "Actions for {name}"
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:12
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:14
 msgid "All clear"
 msgstr "All clear"
 
@@ -61,7 +61,7 @@ msgstr "All fields are required."
 msgid "Angle"
 msgstr "Angle"
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:15
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:17
 msgid "Ask an admin for access."
 msgstr "Ask an admin for access."
 
@@ -265,11 +265,11 @@ msgstr "Icon"
 msgid "Image"
 msgstr "Image"
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:16
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:18
 msgid "It needs {permission}. Ask a workspace admin."
 msgstr "It needs {permission}. Ask a workspace admin."
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:18
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:20
 msgid "It was deleted, or you no longer have access to it."
 msgstr "It was deleted, or you no longer have access to it."
 
@@ -326,7 +326,7 @@ msgstr "More"
 msgid "New {label}"
 msgstr "New {label}"
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:11
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:13
 msgid "No data matches the period or the scope of this widget."
 msgstr "No data matches the period or the scope of this widget."
 
@@ -346,11 +346,11 @@ msgstr "No results"
 msgid "None"
 msgstr "None"
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:13
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:15
 msgid "Nothing needs you now."
 msgstr "Nothing needs you now."
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:10
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:12
 msgid "Nothing to show"
 msgstr "Nothing to show"
 
@@ -485,6 +485,14 @@ msgstr "Solid"
 msgid "Something went wrong"
 msgstr "Something went wrong"
 
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:6
+msgid "Something went wrong on the server."
+msgstr "Something went wrong on the server."
+
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:7
+msgid "Something went wrong on the server. Next try in {time}."
+msgstr "Something went wrong on the server. Next try in {time}."
+
 #: packages/ui/src/utils/clipboard.messages.ts:5
 msgid "The browser did not let the page write to the clipboard."
 msgstr "The browser did not let the page write to the clipboard."
@@ -497,7 +505,7 @@ msgstr "The delete is in progress."
 msgid "This file is too large: 1 MB max."
 msgstr "This file is too large: 1 MB max."
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:17
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:19
 msgid "This item is gone"
 msgstr "This item is gone"
 
@@ -509,7 +517,7 @@ msgstr "This type of file is not accepted: use PNG, JPEG or WebP."
 msgid "This value isn't valid."
 msgstr "This value isn't valid."
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:9
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:11
 msgid "This will load as soon as you're back online."
 msgstr "This will load as soon as you're back online."
 
@@ -525,11 +533,11 @@ msgstr "Vertical"
 msgid "via DiceBear"
 msgstr "via DiceBear"
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:6
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:8
 msgid "We can't reach the server."
 msgstr "We can't reach the server."
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:7
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:9
 msgid "We can't reach the server. Next try in {time}."
 msgstr "We can't reach the server. Next try in {time}."
 
@@ -545,7 +553,7 @@ msgstr "White"
 msgid "You can't undo this."
 msgstr "You can't undo this."
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:14
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:16
 msgid "You cannot see this data"
 msgstr "You cannot see this data"
 
@@ -558,6 +566,6 @@ msgstr "You don't have permission to do this."
 msgid "You won't see this secret again."
 msgstr "You won't see this secret again."
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:8
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:10
 msgid "You're offline"
 msgstr "You're offline"

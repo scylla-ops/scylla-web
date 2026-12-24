@@ -1,7 +1,7 @@
 <script lang="ts">
   import ShieldPlusIcon from '@lucide/svelte/icons/shield-plus';
   import { createQuery, navigateTo, routePathname } from '@scylla/core-sdk';
-  import { AddRow, EmptyState, enter } from '@scylla/ui';
+  import { AddRow, EmptyState, enter, ErrorState } from '@scylla/ui';
   import { createCompactContainer } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
@@ -13,7 +13,6 @@
   import { roleName } from '../../role-labels.ts';
   import { canSeeRoleHolders, roleQueries } from '../../roles.queries.ts';
   import RoleRow from './RoleRow.svelte';
-  import RolesLoadError from './RolesLoadError.svelte';
   import RolesSortButton from './RolesSortButton.svelte';
   import RolesTableHeader from './RolesTableHeader.svelte';
   import { ROLE_CARDS_BELOW_PX, ROLE_HEADER_ROW_PX, ROLE_SKELETON_CARD_PX, ROLE_SKELETON_ROW_PX } from './roles-table.ts';
@@ -123,7 +122,7 @@
 {/snippet}
 
 {#if failure}
-  <RolesLoadError error={rolesQuery.error} {failure} />
+  <ErrorState {...failure} />
 {:else}
   <!-- The frames and the titles of the sections read no data: they show while the roles load. -->
   <section class="overflow-hidden rounded-2xl border bg-card" {@attach layout.measure}>

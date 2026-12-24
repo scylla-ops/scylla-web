@@ -29,7 +29,7 @@
   import { createCompactContainer, createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { expiryStateOf, type ApiToken } from '@shared/domain/structs/api-token.struct.ts';
   import {
     tokenExpiryShape,
@@ -53,7 +53,7 @@
   const workspaceName = $derived(context().workspace.name ?? '');
 
   const mine = createQuery(() => personalTokenQueries.mine());
-  const failure = $derived(loadFailureOf(mine));
+  const failure = $derived(titledLoadFailureOf(mine, messages.loadError));
   const revoke = createMutation(() => personalTokenMutations.revoke());
 
   let newOpen = $state(false);

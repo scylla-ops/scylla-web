@@ -1,6 +1,7 @@
 import { createQuery } from '@scylla/core-sdk';
 import type { WorkspaceEntity } from '@base/features/workspace/domain/entities/workspace.entity.ts';
-import { loadFailureOf, type LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { titledLoadFailureOf, type LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { workspaceMessages } from './messages/workspace.messages.ts';
 import { workspaceQueries } from './workspace.queries.ts';
 
 /**
@@ -25,7 +26,7 @@ export const createWorkspaceOf = (workspaceId: () => string | null) => {
     },
     /** The workspace did not load. A refresh that fails keeps it. */
     get failure(): LoadFailure | undefined {
-      return loadFailureOf(source);
+      return titledLoadFailureOf(source, workspaceMessages.loadError);
     },
   };
 };

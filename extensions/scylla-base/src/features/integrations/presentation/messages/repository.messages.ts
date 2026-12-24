@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 
 export const repositoryMessages = {
+  linkLoadFailed: msg`We couldn't load the repository`,
   settings: msg`Settings`,
   description: (project: string) => msg`Settings of the project ${project}.`,
   thisProject: msg`this project`,

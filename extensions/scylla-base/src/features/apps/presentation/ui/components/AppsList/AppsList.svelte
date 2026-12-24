@@ -27,7 +27,7 @@
   import { createCompactContainer, createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
   import { appMutations, appQueries } from '@base/features/apps/presentation/apps.queries.ts';
   import AddAppDialog from '../AddAppDialog/AddAppDialog.svelte';
@@ -50,7 +50,7 @@
   const canReadRoles = $derived(can(Permission.LIST_WORKSPACE_MEMBERS, target));
 
   const apps = createQuery(() => appQueries.list(workspaceId, 'others'));
-  const failure = $derived(loadFailureOf(apps));
+  const failure = $derived(titledLoadFailureOf(apps, appsMessages.appsLoadError));
   const appIds = $derived((apps.data ?? []).map(app => app.id));
   const roles = createQuery(() => ({
     ...appQueries.appRoles(workspaceId, workspaceName, appIds, canReadRoles),

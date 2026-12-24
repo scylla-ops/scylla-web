@@ -9,7 +9,6 @@ import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import DeleteRoleDialog from '../../RoleEditor/DeleteRoleDialog.svelte';
 import SaveRoleDialog from '../../RoleEditor/SaveRoleDialog.svelte';
-import RolesLoadError from '../RolesLoadError.svelte';
 import WorkspaceRolesList from '../WorkspaceRolesList.svelte';
 
 const role = (overrides: Partial<RoleEntity>): RoleEntity => ({
@@ -251,55 +250,6 @@ describe('WorkspaceRolesList', () => {
     const builtin = screen.getByRole('button', { name: 'Workspace member' }).parentElement;
     expect(within(builtin as HTMLElement).getByText('Built-in')).toBeInTheDocument();
     expect(screen.getAllByText('Workspace')).toHaveLength(2);
-  });
-});
-
-describe('RolesLoadError', () => {
-  const failure = {
-    title: "We couldn't load the roles",
-    message: "Can't reach the server. Try again in a moment.",
-    retrying: false,
-    onRetry: () => {},
-  };
-
-  it('tells what failed in the shared error state, and tries again', async () => {
-    const onRetry = vi.fn();
-    render(RolesLoadError, { error: new Error('boom'), failure: { ...failure, onRetry } });
-
-    const alert = screen.getByRole('alert');
-    expect(alert).toHaveAttribute('data-slot', 'error-state');
-    expect(alert).toHaveAttribute('data-size', 'default');
-    expect(
-      within(alert).getByRole('heading', { level: 2, name: "We couldn't load the roles" }),
-    ).toBeInTheDocument();
-    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
-    expect(onRetry).toHaveBeenCalled();
-    // The reason of this failure, not one text for all.
-    expect(alert).toHaveTextContent("Can't reach the server. Try again in a moment.");
-  });
-
-  it('shows no trace with no network: no server answered', () => {
-    render(RolesLoadError, {
-      error: null,
-      failure: { title: "You're offline", message: 'Later', retrying: false },
-    });
-
-    expect(screen.getByRole('alert').querySelector('code')).not.toBeInTheDocument();
-  });
-
-  it('keeps the trace of the failure while the retry runs, with a busy button', async () => {
-    const error = new ScyllaError('down', { code: 'UNAVAILABLE', rpc: '/roles.RoleService/List' });
-    const { rerender } = render(RolesLoadError, { error, failure });
-    expect(screen.getByText('UNAVAILABLE · List')).toBeInTheDocument();
-
-    // The query gives `error: null` while the new try runs.
-    await rerender({ error: null, failure: { ...failure, message: undefined, retrying: true } });
-
-    expect(screen.getByText('UNAVAILABLE · List')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Try again' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
   });
 });
 

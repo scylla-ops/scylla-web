@@ -710,7 +710,8 @@ describe('the credentials that do not load', () => {
     const alert = await credentials.findByRole('alert');
 
     expect(within(alert).getByText("We couldn't load the CI identities")).toBeInTheDocument();
-    expect(within(alert).getByText("We couldn't load the credentials")).toBeInTheDocument();
+    expect(alert).toHaveTextContent('Something went wrong');
+    expect(alert).not.toHaveTextContent('raw text');
     await staying(credentials, 'deploy-script');
   });
 

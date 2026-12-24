@@ -83,14 +83,14 @@ export const loadFailureOf = (
 
 /**
  * The failure of `loadFailureOf` with a title that says what did not load, and the reason under it.
- * For a list in a dialog, a table or a tab, where nothing around it tells what the error is about,
- * and for a page that names what did not load.
+ * The one to use for an `ErrorState`: with no title, it says "Something went wrong" two times.
  */
 export const titledLoadFailureOf = (
   query: FailedQuery,
   title: MessageDescriptor,
+  absent?: Absence,
 ): LoadFailure | undefined => {
-  const failure = loadFailureOf(query);
+  const failure = loadFailureOf(query, undefined, absent);
   return failure && { ...failure, title: failure.title ?? t(title) };
 };
 

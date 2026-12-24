@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 
 export const workspaceMessages = {
+  loadError: msg`We couldn't load the workspace`,
   members: msg`Members`,
   current: msg`Current workspace`,
   edit: msg`Edit`,

@@ -12,7 +12,7 @@
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { repositoryMessages as messages } from '@base/features/integrations/presentation/messages/repository.messages.ts';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import LinkRepositoryDialog from '../LinkRepositoryDialog/LinkRepositoryDialog.svelte';
   import MergeBlockCard from './MergeBlockCard.svelte';
   import PipelineSourceCard from './PipelineSourceCard.svelte';
@@ -29,7 +29,7 @@
   let { projectId = '' }: Props = $props();
 
   const page = createRepositoryPage(() => projectId);
-  const failure = $derived(loadFailureOf(page.linkQuery));
+  const failure = $derived(titledLoadFailureOf(page.linkQuery, messages.linkLoadFailed));
 
   const closeDialog = (open: boolean) => {
     if (!open) page.close();

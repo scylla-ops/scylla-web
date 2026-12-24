@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte';
   import { WidgetState, type WidgetSize, type WidgetStateAction } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { serviceStatus } from '@platform/grpc';
   import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
 
   interface Props {
@@ -54,6 +55,7 @@
     state="error"
     {size}
     {retrySeconds}
+    unreachable={serviceStatus.unavailable}
     action={onRetry ? { label: t(widgetMessages.retry), onSelect: onRetry } : undefined}
   />
 {:else if empty}

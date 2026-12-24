@@ -16,7 +16,7 @@ import { isRefused, refusedInField } from '@shared/presentation/presenters/field
 import type { EditorLibrary } from '../editor-library.state.svelte.ts';
 
 /** Why the name cannot be saved: the rule of a node id, or a fragment that the person cannot publish. */
-export type FragmentNameIssue = NodeIdIssue | { kind: 'taken' | 'used' };
+export type FragmentNameIssue = NodeIdIssue | { kind: 'taken' } | { kind: 'used' };
 
 export interface SaveFragmentParams {
   /** Read once: the dialog is built again at each opening. */

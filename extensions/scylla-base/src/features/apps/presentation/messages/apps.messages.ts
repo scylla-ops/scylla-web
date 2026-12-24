@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 
 export const appsMessages = {
+  appsLoadError: msg`We couldn't load the apps`,
   app: msg`App`,
   apps: msg`Apps`,
   keyRevoked: msg`Key revoked`,

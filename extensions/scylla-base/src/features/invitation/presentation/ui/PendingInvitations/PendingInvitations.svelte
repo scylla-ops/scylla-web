@@ -32,7 +32,7 @@
   } from '@scylla/ui/primitives';
   import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { accessQueries, roleLabel, workspaceRef } from '@base/features/access';
   import { identityKindOf, IdentityAvatar } from '@shared/presentation/ui';
   import { formatDateTime } from '@shared/utils/date-utils.ts';
@@ -55,7 +55,7 @@
   const canManage = $derived(can(Permission.ADD_WORKSPACE_MEMBER, { workspaceId: workspaceId }));
 
   const invitations = createQuery(() => invitationQueries.list(workspaceId));
-  const failure = $derived(loadFailureOf(invitations));
+  const failure = $derived(titledLoadFailureOf(invitations, invitationMessages.loadError));
   // The page of the members reads the same list: the inviter of each row comes from its cache,
   // with no second read when this card mounts.
   const members = createQuery(() => ({

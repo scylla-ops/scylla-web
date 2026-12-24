@@ -9,7 +9,7 @@
   import { createSelection } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { askAdminOf } from '@shared/presentation/messages/ask-admin.messages.ts';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { t } from '@scylla/ui/i18n';
   import { repositoryLinkQueries } from '@base/features/integrations';
   import { createGitEvents, GitEventsDialog, GitEventsNote } from '@base/features/pipeline';
@@ -39,7 +39,7 @@
 
   const triggersQuery = createQuery(() => triggerQueries.byPipeline(pipelineId ?? ''));
   const triggers = $derived(triggersQuery.data ?? []);
-  const failure = $derived(loadFailureOf(triggersQuery, triggersMessages.loadError));
+  const failure = $derived(titledLoadFailureOf(triggersQuery, triggersMessages.loadError));
   // The triggers of a pipeline file have no row to delete.
   const ownTriggerIds = $derived(
     triggers.filter(trigger => !trigger.fromFile).map(trigger => trigger.id),

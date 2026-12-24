@@ -111,13 +111,6 @@ export class ScyllaError extends Error {
     this.violations = violations;
   }
 
-  /** "UNAVAILABLE · ListRoles · request 7f3a9c": what a person can tell the admins. */
-  public trace(): string {
-    const rpc = this.rpc?.split('/').pop();
-    const request = this.requestId?.slice(0, 8);
-    return [this.code, rpc, request && `request ${request}`].filter(Boolean).join(' · ');
-  }
-
   /** The violation of one field, e.g. to show it under the input. */
   public violationOf(field: string): FieldViolation | undefined {
     return this.violations.find(violation => violation.field === field);
@@ -189,7 +182,8 @@ export class ScyllaError extends Error {
    */
   public log(): void {
     const reason = this.reason ? ` (${this.reason})` : '';
-    const line = `[${this.name}] ${this.code}${reason}${this.rpc ? ` ${this.rpc}` : ''}: ${this.message}`;
+    const request = this.requestId ? ` request ${this.requestId.slice(0, 8)}` : '';
+    const line = `[${this.name}] ${this.code}${reason}${this.rpc ? ` ${this.rpc}` : ''}${request}: ${this.message}`;
     const details = this.cause === undefined ? [] : [this.cause];
     if (!EXPECTED_CODES.has(this.code)) console.error(line, ...details);
     else if (import.meta.env.DEV) console.warn(line, ...details);

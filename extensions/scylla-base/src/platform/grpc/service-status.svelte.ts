@@ -6,10 +6,6 @@ import { apiUrl } from './session.ts';
  */
 export const serviceStatus = $state({ unavailable: false });
 
-export const markServiceUnavailable = (): void => {
-  serviceStatus.unavailable = true;
-};
-
 /** The server answers a call that it does not know with a gRPC-Web status: `content-type` tells. */
 const PROBE_PATH = '/scylla.health.v1.Probe/Ping';
 
@@ -32,5 +28,22 @@ export const apiAnswers = async (): Promise<boolean> => {
     );
   } catch {
     return false;
+  }
+};
+
+let asking = false;
+
+/**
+ * After a call that did not get to the server. One call alone can fail (a browser extension blocks
+ * it, or one service is down) while the API answers: that is no outage, and a banner that reloads
+ * the page each few seconds would never let the page show its error.
+ */
+export const checkService = async (): Promise<void> => {
+  if (asking || serviceStatus.unavailable) return;
+  asking = true;
+  try {
+    if (!(await apiAnswers())) serviceStatus.unavailable = true;
+  } finally {
+    asking = false;
   }
 };

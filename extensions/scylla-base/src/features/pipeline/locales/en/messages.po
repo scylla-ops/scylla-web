@@ -950,7 +950,7 @@ msgstr "Forked from {reference}"
 msgid "Forks"
 msgstr "Forks"
 
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:63
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:64
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:7
 msgid "Fragment"
 msgstr "Fragment"
@@ -1116,7 +1116,7 @@ msgstr "Job running for {duration}"
 msgid "Job waiting for approval for {duration}"
 msgstr "Job waiting for approval for {duration}"
 
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:113
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:116
 msgid "Jobs"
 msgstr "Jobs"
 
@@ -1176,8 +1176,8 @@ msgstr "Left value"
 msgid "LFS"
 msgstr "LFS"
 
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:55
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:57
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:56
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:58
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:5
 msgid "Library"
 msgstr "Library"
@@ -1230,7 +1230,7 @@ msgstr "Loading the pipeline…"
 msgid "Loading the pipelines…"
 msgstr "Loading the pipelines…"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:162
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:163
 msgid "Loading…"
 msgstr "Loading…"
 
@@ -1308,8 +1308,8 @@ msgstr "New node: {id}"
 msgid "New parameter: {key}"
 msgstr "New parameter: {key}"
 
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:80
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:87
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:81
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:88
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:10
 #: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:60
 msgid "New pipeline"
@@ -1581,8 +1581,8 @@ msgstr "passed"
 msgid "pins {key}={value}"
 msgstr "pins {key}={value}"
 
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:95
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:104
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:96
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:107
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:8
 msgid "Pipeline"
 msgstr "Pipeline"
@@ -1595,7 +1595,7 @@ msgstr "Pipeline file"
 msgid "Pipeline name"
 msgstr "Pipeline name"
 
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:77
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:78
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:9
 msgid "Pipelines"
 msgstr "Pipelines"
@@ -2476,6 +2476,10 @@ msgstr "Visibility"
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/scripting.messages.ts:15
 msgid "Waits for"
 msgstr "Waits for"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:162
+msgid "We couldn't load the fragment"
+msgstr "We couldn't load the fragment"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:28
 msgid "We couldn't load the jobs"

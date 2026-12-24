@@ -4,7 +4,7 @@
   import { createQuery, navigateTo, routeParams, routePathname } from '@scylla/core-sdk';
   import { ErrorState, PageAction, PageFrame, PageHeader } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { rolesMessages } from '../../messages/roles.messages.ts';
   import { roleDescription, roleName } from '../../role-labels.ts';
   import { setRoleCrumbName } from '../../role-crumb.state.svelte.ts';
@@ -29,7 +29,7 @@
   const role = $derived(roleQuery.data);
   // The server refuses a role that does not exist, as it refuses one that the reader cannot see.
   const failure = $derived(
-    loadFailureOf(roleQuery, rolesMessages.loadError, {
+    titledLoadFailureOf(roleQuery, rolesMessages.roleLoadError, {
       message: rolesMessages.notFound,
       codes: ['NOT_FOUND', 'PERMISSION_DENIED'],
     }),

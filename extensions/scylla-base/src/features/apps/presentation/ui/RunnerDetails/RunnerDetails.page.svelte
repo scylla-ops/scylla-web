@@ -19,9 +19,10 @@
   import { t } from '@scylla/ui/i18n';
   import type { MessageDescriptor } from '@lingui/core';
   import { setAppCrumbName } from '@base/features/apps/presentation/app-crumb.state.svelte.ts';
+  import { addRunnerMessages } from '@base/features/apps/presentation/messages/add-runner.messages.ts';
   import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
   import { runnersListMessages } from '@base/features/apps/presentation/messages/runners-list.messages.ts';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import AppIconDialog from '../components/AppIconCard/AppIconDialog.svelte';
   import DeleteAppDialog from '../components/DeleteAppDialog/DeleteAppDialog.svelte';
   import DisabledBanner from '../components/DisabledBanner.svelte';
@@ -38,7 +39,7 @@
 
   const page = createRunnerPage(() => appId);
   const runner = $derived(page.runner);
-  const failure = $derived(loadFailureOf(page.details));
+  const failure = $derived(titledLoadFailureOf(page.details, addRunnerMessages.runnerLoadError));
 
   $effect(() => {
     setAppCrumbName(runner?.name || undefined);

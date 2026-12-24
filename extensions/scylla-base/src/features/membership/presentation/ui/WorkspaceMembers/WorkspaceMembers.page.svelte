@@ -32,7 +32,7 @@
   import { toRune } from '@scylla/ui/stores';
   import { cn, toast } from '@scylla/ui/utils';
   import { askAdminOf } from '@shared/presentation/messages/ask-admin.messages.ts';
-  import { isLoadFailed, loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { isLoadFailed, titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     membershipPoints,
     type WorkspaceMembersContext,
@@ -106,7 +106,7 @@
     return { ...query, enabled: query.enabled && choosingApp };
   });
 
-  const failure = $derived(loadFailureOf(membersQuery, membershipMessages.membersLoadError));
+  const failure = $derived(titledLoadFailureOf(membersQuery, membershipMessages.membersLoadError));
 
   const rows = $derived(buildMemberRows(membersQuery.data ?? []));
   const shown = $derived(filterMemberRows(rows, tab, search));

@@ -5,7 +5,7 @@ import { createSearchParams } from '@platform/context';
 import { userState } from '@platform/user-state';
 import { createPagination } from '@scylla/ui/state';
 import { pageOf, type PageSizeChoice } from '@scylla/ui/structs';
-import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { pipelineMessages } from '@base/features/pipeline/presentation/messages/pipeline.messages.ts';
 import { pipelineQueries } from '@base/features/pipeline/presentation/pipeline.queries.ts';
 import { pipelinePageSize } from '@base/features/pipeline/presentation/pipeline-page-size.user-state.ts';
@@ -53,7 +53,7 @@ export const createPipelineDashboard = (projectId: () => string) => {
 
   // The whole list, cut here: a new page size is a new slice, not a new request.
   const pipelinesQuery = createQuery(() => pipelineQueries.byProject(projectId()));
-  const failure = $derived(loadFailureOf(pipelinesQuery, pipelineMessages.loadError));
+  const failure = $derived(titledLoadFailureOf(pipelinesQuery, pipelineMessages.loadError));
 
   const page = $derived(
     pipelinesQuery.data && pagination.isPageSizeReady

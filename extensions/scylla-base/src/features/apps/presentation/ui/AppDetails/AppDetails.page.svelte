@@ -27,7 +27,7 @@
   import DisabledBanner from '../components/DisabledBanner.svelte';
   import { appPageMessages } from '@base/features/apps/presentation/messages/app-page.messages.ts';
   import {
-    loadFailureOf,
+    titledLoadFailureOf,
     oneFailureOf,
     type LoadFailure,
   } from '@shared/presentation/presenters/load-failure.presenter.ts';
@@ -56,7 +56,7 @@
   const enable = createMutation(() => appMutations.enable());
 
   const app = $derived(details.data?.app);
-  const failure = $derived(loadFailureOf(details));
+  const failure = $derived(titledLoadFailureOf(details, appPageMessages.appLoadError));
   $effect(() => {
     setAppCrumbName(app?.name || undefined);
     return () => setAppCrumbName(undefined);
@@ -66,9 +66,9 @@
   );
   const credentialsLoading = $derived(tokens.isPending || identities.isPending);
 
-  const tokensFailure = $derived(loadFailureOf(tokens, appPageMessages.credentialsLoadError));
+  const tokensFailure = $derived(titledLoadFailureOf(tokens, appPageMessages.credentialsLoadError));
   const identitiesFailure = $derived(
-    loadFailureOf(identities, appPageMessages.credentialsLoadError),
+    titledLoadFailureOf(identities, appPageMessages.credentialsLoadError),
   );
   // The card keeps the credentials that loaded, and its error names the ones that are missing.
   const credentialsFailure = $derived.by((): LoadFailure | undefined => {

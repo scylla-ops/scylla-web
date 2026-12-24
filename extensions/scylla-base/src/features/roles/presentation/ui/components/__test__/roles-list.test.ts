@@ -227,7 +227,7 @@ describe('RolesList', () => {
     const down = (rpc: string) =>
       new ScyllaError('down', { code: 'UNAVAILABLE', rpc: `/roles.RoleService/${rpc}` });
 
-    it('shows the same error state as the roles when only the catalog fails, with its own trace', async () => {
+    it('shows the same error state as the roles when only the catalog fails, with no code of the server', async () => {
       repository.catalog = vi.fn().mockRejectedValue(down('ListPermissionCatalog'));
       render(RolesList);
 
@@ -235,7 +235,8 @@ describe('RolesList', () => {
       expect(
         within(alert).getByRole('heading', { level: 2, name: "We couldn't load the roles" }),
       ).toBeInTheDocument();
-      expect(within(alert).getByText('UNAVAILABLE · ListPermissionCatalog')).toBeInTheDocument();
+      expect(alert).toHaveTextContent("Can't reach the server. Try again in a moment.");
+      expect(alert).not.toHaveTextContent(/UNAVAILABLE|ListPermissionCatalog/);
     });
 
     it('reads the roles and the catalog again with one click, and keeps one error state until both load', async () => {
@@ -258,11 +259,10 @@ describe('RolesList', () => {
       expect(repository.list).toHaveBeenCalledTimes(2);
       expect(repository.catalog).toHaveBeenCalledTimes(2);
       roles([owner]);
-      // The roles are back, the catalog still runs: the same state, still busy, with its trace.
+      // The roles are back, the catalog still runs: the same state, still busy.
       await new Promise(resolve => setTimeout(resolve));
       expect(screen.getByRole('alert')).toBe(alert);
       expect(button).toHaveAttribute('aria-disabled', 'true');
-      expect(within(alert).getByText('UNAVAILABLE · ListRoles')).toBeInTheDocument();
 
       catalog([]);
       expect(await screen.findByText('Workspace owner')).toBeInTheDocument();

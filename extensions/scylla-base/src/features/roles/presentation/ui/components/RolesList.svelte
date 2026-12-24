@@ -6,11 +6,11 @@
     AddRow,
     EmptyState,
     enter,
+    ErrorState,
     SearchField,
     SegmentedControl,
   } from '@scylla/ui';
   import { createCompactContainer } from '@scylla/ui/state';
-  import RolesLoadError from './RolesLoadError.svelte';
   import { t } from '@scylla/ui/i18n';
   import { oneFailureOf, titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
@@ -102,7 +102,7 @@
 {/snippet}
 
 {#if failure}
-  <RolesLoadError error={rolesQuery.error ?? catalogQuery.error} {failure} />
+  <ErrorState {...failure} />
 {:else}
   <!-- The toolbar reads no data: it shows while the roles load. -->
   <div

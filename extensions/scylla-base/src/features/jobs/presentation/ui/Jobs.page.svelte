@@ -13,7 +13,7 @@
   import { createPagination } from '@scylla/ui/state';
   import { pageOf } from '@scylla/ui/structs';
   import { t } from '@scylla/ui/i18n';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { jobQueries } from '../jobs.queries.ts';
   import JobsHeader from './JobsHeader/JobsHeader.svelte';
   import JobsTable from './jobs-table/JobsTable.svelte';
@@ -39,7 +39,7 @@
     jobQueries.byPipeline(pipelineId ?? '', pagination.paginationParams, { filter }),
   );
 
-  const failure = $derived(loadFailureOf(jobsQuery, jobsMessages.loadError));
+  const failure = $derived(titledLoadFailureOf(jobsQuery, jobsMessages.loadError));
 
   // The whole list, cut here: a new page size is a new slice, not a new request.
   const page = $derived(

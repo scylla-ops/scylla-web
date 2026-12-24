@@ -1,6 +1,7 @@
 import { msg, plural } from '@lingui/core/macro';
 
 export const runnerPageMessages = {
+  runnersLoadError: msg`We couldn't load the runners`,
   id: msg`ID`,
   copyId: msg`Copy the ID`,
   createdOn: (day: string) => msg`Created on ${day}`,

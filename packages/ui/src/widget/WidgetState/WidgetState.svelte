@@ -19,15 +19,24 @@
     /** In the size `xs`, only the narrow grid shows it, in the place of the icon. */
     action?: WidgetStateAction;
     retrySeconds?: number;
+    /** For `error`: the server does not answer. Else the server answered with an error. */
+    unreachable?: boolean;
     permission?: string;
     class?: string;
   }
 
-  let { state, size, title, description, action, retrySeconds, permission, class: className }: Props = $props();
+  let { state, size, title, description, action, retrySeconds, unreachable = false, permission, class: className }: Props = $props();
+
+  const errorText = (unanswered: boolean, seconds?: number): string => {
+    if (seconds === undefined)
+      return t(widgetStateMessages[unanswered ? 'unreachable' : 'errorDescription']);
+    const time = `${seconds}\u00a0s`;
+    return t(widgetStateMessages[unanswered ? 'unreachableRetryIn' : 'errorRetryIn'](time));
+  };
 
   const fallback = $derived(
-    state === 'error' && retrySeconds !== undefined
-      ? t(widgetStateMessages.errorRetryIn(`${retrySeconds}\u00a0s`))
+    state === 'error'
+      ? errorText(unreachable, retrySeconds)
       : state === 'locked' && permission
         ? t(widgetStateMessages.lockedNeeds(permission))
         : undefined,

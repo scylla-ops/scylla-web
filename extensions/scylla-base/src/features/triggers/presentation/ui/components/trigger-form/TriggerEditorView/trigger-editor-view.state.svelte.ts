@@ -5,7 +5,7 @@ import { createGitEvents } from '@base/features/pipeline';
 import { triggerQueries } from '@base/features/triggers/presentation/triggers.queries.ts';
 import * as triggersNavigation from '@base/features/triggers/presentation/mappers/triggers-navigation.mapper.ts';
 import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
-import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { createPipelineOrigin } from '../../../pipeline-origin.state.svelte.ts';
 
 /**
@@ -38,7 +38,7 @@ export const createTriggerEditorView = (
   });
 
   // Only an edit reads the list: the cache can hold a failure of the page of the triggers.
-  const failure = $derived(isEdit ? loadFailureOf(query, triggersMessages.loadError) : undefined);
+  const failure = $derived(isEdit ? titledLoadFailureOf(query, triggersMessages.loadError) : undefined);
 
   return {
     get isEdit() {

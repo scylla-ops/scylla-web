@@ -102,6 +102,7 @@ export const rolesMessages = {
   noRoleMatchesHint: msg`Try another filter or another search.`,
   clearFilters: msg`Clear filters`,
   loadError: msg`We couldn't load the roles`,
+  roleLoadError: msg`We couldn't load the role`,
   sortByName: msg`Sort by name`,
   permissionsLoadError: msg`We couldn't load the permissions`,
   ownRolesHint: msg`Admins of this workspace make and change them.`,
