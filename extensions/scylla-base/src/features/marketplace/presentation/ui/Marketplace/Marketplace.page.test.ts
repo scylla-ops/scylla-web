@@ -198,14 +198,22 @@ describe('MarketplacePage', () => {
     expect(cardNames()).toEqual(['node-ci', 'helm-deploy']);
   });
 
-  it('tells that no fragment is published, and leads to the library with its permission', async () => {
-    grant([Permission.LIST_PIPELINES_BY_WORKSPACE]);
+  it('tells that no fragment is published, and leads to the library a person who saves fragments', async () => {
+    grant([Permission.LIST_PIPELINES_BY_WORKSPACE, Permission.UPDATE_PIPELINE]);
     renderPage([]);
 
     const state = await emptyState('No fragment published yet');
     expect(state.getByText('Fragments that workspaces publish show up here.')).toBeInTheDocument();
     expect(state.getByRole('button', { name: 'Publish a fragment' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'No fragment matches' })).not.toBeInTheDocument();
+  });
+
+  it('shows no "Publish a fragment" to a reader, who has none to make public', async () => {
+    grant([Permission.LIST_PIPELINES_BY_WORKSPACE]);
+    renderPage(PACKAGES);
+    await screen.findByRole('link', { name: 'helm-deploy' });
+
+    expect(screen.queryByRole('button', { name: 'Publish a fragment' })).not.toBeInTheDocument();
   });
 
   it('shows no dead button in an empty tab without the permission of the library', async () => {

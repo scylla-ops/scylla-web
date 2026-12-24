@@ -25,6 +25,8 @@
 
   /** The library is where a fragment goes public: the empty tabs lead there when the person can. */
   const canOpenLibrary = $derived(can(Permission.LIST_PIPELINES_BY_WORKSPACE));
+  /** Who saves fragments from a pipeline: a reader has none of its own to make public. */
+  const canPublish = $derived(canOpenLibrary && can(Permission.UPDATE_PIPELINE));
   const openLibrary = () => scyllaNavigate.goToWorkspaceRoute('library');
 
   const clearFilters = () => {
@@ -45,7 +47,7 @@
   <PageHeader
     title={t(marketplaceMessages.title)}
     description={t(marketplaceMessages.subtitle)}
-    secondary={publish}
+    secondary={canPublish ? publish : undefined}
   />
   {#if marketplace.failure}
     <ErrorState {...marketplace.failure} />
@@ -145,7 +147,7 @@
                   icon={StoreIcon}
                   title={t(marketplaceMessages.noneYet)}
                   description={t(marketplaceMessages.noneYetHint)}
-                  action={canOpenLibrary
+                  action={canPublish
                     ? {
                         label: t(marketplaceMessages.publishFragment),
                         icon: UploadIcon,
