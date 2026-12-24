@@ -104,7 +104,7 @@
       <!-- In a row, the button of 24 px takes 16 px, the height of the line. A card has no room for
         the ring of this button. -->
       <CopyableText
-        class="text-xs text-muted-foreground/80"
+        class="text-xs text-muted-foreground"
         copyButtonClass="in-[tr]:-my-1 in-[tr]:size-6"
         value={trigger.id}
         display={t(triggersMessages.idOf(trigger.id))}

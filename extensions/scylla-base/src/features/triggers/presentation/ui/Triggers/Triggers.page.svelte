@@ -72,12 +72,13 @@
     {#if failure}
       <ErrorState {...failure} />
     {:else if triggersQuery.isLoading}
-      <!-- The three cards of `TriggersOverview`, then the table. Between 768 and 1024 px the
-        text of the real cards wraps: they are 110 px high. -->
-      <div data-part="triggers-overview-skeleton" class="grid grid-cols-1 gap-4 md:grid-cols-3" aria-hidden="true">
+      <!-- The three cards of `TriggersOverview`, then the table. In a narrow box, one line. -->
+      <div class="@container" aria-hidden="true">
+      <div class="flex h-8 items-start @[40rem]:hidden"><Skeleton class="h-3 w-56 max-w-full" /></div>
+      <div data-part="triggers-overview-skeleton" class="grid grid-cols-3 gap-4 @max-[40rem]:hidden">
         {#each ['h-8', 'h-5', 'h-8'] as line, index (index)}
           <div
-            class="skeleton-frame flex items-center gap-3 rounded-2xl border px-6 py-3 md:max-lg:min-h-[110px]"
+            class="skeleton-frame flex items-center gap-3 rounded-2xl border px-6 py-3 @max-[47rem]:min-h-[98px]"
           >
             <Skeleton class="size-4 shrink-0" />
             <div class="flex min-w-0 flex-col">
@@ -86,6 +87,7 @@
             </div>
           </div>
         {/each}
+      </div>
       </div>
       <ListSkeleton
         variant="table"

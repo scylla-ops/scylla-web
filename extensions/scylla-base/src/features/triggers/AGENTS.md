@@ -99,7 +99,7 @@ presentation/
   ui/TriggerEditor/TriggerEditor.page.svelte   creates or edits a trigger of a pipeline
   messages/triggers.messages.ts      every string — `lingui extract` cannot read `.svelte`
   messages/trigger-panel.messages.ts the strings of the panel of the start node
-  ui/components/TriggersHeader/, TriggersOverview/, index.ts (local barrel)
+  ui/components/TriggersHeader/, TriggersOverview/ (one line in a box under 640 px), index.ts (local barrel)
   ui/components/trigger-form/        TriggerForm, TriggerFormSection,
                                      CronScheduleBuilder/, TriggerInputsEditor/,
                                      TriggerKindSelect/ (the Git kinds off with no link),

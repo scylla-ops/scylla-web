@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { screen } from '@testing-library/svelte';
+import { sizeBoxes } from '@test/layout.ts';
 import { render } from '@test/render.ts';
 import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
 import TriggersOverview from './TriggersOverview.svelte';
@@ -72,5 +73,25 @@ describe('TriggersOverview', () => {
   it('reads 0/0 for an empty pipeline rather than rendering nothing', () => {
     render(TriggersOverview, { triggers: [] });
     expect(screen.getByText('0/0')).toBeInTheDocument();
+  });
+
+  it('says the same facts on one line in a box under 640 px', () => {
+    sizeBoxes(343);
+    render(TriggersOverview, {
+      triggers: [trigger({ source: webhookSource }), trigger({ id: 't2', enabled: false })],
+    });
+
+    const summary = document.querySelector('[data-part="triggers-summary"]');
+    expect(summary).toHaveTextContent('1 of 2 enabled · 1 webhook endpoint');
+    expect(screen.queryByText('1/2')).not.toBeInTheDocument();
+  });
+
+  it('names one webhook endpoint in the singular, and two in the plural', async () => {
+    const one = trigger({ source: webhookSource });
+    const view = render(TriggersOverview, { triggers: [one] });
+    expect(screen.getByText('webhook endpoint')).toBeInTheDocument();
+
+    await view.rerender({ triggers: [one, trigger({ id: 't2', source: webhookSource })] });
+    expect(screen.getByText('webhook endpoints')).toBeInTheDocument();
   });
 });

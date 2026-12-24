@@ -17,9 +17,18 @@ export const triggersMessages = {
   pipelineIdLabel: msg`Pipeline ID:`,
   idOf: (id: string) => msg`ID: ${id}`,
 
-  enabled: msg`enabled`,
+  /** After "2/3". */
+  enabledLabel: (enabled: number) =>
+    msg({ context: 'triggers', message: plural(enabled, { one: 'enabled', other: 'enabled' }) }),
+  enabledOf: (enabled: number, total: number) =>
+    msg`${plural(enabled, { one: `# of ${total} enabled`, other: `# of ${total} enabled` })}`,
   nextScheduledRun: msg`next scheduled run (local time)`,
-  webhookEndpoints: msg`webhook endpoints`,
+  nextRunOn: (date: string) => msg`next run ${date}`,
+  /** After the number. */
+  webhookEndpoints: (count: number) =>
+    msg({ context: 'triggers', message: plural(count, { one: 'webhook endpoint', other: 'webhook endpoints' }) }),
+  webhookEndpointCount: (count: number) =>
+    msg`${plural(count, { one: '# webhook endpoint', other: '# webhook endpoints' })}`,
 
   name: msg`Name`,
   source: msg`Source`,
@@ -101,7 +110,7 @@ export const triggersMessages = {
   hourly: msg`Hourly`,
   everyHour: msg`Every hour`,
   daily: msg`Daily`,
-  everyDay: msg`Every day`,
+  everyDay: msg`Once a day`,
   weekly: msg`Weekly`,
   onChosenDays: msg`On chosen days`,
   monthly: msg`Monthly`,

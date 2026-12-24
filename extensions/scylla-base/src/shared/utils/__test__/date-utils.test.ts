@@ -7,6 +7,7 @@ import {
   formatDuration,
   getRelativeTime,
   formatDate,
+  formatDateTime,
   formatDay,
   formatTime,
   formatUtcDay,
@@ -133,6 +134,15 @@ describe('formatDate', () => {
     const result = formatDate('2026-01-01T12:00:00.000Z');
     expect(result).not.toBe(NO_VALUE);
     expect(result.length).toBeGreaterThan(0);
+  });
+});
+
+describe('formatDateTime', () => {
+  it('gives the hour and the minutes, with no seconds', () => {
+    expect(formatDateTime('2026-01-01T12:34:56')).toMatch(/12:34(?!:)/);
+    expect(formatDate('2026-01-01T12:34:56')).toContain('12:34:56');
+    expect(formatDateTime(undefined)).toBe(NO_VALUE);
+    expect(formatDateTime('not-a-date')).toBe(NO_VALUE);
   });
 });
 

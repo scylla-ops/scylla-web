@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { findTooltip, render, getByHint } from '@test/render.ts';
-import { formatDate } from '@shared/utils/date-utils.ts';
+import { formatDateTime } from '@shared/utils/date-utils.ts';
 import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
 import TriggerStatusCell from './TriggerStatusCell.svelte';
 
@@ -130,7 +130,7 @@ describe('TriggerStatusCell', () => {
       const time = screen.getByRole('time');
       expect(time).toHaveTextContent(/^in 3 h$/);
       expect(time).toHaveAttribute('datetime', nextFireAt);
-      expect(time).toHaveAttribute('data-hint', formatDate(nextFireAt));
+      expect(time).toHaveAttribute('data-hint', formatDateTime(nextFireAt));
     });
 
     it.each([
@@ -145,7 +145,7 @@ describe('TriggerStatusCell', () => {
       const time = screen.getByRole('time');
       expect(time).toHaveTextContent(/^now$/);
       expect(time).toHaveAttribute('datetime', nextFireAt);
-      expect(time).toHaveAttribute('data-hint', formatDate(nextFireAt));
+      expect(time).toHaveAttribute('data-hint', formatDateTime(nextFireAt));
     });
 
     it('tells when an enabled webhook trigger fired, with the whole date in the title', () => {
@@ -157,7 +157,7 @@ describe('TriggerStatusCell', () => {
       const time = screen.getByRole('time');
       expect(time).toHaveTextContent(/^2 h ago$/);
       expect(time).toHaveAttribute('datetime', lastFiredAt);
-      expect(time).toHaveAttribute('data-hint', formatDate(lastFiredAt));
+      expect(time).toHaveAttribute('data-hint', formatDateTime(lastFiredAt));
       expect(time).toHaveClass('max-w-full', 'truncate');
     });
   });

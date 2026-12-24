@@ -1,7 +1,7 @@
 <script lang="ts">
   import { StatusShape, type StatusState } from '@scylla/ui';
   import { Tooltip, TooltipContent, TooltipTrigger } from '@scylla/ui/primitives';
-  import { formatDate, getRelativeTime } from '@shared/utils/date-utils.ts';
+  import { formatDateTime, getRelativeTime } from '@shared/utils/date-utils.ts';
   import { t } from '@scylla/ui/i18n';
   import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
   import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
@@ -29,7 +29,7 @@
   <time
     class="max-w-full truncate text-xs text-muted-foreground"
     datetime={date}
-    data-hint={formatDate(date)}
+    data-hint={formatDateTime(date)}
   >
     {getRelativeTime(date, now)}
   </time>

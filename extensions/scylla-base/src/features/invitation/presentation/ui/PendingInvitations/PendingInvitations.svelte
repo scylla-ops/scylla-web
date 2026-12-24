@@ -35,7 +35,7 @@
   import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { accessQueries, roleLabel, workspaceRef } from '@base/features/access';
   import { identityKindOf, IdentityAvatar } from '@shared/presentation/ui';
-  import { formatDate } from '@shared/utils/date-utils.ts';
+  import { formatDateTime } from '@shared/utils/date-utils.ts';
   import {
     invitationMutations,
     invitationQueries,
@@ -127,7 +127,7 @@
               {@const inviter = inviterOf(invitation.invitedBy)}
               {@const details = [
                 roleLabel(invitation.role),
-                t(invitationMessages.expires(formatDate(invitation.expiresAt))),
+                t(invitationMessages.expires(formatDateTime(invitation.expiresAt))),
                 ...(inviter ? [t(invitationMessages.invitedBy(inviter.name))] : []),
               ].join(' · ')}
               <li class="flex items-center gap-3 py-2" in:unfold out:fold animate:reflow>

@@ -111,6 +111,22 @@ export function formatDate(isoString: string | undefined): string {
   }).format(date);
 }
 
+/** `formatDate` with no seconds: a date that a person plans or remembers. The jobs keep the seconds. */
+export function formatDateTime(isoString: string | undefined): string {
+  if (!isoString) return NO_VALUE;
+
+  const date = new Date(isoString);
+  if (isNaN(date.getTime())) return NO_VALUE;
+
+  return getDateFormatter('dateTimeShort', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+  }).format(date);
+}
+
 export function formatDay(isoString: string | undefined): string {
   if (!isoString) return NO_VALUE;
 

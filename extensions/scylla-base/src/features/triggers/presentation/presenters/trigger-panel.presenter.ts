@@ -1,7 +1,7 @@
 import type { StatusState } from '@scylla/ui';
 import { intlLocale, t } from '@scylla/ui/i18n';
 import type { RepositoryLink, VcsProvider } from '@base/features/integrations';
-import { formatDate, getRelativeTime } from '@shared/utils/date-utils.ts';
+import { formatDateTime, getRelativeTime } from '@shared/utils/date-utils.ts';
 import {
   GIT_KINDS,
   type TriggerDraftKind,
@@ -56,7 +56,7 @@ export interface LastRun {
 export const lastRun = (trigger: TriggerEntity): LastRun | null => {
   if (!trigger.lastFiredAt) return null;
   const outcome = trigger.lastResult;
-  const date = formatDate(trigger.lastFiredAt);
+  const date = formatDateTime(trigger.lastFiredAt);
   const text = t(triggerPanelMessages.lastRun(getRelativeTime(trigger.lastFiredAt)));
   switch (outcome?.kind) {
     case 'succeeded':
