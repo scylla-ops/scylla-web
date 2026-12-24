@@ -12,6 +12,7 @@ import { DefaultPipelineRepository } from './infrastructure/default-pipeline.rep
 import { DefaultNodeTemplateRepository } from './infrastructure/default-node-template.repository.ts';
 import { DefaultFragmentRepository } from './infrastructure/default-fragment.repository.ts';
 import { SavePipelineUseCase } from './domain/use-cases/save-pipeline.use-case.ts';
+import { canOpenPipeline } from './presentation/presenters/pipeline-access.presenter.ts';
 import { pipelineCommands } from './presentation/pipeline.commands.ts';
 import { pipelinePoints } from './presentation/pipeline.points.ts';
 import {
@@ -101,7 +102,9 @@ export const PipelineModule = {
         path: 'pipelines/:pipelineId',
         permission: Permission.READ_PIPELINE,
         breadcrumb: ({ pipelineId, pipelineName }) =>
-          pipelineId === '' ? null : { label: pipelineName ?? msg`Pipeline` },
+          pipelineId === ''
+            ? null
+            : { label: pipelineName ?? msg`Pipeline`, locked: !canOpenPipeline(pipelineId) },
         page: () => import('./presentation/ui/file/FilePipeline/FilePipeline.page.svelte'),
         share: true,
       },

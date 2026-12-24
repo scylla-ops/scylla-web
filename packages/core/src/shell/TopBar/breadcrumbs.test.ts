@@ -55,6 +55,16 @@ describe('breadcrumbsFor', () => {
     ]);
   });
 
+  it('keeps the mark of a crumb whose page the person cannot open', () => {
+    const trail: TrailCrumb[] = [
+      { breadcrumb: () => ({ label: 'Nightly', locked: true }), pathname: '/acme/p1' },
+    ];
+
+    expect(breadcrumbsFor(trail, {}, translate)).toEqual([
+      { label: 'Nightly', pathname: '/acme/p1', locked: true },
+    ]);
+  });
+
   it('puts a crumb with replacesParent in the place of the crumb before it', () => {
     const trail: TrailCrumb[] = [
       { breadcrumb: () => ({ label: 'Runners' }), pathname: '/acme/runners' },

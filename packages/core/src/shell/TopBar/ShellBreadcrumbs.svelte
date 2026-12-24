@@ -128,6 +128,10 @@
     >
       {@render label(item, true)}
     </span>
+  {:else if item.locked}
+    <span {...props} data-slot="breadcrumb-text" class="flex items-center gap-1.5 text-sm">
+      {@render label(item, false)}
+    </span>
   {:else}
     <a
       {...props}
@@ -203,6 +207,10 @@
           {#snippet child({ props })}
             {#if item === trail[current]}
               <span {...props} data-slot="breadcrumb-fold-page" aria-current="page">
+                {@render foldLabel(item)}
+              </span>
+            {:else if item.locked}
+              <span {...props} data-slot="breadcrumb-fold-text" aria-disabled="true">
                 {@render foldLabel(item)}
               </span>
             {:else}
