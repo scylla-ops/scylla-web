@@ -69,7 +69,7 @@ const sideScroll = (page: Page) =>
 
 /** Opens each main page of a workspace whose names are one long word, at the two phone widths. */
 test('no page scrolls to the side on a phone', async ({ page, browser }) => {
-  test.setTimeout(600_000);
+  test.setTimeout(900_000);
   page.setDefaultTimeout(15_000);
   await page.setViewportSize({ width: 1280, height: 900 });
   const { slug, members, roles, project, editor, app, fragment } = await makeLongNames(
@@ -132,9 +132,15 @@ test('no page scrolls to the side on a phone', async ({ page, browser }) => {
     'Release notes': `${w}/help/changelog`,
   };
   const found: Record<string, string[]> = {};
-  for (const [name, path] of Object.entries(pages)) {
+  const visits = (['en', 'fr'] as const).flatMap(locale =>
+    Object.entries(pages).map(([name, path]) => ({ locale, name, path })),
+  );
+  for (const { locale, name, path } of visits) {
     await page.setViewportSize(SIZES[0]);
+    // The texts are longer in French.
+    await page.evaluate(value => localStorage.setItem('scylla-locale', value), locale);
     await page.goto(path);
+    await expect(page.locator('html'), name).toHaveAttribute('lang', locale);
     await expect(page.locator('h1').first(), name).toBeAttached();
     await expect(page.locator('main [aria-busy="true"]'), name).toHaveCount(0);
     for (const size of SIZES) {
@@ -142,7 +148,7 @@ test('no page scrolls to the side on a phone', async ({ page, browser }) => {
       // The page takes its new layout: a list of cards measures its box first.
       await page.waitForTimeout(300);
       const lines = await sideScroll(page);
-      if (lines.length > 0) found[`${name} at ${size.width} px`] = lines;
+      if (lines.length > 0) found[`${name} (${locale}) at ${size.width} px`] = lines;
     }
   }
   expect(found).toEqual({});
