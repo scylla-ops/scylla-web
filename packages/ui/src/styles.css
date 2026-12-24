@@ -462,11 +462,13 @@
   [class*='animate-['] {
     animation: none !important;
   }
-  /* A chevron, a card or a tile changes at once. A color, a shadow and a fade do not move. */
+  /* A chevron, a card or a bar changes at once, also with `transition-[height,scale]`. A color, a
+     shadow and a fade do not move. */
   .transition-transform {
     transition: none !important;
   }
-  .transition-all {
+  .transition-all,
+  [class*='transition-['] {
     transition-property:
       color, background-color, border-color, fill, stroke, box-shadow, opacity !important;
   }

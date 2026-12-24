@@ -64,7 +64,10 @@ describe('with reduced motion', () => {
 
   it('keeps no move in the transitions, only colors, shadows and fades', () => {
     expect(block).toMatch(/\.transition-transform \{\s*transition: none !important;/);
-    const all = /\.transition-all \{\s*transition-property:([^;]*)!important;/.exec(block)?.[1];
+    // `transition-all`, and the form `transition-[height,scale]` with each of its variants.
+    const all = /\.transition-all,\s*\[class\*='transition-\['\] \{\s*transition-property:([^;]*)!important;/.exec(
+      block,
+    )?.[1];
     expect(all?.split(',').map(name => name.trim())).toEqual([
       'color',
       'background-color',

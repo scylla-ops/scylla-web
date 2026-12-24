@@ -262,7 +262,8 @@ scylla-base is the only place that changes the theme. The store also writes the 
 `styles.test.ts` compares them.
 
 `motion/` holds the transitions. `prefersReducedMotion()` is not optional decoration: the
-`@media (prefers-reduced-motion: reduce)` block in `styles.css` neutralises CSS animations, but a
+`@media (prefers-reduced-motion: reduce)` block in `styles.css` neutralises CSS animations and each
+transition that moves (`transition-transform`, `transition-all`, `transition-[height,scale]`), but a
 Svelte transition writes inline styles from JavaScript and that query never sees it — every
 transition here asks and collapses its duration to zero. `springEasing({ bounce, duration })`
 gives a spring as an easing, with the parameters of the design tools: the thumb of
