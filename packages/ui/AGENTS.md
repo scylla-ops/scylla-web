@@ -916,6 +916,29 @@ the app: red, and the red comes from a variant.
   Thus a title has no font class and no weight class, and an `h1` has no size, `leading-*` or
   `tracking-*` class. `layout/__test__/title-font.test.ts` fails when it has one. Text that is a
   title is a heading element: a `p` with a large or bold class keeps Funnel Sans.
+- **A text has a size of the scale**, never `text-[13px]`. `__test__/type-scale.test.ts` fails on
+  one, and its list `ALLOWED_SIZES` holds the exceptions with their reason: the nodes of a graph,
+  which have a computed size, and the letter of an avatar of 16 px.
+
+  | Class | Size | Use |
+  |---|---|---|
+  | `text-2xs` | 10 px | a mark of 24 px or less: a small avatar, the axis of a drawing. Never a text to read |
+  | `text-xs` | 12 px | a help text, a label, a badge, the header of a table, dense facts |
+  | `text-sm` | 14 px | the body, the controls, the rows |
+  | `text-base` | 16 px | the title of a card, an input on a phone |
+  | `text-lg` | 18 px | the title of a dialog only |
+  | `text-xl` | 20 px | the title of a section |
+  | `text-2xl`, `text-3xl` | 24 and 32 px | the title of a page on a phone and on a desktop, a figure |
+  | `text-5xl` | 48 px | the one figure or sentence of a large widget |
+
+  A size sets a line height too. Write a `leading-*` after the size when the height counts.
+- **A section label is in sentence case**: `text-xs font-medium text-muted-foreground`, with no
+  `uppercase` and no `tracking-*`. The same test fails on one.
+- **A pill is a `Badge`.** `default`: what is new, or the user. `tint` with a `tone`: a status, or a
+  mark of a feature. `secondary`: a value, a role, a count (`size="count"`). `outline`: a version or
+  a note. The color of a status is in the fill, the icon or the dot; **its text stays
+  `text-foreground`**: a text in the tone has less than 4.5:1 in the light theme. A control that
+  looks like a badge takes `badgeVariants()`. A caller sets no height, radius or weight.
 - **A color class names a token of the theme** (`text-success`, `bg-info/5`), never a color of
   the default palette of Tailwind (`text-green-500`, `bg-black`, `text-white`). A palette color
   does not change with the theme. A new color is a new token in `styles.css`. The dim layer

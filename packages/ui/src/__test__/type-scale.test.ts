@@ -26,6 +26,46 @@ const classesThat = (matches: (utility: string) => boolean) =>
       .map(token => `${path}: ${token}`),
   );
 
+/** The sizes out of the scale: the start of a path, and its reason. */
+const ALLOWED_SIZES: Readonly<Record<string, string>> = {
+  'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/blueprint/canvas/':
+    'a node has a computed size, and its zoom scales its text',
+  'extensions/scylla-base/src/features/jobs/presentation/ui/JobDetails/JobGraph/JobGraphNode.svelte':
+    'the same node, in the graph of a job',
+  'extensions/scylla-base/src/shared/presentation/ui/data-display/IdentityAvatar/IdentityAvatar.svelte':
+    'the letter of an avatar of 16 px',
+  // Not done yet.
+  'packages/ui/src/': 'to do',
+  'extensions/scylla-base/src/shared/': 'to do',
+  'extensions/scylla-base/src/features/dashboard/': 'to do',
+  'extensions/scylla-base/src/features/onboarding/': 'to do',
+  'extensions/scylla-base/src/features/pipeline/': 'to do',
+  'extensions/scylla-base/src/features/triggers/': 'to do',
+  'extensions/scylla-base/src/features/jobs/': 'to do',
+  'extensions/scylla-base/src/features/apps/': 'to do',
+  'extensions/scylla-base/src/features/workspace/': 'to do',
+};
+
+describe('the size of a text', () => {
+  const isArbitrary = (utility: string) => /^text-\[[\d.]+(px|rem)\]/.test(utility);
+
+  it('is a size of the scale', () => {
+    const allowed = Object.keys(ALLOWED_SIZES);
+    const others = classesThat(isArbitrary).filter(
+      found => !allowed.some(prefix => found.startsWith(prefix)),
+    );
+    expect(others).toEqual([]);
+  });
+
+  it('has no exception that is not used', () => {
+    const found = classesThat(isArbitrary);
+    const unused = Object.keys(ALLOWED_SIZES).filter(
+      prefix => !found.some(one => one.startsWith(prefix)),
+    );
+    expect(unused).toEqual([]);
+  });
+});
+
 describe('a section label', () => {
   /** The initials of an avatar, and the hex code of a color. */
   const CAPITALS = ['GitHubInstallChoice.svelte', 'ColorPicker.svelte'];

@@ -20,6 +20,11 @@ describe('cn', () => {
     expect(cn('text-red-500', 'text-blue-500')).toBe('text-blue-500');
   });
 
+  it('knows the size of a mark, `text-2xs`, as a size and not as a color', () => {
+    expect(cn('text-sm', 'text-2xs')).toBe('text-2xs');
+    expect(cn('text-2xs', 'text-foreground')).toBe('text-2xs text-foreground');
+  });
+
   it('keeps non-conflicting classes from both sides', () => {
     expect(cn('px-2 py-1', 'text-sm')).toBe('px-2 py-1 text-sm');
   });

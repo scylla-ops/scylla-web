@@ -205,6 +205,14 @@
   --font-sans: 'Funnel Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Funnel Display Variable', 'Funnel Sans Variable', ui-sans-serif, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  /* A mark of 24 px or less: the letters of a small avatar, the axis of a drawing. */
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: calc(0.75 / 0.625);
+  /* The title of a page on a desktop, and the figure of a widget. */
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 1.125;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -336,7 +344,7 @@
   }
 
   h1:not([data-slot='card-title'] h1) {
-    @apply text-2xl leading-tight tracking-[-0.03em] sm:text-[2rem];
+    @apply text-2xl leading-tight tracking-[-0.03em] sm:text-3xl;
   }
 
   /* The canvas is `--sidebar` — the shell's base surface, which the panels sit on
