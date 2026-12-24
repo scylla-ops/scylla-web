@@ -135,13 +135,20 @@ describe('SignUpPage', () => {
     expect(screen.queryByText(/We sent a link/)).not.toBeInTheDocument();
   });
 
-  it('says that the account is ready when the sign-in after an invitation is refused', async () => {
+  it.each([
+    ['UNAVAILABLE', 'Your account is ready. Sign in.'],
+    // The email had an account: the server kept its password, and the page cannot say it.
+    [
+      'INVALID_CREDENTIALS',
+      'Sign in to join the workspace. If you already had an account, use its password.',
+    ],
+  ] as const)('asks for a sign-in when its own gives %s', async (code, text) => {
     await openAt('/sign-up#invitation=inv-42');
-    login.mockRejectedValue(new ScyllaError('no', { code: 'INVALID_CREDENTIALS' }));
+    login.mockRejectedValue(new ScyllaError('no', { code }));
 
     await fill();
 
-    expect(await screen.findByText('Your account is ready. Sign in.')).toBeInTheDocument();
+    expect(await screen.findByRole('status')).toHaveTextContent(text);
     const link = screen.getByRole('link', { name: 'Sign in' });
     expect(new URLSearchParams(link.getAttribute('href')!.split('#')[1]).get('next')).toBe(
       '/accept-invitation#token=inv-42&signed-up=1',

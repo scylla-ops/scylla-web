@@ -45,7 +45,7 @@ msgstr "Ada Lovelace"
 msgid "Add an email to your account at {provider} and verify it. Then try again."
 msgstr "Ajoutez un email à votre compte chez {provider} et vérifiez-le. Puis réessayez."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:15
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:17
 msgid "Already have an account? Sign in"
 msgstr "Déjà un compte ? Connectez-vous"
 
@@ -94,7 +94,7 @@ msgstr "Confirmer le mot de passe"
 msgid "Confirm the password"
 msgstr "Confirmez le mot de passe"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:18
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:20
 msgid "Continue with {provider}"
 msgstr "Continuer avec {provider}"
 
@@ -212,7 +212,7 @@ msgstr "Nouveau mot de passe"
 msgid "New terms of service"
 msgstr "Nouvelles conditions générales d'utilisation"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:16
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:18
 msgid "No account yet? Create one"
 msgstr "Pas encore de compte ? Créez-en un"
 
@@ -232,7 +232,7 @@ msgstr "Rien n'a changé. Réessayez dans quelques minutes."
 msgid "One last step"
 msgstr "Une dernière étape"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:17
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:19
 msgid "or"
 msgstr "ou"
 
@@ -288,13 +288,17 @@ msgstr "Session"
 #: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:4
 #: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:12
 #: extensions/scylla-base/src/features/login/presentation/messages/password-reset.messages.ts:20
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:23
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:25
 msgid "Sign in"
 msgstr "Se connecter"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:32
 msgid "Sign in first"
 msgstr "Connectez-vous d'abord"
+
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:16
+msgid "Sign in to join the workspace. If you already had an account, use its password."
+msgstr "Connectez-vous pour rejoindre l'espace de travail. Si vous aviez déjà un compte, utilisez son mot de passe."
 
 #: extensions/scylla-base/src/features/login/presentation/login.commands.ts:10
 #: extensions/scylla-base/src/features/login/presentation/login.commands.ts:14
@@ -401,7 +405,7 @@ msgstr "Ce compte chez {provider} est utilisé par une autre personne"
 msgid "This is not my account"
 msgstr "Ce n'est pas mon compte"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:22
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:24
 msgid "This link is no longer valid. If your account isn't active yet, enter your email to get a new link."
 msgstr "Ce lien n'est plus valide. Si votre compte n'est pas encore actif, saisissez votre adresse e-mail pour recevoir un nouveau lien."
 
@@ -434,11 +438,11 @@ msgstr "Réessayez. Si cela se reproduit, prévenez votre administrateur."
 msgid "Use the account at {provider} that you linked, or remove it on the Security page of your account first."
 msgstr "Utilisez le compte chez {provider} que vous avez associé, ou retirez-le d'abord sur la page Sécurité de votre compte."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:19
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:21
 msgid "Verify your email"
 msgstr "Vérifiez votre e-mail"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:20
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:22
 msgid "Verifying your email address…"
 msgstr "Vérification de votre adresse e-mail…"
 
@@ -499,7 +503,7 @@ msgstr "Votre compte est désactivé"
 msgid "Your email address is not verified yet. Open the link in the mail that we sent you to activate your account."
 msgstr "Votre adresse e-mail n'est pas encore vérifiée. Ouvrez le lien du mail que nous vous avons envoyé pour activer votre compte."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:21
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:23
 msgid "Your email address is verified. You can sign in."
 msgstr "Votre adresse e-mail est vérifiée. Vous pouvez vous connecter."
 

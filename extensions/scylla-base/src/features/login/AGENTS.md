@@ -281,8 +281,10 @@ sends a link to `/verify-email#token=…`. A person who does not get the mail is
 
 - **The sign-up of an invitation sends no mail**: the server verifies the email and accepts the
   invitation. The page signs in with the values of the form, then `/accept-invitation` opens the
-  workspace. With a refused sign-in it says "Your account is ready. Sign in.". The mutation is reset
-  at its end, because its variables hold the password.
+  workspace. When the sign-in fails, it says "Your account is ready. Sign in.". But a refused password
+  (`INVALID_CREDENTIALS`) means that the email had an account already: the server answers the same and
+  sends a mail. The page then asks for a sign-in with the password of that account, and never says
+  that the account exists. The mutation is reset at its end, because its variables hold the password.
 - **Each screen that waits for the mail has `ResendVerification`**: the sign-up page after the
   submit (not after the sign-up of an invitation), the sign-in page
   after EMAIL_NOT_VERIFIED, and the verify page with an expired or used link. It names the sender

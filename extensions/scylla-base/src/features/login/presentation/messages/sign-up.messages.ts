@@ -12,6 +12,8 @@ export const signUpMessages = {
   submit: msg`Create the account`,
   sent: (email: string) => msg`We sent a link to ${email}. Open it to activate your account.`,
   ready: msg`Your account is ready. Sign in.`,
+  /** The server hides that an account exists: the text does not tell it either. */
+  signInToJoin: msg`Sign in to join the workspace. If you already had an account, use its password.`,
   haveAccount: msg`Already have an account? Sign in`,
   noAccount: msg`No account yet? Create one`,
   orContinueWith: msg`or`,

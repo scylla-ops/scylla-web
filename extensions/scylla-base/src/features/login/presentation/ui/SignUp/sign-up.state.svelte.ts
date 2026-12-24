@@ -1,3 +1,4 @@
+import type { MessageDescriptor } from '@lingui/core';
 import { createMutation, createQuery, getModuleDomain, getQueryClient } from '@scylla/core-sdk';
 import {
   LEGAL_INFO_QUERY_KEY,
@@ -7,22 +8,24 @@ import {
 } from '@platform/legal';
 import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { navigateTo } from '@platform/context';
-import type { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { SignUpInput } from '@base/features/login/domain/repository/login.repository.ts';
 import type { LoginModule } from '@base/features/login/login.module.ts';
 import { takeFromFragment } from '../../mappers/fragment-token.mapper.ts';
 import { loginPath } from '../../mappers/return-path.mapper.ts';
 import { signInOutcomeOf } from '../../mappers/sign-in-outcome.mapper.ts';
 import { termsRefusalOf, type TermsRefusal } from '../../mappers/terms-refusal.mapper.ts';
+import { signUpMessages } from '../../messages/sign-up.messages.ts';
 import { termsMessages } from '../../messages/terms.messages.ts';
 import { termsLinks, type TermsLinks } from '../../presenters/linked-text.presenter.ts';
 import { arrival } from '../ArrivalOverlay/arrival.state.svelte.ts';
 
 /**
  * The end of a sign-up: a mail waits for the person (`sent`), the account of an invitation has its
- * session (`signed-in`), or it has none and the person signs in (`ready`).
+ * session (`signed-in`), or it has none and the person signs in (`ready`, or `refused` when the
+ * server does not accept the password of the form).
  */
-type SignUpEnd = 'sent' | 'signed-in' | 'ready';
+type SignUpEnd = 'sent' | 'signed-in' | 'ready' | 'refused';
 
 type SignUpResult = { end: SignUpEnd; email: string } | { refusal: TermsRefusal };
 
@@ -69,15 +72,17 @@ export class SignUpState {
 
   /**
    * The sign-up of an invitation makes an active account and sends no mail: the values of the form
-   * open its session. A refused sign-in is no error of the page: the person signs in.
+   * open its session. A failed sign-in is no error of the page: the person signs in. The server
+   * answers the same for an email that has an account, and changes nothing in it: only this case
+   * refuses the password.
    */
   private async endOf({ email, password, invitationToken }: SignUpInput): Promise<SignUpEnd> {
     if (!invitationToken) return 'sent';
     try {
       const outcome = await signInOutcomeOf(this.repository.login(email, password));
       return outcome === 'signed-in' ? 'signed-in' : 'sent';
-    } catch {
-      return 'ready';
+    } catch (error) {
+      return ScyllaError.from(error).code === 'INVALID_CREDENTIALS' ? 'refused' : 'ready';
     }
   }
 
@@ -125,9 +130,11 @@ export class SignUpState {
     return this.#done?.end === 'sent' ? this.#done.email : undefined;
   }
 
-  /** The account of the invitation is active, but this page has no session for it. */
-  get isReady(): boolean {
-    return this.#done?.end === 'ready';
+  /** What to tell a person who must sign in: this page has no session for the account. */
+  get signInNote(): MessageDescriptor | undefined {
+    if (this.#done?.end === 'ready') return signUpMessages.ready;
+    if (this.#done?.end === 'refused') return signUpMessages.signInToJoin;
+    return undefined;
   }
 
   /** The sign-in page, then the workspace of the invitation. */

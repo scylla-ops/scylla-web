@@ -76,10 +76,10 @@
 <AuthLayout
   footer={legalFooter}
   title={t(signUpMessages.title)}
-  description={state.sentEmail || state.isReady ? undefined : t(signUpMessages.description)}
+  description={state.sentEmail || state.signInNote ? undefined : t(signUpMessages.description)}
 >
-  {#if state.isReady}
-    <p role="status" class="mb-6 text-center text-sm">{t(signUpMessages.ready)}</p>
+  {#if state.signInNote}
+    <p role="status" class="mb-6 text-center text-sm">{t(state.signInNote)}</p>
     <Button href={state.signInHref} class="w-full">{t(signUpMessages.signIn)}</Button>
   {:else if state.sentEmail}
     <div class="flex flex-col items-center gap-4 text-center">
@@ -120,7 +120,7 @@
     {/if}
   {/if}
 
-  {#if !state.isReady}
+  {#if !state.signInNote}
     <a
       href="/login"
       class="mt-6 block text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
