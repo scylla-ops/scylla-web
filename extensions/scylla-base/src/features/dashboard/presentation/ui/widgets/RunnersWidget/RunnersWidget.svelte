@@ -227,11 +227,11 @@
       <div data-part="capacity" class="flex min-h-0 flex-1 flex-col gap-4">
         <dl class="flex gap-8">
           <div class="flex flex-col">
-            <dd class="font-display text-xl leading-7 font-medium tabular-nums">{capacity.busy} / {capacity.slots}</dd>
+            <dd class="font-display text-xl leading-7 font-medium whitespace-nowrap tabular-nums">{capacity.busy} / {capacity.slots}</dd>
             <dt class="text-xs text-muted-foreground">{t(messages.slotsBusy)}</dt>
           </div>
           <div class="flex flex-col">
-            <dd class="font-display text-xl leading-7 font-medium tabular-nums">{capacity.online} / {capacity.total}</dd>
+            <dd class="font-display text-xl leading-7 font-medium whitespace-nowrap tabular-nums">{capacity.online} / {capacity.total}</dd>
             <dt class="text-xs text-muted-foreground">{t(messages.runnersOnline)}</dt>
           </div>
           {#if wait !== null}
