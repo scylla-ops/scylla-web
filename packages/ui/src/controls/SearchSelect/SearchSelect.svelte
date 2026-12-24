@@ -109,7 +109,7 @@
     class={cn(
       'relative w-full',
       chipped &&
-        'flex items-center gap-1 rounded-lg border border-border pl-1 shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50',
+        'flex items-center gap-1 rounded-lg border border-border pl-1 shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:focus-within:border-destructive has-aria-invalid:focus-within:ring-destructive/20 dark:has-aria-invalid:focus-within:ring-destructive/40',
       className,
     )}
   >

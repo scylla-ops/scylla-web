@@ -378,7 +378,7 @@
         <!-- The box shows the focus ring of the field, and the field leaves it its room (`scroll-m-3`). -->
         <div
           bind:this={peopleAnchor}
-          class="flex flex-wrap items-center gap-2 rounded-md border p-2 transition-[color,box-shadow] has-aria-invalid:border-destructive focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+          class="flex flex-wrap items-center gap-2 rounded-md border p-2 transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:focus-within:border-destructive has-aria-invalid:focus-within:ring-destructive/20 dark:has-aria-invalid:focus-within:ring-destructive/40"
         >
           {#each chips as chip, index (index)}
             {@const remove = () => (chips = chips.filter((_, i) => i !== index))}

@@ -58,7 +58,7 @@
 <div class="flex flex-col gap-1.5">
   <Label for={id}>{label}</Label>
   <div
-    class="flex min-h-8 w-full flex-wrap items-center gap-1 rounded-lg border border-border bg-transparent px-1.5 py-0.5 shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+    class="flex min-h-8 w-full flex-wrap items-center gap-1 rounded-lg border border-border bg-transparent px-1.5 py-0.5 shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:focus-within:border-destructive has-aria-invalid:focus-within:ring-destructive/20 dark:has-aria-invalid:focus-within:ring-destructive/40"
   >
     {#each values as glob (glob)}
       <span

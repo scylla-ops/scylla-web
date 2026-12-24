@@ -379,6 +379,8 @@ describe('AddMembersDialog', () => {
         'focus-within:border-ring',
         'focus-within:ring-[3px]',
         'focus-within:ring-ring/50',
+        // Red while the field is wrong, as each other field.
+        'has-aria-invalid:focus-within:ring-destructive/20',
       );
     });
 
