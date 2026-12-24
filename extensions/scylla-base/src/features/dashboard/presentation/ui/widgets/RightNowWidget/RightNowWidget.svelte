@@ -159,7 +159,8 @@
               <li class="flex h-5 min-w-0 items-center gap-1.5">
                 <ChartDot tone="queued" />
                 <WidgetLink link={jobLink(row)} title={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
-                <span class="shrink-0 text-xs text-muted-foreground">
+                <!-- Half of a phone has room for the name and the time. -->
+                <span class="shrink-0 text-xs text-muted-foreground @max-md:hidden">
                   {t(row.reason === 'approval' ? messages.reasonApproval : messages.reasonRunner)}
                 </span>
                 <span class="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums">{row.waited}</span>
