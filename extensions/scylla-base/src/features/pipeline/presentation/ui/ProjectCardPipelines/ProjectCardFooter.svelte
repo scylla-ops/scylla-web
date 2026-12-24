@@ -21,7 +21,10 @@
 
   const card = createProjectCardPipelines(() => context);
   // The times move with the clock, each 30 s.
-  const now = createNow(() => card.pipelines.footer !== null, 30_000);
+  const slow = createNow(() => card.pipelines.footer !== null, 30_000);
+  // The time of a job that runs or waits starts in seconds.
+  const quick = createNow(() => card.pipelines.footer?.kind === 'live');
+  const now = $derived(Math.max(slow.value, quick.value));
 
   const text = $derived.by(() => {
     // Only a comfortable card has a body, and its body says that the read failed.
@@ -29,13 +32,13 @@
     const footer = card.pipelines.footer;
     switch (footer?.kind) {
       case 'live': {
-        const duration = formatCoarseDuration((now.value - Date.parse(footer.since)) / 1000);
+        const duration = formatCoarseDuration((now - Date.parse(footer.since)) / 1000);
         return t(liveFooterMessage(footer.status)(duration));
       }
       case 'last':
-        return t(projectCardMessages.lastJob(getRelativeTime(footer.at, now.value)));
+        return t(projectCardMessages.lastJob(getRelativeTime(footer.at, now)));
       case 'next':
-        return t(projectCardMessages.nextJob(formatUpcomingTime(footer.at, now.value)));
+        return t(projectCardMessages.nextJob(formatUpcomingTime(footer.at, now)));
       case 'none':
         return t(projectCardMessages.noJob);
       default:

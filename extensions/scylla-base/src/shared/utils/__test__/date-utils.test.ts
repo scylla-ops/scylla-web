@@ -210,6 +210,14 @@ describe('the language of the UI', () => {
     expect(formatDuration(8100)).toBe('2\u00a0h 15\u00a0min');
   });
 
+  it('writes the seconds of a coarse duration under a minute, never a minute too early', () => {
+    // The clock of the server can be some seconds ahead.
+    expect(formatCoarseDuration(-2)).toBe('0\u00a0s');
+    expect(formatCoarseDuration(5)).toBe('5\u00a0s');
+    expect(formatCoarseDuration(59.9)).toBe('59\u00a0s');
+    expect(formatCoarseDuration(60)).toBe('1\u00a0min');
+  });
+
   it('writes a duration with spaced units in French', () => {
     i18n.activate('fr');
 
@@ -273,8 +281,8 @@ describe('getRelativeTime with the clock of the caller', () => {
 });
 
 describe('formatCoarseDuration', () => {
-  it('keeps one unit: minutes, then hours, then days, and at least one minute', () => {
-    expect(spaced(formatCoarseDuration(20))).toBe('1 min');
+  it('keeps one unit: seconds, then minutes, then hours, then days', () => {
+    expect(spaced(formatCoarseDuration(20))).toBe('20 s');
     expect(spaced(formatCoarseDuration(12 * 60 + 59))).toBe('12 min');
     expect(spaced(formatCoarseDuration(3 * 3600 + 1800))).toBe('3 h');
     expect(spaced(formatCoarseDuration(2 * 86_400 + 3600))).toBe('2 d');

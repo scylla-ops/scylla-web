@@ -165,9 +165,10 @@ export function formatTime(isoString: string | undefined): string {
   }).format(date);
 }
 
-/** One unit only, for a short label: "12 min", "3 h", "2 d" ("2 j" in French). Under a minute: "1 min". */
+/** One unit only, for a short label: "45 s", "12 min", "3 h", "2 d" ("2 j" in French). */
 export const formatCoarseDuration = (seconds: number): string => {
-  const minutes = Math.max(1, Math.floor(seconds / 60));
+  if (seconds < 60) return unitPart(Math.max(0, Math.floor(seconds)), 'second');
+  const minutes = Math.floor(seconds / 60);
   if (minutes < 60) return unitPart(minutes, 'minute');
   if (minutes < 24 * 60) return unitPart(Math.floor(minutes / 60), 'hour');
   return unitPart(Math.floor(minutes / (24 * 60)), 'day');

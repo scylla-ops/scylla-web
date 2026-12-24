@@ -22,8 +22,10 @@
 
   const card = createProjectCardPipelines(() => context);
   const runner = createRunPipeline();
-  // The times move with the clock, each 30 s.
-  const now = createNow(() => card.pipelines.rows.length > 0, 30_000);
+  // The times move with the clock, each 30 s. The time of a job that runs or waits starts in seconds.
+  const slow = createNow(() => card.pipelines.rows.length > 0, 30_000);
+  const quick = createNow(() => card.pipelines.rows.some(row => row.time?.kind === 'live'));
+  const now = $derived(Math.max(slow.value, quick.value));
 
   const canRun = $derived(can(Permission.RUN_PIPELINE, { projectId: context.projectId }));
   const canCreate = $derived(can(Permission.CREATE_PIPELINE, { projectId: context.projectId }));
@@ -75,7 +77,7 @@
       <ProjectCardPipelineRow
         {row}
         projectId={context.projectId}
-        now={now.value}
+        now={now}
         running={runner.isRunning(row.id)}
         onRun={canRun ? () => run(row.id) : undefined}
         onOpen={() => card.enterProject(row)}
