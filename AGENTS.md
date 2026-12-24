@@ -673,11 +673,15 @@ its element), and can be conditional (`{@attach enabled && fn}`).
   `|| retrying`, each loading branch before it gets `&& !retrying`, and `ErrorState` gets
   `{retrying}`. Never `retrying={query.isFetching}` alone. See `sdks/core-sdk/AGENTS.md`.
 - **A list, a card or a page keeps its data when a refresh fails: its error shows only with no
-  data.** Several lists poll. In `scylla-base`, `isLoadFailed(query)` and `loadFailureOf(query, fallback)` of
+  data.** Several lists poll. In `scylla-base`, `isLoadFailed(query)` and
+  `loadFailureOf(query, fallback)` of
   `@shared/presentation/presenters/load-failure.presenter.ts` hold this rule and the one of
-  `isRetrying`: use them for each error branch, not `isError || retrying`. An `ErrorState`
-  with its own branch takes `errorTextOf(query.error)`, never `query.error?.message`: this text is
-  technical, in no language of the app (`shell/__test__/error-text.test.ts` fails on it).
+  `isRetrying`: use them for each error branch, not `isError || retrying`. In a dialog, a table, a
+  card or a tab, use `titledLoadFailureOf(query, title)` of the same file: nothing around the error
+  tells what it is about, so the title says what did not load ("The permissions did not load") and
+  the reason of the server is under it. An `ErrorState` with its own branch takes
+  `errorTextOf(query.error)`, never `query.error?.message`: this text is technical, in no language
+  of the app (`shell/__test__/error-text.test.ts` fails on it).
 - **A page says "does not exist" only when the server says it.** Give `loadFailureOf` its third
   argument, `absent: { message, codes }`: the message shows for these codes only, and any other
   failure shows its reason. The server answers `PERMISSION_DENIED`, not `NOT_FOUND`, for an unknown
