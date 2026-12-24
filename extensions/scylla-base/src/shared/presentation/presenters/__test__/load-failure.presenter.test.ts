@@ -116,6 +116,7 @@ describe('a list that waits for the network', () => {
       expect(failure).toEqual({
         title: "You're offline",
         message: "This will load as soon as you're back online.",
+        offline: true,
         retrying: false,
       });
     }

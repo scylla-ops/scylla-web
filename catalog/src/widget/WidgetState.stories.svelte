@@ -4,7 +4,7 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
-  const STATES: WidgetStateKind[] = ['loading', 'error', 'empty', 'all-clear', 'locked', 'missing'];
+  const STATES: WidgetStateKind[] = ['loading', 'error', 'offline', 'empty', 'all-clear', 'locked', 'missing'];
   const ACTIONS: Partial<Record<WidgetStateKind, string>> = { error: 'Retry', missing: 'Choose data' };
 
   const actionOf = (state: WidgetStateKind) => {

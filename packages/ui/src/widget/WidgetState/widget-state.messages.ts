@@ -5,6 +5,8 @@ export const widgetStateMessages = {
   errorTitle: msg`Couldn't load`,
   errorDescription: msg`We can't reach the server.`,
   errorRetryIn: (time: string) => msg`We can't reach the server. Next try in ${time}.`,
+  offlineTitle: msg`You're offline`,
+  offlineDescription: msg`This will load as soon as you're back online.`,
   emptyTitle: msg`Nothing to show`,
   emptyDescription: msg`No data matches the period or the scope of this widget.`,
   allClearTitle: msg`All clear`,

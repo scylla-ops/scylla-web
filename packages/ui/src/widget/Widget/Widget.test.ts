@@ -69,6 +69,18 @@ describe('Widget', () => {
     });
   });
 
+  it('shows the short title of `xs` on the narrow grid, and keeps its whole name', () => {
+    const props = { title: 'Success rate', shortTitle: 'Success', children: textSnippet('98 %') };
+    const { unmount } = render(Widget, { ...props, size: 'xs' });
+
+    expect(screen.getByRole('region', { name: 'Success rate' })).toBeInTheDocument();
+    expect(screen.getByText('Success')).toHaveClass('@3xl:hidden');
+    unmount();
+
+    render(Widget, { ...props, size: 's' });
+    expect(screen.queryByText('Success')).not.toBeInTheDocument();
+  });
+
   it('is a region named by its title, with its content', () => {
     render(Widget, { size: 's', title: 'Success rate', children: textSnippet('89 %') });
 

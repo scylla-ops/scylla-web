@@ -13,6 +13,8 @@ export interface LoadFailure {
   /** None while the new try runs: `ErrorState` keeps the text that it had. */
   message?: string;
   retrying: boolean;
+  /** With no network, the tile is neutral: nothing failed. */
+  offline?: boolean;
   /** None with no network: the read starts by itself when the network comes back. */
   onRetry?: () => void;
 }
@@ -68,6 +70,7 @@ export const loadFailureOf = (
     return {
       title: t(loadFailureMessages.offline),
       message: t(loadFailureMessages.offlineHint),
+      offline: true,
       retrying: false,
     };
   }

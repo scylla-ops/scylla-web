@@ -9,7 +9,8 @@ export type ChartTone =
   | 'primary'
   | 'info'
   | 'warning'
-  | 'muted';
+  | 'muted'
+  | 'outline';
 
 export const CHART_TONE_FILL: Readonly<Record<ChartTone, string>> = {
   passed: 'bg-status-passed',
@@ -22,6 +23,8 @@ export const CHART_TONE_FILL: Readonly<Record<ChartTone, string>> = {
   info: 'bg-info',
   warning: 'bg-warning',
   muted: 'bg-muted',
+  // Something that did not occur: a grey ring, with no fill.
+  outline: 'border border-muted-foreground bg-transparent',
 };
 
 /** The same colors for an SVG stroke. */
@@ -36,4 +39,5 @@ export const CHART_TONE_STROKE: Readonly<Record<ChartTone, string>> = {
   info: 'stroke-info',
   warning: 'stroke-warning',
   muted: 'stroke-muted',
+  outline: 'stroke-muted-foreground',
 };

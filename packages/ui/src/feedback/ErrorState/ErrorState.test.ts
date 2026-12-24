@@ -23,6 +23,15 @@ describe('ErrorState', () => {
     expect(screen.queryByText("We couldn't load this content.")).toBeNull();
   });
 
+  it('has a neutral tile and the icon of no network when the user is offline', () => {
+    const { container } = render(ErrorState, { offline: true });
+
+    const tile = container.querySelector('svg.lucide-wifi-off')?.parentElement;
+    expect(tile).toHaveClass('bg-muted', 'text-muted-foreground');
+    expect(tile).not.toHaveClass('text-destructive');
+    expect(container.querySelector('svg.lucide-circle-alert')).toBeNull();
+  });
+
   it('is announced as an alert, with the red on the icon tile and not on the title', () => {
     const { container } = render(ErrorState);
 

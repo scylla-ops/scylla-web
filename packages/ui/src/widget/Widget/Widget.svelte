@@ -9,6 +9,8 @@
   interface Props {
     size: WidgetSize;
     title: string;
+    /** One word for the title of the size `xs` on the narrow grid. The name of the widget stays `title`. */
+    shortTitle?: string;
     icon?: LucideIcon;
     /** A short text after the title: the period, the scope. With no room, it goes away whole. */
     meta?: string;
@@ -31,6 +33,7 @@
   let {
     size,
     title,
+    shortTitle,
     icon: Icon,
     meta,
     aside,
@@ -57,7 +60,16 @@
     return () => observer.disconnect();
   };
   const compact = $derived(size === 'xs');
+  const short = $derived(compact && shortTitle && shortTitle !== title ? shortTitle : undefined);
 </script>
+
+{#snippet titleText()}
+  {#if short}
+    <span class="@3xl:hidden">{short}</span><span class="@max-3xl:hidden">{title}</span>
+  {:else}
+    {title}
+  {/if}
+{/snippet}
 
 {#snippet lead()}
   {#if Icon}
@@ -65,6 +77,7 @@
   {/if}
   <h3
     id={titleId}
+    aria-label={short && title}
     {@attach bare ? undefined : watchTitle}
     class={cn('min-w-0 truncate', compact ? 'text-xs text-muted-foreground' : 'font-display text-base leading-5 font-medium', size === 's' && '@max-3xl:text-sm')}
   >
@@ -73,13 +86,13 @@
         <TooltipTrigger>
           {#snippet child({ props })}
             <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-            <span {...props} tabindex="0" class="block truncate rounded-xs -outline-offset-2">{title}</span>
+            <span {...props} tabindex="0" class="block truncate rounded-xs -outline-offset-2">{@render titleText()}</span>
           {/snippet}
         </TooltipTrigger>
         <TooltipContent>{title}</TooltipContent>
       </Tooltip>
     {:else}
-      {title}
+      {@render titleText()}
     {/if}
   </h3>
 {/snippet}

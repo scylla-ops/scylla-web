@@ -100,7 +100,7 @@
       </svelte:boundary>
     {:catch}
       {#if offline}
-        <ErrorState title={t(routeEntryMessages.offline)} message={t(routeEntryMessages.offlineHint)} />
+        <ErrorState title={t(routeEntryMessages.offline)} message={t(routeEntryMessages.offlineHint)} offline />
       {:else}
         {@render failure(importAgain, importing)}
       {/if}

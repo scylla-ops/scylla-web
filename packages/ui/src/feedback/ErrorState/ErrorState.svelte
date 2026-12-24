@@ -3,6 +3,7 @@
   import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
   import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
   import RotateCwIcon from '@lucide/svelte/icons/rotate-cw';
+  import WifiOffIcon from '@lucide/svelte/icons/wifi-off';
   import StableLabel from '../../controls/StableLabel/StableLabel.svelte';
   import { t } from '../../i18n/lingui.adapter.svelte.ts';
   import { enter } from '../../motion/enter.ts';
@@ -22,6 +23,8 @@
      * nothing (`aria-disabled`).
      */
     retrying?: boolean;
+    /** The network is off: nothing failed, so the tile is grey, with the icon of no network. */
+    offline?: boolean;
     /** Under the action: a detail of the error, or another way out. */
     children?: Snippet;
     class?: string;
@@ -33,6 +36,7 @@
     size = 'default',
     onRetry,
     retrying = false,
+    offline = false,
     children,
     class: className,
   }: Props = $props();
@@ -41,9 +45,9 @@
 
   // While the retry runs, the texts of the failure stay: the page makes them from `query.error`,
   // which is empty until the new try settles.
-  let held: { title?: string; message?: string } | undefined;
+  let held: { title?: string; message?: string; offline: boolean } | undefined;
   const texts = $derived.by(() => {
-    if (!retrying || !held) held = { title, message };
+    if (!retrying || !held) held = { title, message, offline };
     return held;
   });
 </script>
@@ -62,12 +66,17 @@
 >
   <span
     class={cn(
-      'flex items-center justify-center rounded-full bg-destructive-subtle text-destructive',
+      'flex items-center justify-center rounded-full',
+      texts.offline ? 'bg-muted text-muted-foreground' : 'bg-destructive-subtle text-destructive',
       compact ? 'mb-1 size-8' : 'size-12',
     )}
     aria-hidden="true"
   >
-    <CircleAlertIcon class={compact ? 'size-4' : 'size-5'} />
+    {#if texts.offline}
+      <WifiOffIcon class={compact ? 'size-4' : 'size-5'} />
+    {:else}
+      <CircleAlertIcon class={compact ? 'size-4' : 'size-5'} />
+    {/if}
   </span>
   {#if compact}
     <h3 class="text-base leading-5">{texts.title ?? t(errorStateMessages.title)}</h3>
