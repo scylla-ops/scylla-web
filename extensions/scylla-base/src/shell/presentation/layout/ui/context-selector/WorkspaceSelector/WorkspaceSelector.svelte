@@ -65,7 +65,7 @@
             </span>
           {/key}
         </span>
-        <span class="min-w-0 truncate">
+        <span class="min-w-0 truncate max-[359px]:sr-only">
           {workspaceName || t(layoutMessages.selectWorkspace)}
         </span>
         <ChevronsUpDownIcon class="size-4 shrink-0 text-muted-foreground" />

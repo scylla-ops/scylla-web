@@ -7,6 +7,10 @@ import { shareLinkButtonMessages } from './share-link-button.messages.ts';
 export const sharesWithSystem = (): boolean =>
   typeof navigator.share === 'function' && window.matchMedia('(pointer: coarse)').matches;
 
+/** The name of the action on this device. */
+export const shareLinkLabel = (): string =>
+  t(sharesWithSystem() ? shareLinkButtonMessages.shareLink : shareLinkButtonMessages.copyLink);
+
 const isCancel = (error: unknown): boolean =>
   (error as { name?: unknown } | null)?.name === 'AbortError';
 

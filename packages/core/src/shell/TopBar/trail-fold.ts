@@ -10,6 +10,8 @@ export interface TrailRoom {
   available: number;
   /** True when the first item is the root: it stays at the left until the last steps. */
   root: boolean;
+  /** The fold button holds more than levels ("Copy link"): it always shows, with one level or more. */
+  always?: boolean;
 }
 
 /** Which items of the trail go into the fold button, in path order. */
@@ -51,7 +53,8 @@ const sameList = (a: readonly number[], b: readonly number[]): boolean =>
  */
 export const foldTrail = (widths: readonly number[], room: TrailRoom): TrailFold => {
   // No layout (jsdom, a bar that is not shown): the copy has no width, and the full path shows.
-  if (widths.every(width => width <= 0)) return { hidden: [] };
+  const steps = stepsOf(widths.length, room.root).slice(room.always ? 1 : 0);
+  if (widths.every(width => width <= 0)) return { hidden: room.always ? (steps[0] ?? []) : [] };
 
   const widthOf = (hidden: readonly number[]): number => {
     const shown = widths.filter((_, index) => !hidden.includes(index));
@@ -60,7 +63,6 @@ export const foldTrail = (widths: readonly number[], room: TrailRoom): TrailFold
     return items + (hidden.length > 0 ? room.button : 0) + Math.max(0, parts - 1) * room.joint;
   };
 
-  const steps = stepsOf(widths.length, room.root);
   const fit = steps.find(hidden => widthOf(hidden) <= room.available);
   if (fit) return { hidden: fit };
 

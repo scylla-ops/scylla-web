@@ -1,6 +1,5 @@
 <script lang="ts">
   import { routePathname, routeShare } from '@scylla/core-sdk';
-  import { ShareLinkButton } from '@scylla/ui';
   import { getSidebar } from '@scylla/ui/primitives';
   import {
     railFor,
@@ -51,17 +50,18 @@
 </script>
 
 <header
-  class="flex h-14 shrink-0 flex-row items-center gap-3 border-b border-border px-2 md:h-17 md:px-8"
+  class="flex h-14 shrink-0 flex-row items-center gap-2 border-b border-border px-2 md:h-17 md:gap-3 md:px-8"
 >
   {#if sidebar.isMobile}
     <SidebarTrigger />
   {/if}
-  <div class="min-w-0 flex-1">
-    <ShellBreadcrumbs contributions={config.contributions} {source} {ready} />
-  </div>
-  {#if share}
-    <ShareLinkButton url={share === true ? undefined : share.url} hint={shareHint?.()} />
-  {/if}
+  <ShellBreadcrumbs
+    contributions={config.contributions}
+    {source}
+    {ready}
+    share={share ? { url: share === true ? undefined : share.url, hint: shareHint?.() } : undefined}
+    phone={sidebar.isMobile}
+  />
   {#each ends as End, index (index)}
     <End />
   {/each}

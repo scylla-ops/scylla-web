@@ -147,7 +147,7 @@ describe('ShellFrame', () => {
 
       const button = within(screen.getByRole('banner')).getByRole('button', { name: 'Copy link' });
       // The cell of the crumbs takes the free width, thus the button stays at the right end.
-      expect(button.previousElementSibling).toHaveClass('min-w-0', 'flex-1');
+      expect(button.previousElementSibling).toHaveClass('min-w-6', 'flex-1');
       expect(button.nextElementSibling).toHaveTextContent('bar');
     });
 

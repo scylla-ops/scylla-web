@@ -12,6 +12,7 @@ export type {
   SegmentedSize,
 } from './SegmentedControl/segmented-control.ts';
 export { default as ShareLinkButton } from './ShareLinkButton/ShareLinkButton.svelte';
+export { shareLink, shareLinkLabel } from './ShareLinkButton/share-link.ts';
 export { default as StableLabel } from './StableLabel/StableLabel.svelte';
 export { default as SubmitButton } from './SubmitButton/SubmitButton.svelte';
 export { default as ColorPicker } from './ColorPicker/ColorPicker.svelte';

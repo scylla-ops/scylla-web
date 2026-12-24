@@ -288,14 +288,14 @@ describe('the trail of the top bar', () => {
       config,
       shownSidebar: holder({ ready: true }),
     });
-    const cell = banner().querySelector('.min-w-0.flex-1');
+    const cell = banner().querySelector('.min-w-6.flex-1');
     expect(cell).not.toBeNull();
     expect(nav()).toBeNull();
     expect(cell?.nextElementSibling).toHaveTextContent('bar');
 
     await rerender({ config, shownSidebar: holder(runners) });
 
-    expect(banner().querySelector('.min-w-0.flex-1')).toBe(cell);
+    expect(banner().querySelector('.min-w-6.flex-1')).toBe(cell);
     expect(cell).toContainElement(nav());
     expect(cell?.nextElementSibling).toHaveTextContent('bar');
   });
@@ -642,5 +642,57 @@ describe('the trail of the top bar', () => {
       expect(animated()).not.toContain(root);
       for (const item of [ellipsis, ...added]) expect(animated()).toContain(item);
     });
+  });
+});
+
+describe('"Copy link" in the top bar', () => {
+  const matchMedia = window.matchMedia;
+  const onPhone = () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query.includes('max-width'),
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+  };
+  const open = (pathname: string, trail: TrailCrumb[]) => {
+    navigator.restore();
+    navigator = installTestNavigator({ pathname, trail, share: true });
+    render(TopBarFixture, { config });
+  };
+  const button = () => within(banner()).queryByRole('button', { name: 'Copy link' });
+  const job = [crumb('Runners', '/acme/runners'), crumb('builder-1', '/acme/runners/1')];
+
+  afterEach(() => (window.matchMedia = matchMedia));
+
+  it('is a button after the trail on a large screen', () => {
+    open('/acme/runners/1', job);
+
+    expect(button()).toBeInTheDocument();
+    expect(document.querySelector('[data-slot="breadcrumb-fold"]')).toBeNull();
+  });
+
+  it('is the last item of the fold menu on a phone with more than two levels', async () => {
+    onPhone();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    open('/acme/runners/1', job);
+    const user = userEvent.setup();
+    vi.spyOn(window.navigator.clipboard, 'writeText').mockImplementation(writeText);
+
+    expect(button()).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Show hidden levels' }));
+    const menu = await screen.findAllByRole('menuitem', { hidden: true });
+    expect(menu.at(-1)).toHaveTextContent('Copy link');
+    expect(menu.at(-1)?.previousElementSibling).toHaveAttribute('role', 'separator');
+
+    await user.click(menu.at(-1)!);
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(window.location.href);
+  });
+
+  it('stays in the bar on a phone with one or two levels', () => {
+    onPhone();
+    open('/acme/runners', [crumb('Runners', '/acme/runners')]);
+
+    expect(button()).toBeInTheDocument();
   });
 });
