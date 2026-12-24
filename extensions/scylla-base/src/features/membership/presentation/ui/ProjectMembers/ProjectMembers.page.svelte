@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { MediaQuery } from 'svelte/reactivity';
   import InfoIcon from '@lucide/svelte/icons/info';
   import UsersRoundIcon from '@lucide/svelte/icons/users-round';
   import { can, Permission } from '@platform/authz';
@@ -14,8 +15,10 @@
   import { userQueries } from '@base/features/user';
   import {
     AddRow,
+    enter,
     EmptyState,
     ErrorState,
+    ListSkeleton,
     PageAction,
     PageFrame,
     PageHeader,
@@ -24,7 +27,6 @@
   import { t } from '@scylla/ui/i18n';
   import {
     Button,
-    Skeleton,
     Table,
     TableBody,
     TableCell,
@@ -51,9 +53,14 @@
   } from '../../messages/membership.messages.ts';
   import { appChoice, memberChoice } from '../../presenters/actor-choice.presenter.ts';
   import { memberRoleName } from '../../presenters/member-role-name.ts';
-  import { buildProjectMemberRows, memberProfile } from '../../presenters/member-rows.presenter.ts';
+  import {
+    buildProjectMemberRows,
+    memberProfile,
+    type ProjectMemberRow,
+  } from '../../presenters/member-rows.presenter.ts';
   import ChangeRolesDialog from '../components/ChangeRolesDialog/ChangeRolesDialog.svelte';
   import ChooseActorRow from '../components/ChooseActorRow/ChooseActorRow.svelte';
+  import { MEMBER_CARD_CLASS, PROJECT_MEMBER_SKELETON_CARD } from '../components/member-card.ts';
   import ScopeLabel from '../components/ScopeLabel.svelte';
 
   let { projectId }: { projectId?: string } = $props();
@@ -63,6 +70,8 @@
     name: string;
     holder: 'people' | 'apps';
   }
+
+  const phone = new MediaQuery('(max-width: 639px)');
 
   const context = toRune(contextStore);
   const workspaceId = $derived(context().workspace.id);
@@ -150,6 +159,70 @@
   </WidgetZone>
 {/snippet}
 
+{#snippet identity(row: ProjectMemberRow)}
+  <Identity
+    profile={memberProfile(row)}
+    kind={row.kind}
+    self={row.actorId === meQuery.data?.id}
+  />
+{/snippet}
+
+{#snippet roles(row: ProjectMemberRow)}
+  <div class="flex min-w-0 flex-wrap gap-1.5">
+    {#each row.roles as role (`${role.scopeKind}-${role.role}`)}
+      <span
+        class="max-w-full truncate rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium"
+        title={memberRoleName(role)}
+      >
+        {memberRoleName(role)}
+      </span>
+    {/each}
+  </div>
+{/snippet}
+
+{#snippet scopes(row: ProjectMemberRow)}
+  <div class="flex min-w-0 flex-wrap gap-x-3 gap-y-1.5">
+    {#each row.scopes as scope (scope.scopeKind)}
+      <ScopeLabel kind={scope.scopeKind} id={scope.scopeId} name={scope.scopeName} />
+    {/each}
+  </div>
+{/snippet}
+
+{#snippet change(row: ProjectMemberRow)}
+  {#if row.inheritedOnly && canSeeWorkspace}
+    <Button variant="ghost" size="sm" class="max-w-full min-w-0" onclick={openChange}>
+      <span class="truncate">{t(changeIn(workspaceName))}</span>
+    </Button>
+  {:else if canManage && !row.inheritedOnly}
+    <Button variant="ghost" size="sm" onclick={() => startChange(row.actorId, row.name)}>
+      {t(membershipMessages.changeRoles)}
+    </Button>
+  {/if}
+{/snippet}
+
+{#snippet card(row: ProjectMemberRow)}
+  <article class={cn(MEMBER_CARD_CLASS, row.inheritedOnly && 'bg-muted/50')}>
+    {@render identity(row)}
+    {@render roles(row)}
+    <!-- The height of the button stays with no button: each card has the same one. -->
+    <div class="flex min-h-7 items-center justify-between gap-2 *:min-w-0">
+      {@render scopes(row)}
+      {@render change(row)}
+    </div>
+  </article>
+{/snippet}
+
+{#snippet tableRow(row: ProjectMemberRow)}
+  <TableRow class={cn('h-14', row.inheritedOnly && '[&>td]:bg-muted/50')}>
+    <TableCell class={TABLE_NAME_COLUMN_CLASS}>{@render identity(row)}</TableCell>
+    <TableCell class={cn('whitespace-normal', TABLE_TEXT_COLUMN_CLASS)}>
+      {@render roles(row)}
+    </TableCell>
+    <TableCell class="whitespace-normal">{@render scopes(row)}</TableCell>
+    <TableCell class="pl-0 text-right">{@render change(row)}</TableCell>
+  </TableRow>
+{/snippet}
+
 {#if projectId}
   <PageFrame>
     <PageHeader
@@ -174,11 +247,13 @@
     {#if failure}
       <ErrorState {...failure} />
     {:else if membersQuery.isLoading}
-      <div role="status" aria-busy="true" class="flex flex-col gap-2">
-        {#each [0, 1, 2] as index (index)}
-          <Skeleton class="h-14 w-full rounded-xl" />
-        {/each}
-      </div>
+      <ListSkeleton
+        variant="table"
+        rows={3}
+        narrow={phone.current ? 'cards' : 'table'}
+        class="gap-3"
+        rowClass={PROJECT_MEMBER_SKELETON_CARD}
+      />
     {:else if rows.length === 0}
       <EmptyState
         icon={UsersRoundIcon}
@@ -189,72 +264,35 @@
           : undefined}
       />
     {:else}
-      <div>
-        <TableFrame class="@container">
-          <Table class="min-w-[640px]">
-            <TableHeader>
-              <TableRow>
-                <TableHead class={TABLE_NAME_COLUMN_CLASS}>{t(membershipMessages.member)}</TableHead>
-                <TableHead class={TABLE_TEXT_COLUMN_CLASS}>{t(membershipMessages.rolesHere)}</TableHead>
-                <TableHead>{t(membershipMessages.comesFrom)}</TableHead>
-                <TableHead class="w-40">
-                  <span class="sr-only">{t(membershipMessages.columnActions)}</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {#each rows as row (row.actorId)}
-                <TableRow class={cn('h-14', row.inheritedOnly && '[&>td]:bg-muted/50')}>
-                  <TableCell class={TABLE_NAME_COLUMN_CLASS}>
-                    <Identity
-                      profile={memberProfile(row)}
-                      kind={row.kind}
-                      self={row.actorId === meQuery.data?.id}
-                    />
-                  </TableCell>
-                  <TableCell class={cn('whitespace-normal', TABLE_TEXT_COLUMN_CLASS)}>
-                    <div class="flex flex-wrap gap-1.5">
-                      {#each row.roles as role (`${role.scopeKind}-${role.role}`)}
-                        <span
-                          class="max-w-full truncate rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium"
-                          title={memberRoleName(role)}
-                        >
-                          {memberRoleName(role)}
-                        </span>
-                      {/each}
-                    </div>
-                  </TableCell>
-                  <TableCell class="whitespace-normal">
-                    <div class="flex flex-wrap gap-x-3 gap-y-1.5">
-                      {#each row.scopes as scope (scope.scopeKind)}
-                        <ScopeLabel
-                          kind={scope.scopeKind}
-                          id={scope.scopeId}
-                          name={scope.scopeName}
-                        />
-                      {/each}
-                    </div>
-                  </TableCell>
-                  <TableCell class="pl-0 text-right">
-                    {#if row.inheritedOnly && canSeeWorkspace}
-                      <Button variant="ghost" size="sm" onclick={openChange}>
-                        {t(changeIn(workspaceName))}
-                      </Button>
-                    {:else if canManage && !row.inheritedOnly}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onclick={() => startChange(row.actorId, row.name)}
-                      >
-                        {t(membershipMessages.changeRoles)}
-                      </Button>
-                    {/if}
-                  </TableCell>
+      <!-- The fade is here: in a nested block, the cards or the table would come with none. -->
+      <div in:enter>
+        {#if phone.current}
+          <div class="flex flex-col gap-3">
+            {#each rows as row (row.actorId)}
+              {@render card(row)}
+            {/each}
+          </div>
+        {:else}
+          <TableFrame class="@container">
+            <Table class="min-w-[640px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead class={TABLE_NAME_COLUMN_CLASS}>{t(membershipMessages.member)}</TableHead>
+                  <TableHead class={TABLE_TEXT_COLUMN_CLASS}>{t(membershipMessages.rolesHere)}</TableHead>
+                  <TableHead>{t(membershipMessages.comesFrom)}</TableHead>
+                  <TableHead class="w-40">
+                    <span class="sr-only">{t(membershipMessages.columnActions)}</span>
+                  </TableHead>
                 </TableRow>
-              {/each}
-            </TableBody>
-          </Table>
-        </TableFrame>
+              </TableHeader>
+              <TableBody>
+                {#each rows as row (row.actorId)}
+                  {@render tableRow(row)}
+                {/each}
+              </TableBody>
+            </Table>
+          </TableFrame>
+        {/if}
         <AddRow
           label={t(membershipMessages.addMembers)}
           shown={canManage && !adding}
@@ -264,7 +302,7 @@
 
       <aside class="flex gap-3 rounded-xl border border-primary/40 bg-primary/5 p-4">
         <InfoIcon class="mt-0.5 size-4 shrink-0 text-primary" />
-        <div>
+        <div class="min-w-0">
           <p class="text-sm font-medium">{t(projectRuleTitle(workspaceName))}</p>
           <p class="mt-1 text-xs text-muted-foreground">{t(membershipMessages.projectRuleHint)}</p>
         </div>

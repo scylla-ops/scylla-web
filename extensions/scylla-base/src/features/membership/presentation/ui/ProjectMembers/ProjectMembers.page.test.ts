@@ -111,6 +111,30 @@ afterEach(() => {
   permissionsStore.setState({ permissions: null });
 });
 
+describe('ProjectMembersPage on a phone', () => {
+  beforeEach(() => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query.includes('max-width'),
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+  });
+
+  it('shows each member as a card, with its action', async () => {
+    render(ProjectMembersPage, { projectId: 'project-1' });
+    await screen.findByText('Alice');
+
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    const [alice, bob] = screen.getAllByRole('article');
+    expect(within(alice!).getByText('Alice')).toBeInTheDocument();
+    expect(within(bob!).getByRole('button', { name: 'Change in Acme' })).toBeInTheDocument();
+
+    await userEvent.click(within(alice!).getByRole('button', { name: 'Change roles' }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+});
+
 describe('ProjectMembersPage', () => {
   it('renders nothing without a project id', () => {
     render(ProjectMembersPage);

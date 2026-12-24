@@ -1,7 +1,8 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import type { MemberRoleEntity } from '@base/features/access';
+import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { findFloating, openContextMenu, render } from '@test/render.ts';
 import { buildMemberRows } from '../../../presenters/member-rows.presenter.ts';
 import MembersTable from './MembersTable.svelte';
@@ -239,5 +240,70 @@ describe('MembersTable, while the members load', () => {
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
     expect(rows).toHaveLength(5);
     expect(rows[0]?.style.height).toBe('56px');
+  });
+});
+
+describe('MembersTable on a phone', () => {
+  beforeEach(() => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query.includes('max-width'),
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+  });
+
+  const renderCards = (props: Record<string, unknown> = {}) =>
+    render(MembersTable, {
+      rows: buildMemberRows([
+        {
+          actorId: 'a',
+          actorKind: 'user',
+          displayName: 'Lina',
+          handle: 'lina',
+          runner: false,
+          roles: [admin, projectRole('a-custom-role', 'test')],
+        },
+      ]),
+      isLoading: false,
+      userFor: () => undefined,
+      selfId: 'a',
+      canManage: true,
+      onOpen: vi.fn(),
+      onChangeRoles: vi.fn(),
+      onRemove: vi.fn(),
+      ...props,
+    });
+
+  it('shows each member as a card: the person and the menu, then the roles', async () => {
+    const onChangeRoles = vi.fn();
+    renderCards({ onChangeRoles });
+
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    const card = within(screen.getByRole('article'));
+    expect(card.getByText('Lina')).toBeInTheDocument();
+    expect(card.getByText('You')).toBeInTheDocument();
+    for (const role of ['Workspace admin', 'All projects · Project admin', 'fdfs · test']) {
+      expect(card.getByText(role)).toHaveClass('truncate');
+    }
+
+    await userEvent.click(card.getByRole('button', { name: 'Actions for Lina' }));
+    await userEvent.click(await findFloating('menuitem', 'Change roles'));
+    expect(onChangeRoles).toHaveBeenCalledOnce();
+  });
+
+  it('opens the menu of a right click on the whole card', async () => {
+    renderCards();
+
+    await openContextMenu(screen.getByRole('article'));
+
+    expect(await findFloating('menuitem', 'Remove from the workspace')).toBeInTheDocument();
+  });
+
+  it('loads with cards of the height of a real one', () => {
+    sizeListSkeletons(343);
+    renderCards({ rows: [], isLoading: true });
+
+    expect(new Set(skeletonCardHeights())).toEqual(new Set(['96px']));
   });
 });
