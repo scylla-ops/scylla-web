@@ -68,9 +68,8 @@ describe('a widget whose read fails', () => {
       isError: true,
       refetch: vi.fn(),
     };
-    render(NeedsYouWidget, {
-      widgets: { attention, attentionLocked: false } as unknown as DashboardWidgets,
-    });
+    const widgets = { attention, attentionLocked: false } as unknown as DashboardWidgets;
+    render(NeedsYouWidget, { widgets });
 
     expect(screen.queryByText('All clear')).not.toBeInTheDocument();
     expect(screen.getByText('Could not load')).toBeInTheDocument();
@@ -80,17 +79,15 @@ describe('a widget whose read fails', () => {
     const getStats = vi.fn().mockResolvedValue({ groups: [] });
     const cache = withQueryClient();
     teardown = [cache.restore, withRegistry({ jobs: { jobsRepository: { getStats } } })];
-    render(RankingWidget, {
-      metric: 'failing',
-      period: { period: { kind: '7d' } } as unknown as DashboardPeriodState,
-      widgets: {
-        workspaceId: 'ws-1',
-        projectIds: [],
-        canReadJobs: true,
-        pipelines: new Map(),
-        periodScope: { scope: ['7d'], range: () => ({ from: new Date(), to: null }) },
-      } as unknown as DashboardWidgets,
-    });
+    const period = { period: { kind: '7d' } } as unknown as DashboardPeriodState;
+    const widgets = {
+      workspaceId: 'ws-1',
+      projectIds: [],
+      canReadJobs: true,
+      pipelines: new Map(),
+      periodScope: { scope: ['7d'], range: () => ({ from: new Date(), to: null }) },
+    } as unknown as DashboardWidgets;
+    render(RankingWidget, { metric: 'failing', period, widgets });
     expect(await screen.findByText('No failure')).toBeInTheDocument();
     getStats.mockRejectedValue(new Error('down'));
 

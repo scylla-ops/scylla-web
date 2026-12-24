@@ -183,7 +183,7 @@ describe('ProjectMembersPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('has the title "Members", as the page of the members of the workspace', async () => {
+  it('has the title "Members", as the page of the members of the workspace', () => {
     setUp();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Members' })).toBeInTheDocument();
