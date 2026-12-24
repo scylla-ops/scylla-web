@@ -304,6 +304,10 @@
             shown={lists && showAdd && canManage}
             onclick={() => (addOpen = true)}
           />
+          {#if membersQuery.isLoading && showAdd && canManage}
+            <!-- The room of the add row: the parts under the list do not move when it loads. -->
+            <div class="h-16" aria-hidden="true"></div>
+          {/if}
         {/if}
       </div>
     {/if}

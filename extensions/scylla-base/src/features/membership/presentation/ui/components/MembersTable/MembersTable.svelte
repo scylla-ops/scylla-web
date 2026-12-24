@@ -76,7 +76,7 @@
   <!-- Cards on a phone, else the table, which scrolls in a narrow box. -->
   <ListSkeleton
     variant="table"
-    rows={5}
+    rows={4}
     narrow={phone.current ? 'cards' : 'table'}
     class="gap-3"
     rowClass={MEMBER_SKELETON_CARD}
