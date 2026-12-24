@@ -67,13 +67,18 @@ export class HintHostState {
     if (node && !node.closest(PRESSABLE)) this.show(hintOf(hintedAt(node)));
   };
 
-  private onFocusIn = (event: FocusEvent): void => {
-    const focused = elementOf(event);
-    if (!focused?.matches(':focus-visible')) return;
-    this.show(hintOfFocus(focused));
-    this.focusScrolls = true;
-    requestAnimationFrame(() => (this.focusScrolls = false));
-  };
+  // The two focus events come in the middle of a render when it moves the focus or removes the
+  // focused element: Svelte refuses a write there. A microtask later, in the same order, it can.
+  private onFocusOut = (): void => queueMicrotask(this.close);
+
+  private onFocusIn = (event: FocusEvent): void =>
+    queueMicrotask(() => {
+      const focused = elementOf(event);
+      if (!focused?.matches(':focus-visible')) return;
+      this.show(hintOfFocus(focused));
+      this.focusScrolls = true;
+      requestAnimationFrame(() => (this.focusScrolls = false));
+    });
 
   private onScroll = (): void => {
     if (!this.focusScrolls) this.close();
@@ -96,7 +101,7 @@ export class HintHostState {
     window.addEventListener('pointerdown', this.onPointerDown, options);
     window.addEventListener('pointerup', this.onPointerUp, options);
     window.addEventListener('focusin', this.onFocusIn, options);
-    window.addEventListener('focusout', this.close, options);
+    window.addEventListener('focusout', this.onFocusOut, options);
     window.addEventListener('scroll', this.onScroll, options);
     window.addEventListener('blur', this.close, { signal: stop.signal });
     window.addEventListener('keydown', this.onKeyDown, { capture: true, signal: stop.signal });
