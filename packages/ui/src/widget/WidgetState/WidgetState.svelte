@@ -102,7 +102,7 @@
       <Button
         variant="outline"
         size={iconAction ? 'icon-xs' : 'xs'}
-        class={cn('max-w-full min-w-0', compact ? '@3xl:hidden' : 'mt-2', iconAction && 'shrink-0')}
+        class={cn('max-w-full min-w-0', compact ? 'hidden @max-3xl:inline-flex' : 'mt-2', iconAction && 'shrink-0')}
         title={action.label}
         aria-label={iconAction ? action.label : undefined}
         onclick={action.onSelect}

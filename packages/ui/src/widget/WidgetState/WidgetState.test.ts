@@ -86,7 +86,10 @@ describe('WidgetState', () => {
         action: { label: 'Retry', onSelect: vi.fn() },
       });
 
-      expect(screen.getByRole('button', { name: 'Retry' })).toHaveClass('@3xl:hidden');
+      expect(screen.getByRole('button', { name: 'Retry' })).toHaveClass(
+        'hidden',
+        '@max-3xl:inline-flex',
+      );
       expect(container.querySelector('[data-slot="widget-state"] > span')).toHaveClass(
         '@max-3xl:hidden',
       );
