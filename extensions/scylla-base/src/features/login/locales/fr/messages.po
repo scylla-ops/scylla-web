@@ -55,11 +55,11 @@ msgstr "Un compte utilise cet email. Connectez-vous à ce compte, puis associez 
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:38
 msgid "An admin turned it off or removed it. Use another way to sign in."
-msgstr "Un administrateur l’a désactivé ou supprimé. Utilisez un autre moyen de connexion."
+msgstr "Un administrateur l'a désactivé ou supprimé. Utilisez un autre moyen de connexion."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:28
 msgid "An instance admin turned off your account. Ask them to turn it on again."
-msgstr "Un administrateur de l’instance a désactivé votre compte. Demandez-lui de le réactiver."
+msgstr "Un administrateur de l'instance a désactivé votre compte. Demandez-lui de le réactiver."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/password-reset.messages.ts:12
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:7
@@ -177,7 +177,7 @@ msgstr "Identifiants incorrects"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:23
 msgid "It is linked to another Scylla account. Sign in to that account, or disconnect it there first."
-msgstr "Il est associé à un autre compte Scylla. Connectez-vous à ce compte, ou dissociez-le d’abord depuis ce compte."
+msgstr "Il est associé à un autre compte Scylla. Connectez-vous à ce compte, ou dissociez-le d'abord depuis ce compte."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/pending-link.messages.ts:10
 msgid "Link {provider} and sign in"
@@ -226,7 +226,7 @@ msgstr "Pas dans votre boîte de réception ? Regardez dans le dossier des spams
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:40
 msgid "Nothing changed. Try again in a few minutes."
-msgstr "Rien n’a changé. Réessayez dans quelques minutes."
+msgstr "Rien n'a changé. Réessayez dans quelques minutes."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:25
 msgid "One last step"
@@ -267,7 +267,7 @@ msgstr "Scylla ne peut pas joindre {provider}"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:42
 msgid "Scylla checked the answer and did not accept it. Tell your admin."
-msgstr "Scylla a vérifié la réponse et ne l’a pas acceptée. Prévenez votre administrateur."
+msgstr "Scylla a vérifié la réponse et ne l'a pas acceptée. Prévenez votre administrateur."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/pending-link.messages.ts:16
 msgid "Scylla does not answer"
@@ -294,7 +294,7 @@ msgstr "Se connecter"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:32
 msgid "Sign in first"
-msgstr "Connectez-vous d’abord"
+msgstr "Connectez-vous d'abord"
 
 #: extensions/scylla-base/src/features/login/presentation/login.commands.ts:10
 #: extensions/scylla-base/src/features/login/presentation/login.commands.ts:14
@@ -308,7 +308,7 @@ msgstr "Se déconnecter de Scylla ?"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:18
 msgid "Sign-in with {provider} is only for people who have an account. Ask an admin to add you first."
-msgstr "La connexion avec {provider} est réservée aux personnes qui ont un compte. Demandez d’abord à un administrateur de vous ajouter."
+msgstr "La connexion avec {provider} est réservée aux personnes qui ont un compte. Demandez d'abord à un administrateur de vous ajouter."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:27
 msgid "Signed in as"
@@ -329,7 +329,7 @@ msgstr "En vigueur le {date}"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:31
 msgid "Tell your admin. The redirect URL of Scylla is not accepted at {provider}."
-msgstr "Prévenez votre administrateur. L’URL de redirection de Scylla n’est pas acceptée chez {provider}."
+msgstr "Prévenez votre administrateur. L'URL de redirection de Scylla n'est pas acceptée chez {provider}."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:9
 msgid "Terms of service"
@@ -337,7 +337,7 @@ msgstr "Conditions générales d'utilisation"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:41
 msgid "The answer from {provider} is not valid"
-msgstr "La réponse de {provider} n’est pas valide"
+msgstr "La réponse de {provider} n'est pas valide"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:7
 msgid "The mail comes from {sender}. Not in your inbox? Look in your spam or junk folder."
@@ -349,7 +349,7 @@ msgstr "le fournisseur"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:29
 msgid "The provider is not set up correctly"
-msgstr "Le fournisseur n’est pas configuré correctement"
+msgstr "Le fournisseur n'est pas configuré correctement"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/pending-link.messages.ts:14
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:12
@@ -411,7 +411,7 @@ msgstr "Ce lien n'est pas valide ou a expiré."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:37
 msgid "This provider is not available"
-msgstr "Ce fournisseur n’est pas disponible"
+msgstr "Ce fournisseur n'est pas disponible"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:34
 msgid "To connect {provider}, you must be signed in. Sign in, then start again from your account."
@@ -469,7 +469,7 @@ msgstr "Vous avez déjà un compte"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:10
 msgid "You chose Cancel at {provider}. Nothing changed."
-msgstr "Vous avez choisi Annuler chez {provider}. Rien n’a changé."
+msgstr "Vous avez choisi Annuler chez {provider}. Rien n'a changé."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:9
 msgid "You stopped the sign-in"

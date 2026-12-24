@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path';
  */
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const WORKSPACE = join(SRC, '..', '..', '..');
 
 interface Entry {
   catalog: string;
@@ -30,6 +31,20 @@ const entries: Entry[] = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
     [...readFileSync(join(SRC, catalog), 'utf8').matchAll(ENTRY)]
       .filter(([, , id]) => id !== '')
       .map(([, context, id, text]) => ({ catalog, context: context ?? null, id, text })),
+  );
+
+/** The two languages of each package: a rule on a character is the same for all. */
+const catalogs = ['packages', 'extensions'].flatMap(dir =>
+  readdirSync(join(WORKSPACE, dir), { recursive: true, encoding: 'utf8' })
+    .map(path => `${dir}/${path.replaceAll('\\', '/')}`)
+    .filter(path => /\/locales\/\w+\/messages\.po$/.test(path) && !path.includes('node_modules')),
+);
+const linesWith = (pattern: RegExp): string[] =>
+  catalogs.flatMap(catalog =>
+    readFileSync(join(WORKSPACE, catalog), 'utf8')
+      .split('\n')
+      .filter(line => /^(?:msgid|msgstr)? ?"/.test(line) && pattern.test(line))
+      .map(line => `${catalog}: ${line}`),
   );
 
 const textOf = (id: string, context: string | null = null): string => {
@@ -159,6 +174,11 @@ describe('the French catalogs', () => {
 
     expect(breakable).toEqual([]);
     expect(textOf('ID: {id}')).toBe('ID\u00a0: {id}');
+  });
+
+  it('uses straight apostrophes in each catalog', () => {
+    expect(catalogs.length).toBeGreaterThan(20);
+    expect(linesWith(/[’‘]/)).toEqual([]);
   });
 
   it('heads a column of dates with the date, not with a past participle', () => {
