@@ -1416,7 +1416,7 @@ msgstr "Aucune exécution"
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/minutes.messages.ts:13
 msgctxt "minutes"
 msgid "No run this month"
-msgstr "Aucune exécution ce mois-ci"
+msgstr "Rien ce mois-ci"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/pipeline-widget.messages.ts:8
 msgctxt "pipeline widget"

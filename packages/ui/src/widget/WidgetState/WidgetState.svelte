@@ -83,7 +83,7 @@
         actionAlone && '@max-3xl:sr-only',
       )}>
       <p
-        class={cn('font-medium', compact ? 'truncate text-xs @max-3xl:line-clamp-2 @max-3xl:leading-4 @max-3xl:whitespace-normal' : 'font-display text-base')}
+        class={cn('font-medium', compact ? 'line-clamp-2 text-xs leading-4' : 'font-display text-base')}
         title={compact ? (title ?? t(appearance.title)) : undefined}
       >
         {title ?? t(appearance.title)}
@@ -91,7 +91,8 @@
       <p
         class={cn(
           'text-xs text-muted-foreground',
-          compact ? 'truncate' : 'line-clamp-3',
+          // The size `xs` has no room for it at any width: the title has up to two lines there.
+          compact ? 'sr-only' : 'line-clamp-3',
           oneColumn && '@max-3xl:sr-only',
         )}
       >

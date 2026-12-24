@@ -124,6 +124,19 @@ describe('WidgetState', () => {
     expect(screen.getByText('The server did not answer.')).not.toHaveClass('@max-3xl:sr-only');
   });
 
+  it('gives the title two lines in the size xs, and the description to a screen reader', () => {
+    render(WidgetState, {
+      state: 'empty',
+      size: 'xs',
+      title: 'No run in this month',
+      description: 'Choose a longer period.',
+    });
+
+    expect(screen.getByText('No run in this month')).toHaveClass('line-clamp-2');
+    expect(screen.getByText('No run in this month')).not.toHaveClass('truncate');
+    expect(screen.getByText('Choose a longer period.')).toHaveClass('sr-only');
+  });
+
   it('keeps the title of an error in the size xs: the retry is an icon with a name', () => {
     render(WidgetState, {
       state: 'error',
