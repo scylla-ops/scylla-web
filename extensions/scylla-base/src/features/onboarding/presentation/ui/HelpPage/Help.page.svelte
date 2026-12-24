@@ -74,17 +74,17 @@
         <ul class="divide-y overflow-hidden rounded-lg border">
           {#each tours as tour (tour.id)}
             {@const done = launcher.done.includes(tour.id)}
-            <li class="flex items-center gap-3 px-3.5 py-2.5" data-tour-row={tour.id}>
+            <li class="flex items-center gap-3 px-3.5 py-2.5 max-sm:flex-wrap" data-tour-row={tour.id}>
               <span
                 class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15"
               >
                 <TourIcon icon={tour.icon} class="text-primary" />
               </span>
-              <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span class="flex min-w-0 flex-1 flex-col gap-0.5 max-sm:basis-40">
                 <span class="text-sm font-semibold">{t(tour.title)}</span>
                 <span class="text-[13px] text-muted-foreground">{t(tour.summary)}</span>
               </span>
-              <span class="flex shrink-0 items-center justify-end gap-3 sm:w-56">
+              <span class="ml-auto flex shrink-0 items-center justify-end gap-3 sm:w-56">
                 {#if done}
                   <span class="flex items-center gap-1 text-xs font-semibold text-primary">
                     <CircleCheckIcon class="size-3.5" aria-hidden="true" />
@@ -115,7 +115,7 @@
     </Card>
   </section>
 
-  <div class="grid gap-4 md:grid-cols-2">
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
     <Card class="gap-4">
       <CardHeader class="flex items-start gap-3">
         <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15">
