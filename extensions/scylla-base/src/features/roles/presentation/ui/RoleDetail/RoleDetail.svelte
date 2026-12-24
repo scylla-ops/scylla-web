@@ -1,13 +1,17 @@
 <script lang="ts">
+  import CopyIcon from '@lucide/svelte/icons/copy';
   import { can, Permission } from '@platform/authz';
-  import { createQuery, routeParams, routePathname } from '@scylla/core-sdk';
-  import { ErrorState } from '@scylla/ui';
+  import { createQuery, navigateTo, routeParams, routePathname } from '@scylla/core-sdk';
+  import { ErrorState, PageAction, PageFrame, PageHeader } from '@scylla/ui';
+  import { t } from '@scylla/ui/i18n';
   import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { rolesMessages } from '../../messages/roles.messages.ts';
-  import { roleName } from '../../role-labels.ts';
+  import { roleDescription, roleName } from '../../role-labels.ts';
   import { setRoleCrumbName } from '../../role-crumb.state.svelte.ts';
   import { canSeeRoleHolders, roleQueries } from '../../roles.queries.ts';
   import RoleEditor from '../RoleEditor/RoleEditor.svelte';
+  import LevelTag from '../components/LevelTag.svelte';
+  import OriginTag from '../components/OriginTag.svelte';
   import RoleDetailSkeleton from './RoleDetailSkeleton.svelte';
   import RoleReadOnly from './RoleReadOnly.svelte';
 
@@ -52,14 +56,43 @@
   const canSeeHolders = $derived(canSeeRoleHolders(workspaceId));
 </script>
 
-{#if failure}
-  <ErrorState {...failure} />
-{:else if !role}
-  <RoleDetailSkeleton />
-{:else if editable}
+{#snippet badges()}
+  {#if role}
+    <LevelTag level={role.level} />
+    <OriginTag builtin={role.builtin} />
+  {/if}
+{/snippet}
+
+{#snippet duplicate()}
+  {#if role && duplicateUrl}
+    <PageAction
+      variant="outline"
+      icon={CopyIcon}
+      label={t(rolesMessages.duplicate)}
+      onclick={() => navigateTo(duplicateUrl)}
+    />
+  {/if}
+{/snippet}
+
+{#if role && editable}
   {#key role.key}
     <RoleEditor {role} {listUrl} {workspaceId} />
   {/key}
 {:else}
-  <RoleReadOnly {role} {listUrl} {duplicateUrl} {workspaceId} {canSeeHolders} />
+  <PageFrame>
+    <PageHeader
+      loading={!role && !failure}
+      title={role ? roleName(role) : t(rolesMessages.role)}
+      {badges}
+      description={role ? roleDescription(role) : undefined}
+      pinned={duplicate}
+    />
+    {#if failure}
+      <ErrorState {...failure} />
+    {:else if role}
+      <RoleReadOnly {role} {listUrl} {workspaceId} {canSeeHolders} />
+    {:else}
+      <RoleDetailSkeleton />
+    {/if}
+  </PageFrame>
 {/if}

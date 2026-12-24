@@ -183,12 +183,18 @@ describe('ProjectMembersPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('has the title "Members", as the page of the members of the workspace', async () => {
+    setUp();
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Members' })).toBeInTheDocument();
+  });
+
   it('disables adding without MANAGE_PROJECT_GRANTS', async () => {
     grant([Permission.LIST_PROJECT_MEMBERS]);
     setUp();
     await screen.findByText('Alice');
 
-    expect(screen.getByRole('button', { name: 'Add to Web' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Add members' })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
@@ -334,10 +340,10 @@ describe('ProjectMembersPage', () => {
 
     beforeEach(() => listMembers.mockResolvedValue([]));
 
-    it('offers "Add to <project>" in the empty list, and it opens the chooser of a member', async () => {
+    it('offers "Add members" in the empty list, and it opens the chooser of a member', async () => {
       setUp();
 
-      await userEvent.click(within(await emptyState()).getByRole('button', { name: 'Add to Web' }));
+      await userEvent.click(within(await emptyState()).getByRole('button', { name: 'Add members' }));
 
       expect(await screen.findByRole('combobox', { name: 'Member' })).toBeInTheDocument();
     });
@@ -360,7 +366,7 @@ describe('ProjectMembersPage', () => {
       expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
       expect(document.querySelector('[data-slot="empty-state"]')).not.toBeInTheDocument();
       // The one add button is the one of the header.
-      expect(screen.getAllByRole('button', { name: 'Add to Web' })).toHaveLength(1);
+      expect(screen.getAllByRole('button', { name: 'Add members' })).toHaveLength(1);
     });
 
     it('keeps the list when a refresh fails', async () => {

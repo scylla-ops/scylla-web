@@ -128,8 +128,17 @@ describe('MemberAccessPage', () => {
     await waitFor(() => {
       const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
       const inPage = animated.filter(element => container.contains(element));
-      expect(inPage).toEqual([container.firstElementChild?.firstElementChild]);
+      expect(inPage).toEqual([container.querySelector('header')?.nextElementSibling]);
     });
+  });
+
+  it('keeps the header on an error, with the kind of the page as its title and no action', async () => {
+    memberAccess.mockRejectedValue(new Error('raw text'));
+    render(MemberAccessPage);
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Member' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Change roles' })).not.toBeInTheDocument();
   });
 
   it('starts with the header of the member, with no link back to the list', async () => {
@@ -137,9 +146,7 @@ describe('MemberAccessPage', () => {
 
     await screen.findByRole('button', { name: 'Change roles' });
 
-    // The page, the box that fades in, then the header.
-    const box = container.firstElementChild?.firstElementChild;
-    expect(box?.firstElementChild?.tagName).toBe('HEADER');
+    expect(container.firstElementChild?.firstElementChild?.tagName).toBe('HEADER');
     expect(screen.queryByRole('button', { name: 'Members' })).not.toBeInTheDocument();
   });
 

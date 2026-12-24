@@ -77,6 +77,14 @@ describe('RoleDetail', () => {
     expect(skeleton.querySelector('[data-part="role-skeleton-about"]')).toBeInTheDocument();
   });
 
+  it('keeps the header on an error, with the kind of the page as its title', async () => {
+    get.mockRejectedValue(new Error('raw text'));
+    render(RoleDetail);
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Role' })).toBeInTheDocument();
+  });
+
   const ABSENT = 'This role does not exist, or you cannot read it.';
 
   it.each(['NOT_FOUND', 'PERMISSION_DENIED'] as const)(
@@ -141,13 +149,15 @@ describe('RoleDetail', () => {
   it('fades a built-in role in one time: its badges have no motion of their own', async () => {
     get.mockResolvedValue({ ...role, name: 'Viewer', builtin: true });
     const { container } = render(RoleDetail, {});
-    const title = await screen.findByRole('heading', { level: 1, name: 'Viewer' });
+    const about = await screen.findByRole('heading', { name: 'About this role' });
 
     await waitFor(() => {
       const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
       const inPage = animated.filter(element => container.contains(element));
       expect(inPage).toHaveLength(1);
-      expect(inPage[0]).toContainElement(title);
+      // The header stays still: only the parts under it fade in.
+      expect(inPage[0]).toContainElement(about);
+      expect(inPage[0].querySelector('h1')).toBeNull();
     });
   });
 

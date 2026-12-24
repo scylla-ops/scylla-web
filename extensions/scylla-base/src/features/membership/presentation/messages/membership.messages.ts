@@ -115,7 +115,6 @@ export const rolesIn = (scope: string) => msg`Roles in ${scope}`;
 export const removeFrom = (scope: string) => msg`Remove from ${scope}`;
 export const lastRoleWarning = (name: string, workspace: string) =>
   msg`This is the last role of ${name} in ${workspace}. This person leaves the workspace and loses the roles on its projects.`;
-export const membersOf = (project: string) => msg`Members of ${project}`;
 export const changeIn = (scope: string) => msg`Change in ${scope}`;
 export const projectRuleTitle = (workspace: string) =>
   msg`A project role needs a role in ${workspace} first`;
@@ -129,7 +128,6 @@ export const projectOption = (project: string) => msg`Project · ${project}`;
 export const workspaceOption = (workspace: string) => msg`Workspace · ${workspace}`;
 export const effectiveCell = (permission: string, scope: string) => msg`${permission} in ${scope}`;
 export const openRole = (role: string) => msg`Open ${role}`;
-export const addTo = (project: string) => msg`Add to ${project}`;
 export const cannotRemove = (name: string) => msg`You cannot remove ${name}`;
 export const lastOwnerBody = (name: string, workspace: string) =>
   msg`${name} is the last owner of ${workspace}. A workspace must always have one. Make another person an owner first.`;

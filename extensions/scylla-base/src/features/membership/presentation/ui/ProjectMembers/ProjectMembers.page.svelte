@@ -14,7 +14,7 @@
   import { accessQueries, projectRef } from '@base/features/access';
   import { appQueries } from '@base/features/apps';
   import { userQueries } from '@base/features/user';
-  import { EmptyState, ErrorState, GatedButton } from '@scylla/ui';
+  import { EmptyState, ErrorState, PageAction, PageFrame, PageHeader } from '@scylla/ui';
   import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import {
@@ -39,9 +39,7 @@
     type ProjectMembersContext,
   } from '@base/features/membership/presentation/membership.points.ts';
   import {
-    addTo,
     changeIn,
-    membersOf,
     membershipMessages,
     projectRuleTitle,
   } from '../../messages/membership.messages.ts';
@@ -133,25 +131,24 @@
   const openChange = () => navigateTo(`/${slug}/access/members`);
 </script>
 
+{#snippet actions()}
+  <WidgetZone point={membershipPoints.projectActions} context={zoneContext}>
+    <PageAction
+      label={t(membershipMessages.addMembers)}
+      allowed={canManage}
+      deniedReason={t(membershipMessages.projectNewDenied)}
+      onclick={() => (adding = true)}
+    />
+  </WidgetZone>
+{/snippet}
+
 {#if projectId}
-  <div class="flex w-full flex-col gap-4 pb-20">
-    <header class="flex items-start justify-between gap-6">
-      <div class="flex flex-col gap-1">
-        <h2 class="text-xl">{t(membersOf(projectName))}</h2>
-        <p class="max-w-3xl text-sm text-muted-foreground">
-          {t(membershipMessages.projectBlurb)}
-        </p>
-      </div>
-      <WidgetZone point={membershipPoints.projectActions} context={zoneContext}>
-        <GatedButton
-          allowed={canManage}
-          deniedReason={t(membershipMessages.projectNewDenied)}
-          onclick={() => (adding = true)}
-        >
-          {t(addTo(projectName))}
-        </GatedButton>
-      </WidgetZone>
-    </header>
+  <PageFrame>
+    <PageHeader
+      title={t(membershipMessages.members)}
+      description={t(membershipMessages.projectBlurb)}
+      pinned={actions}
+    />
 
     {#if adding}
       <ChooseActorRow
@@ -179,7 +176,7 @@
         icon={UsersRoundIcon}
         title={t(membershipMessages.projectEmpty)}
         action={canManage && !adding
-          ? { label: t(addTo(projectName)), onSelect: () => (adding = true) }
+          ? { label: t(membershipMessages.addMembers), onSelect: () => (adding = true) }
           : undefined}
       />
     {:else}
@@ -275,5 +272,5 @@
         onChanged={() => membersQuery.refetch()}
       />
     {/if}
-  </div>
+  </PageFrame>
 {/if}

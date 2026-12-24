@@ -2,28 +2,24 @@
   import { createQuery, navigateTo } from '@scylla/core-sdk';
   import { enter } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Button } from '@scylla/ui/primitives';
   import { Identity, identityKindOf } from '@shared/presentation/ui';
   import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
   import { andMore, holderLabels, holdersTotal, rolesMessages } from '../../messages/roles.messages.ts';
-  import { permissionCount, roleDescription, roleName } from '../../role-labels.ts';
+  import { permissionCount } from '../../role-labels.ts';
   import { holderProfile } from '../../presenters/holder-card.presenter.ts';
   import { canSeePeople, roleQueries, sessionUserId } from '../../roles.queries.ts';
   import LevelTag from '../components/LevelTag.svelte';
-  import OriginTag from '../components/OriginTag.svelte';
   import PermissionTable from '../components/PermissionTable/PermissionTable.svelte';
 
   interface Props {
     role: RoleEntity;
     listUrl: string;
-    /** Absent: this page cannot make a copy. */
-    duplicateUrl?: string;
     workspaceId?: string;
     canSeeHolders?: boolean;
   }
 
-  let { role, listUrl, duplicateUrl, workspaceId, canSeeHolders = false }: Props = $props();
+  let { role, listUrl, workspaceId, canSeeHolders = false }: Props = $props();
 
   /** The page of the people: the members of a workspace, or the users of the instance. */
   const peopleUrl = $derived(listUrl.replace(/\/roles$/, workspaceId ? '/members' : '/users'));
@@ -51,25 +47,9 @@
   );
 </script>
 
-<div class="flex w-full flex-col gap-6 pb-20" in:enter>
-  <!-- The parts start with the page: only the page fades in, one time. -->
+<div in:enter>
+  <!-- The parts start with the page: only this box fades in, one time. -->
   {#key role.key}
-    <header class="flex items-start justify-between gap-6">
-      <div class="flex flex-col gap-2">
-        <h1>{roleName(role)}</h1>
-        <div class="flex items-center gap-2">
-          <LevelTag level={role.level} />
-          <OriginTag builtin={role.builtin} />
-        </div>
-        <p class="max-w-3xl text-sm text-muted-foreground">{roleDescription(role)}</p>
-      </div>
-      {#if duplicateUrl}
-        <Button variant="outline" onclick={() => navigateTo(duplicateUrl)}>
-          {t(rolesMessages.duplicate)}
-        </Button>
-      {/if}
-    </header>
-
     <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <section class="overflow-hidden rounded-2xl border bg-card">
         <div class="p-5">

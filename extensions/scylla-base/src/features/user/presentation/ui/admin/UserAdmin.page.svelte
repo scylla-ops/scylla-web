@@ -12,12 +12,15 @@
     ErrorState,
     keepHeight,
     ListSkeleton,
+    PageAction,
+    PageFrame,
+    PageHeader,
     SearchField,
     SegmentedControl,
   } from '@scylla/ui';
   import { createDialogTarget } from '@scylla/ui/state';
   import { intlLocale, t } from '@scylla/ui/i18n';
-  import { Button, Skeleton } from '@scylla/ui/primitives';
+  import { Skeleton } from '@scylla/ui/primitives';
   import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
@@ -89,17 +92,15 @@
   </aside>
 {/snippet}
 
+{#snippet addUser()}
+  {#if canCreate}
+    <PageAction label={t(userMessages.addUser)} onclick={() => (addOpen = true)} />
+  {/if}
+{/snippet}
+
 <!-- The header reads no data: it shows in each state. -->
-<div class="flex w-full flex-col gap-6 pb-20">
-  <header class="flex items-start justify-between gap-6">
-    <div class="flex flex-col gap-2">
-      <h1>{t(userMessages.users)}</h1>
-      <p class="max-w-3xl text-sm text-muted-foreground">{t(userMessages.usersHint)}</p>
-    </div>
-    {#if canCreate}
-      <Button onclick={() => (addOpen = true)}>{t(userMessages.addUser)}</Button>
-    {/if}
-  </header>
+<PageFrame>
+  <PageHeader title={t(userMessages.users)} description={t(userMessages.usersHint)} pinned={addUser} />
 
   {#if usersQuery.isLoading && !retrying}
     <!-- The toolbar shows counts: one row of bars at its height, then the rows of the table. -->
@@ -169,4 +170,4 @@
     onContinue={confirmDelete}
     isLoading={deleteUser.isPending}
   />
-</div>
+</PageFrame>

@@ -25,11 +25,11 @@ msgstr "{count, plural, one {# membre ajouté} other {# membres ajoutés}}"
 msgid "{count, plural, one {# more person. Type to narrow the list.} other {# more people. Type to narrow the list.}}"
 msgstr "{count, plural, one {# personne de plus. Saisissez du texte pour réduire la liste.} other {# personnes de plus. Saisissez du texte pour réduire la liste.}}"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:139
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:137
 msgid "{name} belongs to another workspace. An app gets roles only in its own workspace. Make a new app in {workspace} instead."
 msgstr "{name} appartient à un autre espace de travail. Une app reçoit des rôles uniquement dans son espace de travail. Créez plutôt une nouvelle app dans {workspace}."
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:135
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:133
 msgid "{name} is the last owner of {workspace}. A workspace must always have one. Make another person an owner first."
 msgstr "{name} est le dernier propriétaire de {workspace}. Un espace de travail doit toujours en avoir un. Faites d'abord d'une autre personne un propriétaire."
 
@@ -37,7 +37,7 @@ msgstr "{name} est le dernier propriétaire de {workspace}. Un espace de travail
 msgid "{name} removed from {workspace}"
 msgstr "{name} retiré de {workspace}"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:130
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:129
 msgid "{permission} in {scope}"
 msgstr "{permission} dans {scope}"
 
@@ -65,7 +65,7 @@ msgstr "+ Ajouter un autre rôle d'espace de travail"
 msgid "A project role needs a role in {workspace}"
 msgstr "Un rôle de projet demande un rôle dans {workspace}"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:121
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:120
 msgid "A project role needs a role in {workspace} first"
 msgstr "Un rôle de projet demande d'abord un rôle dans {workspace}"
 
@@ -98,10 +98,6 @@ msgstr "Ajouter des membres à ce projet"
 msgid "Add the person in Access › Members, then give the project role. An app gets roles only in the workspace that owns it."
 msgstr "Ajoutez la personne dans Accès › Membres, puis donnez le rôle de projet. Une app reçoit des rôles uniquement dans l'espace de travail qui la possède."
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:132
-msgid "Add to {project}"
-msgstr "Ajouter à {project}"
-
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:34
 msgid "Added"
 msgstr "Date d'ajout"
@@ -130,7 +126,7 @@ msgstr "Annuler"
 msgid "Cannot load the roles"
 msgstr "Impossible de charger les rôles"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:119
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:118
 msgid "Change in {scope}"
 msgstr "Changer dans {scope}"
 
@@ -182,7 +178,7 @@ msgstr "Direct"
 msgid "Each change applies at once."
 msgstr "Chaque changement s'applique immédiatement."
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:127
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:126
 msgid "Each permission in {scope}, from all of the roles"
 msgstr "Chaque permission dans {scope}, avec tous les rôles"
 
@@ -247,11 +243,7 @@ msgstr "Membre"
 msgid "Members"
 msgstr "Membres"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:118
-msgid "Members of {project}"
-msgstr "Membres de {project}"
-
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:140
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:138
 msgid "New app in {workspace}"
 msgstr "Nouvelle app dans {workspace}"
 
@@ -299,7 +291,7 @@ msgstr "Sur l'espace de travail et sur ses projets"
 msgid "Only an owner can take back the role Workspace owner. This role stays."
 msgstr "Seul un propriétaire peut retirer le rôle Propriétaire d'espace de travail. Ce rôle reste."
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:131
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:130
 msgid "Open {role}"
 msgstr "Ouvrir {role}"
 
@@ -311,7 +303,7 @@ msgstr "facultatif"
 msgid "People"
 msgstr "Personnes"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:123
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:122
 msgid "People and apps with a role in {workspace}. A workspace role covers every project of {again}. A project role adds power on one project."
 msgstr "Les personnes et les apps avec un rôle dans {workspace}. Un rôle d'espace de travail couvre chaque projet de {again}. Un rôle de projet donne plus de droits sur un projet."
 
@@ -323,7 +315,7 @@ msgstr "Appuyez sur Entrée, virgule ou espace pour ajouter un e-mail. Vous pouv
 msgid "Project"
 msgstr "Projet"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:128
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:127
 msgid "Project · {project}"
 msgstr "Projet · {project}"
 
@@ -412,7 +404,7 @@ msgstr "La portée de l'accès"
 msgid "They get the workspace role, and a role in each project that you choose."
 msgstr "Ils reçoivent le rôle de l'espace de travail, et un rôle dans chaque projet que vous choisissez."
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:141
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:139
 msgid "This app"
 msgstr "Cette app"
 
@@ -444,7 +436,7 @@ msgstr "Impossible de charger les membres"
 msgid "Unable to load the list"
 msgstr "Impossible de charger la liste"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:125
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:124
 msgid "What {name} can do, and which role gives it. This page is read only. To change this access, change the roles."
 msgstr "Ce que {name} peut faire, et quel rôle le donne. Cette page est en lecture seule. Pour changer cet accès, changez les rôles."
 
@@ -456,7 +448,7 @@ msgstr "Ce qu'ils reçoivent"
 msgid "Workspace"
 msgstr "Espace de travail"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:129
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:128
 msgid "Workspace · {workspace}"
 msgstr "Espace de travail · {workspace}"
 
@@ -472,7 +464,7 @@ msgstr "Rôles d'espace de travail"
 msgid "Yes"
 msgstr "Oui"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:137
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:135
 msgid "You cannot add {name} to {workspace}"
 msgstr "Vous ne pouvez pas ajouter {name} à {workspace}"
 
@@ -480,7 +472,7 @@ msgstr "Vous ne pouvez pas ajouter {name} à {workspace}"
 msgid "You cannot browse the users of the server. Type an email to send an invitation. Press Enter, comma or space to add it."
 msgstr "Vous ne pouvez pas parcourir les utilisateurs du serveur. Saisissez un e-mail pour envoyer une invitation, puis appuyez sur Entrée, virgule ou espace."
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:133
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:131
 msgid "You cannot remove {name}"
 msgstr "Vous ne pouvez pas retirer {name}"
 

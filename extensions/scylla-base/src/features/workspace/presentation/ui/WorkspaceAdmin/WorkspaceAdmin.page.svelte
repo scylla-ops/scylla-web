@@ -10,8 +10,10 @@
     ErrorState,
     keepHeight,
     ListSkeleton,
-    Pagination,
+    PageFrame,
+    PageHeader,
     pageIn,
+    Pagination,
     SearchField,
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
@@ -139,11 +141,8 @@
   </span>
 {/snippet}
 
-<div class="flex w-full flex-col gap-6 pb-20">
-  <header class="flex flex-col gap-2">
-    <h1>{t(messages.title)}</h1>
-    <p class="max-w-3xl text-sm text-muted-foreground">{t(messages.hint)}</p>
-  </header>
+<PageFrame>
+  <PageHeader title={t(messages.title)} description={t(messages.hint)} />
 
   <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
     <SearchField
@@ -208,4 +207,4 @@
       {/if}
     </div>
   {/if}
-</div>
+</PageFrame>

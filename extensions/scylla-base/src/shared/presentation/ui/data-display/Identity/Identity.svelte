@@ -1,10 +1,7 @@
 <script lang="ts">
-  import BlocksIcon from '@lucide/svelte/icons/blocks';
-  import BotIcon from '@lucide/svelte/icons/bot';
   import XIcon from '@lucide/svelte/icons/x';
   import { IconButton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Badge } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import IdentityAvatar from '../IdentityAvatar/IdentityAvatar.svelte';
   import {
@@ -29,9 +26,9 @@
     missing?: MissingUser;
     /**
      * `mention`: in a sentence. `chip`: a picked actor. `cell`: one short line, for a small list
-     * or an option. `row`: the avatar and two lines, for a table. `header`: the title of a page.
+     * or an option. `row`: the avatar and two lines, for a table.
      */
-    format?: 'mention' | 'chip' | 'cell' | 'row' | 'header';
+    format?: 'mention' | 'chip' | 'cell' | 'row';
     /** A `chip` with a remove button. */
     onRemove?: () => void;
     class?: string;
@@ -68,19 +65,6 @@
   {/if}
 {/snippet}
 
-{#snippet headerBadge()}
-  {#if isSelf}
-    <Badge class="h-[22px]">{t(userIdentityMessages.you)}</Badge>
-  {:else if profile && kind !== 'person'}
-    <Badge variant="secondary" class="h-[22px]">
-      {#if kind === 'runner'}<BotIcon />{:else}<BlocksIcon />{/if}
-      {kindLabel}
-    </Badge>
-  {:else if profile?.username}
-    <Badge variant="secondary" class="h-[22px]">@{profile.username}</Badge>
-  {/if}
-{/snippet}
-
 {#if format === 'mention'}
   <span class={cn('inline-flex max-w-full min-w-0 items-center gap-1.5 align-bottom', className)}>
     <IdentityAvatar {profile} {kind} {self} size={16} />
@@ -106,21 +90,6 @@
       />
     {/if}
   </span>
-{:else if format === 'header'}
-  <div class={cn('flex min-w-0 items-center gap-4', className)}>
-    <IdentityAvatar {profile} {kind} {self} size={48} />
-    <div class="flex min-w-0 flex-col gap-1">
-      <div class="flex min-w-0 items-center gap-2.5">
-        <h1 class={cn('truncate text-2xl leading-8 sm:text-2xl', missingLook)} title={name}>
-          {name}
-        </h1>
-        {@render headerBadge()}
-      </div>
-      {#if kind === 'person' && profile?.email}
-        <span class="truncate text-xs text-muted-foreground">{profile.email}</span>
-      {/if}
-    </div>
-  </div>
 {:else if format === 'cell'}
   <span class={cn('flex min-w-0 items-center gap-2', className)}>
     <IdentityAvatar {profile} {kind} {self} size={24} />

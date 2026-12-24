@@ -3,6 +3,7 @@ import { screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { render } from '@test/render.ts';
 import Identity from './Identity.svelte';
+import IdentityBadge from './IdentityBadge.svelte';
 
 const avatarOf = (container: HTMLElement) => container.querySelector('[data-kind]');
 
@@ -129,36 +130,26 @@ describe('Identity in a sentence and in a chip', () => {
   });
 });
 
-describe('Identity as the header of a page', () => {
-  it('gives the page its title, the handle and the email of a person', () => {
-    const { container } = render(Identity, {
-      profile: { username: 'marie', displayName: 'Marie Dupont', email: 'marie@acme.io' },
-      format: 'header',
-    });
+describe('IdentityBadge, beside the title of the page of an actor', () => {
+  it('shows the handle of a person', () => {
+    render(IdentityBadge, { profile: { username: 'marie', displayName: 'Marie Dupont' } });
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Marie Dupont' })).toBeInTheDocument();
     expect(screen.getByText('@marie')).toBeInTheDocument();
-    expect(screen.getByText('marie@acme.io')).toBeInTheDocument();
-    expect(avatarOf(container)).toHaveClass('size-12');
   });
 
-  it('names a runner as a runner in its badge', () => {
-    const { container } = render(Identity, {
+  it('names a runner as a runner', () => {
+    render(IdentityBadge, {
       profile: { username: '', displayName: 'build-runner-01' },
       kind: 'runner',
-      format: 'header',
     });
 
-    expect(screen.getByRole('heading', { level: 1, name: 'build-runner-01' })).toBeInTheDocument();
     expect(screen.getByText('Runner')).toBeInTheDocument();
-    expect(avatarOf(container)).toHaveAttribute('data-kind', 'runner');
   });
 
   it('marks the reader with "You" in place of the handle', () => {
-    render(Identity, {
+    render(IdentityBadge, {
       profile: { username: 'seb', displayName: 'Sébastien Martin' },
       self: true,
-      format: 'header',
     });
 
     expect(screen.getByText('You')).toBeInTheDocument();

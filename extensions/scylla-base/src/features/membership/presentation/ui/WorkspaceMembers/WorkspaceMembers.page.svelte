@@ -20,8 +20,10 @@
     EmptyState,
     enter,
     ErrorState,
-    GatedButton,
     keepHeight,
+    PageAction,
+    PageFrame,
+    PageHeader,
     SearchField,
     SegmentedControl,
   } from '@scylla/ui';
@@ -210,14 +212,13 @@
   <WidgetZone point={membershipPoints.workspaceActions} context={zoneContext}>
     {#if showAdd}
       <span class="contents" data-tour="members-add">
-      <GatedButton
-        allowed={canManage}
-        deniedReason={t(membershipMessages.workspaceNewDenied)}
-        variant={addAction.variant}
-        onclick={startAdd}
-      >
-        {t(membershipMessages.addMembers)}
-      </GatedButton>
+        <PageAction
+          label={t(membershipMessages.addMembers)}
+          allowed={canManage}
+          deniedReason={t(membershipMessages.workspaceNewDenied)}
+          variant={addAction.variant}
+          onclick={startAdd}
+        />
       </span>
     {/if}
   </WidgetZone>
@@ -228,16 +229,12 @@
     <p class="text-sm text-muted-foreground">{t(membershipMessages.selectAnWorkspace)}</p>
   </div>
 {:else}
-  <div class="flex w-full flex-col gap-4 pb-20" data-tour="members">
-    <header class="flex items-start justify-between gap-6">
-      <div class="flex flex-col gap-2">
-        <h1>{t(membershipMessages.members)}</h1>
-        <p class="max-w-3xl text-sm text-muted-foreground">
-          {t(workspaceBlurb(workspaceName, workspaceName))}
-        </p>
-      </div>
-      {@render actions()}
-    </header>
+  <PageFrame data-tour="members">
+    <PageHeader
+      title={t(membershipMessages.members)}
+      description={t(workspaceBlurb(workspaceName, workspaceName))}
+      pinned={actions}
+    />
 
     <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
       <SearchField
@@ -369,5 +366,5 @@
       onClose={removing.close}
       onRemoved={refresh}
     />
-  </div>
+  </PageFrame>
 {/if}

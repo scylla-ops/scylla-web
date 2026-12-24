@@ -5,6 +5,7 @@
   import { t } from '@scylla/ui/i18n';
   import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { Skeleton, Table, TableBody } from '@scylla/ui/primitives';
+  import { cn } from '@scylla/ui/utils';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
   import { rolesMessages, workspaceRolesTitle } from '../../messages/roles.messages.ts';
   import { sortRoles, type RoleSort } from '../../presenters/roles-list.presenter.ts';
@@ -72,10 +73,11 @@
 {/snippet}
 
 <!-- The rows of a section that loads, in the box of its table: the header, then the roles. The
-     sections load as one: only the first is `announced`. -->
+     sections load as one: only the first is `announced`. It has the height of the empty state of a workspace with no own
+     role. -->
 {#snippet loadingRows(count: number, announced: boolean)}
   <div
-    class="flex flex-col gap-0.5 p-1.5"
+    class={cn('flex flex-col gap-0.5 p-1.5', announced && 'min-h-48')}
     data-part="roles-section-skeleton"
     {...announced
       ? { role: 'status', 'aria-busy': 'true', 'aria-label': t(rolesMessages.loading) }
