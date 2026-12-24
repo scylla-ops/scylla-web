@@ -11,17 +11,16 @@
 <!-- An outdated runner runs only some jobs; the server refuses an unsupported one. -->
 {#if runner.compatibility === 'outdated'}
   <Badge
-    variant="outline"
-    class="items-center justify-center gap-1 border-warning/60 bg-warning/10 text-foreground"
+    variant="tint"
+    tone="warning"
     title={t(messages.updateNeededHint)}
   >
-    <TriangleAlertIcon class="text-warning" aria-hidden="true" />
+    <TriangleAlertIcon aria-hidden="true" />
     {t(messages.updateNeeded)}
   </Badge>
 {:else if runner.compatibility === 'unsupported'}
   <Badge
     variant="destructive"
-    class="items-center justify-center gap-1"
     title={t(messages.incompatibleHint)}
   >
     <TriangleAlertIcon aria-hidden="true" />

@@ -79,6 +79,10 @@ afterEach(() => {
   beforeRender = () => {};
 });
 
+/** The shape has the color of the state: its text is neutral. */
+const shapeBeside = (text: HTMLElement) =>
+  text.parentElement!.querySelector('[data-slot="status-shape"]');
+
 describe('PersonalTokensSection', () => {
   it('lists the tokens with their limits, their expiry and their last use', async () => {
     setUp();
@@ -87,9 +91,9 @@ describe('PersonalTokensSection', () => {
     expect(screen.getByText('Full · all projects')).toBeInTheDocument();
     expect(screen.getByText('Expires in 62 days')).toBeInTheDocument();
     const soon = screen.getByText('Expires in 5 days');
-    expect(soon.parentElement).toHaveClass('text-warning');
+    expect(shapeBeside(soon)).toHaveAttribute('data-state', 'pending');
     const expired = screen.getByText(/Expired on/);
-    expect(expired.parentElement).toHaveClass('text-destructive');
+    expect(shapeBeside(expired)).toHaveAttribute('data-state', 'failed');
     expect(screen.getAllByText('Never').length).toBe(3);
   });
 
@@ -514,7 +518,10 @@ describe('PersonalTokensSection on a phone', () => {
     expect(await screen.findByText('laptop-cli')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.getByText('Full · all projects')).toBeInTheDocument();
-    expect(screen.getByText('Expires in 5 days').parentElement).toHaveClass('text-warning');
+    expect(shapeBeside(screen.getByText('Expires in 5 days'))).toHaveAttribute(
+      'data-state',
+      'pending',
+    );
     expect(screen.getByRole('button', { name: 'Actions for old-cli' })).toBeInTheDocument();
   });
 });

@@ -1,6 +1,9 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import ArrowDownRightIcon from '@lucide/svelte/icons/arrow-down-right';
+  import ArrowUpRightIcon from '@lucide/svelte/icons/arrow-up-right';
   import ListOrderedIcon from '@lucide/svelte/icons/list-ordered';
+  import MinusIcon from '@lucide/svelte/icons/minus';
   import { ChartSegment, Widget, type ChartTone, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
@@ -27,7 +30,9 @@
   let { widgets, period, metric, size = 'm', editing }: Props = $props();
 
   const ROWS: Readonly<Record<WidgetSize, number>> = { xs: 1, s: 4, m: 5, l: 10 };
-  const CHANGE_TONES = { good: 'text-status-passed', bad: 'text-status-failed', neutral: 'text-muted-foreground' };
+  /** The color is in the arrow: the text of a change stays neutral. */
+  const CHANGE_TONES = { good: 'text-success', bad: 'text-status-failed', neutral: 'text-muted-foreground' };
+  const CHANGE_ICONS = { up: ArrowUpRightIcon, down: ArrowDownRightIcon, flat: MinusIcon };
 
   const ranking = createRanking(() => widgets, () => metric);
   const shown = $derived(ranking.rows.slice(0, ROWS[size]));
@@ -106,8 +111,11 @@
             {@render name(row, 'w-[30%] shrink-0 @max-md:w-auto @max-md:shrink @max-md:grow')}
             {@render bar(row, 'min-w-8 flex-1 @max-md:hidden')}
             <span class="min-w-16 shrink-0 whitespace-nowrap text-right font-mono text-[13px] tabular-nums">{row.value}</span>
-            <span class={cn('w-16 shrink-0 text-right text-xs tabular-nums @max-md:w-12', row.change && CHANGE_TONES[row.change.tone])}>
-              {row.change?.label ?? ''}
+            <span class="flex w-16 shrink-0 items-center justify-end gap-0.5 text-xs whitespace-nowrap tabular-nums">
+              {#if row.change}
+                {@const ChangeIcon = CHANGE_ICONS[row.change.direction]}
+                <ChangeIcon aria-hidden="true" class={cn('size-3 shrink-0', CHANGE_TONES[row.change.tone])} />{row.change.label}
+              {/if}
             </span>
           </li>
         {/each}

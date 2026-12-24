@@ -63,8 +63,8 @@
         </span>
       </span>
       {#if done.includes(tour.id)}
-        <span class="flex items-center gap-1 text-xs text-success">
-          <CircleCheckIcon class="size-4" aria-hidden="true" />{t(m.done)}
+        <span class="flex items-center gap-1 text-xs">
+          <CircleCheckIcon class="size-4 text-success" aria-hidden="true" />{t(m.done)}
         </span>
       {:else}
         <Button variant="ghost" size="sm" class="text-primary" onclick={() => onStart(tour.id)}>

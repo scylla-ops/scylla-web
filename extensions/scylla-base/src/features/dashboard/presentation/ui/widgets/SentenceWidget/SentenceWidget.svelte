@@ -70,9 +70,7 @@
         )}
       >
         {#if count > 0}
-          <span class="text-status-failed">
-            {count === 1 ? t(messages.oneThing) : t(messages.things(count))}
-          </span>
+          <span>{count === 1 ? t(messages.oneThing) : t(messages.things(count))}</span>
           <br />
           {count === 1 ? t(messages.needsYouOne) : t(messages.needYou)}
         {:else}

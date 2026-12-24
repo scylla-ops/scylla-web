@@ -94,14 +94,15 @@
 {#snippet credential()}
   {#if main && summary}
     {@const Icon = ICONS[main.row.kind]}
-    <span
-      class={cn(
-        'flex min-w-0 items-center gap-2 text-xs',
-        summary.tone === 'warning' && 'text-warning',
-        summary.tone === 'danger' && 'text-destructive',
-      )}
-    >
-      <Icon class="size-4 shrink-0" aria-hidden="true" />
+    <span class="flex min-w-0 items-center gap-2 text-xs">
+      <Icon
+        class={cn(
+          'size-4 shrink-0',
+          summary.tone === 'warning' && 'text-warning-strong',
+          summary.tone === 'danger' && 'text-destructive',
+        )}
+        aria-hidden="true"
+      />
       <span class="truncate" title={summary.text}>{summary.text}</span>
       {#if main.others > 0}
         <span class="text-muted-foreground">+{main.others}</span>

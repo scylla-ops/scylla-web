@@ -120,8 +120,8 @@
           {/if}
         </span>
         <span class="w-12 shrink-0 text-right text-xs font-medium tabular-nums">{formatNumber(row.delivered)}</span>
-        <span class={cn('w-16 shrink-0 text-right text-xs tabular-nums', row.failed > 0 ? 'text-status-failed' : 'text-muted-foreground')}>
-          {t(messages.failedCount(row.failed))}
+        <span class={cn('flex w-16 shrink-0 items-center justify-end gap-1.5 text-xs whitespace-nowrap tabular-nums', row.failed > 0 ? 'text-foreground' : 'text-muted-foreground')}>
+          {#if row.failed > 0}<ChartDot tone="failed" />{/if}{t(messages.failedCount(row.failed))}
         </span>
       </li>
     {/each}
@@ -130,7 +130,7 @@
 
 {#snippet aside()}
   {#if stats && stats.failed > 0}
-    <span class="font-medium text-status-failed">{t(messages.failedCount(stats.failed))}</span>
+    <span class="flex items-center gap-1.5 font-medium text-foreground"><ChartDot tone="failed" />{t(messages.failedCount(stats.failed))}</span>
   {/if}
 {/snippet}
 
@@ -171,8 +171,8 @@
               <li class="flex h-5 min-w-0 items-center gap-2">
                 {@render mark(row)}
                 <WidgetLink link={row.link} title={row.link?.title ?? t(linkMessages.openTriggers)} class="truncate text-sm font-medium">{row.name}</WidgetLink>
-                <span class={cn('ml-auto shrink-0 text-xs font-medium tabular-nums', row.failed > 0 && 'text-status-failed')}>
-                  {formatNumber(row.delivered)}
+                <span class="ml-auto flex shrink-0 items-center gap-1.5 text-xs font-medium tabular-nums">
+                  {#if row.failed > 0}<ChartDot tone="failed" />{/if}{formatNumber(row.delivered)}
                 </span>
               </li>
             {/each}
@@ -192,8 +192,8 @@
               <dt class="text-xs text-muted-foreground">{t(messages.deliveredIn24h)}</dt>
             </div>
             <div class="flex flex-col">
-              <dd class={cn('font-display text-[34px] leading-10 font-medium tabular-nums', stats.failed > 0 && 'text-status-failed')}>{stats.failed}</dd>
-              <dt class="text-xs text-muted-foreground">{t(messages.failed)}</dt>
+              <dd class="font-display text-[34px] leading-10 font-medium tabular-nums">{stats.failed}</dd>
+              <dt class="flex items-center gap-1.5 text-xs text-muted-foreground">{#if stats.failed > 0}<ChartDot tone="failed" />{/if}{t(messages.failed)}</dt>
             </div>
           </dl>
           {@render table()}

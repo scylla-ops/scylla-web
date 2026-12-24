@@ -43,6 +43,12 @@ describe('JobStatus', () => {
     expect(label.closest('[data-slot="badge"]')).toHaveClass('max-w-full');
   });
 
+  it('gives the color of the status to the fill, and keeps its text neutral', () => {
+    render(JobStatus, { job: job('failed') });
+    const badge = screen.getByText('Failed').closest('[data-slot="badge"]');
+    expect(badge).toHaveClass('bg-status-failed/15', 'text-foreground');
+  });
+
   it('gives the letters of the label 1 px of room above and below in the box that clips them', () => {
     render(JobStatus, { job: job('pending') });
     expect(screen.getByText('Pending')).toHaveClass('truncate', '-my-px', 'py-px');

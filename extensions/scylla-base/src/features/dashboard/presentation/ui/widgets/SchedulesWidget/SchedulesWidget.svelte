@@ -99,7 +99,7 @@
 
 {#snippet aside()}
   {#if problems > 0}
-    <span class="font-medium text-status-failed">{problems === 1 ? t(messages.oneProblem) : t(messages.problems(problems))}</span>
+    <span class="flex items-center gap-1.5 font-medium text-foreground"><ChartDot tone="failed" />{problems === 1 ? t(messages.oneProblem) : t(messages.problems(problems))}</span>
   {/if}
 {/snippet}
 
@@ -206,7 +206,8 @@
                     <WidgetLink link={jobLink({ ...firePlace(fire), jobId: fire.jobId })} title={t(linkMessages.openJob)} class="shrink-0 font-mono text-muted-foreground">
                       {shortJobId(fire.jobId)}
                     </WidgetLink>
-                    <span class={statusTone(fire.jobStatus) === 'failed' ? 'truncate text-status-failed' : 'truncate text-muted-foreground'}>
+                    {#if statusTone(fire.jobStatus) === 'failed'}<ChartDot tone="failed" />{/if}
+                    <span class="truncate text-muted-foreground">
                       {jobStatusText(fire)}
                     </span>
                   {:else}

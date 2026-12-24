@@ -34,7 +34,7 @@
     <p class="text-sm font-medium text-foreground">{t(messages.forkTitle)}</p>
     <p class="text-xs text-foreground">{t(messages.forkBody)}</p>
     {#if approval.changesPipelineFiles}
-      <p class="text-xs font-medium text-warning">{t(messages.forkChangesPipelineFiles)}</p>
+      <p class="text-xs font-medium text-foreground">{t(messages.forkChangesPipelineFiles)}</p>
     {/if}
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       {#if onApprove && onReject}

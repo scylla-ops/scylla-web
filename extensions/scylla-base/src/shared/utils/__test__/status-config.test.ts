@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
+import { BADGE_TINTS } from '@scylla/ui/primitives';
 import { getStatusConfig, STATUS_CONFIG } from '../status-config';
 
 describe('getStatusConfig', () => {
@@ -20,10 +21,9 @@ describe('getStatusConfig', () => {
 
   it('every entry carries a full, non-empty set of style fields (no accidental gaps)', () => {
     for (const [key, config] of Object.entries(STATUS_CONFIG)) {
-      expect(config.badgeClassName, `${key}.badgeClassName`).not.toBe('');
+      expect(BADGE_TINTS[config.tone], `${key}.tone`).toMatch(/^bg-/);
       expect(config.barClassName, `${key}.barClassName`).not.toBe('');
       expect(config.barHoverClassName, `${key}.barHoverClassName`).not.toBe('');
-      expect(config.textClassName, `${key}.textClassName`).not.toBe('');
       expect(config.label.id).toBeTruthy();
     }
   });

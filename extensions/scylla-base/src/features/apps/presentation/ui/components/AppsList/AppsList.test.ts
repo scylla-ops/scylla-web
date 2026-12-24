@@ -211,7 +211,7 @@ describe('AppsList', () => {
 
     const row = await rowOf('release-bot');
     const summary = await row.findByText('API token · Deploy · expires in 9 days');
-    expect(summary.closest('span.flex')).toHaveClass('text-warning');
+    expect(summary.closest('span.flex')!.querySelector('svg')).toHaveClass('text-warning-strong');
     expect(row.getByText('+1')).toBeInTheDocument();
     expect(await row.findByText('Member of acme')).toBeInTheDocument();
     expect(row.getByText(/hr. ago/)).toBeInTheDocument();
@@ -225,7 +225,7 @@ describe('AppsList', () => {
     const row = await rowOf('old-ci');
     expect(row.getByText('Disabled')).toBeInTheDocument();
     const summary = await row.findByText(/API token · expired on/);
-    expect(summary.closest('span.flex')).toHaveClass('text-destructive');
+    expect(summary.closest('span.flex')!.querySelector('svg')).toHaveClass('text-destructive');
   });
 
   it('shows a CI identity with its repository and its branch', async () => {
@@ -288,14 +288,14 @@ describe('AppsList', () => {
     await userEvent.click(menu);
     await findFloating('menuitem', 'Delete');
     const items = screen.getAllByRole('menuitem', { hidden: true });
-    expect(items.map(item => [item.textContent?.trim(), item.getAttribute('data-variant')])).toEqual(
-      [
-        ['Open app', 'default'],
-        ['Copy ID', 'default'],
-        ['Disable', 'destructive'],
-        ['Delete', 'destructive'],
-      ],
-    );
+    expect(
+      items.map(item => [item.textContent?.trim(), item.getAttribute('data-variant')]),
+    ).toEqual([
+      ['Open app', 'default'],
+      ['Copy ID', 'default'],
+      ['Disable', 'destructive'],
+      ['Delete', 'destructive'],
+    ]);
   });
 
   it.each([

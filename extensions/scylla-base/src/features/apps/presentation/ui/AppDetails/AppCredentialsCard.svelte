@@ -143,9 +143,7 @@
   <span
     class={cn(
       'inline-flex items-center gap-1.5 text-xs',
-      state === 'soon' && 'text-warning',
-      (state === 'expired' || state === 'revoked') && 'text-destructive',
-      state === 'ok' && 'text-muted-foreground',
+      state === 'ok' ? 'text-muted-foreground' : 'text-foreground',
     )}
   >
     {#if row.kind === 'token'}

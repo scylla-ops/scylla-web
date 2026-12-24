@@ -25,11 +25,11 @@
 
   const delivery = $derived.by(() => {
     if (!app.lastDeliveryAt) {
-      return { icon: CircleDashedIcon, tone: '[&>svg]:text-muted-foreground' };
+      return { icon: CircleDashedIcon, tone: 'muted' } as const;
     }
     return deliveryPassed(app)
-      ? { icon: CircleCheckIcon, tone: '[&>svg]:text-success' }
-      : { icon: TriangleAlertIcon, tone: '[&>svg]:text-warning' };
+      ? ({ icon: CircleCheckIcon, tone: 'success' } as const)
+      : ({ icon: TriangleAlertIcon, tone: 'warning' } as const);
   });
   const DeliveryIcon = $derived(delivery.icon);
   // A phone puts the name of a row above its value.
@@ -43,7 +43,7 @@
     <h2 class="truncate text-sm">{app.name}</h2>
     <p class="truncate text-xs text-muted-foreground">{appSubtitle(app)}</p>
   </div>
-  <Badge variant="outline" class="[&>svg]:text-success">
+  <Badge variant="tint" tone="success">
     <CircleCheckIcon aria-hidden="true" />
     {t(messages.active)}
   </Badge>
@@ -63,7 +63,7 @@
   <div class={ROW}>
     <dt class={TERM}>{t(messages.lastDelivery)}</dt>
     <dd class="flex items-center">
-      <Badge variant="outline" class={delivery.tone} data-delivery={app.lastDeliveryStatus}>
+      <Badge variant="tint" tone={delivery.tone} data-delivery={app.lastDeliveryStatus}>
         <DeliveryIcon aria-hidden="true" />
         {deliveryText(app)}
       </Badge>

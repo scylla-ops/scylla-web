@@ -50,10 +50,7 @@
               <FileCodeIcon class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span class="min-w-0 font-mono text-xs break-all">{row.path}</span>
             </span>
-            <Badge
-              variant="outline"
-              class={row.valid ? '[&>svg]:text-success' : '[&>svg]:text-destructive'}
-            >
+            <Badge variant="tint" tone={row.valid ? 'success' : 'destructive'}>
               {#if row.valid}
                 <CircleCheckIcon aria-hidden="true" />
               {:else}

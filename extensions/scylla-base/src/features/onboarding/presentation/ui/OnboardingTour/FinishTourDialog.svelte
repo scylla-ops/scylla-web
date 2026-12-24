@@ -34,8 +34,8 @@
         <span class="flex-1 text-sm font-medium">{t(item.title)}</span>
         <span class="text-xs text-muted-foreground">{t(m.stepTotal(item.steps.length))}</span>
         {#if done.includes(item.id)}
-          <span class="flex items-center gap-1 text-xs text-success">
-            <CircleCheckIcon class="size-4" aria-hidden="true" />{t(m.done)}
+          <span class="flex items-center gap-1 text-xs">
+            <CircleCheckIcon class="size-4 text-success" aria-hidden="true" />{t(m.done)}
           </span>
         {:else}
           <Button variant="ghost" size="sm" class="text-primary" onclick={() => onStart(item.id)}>

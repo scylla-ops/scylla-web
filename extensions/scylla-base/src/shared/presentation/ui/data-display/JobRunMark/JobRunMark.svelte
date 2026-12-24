@@ -97,7 +97,7 @@
       </div>
       <div class="flex items-center gap-2">
         <StatusShape state={toStatusState(run.status)} label={status} size={16} />
-        <span class={cn('font-semibold', config.textClassName)}>{status}</span>
+        <span class="font-semibold text-foreground">{status}</span>
       </div>
       {#if reason}
         <span class="text-pretty text-muted-foreground" data-part="cancel-reason">

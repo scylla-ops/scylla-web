@@ -30,7 +30,6 @@
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
   import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
-  import { cn } from '@scylla/ui/utils';
   import { expiryStateOf, type ApiToken } from '@shared/domain/structs/api-token.struct.ts';
   import {
     tokenExpiryShape,
@@ -88,11 +87,7 @@
     <span class="text-muted-foreground">{t(messages.turnedOff)}</span>
   {:else}
     <span
-      class={cn(
-        'flex items-center gap-2',
-        state === 'soon' && 'text-warning',
-        (state === 'expired' || state === 'revoked') && 'text-destructive',
-      )}
+      class="flex items-center gap-2"
     >
       <StatusShape
         state={tokenExpiryShape(state)}
