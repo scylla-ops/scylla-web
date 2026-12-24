@@ -724,6 +724,10 @@ Space). The selected background is not on the segment: it is one thumb under the
   segments of 28 px) and 28 px (`sm`: segments of 24 px). The count chip never makes a segment
   taller: 18 px in `default`, 16 px in `sm` (`h-4 min-w-4 px-1`). A skeleton of the control
   keeps these sizes (`h-8 rounded-full`, or bars of `h-7` in a `p-0.5` box).
+- **An option with a count of 0** fades its dot and its count, never its label: the label keeps its
+  contrast, and the focus ring its color.
+- **With no room, the segments scroll on their one line** (`scrollRow`, a fade on the side with
+  more, no scroll bar), as the tabs do. Do not wrap them.
 - **`reserveCount`** keeps the width of the chip for this number: an invisible copy of it is in
   the grid cell of the count. With no `count` yet, the chip is `invisible`, the name of the radio
   has no number, and the segment has the paddings of a counted segment. Thus a count that comes
@@ -804,6 +808,17 @@ most the one of the window, and
 measures again when the count of its items or its width changes. While the list loads, a part under
 it does not show: the skeleton does not have the number of rows of the list
 (`WorkspaceMembers.page.svelte`).
+
+## The width of the container, not of the window
+
+The sidebar takes a part of the window: at 768 px, a page has 422 px. A list and a grid of cards
+read the width of their own box, and all change at the same width:
+
+- A list of rows is cards under `CARD_LAYOUT_WIDTH_PX` (640 px): `DataTable`, `ListSkeleton`, and
+  `createCompactContainer(CARD_LAYOUT_WIDTH_PX)` for a plain `Table`.
+- A grid of cards has `CARD_GRID_CLASS` (`layout/card-grid.ts`): 280 px for a card at least, three
+  cards in a row at most. It needs no `@container`, which moves a `fixed` child (a dragged card).
+- In a test, `sizeBoxes(width)` of `test/layout.ts` gives a width to each box.
 
 ## `DataTable` on a phone
 

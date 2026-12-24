@@ -90,8 +90,28 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - The durations and the ages have one form on each page: "2 min 5 s", "3 h ago".
 - A small widget of the dashboard shows fewer things, for example one figure less or a shorter
   text, so that nothing is cut.
+- The members, the roles, the apps, the runners, the tokens and the keys show as cards when the page
+  is narrow, on a tablet too: the tables scrolled to the side, and cut the names and the roles.
+- The cards of the projects, the library, the marketplace and the extensions take their columns from
+  the width of the page. The badges are under the name, which has the whole line.
+- On a phone, the triggers have one line of figures in the place of three cards, and the filters of
+  the jobs are in two columns.
+- The filters and the tabs with no room scroll on one line, with a fade on the side with more.
+- The dates of the triggers, the invitations and the account have no seconds.
+- `@scylla/ui`: `CARD_GRID_CLASS`, the grid of cards that reads its own width.
 
 ### Fixed
+
+- A widget of the dashboard shows whole at each size: the hours of its chart, the median, the counts
+  on one line. "+3 more" leads to the rows that have no room, and the focus rings are not cut.
+- With no network, a page and a widget show a neutral icon and say so, not the red one of an error.
+- A failure that no page showed is told again when it comes back.
+- "New dashboard" waits for the dashboards: a click before they loaded could do nothing.
+- After a delete of several items, the list is read again, also when some are refused.
+- An option of a filter with nothing in it has a label with enough contrast.
+- The settings, the mail, the Git providers and the legal texts of the administration say what did
+  not load.
+- An empty password says "Fill in this field.", not that it has only spaces.
 
 - With reduced motion on the computer, nothing turns, jumps or slides any more: the spinners, the
   role lists of a new app and of a new key, "Install by hand", and the screen after the sign-in.
