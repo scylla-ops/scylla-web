@@ -453,7 +453,7 @@ msgstr "Package"
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:25
 msgid "Packages"
-msgstr "Packages"
+msgstr "Marketplace"
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:31
 msgid "Page"
