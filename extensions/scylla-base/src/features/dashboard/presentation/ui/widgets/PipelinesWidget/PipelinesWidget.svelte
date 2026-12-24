@@ -7,6 +7,7 @@
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { JobRunMark } from '@shared/presentation/ui';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
   import { pipelinesMessages as messages } from '@base/features/dashboard/presentation/messages/pipelines.messages.ts';
   import { pipelineRows, type PipelineRow } from '@base/features/dashboard/presentation/presenters/widget-rows.presenter.ts';
@@ -62,7 +63,7 @@
     permission={viewPermissionName('pipelines')}
     locked={!widgets.canReadPipelines}
     loading={widgets.summaries.isPending}
-    error={widgets.summaries.isError}
+    error={isLoadFailed(widgets.summaries)}
     onRetry={() => void widgets.summaries.refetch()}
     empty={rows.length === 0}
     emptyTitle={t(widgetMessages.noPipelinesYet)}

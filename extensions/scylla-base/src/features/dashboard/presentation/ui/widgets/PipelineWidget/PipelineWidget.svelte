@@ -11,6 +11,7 @@
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { JobRunMark } from '@shared/presentation/ui';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { pipelineWidgetMessages as messages } from '@base/features/dashboard/presentation/messages/pipeline-widget.messages.ts';
   import { shortAgo } from '@base/features/dashboard/presentation/presenters/attention.presenter.ts';
   import { periodMeta } from '@base/features/dashboard/presentation/presenters/job-figures.presenter.ts';
@@ -129,7 +130,7 @@
     {size}
     locked={!widgets.canReadPipelines}
     loading={!!target && view.summaries.isPending && widgets.canReadPipelines}
-    error={view.summaries.isError}
+    error={isLoadFailed(view.summaries)}
     onRetry={() => void view.summaries.refetch()}
     empty={!summary || !row}
     emptyTitle={view.gone ? t(messages.gone) : t(messages.noTarget)}

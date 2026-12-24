@@ -3,6 +3,7 @@
   import ActivityIcon from '@lucide/svelte/icons/activity';
   import { ChartDot, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
   import { liveMessages as messages } from '@base/features/dashboard/presentation/messages/live.messages.ts';
   import {
@@ -106,7 +107,7 @@
     permission={viewPermissionName('jobs')}
     locked={!widgets.canReadJobs}
     loading={widgets.live.isPending}
-    error={widgets.live.isError}
+    error={isLoadFailed(widgets.live)}
     onRetry={() => void widgets.live.refetch()}
   >
     {#if size === 'xs'}

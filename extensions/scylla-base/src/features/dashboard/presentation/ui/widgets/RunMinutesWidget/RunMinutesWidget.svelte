@@ -4,6 +4,7 @@
   import { ChartDot, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { formatNumber, t } from '@scylla/ui/i18n';
   import { formatUtcDay } from '@shared/utils/date-utils.ts';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { minutesMessages as messages } from '@base/features/dashboard/presentation/messages/minutes.messages.ts';
   import { dayIn } from '@base/features/dashboard/presentation/presenters/zoned-day.presenter.ts';
   import type { DashboardPeriodState } from '@base/features/dashboard/presentation/ui/dashboard-period.state.svelte.ts';
@@ -106,7 +107,7 @@
     permission={viewPermissionName('jobs')}
     locked={!widgets.canReadJobs}
     loading={widgets.monthMinutes.isPending}
-    error={widgets.monthMinutes.isError}
+    error={isLoadFailed(widgets.monthMinutes)}
     onRetry={() => void widgets.monthMinutes.refetch()}
     empty={!!stats && used === 0}
     emptyTitle={t(messages.nothing)}

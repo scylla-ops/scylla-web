@@ -7,6 +7,7 @@
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { JobRunMark } from '@shared/presentation/ui';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { runnerWidgetMessages as messages } from '@base/features/dashboard/presentation/messages/runner-widget.messages.ts';
   import { shortAgo } from '@base/features/dashboard/presentation/presenters/attention.presenter.ts';
   import { periodMeta } from '@base/features/dashboard/presentation/presenters/job-figures.presenter.ts';
@@ -125,7 +126,7 @@
     {size}
     locked={!widgets.canReadRunners}
     loading={!!target && widgets.runners.isPending && widgets.canReadRunners}
-    error={widgets.runners.isError}
+    error={isLoadFailed(widgets.runners)}
     onRetry={() => void widgets.runners.refetch()}
     empty={!runner}
     emptyTitle={view.gone ? t(messages.gone) : t(messages.noTarget)}

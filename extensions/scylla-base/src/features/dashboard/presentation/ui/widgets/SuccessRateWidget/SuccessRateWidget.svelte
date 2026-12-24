@@ -4,6 +4,7 @@
   import { ChartLegendItem, ChartRing, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { decidedJobs, successRate, successRateChange } from '@base/features/jobs';
   import { widgetMessages as messages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
   import { rateMessages } from '@base/features/dashboard/presentation/messages/rate.messages.ts';
@@ -131,7 +132,7 @@
     permission={viewPermissionName('jobs')}
     locked={!widgets.canReadJobs}
     loading={widgets.stats.isPending}
-    error={widgets.stats.isError}
+    error={isLoadFailed(widgets.stats)}
     onRetry={() => void widgets.stats.refetch()}
     {empty}
     emptyTitle={t(messages.noJobsInPeriod)}

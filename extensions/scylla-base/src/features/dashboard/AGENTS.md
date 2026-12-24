@@ -244,6 +244,8 @@ narrower permission without moving that redirect target too.
   items of Needs you. One of them in error, also after a refresh, shows the error: a health sentence
   does not come from old data. Its Retry reads again each one in error. The refusal of the items
   (`attentionLocked`) shows Locked with no permission name.
+- **Each other widget keeps its data when a refresh fails**: its `error` is `isLoadFailed(query)`,
+  never `query.isError` (`widgets/__test__/widget-refresh.test.ts`).
 - **Each widget takes `size`.** The default layout of the design: Sentence `l`, Timeline `m`,
   Right now `m`, Needs you `l`, Success rate `s`, Runners `s`, Pipelines `m`, Runs `m`, then four
   `xs` (Run minutes, Run duration, Right now, Runners). An `xs` widget with its own title in the

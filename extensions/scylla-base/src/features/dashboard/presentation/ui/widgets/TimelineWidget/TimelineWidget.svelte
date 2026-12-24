@@ -13,6 +13,7 @@
   import { viewPermissionName } from '@base/features/dashboard/presentation/presenters/permission-name.presenter.ts';
   import { jobMarks } from '@base/features/dashboard/presentation/presenters/widget-rows.presenter.ts';
   import { JobRunMark } from '@shared/presentation/ui';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { jobMarkLink } from '../widget-navigation.ts';
   import WidgetBody from '../parts/WidgetBody.svelte';
 
@@ -58,7 +59,7 @@
     permission={viewPermissionName('jobs')}
     locked={!widgets.canReadJobs}
     loading={widgets.day.isPending}
-    error={widgets.day.isError}
+    error={isLoadFailed(widgets.day)}
     onRetry={() => void widgets.day.refetch()}
     empty={ended.length === 0 && widgets.liveJobs.length === 0}
     emptyTitle={t(messages.noJobInDay)}

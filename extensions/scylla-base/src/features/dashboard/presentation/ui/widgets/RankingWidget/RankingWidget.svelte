@@ -4,6 +4,7 @@
   import { ChartSegment, Widget, type ChartTone, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { rankingMessages as messages } from '@base/features/dashboard/presentation/messages/ranking.messages.ts';
   import { periodMeta } from '@base/features/dashboard/presentation/presenters/job-figures.presenter.ts';
   import type { RankingMetric, RankingRow } from '@base/features/dashboard/presentation/presenters/ranking.presenter.ts';
@@ -69,7 +70,7 @@
     {size}
     locked={!widgets.canReadJobs}
     loading={ranking.stats.isPending}
-    error={ranking.stats.isError}
+    error={isLoadFailed(ranking.stats)}
     onRetry={() => void ranking.stats.refetch()}
     empty={ranking.rows.length === 0}
     emptyKind={metric === 'failing' ? 'all-clear' : 'empty'}

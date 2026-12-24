@@ -3,6 +3,7 @@
   import ChartColumnIcon from '@lucide/svelte/icons/chart-column';
   import { ChartDot, ChartLegendItem, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { formatNumber, t } from '@scylla/ui/i18n';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
   import { viewMessages as messages } from '@base/features/dashboard/presentation/messages/widgets-view.messages.ts';
   import {
@@ -132,7 +133,7 @@
     permission={viewPermissionName('jobs')}
     locked={!widgets.canReadJobs}
     loading={widgets.stats.isPending}
-    error={widgets.stats.isError}
+    error={isLoadFailed(widgets.stats)}
     onRetry={() => void widgets.stats.refetch()}
     empty={total === 0}
     emptyTitle={t(widgetMessages.noJobsInPeriod)}

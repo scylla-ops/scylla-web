@@ -4,6 +4,7 @@
   import { Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Button, Dialog, DialogDescription, DialogTitle, SheetContent } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
   import { activityMessages as messages } from '@base/features/dashboard/presentation/messages/activity.messages.ts';
   import { activityLine, activityLook } from '@base/features/dashboard/presentation/presenters/activity.presenter.ts';
@@ -64,7 +65,7 @@
     retrySeconds={10}
     locked={widgets.activityLocked}
     loading={widgets.activityFeed.isPending && !widgets.activityLocked}
-    error={widgets.activityFeed.isError && !widgets.activityLocked}
+    error={isLoadFailed(widgets.activityFeed) && !widgets.activityLocked}
     onRetry={() => void widgets.activityFeed.refetch()}
     empty={!!feed && lines.length === 0}
     emptyTitle={t(messages.nothing)}

@@ -8,6 +8,7 @@
   import { toRune } from '@scylla/ui/stores';
   import { ProviderMark } from '@shared/presentation/ui';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { integrationsUrl } from '@base/features/integrations';
   import { webhookMessages as messages } from '@base/features/dashboard/presentation/messages/webhooks.messages.ts';
   import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
@@ -147,7 +148,7 @@
     permission={viewPermissionName('integrations')}
     locked={widgets.deliveriesLocked}
     loading={widgets.deliveries.isPending && !widgets.deliveriesLocked}
-    error={widgets.deliveries.isError && !widgets.deliveriesLocked}
+    error={isLoadFailed(widgets.deliveries) && !widgets.deliveriesLocked}
     onRetry={() => void widgets.deliveries.refetch()}
     empty={!!stats && rows.length === 0}
     emptyTitle={t(messages.nothing)}

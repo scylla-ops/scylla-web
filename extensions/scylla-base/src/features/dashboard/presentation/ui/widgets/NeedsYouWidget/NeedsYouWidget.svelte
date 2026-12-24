@@ -5,6 +5,7 @@
   import { ChartDot, ChartLegendItem, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { AttentionItem } from '@base/features/dashboard/domain/structs/attention.struct.ts';
   import { attentionMessages as messages } from '@base/features/dashboard/presentation/messages/attention.messages.ts';
   import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
@@ -85,7 +86,7 @@
     permission={viewPermissionName('jobs')}
     locked={widgets.attentionLocked}
     loading={widgets.attention.isPending && !widgets.attentionLocked}
-    error={widgets.attention.isError && !widgets.attentionLocked}
+    error={isLoadFailed(widgets.attention) && !widgets.attentionLocked}
     onRetry={() => void widgets.attention.refetch()}
   >
     {#if clear}

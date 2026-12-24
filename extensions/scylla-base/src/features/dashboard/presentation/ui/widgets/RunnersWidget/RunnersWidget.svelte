@@ -9,6 +9,7 @@
   import { cn } from '@scylla/ui/utils';
   import { runnerProfile, type AppEntity } from '@base/features/apps';
   import { IdentityAvatar } from '@shared/presentation/ui';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { capacityMessages as messages } from '@base/features/dashboard/presentation/messages/capacity.messages.ts';
   import { durationText } from '@base/features/dashboard/presentation/presenters/job-figures.presenter.ts';
   import { capacityOf } from '@base/features/dashboard/presentation/presenters/view-figures.presenter.ts';
@@ -159,7 +160,7 @@
     permission={viewPermissionName('agents')}
     locked={!widgets.canReadRunners}
     loading={widgets.runners.isPending && widgets.canReadRunners}
-    error={widgets.runners.isError}
+    error={isLoadFailed(widgets.runners)}
     onRetry={() => void widgets.runners.refetch()}
     empty={capacity.total === 0}
     emptyTitle={t(messages.noRunner)}

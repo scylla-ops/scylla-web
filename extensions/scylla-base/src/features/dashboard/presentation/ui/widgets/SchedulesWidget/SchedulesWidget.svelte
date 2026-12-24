@@ -8,6 +8,7 @@
   import { ChartDot, ChartLegendItem, Widget, type ChartTone, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { skipReasonText, triggerMutations } from '@base/features/triggers';
   import { scheduleMessages as messages } from '@base/features/dashboard/presentation/messages/schedules.messages.ts';
   import type { FireState, ScheduleFire, ScheduleTrigger } from '@base/features/dashboard/domain/structs/schedule.struct.ts';
@@ -147,7 +148,7 @@
     permission={viewPermissionName('triggers')}
     locked={widgets.schedulesLocked}
     loading={widgets.schedules.isPending && !widgets.schedulesLocked}
-    error={widgets.schedules.isError && !widgets.schedulesLocked}
+    error={isLoadFailed(widgets.schedules) && !widgets.schedulesLocked}
     onRetry={() => void widgets.schedules.refetch()}
     empty={!!data && triggers.length === 0}
     emptyTitle={t(messages.noSchedule)}
