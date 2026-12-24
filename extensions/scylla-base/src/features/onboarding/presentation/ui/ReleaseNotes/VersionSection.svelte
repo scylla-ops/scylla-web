@@ -34,7 +34,7 @@
   <VersionHeader note={version.note} {latest} {href} {words} />
 
   {#if count > 0}
-    <ul class="grid gap-3 @2xl/article:grid-cols-2" in:unfold out:fold>
+    <ul class="grid grid-cols-1 gap-3 @2xl/article:grid-cols-2" in:unfold out:fold>
       {#each version.highlights as highlight, index (highlight.id)}
         {@const open = highlight.cta && highlightAction(highlight.cta.target)}
         <li class={['flex', isWideCard(index, count) && '@2xl/article:col-span-2']} in:enter>
