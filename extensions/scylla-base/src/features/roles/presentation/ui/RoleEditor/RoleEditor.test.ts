@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PermissionScope, permissionsStore } from '@platform/authz';
+import { formActions, headerActions } from '@test/form-actions.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -96,6 +97,26 @@ describe('RoleEditor', () => {
     const column = screen.getByRole('heading', { level: 1 }).closest('header')?.parentElement;
     expect(column?.firstElementChild?.tagName).toBe('HEADER');
     expect(screen.queryByRole('button', { name: 'Roles' })).not.toBeInTheDocument();
+  });
+
+  it('ends with the way back, then the main action, in a row that stays in view', async () => {
+    await open(role({}));
+
+    expect(formActions()).toEqual(['Cancel', 'Save']);
+    const row = screen
+      .getByRole('button', { name: 'Cancel' })
+      .closest('[data-slot="form-actions"]');
+    expect(row).toHaveClass('sm:sticky');
+    expect(row?.closest('.overflow-y-auto, .overflow-auto, .overflow-hidden')).toBeNull();
+  });
+
+  it('deletes the role from the menu of the header', async () => {
+    await open(role({}));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Actions of Release' }));
+    await userEvent.click(await findFloating('menuitem', 'Delete'));
+
+    expect(await screen.findByRole('dialog', { name: /Delete Release/ })).toBeInTheDocument();
   });
 
   it('still opens the list on Cancel', async () => {
@@ -238,7 +259,9 @@ describe('RoleEditor: a new role', () => {
     const button = await openNew();
 
     await userEvent.click(button);
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    const alert = await screen.findByRole('alert');
+    // The button is far from the refusal, which comes into view.
+    expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts).toContain(alert);
     expect(button).toBeEnabled();
 
     await userEvent.click(button);

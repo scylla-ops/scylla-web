@@ -3,6 +3,7 @@
   import FolderIcon from '@lucide/svelte/icons/folder';
   import ServerIcon from '@lucide/svelte/icons/server';
   import { Badge, Button } from '@scylla/ui/primitives';
+  import { FormActions } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
   import { addRunnerMessages as messages } from '@base/features/apps/presentation/messages/add-runner.messages.ts';
@@ -64,8 +65,8 @@
       </p>
     {/if}
   </div>
-  <div class="flex flex-wrap gap-2">
-    <Button type="button" onclick={onOpen} data-tour="runner-open">{t(messages.openRunner)}</Button>
+  <FormActions>
     <Button type="button" variant="outline" onclick={onAddAnother}>{t(messages.addAnother)}</Button>
-  </div>
+    <Button type="button" onclick={onOpen} data-tour="runner-open">{t(messages.openRunner)}</Button>
+  </FormActions>
 </div>

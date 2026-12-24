@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { FormActions } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Button, Input, Label } from '@scylla/ui/primitives';
   import type { LegalOperator } from '@platform/legal';
@@ -113,8 +114,8 @@
         <p id={`${id}-host-hint`} class="text-xs text-muted-foreground">{t(messages.hostHint)}</p>
       </div>
     </div>
-    <div class="flex justify-end">
+    <FormActions>
       <Button type="submit" disabled={disabled || !changed}>{t(messages.save)}</Button>
-    </div>
+    </FormActions>
   </form>
 </LegalSection>

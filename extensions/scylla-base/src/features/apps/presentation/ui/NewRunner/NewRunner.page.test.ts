@@ -5,6 +5,7 @@ import { toast } from 'svelte-sonner';
 import { holdsLeave } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { formActions, headerActions } from '@test/form-actions.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { fakePollTimers } from '@test/queries.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -155,6 +156,24 @@ afterEach(() => {
 });
 
 describe('the page of a new runner', () => {
+  it('ends each step with its buttons, the main action last, and has none in the header', async () => {
+    fakePollTimers();
+    const { apps } = setUp();
+    apps.getApp
+      .mockResolvedValueOnce({ app: app(false), keys: [] })
+      .mockResolvedValue({ app: app(true), keys: [key('k1')] });
+    const first = render(NewRunnerPage, {});
+    expect(formActions()).toEqual(['Cancel', 'Add runner']);
+    first.unmount();
+
+    await createRunner(apps);
+    await waitFor(() => expect(formActions()).toEqual(['Back to runners']));
+
+    await vi.advanceTimersByTimeAsync(2_000);
+    await waitFor(() => expect(formActions()).toEqual(['Add another runner', 'Open runner']));
+    expect(headerActions()).toEqual([]);
+  });
+
   it('names the runner, shows the command of its code, and waits for its connection', async () => {
     fakePollTimers();
     const { apps } = setUp();
@@ -183,7 +202,6 @@ describe('the page of a new runner', () => {
     }
     expect(screen.getByText('It takes jobs from all projects.')).toBeInTheDocument();
     expect(screen.getByText('Linux · Shell')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Back to runners' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add another runner' })).toBeInTheDocument();
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'Open runner' }));

@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { formActions, headerActions } from '@test/form-actions.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { TriggersRepository } from '@base/features/triggers/domain/repository/triggers.repository.ts';
@@ -242,6 +243,19 @@ describe('TriggerEditorPage — create mode', () => {
       kind: 'webhook',
       conditions: [{ source: 'header', field: 'X-GitHub-Event', operator: 'is', values: ['push'] }],
     });
+  });
+
+  it('ends with the way back, then the main action, in a row that stays in view', () => {
+    render(TriggerEditorPage, props());
+
+    expect(formActions()).toEqual(['Cancel', 'Create']);
+    expect(headerActions()).toEqual([]);
+    const row = screen
+      .getByRole('button', { name: 'Cancel' })
+      .closest('[data-slot="form-actions"]');
+    expect(row).toHaveClass('sm:sticky');
+    // No box of the page scrolls around the row: it would hold the row in place of the window.
+    expect(row?.closest('.overflow-y-auto, .overflow-auto, .overflow-hidden')).toBeNull();
   });
 
   it('goes back to the list on cancel, and writes nothing', async () => {

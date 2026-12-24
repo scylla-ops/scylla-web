@@ -1,12 +1,31 @@
 <script lang="ts">
-  import { FieldMessage, GatedButton, enter } from '@scylla/ui';
   import BotIcon from '@lucide/svelte/icons/bot';
+  import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
+  import TrashIcon from '@lucide/svelte/icons/trash-2';
   import UserRoundIcon from '@lucide/svelte/icons/user-round';
   import { createMutation, createQuery, navigateTo } from '@scylla/core-sdk';
   import { accessQueries, platformRef, workspaceRef } from '@base/features/access';
   import { t } from '@scylla/ui/i18n';
-  import { SegmentedControl } from '@scylla/ui';
-  import { Button, Input, Label } from '@scylla/ui/primitives';
+  import {
+    FieldMessage,
+    FormActions,
+    GatedButton,
+    PageFrame,
+    PageHeader,
+    SegmentedControl,
+    enter,
+    prefersReducedMotion,
+  } from '@scylla/ui';
+  import {
+    Button,
+    buttonVariants,
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+    Input,
+    Label,
+  } from '@scylla/ui/primitives';
   import { untrack } from 'svelte';
   import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -26,6 +45,8 @@
   import { copySources } from '../../presenters/role-copy.presenter.ts';
   import { roleName } from '../../role-labels.ts';
   import { roleMutations, roleQueries } from '../../roles.queries.ts';
+  import LevelTag from '../components/LevelTag.svelte';
+  import OriginTag from '../components/OriginTag.svelte';
   import PermissionTable from '../components/PermissionTable/PermissionTable.svelte';
   import CopyFromRole from './CopyFromRole.svelte';
   import DeleteRoleDialog from './DeleteRoleDialog.svelte';
@@ -210,46 +231,56 @@
     else void send();
   };
 
+  /** The button is at the end of the page, the refusal at the top of the permissions. */
+  const comeIntoView = (node: HTMLElement) =>
+    node.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+      block: 'center',
+    });
+
   const dropNotHeld = () => {
     draft.change(new Set([...draft.selected].filter(id => !notHeldIds.includes(id))));
     saveError = null;
   };
 </script>
 
-<div class="flex w-full flex-col gap-6 pb-20" in:enter>
-  <header class="flex items-start justify-between gap-6">
-    <div class="flex flex-col gap-2">
-      <h1>
-        {role ? roleName(role) : t(rolesMessages.newRole)}
-      </h1>
-      <p class="max-w-3xl text-sm text-muted-foreground">{t(rolesMessages.newRoleHint)}</p>
-    </div>
-    <div class="flex shrink-0 gap-2">
-      {#if role}
-        <Button variant="destructive" onclick={() => (confirmDelete = true)}>
-          {t(rolesMessages.deleteRole)}
-        </Button>
-      {/if}
-      <Button variant="outline" onclick={() => navigateTo(listUrl)}>
-        {t(rolesMessages.cancel)}
-      </Button>
-      <span class="contents" data-tour="role-submit">
-        <!-- With no catalog, the editor does not show the permissions that it would save. -->
-        <GatedButton
-          allowed={!!catalogQuery.data}
-          deniedReason={t(
-            catalogFailure ? rolesMessages.permissionsLoadError : rolesMessages.loading,
-          )}
-          disabled={!canSave}
-          onclick={save}
-        >
-          {editing ? t(rolesMessages.saveRole) : t(rolesMessages.createRole)}
-        </GatedButton>
-      </span>
-    </div>
-  </header>
+{#snippet badges()}
+  {#if role}
+    <LevelTag level={role.level} />
+    <OriginTag builtin={role.builtin} />
+  {/if}
+{/snippet}
 
-  <div class="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+{#snippet menu()}
+  {#if role}
+    <DropdownMenu>
+      <DropdownMenuTrigger class={buttonVariants({ variant: 'outline', size: 'icon' })}>
+        <EllipsisIcon class="size-4" aria-hidden="true" />
+        <span class="sr-only">{t(rolesMessages.roleActions(roleName(role)))}</span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" class="w-48">
+        <DropdownMenuItem variant="destructive" onSelect={() => (confirmDelete = true)}>
+          <TrashIcon class="size-4" aria-hidden="true" />
+          {t(rolesMessages.deleteRole)}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  {/if}
+{/snippet}
+
+<PageFrame>
+  <PageHeader
+    title={role ? roleName(role) : t(rolesMessages.newRole)}
+    description={t(rolesMessages.newRoleHint)}
+    {badges}
+    pinned={menu}
+  />
+
+  <!-- A field that takes the focus stops above the sticky row of buttons. -->
+  <div
+    class="grid items-start gap-6 sm:[&_:where(input,textarea,button,[tabindex])]:scroll-mb-34 lg:grid-cols-[320px_minmax(0,1fr)]"
+    in:enter
+  >
     <section class="flex flex-col gap-5 rounded-2xl border bg-card p-5" data-tour="role-details">
         <h2 class="text-xl">{t(rolesMessages.details)}</h2>
 
@@ -303,9 +334,14 @@
         </fieldset>
     </section>
 
-    <section class="overflow-hidden rounded-2xl border bg-card" data-tour="role-permissions">
+    <!-- `clip`, not `hidden`: a box that scrolls would keep the space over the buttons for itself. -->
+    <section class="overflow-clip rounded-2xl border bg-card" data-tour="role-permissions">
       {#if saveError}
-        <div class="m-5 flex flex-col gap-2 rounded-xl border border-destructive p-4" role="alert">
+        <div
+          class="m-5 flex flex-col gap-2 rounded-xl border border-destructive p-4"
+          role="alert"
+          {@attach comeIntoView}
+        >
           <p class="font-medium">{t(rolesMessages.notSaved)}</p>
           <p class="text-sm text-muted-foreground">{saveError}</p>
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -359,7 +395,24 @@
       />
     </section>
   </div>
-</div>
+
+  <FormActions sticky>
+    <Button variant="outline" onclick={() => navigateTo(listUrl)}>
+      {t(rolesMessages.cancel)}
+    </Button>
+    <span class="contents" data-tour="role-submit">
+      <!-- With no catalog, the editor does not show the permissions that it would save. -->
+      <GatedButton
+        allowed={!!catalogQuery.data}
+        deniedReason={t(catalogFailure ? rolesMessages.permissionsLoadError : rolesMessages.loading)}
+        disabled={!canSave}
+        onclick={save}
+      >
+        {editing ? t(rolesMessages.saveRole) : t(rolesMessages.createRole)}
+      </GatedButton>
+    </span>
+  </FormActions>
+</PageFrame>
 
 {#if role}
   <DeleteRoleDialog

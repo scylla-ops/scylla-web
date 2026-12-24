@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { contextStore } from '@platform/context';
+import { formActions, headerActions } from '@test/form-actions.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -87,6 +88,13 @@ afterEach(() => {
 const groupField = () => screen.getByRole('combobox', { name: 'Group' });
 
 describe('NewRegularProjectPage', () => {
+  it('ends with the way back, then the main action', () => {
+    open();
+
+    expect(formActions()).toEqual(['Back', 'Create project']);
+    expect(headerActions()).toEqual([]);
+  });
+
   it('creates the project in the current workspace, then opens the list of the projects', async () => {
     const { navigate } = open();
     await focusSettled();

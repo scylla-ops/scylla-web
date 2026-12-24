@@ -28,12 +28,15 @@
   };
 </script>
 
-<section aria-labelledby="{id}-label" class="flex flex-col gap-3 rounded-xl border bg-card p-5">
-  <div>
+<section
+  aria-labelledby="{id}-label"
+  class="flex flex-col gap-3 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+>
+  <div class="min-w-0">
     <Label id="{id}-label" for={id} class="text-base font-semibold">{label}</Label>
     <p class="mt-1 text-sm text-muted-foreground">{description}</p>
   </div>
-  <div class="flex items-center gap-2">
+  <div class="flex shrink-0 items-center gap-2">
     <Input
       {id}
       class="w-28"

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button } from '@scylla/ui/primitives';
-  import { FormItemType, ScyllaForm, type FormItem } from '@scylla/ui';
+  import { FormActions, type FormItem, FormItemType, ScyllaForm } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
     checkDisplayName,
@@ -67,9 +67,9 @@
   <ScyllaForm {items} {isPending} autofocus={false} onSubmit={onSave}>
     {#snippet footer({ isValid, isPending: pending })}
       {#if canEdit}
-        <div data-slot="form-actions" class="flex justify-end">
+        <FormActions>
           <Button type="submit" disabled={!isValid || pending}>{t(userMessages.save)}</Button>
-        </div>
+        </FormActions>
       {/if}
     {/snippet}
   </ScyllaForm>

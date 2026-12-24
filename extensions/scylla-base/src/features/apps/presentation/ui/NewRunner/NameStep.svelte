@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { IconField, type IconChoice } from '@scylla/ui';
+  import { FormActions, type IconChoice, IconField } from '@scylla/ui';
   import { Button, Input, Label } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { recentColors } from '@base/features/project';
@@ -21,6 +21,7 @@
     someProjects: boolean;
     canAdd: boolean;
     onAdd: () => void;
+    onCancel: () => void;
   }
 
   let {
@@ -32,6 +33,7 @@
     someProjects = $bindable(),
     canAdd,
     onAdd,
+    onCancel,
   }: Props = $props();
 
   const recent = recentColors();
@@ -68,5 +70,8 @@
 
   <ProjectChooser {workspaceId} bind:someProjects bind:projectIds />
 
-  <Button type="submit" class="self-start" disabled={!canAdd}>{t(messages.add)}</Button>
+  <FormActions>
+    <Button type="button" variant="outline" onclick={onCancel}>{t(messages.cancel)}</Button>
+    <Button type="submit" disabled={!canAdd}>{t(messages.add)}</Button>
+  </FormActions>
 </form>

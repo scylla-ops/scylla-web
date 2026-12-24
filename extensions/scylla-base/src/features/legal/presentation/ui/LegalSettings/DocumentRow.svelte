@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { FieldMessage } from '@scylla/ui';
+  import { FieldMessage, FormActions } from '@scylla/ui';
   import FileTextIcon from '@lucide/svelte/icons/file-text';
   import { StableLabel } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
@@ -234,12 +234,12 @@
   {/if}
 
   <!-- Always in its place, disabled until a change: the first change pushes nothing down. -->
-  <div class="flex justify-end">
+  <FormActions>
     <Button
       disabled={!changed || disabled || !valid || (draft.mode === 'url' && !draft.url.trim())}
       onclick={() => onSave(toChange(kind, draft), () => (typed = null))}
     >
       {saveLabel}
     </Button>
-  </div>
+  </FormActions>
 </li>

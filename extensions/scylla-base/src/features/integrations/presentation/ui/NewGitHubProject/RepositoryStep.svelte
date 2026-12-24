@@ -1,7 +1,7 @@
 <script lang="ts">
   import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
   import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
-  import { ErrorState, GatedButton, ListSkeleton } from '@scylla/ui';
+  import { ErrorState, FormActions, GatedButton, ListSkeleton } from '@scylla/ui';
   import { Button, buttonVariants } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { ProviderMark } from '@shared/presentation/ui';
@@ -114,10 +114,10 @@
   {/if}
 </section>
 
-<div class="flex items-center justify-between gap-2">
+<FormActions>
   <Button href={backHref} variant="outline">
     <ArrowLeftIcon aria-hidden="true" />
     {t(messages.back)}
   </Button>
   <Button disabled={!page.canContinue} onclick={page.continue}>{t(messages.continue)}</Button>
-</div>
+</FormActions>

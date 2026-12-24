@@ -1,7 +1,7 @@
 <script lang="ts">
   import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
   import { contextStore, scyllaNavigate } from '@platform/context';
-  import { ErrorState } from '@scylla/ui';
+  import { ErrorState, FormActions, PageFrame, PageHeader } from '@scylla/ui';
   import { Button, Skeleton } from '@scylla/ui/primitives';
   import { createNow } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
@@ -57,16 +57,8 @@
   const toRunners = () => scyllaNavigate.goToWorkspaceRoute('/runners');
 </script>
 
-<div class="mx-auto flex w-full max-w-3xl flex-col gap-8 pb-20" data-tour="add-runner-page">
-  <header class="flex flex-wrap items-center justify-between gap-4">
-    <div class="flex min-w-0 flex-col gap-1">
-      <h1 class="break-words">{title}</h1>
-      <p class="text-sm text-muted-foreground">{t(messages.blurb)}</p>
-    </div>
-    <Button variant="outline" onclick={toRunners}>
-      {step === 'connected' ? t(messages.backToRunners) : t(messages.cancel)}
-    </Button>
-  </header>
+<PageFrame width="column" data-tour="add-runner-page">
+  <PageHeader {title} description={t(messages.blurb)} />
 
   {#if page.failed}
     <!-- The read of the runner was rejected: no retry, the way out is the list. -->
@@ -91,6 +83,7 @@
           bind:someProjects={page.someProjects}
           canAdd={page.canAdd}
           onAdd={page.add}
+          onCancel={toRunners}
         />
       </RunnerStep>
 
@@ -153,8 +146,14 @@
         {/if}
       </RunnerStep>
     </ol>
+    {#if step === 'install'}
+      <!-- The runner exists: this is not "Cancel". -->
+      <FormActions>
+        <Button variant="outline" onclick={toRunners}>{t(messages.backToRunners)}</Button>
+      </FormActions>
+    {/if}
   {/if}
-</div>
+</PageFrame>
 
 <LeaveRunnerDialog
   open={prompt.open}

@@ -130,6 +130,8 @@ export const rolesMessages = {
   createRole: msg`Create role`,
   saveRole: msg`Save`,
   deleteRole: msg`Delete`,
+  /** The "…" menu of the page of a role. */
+  roleActions: (name: string) => msg`Actions of ${name}`,
   deleteTitle: msg`Delete this role?`,
   deleteHint: msg`You cannot undo this. A role that someone holds cannot be deleted.`,
   newRoleHint: msg`A role is a named set of permissions. You give it to people or apps on the instance, on a workspace or on a project.`,

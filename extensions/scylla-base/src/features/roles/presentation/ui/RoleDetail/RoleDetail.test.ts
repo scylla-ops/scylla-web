@@ -273,7 +273,8 @@ describe('RoleDetail', () => {
 
     const openDelete = async () => {
       render(RoleDetail, {});
-      await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+      await userEvent.click(await screen.findByRole('button', { name: /^Actions of/ }));
+      await userEvent.click(await findFloating('menuitem', 'Delete'));
       return within(await screen.findByRole('dialog'));
     };
 

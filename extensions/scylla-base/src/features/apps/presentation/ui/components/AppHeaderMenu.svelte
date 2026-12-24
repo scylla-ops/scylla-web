@@ -45,7 +45,7 @@
 <!-- The actions of the header of an app or a runner, in the order of the menu of a row of the list. -->
 <DropdownMenu>
   <DropdownMenuTrigger
-    class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-9 shrink-0')}
+    class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'shrink-0')}
   >
     <EllipsisIcon class="size-4" aria-hidden="true" />
     <span class="sr-only">{t(runnersListMessages.actions(app.name))}</span>

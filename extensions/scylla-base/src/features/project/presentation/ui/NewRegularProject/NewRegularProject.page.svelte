@@ -9,12 +9,15 @@
   } from '@platform/context';
   import { createMutation } from '@scylla/core-sdk';
   import {
-    FormItemType,
-    IconField,
-    ScyllaForm,
+    FormActions,
     type FormItem,
+    FormItemType,
     type FormValues,
     type IconChoice,
+    IconField,
+    PageFrame,
+    PageHeader,
+    ScyllaForm,
   } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
@@ -92,12 +95,14 @@
   };
 </script>
 
-<div class="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-20" data-tour="add-project-form">
-  <header class="flex flex-col gap-1">
-    <p class="text-xs font-medium text-muted-foreground">{t(messages.regularStep)}</p>
-    <h1>{t(messages.nameTitle)}</h1>
-    <p class="text-sm text-muted-foreground">{t(messages.regularDescription)}</p>
-  </header>
+{#snippet step()}{t(messages.regularStep)}{/snippet}
+
+<PageFrame width="column" data-tour="add-project-form">
+  <PageHeader
+    title={t(messages.nameTitle)}
+    description={t(messages.regularDescription)}
+    meta={step}
+  />
 
   <ScyllaForm
     {items}
@@ -125,7 +130,7 @@
       {/if}
     {/snippet}
     {#snippet footer({ isValid, isPending })}
-      <div class="flex items-center justify-between gap-2 pt-2">
+      <FormActions class="pt-2">
         <Button href={backHref} variant="outline">
           <ArrowLeftIcon aria-hidden="true" />
           {t(messages.back)}
@@ -133,7 +138,7 @@
         <Button type="submit" disabled={!isValid || isPending || !groupChoiceComplete(group)}>
           {t(messages.createSubmit)}
         </Button>
-      </div>
+      </FormActions>
     {/snippet}
   </ScyllaForm>
-</div>
+</PageFrame>

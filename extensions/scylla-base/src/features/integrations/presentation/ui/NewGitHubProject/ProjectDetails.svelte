@@ -12,7 +12,7 @@
     Separator,
     Switch,
   } from '@scylla/ui/primitives';
-  import { IconField } from '@scylla/ui';
+  import { FormActions, IconField } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { loadGroupField, recentColors } from '@base/features/project';
@@ -180,25 +180,26 @@
     </Label>
   </section>
 
-  <div class="flex flex-wrap items-center gap-3">
+  {#if page.failure}
+    <div
+      role="alert"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/50 px-3 py-1.5"
+    >
+      <div class="flex min-w-0 flex-col">
+        <p class="text-sm font-medium text-destructive">{t(messages.setupFailed)}</p>
+        <p class="text-xs text-muted-foreground">{page.failure}</p>
+      </div>
+      <Button href={settingsHref} variant="outline" size="sm">{t(messages.openSettings)}</Button>
+    </div>
+  {/if}
+
+  <FormActions>
     <Button type="button" variant="outline" disabled={!page.canChange} onclick={page.change}>
       <ArrowLeftIcon aria-hidden="true" />
       {t(messages.back)}
     </Button>
-    {#if page.failure}
-      <div
-        role="alert"
-        class="flex min-w-64 flex-1 items-center justify-between gap-3 rounded-lg border border-destructive/50 px-3 py-1.5"
-      >
-        <div class="flex min-w-0 flex-col">
-          <p class="text-sm font-medium text-destructive">{t(messages.setupFailed)}</p>
-          <p class="text-xs text-muted-foreground">{page.failure}</p>
-        </div>
-        <Button href={settingsHref} variant="outline" size="sm">{t(messages.openSettings)}</Button>
-      </div>
-    {/if}
-    <Button type="submit" class="ml-auto" disabled={!page.canSubmit}>
+    <Button type="submit" disabled={!page.canSubmit}>
       {t(page.created ? messages.retry : messages.create)}
     </Button>
-  </div>
+  </FormActions>
 </form>

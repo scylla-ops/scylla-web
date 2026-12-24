@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Badge, Button, Input, Label } from '@scylla/ui/primitives';
   import { createMutation } from '@scylla/core-sdk';
+  import { FormActions } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import type { RepositoryLink } from '@base/features/integrations';
   import type {
@@ -159,127 +160,128 @@
   };
 </script>
 
-<div class="flex min-h-0 flex-1 flex-col gap-3">
-  <div class="relative -mx-1 min-h-0 flex-1 overflow-y-auto px-1 pr-2 pb-1">
-    <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <div class="flex flex-col gap-5">
-        <div class="contents" data-tour="trigger-general">
-        <TriggerFormSection
-          id="trigger-general-title"
-          title={t(triggersMessages.generalSection)}
-          hint={t(triggersMessages.generalSectionHint)}
-        >
+<div class="flex flex-col gap-6">
+  <!-- A field that takes the focus stops above the sticky row of buttons. -->
+  <div
+    class="grid grid-cols-1 items-start gap-5 sm:[&_:where(input,textarea,button,[tabindex])]:scroll-mb-34 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+  >
+    <div class="flex flex-col gap-5">
+      <div class="contents" data-tour="trigger-general">
+      <TriggerFormSection
+        id="trigger-general-title"
+        title={t(triggersMessages.generalSection)}
+        hint={t(triggersMessages.generalSectionHint)}
+      >
+        <div class="flex flex-col gap-1.5">
+          <Label for="trigger-name">{t(triggersMessages.name)}</Label>
+          <Input
+            id="trigger-name"
+            autofocus
+            value={name}
+            disabled={isPending}
+            placeholder="nightly-build"
+            oninput={event => (name = event.currentTarget.value)}
+          />
+        </div>
+
+        {#if isEdit}
           <div class="flex flex-col gap-1.5">
-            <Label for="trigger-name">{t(triggersMessages.name)}</Label>
-            <Input
-              id="trigger-name"
-              autofocus
-              value={name}
-              disabled={isPending}
-              placeholder="nightly-build"
-              oninput={event => (name = event.currentTarget.value)}
-            />
-          </div>
-
-          {#if isEdit}
-            <div class="flex flex-col gap-1.5">
-              <Label>{t(triggersMessages.type)}</Label>
-              <div class="flex items-center gap-2">
-                <Badge variant="secondary">
-                  {triggerKindLabel(isUnknownSource ? 'unknown' : kind, link?.provider)}
-                </Badge>
-                <span class="text-xs text-muted-foreground">{t(triggersMessages.typeLocked)}</span>
-              </div>
+            <Label>{t(triggersMessages.type)}</Label>
+            <div class="flex items-center gap-2">
+              <Badge variant="secondary">
+                {triggerKindLabel(isUnknownSource ? 'unknown' : kind, link?.provider)}
+              </Badge>
+              <span class="text-xs text-muted-foreground">{t(triggersMessages.typeLocked)}</span>
             </div>
-          {:else}
-            <TriggerKindSelect
-              value={kind}
-              {gitOff}
-              provider={link?.provider}
-              disabled={isPending}
-              onChange={next => (kind = next)}
-              {onLinkRepository}
-              onAllowGitEvents={gitEvents?.canManage ? () => gitEvents.ask('allow') : undefined}
-            />
-          {/if}
-        </TriggerFormSection>
-        </div>
-
-        <div class="contents" data-tour="trigger-when">
-        {#if gitSource}
-          <TriggerFormSection
-            id="trigger-when-title"
-            title={t(triggersMessages.whenSection)}
-            hint={gitKindHint(gitSource.kind, link)}
-          >
-            <GitRulesFields
-              source={gitSource}
-              provider={link?.provider}
-              disabled={isPending}
-              onChange={changeRules}
-            />
-          </TriggerFormSection>
-        {:else if kind === 'cron'}
-          <TriggerFormSection
-            id="trigger-schedule-title"
-            title={t(triggersMessages.schedule)}
-            hint={t(triggersMessages.scheduleSectionHint)}
-          >
-            <CronScheduleBuilder
-              initialValue={cronExpression}
-              onChange={expression => (cronExpression = expression)}
-            />
-          </TriggerFormSection>
+          </div>
         {:else}
-          <TriggerFormSection
-            id="trigger-webhook-title"
-            title={t(triggersMessages.webhookSection)}
-            hint={t(triggersMessages.webhookSectionHint)}
-          >
-            <p class="text-xs text-muted-foreground">{t(triggersMessages.signatureHint)}</p>
-          </TriggerFormSection>
+          <TriggerKindSelect
+            value={kind}
+            {gitOff}
+            provider={link?.provider}
+            disabled={isPending}
+            onChange={next => (kind = next)}
+            {onLinkRepository}
+            onAllowGitEvents={gitEvents?.canManage ? () => gitEvents.ask('allow') : undefined}
+          />
         {/if}
-        </div>
+      </TriggerFormSection>
       </div>
 
-      <div class="flex flex-col gap-5">
-        {#if gitSource}
-          <TriggerFormSection
-            id="trigger-variables-title"
-            title={t(triggersMessages.variablesSection)}
-            hint={t(triggersMessages.variablesHint)}
-          >
-            <GitVariables kind={gitSource.kind} {link} />
-          </TriggerFormSection>
-        {:else if kind === 'webhook'}
-          <TriggerFormSection
-            id="trigger-conditions-title"
-            title={t(triggersMessages.conditionsSection)}
-            hint={t(triggersMessages.conditionsSectionHint)}
-          >
-            <ConditionsEditor
-              {conditions}
-              disabled={isPending}
-              onChange={next => (conditions = next)}
-            />
-          </TriggerFormSection>
-        {/if}
+      <div class="contents" data-tour="trigger-when">
+      {#if gitSource}
         <TriggerFormSection
-          id="trigger-inputs-title"
-          title={t(triggersMessages.inputs)}
-          hint={t(triggersMessages.inputsSectionHint)}
+          id="trigger-when-title"
+          title={t(triggersMessages.whenSection)}
+          hint={gitKindHint(gitSource.kind, link)}
         >
-          <TriggerInputsEditor
-            {inputs}
-            onChange={next => (inputs = next)}
-            allowJsonPointer={kind === 'webhook'}
+          <GitRulesFields
+            source={gitSource}
+            provider={link?.provider}
+            disabled={isPending}
+            onChange={changeRules}
           />
         </TriggerFormSection>
+      {:else if kind === 'cron'}
+        <TriggerFormSection
+          id="trigger-schedule-title"
+          title={t(triggersMessages.schedule)}
+          hint={t(triggersMessages.scheduleSectionHint)}
+        >
+          <CronScheduleBuilder
+            initialValue={cronExpression}
+            onChange={expression => (cronExpression = expression)}
+          />
+        </TriggerFormSection>
+      {:else}
+        <TriggerFormSection
+          id="trigger-webhook-title"
+          title={t(triggersMessages.webhookSection)}
+          hint={t(triggersMessages.webhookSectionHint)}
+        >
+          <p class="text-xs text-muted-foreground">{t(triggersMessages.signatureHint)}</p>
+        </TriggerFormSection>
+      {/if}
       </div>
+    </div>
+
+    <div class="flex flex-col gap-5">
+      {#if gitSource}
+        <TriggerFormSection
+          id="trigger-variables-title"
+          title={t(triggersMessages.variablesSection)}
+          hint={t(triggersMessages.variablesHint)}
+        >
+          <GitVariables kind={gitSource.kind} {link} />
+        </TriggerFormSection>
+      {:else if kind === 'webhook'}
+        <TriggerFormSection
+          id="trigger-conditions-title"
+          title={t(triggersMessages.conditionsSection)}
+          hint={t(triggersMessages.conditionsSectionHint)}
+        >
+          <ConditionsEditor
+            {conditions}
+            disabled={isPending}
+            onChange={next => (conditions = next)}
+          />
+        </TriggerFormSection>
+      {/if}
+      <TriggerFormSection
+        id="trigger-inputs-title"
+        title={t(triggersMessages.inputs)}
+        hint={t(triggersMessages.inputsSectionHint)}
+      >
+        <TriggerInputsEditor
+          {inputs}
+          onChange={next => (inputs = next)}
+          allowJsonPointer={kind === 'webhook'}
+        />
+      </TriggerFormSection>
     </div>
   </div>
 
-  <div class="flex shrink-0 flex-col-reverse gap-2 border-t pt-3 sm:flex-row sm:justify-end">
+  <FormActions sticky>
     <Button type="button" variant="outline" onclick={onCancel} disabled={isPending}>
       {t(triggersMessages.cancel)}
     </Button>
@@ -288,5 +290,5 @@
         {isEdit ? t(triggersMessages.save) : t(triggersMessages.create)}
       </Button>
     </span>
-  </div>
+  </FormActions>
 </div>

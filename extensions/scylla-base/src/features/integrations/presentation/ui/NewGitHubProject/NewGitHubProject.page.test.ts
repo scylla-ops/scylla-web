@@ -3,6 +3,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { formActions, headerActions } from '@test/form-actions.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -195,6 +196,17 @@ describe('NewGitHubProjectPage', () => {
     expect(sources.setSource).not.toHaveBeenCalled();
     expect(links.update).not.toHaveBeenCalled();
     expect(projects.setIcon).not.toHaveBeenCalled();
+  });
+
+  it('ends each step with the way back, then the main action', async () => {
+    open();
+    await screen.findByRole('radio', { name: 'acme/api' });
+    expect(formActions()).toEqual(['Back', 'Continue']);
+
+    await pick('acme/api');
+
+    expect(formActions()).toEqual(['Back', 'Create project']);
+    expect(headerActions()).toEqual([]);
   });
 
   it('puts the new project in the group of the button that opened the page', async () => {

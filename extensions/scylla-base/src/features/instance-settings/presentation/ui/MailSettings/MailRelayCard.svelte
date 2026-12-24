@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { FormActions } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Button } from '@scylla/ui/primitives';
   import type {
@@ -35,8 +36,8 @@
   >
     <MailServerFields {form} {disabled} />
     <MailAccountFields {form} {disabled} />
-    <div class="flex justify-end">
+    <FormActions>
       <Button type="submit" disabled={disabled || !form.changed}>{t(messages.save)}</Button>
-    </div>
+    </FormActions>
   </form>
 </MailSection>

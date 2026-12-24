@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { FormActions } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Button, Input, Label } from '@scylla/ui/primitives';
   import { legalSettingsMessages as messages } from '@base/features/legal/presentation/messages/legal-settings.messages.ts';
@@ -30,17 +31,17 @@
     }}
   >
     <Label for={`${id}-contact`}>{t(messages.privacyContact)}</Label>
-    <div class="flex items-center gap-2">
-      <Input
-        id={`${id}-contact`}
-        class="max-w-96"
-        value={shown}
-        maxlength={320}
-        placeholder={t(messages.privacyPlaceholder)}
-        {disabled}
-        oninput={event => (typed = event.currentTarget.value)}
-      />
+    <Input
+      id={`${id}-contact`}
+      class="max-w-96"
+      value={shown}
+      maxlength={320}
+      placeholder={t(messages.privacyPlaceholder)}
+      {disabled}
+      oninput={event => (typed = event.currentTarget.value)}
+    />
+    <FormActions class="pt-2">
       <Button type="submit" disabled={disabled || !changed}>{t(messages.save)}</Button>
-    </div>
+    </FormActions>
   </form>
 </LegalSection>
