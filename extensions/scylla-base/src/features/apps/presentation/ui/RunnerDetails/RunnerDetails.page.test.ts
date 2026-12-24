@@ -432,6 +432,15 @@ describe('RunnerDetails', () => {
     expect(screen.getAllByText('Disabled since Oct 25').length).toBeGreaterThan(0);
   });
 
+  it('keeps the header on an error, with the kind of the page as its title and no action', async () => {
+    beforeRender = () => apps.getApp.mockRejectedValue(new Error('raw text'));
+    setUp();
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    const title = screen.getByRole('heading', { level: 1, name: 'Runner' });
+    expect(within(title.closest('header')!).queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it('ends with a space under the last card, above a floating button at the bottom right', async () => {
     const { container } = setUp();
 

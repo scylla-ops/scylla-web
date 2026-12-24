@@ -132,7 +132,7 @@ presentation/
                                      photo, ProviderPhotoButtons, GlyphAvatarRow and the color;
                                      photo-focus.state.svelte.ts, the scroll to the card from
                                      `openProfilePhoto` and `openGlyphAvatar`),
-                                     UserAccessList/, UserIdentityCard, SessionList,
+                                     UserAccessList/, SessionList,
                                      SessionRow/ (both pages),
                                      ThemePicker/ (own page only)
   presenters/user-agent.presenter.ts parseUserAgent: browser, system and kind of a session

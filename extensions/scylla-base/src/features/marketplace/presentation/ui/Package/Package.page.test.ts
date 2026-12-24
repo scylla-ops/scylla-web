@@ -72,13 +72,14 @@ beforeEach(() => {
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('PackagePage', () => {
-  it('shapes the loading state as the page: the header, the tabs, the overview and its cards', () => {
+  it('shapes the loading state as the page: the tabs, the overview and its cards, under the header', () => {
     renderPage([], vi.fn().mockReturnValue(new Promise(() => {})));
 
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     expect(screen.getAllByRole('status')).toHaveLength(1);
-    // The tile, three lines and three buttons; the tabs; the overview and three cards.
-    expect(skeleton.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(12);
+    // The tabs, the overview and three cards.
+    expect(skeleton.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(5);
+    expect(document.querySelector('[data-slot="page-header"]')).not.toContainElement(skeleton);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(skeleton.querySelector('[data-part="package-skeleton-overview"]')).toBeInTheDocument();
     expect(skeleton.querySelectorAll('[data-part="package-skeleton-card"]')).toHaveLength(3);
@@ -90,6 +91,9 @@ describe('PackagePage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'This package does not exist, or is no longer in the marketplace.',
     );
+    // The header stays, with the kind of the page as its title and no action.
+    const title = screen.getByRole('heading', { level: 1, name: 'Package' });
+    expect(within(title.closest('header')!).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it.each(['UNAVAILABLE', 'PERMISSION_DENIED'] as const)(

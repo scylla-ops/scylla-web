@@ -2,7 +2,7 @@
   import { can, Permission } from '@platform/authz';
   import { contextStore, scyllaNavigate } from '@platform/context';
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog, ErrorState } from '@scylla/ui';
+  import { ConfirmOperationAlertDialog, ErrorState, PageFrame } from '@scylla/ui';
   import { Skeleton } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
@@ -51,6 +51,7 @@
   const enable = createMutation(() => appMutations.enable());
 
   const app = $derived(details.data?.app);
+  const failed = $derived(isLoadFailed(details));
   $effect(() => {
     setAppCrumbName(app?.name || undefined);
     return () => setAppCrumbName(undefined);
@@ -96,31 +97,31 @@
   };
 </script>
 
-{#if isLoadFailed(details)}
-  <ErrorState
-    message={errorTextOf(details.error)}
-    onRetry={() => void details.refetch()}
-    {retrying}
+<PageFrame width="column">
+  <AppHeader
+    {app}
+    loading={!app && !failed}
+    onChangeIcon={canSetIcon ? () => openIcon() : undefined}
+    onDisable={canManage ? () => (disabling = true) : undefined}
+    onEnable={canManage ? () => enable.mutate(appId) : undefined}
+    onDelete={canManage ? () => (deleting = true) : undefined}
   />
-{:else if !app}
-  <div class="flex flex-col gap-4" aria-busy="true">
-    <Skeleton class="h-12 w-72" />
-    <div class="grid gap-4 lg:grid-cols-3">
-      <Skeleton class="h-40 w-full rounded-xl lg:col-span-2" />
-      <Skeleton class="h-40 w-full rounded-xl" />
-    </div>
-    <Skeleton class="h-64 w-full rounded-xl" />
-  </div>
-{:else}
-  <div class="flex flex-col gap-6 pb-20">
-    <AppHeader
-      {app}
-      onChangeIcon={canSetIcon ? () => openIcon() : undefined}
-      onDisable={canManage ? () => (disabling = true) : undefined}
-      onEnable={canManage ? () => enable.mutate(app.id) : undefined}
-      onDelete={canManage ? () => (deleting = true) : undefined}
-    />
 
+  {#if failed}
+    <ErrorState
+      message={errorTextOf(details.error)}
+      onRetry={() => void details.refetch()}
+      {retrying}
+    />
+  {:else if !app}
+    <div class="flex flex-col gap-6" aria-busy="true">
+      <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Skeleton class="h-40 w-full rounded-xl" />
+        <Skeleton class="h-40 w-full rounded-xl" />
+      </div>
+      <Skeleton class="h-64 w-full rounded-xl" />
+    </div>
+  {:else}
     {#if app.disabledAt}
       <DisabledBanner
         disabledAt={app.disabledAt}
@@ -129,8 +130,8 @@
       />
     {/if}
 
-    <div class="grid gap-4 lg:grid-cols-3">
-      <div class="lg:col-span-2">
+    <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div class="min-w-0">
         <AppRolesCard
           {appId}
           {workspaceId}
@@ -162,8 +163,10 @@
     {#if canManage}
       <RunnerDangerZone app onDelete={() => (deleting = true)} />
     {/if}
-  </div>
+  {/if}
+</PageFrame>
 
+{#if app}
   <AddCredentialDialog
     open={adding}
     setOpen={open => (adding = open)}

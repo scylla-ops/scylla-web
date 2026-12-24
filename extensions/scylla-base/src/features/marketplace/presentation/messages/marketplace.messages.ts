@@ -4,6 +4,8 @@ import type { PackageOrder } from '@base/features/marketplace/presentation/prese
 
 export const marketplaceMessages = {
   title: msg`Marketplace`,
+  /** The title of the page of a package that did not load. */
+  package: msg`Package`,
   subtitle: msg`Pipeline fragments shared by the Scylla community.`,
   search: msg`Search fragments, publishers…`,
   sortBy: msg`Sort by`,

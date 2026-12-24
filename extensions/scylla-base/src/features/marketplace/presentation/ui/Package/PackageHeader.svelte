@@ -3,8 +3,8 @@
   import LibraryBigIcon from '@lucide/svelte/icons/library-big';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import StarIcon from '@lucide/svelte/icons/star';
-  import { GatedButton } from '@scylla/ui';
-  import { Button } from '@scylla/ui/primitives';
+  import { GatedButton, PageAction, PageHeader } from '@scylla/ui';
+  import { Button, Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { FragmentIcon, VersionBadge } from '@shared/presentation/ui';
@@ -15,33 +15,46 @@
 
   let { page }: { page: PackagePage } = $props();
 
-  const pkg = $derived(page.pkg!);
+  // With no version, the page shows its error state: the header has no package.
+  const latest = $derived(page.pkg && latestPackageVersion(page.pkg));
+  const pkg = $derived(latest && page.pkg);
+  const loading = $derived(!page.pkg && !page.failure);
   const publisherBadge = $derived(
-    pkg.publisher.official
+    pkg?.publisher.official
       ? marketplaceMessages.official
-      : pkg.publisher.verified
+      : pkg?.publisher.verified
         ? marketplaceMessages.verifiedPublisher
         : null,
   );
-  const stars = $derived(compactCount(pkg.stars));
+  const stars = $derived(compactCount(pkg?.stars ?? 0));
 </script>
 
-<header class="flex flex-wrap items-start gap-4">
-  <FragmentIcon class="size-12 [&>svg]:size-6" />
-  <!-- The name has room: in a narrow header, the buttons go below the text, then the badges. -->
-  <div class="flex min-w-56 flex-1 flex-col gap-1">
-    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <h1 class="truncate">{pkg.name}</h1>
-      <VersionBadge number={latestPackageVersion(pkg).number} filled />
-      {#if publisherBadge}
-        <span class="rounded-full border px-2 py-0.5 text-xs font-medium">{t(publisherBadge)}</span>
-      {/if}
-    </div>
-    <p class="text-sm text-muted-foreground">
-      {pkg.description} · {t(marketplaceMessages.byPublisher(pkg.publisher.handle))}
-    </p>
-  </div>
-  <div class="flex max-w-full shrink-0 flex-wrap items-center gap-2">
+{#snippet leading()}
+  {#if loading}
+    <Skeleton class="size-12 rounded-xl" />
+  {:else if pkg}
+    <FragmentIcon class="size-12 [&>svg]:size-6" />
+  {/if}
+{/snippet}
+
+{#snippet badges()}
+  {#if latest}<VersionBadge number={latest.number} filled />{/if}
+  {#if publisherBadge}
+    <span class="rounded-full border px-2 py-0.5 text-xs font-medium">{t(publisherBadge)}</span>
+  {/if}
+{/snippet}
+
+{#snippet secondary()}
+  {#if loading}
+    <!-- The hidden button gives the width of its label in each language. -->
+    <Skeleton class="h-8 w-28" />
+    <Skeleton>
+      <Button variant="outline" class="invisible">
+        <GitForkIcon class="size-4" />
+        {t(marketplaceMessages.fork)}
+      </Button>
+    </Skeleton>
+  {:else if pkg}
     <Button
       variant="outline"
       aria-pressed={pkg.starred}
@@ -61,19 +74,35 @@
         <GitForkIcon class="size-4" />
         {t(marketplaceMessages.fork)}
       </GatedButton>
-      <GatedButton
-        allowed={page.canAdd}
-        deniedReason={t(marketplaceMessages.libraryLoadError)}
-        onclick={() => page.adding.open('linked')}
-      >
-        <PlusIcon class="size-4" />
-        {t(marketplaceMessages.addToLibrary)}
-      </GatedButton>
-    {:else if page.canOpenInLibrary}
-      <Button onclick={() => page.openInLibrary()}>
-        <LibraryBigIcon class="size-4" />
-        {t(marketplaceMessages.openInLibrary)}
-      </Button>
     {/if}
-  </div>
-</header>
+  {/if}
+{/snippet}
+
+{#snippet mainAction()}
+  {#if pkg && page.showsAdd}
+    <PageAction
+      icon={PlusIcon}
+      label={t(marketplaceMessages.addToLibrary)}
+      allowed={page.canAdd}
+      deniedReason={t(marketplaceMessages.libraryLoadError)}
+      onclick={() => page.adding.open('linked')}
+    />
+  {:else if pkg && page.canOpenInLibrary}
+    <PageAction
+      icon={LibraryBigIcon}
+      label={t(marketplaceMessages.openInLibrary)}
+      onclick={() => page.openInLibrary()}
+    />
+  {/if}
+{/snippet}
+
+<PageHeader
+  {loading}
+  title={pkg?.name ?? t(marketplaceMessages.package)}
+  {leading}
+  {badges}
+  description={pkg &&
+    `${pkg.description} · ${t(marketplaceMessages.byPublisher(pkg.publisher.handle))}`}
+  {secondary}
+  pinned={mainAction}
+/>

@@ -7,16 +7,13 @@
   import SessionList from '@base/features/user/presentation/ui/components/SessionList.svelte';
   import SettingsSection from '@base/features/user/presentation/ui/components/SettingsSection.svelte';
   import UserProfileForm from '@base/features/user/presentation/ui/components/UserProfileForm/UserProfileForm.svelte';
-  import UserDetailHeader from './UserDetailHeader.svelte';
   import UserSecurity from './UserSecurity.svelte';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
 
   let { page, user }: { page: UserDetail; user: UserEntity } = $props();
 </script>
 
-<div class="flex w-full flex-col gap-6 pb-20" in:enter>
-  <UserDetailHeader {user} />
-
+<div class="flex w-full flex-col gap-6" in:enter>
   <SettingsSection title={t(userMessages.profile)} description={t(userMessages.profileDescription)}>
     <UserProfileForm
       {user}

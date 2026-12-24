@@ -9,7 +9,7 @@
   import WorkflowIcon from '@lucide/svelte/icons/workflow';
   import { scyllaNavigate } from '@platform/context';
   import { isRetrying } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog, ErrorState, type LucideIcon } from '@scylla/ui';
+  import { ConfirmOperationAlertDialog, ErrorState, PageFrame, type LucideIcon } from '@scylla/ui';
   import {
     Skeleton,
     Tabs,
@@ -40,6 +40,7 @@
   const page = createRunnerPage(() => appId);
   const retrying = $derived(isRetrying(page.details));
   const runner = $derived(page.runner);
+  const failed = $derived(isLoadFailed(page.details));
 
   $effect(() => {
     setAppCrumbName(runner?.name || undefined);
@@ -72,43 +73,37 @@
   );
 </script>
 
-{#if isLoadFailed(page.details)}
-  <ErrorState
-    message={errorTextOf(page.details.error)}
-    onRetry={() => void page.details.refetch()}
-    {retrying}
+<!--
+  The header and the tabs stay at their place when the tab changes: only the content under them
+  changes, and it fades in.
+-->
+<PageFrame width="column" data-tour={runner && 'runner-details'}>
+  <RunnerHeader
+    {runner}
+    loading={!runner && !failed}
+    noActiveKey={page.noActiveKey}
+    onChangeIcon={page.canSetIcon ? () => page.openIcon() : undefined}
+    onConnect={page.canNewCode ? page.connect : undefined}
+    onDisable={page.canManage ? () => (page.disabling = true) : undefined}
+    onEnable={page.canManage ? page.enable : undefined}
+    onDelete={page.canManage ? () => (page.deleting = true) : undefined}
   />
-{:else if !runner}
-  <div class="mx-auto flex w-full max-w-5xl flex-col gap-6" aria-busy="true">
-    <div class="flex items-center gap-4">
-      <Skeleton class="size-12 rounded-xl" />
-      <div class="flex flex-col gap-2">
-        <Skeleton class="h-7 w-56" />
-        <Skeleton class="h-4 w-72" />
+
+  {#if failed}
+    <ErrorState
+      message={errorTextOf(page.details.error)}
+      onRetry={() => void page.details.refetch()}
+      {retrying}
+    />
+  {:else if !runner}
+    <div class="flex flex-col gap-6" aria-busy="true">
+      <Skeleton class="h-9 w-full rounded-lg sm:w-[30rem]" />
+      <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Skeleton class="h-64 w-full rounded-xl" />
+        <Skeleton class="h-64 w-full rounded-xl" />
       </div>
     </div>
-    <Skeleton class="h-8 w-full rounded-lg sm:w-[30rem]" />
-    <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <Skeleton class="h-64 w-full rounded-xl" />
-      <Skeleton class="h-64 w-full rounded-xl" />
-    </div>
-  </div>
-{:else}
-  <!--
-    One column of at most 64 rem, centered. The header and the tabs stay at their place when the
-    tab changes: only the content under them changes, and it fades in.
-  -->
-  <div class="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-20" data-tour="runner-details">
-    <RunnerHeader
-      {runner}
-      noActiveKey={page.noActiveKey}
-      onChangeIcon={page.canSetIcon ? () => page.openIcon() : undefined}
-      onConnect={page.canNewCode ? page.connect : undefined}
-      onDisable={page.canManage ? () => (page.disabling = true) : undefined}
-      onEnable={page.canManage ? page.enable : undefined}
-      onDelete={page.canManage ? () => (page.deleting = true) : undefined}
-    />
-
+  {:else}
     {#if runner.disabledAt}
       <DisabledBanner
         disabledAt={runner.disabledAt}
@@ -169,8 +164,10 @@
         {/if}
       </TabsContent>
     </Tabs>
-  </div>
+  {/if}
+</PageFrame>
 
+{#if runner}
   {#if page.canSetIcon}
     <AppIconDialog
       app={runner}

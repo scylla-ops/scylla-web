@@ -102,12 +102,12 @@ afterEach(() => {
 });
 
 describe('UserDetailPage', () => {
-  it('shapes the loading state as the page: the identity card, the profile and the sessions', () => {
+  it('shapes the loading state as the page: the profile and the sessions, under the header', () => {
     setUp({}, { getById: vi.fn().mockReturnValue(new Promise(() => {})) });
 
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     expect(screen.getAllByRole('status')).toHaveLength(1);
-    expect(skeleton.querySelector('[data-part="user-skeleton-identity"]')).toBeInTheDocument();
+    expect(document.querySelector('[data-slot="page-header"]')).not.toContainElement(skeleton);
     // The profile and the sessions; their heights follow the width of the page.
     expect(skeleton).toHaveClass('@container');
     expect(skeleton.querySelectorAll('[data-part="user-skeleton-card"]')).toHaveLength(2);
@@ -119,12 +119,14 @@ describe('UserDetailPage', () => {
     vi.mocked(Element.prototype.animate).mockClear();
 
     answer(grace);
-    const heading = await screen.findByRole('heading', { level: 1, name: 'Grace Hopper' });
+    const profile = await screen.findByRole('heading', { name: 'Profile' });
 
     // One box around the content fades in: not zero, and not a second one inside it.
     await waitFor(() => {
       const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
-      expect(animated.filter(element => element.contains(heading))).toHaveLength(1);
+      expect(animated.filter(element => element.contains(profile))).toHaveLength(1);
+      // The header has no motion.
+      expect(animated.filter(element => element.querySelector('h1'))).toHaveLength(0);
     });
   });
 
@@ -390,6 +392,7 @@ describe('UserDetailPage', () => {
     );
 
     expect(await screen.findByText('Error loading the user')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'User' })).toBeInTheDocument();
   });
 
   it('keeps the same error state, with a busy button and no skeleton, while "Try again" runs', async () => {

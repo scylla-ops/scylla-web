@@ -3,6 +3,8 @@ import { msg, plural } from '@lingui/core/macro';
 /** The library of fragments: its pages, and the blocks, panels and dialog of the editor. */
 export const libraryMessages = {
   library: msg`Library`,
+  /** The title of the page of a fragment that did not load. */
+  fragment: msg`Fragment`,
   fragments: (count: number) => msg`${plural(count, { one: 'Fragment', other: 'Fragments' })}`,
   browseLibrary: msg`Browse the whole library`,
   openInLibrary: msg`Open in library`,
