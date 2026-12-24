@@ -98,6 +98,17 @@ describe('jobsByPipelinesQueries', () => {
     });
   });
 
+  it('never reads the jobs of a pipeline that a delete takes away: the server refuses this read', () => {
+    grantEverything();
+    const { canListJobs, queries } = jobsByPipelinesQueries(
+      ['pipeline-1', 'pipeline-2'],
+      ['pipeline-1'],
+    );
+
+    expect(canListJobs).toBe(true);
+    expect(queries.map(query => query.enabled)).toEqual([false, true]);
+  });
+
   it('keys the combined map by pipeline id, skipping the ones that answered nothing', () => {
     grantEverything();
     const { combine } = jobsByPipelinesQueries(['pipeline-1', 'pipeline-2']);

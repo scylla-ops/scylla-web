@@ -1,3 +1,4 @@
+import { tick } from 'svelte';
 import { i18n } from '@lingui/core';
 import { getModuleDomain, getQueryClient, mutationOptions, queryOptions } from '@scylla/core-sdk';
 import { scyllaNavigate, contextStore } from '@platform/context';
@@ -65,6 +66,12 @@ const currentProject = () => contextStore.getState().project;
 const PIPELINES_LOOKUP_PAGE: PaginationParams = { page: 1, pageSize: 100 };
 
 const ALL_PIPELINES: PaginationParams = { page: 1, pageSize: Number.MAX_SAFE_INTEGER };
+
+/** The entries of the root have several shapes: only a list of pipelines changes. */
+const withoutPipeline = (list: unknown, pipelineId: string): unknown =>
+  Array.isArray(list) && list.some(item => item?.id === pipelineId)
+    ? list.filter(item => item?.id !== pipelineId)
+    : list;
 
 export const pipelineQueries = {
   /**
@@ -334,8 +341,15 @@ export const pipelineMutations = {
   remove: () =>
     mutationOptions({
       mutationFn: (pipelineId: string) => repository().deleteById(pipelineId),
-      onSuccess: () => {
-        void getQueryClient().invalidateQueries({ queryKey: PIPELINES_QUERY_ROOT });
+      onSuccess: async (_, pipelineId) => {
+        const client = getQueryClient();
+        // The page reads the jobs of each pipeline of its list, and the server refuses this read for
+        // a deleted one: the pipeline leaves the list first, then the lists are read again.
+        client.setQueriesData<unknown>({ queryKey: PIPELINES_QUERY_ROOT }, (list: unknown) =>
+          withoutPipeline(list, pipelineId),
+        );
+        await tick();
+        void client.invalidateQueries({ queryKey: PIPELINES_QUERY_ROOT });
       },
     }),
 

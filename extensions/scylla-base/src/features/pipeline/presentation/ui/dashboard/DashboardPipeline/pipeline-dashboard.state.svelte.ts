@@ -4,6 +4,7 @@ import { jobsByPipelinesQueries, type PipelineHistory } from '@base/features/job
 import { createSearchParams } from '@platform/context';
 import { userState } from '@platform/user-state';
 import { createPagination } from '@scylla/ui/state';
+import { selectionStore, toRune } from '@scylla/ui/stores';
 import { pageOf, type PageSizeChoice } from '@scylla/ui/structs';
 import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { pipelineMessages } from '@base/features/pipeline/presentation/messages/pipeline.messages.ts';
@@ -29,6 +30,7 @@ const pageOfSearch = (value: string): number => {
  */
 export const createPipelineDashboard = (projectId: () => string) => {
   const search = createSearchParams(['page']);
+  const selection = toRune(selectionStore);
   const savedPageSize = pipelinePageSize.read();
   const pagination = createPagination({
     responsive: true,
@@ -76,7 +78,7 @@ export const createPipelineDashboard = (projectId: () => string) => {
     if (untrack(() => search.values.page) !== next) search.write({ page: next });
   });
 
-  const fanOut = $derived(jobsByPipelinesQueries(pipelineIds));
+  const fanOut = $derived(jobsByPipelinesQueries(pipelineIds, selection().deletingIds.pipelines));
   const jobResults = createQueries(() => ({ queries: fanOut.queries }));
 
   /** Folded here, not in the `combine`: the Svelte binding empties a combined `Map`. */

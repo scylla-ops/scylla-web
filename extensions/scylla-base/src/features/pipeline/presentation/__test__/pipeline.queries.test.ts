@@ -423,7 +423,23 @@ describe('pipelineMutations.remove', () => {
 
     // The caller says it: a bulk delete shows one count.
     expect(toastSuccess).not.toHaveBeenCalled();
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['pipelines'] });
+    await vi.waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['pipelines'] }));
+  });
+
+  it('takes the pipeline out of its list before any new read: nothing asks for its jobs', () => {
+    const { queryClient } = cache;
+    const summaries = { items: [], total: 0 };
+    queryClient.setQueryData(['pipelines', 'p-1', undefined], [{ id: 'one' }, { id: 'two' }]);
+    queryClient.setQueryData(['pipelines', 'workspace', 'w-1', 'summaries', {}], summaries);
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+
+    runOnSuccess(pipelineMutations.remove(), undefined, 'one');
+
+    expect(queryClient.getQueryData(['pipelines', 'p-1', undefined])).toEqual([{ id: 'two' }]);
+    expect(queryClient.getQueryData(['pipelines', 'workspace', 'w-1', 'summaries', {}])).toBe(
+      summaries,
+    );
+    expect(invalidate).not.toHaveBeenCalled();
   });
 });
 
