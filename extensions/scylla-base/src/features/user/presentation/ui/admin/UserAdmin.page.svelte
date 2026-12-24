@@ -8,7 +8,9 @@
   import {
     ConfirmOperationAlertDialog,
     EmptyState,
+    enter,
     ErrorState,
+    keepHeight,
     ListSkeleton,
     SearchField,
     SegmentedControl,
@@ -77,7 +79,8 @@
 {/snippet}
 
 {#snippet workspaceRolesNote()}
-  <aside class="flex gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-4">
+  <!-- It comes with the table: before, the rows that load would move it. -->
+  <aside class="flex gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-4" in:enter>
     <InfoIcon class="mt-0.5 size-4 shrink-0 text-primary" />
     <div>
       <p class="text-sm font-medium">{t(userMessages.workspaceRolesTitle)}</p>
@@ -110,7 +113,6 @@
       rowClass={USER_SKELETON_CARD[intlLocale()] ?? USER_SKELETON_CARD.en}
       cardsBelow={USER_CARDS_BELOW_PX}
     />
-    {@render workspaceRolesNote()}
   {:else if isLoadFailed(usersQuery)}
     <ErrorState
       message={t(userMessages.loadError)}
@@ -134,17 +136,21 @@
       />
     </div>
 
-    <UserTable
-      selfId={currentUserId}
-      data={shown}
-      {canChangeRoles}
-      canDelete={user => canDelete && user.id !== currentUserId}
-      onChangeRoles={rolesOf.open}
-      onDelete={deleting.open}
-      empty={noMatch}
-      onView={user =>
-        user.id === currentUserId ? scyllaNavigate.goToAccount() : scyllaNavigate.goToUser(user.id)}
-    />
+    <div {@attach keepHeight(() => users.length)}>
+      <UserTable
+        selfId={currentUserId}
+        data={shown}
+        {canChangeRoles}
+        canDelete={user => canDelete && user.id !== currentUserId}
+        onChangeRoles={rolesOf.open}
+        onDelete={deleting.open}
+        empty={noMatch}
+        onView={user =>
+          user.id === currentUserId
+            ? scyllaNavigate.goToAccount()
+            : scyllaNavigate.goToUser(user.id)}
+      />
+    </div>
 
     {@render workspaceRolesNote()}
   {/if}

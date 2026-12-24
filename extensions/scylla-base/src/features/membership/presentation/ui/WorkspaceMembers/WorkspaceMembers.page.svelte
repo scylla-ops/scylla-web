@@ -21,12 +21,14 @@
     enter,
     ErrorState,
     GatedButton,
+    keepHeight,
     SearchField,
     SegmentedControl,
   } from '@scylla/ui';
   import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { toRune } from '@scylla/ui/stores';
+  import { cn } from '@scylla/ui/utils';
   import { isLoadFailed, loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     membershipPoints,
@@ -270,7 +272,7 @@
       <ErrorState {...failure} />
     {:else}
       <!-- The fade is here: after an error, the table in its nested block would come with none. -->
-      <div in:enter>
+      <div in:enter {@attach keepHeight(() => membersQuery.data?.length)}>
         <MembersTable
           rows={shown}
           isLoading={membersQuery.isLoading}
@@ -287,11 +289,19 @@
       </div>
     {/if}
 
-    {#await loadPendingInvitations() then { default: PendingInvitations }}
-      <PendingInvitations {workspaceId} onInvite={invite} />
-    {/await}
+    <!-- Under a table that loads, these parts load too but do not show: the rows would move them. -->
+    <div
+      class={cn(
+        'flex flex-col gap-4 transition-opacity duration-200 motion-reduce:transition-none',
+        membersQuery.isLoading && !failure && 'invisible opacity-0',
+      )}
+    >
+      {#await loadPendingInvitations() then { default: PendingInvitations }}
+        <PendingInvitations {workspaceId} onInvite={invite} />
+      {/await}
 
-    <WidgetZone point={membershipPoints.workspaceSection} context={zoneContext} />
+      <WidgetZone point={membershipPoints.workspaceSection} context={zoneContext} />
+    </div>
 
     <AddMembersDialog
       open={addOpen}

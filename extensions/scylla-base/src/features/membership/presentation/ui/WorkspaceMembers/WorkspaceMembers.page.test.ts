@@ -159,6 +159,19 @@ describe('WorkspaceMembersPage', () => {
     expect(listMembers).not.toHaveBeenCalled();
   });
 
+  it('hides the open invitations while the members load: the rows would move them', async () => {
+    let arrive: (value: MemberEntity[]) => void = () => undefined;
+    listMembers.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    render(WorkspaceMembersPage);
+    const box = (await screen.findByText('Open invitations')).closest('.transition-opacity');
+    expect(box).toHaveClass('invisible');
+
+    arrive([member('user-1', 'Alice', [ownerRole])]);
+
+    await screen.findByText('Alice');
+    expect(box).not.toHaveClass('invisible');
+  });
+
   it('shows the workspace roles and the project roles of each person', async () => {
     render(WorkspaceMembersPage);
 

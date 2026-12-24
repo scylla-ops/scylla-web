@@ -196,6 +196,18 @@ describe('UserAdminPage', () => {
     expect(screen.getByRole('button', { name: 'Actions for alice' })).toBeInTheDocument();
   });
 
+  it('shows the note under the table with the table, not under the rows that load', async () => {
+    let arrive: (value: unknown) => void = () => undefined;
+    repository.getAll.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    render(UserAdminPage);
+    expect(screen.getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+
+    arrive({ items: [], pagination: undefined });
+
+    expect(await screen.findByRole('complementary')).toBeInTheDocument();
+  });
+
   it('keeps the header above the error of the list', async () => {
     repository.getAll.mockRejectedValue(new ScyllaError('down', { code: 'INTERNAL' }));
     render(UserAdminPage);
