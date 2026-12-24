@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Permission, RequirePermission } from '@platform/authz';
+  import { authorizationReady, Permission, RequirePermission } from '@platform/authz';
   import { activeWorkspaceSlug, workspaceUrl } from '@platform/context';
   import { Redirect } from '@scylla/core-sdk';
   import { ErrorState, PageFrame, enter } from '@scylla/ui';
@@ -37,8 +37,9 @@
   <Redirect to={accountUrl} />
 {:else}
   <PageFrame width="column">
-    <!-- While the redirect of a missing user is in flight, the header still loads. -->
-    <UserDetailHeader user={page.user} loading={loading || page.redirecting} />
+    <!-- The header also loads while the permissions do (the read of the user waits for them), and
+      while the redirect of a missing user is in flight. -->
+    <UserDetailHeader user={page.user} loading={loading || page.redirecting || !authorizationReady()} />
     {#if loading}
       <UserDetailSkeleton />
     {:else}

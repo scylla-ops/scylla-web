@@ -161,8 +161,8 @@ Sidebar: one entry only — section `workspace`, order `30`, icon `UsersRound`, 
 - **A row gives its `kind` to `Identity`**: `identityKindOf(member)` makes the `actorKind` and
   the `runner` flag of the server into a person, a runner or another app. The workspace page
   marks the reader with "You" (`selfId`, from `userQueries.me`).
-- **The page of a member starts with `Identity format="header"`**: the name is its `h1`, and
-  the badge tells "You", "Runner", "App" or the handle.
+- **The page of a member starts with `PageHeader`**: `IdentityAvatar` before the name, which is
+  the `h1`, and `IdentityBadge`, which tells "You", "Runner", "App" or the handle.
 - **A picker shows the identity too.** `ChooseActorRow` gives `SearchSelect` a `row` (an
   `Identity format="cell"`, then the email or the handle of a person) and a `chip` (the choice,
   as `Identity format="chip"` with its "x"). An app choice is `appChoice(app)`: `runner` makes

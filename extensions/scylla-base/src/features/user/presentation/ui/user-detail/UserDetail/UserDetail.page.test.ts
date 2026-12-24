@@ -113,6 +113,16 @@ describe('UserDetailPage', () => {
     expect(skeleton.querySelectorAll('[data-part="user-skeleton-card"]')).toHaveLength(2);
   });
 
+  it('shows no "User" title while the permissions load: the read of the user waits for them', async () => {
+    setUp();
+    permissionsStore.setState({ permissions: null });
+    await waitFor(() => expect(repository.getMe).toHaveBeenCalled());
+
+    const header = document.querySelector('[data-slot="page-header"]');
+    await waitFor(() => expect(header?.querySelector('[data-slot="skeleton"]')).not.toBeNull());
+    expect(header?.querySelector('h1')).toBeNull();
+  });
+
   it('fades the page in one time when the user comes', async () => {
     let answer!: (value: typeof grace) => void;
     setUp({}, { getById: vi.fn().mockReturnValue(new Promise(resolve => (answer = resolve))) });

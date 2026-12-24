@@ -183,6 +183,8 @@ const renderLoading = (width?: number) => {
 describe('JobDetailsPage', () => {
   it('shapes the loading state as the page: the nodes, then the log, under the header', () => {
     const skeleton = renderLoading();
+    // The guided tour goes on when this anchor comes: with the job only.
+    expect(document.querySelector('[data-tour="job-details"]')).toBeNull();
 
     expect(screen.getAllByRole('status')).toHaveLength(1);
     // The title is there; the id, the status, the button and the facts load.

@@ -262,7 +262,8 @@ test('a long word stays inside the dialogs of the features', async ({ page, brow
   });
   await check('DeleteRoleDialog', roles, async () => {
     await page.locator('tbody tr').filter({ hasText: LONG }).click();
-    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.getByRole('button', { name: /^Actions of/ }).click();
+    await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
     await expect(dialog.getByText('1 holder has this role')).toBeVisible();
   });
   await check('SaveFragmentDialog', editor, openSaveFragment);

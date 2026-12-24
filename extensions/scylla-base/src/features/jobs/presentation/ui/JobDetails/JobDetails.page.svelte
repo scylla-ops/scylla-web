@@ -58,7 +58,7 @@
 {#if !jobId}
   <ErrorState message={t(jobsMessages.jobIdMissing)} />
 {:else}
-  <PageFrame fill data-tour="job-details">
+  <PageFrame fill data-tour={job && 'job-details'}>
     <!-- The details of another job start closed. -->
     {#key jobId}
       <JobHeader
