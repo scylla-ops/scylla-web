@@ -2,6 +2,7 @@ import { onlineManager } from '@tanstack/query-core';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { holdsLeave } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -183,6 +184,19 @@ describe('TriggerEditorPage — create mode', () => {
     expect(draft.name).toBe('nightly-build');
     expect(draft.source.kind).toBe('cron');
     await vi.waitFor(() => expect(navigator.navigate).toHaveBeenCalledWith(LIST_PATH, undefined));
+  });
+
+  it('asks before a navigation while the form holds a value, not after the creation', async () => {
+    render(TriggerEditorPage, props());
+    await focusSettled();
+    expect(holdsLeave(vi.fn())).toBe(false);
+    await userEvent.type(screen.getByLabelText('Name'), 'nightly-build');
+    expect(holdsLeave(vi.fn())).toBe(true);
+    await userEvent.click(await screen.findByRole('button', { name: 'Stay' }));
+
+    await userEvent.click(submitButton('Create'));
+    await vi.waitFor(() => expect(navigator.navigate).toHaveBeenCalled());
+    expect(holdsLeave(vi.fn())).toBe(false);
   });
 
   it('reveals a webhook secret once, and goes back to the list when it is closed', async () => {

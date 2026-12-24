@@ -47,7 +47,9 @@
      * Messages from the server, shown under their field when the field has no message of its own.
      * They tell about the values of the last submit: a message leaves when its field changes.
      */
-    errors?: Partial<Record<TId, string>>;
+    errors?: Partial<Record<NoInfer<TId>, string>>;
+    /** Each time a field takes a new value, or gets its first one back: does the form hold a change? */
+    onChanged?: (changed: boolean) => void;
     /** Off on a page with several forms. */
     autofocus?: boolean;
   }
@@ -63,10 +65,12 @@
     extraValid = true,
     buttonLabel,
     errors,
+    onChanged,
     autofocus = true,
   }: Props = $props();
 
   const form = createFormState(() => items);
+  $effect(() => onChanged?.(form.changed));
   /** The values of the last submit. */
   let sent = $state.raw<FormValues<TId> | null>(null);
 

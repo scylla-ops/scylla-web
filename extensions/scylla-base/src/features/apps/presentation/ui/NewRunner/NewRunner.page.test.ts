@@ -156,6 +156,19 @@ afterEach(() => {
 });
 
 describe('the page of a new runner', () => {
+  it('asks before a navigation while step 1 holds a value, not once the runner is made', async () => {
+    setUp();
+    render(NewRunnerPage, {});
+    expect(leave().held).toBe(false);
+    await userEvent.type(screen.getByLabelText('Name'), 'runner-1');
+    expect(leave().held).toBe(true);
+    await userEvent.click(await screen.findByRole('button', { name: 'Stay' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add runner' }));
+    await waitFor(() => expect(navigator.navigate).toHaveBeenCalled());
+    expect(leave().held).toBe(false);
+  });
+
   it('ends each step with its buttons, the main action last, and has none in the header', async () => {
     fakePollTimers();
     const { apps } = setUp();

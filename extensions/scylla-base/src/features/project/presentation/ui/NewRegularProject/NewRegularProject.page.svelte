@@ -41,6 +41,7 @@
   } from '@base/features/project/presentation/presenters/new-project.presenter.ts';
   import { projectMutations } from '@base/features/project/presentation/project.queries.ts';
   import { recentColors } from '@base/features/project/presentation/recent-colors.user-state.ts';
+  import UnsavedChanges from '@shared/presentation/ui/UnsavedChanges/UnsavedChanges.svelte';
   import GroupField from '../GroupField/GroupField.svelte';
 
   const context = toRune(contextStore);
@@ -61,6 +62,14 @@
   let icon = $state<IconChoice>({ kind: 'default' });
   let group = $state<ProjectGroupChoice>(groupChoiceOf(groupId));
   const recent = recentColors();
+
+  let typed = $state(false);
+  let saved = $state(false);
+  const started = groupChoiceOf(groupId);
+  const dirty = $derived(
+    !saved &&
+      (typed || icon.kind !== 'default' || JSON.stringify(group) !== JSON.stringify(started)),
+  );
 
   const items: readonly FormItem<'name' | 'description'>[] = $derived([
     {
@@ -98,7 +107,12 @@
           icon: iconChange,
           group,
         },
-        { onSuccess: () => scyllaNavigate.goToWorkspaceRoute('/projects') },
+        {
+          onSuccess: () => {
+            saved = true;
+            scyllaNavigate.goToWorkspaceRoute('/projects');
+          },
+        },
       );
     } finally {
       sending = false;
@@ -121,6 +135,7 @@
     {isPending}
     extraValid={groupChoiceComplete(group)}
     onSubmit={submit}
+    onChanged={changed => (typed = changed)}
   >
     {#snippet leading()}
       <IconField
@@ -153,3 +168,5 @@
     {/snippet}
   </ScyllaForm>
 </PageFrame>
+
+<UnsavedChanges {dirty} />

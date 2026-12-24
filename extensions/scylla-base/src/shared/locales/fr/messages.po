@@ -34,7 +34,7 @@ msgstr "{count, plural, one {# projet} other {# projets}}"
 msgid "1 year"
 msgstr "1 an"
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:170
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:163
 msgid "A new version is available. Reload the page to continue."
 msgstr "Une nouvelle version est disponible. Rechargez la page pour continuer."
 
@@ -130,7 +130,7 @@ msgstr "Apps"
 msgid "Ask an admin of {workspace}."
 msgstr "Demandez à un admin de {workspace}."
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:167
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:160
 msgid "Can't reach the server. Try again in a moment."
 msgstr "Impossible de joindre le serveur. Réessayez dans un instant."
 
@@ -267,6 +267,14 @@ msgstr "Travail mis en file d'attente : aucun runner connecté"
 #: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:23
 msgid "Jobs"
 msgstr "Jobs"
+
+#: extensions/scylla-base/src/shared/presentation/messages/form.messages.ts:8
+msgid "Leave without saving"
+msgstr "Quitter sans enregistrer"
+
+#: extensions/scylla-base/src/shared/presentation/messages/form.messages.ts:5
+msgid "Leave without saving?"
+msgstr "Quitter sans enregistrer ?"
 
 #: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:12
 msgid "Limits"
@@ -476,17 +484,21 @@ msgstr "Ignoré"
 msgid "Some projects"
 msgstr "Certains projets"
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:181
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:174
 msgid "Someone else changed this item in the meantime. Check the latest version and try again."
 msgstr "Quelqu'un d'autre a modifié cet élément entre-temps. Vérifiez la dernière version et réessayez."
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:175
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:168
 msgid "Something went wrong. Try again in a moment."
 msgstr "Une erreur s'est produite. Réessayez dans un instant."
 
 #: extensions/scylla-base/src/shared/presentation/messages/job-run.messages.ts:5
 msgid "Started {time}"
 msgstr "Démarré {time}"
+
+#: extensions/scylla-base/src/shared/presentation/messages/form.messages.ts:7
+msgid "Stay"
+msgstr "Rester"
 
 #: extensions/scylla-base/src/shared/utils/status-config.ts:40
 msgid "Success"
@@ -668,6 +680,10 @@ msgstr "En attente d'approbation"
 msgid "We couldn't load the projects"
 msgstr "Impossible de charger les projets"
 
+#: extensions/scylla-base/src/shared/presentation/messages/form.messages.ts:6
+msgid "What you entered is not saved. If you leave now, you lose it."
+msgstr "Votre saisie n'est pas enregistrée. Si vous quittez maintenant, vous la perdez."
+
 #: extensions/scylla-base/src/shared/utils/toast-messages.ts:12
 msgid "Workspace created"
 msgstr "Espace de travail créé"
@@ -692,7 +708,7 @@ msgstr "Vous ne pouvez pas supprimer votre propre compte."
 msgid "You cannot do this on your own account"
 msgstr "Vous ne pouvez pas faire cela sur votre propre compte"
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:168
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:161
 msgid "You don't have permission to do this"
 msgstr "Vous n'avez pas la permission de faire cela"
 

@@ -31,6 +31,7 @@
   } from '@scylla/ui/primitives';
   import { untrack } from 'svelte';
   import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import UnsavedChanges from '@shared/presentation/ui/UnsavedChanges/UnsavedChanges.svelte';
   import { tellNoChanges } from '@shared/utils/no-changes.ts';
   import { ScyllaError } from '@shared/utils/scylla-error.ts';
   import type { RoleEntity, RoleLevel } from '../../../domain/entities/role.entity.ts';
@@ -108,7 +109,6 @@
   }));
   const nameMessage = $derived(errors.errorOf('name') ?? (nameError ? t(nameTaken) : undefined));
   let saveError = $state<string | null>(null);
-  let saveTrace = $state('');
 
   const editing = $derived(role !== undefined);
   const levelLocked = $derived((role?.holderCount ?? 0) > 0);
@@ -160,20 +160,38 @@
     if (areas.length > 0) untrack(draft.fit);
   });
 
+  /** The implicit permissions come by themselves: they are no change. */
+  const chosen = $derived(
+    JSON.stringify([
+      draft.level,
+      draft.holder,
+      [...(areas.length > 0 ? withoutImplicit(draft.selected, areas) : draft.selected)].sort(),
+    ]),
+  );
+  /** A new role: what the editor opened with. */
+  let openedWith = $state(untrack(() => chosen));
+  let saved = $state(false);
+
   // A link with `from` starts from a copy of that role.
   let linkCopied = false;
   $effect(() => {
     const source = (rolesQuery.data ?? []).find(other => other.key === startKey);
     if (!source || areas.length === 0 || linkCopied || editing) return;
     linkCopied = true;
-    untrack(() => draft.copy(source));
+    untrack(() => {
+      draft.copy(source);
+      openedWith = chosen;
+    });
   });
 
-  const toList = () => navigateTo(listUrl);
+  /** After a save or a delete: nothing is left to lose. */
+  const toList = () => {
+    saved = true;
+    navigateTo(listUrl);
+  };
 
   const onFailed = (thrown: unknown) => {
     const error = ScyllaError.from(thrown);
-    saveTrace = error.trace();
     if (error.reason === 'ROLE_NAME_IN_USE') {
       nameError = true;
       errors.check(details);
@@ -227,6 +245,13 @@
       [...before].some(id => !after.has(id))
     );
   });
+
+  const dirty = $derived(
+    !saved &&
+      (role
+        ? areas.length > 0 && edited
+        : name !== '' || description !== '' || chosen !== openedWith),
+  );
 
   const changed = $derived(
     role !== undefined &&
@@ -359,16 +384,11 @@
         >
           <p class="font-medium">{t(rolesMessages.notSaved)}</p>
           <p class="text-sm text-muted-foreground">{saveError}</p>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            {#if notHeldIds.length > 0}
-              <Button class="w-fit" variant="outline" onclick={dropNotHeld}>
-                {t(removePermission(notHeldIds.map(id => permissionLabel(id, areas)).join(', ')))}
-              </Button>
-            {/if}
-            <code class="rounded bg-muted px-2 py-1 font-mono text-xs text-muted-foreground">
-              {saveTrace}
-            </code>
-          </div>
+          {#if notHeldIds.length > 0}
+            <Button class="w-fit" variant="outline" onclick={dropNotHeld}>
+              {t(removePermission(notHeldIds.map(id => permissionLabel(id, areas)).join(', ')))}
+            </Button>
+          {/if}
         </div>
       {/if}
       <div class="flex flex-wrap items-center gap-3 px-5 pt-5 pb-3.5">
@@ -431,6 +451,8 @@
     </span>
   </FormActions>
 </PageFrame>
+
+<UnsavedChanges {dirty} />
 
 {#if role}
   <DeleteRoleDialog

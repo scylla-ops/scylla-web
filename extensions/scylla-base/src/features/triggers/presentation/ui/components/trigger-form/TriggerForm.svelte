@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { Badge, Button, Input, Label } from '@scylla/ui/primitives';
   import { createMutation } from '@scylla/core-sdk';
@@ -35,6 +36,7 @@
     gitKindHint,
     triggerKindLabel,
   } from '@base/features/triggers/presentation/presenters/trigger-source.presenter.ts';
+  import UnsavedChanges from '@shared/presentation/ui/UnsavedChanges/UnsavedChanges.svelte';
   import ConditionsEditor from './ConditionsEditor/ConditionsEditor.svelte';
   import CronScheduleBuilder from './CronScheduleBuilder/CronScheduleBuilder.svelte';
   import GitRulesFields from './GitRulesFields/GitRulesFields.svelte';
@@ -121,6 +123,10 @@
   // svelte-ignore state_referenced_locally
   let conditions = $state<WebhookCondition[]>(triggerToConditions(trigger));
 
+  const held = $derived(JSON.stringify([name, kind, cronExpression, inputs, rules, conditions]));
+  const opened = untrack(() => held);
+  let saved = $state(false);
+
   /** An unknown source arm cannot be rendered, so it cannot be sent again. */
   // svelte-ignore state_referenced_locally
   const isUnknownSource = trigger?.source.kind === 'unknown';
@@ -178,9 +184,11 @@
     try {
       if (isEdit && trigger) {
         await updateTrigger.mutateAsync({ triggerId: trigger.id, draft });
+        saved = true;
         onSaved();
       } else {
         const created = await createTrigger.mutateAsync(draft);
+        saved = true;
         onSaved(created);
       }
     } catch (error) {
@@ -333,3 +341,5 @@
     </span>
   </FormActions>
 </form>
+
+<UnsavedChanges dirty={held !== opened && !saved} />

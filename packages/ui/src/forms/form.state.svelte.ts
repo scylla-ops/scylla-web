@@ -1,9 +1,12 @@
+import { untrack } from 'svelte';
 import type { MessageDescriptor } from '@lingui/core';
 import { formMessages } from './form.messages.ts';
 import { FormItemType, type FormItem, type FormValues } from './scylla-form.struct.ts';
 
 export interface FormState<TId extends string> {
   readonly values: FormValues<TId>;
+  /** A value is not the one that the form opened with. */
+  readonly changed: boolean;
   /** A submit was tried: each wrong field shows its message. */
   readonly submitted: boolean;
   handleChange: (id: TId, value: string) => void;
@@ -34,7 +37,8 @@ export const isFillable = (item: FormItem): boolean =>
 export const createFormState = <TId extends string>(
   items: () => readonly FormItem<TId>[],
 ): FormState<TId> => {
-  let values = $state<FormValues<TId>>(initialValues(items()));
+  let initial = $state.raw(initialValues(items()));
+  let values = $state<FormValues<TId>>(untrack(() => initial));
   let touched = $state<readonly TId[]>([]);
   let submitted = $state(false);
 
@@ -61,6 +65,9 @@ export const createFormState = <TId extends string>(
     get values() {
       return values;
     },
+    get changed() {
+      return Object.entries(values).some(([id, value]) => value !== initial[id as TId]);
+    },
     get submitted() {
       return submitted;
     },
@@ -68,7 +75,8 @@ export const createFormState = <TId extends string>(
       values = { ...values, [id]: value };
     },
     reset: () => {
-      values = initialValues(items());
+      initial = initialValues(items());
+      values = initial;
       touched = [];
       submitted = false;
     },

@@ -12,6 +12,7 @@
   } from '@base/features/apps/domain/structs/runner-install.struct.ts';
   import { addRunnerMessages as messages } from '@base/features/apps/presentation/messages/add-runner.messages.ts';
   import { runnerPageMessages as pageMessages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
+  import UnsavedChanges from '@shared/presentation/ui/UnsavedChanges/UnsavedChanges.svelte';
   import RunnerStep from './RunnerStep.svelte';
   import ConnectedStep from './ConnectedStep.svelte';
   import InstallStep from './InstallStep/InstallStep.svelte';
@@ -154,6 +155,8 @@
     {/if}
   {/if}
 </PageFrame>
+
+<UnsavedChanges dirty={page.dirty} />
 
 <LeaveRunnerDialog
   open={prompt.open}

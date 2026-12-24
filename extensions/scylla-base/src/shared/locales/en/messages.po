@@ -34,7 +34,7 @@ msgstr "{count, plural, one {# project} other {# projects}}"
 msgid "1 year"
 msgstr "1 year"
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:170
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:163
 msgid "A new version is available. Reload the page to continue."
 msgstr "A new version is available. Reload the page to continue."
 
@@ -130,7 +130,7 @@ msgstr "Apps"
 msgid "Ask an admin of {workspace}."
 msgstr "Ask an admin of {workspace}."
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:167
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:160
 msgid "Can't reach the server. Try again in a moment."
 msgstr "Can't reach the server. Try again in a moment."
 
@@ -267,6 +267,14 @@ msgstr "Job queued: no runner connected"
 #: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:23
 msgid "Jobs"
 msgstr "Jobs"
+
+#: extensions/scylla-base/src/shared/presentation/messages/form.messages.ts:8
+msgid "Leave without saving"
+msgstr "Leave without saving"
+
+#: extensions/scylla-base/src/shared/presentation/messages/form.messages.ts:5
+msgid "Leave without saving?"
+msgstr "Leave without saving?"
 
 #: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:12
 msgid "Limits"
@@ -476,17 +484,21 @@ msgstr "Skipped"
 msgid "Some projects"
 msgstr "Some projects"
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:181
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:174
 msgid "Someone else changed this item in the meantime. Check the latest version and try again."
 msgstr "Someone else changed this item in the meantime. Check the latest version and try again."
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:175
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:168
 msgid "Something went wrong. Try again in a moment."
 msgstr "Something went wrong. Try again in a moment."
 
 #: extensions/scylla-base/src/shared/presentation/messages/job-run.messages.ts:5
 msgid "Started {time}"
 msgstr "Started {time}"
+
+#: extensions/scylla-base/src/shared/presentation/messages/form.messages.ts:7
+msgid "Stay"
+msgstr "Stay"
 
 #: extensions/scylla-base/src/shared/utils/status-config.ts:40
 msgid "Success"
@@ -668,6 +680,10 @@ msgstr "Waiting for approval"
 msgid "We couldn't load the projects"
 msgstr "We couldn't load the projects"
 
+#: extensions/scylla-base/src/shared/presentation/messages/form.messages.ts:6
+msgid "What you entered is not saved. If you leave now, you lose it."
+msgstr "What you entered is not saved. If you leave now, you lose it."
+
 #: extensions/scylla-base/src/shared/utils/toast-messages.ts:12
 msgid "Workspace created"
 msgstr "Workspace created"
@@ -692,7 +708,7 @@ msgstr "You cannot delete your own account."
 msgid "You cannot do this on your own account"
 msgstr "You cannot do this on your own account"
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:168
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:161
 msgid "You don't have permission to do this"
 msgstr "You don't have permission to do this"
 

@@ -18,7 +18,7 @@
     pendingLabel?: string;
     onSubmit: (values: FormValues<TId>) => void;
     /** Messages from the server, under their field (`ScyllaForm`). */
-    errors?: Partial<Record<TId, string>>;
+    errors?: Partial<Record<NoInfer<TId>, string>>;
     hideCancel?: boolean;
   }
 

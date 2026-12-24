@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { holdsLeave } from '@scylla/core-sdk';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import { formActions } from '@test/form-actions.ts';
 import { installTestNavigator } from '@test/navigator.ts';
@@ -112,6 +113,26 @@ describe('RoleEditor', () => {
       .closest('[data-slot="form-actions-dock"]');
     expect(row).toHaveClass('sticky');
     expect(row?.closest('.overflow-y-auto, .overflow-auto, .overflow-hidden')).toBeNull();
+  });
+
+  it('asks before a navigation while a new role holds a value, not after its creation', async () => {
+    render(RoleEditor, { listUrl: '/admin/roles' });
+    await waitFor(() => expect(screen.getAllByRole('checkbox').length).toBeGreaterThan(0));
+    expect(holdsLeave(vi.fn())).toBe(false);
+    await userEvent.type(screen.getByLabelText('Name'), 'Release');
+    expect(holdsLeave(vi.fn())).toBe(true);
+    await userEvent.click(await screen.findByRole('button', { name: 'Stay' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Create role' }));
+    await waitFor(() => expect(navigator.navigate).toHaveBeenCalled());
+    expect(holdsLeave(vi.fn())).toBe(false);
+  });
+
+  it('asks before it loses the change of a role, and does not ask for a role as it was', async () => {
+    await open(role({}));
+    expect(holdsLeave(vi.fn())).toBe(false);
+    await userEvent.type(screen.getByLabelText(/^Description/), 'Ships');
+    expect(holdsLeave(vi.fn())).toBe(true);
   });
 
   it('deletes the role from the menu of the header', async () => {

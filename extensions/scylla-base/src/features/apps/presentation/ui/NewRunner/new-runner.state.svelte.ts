@@ -80,6 +80,14 @@ export const createNewRunner = (input: () => NewRunnerInput) => {
     };
   });
 
+  /** The runner is made: the page goes to its own URL, with nothing to lose. */
+  let made = $state(false);
+  const dirty = $derived(
+    !appId &&
+      !made &&
+      (name !== '' || icon.kind !== 'default' || someProjects || projectIds.length > 0),
+  );
+
   const mayMakeCode = (app: AppEntity) =>
     app.createdBy === (localStorage.getItem('userId') ?? '') ||
     can(Permission.CREATE_JOIN_CODE, { workspaceId: workspaceId() });
@@ -126,6 +134,10 @@ export const createNewRunner = (input: () => NewRunnerInput) => {
   return {
     get step() {
       return step;
+    },
+    /** Step 1 holds a value that no runner has yet. */
+    get dirty() {
+      return dirty;
     },
     get runner() {
       return live;
@@ -201,6 +213,7 @@ export const createNewRunner = (input: () => NewRunnerInput) => {
           { name, runner: true, projectIds: chosen, icon: change },
           {
             onSuccess: result => {
+              made = true;
               created = { ...result, projectCount: chosen.length };
               scyllaNavigate.goToWorkspaceRoute(connectPath(result.app.id), { replace: true });
             },

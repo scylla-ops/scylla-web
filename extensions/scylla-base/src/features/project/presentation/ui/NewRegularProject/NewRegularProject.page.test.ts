@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { holdsLeave } from '@scylla/core-sdk';
 import { contextStore } from '@platform/context';
 import { formActions, headerActions } from '@test/form-actions.ts';
 import { installTestNavigator } from '@test/navigator.ts';
@@ -105,6 +106,18 @@ describe('NewRegularProjectPage', () => {
 
     await waitFor(() => expect(create).toHaveBeenCalledWith('web', 'ws-1', 'the web app'));
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/acme/projects', undefined));
+  });
+
+  it('asks before a navigation while the form holds a value, not after the creation', async () => {
+    const { navigate } = open();
+    expect(holdsLeave(vi.fn())).toBe(false);
+    await userEvent.type(screen.getByLabelText(/^Project name/), 'web');
+    expect(holdsLeave(vi.fn())).toBe(true);
+    await userEvent.click(await screen.findByRole('button', { name: 'Stay' }));
+
+    await submit();
+    await waitFor(() => expect(navigate).toHaveBeenCalled());
+    expect(holdsLeave(vi.fn())).toBe(false);
   });
 
   it('sends one call for two submits, also while it reads the icon', async () => {
