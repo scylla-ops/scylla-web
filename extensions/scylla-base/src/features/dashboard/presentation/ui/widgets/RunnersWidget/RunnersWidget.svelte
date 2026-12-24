@@ -60,15 +60,16 @@
     );
   };
 
-  const hostLine = (runner: AppEntity): string => {
+  /** The facts of the machine, the most useful one first. */
+  const hostFacts = (runner: AppEntity): string[] => {
     const host = runner.host;
-    if (!host) return '';
+    if (!host) return [];
     const last = host.containerRuntime
       ? host.cpuCount
         ? t(messages.cpuCount(host.cpuCount))
         : ''
       : t(messages.noRuntime);
-    return [host.os, host.arch, last].filter(Boolean).join(' · ');
+    return [host.os, host.arch, last].filter(Boolean);
   };
 
   const cpu = (runner: AppEntity) => (runner.connected && runner.lastSample ? Math.round(runner.lastSample.cpuPercent) : null);
@@ -121,13 +122,14 @@
         <TableRow class="h-6">
           <TableCell>{@render runnerIcon(runner)}</TableCell>
           <TableCell class="pr-2">
-            <span class="flex min-w-0 items-baseline gap-1.5">
-              <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class={cn('shrink-0 font-mono text-sm @max-md:shrink @max-md:truncate', !runner.connected && 'text-muted-foreground')}>
+            <!-- A fact is whole or absent: with no room, it wraps to a line that the clip hides. -->
+            <span class="flex h-5 min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-4 overflow-clip [overflow-clip-margin:4px] @max-md:flex-nowrap">
+              <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class={cn('max-w-full truncate font-mono text-sm', !runner.connected && 'text-muted-foreground')}>
                 {runner.name}
               </WidgetLink>
-              <span class="truncate text-muted-foreground @max-md:hidden">
-                {runner.connected ? hostLine(runner) : t(messages.offlineFor(shortAgo(runner.lastSeenAt)))}
-              </span>
+              {#each runner.connected ? hostFacts(runner) : [t(messages.offlineFor(shortAgo(runner.lastSeenAt)))] as fact, index (index)}
+                <span class="whitespace-nowrap text-muted-foreground @max-md:hidden">{index > 0 ? `· ${fact}` : fact}</span>
+              {/each}
             </span>
           </TableCell>
           <TableCell>

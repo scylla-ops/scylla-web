@@ -165,7 +165,7 @@
           {@render chart('min-w-0 flex-1 @max-xs:hidden', true)}
         </div>
       {:else}
-        <div data-part="run-duration" class="flex min-h-0 flex-1 flex-col gap-3">
+        <div data-part="run-duration" class="flex min-h-0 flex-1 flex-col gap-3 @max-xs:gap-2.5">
           <div class="flex items-end gap-6 @max-3xl:gap-4 @max-xs:flex-wrap @max-xs:gap-y-1">
             <div class="flex flex-col gap-0.5">
               <span class="text-xs text-muted-foreground">{t(messages.p50Median)}</span>

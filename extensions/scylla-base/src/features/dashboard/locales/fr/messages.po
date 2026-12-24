@@ -2211,17 +2211,17 @@ msgstr "créneaux occupés"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/catalog.messages.ts:64
 msgid "Slowest pipelines"
-msgstr "Pipelines les plus lentes"
+msgstr "Pipelines lentes"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/duration.messages.ts:12
 msgctxt "duration"
 msgid "Slowest pipelines"
-msgstr "Pipelines les plus lentes"
+msgstr "Pipelines lentes"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/ranking.messages.ts:4
 msgctxt "ranking"
 msgid "Slowest pipelines"
-msgstr "Pipelines les plus lentes"
+msgstr "Pipelines lentes"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:58
 msgid "Small"

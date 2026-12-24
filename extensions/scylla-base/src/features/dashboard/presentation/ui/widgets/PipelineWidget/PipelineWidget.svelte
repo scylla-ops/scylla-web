@@ -14,7 +14,7 @@
   import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { pipelineWidgetMessages as messages } from '@base/features/dashboard/presentation/messages/pipeline-widget.messages.ts';
   import { shortAgo } from '@base/features/dashboard/presentation/presenters/attention.presenter.ts';
-  import { periodMeta } from '@base/features/dashboard/presentation/presenters/job-figures.presenter.ts';
+  import { shortPeriod } from '@base/features/dashboard/presentation/presenters/view-figures.presenter.ts';
   import type { DashboardPeriodState } from '@base/features/dashboard/presentation/ui/dashboard-period.state.svelte.ts';
   import type { DashboardWidgets } from '../dashboard-widgets.state.svelte.ts';
   import { linkMessages } from '@base/features/dashboard/presentation/messages/links.messages.ts';
@@ -104,7 +104,7 @@
 {#snippet figure(value: string, label: string)}
   <div class="flex flex-col @max-3xl:nth-[4]:hidden @max-3xl:nth-[-n+2]:shrink-0">
     <span class="font-display text-2xl leading-9 font-medium whitespace-nowrap tabular-nums @max-3xl:text-xl @max-3xl:leading-7">{value}</span>
-    <span class="text-xs text-muted-foreground">{label}</span>
+    <span class="text-xs text-muted-foreground @3xl:whitespace-nowrap">{label}</span>
   </div>
 {/snippet}
 
@@ -167,10 +167,11 @@
       {:else}
         <div data-part="pipeline" class="flex min-h-0 flex-1 flex-col gap-3 @max-3xl:gap-2">
           {@render header(`${summary.projectName} · ${row.trigger}`, runButton)}
-          <div class="flex gap-10 @max-3xl:gap-4">
+          <!-- One line: a figure or a node with no room goes away whole, thus the last row stays in the card. -->
+          <div class="flex gap-x-10 @max-5xl:gap-x-5 @max-3xl:gap-4 @3xl:h-13 @3xl:flex-wrap @3xl:gap-y-4 @3xl:overflow-clip">
             {@render figure(row.rate, t(messages.success))}
             {@render figure(row.median, t(messages.median))}
-            {@render figure(view.runs === null ? '—' : String(view.runs), t(messages.runsIn(periodMeta(period.period))))}
+            {@render figure(view.runs === null ? '—' : String(view.runs), t(messages.runsIn(shortPeriod(period.period))))}
             {@render figure(last ? shortAgo(last.at) : '—', t(messages.sinceLastRun))}
           </div>
           <div class="flex flex-col gap-1.5">
@@ -178,7 +179,7 @@
             {@render strip('h-[18px]', row.strip.length)}
           </div>
           {#if view.stages.length > 0}
-            <div class={cn('flex min-w-0 flex-wrap items-center gap-1.5', size === 'm' && '@max-3xl:hidden')}>
+            <div class={cn('flex h-5.5 min-w-0 shrink-0 flex-wrap items-center gap-x-1.5 gap-y-4 overflow-clip [overflow-clip-margin:4px]', size === 'm' && '@max-3xl:hidden')}>
               <WidgetLink link={view.newestId ? view.jobLink(view.newestId) : null} title={t(linkMessages.openJob)} class="font-mono text-xs text-muted-foreground">
                 {view.newestShortId}
               </WidgetLink>

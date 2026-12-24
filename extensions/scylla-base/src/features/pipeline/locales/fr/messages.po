@@ -1417,7 +1417,7 @@ msgstr "Aucune pipeline ne l'utilise. Ses versions sont perdues."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:10
 msgid "No pipeline yet"
-msgstr "Aucune pipeline pour l'instant"
+msgstr "Aucune pipeline"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:135
 msgid "No reference to {workspace} in the nodes"
