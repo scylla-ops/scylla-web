@@ -938,7 +938,8 @@ the app: red, and the red comes from a variant.
   mark of a feature. `secondary`: a value, a role, a count (`size="count"`). `outline`: a version or
   a note. The color of a status is in the fill, the icon or the dot; **its text stays
   `text-foreground`**: a text in the tone has less than 4.5:1 in the light theme. A control that
-  looks like a badge takes `badgeVariants()`. A caller sets no height, radius or weight.
+  looks like a badge takes `badgeVariants()`. A caller sets no height, radius or weight; only a
+  badge with a button in it sets a height.
 - **A color class names a token of the theme** (`text-success`, `bg-info/5`), never a color of
   the default palette of Tailwind (`text-green-500`, `bg-black`, `text-white`). A palette color
   does not change with the theme. A new color is a new token in `styles.css`. The dim layer
