@@ -4,6 +4,7 @@
     enter,
     ErrorState,
     exit,
+    FieldMessage,
     ListSkeleton,
     MORPH_BOX_CLASS,
     morphHeight,
@@ -21,6 +22,8 @@
     /** `true`: the list of the projects shows. */
     someProjects: boolean;
     projectIds: string[];
+    /** After a submit: "Some projects" with no project. */
+    error?: string;
     /** Below the list. */
     hint?: string;
   }
@@ -29,6 +32,7 @@
     workspaceId,
     someProjects = $bindable(),
     projectIds = $bindable(),
+    error,
     hint,
   }: Props = $props();
 
@@ -58,10 +62,11 @@
   };
 </script>
 
-<fieldset class="flex flex-col gap-3">
+<fieldset class="flex flex-col gap-3" data-invalid={error ? true : undefined}>
   <legend class="mb-2 text-sm font-medium">{t(messages.takesJobsFrom)}</legend>
   <RadioGroup
     class="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-3"
+    aria-describedby={error ? `${id}-error` : undefined}
     value={someProjects ? 'some' : 'all'}
     onValueChange={value => (someProjects = value === 'some')}
   >
@@ -134,6 +139,7 @@
       </div>
     </div>
   {/if}
+  <FieldMessage id="{id}-error" message={error} />
   {#if hint}
     <p class="text-xs text-muted-foreground">{hint}</p>
   {/if}

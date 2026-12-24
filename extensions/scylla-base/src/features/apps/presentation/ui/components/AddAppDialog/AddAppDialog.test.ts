@@ -354,6 +354,28 @@ describe('AddAppDialog', () => {
     expect(setOpen).toHaveBeenCalledWith(false);
   });
 
+  it('says what is missing at each step, and goes no further', async () => {
+    const { apps } = setUp();
+    const user = userEvent.setup();
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    const name = within(dialog).getByLabelText('Name');
+    await waitFor(() => expect(name).toHaveFocus());
+    expect(name).toHaveAccessibleDescription('Fill in this field.');
+
+    await user.type(name, 'release-bot');
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.click(await within(dialog).findByRole('radio', { name: /API token/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.click(await within(dialog).findByRole('button', { name: 'Create token' }));
+    const token = within(dialog).getByLabelText('Token name');
+    await waitFor(() => expect(token).toHaveFocus());
+    expect(token).toHaveAccessibleDescription('Fill in this field.');
+    expect(apps.createApp).not.toHaveBeenCalled();
+  });
+
   it('makes one app on two clicks of Create token in the same instant', async () => {
     const { apps } = setUp();
     const user = userEvent.setup();

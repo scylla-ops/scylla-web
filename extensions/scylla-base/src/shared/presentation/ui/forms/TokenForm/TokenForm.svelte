@@ -4,9 +4,12 @@
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
   import FolderIcon from '@lucide/svelte/icons/folder';
   import {
+    createFieldErrors,
     enter,
     ErrorState,
     exit,
+    FieldMessage,
+    formMessages,
     ListSkeleton,
     MORPH_BOX_CLASS,
     morphHeight,
@@ -68,6 +71,20 @@
     hint,
     idPrefix = 'token',
   }: Props = $props();
+
+  let root = $state<HTMLElement | null>(null);
+  const errors = createFieldErrors(() => ({
+    name: name.trim() === '' && formMessages.required,
+    actions: preset === 'custom' && keys.length === 0 && messages.chooseAnAction,
+    projects: someProjects && projectIds.length === 0 && messages.chooseAProject,
+  }));
+
+  /** For the submit of the dialog: opens the parts with a wrong field, shows why, gives the focus. */
+  export const check = (): boolean => {
+    if (preset === 'custom' && keys.length === 0) advanced = true;
+    if (someProjects && projectIds.length === 0) choosingProjects = true;
+    return errors.check(root);
+  };
 
   let advanced = $state(false);
   let choosingProjects = $state(false);
@@ -139,7 +156,7 @@
   );
 </script>
 
-<div class="flex flex-col gap-4">
+<div bind:this={root} class="flex flex-col gap-4">
   <div class="flex flex-col gap-1.5">
     <Label for="{idPrefix}-name">{t(messages.name)}</Label>
     <Input
@@ -147,7 +164,10 @@
       bind:value={name}
       placeholder={t(messages.namePlaceholder)}
       autocomplete="off"
+      aria-invalid={errors.errorOf('name') ? true : undefined}
+      aria-describedby={errors.errorOf('name') ? `${idPrefix}-name-error` : undefined}
     />
+    <FieldMessage id="{idPrefix}-name-error" message={errors.errorOf('name')} />
   </div>
 
   <div class="flex flex-col gap-1.5">
@@ -200,7 +220,14 @@
       {preset === 'custom' ? t(messages.advancedCustom) : t(messages.advanced)}
     </button>
     {#if advanced}
-      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3" transition:slide={{ duration: 200 }}>
+      <div
+        role="group"
+        aria-label={t(messages.advanced)}
+        aria-describedby={errors.errorOf('actions') ? `${idPrefix}-actions-error` : undefined}
+        data-invalid={errors.errorOf('actions') ? true : undefined}
+        class="grid grid-cols-2 gap-4 sm:grid-cols-3"
+        transition:slide={{ duration: 200 }}
+      >
         {#each ACTION_GROUPS as group (group.id)}
           <fieldset class="flex flex-col gap-2">
             <legend class="mb-1 text-xs font-medium">{t(GROUP_LABEL[group.id])}</legend>
@@ -218,6 +245,7 @@
         {/each}
       </div>
     {/if}
+    <FieldMessage id="{idPrefix}-actions-error" message={errors.errorOf('actions')} />
 
     <div class="flex items-center justify-between gap-2 text-xs">
       <span class="flex items-center gap-2 text-muted-foreground">
@@ -236,8 +264,13 @@
       </Button>
     </div>
     {#if choosingProjects}
-      <div class="flex flex-col gap-2" transition:slide={{ duration: 200 }}>
+      <div
+        class="flex flex-col gap-2"
+        data-invalid={errors.errorOf('projects') ? true : undefined}
+        transition:slide={{ duration: 200 }}
+      >
         <RadioGroup
+          aria-describedby={errors.errorOf('projects') ? `${idPrefix}-projects-error` : undefined}
           value={someProjects ? 'some' : 'all'}
           onValueChange={value => (someProjects = value === 'some')}
         >
@@ -287,6 +320,7 @@
         {/if}
       </div>
     {/if}
+    <FieldMessage id="{idPrefix}-projects-error" message={errors.errorOf('projects')} />
     <p class="text-xs text-muted-foreground">{hint}</p>
   </fieldset>
 </div>

@@ -1,5 +1,13 @@
 <script lang="ts">
-  import { FormActions, type IconChoice, IconField } from '@scylla/ui';
+  import {
+    createFieldErrors,
+    FieldMessage,
+    FormActions,
+    formMessages,
+    type IconChoice,
+    IconField,
+    SubmitButton,
+  } from '@scylla/ui';
   import { Button, Input, Label } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { recentColors } from '@base/features/project';
@@ -19,7 +27,8 @@
     /** Empty: each project of the workspace. */
     projectIds: string[];
     someProjects: boolean;
-    canAdd: boolean;
+    /** The runner is being made. */
+    pending: boolean;
     onAdd: () => void;
     onCancel: () => void;
   }
@@ -31,20 +40,28 @@
     canSetIcon,
     projectIds = $bindable(),
     someProjects = $bindable(),
-    canAdd,
+    pending,
     onAdd,
     onCancel,
   }: Props = $props();
 
   const recent = recentColors();
+
+  let form = $state<HTMLFormElement | null>(null);
+  const errors = createFieldErrors(() => ({
+    name: name.trim() === '' && formMessages.required,
+    projects: someProjects && projectIds.length === 0 && messages.chooseAProject,
+  }));
 </script>
 
 <form
+  bind:this={form}
+  novalidate
   class="flex flex-col gap-6"
   data-tour="add-runner-form"
   onsubmit={event => {
     event.preventDefault();
-    onAdd();
+    if (!pending && errors.check(form)) onAdd();
   }}
 >
   {#if canSetIcon}
@@ -65,13 +82,21 @@
       bind:value={name}
       placeholder={t(messages.namePlaceholder)}
       autocomplete="off"
+      aria-invalid={errors.errorOf('name') ? true : undefined}
+      aria-describedby={errors.errorOf('name') ? 'runner-name-error' : undefined}
     />
+    <FieldMessage id="runner-name-error" message={errors.errorOf('name')} />
   </div>
 
-  <ProjectChooser {workspaceId} bind:someProjects bind:projectIds />
+  <ProjectChooser
+    {workspaceId}
+    bind:someProjects
+    bind:projectIds
+    error={errors.errorOf('projects')}
+  />
 
   <FormActions>
     <Button type="button" variant="outline" onclick={onCancel}>{t(messages.cancel)}</Button>
-    <Button type="submit" disabled={!canAdd}>{t(messages.add)}</Button>
+    <SubmitButton label={t(messages.add)} {pending} />
   </FormActions>
 </form>

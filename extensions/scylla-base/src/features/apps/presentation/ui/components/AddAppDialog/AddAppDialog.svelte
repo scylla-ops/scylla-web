@@ -3,7 +3,7 @@
   import { scyllaNavigate } from '@platform/context';
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import { Button, DialogFooter } from '@scylla/ui/primitives';
-  import { enter, ScyllaDialog, StableLabel, startStepAtTop, type IconChoice } from '@scylla/ui';
+  import { enter, ScyllaDialog, StableLabel, startStepAtTop, SubmitButton, type IconChoice } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { createRevealHold } from '@scylla/ui/state';
   import type { TokenExpiry, TokenPreset } from '@shared/domain/structs/api-token.struct.ts';
@@ -56,6 +56,10 @@
   const renew = createMutation(() => appMutations.joinCode());
   const projects = createQuery(() => projectQueries.lookup(workspaceId));
 
+  let rolesStep = $state<RolesStep>();
+  let tokenForm = $state<TokenForm>();
+  let ciForm = $state<CiForm>();
+
   let step = $state(0);
   let name = $state('');
   let icon = $state<IconChoice>({ kind: 'default' });
@@ -95,14 +99,6 @@
     t(messages.stepCredential),
   ]);
   const done = $derived(!!ready);
-  const canSubmit = $derived(
-    kind === 'token'
-      ? !!tokenName.trim() && (!someProjects || projectIds.length > 0) &&
-        (preset !== 'custom' || keys.length > 0)
-      : kind === 'ci'
-        ? !!repository.trim()
-        : true,
-  );
 
   const close = () => {
     setOpen(false);
@@ -156,6 +152,8 @@
 
   const submit = async () => {
     if (sending) return;
+    if (kind === 'token' && !tokenForm?.check()) return;
+    if (kind === 'ci' && !ciForm?.check()) return;
     sending = true;
     try {
       const iconChange = canSetIcon ? await runnerIconChange(icon, undefined) : undefined;
@@ -183,8 +181,9 @@
   };
 
   const next = () => {
-    if (step === 0 && name.trim()) step = 1;
-    else if (step === 1 && kind === 'keypair') void submit();
+    if (step === 0) {
+      if (rolesStep?.check()) step = 1;
+    } else if (step === 1 && kind === 'keypair') void submit();
     else if (step === 1) step = 2;
   };
 
@@ -216,12 +215,6 @@
     if (step < 2) return t(messages.next);
     return t(kind === 'token' ? messages.createToken : messages.addIdentity);
   });
-  const nextDisabled = $derived.by(() => {
-    if (done) return hold.active;
-    if (step === 0) return !name.trim();
-    if (step === 1) return pending;
-    return !canSubmit || pending;
-  });
 </script>
 
 <!-- The editor of the icon is a second screen: the dialog keeps its size. -->
@@ -243,6 +236,7 @@
     <div in:enter {@attach startStepAtTop}>
       {#if step === 0}
         <RolesStep
+          bind:this={rolesStep}
           {workspaceId}
           {workspaceName}
           bind:name
@@ -259,6 +253,7 @@
         <ReadyStep {ready} {workspaceId} {server} />
       {:else if kind === 'token'}
         <TokenForm
+          bind:this={tokenForm}
           bind:name={tokenName}
           bind:expiry
           bind:preset
@@ -271,7 +266,7 @@
           idPrefix="app-token"
         />
       {:else}
-        <CiForm bind:provider bind:repository bind:refKind bind:refValue {server} />
+        <CiForm bind:this={ciForm} bind:provider bind:repository bind:refKind bind:refValue {server} />
       {/if}
     </div>
   {/key}
@@ -289,8 +284,12 @@
     >
       <StableLabel text={backText} reserve={backTexts} />
     </Button>
-    <Button onclick={done ? openApp : step === 2 ? submit : next} disabled={nextDisabled}>
-      <StableLabel text={nextText} reserve={nextTexts} />
-    </Button>
+    <SubmitButton
+      label={nextText}
+      reserve={nextTexts}
+      {pending}
+      blocked={done && hold.active}
+      onclick={done ? openApp : step === 2 ? submit : next}
+    />
   </DialogFooter>
 </ScyllaDialog>

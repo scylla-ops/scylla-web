@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SegmentedControl } from '@scylla/ui';
+  import { createFieldErrors, FieldMessage, formMessages, SegmentedControl } from '@scylla/ui';
   import {
     Input,
     Label,
@@ -30,6 +30,14 @@
     server,
   }: Props = $props();
 
+  let root = $state<HTMLElement | null>(null);
+  const errors = createFieldErrors(() => ({
+    repository: repository.trim() === '' && formMessages.required,
+  }));
+
+  /** For the submit of the dialog: shows what is wrong and gives the focus. */
+  export const check = (): boolean => errors.check(root);
+
   const KINDS: readonly CiRefKind[] = ['branch', 'environment', 'any'];
   const kindLabel = (kind: CiRefKind) =>
     t({ branch: messages.branch, environment: messages.environment, any: messages.anyRef }[kind]);
@@ -41,7 +49,7 @@
   ]);
 </script>
 
-<div class="flex flex-col gap-4">
+<div bind:this={root} class="flex flex-col gap-4">
   <SegmentedControl
     value={provider}
     options={providers}
@@ -56,7 +64,10 @@
       bind:value={repository}
       placeholder={t(messages.repositoryPlaceholder)}
       autocomplete="off"
+      aria-invalid={errors.errorOf('repository') ? true : undefined}
+      aria-describedby={errors.errorOf('repository') ? 'ci-repository-error' : undefined}
     />
+    <FieldMessage id="ci-repository-error" message={errors.errorOf('repository')} />
   </div>
 
   <div class="flex flex-col gap-1.5">

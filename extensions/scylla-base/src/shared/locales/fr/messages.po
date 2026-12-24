@@ -17,7 +17,7 @@ msgstr ""
 msgid "{count, plural, =0 {Expires today} one {Expires in # day} other {Expires in # days}}"
 msgstr "{count, plural, =0 {Expire aujourd'hui} one {Expire dans # jour} other {Expire dans # jours}}"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:7
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:9
 msgid "{count, plural, one {# day} other {# days}}"
 msgstr "{count, plural, one {# jour} other {# jours}}"
 
@@ -25,7 +25,7 @@ msgstr "{count, plural, one {# jour} other {# jours}}"
 msgid "{count, plural, one {# project} other {# projects}}"
 msgstr "{count, plural, one {# projet} other {# projets}}"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:8
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:10
 msgid "1 year"
 msgstr "1 an"
 
@@ -49,11 +49,11 @@ msgstr "Ajouter"
 msgid "Add another sign-in method before you remove this one"
 msgstr "Ajoutez une autre méthode de connexion avant de retirer celle-ci"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:17
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:19
 msgid "Advanced: choose the actions"
 msgstr "Avancé : choisir les actions"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:18
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:20
 msgid "Advanced: custom actions (no preset)"
 msgstr "Avancé : actions personnalisées (sans préréglage)"
 
@@ -61,11 +61,11 @@ msgstr "Avancé : actions personnalisées (sans préréglage)"
 msgid "all projects"
 msgstr "tous les projets"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:35
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:37
 msgid "All projects"
 msgstr "Tous les projets"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:16
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:18
 msgid "All that the roles allow."
 msgstr "Tout ce que les rôles permettent."
 
@@ -117,11 +117,11 @@ msgstr "App"
 msgid "App id copied"
 msgstr "ID d'application copié"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:24
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:26
 msgid "Apps"
 msgstr "Apps"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:29
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:31
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -129,10 +129,18 @@ msgstr "Annuler"
 msgid "Cancelled"
 msgstr "Annulé"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:27
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:34
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:29
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:36
 msgid "Change"
 msgstr "Modifier"
+
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:6
+msgid "Choose at least one action."
+msgstr "Choisissez au moins une action."
+
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:5
+msgid "Choose at least one project."
+msgstr "Choisissez au moins un projet."
 
 #: extensions/scylla-base/src/shared/presentation/messages/copy-box.messages.ts:4
 msgid "Copy"
@@ -158,12 +166,12 @@ msgstr "Utilisateur supprimé"
 msgid "deploy"
 msgstr "deploy"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:13
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:15
 #: extensions/scylla-base/src/shared/presentation/messages/token-labels.messages.ts:5
 msgid "Deploy"
 msgstr "Déploiement"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:5
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:7
 msgid "deploy-script"
 msgstr "deploy-script"
 
@@ -179,7 +187,7 @@ msgstr "Saisissez une adresse e-mail valide."
 msgid "Expired on {day}"
 msgstr "Expiré le {day}"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:6
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:8
 msgid "Expires in"
 msgstr "Expire dans"
 
@@ -187,7 +195,7 @@ msgstr "Expire dans"
 msgid "Failed"
 msgstr "Échoué"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:39
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:41
 msgid "Find a project"
 msgstr "Trouver un projet"
 
@@ -199,7 +207,7 @@ msgstr "Terminé {time}"
 msgid "From the machine"
 msgstr "De la machine"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:15
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:17
 #: extensions/scylla-base/src/shared/presentation/messages/token-labels.messages.ts:6
 msgid "Full"
 msgstr "Complet"
@@ -228,15 +236,15 @@ msgstr "Job en attente : il demande un conteneur, et aucun runner connecté n'a
 msgid "Job queued: no runner connected"
 msgstr "Travail mis en file d'attente : aucun runner connecté"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:21
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:23
 msgid "Jobs"
 msgstr "Jobs"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:10
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:12
 msgid "Limits"
 msgstr "Limites"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:31
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:33
 msgid "Manage"
 msgstr "Gérer"
 
@@ -256,15 +264,15 @@ msgstr "Aucune modification à enregistrer."
 msgid "No data"
 msgstr "Aucune donnée"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:40
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:42
 msgid "No project matches this search."
 msgstr "Aucun projet ne correspond à cette recherche."
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:38
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:40
 msgid "No project yet."
 msgstr "Aucun projet pour l'instant."
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:9
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:11
 msgid "On {day}. A token never lasts forever."
 msgstr "Le {day}. Un token ne dure jamais pour toujours."
 
@@ -300,7 +308,7 @@ msgstr "Pipeline exécutée"
 msgid "Pipeline ran: check that your runners are connected"
 msgstr "Pipeline exécutée : vérifiez que vos runners sont bien connectés"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:20
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:22
 msgid "Pipelines"
 msgstr "Pipelines"
 
@@ -320,15 +328,15 @@ msgstr "Le nom du projet est requis et vous devez sélectionner un espace de tra
 msgid "Project updated"
 msgstr "Projet mis à jour"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:19
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:21
 msgid "Projects"
 msgstr "Projets"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:33
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:35
 msgid "Projects: {names}"
 msgstr "Projets : {names}"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:32
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:34
 msgid "Projects: all projects"
 msgstr "Projets : tous les projets"
 
@@ -336,24 +344,24 @@ msgstr "Projets : tous les projets"
 msgid "queue full"
 msgstr "file pleine"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:25
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:27
 msgid "Read"
 msgstr "Lire"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:30
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:32
 msgid "Read logs"
 msgstr "Lire les logs"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:26
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:28
 msgid "Read names"
 msgstr "Lire les noms"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:11
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:13
 #: extensions/scylla-base/src/shared/presentation/messages/token-labels.messages.ts:4
 msgid "Read-only"
 msgstr "Lecture seule"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:12
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:14
 msgid "Reads projects, pipelines, jobs and logs."
 msgstr "Lit les projets, pipelines, jobs et logs."
 
@@ -369,7 +377,7 @@ msgstr "Retirer {name}"
 msgid "Revoked on {day}"
 msgstr "Révoquée le {day}"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:28
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:30
 msgid "Run"
 msgstr "Exécuter"
 
@@ -385,7 +393,7 @@ msgstr "ID de runner copié"
 msgid "Running"
 msgstr "En cours"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:14
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:16
 msgid "Runs pipelines. Reads jobs and logs."
 msgstr "Lance les pipelines. Lit les jobs et les logs."
 
@@ -405,7 +413,7 @@ msgstr "Secret supprimé"
 msgid "Secret updated"
 msgstr "Secret modifié"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:22
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:24
 msgid "Secrets"
 msgstr "Secrets"
 
@@ -429,7 +437,7 @@ msgstr "Les inscriptions sont fermées sur ce serveur"
 msgid "Skipped"
 msgstr "Ignoré"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:36
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:38
 msgid "Some projects"
 msgstr "Certains projets"
 
@@ -481,7 +489,7 @@ msgstr "Le mot de passe ne peut pas contenir que des espaces."
 msgid "The password must have 8 to 128 characters."
 msgstr "Le mot de passe doit contenir de 8 à 128 caractères."
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:37
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:39
 msgid "The projects did not load"
 msgstr "Les projets n'ont pas pu être chargés"
 
@@ -565,7 +573,7 @@ msgstr "Déclencheur déclenché : exécution démarrée"
 msgid "Trigger updated"
 msgstr "Déclencheur mis à jour"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:23
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:25
 msgid "Triggers"
 msgstr "Déclencheurs"
 

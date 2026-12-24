@@ -3,9 +3,12 @@
   import FolderIcon from '@lucide/svelte/icons/folder';
   import { createQuery } from '@scylla/core-sdk';
   import {
+    createFieldErrors,
     enter,
     ErrorState,
     exit,
+    FieldMessage,
+    formMessages,
     IconField,
     ListSkeleton,
     MORPH_BOX_CLASS,
@@ -55,6 +58,12 @@
     projectRoles = $bindable(),
   }: Props = $props();
 
+  let root = $state<HTMLElement | null>(null);
+  const errors = createFieldErrors(() => ({ name: name.trim() === '' && formMessages.required }));
+
+  /** For "Next": shows what is wrong and gives the focus. */
+  export const check = (): boolean => errors.check(root);
+
   const projects = createQuery(() => projectQueries.lookup(workspaceId));
   const failure = $derived(titledLoadFailureOf(projects, messages.projectsLoadError));
   const recent = recentColors();
@@ -73,7 +82,7 @@
   const labelOf = (role: string) => (role ? roleLabel(role) : noRole);
 </script>
 
-<div class="flex flex-col gap-4">
+<div bind:this={root} class="flex flex-col gap-4">
   {#if canSetIcon}
     <IconField
       value={icon}
@@ -92,7 +101,10 @@
       bind:value={name}
       placeholder={t(messages.namePlaceholder)}
       autocomplete="off"
+      aria-invalid={errors.errorOf('name') ? true : undefined}
+      aria-describedby={errors.errorOf('name') ? 'app-name-error' : undefined}
     />
+    <FieldMessage id="app-name-error" message={errors.errorOf('name')} />
   </div>
 
   <div class="flex flex-col gap-1.5">

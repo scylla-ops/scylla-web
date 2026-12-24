@@ -353,8 +353,13 @@ describe('PersonalTokensSection', () => {
 
     await user.click(await screen.findByRole('button', { name: 'New token' }));
     const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.click(within(dialog).getByRole('button', { name: 'Create token' }));
 
-    expect(within(dialog).getByRole('button', { name: 'Create token' })).toBeDisabled();
+    const name = within(dialog).getByLabelText('Token name');
+    await waitFor(() => expect(name).toHaveFocus());
+    expect(name).toHaveAccessibleDescription('Fill in this field.');
+    expect(users.createPersonalToken).not.toHaveBeenCalled();
   });
 
   it('revokes a token after a confirmation', async () => {

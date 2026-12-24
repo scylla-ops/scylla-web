@@ -16,6 +16,7 @@ export const addRunnerMessages = {
   allProjects: msg`All projects`,
   allProjectsBody: msg`Every project of the workspace, now and later.`,
   someProjects: msg`Some projects`,
+  chooseAProject: msg`Choose at least one project.`,
   someProjectsBody: msg`Only the projects that you choose.`,
   noProjectInWorkspace: msg`No project in this workspace yet.`,
   projectCount: (count: number) => msg`${plural(count, { one: '# project', other: '# projects' })}`,

@@ -999,6 +999,9 @@ describe('RunnerDetails', () => {
     expect(cancel).toHaveAttribute('data-dialog-dismiss');
 
     await user.click(within(dialog).getByRole('radio', { name: 'Some projects' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    expect(within(dialog).getByText('Choose at least one project.')).toBeInTheDocument();
+    expect(apps.changeRunner).not.toHaveBeenCalled();
     await user.click(await within(dialog).findByRole('checkbox', { name: 'web' }));
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
 
@@ -1077,7 +1080,9 @@ describe('RunnerDetails', () => {
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     const confirm = within(dialog).getByRole('button', { name: 'Delete' });
-    expect(confirm).toBeDisabled();
+    await user.click(confirm);
+    expect(within(dialog).getByText('Type the name exactly as it shows.')).toBeInTheDocument();
+    expect(apps.deleteApp).not.toHaveBeenCalled();
     expect(within(dialog).getByText(/Then remove the runner from its machine/)).toBeInTheDocument();
     expect(within(dialog).getByText(/sh -s -- --uninstall/)).toBeInTheDocument();
     await user.type(
@@ -1138,6 +1143,23 @@ describe('RunnerDetails', () => {
 
     expect(apps.getApp).toHaveBeenCalledTimes(1);
     expect(apps.getRunnerStats).toHaveBeenCalledTimes(1);
+  });
+
+  it('deletes nothing when the typed name is not the name of the runner, and says so', async () => {
+    onNovember4();
+    setUp(runner(), ALL, DEFAULT_KEYS, true, SETTINGS);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Delete runner' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    const field = within(dialog).getByLabelText('Type build-linux-01 to confirm');
+    await user.type(field, 'build-linux');
+    await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+    await waitFor(() => expect(field).toHaveFocus());
+    expect(field).toHaveAccessibleDescription('Type the name exactly as it shows.');
+    expect(apps.deleteApp).not.toHaveBeenCalled();
   });
 
   it('hides the actions and the tabs that the user may not use', async () => {

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createMutation, createQuery } from '@scylla/core-sdk';
-  import { ScyllaDialog, StableLabel, startStepAtTop } from '@scylla/ui';
+  import { ScyllaDialog, startStepAtTop, SubmitButton } from '@scylla/ui';
   import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { createRevealHold } from '@scylla/ui/state';
@@ -46,11 +46,7 @@
   let projectIds = $state<string[]>([]);
   let ready = $state<CreatedToken | null>(null);
 
-  const canSubmit = $derived(
-    !!name.trim() &&
-      (!someProjects || projectIds.length > 0) &&
-      (preset !== 'custom' || keys.length > 0),
-  );
+  let tokenForm = $state<TokenForm>();
 
   const reset = () => {
     name = '';
@@ -83,7 +79,7 @@
   const hold = createRevealHold();
 
   const submit = () => {
-    if (sending) return;
+    if (sending || !tokenForm?.check()) return;
     sending = true;
     create.mutate(
       {
@@ -141,6 +137,7 @@
     </div>
   {:else}
     <TokenForm
+      bind:this={tokenForm}
       bind:name
       bind:expiry
       bind:preset
@@ -169,15 +166,15 @@
     {/if}
     <!-- Alone, Close is at the right edge with the width of Create that it replaces: the
          transparent border gives Create the 1 px border of an outline button. -->
-    <Button
-      type="button"
+    <SubmitButton
+      label={t(ready ? messages.close : messages.create)}
+      reserve={mainTexts}
+      pending={!ready && pending}
+      blocked={!!ready && hold.active}
       variant={ready ? 'outline' : 'default'}
       class={ready ? undefined : 'border border-transparent'}
       data-dialog-dismiss={ready ? '' : undefined}
-      disabled={ready ? hold.active : !canSubmit || pending}
       onclick={ready ? close : submit}
-    >
-      <StableLabel text={t(ready ? messages.close : messages.create)} reserve={mainTexts} />
-    </Button>
+    />
   </DialogFooter>
 </ScyllaDialog>

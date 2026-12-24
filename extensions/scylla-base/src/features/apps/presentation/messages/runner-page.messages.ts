@@ -143,6 +143,7 @@ export const runnerPageMessages = {
   deleteUninstallHint: msg`Then remove the runner from its machine. Run this on the machine:`,
   deleteTitle: (name: string) => msg`Delete ${name}?`,
   deleteBody: msg`Its keys and access go. The jobs that it ran stay. You cannot undo this.`,
+  nameNotSame: msg`Type the name exactly as it shows.`,
   typeToConfirm: (name: string) => msg`Type ${name} to confirm`,
   delete: msg`Delete`,
   tabsLabel: msg`Sections of the runner`,

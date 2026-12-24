@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createMutation, createQuery } from '@scylla/core-sdk';
-  import { StableLabel, startStepAtTop } from '@scylla/ui';
+  import { StableLabel, startStepAtTop, SubmitButton } from '@scylla/ui';
   import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { RevealHold } from '@scylla/ui/state';
@@ -61,6 +61,9 @@
   const renew = createMutation(() => appMutations.joinCode());
   const projects = createQuery(() => projectQueries.lookup(workspaceId));
 
+  let tokenForm = $state<TokenForm>();
+  let ciForm = $state<CiForm>();
+
   let chosen = $state(false);
   let kind = $state<ConnectionKind>('token');
   let tokenName = $state('');
@@ -87,12 +90,6 @@
     busy || createToken.isPending || addIdentity.isPending || renew.isPending,
   );
   const settled = () => (busy = false);
-  const canSubmit = $derived(
-    kind === 'token'
-      ? !!tokenName.trim() && (!someProjects || projectIds.length > 0) &&
-        (preset !== 'custom' || keys.length > 0)
-      : !!repository.trim(),
-  );
 
   /** The result, or the join code of a key pair: Close is the one button left. */
   const lone = $derived(!!ready || (chosen && kind === 'keypair'));
@@ -134,7 +131,7 @@
   };
 
   const submit = () => {
-    if (busy) return;
+    if (busy || !(kind === 'token' ? tokenForm : ciForm)?.check()) return;
     busy = true;
     if (kind === 'token') {
       createToken.mutate(
@@ -189,6 +186,7 @@
       />
     {:else if kind === 'token'}
       <TokenForm
+        bind:this={tokenForm}
         bind:name={tokenName}
         bind:expiry
         bind:preset
@@ -201,7 +199,7 @@
         idPrefix="credential-token"
       />
     {:else}
-      <CiForm bind:provider bind:repository bind:refKind bind:refValue {server} />
+      <CiForm bind:this={ciForm} bind:provider bind:repository bind:refKind bind:refValue {server} />
     {/if}
   </div>
 {/key}
@@ -225,13 +223,14 @@
   {/if}
   <!-- Alone, Close is at the right edge with the width of the main action that it replaces: the
        transparent border gives the main action the 1 px border of an outline button. -->
-  <Button
+  <SubmitButton
+    label={mainText}
+    reserve={nextTexts}
+    pending={!lone && running}
+    blocked={lone && hold.active}
     variant={lone ? 'outline' : 'default'}
     class={lone ? undefined : 'border border-transparent'}
     data-dialog-dismiss={lone ? '' : undefined}
     onclick={lone ? close : chosen ? submit : next}
-    disabled={lone ? hold.active : running || (chosen && !canSubmit)}
-  >
-    <StableLabel text={mainText} reserve={nextTexts} />
-  </Button>
+  />
 </DialogFooter>

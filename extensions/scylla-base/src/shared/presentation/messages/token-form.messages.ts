@@ -2,6 +2,8 @@ import { msg, plural } from '@lingui/core/macro';
 
 export const tokenFormMessages = {
   name: msg`Token name`,
+  chooseAProject: msg`Choose at least one project.`,
+  chooseAnAction: msg`Choose at least one action.`,
   namePlaceholder: msg`deploy-script`,
   expiresIn: msg`Expires in`,
   days: (count: number) => msg`${plural(count, { one: '# day', other: '# days' })}`,

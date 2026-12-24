@@ -112,9 +112,9 @@ export const createNewRunner = (input: () => NewRunnerInput) => {
   /** The runner never had a machine: the page made it, or "Finish setup" opened it. */
   const firstMachine = $derived(!!runner && appStateOf(runner) === 'never');
 
-  const canAdd = $derived(
-    !!name.trim() && (!someProjects || projectIds.length > 0) && !create.isPending,
-  );
+  /** From the click: the icon is read before the call starts. */
+  let sending = $state(false);
+  const adding = $derived(sending || create.isPending);
 
   const projectCount = $derived.by((): ProjectCount => {
     if (handed) return handed.projectCount;
@@ -187,23 +187,28 @@ export const createNewRunner = (input: () => NewRunnerInput) => {
     set projectIds(value: string[]) {
       projectIds = value;
     },
-    get canAdd() {
-      return canAdd;
+    get adding() {
+      return adding;
     },
     newCode,
     async add() {
-      if (!canAdd) return;
+      if (adding) return;
+      sending = true;
       const chosen = someProjects ? projectIds : [];
-      const change = canSetIcon ? await runnerIconChange(icon, undefined) : undefined;
-      create.mutate(
-        { name, runner: true, projectIds: chosen, icon: change },
-        {
-          onSuccess: result => {
-            created = { ...result, projectCount: chosen.length };
-            scyllaNavigate.goToWorkspaceRoute(connectPath(result.app.id), { replace: true });
+      try {
+        const change = canSetIcon ? await runnerIconChange(icon, undefined) : undefined;
+        create.mutate(
+          { name, runner: true, projectIds: chosen, icon: change },
+          {
+            onSuccess: result => {
+              created = { ...result, projectCount: chosen.length };
+              scyllaNavigate.goToWorkspaceRoute(connectPath(result.app.id), { replace: true });
+            },
           },
-        },
-      );
+        );
+      } finally {
+        sending = false;
+      }
     },
   };
 };

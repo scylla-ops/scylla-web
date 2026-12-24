@@ -81,7 +81,7 @@
           canSetIcon={page.canSetIcon}
           bind:projectIds={page.projectIds}
           bind:someProjects={page.someProjects}
-          canAdd={page.canAdd}
+          pending={page.adding}
           onAdd={page.add}
           onCancel={toRunners}
         />

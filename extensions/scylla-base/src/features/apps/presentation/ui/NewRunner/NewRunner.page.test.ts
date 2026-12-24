@@ -276,9 +276,16 @@ describe('the page of a new runner', () => {
     const user = userEvent.setup();
     render(NewRunnerPage, {});
 
-    await user.type(screen.getByLabelText('Name'), 'runner-1');
     await user.click(screen.getByRole('radio', { name: 'Some projects' }));
-    expect(screen.getByRole('button', { name: 'Add runner' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Add runner' }));
+    const name = screen.getByLabelText('Name');
+    await waitFor(() => expect(name).toHaveFocus());
+    expect(name).toHaveAccessibleDescription('Fill in this field.');
+    expect(screen.getByText('Choose at least one project.')).toBeInTheDocument();
+    await user.type(name, 'runner-1');
+    await user.click(screen.getByRole('button', { name: 'Add runner' }));
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Some projects' })).toHaveFocus());
+    expect(apps.createApp).not.toHaveBeenCalled();
     await user.click(await screen.findByRole('checkbox', { name: 'api' }));
     await user.click(screen.getByRole('button', { name: 'Add runner' }));
 
