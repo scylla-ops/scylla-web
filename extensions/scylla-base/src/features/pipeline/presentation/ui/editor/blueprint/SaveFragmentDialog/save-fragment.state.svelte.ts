@@ -75,9 +75,9 @@ export const createSaveFragment = ({
   /** Also after the save, while the dialog closes: a second Enter does not save again. */
   const saving = $derived(sentWith !== null);
   const confirmed = $derived(!!existing && confirmedId === existing.id);
-  const canSave = $derived(
-    !nameIssue && (!existing || confirmed) && !!library.author && !!library.workspaceId && !saving,
-  );
+  /** The library and the person are there: the form knows if the name is a new one. */
+  const ready = $derived(!!library.author && !!library.workspaceId);
+  const canSave = $derived(!nameIssue && (!existing || confirmed) && ready && !saving);
 
   const outcome = {
     onSuccess: (fragment: FragmentEntity) => onSaved(fragment, replace && replaceable),
@@ -137,8 +137,8 @@ export const createSaveFragment = ({
     get saving() {
       return saving;
     },
-    get canSave() {
-      return canSave;
+    get ready() {
+      return ready;
     },
 
     isExposed: (key: string) => !hidden.includes(key),

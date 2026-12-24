@@ -455,8 +455,14 @@ describe('DashboardPipelinePage', () => {
     const field = within(dialog).getByRole('textbox', { name: 'Commit SHA' });
     const submit = within(dialog).getByRole('button', { name: 'Run' });
 
+    expect(field).not.toHaveAccessibleDescription();
+    await userEvent.click(submit);
+    await waitFor(() => expect(field).toHaveFocus());
+    expect(field).toHaveAccessibleDescription('Type the SHA of a commit.');
+
     await userEvent.type(field, 'main');
-    expect(submit).toBeDisabled();
+    await userEvent.click(submit);
+    expect(run).not.toHaveBeenCalled();
     expect(dialog).toHaveTextContent('A SHA has only the characters 0 to 9 and a to f.');
 
     await userEvent.clear(field);

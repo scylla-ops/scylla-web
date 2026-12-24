@@ -324,7 +324,16 @@ describe('PackagePage', () => {
     expect(
       within(dialog).getByText('The library already has a fragment named node-ci.'),
     ).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Add v9 to library' })).toBeDisabled();
+    const add = within(dialog).getByRole('button', { name: 'Add v9 to library' });
+    await vi.waitFor(() => expect(add).not.toHaveAttribute('aria-disabled'));
+    await userEvent.click(add);
+    const name = within(dialog).getByLabelText('Name in the library');
+    await vi.waitFor(() => expect(name).toHaveFocus());
+
+    await userEvent.clear(name);
+    await userEvent.click(add);
+    expect(name).toHaveAccessibleDescription('Fill in this field.');
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
   });
 
   it('opens the fragment of the library once the package is in it', async () => {

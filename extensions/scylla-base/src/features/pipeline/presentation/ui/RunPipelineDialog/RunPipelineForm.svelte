@@ -4,10 +4,15 @@
   import GitCommitHorizontalIcon from '@lucide/svelte/icons/git-commit-horizontal';
   import InfoIcon from '@lucide/svelte/icons/info';
   import TagIcon from '@lucide/svelte/icons/tag';
-  import { SearchSelect, type SearchSelectOption } from '@scylla/ui';
+  import {
+    createFieldErrors,
+    FieldMessage,
+    SearchSelect,
+    SubmitButton,
+    type SearchSelectOption,
+  } from '@scylla/ui';
   import { Button, DialogFooter, Input, Label } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
-  import { cn } from '@scylla/ui/utils';
   import type { RepositoryLink } from '@base/features/integrations';
   import type { CommitRef } from '@base/features/pipeline/domain/structs/commit-ref.struct.ts';
   import { runMessages } from '@base/features/pipeline/presentation/messages/run.messages.ts';
@@ -38,9 +43,20 @@
     length: runMessages.shaLength,
   };
 
+  let form = $state<HTMLFormElement | null>(null);
+  const errors = createFieldErrors(() => ({
+    sha: target.shaIssue && SHA_ISSUES[target.shaIssue],
+  }));
+  /** An empty field is not wrong before the submit. */
+  const shaMessage = $derived(
+    target.sha.trim() !== '' && target.shaIssue
+      ? t(SHA_ISSUES[target.shaIssue])
+      : errors.errorOf('sha'),
+  );
+
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
-    if (target.ref) onRun(target.ref);
+    if (errors.check(form) && target.ref) onRun(target.ref);
   };
 </script>
 
@@ -56,7 +72,7 @@
   </span>
 {/snippet}
 
-<form class="flex flex-col gap-4" onsubmit={submit}>
+<form bind:this={form} novalidate class="flex flex-col gap-4" onsubmit={submit}>
   <div class="flex flex-col gap-2">
     <Label for="run-target">{t(runMessages.target)}</Label>
     <SearchSelect
@@ -83,19 +99,10 @@
         placeholder={t(runMessages.shaPlaceholder)}
         value={target.sha}
         oninput={event => target.setSha(event.currentTarget.value)}
-        aria-invalid={target.sha.trim() !== '' && !!target.shaIssue}
-        aria-describedby="run-sha-issue"
+        aria-invalid={shaMessage ? true : undefined}
+        aria-describedby={shaMessage ? 'run-sha-issue' : undefined}
       />
-      <!-- An empty field is not an error yet: Run stays disabled, and the line says what to type. -->
-      <p
-        id="run-sha-issue"
-        class={cn(
-          'min-h-4 text-xs text-muted-foreground',
-          target.sha.trim() !== '' && target.shaIssue && 'text-destructive',
-        )}
-      >
-        {#if target.shaIssue}{t(SHA_ISSUES[target.shaIssue])}{/if}
-      </p>
+      <FieldMessage id="run-sha-issue" message={shaMessage} />
     </div>
   {/if}
 
@@ -116,6 +123,6 @@
 
   <DialogFooter>
     <Button type="button" variant="outline" data-dialog-dismiss onclick={onCancel}>{t(runMessages.cancel)}</Button>
-    <Button type="submit" disabled={!target.ref}>{t(runMessages.run)}</Button>
+    <SubmitButton label={t(runMessages.run)} />
   </DialogFooter>
 </form>

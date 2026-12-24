@@ -1,5 +1,13 @@
 <script lang="ts">
-  import { ErrorState, fold, unfold } from '@scylla/ui';
+  import {
+    createFieldErrors,
+    ErrorState,
+    FieldMessage,
+    fold,
+    formMessages,
+    SubmitButton,
+    unfold,
+  } from '@scylla/ui';
   import { Button, Checkbox, DialogFooter, Input, Label } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { FragmentEntity } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
@@ -26,15 +34,36 @@
 
   // svelte-ignore state_referenced_locally
   const draft = createSaveFragment({ nodes, replaceable, library, pipelineName, onSaved });
+
+  let form = $state<HTMLFormElement | null>(null);
+  const errors = createFieldErrors(() => ({
+    name: !!draft.nameIssue && (draft.name.trim() ? formMessages.notValid : formMessages.required),
+    version:
+      !!draft.existing &&
+      !draft.nameIssue &&
+      !draft.confirmed &&
+      libraryMessages.acceptNewVersion,
+  }));
+  /** The precise reason as soon as a name is typed; an empty field is wrong after the submit only. */
+  const nameMessage = $derived.by(() => {
+    if (!draft.name || !draft.nameIssue) return errors.errorOf('name');
+    return draft.nameIssue.kind === 'taken'
+      ? t(libraryMessages.nameTaken)
+      : nodeIdIssueText(draft.nameIssue);
+  });
+  const nameHint = $derived(
+    draft.name && !draft.existing ? t(libraryMessages.nameHint(draft.name.trim())) : '',
+  );
 </script>
 
 <!-- The body of the dialog scrolls, under its sticky footer: the form has no scroll of its own. -->
 <form
+  bind:this={form}
   class="flex flex-col gap-5"
   novalidate
   onsubmit={event => {
     event.preventDefault();
-    draft.save();
+    if (!draft.saving && errors.check(form)) draft.save();
   }}
 >
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -45,20 +74,13 @@
         bind:value={draft.name}
         class="font-mono"
         autocomplete="off"
-        aria-invalid={!!draft.name && !!draft.nameIssue}
-        aria-describedby="fragment-name-hint"
+        aria-invalid={nameMessage ? true : undefined}
+        aria-describedby={nameMessage || nameHint ? 'fragment-name-hint' : undefined}
       />
-      <p id="fragment-name-hint" class="text-xs text-muted-foreground">
-        {#if draft.name && draft.nameIssue}
-          <span class="text-destructive">
-            {draft.nameIssue.kind === 'taken'
-              ? t(libraryMessages.nameTaken)
-              : nodeIdIssueText(draft.nameIssue)}
-          </span>
-        {:else if draft.name && !draft.existing}
-          {t(libraryMessages.nameHint(draft.name.trim()))}
-        {/if}
-      </p>
+      <FieldMessage id="fragment-name-hint" message={nameMessage} />
+      {#if !nameMessage && nameHint}
+        <p id="fragment-name-hint" class="text-xs text-muted-foreground">{nameHint}</p>
+      {/if}
     </div>
     <TagsField {draft} />
   </div>
@@ -75,7 +97,11 @@
     <label
       class="flex items-center gap-2.5 rounded-md border border-warning/40 bg-warning/10 px-3 py-2.5"
     >
-      <Checkbox bind:checked={draft.confirmed} />
+      <Checkbox
+        bind:checked={draft.confirmed}
+        aria-invalid={errors.errorOf('version') ? true : undefined}
+        aria-describedby={errors.errorOf('version') ? 'fragment-version-error' : undefined}
+      />
       <span class="min-w-0 text-sm">
         <span class="block font-medium">
           {t(libraryMessages.newVersionOf(draft.existing.name, draft.versionNumber))}
@@ -83,6 +109,12 @@
         <span class="text-muted-foreground">{t(libraryMessages.newVersionWarning)}</span>
       </span>
     </label>
+    <!-- Under the box, not one `gap-5` lower. -->
+    <FieldMessage
+      id="fragment-version-error"
+      class="-mt-3.5"
+      message={errors.errorOf('version')}
+    />
   {/if}
 
   {#if draft.existing}
@@ -115,12 +147,14 @@
     <Button type="button" variant="outline" data-dialog-dismiss onclick={onCancel}>
       {t(libraryMessages.cancel)}
     </Button>
-    <Button type="submit" disabled={!draft.canSave}>
-      {t(
+    <SubmitButton
+      label={t(
         draft.existing
           ? libraryMessages.publishVersion(draft.versionNumber)
           : libraryMessages.saveVersion(1),
       )}
-    </Button>
+      pending={draft.saving}
+      blocked={!draft.ready}
+    />
   </DialogFooter>
 </form>

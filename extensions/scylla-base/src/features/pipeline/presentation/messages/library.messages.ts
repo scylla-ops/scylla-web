@@ -94,6 +94,7 @@ export const libraryMessages = {
   visibilityCommunityDetail: msg`Public marketplace`,
   replaceSelection: msg`Replace the selection with the linked block`,
   replaceBlockedByPort: msg`A node after the selection waits for a port of it, such as an error output. A block has no port, so the nodes stay in place.`,
+  acceptNewVersion: msg`Accept the new version, or choose another name.`,
   newVersionWarning: msg`The pipelines that link it are offered this content. Choose another name to make a new fragment.`,
   replaceSelectionDetail: (count: number, name: string) =>
     msg`${plural(count, {

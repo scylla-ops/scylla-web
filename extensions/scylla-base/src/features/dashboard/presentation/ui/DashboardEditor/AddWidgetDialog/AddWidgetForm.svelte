@@ -1,7 +1,7 @@
 <script lang="ts">
   import PlusIcon from '@lucide/svelte/icons/plus';
   import { untrack } from 'svelte';
-  import { SearchField } from '@scylla/ui';
+  import { SearchField, SubmitButton } from '@scylla/ui';
   import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
@@ -188,8 +188,9 @@
   note={t(messages.landsFirstFreeSpot)}
 >
   <Button variant="outline" data-dialog-dismiss onclick={onClose}>{t(messages.back)}</Button>
-  <Button disabled={!data} onclick={() => data && onAdd(data, size, target)}>
-    <PlusIcon aria-hidden="true" />
-    {t(messages.addWidgetAction)}
-  </Button>
+  <SubmitButton
+    icon={PlusIcon}
+    label={t(messages.addWidgetAction)}
+    onclick={() => data && onAdd(data, size, target)}
+  />
 </DialogFooter>

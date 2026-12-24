@@ -16,7 +16,7 @@ export interface FieldErrors<TId extends string> {
  * field, from the values as they are now, so a corrected field loses its message at once.
  */
 export const createFieldErrors = <TId extends string>(
-  errors: () => Partial<Record<TId, MessageDescriptor | false | undefined>>,
+  errors: () => Partial<Record<TId, MessageDescriptor | false | null | undefined>>,
 ): FieldErrors<TId> => {
   let checked = $state(false);
   const current = $derived(errors());

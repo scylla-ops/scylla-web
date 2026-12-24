@@ -304,6 +304,30 @@ describe('FragmentDetailPage', () => {
     );
   });
 
+  it('says that a version with a failed check cannot be published, and sends nothing', async () => {
+    const leaking: FragmentEntity = {
+      ...own,
+      versions: [
+        {
+          ...own.versions[0],
+          parameters: [{ key: 'API_TOKEN', kind: 'literal', default: 'abc', description: '' }],
+        },
+      ],
+    };
+    const repository = renderPage(leaking);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Publish to marketplace' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Publish v1' }));
+
+    const version = within(dialog).getByLabelText('Version');
+    await vi.waitFor(() => expect(version).toHaveFocus());
+    expect(version).toHaveAccessibleDescription(
+      'This version cannot be published yet: see the checks below.',
+    );
+    expect(repository.publishToMarketplace).not.toHaveBeenCalled();
+  });
+
   it('marks Cancel of the publish dialog as a control that closes it', async () => {
     renderPage(own);
 
