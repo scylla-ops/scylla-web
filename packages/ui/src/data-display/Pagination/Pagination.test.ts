@@ -79,6 +79,28 @@ describe('Pagination', () => {
     });
   });
 
+  it('says that "next" is off on the last page, and keeps its focus', async () => {
+    const onPageChange = vi.fn();
+    const { rerender } = render(Pagination, { paginationInfo: TOTAL, onPageChange });
+    const next = screen.getByRole('button', { name: 'Go to next page' });
+    expect(next).not.toHaveAttribute('aria-disabled');
+    expect(screen.getByRole('button', { name: 'Go to previous page' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    next.focus();
+
+    await rerender({
+      paginationInfo: { ...TOTAL, page: 3, hasNext: false, hasPrevious: true },
+      onPageChange,
+    });
+
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(next).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(onPageChange).not.toHaveBeenCalled();
+  });
+
   it('keeps the form with a total: the range of the total and the page of the pages', () => {
     render(Pagination, { paginationInfo: TOTAL, onPageChange: vi.fn() });
 

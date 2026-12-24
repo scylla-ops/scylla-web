@@ -433,7 +433,10 @@ describe('the full page', () => {
     await waitFor(() =>
       expect(repository.list).toHaveBeenCalledWith(expect.anything(), 25, 'second'),
     );
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled());
+    // Off, and still focusable: the focus of the keyboard does not fall on the page body.
+    const next = screen.getByRole('button', { name: 'Next page' });
+    await waitFor(() => expect(next).toHaveAttribute('aria-disabled', 'true'));
+    expect(next).toBeEnabled();
   });
 
   it('acts on the active row with the keys', async () => {

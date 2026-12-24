@@ -23,6 +23,10 @@
     () => filter,
     () => slug,
   );
+
+  // `aria-disabled`, not `disabled`, as `Pagination`: the focus stays on the button on the last page.
+  const OFF_CLASS =
+    'aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent aria-disabled:hover:text-inherit';
 </script>
 
 <svelte:window onkeydown={page.onKey} />
@@ -67,8 +71,9 @@
       variant="outline"
       size="icon"
       aria-label={t(messages.previousPage)}
-      disabled={!page.hasPrevious}
-      onclick={page.previousPage}
+      aria-disabled={page.hasPrevious ? undefined : 'true'}
+      class={OFF_CLASS}
+      onclick={() => page.hasPrevious && page.previousPage()}
     >
       <ChevronLeftIcon class="size-4" aria-hidden="true" />
     </Button>
@@ -76,8 +81,9 @@
       variant="outline"
       size="icon"
       aria-label={t(messages.nextPage)}
-      disabled={!page.hasNext}
-      onclick={page.nextPage}
+      aria-disabled={page.hasNext ? undefined : 'true'}
+      class={OFF_CLASS}
+      onclick={() => page.hasNext && page.nextPage()}
     >
       <ChevronRightIcon class="size-4" aria-hidden="true" />
     </Button>

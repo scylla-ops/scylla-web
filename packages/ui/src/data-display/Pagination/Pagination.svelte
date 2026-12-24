@@ -88,8 +88,8 @@
         <PaginationLink
           aria-label={t(navMessages.goToPrevious)}
           size="icon-sm"
-          onclick={() => paginationInfo.hasPrevious && onPageChange(paginationInfo.page - 1)}
-          class={paginationInfo.hasPrevious ? 'cursor-pointer' : 'pointer-events-none opacity-50'}
+          disabled={!paginationInfo.hasPrevious}
+          onclick={() => onPageChange(paginationInfo.page - 1)}
         >
           <ChevronLeftIcon />
         </PaginationLink>
@@ -120,8 +120,8 @@
         <PaginationLink
           aria-label={t(navMessages.goToNext)}
           size="icon-sm"
-          onclick={() => paginationInfo.hasNext && onPageChange(paginationInfo.page + 1)}
-          class={paginationInfo.hasNext ? 'cursor-pointer' : 'pointer-events-none opacity-50'}
+          disabled={!paginationInfo.hasNext}
+          onclick={() => onPageChange(paginationInfo.page + 1)}
         >
           <ChevronRightIcon />
         </PaginationLink>
