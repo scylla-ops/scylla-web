@@ -1,6 +1,7 @@
 <script lang="ts">
   import XIcon from '@lucide/svelte/icons/x';
   import { IconButton } from '@scylla/ui';
+  import { Badge } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import IdentityAvatar from '../IdentityAvatar/IdentityAvatar.svelte';
@@ -57,11 +58,7 @@
 {#snippet nameText(size: string)}
   <span class={cn('min-w-0 truncate', size, nameLook)} title={name}>{name}</span>
   {#if isSelf}
-    <span
-      class="shrink-0 rounded-full bg-primary px-1.5 text-[10px] leading-4 font-semibold text-primary-foreground"
-    >
-      {t(userIdentityMessages.you)}
-    </span>
+    <Badge>{t(userIdentityMessages.you)}</Badge>
   {/if}
 {/snippet}
 

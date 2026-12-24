@@ -30,7 +30,7 @@
   <div class="flex flex-col items-center gap-1.5">
     <dt class="text-muted-foreground">{t(label)}</dt>
     <dd class="flex">
-      <Badge {variant} class="h-4.5">
+      <Badge {variant}>
         <span class="[text-box:trim-both_cap_alphabetic] {valueClass}">{value || '–'}</span>
       </Badge>
     </dd>

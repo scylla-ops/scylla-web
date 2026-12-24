@@ -41,7 +41,7 @@
 
 {#snippet badges()}
   {#if user?.username}
-    <Badge variant="outline" class="max-w-full"><span class="truncate" title={user.username}>@{user.username}</span></Badge>
+    <Badge variant="outline" class="max-w-full"><span class="-my-px truncate py-px" title={user.username}>@{user.username}</span></Badge>
   {/if}
   {#if systemRole}
     <Badge variant="secondary">{systemRole}</Badge>

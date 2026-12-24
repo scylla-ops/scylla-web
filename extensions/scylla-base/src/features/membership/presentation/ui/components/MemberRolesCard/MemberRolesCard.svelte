@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { MemberRoleEntity } from '@base/features/access';
   import { t } from '@scylla/ui/i18n';
+  import { Badge } from '@scylla/ui/primitives';
   import { membershipMessages } from '../../../messages/membership.messages.ts';
   import { memberRoleName } from '../../../presenters/member-role-name.ts';
   import { memberScopes } from '../../../presenters/member-scopes.presenter.ts';
@@ -36,9 +37,9 @@
     <ul class="flex flex-col gap-1.5">
       {#each scopeRoles as role (role.role)}
         <li class="flex items-center justify-between gap-2 text-xs">
-          <span class="rounded-full border bg-muted px-2.5 py-0.5 font-medium">
-            {memberRoleName(role)}
-          </span>
+          <Badge variant="secondary" class="min-w-0 shrink">
+            <span class="-my-px truncate py-px" title={memberRoleName(role)}>{memberRoleName(role)}</span>
+          </Badge>
           <span class="text-muted-foreground">{t(membershipMessages.direct)}</span>
         </li>
       {/each}

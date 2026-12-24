@@ -5,6 +5,7 @@
   import { ContextMenu, RowActions, type ContextMenuGroup } from '@scylla/ui';
   import { intlLocale, t } from '@scylla/ui/i18n';
   import {
+    Badge,
     DropdownMenuItem,
     DropdownMenuSeparator,
     TableCell,
@@ -65,8 +66,6 @@
       ],
     },
   ]);
-
-  const chipClass = 'max-w-full truncate rounded-full border px-2.5 py-0.5 text-xs font-medium';
 </script>
 
 {#snippet identity()}
@@ -75,22 +74,26 @@
   </button>
 {/snippet}
 
+{#snippet chip(label: string, variant: 'secondary' | 'outline')}
+  <Badge {variant} class="max-w-full">
+    <span class="-my-px truncate py-px" title={label}>{label}</span>
+  </Badge>
+{/snippet}
+
 {#snippet workspaceRoles()}
   {#each row.workspaceRoles as role (role.role)}
-    <span class={cn(chipClass, 'bg-muted')} title={memberRoleName(role)}>
-      {memberRoleName(role)}
-    </span>
+    {@render chip(memberRoleName(role), 'secondary')}
   {/each}
 {/snippet}
 
 {#snippet projectRoles()}
   {#if row.allProjectsRoleKey}
     {@const label = allProjectsRoleLabel(row.allProjectsRoleKey)}
-    <span class={cn(chipClass, 'bg-muted')} title={label}>{label}</span>
+    {@render chip(label, 'secondary')}
   {/if}
   {#each row.projectRoles as role (`${role.scopeId}-${role.role}`)}
     {@const label = `${role.scopeName} · ${memberRoleName(role)}`}
-    <span class={chipClass} title={label}>{label}</span>
+    {@render chip(label, 'outline')}
   {/each}
 {/snippet}
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from '@scylla/ui/i18n';
-  import { Tooltip, TooltipContent, TooltipTrigger } from '@scylla/ui/primitives';
+  import { Badge, badgeVariants, Tooltip, TooltipContent, TooltipTrigger } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import type { RoleEntity } from '@base/features/roles/domain/entities/role.entity.ts';
   import type { CatalogArea } from '@base/features/roles/domain/structs/catalog.struct.ts';
@@ -18,8 +18,7 @@
   let { role, areas }: { role: RoleEntity; areas: readonly CatalogArea[] } = $props();
 
   const GAP = 6;
-  const PILL =
-    'inline-flex shrink-0 items-center rounded-md px-[7px] py-[3px] text-xs font-medium whitespace-nowrap';
+  const MORE = badgeVariants({ variant: 'secondary', size: 'md' });
 
   const summary = $derived(permissionSummary(role, areas));
   let fitting = $state<number>();
@@ -27,12 +26,10 @@
 </script>
 
 {#snippet chip(item: PermissionChip)}
-  <span
-    class="inline-flex shrink-0 items-center gap-[5px] rounded-md border px-2 py-[3px] text-xs whitespace-nowrap"
-  >
+  <Badge variant="secondary" size="md">
     <span class="font-medium text-foreground">{item.title}</span>
-    <span class="text-muted-foreground">{item.actions.join(' · ')}</span>
-  </span>
+    <span class="font-normal text-muted-foreground">{item.actions.join(' · ')}</span>
+  </Badge>
 {/snippet}
 
 <!-- The card is at most as high as its room in the window. The list gives the height that misses:
@@ -52,11 +49,7 @@
         <span class="min-w-0 text-xs font-medium wrap-anywhere text-foreground">{item.title}</span>
         <span class="flex flex-wrap gap-1">
           {#each item.actions as action (action)}
-            <span
-              class="rounded-[4px] border bg-card px-1.5 py-px text-xs whitespace-nowrap text-muted-foreground"
-            >
-              {action}
-            </span>
+            <Badge variant="outline" class="bg-card text-muted-foreground">{action}</Badge>
           {/each}
         </span>
       </li>
@@ -69,19 +62,15 @@
 
 <div>
   {#if summary.kind === 'full'}
-    <span
-      class="inline-flex max-w-full items-center gap-[5px] rounded-md bg-primary/12 px-2 py-[3px] text-xs whitespace-nowrap"
-    >
-      <span class="shrink-0 font-medium text-primary">{t(rolesMessages.fullControl)}</span>
-      <span class="truncate text-muted-foreground" title={summary.hint}>{summary.hint}</span>
-    </span>
+    <Badge variant="tint" tone="primary" size="md" class="max-w-full">
+      <span class="shrink-0 font-medium text-foreground">{t(rolesMessages.fullControl)}</span>
+      <span class="-my-px truncate py-px font-normal text-muted-foreground" title={summary.hint}>{summary.hint}</span>
+    </Badge>
   {:else if summary.kind === 'viewOnly'}
-    <span
-      class="inline-flex max-w-full items-center gap-[5px] rounded-md border px-2 py-[3px] text-xs whitespace-nowrap"
-    >
+    <Badge variant="secondary" size="md" class="max-w-full">
       <span class="shrink-0 font-medium text-foreground">{t(rolesMessages.viewOnly)}</span>
-      <span class="truncate text-muted-foreground" title={summary.areas}>{summary.areas}</span>
-    </span>
+      <span class="-my-px truncate py-px font-normal text-muted-foreground" title={summary.areas}>{summary.areas}</span>
+    </Badge>
   {:else if summary.kind === 'chips'}
     {@const shown = summary.chips.slice(0, fitting ?? summary.chips.length)}
     {@const hidden = summary.chips.slice(shown.length)}
@@ -98,9 +87,9 @@
         {#each summary.chips as item (item.area)}
           {@render chip(item)}
         {/each}
-        <span class={PILL}>+{summary.chips.length}</span>
+        <span class={MORE}>+{summary.chips.length}</span>
       </div>
-      <!-- 32 px: the height of a chip and the room, also when "+N" is alone. -->
+      <!-- 32 px: the height of the row, also when "+N" is alone. -->
       <div class="-m-1 flex min-h-8 items-center gap-1.5 overflow-hidden p-1">
         {#each shown as item (item.area)}
           {@render chip(item)}
@@ -112,10 +101,7 @@
                 <button
                   {...props}
                   type="button"
-                  class={cn(
-                    PILL,
-                    open ? 'bg-foreground text-card' : 'bg-muted text-muted-foreground',
-                  )}
+                  class={cn(MORE, open && 'bg-foreground text-card')}
                 >
                   +{hidden.length}
                 </button>

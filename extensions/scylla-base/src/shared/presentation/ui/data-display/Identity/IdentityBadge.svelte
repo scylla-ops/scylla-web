@@ -29,5 +29,5 @@
     {identityKindLabel(kind)}
   </Badge>
 {:else if profile.username}
-  <Badge variant="secondary" size="md" class="max-w-full"><span class="truncate" title={profile.username}>@{profile.username}</span></Badge>
+  <Badge variant="secondary" size="md" class="max-w-full"><span class="-my-px truncate py-px" title={profile.username}>@{profile.username}</span></Badge>
 {/if}

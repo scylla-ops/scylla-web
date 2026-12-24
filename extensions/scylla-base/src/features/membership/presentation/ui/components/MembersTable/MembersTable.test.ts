@@ -81,10 +81,11 @@ describe('MembersTable, the Project roles column', () => {
 
   it('gives the pill the fill of a workspace role, and not the outline of a project role', () => {
     const cell = projectRolesCell(admin, projectRole('project-admin', 'Project admin'));
-    const pill = within(cell).getByText('All projects · Project admin');
+    const lookOf = (label: HTMLElement) => label.closest('[data-slot="badge"]')!.className;
+    const look = lookOf(within(cell).getByText('All projects · Project admin'));
 
-    expect(pill.className).toBe(screen.getByText('Workspace admin').className);
-    expect(pill.className).not.toBe(within(cell).getByText('fdfs · Project admin').className);
+    expect(look).toBe(lookOf(screen.getByText('Workspace admin')));
+    expect(look).not.toBe(lookOf(within(cell).getByText('fdfs · Project admin')));
   });
 
   it('shows only the project roles when the workspace role gives no project access', () => {
@@ -118,7 +119,14 @@ describe('MembersTable, a row', () => {
     const name = 'Maximiliano Fernandez de la Reguera Ortega y Gasset';
     render(MembersTable, {
       rows: buildMemberRows([
-        { actorId: 'a', actorKind: 'user', displayName: name, handle: 'max', runner: false, roles: [admin] },
+        {
+          actorId: 'a',
+          actorKind: 'user',
+          displayName: name,
+          handle: 'max',
+          runner: false,
+          roles: [admin],
+        },
       ]),
       isLoading: false,
       userFor: () => undefined,
@@ -202,10 +210,23 @@ describe('MembersTable, the actions of a row', () => {
 describe('MembersTable, the context menu of a row', () => {
   const openMenu = async (canManage: boolean) => {
     const rows = buildMemberRows([
-      { actorId: 'a', actorKind: 'user', displayName: 'Lina', handle: 'lina', runner: false, roles: [admin] },
+      {
+        actorId: 'a',
+        actorKind: 'user',
+        displayName: 'Lina',
+        handle: 'lina',
+        runner: false,
+        roles: [admin],
+      },
     ]);
     const handlers = { onOpen: vi.fn(), onChangeRoles: vi.fn(), onRemove: vi.fn() };
-    render(MembersTable, { rows, isLoading: false, userFor: () => undefined, canManage, ...handlers });
+    render(MembersTable, {
+      rows,
+      isLoading: false,
+      userFor: () => undefined,
+      canManage,
+      ...handlers,
+    });
     return { items: await openContextMenu(screen.getAllByRole('row')[1]), handlers, row: rows[0] };
   };
 

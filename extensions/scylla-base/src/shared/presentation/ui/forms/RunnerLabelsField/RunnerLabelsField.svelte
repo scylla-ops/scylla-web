@@ -69,7 +69,7 @@
     <ul class="flex flex-wrap items-center gap-1.5">
       {#each labels as one (one)}
         <li class="flex">
-          <Badge variant="secondary" class="h-6 gap-1 pr-1 font-mono">
+          <Badge variant="secondary" size="md" class="pr-1 font-mono">
             <span class="[text-box:trim-both_cap_alphabetic]">{one}</span>
             <button
               type="button"

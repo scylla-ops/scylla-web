@@ -14,6 +14,7 @@
   import { enter, ErrorState, exit, ListSkeleton, MORPH_BOX_CLASS, morphHeight } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
+    Badge,
     Table,
     TableBody,
     TableCell,
@@ -133,9 +134,7 @@
         <div class="border-t p-4 text-sm" role="status">
           <div class="flex items-center justify-between gap-3">
             <p class="font-medium">{t(effectiveCell(permissionLabel(open, areas), scopeName))}</p>
-            <span class="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">
-              {t(membershipMessages.yes)}
-            </span>
+            <Badge variant="secondary">{t(membershipMessages.yes)}</Badge>
           </div>
           <p class="mt-2 text-xs text-muted-foreground">{t(membershipMessages.from)}</p>
           <ul class="mt-1 flex flex-col gap-2">

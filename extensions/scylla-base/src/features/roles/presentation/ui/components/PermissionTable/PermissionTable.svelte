@@ -1,7 +1,7 @@
 <script lang="ts">
   import { enter, ErrorState, exit, ListSkeleton, MORPH_BOX_CLASS, morphHeight } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Checkbox, Tabs, TabsContent, TabsList, TabsTrigger } from '@scylla/ui/primitives';
+  import { Badge, Checkbox, Tabs, TabsContent, TabsList, TabsTrigger } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import type { LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { RoleHolder, RoleLevel } from '../../../../domain/entities/role.entity.ts';
@@ -60,14 +60,13 @@
               >
                 <LevelTile level={tab.level} class="size-[22px] rounded-[6px] max-sm:hidden" />
                 {t(levelLabels[tab.level])}
-                <span
-                  class={cn(
-                    'rounded-full px-[7px] py-px text-xs font-medium tabular-nums',
-                    on ? [LEVEL_TONES[tab.level].count, 'text-foreground'] : 'bg-muted text-muted-foreground',
-                  )}
+                <Badge
+                  variant={on ? 'tint' : 'secondary'}
+                  size="count"
+                  class={cn('px-1.5', on && LEVEL_TONES[tab.level].count)}
                 >
                   {tab.count}<span class="max-sm:sr-only">{` / ${tab.total}`}</span>
-                </span>
+                </Badge>
                 {#if on}
                   <span
                     aria-hidden="true"

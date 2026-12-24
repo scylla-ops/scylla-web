@@ -1,7 +1,7 @@
 <script lang="ts">
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import { ScyllaDialog, startStepAtTop, SubmitButton } from '@scylla/ui';
-  import { Button, DialogFooter } from '@scylla/ui/primitives';
+  import { Badge, Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { createRevealHold } from '@scylla/ui/state';
   import {
@@ -115,9 +115,7 @@
       <div class="flex flex-col gap-2">
         <span class="flex items-center gap-2 text-sm font-medium">
           {t(messages.personalToken)}
-          <span class="rounded-full border px-2 py-0.5 text-xs font-normal">
-            {t(messages.shownOnce)}
-          </span>
+          <Badge variant="outline">{t(messages.shownOnce)}</Badge>
         </span>
         <CopyBox value={ready.secret} copyToast={t(messages.copied)} focusOnMount />
         <p class="text-xs text-muted-foreground">

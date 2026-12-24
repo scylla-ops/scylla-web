@@ -26,6 +26,7 @@
   import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import {
+    Badge,
     Button,
     Table,
     TableBody,
@@ -170,12 +171,9 @@
 {#snippet roles(row: ProjectMemberRow)}
   <div class="flex min-w-0 flex-wrap gap-1.5">
     {#each row.roles as role (`${role.scopeKind}-${role.role}`)}
-      <span
-        class="max-w-full truncate rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium"
-        title={memberRoleName(role)}
-      >
-        {memberRoleName(role)}
-      </span>
+      <Badge variant="secondary" class="max-w-full">
+        <span class="-my-px truncate py-px" title={memberRoleName(role)}>{memberRoleName(role)}</span>
+      </Badge>
     {/each}
   </div>
 {/snippet}

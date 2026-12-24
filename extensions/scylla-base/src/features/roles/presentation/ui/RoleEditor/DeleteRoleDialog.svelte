@@ -11,7 +11,7 @@
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
-  import { Button, DialogFooter, Label } from '@scylla/ui/primitives';
+  import { Badge, Button, DialogFooter, Label } from '@scylla/ui/primitives';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
   import {
     deleteTitle,
@@ -57,8 +57,6 @@
     targets.map(other => ({ value: other.grantName, label: roleName(other) })),
   );
 
-  const CHIP = 'max-w-full truncate rounded-full bg-muted px-2.5 py-1 text-xs';
-
   let target = $state('');
   const chosen = $derived(targets.find(other => other.grantName === target));
 
@@ -100,7 +98,7 @@
       <!-- The count gives the number of rows: the dialog keeps its size when the names arrive. An
         old count can give fewer rows than the names take: the box clips them. -->
       <div
-        class={cn('overflow-hidden', role.holderCount > 2 ? 'h-14' : 'h-6')}
+        class={cn('overflow-hidden', role.holderCount > 2 ? 'h-13' : 'h-5.5')}
         data-part="holder-names"
       >
         {#if stack}
@@ -110,10 +108,16 @@
             class={cn('grid justify-items-start gap-2', role.holderCount > 1 && 'grid-cols-2')}
           >
             {#each stack.shown as holder (holder.actorId)}
-              <li class={CHIP} title={holder.displayName}>{holder.displayName}</li>
+              <li class="flex max-w-full min-w-0">
+                <Badge variant="secondary" size="md" class="max-w-full">
+                  <span class="-my-px truncate py-px" title={holder.displayName}>{holder.displayName}</span>
+                </Badge>
+              </li>
             {/each}
             {#if stack.more > 0}
-              <li class={cn(CHIP, 'text-muted-foreground')}>{t(moreHolders(stack.more))}</li>
+              <li class="flex">
+                <Badge variant="secondary" size="md">{t(moreHolders(stack.more))}</Badge>
+              </li>
             {/if}
           </ul>
         {:else if holdersQuery.isError}
@@ -122,7 +126,7 @@
           <ListSkeleton
             rows={Math.min(role.holderCount, MAX_CHIPS)}
             class={role.holderCount > 1 ? 'grid grid-cols-2' : undefined}
-            rowClass="h-6 w-24 rounded-full"
+            rowClass="h-5.5 w-24 rounded-full"
           />
         {/if}
       </div>

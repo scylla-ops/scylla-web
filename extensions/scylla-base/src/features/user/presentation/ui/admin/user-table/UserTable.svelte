@@ -56,7 +56,7 @@
   {#if user.instanceRoles?.length}
     <span class="flex min-w-0 flex-wrap gap-1.5">
       {#each user.instanceRoles as role (role.key)}
-        <Badge variant="secondary" class="max-w-full"><span class="truncate" title={role.name}>{role.name}</span></Badge>
+        <Badge variant="secondary" class="max-w-full"><span class="-my-px truncate py-px" title={role.name}>{role.name}</span></Badge>
       {/each}
     </span>
   {:else}
@@ -73,7 +73,7 @@
           <WorkspaceIcon icon={workspace.icon} {imageUrl} size={16} />
           <span class="truncate" title={workspace.name}>{workspace.name}</span>
           {#if workspace.owner}
-            <Badge variant="secondary" class="shrink-0 rounded-full px-1.5 py-0 text-[11px] font-medium">
+            <Badge variant="secondary" class="shrink-0">
               {t(userMessages.workspaceOwner)}
             </Badge>
           {:else if workspace.ownerName}

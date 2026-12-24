@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from '@scylla/ui/i18n';
-  import { cn } from '@scylla/ui/utils';
+  import { Badge } from '@scylla/ui/primitives';
   import { versionBadgeMessages } from '@shared/presentation/messages/version-badge.messages.ts';
 
   interface Props {
@@ -12,11 +12,6 @@
   let { number, filled = false }: Props = $props();
 </script>
 
-<span
-  class={cn(
-    'shrink-0 rounded-full border border-info px-1.5 py-0.5 text-[10.5px] font-semibold',
-    filled ? 'bg-info text-info-foreground' : 'text-info',
-  )}
->
+<Badge variant={filled ? 'default' : 'outline'}>
   {t(versionBadgeMessages.version(number))}
-</span>
+</Badge>

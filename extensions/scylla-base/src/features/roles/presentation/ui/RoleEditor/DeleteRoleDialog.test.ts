@@ -135,7 +135,7 @@ describe('DeleteRoleDialog', () => {
     await screen.findByRole('dialog');
     const box = namesBox()!;
     expect(within(box).getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
-    expect(box).toHaveClass('h-6');
+    expect(box).toHaveClass('h-5.5');
 
     await expectNoLayoutShift(
       async () => {
@@ -152,13 +152,13 @@ describe('DeleteRoleDialog', () => {
   it('reserves the rows that the count gives, and shows the names that fit, then "+N more"', async () => {
     const all = ['Ada', 'Grace', 'Alan', 'Katherine', 'Barbara', 'Margaret'];
     const cases = [
-      { count: 1, box: 'h-6', chips: ['Ada'] },
-      { count: 2, box: 'h-6', chips: ['Ada', 'Grace'] },
-      { count: 3, box: 'h-14', chips: ['Ada', 'Grace', 'Alan'] },
-      { count: 4, box: 'h-14', chips: ['Ada', 'Grace', 'Alan', 'Katherine'] },
-      { count: 5, box: 'h-14', chips: ['Ada', 'Grace', 'Alan', '+2 more'] },
+      { count: 1, box: 'h-5.5', chips: ['Ada'] },
+      { count: 2, box: 'h-5.5', chips: ['Ada', 'Grace'] },
+      { count: 3, box: 'h-13', chips: ['Ada', 'Grace', 'Alan'] },
+      { count: 4, box: 'h-13', chips: ['Ada', 'Grace', 'Alan', 'Katherine'] },
+      { count: 5, box: 'h-13', chips: ['Ada', 'Grace', 'Alan', '+2 more'] },
       // The server sends at most 100 grants: the others count too.
-      { count: 120, box: 'h-14', chips: ['Ada', 'Grace', 'Alan', '+117 more'] },
+      { count: 120, box: 'h-13', chips: ['Ada', 'Grace', 'Alan', '+117 more'] },
     ];
     for (const { count, box, chips } of cases) {
       const cache = withQueryClient();
@@ -171,8 +171,9 @@ describe('DeleteRoleDialog', () => {
       const items = within(list).getAllByRole('listitem');
       expect(items.map(item => item.textContent)).toEqual(chips);
       // A name that is cut keeps its text in the title.
-      expect(items[0]).toHaveClass('truncate');
-      expect(items[0]).toHaveAttribute('title', 'Ada');
+      const name = within(items[0]!).getByText('Ada');
+      expect(name).toHaveClass('truncate');
+      expect(name).toHaveAttribute('title', 'Ada');
       unmount();
       cache.restore();
     }
@@ -184,7 +185,7 @@ describe('DeleteRoleDialog', () => {
 
     // The count says two holders: one row. The second row must not go over the label below.
     expect(await screen.findByText('Katherine')).toBeInTheDocument();
-    expect(namesBox()).toHaveClass('h-6', 'overflow-hidden');
+    expect(namesBox()).toHaveClass('h-5.5', 'overflow-hidden');
   });
 
   it('says in the same box that the names cannot load', async () => {
@@ -192,7 +193,7 @@ describe('DeleteRoleDialog', () => {
     open(doomed);
 
     const text = await screen.findByText('Cannot load the names.');
-    expect(namesBox()).toHaveClass('h-6');
+    expect(namesBox()).toHaveClass('h-5.5');
     expect(namesBox()).toContainElement(text);
   });
 
