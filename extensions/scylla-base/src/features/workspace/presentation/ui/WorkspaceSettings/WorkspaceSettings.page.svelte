@@ -60,7 +60,7 @@
     leading={icon}
   />
 
-  <div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-6">
     {#if current.failure}
       <ErrorState {...current.failure} />
     {:else if current.isPending || !workspace}

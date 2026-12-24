@@ -52,7 +52,7 @@
   onclick={onSelect}
   class={cn(
     'grid w-full shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-accent hover:text-accent-foreground',
-    selected && 'bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary',
+    selected && 'bg-primary/10 hover:bg-primary/15 hover:text-foreground',
   )}
 >
   <span class={cn('flex items-center justify-center', bar && !compact && 'row-span-2')}>

@@ -189,7 +189,7 @@ msgstr "Action requise"
 
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:97
 msgid "New API token: {name}."
-msgstr "Nouveau jeton d'API : {name}."
+msgstr "Nouveau token d'API : {name}."
 
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:29
 msgid "New notifications show up here."
@@ -280,7 +280,7 @@ msgstr "Quelqu'un"
 
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:91
 msgid "Someone used an old sign-in token of this session."
-msgstr "Quelqu'un a utilisé un ancien jeton de connexion de cette session."
+msgstr "Quelqu'un a utilisé un ancien token de connexion de cette session."
 
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:99
 msgid "The {provider} connection {account} needs attention."

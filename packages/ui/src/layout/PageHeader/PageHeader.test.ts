@@ -27,6 +27,16 @@ describe('PageHeader', () => {
     });
   });
 
+  it('puts the other actions under a long title at each width, and beside a short one', async () => {
+    const view = render(Fixture, { title: 'Deploy' });
+    const box = screen.getByRole('button', { name: 'Import' }).parentElement!;
+    expect(box).toHaveClass('@lg/page-header:row-start-1');
+
+    await view.rerender({ title: 'Build and publish the images of each service '.repeat(2) });
+    expect(box).not.toHaveClass('@lg/page-header:row-start-1');
+    expect(box).toHaveClass('col-span-full');
+  });
+
   it('hides the box of the actions when a person has none', () => {
     render(Fixture, { empty: true });
 

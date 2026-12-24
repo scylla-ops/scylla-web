@@ -49,11 +49,11 @@
 
   <section aria-labelledby="help-tours">
     <Card class="gap-4">
-      <CardHeader>
+      <CardHeader class="max-sm:has-data-[slot=card-action]:grid-cols-1">
         <CardTitle><h2 id="help-tours" class="text-base">{t(m.guidedTours)}</h2></CardTitle>
         <CardDescription>{t(m.helpToursDescription)}</CardDescription>
-        <CardAction>
-          <div class="flex flex-col items-end gap-1.5">
+        <CardAction class="max-sm:col-start-1 max-sm:row-start-3 max-sm:justify-self-start">
+          <div class="flex flex-col items-end gap-1.5 max-sm:items-start">
             <span class="text-xs text-muted-foreground tabular-nums">
               {t(m.toursDone(doneCount, tours.length))}
             </span>
@@ -115,7 +115,8 @@
     </Card>
   </section>
 
-  <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+  <div class="@container">
+  <div class="grid grid-cols-1 gap-4 @lg:grid-cols-2">
     <Card class="gap-4">
       <CardHeader class="flex items-start gap-3">
         <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15">
@@ -154,5 +155,6 @@
         </a>
       </CardContent>
     </Card>
+  </div>
   </div>
 </PageFrame>

@@ -17,11 +17,11 @@
 </script>
 
 <!-- Who acted, as in the other lists of people, with the icon of the workspace on its corner. The
-     text of the row says both: the mark is decorative. The avatar stays on the center line of the
-     row; the icon hangs over its corner, and a margin keeps it off the text. -->
+     text of the row says both: the mark is decorative. One column of 32 px, with or without an
+     actor: each text starts at one place. The icon is beside the initials, not over them. -->
 <span
   data-part="notification-mark"
-  class={cn('relative size-6 shrink-0', mark.workspace && 'mr-1.5')}
+  class="relative h-6 w-8 shrink-0"
   aria-hidden="true"
 >
   {#if mark.actor}
@@ -35,7 +35,7 @@
     <span
       data-part="notification-workspace"
       class={cn(
-        'absolute -right-1.5 -bottom-1.5 flex rounded-[5px] ring-2',
+        'absolute -right-0.5 -bottom-1.5 flex rounded-[5px] ring-2',
         surface === 'popover' ? 'ring-popover' : 'ring-background',
       )}
       data-hint={mark.workspace.name}

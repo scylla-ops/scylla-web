@@ -180,7 +180,8 @@ describe('the panel of the bell', () => {
     const item = (await screen.findByText('Sam invited you to Acme as Member.')).closest('li')!;
     const mark = item.querySelector('[data-part="notification-mark"]');
     expect(mark).toHaveTextContent('S');
-    expect(mark).toHaveClass('size-6');
+    // One column, with or without the icon of a workspace.
+    expect(mark).toHaveClass('w-8');
     const corner = mark?.querySelector('[data-part="notification-workspace"]');
     expect(corner?.querySelector('img')?.getAttribute('src')).toContain('img-1');
     expect(within(item).getByRole('button', { name: /Accept/ })).toBeInTheDocument();

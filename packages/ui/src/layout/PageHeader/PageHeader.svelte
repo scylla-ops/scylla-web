@@ -36,6 +36,9 @@
     ...rest
   }: Props = $props();
 
+  /** A name of more than two lines beside the actions: the actions go under it, at each width. */
+  const LONG_TITLE = 40;
+  const longTitle = $derived(typeof title === 'string' && title.length > LONG_TITLE);
   const waitsForText = $derived(loading && !description && !meta);
   const hasText = $derived(!!description || !!meta || waitsForText);
 </script>
@@ -94,7 +97,11 @@
     {#if secondary}
       <div
         data-part="page-header-secondary"
-        class="col-span-full flex flex-wrap items-center justify-end gap-2 @lg/page-header:col-span-1 @lg/page-header:col-start-3 @lg/page-header:row-start-1 @lg/page-header:min-h-10 @lg/page-header:pl-2 [&:not(:has(*))]:hidden"
+        class={cn(
+          'col-span-full flex flex-wrap items-center justify-end gap-2 [&:not(:has(*))]:hidden',
+          !longTitle &&
+            '@lg/page-header:col-span-1 @lg/page-header:col-start-3 @lg/page-header:row-start-1 @lg/page-header:min-h-10 @lg/page-header:pl-2',
+        )}
       >
         {@render secondary()}
       </div>

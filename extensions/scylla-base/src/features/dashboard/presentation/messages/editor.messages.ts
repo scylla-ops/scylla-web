@@ -14,7 +14,7 @@ export const editorMessages = {
   undo: msg`Undo the last change`,
   cancel: msg`Cancel`,
   saveLayout: msg`Save layout`,
-  /** The short labels of a narrow panel: a context of their own keeps them apart from the same words elsewhere. */
+  /** The short labels of a narrow panel and of a phone: a context of their own keeps them apart from the same words elsewhere. */
   saveShort: msg({ context: 'dashboard panel', message: 'Save' }),
   editShort: msg({ context: 'dashboard panel', message: 'Edit' }),
   newShort: msg({ context: 'dashboard panel', message: 'New' }),
