@@ -8,6 +8,7 @@ export type {
 export {
   CREATE_PROJECT_MUTATION_KEY,
   canListProjects,
+  knownProjectName,
   projectLookupQueries,
   projectMutations,
   projectQueries,
