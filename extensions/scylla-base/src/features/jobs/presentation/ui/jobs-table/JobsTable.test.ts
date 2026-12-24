@@ -10,6 +10,7 @@ import {
   withQueryClient,
   withRegistry,
 } from '@test/render.ts';
+import { expectLeftColumns } from '@test/table.ts';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { JobReports, VcsReport } from '@base/features/integrations';
 import type { JobEntity, JobSource } from '@base/features/jobs/domain/entities/job.entity.ts';
@@ -102,6 +103,13 @@ afterEach(() => {
 });
 
 describe('JobsTable', () => {
+  it('puts each column at the left', () => {
+    const jobs = [job('job-1', { source: source(), startedAt: '2026-01-01T00:00:00.000Z' })];
+    render(JobsTable, { jobs, pipelineId: 'pipeline-1', withSource: true });
+
+    expectLeftColumns();
+  });
+
   it('shows the commit of each job in a Source column, with the state of its report', async () => {
     render(JobsTable, {
       jobs: [job('job-1', { source: source() }), job('job-2')],

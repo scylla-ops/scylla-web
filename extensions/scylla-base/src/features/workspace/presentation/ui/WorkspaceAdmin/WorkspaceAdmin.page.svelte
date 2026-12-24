@@ -203,7 +203,6 @@
               data={items}
               getRowId={workspace => workspace.id}
               onRowClick={row => openWorkspace(row.original)}
-              alignRowsCenter
               empty={noMatch}
             />
           </div>

@@ -153,7 +153,6 @@
   isRowSelected={secret => selection.selectedIds.includes(secret.id)}
   onRowClick={row => selection.select(row.original.id)}
   getRowId={secret => secret.id}
-  alignColumnsCenter
 />
 
 <EditSecretDialog

@@ -121,7 +121,7 @@
   <!-- Toggling the switch must not select the row. -->
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="flex justify-center" onclick={event => event.stopPropagation()}>
+  <div class="flex" onclick={event => event.stopPropagation()}>
     <!-- A trigger of a pipeline file follows its pipeline: only the file changes it. -->
     <Switch
       checked={trigger.enabled}
@@ -163,7 +163,6 @@
   }}
   getRowId={trigger => trigger.id}
   isRowSelected={trigger => selection.selectedIds.includes(trigger.id)}
-  alignColumnsCenter
 />
 
 <ConfirmOperationAlertDialog

@@ -133,4 +133,4 @@
   />
 {/snippet}
 
-<DataTable {columns} data={connections} getRowId={connection => connection.id} alignRowsCenter />
+<DataTable {columns} data={connections} getRowId={connection => connection.id} />

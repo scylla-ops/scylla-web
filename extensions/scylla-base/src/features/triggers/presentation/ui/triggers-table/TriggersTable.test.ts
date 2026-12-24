@@ -9,6 +9,7 @@ import {
   withQueryClient,
   withRegistry,
 } from '@test/render.ts';
+import { expectLeftColumns } from '@test/table.ts';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
 import TriggersTable from './TriggersTable.svelte';
@@ -55,6 +56,12 @@ const show = (triggers: TriggerEntity[]) =>
   render(TriggersTable, { triggers, pipelineId: 'pipeline-1', pipelineName: 'build' });
 
 describe('TriggersTable', () => {
+  it('puts each column at the left', () => {
+    show([trigger()]);
+
+    expectLeftColumns();
+  });
+
   it('gives the whole name in its title: a long name ends with an ellipsis', () => {
     show([trigger()]);
 

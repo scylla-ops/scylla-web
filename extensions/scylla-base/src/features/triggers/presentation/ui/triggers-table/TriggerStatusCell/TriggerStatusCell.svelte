@@ -35,7 +35,7 @@
 {/snippet}
 
 <!-- Last run, then when it was, the next fire of a schedule, or that the trigger is off. -->
-<div class="flex max-w-full min-w-0 flex-col items-center justify-center">
+<div class="flex max-w-full min-w-0 flex-col items-start">
   {#if !hasFired}
     {@render outcome('idle', t(triggersMessages.neverFired))}
   {:else if result?.kind === 'failed'}
@@ -48,7 +48,7 @@
     <Tooltip>
       <TooltipTrigger
         type="button"
-        class="inline-flex cursor-default items-center justify-center gap-1.5 rounded-sm text-xs"
+        class="inline-flex cursor-default items-center gap-1.5 rounded-sm text-xs"
       >
         <StatusShape state="skipped" label={t(triggersMessages.skipped)} size={20} />
         <span aria-hidden="true">{t(triggersMessages.skipped)}</span>

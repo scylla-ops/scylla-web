@@ -9,6 +9,7 @@ import {
   withQueryClient,
   withRegistry,
 } from '@test/render.ts';
+import { expectLeftColumns } from '@test/table.ts';
 import { selectionStore } from '@scylla/ui/stores';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import type { SecretEntity } from '@base/features/secret/domain/entities/secret.entity.ts';
@@ -79,6 +80,12 @@ const pickDelete = async () => {
 };
 
 describe('SecretList', () => {
+  it('puts each column at the left', () => {
+    setUp();
+
+    expectLeftColumns();
+  });
+
   it('shows a secret’s name and its copyable id, never a value', () => {
     setUp();
 

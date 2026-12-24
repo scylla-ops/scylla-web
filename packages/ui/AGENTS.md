@@ -585,6 +585,11 @@ them. A row with `onclick` is `bg-muted/40` on hover; a selected row (`data-stat
   more: when each column has a `size`, `buildGridTemplate` makes them all grow, and the fixed one
   too. In a `Table`, `TableHead class="w-16"` holds an `sr-only`
   text. Never an empty `th`.
+- **Each header and each cell starts at the left**, a date and a count too: `DataTable` has no
+  centered column. Only the row actions are at the right. A cell with two lines is
+  `flex flex-col items-start`. The exceptions are not lists: the boxes of a permission grid and the
+  figures of a `compact` table of a widget.
+- **A caller sets no height and no text size on `TableHead`**: 32 px and `text-xs` in each table.
 - The background goes on the **cells**: a `tr` does not clip it to the rounded corners. A row
   that has its own color writes `[&>td]:bg-…`.
 - A cell does not wrap (`whitespace-nowrap`). A cell with long text writes `whitespace-normal`.

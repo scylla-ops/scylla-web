@@ -44,7 +44,7 @@ export const workspaceColumns = (cells: WorkspaceCells): DataTableColumn<Workspa
     cell: ({ row }) => renderSnippet(cells.members, row.original),
     size: 90,
     minSize: 72,
-    meta: { align: 'center', card: 'meta' },
+    meta: { align: 'left', card: 'meta' },
   },
   {
     id: 'projects',
@@ -52,7 +52,7 @@ export const workspaceColumns = (cells: WorkspaceCells): DataTableColumn<Workspa
     cell: ({ row }) => renderSnippet(cells.projects, row.original),
     size: 90,
     minSize: 72,
-    meta: { align: 'center', card: 'meta' },
+    meta: { align: 'left', card: 'meta' },
   },
   {
     id: 'created',

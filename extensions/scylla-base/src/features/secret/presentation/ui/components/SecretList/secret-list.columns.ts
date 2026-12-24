@@ -29,7 +29,7 @@ export const secretColumns = (cells: SecretCells): DataTableColumn<SecretEntity>
     cell: ({ row }) => renderSnippet(cells.createdAt, row.original),
     size: 180,
     minSize: 160,
-    meta: { align: 'center', card: 'meta' },
+    meta: { align: 'left', card: 'meta' },
   },
   {
     id: 'actions',

@@ -122,6 +122,5 @@
   {columns}
   data={data ?? []}
   getRowId={(user, index) => user.id || index.toString()}
-  alignRowsCenter
   {empty}
 />

@@ -24,7 +24,7 @@
 </script>
 
 {#if trigger.source.kind === 'cron'}
-  <div class="flex items-center justify-center gap-2">
+  <div class="flex items-center gap-2">
     <code class="font-mono text-xs text-muted-foreground">
       {convertCronToLocal(trigger.source.expression) || '—'}
     </code>
@@ -32,12 +32,12 @@
 {:else if trigger.source.kind === 'webhook'}
   {@const conditions = trigger.source.conditions}
   <!-- One line, also with conditions: the row keeps its height. -->
-  <div class="flex w-full min-w-0 items-center justify-center gap-2">
+  <div class="flex w-full min-w-0 items-center gap-2">
     <CopyableText
       value={trigger.source.webhookUrl}
       showFullOnHover
       copyLabel={t(triggersMessages.copyUrl)}
-      class="min-w-0 justify-center"
+      class="min-w-0"
       copyButtonClass="in-[tr]:size-6"
     />
     {#if conditions.length > 0}
@@ -67,7 +67,7 @@
     {/if}
   </div>
 {:else if trigger.source.kind === 'unknown'}
-  <div class="flex items-center justify-center">
+  <div class="flex items-center">
     <code class="font-mono text-xs text-muted-foreground">—</code>
   </div>
 {:else}
@@ -76,8 +76,8 @@
     ? t(triggersMessages.definedIn(filePath))
     : t(triggersMessages.definedInFile)}
   <!-- "Push · main, release/*": the kind, then its rules. -->
-  <div class="flex min-w-0 flex-col items-center justify-center">
-    <div class="flex max-w-full min-w-0 items-center justify-center gap-1.5 text-sm">
+  <div class="flex min-w-0 flex-col items-start">
+    <div class="flex max-w-full min-w-0 items-center gap-1.5 text-sm">
       <span class="font-medium">{gitKindLabel(trigger.source.kind, provider)}</span>
       <span class="text-muted-foreground" aria-hidden="true">·</span>
       <code class="truncate font-mono text-xs text-muted-foreground" title={summary}>

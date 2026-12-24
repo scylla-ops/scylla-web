@@ -9,6 +9,7 @@ import { addRow, expectAddRow } from '@test/add-row.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { expectLeftColumns } from '@test/table.ts';
 import type {
   WorkspaceEntity,
   WorkspacePage,
@@ -170,6 +171,13 @@ describe('WorkspaceAdmin', () => {
     arrive(answer);
 
     expect(entersWith(await screen.findByText(text))).toBe(true);
+  });
+
+  it('puts each column at the left', async () => {
+    setUp();
+    await screen.findByText('Alice Martin');
+
+    expectLeftColumns();
   });
 
   it('shows each workspace with its owner, its email and its counts', async () => {

@@ -810,7 +810,7 @@ Where a test goes:
   Fixtures used by several components' tests go there too.
 - `primitives/`: one kebab-case folder per primitive, and its tests go in that folder.
 
-The harness is seven files in `test/` at the repository root (alias `@test/*`), and it is the only
+The harness is eight files in `test/` at the repository root (alias `@test/*`), and it is the only
 shared test code of the workspace:
 
 | | |
@@ -822,6 +822,7 @@ shared test code of the workspace:
 | `test/i18n.ts` | `withLocale(locale, messages)` — for the handful of tests that assert on a real translation. |
 | `test/grpc.ts` | `unaryCall`, `failedCall` — the calls a fake `I…ServiceClient` returns, to test a repository. |
 | `test/layout.ts` | `expectNoLayoutShift(action, elements, { within, align, checkContent })` — fails when a click moves a part that it is not about. See `packages/ui/AGENTS.md`, "Layout shifts". `sizeListSkeletons(width)` gives the list skeletons a width, `skeletonCardHeights()` reads their cards, and `entersWith(node)` tells if the list around a node fades in. |
+| `test/table.ts` | `expectLeftColumns()` — each header and each cell of the table on the page starts at the left, the row actions apart. |
 
 ### The rules that bite here
 
