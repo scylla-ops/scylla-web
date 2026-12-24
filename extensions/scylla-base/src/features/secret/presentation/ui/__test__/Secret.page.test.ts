@@ -4,9 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
 import { CARD_LAYOUT_WIDTH_PX, cardLayoutWidthOf } from '@scylla/ui';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
-import { getQueryClient } from '@scylla/core-sdk';
+import { getQueryClient, navigateTo } from '@scylla/core-sdk';
 import { selectionStore } from '@scylla/ui/stores';
 import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
+import { installTestNavigator } from '@test/navigator.ts';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { SecretRepository } from '@base/features/secret/domain/repository/secret.repository.ts';
@@ -58,6 +59,44 @@ beforeEach(() => {
 afterEach(() => {
   teardown.forEach(restore => restore());
   permissionsStore.setState({ permissions: null });
+});
+
+describe('the "+" of the sidebar', () => {
+  let navigator: ReturnType<typeof installTestNavigator>;
+
+  beforeEach(() => {
+    navigator = installTestNavigator({ pathname: '/acme/projects/project-1/secrets' });
+  });
+
+  afterEach(() => navigator.restore());
+
+  it('opens the form of a new secret, and opens it again on the open page', async () => {
+    grant([Permission.LIST_SECRETS, Permission.CREATE_SECRET]);
+    render(SecretPage, { projectId: 'project-1' });
+    await emptyState();
+
+    for (let press = 0; press < 2; press++) {
+      navigateTo('/acme/projects/project-1/secrets?add');
+      expect(await screen.findByRole('dialog', { name: 'Create secret' })).toBeInTheDocument();
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    }
+  });
+
+  it('opens nothing for a person who may not create a secret', async () => {
+    grant([Permission.LIST_SECRETS]);
+    render(SecretPage, { projectId: 'project-1' });
+    await emptyState();
+
+    navigateTo('/acme/projects/project-1/secrets?add');
+
+    await waitFor(() =>
+      expect(navigator.navigate).toHaveBeenLastCalledWith('/acme/projects/project-1/secrets', {
+        replace: true,
+      }),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
 });
 
 describe('SecretPage', () => {

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach, type Mock } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { getQueryClient } from '@scylla/core-sdk';
+import { getQueryClient, navigateTo } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import type { MemberEntity, MemberRoleEntity } from '@base/features/access';
@@ -752,6 +752,22 @@ describe('WorkspaceMembersPage', () => {
       render(WorkspaceMembersPage);
 
       expect(await screen.findByRole('dialog', { name: 'Add members to Acme' })).toBeInTheDocument();
+    });
+
+    it('opens the add dialog again on the open page', async () => {
+      navigator = installTestNavigator({ pathname: '/acme/access/members' });
+      render(WorkspaceMembersPage);
+      await screen.findByText('Alice');
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+      for (let press = 0; press < 2; press++) {
+        navigateTo('/acme/access/members?add');
+        expect(
+          await screen.findByRole('dialog', { name: 'Add members to Acme' }),
+        ).toBeInTheDocument();
+        await userEvent.keyboard('{Escape}');
+        await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      }
     });
 
     it('opens nothing with ?add for a person who may not add', async () => {

@@ -25,6 +25,11 @@ export const MembershipModule = {
           icon: UsersRound,
           order: 30,
           group: ACCESS_NAV,
+          action: {
+            label: msg`Add members`,
+            path: '?add',
+            permission: Permission.MANAGE_WORKSPACE_GRANTS,
+          },
         },
         children: [
           {
@@ -43,7 +48,17 @@ export const MembershipModule = {
         permission: Permission.LIST_PROJECT_MEMBERS,
         breadcrumb: () => ({ label: msg`Members` }),
         page: () => import('./presentation/ui/ProjectMembers/ProjectMembers.page.svelte'),
-        nav: { section: 'project', title: msg`Members`, icon: UsersRound, order: 30 },
+        nav: {
+          section: 'project',
+          title: msg`Members`,
+          icon: UsersRound,
+          order: 30,
+          action: {
+            label: msg`Add members`,
+            path: '?add',
+            permission: Permission.MANAGE_PROJECT_GRANTS,
+          },
+        },
       },
     ],
   },

@@ -1,12 +1,10 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
   import InfoIcon from '@lucide/svelte/icons/info';
   import UsersRoundIcon from '@lucide/svelte/icons/users-round';
   import { can, Permission } from '@platform/authz';
-  import { contextStore } from '@platform/context';
+  import { contextStore, onOpenRequest } from '@platform/context';
   import {
     createQuery,
-    currentSearch,
     navigateTo,
     routePathname,
     WidgetZone,
@@ -78,10 +76,12 @@
   const failure = $derived(loadFailureOf(membersQuery, membershipMessages.membersLoadError));
 
   const changing = createDialogTarget<Changing>();
-  // `?add` (the "Add members to this project" of the search bar) opens the row that chooses one.
-  let adding = $state(
-    new URLSearchParams(currentSearch()).has('add') && untrack(() => canManage),
-  );
+  /** The row that chooses a member shows. */
+  let adding = $state(false);
+  // `?add`: the "+" of the sidebar and the "Add members to this project" of the search bar.
+  onOpenRequest('add', () => {
+    if (canManage) adding = true;
+  });
 
   const appsQuery = createQuery(() => {
     const query = appQueries.list(workspaceId ?? '');

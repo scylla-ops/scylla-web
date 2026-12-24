@@ -27,6 +27,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   form that is not a `ScyllaForm`. `ignoreSecondClick`, which the core installs, stops the second
   click of a double click behind a dialog that closes.
 
+- In the sidebar and in the sheet of a phone, the rows of Members, Roles, Runners, Apps, Pipelines
+  and Secrets have a "+" that opens the form of a new item, also when the page is already open.
+- `@scylla/core-sdk`: `NavLink.action`, the "+" at the end of a sidebar row.
+
 ### Changed
 
 - The main button of a form is always active. On a click, each field that is missing or wrong says

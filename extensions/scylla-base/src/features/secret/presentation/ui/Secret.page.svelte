@@ -1,6 +1,7 @@
 <script lang="ts">
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import { can, Permission } from '@platform/authz';
+  import { onOpenRequest } from '@platform/context';
   import { EmptyState, enter, ErrorState, ListSkeleton, PageFrame } from '@scylla/ui';
   import { createQuery } from '@scylla/core-sdk';
   import { t } from '@scylla/ui/i18n';
@@ -25,6 +26,10 @@
 
   let isCreateDialogOpen = $state(false);
   const canCreate = $derived(can(Permission.CREATE_SECRET, { projectId }));
+  // `?add`: the "+" of the sidebar.
+  onOpenRequest('add', () => {
+    if (canCreate) isCreateDialogOpen = true;
+  });
 </script>
 
 {#if projectId}

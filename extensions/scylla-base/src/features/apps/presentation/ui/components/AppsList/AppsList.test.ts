@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { getQueryClient } from '@scylla/core-sdk';
+import { getQueryClient, navigateTo } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
+import { installTestNavigator } from '@test/navigator.ts';
 import {
   findFloating,
   focusSettled,
@@ -120,6 +121,43 @@ beforeEach(() => vi.clearAllMocks());
 afterEach(() => {
   teardown.forEach(restore => restore());
   permissionsStore.setState({ permissions: null });
+});
+
+describe('the "+" of the sidebar', () => {
+  let navigator: ReturnType<typeof installTestNavigator>;
+
+  beforeEach(() => {
+    navigator = installTestNavigator({ pathname: '/acme/apps' });
+  });
+
+  afterEach(() => navigator.restore());
+
+  it('opens the form of a new app, and opens it again on the open page', async () => {
+    setUp(ALL, [app('ci')]);
+    render(AppsList);
+    await screen.findByRole('button', { name: 'ci' });
+
+    for (let press = 0; press < 2; press++) {
+      navigateTo('/acme/apps?add');
+      expect(await screen.findByRole('dialog')).toBeInTheDocument();
+      await focusSettled();
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    }
+  });
+
+  it('opens nothing for a person who may not create an app', async () => {
+    setUp([Permission.LIST_APPS_BY_WORKSPACE], [app('ci')]);
+    render(AppsList);
+    await screen.findByRole('button', { name: 'ci' });
+
+    navigateTo('/acme/apps?add');
+
+    await waitFor(() =>
+      expect(navigator.navigate).toHaveBeenLastCalledWith('/acme/apps', { replace: true }),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
 });
 
 describe('AppsList', () => {

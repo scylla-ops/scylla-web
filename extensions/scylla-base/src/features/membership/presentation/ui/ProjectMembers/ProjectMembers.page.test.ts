@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import type { MemberEntity, MemberRoleEntity } from '@base/features/access';
-import { getQueryClient, type WidgetInjection } from '@scylla/core-sdk';
+import { getQueryClient, navigateTo, type WidgetInjection } from '@scylla/core-sdk';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { entersWith } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
@@ -431,6 +431,22 @@ describe('ProjectMembersPage', () => {
       setUp();
 
       expect(await screen.findByRole('combobox', { name: 'Member' })).toBeInTheDocument();
+    });
+
+    it('opens the chooser again on the open page', async () => {
+      navigator = installTestNavigator({ pathname: '/acme/projects/project-1/members' });
+      setUp();
+      await screen.findByText('Alice');
+      expect(screen.queryByRole('combobox', { name: 'Member' })).not.toBeInTheDocument();
+
+      for (let press = 0; press < 2; press++) {
+        navigateTo('/acme/projects/project-1/members?add');
+        expect(await screen.findByRole('combobox', { name: 'Member' })).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        await vi.waitFor(() =>
+          expect(screen.queryByRole('combobox', { name: 'Member' })).not.toBeInTheDocument(),
+        );
+      }
     });
 
     it('opens nothing with ?add without MANAGE_PROJECT_GRANTS', async () => {

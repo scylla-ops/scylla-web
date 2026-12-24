@@ -253,10 +253,12 @@ msgstr "Ajoutez une machine, lancez une commande dessus, et elle commence à pre
 msgid "Add a role"
 msgstr "Ajouter un rôle"
 
+#: extensions/scylla-base/src/features/apps/apps.module.ts:89
 #: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:7
 msgid "Add a runner"
 msgstr "Ajouter un runner"
 
+#: extensions/scylla-base/src/features/apps/apps.module.ts:114
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps-list.messages.ts:5
 #: extensions/scylla-base/src/features/apps/presentation/messages/credentials.messages.ts:4
 msgid "Add an app"
@@ -379,12 +381,12 @@ msgstr "App supprimée"
 msgid "App icon"
 msgstr "Icône de l'app"
 
-#: extensions/scylla-base/src/features/apps/apps.module.ts:109
+#: extensions/scylla-base/src/features/apps/apps.module.ts:110
 msgid "application"
 msgstr "application"
 
-#: extensions/scylla-base/src/features/apps/apps.module.ts:104
-#: extensions/scylla-base/src/features/apps/apps.module.ts:108
+#: extensions/scylla-base/src/features/apps/apps.module.ts:105
+#: extensions/scylla-base/src/features/apps/apps.module.ts:109
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:5
 msgid "Apps"
 msgstr "Apps"

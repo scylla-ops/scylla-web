@@ -1,9 +1,8 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
   import SearchXIcon from '@lucide/svelte/icons/search-x';
   import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
-  import { contextStore } from '@platform/context';
+  import { contextStore, onOpenRequest } from '@platform/context';
   import {
     createQuery,
     currentSearch,
@@ -91,8 +90,7 @@
   const outside = createDialogTarget<string>();
 
   // A direct link gives a role to an app: `?addApp=<id>`. Another workspace gets a clear refusal.
-  const linkSearch = new URLSearchParams(currentSearch());
-  const linked = linkSearch.get('addApp');
+  const linked = new URLSearchParams(currentSearch()).get('addApp');
   if (linked) {
     tab = 'apps';
     addingApp.open({ id: linked, name: t(linkedApp), kind: 'app' });
@@ -180,8 +178,10 @@
   /** The empty card of the invitations opens the dialog of the people, on each tab. */
   const invite = $derived(showAdd && canManage ? () => (addOpen = true) : undefined);
 
-  // `?add` (the "Add members" of the search bar) opens the dialog, for a person who can add.
-  if (linkSearch.has('add')) addOpen = untrack(() => showAdd && canManage);
+  // `?add`: the "+" of the sidebar and the "Add members" of the search bar.
+  onOpenRequest('add', () => {
+    if (showAdd && canManage) addOpen = true;
+  });
 
   const searching = $derived(search.trim() !== '');
   const emptyTitle = $derived(tab === 'apps' ? t(membershipMessages.appsEmpty) : undefined);

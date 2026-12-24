@@ -59,6 +59,7 @@ export const RolesModule = {
           order: 31,
           group: ACCESS_NAV,
           permission: Permission.MANAGE_WORKSPACE_ROLES,
+          action: { label: msg`New role`, path: '/new', permission: Permission.MANAGE_WORKSPACE_ROLES },
         },
         children: [
           {

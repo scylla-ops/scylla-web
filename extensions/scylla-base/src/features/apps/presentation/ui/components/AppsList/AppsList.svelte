@@ -2,7 +2,7 @@
   import { MediaQuery } from 'svelte/reactivity';
   import PlugIcon from '@lucide/svelte/icons/plug';
   import { can, Permission } from '@platform/authz';
-  import { contextStore, scyllaNavigate } from '@platform/context';
+  import { contextStore, onOpenRequest, scyllaNavigate } from '@platform/context';
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
@@ -59,6 +59,10 @@
   const remove = createMutation(() => appMutations.remove());
 
   let addOpen = $state(false);
+  // `?add`: the "+" of the sidebar.
+  onOpenRequest('add', () => {
+    if (canCreate) addOpen = true;
+  });
   const disabling = createDialogTarget<AppEntity>();
   const deleting = createDialogTarget<AppEntity>();
 

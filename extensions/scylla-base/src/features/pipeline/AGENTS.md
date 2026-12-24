@@ -351,8 +351,8 @@ the tab of a file pipeline (`?ref=branch:dev&tab=scripting`, `createFilePipeline
 reads them and writes them in place of the current history entry. A default value writes no
 parameter.
 
-**One nav entry**, Library, in the workspace section. Pipelines are the project index, reached
-by entering a project. While it shows, the second sidebar lists the fragments of the library
+**Nav entries**: Library, in the workspace section, and Pipelines, the project index, in the
+sidebar of a project, with a "+" to `create` (`CREATE_PIPELINE`). While it shows, the second sidebar lists the fragments of the library
 (`shell.secondSidebarLinks: fragmentLinks`), under a search field that filters them by name
 (`shell.secondSidebarSearch: fragmentSearch`). On the Library list the trail is the root alone,
 the current crumb (its row has the title of the root), and the crumb of a fragment is its name.

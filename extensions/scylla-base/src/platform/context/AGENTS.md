@@ -22,6 +22,7 @@ scyllaHref                                the URL of a page of the active worksp
 navigateTo, navigateBack                  plain navigation
 currentPathname, currentSearch            the current URL
 createSearchParams(names)                 parameters of the query string as state of a page
+onOpenRequest(name, open)                 opens a form of the page from the URL (`?add`)
 hasPage                                  whether the router has a page for a pathname, also through a redirect
 setAppNavigator, type AppNavigator, type NavigateOptions
 createResourceError                       NOT_FOUND on a detail page → toast + redirect
@@ -81,6 +82,7 @@ context.store.ts                     the store (persisted)
 scylla-navigate.ts                   context-aware navigation
 resource-error.state.svelte.ts             createResourceError
 search-params.state.svelte.ts              createSearchParams
+open-request.effect.svelte.ts              onOpenRequest
 ```
 
 ## The navigator
@@ -99,6 +101,11 @@ The navigator of the app is in `@scylla/core-sdk`; `index.ts` re-exports `naviga
   replaces the current history entry and keeps the other parameters. A blank value removes its
   parameter, thus a default value writes nothing. The caller checks a value of the URL, because
   a person can type anything there.
+
+- **A link that opens a form of a page is `?add`** (or another name), and the page reads it with
+  `onOpenRequest('add', open)`, never one time when it mounts: a press on the "+" of the sidebar
+  while the page is open changes only the query. The parameter goes away when the form opens, thus
+  a second press opens it again and a reload does not. `open` checks the permission.
 
 ## Rules that bite here
 

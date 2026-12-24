@@ -81,6 +81,8 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   `menu={false}`: an empty box keeps the place of the button, thus the row keeps its height.
   The top line of `RunnerCard` holds the name and the menu only: the status and the compatibility
   mark are under it, thus a usual name shows whole at 375 px.
+- The "+" of the two sidebar links needs `CREATE_APP`: `runners/new`, and `apps?add`, which opens
+  `AddAppDialog` (`onOpenRequest` in `AppsList`).
 - The apps page (`components/AppsList/`) is a table of the other apps. Each line reads its own
   credentials (`credentialQueries.allOf`, one query for each line) and shows the one that needs
   attention first (`mainCredential` in `app-list.struct.ts`). A user may list the apps and not

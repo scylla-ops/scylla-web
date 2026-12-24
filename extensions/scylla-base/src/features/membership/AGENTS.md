@@ -60,7 +60,7 @@ It composes, through public APIs only:
 - **A list that does not load shows `ErrorState` with a retry**, in the place of the list, on the two pages: never the empty list, and no add action in it. The search and the tabs stay, and the tabs have no count until the list loads. A refresh that fails keeps the list.
 - **What did not load does not look empty.** With no catalog, the page of a member keeps its header and its roles, and the table box shows a skeleton or a compact error. In `AddMembersDialog`, a failed load of the roles puts one error in the place of the roles and of "What they get", and locks Add with the reason; a failed load of the projects shows only after a project row is added, with a way to go on with no project role. A person's access that fails to refresh keeps the page.
 - **With no list of the members, the pages do not say who can be added**: the chooser row and the add dialog offer no one and say that the members did not load (an email still sends an invitation), and `?addApp=` opens its roles dialog only when the members are there.
-- **`?add` opens the add form** of the page for a person who can add: the add dialog of the workspace, the chooser row of a project. The search bar gives "Add members" and "Add members to this project" (`membership.commands.ts`) with this link.
+- **`?add` opens the add form** of the page for a person who can add (`onOpenRequest`, also when the page is already open; the "+" of the two sidebar links uses it): the add dialog of the workspace, the chooser row of a project. The search bar gives "Add members" and "Add members to this project" (`membership.commands.ts`) with this link.
 
 ## Layout
 

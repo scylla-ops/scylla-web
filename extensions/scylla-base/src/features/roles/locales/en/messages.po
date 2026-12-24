@@ -493,7 +493,8 @@ msgstr "New projects in the workspace"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:90
 #: extensions/scylla-base/src/features/roles/roles.module.ts:37
-#: extensions/scylla-base/src/features/roles/roles.module.ts:67
+#: extensions/scylla-base/src/features/roles/roles.module.ts:62
+#: extensions/scylla-base/src/features/roles/roles.module.ts:68
 msgid "New role"
 msgstr "New role"
 
@@ -645,7 +646,7 @@ msgstr "Reusable pipeline fragments of the workspace"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:88
 #: extensions/scylla-base/src/features/roles/roles.module.ts:43
-#: extensions/scylla-base/src/features/roles/roles.module.ts:73
+#: extensions/scylla-base/src/features/roles/roles.module.ts:74
 msgid "Role"
 msgstr "Role"
 

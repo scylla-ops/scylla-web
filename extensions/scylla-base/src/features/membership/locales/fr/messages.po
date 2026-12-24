@@ -85,6 +85,8 @@ msgstr "Ajouter un nom ou un e-mail"
 msgid "Add at least one person."
 msgstr "Ajoutez au moins une personne."
 
+#: extensions/scylla-base/src/features/membership/membership.module.ts:29
+#: extensions/scylla-base/src/features/membership/membership.module.ts:57
 #: extensions/scylla-base/src/features/membership/presentation/membership.commands.ts:20
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:16
 msgid "Add members"
@@ -250,15 +252,15 @@ msgstr "Chargement…"
 msgid "Locked. You do not have {names}, so you cannot give it."
 msgstr "Verrouillé. Vous n'avez pas {names}, vous ne pouvez donc pas le donner."
 
-#: extensions/scylla-base/src/features/membership/membership.module.ts:34
+#: extensions/scylla-base/src/features/membership/membership.module.ts:39
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:68
 msgid "Member"
 msgstr "Membre"
 
 #: extensions/scylla-base/src/features/membership/membership.module.ts:19
 #: extensions/scylla-base/src/features/membership/membership.module.ts:23
-#: extensions/scylla-base/src/features/membership/membership.module.ts:44
-#: extensions/scylla-base/src/features/membership/membership.module.ts:46
+#: extensions/scylla-base/src/features/membership/membership.module.ts:49
+#: extensions/scylla-base/src/features/membership/membership.module.ts:53
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:69
 msgid "Members"
 msgstr "Membres"

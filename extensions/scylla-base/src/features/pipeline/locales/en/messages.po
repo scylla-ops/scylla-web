@@ -1132,7 +1132,7 @@ msgstr "Job running for {duration}"
 msgid "Job waiting for approval for {duration}"
 msgstr "Job waiting for approval for {duration}"
 
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:107
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:113
 msgid "Jobs"
 msgstr "Jobs"
 
@@ -1324,7 +1324,8 @@ msgstr "New node: {id}"
 msgid "New parameter: {key}"
 msgstr "New parameter: {key}"
 
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:81
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:80
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:87
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:10
 #: extensions/scylla-base/src/features/pipeline/presentation/pipeline.commands.ts:60
 msgid "New pipeline"
@@ -1600,8 +1601,8 @@ msgstr "passed"
 msgid "pins {key}={value}"
 msgstr "pins {key}={value}"
 
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:89
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:98
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:95
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:104
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:8
 msgid "Pipeline"
 msgstr "Pipeline"
@@ -1614,7 +1615,7 @@ msgstr "Pipeline file"
 msgid "Pipeline name"
 msgstr "Pipeline name"
 
-#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:75
+#: extensions/scylla-base/src/features/pipeline/pipeline.module.ts:77
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:9
 msgid "Pipelines"
 msgstr "Pipelines"

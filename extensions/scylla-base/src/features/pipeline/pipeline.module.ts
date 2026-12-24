@@ -72,7 +72,13 @@ export const PipelineModule = {
         permission: Permission.LIST_PIPELINES_BY_PROJECT,
         page: () =>
           import('./presentation/ui/dashboard/DashboardPipeline/DashboardPipeline.page.svelte'),
-        nav: { section: 'project', title: msg`Pipelines`, icon: WorkflowIcon, order: 10 },
+        nav: {
+          section: 'project',
+          title: msg`Pipelines`,
+          icon: WorkflowIcon,
+          order: 10,
+          action: { label: msg`New pipeline`, path: '/create', permission: Permission.CREATE_PIPELINE },
+        },
         share: true,
       },
       {
