@@ -20,7 +20,6 @@
   import { sheetSections } from './nav-rail.ts';
   import {
     isNavGroup,
-    isNavItemActive,
     type NavItem,
     type NavNode,
     type NavSection,
@@ -28,12 +27,14 @@
 
   interface Props {
     sections: NavSection[];
+    /** The page of the URL, the only selected link of the sheet. */
+    active: NavItem | undefined;
     contributions: readonly ShellContributions[];
     /** A card after one section, e.g. the links of the modules after the section of the URL. */
     after?: { sectionId: string; content: Snippet };
   }
 
-  let { sections, contributions, after }: Props = $props();
+  let { sections, active, contributions, after }: Props = $props();
 
   const FOLD_MS = 200;
 
@@ -42,7 +43,7 @@
   const pathname = $derived(routePathname());
   const badges = $derived(contributions.flatMap(shell => shell.navBadge ?? []));
 
-  const isActive = (item: NavItem) => isNavItemActive(item, pathname);
+  const isActive = (item: NavItem) => item.href === active?.href;
 
   const open = (item: NavItem, go = navigateTo) => {
     contributions.forEach(shell => shell.onNavOpen?.(item.url));
@@ -76,6 +77,7 @@
   <SidebarMenuButton
     tooltip={item.title}
     isActive={isActive(item)}
+    aria-current={isActive(item) ? 'page' : undefined}
     onclick={() => open(item)}
     data-nav-url={item.url}
     class={cn(

@@ -40,6 +40,8 @@
     /** A search field above the links. */
     search?: SecondSidebarSearch;
     pathname: string;
+    /** False when the selected link is out of this list, e.g. in the nav of the sheet of a phone. */
+    selects?: boolean;
     ready: boolean;
     badges: readonly Component<{ url: string }>[];
     /** `go`: how to open it, `navigateTo` by default. */
@@ -53,6 +55,7 @@
     id,
     content,
     pathname,
+    selects = true,
     ready,
     badges,
     onOpenPage,
@@ -62,7 +65,7 @@
     class: className,
   }: Props = $props();
 
-  const active = $derived(content ? activePageOf(content.pages, pathname) : undefined);
+  const active = $derived(content && selects ? activePageOf(content.pages, pathname) : undefined);
   const runs = $derived(content ? pageRuns(content.pages) : []);
   const COUNT_FADE_MS = 150;
   /** The status shapes of the rows, and the smaller ones of the summary of a folded section. */

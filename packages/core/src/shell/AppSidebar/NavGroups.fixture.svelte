@@ -2,6 +2,7 @@
   import { routePathname } from '@scylla/core-sdk';
   import type { ShellConfig } from '../shell-config.ts';
   import { openNavGroupsOnArrival } from './nav-groups.state.svelte.ts';
+  import { activePageOf, sectionPages } from './nav-rail.ts';
   import { reactiveNavSections } from './nav-sections.svelte.ts';
   import NavMain from './NavMain.svelte';
 
@@ -12,9 +13,11 @@
   const navSections = reactiveNavSections(() => config);
   const sections = $derived(navSections());
 
+  const active = $derived(activePageOf(sections.flatMap(sectionPages), routePathname()));
+
   openNavGroupsOnArrival(() => sections, routePathname);
 </script>
 
 {#if ready}
-  <NavMain {sections} contributions={config.contributions} />
+  <NavMain {sections} {active} contributions={config.contributions} />
 {/if}

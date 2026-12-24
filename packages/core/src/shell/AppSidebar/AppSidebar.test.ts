@@ -1743,6 +1743,61 @@ describe('the row back to the list in the second sidebar of a project', () => {
     expect(aside.getByRole('button', { name: 'Secrets' })).toHaveAttribute('aria-current', 'page');
   });
 
+  describe('in the sheet of a phone', () => {
+    const matchMedia = window.matchMedia;
+
+    beforeEach(() => {
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: true,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }));
+    });
+
+    afterEach(() => {
+      window.matchMedia = matchMedia;
+    });
+
+    const openSheet = async (contributions: ShellContributions[] = []) => {
+      render(AppSidebarSheetFixture, { config: projectConfig(contributions) });
+      await userEvent.click(screen.getByRole('button', { name: 'Toggle Sidebar' }));
+      await screen.findByRole('button', { name: 'All projects' });
+    };
+    const selected = () =>
+      [...document.querySelectorAll('[aria-current="page"], [data-active="true"]')].map(link =>
+        link.textContent?.trim(),
+      );
+
+    it('selects one link: the longest match of the URL', async () => {
+      await openSheet();
+
+      expect(selected()).toEqual(['Secrets']);
+      expect(screen.getByRole('button', { name: 'Secrets' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+    });
+
+    it('selects the link of a module in place of the page above it', async () => {
+      navigator.restore();
+      navigator = installTestNavigator({
+        pathname: '/acme-corp/projects/p9/jobs',
+        params: { workspaceSlug: 'acme-corp' },
+      });
+      await openSheet([
+        {
+          secondSidebarLinks: id => () =>
+            id() === 'projects'
+              ? [{ title: 'Billing', href: '/acme-corp/projects/p9', icon: Stub as never }]
+              : [],
+        },
+      ]);
+
+      await waitFor(() => expect(selected()).toEqual([expect.stringContaining('Billing')]));
+    });
+  });
+
   it('opens the list', async () => {
     render(AppSidebarFixture, { config: projectConfig() });
 
