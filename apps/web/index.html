@@ -19,11 +19,13 @@
          through wherever no element reaches (the stable scrollbar gutter,
          overscroll), so a mismatch shows up as a band along the edge. */
       html {
-        background: #141412;
+        background: #171715;
+        color-scheme: dark;
       }
 
       html:not(.dark) {
-        background: #EFF2E7;
+        background: #F4F7EB;
+        color-scheme: light;
       }
 
       body {
@@ -32,8 +34,10 @@
       }
     </style>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/Scylla_Beta_Log.ico" />
+    <link rel="icon" type="image/webp" href="/Scylla_Beta_Log.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- The frame of the browser on a phone. The theme store writes the color of the theme. -->
+    <meta name="theme-color" content="#171715" />
     <title>Scylla Beta %SCYLLA_VERSION%</title>
   </head>
   <body>

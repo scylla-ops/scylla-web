@@ -234,7 +234,10 @@ key that is not exempt also names its consent purpose, and the consent framework
 `prefers-color-scheme`, also when it changes. `setThemePreference(choice, origin)` with an
 origin spreads the new theme from that point as one circle (View Transitions API, 450 ms); with
 no origin, no API or a reduced motion setting, the swap is instant. The account page of
-scylla-base is the only place that changes the theme.
+scylla-base is the only place that changes the theme. The store also writes the color of the canvas
+(`CANVAS_COLORS`, equal to `--sidebar`) in `<meta name="theme-color">`, and `styles.css` sets
+`color-scheme` for the parts that the browser draws. `index.html` repeats both for the first paint:
+`styles.test.ts` compares them.
 
 `motion/` holds the transitions. `prefersReducedMotion()` is not optional decoration: the
 `@media (prefers-reduced-motion: reduce)` block in `styles.css` neutralises CSS animations, but a

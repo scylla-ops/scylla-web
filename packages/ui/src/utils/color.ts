@@ -18,6 +18,9 @@ export type ColorTheme = 'light' | 'dark';
 /** The background of a card in each theme (`--card` of `styles.css`). */
 export const CARD_COLORS: Record<ColorTheme, string> = { dark: '#1E1E1C', light: '#F4F7EB' };
 
+/** The canvas of the app in each theme (`--sidebar` of `styles.css`), for the frame of the browser. */
+export const CANVAS_COLORS: Record<ColorTheme, string> = { dark: '#171715', light: '#F4F7EB' };
+
 /** The glyph on a solid tile: white, or the near-black of the text of the light theme. */
 export const LIGHT_GLYPH = '#FFFFFF';
 export const DARK_GLYPH = '#171715';

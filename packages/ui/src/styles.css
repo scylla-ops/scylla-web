@@ -11,6 +11,9 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  /* The parts that the browser draws: the scroll bars, the icon of a date field, the autofill. */
+  color-scheme: light;
+
   --background: #F4F7EB;
   --foreground: #171715;
 
@@ -109,6 +112,8 @@
 }
 
 .dark {
+  color-scheme: dark;
+
   --background: #171715;
   --foreground: #F4F7EC;
 

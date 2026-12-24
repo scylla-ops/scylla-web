@@ -2,9 +2,14 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { CARD_COLORS, THEME_COLORS } from '../utils/color.ts';
+import { CANVAS_COLORS, CARD_COLORS, THEME_COLORS } from '../utils/color.ts';
 
 const STYLES = readFileSync(fileURLToPath(new URL('../styles.css', import.meta.url)), 'utf8');
+
+const INDEX = readFileSync(
+  fileURLToPath(new URL('../../../../apps/web/index.html', import.meta.url)),
+  'utf8',
+);
 
 const tokensOf = (selector: string): Record<string, string> => {
   const block = STYLES.match(new RegExp(`^${selector} \\{([^}]*)\\}`, 'm'))?.[1] ?? '';
@@ -47,6 +52,15 @@ describe.each([
       expect(surface('background')).toBeLessThan(surface('card'));
     },
   );
+
+  it('gives the theme to the parts that the browser draws, also before the stylesheet loads', () => {
+    expect(STYLES).toMatch(new RegExp(`^${selector} \\{[^}]*color-scheme: ${theme};`, 'm'));
+    const html = theme === 'dark' ? 'html' : 'html:not\\(\\.dark\\)';
+    expect(CANVAS_COLORS[theme]).toBe(tokens.sidebar);
+    expect(INDEX).toMatch(
+      new RegExp(`${html} \\{\\s*background: ${tokens.sidebar};\\s*color-scheme: ${theme};`),
+    );
+  });
 
   it('gives the color code the values of its tokens: the card and the colors of a picker', () => {
     expect(CARD_COLORS[theme]).toBe(tokens.card);
