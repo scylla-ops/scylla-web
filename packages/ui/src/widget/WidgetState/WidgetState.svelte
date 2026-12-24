@@ -36,6 +36,10 @@
   const compact = $derived(size === 'xs');
   // One column of the narrow grid (a phone) has room for the title and the button alone.
   const oneColumn = $derived(size === 'xs' || size === 's');
+  // In the size `xs` of the narrow grid, the retry is an icon beside the title. Another action says
+  // what is not there ("Add a runner"): it takes the line, and the title is for a screen reader.
+  const iconAction = $derived(compact && state === 'error');
+  const actionAlone = $derived(compact && !!action && state !== 'error');
   const ActionIcon = $derived(action?.icon ?? RotateCwIcon);
 </script>
 
@@ -66,15 +70,20 @@
       class={cn(
         'flex shrink-0 items-center justify-center rounded-full',
         compact ? 'size-6' : 'mb-1 size-8',
-        oneColumn && '@max-3xl:hidden',
+        // The size `m` has the legend of its chart over the state.
+        size !== 'l' && '@max-3xl:hidden',
         appearance.tone,
       )}
     >
       <Icon class={compact ? 'size-3.5' : 'size-4'} />
     </span>
-    <div class={cn('min-w-0', compact ? 'flex flex-col @max-3xl:flex-1' : 'flex max-w-72 flex-col items-center')}>
+    <div class={cn(
+        'min-w-0',
+        compact ? 'flex flex-col @max-3xl:flex-1' : 'flex max-w-72 flex-col items-center',
+        actionAlone && '@max-3xl:sr-only',
+      )}>
       <p
-        class={cn('font-medium', compact ? 'truncate text-xs' : 'font-display text-[15px]')}
+        class={cn('font-medium', compact ? 'truncate text-xs @max-3xl:line-clamp-2 @max-3xl:leading-4 @max-3xl:whitespace-normal' : 'font-display text-[15px]')}
         title={compact ? (title ?? t(appearance.title)) : undefined}
       >
         {title ?? t(appearance.title)}
@@ -92,12 +101,14 @@
     {#if action}
       <Button
         variant="outline"
-        size="xs"
-        class={compact ? '@3xl:hidden' : 'mt-2'}
+        size={iconAction ? 'icon-xs' : 'xs'}
+        class={cn('max-w-full min-w-0', compact ? '@3xl:hidden' : 'mt-2', iconAction && 'shrink-0')}
+        title={action.label}
+        aria-label={iconAction ? action.label : undefined}
         onclick={action.onSelect}
       >
-        <ActionIcon aria-hidden="true" class={compact ? 'hidden' : undefined} />
-        {action.label}
+        <ActionIcon aria-hidden="true" class={actionAlone ? 'hidden' : undefined} />
+        {#if !iconAction}<span class="truncate">{action.label}</span>{/if}
       </Button>
     {/if}
   </div>

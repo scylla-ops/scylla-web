@@ -103,11 +103,44 @@ describe('WidgetState', () => {
   );
 
   it('shows the icon and the description over the full width of the narrow grid', () => {
-    const { container } = render(WidgetState, { state: 'error', size: 'm' });
+    const { container } = render(WidgetState, { state: 'error', size: 'l' });
 
     expect(screen.getByText('The server did not answer.')).not.toHaveClass('@max-3xl:sr-only');
     expect(container.querySelector('[data-slot="widget-state"] > span')).not.toHaveClass(
       '@max-3xl:hidden',
     );
+  });
+
+  // The legend of a chart takes the room of the icon: the button went out of the card.
+  it('gives the room of the icon to the button in the size m of the narrow grid', () => {
+    const { container } = render(WidgetState, { state: 'error', size: 'm' });
+
+    expect(container.querySelector('[data-slot="widget-state"] > span')).toHaveClass(
+      '@max-3xl:hidden',
+    );
+    expect(screen.getByText('The server did not answer.')).not.toHaveClass('@max-3xl:sr-only');
+  });
+
+  it('keeps the title of an error in the size xs: the retry is an icon with a name', () => {
+    render(WidgetState, {
+      state: 'error',
+      size: 'xs',
+      action: { label: 'Retry', onSelect: vi.fn() },
+    });
+
+    expect(screen.getByRole('button', { name: 'Retry' })).toHaveTextContent('');
+    expect(screen.getByText('Could not load').parentElement).not.toHaveClass('@max-3xl:sr-only');
+  });
+
+  it('gives the line to an action that says what is not there, in the size xs', () => {
+    render(WidgetState, {
+      state: 'empty',
+      size: 'xs',
+      title: 'No runner',
+      action: { label: 'Add a runner', onSelect: vi.fn() },
+    });
+
+    expect(screen.getByRole('button')).toHaveTextContent('Add a runner');
+    expect(screen.getByText('No runner').parentElement).toHaveClass('@max-3xl:sr-only');
   });
 });

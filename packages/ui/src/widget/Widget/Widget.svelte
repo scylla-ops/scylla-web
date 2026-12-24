@@ -74,11 +74,19 @@
           {title}
         </h3>
         {#if meta}
-          <span class="truncate text-xs text-muted-foreground">{meta}</span>
+          <!-- One narrow column (a phone) has room for the title alone. -->
+          <span class={cn('truncate text-xs text-muted-foreground', size === 's' && '@max-3xl:hidden')}>
+            {meta}
+          </span>
         {/if}
       </div>
       {#if aside}
-        <div class="ml-auto flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+        <div
+          class={cn(
+            'ml-auto flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground',
+            compact && '@max-xs:hidden',
+          )}
+        >
           {@render aside()}
         </div>
       {/if}

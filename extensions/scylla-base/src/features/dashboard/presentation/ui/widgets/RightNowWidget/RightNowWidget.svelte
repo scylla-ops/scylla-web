@@ -59,15 +59,16 @@
 </script>
 
 {#snippet counts()}
-  <div class="flex h-7 items-center gap-4">
+  <!-- One narrow column (a phone) has no room for the two on one line. -->
+  <div class="flex h-7 items-center gap-4 @max-3xl:h-8 @max-3xl:flex-col @max-3xl:items-start @max-3xl:gap-0">
     <span class="flex items-center gap-1.5">
       <ChartDot tone="running" />
-      <span class="font-display text-xl font-medium tabular-nums">{live.running.length}</span>
+      <span class="font-display text-xl font-medium tabular-nums @max-3xl:text-xs">{live.running.length}</span>
       <span class="text-xs text-muted-foreground">{t(messages.running)}</span>
     </span>
     <span class="flex items-center gap-1.5">
       <ChartDot tone="queued" />
-      <span class="font-display text-xl font-medium tabular-nums">{live.waiting.length}</span>
+      <span class="font-display text-xl font-medium tabular-nums @max-3xl:text-xs">{live.waiting.length}</span>
       <span class="text-xs text-muted-foreground">{t(messages.waiting)}</span>
     </span>
   </div>
@@ -86,13 +87,13 @@
 
 {#snippet section(label: string, hint: string)}
   <p class="flex items-center gap-2 text-xs text-muted-foreground">
-    <span>{label}</span>
-    <span class="ml-auto truncate">{hint}</span>
+    <span class="shrink-0">{label}</span>
+    <span class="ml-auto truncate @max-md:hidden">{hint}</span>
   </p>
 {/snippet}
 
 {#snippet aside()}
-  <span>{t(messages.live)}</span>
+  <span class="@max-md:hidden">{t(messages.live)}</span>
 {/snippet}
 
 <Widget
