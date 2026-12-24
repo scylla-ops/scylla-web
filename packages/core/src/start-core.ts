@@ -8,7 +8,7 @@ import {
   setWidgetInjectionRegistry,
   type ExtensionClass,
 } from '@scylla/core-sdk';
-import { keepFocusInPage, keepFocusInView } from '@scylla/ui';
+import { ignoreSecondClick, keepFocusInPage, keepFocusInView } from '@scylla/ui';
 import { initializeAppLocale, registerCatalogs, type CatalogModule } from '@scylla/ui/i18n';
 import App from './App.svelte';
 import { loadExtensions } from './loader/load-extensions.ts';
@@ -46,6 +46,8 @@ export const startCore = async ({ extensions, target }: StartOptions): Promise<v
   keepFocusInView(document);
   // A focused control that goes away gives its focus to a useful place, never to the page body.
   keepFocusInPage(document);
+  // The second click of a double click on "Cancel" does not go to the page behind the dialog.
+  ignoreSecondClick(document);
 
   setAppNavigator(createAppRouter(app.router));
   mount(App, { target });

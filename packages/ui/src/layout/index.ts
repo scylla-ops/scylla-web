@@ -11,6 +11,7 @@ export { keepFocusInView } from './focus-in-view.attachments.ts';
 export { keepFocusInPage } from './keep-focus.attachments.ts';
 export { keepHeight } from './keep-height.attachments.svelte.ts';
 export { keepFitted } from './keep-fitted.attachments.ts';
+export { ignoreSecondClick } from './second-click.attachments.ts';
 export { default as PreviewBlock } from './PreviewBlock.svelte';
 export { default as ScreenStack } from './ScreenStack/ScreenStack.svelte';
 export { getScreenStack, type Screen, type ScreenStackState } from './ScreenStack/screen-stack.ts';

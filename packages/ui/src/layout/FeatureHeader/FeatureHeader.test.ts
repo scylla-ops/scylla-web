@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { findTooltip, focusSettled, render, textSnippet } from '@test/render.ts';
+import { ignoreSecondClick } from '../second-click.attachments.ts';
 import FeatureHeader from './FeatureHeader.svelte';
 
 const toastSuccess = vi.fn();
@@ -337,6 +338,7 @@ describe('FeatureHeader', () => {
 
   it('stops the second click of a double click on "Delete", not the next click', async () => {
     // The dialog that closes takes no click: the second one lands on what is under the button.
+    const stop = ignoreSecondClick(document);
     const under = document.body.appendChild(document.createElement('button'));
     const onUnder = vi.fn();
     under.addEventListener('click', onUnder);
@@ -350,10 +352,11 @@ describe('FeatureHeader', () => {
     await fireEvent.click(under, { detail: 2 });
     expect(onUnder).toHaveBeenCalledOnce();
 
-    await fireEvent.click(under, { detail: 1 });
-    await fireEvent.click(under, { detail: 2 });
+    await fireEvent.click(under, { detail: 1, clientX: 40 });
+    await fireEvent.click(under, { detail: 2, clientX: 40 });
     expect(onUnder).toHaveBeenCalledTimes(3);
     under.remove();
+    stop();
   });
 
   it('disables the delete action with a tooltip when canDelete is false', async () => {

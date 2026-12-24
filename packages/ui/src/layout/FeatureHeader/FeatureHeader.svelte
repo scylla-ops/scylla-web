@@ -111,23 +111,9 @@
   /** A bulk delete runs: its rows stay selected until it ends, so a second one would take them. */
   let running = $state(false);
 
-  // The dialog that closes takes no click, so the second click of a double click on "Delete" lands
-  // on the page: it would select the row, or open the card, that is under the button.
-  let confirmed = false;
-  const stopSecondClick = (event: MouseEvent) => {
-    if (!confirmed) return;
-    if (event.detail > 1) {
-      event.preventDefault();
-      event.stopPropagation();
-    } else {
-      confirmed = false;
-    }
-  };
-
   const handleDelete = async () => {
     // The delete clears the selection, so `selectedCount` reads 0 once it resolves.
     const asked = selectedCount;
-    confirmed = true;
     running = true;
     deleting.close();
     try {
@@ -144,8 +130,6 @@
     }
   };
 </script>
-
-<svelte:window onclickcapture={stopSecondClick} />
 
 {#snippet selectionActions(variant: 'outline' | 'ghost')}
   {@const onBar = variant === 'ghost'}
