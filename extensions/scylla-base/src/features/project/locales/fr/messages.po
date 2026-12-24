@@ -555,8 +555,8 @@ msgid "Search a project, a repository, a pipeline…"
 msgstr "Trouver un projet, un dépôt, une pipeline"
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:54
-msgid "Search a project, a repository…"
-msgstr "Trouver un projet, un dépôt…"
+msgid "Search projects…"
+msgstr "Trouver un projet…"
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:52
 msgid "Search the projects"

@@ -51,7 +51,7 @@ export const projectMessages = {
     msg`${plural(pipelines, { one: '# pipeline', other: '# pipelines' })} · ${failed} failing · ${running} running · ${pending} pending`,
   searchLabel: msg`Search the projects`,
   searchPlaceholder: msg`Search a project, a repository, a pipeline…`,
-  searchPlaceholderShort: msg`Search a project, a repository…`,
+  searchPlaceholderShort: msg`Search projects…`,
   healthLabel: msg`Show the projects`,
   healthAll: msg`All`,
   healthFailed: msg`Failing`,
