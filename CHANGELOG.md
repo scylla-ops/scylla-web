@@ -21,9 +21,28 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   when the focused control goes away; `data-focus-home` marks the control to prefer.
 - In the workspace selector, the keyboard reaches the actions of a workspace: the right arrow on a
   row goes to Members, Edit and Delete. They always show on a touch screen.
+- `@scylla/ui`: `PageFrame` (the width and the space of a page), `PageHeader` with `PageAction`,
+  and `FormActions` (the buttons at the end of a form page).
+
+### Changed
+
+- All the pages have the same header: the title, then the actions, with the main action at the end
+  of its line, on a phone too. The header stays while the page loads and when it does not load.
+- The pages of settings, of one entity and of a form have one width, 896 px, in the middle. The
+  lists use the full width.
+- In the long forms (a trigger, a role, a project, a runner), the main action is at the end and
+  stays in view. A field with the focus stays above it. "Delete" of a role is in its menu.
+- The library and the marketplace have their search under the title.
+- A long title shows whole, on more than one line.
 
 ### Fixed
 
+- "No runner is connected" shows in the header of the jobs, and no longer moves the table. It has a
+  link to set up a runner, or to see the runners.
+- A click on the edge of the open rail closes it, over its full height.
+- The projects show the form of their sections while they load, and the health filter does not move
+  when its counts come.
+- In French, the administration of the instance has the short title "Administration".
 - The pages of an app, a runner, a job, a user, the access of a member, a legal text and the
   settings of the instance and of a workspace stay on the screen when a refresh fails. So do the
   open sessions of an account.

@@ -48,7 +48,7 @@ src/
   feedback/                ScyllaDialog, ErrorState, EmptyState, ListSkeleton,
                            ConfirmOperationAlertDialog, SecretRevealDialog
   forms/                   ScyllaForm, FormDialog, createFormState, FormItem types
-  layout/                  FeatureHeader, ContextItem, DangerZone, PageTransition,
+  layout/                  PageFrame, PageHeader (and PageAction), FormActions, FeatureHeader, ContextItem, DangerZone, PageTransition,
                            ScyllaLoadingScreen, ScreenStack (a second screen that slides over
                            the main one), PreviewBlock (a large centered preview with its
                            actions), keepFitted (an attachment: fits a view again at each resize),
@@ -111,7 +111,11 @@ they use the language of the browser or no language.
 |---|---|
 | Row selection | `createSelection(key)` over the single `selectionStore` — **no per-feature selection store**. For the rows only: never for a bulk action |
 | Selection for a list header or a bulk action | `createFeatureSelection(key, () => ids, { deleteItem })` → `headerProps` for `FeatureHeader`. The getter gives **only the rows on the screen**. See "The life of a selection" |
-| List header (count, clear, delete, new) | `FeatureHeader` |
+| The root of a page | `PageFrame`: the gaps, the space at the end (80 px), the width. `width="column"` (896 px, in the middle) for settings, one entity, a form; `fill` for a page with its own scroll area (an editor, the logs, the jobs). Never a hand-made root: `shell/__test__/page-frame.test.ts` of scylla-base fails on one |
+| The header of a page | `PageHeader` (`title`, `leading`, `badges`, `description`, `meta`, `secondary`, `pinned`). The same component in each state: `loading` draws the bars, and an error shows under it. The main action is the last one, at the right, in `pinned`: it stays there on a phone |
+| The main action of a page header | `PageAction` (`label`, `icon`, `allowed`, `deniedReason`, `variant`) in `pinned`. On a phone it is an icon with its name |
+| The buttons at the end of a form page | `FormActions`: at the right, the main one last. `sticky` for a form that is longer than the view: the bar stays in view, and a field with the focus stays above it |
+| List header (count, clear, delete, new) | `FeatureHeader`, on `PageHeader`: `onNew` is the pinned action, `extraActions` the secondary ones, `pinnedActions` stays beside "New" on a phone |
 | A form | `FormItem[]` → `ScyllaForm`; `FormDialog` wraps it; `createFormState(() => items)` owns values/validation. Declare the ids in the item type (`readonly FormItem<'name' \| 'description'>[]`) and `onSubmit` receives a typed `FormValues` record — never re-index the values by hand. A field that is not text or a choice (an `IconField`) goes in the `leading` snippet of `ScyllaForm`, before the items, or in `trailing`, after them (a group picker); the owner keeps its value and sends it with the values |
 | Pagination | `createPagination(options)` — local page merged with server `totalCount`/`totalPages`; `responsive: true` sizes the page to the container and its rows. The state is the first row shown: a new size keeps it on screen. A list that the client reads whole is cut with `pageOf`, so a resize sends no call |
 | How much room the layout left a component | `createMeasuredHeight()` → `{ height, measure }`, and `{@attach measure}` on a container sized by the layout, never by its content |
@@ -927,7 +931,7 @@ the app: red, and the red comes from a variant.
   of that test, with the reason. `dialog-content.svelte` and `alert-dialog-content.svelte` are
   the only ones: they are `fixed` through `CENTERED_DIALOG_CLASS`. Do not add `relative` to
   them: `cn()` keeps the last position class, thus `relative` replaces `fixed`.
-- **A page that scrolls with the frame ends with `pb-20` on its root.** The `main` of
+- **A page that scrolls with the frame ends with 80 px (`pb-20`), which `PageFrame` gives.** The `main` of
   `PageTransition` is `absolute` and has the height of the view. A page that is taller goes out
   of this `main`, and the padding of the frame does not go below an absolute box. Thus, without
   its own padding, the last element of the page touches the bottom edge of the window. An
@@ -938,7 +942,7 @@ the app: red, and the red comes from a variant.
   (`h-full`, with its own scroll area: an editor, the logs, the list of jobs) does not get it,
   because the padding takes height from its content. The frame cannot add this space for all
   pages: a page with its own scroll area has the same content height as a page that is taller
-  than the view, thus only the page knows which of the two it is.
+  than the view, thus only the page knows which of the two it is: `fill`.
 - **The frame keeps the band of the overlays free below a page that fills the view.** A module
   gives the height of this band in `shell.bottomInset` (the Feedback launcher: 56 px). The frame
   sets it in `--shell-bottom-inset` on its scroll area (`0px` with no such overlay), and its

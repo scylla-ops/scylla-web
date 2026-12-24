@@ -506,7 +506,11 @@ The components and helpers below are in `@scylla/ui` (entry points `@scylla/ui`,
   `createFeatureSelection(key, () => ids)`, and its getter gives only the rows on the screen: a
   bulk action never takes another id, and the selection ends with the list (another project,
   another page of the list, a filter).
-- **List headers**: `FeatureHeader` (count, clear/delete selection, new button).
+- **Pages**: `PageFrame` is the root of each page (`width="column"` for a page of settings, of one
+  entity or of a form, `fill` for a page that fills the view), and `PageHeader` its header: the
+  title, then the actions, with the main action last (`PageAction` in `pinned`). The header stays in
+  the loading and error states. A form ends with `FormActions`. `page-frame.test.ts` checks it.
+- **List headers**: `FeatureHeader` (count, clear/delete selection, new button), a `PageHeader`.
 - **Modals**: `ScyllaDialog` for every modal, never `Dialog` + `DialogContent` directly — a
   `{#key}` around `DialogContent` leaves the modal impossible to close.
 - **The UI stays still on a click.** Only what the click is about moves, in one motion. A button

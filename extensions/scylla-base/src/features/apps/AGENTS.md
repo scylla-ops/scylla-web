@@ -58,7 +58,7 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   type.
 - The leave prompt (`leave-prompt.state.svelte.ts`, `LeaveRunnerDialog`): at step 2 of a runner
   that never had a machine, while no machine joined (waiting or expired code), a navigation in the
-  app (`guardLeave` of `@scylla/core-sdk`: the router, the "Cancel" of the header, back and
+  app (`guardLeave` of `@scylla/core-sdk`: the router, a "Cancel", back and
   forward) opens a dialog: Stay, Keep runner (the navigation goes on, and a toast offers "Finish
   setup"), Delete runner (`appMutations.remove`, then the navigation goes on). A reload or a closed
   tab shows only the prompt of the browser: nothing is deleted in the background. No prompt at
@@ -210,7 +210,7 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   (`SET_APP_ICON`), "Add a credential" (`AddCredentialDialog/`: the dialog and its private form,
   made again at each opening) and the delete zone. The header shows the icon of the
   app. The labels of a credential come from `presenters/credential-labels.presenter.ts`.
-- Both detail pages end with `pb-20` (80 px). The `main` of `PageTransition` is `absolute`, thus
+- Both detail pages end with 80 px, from `PageFrame`. The `main` of `PageTransition` is `absolute`, thus
   the shell adds no space under a page that is taller than the view. A shell overlay can float in
   the last 56 px of the view, at the right. With less space, it covers the last card.
 - "Add an app" (`components/AddAppDialog/`) has three steps: icon, name and roles (`grantsOf`),
