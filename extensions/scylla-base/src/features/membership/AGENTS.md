@@ -124,6 +124,11 @@ change that the page did not make.
   patches `membership.workspaceAddMember` to `{ withoutDirectory: 'hide', variant: 'outline' }`
   and injects its own button in `membership.workspaceActions`. Then a user without
   `LIST_USERS` sees only the button of the extension, and a system admin sees both.
+- **`replace` on `membership.workspaceActions` replaces the header button only.** The row at the end
+  of the list, the empty list, the card of the invitations and the "+" of the sidebar still open the
+  add dialog of this module. To take it away in each place, patch `membership.workspaceAddMember`
+  too: `withoutDirectory: 'hide'` hides it for a person without `LIST_USERS`. The "+" of the
+  sidebar stays in this case, and a press says why no form opens (`addNotHere`).
 - **A zone component checks its own permission.** The route guard of the page is
   `LIST_WORKSPACE_MEMBERS` (or `LIST_PROJECT_MEMBERS`), not the permission of a write. Use
   `permission` on `inject`, or `when: context => context.canManage`.

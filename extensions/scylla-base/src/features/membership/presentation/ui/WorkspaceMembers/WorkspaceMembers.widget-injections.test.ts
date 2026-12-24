@@ -4,6 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import type { WidgetInjection } from '@scylla/core-sdk';
+import { toast } from '@scylla/ui/utils';
+import { addRow } from '@test/add-row.ts';
+import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry, withWidgetInjections } from '@test/render.ts';
 import { membershipPoints } from '@base/features/membership/presentation/membership.points.ts';
 import WorkspaceMembersPage from './WorkspaceMembers.page.svelte';
@@ -142,9 +145,27 @@ describe('WorkspaceMembers.page with widget injections', () => {
     ]);
     await screen.findByText('alice');
 
-    // Only the header: the add action at the end of the list is not in the zone.
-    const header = screen.getByRole('heading', { level: 1 }).closest('header')!;
-    expect(within(header).queryByRole('button', { name: 'Add members' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add members' })).not.toBeInTheDocument();
+    expect(addRow()).toBeNull();
+  });
+
+  it('says why the "+" of the sidebar opens no form when "Add members" is hidden', async () => {
+    const info = vi.spyOn(toast, 'info');
+    const navigator = installTestNavigator({ pathname: '/acme/access/members', search: '?add' });
+    teardown.push(navigator.restore);
+    grant([Permission.MANAGE_WORKSPACE_GRANTS, Permission.LIST_WORKSPACE_MEMBERS]);
+    setUp([
+      membershipPoints.workspaceAddMember.patch(action => ({
+        ...action,
+        withoutDirectory: 'hide',
+      })),
+    ]);
+    await screen.findByText('alice');
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(info).toHaveBeenCalledExactlyOnceWith('You cannot add a member from here.', {
+      description: 'Ask an admin of Acme.',
+    });
   });
 
   it('gives the empty card of the invitations no button when "Add members" is hidden', async () => {

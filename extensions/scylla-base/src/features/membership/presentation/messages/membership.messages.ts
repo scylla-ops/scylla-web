@@ -79,6 +79,7 @@ export const membershipMessages = {
 
   selectAnWorkspace: msg`Select a workspace to see its members.`,
   workspaceNewDenied: msg`You don't have permission to admit members here.`,
+  addNotHere: msg`You cannot add a member from here.`,
   workspaceEmpty: msg`Nobody belongs to this workspace yet.`,
   appsEmpty: msg`No app has a role in this workspace yet.`,
   noMemberMatches: msg`No member matches`,

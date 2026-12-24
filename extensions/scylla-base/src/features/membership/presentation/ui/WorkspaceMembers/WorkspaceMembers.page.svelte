@@ -30,7 +30,7 @@
   import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { toRune } from '@scylla/ui/stores';
-  import { cn } from '@scylla/ui/utils';
+  import { cn, toast } from '@scylla/ui/utils';
   import { askAdminOf } from '@shared/presentation/messages/ask-admin.messages.ts';
   import { isLoadFailed, loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
@@ -183,6 +183,8 @@
   // `?add`: the "+" of the sidebar and the "Add members" of the search bar.
   onOpenRequest('add', () => {
     if (showAdd && canManage) addOpen = true;
+    // The link of the sidebar does not know what an extension hides on this page.
+    else toast.info(t(membershipMessages.addNotHere), { description: t(askAdminOf(workspaceName)) });
   });
 
   const searching = $derived(search.trim() !== '');
