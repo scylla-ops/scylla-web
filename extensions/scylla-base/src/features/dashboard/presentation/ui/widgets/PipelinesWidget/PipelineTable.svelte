@@ -19,7 +19,7 @@
   const dotTone = (row: PipelineRow) => (row.tone === 'running' ? 'warning' : row.tone);
 </script>
 
-<!-- A narrow widget shows the name and the success: the page of the jobs has the runs. -->
+<!-- A narrow widget leaves out the runs, then the median: the page of the jobs has the two. -->
 <div class="@container">
   <Table density="compact" data-part="pipelines-table" class="table-fixed text-xs">
     <TableHeader>
@@ -28,7 +28,7 @@
         <TableHead class="pb-1.5">{t(messages.pipeline)}</TableHead>
         <TableHead class="w-[146px] pb-1.5 @max-md:hidden">{t(messages.lastRuns(PIPELINE_RUNS))}</TableHead>
         <TableHead class="w-14 pb-1.5 text-right">{t(messages.success)}</TableHead>
-        <TableHead class="w-[60px] pb-1.5 text-right @max-md:hidden">{t(messages.median)}</TableHead>
+        <TableHead class="w-[60px] pb-1.5 text-right @max-sm:hidden">{t(messages.median)}</TableHead>
       </TableRow>
     </TableHeader>
     <TableBody>
@@ -51,7 +51,7 @@
             </span>
           </TableCell>
           <TableCell class="text-right font-medium tabular-nums">{row.rate}</TableCell>
-          <TableCell class="text-right text-muted-foreground tabular-nums @max-md:hidden">{row.median}</TableCell>
+          <TableCell class="text-right text-muted-foreground tabular-nums @max-sm:hidden">{row.median}</TableCell>
         </TableRow>
       {/each}
     </TableBody>

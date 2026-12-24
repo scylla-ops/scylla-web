@@ -56,12 +56,13 @@ describe('PipelinesWidget', () => {
     expect(screen.getByRole('link', { name: /build-api/ })).toBeInTheDocument();
   });
 
-  it('keeps the name and the success alone in a narrow table', () => {
+  it('leaves out the runs first, then the median: a widget of 425 px keeps the median', () => {
     render(PipelinesWidget, { widgets: widgets([summary('p1', 'build-api')]), size: 'm' });
 
-    const hides = (cells: HTMLElement[]) =>
-      cells.map(cell => cell.classList.contains('@max-md:hidden'));
-    expect(hides(screen.getAllByRole('columnheader'))).toEqual([false, false, true, false, true]);
-    expect(hides(screen.getAllByRole('cell'))).toEqual([false, false, true, false, true]);
+    const hidesBelow = (cells: HTMLElement[]) =>
+      cells.map(cell => /@max-(\w+):hidden/.exec(cell.className)?.[1]);
+    const columns = [undefined, undefined, 'md', undefined, 'sm'];
+    expect(hidesBelow(screen.getAllByRole('columnheader'))).toEqual(columns);
+    expect(hidesBelow(screen.getAllByRole('cell'))).toEqual(columns);
   });
 });
