@@ -539,7 +539,10 @@ The components and helpers below are in `@scylla/ui` (entry points `@scylla/ui`,
 - **Forms**: declarative `ScyllaForm` from `FormItem[]`; `FormDialog` wraps it in a dialog;
   `createFormState(() => items)` manages values/changes/reset/validation. Both are generic over
   the item ids — type the items `readonly FormItem<'a' | 'b'>[]` and `onSubmit` hands back a typed
-  `FormValues` record, so never search the values by id.
+  `FormValues` record, so never search the values by id. The submit button of a form is always
+  active. On submit, each field with an error shows its message and the focus goes to the first
+  one. Use `ScyllaForm`, or `createFieldErrors` with `SubmitButton`. Only a missing right or a
+  running call stops the button. No reserved line under a field. `submit-buttons.test.ts` checks it.
 - **Pagination**: `createPagination(options)` (local page state merged with server
   `totalCount`/`totalPages`).
 - **Navigation**: `scyllaNavigate` and `navigateTo` from `@platform/context` inside scylla-base

@@ -47,8 +47,9 @@ src/
                            ListRow, Tile, DropSlot
   feedback/                ScyllaDialog, ErrorState, EmptyState, ListSkeleton,
                            ConfirmOperationAlertDialog, SecretRevealDialog
-  forms/                   ScyllaForm, FormDialog, createFormState, FormItem types
-  layout/                  PageFrame, PageHeader (and PageAction), FormActions, FeatureHeader, ContextItem, DangerZone, PageTransition,
+  forms/                   ScyllaForm, FormDialog, createFormState, FormItem types, FormActions,
+                           FieldMessage, createFieldErrors, focusFirstInvalid, formMessages
+  layout/                  PageFrame, PageHeader (and PageAction), FeatureHeader, ContextItem, DangerZone, PageTransition,
                            ScyllaLoadingScreen, ScreenStack (a second screen that slides over
                            the main one), PreviewBlock (a large centered preview with its
                            actions), keepFitted (an attachment: fits a view again at each resize),
@@ -57,7 +58,8 @@ src/
                            a search makes shorter keeps its height), keepFocusInView (one listener
                            on the document, which the core installs: a control that a navigation
                            key focuses comes whole into view), keepFocusInPage (one listener too: a
-                           focused control that goes away gives its focus to a near place)
+                           focused control that goes away gives its focus to a near place),
+                           ignoreSecondClick (one listener too: see "The second click")
   widget/                  Widget, WidgetGrid, WidgetState: the frame of a dashboard widget
   motion/                  page transitions, reduced motion, a spring easing, enter and exit
                            (fade and rise), fold and unfold (height and fade), a box that moves
@@ -114,7 +116,9 @@ they use the language of the browser or no language.
 | The root of a page | `PageFrame`: the gaps, the space at the end (80 px), the width. `width="column"` (896 px, in the middle) for settings, one entity, a form; `fill` for a page with its own scroll area (an editor, the logs, the jobs). Never a hand-made root: `shell/__test__/page-frame.test.ts` of scylla-base fails on one |
 | The header of a page | `PageHeader` (`title`, `leading`, `badges`, `description`, `meta`, `secondary`, `pinned`). The same component in each state: `loading` draws the bars, and an error shows under it. The main action is the last one, at the right, in `pinned`: it stays there on a phone |
 | The main action of a page header | `PageAction` (`label`, `icon`, `allowed`, `deniedReason`, `variant`) in `pinned`. On a phone it is an icon with its name |
-| The buttons at the end of a form page | `FormActions`: at the right, the main one last. `sticky` for a form that is longer than the view: the bar stays in view, and a field with the focus stays above it |
+| The buttons at the end of a form page | `FormActions`: at the right, the main one last. `sticky` for a form that is longer than the view: the row is docked at the bottom of the view, over its whole width, on a phone too, with the buttons side by side. A field with the focus stays above it |
+| The submit button of a form | `SubmitButton` (`label`, `pending`, `pendingLabel`, `icon`, `blocked`; `onclick` when there is no `<form>`): always active. See "Forms" |
+| The error under a field | `FieldMessage` (`id`, `message`): it opens and closes, and takes no room when there is no error. Never a line of a fixed height |
 | List header (count, clear, delete, new) | `FeatureHeader`, on `PageHeader`: `onNew` is the pinned action, `extraActions` the secondary ones, `pinnedActions` stays beside "New" on a phone |
 | A form | `FormItem[]` → `ScyllaForm`; `FormDialog` wraps it; `createFormState(() => items)` owns values/validation. Declare the ids in the item type (`readonly FormItem<'name' \| 'description'>[]`) and `onSubmit` receives a typed `FormValues` record — never re-index the values by hand. A field that is not text or a choice (an `IconField`) goes in the `leading` snippet of `ScyllaForm`, before the items, or in `trailing`, after them (a group picker); the owner keeps its value and sends it with the values |
 | Pagination | `createPagination(options)` — local page merged with server `totalCount`/`totalPages`; `responsive: true` sizes the page to the container and its rows. The state is the first row shown: a new size keeps it on screen. A list that the client reads whole is cut with `pageOf`, so a resize sends no call |
@@ -178,7 +182,19 @@ they use the language of the browser or no language.
 `ScyllaForm` renders `<form novalidate>`: the browser shows no validation tooltip, in no
 language. The checks are the app's, with translated messages:
 
-- `required` is implicit: a field that is not `optional` keeps the submit disabled while empty.
+- **The submit button is always active.** On submit, each wrong field shows its message and the
+  focus goes to the first one; no call starts. Only a running call (`pending`) or a missing right
+  (`blocked`) stops the button, never a value. `submit-buttons.test.ts` of scylla-base checks it.
+- `required` is implicit: a field that is not `optional` says "Fill in this field." on a submit
+  while it is empty.
+- A form that is not a `ScyllaForm` does the same with `createFieldErrors(() => ({ name: isWrong &&
+  message }))`: `check(form)` in `onsubmit` shows the messages and moves the focus, and
+  `errorOf('name')` gives the text of the `FieldMessage`. Each control has `aria-invalid` and
+  `aria-describedby`; a group (cards, a list) has `data-invalid`, and its first control takes the
+  focus. The message leaves as soon as the value is right.
+- **Nothing changed**: Save of an edit form sends no call, and a toast says "No changes to save."
+  (`tellNoChanges` of `@shared/utils` in scylla-base).
+- No reserved line under a field: the message opens, and the dialog may grow.
 - The form tells which fields are required (RGAA 11.10). Before the fields, one line: "All
   fields are required." or, with an optional field, "All fields are required, except those
   marked (optional).". An optional field shows "(optional)" in its label, and a required one has
@@ -217,7 +233,8 @@ Four rules bite here:
   call it during component initialisation, or in an `$effect.root`. During a page transition two
   lists have the same key: only the new one can take rows away (`claim` and `keepOnly` of the
   store). When a bulk delete ends, nothing stays selected in its list, and the selection of another
-  list does not change.
+  list does not change. While it runs, `headerProps.deleting` is true in each list that shows one of
+  its rows, also after a change of page: the store keeps the ids.
 - **`toRune(store)`** (`stores/to-rune.adapter.svelte.ts`) is how rune code reads a store. It is built on
   `createSubscriber`, so the subscription starts only while something is reading and the helpers
   stay testable in plain TypeScript, outside any component.
@@ -967,6 +984,10 @@ the app: red, and the red comes from a variant.
 - **A button whose call runs takes `pending`, not `disabled`.** `Button pending` is `aria-disabled`
   and `aria-busy`, looks disabled, and does nothing on a click or a submit. A browser takes the
   focus off a button that becomes `disabled`. `ErrorState` and the "Show more" buttons use it.
+- **The second click of a double click does not go behind a dialog.** The first click on "Cancel"
+  closes the dialog, and the second one would open what is under the pointer.
+  `ignoreSecondClick(document)`, which `startCore` installs one time, stops a press at the same
+  point for 500 ms after a click in a dialog. Write no local guard.
 - **The focus never falls on `body`.** `keepFocusInPage(document)`, which `startCore` installs one
   time, acts when the focused control goes away (a "Try again" that worked, a deleted row, the last
   "Show more"): the focus goes to the first `[data-focus-home]`, else to the first heading, of the

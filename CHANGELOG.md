@@ -23,20 +23,35 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   row goes to Members, Edit and Delete. They always show on a touch screen.
 - `@scylla/ui`: `PageFrame` (the width and the space of a page), `PageHeader` with `PageAction`,
   and `FormActions` (the buttons at the end of a form page).
+- `@scylla/ui`: `SubmitButton`, `createFieldErrors`, `focusFirstInvalid` and `formMessages` for a
+  form that is not a `ScyllaForm`. `ignoreSecondClick`, which the core installs, stops the second
+  click of a double click behind a dialog that closes.
 
 ### Changed
 
+- The main button of a form is always active. On a click, each field that is missing or wrong says
+  so, and the focus goes to the first one. The button was off with no reason.
+- Save with nothing changed says "No changes to save.", and sends nothing.
 - All the pages have the same header: the title, then the actions, with the main action at the end
   of its line, on a phone too. The header stays while the page loads and when it does not load.
 - The pages of settings, of one entity and of a form have one width, 896 px, in the middle. The
   lists use the full width.
-- In the long forms (a trigger, a role, a project, a runner), the main action is at the end and
-  stays in view. A field with the focus stays above it. "Delete" of a role is in its menu.
+- In the long forms (a trigger, a role, a project, a runner), the main action is at the end, in a
+  row that stays at the bottom of the view, on a phone too. A field with the focus stays above it. "Delete" of a role is in its menu.
 - The library and the marketplace have their search under the title.
 - A long title shows whole, on more than one line.
 
 ### Fixed
 
+- A double click on the main button of a form sends one request.
+- A double click on "Cancel" no longer opens the row or the menu that is behind the dialog.
+- A new dashboard opens in edit mode, with the panel to add widgets.
+- After a change of role, a short failure of the network no longer takes the permissions of the
+  person off the page: they stay, and a message asks to reload if an access is missing. After a
+  change of workspace, a page no longer says "You don't have the permission" while the permissions
+  load.
+- During the delete of several rows, "Delete" stays off also when you leave the page and come back.
+- A space around the link of a legal document is not a change: Save sends nothing.
 - "No runner is connected" shows in the header of the jobs, and no longer moves the table. It has a
   link to set up a runner, or to see the runners.
 - A click on the edge of the open rail closes it, over its full height.
