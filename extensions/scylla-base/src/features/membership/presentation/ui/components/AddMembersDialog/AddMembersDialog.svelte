@@ -421,13 +421,17 @@
             onblur={onBlur}
           />
         </div>
-        <ComboboxContent id={peopleListId} customAnchor={peopleAnchor}>
+        <ComboboxContent
+          id={peopleListId}
+          customAnchor={peopleAnchor}
+          class="w-(--bits-combobox-anchor-width)"
+        >
           {#each suggestions as user (user.id)}
             <ComboboxItem value={user.id} label={userName(user)}>
               <span class="flex min-w-0 items-center gap-2">
                 <Identity format="cell" profile={user} />
                 {#if user.email}
-                  <span class="truncate text-xs text-muted-foreground">{user.email}</span>
+                  <span class="min-w-0 truncate text-xs text-muted-foreground">{user.email}</span>
                 {/if}
               </span>
             </ComboboxItem>

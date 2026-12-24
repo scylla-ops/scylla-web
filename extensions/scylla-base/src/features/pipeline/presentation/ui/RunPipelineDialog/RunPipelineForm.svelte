@@ -83,7 +83,6 @@
       placeholder={t(runMessages.searchRefs)}
       loading={target.loading}
       emptyText={t(runMessages.noRefs)}
-      contentClass="max-sm:w-(--bits-combobox-anchor-width) max-sm:*:min-w-0"
       row={refRow}
     />
   </div>

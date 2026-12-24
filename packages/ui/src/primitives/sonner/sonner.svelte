@@ -4,14 +4,21 @@
   import Loader2Icon from '@lucide/svelte/icons/loader-2';
   import OctagonXIcon from '@lucide/svelte/icons/octagon-x';
   import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
+  import { MediaQuery } from 'svelte/reactivity';
   import { Toaster as Sonner, type ToasterProps } from 'svelte-sonner';
   import { currentTheme } from '../../stores/theme.store.ts';
 
   let { ...rest }: ToasterProps = $props();
+
+  // On a phone, the bottom of the screen holds the buttons of a dialog and the selection bar.
+  const phone = new MediaQuery('(max-width: 639px)');
 </script>
 
 <Sonner
   theme={currentTheme()}
+  position={phone.current ? 'top-center' : 'bottom-right'}
+  offset={phone.current ? 8 : undefined}
+  mobileOffset={8}
   class="toaster group"
   style="--normal-bg: var(--popover); --normal-text: var(--popover-foreground); --normal-border: var(--border); --border-radius: var(--radius);"
   toastOptions={{

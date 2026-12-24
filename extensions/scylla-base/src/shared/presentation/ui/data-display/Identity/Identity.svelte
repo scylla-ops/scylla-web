@@ -55,7 +55,7 @@
 </script>
 
 {#snippet nameText(size: string)}
-  <span class={cn('truncate', size, nameLook)} title={name}>{name}</span>
+  <span class={cn('min-w-0 truncate', size, nameLook)} title={name}>{name}</span>
   {#if isSelf}
     <span
       class="shrink-0 rounded-full bg-primary px-1.5 text-[10px] leading-4 font-semibold text-primary-foreground"
