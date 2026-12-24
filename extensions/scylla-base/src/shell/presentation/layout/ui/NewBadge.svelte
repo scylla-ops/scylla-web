@@ -12,8 +12,10 @@
 </script>
 
 {#if highlightId && isUnseen(highlightId)}
-  <span class={cn('relative ml-auto inline-flex', SIDEBAR_FADE)}>
-    <span class="absolute inset-0 animate-ping rounded-full bg-primary opacity-40"></span>
-    <Badge class="relative px-1.5">{t(layoutMessages.newBadge)}</Badge>
+  <!-- Closer to the end of the row than another mark: the name of the page needs the room. -->
+  <span class={cn('relative -mr-1 ml-auto inline-flex', SIDEBAR_FADE)}>
+    <!-- It grows to two times its size: 6 px out of the badge, not over the name and the edge. -->
+    <span class="absolute inset-[20%] animate-ping rounded-full bg-primary opacity-40"></span>
+    <Badge class="relative px-1">{t(layoutMessages.newBadge)}</Badge>
   </span>
 {/if}
