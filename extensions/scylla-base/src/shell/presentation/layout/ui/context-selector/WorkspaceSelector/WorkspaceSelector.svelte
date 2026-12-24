@@ -88,6 +88,7 @@
         row={DropdownMenuItem}
         onEdit={openIn(editing)}
         onDelete={openIn(deleting)}
+        onLeave={() => (menuOpen = false)}
       />
     {/await}
 

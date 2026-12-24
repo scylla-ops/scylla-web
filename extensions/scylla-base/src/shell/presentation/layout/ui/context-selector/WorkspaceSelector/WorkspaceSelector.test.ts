@@ -349,6 +349,15 @@ describe('WorkspaceSelector', () => {
       expect(navigator.navigate).not.toHaveBeenCalled();
     });
 
+    it('closes the menu when Members goes to its page', async () => {
+      const { user, row } = await onGlobex();
+
+      await user.keyboard('{ArrowRight}{Enter}');
+
+      await waitFor(() => expect(navigator.navigate).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(row).not.toBeInTheDocument());
+    });
+
     it('closes only the dialog on Escape, and gives the focus back to the switcher', async () => {
       const stop = keepFocusInPage(document);
       const { user } = await onGlobex();

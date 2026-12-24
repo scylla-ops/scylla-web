@@ -49,9 +49,11 @@
     /** The caller shows the dialog: this list can be in a menu, which closes. */
     onEdit: (workspace: WorkspaceEntity) => void;
     onDelete: (workspace: WorkspaceEntity) => void;
+    /** An action of a row goes to another page: a menu around the list closes. */
+    onLeave?: () => void;
   }
 
-  let { row: Row = WorkspaceRow, onEdit, onDelete }: Props = $props();
+  let { row: Row = WorkspaceRow, onEdit, onDelete, onLeave }: Props = $props();
 
   const uid = $props.id();
   const actionsHintId = `${uid}-actions-hint`;
@@ -258,6 +260,7 @@
                     contextStore
                       .getState()
                       .setWorkspace(workspace.id, workspace.name, workspace.slug);
+                    onLeave?.();
                     navigateTo(workspaceUrl(workspace.slug, 'access/members'));
                   }}
                   class="size-6"

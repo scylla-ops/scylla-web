@@ -28,6 +28,7 @@ on the first one goes back to the row, and a hidden text (`aria-describedby`) sa
 **The list shows no dialog.** It calls `onEdit(workspace)` and `onDelete(workspace)`. The caller
 closes its menu, and shows `WorkspaceRowDialogs` out of the menu, with two `createDialogTarget`: a
 dialog in a menu goes away with it, and the two answer the same Escape.
+`onLeave` tells the caller that Members goes to another page: the menu closes too.
 
 **A row reads its permissions from `createWorkspacePermissions`, not from `can()`.** A row can be
 any workspace, and the store of `can()` holds only the active one, so `can()` refuses each other row.
