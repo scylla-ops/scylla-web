@@ -102,6 +102,7 @@ export const workspaceUrl = (slug: string, path = 'dashboard'): string => `/${sl
 /**
  * Makes a workspace the active one and opens a page of it. The page on the screen is asked first: a
  * change of the active workspace closes it, with its draft. When the person stays, nothing changes.
+ * The page that is open already stays as it is, with its draft.
  */
 export const openWorkspace = (
   workspace: { id: string; name: string; slug: string },
@@ -109,6 +110,7 @@ export const openWorkspace = (
   options?: NavigateOptions,
 ): void => {
   const url = workspaceUrl(workspace.slug, path);
+  if (url === currentPathname()) return;
   const go = () => {
     contextStore.getState().setWorkspace(workspace.id, workspace.name, workspace.slug);
     navigateTo(url, options);

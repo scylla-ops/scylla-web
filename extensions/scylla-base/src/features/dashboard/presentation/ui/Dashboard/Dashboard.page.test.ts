@@ -810,6 +810,18 @@ describe('The edit mode', () => {
     expect(holdsLeave(vi.fn())).toBe(false);
   });
 
+  it('drops the draft when the active workspace changes with no question, as after its delete', async () => {
+    const user = userEvent.setup();
+    render(DashboardWithPanel);
+    await user.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Success rate' }));
+
+    contextStore.getState().setWorkspace('org-2', 'Globex', 'globex');
+
+    await vi.waitFor(() => expect(dashboardEditor.active).toBe(false));
+    expect(await panel().findByRole('button', { name: 'Edit dashboard' })).toBeInTheDocument();
+  });
+
   it('asks before "New dashboard" of the search bar replaces a draft with changes', async () => {
     const user = userEvent.setup();
     render(DashboardWithPanel);

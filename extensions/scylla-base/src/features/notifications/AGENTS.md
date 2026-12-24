@@ -66,7 +66,8 @@ The inbox of the signed-in user (`scylla.notifications.v1.NotificationService`).
 - With a mouse, the actions of a row take the cell of the time on hover. A touch screen has no
   hover: both show, so an invisible button is never pressed by accident.
 - The answers to an invitation are in `features/invitation`: `acceptById` and `decline`.
-  `INVITATION_FOR_ANOTHER_EMAIL` keeps the row and shows its own text.
+  `INVITATION_FOR_ANOTHER_EMAIL` keeps the row and shows its own text. "Accept" opens the
+  workspace: it asks the guard of the open page first, and then it calls the server.
 
 ## File map
 

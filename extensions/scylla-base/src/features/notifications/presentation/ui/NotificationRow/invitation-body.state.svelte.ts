@@ -1,4 +1,4 @@
-import { createMutation } from '@scylla/core-sdk';
+import { createMutation, holdsLeave } from '@scylla/core-sdk';
 import { invitationMutations, openJoinedWorkspace } from '@base/features/invitation';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { refreshNotifications } from '../../notifications.queries.ts';
@@ -42,9 +42,16 @@ export class InvitationBodyState {
     return this.declineCall.isPending;
   }
 
+  /**
+   * The answer opens the workspace, which closes the open page with its draft. The page is asked
+   * first: when the person stays, the invitation has no answer yet.
+   */
   accept = (invitationId: string): void => {
-    this.refusal = null;
-    this.acceptCall.mutate(invitationId);
+    const send = () => {
+      this.refusal = null;
+      this.acceptCall.mutate(invitationId);
+    };
+    if (!holdsLeave(send)) send();
   };
 
   decline = (invitationId: string): void => {

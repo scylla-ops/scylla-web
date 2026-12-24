@@ -3,7 +3,7 @@
   import PencilIcon from '@lucide/svelte/icons/pencil';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import { onDestroy } from 'svelte';
-  import { currentPathname, onOpenRequest, scyllaNavigate } from '@platform/context';
+  import { contextStore, currentPathname, onOpenRequest, scyllaNavigate } from '@platform/context';
   import { guardLeave, routeParams } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
@@ -15,6 +15,7 @@
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { createDialogTarget } from '@scylla/ui/state';
+  import { toRune } from '@scylla/ui/stores';
   import { cn } from '@scylla/ui/utils';
   import type { LayoutWidget } from '@base/features/dashboard/domain/structs/dashboard-layout.struct.ts';
   import { dashboardMessages } from '@base/features/dashboard/presentation/messages/dashboard.messages.ts';
@@ -50,6 +51,12 @@
       if (!nextPageShows(dashboardEditor.dashboardId)) dashboardEditor.stop();
     }),
   );
+
+  // A draft ends with its workspace, also on a path that asks nothing: the delete of the workspace.
+  const context = toRune(contextStore);
+  $effect.pre(() => {
+    if (dashboardEditor.active && dashboardEditor.workspaceId !== context().workspace.id) dashboardEditor.stop();
+  });
 
   // `?newDashboard`: the "New dashboard" of the search bar.
   onOpenRequest('newDashboard', () => dashboardView.setCreating(true));

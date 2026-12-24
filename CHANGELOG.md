@@ -57,8 +57,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - The text of a status is easier to read: it is dark on a light fill, and the color stays in the
   icon, the dot or the arrow. It had too little contrast in the light theme.
 - The labels of the sections, the menus and the details are in normal letters, not in capitals.
-- The texts have one scale of sizes. The small texts of 9 to 11 px are 12 px now, for example in the
-  pipeline editor, the dashboard and the guided tours. The nodes of a graph do not change.
+- The texts have one scale of sizes. Most of the small texts of 9 to 11 px are 12 px now, for example
+  in the pipeline editor, the dashboard and the guided tours. The nodes of a graph do not change.
 - `@scylla/ui`: `Badge` takes `variant="tint"` with a `tone`, and the sizes `sm`, `md` and `count`.
   The theme has `text-2xs`, and `text-3xl` is 32 px.
 
@@ -66,7 +66,7 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 - Another workspace, chosen or created while a dashboard or a pipeline has changes that are not saved,
   asks before it leaves the page. The changes went away with no question. "Stay" keeps the page and
-  the workspace.
+  the workspace. "Accept" on an invitation of the notifications asks too, before it accepts.
 - A branch, a tag or a value of a condition typed in a trigger with no Enter is no longer lost on
   "Create": a push trigger then started on each branch. The same for a tag of a fragment and a label
   of a runner or of a pipeline. A text that the field refuses stops the submit and says why.
@@ -155,8 +155,6 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   content of each widget stays inside its card. The table of the pipelines keeps the name and the
   success rate.
 - On a phone, the search and the filters of the projects fit on two lines.
-- The long name of a pipeline that is cut in the card of its project shows whole when the pointer or
-  the keyboard is on its row.
 - The long name of a pipeline that is cut in the card of its project shows whole when the pointer or
   the keyboard is on its row.
 - A name of one long word no longer pushes a page to the side, on a phone or in a narrow window. The

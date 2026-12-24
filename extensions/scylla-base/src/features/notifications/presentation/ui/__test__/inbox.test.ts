@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { installTestNavigator } from '@test/navigator.ts';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
-import { getQueryClient } from '@scylla/core-sdk';
+import { getQueryClient, guardLeave } from '@scylla/core-sdk';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { NotificationEntity } from '../../../domain/entities/notification.entity.ts';
@@ -322,6 +322,33 @@ describe('the answer to an invitation', () => {
 
     await screen.findByText('This invitation is for another email. Verify this email first.');
     expect(screen.getByRole('button', { name: 'Open account' })).toBeInTheDocument();
+  });
+
+  it('asks the open page about its draft before the server gets the answer', async () => {
+    contextStore.setState({ workspace: { id: 'org-1', name: 'Globex', slug: 'globex' } });
+    workspaces.getMine.mockResolvedValue([{ id: 'org-2', name: 'Acme', slug: 'acme' }]);
+    invitations.acceptById.mockResolvedValue('org-2');
+    lists(invitedRow());
+    let leave = () => {};
+    const guard = vi.fn((go: () => void) => {
+      leave = go;
+      return true;
+    });
+    teardown.push(guardLeave(guard));
+    panel();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Accept' }));
+
+    expect(guard).toHaveBeenCalledOnce();
+    expect(invitations.acceptById).not.toHaveBeenCalled();
+    expect(contextStore.getState().workspace.id).toBe('org-1');
+
+    leave();
+
+    await waitFor(() => expect(contextStore.getState().workspace.id).toBe('org-2'));
+    expect(invitations.acceptById).toHaveBeenCalledExactlyOnceWith('inv-1');
+    expect(navigator.navigate).toHaveBeenCalledWith('/acme/dashboard', { replace: true });
+    expect(guard).toHaveBeenCalledOnce();
   });
 
   it('reads the list again after a decline', async () => {

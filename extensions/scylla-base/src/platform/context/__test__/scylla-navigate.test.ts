@@ -74,6 +74,19 @@ describe('openWorkspace', () => {
     stop();
   });
 
+  it('does nothing when its page is open already: the draft stays, with no question', () => {
+    navigator.restore();
+    navigator = installTestNavigator({ pathname: '/acme/dashboard' });
+    const guard = vi.fn(() => true);
+    const stop = guardLeave(guard);
+
+    openWorkspace({ id: 'org-1', name: 'Acme Corp', slug: 'acme' });
+
+    expect(guard).not.toHaveBeenCalled();
+    expect(navigator.navigate).not.toHaveBeenCalled();
+    stop();
+  });
+
   it('asks nothing when the page is replaced: its workspace is gone', () => {
     const guard = vi.fn(() => true);
     const stop = guardLeave(guard);
