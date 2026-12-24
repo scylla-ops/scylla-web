@@ -17,7 +17,7 @@ vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), inf
 const signOut = vi.fn();
 vi.mock('@base/features/login', async importOriginal => ({
   ...(await importOriginal<typeof Login>()),
-  signOut: () => signOut(),
+  leaveSession: () => signOut(),
 }));
 
 const me = {

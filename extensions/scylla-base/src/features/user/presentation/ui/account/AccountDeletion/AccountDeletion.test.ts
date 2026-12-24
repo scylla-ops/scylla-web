@@ -9,7 +9,7 @@ import AccountDeletion from './AccountDeletion.svelte';
 const signOut = vi.fn();
 vi.mock('@base/features/login', async importOriginal => ({
   ...(await importOriginal<typeof Login>()),
-  signOut: () => signOut(),
+  leaveSession: () => signOut(),
 }));
 
 let teardown: Array<() => void> = [];

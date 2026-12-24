@@ -1,17 +1,17 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
 import * as sdk from '@scylla/core-sdk';
-import { warnBeforeUnload } from '../unsaved-changes.effect.svelte.ts';
+import { holdLeave } from '../hold-leave.effect.svelte.ts';
 
 afterEach(() => vi.restoreAllMocks());
 
-describe('warnBeforeUnload', () => {
+describe('holdLeave', () => {
   it('asks the browser to confirm a reload only while there are unsaved changes', () => {
     const add = vi.spyOn(window, 'addEventListener');
     const remove = vi.spyOn(window, 'removeEventListener');
     let dirty = $state(false);
 
-    const cleanup = $effect.root(() => warnBeforeUnload(() => dirty));
+    const cleanup = $effect.root(() => holdLeave(() => dirty, vi.fn()));
     flushSync();
     expect(add).not.toHaveBeenCalledWith('beforeunload', expect.any(Function));
 
@@ -27,7 +27,7 @@ describe('warnBeforeUnload', () => {
 
   it('cancels the unload and sets returnValue, which Chrome needs to show the prompt', () => {
     const add = vi.spyOn(window, 'addEventListener');
-    const cleanup = $effect.root(() => warnBeforeUnload(() => true));
+    const cleanup = $effect.root(() => holdLeave(() => true, vi.fn()));
     flushSync();
 
     const warn = add.mock.calls.find(([type]) => type === 'beforeunload')?.[1] as (
@@ -50,7 +50,7 @@ describe('warnBeforeUnload', () => {
     });
     const hold = vi.fn();
     let dirty = $state(true);
-    const cleanup = $effect.root(() => warnBeforeUnload(() => dirty, hold));
+    const cleanup = $effect.root(() => holdLeave(() => dirty, hold));
     flushSync();
 
     const leave = vi.fn();
@@ -71,7 +71,7 @@ describe('warnBeforeUnload', () => {
     });
     const hold = vi.fn();
     let dirty = $state(true);
-    const cleanup = $effect.root(() => warnBeforeUnload(() => dirty, hold));
+    const cleanup = $effect.root(() => holdLeave(() => dirty, hold));
     flushSync();
 
     dirty = false;

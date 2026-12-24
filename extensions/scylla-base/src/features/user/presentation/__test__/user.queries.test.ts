@@ -20,7 +20,7 @@ vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } })
 const signOut = vi.fn();
 vi.mock('@base/features/login', async importOriginal => ({
   ...(await importOriginal<typeof Login>()),
-  signOut: () => signOut(),
+  leaveSession: () => signOut(),
 }));
 
 const failure = (code: ScyllaErrorCode, message: string) => new ScyllaError(message, { code });

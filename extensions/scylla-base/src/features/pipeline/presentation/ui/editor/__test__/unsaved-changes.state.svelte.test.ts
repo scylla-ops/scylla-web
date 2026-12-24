@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import { flushSync } from 'svelte';
 import { holdsLeave } from '@scylla/core-sdk';
+import { holdLeave } from '@shared/presentation/ui/UnsavedChanges/hold-leave.effect.svelte.ts';
 import type { FragmentLink } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
 import type { PipelineNodeEntity } from '@base/features/pipeline/domain/entities/pipeline-node.entity.ts';
 import { createFragmentLinks } from '../fragment-links.state.svelte.ts';
 import { createPipelineDocument } from '../pipeline-document.state.svelte.ts';
-import { warnBeforeUnload } from '../unsaved-changes.effect.svelte.ts';
 import { createUnsavedChanges } from '../unsaved-changes.state.svelte.ts';
 
 const script = (id: string): PipelineNodeEntity => ({
@@ -49,7 +49,7 @@ const withEditor = (
     });
     const links = createFragmentLinks({ initial: () => [] });
     const changes = createUnsavedChanges(doc, links);
-    warnBeforeUnload(() => changes.isDirty, hold);
+    holdLeave(() => changes.isDirty, hold);
     flushSync();
     run({ doc, links, changes, hold });
   });

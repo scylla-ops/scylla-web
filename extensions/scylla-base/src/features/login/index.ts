@@ -2,7 +2,7 @@ export { LoginState, type Credentials } from './presentation/ui/login.state.svel
 export { arrival } from './presentation/ui/ArrivalOverlay/arrival.state.svelte.ts';
 export { loginPoints, type LoginZoneContext } from './presentation/login.points.ts';
 export { closeSession, hasSession, openSession, sessionUserId } from './infrastructure/session.ts';
-export { signOut } from './presentation/sign-out.ts';
+export { leaveSession, signOut } from './presentation/sign-out.ts';
 export { loginPath, loginPathBackTo } from './presentation/mappers/return-path.mapper.ts';
 export { providerStartUrl } from './presentation/mappers/provider-start.mapper.ts';
 export { loginQueries, TERMS_STATUS_QUERY_KEY } from './presentation/login.queries.ts';

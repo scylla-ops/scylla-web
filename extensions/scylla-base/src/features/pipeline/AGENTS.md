@@ -246,7 +246,6 @@ presentation/
                                              in a project of files
       pipeline-document.state.svelte.ts      the document of both tabs: script text, baseline, dirty
                                              check, the issue that stops the save; MissingDocument
-      unsaved-changes.effect.svelte.ts       warnBeforeUnload: the browser's prompt while unsaved
       unsaved-changes.state.svelte.ts        createUnsavedChanges: the document, the links and a typed
                                              name; the version that a save sends
       fragment-links.state.svelte.ts         the links of the edited pipeline, and their dirty check

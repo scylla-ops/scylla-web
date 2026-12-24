@@ -4,7 +4,8 @@
   import PlusIcon from '@lucide/svelte/icons/plus';
   import { onDestroy } from 'svelte';
   import { contextStore, currentPathname, onOpenRequest, scyllaNavigate } from '@platform/context';
-  import { currentSearch, guardLeave, routeParams } from '@scylla/core-sdk';
+  import { holdLeave } from '@shared/presentation/ui/UnsavedChanges/hold-leave.effect.svelte.ts';
+  import { currentSearch, routeParams } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
     EmptyState,
@@ -96,22 +97,10 @@
     }
   });
 
-  $effect(() => {
-    if (!unsaved) return;
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = '';
-    };
-    window.addEventListener('beforeunload', warn);
-    const stop = guardLeave(leave => {
-      leaving = leave;
-      return true;
-    });
-    return () => {
-      stop();
-      window.removeEventListener('beforeunload', warn);
-    };
-  });
+  holdLeave(
+    () => unsaved,
+    leave => (leaving = leave),
+  );
 
   const startEdit = () => {
     if (dashboard) dashboardEditor.start(dashboard.id, dashboard.widgets);

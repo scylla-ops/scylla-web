@@ -18,7 +18,8 @@ LoginState, type Credentials         // Credentials = { identifier, password }
 loginPoints, type LoginZoneContext   // extension points — see below
 openSession, closeSession            // the only writers of the session; a sign-up flow in another extension uses openSession too
 hasSession                           // is a token stored? the auth guard and other extensions read it, never localStorage
-signOut                              // closeSession + context reset + the local keys of the account + a full load of /login
+signOut                              // the sign-out that the user chooses: a page with unsaved work asks first, then leaveSession
+leaveSession                         // closeSession + context reset + the local keys of the account + a full load of /login
 loginPath(returnTo)                  // '/login#next=...': the sign-in page, then back to returnTo
 loginPathBackTo(location)            // loginPath of the current page; '/login' on /login itself
 type PasswordResetDelivery           // 'mail' | 'server-log' | 'unknown'; `user` uses it too
@@ -102,7 +103,7 @@ infrastructure/
 presentation/
   login.commands.ts                  "Sign out...", for the search bar
   login.points.ts                    the extension points — see below
-  sign-out.ts                        signOut
+  sign-out.ts                        signOut, leaveSession
   mappers/return-path.mapper.ts      loginPath, loginPathBackTo, safeReturnPath, returnPathOf
   messages/                          login, password-reset
   ui/login.state.svelte.ts           sign-in: the mutation, the dots of the mark, the start of the arrival
