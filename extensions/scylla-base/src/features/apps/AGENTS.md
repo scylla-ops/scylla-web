@@ -67,7 +67,8 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   (`runner-list.struct.ts`: a running runner is also online), a search on the name and the host name,
   and a table. The access column needs `list_workspace_members`: `appQueries.runnerAccess` reads
   the roles of the workspace and of each project (`runner-access.struct.ts`). The sparkline comes
-  from `appQueries.runnerStats` (one call for the workspace). The stats of the runners need
+  from `appQueries.runnerStats` (one call for the workspace). When the list does not load, its "Try
+  again" reads the stats that failed too; stats that fail alone never hide the list. The stats need
   `READ_APP_STATS` (`list_agent_stats`), not only `list_apps`: without it, the list and the runner
   page show no stats and ask for none. Disable and delete need `delete_app`. A runner that never
   connected shows "Finish setup" in its status and in its menu; the others show "New join code".
