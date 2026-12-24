@@ -28,6 +28,10 @@
 
   let { role, areas, workspaceId, canSeeHolders, asCard = false, onOpen }: Props = $props();
 
+  /** Over the click area of the card: a control and a cut text take the pointer, the rest does not. */
+  const OVER_CARD =
+    'pointer-events-none z-10 [&_:is(button,a,[data-hint])]:pointer-events-auto';
+
   const name = $derived(roleName(role));
   const level = $derived(t(levelLabels[role.level]));
   const description = $derived(roleDescription(role));
@@ -83,8 +87,8 @@
 {#if asCard}
   <article class={ROLE_CARD_CLASS}>
     {@render identity()}
-    <div class="z-10 w-fit max-w-full"><RolePermissions {role} {areas} /></div>
-    <div class="z-10 flex min-h-6 w-fit max-w-full items-center">
+    <div class={cn(OVER_CARD, 'w-fit max-w-full')}><RolePermissions {role} {areas} /></div>
+    <div class={cn(OVER_CARD, 'flex min-h-6 w-fit max-w-full items-center')}>
       <HolderStack {role} {workspaceId} {canSeeHolders} />
     </div>
   </article>
