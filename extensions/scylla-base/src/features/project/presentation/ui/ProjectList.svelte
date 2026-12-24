@@ -83,9 +83,15 @@
 
   // The groups and the order of the workspace: the right to edit its projects.
   const canManage = $derived(can(Permission.UPDATE_PROJECT, { workspaceId }));
+  /** The line of the new group is in the sections, which a search replaces. */
+  const newGroup = () => {
+    list.clearSearch();
+    creating = true;
+  };
   // `?newGroup`: the "New group" of the search bar.
   onOpenRequest('newGroup', () => {
-    if (canManage) creating = true;
+    // As the buttons of the page: no new group on a phone or while the cards move.
+    if (canManage && !list.phone && !reorder.active) newGroup();
   });
   // Each section offers a new project in it: the right to create a project in the workspace.
   const canCreate = $derived(can(Permission.CREATE_PROJECT, { workspaceId }));
@@ -190,7 +196,7 @@
     phone={list.phone}
     reordering={reorder.active}
     canManageGroups={canManage}
-    onNewGroup={() => (creating = true)}
+    onNewGroup={newGroup}
   />
   <!-- The reorder mode changes the controls of the toolbar in their place: nothing moves. -->
   <ProjectToolbar
@@ -284,7 +290,7 @@
       {canManage}
       {canCreate}
       {creating}
-      onNewGroup={() => (creating = true)}
+      onNewGroup={newGroup}
       onCreated={() => (creating = false)}
     />
   {/if}

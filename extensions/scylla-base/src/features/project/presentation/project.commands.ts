@@ -32,6 +32,8 @@ export const projectCommands: readonly CreateCommand[] = [
     keywords: msg`create add folder projects`,
     icon: FolderTreeIcon,
     permission: Permission.UPDATE_PROJECT,
+    // As on the page: no new group below `md`.
+    available: () => !window.matchMedia('(max-width: 767px)').matches,
     form: { path: newGroup },
   },
 ];

@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { installTestNavigator } from '@test/navigator.ts';
+import { openFormAt } from '@scylla/core-sdk';
 import { selectionStore } from '@scylla/ui/stores';
 import { contextStore } from '@platform/context';
 import { permissionsStore, PermissionScope } from '@platform/authz';
@@ -397,6 +398,18 @@ describe('`?newGroup`, from the search bar', () => {
 
     expect(await screen.findByRole('textbox', { name: 'Group name' })).toBeInTheDocument();
     expect(navigator.navigate).toHaveBeenCalledWith('/acme/projects', { replace: true });
+  });
+
+  it('clears the search of the page: the row of a new group is in the sections', async () => {
+    render(ProjectList, { workspaceId: 'org-1' });
+    const field = await screen.findByRole('searchbox');
+    await userEvent.type(field, 'web');
+    await waitFor(() => expect(cards()).toHaveLength(2));
+
+    openFormAt('/acme/projects?newGroup');
+
+    expect(await screen.findByRole('textbox', { name: 'Group name' })).toBeInTheDocument();
+    expect(field).toHaveValue('');
   });
 
   it('opens nothing for a person who may not change the groups', async () => {
