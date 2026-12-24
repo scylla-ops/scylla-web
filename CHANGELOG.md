@@ -53,6 +53,14 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - The library and the marketplace have their search under the title.
 - An empty list says who can add an item to a person who cannot: "Ask an admin of Acme."
 - A long title shows whole, on more than one line.
+- The badges have one shape and one look, on each page: a status, a role, a version, a count.
+- The text of a status is easier to read: it is dark on a light fill, and the color stays in the
+  icon, the dot or the arrow. It had too little contrast in the light theme.
+- The labels of the sections, the menus and the details are in normal letters, not in capitals.
+- The texts have one scale of sizes. The small texts of 9 to 11 px are 12 px now, for example in the
+  pipeline editor, the dashboard and the guided tours. The nodes of a graph do not change.
+- `@scylla/ui`: `Badge` takes `variant="tint"` with a `tone`, and the sizes `sm`, `md` and `count`.
+  The theme has `text-2xs`, and `text-3xl` is 32 px.
 
 ### Fixed
 
@@ -147,6 +155,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   content of each widget stays inside its card. The table of the pipelines keeps the name and the
   success rate.
 - On a phone, the search and the filters of the projects fit on two lines.
+- The long name of a pipeline that is cut in the card of its project shows whole when the pointer or
+  the keyboard is on its row.
+- The long name of a pipeline that is cut in the card of its project shows whole when the pointer or
+  the keyboard is on its row.
 - A name of one long word no longer pushes a page to the side, on a phone or in a narrow window. The
   page of a role of the server, and the users of the administration, did it too.
 - On a phone, a tour of the help shows its whole text: its button is under it when there is no room.
