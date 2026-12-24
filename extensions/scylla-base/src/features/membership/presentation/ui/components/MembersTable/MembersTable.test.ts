@@ -127,10 +127,10 @@ describe('MembersTable, a row', () => {
       onRemove: vi.fn(),
     });
 
-    // The frame is the container of `cqw`. A wider button scrolls the frame, which cuts its ring.
+    // Else the column takes the width of the name, and the actions go out of the frame.
     const button = screen.getAllByRole('button', { name: new RegExp(name) })[0];
-    expect(button).toHaveClass('max-w-[calc(100cqw-2rem)]');
-    expect(button.closest('[data-slot="table-frame"]')).toHaveClass('@container');
+    expect(button).toHaveClass('max-w-full');
+    expect(button.closest('td')).toHaveClass('max-w-0', 'min-w-44');
     expect(within(button).getByText(name)).toHaveAttribute('title', name);
   });
 });

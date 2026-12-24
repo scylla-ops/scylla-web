@@ -276,12 +276,12 @@ describe('RunnersList', () => {
     const name = 'build-linux-of-the-continuous-integration-platform-team-europe';
     setUp(ALL, [runner('a1', name)]);
 
-    // The frame is the container of `cqw`. A wider button scrolls the frame, which cuts its ring.
+    // Else the column takes the width of the name, and the actions go out of the frame.
     const text = await screen.findByText(name);
     expect(text).toHaveClass('truncate');
     expect(text).toHaveAttribute('title', name);
-    expect(text.closest('button')).toHaveClass('max-w-[calc(100cqw-2rem)]');
-    expect(text.closest('[data-slot="table-frame"]')).toHaveClass('@container');
+    expect(text.closest('button')).toHaveClass('max-w-full');
+    expect(text.closest('td')).toHaveClass('max-w-0', 'min-w-44');
   });
 
   it('shows the labels of each runner, the labels of an admin first', async () => {

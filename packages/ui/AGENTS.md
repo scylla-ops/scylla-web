@@ -53,7 +53,8 @@ src/
                            the main one), PreviewBlock (a large centered preview with its
                            actions), keepFitted (an attachment: fits a view again at each resize),
                            followSections (an attachment: the section of an article that the
-                           reader is in, for a table of contents), keepFocusInView (one listener
+                           reader is in, for a table of contents), keepHeight (an attachment: a list that
+                           a search makes shorter keeps its height), keepFocusInView (one listener
                            on the document, which the core installs: a control that a navigation
                            key focuses comes whole into view)
   widget/                  Widget, WidgetGrid, WidgetState: the frame of a dashboard widget
@@ -749,6 +750,14 @@ The `Chart*` parts are marks, not charts: the widget draws its chart with them.
   small part stays visible. The value in the middle is HTML over the SVG, not an SVG `text`.
   `label` is the accessible name of the ring.
 
+## A part under a list
+
+A list that a search, a filter or a tab makes shorter moves the part under it. Put
+`{@attach keepHeight(() => items.length)}` on the box of the list: it keeps its largest height, and
+measures again when the count of its items or its width changes. While the list loads, a part under
+it does not show: the skeleton does not have the number of rows of the list
+(`WorkspaceMembers.page.svelte`).
+
 ## `DataTable` on a phone
 
 Below `CARD_LAYOUT_WIDTH_PX` (640 px) of its **own** width, `DataTable` renders one card per row
@@ -756,6 +765,10 @@ instead of a table. It measures its box, not the viewport: the sidebar takes par
 A table whose columns do not fit is a list of cards too, on a wider screen (`cardLayoutWidthOf`):
 its limit is the sum of the `minSize` of its columns and the 14 px of its frame (padding and border).
 So a `DataTable` does not scroll to the side: give a `minSize` to each column, the room of its text.
+A plain `Table` sizes its columns from their text: one long name pushes the actions out of the
+frame. Give `TABLE_NAME_COLUMN_CLASS` to the head and the cells of the names,
+`TABLE_TEXT_COLUMN_CLASS` to those of the other long texts, and `@container` to the `TableFrame`.
+Check it at 1024 px with the sidebar open, in French.
 `ListSkeleton` does not know the columns: give it the same limit with `cardsBelow` (see "Loading
 states", rule 4).
 The same cell snippets render in both layouts. Each column says where it goes in the card with

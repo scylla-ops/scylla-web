@@ -13,6 +13,7 @@
     type EmptyStateAction,
   } from '@scylla/ui';
   import { intlLocale, t } from '@scylla/ui/i18n';
+  import { cn } from '@scylla/ui/utils';
   import {
     DropdownMenuItem,
     DropdownMenuSeparator,
@@ -23,6 +24,8 @@
     TableHead,
     TableHeader,
     TableRow,
+    TABLE_NAME_COLUMN_CLASS,
+    TABLE_TEXT_COLUMN_CLASS,
   } from '@scylla/ui/primitives';
   import { Identity, userName } from '@shared/presentation/ui';
   import type { UserSummary } from '@base/features/user';
@@ -90,7 +93,7 @@
   ];
 
   const chipClass =
-    'whitespace-nowrap rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium';
+    'max-w-full truncate rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium';
 </script>
 
 {#if isLoading}
@@ -104,12 +107,12 @@
   />
 {:else}
   <TableFrame class="@container">
-    <Table class="min-w-[840px]">
+    <Table class="min-w-[640px]">
       <TableHeader>
         <TableRow>
-          <TableHead>{t(membershipMessages.member)}</TableHead>
-          <TableHead>{t(membershipMessages.workspaceRolesColumn)}</TableHead>
-          <TableHead>{t(membershipMessages.projectRoles)}</TableHead>
+          <TableHead class={TABLE_NAME_COLUMN_CLASS}>{t(membershipMessages.member)}</TableHead>
+          <TableHead class={cn('truncate', TABLE_TEXT_COLUMN_CLASS)}>{t(membershipMessages.workspaceRolesColumn)}</TableHead>
+          <TableHead class={cn('truncate', TABLE_TEXT_COLUMN_CLASS)}>{t(membershipMessages.projectRoles)}</TableHead>
           <TableHead class="w-24">{t(membershipMessages.added)}</TableHead>
           <TableHead class="w-16">
             <span class="sr-only">{t(membershipMessages.columnActions)}</span>
@@ -120,35 +123,39 @@
         {#each rows as row (row.actorId)}
           {@const profile = userFor(row.actorId) ?? memberProfile(row)}
           <TableRow class="h-14">
-            <TableCell>
-              <!-- Not wider than the frame less the padding of the cell: the focus ring stays whole. -->
+            <TableCell class={TABLE_NAME_COLUMN_CLASS}>
               <button
                 type="button"
-                class="block max-w-[calc(100cqw-2rem)] text-left"
+                class="block max-w-full text-left"
                 onclick={() => onOpen(row)}
               >
                 <Identity {profile} kind={row.kind} self={row.actorId === selfId} />
               </button>
             </TableCell>
-            <TableCell class="whitespace-normal">
+            <TableCell class={cn('whitespace-normal', TABLE_TEXT_COLUMN_CLASS)}>
               <div class="flex flex-wrap gap-1.5">
                 {#each row.workspaceRoles as role (role.role)}
-                  <span class={chipClass}>{memberRoleName(role)}</span>
+                  <span class={chipClass} title={memberRoleName(role)}>{memberRoleName(role)}</span>
                 {/each}
               </div>
             </TableCell>
-            <TableCell class="whitespace-normal">
+            <TableCell class={cn('whitespace-normal', TABLE_TEXT_COLUMN_CLASS)}>
               <div class="flex flex-wrap gap-1.5">
                 {#if row.allProjectsRoleKey}
-                  <span class={chipClass}>{allProjectsRoleLabel(row.allProjectsRoleKey)}</span>
+                  {@const label = allProjectsRoleLabel(row.allProjectsRoleKey)}
+                  <span class={chipClass} title={label}>{label}</span>
                 {:else if row.projectRoles.length === 0}
                   <span class="text-xs text-muted-foreground">
                     {t(membershipMessages.noProjectRole)}
                   </span>
                 {/if}
                 {#each row.projectRoles as role (`${role.scopeId}-${role.role}`)}
-                  <span class="whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium">
-                    {role.scopeName} · {memberRoleName(role)}
+                  {@const label = `${role.scopeName} · ${memberRoleName(role)}`}
+                  <span
+                    class="max-w-full truncate rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                    title={label}
+                  >
+                    {label}
                   </span>
                 {/each}
               </div>

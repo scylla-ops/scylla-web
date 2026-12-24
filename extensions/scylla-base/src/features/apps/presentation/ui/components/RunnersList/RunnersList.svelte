@@ -26,6 +26,8 @@
     TableHead,
     TableHeader,
     TableRow,
+    TABLE_NAME_COLUMN_CLASS,
+    TABLE_TEXT_COLUMN_CLASS,
   } from '@scylla/ui/primitives';
   import { createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
@@ -331,13 +333,14 @@
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t(messages.columnRunner)}</TableHead>
+                <TableHead class={TABLE_NAME_COLUMN_CLASS}>{t(messages.columnRunner)}</TableHead>
                 <TableHead>{t(messages.columnStatus)}</TableHead>
                 <TableHead>{t(messages.columnLabels)}</TableHead>
                 {#if canReadAccess}
-                  <TableHead>{t(messages.columnAccess)}</TableHead>
+                  <TableHead class={TABLE_TEXT_COLUMN_CLASS}>{t(messages.columnAccess)}</TableHead>
                 {/if}
-                <TableHead>{t(messages.columnJobs)}</TableHead>
+                <!-- In a narrow frame, the page of the runner has them. -->
+                <TableHead class="@max-3xl:hidden">{t(messages.columnJobs)}</TableHead>
                 <TableHead class="w-16"><span class="sr-only">{t(messages.columnActions)}</span></TableHead>
               </TableRow>
             </TableHeader>
@@ -346,12 +349,10 @@
                 {@const runnerStats = stats.data?.get(runner.id)}
                 {@const total = runnerStats ? endedJobs(runnerStats.outcomes) : 0}
                 <TableRow class="h-14">
-                  <TableCell>
-                    <!-- Not wider than the frame less the padding of the cell: the focus ring stays
-                      whole. -->
+                  <TableCell class={TABLE_NAME_COLUMN_CLASS}>
                     <button
                       type="button"
-                      class="flex max-w-[calc(100cqw-2rem)] items-center gap-3 text-left"
+                      class="flex max-w-full items-center gap-3 text-left"
                       onclick={() => openRunner(runner.id)}
                     >
                       <IdentityAvatar profile={runnerProfile(runner)} kind="runner" />
@@ -389,9 +390,12 @@
                     {/if}
                   </TableCell>
                   {#if canReadAccess}
-                    <TableCell>{accessLabel(access.data?.get(runner.id))}</TableCell>
+                    {@const label = accessLabel(access.data?.get(runner.id))}
+                    <TableCell class={cn('truncate', TABLE_TEXT_COLUMN_CLASS)} title={label}>
+                      {label}
+                    </TableCell>
                   {/if}
-                  <TableCell>
+                  <TableCell class="@max-3xl:hidden">
                     {#if runnerStats && total > 0}
                       <span class="flex items-center gap-3">
                         <Sparkline values={dailyJobs(runnerStats)} label={t(messages.jobsTotal(total))} />

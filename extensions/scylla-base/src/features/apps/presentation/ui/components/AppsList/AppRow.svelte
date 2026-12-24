@@ -4,7 +4,14 @@
   import LockIcon from '@lucide/svelte/icons/lock';
   import { createQuery } from '@scylla/core-sdk';
   import { enter } from '@scylla/ui';
-  import { Badge, Skeleton, TableCell, TableRow } from '@scylla/ui/primitives';
+  import {
+    Badge,
+    Skeleton,
+    TABLE_NAME_COLUMN_CLASS,
+    TABLE_TEXT_COLUMN_CLASS,
+    TableCell,
+    TableRow,
+  } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { IdentityAvatar } from '@shared/presentation/ui';
@@ -89,13 +96,13 @@
     {@const Icon = ICONS[main.row.kind]}
     <span
       class={cn(
-        'flex items-center gap-2 text-xs',
+        'flex min-w-0 items-center gap-2 text-xs',
         summary.tone === 'warning' && 'text-warning',
         summary.tone === 'danger' && 'text-destructive',
       )}
     >
       <Icon class="size-4 shrink-0" aria-hidden="true" />
-      <span>{summary.text}</span>
+      <span class="truncate" title={summary.text}>{summary.text}</span>
       {#if main.others > 0}
         <span class="text-muted-foreground">+{main.others}</span>
       {/if}
@@ -160,9 +167,8 @@
   </article>
 {:else}
 <TableRow class="h-14">
-  <TableCell>
-    <!-- Not wider than the frame less the padding of the cell: the focus ring stays whole. -->
-    <span class="flex max-w-[calc(100cqw-2rem)] items-center gap-2">
+  <TableCell class={TABLE_NAME_COLUMN_CLASS}>
+    <span class="flex items-center gap-2">
       <IdentityAvatar profile={runnerProfile(app)} kind="app" />
       <button
         type="button"
@@ -177,11 +183,14 @@
       {/if}
     </span>
   </TableCell>
-  <TableCell>
+  <TableCell class={TABLE_TEXT_COLUMN_CLASS}>
     {@render credential()}
   </TableCell>
   {#if showRoles}
-    <TableCell title={[firstRole, ...otherRoles].filter(Boolean).join(', ')}>
+    <TableCell
+      class={cn('truncate', TABLE_TEXT_COLUMN_CLASS)}
+      title={[firstRole, ...otherRoles].filter(Boolean).join(', ')}
+    >
       {#if firstRole}
         {firstRole}
         {#if otherRoles.length > 0}
@@ -192,7 +201,7 @@
       {/if}
     </TableCell>
   {/if}
-  <TableCell class="text-xs text-muted-foreground">
+  <TableCell class="text-xs text-muted-foreground @max-3xl:hidden">
     {@render lastUse()}
   </TableCell>
   <TableCell>

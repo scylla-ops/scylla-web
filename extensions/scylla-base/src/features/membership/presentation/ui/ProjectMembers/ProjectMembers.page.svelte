@@ -27,6 +27,8 @@
     TableHead,
     TableHeader,
     TableRow,
+    TABLE_NAME_COLUMN_CLASS,
+    TABLE_TEXT_COLUMN_CLASS,
   } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
   import { cn } from '@scylla/ui/utils';
@@ -181,12 +183,12 @@
           : undefined}
       />
     {:else}
-      <TableFrame>
-        <Table class="min-w-[720px]">
+      <TableFrame class="@container">
+        <Table class="min-w-[640px]">
           <TableHeader>
             <TableRow>
-              <TableHead>{t(membershipMessages.member)}</TableHead>
-              <TableHead>{t(membershipMessages.rolesHere)}</TableHead>
+              <TableHead class={TABLE_NAME_COLUMN_CLASS}>{t(membershipMessages.member)}</TableHead>
+              <TableHead class={TABLE_TEXT_COLUMN_CLASS}>{t(membershipMessages.rolesHere)}</TableHead>
               <TableHead>{t(membershipMessages.comesFrom)}</TableHead>
               <TableHead class="w-40">
                 <span class="sr-only">{t(membershipMessages.columnActions)}</span>
@@ -196,17 +198,20 @@
           <TableBody>
             {#each rows as row (row.actorId)}
               <TableRow class={cn('h-14', row.inheritedOnly && '[&>td]:bg-muted/50')}>
-                <TableCell>
+                <TableCell class={TABLE_NAME_COLUMN_CLASS}>
                   <Identity
                     profile={memberProfile(row)}
                     kind={row.kind}
                     self={row.actorId === meQuery.data?.id}
                   />
                 </TableCell>
-                <TableCell class="whitespace-normal">
+                <TableCell class={cn('whitespace-normal', TABLE_TEXT_COLUMN_CLASS)}>
                   <div class="flex flex-wrap gap-1.5">
                     {#each row.roles as role (`${role.scopeKind}-${role.role}`)}
-                      <span class="whitespace-nowrap rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium">
+                      <span
+                        class="max-w-full truncate rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium"
+                        title={memberRoleName(role)}
+                      >
                         {memberRoleName(role)}
                       </span>
                     {/each}
@@ -223,7 +228,7 @@
                     {/each}
                   </div>
                 </TableCell>
-                <TableCell class="text-right">
+                <TableCell class="pl-0 text-right">
                   {#if row.inheritedOnly && canSeeWorkspace}
                     <Button variant="ghost" size="sm" onclick={openChange}>
                       {t(changeIn(workspaceName))}

@@ -19,6 +19,8 @@
     TableHead,
     TableHeader,
     TableRow,
+    TABLE_NAME_COLUMN_CLASS,
+    TABLE_TEXT_COLUMN_CLASS,
   } from '@scylla/ui/primitives';
   import { createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
@@ -118,12 +120,13 @@
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>{t(messages.columnApp)}</TableHead>
-            <TableHead>{t(messages.columnCredentials)}</TableHead>
+            <TableHead class={TABLE_NAME_COLUMN_CLASS}>{t(messages.columnApp)}</TableHead>
+            <TableHead class={TABLE_TEXT_COLUMN_CLASS}>{t(messages.columnCredentials)}</TableHead>
             {#if canReadRoles}
-              <TableHead>{t(messages.columnAccess)}</TableHead>
+              <TableHead class={TABLE_TEXT_COLUMN_CLASS}>{t(messages.columnAccess)}</TableHead>
             {/if}
-            <TableHead>{t(messages.columnLastUsed)}</TableHead>
+            <!-- In a narrow frame, the page of the app has it. -->
+            <TableHead class="@max-3xl:hidden">{t(messages.columnLastUsed)}</TableHead>
             <TableHead class="w-16">
               <span class="sr-only">{t(messages.columnActions)}</span>
             </TableHead>

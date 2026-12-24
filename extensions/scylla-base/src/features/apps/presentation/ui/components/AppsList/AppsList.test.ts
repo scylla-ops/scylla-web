@@ -143,12 +143,11 @@ describe('AppsList', () => {
     setUp([Permission.LIST_APPS_BY_WORKSPACE], [app(name)]);
     render(AppsList);
 
-    // The frame is the container of `cqw`. A wider button scrolls the frame, which cuts its ring.
+    // Else the column takes the width of the name, and the actions go out of the frame.
     const button = await screen.findByRole('button', { name });
     expect(button).toHaveClass('min-w-0', 'truncate');
     expect(button).toHaveAttribute('title', name);
-    expect(button.parentElement).toHaveClass('max-w-[calc(100cqw-2rem)]');
-    expect(button.closest('[data-slot="table-frame"]')).toHaveClass('@container');
+    expect(button.closest('td')).toHaveClass('max-w-0', 'min-w-44');
   });
 
   it('grows with its list, so the last row scrolls above a floating button at the bottom right', async () => {
