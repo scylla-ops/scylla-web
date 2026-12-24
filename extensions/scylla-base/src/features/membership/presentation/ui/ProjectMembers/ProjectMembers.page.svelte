@@ -12,7 +12,14 @@
   import { accessQueries, projectRef } from '@base/features/access';
   import { appQueries } from '@base/features/apps';
   import { userQueries } from '@base/features/user';
-  import { EmptyState, ErrorState, PageAction, PageFrame, PageHeader } from '@scylla/ui';
+  import {
+    AddRow,
+    EmptyState,
+    ErrorState,
+    PageAction,
+    PageFrame,
+    PageHeader,
+  } from '@scylla/ui';
   import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import {
@@ -30,6 +37,7 @@
   } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
   import { cn } from '@scylla/ui/utils';
+  import { askAdminOf } from '@shared/presentation/messages/ask-admin.messages.ts';
   import { Identity } from '@shared/presentation/ui';
   import { isLoadFailed, loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
@@ -175,76 +183,84 @@
       <EmptyState
         icon={UsersRoundIcon}
         title={t(membershipMessages.projectEmpty)}
+        description={canManage ? undefined : t(askAdminOf(workspaceName))}
         action={canManage && !adding
           ? { label: t(membershipMessages.addMembers), onSelect: () => (adding = true) }
           : undefined}
       />
     {:else}
-      <TableFrame class="@container">
-        <Table class="min-w-[640px]">
-          <TableHeader>
-            <TableRow>
-              <TableHead class={TABLE_NAME_COLUMN_CLASS}>{t(membershipMessages.member)}</TableHead>
-              <TableHead class={TABLE_TEXT_COLUMN_CLASS}>{t(membershipMessages.rolesHere)}</TableHead>
-              <TableHead>{t(membershipMessages.comesFrom)}</TableHead>
-              <TableHead class="w-40">
-                <span class="sr-only">{t(membershipMessages.columnActions)}</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {#each rows as row (row.actorId)}
-              <TableRow class={cn('h-14', row.inheritedOnly && '[&>td]:bg-muted/50')}>
-                <TableCell class={TABLE_NAME_COLUMN_CLASS}>
-                  <Identity
-                    profile={memberProfile(row)}
-                    kind={row.kind}
-                    self={row.actorId === meQuery.data?.id}
-                  />
-                </TableCell>
-                <TableCell class={cn('whitespace-normal', TABLE_TEXT_COLUMN_CLASS)}>
-                  <div class="flex flex-wrap gap-1.5">
-                    {#each row.roles as role (`${role.scopeKind}-${role.role}`)}
-                      <span
-                        class="max-w-full truncate rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium"
-                        title={memberRoleName(role)}
-                      >
-                        {memberRoleName(role)}
-                      </span>
-                    {/each}
-                  </div>
-                </TableCell>
-                <TableCell class="whitespace-normal">
-                  <div class="flex flex-wrap gap-x-3 gap-y-1.5">
-                    {#each row.scopes as scope (scope.scopeKind)}
-                      <ScopeLabel
-                        kind={scope.scopeKind}
-                        id={scope.scopeId}
-                        name={scope.scopeName}
-                      />
-                    {/each}
-                  </div>
-                </TableCell>
-                <TableCell class="pl-0 text-right">
-                  {#if row.inheritedOnly && canSeeWorkspace}
-                    <Button variant="ghost" size="sm" onclick={openChange}>
-                      {t(changeIn(workspaceName))}
-                    </Button>
-                  {:else if canManage && !row.inheritedOnly}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onclick={() => startChange(row.actorId, row.name)}
-                    >
-                      {t(membershipMessages.changeRoles)}
-                    </Button>
-                  {/if}
-                </TableCell>
+      <div>
+        <TableFrame class="@container">
+          <Table class="min-w-[640px]">
+            <TableHeader>
+              <TableRow>
+                <TableHead class={TABLE_NAME_COLUMN_CLASS}>{t(membershipMessages.member)}</TableHead>
+                <TableHead class={TABLE_TEXT_COLUMN_CLASS}>{t(membershipMessages.rolesHere)}</TableHead>
+                <TableHead>{t(membershipMessages.comesFrom)}</TableHead>
+                <TableHead class="w-40">
+                  <span class="sr-only">{t(membershipMessages.columnActions)}</span>
+                </TableHead>
               </TableRow>
-            {/each}
-          </TableBody>
-        </Table>
-      </TableFrame>
+            </TableHeader>
+            <TableBody>
+              {#each rows as row (row.actorId)}
+                <TableRow class={cn('h-14', row.inheritedOnly && '[&>td]:bg-muted/50')}>
+                  <TableCell class={TABLE_NAME_COLUMN_CLASS}>
+                    <Identity
+                      profile={memberProfile(row)}
+                      kind={row.kind}
+                      self={row.actorId === meQuery.data?.id}
+                    />
+                  </TableCell>
+                  <TableCell class={cn('whitespace-normal', TABLE_TEXT_COLUMN_CLASS)}>
+                    <div class="flex flex-wrap gap-1.5">
+                      {#each row.roles as role (`${role.scopeKind}-${role.role}`)}
+                        <span
+                          class="max-w-full truncate rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium"
+                          title={memberRoleName(role)}
+                        >
+                          {memberRoleName(role)}
+                        </span>
+                      {/each}
+                    </div>
+                  </TableCell>
+                  <TableCell class="whitespace-normal">
+                    <div class="flex flex-wrap gap-x-3 gap-y-1.5">
+                      {#each row.scopes as scope (scope.scopeKind)}
+                        <ScopeLabel
+                          kind={scope.scopeKind}
+                          id={scope.scopeId}
+                          name={scope.scopeName}
+                        />
+                      {/each}
+                    </div>
+                  </TableCell>
+                  <TableCell class="pl-0 text-right">
+                    {#if row.inheritedOnly && canSeeWorkspace}
+                      <Button variant="ghost" size="sm" onclick={openChange}>
+                        {t(changeIn(workspaceName))}
+                      </Button>
+                    {:else if canManage && !row.inheritedOnly}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onclick={() => startChange(row.actorId, row.name)}
+                      >
+                        {t(membershipMessages.changeRoles)}
+                      </Button>
+                    {/if}
+                  </TableCell>
+                </TableRow>
+              {/each}
+            </TableBody>
+          </Table>
+        </TableFrame>
+        <AddRow
+          label={t(membershipMessages.addMembers)}
+          shown={canManage && !adding}
+          onclick={() => (adding = true)}
+        />
+      </div>
 
       <aside class="flex gap-3 rounded-xl border border-primary/40 bg-primary/5 p-4">
         <InfoIcon class="mt-0.5 size-4 shrink-0 text-primary" />

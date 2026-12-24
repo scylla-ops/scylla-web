@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { contextStore } from '@platform/context';
 import { getQueryClient } from '@scylla/core-sdk';
+import { addRow, expectAddRow } from '@test/add-row.ts';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import PersonalTokensSection from './PersonalTokensSection.svelte';
@@ -101,7 +102,7 @@ describe('PersonalTokensSection', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    await user.click((await screen.findAllByRole('button', { name: 'New token' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.type(within(dialog).getByLabelText('Token name'), 'nightly');
@@ -120,7 +121,7 @@ describe('PersonalTokensSection', () => {
   });
 
   const openTheProjects = async (user: ReturnType<typeof userEvent.setup>) => {
-    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    await user.click((await screen.findAllByRole('button', { name: 'New token' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.click(within(dialog).getByRole('button', { name: 'Change' }));
@@ -152,7 +153,7 @@ describe('PersonalTokensSection', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    await user.click((await screen.findAllByRole('button', { name: 'New token' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
@@ -194,7 +195,7 @@ describe('PersonalTokensSection', () => {
     );
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    await user.click((await screen.findAllByRole('button', { name: 'New token' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
@@ -219,7 +220,7 @@ describe('PersonalTokensSection', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    await user.click((await screen.findAllByRole('button', { name: 'New token' }))[0]);
     let dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.type(within(dialog).getByLabelText('Token name'), 'nightly');
@@ -232,7 +233,7 @@ describe('PersonalTokensSection', () => {
     await user.click(close);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-    await user.click(screen.getByRole('button', { name: 'New token' }));
+    await user.click(screen.getAllByRole('button', { name: 'New token' })[0]);
     dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByLabelText('Token name')).toHaveValue('');
     expect(within(dialog).queryByText('scyp_SECRET')).not.toBeInTheDocument();
@@ -249,7 +250,7 @@ describe('PersonalTokensSection', () => {
     );
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    await user.click((await screen.findAllByRole('button', { name: 'New token' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.type(within(dialog).getByLabelText('Token name'), 'nightly');
@@ -277,7 +278,7 @@ describe('PersonalTokensSection', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    await user.click((await screen.findAllByRole('button', { name: 'New token' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.type(within(dialog).getByLabelText('Token name'), 'nightly');
@@ -295,7 +296,7 @@ describe('PersonalTokensSection', () => {
     setUp();
     let user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    await user.click((await screen.findAllByRole('button', { name: 'New token' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.type(within(dialog).getByLabelText('Token name'), 'nightly');
@@ -335,7 +336,7 @@ describe('PersonalTokensSection', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    await user.click((await screen.findAllByRole('button', { name: 'New token' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.keyboard('{Escape}');
@@ -351,7 +352,7 @@ describe('PersonalTokensSection', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'New token' }));
+    await user.click((await screen.findAllByRole('button', { name: 'New token' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.click(within(dialog).getByRole('button', { name: 'Create token' }));
@@ -415,7 +416,7 @@ describe('PersonalTokensSection', () => {
     ).toBeVisible();
     expect(screen.getByText(/An admin of acme turned them off/)).toBeInTheDocument();
     expect(screen.getByText('Expires in 62 days')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'New token' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'New token' })[0]).toBeInTheDocument();
   });
 
   it('says nothing about another workspace that refuses the tokens', async () => {
@@ -514,5 +515,21 @@ describe('PersonalTokensSection on a phone', () => {
     expect(screen.getByText('Full · all projects')).toBeInTheDocument();
     expect(screen.getByText('Expires in 5 days').parentElement).toHaveClass('text-warning');
     expect(screen.getByRole('button', { name: 'Actions for old-cli' })).toBeInTheDocument();
+  });
+});
+
+describe('the end of the list', () => {
+  it('opens the form of a new token', async () => {
+    setUp();
+    await expectAddRow('New token');
+
+    await userEvent.click(addRow()!);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('is not there while the server has the tokens turned off', async () => {
+    setUp({ enabled: false });
+    expect(await screen.findByText('laptop-cli')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
   });
 });

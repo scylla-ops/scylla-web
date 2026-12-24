@@ -5,6 +5,7 @@
   import { contextStore, onOpenRequest, scyllaNavigate } from '@platform/context';
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import {
+    AddRow,
     ConfirmOperationAlertDialog,
     EmptyState,
     enter,
@@ -104,55 +105,61 @@
       description={canCreate ? t(messages.firstBody) : t(messages.askAdmin(workspaceName))}
       action={canCreate ? { label: t(messages.add), onSelect: () => (addOpen = true) } : undefined}
     />
-  {:else if phone.current}
-    <div class="flex flex-col gap-3" in:enter>
-      {#each apps.data ?? [] as app (app.id)}
-        <AppRow
-          {app}
-          roles={roles.data?.get(app.id)}
-          showRoles={canReadRoles}
-          {canReadApp}
-          asCard
-          onOpen={() => openApp(app.id)}
-          onDisable={canManage ? () => disabling.open(app) : undefined}
-          onEnable={canManage ? () => enable.mutate(app.id) : undefined}
-          onDelete={canManage ? () => deleting.open(app) : undefined}
-        />
-      {/each}
-    </div>
   {:else}
-    <TableFrame class="@container">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead class={TABLE_NAME_COLUMN_CLASS}>{t(messages.columnApp)}</TableHead>
-            <TableHead class={TABLE_TEXT_COLUMN_CLASS}>{t(messages.columnCredentials)}</TableHead>
-            {#if canReadRoles}
-              <TableHead class={TABLE_TEXT_COLUMN_CLASS}>{t(messages.columnAccess)}</TableHead>
-            {/if}
-            <!-- In a narrow frame, the page of the app has it. -->
-            <TableHead class="@max-3xl:hidden">{t(messages.columnLastUsed)}</TableHead>
-            <TableHead class="w-16">
-              <span class="sr-only">{t(messages.columnActions)}</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
+    <!-- The fade is here: in a nested block, the cards or the table would come with none. -->
+    <div in:enter>
+      {#if phone.current}
+        <div class="flex flex-col gap-3">
           {#each apps.data ?? [] as app (app.id)}
             <AppRow
               {app}
               roles={roles.data?.get(app.id)}
               showRoles={canReadRoles}
               {canReadApp}
+              asCard
               onOpen={() => openApp(app.id)}
               onDisable={canManage ? () => disabling.open(app) : undefined}
               onEnable={canManage ? () => enable.mutate(app.id) : undefined}
               onDelete={canManage ? () => deleting.open(app) : undefined}
             />
           {/each}
-        </TableBody>
-      </Table>
-    </TableFrame>
+        </div>
+      {:else}
+        <TableFrame class="@container">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead class={TABLE_NAME_COLUMN_CLASS}>{t(messages.columnApp)}</TableHead>
+                <TableHead class={TABLE_TEXT_COLUMN_CLASS}>{t(messages.columnCredentials)}</TableHead>
+                {#if canReadRoles}
+                  <TableHead class={TABLE_TEXT_COLUMN_CLASS}>{t(messages.columnAccess)}</TableHead>
+                {/if}
+                <!-- In a narrow frame, the page of the app has it. -->
+                <TableHead class="@max-3xl:hidden">{t(messages.columnLastUsed)}</TableHead>
+                <TableHead class="w-16">
+                  <span class="sr-only">{t(messages.columnActions)}</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {#each apps.data ?? [] as app (app.id)}
+                <AppRow
+                  {app}
+                  roles={roles.data?.get(app.id)}
+                  showRoles={canReadRoles}
+                  {canReadApp}
+                  onOpen={() => openApp(app.id)}
+                  onDisable={canManage ? () => disabling.open(app) : undefined}
+                  onEnable={canManage ? () => enable.mutate(app.id) : undefined}
+                  onDelete={canManage ? () => deleting.open(app) : undefined}
+                />
+              {/each}
+            </TableBody>
+          </Table>
+        </TableFrame>
+      {/if}
+      <AddRow label={t(messages.add)} shown={canCreate} onclick={() => (addOpen = true)} />
+    </div>
   {/if}
 </PageFrame>
 

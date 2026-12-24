@@ -2,10 +2,20 @@
   import WorkflowIcon from '@lucide/svelte/icons/workflow';
   import { repositoryLinkQueries } from '@base/features/integrations';
   import { can, Permission } from '@platform/authz';
-  import { scyllaNavigate } from '@platform/context';
+  import { contextStore, scyllaNavigate } from '@platform/context';
   import { createQuery } from '@scylla/core-sdk';
-  import { EmptyState, ErrorState, ListSkeleton, PageFrame, PaginationSlot } from '@scylla/ui';
+  import {
+    AddRow,
+    EmptyState,
+    ErrorState,
+    ListSkeleton,
+    PageFrame,
+    PaginationSlot,
+  } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { createMeasuredHeight, createSelection } from '@scylla/ui/state';
+  import { toRune } from '@scylla/ui/stores';
+  import { askAdminOf } from '@shared/presentation/messages/ask-admin.messages.ts';
   import {
     createPipelineDashboard,
   } from './pipeline-dashboard.state.svelte.ts';
@@ -32,6 +42,23 @@
   const runRequest = createRunRequest({ projectId: () => projectId ?? '', runPipeline });
   const repositoryLink = createQuery(() => repositoryLinkQueries.byProject(projectId ?? ''));
   const canCreate = $derived(can(Permission.CREATE_PIPELINE, { projectId }));
+  const context = toRune(contextStore);
+
+  const area = createMeasuredHeight();
+  const list = createMeasuredHeight();
+  const selection = createSelection('pipelines');
+  /** The height of `AddRow`. */
+  const ADD_ROW_PX = 64;
+  const showAddRow = $derived(
+    canCreate &&
+      !!dashboard.pipelines?.length &&
+      !dashboard.pagination.paginationInfo?.hasNext &&
+      selection.selectedIds.length === 0 &&
+      // The height of the list, not of what scrolls: the row must not hide itself.
+      area.height !== null &&
+      list.height !== null &&
+      area.height - list.height >= ADD_ROW_PX,
+  );
 </script>
 
 <!-- The frame renders first and stays on an error: the table area's height decides how many rows show. -->
@@ -43,17 +70,29 @@
     repository={repositoryLink.data?.fullName}
   />
 
-  <div {@attach dashboard.pagination.measure} class="relative -m-1 min-h-0 flex-1 overflow-auto p-1">
+  <div
+    {@attach dashboard.pagination.measure}
+    {@attach area.measure}
+    data-part="pipelines-area"
+    class="relative -m-1 min-h-0 flex-1 overflow-auto p-1"
+  >
     <div class="relative">
       {#if dashboard.pipelines && dashboard.pipelines.length > 0}
-        <PipelineTable
-          pipelines={dashboard.pipelines}
-          historyByPipelineId={dashboard.historyByPipelineId}
-          isJobsLoading={dashboard.isJobsLoading}
-          isJobsError={dashboard.isJobsError}
-          canListJobs={dashboard.canListJobs}
-          {runPipeline}
-          {runRequest}
+        <div {@attach list.measure} data-part="pipelines-list">
+          <PipelineTable
+            pipelines={dashboard.pipelines}
+            historyByPipelineId={dashboard.historyByPipelineId}
+            isJobsLoading={dashboard.isJobsLoading}
+            isJobsError={dashboard.isJobsError}
+            canListJobs={dashboard.canListJobs}
+            {runPipeline}
+            {runRequest}
+          />
+        </div>
+        <AddRow
+          label={t(pipelineMessages.newPipeline)}
+          shown={showAddRow}
+          onclick={() => scyllaNavigate.goToCreatePipeline()}
         />
       {:else if dashboard.failure}
         <ErrorState {...dashboard.failure} />
@@ -68,7 +107,9 @@
         <EmptyState
           icon={WorkflowIcon}
           title={t(pipelineMessages.noPipelines)}
-          description={t(pipelineMessages.noPipelinesBody)}
+          description={canCreate
+            ? t(pipelineMessages.noPipelinesBody)
+            : t(askAdminOf(context().workspace.name ?? ''))}
           action={canCreate
             ? {
                 label: t(pipelineMessages.newPipeline),

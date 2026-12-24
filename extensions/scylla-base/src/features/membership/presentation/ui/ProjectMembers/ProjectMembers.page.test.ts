@@ -6,6 +6,7 @@ import { contextStore } from '@platform/context';
 import type { MemberEntity, MemberRoleEntity } from '@base/features/access';
 import { getQueryClient, navigateTo, type WidgetInjection } from '@scylla/core-sdk';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { addRow, expectAddRow } from '@test/add-row.ts';
 import { entersWith } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry, withWidgetInjections } from '@test/render.ts';
@@ -457,5 +458,25 @@ describe('ProjectMembersPage', () => {
 
       expect(screen.queryByRole('combobox', { name: 'Member' })).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('the end of the list', () => {
+  it('opens the choice of a member, with the focus in it', async () => {
+    setUp();
+    await expectAddRow('Add members');
+
+    await userEvent.click(addRow()!);
+
+    await vi.waitFor(() => expect(document.activeElement).toHaveAttribute('role', 'combobox'));
+    await expectAddRow(null);
+  });
+
+  it('is not there for a person who may only read the members', async () => {
+    grant([Permission.LIST_PROJECT_MEMBERS]);
+    setUp();
+
+    expect(await screen.findByText('Alice')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
   });
 });

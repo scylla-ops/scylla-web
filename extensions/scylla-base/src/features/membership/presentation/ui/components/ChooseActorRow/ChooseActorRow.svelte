@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import {
     createFieldErrors,
     FieldMessage,
@@ -32,6 +33,8 @@
 
   const uid = $props.id();
   let root = $state<HTMLElement | null>(null);
+  // The button that opens this row can be at the end of a long list, far from it.
+  onMount(() => root?.querySelector<HTMLElement>('[role="combobox"]')?.focus());
   const errors = createFieldErrors(() => ({ member: !choice && membershipMessages.needsMember }));
 
   const next = () => {

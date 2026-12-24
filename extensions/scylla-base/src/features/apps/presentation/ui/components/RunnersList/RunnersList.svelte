@@ -7,6 +7,7 @@
   import { contextStore, scyllaNavigate } from '@platform/context';
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import {
+    AddRow,
     ConfirmOperationAlertDialog,
     EmptyState,
     enter,
@@ -423,6 +424,11 @@
           </Table>
         </TableFrame>
       {/if}
+      <AddRow
+        label={t(messages.add)}
+        shown={canCreate && filter === 'all' && search.trim() === ''}
+        onclick={addRunner}
+      />
     </div>
   {/if}
 </PageFrame>

@@ -7,6 +7,7 @@ import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { addRow, expectAddRow } from '@test/add-row.ts';
 import { entersWith, expectNoLayoutShift, leaves } from '@test/layout.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { installTestNavigator } from '@test/navigator.ts';
@@ -222,7 +223,7 @@ describe('AppDetails', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
@@ -244,7 +245,7 @@ describe('AppDetails', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
@@ -259,7 +260,7 @@ describe('AppDetails', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
@@ -296,7 +297,7 @@ describe('AppDetails', () => {
     apps.createToken.mockReturnValueOnce(new Promise(resolve => (answer = () => resolve(created))));
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
@@ -326,7 +327,7 @@ describe('AppDetails', () => {
     apps.createToken.mockReturnValueOnce(new Promise(resolve => (answer = () => resolve(created))));
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
@@ -355,7 +356,7 @@ describe('AppDetails', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
@@ -374,7 +375,7 @@ describe('AppDetails', () => {
     setUp();
     let user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
@@ -415,7 +416,7 @@ describe('AppDetails', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.keyboard('{Escape}');
@@ -431,7 +432,7 @@ describe('AppDetails', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
     let dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.click(within(dialog).getByRole('radio', { name: /Key pair/ }));
@@ -439,7 +440,7 @@ describe('AppDetails', () => {
     await user.click(await within(dialog).findByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-    await user.click(screen.getByRole('button', { name: 'Add a credential' }));
+    await user.click(screen.getAllByRole('button', { name: 'Add a credential' })[0]);
     dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByRole('radio', { name: /API token/ })).toBeChecked();
     expect(within(dialog).getByRole('button', { name: 'Next' })).toBeInTheDocument();
@@ -893,5 +894,21 @@ describe('the credentials that do not load', () => {
     expect(credentials.queryByRole('alert')).not.toBeInTheDocument();
     expect(credentials.getByText('deploy-script')).toBeInTheDocument();
     expect(credentials.getByText('acme/release-tools')).toBeInTheDocument();
+  });
+});
+
+describe('the end of the credentials', () => {
+  it('opens the form of a new credential', async () => {
+    setUp();
+    await expectAddRow('Add a credential');
+
+    await userEvent.click(addRow()!);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('is not there for a person who may not add one', async () => {
+    setUp([Permission.READ_APP]);
+    expect(await screen.findByText('deploy-script')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
   });
 });

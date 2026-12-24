@@ -7,6 +7,7 @@
   import { contextStore } from '@platform/context';
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import {
+    AddRow,
     ConfirmOperationAlertDialog,
     EmptyState,
     ErrorState,
@@ -149,59 +150,63 @@
         title={t(messages.empty)}
         action={enabled ? { label: t(messages.newToken), onSelect: () => (newOpen = true) } : undefined}
       />
-    {:else if phone.current}
-      <div class="flex flex-col gap-3">
-        {#each mine.data.tokens as token (token.id)}
-          <article class="flex flex-col gap-2 rounded-xl border p-4 text-xs">
-            <div class="flex items-center justify-between gap-2">
-              <span class="min-w-0 truncate text-sm font-medium" title={token.name}>{token.name}</span>
-              {@render tokenMenu(token)}
-            </div>
-            <span>{tokenLimitsText(token.limits)}</span>
-            {@render expiry(token)}
-            <span class="text-muted-foreground">
-              {t(messages.lastUsedLine(token.lastUsedAt ? getRelativeTime(token.lastUsedAt) : t(messages.never)))}
-            </span>
-          </article>
-        {/each}
-      </div>
-      <p class="text-xs text-muted-foreground">{t(messages.hint)}</p>
     {:else}
-      <TableFrame>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t(messages.columnToken)}</TableHead>
-              <TableHead>{t(messages.columnLimits)}</TableHead>
-              <TableHead>{t(messages.columnExpiry)}</TableHead>
-              <TableHead>{t(messages.columnLastUsed)}</TableHead>
-              <TableHead class="w-16">
-                <span class="sr-only">{t(messages.columnActions)}</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+      <div>
+        {#if phone.current}
+          <div class="flex flex-col gap-3">
             {#each mine.data.tokens as token (token.id)}
-              <TableRow class="h-14">
-                <TableCell>
-                  <span class="block font-medium">{token.name}</span>
-                  <span class="block font-mono text-xs text-muted-foreground">{token.hint}</span>
-                </TableCell>
-                <TableCell class="text-xs">{tokenLimitsText(token.limits)}</TableCell>
-                <TableCell class="text-xs">
-                  {@render expiry(token)}
-                </TableCell>
-                <TableCell class="text-xs text-muted-foreground">
-                  {token.lastUsedAt ? getRelativeTime(token.lastUsedAt) : t(messages.never)}
-                </TableCell>
-                <TableCell>
+              <article class="flex flex-col gap-2 rounded-xl border p-4 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="min-w-0 truncate text-sm font-medium" title={token.name}>{token.name}</span>
                   {@render tokenMenu(token)}
-                </TableCell>
-              </TableRow>
+                </div>
+                <span>{tokenLimitsText(token.limits)}</span>
+                {@render expiry(token)}
+                <span class="text-muted-foreground">
+                  {t(messages.lastUsedLine(token.lastUsedAt ? getRelativeTime(token.lastUsedAt) : t(messages.never)))}
+                </span>
+              </article>
             {/each}
-          </TableBody>
-        </Table>
-      </TableFrame>
+          </div>
+        {:else}
+          <TableFrame>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t(messages.columnToken)}</TableHead>
+                  <TableHead>{t(messages.columnLimits)}</TableHead>
+                  <TableHead>{t(messages.columnExpiry)}</TableHead>
+                  <TableHead>{t(messages.columnLastUsed)}</TableHead>
+                  <TableHead class="w-16">
+                    <span class="sr-only">{t(messages.columnActions)}</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {#each mine.data.tokens as token (token.id)}
+                  <TableRow class="h-14">
+                    <TableCell>
+                      <span class="block font-medium">{token.name}</span>
+                      <span class="block font-mono text-xs text-muted-foreground">{token.hint}</span>
+                    </TableCell>
+                    <TableCell class="text-xs">{tokenLimitsText(token.limits)}</TableCell>
+                    <TableCell class="text-xs">
+                      {@render expiry(token)}
+                    </TableCell>
+                    <TableCell class="text-xs text-muted-foreground">
+                      {token.lastUsedAt ? getRelativeTime(token.lastUsedAt) : t(messages.never)}
+                    </TableCell>
+                    <TableCell>
+                      {@render tokenMenu(token)}
+                    </TableCell>
+                  </TableRow>
+                {/each}
+              </TableBody>
+            </Table>
+          </TableFrame>
+        {/if}
+        <AddRow label={t(messages.newToken)} shown={enabled} onclick={() => (newOpen = true)} />
+      </div>
       <p class="text-xs text-muted-foreground">{t(messages.hint)}</p>
     {/if}
   </div>

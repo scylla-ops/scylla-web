@@ -5,8 +5,17 @@
   import StoreIcon from '@lucide/svelte/icons/store';
   import WorkflowIcon from '@lucide/svelte/icons/workflow';
   import XIcon from '@lucide/svelte/icons/x';
+  import { can, Permission } from '@platform/authz';
   import { scyllaNavigate } from '@platform/context';
-  import { EmptyState, enter, ErrorState, FeatureHeader, PageFrame } from '@scylla/ui';
+  import {
+    EmptyState,
+    enter,
+    ErrorState,
+    exit,
+    FeatureHeader,
+    GhostItem,
+    PageFrame,
+  } from '@scylla/ui';
   import { Button, Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { communityMessages } from '@base/features/pipeline/presentation/messages/community.messages.ts';
@@ -17,6 +26,8 @@
   import LibraryToolbar from './LibraryToolbar.svelte';
 
   const library = createFragmentLibrary();
+  /** The permission of the route of the marketplace. */
+  const canBrowse = $derived(can(Permission.LIST_PIPELINES_BY_WORKSPACE));
 
   const failed = $derived(library.isError && !library.isLoading);
   const title = $derived(
@@ -107,6 +118,15 @@
             {#each library.shown as fragment (fragment.id)}
               <FragmentCard {fragment} />
             {/each}
+            {#if canBrowse && !library.isNarrowed}
+              <div data-part="add-row" in:enter out:exit>
+                <GhostItem
+                  label={t(communityMessages.browseMarketplace)}
+                  icon={StoreIcon}
+                  onclick={() => scyllaNavigate.goToWorkspaceRoute('marketplace')}
+                />
+              </div>
+            {/if}
           </div>
         {/if}
       </div>

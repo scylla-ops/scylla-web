@@ -29,6 +29,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 - In the sidebar and in the sheet of a phone, the rows of Members, Roles, Runners, Apps, Pipelines
   and Secrets have a "+" that opens the form of a new item, also when the page is already open.
+- Each list ends with a row that adds an item: pipelines, triggers, secrets, runners, apps, members,
+  roles, users, tokens, credentials and open invitations. It goes away in a search, a filter or a
+  selection. The library ends with a tile that leads to the marketplace.
+- `@scylla/ui`: `AddRow`, the add action at the end of a list.
 - `@scylla/core-sdk`: `NavLink.action`, the "+" at the end of a sidebar row.
 
 ### Changed
@@ -43,6 +47,7 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - In the long forms (a trigger, a role, a project, a runner), the main action is at the end, in a
   row that stays at the bottom of the view, on a phone too. A field with the focus stays above it. "Delete" of a role is in its menu.
 - The library and the marketplace have their search under the title.
+- An empty list says who can add an item to a person who cannot: "Ask an admin of Acme."
 - A long title shows whole, on more than one line.
 
 ### Fixed

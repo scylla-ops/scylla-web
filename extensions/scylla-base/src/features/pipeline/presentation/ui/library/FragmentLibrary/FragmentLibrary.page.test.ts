@@ -3,6 +3,8 @@ import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { contextStore } from '@platform/context';
 import { getQueryClient } from '@scylla/core-sdk';
+import { addRow, expectAddRow } from '@test/add-row.ts';
+import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { FragmentEntity } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
 import FragmentLibraryPage from './FragmentLibrary.page.svelte';
@@ -231,5 +233,37 @@ describe('FragmentLibraryPage', () => {
     const search = screen.getByRole('searchbox', { name: 'Search the library' });
     expect(search).toHaveValue('');
     expect(search).toHaveFocus();
+  });
+});
+
+describe('the end of the fragments', () => {
+  const allow = (permissions: Permission[]) =>
+    permissionsStore.setState({
+      permissions: {
+        scopes: [
+          {
+            scope: PermissionScope.WORKSPACE,
+            scopeId: 'ws-1',
+            access: { kind: 'restricted', permissions },
+          },
+        ],
+      },
+    });
+  afterEach(() => permissionsStore.setState({ permissions: null }));
+
+  it('leads to the marketplace, and goes away in a search', async () => {
+    allow([Permission.LIST_PIPELINES_BY_WORKSPACE]);
+    renderPage(LIBRARY);
+    await expectAddRow('Browse marketplace');
+
+    await userEvent.type(screen.getByRole('searchbox'), 'rust');
+    await expectAddRow(null);
+  });
+
+  it('is not there for a person who may not open the marketplace', async () => {
+    allow([]);
+    renderPage(LIBRARY);
+    expect(await screen.findByText('rust-ci')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
   });
 });

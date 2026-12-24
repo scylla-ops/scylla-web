@@ -14,6 +14,7 @@ export const membershipMessages = {
   chooseMember: msg`Choose a member`,
   customRole: msg`Custom`,
   addMembers: msg`Add members`,
+  addApp: msg`Add an app`,
   addMembersHint: msg`They get the workspace role, and a role in each project that you choose.`,
   people: msg`People`,
   apps: msg`Apps`,

@@ -6,6 +6,7 @@
   import { scyllaNavigate } from '@platform/context';
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import {
+    AddRow,
     ConfirmOperationAlertDialog,
     EmptyState,
     enter,
@@ -150,6 +151,11 @@
           user.id === currentUserId
             ? scyllaNavigate.goToAccount()
             : scyllaNavigate.goToUser(user.id)}
+      />
+      <AddRow
+        label={t(userMessages.addUser)}
+        shown={canCreate && shown.length > 0 && filter === 'all' && search.trim() === ''}
+        onclick={() => (addOpen = true)}
       />
     </div>
 

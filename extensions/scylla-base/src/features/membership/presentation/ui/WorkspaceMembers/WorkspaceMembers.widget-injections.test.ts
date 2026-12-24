@@ -105,13 +105,15 @@ describe('WorkspaceMembers.page with widget injections', () => {
     expect(await screen.findByTestId('workspace-members-probe')).toHaveTextContent(
       'Acme|org-1|2|true',
     );
-    expect(screen.getByRole('button', { name: 'Add members' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Add members' })[0]).toBeInTheDocument();
   });
 
   it('puts a header action in place of "Add members" with `replace`', async () => {
     setUp([membershipPoints.workspaceActions.inject({ component: probe, position: 'replace' })]);
     expect(await screen.findByTestId('workspace-members-probe')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Add members' })).not.toBeInTheDocument();
+    // Only the header: the add action at the end of the list is not in the zone.
+    const header = screen.getByRole('heading', { level: 1 }).closest('header')!;
+    expect(within(header).queryByRole('button', { name: 'Add members' })).not.toBeInTheDocument();
   });
 
   it('renders a section under the members list', async () => {
@@ -140,7 +142,9 @@ describe('WorkspaceMembers.page with widget injections', () => {
     ]);
     await screen.findByText('alice');
 
-    expect(screen.queryByRole('button', { name: 'Add members' })).not.toBeInTheDocument();
+    // Only the header: the add action at the end of the list is not in the zone.
+    const header = screen.getByRole('heading', { level: 1 }).closest('header')!;
+    expect(within(header).queryByRole('button', { name: 'Add members' })).not.toBeInTheDocument();
   });
 
   it('gives the empty card of the invitations no button when "Add members" is hidden', async () => {
@@ -171,7 +175,7 @@ describe('WorkspaceMembers.page with widget injections', () => {
     ]);
     await screen.findByText('alice');
 
-    const add = screen.getByRole('button', { name: 'Add members' });
+    const add = screen.getAllByRole('button', { name: 'Add members' })[0];
     expect(add).not.toHaveAttribute('aria-disabled');
     expect(add).toHaveAttribute('data-variant', 'outline');
   });

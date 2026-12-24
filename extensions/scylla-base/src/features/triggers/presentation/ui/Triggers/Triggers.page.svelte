@@ -3,10 +3,12 @@
   import { can, Permission } from '@platform/authz';
   import { contextStore } from '@platform/context';
   import { createQuery } from '@scylla/core-sdk';
-  import { EmptyState, enter, ErrorState, ListSkeleton, PageFrame } from '@scylla/ui';
+  import { AddRow, EmptyState, enter, ErrorState, ListSkeleton, PageFrame } from '@scylla/ui';
   import { Skeleton } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
+  import { createSelection } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
+  import { askAdminOf } from '@shared/presentation/messages/ask-admin.messages.ts';
   import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { t } from '@scylla/ui/i18n';
   import { repositoryLinkQueries } from '@base/features/integrations';
@@ -44,6 +46,7 @@
   );
   const hasGitTrigger = $derived(triggers.some(trigger => isGitSource(trigger.source)));
   const canManage = $derived(can(Permission.MANAGE_TRIGGERS));
+  const selection = createSelection('triggers');
 
   const linkQuery = createQuery(() => repositoryLinkQueries.byProject(projectId ?? ''));
   const provider = $derived(linkQuery.data?.provider);
@@ -110,11 +113,18 @@
             {provider}
             filePath={origin.filePath}
           />
+          <AddRow
+            label={t(triggersMessages.newTrigger)}
+            shown={canManage && selection.selectedIds.length === 0}
+            onclick={() => triggersNavigation.toCreate(pipelineId)}
+          />
         {:else}
           <EmptyState
             icon={ZapIcon}
             title={t(triggersMessages.noTriggersYet)}
-            description={t(triggersMessages.noTriggersBody)}
+            description={canManage
+              ? t(triggersMessages.noTriggersBody)
+              : t(askAdminOf(context().workspace.name ?? ''))}
             action={canManage && pipelineId
               ? {
                   label: t(triggersMessages.newTrigger),

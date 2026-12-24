@@ -7,6 +7,7 @@
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import { can, Permission } from '@platform/authz';
   import {
+    AddRow,
     ConfirmOperationAlertDialog,
     EmptyState,
     ErrorState,
@@ -116,55 +117,61 @@
           />
         </div>
       {:else}
-        <ul
-          class="flex flex-col divide-y"
-          aria-label={t(invitationMessages.pending)}
-          in:enter
-          out:exit
-        >
-          {#each invitations.data ?? [] as invitation (invitation.id)}
-            {@const inviter = inviterOf(invitation.invitedBy)}
-            {@const details = [
-              roleLabel(invitation.role),
-              t(invitationMessages.expires(formatDate(invitation.expiresAt))),
-              ...(inviter ? [t(invitationMessages.invitedBy(inviter.name))] : []),
-            ].join(' · ')}
-            <li class="flex items-center gap-3 py-2" in:unfold out:fold animate:reflow>
-              <!-- Who sent it, as in the list of the members. A member that left: no avatar. -->
-              <span data-part="inviter" class="flex size-6 shrink-0 items-center justify-center">
-                {#if inviter}
-                  <span class="flex" title={t(invitationMessages.invitedBy(inviter.name))} in:enter>
-                    <IdentityAvatar profile={inviter.profile} kind={inviter.kind} size={24} />
-                  </span>
-                {/if}
-              </span>
-              <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-medium" title={invitation.email}>
-                  {invitation.email}
-                </p>
-                <p class="truncate text-xs text-muted-foreground" title={details}>{details}</p>
-              </div>
-              <RowActions name={invitation.email}>
-                {#snippet primary()}
-                  {@const sending = isSending(invitation.id)}
-                  <IconButton
-                    icon={sending ? Loader2Icon : SendIcon}
-                    iconClass={sending ? 'animate-spin' : undefined}
-                    tooltip={t(invitationMessages.resend)}
-                    label={`${t(invitationMessages.resend)} ${invitation.email}`}
-                    busy={sending}
-                    disabled={resend.isPending}
-                    onclick={() => resend.mutate({ workspaceId, invitationId: invitation.id })}
-                  />
-                {/snippet}
-                <DropdownMenuItem variant="destructive" onSelect={() => revoking.open(invitation)}>
-                  <Trash2Icon />
-                  {t(invitationMessages.revoke)}
-                </DropdownMenuItem>
-              </RowActions>
-            </li>
-          {/each}
-        </ul>
+        <div in:enter out:exit>
+          <ul
+            class="flex flex-col divide-y"
+            aria-label={t(invitationMessages.pending)}
+          >
+            {#each invitations.data ?? [] as invitation (invitation.id)}
+              {@const inviter = inviterOf(invitation.invitedBy)}
+              {@const details = [
+                roleLabel(invitation.role),
+                t(invitationMessages.expires(formatDate(invitation.expiresAt))),
+                ...(inviter ? [t(invitationMessages.invitedBy(inviter.name))] : []),
+              ].join(' · ')}
+              <li class="flex items-center gap-3 py-2" in:unfold out:fold animate:reflow>
+                <!-- Who sent it, as in the list of the members. A member that left: no avatar. -->
+                <span data-part="inviter" class="flex size-6 shrink-0 items-center justify-center">
+                  {#if inviter}
+                    <span class="flex" title={t(invitationMessages.invitedBy(inviter.name))} in:enter>
+                      <IdentityAvatar profile={inviter.profile} kind={inviter.kind} size={24} />
+                    </span>
+                  {/if}
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-medium" title={invitation.email}>
+                    {invitation.email}
+                  </p>
+                  <p class="truncate text-xs text-muted-foreground" title={details}>{details}</p>
+                </div>
+                <RowActions name={invitation.email}>
+                  {#snippet primary()}
+                    {@const sending = isSending(invitation.id)}
+                    <IconButton
+                      icon={sending ? Loader2Icon : SendIcon}
+                      iconClass={sending ? 'animate-spin' : undefined}
+                      tooltip={t(invitationMessages.resend)}
+                      label={`${t(invitationMessages.resend)} ${invitation.email}`}
+                      busy={sending}
+                      disabled={resend.isPending}
+                      onclick={() => resend.mutate({ workspaceId, invitationId: invitation.id })}
+                    />
+                  {/snippet}
+                  <DropdownMenuItem variant="destructive" onSelect={() => revoking.open(invitation)}>
+                    <Trash2Icon />
+                    {t(invitationMessages.revoke)}
+                  </DropdownMenuItem>
+                </RowActions>
+              </li>
+            {/each}
+          </ul>
+          <AddRow
+            label={t(invitationMessages.invite)}
+            icon={MailIcon}
+            shown={!!onInvite}
+            onclick={onInvite}
+          />
+        </div>
       {/if}
     </CardContent>
   </Card>

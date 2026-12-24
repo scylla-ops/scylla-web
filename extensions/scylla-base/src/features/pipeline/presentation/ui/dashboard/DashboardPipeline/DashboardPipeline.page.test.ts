@@ -5,6 +5,7 @@ import { CARD_LAYOUT_WIDTH_PX, cardLayoutWidthOf } from '@scylla/ui';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { selectionStore } from '@scylla/ui/stores';
+import { addRow, expectAddRow } from '@test/add-row.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { getQueryClient } from '@scylla/core-sdk';
@@ -311,7 +312,8 @@ describe('DashboardPipelinePage', () => {
     });
 
     afterEach(() => {
-      Object.defineProperty(HTMLElement.prototype, 'clientHeight', height ?? { value: 0 });
+      if (height) Object.defineProperty(HTMLElement.prototype, 'clientHeight', height);
+      else Reflect.deleteProperty(HTMLElement.prototype, 'clientHeight');
     });
 
     it('asks once and shows the error when the first load fails', async () => {
@@ -646,5 +648,61 @@ describe('the selection of the pipelines', () => {
     await userEvent.click(screen.getByRole('button', { name: /previous/i }));
     await screen.findByText('build-00');
     expect(selectionStore.getState().selectedIds.pipelines).toEqual([]);
+  });
+});
+
+describe('the end of the list', () => {
+  let clientHeight: { mockRestore: () => void };
+  afterEach(() => clientHeight.mockRestore());
+
+  /** The heights that the layout would give: the area that scrolls, and the table in it. */
+  const sizes = (area: number, list: number) => {
+    clientHeight = vi
+      .spyOn(Element.prototype, 'clientHeight', 'get')
+      .mockImplementation(function (this: Element) {
+        const part = this.getAttribute('data-part');
+        if (part === 'pipelines-area') return area;
+        return part === 'pipelines-list' ? list : 0;
+      });
+  };
+  const many = Array.from({ length: 7 }, (_, index) => ({
+    ...pipelines[0],
+    id: `pipeline-${index}`,
+    name: `job-${index}`,
+  }));
+
+  it('opens the editor of a new pipeline when 64 px are free', async () => {
+    sizes(500, 436);
+    setUp(() => Promise.resolve(page(pipelines)));
+    await expectAddRow('New pipeline');
+
+    await userEvent.click(addRow()!);
+    expect(navigator.navigate).toHaveBeenCalledWith('/acme/projects/project-1/create', undefined);
+  });
+
+  it('is not there when less is free: the list must not scroll for it', async () => {
+    sizes(500, 437);
+    setUp(() => Promise.resolve(page(pipelines)));
+    expect(await screen.findByText('nightly')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
+  });
+
+  it('is on the last page only', async () => {
+    // 500 px hold six rows of 82 px.
+    sizes(500, 200);
+    setUp(() => Promise.resolve(page(many)));
+    expect(await screen.findByText('job-0')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Go to next page' }));
+    await expectAddRow('New pipeline');
+  });
+
+  it('is not there for a person who may not create a pipeline', async () => {
+    sizes(500, 200);
+    setUp(() => Promise.resolve(page(pipelines)));
+    permissionsStore.setState({ permissions: { scopes: [] } });
+    expect(await screen.findByText('nightly')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
   });
 });

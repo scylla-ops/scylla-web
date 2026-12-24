@@ -1,7 +1,7 @@
 <script lang="ts">
   import ShieldPlusIcon from '@lucide/svelte/icons/shield-plus';
   import { createQuery, isRetrying, navigateTo, routePathname } from '@scylla/core-sdk';
-  import { EmptyState, enter } from '@scylla/ui';
+  import { AddRow, EmptyState, enter } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { Skeleton, Table, TableBody } from '@scylla/ui/primitives';
@@ -107,6 +107,9 @@
       {@render loadingRows(2, true)}
     {:else if own.length > 0}
       {@render rows(own)}
+      <div class="px-1.5 pb-1.5">
+        <AddRow label={t(rolesMessages.newRole)} shown={!!onNew} onclick={onNew} />
+      </div>
     {:else}
       <EmptyState
         size="compact"

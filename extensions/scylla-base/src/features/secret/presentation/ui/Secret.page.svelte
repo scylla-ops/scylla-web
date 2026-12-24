@@ -1,10 +1,13 @@
 <script lang="ts">
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import { can, Permission } from '@platform/authz';
-  import { onOpenRequest } from '@platform/context';
-  import { EmptyState, enter, ErrorState, ListSkeleton, PageFrame } from '@scylla/ui';
+  import { contextStore, onOpenRequest } from '@platform/context';
+  import { AddRow, EmptyState, enter, ErrorState, ListSkeleton, PageFrame } from '@scylla/ui';
   import { createQuery } from '@scylla/core-sdk';
   import { t } from '@scylla/ui/i18n';
+  import { createSelection } from '@scylla/ui/state';
+  import { toRune } from '@scylla/ui/stores';
+  import { askAdminOf } from '@shared/presentation/messages/ask-admin.messages.ts';
   import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { secretMessages } from '@base/features/secret/presentation/messages/secret.messages.ts';
   import { secretQueries } from '../secret.queries.ts';
@@ -23,6 +26,9 @@
   const secretsQuery = createQuery(() => secretQueries.byProject(projectId ?? ''));
   const secrets = $derived(secretsQuery.data ?? []);
   const failure = $derived(loadFailureOf(secretsQuery, secretMessages.loadError));
+
+  const context = toRune(contextStore);
+  const selection = createSelection('secrets');
 
   let isCreateDialogOpen = $state(false);
   const canCreate = $derived(can(Permission.CREATE_SECRET, { projectId }));
@@ -52,13 +58,20 @@
           <EmptyState
             icon={KeyRoundIcon}
             title={t(secretMessages.emptyTitle)}
-            description={t(secretMessages.emptyBody)}
+            description={canCreate
+              ? t(secretMessages.emptyBody)
+              : t(askAdminOf(context().workspace.name ?? ''))}
             action={canCreate
               ? { label: t(secretMessages.newSecret), onSelect: () => (isCreateDialogOpen = true) }
               : undefined}
           />
         {:else}
           <SecretList {secrets} {projectId} />
+          <AddRow
+            label={t(secretMessages.newSecret)}
+            shown={canCreate && selection.selectedIds.length === 0}
+            onclick={() => (isCreateDialogOpen = true)}
+          />
         {/if}
       </div>
     {/if}

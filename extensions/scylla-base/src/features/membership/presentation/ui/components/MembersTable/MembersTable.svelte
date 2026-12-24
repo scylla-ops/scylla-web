@@ -47,6 +47,8 @@
     emptyTitle?: string;
     /** The add action of an empty list, for a person who can add. */
     emptyAction?: EmptyStateAction;
+    /** Who can add, for a person who cannot. */
+    emptyHint?: string;
     /** The state of a search with no match: it goes in the table, under its header. */
     noMatch?: Snippet;
   }
@@ -62,6 +64,7 @@
     onRemove,
     emptyTitle,
     emptyAction,
+    emptyHint,
     noMatch,
   }: Props = $props();
 
@@ -103,6 +106,7 @@
   <EmptyState
     icon={UsersRoundIcon}
     title={emptyTitle ?? t(membershipMessages.workspaceEmpty)}
+    description={emptyHint}
     action={emptyAction}
   />
 {:else}

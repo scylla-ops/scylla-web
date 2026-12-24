@@ -4,8 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
 import { CARD_LAYOUT_WIDTH_PX, cardLayoutWidthOf } from '@scylla/ui';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
+import { contextStore } from '@platform/context';
 import { getQueryClient, navigateTo } from '@scylla/core-sdk';
 import { selectionStore } from '@scylla/ui/stores';
+import { addRow, expectAddRow } from '@test/add-row.ts';
 import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -353,5 +355,40 @@ describe('the selection of the secrets', () => {
 
     expect(clear()).toBeInTheDocument();
     expect(selectionStore.getState().selectedIds.secrets).toEqual(['project-1-TOKEN']);
+  });
+});
+
+describe('the end of the list', () => {
+  const secret = { id: 's-1', projectId: 'project-1', name: 'TOKEN', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' };
+
+  it('opens the form of a new secret, except while a secret is selected', async () => {
+    grant([Permission.LIST_SECRETS, Permission.CREATE_SECRET]);
+    listByProjectId.mockResolvedValue([secret]);
+    render(SecretPage, { projectId: 'project-1' });
+    await expectAddRow('New secret');
+
+    selectionStore.setState({ selectedIds: { secrets: ['s-1'] } });
+    await expectAddRow(null);
+    selectionStore.setState({ selectedIds: {} });
+    await expectAddRow('New secret');
+
+    await userEvent.click(addRow()!);
+    expect(await screen.findByRole('dialog', { name: 'Create secret' })).toBeInTheDocument();
+  });
+
+  it('is not there for a person who may not create a secret, nor in an empty list', async () => {
+    grant([Permission.LIST_SECRETS]);
+    listByProjectId.mockResolvedValue([secret]);
+    const { unmount } = render(SecretPage, { projectId: 'project-1' });
+    await screen.findByText('TOKEN');
+    expect(addRow()).toBeNull();
+    unmount();
+
+    getQueryClient().clear();
+    listByProjectId.mockResolvedValue([]);
+    contextStore.setState({ workspace: { id: 'ws-1', name: 'Acme', slug: 'acme' } });
+    render(SecretPage, { projectId: 'project-1' });
+    expect(await emptyState()).toHaveTextContent('Ask an admin of Acme.');
+    expect(addRow()).toBeNull();
   });
 });

@@ -2,7 +2,7 @@
   import SearchXIcon from '@lucide/svelte/icons/search-x';
   import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
-  import { contextStore, onOpenRequest } from '@platform/context';
+  import { contextStore, onOpenRequest, workspaceUrl } from '@platform/context';
   import {
     createQuery,
     currentSearch,
@@ -16,6 +16,7 @@
   import { userQueries, type UserSummary } from '@base/features/user';
   import { invalidateWorkspaceMembers } from '@base/features/workspace';
   import {
+    AddRow,
     EmptyState,
     enter,
     ErrorState,
@@ -30,6 +31,7 @@
   import { t } from '@scylla/ui/i18n';
   import { toRune } from '@scylla/ui/stores';
   import { cn } from '@scylla/ui/utils';
+  import { askAdminOf } from '@shared/presentation/messages/ask-admin.messages.ts';
   import { isLoadFailed, loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     membershipPoints,
@@ -191,6 +193,10 @@
       : undefined,
   );
 
+  /** The tab Apps adds an app to the workspace: the dialog of the page of the apps. */
+  const canCreateApp = $derived(can(Permission.CREATE_APP, target));
+  const lists = $derived(!!membersQuery.data && shown.length > 0 && !searching);
+
   const SEARCH_ID = 'members-search';
   const clearSearch = () => {
     search = '';
@@ -281,8 +287,22 @@
           onRemove={askToRemove}
           {emptyTitle}
           {emptyAction}
+          emptyHint={canManage ? undefined : t(askAdminOf(workspaceName))}
           noMatch={searching ? noMatch : undefined}
         />
+        {#if tab === 'apps'}
+          <AddRow
+            label={t(membershipMessages.addApp)}
+            shown={lists && canCreateApp}
+            href={workspaceUrl(workspace.slug ?? '', 'apps?add')}
+          />
+        {:else}
+          <AddRow
+            label={t(membershipMessages.addMembers)}
+            shown={lists && showAdd && canManage}
+            onclick={() => (addOpen = true)}
+          />
+        {/if}
       </div>
     {/if}
 

@@ -75,6 +75,10 @@ export const createFragmentLibrary = () => {
     get shown() {
       return shown;
     },
+    /** A search, a tag or a source narrows the tab. */
+    get isNarrowed() {
+      return query.trim() !== '' || tag !== null || source !== 'all';
+    },
     get query() {
       return query;
     },

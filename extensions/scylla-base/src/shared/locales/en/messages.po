@@ -121,6 +121,10 @@ msgstr "App id copied"
 msgid "Apps"
 msgstr "Apps"
 
+#: extensions/scylla-base/src/shared/presentation/messages/ask-admin.messages.ts:4
+msgid "Ask an admin of {workspace}."
+msgstr "Ask an admin of {workspace}."
+
 #: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:31
 msgid "Cancel"
 msgstr "Cancel"

@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { addRow, expectAddRow } from '@test/add-row.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import {
@@ -724,5 +725,31 @@ describe('RunnersList on a phone', () => {
 
     await screen.findByRole('button', { name: 'build-linux-01' });
     expect(screen.getByRole('radio', { name: /Disabled/ })).toBeInTheDocument();
+  });
+});
+
+describe('the end of the list', () => {
+  it('opens the page of a new runner, and goes away in a search or a filter', async () => {
+    setUp(ALL);
+    await expectAddRow('Add a runner');
+
+    await userEvent.type(screen.getByRole('searchbox'), 'build');
+    await expectAddRow(null);
+    await userEvent.clear(screen.getByRole('searchbox'));
+    await expectAddRow('Add a runner');
+    await userEvent.click(screen.getByRole('radio', { name: /^Online/ }));
+    await expectAddRow(null);
+    await userEvent.click(screen.getByRole('radio', { name: /^All/ }));
+    await expectAddRow('Add a runner');
+
+    await userEvent.click(addRow()!);
+    expect(navigate).toHaveBeenCalledWith('/acme/runners/new', undefined);
+  });
+
+  it('is not there for a person who may not add a runner', async () => {
+    setUp([Permission.LIST_APPS_BY_WORKSPACE]);
+
+    expect(await screen.findByText('build-linux-01')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
   });
 });

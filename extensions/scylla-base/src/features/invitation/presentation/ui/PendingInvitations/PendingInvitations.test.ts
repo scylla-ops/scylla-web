@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
+import { addRow, expectAddRow } from '@test/add-row.ts';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -250,5 +251,22 @@ describe('PendingInvitations', () => {
 
     expect(screen.queryByText('Open invitations')).not.toBeInTheDocument();
     expect(repository.list).not.toHaveBeenCalled();
+  });
+});
+
+describe('the end of the list', () => {
+  it('invites one more person, only when the page can', async () => {
+    const onInvite = vi.fn();
+    setUp(true, { onInvite });
+    await expectAddRow('Invite by email');
+
+    await userEvent.click(addRow()!);
+    expect(onInvite).toHaveBeenCalledOnce();
+  });
+
+  it('is not there with no dialog to open', async () => {
+    setUp();
+    expect(await screen.findByText('ada@example.com')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
   });
 });

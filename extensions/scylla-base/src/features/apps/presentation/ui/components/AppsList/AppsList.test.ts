@@ -5,6 +5,7 @@ import { getQueryClient, navigateTo } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { addRow, expectAddRow } from '@test/add-row.ts';
 import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import {
@@ -530,5 +531,24 @@ describe('AppsList on a phone', () => {
     render(AppsList);
 
     expect(await screen.findByText('Never used')).toBeInTheDocument();
+  });
+});
+
+describe('the end of the list', () => {
+  it('opens the form of a new app', async () => {
+    setUp(ALL, [app('deploy')]);
+    render(AppsList);
+    await expectAddRow('Add an app');
+
+    await userEvent.click(addRow()!);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('is not there for a person who may not create an app', async () => {
+    setUp([Permission.LIST_APPS_BY_WORKSPACE], [app('deploy')]);
+    render(AppsList);
+
+    expect(await screen.findByText('deploy')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
   });
 });
