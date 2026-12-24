@@ -121,7 +121,7 @@ test('a long word stays inside the dialogs of the features', async ({ page, brow
   await check('ChangeRolesDialog on the last role', members, async () => {
     await menuItem(person, 'Change roles');
     await dialog.getByRole('checkbox', { name: LONG }).click();
-    await dialog.getByText('This is the last role of').scrollIntoViewIfNeeded();
+    await dialog.getByText("'s last role in ").scrollIntoViewIfNeeded();
   });
   await check('AddMembersDialog with a project role', members, async () => {
     await button('Add members').click();
