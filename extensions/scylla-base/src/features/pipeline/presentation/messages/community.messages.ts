@@ -118,7 +118,7 @@ export const communityMessages = {
     security: msg`Security`,
     release: msg`Release`,
   } satisfies Record<MarketplaceCategory, MessageDescriptor>,
-  versionNotReady: msg`This version cannot be published yet: see the checks below.`,
+  versionNotReady: msg`This version can't be published yet: see the checks below.`,
   beforePublishing: msg`Before publishing`,
   checksPassed: (passed: number, total: number) => msg`${passed} of ${total} passed`,
   checkSecretDefaults: msg`No secret values in defaults`,

@@ -382,5 +382,5 @@ msgid "We couldn't load the marketplace"
 msgstr "We couldn't load the marketplace"
 
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:49
-msgid "You cannot star a package of your workspace."
-msgstr "You cannot star a package of your workspace."
+msgid "You can't star a package of your workspace."
+msgstr "You can't star a package of your workspace."

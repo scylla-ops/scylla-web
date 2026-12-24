@@ -208,7 +208,7 @@ describe('Repository page', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Test webhook' }));
 
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'This server cannot test the webhook yet.',
+      "This server can't test the webhook yet.",
     );
     expect(links.testDelivery).toHaveBeenCalledWith('p-1');
   });
@@ -220,7 +220,7 @@ describe('Repository page', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Test webhook' }));
 
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'The test webhook did not arrive: no answer in 10 s',
+      "The test webhook didn't arrive: no answer in 10 s",
     );
   });
 
@@ -320,7 +320,7 @@ describe('Repository page', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(
-      'Scylla cannot see acme/api. Add it to the installation on GitHub.',
+      "Scylla can't see acme/api. Add it to the installation on GitHub.",
     );
     expect(await within(alert).findByRole('link', { name: /Configure on GitHub/ })).toHaveAttribute(
       'href',
@@ -426,7 +426,7 @@ describe('Repository page', () => {
 
       setUp(EDITOR, { current: link() });
       sources.listFiles.mockRejectedValue(new ScyllaError('no', { code: 'PERMISSION_DENIED' }));
-      expect(await contentOf('Scylla cannot read the files of main now.')).toHaveClass(...centered);
+      expect(await contentOf("Scylla can't read the files of main now.")).toHaveClass(...centered);
     });
 
     it('keeps the source when the person cancels the move', async () => {
@@ -473,7 +473,7 @@ describe('Repository page', () => {
       });
       expect(rule).not.toBeChecked();
       expect(
-        screen.getByText('A failure of scylla/build does not block the merge.'),
+        screen.getByText("A failure of scylla/build doesn't block the merge."),
       ).toBeInTheDocument();
       blocks.listByProject.mockResolvedValue([
         block({ enabled: true, state: 'on', actionUrl: 'https://github.com/acme/api/rules/7' }),
@@ -523,7 +523,7 @@ describe('Repository page', () => {
       expect(await screen.findByText('Permission needed')).toBeInTheDocument();
       expect(
         screen.getByText(
-          'The installation on acme did not accept the new permission Administration: write.',
+          "The installation on acme didn't accept the new permission Administration: write.",
         ),
       ).toBeInTheDocument();
       expect(screen.getByRole('switch', { name: /scylla\/build fails/ })).not.toBeChecked();
@@ -580,7 +580,7 @@ describe('Repository page', () => {
 
       expect(await screen.findByText('Not available')).toBeInTheDocument();
       expect(
-        screen.getByText('GitHub Free does not allow rules on private repositories.'),
+        screen.getByText("GitHub Free doesn't allow rules on private repositories."),
       ).toBeInTheDocument();
     });
 

@@ -332,7 +332,7 @@ describe('Link a repository dialog', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent("We couldn't load the repositories");
     expect(document.querySelector('[data-part="repository-list"]')).toContainElement(alert);
-    expect(screen.queryByText('The connection cannot see a repository.')).not.toBeInTheDocument();
+    expect(screen.queryByText("The connection can't see a repository.")).not.toBeInTheDocument();
     await user.click(within(alert).getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByRole('radio', { name: 'acme/api' })).toBeInTheDocument();

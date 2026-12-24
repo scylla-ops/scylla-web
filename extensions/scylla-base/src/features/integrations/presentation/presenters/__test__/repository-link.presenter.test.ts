@@ -74,7 +74,7 @@ describe('repository link presenter', () => {
     expect(eventsLine(link({ deliveryMode: 'polling' }))).toEqual({
       mode: 'polling',
       text: 'Polling every 2\u00a0min',
-      reason: 'GitHub cannot reach this Scylla server.',
+      reason: "GitHub can't reach this Scylla server.",
       action: 'test',
     });
     expect(
@@ -128,14 +128,14 @@ describe('repository link presenter', () => {
     expect(
       linkAlert(link({ state: 'needs_attention', stateReason: 'REPOSITORY_NOT_VISIBLE' })),
     ).toEqual({
-      text: 'Scylla cannot see acme/api. Add it to the installation on GitHub.',
+      text: "Scylla can't see acme/api. Add it to the installation on GitHub.",
       repair: 'configure',
     });
     expect(
       linkAlert(
         link({ provider: 'gitlab', state: 'needs_attention', stateReason: 'REPOSITORY_NOT_VISIBLE' }),
       )?.text,
-    ).toBe('Scylla cannot see acme/api. Add the service account to the project on GitLab.');
+    ).toBe("Scylla can't see acme/api. Add the service account to the project on GitLab.");
   });
 
   it('takes the names of the reports from the merge rules, one per pipeline', () => {
@@ -178,7 +178,7 @@ describe('repository link presenter', () => {
       'The test webhook arrived.',
     );
     expect(deliveryResult({ delivered: false, error: 'timeout', link: link() }).text).toBe(
-      'The test webhook did not arrive: timeout',
+      "The test webhook didn't arrive: timeout",
     );
     const polls = link({ deliveryMode: 'polling', stateReason: 'APP_HAS_NO_WEBHOOK' });
     const error = 'the GitHub App has no webhook: Scylla polls the repository';
@@ -188,7 +188,7 @@ describe('repository link presenter', () => {
     });
     expect(
       deliveryErrorText(new ScyllaError('TestDelivery is not served', { code: 'UNIMPLEMENTED' })),
-    ).toBe('This server cannot test the webhook yet.');
+    ).toBe("This server can't test the webhook yet.");
   });
 
   it('gives the refusals of a link in the words of the dialog', () => {
@@ -199,7 +199,7 @@ describe('repository link presenter', () => {
       'This project already has a repository. Unlink it first.',
     );
     expect(linkErrorText(refusal('REPOSITORY_NOT_VISIBLE'))).toBe(
-      'The connection cannot see this repository.',
+      "The connection can't see this repository.",
     );
   });
 

@@ -124,12 +124,12 @@ describe('ConnectGitLabDialog', () => {
     expect(screen.getByText('8 projects')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Role Developer: Scylla can report, but cannot create the webhook or block merges.',
+        "Role Developer: Scylla can report, but can't create the webhook or block merges.",
       ),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        'This is not a service account or a bot. Reports stop when the person leaves the group.',
+        "This isn't a service account or a bot. Reports stop when the person leaves the group.",
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(2);

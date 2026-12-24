@@ -12,7 +12,7 @@ export const pipelineSourceMessages = {
 
   foundOn: (branch: string, sha: string) => msg`Found on ${branch} at ${sha}`,
   noFileOn: (branch: string, sha: string) => msg`No pipeline file on ${branch} at ${sha}.`,
-  readFailed: (branch: string) => msg`Scylla cannot read the files of ${branch} now.`,
+  readFailed: (branch: string) => msg`Scylla can't read the files of ${branch} now.`,
   valid: msg`Valid`,
   errors: (count: number) => msg`${plural(count, { one: '# error', other: '# errors' })}`,
   triggers: (sections: string) => msg`on: ${sections}`,

@@ -7,7 +7,7 @@ export const newProjectMessages = {
   nameDescription: msg`The name comes from the repository. The source and the reports keep their defaults: change them now or later in Settings.`,
 
   noMatchHint: msg`Not in the list? Add the repository to the installation on GitHub. The list updates when you come back to this tab.`,
-  notConnectedTitle: msg`GitHub is not connected`,
+  notConnectedTitle: msg`GitHub isn't connected`,
   notConnectedBody: msg`Install the Scylla App on your GitHub account or organization. After the installation, you come back to this step.`,
   cannotLink: msg`You don't have permission to link a repository in this workspace.`,
 
@@ -23,6 +23,6 @@ export const newProjectMessages = {
   continue: msg`Continue`,
   create: msg`Create project`,
   retry: msg`Try again`,
-  setupFailed: msg`The project is created, but its setup is not complete.`,
+  setupFailed: msg`The project is created, but its setup isn't complete.`,
   openSettings: msg`Open the project settings`,
 };

@@ -316,7 +316,7 @@ describe('NewGitHubProjectPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Create project' }));
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('The project is created, but its setup is not complete.');
+    expect(alert).toHaveTextContent("The project is created, but its setup isn't complete.");
     expect(alert).toHaveTextContent('This project already has a repository. Unlink it first.');
     expect(screen.getByRole('link', { name: 'Open the project settings' })).toHaveAttribute(
       'href',
@@ -334,7 +334,7 @@ describe('NewGitHubProjectPage', () => {
   it('asks to connect GitHub when the workspace has no GitHub connection', async () => {
     open({ workspaceConnections: [connection({ provider: 'gitlab' })] });
 
-    expect(await screen.findByText('GitHub is not connected')).toBeInTheDocument();
+    expect(await screen.findByText("GitHub isn't connected")).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Connect GitHub' }));
 
     expect(await screen.findByRole('dialog', { name: 'Connect GitHub' })).toBeInTheDocument();
@@ -357,7 +357,7 @@ describe('NewGitHubProjectPage', () => {
   it('tells how to add a repository on GitHub when none matches', async () => {
     open({ repositories: [] });
 
-    expect(await screen.findByText('The connection cannot see a repository.')).toBeInTheDocument();
+    expect(await screen.findByText("The connection can't see a repository.")).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Configure on GitHub/ })).toHaveAttribute(
       'href',
       'https://github.com/organizations/acme/settings/installations/1',
@@ -366,12 +366,12 @@ describe('NewGitHubProjectPage', () => {
 
   const refused = () => new ScyllaError('no', { code: 'PERMISSION_DENIED' });
 
-  it('says that the connections cannot load, not that GitHub is not connected, and tries again', async () => {
+  it("says that the connections cannot load, not that GitHub isn't connected, and tries again", async () => {
     open({ firstConnectionsError: refused() });
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent("We couldn't load the connections");
-    expect(screen.queryByText('GitHub is not connected')).not.toBeInTheDocument();
+    expect(screen.queryByText("GitHub isn't connected")).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Connect GitHub' })).not.toBeInTheDocument();
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 
@@ -384,7 +384,7 @@ describe('NewGitHubProjectPage', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent("We couldn't load the repositories");
-    expect(screen.queryByText('The connection cannot see a repository.')).not.toBeInTheDocument();
+    expect(screen.queryByText("The connection can't see a repository.")).not.toBeInTheDocument();
     // The connection and the search stay: another connection can have an answer.
     expect(screen.getByRole('searchbox', { name: 'Find a repository' })).toBeInTheDocument();
 

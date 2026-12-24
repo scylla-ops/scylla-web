@@ -121,7 +121,7 @@ msgid "An invitation does not carry the role Workspace owner. Give it after the 
 msgstr "Une invitation ne porte pas le rôle Propriétaire d'espace de travail. Donnez-le quand la personne a rejoint l'espace."
 
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:12
-msgid "An invitation needs a built-in role that is not Workspace owner."
+msgid "An invitation needs a built-in role that isn't Workspace owner."
 msgstr "Une invitation demande un rôle intégré autre que Propriétaire d'espace de travail."
 
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:33
@@ -498,13 +498,13 @@ msgstr "Oui"
 msgid "You can only give a role when you have all its permissions."
 msgstr "Vous ne pouvez donner un rôle que si vous avez toutes ses permissions."
 
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:82
+msgid "You can't add a member from here."
+msgstr "Vous ne pouvez pas ajouter de membre depuis cette page."
+
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:143
 msgid "You cannot add {name} to {workspace}"
 msgstr "Vous ne pouvez pas ajouter {name} à {workspace}"
-
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:82
-msgid "You cannot add a member from here."
-msgstr "Vous ne pouvez pas ajouter de membre depuis cette page."
 
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:139
 msgid "You cannot remove {name}"

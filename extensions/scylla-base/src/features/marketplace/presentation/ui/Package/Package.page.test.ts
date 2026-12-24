@@ -407,7 +407,7 @@ describe('PackagePage', () => {
     ]);
     const star = await screen.findByRole('button', { name: 'Star · 10' });
     await vi.waitFor(() =>
-      expect(star).toHaveAccessibleDescription('You cannot star a package of your workspace.'),
+      expect(star).toHaveAccessibleDescription("You can't star a package of your workspace."),
     );
 
     await userEvent.click(star);

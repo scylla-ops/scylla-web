@@ -243,7 +243,7 @@ describe('a role change', () => {
     await waitFor(() => expect(toast.warning).toHaveBeenCalled());
     // The first of the two reads is late: the last one tells. A later one replaces its toast.
     expect(toast.warning).toHaveBeenCalledExactlyOnceWith(
-      'The change is saved, but your permissions did not refresh. Reload the page if an access is missing.',
+      "The change is saved, but your permissions didn't refresh. Reload the page if an access is missing.",
       { id: 'permissions-not-refreshed' },
     );
     expect(canListProjects()).toBe(true);

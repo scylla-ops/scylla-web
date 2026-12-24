@@ -1036,7 +1036,7 @@ msgstr "Jobs par période, par issue"
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:32
 msgctxt "activity"
 msgid "joined the workspace"
-msgstr "a rejoint le workspace"
+msgstr "a rejoint l'espace de travail"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:47
 msgid "Kind"

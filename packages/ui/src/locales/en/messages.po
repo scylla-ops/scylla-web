@@ -506,8 +506,8 @@ msgid "This type of file is not accepted: use PNG, JPEG or WebP."
 msgstr "This type of file is not accepted: use PNG, JPEG or WebP."
 
 #: packages/ui/src/forms/form.messages.ts:5
-msgid "This value is not valid."
-msgstr "This value is not valid."
+msgid "This value isn't valid."
+msgstr "This value isn't valid."
 
 #: packages/ui/src/feedback/ErrorState/error-state.messages.ts:6
 msgid "Try again"

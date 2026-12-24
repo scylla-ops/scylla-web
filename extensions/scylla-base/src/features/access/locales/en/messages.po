@@ -54,8 +54,8 @@ msgid "Runs the jobs: for a runner."
 msgstr "Runs the jobs: for a runner."
 
 #: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:5
-msgid "The change is saved, but your permissions did not refresh. Reload the page if an access is missing."
-msgstr "The change is saved, but your permissions did not refresh. Reload the page if an access is missing."
+msgid "The change is saved, but your permissions didn't refresh. Reload the page if an access is missing."
+msgstr "The change is saved, but your permissions didn't refresh. Reload the page if an access is missing."
 
 #: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:14
 msgid "Viewer"

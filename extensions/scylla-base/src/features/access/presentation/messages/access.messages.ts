@@ -2,7 +2,7 @@ import { msg } from '@lingui/core/macro';
 import type { MessageDescriptor } from '@lingui/core';
 
 export const accessMessages = {
-  permissionsNotRefreshed: msg`The change is saved, but your permissions did not refresh. Reload the page if an access is missing.`,
+  permissionsNotRefreshed: msg`The change is saved, but your permissions didn't refresh. Reload the page if an access is missing.`,
 };
 
 /** The name of each fixed role. */

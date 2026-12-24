@@ -334,7 +334,7 @@ describe('AddMembersDialog', () => {
     expect(screen.getByText(/An invitation does not carry the role/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Add 1 member' }));
     expect(screen.getByRole('combobox', { name: 'Workspace role' })).toHaveAccessibleDescription(
-      'An invitation needs a built-in role that is not Workspace owner.',
+      "An invitation needs a built-in role that isn't Workspace owner.",
     );
     expect(create).not.toHaveBeenCalled();
   });

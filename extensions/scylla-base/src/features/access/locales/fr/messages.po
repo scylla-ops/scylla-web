@@ -54,7 +54,7 @@ msgid "Runs the jobs: for a runner."
 msgstr "Exécute les jobs : pour un runner."
 
 #: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:5
-msgid "The change is saved, but your permissions did not refresh. Reload the page if an access is missing."
+msgid "The change is saved, but your permissions didn't refresh. Reload the page if an access is missing."
 msgstr "La modification est enregistrée, mais vos permissions n'ont pas pu être actualisées. Rechargez la page s'il vous manque un accès."
 
 #: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:14

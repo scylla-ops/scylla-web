@@ -6,9 +6,10 @@ import { dirname, join } from 'node:path';
 
 /**
  * Reads the French catalogs of scylla-base as text. In French, "pipeline" is feminine, the library
- * of fragments is the "bibliothèque", and the "one" form of a count covers 0 and 1. A count that
- * the English message does not put in the plural gets a plural in the French text. "job" and
- * "Scripting" are names of the product: they stay in English. A slot of a runner is a "créneau".
+ * of fragments is the "bibliothèque", a workspace is an "espace de travail", and the "one" form of
+ * a count covers 0 and 1. A count that the English message does not put in the plural gets a plural
+ * in the French text. "job" and "Scripting" are names of the product: they stay in English. A slot
+ * of a runner is a "créneau".
  * A colon, a semicolon, a question mark and an exclamation mark have a no-break space before them,
  * and « » have one inside, so that a sign never starts a line.
  */
@@ -166,6 +167,20 @@ describe('the French catalogs', () => {
 
     expect(slots).toEqual([]);
     expect(textOf('slots busy', 'capacity')).toBe('créneaux occupés');
+  });
+
+  it('calls a workspace an espace de travail, in each package', () => {
+    const french = catalogs
+      .filter(catalog => catalog.includes('/fr/'))
+      .flatMap(catalog =>
+        [...readFileSync(join(WORKSPACE, catalog), 'utf8').matchAll(/^msgstr "(.*)"$/gm)]
+          .map(([, text]) => text)
+          // Not a placeholder (`{workspace}`), nor a path (`/workspace`).
+          .filter(text => /(?<![{/\w])workspaces?\b/i.test(text))
+          .map(text => `${catalog}: ${text}`),
+      );
+
+    expect(french).toEqual([]);
   });
 
   it('puts a no-break space before each of ; ? ! and inside « »', () => {

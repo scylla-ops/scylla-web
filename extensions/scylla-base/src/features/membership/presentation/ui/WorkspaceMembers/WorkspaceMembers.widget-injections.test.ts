@@ -163,7 +163,7 @@ describe('WorkspaceMembers.page with widget injections', () => {
     await screen.findByText('alice');
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(info).toHaveBeenCalledExactlyOnceWith('You cannot add a member from here.', {
+    expect(info).toHaveBeenCalledExactlyOnceWith("You can't add a member from here.", {
       description: 'Ask an admin of Acme.',
     });
   });

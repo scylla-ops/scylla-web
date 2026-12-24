@@ -267,7 +267,7 @@ msgstr "Image"
 
 #: packages/ui/src/widget/WidgetState/widget-state.messages.ts:14
 msgid "It needs {permission}. Ask a workspace admin."
-msgstr "Il faut {permission}. Demandez-le à un admin du workspace."
+msgstr "Il faut {permission}. Demandez-le à un admin de l'espace de travail."
 
 #: packages/ui/src/widget/WidgetState/widget-state.messages.ts:16
 msgid "It was deleted, or you no longer have access to it."
@@ -506,7 +506,7 @@ msgid "This type of file is not accepted: use PNG, JPEG or WebP."
 msgstr "Ce type de fichier n'est pas accepté : utilisez PNG, JPEG ou WebP."
 
 #: packages/ui/src/forms/form.messages.ts:5
-msgid "This value is not valid."
+msgid "This value isn't valid."
 msgstr "Cette valeur n'est pas valide."
 
 #: packages/ui/src/feedback/ErrorState/error-state.messages.ts:6

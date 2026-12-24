@@ -33,15 +33,15 @@ export const connectGitLabMessages = {
   projectCount: (count: number) => msg`${plural(count, { one: '# project', other: '# projects' })}`,
   done: msg`Done`,
 
-  notAServiceAccount: msg`This is not a service account or a bot. Reports stop when the person leaves the group.`,
+  notAServiceAccount: msg`This isn't a service account or a bot. Reports stop when the person leaves the group.`,
   expiresSoon: (days: number) =>
     msg`${plural(days, { one: 'The token expires in # day.', other: 'The token expires in # days.' })}`,
-  roleDeveloper: msg`Role Developer: Scylla can report, but cannot create the webhook or block merges.`,
+  roleDeveloper: msg`Role Developer: Scylla can report, but can't create the webhook or block merges.`,
 
   tokenInvalid: msg`GitLab refused this token.`,
   tokenScopeMissing: msg`The token has no api scope.`,
   secretKeyMissing: msg`The server has no key to encrypt the token.`,
   connectionExists: msg`This account already has a connection in this workspace. Replace its token.`,
   accountChanged: msg`This token is for another account. Give a token of the same account.`,
-  providerUnavailable: msg`GitLab does not answer. Try again later.`,
+  providerUnavailable: msg`GitLab doesn't answer. Try again later.`,
 };

@@ -323,7 +323,7 @@ describe('FragmentDetailPage', () => {
     const version = within(dialog).getByLabelText('Version');
     await vi.waitFor(() => expect(version).toHaveFocus());
     expect(version).toHaveAccessibleDescription(
-      'This version cannot be published yet: see the checks below.',
+      "This version can't be published yet: see the checks below.",
     );
     expect(repository.publishToMarketplace).not.toHaveBeenCalled();
   });

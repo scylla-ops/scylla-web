@@ -12,7 +12,7 @@ export const gitProvidersMessages = {
   organizationRequired: msg`Type the login of the organization.`,
   organizationInvalid: msg`A login has letters, digits and hyphens, at most 39 characters.`,
   publicUrl: msg`Public URL of Scylla`,
-  publicUrlHint: msg`GitHub sends the webhooks to this URL. If GitHub cannot reach it, Scylla polls the repositories every 2 minutes.`,
+  publicUrlHint: msg`GitHub sends the webhooks to this URL. If GitHub can't reach it, Scylla polls the repositories every 2 minutes.`,
   create: msg`Create GitHub App`,
   githubComOnly: msg`github.com only in this release.`,
   onlyAdmins: msg`Only an instance admin can change the GitHub App.`,
@@ -34,7 +34,7 @@ export const gitProvidersMessages = {
   removeContinue: msg`Remove the App`,
 
   creating: msg`Creating the GitHub App…`,
-  failedTitle: msg`Scylla could not create the GitHub App`,
+  failedTitle: msg`Scylla couldn't create the GitHub App`,
   stateExpired: msg`The link expired. Create the App again.`,
   appExists: msg`This server has a GitHub App. Remove it first.`,
   secretKeyMissing: msg`The server has no key for the secrets. Set SCYLLA_SECRET_KEY, then try again.`,

@@ -613,7 +613,7 @@ msgstr "Copier le nœud"
 msgid "Create"
 msgstr "Créer"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:11
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:13
 msgid "Create a pipeline"
 msgstr "Créer une pipeline"
 
@@ -1108,15 +1108,15 @@ msgstr "Il est public : d'autres espaces de travail le lient. Dépréciez plut�
 msgid "Its push, pull request and tag triggers stay, but they start no run until an admin allows them again."
 msgstr "Ses déclencheurs push, pull request et tag restent, mais ils ne lancent aucune exécution jusqu'à ce qu'un admin les autorise de nouveau."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:14
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:16
 msgid "Job pending for {duration}"
 msgstr "Job en attente depuis {duration}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:13
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:15
 msgid "Job running for {duration}"
 msgstr "Job en cours depuis {duration}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:15
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:17
 msgid "Job waiting for approval for {duration}"
 msgstr "Job en attente d'approbation depuis {duration}"
 
@@ -1156,7 +1156,7 @@ msgstr "Type de la valeur de droite"
 msgid "Last failure"
 msgstr "Dernier échec"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:12
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:14
 msgid "Last job {ago}"
 msgstr "Dernier job {ago}"
 
@@ -1343,7 +1343,7 @@ msgstr "Nouvelle version publiée"
 msgid "next {time}"
 msgstr "prochain {time}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:16
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:18
 msgid "Next job {time}"
 msgstr "Prochain job {time}"
 
@@ -1371,7 +1371,7 @@ msgstr "Aucun fragment ne correspond à cette recherche."
 msgid "No input link"
 msgstr "Aucun lien en entrée"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:17
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:19
 msgid "No job yet"
 msgstr "Aucun job pour l'instant"
 
@@ -1537,7 +1537,7 @@ msgstr "Ouvrir dans la bibliothèque"
 msgid "Open nodes"
 msgstr "Nœuds ouverts"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:18
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:20
 msgid "Open the jobs of {name}"
 msgstr "Ouvrir les jobs de {name}"
 
@@ -2242,7 +2242,7 @@ msgstr "Ce fragment n'est plus dans la bibliothèque."
 
 #: extensions/scylla-base/src/features/pipeline/infrastructure/default-fragment.repository.ts:73
 msgid "This fragment is not in the library of this workspace."
-msgstr "Ce fragment n'est pas dans la bibliothèque de ce workspace."
+msgstr "Ce fragment n'est pas dans la bibliothèque de cet espace de travail."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:159
 msgid "This fragment is not in the library, or you cannot read it."
@@ -2273,7 +2273,7 @@ msgid "This pipeline has no node yet."
 msgstr "Cette pipeline n'a encore aucun nœud."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:121
-msgid "This version cannot be published yet: see the checks below."
+msgid "This version can't be published yet: see the checks below."
 msgstr "Cette version ne peut pas encore être publiée : consultez les vérifications ci-dessous."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:37
@@ -2299,6 +2299,7 @@ msgstr "Déclencheurs · depuis on"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:39
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/export.messages.ts:14
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:12
 msgid "Try again"
 msgstr "Réessayer"
 
@@ -2486,6 +2487,7 @@ msgstr "Impossible de charger la pipeline"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:156
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:4
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:11
 msgid "We couldn't load the pipelines"
 msgstr "Impossible de charger les pipelines"
 

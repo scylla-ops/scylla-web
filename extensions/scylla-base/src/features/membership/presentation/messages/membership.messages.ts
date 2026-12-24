@@ -9,7 +9,7 @@ export const membershipMessages = {
   needsRole: msg`Choose a role.`,
   needsProject: msg`Choose a project.`,
   needsMember: msg`Choose a member.`,
-  inviteNeedsRole: msg`An invitation needs a built-in role that is not Workspace owner.`,
+  inviteNeedsRole: msg`An invitation needs a built-in role that isn't Workspace owner.`,
   cannotGiveRole: msg`You can only give a role when you have all its permissions.`,
   chooseMember: msg`Choose a member`,
   customRole: msg`Custom`,
@@ -79,7 +79,7 @@ export const membershipMessages = {
 
   selectAnWorkspace: msg`Select a workspace to see its members.`,
   workspaceNewDenied: msg`You don't have permission to admit members here.`,
-  addNotHere: msg`You cannot add a member from here.`,
+  addNotHere: msg`You can't add a member from here.`,
   workspaceEmpty: msg`Nobody belongs to this workspace yet.`,
   appsEmpty: msg`No app has a role in this workspace yet.`,
   noMemberMatches: msg`No member matches`,
