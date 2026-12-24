@@ -319,9 +319,10 @@ describe('JobLogViewer', () => {
       throw new ScyllaError('no stream');
     });
 
-    render(JobLogViewer, {});
+    render(JobLogViewer, { isLive: true });
 
     const alert = await screen.findByRole('alert');
+    expect(screen.queryByText('Streaming live output')).not.toBeInTheDocument();
     expect(alert).toHaveTextContent("We couldn't load the logs");
     expect(alert).toHaveAttribute('data-size', 'compact');
     expect(editor()).toBeNull();

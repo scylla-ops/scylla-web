@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { onlineManager } from '@tanstack/query-core';
 import { msg } from '@lingui/core/macro';
 import {
   currentPathname,
@@ -313,6 +314,22 @@ describe('a page that fails', () => {
     await screen.findByText("We couldn't open this page");
 
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByTestId('other-page')).toBeInTheDocument();
+  });
+
+  it('says that the network is off, and opens the page by itself when it is back', async () => {
+    onlineManager.setOnline(false);
+    try {
+      breakLoadOnce();
+      await renderAt('/acme/stale');
+
+      const alert = await screen.findByRole('alert');
+      expect(within(alert).getByText("You're offline")).toBeInTheDocument();
+      expect(within(alert).queryByRole('button')).not.toBeInTheDocument();
+    } finally {
+      onlineManager.setOnline(true);
+    }
 
     expect(await screen.findByTestId('other-page')).toBeInTheDocument();
   });

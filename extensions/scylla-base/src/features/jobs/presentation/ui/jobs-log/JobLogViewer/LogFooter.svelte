@@ -31,6 +31,8 @@
         {t(jobsMessages.tryAgain)}
       </Button>
     </span>
+  {:else if tail.isError}
+    <!-- The error in the place of the log says it: nothing is live. -->
   {:else if isLive && !tail.isEnded}
     <span class="flex items-center gap-1.5">
       <span class="size-2 shrink-0 animate-pulse rounded-full bg-success" aria-hidden="true"></span>
