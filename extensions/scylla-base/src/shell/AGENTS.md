@@ -325,8 +325,10 @@ Rules:
   workspace, the project or the page changes. It is the only writer of the permissions store.
 - `reportQueryError` is the app's single error report. **A query or a mutation must not add its
   own `onError` toast.** A failure on the network never ends the session: only the server ends
-  it, with `UNAUTHENTICATED`. A *query* that fails on the network shows one shared toast and the
-  user stays on the page; a *mutation* only toasts. A failure with `repeated` shows no new toast:
+  it, with `UNAUTHENTICATED`. A *query* that fails on the network waits for the probe of
+  `checkService`: in an outage the banner is the message, and when the API answers, the reads that
+  fail together share one toast. The user stays on the page; a *mutation* only toasts. A read with
+  `toastsLoadError` gets no toast when a list of the page shows the same failure at the same time. A failure with `repeated` shows no new toast:
   the user was told at the first failure, and a focus or a poll fails again at each turn. It still
   goes to the console, and `UNAUTHENTICATED` still ends the session.
 - A *mutation* that the server refused because the item changed since it was read (`ABORTED`,

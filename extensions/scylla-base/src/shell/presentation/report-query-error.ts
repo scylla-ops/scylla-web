@@ -1,6 +1,7 @@
 import { getQueryClient, type QueryErrorHandler } from '@scylla/core-sdk';
 import { toast } from '@scylla/ui/utils';
 import { closeSession, loginPathBackTo } from '@base/features/login';
+import { checkService, serviceStatus } from '@platform/grpc';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 
 /** The session is gone: after the sign-in, the user comes back to this page. */
@@ -12,8 +13,13 @@ const signOutAndReturn = (): void => {
 /** The reads of one page fail together: the time to know if one of them shows the failure, in ms. */
 const SAME_FAILURE_MS = 400;
 
-/** Whether a place of the page shows this failure: a read with no data, and no wish for a toast. */
-const shownInPlace = (error: ScyllaError): boolean =>
+const UNREACHABLE_TOAST = 'unreachable';
+
+/**
+ * Whether a place of the page shows this failure: a read with no data and no wish for a toast, that
+ * failed at the same time. A read that a click starts later has its own message.
+ */
+const shownInPlace = (error: ScyllaError, failedAt: number): boolean =>
   getQueryClient()
     .getQueryCache()
     .findAll({ type: 'active' })
@@ -22,8 +28,29 @@ const shownInPlace = (error: ScyllaError): boolean =>
         query.state.status === 'error' &&
         query.state.data === undefined &&
         ScyllaError.from(query.state.error).code === error.code &&
+        Math.abs(query.state.errorUpdatedAt - failedAt) <= SAME_FAILURE_MS &&
         !query.observers.some(place => place.options.meta?.toastsLoadError === true),
     );
+
+/** The toast of a read with no place for its error, unless another place shows the same failure. */
+const toastUnlessShown = (error: ScyllaError, failedAt: number, toastId?: string): void => {
+  setTimeout(() => {
+    if (!shownInPlace(error, failedAt)) toast.error(error.userMessage(), { id: toastId });
+  }, SAME_FAILURE_MS);
+};
+
+/**
+ * A read that did not get to the server. In an outage, the banner of the shell (`ServiceBanner`)
+ * tells the user. When the API answers, this read is blocked or its service is down, and no banner
+ * shows: it gets a toast, and the reads that fail together share it (`id`).
+ */
+const reportUnreachable = async (error: ScyllaError, noData: boolean): Promise<void> => {
+  const failedAt = Date.now();
+  await checkService();
+  if (serviceStatus.unavailable) return;
+  if (noData) toastUnlessShown(error, failedAt, UNREACHABLE_TOAST);
+  else toast.error(error.userMessage(), { id: UNREACHABLE_TOAST });
+};
 
 /**
  * The only error toast of the app: never add an `onError` toast in a query or a
@@ -54,14 +81,13 @@ export const reportQueryError: QueryErrorHandler = (thrown, source, options) => 
   // A first load that failed: its place on the page shows the error, so a toast says it twice.
   if (source === 'query' && options?.noData && !options.toastsLoadError) return;
 
-  // In an outage, each query of the page fails at the same time: the banner of the shell
-  // (`ServiceBanner`) tells the user once, so a query gets no toast.
-  if (source === 'query' && error.isNetworkError()) return;
+  if (source === 'query' && error.isNetworkError()) {
+    void reportUnreachable(error, options?.noData === true);
+    return;
+  }
 
   if (source === 'query' && options?.noData) {
-    setTimeout(() => {
-      if (!shownInPlace(error)) toast.error(error.userMessage());
-    }, SAME_FAILURE_MS);
+    toastUnlessShown(error, Date.now());
     return;
   }
 

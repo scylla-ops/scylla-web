@@ -1,21 +1,39 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { QueryObserver } from '@tanstack/query-core';
 import { getQueryClient } from '@scylla/core-sdk';
+import type * as Grpc from '@platform/grpc';
+import { serviceStatus } from '@platform/grpc';
 import { withQueryClient } from '@test/render.ts';
 import { ScyllaError, type ScyllaErrorCode } from '@shared/utils/scylla-error.ts';
 import { reportQueryError } from '../report-query-error.ts';
 
 const toastError = vi.fn();
 const toastWarning = vi.fn();
+const shown = new Map<string, string>();
+const shownToasts = () => [...shown.values()];
 vi.mock('svelte-sonner', () => ({
   toast: {
-    error: (message: string) => toastError(message),
+    error: (message: string, options?: { id?: string }) => {
+      toastError(message);
+      shown.set(options?.id ?? `${shown.size}`, message);
+    },
     warning: (message: string) => toastWarning(message),
   },
 }));
 
 const close = vi.hoisted(() => vi.fn(() => Promise.resolve()));
-vi.mock('@platform/grpc', () => ({ browserSession: { close } }));
+vi.mock('@platform/grpc', async original => ({
+  ...(await original<typeof Grpc>()),
+  browserSession: { close },
+}));
+
+/** The answer of the API to the probe that follows a network failure. */
+const probe = vi.fn<() => Promise<Response>>();
+const apiUp = () =>
+  Promise.resolve(
+    new Response(null, { headers: { 'content-type': 'application/grpc-web+proto' } }),
+  );
+const apiDown = () => Promise.reject(new TypeError('Failed to fetch'));
 
 const errorWith = (code: ScyllaErrorCode) => new ScyllaError('boom', { code });
 let location: Location;
@@ -34,6 +52,9 @@ const returnPathOf = (href: string) =>
 beforeEach(() => {
   cache = withQueryClient();
   vi.clearAllMocks();
+  shown.clear();
+  probe.mockImplementation(apiUp);
+  vi.stubGlobal('fetch', probe);
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
   localStorage.setItem('userId', 'user-1');
@@ -43,6 +64,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cache.restore();
+  serviceStatus.unavailable = false;
+  vi.unstubAllGlobals();
   vi.useRealTimers();
   Object.defineProperty(window, 'location', { value: location, configurable: true });
   vi.restoreAllMocks();
@@ -91,6 +114,26 @@ describe('reportQueryError', () => {
     await vi.runAllTimersAsync();
 
     expect(toastError).toHaveBeenCalledTimes(count);
+    stop();
+  });
+
+  it('gives its message to a read that a click starts after the list failed', async () => {
+    vi.useFakeTimers();
+    const observer = new QueryObserver(getQueryClient(), {
+      queryKey: ['list'],
+      queryFn: () => Promise.reject(errorWith('PERMISSION_DENIED')),
+      retry: false,
+    });
+    const stop = observer.subscribe(() => {});
+    await vi.advanceTimersByTimeAsync(5000);
+
+    reportQueryError(errorWith('PERMISSION_DENIED'), 'query', {
+      noData: true,
+      toastsLoadError: true,
+    });
+    await vi.runAllTimersAsync();
+
+    expect(toastError).toHaveBeenCalledOnce();
     stop();
   });
 
@@ -151,15 +194,47 @@ describe('reportQueryError', () => {
     expect(window.location.href).toBe('/login');
   });
 
-  it('keeps the user signed in and on the page when a query cannot reach the server', () => {
+  it('keeps the user signed in and on the page when a query cannot reach the server', async () => {
+    probe.mockImplementation(apiDown);
     at('/acme/members');
 
     reportQueryError(errorWith('UNAVAILABLE'), 'query');
+    await vi.waitFor(() => expect(serviceStatus.unavailable).toBe(true));
 
     expect(close).not.toHaveBeenCalled();
     expect(window.location.href).toBe('/acme/members');
     expect(localStorage.getItem('userId')).toBe('user-1');
     // The banner of the shell tells the user: no toast for each failed query.
+    expect(toastError).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a read with no place for its error', { noData: true, toastsLoadError: true }],
+    ['a refresh', {}],
+  ] as const)(
+    'gives one toast to %s when only some reads cannot reach the server',
+    async (_, options) => {
+      vi.useFakeTimers();
+
+      reportQueryError(errorWith('UNAVAILABLE'), 'query', options);
+      reportQueryError(errorWith('UNAVAILABLE'), 'query', options);
+      await vi.runAllTimersAsync();
+
+      expect(probe).toHaveBeenCalledOnce();
+      // The toasts of one `id` are one toast on the screen.
+      expect(shownToasts()).toEqual(["Can't reach the server. Try again in a moment."]);
+      expect(serviceStatus.unavailable).toBe(false);
+    },
+  );
+
+  it('leaves an outage to the banner, also for a read with no place for its error', async () => {
+    vi.useFakeTimers();
+    probe.mockImplementation(apiDown);
+
+    reportQueryError(errorWith('UNAVAILABLE'), 'query', { noData: true, toastsLoadError: true });
+    await vi.runAllTimersAsync();
+
+    expect(serviceStatus.unavailable).toBe(true);
     expect(toastError).not.toHaveBeenCalled();
   });
 
