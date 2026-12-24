@@ -255,7 +255,7 @@
         data-slot={option.size === size ? 'resize-size' : 'resize-option-label'}
         aria-hidden="true"
         class={cn(
-          'pointer-events-none absolute z-40 -translate-x-full -translate-y-full rounded-md px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap shadow-sm',
+          'pointer-events-none absolute z-40 -translate-x-full -translate-y-full rounded-md px-1.5 py-0.5 font-mono text-xs whitespace-nowrap shadow-sm',
           option.size === size ? 'bg-primary text-primary-foreground' : 'border border-primary/70 bg-background text-foreground',
           !option.fits && 'opacity-40',
         )}
@@ -291,7 +291,7 @@
             disabled={!allowed}
             title={allowed ? sizeLabel(option) : t(messages.notInThisSize)}
             class={cn(
-              'h-6 min-w-6 rounded px-1.5 text-[11px] font-medium',
+              'h-6 min-w-6 rounded px-1.5 text-xs font-medium',
               option === size ? 'bg-background text-foreground' : 'hover:bg-background/15',
               !allowed && 'opacity-35',
             )}

@@ -85,7 +85,7 @@
               {#if ready}
                 <GripVerticalIcon class="absolute right-2 size-3.5 text-primary opacity-0 group-hover/kind:opacity-100" aria-hidden="true" />
               {:else}
-                <span class="shrink-0 text-[10px] text-muted-foreground">{t(messages.soon)}</span>
+                <span class="shrink-0 text-xs text-muted-foreground">{t(messages.soon)}</span>
               {/if}
             </button>
           </li>

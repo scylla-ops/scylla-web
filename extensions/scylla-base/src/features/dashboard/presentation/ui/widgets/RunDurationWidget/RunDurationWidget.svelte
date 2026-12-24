@@ -134,7 +134,7 @@
       {:else if size === 's'}
         <div data-part="run-duration" class="flex min-h-0 flex-1 flex-col gap-1">
           <p class="flex items-center gap-x-2 @max-3xl:flex-wrap">
-            <span class="font-display text-[34px] leading-10 font-medium whitespace-nowrap tabular-nums @max-3xl:text-xl @max-3xl:leading-6">{durationText(totals.p50Duration)}</span>
+            <span class="font-display text-3xl leading-10 font-medium whitespace-nowrap tabular-nums @max-3xl:text-xl @max-3xl:leading-6">{durationText(totals.p50Duration)}</span>
             <ChangeBadge change={p50Change} />
           </p>
           <p class="text-xs text-muted-foreground">{t(messages.p50p95(durationText(totals.p95Duration)))}</p>
@@ -142,11 +142,11 @@
         </div>
       {:else if size === 'm'}
         <div data-part="run-duration" class="flex min-h-0 flex-1 gap-6">
-          <div class="flex w-[171px] shrink-0 flex-col gap-3">
+          <div class="flex min-w-[171px] shrink-0 flex-col gap-3">
             <div class="flex flex-col gap-0.5">
               <span class="text-xs text-muted-foreground">{t(messages.p50Median)}</span>
               <p class="flex items-center gap-2">
-                <span class="font-display text-[34px] leading-10 font-medium whitespace-nowrap tabular-nums @max-3xl:text-2xl @max-3xl:leading-8">{durationText(totals.p50Duration)}</span>
+                <span class="font-display text-3xl leading-10 font-medium whitespace-nowrap tabular-nums @max-3xl:text-2xl @max-3xl:leading-8">{durationText(totals.p50Duration)}</span>
                 <ChangeBadge change={p50Change} />
               </p>
             </div>
@@ -163,11 +163,11 @@
         </div>
       {:else}
         <div data-part="run-duration" class="flex min-h-0 flex-1 flex-col gap-3">
-          <div class="flex items-end gap-6">
+          <div class="flex items-end gap-6 @max-3xl:gap-4">
             <div class="flex flex-col gap-0.5">
               <span class="text-xs text-muted-foreground">{t(messages.p50Median)}</span>
               <p class="flex items-center gap-2">
-                <span class="font-display text-[34px] leading-10 font-medium tabular-nums">{durationText(totals.p50Duration)}</span>
+                <span class="font-display text-3xl leading-10 font-medium whitespace-nowrap tabular-nums @max-3xl:text-xl @max-3xl:leading-7">{durationText(totals.p50Duration)}</span>
                 <ChangeBadge change={p50Change} />
               </p>
             </div>
@@ -178,9 +178,9 @@
                 <ChangeBadge change={p95Change} />
               </p>
             </div>
-            <span class="ml-auto pb-1 text-xs text-muted-foreground">{t(rateMessages.vsPrevious(periodMeta(period.period)))}</span>
+            <span class="ml-auto pb-1 text-xs text-muted-foreground @max-3xl:hidden">{t(rateMessages.vsPrevious(periodMeta(period.period)))}</span>
           </div>
-          {@render chart('h-[116px] shrink-0', true)}
+          {@render chart('h-28 shrink-0 @max-3xl:h-24', true)}
           <div class="flex items-center gap-3">
             <ChartLegendItem tone="info" label={t(messages.legendMedian)} />
             <ChartLegendItem tone="muted" label={t(messages.legendUpTo)} />
@@ -193,7 +193,7 @@
               </p>
               <ul class="flex flex-col gap-1">
                 {#each slowest as row (row.id)}
-                  <li class="flex h-6 min-w-0 items-center gap-1.5">
+                  <li class="flex h-6 min-w-0 items-center gap-1.5 @max-3xl:nth-[n+4]:hidden">
                     <WidgetLink link={row.link} title={t(linkMessages.openJobs)} class="truncate text-sm font-medium">{row.name}</WidgetLink>
                     <span class="truncate text-xs text-muted-foreground">{row.project}</span>
                     <span class="ml-auto shrink-0 pl-2 text-xs font-medium tabular-nums">{row.p50}</span>

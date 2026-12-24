@@ -141,21 +141,21 @@
   >
     {#if size === 'l'}
       <div data-part="runs" class="flex min-h-0 flex-1 flex-col gap-4">
-        <dl class="flex min-w-0 gap-12">
+        <dl class="flex min-w-0 gap-12 @max-3xl:gap-5">
           <div class="flex min-w-0 flex-col gap-1">
             <dt class="sr-only">{t(messages.runsUnit)}</dt>
-            <dd class="text-[34px] leading-none font-medium tracking-tight tabular-nums">{countText(total)}</dd>
+            <dd class="text-3xl leading-none @max-3xl:text-2xl @max-3xl:leading-none font-medium tracking-tight tabular-nums">{countText(total)}</dd>
             <dd class="text-xs text-muted-foreground">{t(messages.runsUnit)}</dd>
           </div>
           <div class="flex min-w-0 flex-col gap-1">
             <dt class="sr-only">{t(UNITS[bucket])}</dt>
-            <dd class="text-[34px] leading-none font-medium tracking-tight tabular-nums">{mean}</dd>
+            <dd class="text-3xl leading-none @max-3xl:text-2xl @max-3xl:leading-none font-medium tracking-tight tabular-nums">{mean}</dd>
             <dd class="text-xs text-muted-foreground">{t(UNITS[bucket])}</dd>
           </div>
           {#if peak}
             <div class="flex min-w-0 flex-col gap-1">
               <dt class="sr-only">{t(messages.peakRuns(peak.count))}</dt>
-              <dd class="truncate text-[34px] leading-none font-medium tracking-tight">
+              <dd class="truncate text-3xl leading-none @max-3xl:text-2xl @max-3xl:leading-none font-medium tracking-tight">
                 <WidgetLink
                   link={peakHref ? { href: peakHref } : null}
                   title={bucketHint(peak.start, bucket, period.timeZone ?? 'UTC')}

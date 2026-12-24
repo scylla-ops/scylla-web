@@ -67,7 +67,7 @@
 {#snippet header(meta: string, aside: Snippet)}
   <div class="flex h-5 min-w-0 shrink-0 items-center gap-2">
     {@render dot()}
-    <WidgetLink link={runner ? runnerLink(runner.id) : null} title={t(linkMessages.openRunner)} class="min-w-0 truncate font-display text-[15px] font-medium">
+    <WidgetLink link={runner ? runnerLink(runner.id) : null} title={t(linkMessages.openRunner)} class="min-w-0 truncate font-display text-base font-medium">
       {runner?.name}
     </WidgetLink>
     {#if meta}<span class="min-w-0 shrink-[9999] truncate text-xs text-muted-foreground">{meta}</span>{/if}
@@ -97,7 +97,7 @@
 
 {#snippet figure(value: string, label: string)}
   <div class="flex flex-col">
-    <span class="font-display text-[28px] leading-9 font-medium tabular-nums">{value}</span>
+    <span class="font-display text-2xl leading-9 font-medium tabular-nums">{value}</span>
     <span class="text-xs text-muted-foreground">{label}</span>
   </div>
 {/snippet}
@@ -138,7 +138,7 @@
         <div data-part="runner" class="flex min-w-0 flex-col gap-0.5">
           <span class="flex min-w-0 items-center gap-2">
             {@render dot()}
-            <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class="truncate font-mono text-[13px]">{runner.name}</WidgetLink>
+            <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class="truncate font-mono text-sm">{runner.name}</WidgetLink>
           </span>
           <span class="truncate pl-4 text-xs text-muted-foreground">{t(messages.jobsOf(view.busy, view.slots.length))} · {seen}</span>
         </div>

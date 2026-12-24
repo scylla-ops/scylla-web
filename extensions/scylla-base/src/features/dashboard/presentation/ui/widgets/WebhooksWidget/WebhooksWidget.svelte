@@ -163,7 +163,7 @@
       {:else if size === 's'}
         <div data-part="webhooks" class="flex min-h-0 flex-1 flex-col gap-2">
           <p class="flex items-baseline gap-1.5">
-            <span class="font-display text-[34px] leading-10 font-medium tabular-nums">{formatNumber(stats.delivered)}</span>
+            <span class="font-display text-3xl leading-10 font-medium tabular-nums">{formatNumber(stats.delivered)}</span>
             <span class="text-xs text-muted-foreground">{t(messages.delivered)}</span>
           </p>
           <ul class="flex flex-col gap-2">
@@ -188,11 +188,11 @@
         <div data-part="webhooks" class="flex min-h-0 flex-1 flex-col gap-4">
           <dl class="flex gap-10">
             <div class="flex flex-col">
-              <dd class="font-display text-[34px] leading-10 font-medium tabular-nums">{formatNumber(stats.delivered)}</dd>
+              <dd class="font-display text-3xl leading-10 font-medium tabular-nums">{formatNumber(stats.delivered)}</dd>
               <dt class="text-xs text-muted-foreground">{t(messages.deliveredIn24h)}</dt>
             </div>
             <div class="flex flex-col">
-              <dd class="font-display text-[34px] leading-10 font-medium tabular-nums">{stats.failed}</dd>
+              <dd class="font-display text-3xl leading-10 font-medium tabular-nums">{stats.failed}</dd>
               <dt class="flex items-center gap-1.5 text-xs text-muted-foreground">{#if stats.failed > 0}<ChartDot tone="failed" />{/if}{t(messages.failed)}</dt>
             </div>
           </dl>

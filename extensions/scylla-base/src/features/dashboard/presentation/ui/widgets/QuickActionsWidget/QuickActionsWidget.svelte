@@ -136,7 +136,7 @@
       title={action.label}
       class={cn(
         'min-w-0 gap-1.5 px-2.5',
-        size === 's' ? 'h-7 w-full text-xs @max-3xl:h-6.5' : 'h-9 w-[calc((100%-16px)/3)] text-[13px]',
+        size === 's' ? 'h-7 w-full text-xs @max-3xl:h-6.5' : 'h-9 w-[calc((100%-16px)/3)] text-sm',
       )}
       {...props}
     >

@@ -39,7 +39,7 @@
     {:else if line.mark.kind === 'dot'}
       <span class="flex size-4 items-center justify-center rounded-full bg-muted"><ChartDot tone={line.mark.tone} /></span>
     {:else if line.mark.kind === 'person'}
-      <span class="flex size-4 items-center justify-center rounded-full bg-muted text-[9px] font-medium text-muted-foreground">{line.mark.initial}</span>
+      <span class="flex size-4 items-center justify-center rounded-full bg-muted text-2xs font-medium text-muted-foreground">{line.mark.initial}</span>
     {:else if line.mark.kind === 'runner'}
       <span class={cn('flex size-4 items-center justify-center rounded-[4px]', line.mark.online ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground')}>
         <BotIcon class="size-3" />

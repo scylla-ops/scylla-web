@@ -98,7 +98,7 @@
             <KindThumb kind={item.kind} class="hidden md:flex" />
             <span class="min-w-0">
               <span class={cn('block truncate text-sm', item.kind === kind && 'text-primary')}>{t(item.title)}</span>
-              <span class="hidden truncate text-[11px] text-muted-foreground md:block">
+              <span class="hidden truncate text-xs text-muted-foreground md:block">
                 {item.data.length === 0 ? t(messages.soon) : t(item.text)}
               </span>
             </span>
@@ -137,7 +137,7 @@
           <SizeGlyph size={option} class="hidden md:grid" />
           <span class="text-sm md:hidden">{sizeShort(option)}</span>
           <span class="hidden text-sm md:inline">{sizeLabel(option)}</span>
-          <span class="hidden font-mono text-[11px] text-muted-foreground md:inline">
+          <span class="hidden font-mono text-xs text-muted-foreground md:inline">
             {t(messages.cells(SIZE_CELLS[option].columns, SIZE_CELLS[option].rows))}
           </span>
         </button>
@@ -168,7 +168,7 @@
           ></span>
           <span>
             <span class="block text-sm">{t(DATA[option].title)}</span>
-            <span class="block text-[11px] text-muted-foreground">{t(DATA[option].hint)}</span>
+            <span class="block text-xs text-muted-foreground">{t(DATA[option].hint)}</span>
           </span>
         </button>
       {/each}

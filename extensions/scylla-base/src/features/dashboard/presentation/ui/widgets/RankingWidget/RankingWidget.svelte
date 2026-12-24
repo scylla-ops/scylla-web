@@ -58,9 +58,7 @@
 {/snippet}
 
 {#snippet aside()}
-  {#if size === 's'}
-    <span>{unit}</span>
-  {:else if ranking.rows.length > 0}
+  {#if ranking.rows.length > 0}
     <span>{t(messages.pipelines(ranking.rows.length))}</span>
   {/if}
 {/snippet}
@@ -70,8 +68,8 @@
   {editing}
   title={metric === 'slowest' ? t(messages.slowest) : t(messages.failing)}
   icon={ListOrderedIcon as LucideIcon}
-  meta={size === 'm' || size === 'l' ? meta : undefined}
-  aside={size === 'xs' ? undefined : aside}
+  meta={size === 'm' || size === 'l' ? meta : size === 's' ? unit : undefined}
+  aside={size === 'm' || size === 'l' ? aside : undefined}
 >
   <WidgetBody
     {size}
@@ -97,7 +95,7 @@
           <li class="flex flex-col gap-1 @max-3xl:nth-[n+4]:hidden">
             <span class="flex min-w-0 items-baseline gap-2">
               {@render name(row, 'flex-1')}
-              <span class="shrink-0 font-mono text-[13px] tabular-nums @max-3xl:font-sans @max-3xl:text-xs">{row.value}</span>
+              <span class="shrink-0 font-mono text-sm tabular-nums @max-3xl:font-sans @max-3xl:text-xs">{row.value}</span>
             </span>
             {@render bar(row, 'w-full')}
           </li>
@@ -110,7 +108,7 @@
             <span class="w-4 shrink-0 text-xs text-muted-foreground tabular-nums">{row.rank}</span>
             {@render name(row, 'w-[30%] shrink-0 @max-md:w-auto @max-md:shrink @max-md:grow')}
             {@render bar(row, 'min-w-8 flex-1 @max-md:hidden')}
-            <span class="min-w-16 shrink-0 whitespace-nowrap text-right font-mono text-[13px] tabular-nums">{row.value}</span>
+            <span class="min-w-16 shrink-0 whitespace-nowrap text-right font-mono text-sm tabular-nums">{row.value}</span>
             <span class="flex w-16 shrink-0 items-center justify-end gap-0.5 text-xs whitespace-nowrap tabular-nums">
               {#if row.change}
                 {@const ChangeIcon = CHANGE_ICONS[row.change.direction]}

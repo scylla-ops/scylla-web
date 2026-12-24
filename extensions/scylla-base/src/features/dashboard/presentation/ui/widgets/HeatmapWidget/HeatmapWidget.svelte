@@ -47,7 +47,7 @@
   >
     {#each levels as row, weekday (weekday)}
       {#if labels}
-        <span class="flex items-center font-mono text-[11px] leading-none text-muted-foreground">{names[weekday]}</span>
+        <span class="flex items-center font-mono text-2xs leading-none text-muted-foreground">{names[weekday]}</span>
       {/if}
       {#each row as level, hour (hour)}<ChartHeatCell {level} class="size-full rounded-[3px]" />{/each}
     {/each}
@@ -55,7 +55,7 @@
 {/snippet}
 
 {#snippet hours()}
-  <div class="flex justify-between font-mono text-[11px] text-muted-foreground tabular-nums" style="padding-left: {labelPx}px" aria-hidden="true">
+  <div class="flex justify-between font-mono text-2xs text-muted-foreground tabular-nums" style="padding-left: {labelPx}px" aria-hidden="true">
     {#each axis as hour (hour)}<span>{t(messages.hour(hour))}</span>{/each}
   </div>
 {/snippet}

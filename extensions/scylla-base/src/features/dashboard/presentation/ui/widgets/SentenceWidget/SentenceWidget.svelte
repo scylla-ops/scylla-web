@@ -66,7 +66,7 @@
       <p
         class={cn(
           'mt-3 font-medium tracking-tight',
-          large ? 'text-[64px] leading-[0.95]' : 'text-[40px] leading-none',
+          large ? 'text-5xl leading-[0.95]' : 'text-3xl leading-none',
         )}
       >
         {#if count > 0}

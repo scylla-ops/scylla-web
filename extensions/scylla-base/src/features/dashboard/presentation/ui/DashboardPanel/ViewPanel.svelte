@@ -318,7 +318,7 @@
         </PopoverContent>
       </Popover>
       {#if period.timeZone}
-        <p class="px-2 pt-1 text-[11px] text-muted-foreground">
+        <p class="px-2 pt-1 text-xs text-muted-foreground">
           {period.timeZone === 'UTC'
             ? t(messages.timesInUtc)
             : t(messages.timesIn(period.timeZone, utcOffsetLabel(period.timeZone, new Date())))}

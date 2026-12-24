@@ -160,7 +160,7 @@
       <div data-part="success-rate" class="flex min-h-0 flex-1 gap-5">
         <div class="flex min-w-0 shrink-0 flex-col justify-between gap-2 @max-xl:shrink">
           <div class="flex items-center gap-4">
-            {@render ring('size-[118px] @max-3xl:size-20', 'text-[28px] @max-3xl:text-xl')}
+            {@render ring('size-[118px] @max-3xl:size-20', 'text-2xl @max-3xl:text-xl')}
             {@render legend()}
           </div>
           {@render changeLine()}
@@ -177,12 +177,12 @@
           {#if change}
             <div class="ml-auto flex flex-col items-end gap-1 text-xs text-muted-foreground">
               <ChangeBadge {change} />
-              <span>{t(rateMessages.vsPrevious(periodMeta(period.period)))}</span>
+              <span class="@max-xl:hidden">{t(rateMessages.vsPrevious(periodMeta(period.period)))}</span>
             </div>
           {/if}
         </div>
         {#if stats}
-          <DayBars class="h-[116px] shrink-0" buckets={stats.buckets} bucket={range.bucket} {timeZone} endsNow={range.to === null} hrefOf={start => period.bucketHref(start, range.bucket)} />
+          <DayBars class="h-[116px] shrink-0 @max-xl:h-20" buckets={stats.buckets} bucket={range.bucket} {timeZone} endsNow={range.to === null} hrefOf={start => period.bucketHref(start, range.bucket)} />
         {/if}
         {#if failures.length > 0}
           <div class="flex flex-col gap-1.5">
@@ -192,7 +192,7 @@
             </p>
             <ul class="flex flex-col gap-1">
               {#each failures as row (row.id)}
-                <li class="flex h-5 items-center gap-3">
+                <li class="flex h-5 items-center gap-3 @max-xl:nth-[n+3]:hidden">
                   <WidgetLink link={row.link} title={t(linkMessages.openJobs)} class="flex w-[170px] shrink-0 items-baseline gap-1.5 truncate">
                     <span class="truncate text-sm font-medium">{row.name}</span>
                     <span class="truncate text-xs text-muted-foreground">{row.project}</span>

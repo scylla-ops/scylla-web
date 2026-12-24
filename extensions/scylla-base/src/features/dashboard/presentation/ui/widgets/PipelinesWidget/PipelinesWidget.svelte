@@ -83,8 +83,8 @@
     {:else if size === 's'}
       <div data-part="pipelines" class="flex min-h-0 flex-col gap-2">
         <p class="flex items-baseline gap-1.5">
-          <span class="font-display text-[34px] leading-10 font-medium tabular-nums">{green}</span>
-          <span class="text-[15px] text-muted-foreground">{t(messages.ofGreen(rows.length))}</span>
+          <span class="font-display text-3xl leading-10 font-medium tabular-nums">{green}</span>
+          <span class="text-base text-muted-foreground">{t(messages.ofGreen(rows.length))}</span>
         </p>
         <ul class="flex flex-col gap-1.5">
           {#each failing as row (row.id)}

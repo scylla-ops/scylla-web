@@ -117,7 +117,7 @@
           <TableCell>{@render runnerIcon(runner)}</TableCell>
           <TableCell class="pr-2">
             <span class="flex min-w-0 items-baseline gap-1.5">
-              <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class={cn('shrink-0 font-mono text-[13px] @max-md:shrink @max-md:truncate', !runner.connected && 'text-muted-foreground')}>
+              <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class={cn('shrink-0 font-mono text-sm @max-md:shrink @max-md:truncate', !runner.connected && 'text-muted-foreground')}>
                 {runner.name}
               </WidgetLink>
               <span class="truncate text-muted-foreground @max-md:hidden">
@@ -182,14 +182,14 @@
     {:else if size === 's'}
       <div data-part="capacity" class="flex min-h-0 flex-col gap-3">
         <p class="flex items-baseline gap-1.5">
-          <span class="font-display text-[34px] leading-10 font-medium tabular-nums">{capacity.busy}</span>
-          <span class="text-[15px] text-muted-foreground">{t(messages.ofSlotsBusy(capacity.slots))}</span>
+          <span class="font-display text-3xl leading-10 font-medium tabular-nums">{capacity.busy}</span>
+          <span class="text-base text-muted-foreground">{t(messages.ofSlotsBusy(capacity.slots))}</span>
         </p>
         <ul class="flex flex-col gap-1.5">
           {#each runners.slice(0, 4) as runner (runner.id)}
             <li class="flex h-[18px] min-w-0 items-center gap-2">
               {@render runnerIcon(runner)}
-              <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class={cn('truncate font-mono text-[13px]', !runner.connected && 'text-muted-foreground')}>
+              <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class={cn('truncate font-mono text-sm', !runner.connected && 'text-muted-foreground')}>
                 {runner.name}
               </WidgetLink>
               <span class="ml-auto flex shrink-0 gap-[3px]">

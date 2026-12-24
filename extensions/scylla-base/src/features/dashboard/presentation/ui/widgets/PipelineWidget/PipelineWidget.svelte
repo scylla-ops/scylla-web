@@ -71,7 +71,7 @@
 {#snippet header(meta: string, aside: Snippet)}
   <div class="flex h-6 min-w-0 shrink-0 items-center gap-2">
     <Icon aria-hidden="true" class={cn('size-4 shrink-0', view.toneText)} />
-    <WidgetLink link={pipelineJobsLink(summary)} title={t(linkMessages.openJobs)} class="min-w-0 truncate font-display text-[15px] font-medium">
+    <WidgetLink link={pipelineJobsLink(summary)} title={t(linkMessages.openJobs)} class="min-w-0 truncate font-display text-base font-medium">
       {summary?.name}
     </WidgetLink>
     {#if meta}<span class="min-w-0 shrink-[9999] truncate text-xs text-muted-foreground">{meta}</span>{/if}
@@ -104,7 +104,7 @@
 
 {#snippet figure(value: string, label: string)}
   <div class="flex flex-col @max-3xl:nth-[4]:hidden @max-3xl:nth-[-n+2]:shrink-0">
-    <span class="font-display text-[28px] leading-9 font-medium whitespace-nowrap tabular-nums @max-3xl:text-xl @max-3xl:leading-7">{value}</span>
+    <span class="font-display text-2xl leading-9 font-medium whitespace-nowrap tabular-nums @max-3xl:text-xl @max-3xl:leading-7">{value}</span>
     <span class="text-xs text-muted-foreground">{label}</span>
   </div>
 {/snippet}
@@ -153,7 +153,7 @@
             {lastText}
           </WidgetLink>
           <p class="mt-auto flex items-baseline gap-2">
-            <span class="font-display text-[34px] leading-10 font-medium tabular-nums">{row.rate}</span>
+            <span class="font-display text-3xl leading-10 font-medium tabular-nums">{row.rate}</span>
             <span class="truncate text-xs text-muted-foreground">{t(messages.successLastRuns(row.strip.length))}</span>
           </p>
           {@render strip('h-3', row.strip.length)}

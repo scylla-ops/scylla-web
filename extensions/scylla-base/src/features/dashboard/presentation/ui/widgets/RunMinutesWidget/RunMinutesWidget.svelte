@@ -59,7 +59,7 @@
 
 {#snippet usedBlock(big: boolean)}
   <div class="flex flex-col gap-0.5">
-    <span class={big ? 'font-display text-[28px] leading-9 font-medium tabular-nums' : 'font-display text-xl font-medium tabular-nums'}>
+    <span class={big ? 'font-display text-2xl leading-9 font-medium tabular-nums' : 'font-display text-xl font-medium tabular-nums'}>
       {t(messages.minutes(formatNumber(used)))}
     </span>
     <span class="text-xs text-muted-foreground">{t(messages.thisMonth)}</span>
