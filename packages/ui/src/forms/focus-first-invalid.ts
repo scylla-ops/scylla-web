@@ -21,6 +21,8 @@ export const focusFirstInvalid = async (root: HTMLElement): Promise<void> => {
       : field;
     if (!target) continue;
     target.focus();
+    // `focus` leaves a field where it is when a sticky row covers it: this reads its scroll margin.
+    target.scrollIntoView({ block: 'nearest' });
     return;
   }
 };

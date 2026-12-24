@@ -105,8 +105,8 @@ describe('RoleEditor', () => {
     expect(formActions()).toEqual(['Cancel', 'Save']);
     const row = screen
       .getByRole('button', { name: 'Cancel' })
-      .closest('[data-slot="form-actions"]');
-    expect(row).toHaveClass('sm:sticky');
+      .closest('[data-slot="form-actions-dock"]');
+    expect(row).toHaveClass('sticky');
     expect(row?.closest('.overflow-y-auto, .overflow-auto, .overflow-hidden')).toBeNull();
   });
 

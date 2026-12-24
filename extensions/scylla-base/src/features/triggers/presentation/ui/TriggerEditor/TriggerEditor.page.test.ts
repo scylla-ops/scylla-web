@@ -252,8 +252,8 @@ describe('TriggerEditorPage — create mode', () => {
     expect(headerActions()).toEqual([]);
     const row = screen
       .getByRole('button', { name: 'Cancel' })
-      .closest('[data-slot="form-actions"]');
-    expect(row).toHaveClass('sm:sticky');
+      .closest('[data-slot="form-actions-dock"]');
+    expect(row).toHaveClass('sticky');
     // No box of the page scrolls around the row: it would hold the row in place of the window.
     expect(row?.closest('.overflow-y-auto, .overflow-auto, .overflow-hidden')).toBeNull();
   });

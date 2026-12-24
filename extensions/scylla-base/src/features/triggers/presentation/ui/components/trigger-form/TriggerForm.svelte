@@ -163,7 +163,7 @@
 <div class="flex flex-col gap-6">
   <!-- A field that takes the focus stops above the sticky row of buttons. -->
   <div
-    class="grid grid-cols-1 items-start gap-5 sm:[&_:where(input,textarea,button,[tabindex])]:scroll-mb-34 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+    class="grid grid-cols-1 items-start gap-5 [&_:where(input,textarea,button,[tabindex])]:scroll-mb-[calc(var(--form-actions-height,5rem)-var(--shell-bottom-inset,0px)+0.5rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
   >
     <div class="flex flex-col gap-5">
       <div class="contents" data-tour="trigger-general">

@@ -278,7 +278,7 @@
 
   <!-- A field that takes the focus stops above the sticky row of buttons. -->
   <div
-    class="grid items-start gap-6 sm:[&_:where(input,textarea,button,[tabindex])]:scroll-mb-34 lg:grid-cols-[320px_minmax(0,1fr)]"
+    class="grid items-start gap-6 [&_:where(input,textarea,button,[tabindex])]:scroll-mb-[calc(var(--form-actions-height,5rem)-var(--shell-bottom-inset,0px)+0.5rem)] lg:grid-cols-[320px_minmax(0,1fr)]"
     in:enter
   >
     <section class="flex flex-col gap-5 rounded-2xl border bg-card p-5" data-tour="role-details">
