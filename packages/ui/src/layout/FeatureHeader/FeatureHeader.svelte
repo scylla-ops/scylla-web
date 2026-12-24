@@ -34,6 +34,8 @@
     onClearSelection?: () => void;
     /** Its result gives the counts of the message. With no result, each selected item is deleted. */
     onDeleteSelection?: () => Promise<BulkDeleteResult | void> | void;
+    /** A bulk delete of these rows runs already, e.g. one that started before the page changed. */
+    deleting?: boolean;
     onNew?: () => void;
     newLabel?: string;
     /** Before the label of "New". On a phone it stands alone, a plus by default. */
@@ -61,6 +63,7 @@
     selectDisabled = false,
     onClearSelection,
     onDeleteSelection,
+    deleting = false,
     onNew,
     newLabel,
     newIcon,
@@ -73,14 +76,14 @@
   }: Props = $props();
 
   /** The count of the confirmation: it stays in the title while the dialog closes. */
-  const deleting = createDialogTarget<number>();
+  const asking = createDialogTarget<number>();
 
   // The list can lose a selected row under the open dialog: the title says what the action deletes
   // now. With nothing left, the dialog closes, else the next selected row would open it again.
   $effect(() => {
-    if (deleting.current === null) return;
-    if (selectedCount > 0) deleting.open(selectedCount);
-    else deleting.close();
+    if (asking.current === null) return;
+    if (selectedCount > 0) asking.open(selectedCount);
+    else asking.close();
   });
 
   const { rollIn, rollOut } = createCountRoll(() => count ?? 0);
@@ -98,7 +101,7 @@
       : countedLabel(count, label, pluralLabel ?? label, activeLocale()),
   );
   const deleteTitle = $derived.by(() => {
-    const shown = deleting.shown ?? selectedCount;
+    const shown = asking.shown ?? selectedCount;
     return t(
       featureHeaderMessages.deleteTitle(
         shown,
@@ -109,13 +112,14 @@
   const newButtonLabel = $derived(newLabel ?? t(featureHeaderMessages.newEntity(label)));
 
   /** A bulk delete runs: its rows stay selected until it ends, so a second one would take them. */
-  let running = $state(false);
+  let started = $state(false);
+  const running = $derived(started || deleting);
 
   const handleDelete = async () => {
     // The delete clears the selection, so `selectedCount` reads 0 once it resolves.
     const asked = selectedCount;
-    running = true;
-    deleting.close();
+    started = true;
+    asking.close();
     try {
       const { deletedCount, failedCount } = (await onDeleteSelection?.()) ?? {
         deletedCount: asked,
@@ -126,7 +130,7 @@
     } catch {
       // The error toast comes from the global mutation handler.
     } finally {
-      running = false;
+      started = false;
     }
   };
 </script>
@@ -154,7 +158,7 @@
         tooltip={t(featureHeaderMessages.delete)}
         size="icon"
         variant="destructive"
-        onclick={() => deleting.open(selectedCount)}
+        onclick={() => asking.open(selectedCount)}
         class={onBar ? 'size-11' : undefined}
       >
         <TrashIcon class="size-4" />
@@ -228,8 +232,8 @@
 
 {#if onDeleteSelection}
   <ConfirmOperationAlertDialog
-    open={deleting.current !== null}
-    onOpenChange={next => !next && deleting.close()}
+    open={asking.current !== null}
+    onOpenChange={next => !next && asking.close()}
     onContinue={handleDelete}
     title={deleteTitle}
     continueLabel={t(featureHeaderMessages.delete)}

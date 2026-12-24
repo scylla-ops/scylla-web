@@ -206,6 +206,35 @@ describe('the life of a selection', () => {
     return { ...list, finish: () => (end(), running) };
   };
 
+  it('says that a delete runs, also in a list that opens again before its end', async () => {
+    const { feature, leave, finish } = slowDelete();
+    expect(feature.headerProps.deleting).toBe(true);
+
+    leave();
+    const again = listOf(ids);
+    expect(again.feature.headerProps.deleting).toBe(true);
+    // The rows of another project: nothing of them is in the delete.
+    again.show(['d', 'e']);
+    expect(again.feature.headerProps.deleting).toBe(false);
+    again.show(ids);
+
+    await finish();
+    expect(again.feature.headerProps.deleting).toBe(false);
+  });
+
+  it('says that no delete runs after a call that fails', async () => {
+    const deleteItem = vi.fn(() => {
+      throw new Error('no transport');
+    });
+    const { feature } = listOf(ids, { deleteItem });
+    feature.select('a');
+
+    const result = await feature.headerProps.onDeleteSelection?.();
+
+    expect(result).toEqual({ deletedCount: 0, failedCount: 1 });
+    expect(feature.headerProps.deleting).toBe(false);
+  });
+
   it('leaves nothing selected after a delete, also a row that was selected while it ran', async () => {
     const { feature, show, finish } = slowDelete();
     feature.select('b');

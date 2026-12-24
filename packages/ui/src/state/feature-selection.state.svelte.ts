@@ -1,4 +1,5 @@
 import { selectionStore } from '../stores/selection.store.ts';
+import { toRune } from '../stores/to-rune.adapter.svelte.ts';
 import { createSelection } from './selection.state.svelte.ts';
 
 export interface FeatureSelectionOptions {
@@ -18,6 +19,8 @@ export interface BulkDeleteResult {
 export interface FeatureSelectionHeaderProps {
   selectedCount: number;
   allSelected: boolean;
+  /** A bulk delete takes a row of the screen, also one that a page before this one started. */
+  deleting: boolean;
   onSelectAll: () => void;
   onClearSelection: () => void;
   onDeleteSelection?: () => Promise<BulkDeleteResult>;
@@ -50,6 +53,7 @@ export const createFeatureSelection = (
   { deleteItem }: FeatureSelectionOptions = {},
 ): FeatureSelection => {
   const selection = createSelection(key);
+  const read = toRune(selectionStore);
   // During a page transition, the list that leaves has the same key: it loses it here.
   const owner = selectionStore.getState().claim(key);
 
@@ -65,14 +69,22 @@ export const createFeatureSelection = (
     selectionStore.getState().keepOnly(key, owner, onScreen);
   });
 
+  // The rows on the screen only: a delete in another project does not stop this list.
+  const deleting = $derived.by(() => {
+    const running = read().deletingIds[key];
+    return !!running?.length && allIds().some(id => running.includes(id));
+  });
+
   const selectAll = () => selection.selectAll(allIds());
 
   const deleteSelection = async (): Promise<BulkDeleteResult> => {
     if (!deleteItem) return { deletedCount: 0, failedCount: 0 };
     const ids = [...selectedIds];
     const rows = allIds();
-    // `allSettled`: one failed delete must not stop the others.
-    const results = await Promise.allSettled(ids.map(id => deleteItem(id)));
+    selectionStore.getState().startDelete(key, ids);
+    // `allSettled`: one failed delete must not stop the others, and it never rejects.
+    const results = await Promise.allSettled(ids.map(async id => deleteItem(id)));
+    selectionStore.getState().endDelete(key, ids);
     // Also a row that was selected while the calls ran. Not when another list is on the screen now:
     // it has another owner, or another page of the list, which has none of these rows.
     if (onScreen.some(id => rows.includes(id))) selectionStore.getState().keepOnly(key, owner, []);
@@ -100,6 +112,7 @@ export const createFeatureSelection = (
       return {
         selectedCount: this.selectedCount,
         allSelected: this.allSelected,
+        deleting,
         onSelectAll: selectAll,
         onClearSelection: selection.clearSelection,
         ...(deleteItem ? { onDeleteSelection: deleteSelection } : {}),

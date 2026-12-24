@@ -325,6 +325,22 @@ describe('FeatureHeader', () => {
     await waitFor(() => expect(deleteButton()).not.toHaveAttribute('aria-disabled'));
   });
 
+  it('keeps the delete off for a delete that started before the page changed', async () => {
+    const onDeleteSelection = vi.fn();
+    const { rerender } = render(FeatureHeader, {
+      label: 'Secret',
+      selectedCount: 2,
+      onDeleteSelection,
+      deleting: true,
+    });
+
+    expect(deleteButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(deleteButton()).toHaveAccessibleDescription('The delete is in progress.');
+
+    await rerender({ deleting: false });
+    expect(deleteButton()).not.toHaveAttribute('aria-disabled');
+  });
+
   it('turns the delete on again after a call that fails', async () => {
     const onDeleteSelection = vi.fn().mockRejectedValue(new Error('denied'));
     render(FeatureHeader, { label: 'Secret', selectedCount: 2, onDeleteSelection });
