@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button } from '@scylla/ui/primitives';
-  import { FormItemType, ScyllaForm, type FormItem } from '@scylla/ui';
+  import { FormItemType, ScyllaForm, SubmitButton, type FormItem } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { checkEmail } from '@shared/utils/account-validation.ts';
   import { signUpMessages } from '@base/features/login/presentation/messages/sign-up.messages.ts';
@@ -54,10 +54,11 @@
         isPending={state.isPending}
       >
         {#snippet footer({ isPending })}
-          <!-- Not disabled when empty: pressing it shows the error of the field. -->
-          <Button type="submit" class="mt-2 w-full" disabled={isPending}>
-            {t(verificationMessages.resend)}
-          </Button>
+          <SubmitButton
+            class="mt-2 w-full"
+            label={t(verificationMessages.resend)}
+            pending={isPending}
+          />
         {/snippet}
       </ScyllaForm>
     </div>

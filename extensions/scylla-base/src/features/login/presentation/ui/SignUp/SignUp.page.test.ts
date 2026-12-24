@@ -131,16 +131,20 @@ describe('SignUpPage', () => {
   });
 
   describe('when the terms need an acceptance', () => {
-    it('keeps the form until the person ticks the box, then sends the version', async () => {
+    it('asks for the tick of the box at the submit, then sends the version', async () => {
       await openAt('/sign-up', termsToAcceptAt('2.0'));
       const box = await termsBox();
       const user = await type();
       const submit = screen.getByRole('button', { name: 'Create the account' });
 
       expect(box).not.toBeChecked();
-      expect(submit).toBeDisabled();
+      await user.click(submit);
+      expect(box).toHaveAccessibleDescription('Accept the terms to continue.');
+      await waitFor(() => expect(box).toHaveFocus());
+      expect(signUp).not.toHaveBeenCalled();
 
       await user.click(box);
+      expect(box).not.toHaveAttribute('aria-invalid');
       await user.click(submit);
 
       await waitFor(() =>
@@ -184,7 +188,10 @@ describe('SignUpPage', () => {
         'The terms changed while you filled in the form (version 3.0). Read them and tick the box again.',
       );
       expect(await termsBox()).not.toBeChecked();
-      expect(screen.getByRole('button', { name: 'Create the account' })).toBeDisabled();
+      await user.click(screen.getByRole('button', { name: 'Create the account' }));
+      // The refusal stays: it says why the box lost its tick.
+      expect(screen.getByRole('alert')).toHaveTextContent('The terms changed');
+      expect(signUp).toHaveBeenCalledOnce();
       expect(screen.queryByRole('status')).not.toBeInTheDocument();
       await waitFor(() => expect(readLegalInfo).toHaveBeenCalledTimes(2));
 

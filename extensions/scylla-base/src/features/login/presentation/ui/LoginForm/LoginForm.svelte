@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { Button } from '@scylla/ui/primitives';
-  import { ScyllaForm, FormItemType } from '@scylla/ui';
+  import { ScyllaForm, FormItemType, SubmitButton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { loginPoints } from '@base/features/login/presentation/login.points.ts';
   import { loginMessages } from '@base/features/login/presentation/messages/login.messages.ts';
@@ -40,7 +39,7 @@
   onSubmit={values => handleSubmit(values.identifier, values.password)}
   {isPending}
 >
-  {#snippet footer({ isValid, isPending: pending })}
+  {#snippet footer({ isPending: pending })}
     <!-- Right under the password field. -->
     <div class="-mt-2 flex justify-center">
       <a
@@ -50,8 +49,6 @@
         {t(loginMessages.forgotPassword)}
       </a>
     </div>
-    <Button type="submit" class="mt-2 w-full" disabled={!isValid || pending}>
-      {t(loginMessages.submit)}
-    </Button>
+    <SubmitButton class="mt-2 w-full" label={t(loginMessages.submit)} {pending} />
   {/snippet}
 </ScyllaForm>

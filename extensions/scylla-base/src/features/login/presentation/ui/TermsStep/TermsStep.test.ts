@@ -79,10 +79,13 @@ describe('TermsStep', () => {
     const user = userEvent.setup();
     const accept = screen.getByRole('button', { name: 'Accept and continue' });
 
-    expect(accept).toBeDisabled();
-    await user.click(
-      await screen.findByRole('checkbox', { name: 'I accept the Terms of service' }),
-    );
+    const box = await screen.findByRole('checkbox', { name: 'I accept the Terms of service' });
+    await user.click(accept);
+    expect(box).toHaveAccessibleDescription('Accept the terms to continue.');
+    await waitFor(() => expect(box).toHaveFocus());
+    expect(acceptTerms).not.toHaveBeenCalled();
+
+    await user.click(box);
     await user.click(accept);
 
     await waitFor(() => expect(acceptTerms).toHaveBeenCalledWith('2.0'));

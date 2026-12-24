@@ -69,6 +69,17 @@ describe('SignInLinkPage', () => {
     expect(screen.getByRole('button', { name: 'Link GitHub and sign in' })).toBeInTheDocument();
   });
 
+  it('asks for the password when the empty form is sent, and links nothing', async () => {
+    const { linkPendingIdentity } = open();
+    const field = await screen.findByLabelText('Password of lina@acme.dev');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Link GitHub and sign in' }));
+
+    expect(field).toHaveAccessibleDescription('Fill in this field.');
+    await vi.waitFor(() => expect(field).toHaveFocus());
+    expect(linkPendingIdentity).not.toHaveBeenCalled();
+  });
+
   it('offers a way out, with no link', async () => {
     open();
 

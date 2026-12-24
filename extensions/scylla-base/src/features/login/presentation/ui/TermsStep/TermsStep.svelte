@@ -2,6 +2,7 @@
   import LogOutIcon from '@lucide/svelte/icons/log-out';
   import UserRoundIcon from '@lucide/svelte/icons/user-round';
   import UserRoundXIcon from '@lucide/svelte/icons/user-round-x';
+  import { createFieldErrors, SubmitButton } from '@scylla/ui';
   import { Badge, Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { LegalFooter } from '@platform/legal';
@@ -39,6 +40,14 @@
   const who = $derived([status.displayName, status.email].filter(Boolean).join(' · '));
 
   const id = $props.id();
+
+  let root: HTMLElement;
+  const errors = createFieldErrors<'terms'>(() => ({
+    terms: !state.accepted && m.acceptToContinue,
+  }));
+  const accept = () => {
+    if (errors.check(root)) state.accept();
+  };
 </script>
 
 <!-- The legal links that the operator turned on, at the bottom of the frame. -->
@@ -48,7 +57,7 @@
 
 <!-- A full page before the app: the user accepts the terms, signs out, or deletes the account. -->
 <AuthLayout footer={legalFooter} title={view.title} description={view.description}>
-  <div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-4" bind:this={root}>
     {#if view.update}
       {#if view.version || view.effectiveOn || view.changes.length > 0}
         <div class="flex flex-col items-center gap-3 rounded-lg border p-3">
@@ -94,14 +103,19 @@
         bind:checked={state.accepted}
         withVersion={view.update}
         centered
-        error={state.refusal ? termsChangedText(state.refusal, false) : undefined}
+        error={state.refusal ? termsChangedText(state.refusal, false) : errors.errorOf('terms')}
       />
     {/if}
 
     <div class="flex flex-col gap-2">
-      <Button class="w-full" disabled={!state.canAccept} onclick={state.accept}>
-        {t(m.acceptAndContinue)}
-      </Button>
+      <!-- Off until the terms are there: nothing to accept before. -->
+      <SubmitButton
+        class="w-full"
+        label={t(m.acceptAndContinue)}
+        pending={state.isPending}
+        blocked={!state.terms}
+        onclick={accept}
+      />
       <Button variant="ghost" class="w-full" onclick={() => void signOut()}>
         <LogOutIcon aria-hidden="true" />
         {t(m.signOut)}

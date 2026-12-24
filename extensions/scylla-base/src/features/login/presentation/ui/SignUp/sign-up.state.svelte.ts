@@ -58,7 +58,7 @@ export class SignUpState {
   }
 
   /** The form can go: the person ticked the box, or the terms need no acceptance. */
-  get canSubmit(): boolean {
+  get termsAnswered(): boolean {
     return !this.terms || this.#acceptedTerms;
   }
 
@@ -82,6 +82,7 @@ export class SignUpState {
   }
 
   submit = (input: Omit<SignUpInput, 'invitationToken' | 'acceptedTermsVersion'>): void => {
+    if (!this.termsAnswered) return;
     const terms = this.terms;
     this.mutation.mutate({
       email: input.email.trim(),

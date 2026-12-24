@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { Button } from '@scylla/ui/primitives';
-  import { FormItemType, ScyllaForm, type FormItem } from '@scylla/ui';
+  import { FormItemType, ScyllaForm, SubmitButton, type FormItem } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
     checkDisplayName,
@@ -21,6 +20,12 @@
 
   // Built during initialisation: it reads the invitation of the link, and its mutation needs an owner.
   const state = new SignUpState();
+
+  /** The refusal of the server wins: it says why the box lost its tick. */
+  const termsError = (submitted: boolean): string | undefined => {
+    if (state.termsRefusal) return termsChangedText(state.termsRefusal, true);
+    return submitted && !state.termsAnswered ? t(termsMessages.acceptToContinue) : undefined;
+  };
 
   type Ids = 'displayName' | 'email' | 'password' | 'confirmPassword';
 
@@ -82,24 +87,24 @@
     </div>
   {:else}
     <!-- No autofocus: no error before the person types. -->
-    <ScyllaForm {items} autofocus={false} onSubmit={state.submit} isPending={state.isPending}>
-      {#snippet footer({ isPending })}
+    <ScyllaForm
+      {items}
+      autofocus={false}
+      extraValid={state.termsAnswered}
+      onSubmit={state.submit}
+      isPending={state.isPending}
+    >
+      {#snippet footer({ submitted, isPending })}
         <!-- No box when the operator asks no acceptance of the terms. -->
         {#if state.terms}
           <TermsCheckbox
             terms={state.terms}
             links={state.links}
             bind:checked={state.acceptedTerms}
-            error={state.termsRefusal ? termsChangedText(state.termsRefusal, true) : undefined}
+            error={termsError(submitted)}
           />
         {/if}
-        <Button
-          type="submit"
-          class="mt-2 w-full"
-          disabled={isPending || !state.canSubmit}
-        >
-          {t(signUpMessages.submit)}
-        </Button>
+        <SubmitButton class="mt-2 w-full" label={t(signUpMessages.submit)} pending={isPending} />
       {/snippet}
     </ScyllaForm>
     {#if state.links.privacy}

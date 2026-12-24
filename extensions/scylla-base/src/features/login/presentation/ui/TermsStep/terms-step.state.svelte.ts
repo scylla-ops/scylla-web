@@ -67,13 +67,9 @@ export class TermsStepState {
     return this.mutation.isPending;
   }
 
-  get canAccept(): boolean {
-    return this.terms !== undefined && this.#accepted && !this.mutation.isPending;
-  }
-
   accept = (): void => {
     const terms = this.terms;
-    if (!terms || !this.#accepted) return;
+    if (!terms || !this.#accepted || this.isPending) return;
     this.mutation.mutate(terms.version);
   };
 }

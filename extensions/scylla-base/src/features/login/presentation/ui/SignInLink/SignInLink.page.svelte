@@ -2,7 +2,7 @@
   import { FieldMessage } from '@scylla/ui';
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import { Button } from '@scylla/ui/primitives';
-  import { FormItemType, ScyllaForm, ScyllaLoadingScreen, type FormItem } from '@scylla/ui';
+  import { FormItemType, ScyllaForm, ScyllaLoadingScreen, SubmitButton, type FormItem } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
   import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -83,16 +83,18 @@
       isPending={link.isPending}
       onSubmit={values => link.mutate(values.password)}
     >
-      {#snippet footer({ isValid, isPending })}
+      {#snippet footer({ isPending })}
         <FieldMessage
           role="alert"
           size="sm"
           class="text-center"
           message={link.error && ScyllaError.from(link.error).userMessage()}
         />
-        <Button type="submit" class="mt-2 w-full" disabled={!isValid || isPending}>
-          {t(m.submit(pending.data?.providerName ?? ''))}
-        </Button>
+        <SubmitButton
+          class="mt-2 w-full"
+          label={t(m.submit(pending.data?.providerName ?? ''))}
+          pending={isPending}
+        />
       {/snippet}
     </ScyllaForm>
     <Button href="/login" variant="outline" class="mt-2 w-full">{t(m.notMine)}</Button>

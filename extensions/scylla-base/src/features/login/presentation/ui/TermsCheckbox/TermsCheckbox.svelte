@@ -16,7 +16,7 @@
     terms: LegalDocument;
     links: TermsLinks;
     checked?: boolean;
-    /** The refusal of the server, under the box. */
+    /** The refusal of the server, or the box with no tick after a submit: under the box. */
     error?: string;
     /** The label names the version, when the terms have one. */
     withVersion?: boolean;
@@ -43,7 +43,7 @@
   );
 </script>
 
-<!-- The box is centered on its label; the refusal is under them. -->
+<!-- The box is centered on its label; the error is under them. -->
 <div class="flex flex-col gap-1.5">
   <Label class={cn('flex items-center gap-2 text-sm font-normal', centered && 'justify-center')}>
     <Checkbox
