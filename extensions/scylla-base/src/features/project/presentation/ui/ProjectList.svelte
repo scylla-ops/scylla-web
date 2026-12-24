@@ -1,7 +1,7 @@
 <script lang="ts">
   import { can, Permission } from '@platform/authz';
   import { createMutation, isRetrying } from '@scylla/core-sdk';
-  import { ErrorState, ListSkeleton } from '@scylla/ui';
+  import { ErrorState, ListSkeleton, PageFrame } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import ProjectItem from './ProjectCard/ProjectItem.svelte';
@@ -170,9 +170,8 @@
 
 <svelte:window {onkeydown} />
 
-<div
+<PageFrame
   data-tour="projects"
-  class="flex min-h-full w-full shrink-0 flex-col gap-4 pb-20"
   {@attach focusGroup(() => ({
     ready: !list.query && !sections.loading && !sections.failed,
     keys: sections.sections.map(section => section.key),
@@ -283,4 +282,4 @@
       onCreated={() => (creating = false)}
     />
   {/if}
-</div>
+</PageFrame>

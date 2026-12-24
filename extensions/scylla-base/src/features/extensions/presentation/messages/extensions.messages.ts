@@ -1,7 +1,6 @@
 import { msg, plural } from '@lingui/core/macro';
 
 export const extensionsMessages = {
-  platform: msg`Platform`,
   extension: msg`Extension`,
   extensions: msg`Extensions`,
   loadError: msg`The installed extensions could not be read.`,

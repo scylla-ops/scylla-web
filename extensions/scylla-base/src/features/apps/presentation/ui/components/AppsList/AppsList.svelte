@@ -11,6 +11,7 @@
     ErrorState,
     FeatureHeader,
     ListSkeleton,
+    PageFrame,
   } from '@scylla/ui';
   import {
     Table,
@@ -68,7 +69,7 @@
   <p class="max-w-3xl text-sm text-muted-foreground">{t(messages.blurb)}</p>
 {/snippet}
 
-<div class="flex min-h-full w-full shrink-0 flex-col gap-6 pb-20" data-tour="apps">
+<PageFrame data-tour="apps">
   <FeatureHeader
     count={apps.data?.length}
     label={t(appsMessages.app)}
@@ -149,7 +150,7 @@
       </Table>
     </TableFrame>
   {/if}
-</div>
+</PageFrame>
 
 {#if workspaceId}
   <AddAppDialog open={addOpen} setOpen={open => (addOpen = open)} {workspaceId} {workspaceName} />

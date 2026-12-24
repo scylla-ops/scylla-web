@@ -45,6 +45,8 @@
     canDelete?: boolean;
     deleteDeniedReason?: string;
     extraActions?: Snippet;
+    /** An icon button before "New", which stays on the line of the title on a phone. */
+    pinnedActions?: Snippet;
   }
 
   let {
@@ -67,6 +69,7 @@
     canDelete = true,
     deleteDeniedReason,
     extraActions,
+    pinnedActions,
   }: Props = $props();
 
   /** The count of the confirmation: it stays in the title while the dialog closes. */
@@ -209,6 +212,7 @@
 {/snippet}
 
 {#snippet pinned()}
+  {@render pinnedActions?.()}
   {#if onNew}
     <PageAction
       label={newButtonLabel}

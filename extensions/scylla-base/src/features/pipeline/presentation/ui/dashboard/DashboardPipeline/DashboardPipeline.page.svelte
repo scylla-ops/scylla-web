@@ -1,11 +1,10 @@
 <script lang="ts">
   import WorkflowIcon from '@lucide/svelte/icons/workflow';
   import { repositoryLinkQueries } from '@base/features/integrations';
-  import { loadProjectTitle } from '@base/features/project';
   import { can, Permission } from '@platform/authz';
   import { scyllaNavigate } from '@platform/context';
   import { createQuery } from '@scylla/core-sdk';
-  import { EmptyState, ErrorState, ListSkeleton, PaginationSlot } from '@scylla/ui';
+  import { EmptyState, ErrorState, ListSkeleton, PageFrame, PaginationSlot } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
     createPipelineDashboard,
@@ -36,16 +35,12 @@
 </script>
 
 <!-- The frame renders first and stays on an error: the table area's height decides how many rows show. -->
-<div data-tour="pipelines" data-project-id={projectId} class="flex h-full min-h-0 w-full flex-col gap-4">
-  {#if projectId}
-    <!-- A loader from the barrel: the icon and the name of the project. -->
-    {#await loadProjectTitle() then title}
-      <title.default {projectId} repository={repositoryLink.data?.fullName} />
-    {/await}
-  {/if}
+<PageFrame fill data-tour="pipelines" data-project-id={projectId}>
   <PipelineDashboardHeader
     numberOfPipelines={dashboard.pipelines ? dashboard.totalCount : undefined}
     pipelineIds={dashboard.pipelineIds}
+    {projectId}
+    repository={repositoryLink.data?.fullName}
   />
 
   <div {@attach dashboard.pagination.measure} class="relative -m-1 min-h-0 flex-1 overflow-auto p-1">
@@ -95,6 +90,6 @@
     pageSizeChoice={dashboard.pagination.pageSizeChoice}
     onPageSizeChange={dashboard.setPageSize}
   />
-</div>
+</PageFrame>
 
 <RunPipelineDialog request={runRequest} />

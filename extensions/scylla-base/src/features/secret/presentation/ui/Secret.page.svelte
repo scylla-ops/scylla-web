@@ -1,7 +1,7 @@
 <script lang="ts">
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import { can, Permission } from '@platform/authz';
-  import { EmptyState, enter, ErrorState, ListSkeleton } from '@scylla/ui';
+  import { EmptyState, enter, ErrorState, ListSkeleton, PageFrame } from '@scylla/ui';
   import { createQuery } from '@scylla/core-sdk';
   import { t } from '@scylla/ui/i18n';
   import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
@@ -28,7 +28,7 @@
 </script>
 
 {#if projectId}
-  <div class="flex min-h-full w-full shrink-0 flex-col gap-4 pb-20" data-tour="secrets">
+  <PageFrame data-tour="secrets">
     <SecretHeader
       {projectId}
       activeCount={secretsQuery.data ? secrets.length : undefined}
@@ -62,5 +62,5 @@
       open={isCreateDialogOpen}
       setOpen={next => (isCreateDialogOpen = next)}
     />
-  </div>
+  </PageFrame>
 {/if}

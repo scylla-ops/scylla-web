@@ -53,7 +53,6 @@
           variant="outline"
           size="icon"
           onclick={onRefresh}
-          class="h-9 w-9 cursor-pointer transition-all"
         >
           <RefreshCwIcon class="size-4" />
           <!-- A closed tooltip gives the button no name. -->
@@ -67,20 +66,18 @@
   </Tooltip>
 {/snippet}
 
-<div class="flex flex-col gap-3">
-  <FeatureHeader
-    count={numberOfJobs}
-    label={t(jobsMessages.job)}
-    pluralLabel={t(jobsMessages.jobs)}
-    newLabel={t(jobsMessages.run)}
-    newIcon={PlayIcon}
-    onNew={onRun ? () => void onRun() : undefined}
-    canNew={canRun}
-    newDeniedReason={t(jobsMessages.runDenied)}
-    {canDelete}
-    deleteDeniedReason={t(jobsMessages.deleteDenied)}
-    underLabel={pipelineIdLine}
-    extraActions={refreshAction}
-    {...selection.headerProps}
-  />
-</div>
+<FeatureHeader
+  count={numberOfJobs}
+  label={t(jobsMessages.job)}
+  pluralLabel={t(jobsMessages.jobs)}
+  newLabel={t(jobsMessages.run)}
+  newIcon={PlayIcon}
+  onNew={onRun ? () => void onRun() : undefined}
+  canNew={canRun}
+  newDeniedReason={t(jobsMessages.runDenied)}
+  {canDelete}
+  deleteDeniedReason={t(jobsMessages.deleteDenied)}
+  underLabel={pipelineIdLine}
+  pinnedActions={refreshAction}
+  {...selection.headerProps}
+/>

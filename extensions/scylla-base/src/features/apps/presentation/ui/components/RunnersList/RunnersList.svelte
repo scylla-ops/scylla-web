@@ -13,6 +13,7 @@
     ErrorState,
     FeatureHeader,
     ListSkeleton,
+    PageFrame,
     SearchField,
     SegmentedControl,
     type SegmentedDot,
@@ -213,7 +214,7 @@
   <p class="text-sm text-muted-foreground">{t(messages.blurb)}</p>
 {/snippet}
 
-<div class="flex min-h-full w-full shrink-0 flex-col gap-6 pb-20" data-tour="runners">
+<PageFrame data-tour="runners">
   <FeatureHeader
     label={t(messages.runner)}
     pluralLabel={t(messages.runners)}
@@ -424,7 +425,7 @@
       {/if}
     </div>
   {/if}
-</div>
+</PageFrame>
 
 <ConfirmOperationAlertDialog
   open={!!disabling.current}

@@ -10,7 +10,7 @@
   import { loadNoRunnersBanner } from '@base/features/apps';
   import { can, Permission } from '@platform/authz';
   import { createQuery } from '@scylla/core-sdk';
-  import { EmptyState, ErrorState, ListSkeleton, PaginationSlot } from '@scylla/ui';
+  import { EmptyState, ErrorState, ListSkeleton, PageFrame, PaginationSlot } from '@scylla/ui';
   import { createPagination } from '@scylla/ui/state';
   import { pageOf } from '@scylla/ui/structs';
   import { t } from '@scylla/ui/i18n';
@@ -76,11 +76,9 @@
 
 {#if !pipelineId}
   <ErrorState message={t(jobsMessages.pipelineIdMissing)} />
-{:else if failure}
-  <ErrorState {...failure} />
 {:else}
-  <!-- The frame renders first: the table area's height decides how many rows show. -->
-  <div class="flex flex-col gap-4 w-full h-full min-h-0">
+  <!-- The frame stays in each state: the height of the table area decides how many rows show. -->
+  <PageFrame fill>
     <JobsHeader
       numberOfJobs={jobs ? (pagination.paginationInfo?.totalCount ?? jobs.length) : undefined}
       jobIds={jobs?.map(job => job.id) ?? []}
@@ -100,6 +98,8 @@
       <div class="relative">
         {#if jobs && jobs.length > 0}
           <JobsTable {jobs} {pipelineId} {withSource} />
+        {:else if failure}
+          <ErrorState {...failure} />
         {:else if !jobs}
           <ListSkeleton
             variant="table"
@@ -121,5 +121,5 @@
       paginationInfo={pagination.paginationInfo}
       onPageChange={page => pagination.setPage(page)}
     />
-  </div>
+  </PageFrame>
 {/if}

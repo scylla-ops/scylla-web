@@ -179,8 +179,10 @@ describe('DashboardPipelinePage', () => {
   it('shows the icon, the name and the repository of the project, and changes the icon from it', async () => {
     setUp(() => Promise.resolve(page(pipelines)), link);
 
-    expect(await screen.findByText('web-app')).toBeInTheDocument();
-    expect(await screen.findByText('acme/api')).toBeInTheDocument();
+    // In the header, under the one title of the page.
+    const header = screen.getByRole('heading', { level: 1 }).closest('header')!;
+    expect(await within(header).findByText('web-app')).toBeInTheDocument();
+    expect(await within(header).findByText('acme/api')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Change the icon…' }));
 
     expect(await screen.findByRole('dialog', { name: 'Project icon' })).toBeInTheDocument();

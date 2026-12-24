@@ -3,7 +3,7 @@
   import { can, Permission } from '@platform/authz';
   import { contextStore } from '@platform/context';
   import { createQuery } from '@scylla/core-sdk';
-  import { EmptyState, enter, ErrorState, ListSkeleton } from '@scylla/ui';
+  import { EmptyState, enter, ErrorState, ListSkeleton, PageFrame } from '@scylla/ui';
   import { Skeleton } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import { toRune } from '@scylla/ui/stores';
@@ -58,7 +58,7 @@
   <ErrorState message={t(triggersMessages.pipelineIdMissing)} />
 {:else}
   <!-- The header reads no data: it shows in each state, with no count before the list. -->
-  <div class="flex min-h-full w-full shrink-0 flex-col gap-4 pb-20" data-tour="triggers">
+  <PageFrame data-tour="triggers">
     <TriggersHeader
       count={triggersQuery.data ? triggers.length : undefined}
       triggerIds={ownTriggerIds}
@@ -129,7 +129,7 @@
         <GitTriggerNotes {provider} />
       {/if}
     {/if}
-  </div>
+  </PageFrame>
 {/if}
 
 <GitEventsDialog {gitEvents} />
