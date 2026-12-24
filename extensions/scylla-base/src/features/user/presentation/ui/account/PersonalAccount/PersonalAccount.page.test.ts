@@ -63,6 +63,8 @@ describe('PersonalAccountPage', () => {
       dangerZone.compareDocumentPosition(signOutButton) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(dangerZone.contains(signOutButton)).toBe(false);
+    // In the frame of the page: under it, the free space at its end would push the button away.
+    expect(signOutButton.closest('[data-slot="page-frame"]')).toContainElement(dangerZone);
   });
 
   it('signs the user out', async () => {

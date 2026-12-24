@@ -6,6 +6,7 @@
   import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
   import SparklesIcon from '@lucide/svelte/icons/sparkles';
   import { can } from '@platform/authz';
+  import { PageFrame, PageHeader } from '@scylla/ui';
   import {
     Button,
     buttonVariants,
@@ -37,16 +38,14 @@
   const progress = $derived(tours.length ? (doneCount / tours.length) * 100 : 0);
 </script>
 
-<div class="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-20" data-tour="help-page">
-  <header class="flex items-center gap-4 border-b pb-6">
-    <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/15">
-      <LifeBuoyIcon class="size-7 text-primary" aria-hidden="true" />
-    </span>
-    <div class="flex min-w-0 flex-col gap-1">
-      <h1>{t(m.helpTitle)}</h1>
-      <p class="text-sm text-muted-foreground">{t(m.helpSubtitle)}</p>
-    </div>
-  </header>
+{#snippet icon()}
+  <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/15">
+    <LifeBuoyIcon class="size-6 text-primary" aria-hidden="true" />
+  </span>
+{/snippet}
+
+<PageFrame width="column" data-tour="help-page">
+  <PageHeader title={t(m.helpTitle)} description={t(m.helpSubtitle)} leading={icon} />
 
   <section aria-labelledby="help-tours">
     <Card class="gap-4">
@@ -156,4 +155,4 @@
       </CardContent>
     </Card>
   </div>
-</div>
+</PageFrame>

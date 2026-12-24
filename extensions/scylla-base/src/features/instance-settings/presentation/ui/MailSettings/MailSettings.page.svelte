@@ -1,7 +1,14 @@
 <script lang="ts">
   import { can, Permission } from '@platform/authz';
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog, DangerZone, ErrorState, ListSkeleton } from '@scylla/ui';
+  import {
+    ConfirmOperationAlertDialog,
+    DangerZone,
+    ErrorState,
+    ListSkeleton,
+    PageFrame,
+    PageHeader,
+  } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Button } from '@scylla/ui/primitives';
   import {
@@ -25,41 +32,40 @@
   let confirming = $state(false);
 </script>
 
-<div class="flex flex-col gap-4 pb-20">
-  <div>
-    <h1>{t(messages.title)}</h1>
-    <p class="text-sm text-muted-foreground">{t(messages.description)}</p>
-  </div>
+<PageFrame width="column">
+  <PageHeader title={t(messages.title)} description={t(messages.description)} />
 
-  {#if !settings.data && (settings.isError || retrying)}
-    <ErrorState
-      message={errorTextOf(settings.error)}
-      onRetry={() => void settings.refetch()}
-      {retrying}
-    />
-  {:else if !settings.data}
-    <ListSkeleton rows={2} rowClass="h-40 w-full rounded-xl" />
-  {:else}
-    <!-- A new form when the relay goes or comes: a reset forgets the draft. -->
-    {#key settings.data.relay === null}
-      <MailRelayCard
-        settings={settings.data}
-        {disabled}
-        onSave={(input, saved) => update.mutate(input, { onSuccess: saved })}
+  <div class="flex flex-col gap-4">
+    {#if !settings.data && (settings.isError || retrying)}
+      <ErrorState
+        message={errorTextOf(settings.error)}
+        onRetry={() => void settings.refetch()}
+        {retrying}
       />
-    {/key}
-    <TestMailCard canSend={canSendTestMail(settings.data)} disabled={!canManage} />
-    {#if settings.data.relay}
-      <DangerZone title={t(messages.resetTitle)} description={t(messages.resetDescription)}>
-        {#snippet action()}
-          <Button variant="destructive" {disabled} onclick={() => (confirming = true)}>
-            {t(messages.reset)}
-          </Button>
-        {/snippet}
-      </DangerZone>
+    {:else if !settings.data}
+      <ListSkeleton rows={2} rowClass="h-40 w-full rounded-xl" />
+    {:else}
+      <!-- A new form when the relay goes or comes: a reset forgets the draft. -->
+      {#key settings.data.relay === null}
+        <MailRelayCard
+          settings={settings.data}
+          {disabled}
+          onSave={(input, saved) => update.mutate(input, { onSuccess: saved })}
+        />
+      {/key}
+      <TestMailCard canSend={canSendTestMail(settings.data)} disabled={!canManage} />
+      {#if settings.data.relay}
+        <DangerZone title={t(messages.resetTitle)} description={t(messages.resetDescription)}>
+          {#snippet action()}
+            <Button variant="destructive" {disabled} onclick={() => (confirming = true)}>
+              {t(messages.reset)}
+            </Button>
+          {/snippet}
+        </DangerZone>
+      {/if}
     {/if}
-  {/if}
-</div>
+  </div>
+</PageFrame>
 
 <ConfirmOperationAlertDialog
   open={confirming}

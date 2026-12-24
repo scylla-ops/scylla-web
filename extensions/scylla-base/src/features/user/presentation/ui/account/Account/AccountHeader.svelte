@@ -1,57 +1,69 @@
 <script lang="ts">
-  import { ScyllaDialog } from '@scylla/ui';
-  import { Badge, Tooltip, TooltipContent, TooltipTrigger } from '@scylla/ui/primitives';
+  import { PageHeader, ScyllaDialog } from '@scylla/ui';
+  import { Badge, Skeleton, Tooltip, TooltipContent, TooltipTrigger } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { IdentityAvatar, userName } from '@shared/presentation/ui';
   import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
   import { avatarMessages } from '../../../messages/avatar.messages.ts';
+  import { userMessages } from '../../../messages/user.messages.ts';
   import UserAvatarEditor from '../../components/UserAvatarCard/UserAvatarEditor.svelte';
 
   interface Props {
-    user: UserEntity;
+    /** Absent: the account loads, or it did not load. */
+    user?: UserEntity;
+    loading?: boolean;
     /** The role of the first system grant. */
     systemRole?: string;
   }
 
-  let { user, systemRole }: Props = $props();
+  let { user, loading = false, systemRole }: Props = $props();
 
   let editing = $state(false);
 </script>
 
 <!-- A click on the avatar changes the photo or the color of the initials, as the Profile card. -->
-<header class="flex items-center gap-4 border-b pb-6">
-  <Tooltip>
-    <TooltipTrigger
-      aria-label={t(avatarMessages.changePhoto)}
-      class="flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-opacity hover:opacity-80"
-      onclick={() => (editing = true)}
-    >
-      <IdentityAvatar profile={user} self size={48} />
-    </TooltipTrigger>
-    <TooltipContent side="top">{t(avatarMessages.changePhoto)}</TooltipContent>
-  </Tooltip>
-  <div class="flex min-w-0 flex-col gap-1">
-    <h1 class="truncate">{userName(user)}</h1>
-    <div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-      {#if user.email}
-        <span class="truncate">{user.email}</span>
-      {/if}
-      {#if user.username}
-        <Badge variant="outline">@{user.username}</Badge>
-      {/if}
-      {#if systemRole}
-        <Badge variant="secondary">{systemRole}</Badge>
-      {/if}
-    </div>
-  </div>
-</header>
+{#snippet avatar()}
+  {#if loading}
+    <Skeleton class="size-12 rounded-full" />
+  {:else if user}
+    <Tooltip>
+      <TooltipTrigger
+        aria-label={t(avatarMessages.changePhoto)}
+        class="flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-opacity hover:opacity-80"
+        onclick={() => (editing = true)}
+      >
+        <IdentityAvatar profile={user} self size={48} />
+      </TooltipTrigger>
+      <TooltipContent side="top">{t(avatarMessages.changePhoto)}</TooltipContent>
+    </Tooltip>
+  {/if}
+{/snippet}
 
-<ScyllaDialog
-  open={editing}
-  onOpenChange={open => (editing = open)}
-  title={t(avatarMessages.title)}
-  description={t(avatarMessages.description)}
->
-  <!-- Each change applies at once, as in the card: the dialog needs no save. -->
-  <UserAvatarEditor {user} />
-</ScyllaDialog>
+{#snippet badges()}
+  {#if user?.username}
+    <Badge variant="outline">@{user.username}</Badge>
+  {/if}
+  {#if systemRole}
+    <Badge variant="secondary">{systemRole}</Badge>
+  {/if}
+{/snippet}
+
+<PageHeader
+  {loading}
+  title={user ? userName(user) : t(userMessages.account)}
+  leading={avatar}
+  {badges}
+  description={user?.email}
+/>
+
+{#if user}
+  <ScyllaDialog
+    open={editing}
+    onOpenChange={open => (editing = open)}
+    title={t(avatarMessages.title)}
+    description={t(avatarMessages.description)}
+  >
+    <!-- Each change applies at once, as in the card: the dialog needs no save. -->
+    <UserAvatarEditor {user} />
+  </ScyllaDialog>
+{/if}

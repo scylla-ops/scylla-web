@@ -42,6 +42,7 @@
     personalTokenQueries,
   } from '@base/features/user/presentation/personal-tokens.queries.ts';
   import { personalTokensMessages as messages } from '@base/features/user/presentation/messages/personal-tokens.messages.ts';
+  import SettingsSection from '@base/features/user/presentation/ui/components/SettingsSection.svelte';
   import NewPersonalTokenDialog from './NewPersonalTokenDialog.svelte';
 
   const phone = new MediaQuery('(max-width: 639px)');
@@ -93,116 +94,118 @@
   {/if}
 {/snippet}
 
-<section class="flex flex-col gap-4">
-  <div class="flex flex-wrap items-start justify-between gap-3">
-    <div>
-      <h2 class="text-xl">{t(messages.title)}</h2>
-      <p class="text-sm text-muted-foreground">{t(messages.description)}</p>
-    </div>
-    {#if enabled && mine.data}
-      <Button onclick={() => (newOpen = true)}>
-        <PlusIcon class="size-4" aria-hidden="true" />
-        {t(messages.newToken)}
-      </Button>
+{#snippet newTokenButton()}
+  {#if enabled && mine.data}
+    <Button onclick={() => (newOpen = true)}>
+      <PlusIcon class="size-4" aria-hidden="true" />
+      {t(messages.newToken)}
+    </Button>
+  {/if}
+{/snippet}
+
+<SettingsSection
+  title={t(messages.title)}
+  description={t(messages.description)}
+  action={newTokenButton}
+>
+  <div class="flex flex-col gap-4">
+    {#if !enabled}
+      <div
+        class="flex items-center gap-3 rounded-lg border border-warning/60 bg-warning/10 p-3"
+        role="status"
+      >
+        <TriangleAlertIcon class="size-4 shrink-0 text-warning" aria-hidden="true" />
+        <div>
+          <p class="text-sm font-medium">{t(messages.offServerTitle)}</p>
+          <p class="text-xs text-muted-foreground">{t(messages.offServerBody)}</p>
+        </div>
+      </div>
+    {:else if refusedHere}
+      <div
+        class="flex items-center gap-3 rounded-lg border border-warning/60 bg-warning/10 p-3"
+        role="status"
+      >
+        <TriangleAlertIcon class="size-4 shrink-0 text-warning" aria-hidden="true" />
+        <div>
+          <p class="text-sm font-medium">{t(messages.offWorkspaceTitle)}</p>
+          <p class="text-xs text-muted-foreground">{t(messages.offWorkspaceBody(workspaceName))}</p>
+        </div>
+      </div>
+    {/if}
+
+    {#if isLoadFailed(mine)}
+      <ErrorState
+        size="compact"
+        message={errorTextOf(mine.error)}
+        onRetry={() => void mine.refetch()}
+        {retrying}
+      />
+    {:else if !mine.data}
+      <ListSkeleton rows={3} rowClass="h-14 w-full rounded-xl" />
+    {:else if mine.data.tokens.length === 0}
+      <EmptyState
+        class="min-h-56"
+        icon={KeySquareIcon}
+        title={t(messages.empty)}
+        action={enabled ? { label: t(messages.newToken), onSelect: () => (newOpen = true) } : undefined}
+      />
+    {:else if phone.current}
+      <div class="flex flex-col gap-3">
+        {#each mine.data.tokens as token (token.id)}
+          <article class="flex flex-col gap-2 rounded-xl border p-4 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="min-w-0 truncate text-sm font-medium" title={token.name}>{token.name}</span>
+              {@render tokenMenu(token)}
+            </div>
+            <span>{tokenLimitsText(token.limits)}</span>
+            {@render expiry(token)}
+            <span class="text-muted-foreground">
+              {t(messages.lastUsedLine(token.lastUsedAt ? getRelativeTime(token.lastUsedAt) : t(messages.never)))}
+            </span>
+          </article>
+        {/each}
+      </div>
+      <p class="text-xs text-muted-foreground">{t(messages.hint)}</p>
+    {:else}
+      <TableFrame>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t(messages.columnToken)}</TableHead>
+              <TableHead>{t(messages.columnLimits)}</TableHead>
+              <TableHead>{t(messages.columnExpiry)}</TableHead>
+              <TableHead>{t(messages.columnLastUsed)}</TableHead>
+              <TableHead class="w-16">
+                <span class="sr-only">{t(messages.columnActions)}</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {#each mine.data.tokens as token (token.id)}
+              <TableRow class="h-14">
+                <TableCell>
+                  <span class="block font-medium">{token.name}</span>
+                  <span class="block font-mono text-xs text-muted-foreground">{token.hint}</span>
+                </TableCell>
+                <TableCell class="text-xs">{tokenLimitsText(token.limits)}</TableCell>
+                <TableCell class="text-xs">
+                  {@render expiry(token)}
+                </TableCell>
+                <TableCell class="text-xs text-muted-foreground">
+                  {token.lastUsedAt ? getRelativeTime(token.lastUsedAt) : t(messages.never)}
+                </TableCell>
+                <TableCell>
+                  {@render tokenMenu(token)}
+                </TableCell>
+              </TableRow>
+            {/each}
+          </TableBody>
+        </Table>
+      </TableFrame>
+      <p class="text-xs text-muted-foreground">{t(messages.hint)}</p>
     {/if}
   </div>
-
-  {#if !enabled}
-    <div
-      class="flex items-center gap-3 rounded-lg border border-warning/60 bg-warning/10 p-3"
-      role="status"
-    >
-      <TriangleAlertIcon class="size-4 shrink-0 text-warning" aria-hidden="true" />
-      <div>
-        <p class="text-sm font-medium">{t(messages.offServerTitle)}</p>
-        <p class="text-xs text-muted-foreground">{t(messages.offServerBody)}</p>
-      </div>
-    </div>
-  {:else if refusedHere}
-    <div
-      class="flex items-center gap-3 rounded-lg border border-warning/60 bg-warning/10 p-3"
-      role="status"
-    >
-      <TriangleAlertIcon class="size-4 shrink-0 text-warning" aria-hidden="true" />
-      <div>
-        <p class="text-sm font-medium">{t(messages.offWorkspaceTitle)}</p>
-        <p class="text-xs text-muted-foreground">{t(messages.offWorkspaceBody(workspaceName))}</p>
-      </div>
-    </div>
-  {/if}
-
-  {#if isLoadFailed(mine)}
-    <ErrorState
-      size="compact"
-      message={errorTextOf(mine.error)}
-      onRetry={() => void mine.refetch()}
-      {retrying}
-    />
-  {:else if !mine.data}
-    <ListSkeleton rows={3} rowClass="h-14 w-full rounded-xl" />
-  {:else if mine.data.tokens.length === 0}
-    <EmptyState
-      class="min-h-56"
-      icon={KeySquareIcon}
-      title={t(messages.empty)}
-      action={enabled ? { label: t(messages.newToken), onSelect: () => (newOpen = true) } : undefined}
-    />
-  {:else if phone.current}
-    <div class="flex flex-col gap-3">
-      {#each mine.data.tokens as token (token.id)}
-        <article class="flex flex-col gap-2 rounded-xl border p-4 text-xs">
-          <div class="flex items-center justify-between gap-2">
-            <span class="min-w-0 truncate text-sm font-medium" title={token.name}>{token.name}</span>
-            {@render tokenMenu(token)}
-          </div>
-          <span>{tokenLimitsText(token.limits)}</span>
-          {@render expiry(token)}
-          <span class="text-muted-foreground">
-            {t(messages.lastUsedLine(token.lastUsedAt ? getRelativeTime(token.lastUsedAt) : t(messages.never)))}
-          </span>
-        </article>
-      {/each}
-    </div>
-    <p class="text-xs text-muted-foreground">{t(messages.hint)}</p>
-  {:else}
-    <TableFrame>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t(messages.columnToken)}</TableHead>
-            <TableHead>{t(messages.columnLimits)}</TableHead>
-            <TableHead>{t(messages.columnExpiry)}</TableHead>
-            <TableHead>{t(messages.columnLastUsed)}</TableHead>
-            <TableHead class="w-16">
-              <span class="sr-only">{t(messages.columnActions)}</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {#each mine.data.tokens as token (token.id)}
-            <TableRow class="h-14">
-              <TableCell>
-                <span class="block font-medium">{token.name}</span>
-                <span class="block font-mono text-xs text-muted-foreground">{token.hint}</span>
-              </TableCell>
-              <TableCell class="text-xs">{tokenLimitsText(token.limits)}</TableCell>
-              <TableCell class="text-xs">
-                {@render expiry(token)}
-              </TableCell>
-              <TableCell class="text-xs text-muted-foreground">
-                {token.lastUsedAt ? getRelativeTime(token.lastUsedAt) : t(messages.never)}
-              </TableCell>
-              <TableCell>
-                {@render tokenMenu(token)}
-              </TableCell>
-            </TableRow>
-          {/each}
-        </TableBody>
-      </Table>
-    </TableFrame>
-    <p class="text-xs text-muted-foreground">{t(messages.hint)}</p>
-  {/if}
-</section>
+</SettingsSection>
 
 <NewPersonalTokenDialog open={newOpen} setOpen={open => (newOpen = open)} {workspaceId} />
 

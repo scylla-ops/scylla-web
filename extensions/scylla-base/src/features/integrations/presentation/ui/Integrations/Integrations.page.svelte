@@ -4,7 +4,14 @@
   import UnplugIcon from '@lucide/svelte/icons/unplug';
   import { scyllaNavigate } from '@platform/context';
   import { isRetrying } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog, EmptyState, ErrorState, ListSkeleton } from '@scylla/ui';
+  import {
+    ConfirmOperationAlertDialog,
+    EmptyState,
+    ErrorState,
+    ListSkeleton,
+    PageFrame,
+    PageHeader,
+  } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { VcsProvider } from '@base/features/integrations/domain/structs/vcs-provider.struct.ts';
@@ -55,11 +62,8 @@
   );
 </script>
 
-<div class="mx-auto flex w-full max-w-4xl shrink-0 flex-col gap-6 pb-20">
-  <div>
-    <h1>{t(messages.title)}</h1>
-    <p class="text-sm text-muted-foreground">{t(messages.description)}</p>
-  </div>
+<PageFrame width="column">
+  <PageHeader title={t(messages.title)} description={t(messages.description)} />
 
   {#if page.justConnected}
     {@const connection = page.justConnected}
@@ -139,7 +143,7 @@
       />
     {/if}
   </section>
-</div>
+</PageFrame>
 
 <ConnectGitHubDialog
   open={dialog?.kind === 'github'}

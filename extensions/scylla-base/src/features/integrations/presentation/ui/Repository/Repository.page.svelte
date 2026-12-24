@@ -3,7 +3,14 @@
   import FolderGit2Icon from '@lucide/svelte/icons/folder-git-2';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import UnlinkIcon from '@lucide/svelte/icons/unlink';
-  import { DangerZone, ErrorState, GatedButton, ListSkeleton } from '@scylla/ui';
+  import {
+    DangerZone,
+    ErrorState,
+    GatedButton,
+    ListSkeleton,
+    PageFrame,
+    PageHeader,
+  } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { repositoryMessages as messages } from '@base/features/integrations/presentation/messages/repository.messages.ts';
   import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
@@ -30,13 +37,11 @@
   };
 </script>
 
-<div class="mx-auto flex w-full max-w-5xl shrink-0 flex-col gap-6 pb-20">
-  <div>
-    <h1>{t(messages.settings)}</h1>
-    <p class="text-sm text-muted-foreground">
-      {t(messages.description(page.projectName || t(messages.thisProject)))}
-    </p>
-  </div>
+<PageFrame width="column">
+  <PageHeader
+    title={t(messages.settings)}
+    description={t(messages.description(page.projectName || t(messages.thisProject)))}
+  />
 
   {#if !page.linkQuery.data && (page.linkQuery.isError || retrying)}
     <ErrorState
@@ -48,16 +53,11 @@
     <ListSkeleton rows={2} rowClass="h-48 w-full rounded-xl" />
   {:else if page.link}
     {@const link = page.link}
-    <!-- Two columns on a wide screen; on a phone, the cards follow the order of the columns. -->
-    <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-      <div class="flex min-w-0 flex-col gap-4">
-        <RepositoryCard {page} {link} />
-        <PipelineSourceCard {page} {link} />
-      </div>
-      <div class="flex min-w-0 flex-col gap-4">
-        <ReportsCard {page} {link} />
-        <MergeBlockCard {page} {link} />
-      </div>
+    <div class="flex min-w-0 flex-col gap-4">
+      <RepositoryCard {page} {link} />
+      <PipelineSourceCard {page} {link} />
+      <ReportsCard {page} {link} />
+      <MergeBlockCard {page} {link} />
     </div>
     {#snippet unlinkButton()}
       <GatedButton
@@ -98,7 +98,7 @@
       </GatedButton>
     </section>
   {/if}
-</div>
+</PageFrame>
 
 <LinkRepositoryDialog
   open={page.dialog === 'link'}

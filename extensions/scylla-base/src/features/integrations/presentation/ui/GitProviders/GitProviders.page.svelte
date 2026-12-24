@@ -1,6 +1,12 @@
 <script lang="ts">
   import { isRetrying } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog, ErrorState, ListSkeleton } from '@scylla/ui';
+  import {
+    ConfirmOperationAlertDialog,
+    ErrorState,
+    ListSkeleton,
+    PageFrame,
+    PageHeader,
+  } from '@scylla/ui';
   import { Badge, Separator } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { gitProvidersMessages as messages } from '@base/features/integrations/presentation/messages/git-providers.messages.ts';
@@ -16,11 +22,8 @@
   const retrying = $derived(isRetrying(page.query));
 </script>
 
-<div class="flex flex-col gap-4 pb-20">
-  <div>
-    <h1>{t(messages.title)}</h1>
-    <p class="text-sm text-muted-foreground">{t(messages.description)}</p>
-  </div>
+<PageFrame width="column">
+  <PageHeader title={t(messages.title)} description={t(messages.description)} />
 
   <!-- The form holds a login that is not saved: a refresh that fails keeps it. -->
   {#if isLoadFailed(page.query)}
@@ -49,7 +52,7 @@
       </div>
     </section>
   {/if}
-</div>
+</PageFrame>
 
 {#if page.manifest}
   <form method="post" action={page.manifest.postUrl} class="hidden" {@attach postOnMount}>

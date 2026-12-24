@@ -8,7 +8,7 @@
     type UpdateLegalSettingsInput,
   } from '@platform/legal';
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
-  import { ErrorState, ListSkeleton } from '@scylla/ui';
+  import { ErrorState, ListSkeleton, PageFrame, PageHeader } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { legalSettingsMessages as messages } from '@base/features/legal/presentation/messages/legal-settings.messages.ts';
   import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
@@ -28,40 +28,39 @@
     update.mutate(input, { onSuccess: saved });
 </script>
 
-<div class="flex flex-col gap-4 pb-20">
-  <div>
-    <h1>{t(messages.title)}</h1>
-    <p class="text-sm text-muted-foreground">{t(messages.description)}</p>
-  </div>
+<PageFrame width="column">
+  <PageHeader title={t(messages.title)} description={t(messages.description)} />
 
-  <!-- The cards hold text that is not saved: a refresh that fails keeps them. -->
-  {#if isLoadFailed(info)}
-    <ErrorState message={errorTextOf(info.error)} onRetry={() => void info.refetch()} {retrying} />
-  {:else if !info.data}
-    <ListSkeleton rows={3} rowClass="h-40 w-full rounded-xl" />
-  {:else}
-    <OperatorCard
-      operator={info.data.operator}
-      {disabled}
-      onSave={(operator, saved) => save({ operator }, saved)}
-    />
-    <LegalSection title={t(messages.documentsTitle)} description={t(messages.documentsDescription)}>
-      <ul class="flex flex-col gap-3">
-        {#each LEGAL_DOCUMENT_KINDS as kind (kind)}
-          <DocumentRow
-            {kind}
-            document={legalDocumentOf(info.data, kind)}
-            {disabled}
-            onSave={(change, saved) => save({ documents: [change] }, saved)}
-          />
-        {/each}
-      </ul>
-    </LegalSection>
-    <PrivacyContactCard
-      contact={info.data.privacyContact}
-      {disabled}
-      onSave={(privacyContact, saved) => save({ privacyContact }, saved)}
-    />
-    <ConsentBannerCard />
-  {/if}
-</div>
+  <div class="flex flex-col gap-4">
+    <!-- The cards hold text that is not saved: a refresh that fails keeps them. -->
+    {#if isLoadFailed(info)}
+      <ErrorState message={errorTextOf(info.error)} onRetry={() => void info.refetch()} {retrying} />
+    {:else if !info.data}
+      <ListSkeleton rows={3} rowClass="h-40 w-full rounded-xl" />
+    {:else}
+      <OperatorCard
+        operator={info.data.operator}
+        {disabled}
+        onSave={(operator, saved) => save({ operator }, saved)}
+      />
+      <LegalSection title={t(messages.documentsTitle)} description={t(messages.documentsDescription)}>
+        <ul class="flex flex-col gap-3">
+          {#each LEGAL_DOCUMENT_KINDS as kind (kind)}
+            <DocumentRow
+              {kind}
+              document={legalDocumentOf(info.data, kind)}
+              {disabled}
+              onSave={(change, saved) => save({ documents: [change] }, saved)}
+            />
+          {/each}
+        </ul>
+      </LegalSection>
+      <PrivacyContactCard
+        contact={info.data.privacyContact}
+        {disabled}
+        onSave={(privacyContact, saved) => save({ privacyContact }, saved)}
+      />
+      <ConsentBannerCard />
+    {/if}
+  </div>
+</PageFrame>

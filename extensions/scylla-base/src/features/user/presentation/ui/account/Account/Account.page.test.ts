@@ -118,7 +118,7 @@ describe('AccountPage', () => {
     // The two cards of the profile; their heights follow the width of the column.
     expect(skeleton).toHaveClass('@container');
     expect(skeleton.querySelectorAll('[data-part="account-skeleton-card"]')).toHaveLength(2);
-    expect(document.querySelector('[data-part="account-skeleton-header"]')).toBeInTheDocument();
+    expect(document.querySelector('header [data-slot="skeleton"]')).toBeInTheDocument();
   });
 
   it('keeps the links on screen when the account comes: they do not fade in a second time', async () => {
@@ -216,13 +216,12 @@ describe('AccountPage', () => {
     expect(page).toHaveClass('pb-20');
   });
 
-  it('keeps a short space before the sign-out that follows it with no workspace', async () => {
-    setUp('profile', {}, null);
+  it('keeps the header on an error, with "Account" as its title and no avatar', async () => {
+    setUp('profile', { getMe: vi.fn().mockRejectedValue(new Error('down')) });
 
-    const heading = await screen.findByRole('heading', { level: 1 });
-    const page = heading.closest('[data-part="account-page"]');
-    expect(page).toHaveClass('pb-8');
-    expect(page).not.toHaveClass('pb-20');
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Account' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Change your photo' })).not.toBeInTheDocument();
   });
 
   it('has no nav of its own in a workspace: the second sidebar has the links', async () => {
