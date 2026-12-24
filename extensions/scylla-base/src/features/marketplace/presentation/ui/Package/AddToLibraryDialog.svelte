@@ -13,7 +13,7 @@
   let { page }: { page: PackagePage } = $props();
 
   const context = toRune(contextStore);
-  const meQuery = createQuery(() => userQueries.me());
+  const meQuery = createQuery(() => ({ ...userQueries.me(), meta: { toastsLoadError: true } }));
   const add = createMutation(() => fragmentMutations.addFromMarketplace());
 
   const pkg = $derived(page.pkg);

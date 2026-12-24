@@ -57,7 +57,10 @@
   const uid = $props.id();
   const actionsHintId = `${uid}-actions-hint`;
 
-  const workspacesQuery = createQuery(() => workspaceQueries.mine());
+  const workspacesQuery = createQuery(() => ({
+    ...workspaceQueries.mine(),
+    meta: { toastsLoadError: true },
+  }));
   const workspaces = $derived(workspacesQuery.data);
   const permissions = createWorkspacePermissions(
     () => workspaces?.map(workspace => workspace.id) ?? [],
@@ -88,12 +91,13 @@
     const timer = setTimeout(() => (searched = next), SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
   });
-  const othersQuery = createQuery(() =>
-    workspaceQueries.all(
+  const othersQuery = createQuery(() => ({
+    ...workspaceQueries.all(
       { query: searched, order: 'activity', othersOnly: true, pageSize: OTHERS_LIMIT, pageToken: '' },
       { enabled: seesAll },
     ),
-  );
+    meta: { toastsLoadError: true },
+  }));
   const others = $derived(seesAll ? (othersQuery.data?.items ?? []) : []);
   const othersPending = $derived(seesAll && (othersQuery.isPending || searched !== filter.trim()));
   const HEADING = 'px-2 pt-1.5 pb-0.5 text-xs font-medium text-muted-foreground';

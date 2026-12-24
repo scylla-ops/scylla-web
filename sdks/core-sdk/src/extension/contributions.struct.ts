@@ -197,15 +197,23 @@ export interface ShellContributions {
   shareHint?: () => string | undefined;
 }
 
+/** What the app knows of a query or a mutation that failed. */
+export interface QueryErrorOptions {
+  /** From `meta`: the page shows this error itself. */
+  showsOwnError?: true;
+  /** From `meta`: a read with no place that shows an error, so it gets the toast. */
+  toastsLoadError?: true;
+  /** The last fetch of this query failed too, so the user was told already. */
+  repeated?: true;
+  /** The query has no data: the place of the data shows the error. */
+  noData?: true;
+}
+
 /** Every query and mutation error goes here. Do not add an `onError` toast in a query. */
 export type QueryErrorHandler = (
   error: unknown,
   source: 'query' | 'mutation',
-  /**
-   * `showsOwnError`: the page shows this error, from `meta` of the query or the mutation.
-   * `repeated`: the last fetch of this query failed too, so the user was told already.
-   */
-  options?: { showsOwnError?: true; repeated?: true },
+  options?: QueryErrorOptions,
 ) => void;
 
 /** Whether a failing query should retry again. `false` vetoes it; `true`/`undefined` keeps the default (3 attempts). */

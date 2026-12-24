@@ -19,9 +19,10 @@ export interface RunTargetParams {
 
 /** The commit that the Run dialog sends: a branch or a tag of the list, or a typed SHA. */
 export const createRunTarget = (params: RunTargetParams) => {
-  const refsQuery = createQuery(() =>
-    repositoryLinkQueries.refs({ projectId: params.projectId() }),
-  );
+  const refsQuery = createQuery(() => ({
+    ...repositoryLinkQueries.refs({ projectId: params.projectId() }),
+    meta: { toastsLoadError: true },
+  }));
 
   let picked = $state<string | null>(null);
   let sha = $state('');

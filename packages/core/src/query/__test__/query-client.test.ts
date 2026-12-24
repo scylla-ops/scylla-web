@@ -18,7 +18,7 @@ describe('createAppQueryClient', () => {
       .fetchQuery({ ...failingQuery(error), meta: { showsOwnError: true } })
       .catch(() => {});
 
-    expect(handler).toHaveBeenCalledWith(error, 'query', { showsOwnError: true });
+    expect(handler).toHaveBeenCalledWith(error, 'query', { showsOwnError: true, noData: true });
   });
 
   it('sends a query error to every handler, with its source', async () => {
@@ -29,8 +29,8 @@ describe('createAppQueryClient', () => {
 
     await client.fetchQuery(failingQuery(error)).catch(() => {});
 
-    expect(first).toHaveBeenCalledWith(error, 'query');
-    expect(second).toHaveBeenCalledWith(error, 'query');
+    expect(first).toHaveBeenCalledWith(error, 'query', { noData: true });
+    expect(second).toHaveBeenCalledWith(error, 'query', { noData: true });
   });
 
   it('sends a mutation error with the mutation source', async () => {
@@ -44,7 +44,7 @@ describe('createAppQueryClient', () => {
       .execute(undefined)
       .catch(() => {});
 
-    expect(handler).toHaveBeenCalledWith(error, 'mutation');
+    expect(handler).toHaveBeenCalledWith(error, 'mutation', {});
   });
 
   it('says repeated when the last fetch of the query failed too', async () => {
@@ -55,8 +55,8 @@ describe('createAppQueryClient', () => {
     await client.fetchQuery(failingQuery(error)).catch(() => {});
     await client.fetchQuery(failingQuery(error)).catch(() => {});
 
-    expect(handler).toHaveBeenNthCalledWith(1, error, 'query');
-    expect(handler).toHaveBeenNthCalledWith(2, error, 'query', { repeated: true });
+    expect(handler).toHaveBeenNthCalledWith(1, error, 'query', { noData: true });
+    expect(handler).toHaveBeenNthCalledWith(2, error, 'query', { repeated: true, noData: true });
   });
 
   it('keeps showsOwnError on a repeated failure', async () => {
@@ -71,7 +71,26 @@ describe('createAppQueryClient', () => {
     expect(handler).toHaveBeenLastCalledWith(error, 'query', {
       showsOwnError: true,
       repeated: true,
+      noData: true,
     });
+  });
+
+  it('tells a first load that failed from a refresh that failed, and a read that wants the toast', async () => {
+    const handler = vi.fn();
+    const client = createAppQueryClient([handler]);
+    const error = new Error('boom');
+
+    await client
+      .fetchQuery({ ...failingQuery(error), meta: { toastsLoadError: true } })
+      .catch(() => {});
+    expect(handler).toHaveBeenLastCalledWith(error, 'query', {
+      toastsLoadError: true,
+      noData: true,
+    });
+
+    client.setQueryData(['loaded'], 'value');
+    await client.fetchQuery({ ...failingQuery(error), queryKey: ['loaded'] }).catch(() => {});
+    expect(handler).toHaveBeenLastCalledWith(error, 'query', {});
   });
 
   it('reports a failure as new after a success of the query', async () => {
@@ -83,7 +102,7 @@ describe('createAppQueryClient', () => {
     await client.fetchQuery({ queryKey: ['failing'], queryFn: () => 'value' });
     await client.fetchQuery(failingQuery(error)).catch(() => {});
 
-    expect(handler).toHaveBeenLastCalledWith(error, 'query');
+    expect(handler).toHaveBeenLastCalledWith(error, 'query', {});
   });
 
   it('keeps the failures of two queries apart', async () => {
@@ -94,7 +113,7 @@ describe('createAppQueryClient', () => {
     await client.fetchQuery(failingQuery(error)).catch(() => {});
     await client.fetchQuery({ ...failingQuery(error), queryKey: ['other'] }).catch(() => {});
 
-    expect(handler).toHaveBeenLastCalledWith(error, 'query');
+    expect(handler).toHaveBeenLastCalledWith(error, 'query', { noData: true });
   });
 
   it('logs an error that no module handles, rather than dropping it', async () => {

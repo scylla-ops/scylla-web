@@ -23,6 +23,7 @@
   const secretsQuery = createQuery(() => ({
     ...secretQueries.byProject(projectId ?? ''),
     enabled: parameter.kind === 'secret' && !!projectId && can(Permission.LIST_SECRETS, { projectId }),
+    meta: { toastsLoadError: true },
   }));
   const choices = $derived([
     ...(value && !secretsQuery.data?.some(secret => secret.name === value) ? [{ value, label: value }] : []),

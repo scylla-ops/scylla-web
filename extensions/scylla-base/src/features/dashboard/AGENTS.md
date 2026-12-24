@@ -246,8 +246,8 @@ narrower permission without moving that redirect target too.
 - **The scope is one project or all.** `GetJobStats` gets `projectIds`. The other widgets keep
   the pipelines and the jobs of the project (by `PipelineSummary.projectId`).
 - **Sentence says "All clear." only from three good reads**: the summaries, the live jobs and the
-  items of Needs you. One of them in error, also after a refresh, shows the error: a health sentence
-  does not come from old data. Its Retry reads again each one in error. The refusal of the items
+  items of Needs you. One of them with no data, or a refresh that fails while no item is open, shows
+  the error: "All clear." does not come from old data. Its Retry reads again each one in error. The refusal of the items
   (`attentionLocked`) shows Locked with no permission name.
 - **Each other widget keeps its data when a refresh fails**: its `error` is `isLoadFailed(query)`,
   never `query.isError` (`widgets/__test__/widget-refresh.test.ts`). One exception: a widget that would

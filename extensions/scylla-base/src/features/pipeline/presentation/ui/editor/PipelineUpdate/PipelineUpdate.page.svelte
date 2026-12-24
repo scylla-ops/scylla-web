@@ -21,7 +21,10 @@
   let { pipelineId }: Props = $props();
 
   const pipelineQuery = createQuery(() => pipelineQueries.byId(pipelineId ?? ''));
-  const linksQuery = createQuery(() => fragmentQueries.links(pipelineId ?? ''));
+  const linksQuery = createQuery(() => ({
+    ...fragmentQueries.links(pipelineId ?? ''),
+    meta: { toastsLoadError: true },
+  }));
   const updatePipeline = createMutation(() => pipelineMutations.update());
   const saveLayout = createMutation(() => pipelineMutations.saveLayout(pipelineId ?? ''));
 

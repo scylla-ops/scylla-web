@@ -52,6 +52,26 @@ describe('reportQueryError', () => {
     expect(returnPathOf(window.location.href)).toBe('/acme');
   });
 
+  it.each([
+    ['a first load that failed', 'query', { noData: true }, 0],
+    ['a refresh that failed', 'query', {}, 1],
+    ['a read with no place for its error', 'query', { noData: true, toastsLoadError: true }, 1],
+    ['a mutation', 'mutation', {}, 1],
+  ] as const)('gives %s its count of toasts', (_, source, options, count) => {
+    reportQueryError(errorWith('NOT_FOUND'), source, options);
+
+    expect(toastError).toHaveBeenCalledTimes(count);
+    // The console has the error in each case.
+    expect(console.warn).toHaveBeenCalled();
+  });
+
+  it('ends a lost session on a first load too', () => {
+    reportQueryError(errorWith('UNAUTHENTICATED'), 'query', { noData: true });
+
+    expect(close).toHaveBeenCalledOnce();
+    expect(toastError).not.toHaveBeenCalled();
+  });
+
   it('leaves an error to the page that shows it, but still ends a lost session', () => {
     at('/acme/members', '', '');
 

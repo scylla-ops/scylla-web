@@ -135,7 +135,10 @@
     );
   };
 
-  const templatesQuery = createQuery(() => nodeTemplateQueries.list());
+  const templatesQuery = createQuery(() => ({
+    ...nodeTemplateQueries.list(),
+    meta: { toastsLoadError: true },
+  }));
   const entries = $derived(catalogEntries(templatesQuery.data ?? []));
 
   const drag = createPaletteDrag();

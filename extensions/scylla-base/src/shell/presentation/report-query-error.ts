@@ -18,7 +18,9 @@ const signOutAndReturn = (): void => {
  * know which item the server refused). An error that is not a `ScyllaError` is
  * a bug: it gets the generic message. A page that shows the error itself gets no toast and no
  * sign-out on the network, but a lost session still ends here. A query that failed at its last
- * fetch too gets no new toast: during an outage, each focus and each poll fails again.
+ * fetch too gets no new toast: during an outage, each focus and each poll fails again. A query with
+ * no data gets none either: the place of the data shows the error. `meta: { toastsLoadError: true }`
+ * is for a read with no such place, such as the one that a click starts.
  */
 export const reportQueryError: QueryErrorHandler = (thrown, source, options) => {
   const error = ScyllaError.from(thrown);
@@ -31,6 +33,9 @@ export const reportQueryError: QueryErrorHandler = (thrown, source, options) => 
   error.log();
 
   if (options?.showsOwnError || options?.repeated) return;
+
+  // A first load that failed: its place on the page shows the error, so a toast says it twice.
+  if (source === 'query' && options?.noData && !options.toastsLoadError) return;
 
   // In an outage, each query of the page fails at the same time: the banner of the shell
   // (`ServiceBanner`) tells the user once, so a query gets no toast.

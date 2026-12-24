@@ -15,7 +15,8 @@
 
   interface Props {
     role: RoleEntity;
-    areas: readonly CatalogArea[];
+    /** Unset when the catalog did not load: the row shows no summary of the permissions. */
+    areas?: readonly CatalogArea[];
     workspaceId?: string;
     canSeeHolders: boolean;
     onOpen: (key: string) => void;

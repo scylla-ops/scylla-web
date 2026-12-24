@@ -18,6 +18,7 @@
   const pipelineQuery = createQuery(() => ({
     ...pipelineQueries.byId(pipelineId),
     enabled: request.open && !!pipelineId,
+    meta: { toastsLoadError: true },
   }));
   const origin = $derived(pipelineQuery.data?.origin);
   const name = $derived(request.asked?.name.trim() || pipelineQuery.data?.pipeline.name || '');

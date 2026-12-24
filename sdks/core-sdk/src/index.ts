@@ -13,6 +13,7 @@ export type {
   AccessPolicy,
   NavSectionDefinition,
   QueryErrorHandler,
+  QueryErrorOptions,
   QueryRetryPolicy,
   SecondSidebarLink,
   SecondSidebarSearch,

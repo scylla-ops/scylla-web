@@ -25,7 +25,10 @@ export const createPipelineCreation = (projectId: () => string | undefined) => {
   });
 
   // Only a link that is known to be absent stops the push trigger: the form tells the rest.
-  const link = createQuery(() => repositoryLinkQueries.byProject(projectId() ?? ''));
+  const link = createQuery(() => ({
+    ...repositoryLinkQueries.byProject(projectId() ?? ''),
+    meta: { toastsLoadError: true },
+  }));
   const opensPushTrigger = $derived(
     !!starter &&
       PIPELINE_STARTERS[starter].trigger === 'push' &&

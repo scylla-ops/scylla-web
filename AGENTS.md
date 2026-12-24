@@ -463,6 +463,10 @@ no Result type: TanStack Query already holds the success or the failure of each 
 - **A query or a mutation returns the call:** `queryFn: () => repository().list(id)`. Do not
   catch an error there. The global handler of the shell (`reportQueryError`) shows the one
   error toast of the app, and `retryQueryError` retries only a transient code.
+- **A query that fails with no data shows no toast: its place on the page shows the error**
+  (`ErrorState`, a widget, a menu). A refresh that fails keeps the data and shows one toast. A read
+  with no such place, for example one that a click starts, sets `meta: { toastsLoadError: true }`
+  where it is used. A mutation always gets the toast, or shows its own error (`showsOwnError`).
 - **To give a code a more precise meaning, catch, re-code and throw**, in the repository (the
   `login` repository makes `UNAUTHENTICATED` into `INVALID_CREDENTIALS`).
 - **A response this build cannot use has its own code, raw.** Without the entity it must carry:

@@ -30,7 +30,11 @@
     meta: { showsOwnError: true },
     retry: false,
   }));
-  const catalogQuery = createQuery(() => roleQueries.catalog());
+  // The list works without the catalog: only the summary of the permissions is missing.
+  const catalogQuery = createQuery(() => ({
+    ...roleQueries.catalog(),
+    meta: { toastsLoadError: true },
+  }));
   const rolesRetrying = $derived(isRetrying(rolesQuery));
   const loadFailed = $derived(isLoadFailed(rolesQuery));
   const loading = $derived((rolesQuery.isLoading || catalogQuery.isLoading) && !loadFailed);
@@ -38,7 +42,7 @@
   let sort = $state<RoleSort>('none');
 
   const roles = $derived(rolesQuery.data ?? []);
-  const areas = $derived(catalogQuery.data ?? []);
+  const areas = $derived(catalogQuery.data);
   const canSeeHolders = $derived(canSeeRoleHolders(workspaceId));
   const own = $derived(
     sortRoles(

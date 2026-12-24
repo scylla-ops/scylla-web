@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ErrorState } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { ScyllaError } from '@shared/utils/scylla-error.ts';
   import { rolesMessages } from '../../messages/roles.messages.ts';
 
@@ -23,7 +24,7 @@
 
 <ErrorState
   title={t(rolesMessages.loadError)}
-  message={t(rolesMessages.loadErrorHint)}
+  message={errorTextOf(error)}
   {onRetry}
   {retrying}
 >

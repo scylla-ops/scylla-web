@@ -14,6 +14,7 @@
   import type { DashboardWidgets } from '../dashboard-widgets.state.svelte.ts';
   import { viewPermissionName } from '@base/features/dashboard/presentation/presenters/permission-name.presenter.ts';
   import { linkMessages } from '@base/features/dashboard/presentation/messages/links.messages.ts';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { runnersLink, jobLink } from '../widget-navigation.ts';
   import WidgetBody from '../parts/WidgetBody.svelte';
   import WidgetLink from '../parts/WidgetLink.svelte';
@@ -58,7 +59,7 @@
     permission={canRead ? undefined : viewPermissionName('pipelines')}
     locked={!canRead || widgets.attentionLocked}
     loading={sources.some(source => source.isPending)}
-    error={sources.some(source => source.isError)}
+    error={sources.some(source => isLoadFailed(source) || (source.isError && count === 0))}
     onRetry={retry}
   >
     <div data-part="sentence" class="flex min-h-0 flex-1 flex-col">

@@ -2,7 +2,6 @@
   import { t } from '@scylla/ui/i18n';
   import { Badge, badgeVariants, MENU_COLLISION_PADDING, Tooltip, TooltipContent, TooltipTrigger } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
-  import { NO_VALUE } from '@shared/utils/date-utils.ts';
   import type { RoleEntity } from '@base/features/roles/domain/entities/role.entity.ts';
   import type { CatalogArea } from '@base/features/roles/domain/structs/catalog.struct.ts';
   import {
@@ -13,10 +12,11 @@
     permissionSummary,
     type PermissionChip,
   } from '@base/features/roles/presentation/presenters/role-permissions.presenter.ts';
+  import { NO_VALUE } from '@shared/utils/date-utils.ts';
   import { markCut } from './cut-list.attachments.ts';
   import { fitChips } from './fit-chips.attachments.ts';
 
-  let { role, areas }: { role: RoleEntity; areas: readonly CatalogArea[] } = $props();
+  let { role, areas }: { role: RoleEntity; areas?: readonly CatalogArea[] } = $props();
 
   const GAP = 6;
   const MORE = badgeVariants({ variant: 'secondary', size: 'md' });

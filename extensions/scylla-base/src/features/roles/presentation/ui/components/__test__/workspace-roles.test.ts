@@ -53,12 +53,14 @@ const holder = (
 let list: ReturnType<typeof vi.fn>;
 let remove: ReturnType<typeof vi.fn>;
 let holders: ReturnType<typeof vi.fn>;
+let catalog: ReturnType<typeof vi.fn>;
 let cache: ReturnType<typeof withQueryClient>;
 let restoreRegistry: () => void;
 
 beforeEach(() => {
   list = vi.fn().mockResolvedValue([role({}), custom]);
   remove = vi.fn().mockResolvedValue(undefined);
+  catalog = vi.fn().mockResolvedValue([]);
   holders = vi.fn().mockResolvedValue({ total: 1, holders: [holder('a', 'Lina')] });
   cache = withQueryClient();
   restoreRegistry = withRegistry({
@@ -66,7 +68,7 @@ beforeEach(() => {
       roleRepository: {
         list,
         remove,
-        catalog: vi.fn().mockResolvedValue([]),
+        catalog,
         holders,
       },
     },
@@ -104,6 +106,15 @@ describe('WorkspaceRolesList', () => {
     expect(list).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByText('Release manager')).toBeInTheDocument();
+  });
+
+  it('shows the roles without the summary of their permissions when only the catalog fails', async () => {
+    catalog.mockRejectedValue(new ScyllaError('down', { code: 'INTERNAL' }));
+    render(WorkspaceRolesList, { workspaceId: 'w-1', workspaceName: 'acme' });
+
+    const row = (await screen.findByText('Release manager')).closest('tr')!;
+    expect(within(row).getByText('–')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('shows the two sections and their titles while the roles load, with the rows at their height', () => {
