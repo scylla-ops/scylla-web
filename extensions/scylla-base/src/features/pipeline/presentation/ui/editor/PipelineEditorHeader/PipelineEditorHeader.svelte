@@ -144,7 +144,7 @@
           }}
           {keyIssueOf}
           loading={missing === 'loading'}
-          disabled={blueprintDisabled || missing === 'failed'}
+          disabled={blueprintDisabled || (!!missing && missing !== 'loading')}
         />
       {/key}
     </div>

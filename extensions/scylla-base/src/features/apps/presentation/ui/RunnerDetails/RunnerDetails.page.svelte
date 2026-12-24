@@ -8,7 +8,6 @@
   import TerminalIcon from '@lucide/svelte/icons/terminal';
   import WorkflowIcon from '@lucide/svelte/icons/workflow';
   import { scyllaNavigate } from '@platform/context';
-  import { isRetrying } from '@scylla/core-sdk';
   import { ConfirmOperationAlertDialog, ErrorState, PageFrame, type LucideIcon } from '@scylla/ui';
   import {
     Skeleton,
@@ -22,7 +21,7 @@
   import { setAppCrumbName } from '@base/features/apps/presentation/app-crumb.state.svelte.ts';
   import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
   import { runnersListMessages } from '@base/features/apps/presentation/messages/runners-list.messages.ts';
-  import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import AppIconDialog from '../components/AppIconCard/AppIconDialog.svelte';
   import DeleteAppDialog from '../components/DeleteAppDialog/DeleteAppDialog.svelte';
   import DisabledBanner from '../components/DisabledBanner.svelte';
@@ -38,9 +37,8 @@
   let { appId = '' }: { appId?: string } = $props();
 
   const page = createRunnerPage(() => appId);
-  const retrying = $derived(isRetrying(page.details));
   const runner = $derived(page.runner);
-  const failed = $derived(isLoadFailed(page.details));
+  const failure = $derived(loadFailureOf(page.details));
 
   $effect(() => {
     setAppCrumbName(runner?.name || undefined);
@@ -80,7 +78,7 @@
 <PageFrame width="column" data-tour={runner && 'runner-details'}>
   <RunnerHeader
     {runner}
-    loading={!runner && !failed}
+    loading={!runner && !failure}
     noActiveKey={page.noActiveKey}
     onChangeIcon={page.canSetIcon ? () => page.openIcon() : undefined}
     onConnect={page.canNewCode ? page.connect : undefined}
@@ -89,12 +87,8 @@
     onDelete={page.canManage ? () => (page.deleting = true) : undefined}
   />
 
-  {#if failed}
-    <ErrorState
-      message={errorTextOf(page.details.error)}
-      onRetry={() => void page.details.refetch()}
-      {retrying}
-    />
+  {#if failure}
+    <ErrorState {...failure} />
   {:else if !runner}
     <div class="flex flex-col gap-6" aria-busy="true">
       <Skeleton class="h-9 w-full rounded-lg sm:w-[30rem]" />

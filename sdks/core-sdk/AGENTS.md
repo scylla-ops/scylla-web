@@ -25,7 +25,7 @@ its routes and its shell parts, and the runtime API the core installs at start-u
 | Navigation | `navigateTo`, `openFormAt` (a "+" or a command that opens a form: it asks the draft of the open page first, and adds no history entry on it), `navigateBack`, `currentPathname`, `currentSearch`, `hasPage`, `routePathname`, `routeParams`, `routeShare`, `routeTrail`, `setAppNavigator`, `AppNavigator`, `Redirect`, `navLinks`, `setNavLinks`, `AppNavLink`, `guardLeave`, `holdsLeave`, `LeaveGuard` |
 | Commands of the bar | `CommandDefinition`, `GoCommand`, `CreateCommand`, `ChoiceCommand`, `ToggleCommand`, `ConfirmCommand`, `CommandBase`, `CommandForm`, `CommandFormProps`, `commandForm` |
 | DI | `getModuleDomain`, `setDependencyRegistry`, `DomainRegistry` |
-| Query | `createQuery`, `createMutation`, `createQueries`, `queryOptions`, `mutationOptions`, `getQueryClient`, `setQueryClient`, `isRetrying`, `RetryingQuery` |
+| Query | `createQuery`, `createMutation`, `createQueries`, `queryOptions`, `mutationOptions`, `getQueryClient`, `setQueryClient`, `isRetrying`, `isOffline`, `RetryingQuery` |
 | Widgets | `point`, `WidgetZone`, `WidgetPoint`, `ZonePoint`, `TextsPoint`, `ValuePoint`, `ZoneComponentOptions`, `ZonePosition`, `WidgetInjection`, `installWidgetInjectionsForTest` |
 | Widgets (core wiring) | `buildWidgetInjectionRegistry`, `setWidgetInjectionRegistry`, `WidgetInjectionRegistry` |
 
@@ -46,7 +46,7 @@ src/
               nav-links.ts             the sidebar links of all extensions, for the search bar
   di/         dependencies.registry.ts
   query/      active-query-client.ts, svelte-query.ts
-              retrying.ts              isRetrying: a query fetches again after a failure that its observer saw
+              retrying.ts              isRetrying: a query fetches again after a failure that its observer saw. isOffline: a query with no data waits for the network
   widgets/    widget-points.struct.ts        WidgetPoint, ZonePoint, TextsPoint, ValuePoint, WidgetInjectionItem (internal)
               point.ts                       point.zone / point.texts / point.value
               widget-injection.struct.ts     WidgetInjection

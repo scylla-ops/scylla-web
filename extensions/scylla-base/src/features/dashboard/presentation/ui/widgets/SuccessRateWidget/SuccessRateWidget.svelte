@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import GaugeIcon from '@lucide/svelte/icons/gauge';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartLegendItem, ChartRing, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
@@ -138,6 +139,7 @@
     locked={!widgets.canReadJobs}
     loading={widgets.stats.isPending}
     error={isLoadFailed(widgets.stats)}
+    offline={isOffline(widgets.stats)}
     onRetry={() => void widgets.stats.refetch()}
     {empty}
     emptyTitle={t(messages.noJobsInPeriod)}

@@ -1,11 +1,11 @@
 <script lang="ts">
   import SearchXIcon from '@lucide/svelte/icons/search-x';
   import XIcon from '@lucide/svelte/icons/x';
-  import { createQuery, isRetrying, navigateTo, routePathname } from '@scylla/core-sdk';
+  import { createQuery, navigateTo, routePathname } from '@scylla/core-sdk';
   import { AddRow, EmptyState, SearchField, SegmentedControl } from '@scylla/ui';
   import RolesLoadError from './RolesLoadError.svelte';
   import { t } from '@scylla/ui/i18n';
-  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { oneFailureOf, titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     Table,
     TableBody,
@@ -45,16 +45,13 @@
     retry: false,
   }));
   const catalogQuery = createQuery(() => roleQueries.catalog());
-  const rolesRetrying = $derived(isRetrying(rolesQuery));
-  const catalogRetrying = $derived(isRetrying(catalogQuery));
   /** One error state for the two reads: the roles and the catalog of the permissions. */
-  const loadFailed = $derived(isLoadFailed(rolesQuery) || isLoadFailed(catalogQuery));
-  const loading = $derived((rolesQuery.isLoading || catalogQuery.isLoading) && !loadFailed);
-  /** "Try again" reads again each query that failed, so one click is enough. */
-  const retryFailed = () => {
-    if (rolesQuery.isError) void rolesQuery.refetch();
-    if (catalogQuery.isError) void catalogQuery.refetch();
-  };
+  const failure = $derived(
+    oneFailureOf(
+      [rolesQuery, catalogQuery].map(query => titledLoadFailureOf(query, rolesMessages.loadError)),
+    ),
+  );
+  const loading = $derived((rolesQuery.isLoading || catalogQuery.isLoading) && !failure);
 
   let filter = $state<RoleFilter>('all');
   let search = $state('');
@@ -82,12 +79,8 @@
   };
 </script>
 
-{#if loadFailed}
-  <RolesLoadError
-    error={rolesQuery.error ?? catalogQuery.error}
-    onRetry={retryFailed}
-    retrying={rolesRetrying || catalogRetrying}
-  />
+{#if failure}
+  <RolesLoadError error={rolesQuery.error ?? catalogQuery.error} {failure} />
 {:else}
   <!-- The toolbar reads no data: it shows while the roles load. -->
   <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">

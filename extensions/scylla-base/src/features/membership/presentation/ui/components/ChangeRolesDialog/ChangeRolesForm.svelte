@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { can, Permission } from '@platform/authz';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
   import {
     accessMutations,
     accessQueries,
@@ -11,6 +11,7 @@
   import { roleQueries, type RoleLevel } from '@base/features/roles';
   import { enter, ErrorState, ListSkeleton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { toast } from '@scylla/ui/utils';
   import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -69,8 +70,7 @@
     meta: { showsOwnError: true },
   }));
 
-  const retrying = $derived(!rolesQuery.data && isRetrying(rolesQuery));
-  const failed = $derived(retrying || (!rolesQuery.data && rolesQuery.isError));
+  const loadFailure = $derived(titledLoadFailureOf(rolesQuery, membershipMessages.rolesLoadFailed));
   const loading = $derived(
     [rolesQuery.isLoading, catalogQuery.isLoading, heldQuery.isLoading].some(Boolean),
   );
@@ -139,12 +139,10 @@
     <h3 class="text-sm">{t(rolesIn(scopeName))}</h3>
     <!-- One height in each state: the dialog keeps its size when the roles arrive. -->
     <div class="relative h-96 max-h-[50vh] overflow-y-auto" data-part="role-choices">
-      {#if failed}
+      {#if loadFailure}
         <ErrorState
           size="compact"
-          title={t(membershipMessages.rolesLoadFailed)}
-          onRetry={() => void rolesQuery.refetch()}
-          {retrying}
+          {...loadFailure}
           class="min-h-full justify-center"
         />
       {:else if loading}

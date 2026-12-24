@@ -53,9 +53,7 @@
 <NotificationList
   rows={page.rows}
   isLoading={page.isLoading}
-  isError={page.isError}
-  onRetry={page.retry}
-  retrying={page.isRetrying}
+  failure={page.failure}
   filtered={filterHidesRows(filter)}
   done={filter.done}
   {onClearFilter}

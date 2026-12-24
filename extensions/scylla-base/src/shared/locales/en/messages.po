@@ -584,6 +584,10 @@ msgstr "This label is already in the list."
 msgid "This password is not valid"
 msgstr "This password is not valid"
 
+#: extensions/scylla-base/src/shared/presentation/messages/load-failure.messages.ts:6
+msgid "This will load as soon as you're back online."
+msgstr "This will load as soon as you're back online."
+
 #: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:4
 msgid "Token name"
 msgstr "Token name"
@@ -691,3 +695,7 @@ msgstr "You cannot do this on your own account"
 #: extensions/scylla-base/src/shared/utils/scylla-error.ts:168
 msgid "You don't have permission to perform this action"
 msgstr "You don't have permission to perform this action"
+
+#: extensions/scylla-base/src/shared/presentation/messages/load-failure.messages.ts:5
+msgid "You're offline"
+msgstr "You're offline"

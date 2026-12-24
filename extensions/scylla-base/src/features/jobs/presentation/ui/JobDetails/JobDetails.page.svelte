@@ -1,10 +1,10 @@
 <script lang="ts">
   import { Permission, can } from '@platform/authz';
   import { createResourceError } from '@platform/context';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
   import { enter, ErrorState, PageFrame } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { isFinishedStatus } from '@shared/domain/structs/job-status.struct.ts';
   import { jobMutations, jobQueries } from '@base/features/jobs/presentation/jobs.queries.ts';
   import { createLogDisplay } from '@base/features/jobs/presentation/ui/jobs-log/log-display-settings.state.svelte.ts';
@@ -28,8 +28,7 @@
 
   const jobQuery = createQuery(() => jobQueries.byId(jobId ?? ''));
   const job = $derived(jobQuery.data);
-  const retrying = $derived(isRetrying(jobQuery));
-  const failed = $derived(isLoadFailed(jobQuery));
+  const failure = $derived(titledLoadFailureOf(jobQuery, jobsMessages.jobLoadError));
 
   const rerun = createMutation(() => jobMutations.rerun(job?.pipelineId ?? ''));
   const canRerun = $derived(
@@ -63,19 +62,15 @@
     {#key jobId}
       <JobHeader
         {job}
-        loading={!job && !failed}
+        loading={!job && !failure}
         onRerun={job && canRerun ? () => rerun.mutate(job.id) : undefined}
         isRerunning={rerun.isPending}
       />
     {/key}
     {#if resourceError.redirecting}
       <!-- The redirect is in flight. -->
-    {:else if failed}
-      <ErrorState
-        message={t(jobsMessages.jobLoadError)}
-        onRetry={() => void jobQuery.refetch()}
-        {retrying}
-      />
+    {:else if failure}
+      <ErrorState {...failure} />
     {:else if !job}
       <JobDetailsSkeleton />
     {:else}

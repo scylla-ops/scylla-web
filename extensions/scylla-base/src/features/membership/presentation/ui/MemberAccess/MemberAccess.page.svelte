@@ -4,7 +4,6 @@
   import { contextStore } from '@platform/context';
   import {
     createQuery,
-    isRetrying,
     navigateTo,
     routeParams,
     routePathname,
@@ -23,7 +22,7 @@
   import { t } from '@scylla/ui/i18n';
   import { Skeleton } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
-  import { isLoadFailed, titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { IdentityAvatar, IdentityBadge, identityKindOf } from '@shared/presentation/ui';
   import {
     effectiveHint,
@@ -71,11 +70,10 @@
   const catalogQuery = createQuery(() => roleQueries.catalog());
   const meQuery = createQuery(() => userQueries.me());
   const member = $derived(accessQuery.data?.member);
-  const failed = $derived(isLoadFailed(accessQuery));
-  const loading = $derived(!accessQuery.data && !failed);
+  const failure = $derived(titledLoadFailureOf(accessQuery, membershipMessages.memberNotFound));
+  const loading = $derived(!accessQuery.data && !failure);
   const kind = $derived(member ? identityKindOf(member) : 'person');
   const self = $derived(!!member && member.actorId === meQuery.data?.id);
-  const retrying = $derived(isRetrying(accessQuery));
   const catalogFailure = $derived(
     titledLoadFailureOf(catalogQuery, membershipMessages.permissionsLoadError),
   );
@@ -136,12 +134,12 @@
 
   {#if loading}
     <MemberAccessSkeleton />
+  {:else if failure}
+    <ErrorState {...failure} />
   {:else if !member}
     <!-- No retry when the read gave no member: a new read gives the same answer. -->
     <ErrorState
       message={t(membershipMessages.memberNotFound)}
-      onRetry={failed ? () => void accessQuery.refetch() : undefined}
-      retrying={failed && retrying}
     />
   {:else}
     <!-- One part fades in: the roles and the access start with it, so their own enter motion

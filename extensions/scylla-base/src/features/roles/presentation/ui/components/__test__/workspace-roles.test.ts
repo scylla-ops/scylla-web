@@ -242,9 +242,16 @@ describe('WorkspaceRolesList', () => {
 });
 
 describe('RolesLoadError', () => {
+  const failure = {
+    title: 'The roles did not load',
+    message: 'Server unreachable',
+    retrying: false,
+    onRetry: () => {},
+  };
+
   it('tells what failed in the shared error state, and tries again', async () => {
     const onRetry = vi.fn();
-    render(RolesLoadError, { error: new Error('boom'), onRetry });
+    render(RolesLoadError, { error: new Error('boom'), failure: { ...failure, onRetry } });
 
     const alert = screen.getByRole('alert');
     expect(alert).toHaveAttribute('data-slot', 'error-state');
@@ -254,16 +261,26 @@ describe('RolesLoadError', () => {
     ).toBeInTheDocument();
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalled();
+    // The reason of this failure, not one text for all.
+    expect(alert).toHaveTextContent('Server unreachable');
+  });
+
+  it('shows no trace with no network: no server answered', () => {
+    render(RolesLoadError, {
+      error: null,
+      failure: { title: "You're offline", message: 'Later', retrying: false },
+    });
+
+    expect(screen.getByRole('alert').querySelector('code')).not.toBeInTheDocument();
   });
 
   it('keeps the trace of the failure while the retry runs, with a busy button', async () => {
-    const onRetry = vi.fn();
     const error = new ScyllaError('down', { code: 'UNAVAILABLE', rpc: '/roles.RoleService/List' });
-    const { rerender } = render(RolesLoadError, { error, onRetry });
+    const { rerender } = render(RolesLoadError, { error, failure });
     expect(screen.getByText('UNAVAILABLE · List')).toBeInTheDocument();
 
     // The query gives `error: null` while the new try runs.
-    await rerender({ error: null, onRetry, retrying: true });
+    await rerender({ error: null, failure: { ...failure, message: undefined, retrying: true } });
 
     expect(screen.getByText('UNAVAILABLE · List')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try again' })).toHaveAttribute(

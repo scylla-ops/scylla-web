@@ -53,14 +53,12 @@
     if (picker.connection && !form.linking && errors.check(element)) form.submit();
   }}
 >
-  {#if picker.connectionsFailed}
+  {#if picker.connectionsFailure}
     <!-- In the center of the free room, as the text with no connection. -->
     <div class="flex flex-1 flex-col justify-center">
       <ErrorState
         size="compact"
-        title={t(messages.connectionsLoadFailed)}
-        onRetry={picker.retryConnections}
-        retrying={picker.retryingConnections}
+        {...picker.connectionsFailure}
         class="rounded-lg border"
       />
     </div>
@@ -89,12 +87,10 @@
 
     <!-- One height in each state: the list scrolls, the parts under it keep their place. -->
     <div class="h-64 rounded-lg border" data-part="repository-list">
-      {#if picker.repositoriesFailed}
+      {#if picker.repositoriesFailure}
         <ErrorState
           size="compact"
-          title={t(messages.repositoriesLoadFailed)}
-          onRetry={picker.retryRepositories}
-          retrying={picker.retryingRepositories}
+          {...picker.repositoriesFailure}
           class="h-full justify-center py-0"
         />
       {:else if picker.loadingConnections || picker.loadingRepositories}

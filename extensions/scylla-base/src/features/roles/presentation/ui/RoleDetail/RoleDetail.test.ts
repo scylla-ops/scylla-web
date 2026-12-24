@@ -119,18 +119,24 @@ describe('RoleDetail', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('keeps the skeleton while the read waits for the network', async () => {
+  it('says that the network is off, then loads the role when it comes back', async () => {
+    // The provider of the app mounts the client: it follows the network.
+    getQueryClient().mount();
     onlineManager.setOnline(false);
     try {
       render(RoleDetail, {});
       await new Promise(resolve => setTimeout(resolve, 20));
 
       expect(get).not.toHaveBeenCalled();
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-      expect(screen.getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+      const alert = screen.getByRole('alert');
+      expect(within(alert).getByRole('heading', { name: "You're offline" })).toBeInTheDocument();
+      expect(within(alert).queryByRole('button')).not.toBeInTheDocument();
     } finally {
       onlineManager.setOnline(true);
     }
+    expect(await screen.findByDisplayValue('Release')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    getQueryClient().unmount();
   });
 
   it('keeps the draft of the editor when a refetch fails', async () => {

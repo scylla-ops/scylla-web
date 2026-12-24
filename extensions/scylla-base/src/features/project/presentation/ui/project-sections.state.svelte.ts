@@ -1,4 +1,5 @@
-import { createQueries, createQuery, isRetrying } from '@scylla/core-sdk';
+import { createQueries, createQuery } from '@scylla/core-sdk';
+import { oneFailureOf, titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import type { ProjectGroupEntity } from '@base/features/project/domain/entities/project-group.entity.ts';
 import type { ProjectEntity } from '@base/features/project/domain/entities/project.entity.ts';
 import {
@@ -14,6 +15,7 @@ import {
   type ProjectSearchResult,
 } from '@base/features/project/domain/structs/project-search.struct.ts';
 import { projectGroupQueries } from '../project-group.queries.ts';
+import { projectMessages } from '../messages/project.messages.ts';
 import { closedSections, projectPins } from '../project-layout.user-state.ts';
 import { projectQueries } from '../project.queries.ts';
 import { batchesOf, nextBatchSize, type PageOrder } from '../presenters/project-list.presenter.ts';
@@ -138,9 +140,10 @@ export const createProjectSections = (options: SectionsOptions) => {
   }));
   const all = $derived([...results] as SearchResult[]);
   // A read that failed with no data reads again: the error of the page stays on screen.
-  const retrying = $derived(
-    (!groups.data && isRetrying(groups)) ||
-      [...results].some(result => !result.data && isRetrying(result)),
+  const failure = $derived(
+    oneFailureOf(
+      [groups, ...results].map(query => titledLoadFailureOf(query, projectMessages.loadError)),
+    ),
   );
   // Each new read of a section is a new query with no data: the reorder mode reads all its cards,
   // "Show more" reads more, and « Done » reads the first cards again. The `placeholderData` of the
@@ -290,28 +293,16 @@ export const createProjectSections = (options: SectionsOptions) => {
     },
     /** The page shows its skeleton: the groups or the projects with no group load. */
     get loading() {
-      return (groups.isPending || !!resultOf[UNGROUPED]?.isPending) && !retrying;
+      return (groups.isPending || !!resultOf[UNGROUPED]?.isPending) && !failure;
     },
     /** No read gave data: the page shows the error. */
-    get failed() {
-      return (
-        (!groups.data && groups.isError) ||
-        all.some(result => !result.data && result.isError) ||
-        retrying
-      );
-    },
-    get retrying() {
-      return retrying;
-    },
-    /** Reads again each read that failed with no data. */
-    retry() {
-      if (!groups.data && groups.isError) void groups.refetch();
-      for (const result of results) if (!result.data && result.isError) void result.refetch();
+    get failure() {
+      return failure;
     },
     /** Each card on the screen, once: "Select all" and the bulk delete take no other project. */
     get projectIds() {
       // The page shows its skeleton or its error in place of the cards.
-      if (this.loading || this.failed) return [];
+      if (this.loading || failure) return [];
       // A folded section keeps its cards for its line of chips.
       const ids = sections
         .filter(isShown)

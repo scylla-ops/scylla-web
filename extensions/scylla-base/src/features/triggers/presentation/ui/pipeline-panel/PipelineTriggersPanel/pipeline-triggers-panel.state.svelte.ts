@@ -1,7 +1,6 @@
 import { createMutation, createQuery } from '@scylla/core-sdk';
 import { createDialogTarget } from '@scylla/ui/state';
-import { t } from '@scylla/ui/i18n';
-import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { repositoryLinkQueries } from '@base/features/integrations';
 import { createGitEvents, type PipelineStartPanelContext } from '@base/features/pipeline';
 import {
@@ -47,14 +46,11 @@ export const createPipelineTriggersPanel = (context: () => PipelineStartPanelCon
 
   return {
     get isLoading() {
-      return query.isLoading;
+      return query.isLoading && !this.failure;
     },
     /** The first load failed. A failed refetch keeps the rows. */
-    get loadError(): string | null {
-      if (!query.isLoadingError) return null;
-      return query.error instanceof ScyllaError
-        ? query.error.userMessage()
-        : t(triggersMessages.loadError);
+    get failure() {
+      return loadFailureOf(query, triggersMessages.loadError);
     },
     get triggers() {
       return triggers;

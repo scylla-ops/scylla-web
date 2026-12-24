@@ -4,7 +4,7 @@
   import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
   import { scyllaNavigate } from '@platform/context';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
   import {
     AddRow,
     ConfirmOperationAlertDialog,
@@ -22,7 +22,7 @@
   import { createDialogTarget } from '@scylla/ui/state';
   import { intlLocale, t } from '@scylla/ui/i18n';
   import { Skeleton } from '@scylla/ui/primitives';
-  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
   import { userMutations, userQueries } from '@base/features/user/presentation/user.queries.ts';
@@ -34,7 +34,7 @@
 
   const usersQuery = createQuery(() => userQueries.list());
   const users = $derived(usersQuery.data?.items ?? []);
-  const retrying = $derived(isRetrying(usersQuery));
+  const failure = $derived(titledLoadFailureOf(usersQuery, userMessages.loadError));
   const meQuery = createQuery(() => userQueries.me());
   const currentUserId = $derived(meQuery.data?.id);
 
@@ -103,7 +103,7 @@
 <PageFrame>
   <PageHeader title={t(userMessages.users)} description={t(userMessages.usersHint)} pinned={addUser} />
 
-  {#if usersQuery.isLoading && !retrying}
+  {#if usersQuery.isLoading && !failure}
     <!-- The toolbar shows counts: one row of bars at its height, then the rows of the table. -->
     <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center" aria-hidden="true">
       <Skeleton data-part="user-search-skeleton" class="h-11 w-full md:h-8 md:w-72" />
@@ -115,12 +115,8 @@
       rowClass={USER_SKELETON_CARD[intlLocale()] ?? USER_SKELETON_CARD.en}
       cardsBelow={USER_CARDS_BELOW_PX}
     />
-  {:else if isLoadFailed(usersQuery)}
-    <ErrorState
-      message={t(userMessages.loadError)}
-      onRetry={() => void usersQuery.refetch()}
-      {retrying}
-    />
+  {:else if failure}
+    <ErrorState {...failure} />
   {:else}
     <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
       <SearchField

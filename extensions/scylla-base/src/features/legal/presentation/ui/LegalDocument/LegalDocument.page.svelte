@@ -5,7 +5,7 @@
   import PrinterIcon from '@lucide/svelte/icons/printer';
   import LogoScylla from '@scylla/ui/assets/logo_scylla.svg';
   import LogoScyllaDark from '@scylla/ui/assets/logo_scylla_dark.svg';
-  import { createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createQuery } from '@scylla/core-sdk';
   import { ErrorState, ListSkeleton, followSections } from '@scylla/ui';
   import { activeLocale, setAppLocale, t, type SupportedLocale } from '@scylla/ui/i18n';
   import {
@@ -24,7 +24,7 @@
     TRACKERS_SECTION,
     legalPage,
   } from '@base/features/legal/presentation/presenters/legal-page.presenter.ts';
-  import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import MarkdownView from '../MarkdownView/MarkdownView.svelte';
 
   let { kind }: { kind?: string } = $props();
@@ -35,7 +35,7 @@
   ];
 
   const info = createQuery(() => legalQueries.info());
-  const retrying = $derived(isRetrying(info));
+  const failure = $derived(loadFailureOf(info));
   const page = $derived(info.data ? legalPage(info.data, kind) : null);
 
   let active = $state<string | null>(null);
@@ -84,8 +84,8 @@
   </header>
 
   <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 py-10 print:py-0">
-    {#if isLoadFailed(info)}
-      <ErrorState message={errorTextOf(info.error)} onRetry={() => void info.refetch()} {retrying} />
+    {#if failure}
+      <ErrorState {...failure} />
     {:else if !page}
       <ListSkeleton rows={6} rowClass="h-5 w-full rounded-md" />
     {:else if page.state === 'missing'}

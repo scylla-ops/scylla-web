@@ -4,7 +4,7 @@
   import MailPlusIcon from '@lucide/svelte/icons/mail-plus';
   import SendIcon from '@lucide/svelte/icons/send';
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
   import { can, Permission } from '@platform/authz';
   import {
     AddRow,
@@ -32,6 +32,7 @@
   } from '@scylla/ui/primitives';
   import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { accessQueries, roleLabel, workspaceRef } from '@base/features/access';
   import { identityKindOf, IdentityAvatar } from '@shared/presentation/ui';
   import { formatDate } from '@shared/utils/date-utils.ts';
@@ -54,7 +55,7 @@
   const canManage = $derived(can(Permission.ADD_WORKSPACE_MEMBER, { workspaceId: workspaceId }));
 
   const invitations = createQuery(() => invitationQueries.list(workspaceId));
-  const retrying = $derived(isRetrying(invitations));
+  const failure = $derived(loadFailureOf(invitations));
   // The page of the members reads the same list: the inviter of each row comes from its cache,
   // with no second read when this card mounts.
   const members = createQuery(() => ({
@@ -93,16 +94,16 @@
     <!-- The skeleton, the states and the list take the place of each other in one box, which
       moves its height once: the parts below the card move once. -->
     <CardContent class={MORPH_BOX_CLASS} {@attach morphHeight}>
-      {#if invitations.isPending && !retrying}
+      {#if invitations.isPending && !failure}
         <!-- The rows of the list: 36 px of text and the padding of a row. -->
         <div class="flex flex-col" role="status" aria-busy="true" out:exit>
           {#each { length: 2 }, index (index)}
             <div class="py-2"><Skeleton class="h-9 w-full rounded-lg" /></div>
           {/each}
         </div>
-      {:else if !invitations.data && (invitations.isError || retrying)}
+      {:else if failure}
         <div out:exit>
-          <ErrorState size="compact" onRetry={() => void invitations.refetch()} {retrying} />
+          <ErrorState size="compact" {...failure} />
         </div>
       {:else if (invitations.data ?? []).length === 0}
         <div out:exit>

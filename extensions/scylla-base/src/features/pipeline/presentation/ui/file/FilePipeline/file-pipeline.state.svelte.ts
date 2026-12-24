@@ -1,4 +1,4 @@
-import { createMutation, createQuery } from '@scylla/core-sdk';
+import { createMutation, createQuery, isOffline } from '@scylla/core-sdk';
 import { Permission, can } from '@platform/authz';
 import { createSearchParams } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -57,7 +57,9 @@ export const createFilePipeline = (params: FilePipelineParams) => {
   const stale = $derived(errors.length > 0 || fileQuery.isError);
 
   const missing = $derived<MissingDocument | undefined>(
-    pipelineQuery.isLoadingError
+    isOffline(pipelineQuery)
+      ? 'offline'
+      : pipelineQuery.isLoadingError
       ? 'failed'
       : pipelineQuery.isLoading || (fileQuery.isPending && !fileQuery.isError)
         ? 'loading'

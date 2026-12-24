@@ -1,5 +1,5 @@
 import { i18n } from '@lingui/core';
-import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+import { createMutation, createQuery } from '@scylla/core-sdk';
 import { toast } from '@scylla/ui/utils';
 import {
   profileChanges,
@@ -22,7 +22,7 @@ export const createAccountPage = () => {
   const meQuery = createQuery(() => userQueries.me());
   const me = $derived(meQuery.data);
   // The error of the page stays on screen while its new try runs.
-  const retrying = $derived(isRetrying(meQuery));
+  const failure = $derived(titledLoadFailureOf(meQuery, userMessages.accountLoadError));
   const sessionsQuery = createQuery(() => userQueries.sessions(me?.id));
   const signInMethods = createQuery(() => myIdentityQueries.signInMethods());
   // An account made with a provider has no password: its first one needs no current password.
@@ -47,13 +47,10 @@ export const createAccountPage = () => {
       return me;
     },
     get isLoading() {
-      return meQuery.isLoading && !retrying;
+      return meQuery.isLoading && !failure;
     },
-    get isRetrying() {
-      return retrying;
-    },
-    retry() {
-      void meQuery.refetch();
+    get failure() {
+      return failure;
     },
     /** The role of the first system grant, for the identity card. */
     get systemRole() {

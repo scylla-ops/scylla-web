@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import ActivityIcon from '@lucide/svelte/icons/activity';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartDot, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
@@ -111,6 +112,7 @@
     locked={!widgets.canReadJobs}
     loading={widgets.live.isPending}
     error={isLoadFailed(widgets.live) || (widgets.live.isError && idle)}
+    offline={isOffline(widgets.live)}
     onRetry={() => void widgets.live.refetch()}
   >
     {#if size === 'xs'}

@@ -2,7 +2,7 @@
   import { sessionUserId } from '@base/features/login';
   import { can, Permission } from '@platform/authz';
   import { contextStore, scyllaNavigate } from '@platform/context';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
   import { ConfirmOperationAlertDialog, ErrorState, PageFrame } from '@scylla/ui';
   import { Skeleton } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
@@ -27,9 +27,8 @@
   import DisabledBanner from '../components/DisabledBanner.svelte';
   import { appPageMessages } from '@base/features/apps/presentation/messages/app-page.messages.ts';
   import {
-    errorTextOf,
-    isLoadFailed,
     loadFailureOf,
+    oneFailureOf,
     type LoadFailure,
   } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { runnerPageMessages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
@@ -50,7 +49,6 @@
   const canSetIcon = $derived(can(Permission.SET_APP_ICON, target));
 
   const details = createQuery(() => appQueries.byId(appId, workspaceId));
-  const retrying = $derived(isRetrying(details));
   const tokens = createQuery(() => credentialQueries.tokens(appId));
   const identities = createQuery(() => credentialQueries.ciIdentities(appId));
 
@@ -58,7 +56,7 @@
   const enable = createMutation(() => appMutations.enable());
 
   const app = $derived(details.data?.app);
-  const failed = $derived(isLoadFailed(details));
+  const failure = $derived(loadFailureOf(details));
   $effect(() => {
     setAppCrumbName(app?.name || undefined);
     return () => setAppCrumbName(undefined);
@@ -74,22 +72,15 @@
   );
   // The card keeps the credentials that loaded, and its error names the ones that are missing.
   const credentialsFailure = $derived.by((): LoadFailure | undefined => {
-    const first = tokensFailure ?? identitiesFailure;
-    if (!first) return undefined;
+    const one = oneFailureOf([tokensFailure, identitiesFailure]);
+    // With no network, the card says so: it does not matter what is missing.
+    if (!one?.onRetry) return one;
     const missing = !identitiesFailure
       ? appPageMessages.tokensNotLoaded
       : !tokensFailure
         ? appPageMessages.identitiesNotLoaded
         : appPageMessages.tokensAndIdentitiesNotLoaded;
-    return {
-      title: t(missing),
-      message: first.message,
-      retrying: !!tokensFailure?.retrying || !!identitiesFailure?.retrying,
-      onRetry: () => {
-        tokensFailure?.onRetry();
-        identitiesFailure?.onRetry();
-      },
-    };
+    return { ...one, title: t(missing) };
   });
 
   let disabling = $state(false);
@@ -107,19 +98,15 @@
 <PageFrame width="column">
   <AppHeader
     {app}
-    loading={!app && !failed}
+    loading={!app && !failure}
     onChangeIcon={canSetIcon ? () => openIcon() : undefined}
     onDisable={canManage ? () => (disabling = true) : undefined}
     onEnable={canManage ? () => enable.mutate(appId) : undefined}
     onDelete={canManage ? () => (deleting = true) : undefined}
   />
 
-  {#if failed}
-    <ErrorState
-      message={errorTextOf(details.error)}
-      onRetry={() => void details.refetch()}
-      {retrying}
-    />
+  {#if failure}
+    <ErrorState {...failure} />
   {:else if !app}
     <div class="flex flex-col gap-6" aria-busy="true">
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">

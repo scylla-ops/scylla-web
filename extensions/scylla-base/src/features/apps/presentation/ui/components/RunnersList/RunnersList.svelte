@@ -5,7 +5,7 @@
   import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
   import { contextStore, scyllaNavigate } from '@platform/context';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
   import {
     AddRow,
     ConfirmOperationAlertDialog,
@@ -34,7 +34,7 @@
   import { createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
-  import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { isLoadFailed, loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { cn } from '@scylla/ui/utils';
   import { RunnerLabels, IdentityAvatar } from '@shared/presentation/ui';
   import { NO_VALUE } from '@shared/utils/date-utils.ts';
@@ -86,7 +86,7 @@
   const canReadAccess = $derived(can(Permission.LIST_WORKSPACE_MEMBERS, target));
 
   const runners = createQuery(() => appQueries.list(workspaceId, 'runners'));
-  const retrying = $derived(isRetrying(runners));
+  const failure = $derived(loadFailureOf(runners));
   const stats = createQuery(() => appQueries.runnerStats(workspaceId));
   const runnerIds = $derived((runners.data ?? []).map(runner => runner.id));
   const access = createQuery(() => appQueries.runnerAccess(workspaceId, runnerIds, canReadAccess));
@@ -228,12 +228,8 @@
     newDeniedReason={t(messages.onlyAdmins)}
   />
 
-  {#if isLoadFailed(runners)}
-    <ErrorState
-      message={errorTextOf(runners.error)}
-      onRetry={() => void runners.refetch()}
-      {retrying}
-    />
+  {#if failure}
+    <ErrorState {...failure} />
   {:else if runners.isPending}
     <!-- The stat cards and the toolbar show counts: bars at their height, then the table. -->
     {#if phone.current}

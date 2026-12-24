@@ -3,6 +3,7 @@
   import GitBranchIcon from '@lucide/svelte/icons/git-branch';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import { scyllaNavigate } from '@platform/context';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartDot, ChartLegendItem, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
@@ -67,6 +68,7 @@
     locked={!widgets.canReadPipelines}
     loading={widgets.summaries.isPending}
     error={isLoadFailed(widgets.summaries)}
+    offline={isOffline(widgets.summaries)}
     onRetry={() => void widgets.summaries.refetch()}
     empty={rows.length === 0}
     emptyTitle={t(widgetMessages.noPipelinesYet)}

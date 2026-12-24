@@ -61,7 +61,7 @@ describe('the library of the editor', () => {
       expect(library.loading).toBe(false);
 
       list.mockResolvedValue([{ id: 'f1' }]);
-      library.failure?.onRetry();
+      library.failure?.onRetry?.();
       await waitFor(() => expect(library.fragments).toHaveLength(1));
       expect(library.failure).toBeUndefined();
 

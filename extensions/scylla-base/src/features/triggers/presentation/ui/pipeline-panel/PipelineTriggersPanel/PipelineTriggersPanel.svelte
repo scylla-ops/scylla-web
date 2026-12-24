@@ -1,7 +1,7 @@
 <script lang="ts">
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
   import PlusIcon from '@lucide/svelte/icons/plus';
-  import { ConfirmOperationAlertDialog } from '@scylla/ui';
+  import { ConfirmOperationAlertDialog, ErrorState } from '@scylla/ui';
   import {
     Button,
     buttonVariants,
@@ -67,8 +67,8 @@
         <Skeleton class="h-14 w-full rounded-lg" />
         <Skeleton class="h-14 w-full rounded-lg" />
       </div>
-    {:else if panel.loadError}
-      <p role="alert" class="px-2 py-3 text-sm text-destructive">{panel.loadError}</p>
+    {:else if panel.failure}
+      <ErrorState size="compact" {...panel.failure} />
     {:else}
       {#if panel.showGitNote}
         <div class="px-2 pt-2">

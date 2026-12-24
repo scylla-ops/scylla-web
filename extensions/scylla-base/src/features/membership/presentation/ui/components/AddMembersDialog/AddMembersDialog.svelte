@@ -44,7 +44,7 @@
     Label,
   } from '@scylla/ui/primitives';
   import { afterPress, matchesSearch, toast } from '@scylla/ui/utils';
-  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { oneFailureOf, titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { checkEmail } from '@shared/utils/account-validation.ts';
   import { Identity, userName } from '@shared/presentation/ui';
   import { byGrantName, summaryLines } from '../../../presenters/add-members.presenter.ts';
@@ -110,20 +110,12 @@
   const invite = createMutation(() => invitationMutations.create());
 
   /** The parts under the people need the roles and the catalog: one error for the two. */
-  const rolesFailures = $derived(
-    [rolesQuery, catalogQuery].flatMap(
-      query => titledLoadFailureOf(query, membershipMessages.rolesLoadFailed) ?? [],
-    ),
-  );
-  /** "Try again" reads again each of the two that failed: one click is enough. */
   const rolesFailure = $derived(
-    rolesFailures.length === 0
-      ? undefined
-      : {
-          ...rolesFailures[0],
-          retrying: rolesFailures.some(failure => failure.retrying),
-          onRetry: () => rolesFailures.forEach(failure => failure.onRetry()),
-        },
+    oneFailureOf(
+      [rolesQuery, catalogQuery].map(query =>
+        titledLoadFailureOf(query, membershipMessages.rolesLoadFailed),
+      ),
+    ),
   );
   const projectsFailure = $derived(
     titledLoadFailureOf(projectsQuery, membershipMessages.projectsLoadError),

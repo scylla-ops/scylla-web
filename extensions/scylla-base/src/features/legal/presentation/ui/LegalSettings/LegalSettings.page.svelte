@@ -7,11 +7,11 @@
     legalQueries,
     type UpdateLegalSettingsInput,
   } from '@platform/legal';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
   import { ErrorState, ListSkeleton, PageFrame, PageHeader } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { legalSettingsMessages as messages } from '@base/features/legal/presentation/messages/legal-settings.messages.ts';
-  import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import ConsentBannerCard from './ConsentBannerCard.svelte';
   import DocumentRow from './DocumentRow.svelte';
   import LegalSection from './LegalSection.svelte';
@@ -19,7 +19,7 @@
   import PrivacyContactCard from './PrivacyContactCard.svelte';
 
   const info = createQuery(() => legalQueries.info());
-  const retrying = $derived(isRetrying(info));
+  const failure = $derived(loadFailureOf(info));
   const update = createMutation(() => legalMutations.update());
 
   const disabled = $derived(!can(Permission.MANAGE_INSTANCE_SETTINGS));
@@ -42,8 +42,8 @@
 
   <div class="flex flex-col gap-4">
     <!-- The cards hold text that is not saved: a refresh that fails keeps them. -->
-    {#if isLoadFailed(info)}
-      <ErrorState message={errorTextOf(info.error)} onRetry={() => void info.refetch()} {retrying} />
+    {#if failure}
+      <ErrorState {...failure} />
     {:else if !info.data}
       <ListSkeleton rows={3} rowClass="h-40 w-full rounded-xl" />
     {:else}

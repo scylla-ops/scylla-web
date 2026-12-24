@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte';
   import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
   import InboxIcon from '@lucide/svelte/icons/inbox';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartDot, ChartLegendItem, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
@@ -88,6 +89,7 @@
     locked={widgets.attentionLocked}
     loading={widgets.attention.isPending && !widgets.attentionLocked}
     error={isLoadFailed(widgets.attention) || (widgets.attention.isError && clear)}
+    offline={isOffline(widgets.attention)}
     onRetry={() => void widgets.attention.refetch()}
   >
     {#if clear}

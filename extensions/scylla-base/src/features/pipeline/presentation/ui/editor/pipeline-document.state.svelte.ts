@@ -3,8 +3,8 @@ import type { PipelineNodeEntity } from '@base/features/pipeline/domain/entities
 import * as pipelineDocument from '@base/features/pipeline/presentation/mappers/pipeline-document.mapper.ts';
 import { pipelineIssue } from '@base/features/pipeline/domain/entities/pipeline.entity.ts';
 
-/** Why the editor has no document yet: the pipeline loads, or its load failed. */
-export type MissingDocument = 'loading' | 'failed';
+/** Why the editor has no document yet: the pipeline loads, its load failed, or the network is off. */
+export type MissingDocument = 'loading' | 'failed' | 'offline';
 
 export interface PipelineDocumentParams {
   projectId: () => string;

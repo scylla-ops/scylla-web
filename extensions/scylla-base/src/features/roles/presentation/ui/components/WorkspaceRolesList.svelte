@@ -1,9 +1,9 @@
 <script lang="ts">
   import ShieldPlusIcon from '@lucide/svelte/icons/shield-plus';
-  import { createQuery, isRetrying, navigateTo, routePathname } from '@scylla/core-sdk';
+  import { createQuery, navigateTo, routePathname } from '@scylla/core-sdk';
   import { AddRow, EmptyState, enter } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { Skeleton, Table, TableBody } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
@@ -35,9 +35,8 @@
     ...roleQueries.catalog(),
     meta: { toastsLoadError: true },
   }));
-  const rolesRetrying = $derived(isRetrying(rolesQuery));
-  const loadFailed = $derived(isLoadFailed(rolesQuery));
-  const loading = $derived((rolesQuery.isLoading || catalogQuery.isLoading) && !loadFailed);
+  const failure = $derived(titledLoadFailureOf(rolesQuery, rolesMessages.loadError));
+  const loading = $derived((rolesQuery.isLoading || catalogQuery.isLoading) && !failure);
 
   let sort = $state<RoleSort>('none');
 
@@ -94,12 +93,8 @@
   </div>
 {/snippet}
 
-{#if loadFailed}
-  <RolesLoadError
-    error={rolesQuery.error}
-    onRetry={() => void rolesQuery.refetch()}
-    retrying={rolesRetrying}
-  />
+{#if failure}
+  <RolesLoadError error={rolesQuery.error} {failure} />
 {:else}
   <!-- The frames and the titles of the sections read no data: they show while the roles load. -->
   <section class="overflow-hidden rounded-2xl border bg-card">

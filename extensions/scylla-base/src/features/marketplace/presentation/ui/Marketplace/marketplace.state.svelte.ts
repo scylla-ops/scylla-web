@@ -1,8 +1,7 @@
-import { createQuery, isRetrying } from '@scylla/core-sdk';
+import { createQuery } from '@scylla/core-sdk';
 import { toRune } from '@scylla/ui/stores';
 import { contextStore } from '@platform/context';
 import {
-  isLoadFailed,
   titledLoadFailureOf,
 } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { fragmentQueries, type MarketplaceCategory } from '@base/features/pipeline';
@@ -55,7 +54,7 @@ export const createMarketplace = () => {
 
   const inTab = $derived(tab === 'added' ? added : tab === 'published' ? published : packages);
   // The error of the page stays on screen while its new try runs.
-  const loadFailed = $derived(isLoadFailed(packagesQuery));
+  const failure = $derived(titledLoadFailureOf(packagesQuery, marketplaceMessages.loadError));
   const libraryFailure = $derived(
     titledLoadFailureOf(fragmentsQuery, marketplaceMessages.libraryLoadError),
   );
@@ -63,16 +62,10 @@ export const createMarketplace = () => {
   return {
     /** The first load of the two. The page stays while the library is read again after a failure. */
     get isLoading() {
-      return !loadFailed && (!packagesQuery.data || (!fragmentsQuery.data && !libraryFailure));
+      return !failure && (!packagesQuery.data || (!fragmentsQuery.data && !libraryFailure));
     },
-    get isError() {
-      return loadFailed;
-    },
-    get isRetrying() {
-      return isRetrying(packagesQuery);
-    },
-    retry() {
-      void packagesQuery.refetch();
+    get failure() {
+      return failure;
     },
     get workspaceName() {
       return workspace.name ?? '';

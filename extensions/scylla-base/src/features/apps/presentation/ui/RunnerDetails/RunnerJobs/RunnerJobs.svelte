@@ -13,7 +13,6 @@
   import { Button, Card, CardContent } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
-  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { projectQueries } from '@base/features/project';
   import type { RunnerStats } from '@base/features/apps/domain/structs/runner-stats.struct.ts';
   import { jobFilterChoices } from '@base/features/apps/presentation/presenters/runner-jobs.presenter.ts';
@@ -49,13 +48,7 @@
 </script>
 
 {#snippet loadError()}
-  <ErrorState
-    size="compact"
-    title={t(messages.jobsLoadError)}
-    message={errorTextOf(jobs.error)}
-    onRetry={jobs.retry}
-    retrying={jobs.retrying}
-  />
+  <ErrorState size="compact" {...jobs.failure} />
 {/snippet}
 
 <!-- The search and the filter on one line, the list under them, "Show 10 more" at its end. -->

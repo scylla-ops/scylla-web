@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import HistoryIcon from '@lucide/svelte/icons/history';
+  import { isOffline } from '@scylla/core-sdk';
   import { Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Button, Dialog, DialogDescription, DialogTitle, SheetContent } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
@@ -66,6 +67,7 @@
     locked={widgets.activityLocked}
     loading={widgets.activityFeed.isPending && !widgets.activityLocked}
     error={isLoadFailed(widgets.activityFeed) && !widgets.activityLocked}
+    offline={isOffline(widgets.activityFeed)}
     onRetry={() => void widgets.activityFeed.refetch()}
     empty={!!feed && lines.length === 0}
     emptyTitle={t(messages.nothing)}

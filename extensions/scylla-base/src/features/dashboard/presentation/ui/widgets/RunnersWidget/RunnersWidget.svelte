@@ -3,6 +3,7 @@
   import PlusIcon from '@lucide/svelte/icons/plus';
   import ServerIcon from '@lucide/svelte/icons/server';
   import { scyllaNavigate } from '@platform/context';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartSegment, ChartSlot, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@scylla/ui/primitives';
@@ -197,6 +198,7 @@
     locked={!widgets.canReadRunners}
     loading={widgets.runners.isPending && widgets.canReadRunners}
     error={isLoadFailed(widgets.runners)}
+    offline={isOffline(widgets.runners)}
     onRetry={() => void widgets.runners.refetch()}
     empty={capacity.total === 0}
     emptyTitle={t(messages.noRunner)}

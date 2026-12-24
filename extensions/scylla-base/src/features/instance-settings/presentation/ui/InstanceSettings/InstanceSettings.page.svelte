@@ -1,6 +1,6 @@
 <script lang="ts">
   import { can, Permission } from '@platform/authz';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
     ErrorState,
@@ -15,11 +15,11 @@
     instanceSettingsQueries,
   } from '@base/features/instance-settings/presentation/instance-settings.queries.ts';
   import { instanceSettingsMessages as messages } from '@base/features/instance-settings/presentation/messages/instance-settings.messages.ts';
-  import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import LimitSetting from './LimitSetting.svelte';
 
   const settings = createQuery(() => instanceSettingsQueries.get());
-  const retrying = $derived(isRetrying(settings));
+  const failure = $derived(loadFailureOf(settings));
   const update = createMutation(() => instanceSettingsMutations.setPersonalTokens());
   const updateLimit = createMutation(() => instanceSettingsMutations.setWorkspaceLimit());
   const updateJobsLimit = createMutation(() => instanceSettingsMutations.setPendingJobsLimit());
@@ -39,12 +39,8 @@
 
   <div class="flex flex-col gap-4">
     <!-- The limits hold a number that is not saved: a refresh that fails keeps them. -->
-    {#if isLoadFailed(settings)}
-      <ErrorState
-        message={errorTextOf(settings.error)}
-        onRetry={() => void settings.refetch()}
-        {retrying}
-      />
+    {#if failure}
+      <ErrorState {...failure} />
     {:else if !settings.data}
       <ListSkeleton rows={1} rowClass="h-32 w-full rounded-xl" />
     {:else}

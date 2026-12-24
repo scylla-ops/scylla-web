@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { isRetrying } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
     ErrorState,
@@ -11,7 +10,7 @@
   import { t } from '@scylla/ui/i18n';
   import { gitProvidersMessages as messages } from '@base/features/integrations/presentation/messages/git-providers.messages.ts';
   import { integrationsMessages } from '@base/features/integrations/presentation/messages/integrations.messages.ts';
-  import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import ProviderTile from '../ProviderTile.svelte';
   import CreateGitHubApp from './CreateGitHubApp.svelte';
   import GitHubAppDetails from './GitHubAppDetails.svelte';
@@ -19,19 +18,15 @@
   import { postOnMount } from './manifest-form.attachments.ts';
 
   const page = createGitProvidersPage();
-  const retrying = $derived(isRetrying(page.query));
+  const failure = $derived(loadFailureOf(page.query));
 </script>
 
 <PageFrame width="column">
   <PageHeader title={t(messages.title)} description={t(messages.description)} />
 
   <!-- The form holds a login that is not saved: a refresh that fails keeps it. -->
-  {#if isLoadFailed(page.query)}
-    <ErrorState
-      message={errorTextOf(page.query.error)}
-      onRetry={() => void page.query.refetch()}
-      {retrying}
-    />
+  {#if failure}
+    <ErrorState {...failure} />
   {:else if page.query.isPending}
     <ListSkeleton rows={1} rowClass="h-72 w-full rounded-xl" />
   {:else}

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import ActivityIcon from '@lucide/svelte/icons/activity';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartDot, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
@@ -61,6 +62,7 @@
     locked={!widgets.canReadJobs}
     loading={widgets.day.isPending}
     error={isLoadFailed(widgets.day)}
+    offline={isOffline(widgets.day)}
     onRetry={() => void widgets.day.refetch()}
     empty={ended.length === 0 && widgets.liveJobs.length === 0}
     emptyTitle={t(messages.noJobInDay)}

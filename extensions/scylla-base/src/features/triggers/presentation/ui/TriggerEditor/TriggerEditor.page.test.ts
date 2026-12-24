@@ -428,14 +428,14 @@ describe('TriggerEditorPage — edit mode', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('keeps the skeleton while the triggers wait for the network, never a form that creates', async () => {
+  it('says that the network is off, never a form that creates', async () => {
     onlineManager.setOnline(false);
     try {
       render(TriggerEditorPage, props({ triggerId: 'trigger-1' }));
       await new Promise(resolve => setTimeout(resolve, 20));
 
       expect(listByPipelineId).not.toHaveBeenCalled();
-      expect(screen.getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+      expect(screen.getByRole('alert')).toHaveTextContent("You're offline");
       expect(screen.queryByText('This trigger does not exist.')).not.toBeInTheDocument();
       expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
     } finally {

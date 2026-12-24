@@ -1,10 +1,14 @@
 <script lang="ts">
   import { can, Permission } from '@platform/authz';
   import { onOpenRequest } from '@platform/context';
-  import { createMutation, isRetrying } from '@scylla/core-sdk';
+  import { createMutation } from '@scylla/core-sdk';
   import { enter, ErrorState, fold, ListSkeleton, PageFrame, reflow } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import {
+    titledLoadFailureOf,
+    type LoadFailure,
+  } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import ProjectItem from './ProjectCard/ProjectItem.svelte';
   import ProjectHeader from './ProjectHeader.svelte';
   import ProjectEmpty from './ProjectResults/ProjectEmpty.svelte';
@@ -46,7 +50,18 @@
     list.clearSearch();
     document.getElementById(PROJECT_SEARCH_ID)?.focus();
   };
-  const searchRetrying = $derived(isRetrying(list.results));
+  /** "Try again" reads the counts of the header too: they have no retry of their own. */
+  const withCounts = (failure: LoadFailure | undefined): LoadFailure | undefined =>
+    failure && {
+      ...failure,
+      onRetry: failure.onRetry && (() => {
+        failure.onRetry?.();
+        list.retryCounts();
+      }),
+    };
+  const searchFailure = $derived(
+    withCounts(titledLoadFailureOf(list.results, projectMessages.loadError)),
+  );
   const reorder = createProjectReorder({
     isPinned: id => sections.isPinned(id),
     homeOf: id =>
@@ -185,7 +200,7 @@
 <PageFrame
   data-tour="projects"
   {@attach focusGroup(() => ({
-    ready: !list.query && !sections.loading && !sections.failed,
+    ready: !list.query && !sections.loading && !sections.failure,
     keys: sections.sections.map(section => section.key),
     open: sections.open,
   }))}
@@ -222,17 +237,10 @@
   />
 
   {#if list.query}
-    {#if list.results.isPending && !searchRetrying}
+    {#if !searchFailure && !list.results.data}
       <ListSkeleton rows={list.phone ? 3 : 6} class={grid} rowClass={skeleton} />
-    {:else if !list.results.data}
-      <ErrorState
-        message={t(projectMessages.loadError)}
-        onRetry={() => {
-          void list.results.refetch();
-          list.retryCounts();
-        }}
-        retrying={searchRetrying}
-      />
+    {:else if searchFailure}
+      <ErrorState {...searchFailure} />
     {:else if list.items.length === 0}
       <ProjectEmpty query={list.query} health={list.health} onClearSearch={clearSearch} />
     {:else}
@@ -272,15 +280,8 @@
     {/if}
   {:else if sections.loading}
     <ProjectSectionsSkeleton density={densities.default} />
-  {:else if sections.failed}
-    <ErrorState
-      message={t(projectMessages.loadError)}
-      onRetry={() => {
-        sections.retry();
-        list.retryCounts();
-      }}
-      retrying={sections.retrying}
-    />
+  {:else if sections.failure}
+    <ErrorState {...withCounts(sections.failure)} />
   {:else if noCard}
     <ProjectEmpty query="" health={list.health} onClearSearch={clearSearch} />
   {:else}

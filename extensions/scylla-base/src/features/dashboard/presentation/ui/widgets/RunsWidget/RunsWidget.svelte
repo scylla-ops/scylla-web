@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import ChartColumnIcon from '@lucide/svelte/icons/chart-column';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartDot, ChartLegendItem, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { formatNumber, t } from '@scylla/ui/i18n';
   import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
@@ -137,6 +138,7 @@
     locked={!widgets.canReadJobs}
     loading={widgets.stats.isPending}
     error={isLoadFailed(widgets.stats)}
+    offline={isOffline(widgets.stats)}
     onRetry={() => void widgets.stats.refetch()}
     empty={total === 0}
     emptyTitle={t(widgetMessages.noJobsInPeriod)}

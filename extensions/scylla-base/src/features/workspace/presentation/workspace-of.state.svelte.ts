@@ -1,6 +1,6 @@
-import { createQuery, isRetrying } from '@scylla/core-sdk';
+import { createQuery } from '@scylla/core-sdk';
 import type { WorkspaceEntity } from '@base/features/workspace/domain/entities/workspace.entity.ts';
-import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { loadFailureOf, type LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { workspaceQueries } from './workspace.queries.ts';
 
 /**
@@ -24,18 +24,8 @@ export const createWorkspaceOf = (workspaceId: () => string | null) => {
       return mine.isPending || (!own && other.isLoading);
     },
     /** The workspace did not load. A refresh that fails keeps it. */
-    get isError(): boolean {
-      return isLoadFailed(source);
-    },
-    get error(): Error | null {
-      return source.error;
-    },
-    /** The read that failed runs again: a page keeps its error state. */
-    get isRetrying(): boolean {
-      return source.data === undefined && isRetrying(source);
-    },
-    retry(): void {
-      void source.refetch();
+    get failure(): LoadFailure | undefined {
+      return loadFailureOf(source);
     },
   };
 };

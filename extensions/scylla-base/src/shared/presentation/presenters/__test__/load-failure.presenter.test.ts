@@ -1,11 +1,14 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { onlineManager } from '@tanstack/query-core';
 import { msg } from '@lingui/core/macro';
 import { ScyllaError, type ScyllaErrorCode } from '@shared/utils/scylla-error.ts';
 import {
   errorTextOf,
   isLoadFailed,
   loadFailureOf,
+  oneFailureOf,
   titledLoadFailureOf,
+  withoutPlaceholder,
 } from '../load-failure.presenter.ts';
 
 const FALLBACK = msg`Error loading the jobs`;
@@ -55,7 +58,7 @@ describe('the failure of a list that did not load', () => {
     const one = query({ ...failed, error, fetchStatus: 'idle' });
 
     const failure = loadFailureOf(one, FALLBACK);
-    failure?.onRetry();
+    failure?.onRetry?.();
 
     expect(failure?.message).toBe(error.userMessage());
     expect(one.refetch).toHaveBeenCalledOnce();
@@ -94,6 +97,68 @@ describe('the failure of a list that did not load', () => {
       const { shown, generic } = failure(code);
       expect(shown?.message).toBe(generic);
     }
+  });
+});
+
+describe('a list that waits for the network', () => {
+  afterEach(() => onlineManager.setOnline(true));
+
+  const paused = (overrides = {}) => query({ fetchStatus: 'paused', ...overrides });
+
+  it.each([
+    ['the first load', paused()],
+    ['the new try after a failure', paused({ isFetchedAfterMount: true })],
+  ])('says so for %s, with no retry: it loads by itself', (_, waiting) => {
+    onlineManager.setOnline(false);
+
+    expect(isLoadFailed(waiting)).toBe(true);
+    for (const failure of [loadFailureOf(waiting, FALLBACK), titledLoadFailureOf(waiting, FALLBACK)]) {
+      expect(failure).toEqual({
+        title: "You're offline",
+        message: "This will load as soon as you're back online.",
+        retrying: false,
+      });
+    }
+  });
+
+  it('keeps its data', () => {
+    onlineManager.setOnline(false);
+
+    expect(loadFailureOf(paused({ data: [], isPending: false }), FALLBACK)).toBeUndefined();
+  });
+
+  it('loads when the network comes back', () => {
+    onlineManager.setOnline(false);
+    onlineManager.setOnline(true);
+
+    expect(loadFailureOf(query({ fetchStatus: 'fetching' }), FALLBACK)).toBeUndefined();
+  });
+
+  it('is not offline when only the hidden tab stops its retry', () => {
+    expect(loadFailureOf(paused(), FALLBACK)).toBeUndefined();
+  });
+});
+
+describe('one failure for several reads', () => {
+  it('has the text of the first one, and tries again each one that failed', () => {
+    const first = query({ ...failed, fetchStatus: 'idle' });
+    const second = query({ isFetchedAfterMount: true });
+    const failure = oneFailureOf([undefined, ...[first, second].map(one => loadFailureOf(one, FALLBACK))]);
+
+    failure?.onRetry?.();
+
+    expect(failure).toMatchObject({ message: 'Error loading the jobs', retrying: true });
+    expect(first.refetch).toHaveBeenCalledOnce();
+    expect(second.refetch).toHaveBeenCalledOnce();
+    expect(oneFailureOf([undefined, undefined])).toBeUndefined();
+  });
+
+  it('keeps the error of a search while its new try shows the rows of the last one', () => {
+    const again = { ...query({ data: ['old'], isPending: false }), isPlaceholderData: true };
+
+    expect(isLoadFailed(withoutPlaceholder({ ...again, isFetchedAfterMount: true }))).toBe(true);
+    // The first load of a new search is not a failure.
+    expect(isLoadFailed(withoutPlaceholder(again))).toBe(false);
   });
 });
 

@@ -52,13 +52,11 @@
         <RequirePermission permission={Permission.READ_USER}>
           {#if page.redirecting}
             <!-- The redirect of a missing user is in flight. -->
-          {:else if page.isError || !page.user}
+          {:else if page.failure}
+            <ErrorState {...page.failure} />
+          {:else if !page.user}
             <!-- No retry when the read gave no user: a new read gives the same answer. -->
-            <ErrorState
-              message={t(userMessages.userLoadError)}
-              onRetry={page.isError ? page.retry : undefined}
-              retrying={page.isRetrying}
-            />
+            <ErrorState message={t(userMessages.userLoadError)} />
           {:else}
             <UserDetailContent {page} user={page.user} />
           {/if}

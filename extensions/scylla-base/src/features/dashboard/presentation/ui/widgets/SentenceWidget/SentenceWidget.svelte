@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import InboxIcon from '@lucide/svelte/icons/inbox';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartDot, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
@@ -60,6 +61,7 @@
     locked={!canRead || widgets.attentionLocked}
     loading={sources.some(source => source.isPending)}
     error={sources.some(source => isLoadFailed(source) || (source.isError && count === 0))}
+    offline={sources.some(isOffline)}
     onRetry={retry}
   >
     <div data-part="sentence" class="flex min-h-0 flex-1 flex-col">

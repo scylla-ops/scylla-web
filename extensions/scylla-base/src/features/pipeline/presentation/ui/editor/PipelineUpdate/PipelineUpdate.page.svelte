@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Redirect, createMutation, createQuery } from '@scylla/core-sdk';
+  import { Redirect, createMutation, createQuery, isOffline } from '@scylla/core-sdk';
   import { PageFrame } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
@@ -36,7 +36,9 @@
   const fromFile = $derived(pipelineQuery.data?.origin.source === 'file');
 
   const missing = $derived<MissingDocument | undefined>(
-    pipelineQuery.isLoadingError
+    isOffline(pipelineQuery)
+      ? 'offline'
+      : pipelineQuery.isLoadingError
       ? 'failed'
       : pipelineQuery.isLoading || linksQuery.isLoading
         ? 'loading'

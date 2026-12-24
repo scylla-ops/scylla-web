@@ -29,7 +29,6 @@
   /** The permission of the route of the marketplace. */
   const canBrowse = $derived(can(Permission.LIST_PIPELINES_BY_WORKSPACE));
 
-  const failed = $derived(library.isError && !library.isLoading);
   const title = $derived(
     library.tab === 'community' ? communityMessages.communityFragments : libraryMessages.fragments,
   );
@@ -50,17 +49,13 @@
 <PageFrame data-tour="library">
   <!-- The header stays in each state: only its count waits for the fragments. -->
   <FeatureHeader
-    count={library.isLoading || failed ? undefined : library.shown.length}
+    count={library.isLoading || library.failure ? undefined : library.shown.length}
     label={t(title(1))}
     pluralLabel={t(title(2))}
     extraActions={browse}
   />
-  {#if failed}
-    <ErrorState
-      message={t(libraryMessages.loadError)}
-      onRetry={library.retry}
-      retrying={library.isRetrying}
-    />
+  {#if library.failure}
+    <ErrorState {...library.failure} />
   {:else}
     <LibraryToolbar {library} />
     {#if library.isLoading}

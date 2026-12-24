@@ -5,7 +5,7 @@
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
   import { contextStore, onOpenRequest } from '@platform/context';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
   import {
     AddRow,
     ConfirmOperationAlertDialog,
@@ -29,7 +29,7 @@
   import { createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
-  import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { expiryStateOf, type ApiToken } from '@shared/domain/structs/api-token.struct.ts';
   import {
     tokenExpiryShape,
@@ -52,7 +52,7 @@
   const workspaceName = $derived(context().workspace.name ?? '');
 
   const mine = createQuery(() => personalTokenQueries.mine());
-  const retrying = $derived(isRetrying(mine));
+  const failure = $derived(loadFailureOf(mine));
   const revoke = createMutation(() => personalTokenMutations.revoke());
 
   let newOpen = $state(false);
@@ -138,13 +138,8 @@
       </div>
     {/if}
 
-    {#if isLoadFailed(mine)}
-      <ErrorState
-        size="compact"
-        message={errorTextOf(mine.error)}
-        onRetry={() => void mine.refetch()}
-        {retrying}
-      />
+    {#if failure}
+      <ErrorState size="compact" {...failure} />
     {:else if !mine.data}
       <ListSkeleton rows={3} rowClass="h-14 w-full rounded-xl" />
     {:else if mine.data.tokens.length === 0}

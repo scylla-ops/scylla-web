@@ -47,12 +47,8 @@
     description={t(marketplaceMessages.subtitle)}
     secondary={publish}
   />
-  {#if marketplace.isError && !marketplace.isLoading}
-    <ErrorState
-      message={t(marketplaceMessages.loadError)}
-      onRetry={marketplace.retry}
-      retrying={marketplace.isRetrying}
-    />
+  {#if marketplace.failure}
+    <ErrorState {...marketplace.failure} />
   {:else}
     <MarketplaceToolbar {marketplace} />
     {#if marketplace.isLoading}

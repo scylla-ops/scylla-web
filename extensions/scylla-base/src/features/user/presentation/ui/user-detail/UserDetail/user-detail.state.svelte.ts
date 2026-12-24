@@ -1,10 +1,10 @@
 import { i18n } from '@lingui/core';
 import { can, Permission } from '@platform/authz';
 import { createResourceError, scyllaNavigate } from '@platform/context';
-import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+import { createMutation, createQuery } from '@scylla/core-sdk';
 import { t } from '@scylla/ui/i18n';
 import { toast } from '@scylla/ui/utils';
-import { isLoadFailed, titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import type { PasswordResetDelivery } from '@base/features/login';
 import {
   profileChanges,
@@ -29,7 +29,7 @@ export const createUserDetail = (userId: () => string | undefined) => {
   const userQuery = createQuery(() => userQueries.byId(userId(), { enabled: !isSelf && canRead }));
   const user = $derived(userQuery.data);
   // The error of the page stays on screen while its new try runs. A refresh that fails keeps the user.
-  const failed = $derived(isLoadFailed(userQuery));
+  const failure = $derived(titledLoadFailureOf(userQuery, userMessages.userLoadError));
   const sessionsQuery = createQuery(() =>
     userQueries.sessions(userId(), { enabled: !isSelf && canRead }),
   );
@@ -76,16 +76,10 @@ export const createUserDetail = (userId: () => string | undefined) => {
       return user;
     },
     get isLoading() {
-      return userQuery.isPending && userQuery.fetchStatus !== 'idle' && !failed;
+      return userQuery.isPending && userQuery.fetchStatus !== 'idle' && !failure;
     },
-    get isError() {
-      return failed;
-    },
-    get isRetrying() {
-      return isRetrying(userQuery);
-    },
-    retry() {
-      void userQuery.refetch();
+    get failure() {
+      return failure;
     },
     get redirecting() {
       return resourceError.redirecting;

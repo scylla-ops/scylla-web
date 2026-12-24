@@ -3,7 +3,6 @@
   import PlugIcon from '@lucide/svelte/icons/plug';
   import UnplugIcon from '@lucide/svelte/icons/unplug';
   import { scyllaNavigate } from '@platform/context';
-  import { isRetrying } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
     EmptyState,
@@ -22,7 +21,7 @@
     stateReasonText,
     unavailableText,
   } from '@base/features/integrations/presentation/presenters/connection.presenter.ts';
-  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import ConnectGitHubDialog from '../ConnectGitHubDialog/ConnectGitHubDialog.svelte';
   import ConnectGitLabDialog from '../ConnectGitLabDialog/ConnectGitLabDialog.svelte';
   import ConnectionTable from './ConnectionTable.svelte';
@@ -32,7 +31,7 @@
   import { createIntegrationsPage } from './integrations-page.state.svelte.ts';
 
   const page = createIntegrationsPage();
-  const retrying = $derived(isRetrying(page.connections));
+  const failure = $derived(loadFailureOf(page.connections));
 
   const connect = (provider: VcsProvider) => page.open({ kind: provider });
 
@@ -107,13 +106,8 @@
 
   <section class="flex flex-col gap-3" aria-labelledby="integrations-connections">
     <h2 id="integrations-connections" class="text-sm">{t(messages.connections)}</h2>
-    {#if !page.connections.data && (page.connections.isError || retrying)}
-      <ErrorState
-        size="compact"
-        message={errorTextOf(page.connections.error)}
-        onRetry={() => void page.connections.refetch()}
-        {retrying}
-      />
+    {#if failure}
+      <ErrorState size="compact" {...failure} />
     {:else if page.connections.isPending}
       <ListSkeleton variant="table" rows={2} rowClass={CONNECTION_SKELETON_CARD} />
     {:else if page.all.length === 0}

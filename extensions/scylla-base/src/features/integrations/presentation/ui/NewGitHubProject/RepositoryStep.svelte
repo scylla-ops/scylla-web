@@ -56,12 +56,10 @@
 <section bind:this={step} class="flex flex-col gap-4 rounded-xl border bg-card p-5">
   {#if !page.canLink}
     <p class="text-center text-sm text-muted-foreground">{t(messages.cannotLink)}</p>
-  {:else if picker.connectionsFailed}
+  {:else if picker.connectionsFailure}
     <ErrorState
       size="compact"
-      title={t(repositoryMessages.connectionsLoadFailed)}
-      onRetry={picker.retryConnections}
-      retrying={picker.retryingConnections}
+      {...picker.connectionsFailure}
       class="rounded-lg border"
     />
   {:else if picker.loadingConnections}
@@ -87,12 +85,10 @@
   {:else}
     <RepositorySearch {picker} />
 
-    {#if picker.repositoriesFailed}
+    {#if picker.repositoriesFailure}
       <ErrorState
         size="compact"
-        title={t(repositoryMessages.repositoriesLoadFailed)}
-        onRetry={picker.retryRepositories}
-        retrying={picker.retryingRepositories}
+        {...picker.repositoriesFailure}
         class="rounded-lg border"
       />
     {:else if picker.loadingRepositories}

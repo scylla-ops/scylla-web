@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte';
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
   import ServerIcon from '@lucide/svelte/icons/server';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartSegment, ChartSlot, Widget, WidgetHeaderLine, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Badge, Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
@@ -133,6 +134,7 @@
     locked={!widgets.canReadRunners}
     loading={!!target && widgets.runners.isPending && widgets.canReadRunners}
     error={isLoadFailed(widgets.runners)}
+    offline={isOffline(widgets.runners)}
     onRetry={() => void widgets.runners.refetch()}
     empty={!runner}
     emptyTitle={view.gone ? t(messages.gone) : t(messages.noTarget)}

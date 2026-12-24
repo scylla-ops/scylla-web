@@ -23,8 +23,7 @@ import {
 import { appQueries } from '@base/features/apps/presentation/apps.queries.ts';
 import { runnerPageMessages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
 import {
-  titledLoadFailureOf,
-  type LoadFailure,
+  titledLoadFailureOf, withoutPlaceholder,   type LoadFailure,
 } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import {
   activityLevel,
@@ -76,18 +75,7 @@ type StatsQuery = RetryingQuery & {
  * placeholder: it is not the data of this one, and the error stays.
  */
 const failureOf = (query: StatsQuery): LoadFailure | undefined =>
-  titledLoadFailureOf(
-    {
-      data: query.isPlaceholderData ? undefined : query.data,
-      error: query.error,
-      isError: query.isError,
-      isPending: query.isPending || query.isPlaceholderData,
-      isFetchedAfterMount: query.isFetchedAfterMount,
-      fetchStatus: query.fetchStatus,
-      refetch: query.refetch,
-    },
-    runnerPageMessages.statsLoadError,
-  );
+  titledLoadFailureOf(withoutPlaceholder(query), runnerPageMessages.statsLoadError);
 
 /**
  * The job stats of the runner page: the timeline since the creation of the runner, and the period

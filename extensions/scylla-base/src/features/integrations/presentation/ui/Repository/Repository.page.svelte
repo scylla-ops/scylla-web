@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { isRetrying } from '@scylla/core-sdk';
   import FolderGit2Icon from '@lucide/svelte/icons/folder-git-2';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import UnlinkIcon from '@lucide/svelte/icons/unlink';
@@ -13,7 +12,7 @@
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { repositoryMessages as messages } from '@base/features/integrations/presentation/messages/repository.messages.ts';
-  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import LinkRepositoryDialog from '../LinkRepositoryDialog/LinkRepositoryDialog.svelte';
   import MergeBlockCard from './MergeBlockCard.svelte';
   import PipelineSourceCard from './PipelineSourceCard.svelte';
@@ -30,7 +29,7 @@
   let { projectId = '' }: Props = $props();
 
   const page = createRepositoryPage(() => projectId);
-  const retrying = $derived(isRetrying(page.linkQuery));
+  const failure = $derived(loadFailureOf(page.linkQuery));
 
   const closeDialog = (open: boolean) => {
     if (!open) page.close();
@@ -43,12 +42,8 @@
     description={t(messages.description(page.projectName || t(messages.thisProject)))}
   />
 
-  {#if !page.linkQuery.data && (page.linkQuery.isError || retrying)}
-    <ErrorState
-      message={errorTextOf(page.linkQuery.error)}
-      onRetry={() => void page.linkQuery.refetch()}
-      {retrying}
-    />
+  {#if failure}
+    <ErrorState {...failure} />
   {:else if page.linkQuery.isPending}
     <ListSkeleton rows={2} rowClass="h-48 w-full rounded-xl" />
   {:else if page.link}

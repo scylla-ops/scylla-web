@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import CalendarDaysIcon from '@lucide/svelte/icons/calendar-days';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartHeatCell, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { intlLocale, t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
@@ -95,6 +96,7 @@
     locked={!widgets.canReadJobs}
     loading={heatmap.stats.isPending}
     error={isLoadFailed(heatmap.stats)}
+    offline={isOffline(heatmap.stats)}
     onRetry={() => void heatmap.stats.refetch()}
     empty={!busiest}
     emptyTitle={t(messages.empty)}

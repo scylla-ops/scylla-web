@@ -202,7 +202,7 @@ describe('createRunnerStats', () => {
 
         let answer!: (value: unknown) => void;
         getRunnerStats.mockReturnValue(new Promise(resolve => (answer = resolve)));
-        view.timelineFailure?.onRetry();
+        view.timelineFailure?.onRetry?.();
         flushSync();
         expect(view.timelineFailure).toMatchObject({ retrying: true });
 
@@ -238,7 +238,7 @@ describe('createRunnerStats', () => {
         expect(view.timelineFailure).toBeUndefined();
 
         getRunnerStats.mockReturnValue(new Promise(() => {}));
-        view.periodFailure?.onRetry();
+        view.periodFailure?.onRetry?.();
         flushSync();
 
         // The query gives the last period as a placeholder: it is not the answer of this one.

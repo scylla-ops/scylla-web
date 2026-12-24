@@ -139,7 +139,7 @@
   const setExporting = (open: boolean) => search.write({ export: open ? 'file' : '' });
   const curtain = createCanvasCurtain({
     ready: () => !missing && canvasReady,
-    failed: () => missing === 'failed',
+    failed: () => missing === 'failed' || missing === 'offline',
   });
 
   const handleSubmit = () => {
@@ -220,7 +220,7 @@
           />
         </div>
       {/if}
-      <CanvasCurtain {curtain} onRetry={() => onRetry?.()} />
+      <CanvasCurtain {curtain} offline={missing === 'offline'} onRetry={() => onRetry?.()} />
     </Card>
   </TabsContent>
 </Tabs>

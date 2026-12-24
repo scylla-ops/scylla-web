@@ -3,7 +3,7 @@
   import PlugIcon from '@lucide/svelte/icons/plug';
   import { can, Permission } from '@platform/authz';
   import { contextStore, onOpenRequest, scyllaNavigate } from '@platform/context';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
   import {
     AddRow,
     ConfirmOperationAlertDialog,
@@ -27,7 +27,7 @@
   import { createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
-  import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
   import { appMutations, appQueries } from '@base/features/apps/presentation/apps.queries.ts';
   import AddAppDialog from '../AddAppDialog/AddAppDialog.svelte';
@@ -49,7 +49,7 @@
   const canReadRoles = $derived(can(Permission.LIST_WORKSPACE_MEMBERS, target));
 
   const apps = createQuery(() => appQueries.list(workspaceId, 'others'));
-  const retrying = $derived(isRetrying(apps));
+  const failure = $derived(loadFailureOf(apps));
   const appIds = $derived((apps.data ?? []).map(app => app.id));
   const roles = createQuery(() =>
     appQueries.appRoles(workspaceId, workspaceName, appIds, canReadRoles),
@@ -86,8 +86,8 @@
     newDeniedReason={t(messages.needCreate(workspaceName))}
   />
 
-  {#if isLoadFailed(apps)}
-    <ErrorState message={errorTextOf(apps.error)} onRetry={() => void apps.refetch()} {retrying} />
+  {#if failure}
+    <ErrorState {...failure} />
   {:else if apps.isPending}
     <!-- Pending, not loading: the query waits for the permissions before its first call. -->
     <!-- Cards on a phone, else the table, which scrolls in a narrow box. -->

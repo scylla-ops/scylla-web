@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import WebhookIcon from '@lucide/svelte/icons/webhook';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartDot, ChartLegendItem, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { formatNumber, t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
@@ -158,6 +159,7 @@
     locked={widgets.deliveriesLocked}
     loading={widgets.deliveries.isPending && !widgets.deliveriesLocked}
     error={isLoadFailed(widgets.deliveries) && !widgets.deliveriesLocked}
+    offline={isOffline(widgets.deliveries)}
     onRetry={() => void widgets.deliveries.refetch()}
     empty={!!stats && rows.length === 0}
     emptyTitle={t(messages.nothing)}

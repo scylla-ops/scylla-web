@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/svelte';
+import { onlineManager } from '@tanstack/query-core';
 import { getQueryClient } from '@scylla/core-sdk';
 import { contextStore } from '@platform/context';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -60,6 +61,17 @@ describe('a widget whose read fails', () => {
       expect(screen.getByText('Could not load')).toBeInTheDocument();
     },
   );
+
+  it('says that the network is off, with no retry and no skeleton', () => {
+    onlineManager.setOnline(false);
+    teardown.push(() => onlineManager.setOnline(true));
+    const live = { data: undefined, isPending: true, isError: false, fetchStatus: 'paused' };
+    render(RightNowWidget, { widgets: widgets(live) });
+
+    expect(screen.getByText("You're offline")).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
 
   it('does not say from old items that nothing needs the person', () => {
     const attention = {

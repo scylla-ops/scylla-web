@@ -3,7 +3,6 @@
   import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
   import { currentSearch, openWorkspace } from '@platform/context';
-  import { isRetrying } from '@scylla/core-sdk';
   import {
     AddRow,
     DataTable,
@@ -20,7 +19,7 @@
     SearchField,
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     Select,
     SelectContent,
@@ -47,7 +46,7 @@
   // The switcher gives the text of its search: `?q=`.
   const admin = createWorkspaceAdmin(new URLSearchParams(currentSearch()).get('q') ?? '');
   const list = admin.list;
-  const retrying = $derived(isRetrying(list));
+  const failure = $derived(titledLoadFailureOf(list, messages.loadError));
   const items = $derived(list.data?.items ?? []);
 
   const canCreate = $derived(can(Permission.CREATE_WORKSPACE));
@@ -178,15 +177,15 @@
     </Select>
   </div>
 
-  {#if list.isPending && !retrying}
+  {#if list.isPending && !failure}
     <ListSkeleton
       variant="table"
       rows={5}
       rowClass={WORKSPACE_SKELETON_CARD}
       cardsBelow={WORKSPACE_CARDS_BELOW_PX}
     />
-  {:else if isLoadFailed(list)}
-    <ErrorState message={t(messages.loadError)} onRetry={() => void list.refetch()} {retrying} />
+  {:else if failure}
+    <ErrorState {...failure} />
   {:else}
     <!-- The first list fades in here: `pageIn` plays only when the list changes. -->
     <div class="flex flex-col gap-6" in:enter>

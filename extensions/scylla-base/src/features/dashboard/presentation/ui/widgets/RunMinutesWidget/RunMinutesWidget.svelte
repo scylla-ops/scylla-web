@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import HourglassIcon from '@lucide/svelte/icons/hourglass';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartDot, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { formatNumber, t } from '@scylla/ui/i18n';
   import { formatUtcDay } from '@shared/utils/date-utils.ts';
@@ -108,6 +109,7 @@
     locked={!widgets.canReadJobs}
     loading={widgets.monthMinutes.isPending}
     error={isLoadFailed(widgets.monthMinutes)}
+    offline={isOffline(widgets.monthMinutes)}
     onRetry={() => void widgets.monthMinutes.refetch()}
     empty={!!stats && used === 0}
     emptyTitle={t(messages.nothing)}

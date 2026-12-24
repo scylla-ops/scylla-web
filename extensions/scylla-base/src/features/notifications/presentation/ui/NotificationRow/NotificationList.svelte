@@ -8,6 +8,7 @@
   import { t } from '@scylla/ui/i18n';
   import { Skeleton } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
+  import type { LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { NotificationEntity } from '../../../domain/entities/notification.entity.ts';
   import { notificationMessages as messages } from '../../messages/notifications.messages.ts';
   import { compactSectionsOf, sectionsOf } from '../../presenters/sections.ts';
@@ -18,10 +19,8 @@
     isLoading: boolean;
     /** The skeleton has the layout of a row: give the rows that the list will show. */
     skeletonRows?: number;
-    isError: boolean;
-    onRetry: () => void;
-    /** The new try of a failed read runs: "Try again" is busy. */
-    retrying?: boolean;
+    /** The read failed, and there is no row to keep. */
+    failure?: LoadFailure;
     /** `true` if a filter can hide rows. */
     filtered?: boolean;
     /** The view of the notifications marked as done: its empty state names this view. */
@@ -42,9 +41,7 @@
     rows,
     isLoading,
     skeletonRows = 4,
-    isError,
-    onRetry,
-    retrying = false,
+    failure,
     filtered = false,
     done = false,
     onClearFilter,
@@ -79,8 +76,8 @@
         </div>
       {/each}
     </div>
-  {:else if isError}
-    <ErrorState size="compact" message={t(messages.loadFailed)} {onRetry} {retrying} />
+  {:else if failure}
+    <ErrorState size="compact" {...failure} />
   {:else if rows.length === 0 && filtered}
     <EmptyState
       size="compact"

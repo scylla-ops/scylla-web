@@ -45,12 +45,8 @@
   <PageFrame width="column" data-part="account-page">
     <AccountHeader user={page.me} loading={page.isLoading} systemRole={page.systemRole} />
 
-    {#if !page.isLoading && !page.me}
-      <ErrorState
-        message={t(userMessages.accountLoadError)}
-        onRetry={page.retry}
-        retrying={page.isRetrying}
-      />
+    {#if page.failure}
+      <ErrorState {...page.failure} />
     {:else}
       <div class="flex flex-col gap-6 md:flex-row md:items-start md:gap-10">
         <!-- In a workspace, the second sidebar of the shell has these links. -->

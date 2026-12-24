@@ -577,9 +577,7 @@ describe('AccountPage', () => {
       try {
         void getQueryClient().resetQueries({ queryKey: ['user-sessions'] });
 
-        await waitFor(() =>
-          expect(list.querySelector('[data-slot="skeleton"]')).toBeInTheDocument(),
-        );
+        expect(await within(list).findByRole('alert')).toHaveTextContent("You're offline");
         expect(within(list).queryByText('No active session.')).not.toBeInTheDocument();
       } finally {
         onlineManager.setOnline(true);

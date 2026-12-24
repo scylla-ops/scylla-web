@@ -4,6 +4,7 @@
   import ArrowUpRightIcon from '@lucide/svelte/icons/arrow-up-right';
   import ListOrderedIcon from '@lucide/svelte/icons/list-ordered';
   import MinusIcon from '@lucide/svelte/icons/minus';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartSegment, Widget, type ChartTone, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
@@ -76,6 +77,7 @@
     locked={!widgets.canReadJobs}
     loading={ranking.stats.isPending}
     error={isLoadFailed(ranking.stats) || (ranking.stats.isError && allClear)}
+    offline={isOffline(ranking.stats)}
     onRetry={() => void ranking.stats.refetch()}
     empty={ranking.rows.length === 0}
     emptyKind={metric === 'failing' ? 'all-clear' : 'empty'}

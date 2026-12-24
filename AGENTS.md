@@ -689,10 +689,15 @@ its element), and can be conditional (`{@attach enabled && fn}`).
   data.** Several lists poll. In `scylla-base`, `isLoadFailed(query)` and
   `loadFailureOf(query, fallback)` of
   `@shared/presentation/presenters/load-failure.presenter.ts` hold this rule and the one of
-  `isRetrying`: use them for each error branch, not `isError || retrying`. In a dialog, a table, a
-  card or a tab, use `titledLoadFailureOf(query, title)` of the same file: nothing around the error
-  tells what it is about, so the title says what did not load ("The permissions did not load") and
-  the reason of the server is under it. An `ErrorState` with its own branch takes
+  `isRetrying`: use them for each error branch, not `isError || retrying`, and give the whole
+  result: `<ErrorState {...failure} />`. Where the page names what did not load, use
+  `titledLoadFailureOf(query, title)`: the title says it, and the reason of the server is under it.
+  `oneFailureOf([…])` makes one error for several reads.
+- **With no network, a query with no data waits (`fetchStatus: 'paused'`).** The failure of
+  `loadFailureOf` then says that the user is offline, with no retry: the query fetches again by
+  itself. A loading branch that reads `isPending` comes after the error branch, or gets
+  `&& !failure`. A widget gives `offline={isOffline(query)}` to `WidgetBody`.
+- **The text of an error comes from the app.** An `ErrorState` with its own branch takes
   `errorTextOf(query.error)`, never `query.error?.message`: this text is technical, in no language
   of the app (`shell/__test__/error-text.test.ts` fails on it).
 - **A page says "does not exist" only when the server says it.** Give `loadFailureOf` its third

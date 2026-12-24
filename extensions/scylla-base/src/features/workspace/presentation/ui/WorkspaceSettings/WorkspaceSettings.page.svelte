@@ -16,7 +16,6 @@
   import { workspaceMutations } from '@base/features/workspace/presentation/workspace.queries.ts';
   import { createWorkspaceOf } from '@base/features/workspace/presentation/workspace-of.state.svelte.ts';
   import { workspaceSettingsMessages as messages } from '@base/features/workspace/presentation/messages/workspace-settings.messages.ts';
-  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import TimeZoneCard from './TimeZoneCard.svelte';
   import WorkspaceTitleIcon from './WorkspaceTitleIcon.svelte';
 
@@ -45,7 +44,7 @@
 {#snippet icon()}
   {#if workspace}
     <WorkspaceTitleIcon {workspace} />
-  {:else if current.isPending && !current.isRetrying}
+  {:else if current.isPending && !current.failure}
     <Skeleton class="size-12 shrink-0 rounded-xl" />
   {/if}
 {/snippet}
@@ -58,12 +57,8 @@
   />
 
   <div class="flex flex-col gap-4">
-    {#if current.isError}
-      <ErrorState
-        message={errorTextOf(current.error)}
-        onRetry={current.retry}
-        retrying={current.isRetrying}
-      />
+    {#if current.failure}
+      <ErrorState {...current.failure} />
     {:else if current.isPending || !workspace}
       <ListSkeleton rows={2} rowClass="h-32 w-full rounded-xl" />
     {:else}

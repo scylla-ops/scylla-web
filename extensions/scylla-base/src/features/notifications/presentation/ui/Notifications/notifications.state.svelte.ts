@@ -1,11 +1,15 @@
 import { navigateTo } from '@platform/context';
-import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+import { createMutation, createQuery } from '@scylla/core-sdk';
 import { createFeatureSelection, type FeatureSelection } from '@scylla/ui/state';
-import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import {
+  titledLoadFailureOf,
+  type LoadFailure,
+} from '@shared/presentation/presenters/load-failure.presenter.ts';
 import type {
   NotificationEntity,
   NotificationFilter,
 } from '../../../domain/entities/notification.entity.ts';
+import { notificationMessages } from '../../messages/notifications.messages.ts';
 import { notificationMutations, notificationQueries } from '../../notifications.queries.ts';
 import { viewOfRow } from '../../presenters/kind-views.ts';
 import { pageKey } from '../../presenters/page-keys.ts';
@@ -46,16 +50,12 @@ export class NotificationsPageState {
   }
 
   get isLoading(): boolean {
-    return this.list.isLoading && !this.isRetrying;
+    return this.list.isLoading && !this.failure;
   }
 
-  get isError(): boolean {
-    return isLoadFailed(this.list);
-  }
-
-  /** The list is read again after a failure: the error state stays, with a busy "Try again". */
-  get isRetrying(): boolean {
-    return isRetrying(this.list);
+  /** The list did not load. While it is read again, the error state stays. */
+  get failure(): LoadFailure | undefined {
+    return titledLoadFailureOf(this.list, notificationMessages.loadFailed);
   }
 
   get hasPrevious(): boolean {
@@ -69,10 +69,6 @@ export class NotificationsPageState {
   get activeId(): string | null {
     return this.rows[this.activeIndex]?.id ?? null;
   }
-
-  retry = (): void => {
-    void this.list.refetch();
-  };
 
   nextPage = (): void => {
     const token = this.list.data?.nextToken;

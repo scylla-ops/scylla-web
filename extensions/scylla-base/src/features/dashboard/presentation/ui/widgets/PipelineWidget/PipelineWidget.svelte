@@ -6,6 +6,7 @@
   import LoaderIcon from '@lucide/svelte/icons/loader';
   import PlayIcon from '@lucide/svelte/icons/play';
   import XIcon from '@lucide/svelte/icons/x';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartDot, ChartSegment, Widget, WidgetHeaderLine, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Badge, badgeVariants, Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
@@ -129,6 +130,7 @@
     locked={!widgets.canReadPipelines}
     loading={!!target && view.summaries.isPending && widgets.canReadPipelines}
     error={isLoadFailed(view.summaries)}
+    offline={isOffline(view.summaries)}
     onRetry={() => void view.summaries.refetch()}
     empty={!summary || !row}
     emptyTitle={view.gone ? t(messages.gone) : t(messages.noTarget)}

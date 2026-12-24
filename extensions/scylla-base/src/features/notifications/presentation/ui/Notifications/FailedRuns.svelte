@@ -4,11 +4,11 @@
   import { pipelineQueries } from '@base/features/pipeline';
   import { can, Permission } from '@platform/authz';
   import { navigateTo, workspaceUrl } from '@platform/context';
-  import { createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createQuery } from '@scylla/core-sdk';
   import { EmptyState, enter, ErrorState, StatusShape } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Skeleton } from '@scylla/ui/primitives';
-  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { oneFailureOf, titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
   import { getStatusConfig } from '@shared/utils/status-config.ts';
   import { notificationMessages as messages } from '../../messages/notifications.messages.ts';
@@ -42,17 +42,14 @@
     );
   };
 
-  const loadFailed = $derived(isLoadFailed(jobs) || isLoadFailed(pipelines));
-  const retrying = $derived(isRetrying(jobs) || isRetrying(pipelines));
   // Only the reads that failed: the pipelines are not read without their permission.
-  const retry = () => {
-    if (jobs.isError) void jobs.refetch();
-    if (pipelines.isError) void pipelines.refetch();
-  };
+  const failure = $derived(
+    oneFailureOf([jobs, pipelines].map(query => titledLoadFailureOf(query, messages.loadRunsFailed))),
+  );
 </script>
 
 <!-- The skeleton has the rows of the list: a status of 18 px, the name, the time. -->
-{#if (jobs.isLoading || pipelines.isLoading) && !loadFailed}
+{#if (jobs.isLoading || pipelines.isLoading) && !failure}
   <div class="flex flex-col" role="status" aria-busy="true">
     {#each { length: SKELETON_ROWS }, index (index)}
       <div class="flex h-8 items-center gap-2 px-2">
@@ -62,8 +59,8 @@
       </div>
     {/each}
   </div>
-{:else if loadFailed}
-  <ErrorState size="compact" message={t(messages.loadRunsFailed)} onRetry={retry} {retrying} />
+{:else if failure}
+  <ErrorState size="compact" {...failure} />
 {:else if failed.length === 0}
   <EmptyState
     size="compact"

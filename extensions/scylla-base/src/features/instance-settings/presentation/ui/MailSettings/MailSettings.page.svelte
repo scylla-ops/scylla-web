@@ -1,6 +1,6 @@
 <script lang="ts">
   import { can, Permission } from '@platform/authz';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
     DangerZone,
@@ -17,12 +17,12 @@
   } from '@base/features/instance-settings/presentation/instance-settings.queries.ts';
   import { mailSettingsMessages as messages } from '@base/features/instance-settings/presentation/messages/mail-settings.messages.ts';
   import { canSendTestMail } from '@base/features/instance-settings/presentation/presenters/mail-settings.presenter.ts';
-  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import MailRelayCard from './MailRelayCard.svelte';
   import TestMailCard from './TestMailCard.svelte';
 
   const settings = createQuery(() => mailSettingsQueries.get());
-  const retrying = $derived(isRetrying(settings));
+  const failure = $derived(loadFailureOf(settings));
   const update = createMutation(() => mailSettingsMutations.update());
   const reset = createMutation(() => mailSettingsMutations.reset());
 
@@ -36,12 +36,8 @@
   <PageHeader title={t(messages.title)} description={t(messages.description)} />
 
   <div class="flex flex-col gap-4">
-    {#if !settings.data && (settings.isError || retrying)}
-      <ErrorState
-        message={errorTextOf(settings.error)}
-        onRetry={() => void settings.refetch()}
-        {retrying}
-      />
+    {#if failure}
+      <ErrorState {...failure} />
     {:else if !settings.data}
       <ListSkeleton rows={2} rowClass="h-40 w-full rounded-xl" />
     {:else}

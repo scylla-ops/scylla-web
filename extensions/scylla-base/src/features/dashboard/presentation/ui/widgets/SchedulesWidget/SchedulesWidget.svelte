@@ -4,7 +4,7 @@
   import PlayIcon from '@lucide/svelte/icons/play';
   import { Permission, can } from '@platform/authz';
   import { contextStore } from '@platform/context';
-  import { createMutation } from '@scylla/core-sdk';
+  import { createMutation, isOffline } from '@scylla/core-sdk';
   import { ChartDot, ChartLegendItem, Widget, type ChartTone, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { formatNumber, t } from '@scylla/ui/i18n';
@@ -152,6 +152,7 @@
     locked={widgets.schedulesLocked}
     loading={widgets.schedules.isPending && !widgets.schedulesLocked}
     error={isLoadFailed(widgets.schedules) && !widgets.schedulesLocked}
+    offline={isOffline(widgets.schedules)}
     onRetry={() => void widgets.schedules.refetch()}
     empty={!!data && triggers.length === 0}
     emptyTitle={t(messages.noSchedule)}

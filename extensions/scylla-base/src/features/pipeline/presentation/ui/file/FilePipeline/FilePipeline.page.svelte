@@ -28,7 +28,7 @@
   let canvasReady = $state(false);
   const curtain = createCanvasCurtain({
     ready: () => !view.missing && canvasReady,
-    failed: () => view.missing === 'failed',
+    failed: () => view.missing === 'failed' || view.missing === 'offline',
   });
 </script>
 
@@ -84,7 +84,11 @@
               </PipelineBlueprint>
             </div>
           {/if}
-          <CanvasCurtain {curtain} onRetry={() => view.retry()} />
+          <CanvasCurtain
+            {curtain}
+            offline={view.missing === 'offline'}
+            onRetry={() => view.retry()}
+          />
         </Card>
       </TabsContent>
     </Tabs>
