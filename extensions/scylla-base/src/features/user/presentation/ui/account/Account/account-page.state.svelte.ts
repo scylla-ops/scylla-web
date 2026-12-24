@@ -6,7 +6,7 @@ import {
   type ProfileValues,
 } from '@base/features/user/presentation/presenters/profile-form.presenter.ts';
 import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
-import { isLoadFailed, loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { loadFailureOf, titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import {
   myIdentityQueries,
   userMutations,
@@ -102,11 +102,9 @@ export const createAccountPage = () => {
     get sessions() {
       return sessionsQuery.data;
     },
-    get sessionsLoading() {
-      return sessionsQuery.isLoading;
-    },
-    get sessionsError() {
-      return isLoadFailed(sessionsQuery);
+    /** The sessions did not load. A refresh that fails keeps them. */
+    get sessionsFailure() {
+      return titledLoadFailureOf(sessionsQuery, userMessages.sessionsLoadError);
     },
     get isRevokingSession() {
       return oneSessionRevocation.isPending;

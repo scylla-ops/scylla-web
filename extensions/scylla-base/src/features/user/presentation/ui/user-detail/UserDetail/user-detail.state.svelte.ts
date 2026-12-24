@@ -4,7 +4,7 @@ import { createResourceError, scyllaNavigate } from '@platform/context';
 import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
 import { t } from '@scylla/ui/i18n';
 import { toast } from '@scylla/ui/utils';
-import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { isLoadFailed, titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import type { PasswordResetDelivery } from '@base/features/login';
 import {
   profileChanges,
@@ -92,11 +92,9 @@ export const createUserDetail = (userId: () => string | undefined) => {
     get sessions() {
       return sessionsQuery.data;
     },
-    get sessionsLoading() {
-      return sessionsQuery.isLoading;
-    },
-    get sessionsError() {
-      return isLoadFailed(sessionsQuery);
+    /** The sessions did not load. A refresh that fails keeps them. */
+    get sessionsFailure() {
+      return titledLoadFailureOf(sessionsQuery, userMessages.sessionsLoadError);
     },
 
     get canUpdate() {

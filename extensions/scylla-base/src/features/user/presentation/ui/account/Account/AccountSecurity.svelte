@@ -69,8 +69,7 @@
   {/snippet}
   <SessionList
     sessions={page.sessions}
-    isLoading={page.sessionsLoading}
-    isError={page.sessionsError}
+    failure={page.sessionsFailure}
     canRevoke
     isRevoking={page.isRevokingSession}
     onRevoke={page.revokeSession}

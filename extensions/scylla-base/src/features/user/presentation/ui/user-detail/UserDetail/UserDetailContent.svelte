@@ -34,8 +34,7 @@
     <div class="flex flex-col gap-4">
       <SessionList
         sessions={page.sessions}
-        isLoading={page.sessionsLoading}
-        isError={page.sessionsError}
+        failure={page.sessionsFailure}
         canRevoke={false}
         isRevoking={page.isRevokingSession}
         onRevoke={page.revokeSession}

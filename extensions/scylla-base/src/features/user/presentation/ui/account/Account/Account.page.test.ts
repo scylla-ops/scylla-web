@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/query-core';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type * as Login from '@base/features/login';
 import { screen, waitFor, within } from '@testing-library/svelte';
@@ -551,6 +552,38 @@ describe('AccountPage', () => {
 
       const list = await screen.findByRole('region', { name: 'Sessions' });
       expect(await within(list).findByText('Error loading the sessions')).toBeInTheDocument();
+    });
+
+    it('keeps the error while "Try again" runs, then shows the sessions', async () => {
+      setUp('security', { listSessions: vi.fn().mockRejectedValue(refused('down')) });
+      const list = await screen.findByRole('region', { name: 'Sessions' });
+      const alert = await within(list).findByRole('alert');
+      let arrive: (value: unknown) => void = () => undefined;
+      repository.listSessions.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+
+      await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+      expect(within(list).getByRole('alert')).toBe(alert);
+      arrive(sessions);
+      expect(await within(list).findByText('Chrome on macOS')).toBeInTheDocument();
+    });
+
+    it('does not say that no session is active while the read waits for the network', async () => {
+      setUp('security');
+      const list = await screen.findByRole('region', { name: 'Sessions' });
+      await within(list).findByText('Chrome on macOS');
+      onlineManager.setOnline(false);
+
+      try {
+        void getQueryClient().resetQueries({ queryKey: ['user-sessions'] });
+
+        await waitFor(() =>
+          expect(list.querySelector('[data-slot="skeleton"]')).toBeInTheDocument(),
+        );
+        expect(within(list).queryByText('No active session.')).not.toBeInTheDocument();
+      } finally {
+        onlineManager.setOnline(true);
+      }
     });
   });
 
