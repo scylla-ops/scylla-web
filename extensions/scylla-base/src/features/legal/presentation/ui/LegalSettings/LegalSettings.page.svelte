@@ -26,6 +26,8 @@
   /** The card of the running call: only its button shows the wait. */
   let savingPart = $state('');
   const saves = (part: string) => update.isPending && savingPart === part;
+  /** The other cards wait for the running call: their Save is off, and not active with no effect. */
+  const waits = (part: string) => update.isPending && savingPart !== part;
 
   /** One call at a time: the callback of a second one would take the place of the first. */
   const save = (part: string, input: UpdateLegalSettingsInput, saved: () => void) => {
@@ -49,6 +51,7 @@
         operator={info.data.operator}
         {disabled}
         saving={saves('operator')}
+        waiting={waits('operator')}
         onSave={(operator, saved) => save('operator', { operator }, saved)}
       />
       <LegalSection title={t(messages.documentsTitle)} description={t(messages.documentsDescription)}>
@@ -59,6 +62,7 @@
               document={legalDocumentOf(info.data, kind)}
               {disabled}
               saving={saves(kind)}
+              waiting={waits(kind)}
               onSave={(change, saved) => save(kind, { documents: [change] }, saved)}
             />
           {/each}
@@ -68,6 +72,7 @@
         contact={info.data.privacyContact}
         {disabled}
         saving={saves('privacy')}
+        waiting={waits('privacy')}
         onSave={(privacyContact, saved) => save('privacy', { privacyContact }, saved)}
       />
       <ConsentBannerCard />

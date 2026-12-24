@@ -185,6 +185,8 @@
         role !== OWNER_KEY && workspaceOptions.some(o => o.grantName === role && o.builtin),
     ),
   );
+  /** An invitation needs the roles of the server: before they come, no role is wrong. */
+  const waitsForRoles = $derived(hasEmails && rolesQuery.isPending);
   /** The server refuses a role with a permission that the caller does not hold. */
   const isLocked = (level: RoleEntity['level'], name: string): boolean => {
     const role = byGrantName(people, level, name);
@@ -219,7 +221,7 @@
     workspaceRoles.forEach((role, index) => {
       wrong[`role-${index}`] = !role && membershipMessages.needsRole;
     });
-    if (hasEmails && !inviteRole && workspaceRoles[0]) {
+    if (hasEmails && !waitsForRoles && !inviteRole && workspaceRoles[0]) {
       wrong['role-0'] = membershipMessages.inviteNeedsRole;
     }
     projectRows.forEach((row, index) => {
@@ -329,7 +331,7 @@
   const submit = async () => {
     if (pending) return;
     addFromText();
-    if (!errors.check(content)) return;
+    if (!errors.check(content) || waitsForRoles) return;
     pending = true;
     const workspace = workspaceRef(workspaceId);
     try {
@@ -625,10 +627,10 @@
           deniedReason={t(
             rolesFailure ? membershipMessages.rolesLoadFailed : membershipMessages.cannotGiveRole,
           )}
-          {pending}
+          pending={pending || waitsForRoles}
           onclick={() => void submit()}
         >
-          <StableLabel text={t(addCount(pendingCount))} busy={pending} />
+          <StableLabel text={t(addCount(pendingCount))} busy={pending || waitsForRoles} />
         </GatedButton>
       </span>
     </DialogFooter>

@@ -239,6 +239,24 @@ describe('AddMembersDialog', () => {
     expect(grant).not.toHaveBeenCalled();
   });
 
+  it('waits for the roles before an invitation, with no false error on the role', async () => {
+    let answer: () => void = () => undefined;
+    open(['pipelines.edit'], null, [lina], [], new Promise<void>(resolve => (answer = resolve)));
+    await userEvent.type(await screen.findByLabelText('People'), 'new@acme.dev{Enter}');
+    const add = screen.getByRole('button', { name: 'Add 1 member' });
+
+    await userEvent.click(add);
+
+    expect(add).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByText(/An invitation needs a built-in role/)).not.toBeInTheDocument();
+    expect(create).not.toHaveBeenCalled();
+
+    answer();
+    await waitFor(() => expect(add).not.toHaveAttribute('aria-busy'));
+    await userEvent.click(add);
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+  });
+
   it('turns the Add button on with a typed email, and shows an Invite row', async () => {
     open(['pipelines.edit', 'pipelines.view']);
     await ready();

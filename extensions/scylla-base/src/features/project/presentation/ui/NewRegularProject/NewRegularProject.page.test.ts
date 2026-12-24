@@ -107,6 +107,21 @@ describe('NewRegularProjectPage', () => {
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/acme/projects', undefined));
   });
 
+  it('sends one call for two submits, also while it reads the icon', async () => {
+    open();
+    await focusSettled();
+    const name = screen.getByLabelText('Project name');
+    await userEvent.type(name, 'web');
+
+    const form = name.closest('form')!;
+    form.requestSubmit();
+    form.requestSubmit();
+
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    await focusSettled();
+    expect(create).toHaveBeenCalledOnce();
+  });
+
   it('needs a name, and sends a blank description as no description', async () => {
     open();
     await focusSettled();

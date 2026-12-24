@@ -55,6 +55,9 @@
   );
 
   const createProject = createMutation(() => projectMutations.create());
+  /** From the submit: the icon is read before the call starts. */
+  let sending = $state(false);
+  const isPending = $derived(sending || createProject.isPending);
   let icon = $state<IconChoice>({ kind: 'default' });
   let group = $state<ProjectGroupChoice>(groupChoiceOf(groupId));
   const recent = recentColors();
@@ -83,16 +86,23 @@
       toast.error(i18n._(ToastMessages.PROJECT_NAME_REQUIRED_ERROR));
       return;
     }
-    createProject.mutate(
-      {
-        name: name.trim(),
-        workspaceId,
-        description: description.trim() || undefined,
-        icon: await iconChangeOf(icon, undefined),
-        group,
-      },
-      { onSuccess: () => scyllaNavigate.goToWorkspaceRoute('/projects') },
-    );
+    if (isPending) return;
+    sending = true;
+    try {
+      const iconChange = await iconChangeOf(icon, undefined);
+      createProject.mutate(
+        {
+          name: name.trim(),
+          workspaceId,
+          description: description.trim() || undefined,
+          icon: iconChange,
+          group,
+        },
+        { onSuccess: () => scyllaNavigate.goToWorkspaceRoute('/projects') },
+      );
+    } finally {
+      sending = false;
+    }
   };
 </script>
 
@@ -108,7 +118,7 @@
   <ScyllaForm
     {items}
     class="gap-4 rounded-xl border bg-card p-5"
-    isPending={createProject.isPending}
+    {isPending}
     extraValid={groupChoiceComplete(group)}
     onSubmit={submit}
   >
@@ -118,7 +128,7 @@
         onchange={next => (icon = next)}
         {recent}
         defaultGlyph={DEFAULT_PROJECT_GLYPH}
-        disabled={createProject.isPending}
+        disabled={isPending}
       />
     {/snippet}
     {#snippet trailing({ submitted })}
@@ -128,7 +138,7 @@
           value={group}
           onchange={next => (group = next)}
           error={submitted && !groupChoiceComplete(group) ? t(messages.groupNameMissing) : undefined}
-          disabled={createProject.isPending}
+          disabled={isPending}
         />
       {/if}
     {/snippet}

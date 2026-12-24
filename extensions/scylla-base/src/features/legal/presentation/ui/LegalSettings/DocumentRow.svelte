@@ -47,11 +47,13 @@
     document: LegalDocument | undefined;
     disabled: boolean;
     saving: boolean;
+    /** Another card saves: one call at a time. */
+    waiting: boolean;
     /** Calls `saved` when the server holds the change. */
     onSave: (change: LegalDocumentChange, saved: () => void) => void;
   }
 
-  let { kind, document, disabled, saving, onSave }: Props = $props();
+  let { kind, document, disabled, saving, waiting, onSave }: Props = $props();
 
   const MODES: readonly { mode: DocumentMode; label: () => string }[] = [
     { mode: 'off', label: () => t(messages.off) },
@@ -259,6 +261,6 @@
 
   <!-- Always in its place: the first change pushes nothing down. -->
   <FormActions>
-    <SubmitButton label={saveLabel} pending={saving} blocked={disabled} onclick={save} />
+    <SubmitButton label={saveLabel} pending={saving} blocked={disabled || waiting} onclick={save} />
   </FormActions>
 </li>

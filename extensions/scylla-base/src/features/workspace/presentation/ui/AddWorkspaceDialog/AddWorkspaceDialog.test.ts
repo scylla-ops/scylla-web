@@ -91,6 +91,22 @@ describe('AddWorkspaceDialog', () => {
     await waitFor(() => expect(create).toHaveBeenCalledWith('Acme', 'a real one'));
   });
 
+  it('sends one call for two submits, also while it reads the icon', async () => {
+    setUp();
+    await focusSettled();
+    const name = screen.getByLabelText('Workspace name');
+    await userEvent.type(name, 'Acme');
+
+    // In one task: the read of the icon has not ended at the second one.
+    const form = name.closest('form')!;
+    form.requestSubmit();
+    form.requestSubmit();
+
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    await focusSettled();
+    expect(create).toHaveBeenCalledOnce();
+  });
+
   it('hides the Cancel button when hideCancel is set', async () => {
     setUp({ hideCancel: true });
     await focusSettled();

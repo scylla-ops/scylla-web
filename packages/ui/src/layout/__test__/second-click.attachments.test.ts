@@ -25,8 +25,8 @@ const part = (id: string) => document.getElementById(id)!;
 
 const POINT = { clientX: 300, clientY: 200 };
 
-/** One press of the mouse at a point, as a browser sends it. Returns what the part received. */
-const press = async (id: string, detail = 1, point = POINT) => {
+/** One press of the mouse at a point, `held` for a time, as a browser sends it. Returns what the part received. */
+const press = async (id: string, detail = 1, point = POINT, held = 0) => {
   const received: string[] = [];
   const events = ['pointerdown', 'mousedown', 'click', ...(detail === 2 ? ['dblclick'] : [])];
   for (const type of events) {
@@ -34,6 +34,7 @@ const press = async (id: string, detail = 1, point = POINT) => {
     part(id).addEventListener(type, listener);
     const Kind = type === 'pointerdown' ? PointerEvent : MouseEvent;
     const event = new Kind(type, { bubbles: true, cancelable: true, detail, ...point });
+    if (type === 'click') now += held;
     Object.defineProperty(event, 'timeStamp', { value: now });
     await fireEvent(part(id), event);
     part(id).removeEventListener(type, listener);
@@ -55,6 +56,26 @@ describe('ignoreSecondClick', () => {
     now += 120;
 
     expect(await press('menu')).toEqual([]);
+  });
+
+  it('stops the click of a second press that ends after the time of a double click', async () => {
+    await press('cancel');
+    now += 460;
+
+    expect(await press('row', 1, POINT, 70)).toEqual([]);
+    now += 200;
+    expect(await press('row')).toContain('click');
+  });
+
+  it('lets a click of the keyboard go through after a press that was stopped', async () => {
+    await press('cancel');
+    now += 120;
+    await press('row');
+
+    const onclick = vi.fn();
+    part('menu').addEventListener('click', onclick);
+    part('menu').click();
+    expect(onclick).toHaveBeenCalledOnce();
   });
 
   it('lets a click at another point go through at once', async () => {

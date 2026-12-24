@@ -12,11 +12,13 @@
     operator: LegalOperator;
     disabled: boolean;
     saving: boolean;
+    /** Another card saves: one call at a time. */
+    waiting: boolean;
     /** Calls `saved` when the server holds the values. */
     onSave: (operator: LegalOperator, saved: () => void) => void;
   }
 
-  let { operator, disabled, saving, onSave }: Props = $props();
+  let { operator, disabled, saving, waiting, onSave }: Props = $props();
 
   /** What the user typed. `null`: the values of the server. */
   let typed = $state<LegalOperator | null>(null);
@@ -122,7 +124,7 @@
       </div>
     </div>
     <FormActions>
-      <SubmitButton label={t(messages.save)} pending={saving} blocked={disabled} />
+      <SubmitButton label={t(messages.save)} pending={saving} blocked={disabled || waiting} />
     </FormActions>
   </form>
 </LegalSection>

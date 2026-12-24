@@ -23,6 +23,8 @@ interface DialogClick {
  */
 export const ignoreSecondClick = (root: Document): (() => void) => {
   let last: DialogClick | null = null;
+  /** The press that starts now is a second click: its `click` stops too, also when it ends late. */
+  let stopping = false;
 
   const isSecond = (event: MouseEvent, target: Element): boolean =>
     last !== null &&
@@ -33,7 +35,10 @@ export const ignoreSecondClick = (root: Document): (() => void) => {
 
   const onPress = (event: MouseEvent) => {
     if (!(event.target instanceof Element)) return;
-    if (isSecond(event, event.target)) {
+    if (event.type === 'pointerdown') stopping = isSecond(event, event.target);
+    // A click of the keyboard or of a script has no `detail`: it is not the end of this press.
+    const endsStopped = stopping && (event.type !== 'click' || event.detail > 0);
+    if (endsStopped || isSecond(event, event.target)) {
       event.preventDefault();
       event.stopImmediatePropagation();
       return;

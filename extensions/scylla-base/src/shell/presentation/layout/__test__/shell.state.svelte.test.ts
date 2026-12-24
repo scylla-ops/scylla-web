@@ -9,6 +9,7 @@ import { installTestNavigator } from '@test/navigator.ts';
 import { withQueryClient, withRegistry } from '@test/render.ts';
 import { createShell } from '../shell.state.svelte.ts';
 
+const create = vi.fn(() => Promise.resolve({ id: 'w-1', name: 'Acme', slug: 'acme' }));
 const check = vi.fn((_object: unknown, names: string[]) => Promise.resolve(new Set(names)));
 
 let teardown: Array<() => void> = [];
@@ -24,7 +25,7 @@ beforeEach(() => {
     withQueryClient().restore,
     withRegistry({
       access: { accessRepository: { check } },
-      workspace: { workspaceRepository: { listMine: () => Promise.resolve([]) } },
+      workspace: { workspaceRepository: { listMine: () => Promise.resolve([]), create } },
     }),
     installTestNavigator({ pathname: () => url.get('pathname') ?? '' }).restore,
   ];
@@ -40,9 +41,11 @@ afterEach(() => {
 });
 
 const openShell = async () => {
-  teardown.push($effect.root(() => void createShell()));
+  let shell!: ReturnType<typeof createShell>;
+  teardown.push($effect.root(() => void (shell = createShell())));
   flushSync();
   await vi.advanceTimersByTimeAsync(0);
+  return shell;
 };
 
 /** A page of the same workspace: the context does not change. */
@@ -75,4 +78,14 @@ describe('the permissions on a change of page', () => {
 
     expect(check).toHaveBeenCalledTimes(reads);
   });
+});
+
+it('creates the first workspace one time for two submits, also while it reads the icon', async () => {
+  const shell = await openShell();
+
+  void shell.createFirstWorkspace({ name: 'Acme', slug: '' });
+  void shell.createFirstWorkspace({ name: 'Acme', slug: '' });
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(create).toHaveBeenCalledOnce();
 });

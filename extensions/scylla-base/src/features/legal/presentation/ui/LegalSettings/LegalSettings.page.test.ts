@@ -97,6 +97,24 @@ describe('LegalSettingsPage', () => {
     );
   });
 
+  it('turns off Save of the other cards while one card saves', async () => {
+    setUp();
+    const answer = await update({});
+    let end: () => void = () => undefined;
+    update.mockReturnValue(new Promise(resolve => (end = () => resolve(answer))));
+    await userEvent.type(await screen.findByLabelText('Contact'), 'legal@acme.example');
+    const saves = screen.getAllByRole('button', { name: /^(Save|Publish)/ });
+
+    await userEvent.click(saves[0]);
+
+    expect(saves[0]).toHaveAttribute('aria-busy', 'true');
+    expect(saves.length).toBeGreaterThan(2);
+    saves.slice(1).forEach(save => expect(save).toBeDisabled());
+
+    end();
+    await waitFor(() => saves.forEach(save => expect(save).toBeEnabled()));
+  });
+
   it('publishes a new version of the terms that users must accept', async () => {
     setUp();
     const user = userEvent.setup();

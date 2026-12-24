@@ -51,6 +51,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   "Create": a push trigger then started on each branch. The same for a tag of a fragment and a label
   of a runner or of a pipeline. A text that the field refuses stops the submit and says why.
 - A double click on the main button of a form sends one request.
+- While one card of the legal settings saves, "Save" of the other cards is off: a click did nothing.
+- "Add members" with an email no longer says that the role is wrong while the roles load.
 - A double click on "Cancel" no longer opens the row or the menu that is behind the dialog.
 - A new dashboard opens in edit mode, with the panel to add widgets.
 - After a change of role, a short failure of the network no longer takes the permissions of the

@@ -10,11 +10,13 @@
     contact: string;
     disabled: boolean;
     saving: boolean;
+    /** Another card saves: one call at a time. */
+    waiting: boolean;
     /** Calls `saved` when the server holds the value. */
     onSave: (contact: string, saved: () => void) => void;
   }
 
-  let { contact, disabled, saving, onSave }: Props = $props();
+  let { contact, disabled, saving, waiting, onSave }: Props = $props();
 
   /** What the user typed. `null`: the value of the server. */
   let typed = $state<string | null>(null);
@@ -48,7 +50,7 @@
       oninput={event => (typed = event.currentTarget.value)}
     />
     <FormActions class="pt-2">
-      <SubmitButton label={t(messages.save)} pending={saving} blocked={disabled} />
+      <SubmitButton label={t(messages.save)} pending={saving} blocked={disabled || waiting} />
     </FormActions>
   </form>
 </LegalSection>

@@ -9,6 +9,9 @@ import { syncMyPermissions } from '@base/features/access';
 export const createShell = () => {
   const workspaces = createQuery(() => workspaceQueries.mine());
   const createWorkspace = createMutation(() => workspaceMutations.create());
+  /** From the submit: the icon is read before the call starts. */
+  let sending = $state(false);
+  const isCreating = $derived(sending || createWorkspace.isPending);
   const context = toRune(contextStore);
 
   $effect(() => {
@@ -26,23 +29,25 @@ export const createShell = () => {
       return (workspaces.data?.length ?? 0) > 0;
     },
     get isCreating() {
-      return createWorkspace.isPending;
+      return isCreating;
     },
     /** The icon goes in the same create as in the dialog of the switcher. */
     createFirstWorkspace: async (
       { name, slug }: FormValues<'name' | 'slug'>,
       icon: IconChoice = { kind: 'default' },
     ) => {
-      if (!name.trim()) return;
+      if (!name.trim() || isCreating) return;
 
-      createWorkspace.mutate(
-        {
-          name: name.trim(),
-          slug: slug.trim() || undefined,
-          icon: await workspaceIconChange(icon, undefined),
-        },
-        { onSuccess: workspace => navigateTo(workspaceUrl(workspace.slug)) },
-      );
+      sending = true;
+      try {
+        const iconChange = await workspaceIconChange(icon, undefined);
+        createWorkspace.mutate(
+          { name: name.trim(), slug: slug.trim() || undefined, icon: iconChange },
+          { onSuccess: workspace => navigateTo(workspaceUrl(workspace.slug)) },
+        );
+      } finally {
+        sending = false;
+      }
     },
   };
 };

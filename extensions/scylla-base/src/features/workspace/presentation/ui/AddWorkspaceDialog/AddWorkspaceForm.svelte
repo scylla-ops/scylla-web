@@ -28,6 +28,9 @@
   let { close, hideCancel = false }: Props = $props();
 
   const createWorkspace = createMutation(() => workspaceMutations.create());
+  /** From the submit: the icon is read before the call starts. */
+  let sending = $state(false);
+  const isPending = $derived(sending || createWorkspace.isPending);
   let icon = $state<IconChoice>({ kind: 'default' });
   const recent = recentColors();
 
@@ -35,24 +38,27 @@
   const items = $derived((activeLocale(), createWorkspaceItems()));
 
   const handleSubmit = async ({ name, slug }: FormValues<'name' | 'slug'>) => {
-    createWorkspace.mutate(
-      {
-        name: name.trim(),
-        slug: slug.trim() || undefined,
-        icon: await workspaceIconChange(icon, undefined),
-      },
-      {
-        // The mutation already made it active; where to land is the caller's choice.
-        onSuccess: workspace => {
-          close();
-          navigateTo(workspaceUrl(workspace.slug));
+    if (isPending) return;
+    sending = true;
+    try {
+      const iconChange = await workspaceIconChange(icon, undefined);
+      createWorkspace.mutate(
+        { name: name.trim(), slug: slug.trim() || undefined, icon: iconChange },
+        {
+          // The mutation already made it active; where to land is the caller's choice.
+          onSuccess: workspace => {
+            close();
+            navigateTo(workspaceUrl(workspace.slug));
+          },
         },
-      },
-    );
+      );
+    } finally {
+      sending = false;
+    }
   };
 </script>
 
-<ScyllaForm {items} isPending={createWorkspace.isPending} onSubmit={handleSubmit}>
+<ScyllaForm {items} {isPending} onSubmit={handleSubmit}>
   {#snippet leading()}
     <IconField
       value={icon}
@@ -60,7 +66,7 @@
       {recent}
       defaultGlyph={DEFAULT_WORKSPACE_GLYPH}
       defaultColor={DEFAULT_WORKSPACE_COLOR}
-      disabled={createWorkspace.isPending}
+      disabled={isPending}
     />
   {/snippet}
   {#snippet footer({ isPending })}
