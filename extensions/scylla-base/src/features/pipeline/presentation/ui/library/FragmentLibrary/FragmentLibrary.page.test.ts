@@ -82,13 +82,13 @@ beforeEach(() => contextStore.setState({ workspace: { id: 'ws-1', name: 'acme', 
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('FragmentLibraryPage', () => {
-  it('keeps the toolbar while the fragments load, with a bar in place of the count, then the cards', () => {
+  it('keeps the toolbar while the fragments load, with the title and no count, then the cards', () => {
     renderPage(() => new Promise(() => {}));
 
     const search = screen.getByRole('searchbox', { name: 'Search the library' });
     // "/" from the page reaches the search, also while the list loads.
     expect(search).toHaveAttribute('aria-keyshortcuts', '/');
-    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Fragments$/);
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     const cards = skeleton.querySelectorAll('[data-slot="skeleton"].h-\\[182px\\]');
     expect(cards).toHaveLength(6);
@@ -103,6 +103,10 @@ describe('FragmentLibraryPage', () => {
       .mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
     renderPage(list);
     const alert = await screen.findByRole('alert');
+    // The header stays, with its action; there is nothing to search.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Fragments$/);
+    expect(screen.getByRole('button', { name: 'Browse marketplace' })).toBeInTheDocument();
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
 
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 

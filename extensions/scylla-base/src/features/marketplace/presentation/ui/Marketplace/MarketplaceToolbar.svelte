@@ -1,9 +1,6 @@
 <script lang="ts">
-  import UploadIcon from '@lucide/svelte/icons/upload';
-  import { scyllaNavigate } from '@platform/context';
   import { SearchField } from '@scylla/ui';
   import {
-    Button,
     Select,
     SelectContent,
     SelectItem,
@@ -20,11 +17,8 @@
   let { marketplace }: { marketplace: Marketplace } = $props();
 </script>
 
-<header class="flex flex-wrap items-start gap-3">
-  <div class="mr-auto flex flex-col gap-1">
-    <h1>{t(marketplaceMessages.title)}</h1>
-    <p class="text-sm text-muted-foreground">{t(marketplaceMessages.subtitle)}</p>
-  </div>
+<!-- It reads only the filters: it shows while the packages load. -->
+<div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
   <SearchField
     id={MARKETPLACE_SEARCH_ID}
     value={marketplace.filter.query}
@@ -38,7 +32,7 @@
     value={marketplace.filter.order}
     onValueChange={value => (marketplace.order = value as PackageOrder)}
   >
-    <SelectTrigger aria-label={t(marketplaceMessages.sortBy)} class="w-44 bg-background">
+    <SelectTrigger aria-label={t(marketplaceMessages.sortBy)} class="w-full bg-background md:w-44">
       {t(marketplaceMessages.orders[marketplace.filter.order])}
     </SelectTrigger>
     <SelectContent>
@@ -49,9 +43,4 @@
       {/each}
     </SelectContent>
   </Select>
-  <!-- A fragment goes public from its page in the library, where its checks run. -->
-  <Button variant="outline" onclick={() => scyllaNavigate.goToWorkspaceRoute('library')}>
-    <UploadIcon class="size-4" />
-    {t(marketplaceMessages.publishFragment)}
-  </Button>
-</header>
+</div>

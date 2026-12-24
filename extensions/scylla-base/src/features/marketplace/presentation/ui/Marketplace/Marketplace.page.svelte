@@ -7,13 +7,13 @@
   import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
   import { scyllaNavigate } from '@platform/context';
-  import { EmptyState, ErrorState, enter } from '@scylla/ui';
-  import { Tabs, TabsList, TabsTrigger } from '@scylla/ui/primitives';
+  import { EmptyState, enter, ErrorState, PageFrame, PageHeader } from '@scylla/ui';
+  import { Button, Tabs, TabsList, TabsTrigger } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { marketplaceMessages } from '@base/features/marketplace/presentation/messages/marketplace.messages.ts';
   import MarketplaceFilters from './MarketplaceFilters.svelte';
-  import MarketplaceHeader from './MarketplaceHeader.svelte';
   import MarketplaceSkeleton from './MarketplaceSkeleton.svelte';
+  import MarketplaceToolbar from './MarketplaceToolbar.svelte';
   import PackageCard from './PackageCard.svelte';
   import {
     createMarketplace,
@@ -33,16 +33,28 @@
   };
 </script>
 
-{#if marketplace.isError && !marketplace.isLoading}
-  <ErrorState
-    message={t(marketplaceMessages.loadError)}
-    onRetry={marketplace.retry}
-    retrying={marketplace.isRetrying}
+<!-- A fragment goes public from its page in the library, where its checks run. -->
+{#snippet publish()}
+  <Button variant="outline" onclick={openLibrary}>
+    <UploadIcon class="size-4" />
+    {t(marketplaceMessages.publishFragment)}
+  </Button>
+{/snippet}
+
+<PageFrame>
+  <PageHeader
+    title={t(marketplaceMessages.title)}
+    description={t(marketplaceMessages.subtitle)}
+    secondary={publish}
   />
-{:else}
-  <div class="flex min-h-full w-full flex-col gap-6 pb-20">
-    <!-- The header reads only the filters: it shows while the packages load. -->
-    <MarketplaceHeader {marketplace} />
+  {#if marketplace.isError && !marketplace.isLoading}
+    <ErrorState
+      message={t(marketplaceMessages.loadError)}
+      onRetry={marketplace.retry}
+      retrying={marketplace.isRetrying}
+    />
+  {:else}
+    <MarketplaceToolbar {marketplace} />
     {#if marketplace.isLoading}
       <MarketplaceSkeleton />
     {:else}
@@ -152,5 +164,5 @@
         </div>
       </div>
     {/if}
-  </div>
-{/if}
+  {/if}
+</PageFrame>

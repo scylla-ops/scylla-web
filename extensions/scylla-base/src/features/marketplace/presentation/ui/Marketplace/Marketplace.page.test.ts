@@ -103,6 +103,9 @@ describe('MarketplacePage', () => {
       .mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
     renderPage(list);
     const alert = await screen.findByRole('alert');
+    // The header stays, with its action; there is nothing to search.
+    expect(screen.getByRole('heading', { level: 1, name: 'Marketplace' })).toBeInTheDocument();
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
 
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 

@@ -6,8 +6,8 @@
   import WorkflowIcon from '@lucide/svelte/icons/workflow';
   import XIcon from '@lucide/svelte/icons/x';
   import { scyllaNavigate } from '@platform/context';
-  import { EmptyState, ErrorState, enter } from '@scylla/ui';
-  import { Skeleton } from '@scylla/ui/primitives';
+  import { EmptyState, enter, ErrorState, FeatureHeader, PageFrame } from '@scylla/ui';
+  import { Button, Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { communityMessages } from '@base/features/pipeline/presentation/messages/community.messages.ts';
   import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
@@ -18,21 +18,39 @@
 
   const library = createFragmentLibrary();
 
+  const failed = $derived(library.isError && !library.isLoading);
+  const title = $derived(
+    library.tab === 'community' ? communityMessages.communityFragments : libraryMessages.fragments,
+  );
+
   const clearSearch = () => {
     library.clear();
     document.getElementById(LIBRARY_SEARCH_ID)?.focus();
   };
 </script>
 
-{#if library.isError && !library.isLoading}
-  <ErrorState
-    message={t(libraryMessages.loadError)}
-    onRetry={library.retry}
-    retrying={library.isRetrying}
+{#snippet browse()}
+  <Button variant="outline" onclick={() => scyllaNavigate.goToWorkspaceRoute('marketplace')}>
+    <StoreIcon class="size-4" />
+    {t(communityMessages.browseMarketplace)}
+  </Button>
+{/snippet}
+
+<PageFrame data-tour="library">
+  <!-- The header stays in each state: only its count waits for the fragments. -->
+  <FeatureHeader
+    count={library.isLoading || failed ? undefined : library.shown.length}
+    label={t(title(1))}
+    pluralLabel={t(title(2))}
+    extraActions={browse}
   />
-{:else}
-  <div data-tour="library" class="flex min-h-full w-full flex-col gap-6 pb-20">
-    <!-- The toolbar shows while the fragments load: only its title waits for them. -->
+  {#if failed}
+    <ErrorState
+      message={t(libraryMessages.loadError)}
+      onRetry={library.retry}
+      retrying={library.isRetrying}
+    />
+  {:else}
     <LibraryToolbar {library} />
     {#if library.isLoading}
       <div class="flex flex-col gap-6" role="status" aria-busy="true" aria-label={t(libraryMessages.loading)}>
@@ -93,5 +111,5 @@
         {/if}
       </div>
     {/if}
-  </div>
-{/if}
+  {/if}
+</PageFrame>
