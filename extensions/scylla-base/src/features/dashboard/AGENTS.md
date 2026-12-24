@@ -324,7 +324,9 @@ a widget), `1527:8165` (widget data), `1529:8782` (layouts), `1529:9001` (new la
 
 - **"Edit dashboard" starts a draft** (`dashboardEditor`). Each change goes to the draft and to
   its undo list. "Save layout" stores the draft in the set; "Cancel" drops it. The page and the
-  panel read the same module state. A draft ends with its workspace: the first dashboard of each
+  panel read the same module state. After "Discard and leave", the draft goes only when the
+  address changes: "Accept" of an invitation leaves after the answer of the server, and a refusal keeps
+  the page with its draft. A draft ends with its workspace: the first dashboard of each
   workspace has the same id.
 - **The palette replaces the panel.** A kind with data opens "Add a widget", or drags onto the
   grid. A kind with no data shows "soon". Each kind has data now.

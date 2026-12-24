@@ -4,7 +4,7 @@
   import PlusIcon from '@lucide/svelte/icons/plus';
   import { onDestroy } from 'svelte';
   import { contextStore, currentPathname, onOpenRequest, scyllaNavigate } from '@platform/context';
-  import { guardLeave, routeParams } from '@scylla/core-sdk';
+  import { currentSearch, guardLeave, routeParams } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
     EmptyState,
@@ -116,11 +116,16 @@
     if (dashboard) dashboardEditor.start(dashboard.id, dashboard.widgets);
   };
 
+  /**
+   * The draft goes only when the page goes away. "Accept" of an invitation leaves after the answer of
+   * the server: a refusal keeps the page and its draft, and a good answer changes the workspace.
+   */
   const discardAndLeave = () => {
     const leave = leaving;
     leaving = null;
-    dashboardEditor.stop();
+    const address = currentPathname() + currentSearch();
     leave?.();
+    if (currentPathname() + currentSearch() !== address) dashboardEditor.stop();
   };
 
   const NEW_WIDGET_ID = 'new-widget';

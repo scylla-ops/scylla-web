@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { SvelteMap } from 'svelte/reactivity';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { setAppNavigator, contextStore } from '@platform/context';
 import { currentPathname, holdsLeave, openFormAt } from '@scylla/core-sdk';
@@ -786,13 +787,61 @@ describe('The edit mode', () => {
     });
   });
 
+  /** Opens the page with one change in its draft. `go` is a navigation: it changes the address. */
+  const openDraft = async (path: string, to: string) => {
+    const address = new SvelteMap([['path', path]]);
+    installTestNavigator({
+      pathname: () => address.get('path')!,
+      params: {
+        get dashboardId() {
+          return address.get('path')!.split('/dashboards/')[1];
+        },
+      },
+    });
+    const page = render(DashboardWithPanel);
+    await userEvent.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Success rate' }));
+    return { ...page, go: vi.fn(() => void address.set('path', to)) };
+  };
+  const discardAndLeave = async () =>
+    userEvent.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Discard and leave' }),
+    );
+
+  it('keeps the draft when the answer of the server refuses what the person left for', async () => {
+    await openDraft('/acme/dashboard', '/acme/dashboard');
+    // "Accept" of an invitation: the page goes away only after a good answer.
+    const accept = vi.fn().mockRejectedValue(new ScyllaError('no', { code: 'FAILED_PRECONDITION' }));
+    expect(holdsLeave(() => void accept().catch(() => undefined))).toBe(true);
+
+    await discardAndLeave();
+
+    await vi.waitFor(() => expect(accept).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(panel().getByText('1 change · not saved')).toBeInTheDocument();
+    // The next leave asks again.
+    expect(holdsLeave(vi.fn())).toBe(true);
+  });
+
+  it.each([
+    ['another page', '/acme/dashboard', '/acme/jobs'],
+    ['another dashboard, on the same page', '/acme/dashboards/dashboard-1', '/acme/dashboards/dashboard-2'],
+    ['the same dashboard, at its other address', '/acme/dashboard', '/acme/dashboards/dashboard-1'],
+  ])('drops the draft when the person leaves for %s', async (_name, from, to) => {
+    const { go } = await openDraft(from, to);
+    expect(holdsLeave(go)).toBe(true);
+
+    await discardAndLeave();
+
+    expect(go).toHaveBeenCalledOnce();
+    expect(dashboardEditor.active).toBe(false);
+    expect(holdsLeave(vi.fn())).toBe(false);
+  });
+
   it('asks before it leaves a layout with unsaved changes: Stay keeps the draft', async () => {
     const user = userEvent.setup();
-    render(DashboardWithPanel);
+    const { go } = await openDraft('/acme/dashboard', '/acme/jobs');
 
-    await user.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
-    await user.click(screen.getByRole('button', { name: 'Remove Success rate' }));
-    const go = vi.fn();
     expect(holdsLeave(go)).toBe(true);
 
     const dialog = await screen.findByRole('alertdialog');
@@ -804,7 +853,7 @@ describe('The edit mode', () => {
     expect(panel().getByText('1 change · not saved')).toBeInTheDocument();
 
     expect(holdsLeave(go)).toBe(true);
-    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Discard and leave' }));
+    await discardAndLeave();
     expect(go).toHaveBeenCalledOnce();
     expect(firstWidgets()).toBe(12);
     expect(holdsLeave(vi.fn())).toBe(false);
