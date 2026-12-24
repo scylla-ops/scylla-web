@@ -56,7 +56,7 @@
     {@const hidden = index >= shown}
     <Chip
       class={cn(hidden && 'invisible order-last')}
-      title={project.name}
+      data-hint={project.name}
       tabindex={hidden ? -1 : undefined}
       data-chip
       onclick={(event: MouseEvent) => open(event, project.id)}
@@ -69,7 +69,7 @@
     <Chip
       variant="more"
       aria-label={t(projectMessages.moreProjects(rest))}
-      title={t(projectMessages.moreProjects(rest))}
+      data-hint={t(projectMessages.moreProjects(rest))}
       data-more
       onclick={(event: MouseEvent) => open(event)}
     >

@@ -144,7 +144,7 @@
       <Label>{t(communityMessages.tags)}</Label>
       <p class="flex flex-wrap gap-1.5">
         {#each fragment.tags as tag (tag)}
-          <Badge variant="tint" tone="primary" class="max-w-full"><span class="-my-px truncate py-px" title={tag}>{tag}</span></Badge>
+          <Badge variant="tint" tone="primary" class="max-w-full"><span class="-my-px truncate py-px" data-hint={tag}>{tag}</span></Badge>
         {/each}
       </p>
     </div>

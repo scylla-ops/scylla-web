@@ -70,7 +70,7 @@
         <SidebarTrigger />
       {/if}
       <Icon class="size-4 shrink-0" />
-      <h2 class="truncate text-base" title={content.title}>{content.title}</h2>
+      <h2 class="truncate text-base" data-hint={content.title}>{content.title}</h2>
     </div>
     <div
       data-slot="space-bar"

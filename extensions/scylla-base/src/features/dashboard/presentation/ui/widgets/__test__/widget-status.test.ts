@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { screen } from '@testing-library/svelte';
 import { contextStore } from '@platform/context';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { render, withQueryClient, withRegistry, getByHint } from '@test/render.ts';
 import type { DashboardPeriodState } from '@base/features/dashboard/presentation/ui/dashboard-period.state.svelte.ts';
 import type { DashboardWidgets } from '../dashboard-widgets.state.svelte.ts';
 import RunnerWidget from '../RunnerWidget/RunnerWidget.svelte';
@@ -42,7 +41,7 @@ describe('a small widget with a problem', () => {
     expect(problems).toHaveLength(size === 'xs' ? 1 : 2);
     for (const problem of problems) {
       expect(problem).toHaveTextContent('3 failed');
-      expect(problem).toHaveAttribute('title', '3 failed');
+      expect(problem).toHaveAttribute('data-hint', '3 failed');
       expect(problem.querySelector('svg')).toBeInTheDocument();
     }
   });
@@ -84,6 +83,6 @@ describe('a small widget with a problem', () => {
     render(RunnerWidget, { props: { widgets, period, target: 'a1', size } });
 
     expect(document.querySelector('[data-part="runner"] > :last-child')).toHaveTextContent('offline');
-    expect(screen.getByTitle('offline')).toHaveClass('border-[1.5px]');
+    expect(getByHint('offline')).toHaveClass('border-[1.5px]');
   });
 });

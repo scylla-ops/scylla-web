@@ -60,7 +60,7 @@
           dep.port === ERROR_PORT && 'bg-destructive-subtle text-destructive',
         )}
       >
-        <span class="min-w-0 truncate" title={text}>{text}</span>
+        <span class="min-w-0 truncate" data-hint={text}>{text}</span>
         <button
           type="button"
           class="flex size-5 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
@@ -92,7 +92,7 @@
         <button
           type="button"
           class="max-w-full truncate font-mono text-primary underline-offset-2 hover:underline"
-          title={id}
+          data-hint={id}
           onclick={() => onOpen(id)}
         >
           {id}

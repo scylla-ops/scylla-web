@@ -76,7 +76,7 @@
     <ul class="flex flex-col gap-1">
       {#each projects.slice(0, limit) as row (row.id)}
         <li class="flex h-5 items-center gap-3">
-          <WidgetLink link={projectLink(row.id, row.name)} title={t(linkMessages.openProject)} class="w-24 shrink-0 truncate text-sm font-medium @max-md:w-auto @max-md:min-w-0 @max-md:shrink @max-md:grow">
+          <WidgetLink link={projectLink(row.id, row.name)} data-hint={t(linkMessages.openProject)} class="w-24 shrink-0 truncate text-sm font-medium @max-md:w-auto @max-md:min-w-0 @max-md:shrink @max-md:grow">
             {row.name}
           </WidgetLink>
           <span class="flex h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted @max-md:hidden" aria-hidden="true">

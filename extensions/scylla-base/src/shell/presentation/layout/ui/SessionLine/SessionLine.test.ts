@@ -34,7 +34,7 @@ describe('SessionLine', () => {
     render(SessionLine);
 
     const name = await screen.findByText('Signed in as Ada Lovelace');
-    expect(name).toHaveAttribute('title', 'ada@example.com');
+    expect(name).toHaveAttribute('data-hint', 'ada@example.com');
   });
 
   it('links to the account page outside any workspace', () => {

@@ -36,7 +36,7 @@
       <span
         class="flex max-w-full items-center gap-0.5 rounded-full bg-muted py-0.5 pr-1 pl-2 text-xs font-medium"
       >
-        <span class="min-w-0 truncate" title={tag}>{tag}</span>
+        <span class="min-w-0 truncate" data-hint={tag}>{tag}</span>
         <IconButton
           icon={XIcon}
           tooltip={t(libraryMessages.removeTag(tag))}

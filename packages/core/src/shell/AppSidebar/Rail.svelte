@@ -196,7 +196,7 @@
     )}
     aria-label={label}
     aria-expanded={open}
-    title={label}
+    data-hint={label}
     onclick={onToggle}
   ></button>
 </nav>

@@ -297,7 +297,7 @@ narrower permission without moving that redirect target too.
   Activity opens the jobs of its pipeline.
 - **What looks clickable opens a page, with a real link.** A name, a count or a bar of a widget
   is an `<a href>` (`WidgetLink`, `JobRunMark` with `href`, `BarTip` with `href`, `Button` with
-  `href`), so a middle click opens a new tab. Its `title` tells what a click opens. The URLs come
+  `href`), so a middle click opens a new tab. Its `data-hint` tells what a click opens. The URLs come
   from `scyllaHref` of `@platform/context`, through `widget-navigation.ts`. A link into a project
   sets the project and the pipeline of the store on a plain click (`enterPlace`), as
   `scyllaNavigate` does. With no page (a job of a pipeline that the dashboard does not know, the

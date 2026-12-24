@@ -123,7 +123,7 @@
             <!-- One narrow column has room for three. -->
             <li class="flex h-5 min-w-0 items-center gap-1.5 @max-3xl:nth-[n+4]:hidden">
               <ChartDot tone={isRunning(row) ? 'running' : 'queued'} />
-              <WidgetLink link={jobLink(row)} title={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
+              <WidgetLink link={jobLink(row)} data-hint={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
               <span class="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums">
                 {isRunning(row) ? row.elapsed : row.waited}
               </span>
@@ -142,7 +142,7 @@
               <li class="flex flex-col gap-1">
                 <p class="flex h-5 min-w-0 items-center gap-1.5">
                   <ChartDot tone="running" />
-                  <WidgetLink link={jobLink(row)} title={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
+                  <WidgetLink link={jobLink(row)} data-hint={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
                   <span class="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums">{row.elapsed}<span class="@max-5xl:hidden">{against(row)}</span></span>
                 </p>
                 {@render meter(row)}
@@ -159,7 +159,7 @@
             {#each waiting as row (row.jobId)}
               <li class="flex h-5 min-w-0 items-center gap-1.5">
                 <ChartDot tone="queued" />
-                <WidgetLink link={jobLink(row)} title={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
+                <WidgetLink link={jobLink(row)} data-hint={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
                 <!-- Half of a phone has room for the name and the time. -->
                 <span class="shrink-0 text-xs text-muted-foreground @max-md:hidden">
                   {t(row.reason === 'approval' ? messages.reasonApproval : messages.reasonRunner)}
@@ -181,7 +181,7 @@
               <li class="flex flex-col gap-1">
                 <p class="flex h-5 min-w-0 items-center gap-1.5">
                   <ChartDot tone="running" />
-                  <WidgetLink link={jobLink(row)} title={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
+                  <WidgetLink link={jobLink(row)} data-hint={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
                   <span class="shrink-0 text-xs text-muted-foreground">{row.projectName}</span>
                   <span class="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums">{row.elapsed}<span class="@max-xl:hidden">{against(row)}</span></span>
                 </p>
@@ -202,7 +202,7 @@
             {#each waiting as row (row.jobId)}
               <li class="flex h-6 min-w-0 items-center gap-1.5 @max-3xl:nth-[n+3]:hidden">
                 <ChartDot tone="queued" />
-                <WidgetLink link={jobLink(row)} title={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
+                <WidgetLink link={jobLink(row)} data-hint={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
                 <span class="shrink-0 text-xs text-muted-foreground">{row.projectName}</span>
                 <span class="truncate text-xs text-muted-foreground">
                   {t(row.reason === 'approval' ? messages.waitsForApproval : messages.waitsForRunner)}

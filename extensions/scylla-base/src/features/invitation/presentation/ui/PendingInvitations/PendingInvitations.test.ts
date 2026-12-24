@@ -87,7 +87,7 @@ describe('PendingInvitations', () => {
 
     expect(await screen.findByText(/Invited by Grace Hopper/)).toBeInTheDocument();
     const avatar = document.querySelector(
-      '[data-part="inviter"] [title="Invited by Grace Hopper"]',
+      '[data-part="inviter"] [data-hint="Invited by Grace Hopper"]',
     );
     expect(avatar).toBeInTheDocument();
     expect(avatar).toHaveTextContent('GH');
@@ -184,7 +184,7 @@ describe('PendingInvitations', () => {
 
     const email = await screen.findByText('ada@example.com');
     expect(email).toHaveClass('truncate');
-    expect(email).toHaveAttribute('title', 'ada@example.com');
+    expect(email).toHaveAttribute('data-hint', 'ada@example.com');
   });
 
   it('offers to invite by email in the empty card, with the action of the page', async () => {

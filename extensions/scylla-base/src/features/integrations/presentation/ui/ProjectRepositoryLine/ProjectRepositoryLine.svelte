@@ -19,7 +19,7 @@
 {#if link}
   <p
     class="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground"
-    title={link.fullName}
+    data-hint={link.fullName}
     data-part="project-repository"
   >
     <ProviderMark kind={link.provider} class="size-3 shrink-0" />

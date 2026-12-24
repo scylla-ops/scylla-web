@@ -148,14 +148,17 @@
                 checked={cell.checked}
                 disabled={cell.kind !== 'open'}
                 class={cell.kind === 'always' ? ALWAYS_ON_CLASS : undefined}
-                title={cellTitle(cell, areas)}
+                data-hint={cellTitle(cell, areas)}
                 aria-label={name}
                 onCheckedChange={() => onChange?.(togglePermission(selected, cell.id, areas, level))}
               />
             {:else if cell.checked}
               <CheckIcon class="mx-auto size-4 text-primary" aria-label={name} />
             {:else}
-              <span class="text-muted-foreground/60" title={t(rolesMessages.legendOff)}>·</span>
+              <span class="text-muted-foreground/60" data-hint={t(rolesMessages.legendOff)}>
+                <span aria-hidden="true">·</span>
+                <span class="sr-only">{t(rolesMessages.legendOff)}</span>
+              </span>
             {/if}
           </TableCell>
         {/each}

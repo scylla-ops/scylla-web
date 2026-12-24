@@ -56,7 +56,7 @@
     </span>
     <span class="flex min-w-0 flex-1 flex-col text-left">
       <span class="truncate text-sm font-medium">{title}</span>
-      <span class="truncate text-xs text-muted-foreground" title={detail}>{detail}</span>
+      <span class="truncate text-xs text-muted-foreground" data-hint={detail}>{detail}</span>
     </span>
   </li>
 {/snippet}
@@ -82,7 +82,7 @@
       </span>
       <span class="flex min-w-0 flex-1 flex-col">
         <span class="truncate font-mono text-sm font-medium">{node.id}</span>
-        <span class="truncate text-xs text-muted-foreground" title={detail}>{detail}</span>
+        <span class="truncate text-xs text-muted-foreground" data-hint={detail}>{detail}</span>
       </span>
       <ChevronRightIcon class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
     </button>

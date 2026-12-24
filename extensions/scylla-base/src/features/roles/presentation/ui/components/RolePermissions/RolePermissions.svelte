@@ -64,12 +64,12 @@
   {#if summary.kind === 'full'}
     <Badge variant="tint" tone="primary" size="md" class="max-w-full">
       <span class="shrink-0 font-medium text-foreground">{t(rolesMessages.fullControl)}</span>
-      <span class="-my-px truncate py-px font-normal text-foreground" title={summary.hint}>{summary.hint}</span>
+      <span class="-my-px truncate py-px font-normal text-foreground" data-hint={summary.hint}>{summary.hint}</span>
     </Badge>
   {:else if summary.kind === 'viewOnly'}
     <Badge variant="secondary" size="md" class="max-w-full">
       <span class="shrink-0 font-medium text-foreground">{t(rolesMessages.viewOnly)}</span>
-      <span class="-my-px truncate py-px font-normal text-muted-foreground" title={summary.areas}>{summary.areas}</span>
+      <span class="-my-px truncate py-px font-normal text-muted-foreground" data-hint={summary.areas}>{summary.areas}</span>
     </Badge>
   {:else if summary.kind === 'chips'}
     {@const shown = summary.chips.slice(0, fitting ?? summary.chips.length)}

@@ -14,7 +14,7 @@
 -->
 <p class="hidden max-w-60 shrink-0 items-center gap-1.5 text-sm text-muted-foreground lg:flex">
   <ServerIcon class="size-4 shrink-0" />
-  <span class="min-w-0 truncate" title={host}>{host}</span>
+  <span class="min-w-0 truncate" data-hint={host}>{host}</span>
 </p>
 <Button variant="outline" href={exit.href} class="ml-auto">
   <ArrowLeftIcon />

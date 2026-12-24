@@ -87,7 +87,7 @@
       type="button"
       class="block min-w-0 truncate rounded-sm text-left text-sm font-medium outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-ring"
       aria-label={t(messages.openWorkspace(workspace.name))}
-      title={`${workspace.name} (${workspace.slug})`}
+      data-hint={`${workspace.name} (${workspace.slug})`}
       onclick={event => {
         event.stopPropagation();
         openWorkspace(workspace);

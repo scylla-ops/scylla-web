@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { screen } from '@testing-library/svelte';
 import { RELEASE_NOTES } from '@base/features/onboarding';
-import { render } from '@test/render.ts';
+import { render, getByHint, queryByHint } from '@test/render.ts';
 import { highlightIdForNav, markSeen } from '../../whats-new.state.svelte.ts';
 import NewBadge from '../NewBadge.svelte';
 
@@ -16,10 +15,11 @@ describe('NewBadge', () => {
   it('keeps its word when only the dot has room: in the text and in the tooltip', () => {
     render(NewBadge, { url });
 
-    const mark = screen.getByTitle('New');
+    const mark = document.querySelector('[data-slot="new-badge"]')!;
     expect(mark).toHaveTextContent('New');
     // The name of the page takes its room first. The pill wraps, and the clip hides it.
     expect(mark).toHaveClass('min-w-2', 'shrink-[99999]', 'flex-wrap', 'overflow-y-clip');
+    expect(mark.firstElementChild).toBe(getByHint('New'));
     expect(mark.firstElementChild).toHaveClass('size-2', 'rounded-full');
   });
 
@@ -27,6 +27,6 @@ describe('NewBadge', () => {
     markSeen(highlightIdForNav(url)!);
     render(NewBadge, { url });
 
-    expect(screen.queryByTitle('New')).not.toBeInTheDocument();
+    expect(queryByHint('New')).not.toBeInTheDocument();
   });
 });

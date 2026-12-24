@@ -52,7 +52,7 @@
 {/snippet}
 
 {#snippet name(row: RankingRow, className: string)}
-  <WidgetLink link={pipelineJobsLink(widgets.pipelines.get(row.id))} title={t(linkMessages.openJobs)} class={cn('min-w-0 truncate text-sm font-medium', className)}>
+  <WidgetLink link={pipelineJobsLink(widgets.pipelines.get(row.id))} data-hint={t(linkMessages.openJobs)} class={cn('min-w-0 truncate text-sm font-medium', className)}>
     {row.name}
   </WidgetLink>
 {/snippet}

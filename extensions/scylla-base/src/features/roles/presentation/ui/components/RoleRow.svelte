@@ -37,7 +37,7 @@
           <button
             type="button"
             class="min-w-0 truncate text-left font-medium text-foreground hover:underline"
-            title={name}
+            data-hint={name}
             onclick={event => {
               event.stopPropagation();
               onOpen(role.key);

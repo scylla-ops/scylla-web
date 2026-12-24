@@ -146,7 +146,7 @@
           <LayoutDashboardIcon class="size-4 shrink-0" aria-hidden="true" />
           <span
             class="min-w-0 flex-1 truncate"
-            title={dashboards.isDefault(dashboard.id) ? `${dashboard.name} · ${t(messages.defaultBadge)}` : dashboard.name}
+            data-hint={dashboards.isDefault(dashboard.id) ? `${dashboard.name} · ${t(messages.defaultBadge)}` : dashboard.name}
           >
             {dashboard.name}
           </span>
@@ -168,7 +168,7 @@
               <span
                 role="img"
                 aria-label={t(messages.defaultBadge)}
-                title={t(messages.defaultBadge)}
+                data-hint={t(messages.defaultBadge)}
                 data-part="default-star"
                 class="hidden shrink-0 @max-[200px]/row:inline-flex"
               >

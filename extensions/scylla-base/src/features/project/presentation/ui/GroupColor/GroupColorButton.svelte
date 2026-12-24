@@ -55,7 +55,7 @@
 <Popover {open} onOpenChange={openChange}>
   <PopoverTrigger
     aria-label={label}
-    title={label}
+    data-hint={label}
     {disabled}
     data-part="group-color-button"
     class={cn(

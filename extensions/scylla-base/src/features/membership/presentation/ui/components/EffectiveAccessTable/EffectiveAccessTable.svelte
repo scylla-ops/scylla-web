@@ -118,8 +118,9 @@
                         />
                       </button>
                     {:else}
-                      <span class="text-muted-foreground/60" title={t(membershipMessages.doesNotHave)}>
-                        ·
+                      <span class="text-muted-foreground/60" data-hint={t(membershipMessages.doesNotHave)}>
+                        <span aria-hidden="true">·</span>
+                        <span class="sr-only">{t(membershipMessages.doesNotHave)}</span>
                       </span>
                     {/if}
                   </TableCell>

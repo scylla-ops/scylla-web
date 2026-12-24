@@ -172,7 +172,7 @@ describe('PipelineTriggersPanel', () => {
 
     const name = await screen.findByText('The nightly build of the main branch');
     expect(name).toHaveClass('truncate');
-    expect(name).toHaveAttribute('title', 'The nightly build of the main branch');
+    expect(name).toHaveAttribute('data-hint', 'The nightly build of the main branch');
   });
 
   it('stops a trigger with its switch, and keeps it', async () => {

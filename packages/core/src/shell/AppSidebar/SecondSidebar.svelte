@@ -112,14 +112,14 @@
       <page.icon class="size-4 shrink-0" />
     {/if}
     <!-- `flex-auto`: a badge that can shrink gives its room to the name before the name is cut. -->
-    <span class="min-w-0 flex-auto truncate" title={page.title}>{page.title}</span>
+    <span class="min-w-0 flex-auto truncate" data-hint={page.title}>{page.title}</span>
     {#if page.status}
       <!-- One live mark at most, e.g. a job that runs: the shape of the status, as on the jobs.
            A new tone moves the same shape to its new form. -->
       <span
         data-part="second-sidebar-status"
         class="flex shrink-0"
-        title={page.status.label}
+        data-hint={page.status.label}
         in:swapIn
         out:swapOut
       >
@@ -193,7 +193,7 @@
           <!-- On the line of the top bar (68 px): the first link is at the height of the first
                rail row. -->
           <div class="flex h-17 shrink-0 items-center px-4">
-            <h2 class="truncate text-base" title={content.title}>{content.title}</h2>
+            <h2 class="truncate text-base" data-hint={content.title}>{content.title}</h2>
           </div>
         {/if}
         {#if search}
@@ -253,14 +253,14 @@
                     {:else}
                       <ColorGlyph icon={FolderIcon} color={section.color} />
                     {/if}
-                    <span class="min-w-0 flex-1 truncate" title={section.title}>{section.title}</span>
+                    <span class="min-w-0 flex-1 truncate" data-hint={section.title}>{section.title}</span>
                     {#if section.folded}
                       <!-- The hidden rows keep their news: a mark for each tone, a failure first. -->
                       {#each sectionMarks(run.pages) as mark (mark.tone)}
                         <span
                           data-part="second-sidebar-section-status"
                           class="flex shrink-0"
-                          title={mark.label}
+                          data-hint={mark.label}
                           in:swapIn
                           out:swapOut
                         >

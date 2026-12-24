@@ -172,7 +172,7 @@
   <div class="flex min-w-0 flex-wrap gap-1.5">
     {#each row.roles as role (`${role.scopeKind}-${role.role}`)}
       <Badge variant="secondary" class="max-w-full">
-        <span class="-my-px truncate py-px" title={memberRoleName(role)}>{memberRoleName(role)}</span>
+        <span class="-my-px truncate py-px" data-hint={memberRoleName(role)}>{memberRoleName(role)}</span>
       </Badge>
     {/each}
   </div>

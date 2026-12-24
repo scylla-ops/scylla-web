@@ -130,7 +130,7 @@ test('no page scrolls to the side on a phone', async ({ page, browser }) => {
   const rolePage = async (name: string) => {
     await page.goto(roles);
     // A person can have the name of the role: only the name of a role is a title too.
-    await page.locator(`main tr button[title="${name}"]`).first().click();
+    await page.locator(`main tr button[data-hint="${name}"]`).first().click();
     await page.waitForURL(url => url.pathname.startsWith(`${roles}/`));
     return new URL(page.url()).pathname;
   };

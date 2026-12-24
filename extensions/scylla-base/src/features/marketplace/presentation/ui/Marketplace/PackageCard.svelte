@@ -77,9 +77,10 @@
   <p class="line-clamp-2 min-h-10 text-sm text-muted-foreground">{pkg.description}</p>
   <p class="truncate rounded-md bg-muted px-2 py-1 font-mono text-xs">{stepsLine(latest)}</p>
   <div class="mt-auto flex items-center gap-3 text-xs">
-    <span class="flex items-center gap-1" title={t(marketplaceMessages.stars(compactCount(pkg.stars)))}>
+    <span class="flex items-center gap-1" data-hint={t(marketplaceMessages.stars(compactCount(pkg.stars)))}>
       <StarIcon class="size-3.5 text-muted-foreground" />
-      {compactCount(pkg.stars)}
+      <span aria-hidden="true">{compactCount(pkg.stars)}</span>
+      <span class="sr-only">{t(marketplaceMessages.stars(compactCount(pkg.stars)))}</span>
     </span>
     {#if badgeText}
       <Badge variant="outline" class="ml-auto">{badgeText}</Badge>

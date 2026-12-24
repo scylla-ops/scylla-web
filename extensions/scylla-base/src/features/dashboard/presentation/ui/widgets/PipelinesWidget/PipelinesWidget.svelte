@@ -93,7 +93,7 @@
           {#each failing as row (row.id)}
             <li class="flex h-5 min-w-0 items-center gap-2">
               <ChartDot tone={dotTone(row)} />
-              <WidgetLink link={pipelineJobsLink(row)} title={t(linkMessages.openJobs)} class="min-w-0 flex-1 truncate text-sm font-medium">
+              <WidgetLink link={pipelineJobsLink(row)} data-hint={t(linkMessages.openJobs)} class="min-w-0 flex-1 truncate text-sm font-medium">
                 {row.name}
               </WidgetLink>
               <span class="flex h-3 shrink-0 gap-0.5" role="group" aria-label={t(messages.lastRuns(SMALL_RUNS))}>

@@ -21,9 +21,10 @@
 {:else if summary.proposed}
   <span
     class="absolute -top-2.5 right-3 flex items-center gap-1 rounded-full bg-warning px-2 py-0.5 text-[10.5px] font-semibold text-warning-foreground"
-    title={t(libraryMessages.versionAvailable(summary.proposed.number))}
+    data-hint={t(libraryMessages.versionAvailable(summary.proposed.number))}
   >
     <RefreshCwIcon class="size-3" />
-    {t(libraryMessages.version(summary.proposed.number))}
+    <span aria-hidden="true">{t(libraryMessages.version(summary.proposed.number))}</span>
+    <span class="sr-only">{t(libraryMessages.versionAvailable(summary.proposed.number))}</span>
   </span>
 {/if}

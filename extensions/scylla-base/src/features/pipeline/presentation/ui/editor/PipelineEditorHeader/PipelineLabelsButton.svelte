@@ -65,7 +65,7 @@
         {...props}
         variant="outline"
         {disabled}
-        title={labels.length ? t(messages.runnerLabelsCount(labels.length)) : undefined}
+        data-hint={labels.length ? t(messages.runnerLabelsCount(labels.length)) : undefined}
       >
         <TagsIcon aria-hidden="true" />
         <!-- A narrow header shows the icon only; the name stays for a screen reader. -->

@@ -111,7 +111,7 @@
   <!-- A crumb with a tooltip has no `title`: the two would show together. -->
   <span
     class={cn('max-w-48 truncate', isCurrent ? 'min-w-0' : 'shrink-0')}
-    title={item.tooltip === undefined ? item.label : undefined}>{item.label}</span
+    data-hint={item.tooltip === undefined ? item.label : undefined}>{item.label}</span
   >
 {/snippet}
 

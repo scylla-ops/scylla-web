@@ -27,7 +27,7 @@
 
 <ToggleGroupItem
   value={option.value}
-  title={labelHidden ? option.label : undefined}
+  data-hint={labelHidden ? option.label : undefined}
   class={cn(
     'group/segment relative h-auto gap-1.5 rounded-full py-1 font-medium text-muted-foreground',
     'transition-[color,background-color,opacity] duration-200 motion-reduce:duration-150',

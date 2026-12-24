@@ -52,7 +52,7 @@
     <span class="flex shrink-0 items-center justify-center">{@render icon()}</span>
     <div class="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
       <div class="flex min-w-0 items-center gap-2">
-        <CardTitle class="min-w-0 truncate" {title}>{title}</CardTitle>
+        <CardTitle class="min-w-0 truncate" data-hint={title}>{title}</CardTitle>
         {@render badge?.()}
       </div>
       {@render subtitle?.()}

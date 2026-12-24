@@ -173,7 +173,7 @@ describe('DeleteRoleDialog', () => {
       // A name that is cut keeps its text in the title.
       const name = within(items[0]).getByText('Ada');
       expect(name).toHaveClass('truncate');
-      expect(name).toHaveAttribute('title', 'Ada');
+      expect(name).toHaveAttribute('data-hint', 'Ada');
       unmount();
       cache.restore();
     }

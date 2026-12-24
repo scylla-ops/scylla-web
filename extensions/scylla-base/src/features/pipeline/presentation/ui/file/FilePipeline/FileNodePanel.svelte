@@ -97,7 +97,7 @@
       {#each details.rows as row (row.label)}
         <div class="flex items-center justify-between gap-3 px-3 py-2">
           <dt class="shrink-0 text-muted-foreground">{row.label}</dt>
-          <dd class={cn('min-w-0 truncate text-right', row.code && 'font-mono')} title={row.value}>
+          <dd class={cn('min-w-0 truncate text-right', row.code && 'font-mono')} data-hint={row.value}>
             {row.value}
           </dd>
         </div>
@@ -118,7 +118,7 @@
         {#each details.env as entry, index (index)}
           <div class="flex items-center justify-between gap-3 px-3 py-2">
             <dt class="min-w-0 truncate">{entry.key}</dt>
-            <dd class="flex min-w-0 items-center gap-1.5 text-muted-foreground" title={entry.value}>
+            <dd class="flex min-w-0 items-center gap-1.5 text-muted-foreground" data-hint={entry.value}>
               {#if entry.secret}
                 <KeyRoundIcon class="size-3.5 shrink-0" aria-hidden="true" />
                 <span class="sr-only">{t(nodeMessages.envKindSecret)}</span>

@@ -103,7 +103,7 @@
         )}
         aria-hidden="true"
       />
-      <span class="truncate" title={summary.text}>{summary.text}</span>
+      <span class="truncate" data-hint={summary.text}>{summary.text}</span>
       {#if main.others > 0}
         <span class="text-muted-foreground">+{main.others}</span>
       {/if}
@@ -136,7 +136,7 @@
         <button
           type="button"
           class="min-w-0 truncate text-left font-mono font-medium hover:underline"
-          title={app.name}
+          data-hint={app.name}
           onclick={onOpen}
         >
           {app.name}
@@ -174,7 +174,7 @@
       <button
         type="button"
         class="min-w-0 truncate font-mono font-medium hover:underline"
-        title={app.name}
+        data-hint={app.name}
         onclick={onOpen}
       >
         {app.name}
@@ -190,7 +190,7 @@
   {#if showRoles}
     <TableCell
       class={cn('truncate', TABLE_TEXT_COLUMN_CLASS)}
-      title={[firstRole, ...otherRoles].filter(Boolean).join(', ')}
+      data-hint={[firstRole, ...otherRoles].filter(Boolean).join(', ')}
     >
       {#if firstRole}
         {firstRole}

@@ -102,8 +102,8 @@
       <TableHeader>
         <TableRow>
           <TableHead class={TABLE_NAME_COLUMN_CLASS}>{t(membershipMessages.member)}</TableHead>
-          <TableHead class={cn('truncate', TABLE_TEXT_COLUMN_CLASS)} title={t(membershipMessages.workspaceRolesColumn)}>{t(membershipMessages.workspaceRolesColumn)}</TableHead>
-          <TableHead class={cn('truncate', TABLE_TEXT_COLUMN_CLASS)} title={t(membershipMessages.projectRoles)}>{t(membershipMessages.projectRoles)}</TableHead>
+          <TableHead class={cn('truncate', TABLE_TEXT_COLUMN_CLASS)} data-hint={t(membershipMessages.workspaceRolesColumn)}>{t(membershipMessages.workspaceRolesColumn)}</TableHead>
+          <TableHead class={cn('truncate', TABLE_TEXT_COLUMN_CLASS)} data-hint={t(membershipMessages.projectRoles)}>{t(membershipMessages.projectRoles)}</TableHead>
           <TableHead class="w-24">{t(membershipMessages.added)}</TableHead>
           <TableHead class="w-16">
             <span class="sr-only">{t(membershipMessages.columnActions)}</span>

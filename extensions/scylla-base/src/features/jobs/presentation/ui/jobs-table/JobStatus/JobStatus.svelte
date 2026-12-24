@@ -24,7 +24,7 @@
   <div class="flex min-w-0 flex-col">
     <Badge variant="tint" tone={config.tone} class="max-w-full">
       <!-- `-my-px py-px`: the letters go out of the line of 12 px, and the clip keeps them. -->
-      <span class="-my-px truncate py-px" title={t(config.label)}>{t(config.label)}</span>
+      <span class="-my-px truncate py-px" data-hint={t(config.label)}>{t(config.label)}</span>
     </Badge>
     {#if hint}
       <!-- One line in a row, which keeps its height. A card shows it whole. -->

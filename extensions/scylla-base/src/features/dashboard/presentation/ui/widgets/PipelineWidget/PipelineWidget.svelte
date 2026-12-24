@@ -70,7 +70,7 @@
 
 {#snippet lead()}
   <Icon aria-hidden="true" class={cn('size-4 shrink-0', view.toneText)} />
-  <WidgetLink link={pipelineJobsLink(summary)} title={summary?.name} class="min-w-0 truncate font-display text-base leading-6 font-medium">
+  <WidgetLink link={pipelineJobsLink(summary)} data-hint={summary?.name} class="min-w-0 truncate font-display text-base leading-6 font-medium">
     {summary?.name}
   </WidgetLink>
 {/snippet}
@@ -84,7 +84,7 @@
 {/snippet}
 
 {#snippet runButton()}
-  <Button variant="outline" size="xs" disabled={view.isRunning} title={t(messages.runNow)} onclick={() => void view.run()}>
+  <Button variant="outline" size="xs" disabled={view.isRunning} data-hint={t(messages.runNow)} onclick={() => void view.run()}>
     <PlayIcon aria-hidden="true" />{t(messages.run)}
   </Button>
 {/snippet}
@@ -139,7 +139,7 @@
         <div data-part="pipeline" class="flex min-w-0 flex-col gap-0.5">
           <span class="flex min-w-0 items-center gap-1.5">
             <Icon aria-hidden="true" class={cn('size-3.5 shrink-0', view.toneText)} />
-            <WidgetLink link={pipelineJobsLink(summary)} title={t(linkMessages.openJobs)} class="truncate text-sm font-medium">{summary.name}</WidgetLink>
+            <WidgetLink link={pipelineJobsLink(summary)} data-hint={t(linkMessages.openJobs)} class="truncate text-sm font-medium">{summary.name}</WidgetLink>
           </span>
           <!-- The median goes away whole when it has no room. -->
           <span class="flex h-4 flex-wrap gap-x-1 overflow-clip text-xs text-muted-foreground">
@@ -149,7 +149,7 @@
       {:else if size === 's'}
         <div data-part="pipeline" class="flex min-h-0 flex-1 flex-col gap-2">
           {@render header('', { aside: project })}
-          <WidgetLink link={lineRun ? view.jobLink(lineRun.id) : null} title={t(linkMessages.openJob)} class="truncate text-xs text-muted-foreground @max-3xl:hidden">
+          <WidgetLink link={lineRun ? view.jobLink(lineRun.id) : null} data-hint={t(linkMessages.openJob)} class="truncate text-xs text-muted-foreground @max-3xl:hidden">
             {lastText}
           </WidgetLink>
           <p class="mt-auto flex items-baseline gap-2">
@@ -178,13 +178,13 @@
           </div>
           {#if view.stages.length > 0}
             <div class={cn('flex h-5.5 min-w-0 shrink-0 flex-wrap items-center gap-x-1.5 gap-y-4 overflow-clip [overflow-clip-margin:4px]', size === 'm' && '@max-3xl:hidden')}>
-              <WidgetLink link={view.newestId ? view.jobLink(view.newestId) : null} title={t(linkMessages.openJob)} class="font-mono text-xs text-muted-foreground">
+              <WidgetLink link={view.newestId ? view.jobLink(view.newestId) : null} data-hint={t(linkMessages.openJob)} class="font-mono text-xs text-muted-foreground">
                 {view.newestShortId}
               </WidgetLink>
               {#each view.stages as stage (stage.id)}
                 <WidgetLink
                   link={view.newestId ? view.jobLink(view.newestId, stage.id) : null}
-                  title={t(linkMessages.openNode(stage.id))}
+                  data-hint={t(linkMessages.openNode(stage.id))}
                   class={cn(badgeVariants({ variant: 'outline', size: 'md' }), 'gap-1.5 hover:bg-muted')}
                 >
                   <ChartDot tone={stage.tone} />{stage.id}
@@ -198,7 +198,7 @@
               {#each row.runs.slice(-L_RUNS).reverse() as run, index (index)}
                 <p class="flex h-6 min-w-0 items-center gap-3 text-xs">
                   <ChartDot tone={run.tone} />
-                  <WidgetLink link={jobLink(run)} title={t(linkMessages.openJob)} class="w-20 shrink-0 font-mono">{run.shortId}</WidgetLink>
+                  <WidgetLink link={jobLink(run)} data-hint={t(linkMessages.openJob)} class="w-20 shrink-0 font-mono">{run.shortId}</WidgetLink>
                   <span class="min-w-0 flex-1 truncate text-muted-foreground">{run.branch}</span>
                   <span class="w-16 shrink-0 text-right font-mono tabular-nums">{run.duration}</span>
                   <span class="w-14 shrink-0 text-right text-muted-foreground tabular-nums">{run.when}</span>

@@ -103,7 +103,7 @@
     {#if entry.reports.length === 0}
       <li class="flex min-h-5 max-w-full min-w-0 items-center gap-2 text-xs">
         <span class="shrink-0 font-medium text-foreground">{t(messages.notReported)}</span>
-        <span class="truncate text-muted-foreground" title={noReportText(entry)}>
+        <span class="truncate text-muted-foreground" data-hint={noReportText(entry)}>
           {noReportText(entry)}
         </span>
       </li>
@@ -120,7 +120,7 @@
           <span class="truncate font-medium text-foreground">{line.text}</span>
         </span>
         {#if line.detail}
-          <span class="max-w-full min-w-0 truncate text-muted-foreground" title={line.detail}>
+          <span class="max-w-full min-w-0 truncate text-muted-foreground" data-hint={line.detail}>
             {line.detail}
           </span>
         {/if}

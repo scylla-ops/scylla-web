@@ -197,7 +197,7 @@
               <ul class="flex flex-col gap-1">
                 {#each slowest as row (row.id)}
                   <li class="flex h-6 min-w-0 items-center gap-1.5 @max-3xl:nth-[n+4]:hidden @max-xs:nth-[n+3]:hidden">
-                    <WidgetLink link={row.link} title={t(linkMessages.openJobs)} class="truncate text-sm font-medium">{row.name}</WidgetLink>
+                    <WidgetLink link={row.link} data-hint={t(linkMessages.openJobs)} class="truncate text-sm font-medium">{row.name}</WidgetLink>
                     <span class="truncate text-xs text-muted-foreground">{row.project}</span>
                     <span class="ml-auto shrink-0 pl-2 text-xs font-medium tabular-nums">{row.p50}</span>
                     <span class="flex w-[72px] shrink-0 justify-end"><ChangeBadge change={row.change} /></span>

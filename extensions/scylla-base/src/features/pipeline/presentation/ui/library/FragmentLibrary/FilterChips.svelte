@@ -21,7 +21,7 @@
         'max-w-full truncate rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors hover:border-primary/50',
         option.value === value ? 'border-primary bg-primary text-primary-foreground' : 'bg-background',
       )}
-      title={option.label}
+      data-hint={option.label}
       onclick={() => onChange(option.value)}
     >
       {option.label}

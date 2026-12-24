@@ -66,7 +66,7 @@
     >
       <span aria-hidden="true" class="hidden @lg/page-header:inline">·</span>
       <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-warning"></span>
-      <span class="truncate" title={text}>{text}</span>
+      <span class="truncate" data-hint={text}>{text}</span>
       {#if notice === 'none-connected'}
         <button
           type="button"

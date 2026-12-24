@@ -92,7 +92,7 @@ describe('the trail of the top bar', () => {
 
     expect(root).toHaveAttribute('href', '/acme/runners');
     expect(root).toHaveClass('size-6', '-mx-1', 'rounded-sm', 'text-muted-foreground');
-    expect(root).not.toHaveAttribute('title');
+    expect(root).not.toHaveAttribute('data-hint');
     expect(root).not.toHaveAttribute('disabled');
     expect(root.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     expect(root.querySelector('svg')).toHaveClass('size-4');
@@ -169,7 +169,7 @@ describe('the trail of the top bar', () => {
     const job = nav()?.querySelector('[aria-current="page"]') as HTMLElement;
 
     expect(job).toHaveTextContent('#a5ff80e2');
-    expect(job.querySelector('[title]')).toBeNull();
+    expect(job.querySelector('[data-hint]')).toBeNull();
     await userEvent.hover(job);
     expect(await findTooltip()).toHaveTextContent('Job #full-a5ff80e2');
   });
@@ -178,7 +178,7 @@ describe('the trail of the top bar', () => {
     render(TopBarFixture, { config, shownSidebar: holder(runners) });
 
     expect(nav()?.querySelector('[aria-current="page"] span')).toHaveAttribute(
-      'title',
+      'data-hint',
       'builder-1',
     );
   });
@@ -208,7 +208,7 @@ describe('the trail of the top bar', () => {
       expect(entity).toHaveClass('gap-1.5');
       expect(box).toHaveClass('size-4');
       expect(box.querySelector('[data-slot="skeleton"]')).toHaveClass('size-4', 'rounded-[4px]');
-      const name = entity.querySelector('span[title="Prelude"]') as HTMLElement;
+      const name = entity.querySelector('span[data-hint="Prelude"]') as HTMLElement;
 
       await expectNoLayoutShift(
         () => {

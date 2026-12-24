@@ -243,7 +243,7 @@ describe('PipelineEditorHeader', () => {
     grantOnly(Permission.UPDATE_PIPELINE);
     const { rerender } = renderHeader({ isDirty: true, saveError: 'Name already used.' });
 
-    expect(screen.getByRole('status')).toHaveAttribute('title', 'Name already used.');
+    expect(screen.getByRole('status')).toHaveAttribute('data-hint', 'Name already used.');
     expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
 
     await rerender({ isDirty: true, saveError: undefined });

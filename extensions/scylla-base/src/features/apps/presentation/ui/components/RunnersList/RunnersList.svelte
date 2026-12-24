@@ -361,13 +361,13 @@
                       <span class="flex min-w-0 flex-col">
                         <span
                           class="truncate font-mono font-medium hover:underline"
-                          title={runner.name}
+                          data-hint={runner.name}
                         >
                           {runner.name}
                         </span>
                         <span
                           class="truncate text-xs text-muted-foreground"
-                          title={runner.host?.hostname}
+                          data-hint={runner.host?.hostname}
                         >
                           {runner.host?.hostname ?? t(messages.neverSaidHello)}
                         </span>
@@ -393,7 +393,7 @@
                   </TableCell>
                   {#if canReadAccess}
                     {@const label = accessLabel(access.data?.get(runner.id))}
-                    <TableCell class={cn('truncate', TABLE_TEXT_COLUMN_CLASS)} title={label}>
+                    <TableCell class={cn('truncate', TABLE_TEXT_COLUMN_CLASS)} data-hint={label}>
                       {label}
                     </TableCell>
                   {/if}
@@ -404,7 +404,9 @@
                         <span class="font-mono tabular-nums">{total}</span>
                       </span>
                     {:else}
-                      <span class="text-muted-foreground" title={noJobReason}>–</span>
+                      <span class="text-muted-foreground" data-hint={noJobReason}>
+                        <span aria-hidden="true">–</span><span class="sr-only">{noJobReason}</span>
+                      </span>
                     {/if}
                   </TableCell>
                   <TableCell>

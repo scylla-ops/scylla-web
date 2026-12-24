@@ -220,7 +220,7 @@
       >
         <div class="flex w-full min-w-0 items-center gap-2">
           <WorkspaceIcon icon={workspace.icon} {imageUrl} size={20} />
-          <span class="min-w-0 flex-1 truncate text-sm" title={workspace.name}>{workspace.name}</span>
+          <span class="min-w-0 flex-1 truncate text-sm" data-hint={workspace.name}>{workspace.name}</span>
           <!--
             The actions of a row show in place of the check, on hover and on the focus. They keep their room while they are invisible, so the name does not get shorter under
             the pointer.
@@ -303,7 +303,7 @@
               class="group h-auto rounded-md px-2 py-1 transition-colors hover:bg-accent/70 motion-reduce:transition-none"
               onSelect={() => openWorkspace(workspace)}
             >
-              <div class="flex w-full min-w-0 items-center gap-2" title={ownerLabel(workspace)}>
+              <div class="flex w-full min-w-0 items-center gap-2" data-hint={ownerLabel(workspace)}>
                 <WorkspaceIcon icon={workspace.icon} {imageUrl} size={20} />
                 <span class="flex min-w-0 flex-1 flex-col">
                   <span class="truncate text-sm">{workspace.name}</span>

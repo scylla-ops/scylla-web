@@ -46,7 +46,7 @@
         <span class="shrink-0 text-xs text-muted-foreground">
           {t(nodeMessages.suggestedId)}
         </span>
-        <code class="min-w-0 flex-1 truncate font-mono text-xs" title={suggestion}>{suggestion}</code>
+        <code class="min-w-0 flex-1 truncate font-mono text-xs" data-hint={suggestion}>{suggestion}</code>
         <!-- The pointer must not blur the field first: the blur applies the id and rebuilds the panel. -->
         <Button
           variant="outline"

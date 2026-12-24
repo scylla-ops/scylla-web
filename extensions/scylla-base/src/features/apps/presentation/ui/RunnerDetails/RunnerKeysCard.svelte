@@ -118,7 +118,7 @@
         {#each keys as key (key.id)}
           <li class="flex items-start justify-between gap-2 text-sm">
             <div class={cn('min-w-0', key.revokedAt && 'text-muted-foreground')}>
-              <p class="truncate" title={nameOf(key)}>{nameOf(key)}</p>
+              <p class="truncate" data-hint={nameOf(key)}>{nameOf(key)}</p>
               <p class="text-xs text-muted-foreground">
                 <span class="font-mono">{key.id.slice(-10).toUpperCase()}</span> ·
                 {key.revokedAt

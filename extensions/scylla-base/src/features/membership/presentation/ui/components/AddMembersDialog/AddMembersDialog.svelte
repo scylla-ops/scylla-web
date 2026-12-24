@@ -390,7 +390,7 @@
               <span
                 class="flex max-w-full items-center gap-1.5 rounded-full border bg-card py-[3px] pr-1.5 pl-2 text-xs font-medium"
               >
-                <span class="min-w-0 truncate" title={chip.email}>{chip.email}</span>
+                <span class="min-w-0 truncate" data-hint={chip.email}>{chip.email}</span>
                 <IconButton
                   icon={XIcon}
                   tooltip={t(membershipMessages.removeChip)}

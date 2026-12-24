@@ -67,7 +67,7 @@ describe('TriggersTable', () => {
 
     const name = screen.getByText('The nightly build of the main branch');
     expect(name).toHaveClass('truncate');
-    expect(name).toHaveAttribute('title', 'The nightly build of the main branch');
+    expect(name).toHaveAttribute('data-hint', 'The nightly build of the main branch');
   });
 
   it('names the menu after the trigger, and gives no action to a trigger of a pipeline file', () => {

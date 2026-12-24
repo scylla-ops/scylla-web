@@ -133,14 +133,14 @@
   {@const Icon = action.icon}
   {#if size === 'xs'}
     <!-- The narrow grid has room for four, a small phone for three. -->
-    <Button variant="outline" size="icon" class="size-8 @max-3xl:size-7 @max-3xl:nth-[n+5]:hidden @max-xs:nth-[n+4]:hidden" aria-label={action.label} title={action.label} {...props}>
+    <Button variant="outline" size="icon" class="size-8 @max-3xl:size-7 @max-3xl:nth-[n+5]:hidden @max-xs:nth-[n+4]:hidden" aria-label={action.label} data-hint={action.label} {...props}>
       <Icon aria-hidden="true" />
     </Button>
   {:else}
     <Button
       variant="outline"
       size="sm"
-      title={action.label}
+      data-hint={action.label}
       class={cn(
         'min-w-0 gap-1.5 px-2.5',
         size === 's' ? S_CLASS : M_CLASS,

@@ -38,7 +38,7 @@
       type="button"
       aria-label={label(shape, index)}
       aria-pressed={selected}
-      title={label(shape, index)}
+      data-hint={label(shape, index)}
       data-special={special || undefined}
       class={cn(
         'relative flex aspect-square cursor-pointer items-center justify-center rounded-lg p-0.5 transition-[box-shadow,transform] duration-150 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100',

@@ -252,7 +252,7 @@ describe('DashboardPage', () => {
     const pipelines = await screen.findByRole('region', { name: 'Pipelines' });
     const name = await within(pipelines).findByRole('link', { name: /^deploy-web/ });
     expect(name).toHaveAttribute('href', '/acme/projects/project-1/pipelines/pipeline-1/jobs');
-    expect(name).toHaveAttribute('title', 'Open the jobs of this pipeline');
+    expect(name).toHaveAttribute('data-hint', 'Open the jobs of this pipeline');
     expect(within(pipelines).getByRole('link', { name: /^Job 00failed/ })).toHaveAttribute('href', job);
 
     const needsYou = screen.getByRole('region', { name: 'Needs you' });
@@ -535,7 +535,7 @@ describe('The edit mode', () => {
     await user.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
     await user.click(screen.getByRole('button', { name: 'Last 24 hours', pressed: false }));
     const timelineSizes = screen.getByRole('radiogroup', { name: 'Size of Last 24 hours' });
-    expect(within(timelineSizes).getByRole('radio', { name: 'XS' })).toBeDisabled();
+    expect(within(timelineSizes).getByRole('radio', { name: /^XS, This/ })).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'Success rate', pressed: false }));
     const sizes = screen.getByRole('radiogroup', { name: 'Size of Success rate' });
     expect(within(sizes).getByRole('radio', { name: 'L' })).toBeEnabled();

@@ -126,7 +126,7 @@
           role="radio"
           aria-checked={option === size}
           disabled={!allowed}
-          title={allowed ? undefined : t(messages.notInThisSize)}
+          data-hint={allowed ? undefined : t(messages.notInThisSize)}
           class={cn(
             'flex flex-col items-center gap-2 rounded-xl border p-2 text-center md:p-3',
             option === size ? 'border-primary bg-primary/10 text-primary' : 'border-border hover:bg-accent',
@@ -140,6 +140,7 @@
           <span class="hidden font-mono text-xs text-muted-foreground md:inline">
             {t(messages.cells(SIZE_CELLS[option].columns, SIZE_CELLS[option].rows))}
           </span>
+          {#if !allowed}<span class="sr-only">{t(messages.notInThisSize)}</span>{/if}
         </button>
       {/each}
     </div>

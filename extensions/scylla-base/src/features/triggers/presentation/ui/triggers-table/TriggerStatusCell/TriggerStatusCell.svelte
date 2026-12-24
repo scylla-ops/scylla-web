@@ -17,10 +17,11 @@
   const hasFired = $derived(!!result || !!trigger.lastFiredAt);
 </script>
 
-{#snippet outcome(state: StatusState, label: string, title?: string)}
-  <span class="inline-flex items-center gap-1.5 text-xs" {title}>
+{#snippet outcome(state: StatusState, label: string, reason?: string)}
+  <span class="inline-flex items-center gap-1.5 text-xs" data-hint={reason}>
     <StatusShape {state} {label} size={20} />
     <span aria-hidden="true">{label}</span>
+    {#if reason}<span class="sr-only">{reason}</span>{/if}
   </span>
 {/snippet}
 
@@ -28,7 +29,7 @@
   <time
     class="max-w-full truncate text-xs text-muted-foreground"
     datetime={date}
-    title={formatDate(date)}
+    data-hint={formatDate(date)}
   >
     {getRelativeTime(date, now)}
   </time>
@@ -63,9 +64,12 @@
   {#if !trigger.enabled}
     <span
       class="max-w-full truncate text-xs text-muted-foreground"
-      title={trigger.source.kind === 'webhook' ? t(triggersMessages.disabledWebhook) : undefined}
+      data-hint={trigger.source.kind === 'webhook' ? t(triggersMessages.disabledWebhook) : undefined}
     >
       {t(triggersMessages.disabled)}
+      {#if trigger.source.kind === 'webhook'}
+        <span class="sr-only">{t(triggersMessages.disabledWebhook)}</span>
+      {/if}
     </span>
   {:else if trigger.source.kind === 'cron'}
     {#if trigger.nextFireAt}

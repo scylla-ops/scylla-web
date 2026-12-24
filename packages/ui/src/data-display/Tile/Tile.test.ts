@@ -13,7 +13,7 @@ describe('Tile', () => {
     });
 
     expect(screen.getByText('icon')).toBeInTheDocument();
-    expect(screen.getByText('Payments')).toHaveAttribute('title', 'Payments');
+    expect(screen.getByText('Payments')).toHaveAttribute('data-hint', 'Payments');
     expect(screen.getByText('2 failing')).toBeInTheDocument();
   });
 

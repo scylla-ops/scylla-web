@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { render } from '@test/render.ts';
+import { render, getByHint } from '@test/render.ts';
 import Identity from './Identity.svelte';
 import IdentityBadge from './IdentityBadge.svelte';
 
@@ -29,14 +29,14 @@ describe('Identity', () => {
   it('keeps the full name reachable as a title, since the line truncates', () => {
     render(Identity, { profile: { username: 'a-very-long-service-account-name' } });
 
-    expect(screen.getByTitle('a-very-long-service-account-name')).toBeInTheDocument();
+    expect(getByHint('a-very-long-service-account-name')).toBeInTheDocument();
   });
 
   it('shows a missing user as "Deleted user", with no second line', () => {
     const { container } = render(Identity, { profile: undefined });
 
     expect(screen.getByText('Deleted user')).toBeInTheDocument();
-    expect(container.querySelectorAll('[title]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-hint]')).toHaveLength(1);
     expect(avatarOf(container)).toHaveAttribute('data-kind', 'missing');
   });
 

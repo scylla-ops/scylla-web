@@ -84,7 +84,7 @@
       )}>
       <p
         class={cn('font-medium', compact ? 'line-clamp-2 text-xs leading-4' : 'font-display text-base')}
-        title={compact ? (title ?? t(appearance.title)) : undefined}
+        data-hint={compact ? (title ?? t(appearance.title)) : undefined}
       >
         {title ?? t(appearance.title)}
       </p>
@@ -104,7 +104,7 @@
         variant="outline"
         size={iconAction ? 'icon-xs' : 'xs'}
         class={cn('max-w-full min-w-0', compact ? 'hidden @max-3xl:inline-flex' : 'mt-2', iconAction && 'shrink-0')}
-        title={action.label}
+        data-hint={action.label}
         aria-label={iconAction ? action.label : undefined}
         onclick={action.onSelect}
       >

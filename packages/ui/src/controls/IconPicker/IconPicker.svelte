@@ -186,7 +186,7 @@
                     type="button"
                     aria-label={option.name}
                     aria-pressed={selected}
-                    title={option.name}
+                    data-hint={option.name}
                     class={cn(
                       'flex size-9 cursor-pointer items-center justify-center rounded-lg transition-[background-color,box-shadow,color] duration-150 motion-reduce:transition-none',
                       selected

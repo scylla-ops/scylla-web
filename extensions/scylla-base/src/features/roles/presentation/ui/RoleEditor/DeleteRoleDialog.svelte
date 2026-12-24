@@ -110,7 +110,7 @@
             {#each stack.shown as holder (holder.actorId)}
               <li class="flex max-w-full min-w-0">
                 <Badge variant="secondary" size="md" class="max-w-full">
-                  <span class="-my-px truncate py-px" title={holder.displayName}>{holder.displayName}</span>
+                  <span class="-my-px truncate py-px" data-hint={holder.displayName}>{holder.displayName}</span>
                 </Badge>
               </li>
             {/each}

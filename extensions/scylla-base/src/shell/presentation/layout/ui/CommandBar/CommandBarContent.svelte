@@ -445,7 +445,7 @@
       data-part="command-hint"
       aria-hidden="true"
     >
-      <span class="line-clamp-2 min-w-0 flex-1 sm:line-clamp-1" title={sentence || undefined}>
+      <span class="line-clamp-2 min-w-0 flex-1 sm:line-clamp-1" data-hint={sentence || undefined}>
         {sentence}
       </span>
       <span class="hidden shrink-0 items-center gap-3 sm:flex">

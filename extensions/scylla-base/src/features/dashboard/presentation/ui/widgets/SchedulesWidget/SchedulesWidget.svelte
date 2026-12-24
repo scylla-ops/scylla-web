@@ -127,7 +127,7 @@
     {#each triggers.slice(0, ROWS) as trigger (trigger.id)}
       <span class="flex min-w-0 items-center gap-2 pr-2">
         <ChartDot tone={TONES[trigger.lastState]} />
-        <WidgetLink link={triggersLink(trigger)} title={t(linkMessages.openTriggers)} class="truncate text-sm font-medium">
+        <WidgetLink link={triggersLink(trigger)} data-hint={t(linkMessages.openTriggers)} class="truncate text-sm font-medium">
           {trigger.pipelineName}
         </WidgetLink>
       </span>
@@ -166,7 +166,7 @@
       <p data-part="schedules" class="flex h-7 min-w-0 items-center gap-2">
         {#if next}
           <span class="font-display text-xl font-medium whitespace-nowrap tabular-nums">{until(next.at)}</span>
-          <WidgetLink link={triggersLink(next.trigger)} title={t(linkMessages.openTriggers)} class="truncate text-xs text-muted-foreground">
+          <WidgetLink link={triggersLink(next.trigger)} data-hint={t(linkMessages.openTriggers)} class="truncate text-xs text-muted-foreground">
             {next.trigger.pipelineName}
           </WidgetLink>
         {/if}
@@ -181,7 +181,7 @@
             {#each nextByTrigger.slice(0, rows.of(ROWS)) as fire (fire.trigger.id)}
               <li class="flex h-5 min-w-0 items-center gap-3">
                 <span class="shrink-0 font-mono text-xs tabular-nums">{clockIn(new Date(fire.at), timeZone)}</span>
-                <WidgetLink link={triggersLink(fire.trigger)} title={t(linkMessages.openTriggers)} class="truncate text-sm font-medium">
+                <WidgetLink link={triggersLink(fire.trigger)} data-hint={t(linkMessages.openTriggers)} class="truncate text-sm font-medium">
                   {fire.trigger.pipelineName}
                 </WidgetLink>
                 <span class="ml-auto shrink-0 text-xs text-muted-foreground @max-3xl:hidden">{t(messages.inTime(until(fire.at)))}</span>
@@ -211,12 +211,12 @@
                 <li class="flex h-6 min-w-0 items-center gap-2 text-xs">
                   <span class="w-10 shrink-0 font-mono tabular-nums text-muted-foreground">{clockIn(new Date(fire.at), timeZone)}</span>
                   <ChartDot tone={fireTone(fire)} />
-                  <WidgetLink link={triggersLink(firePlace(fire))} title={t(linkMessages.openTriggers)} class="shrink-0 text-sm font-medium">
+                  <WidgetLink link={triggersLink(firePlace(fire))} data-hint={t(linkMessages.openTriggers)} class="shrink-0 text-sm font-medium">
                     {fireName(fire)}
                   </WidgetLink>
                   <span class="shrink-0 font-medium">{verb(fire)}</span>
                   {#if fire.jobId}
-                    <WidgetLink link={jobLink({ ...firePlace(fire), jobId: fire.jobId })} title={t(linkMessages.openJob)} class="shrink-0 font-mono text-muted-foreground">
+                    <WidgetLink link={jobLink({ ...firePlace(fire), jobId: fire.jobId })} data-hint={t(linkMessages.openJob)} class="shrink-0 font-mono text-muted-foreground">
                       {shortJobId(fire.jobId)}
                     </WidgetLink>
                     {#if statusTone(fire.jobStatus) === 'failed'}<ChartDot tone="failed" />{/if}

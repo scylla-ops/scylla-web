@@ -63,7 +63,7 @@
   {#if latest && badge}
     <VersionBadge number={latest.number} filled />
     <Badge variant="tint" tone="primary" class="max-w-full">
-      <span class="-my-px truncate py-px" title={t(badge)}>{t(badge)}</span>
+      <span class="-my-px truncate py-px" data-hint={t(badge)}>{t(badge)}</span>
     </Badge>
   {/if}
 {/snippet}

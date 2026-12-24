@@ -40,6 +40,8 @@
     onClose,
   }: Props = $props();
 
+  const uid = $props.id();
+
   /** Resets at each opening: the dialog rebuilds its content. */
   let revealed = $state(false);
 
@@ -110,13 +112,16 @@
   <Button
     bind:ref={confirmButton}
     disabled={!revealed}
-    title={revealed ? undefined : t(secretRevealMessages.revealFirst)}
+    aria-describedby={revealed ? undefined : `${uid}-first`}
     onclick={onClose}
     data-part="secret-reveal-confirm"
   >
     <CheckIcon class="mr-1.5 h-4 w-4" />
     {t(secretRevealMessages.done)}
   </Button>
+  {#if !revealed}
+    <span id="{uid}-first" class="sr-only">{t(secretRevealMessages.revealFirst)}</span>
+  {/if}
 </DialogFooter>
 
 {#snippet secretLabelSnippet()}

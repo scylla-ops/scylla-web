@@ -56,7 +56,7 @@
 </script>
 
 {#snippet nameText(size: string)}
-  <span class={cn('min-w-0 truncate', size, nameLook)} title={name}>{name}</span>
+  <span class={cn('min-w-0 truncate', size, nameLook)} data-hint={name}>{name}</span>
   {#if isSelf}
     <Badge>{t(userIdentityMessages.you)}</Badge>
   {/if}
@@ -65,7 +65,7 @@
 {#if format === 'mention'}
   <span class={cn('inline-flex max-w-full min-w-0 items-center gap-1.5 align-bottom', className)}>
     <IdentityAvatar {profile} {kind} {self} size={16} />
-    <span class={cn('truncate text-sm font-medium', missingLook)} title={name}>{shortName}</span>
+    <span class={cn('truncate text-sm font-medium', missingLook)} data-hint={name}>{shortName}</span>
   </span>
 {:else if format === 'chip'}
   <span
@@ -76,7 +76,7 @@
     )}
   >
     <IdentityAvatar {profile} {kind} {self} size={16} />
-    <span class={cn('truncate', missingLook)} title={name}>{shortName}</span>
+    <span class={cn('truncate', missingLook)} data-hint={name}>{shortName}</span>
     {#if onRemove}
       <IconButton
         icon={XIcon}
@@ -103,7 +103,7 @@
         {@render nameText('text-sm leading-tight')}
       </span>
       {#if secondary}
-        <span class="truncate text-xs leading-tight text-muted-foreground" title={secondary}>
+        <span class="truncate text-xs leading-tight text-muted-foreground" data-hint={secondary}>
           {secondary}
         </span>
       {/if}

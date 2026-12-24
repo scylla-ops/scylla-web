@@ -47,7 +47,7 @@
       <button
         type="button"
         aria-label={t(m.white)}
-        title={t(m.white)}
+        data-hint={t(m.white)}
         aria-pressed={isWhite(index)}
         class={cn(SWATCH, isWhite(index) && 'ring-2 ring-foreground')}
         onclick={() => choose(index, WHITE)}

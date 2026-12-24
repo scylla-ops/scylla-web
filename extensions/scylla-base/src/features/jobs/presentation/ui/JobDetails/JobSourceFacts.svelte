@@ -46,7 +46,7 @@
 
 <!-- A value on one line: cut when it is too long, whole in its tooltip. -->
 {#snippet text(value: string, className = '')}
-  <span title={value} class={cn('min-w-0 truncate', className)}>{value}</span>
+  <span data-hint={value} class={cn('min-w-0 truncate', className)}>{value}</span>
 {/snippet}
 
 {#snippet link(href: string, value: string, className = '')}
@@ -55,7 +55,7 @@
       {href}
       target="_blank"
       rel="noopener noreferrer"
-      title={value}
+      data-hint={value}
       class={cn('min-w-0 truncate underline-offset-4 hover:underline', className)}
     >
       {value}
@@ -74,7 +74,7 @@
         href={source.repositoryUrl}
         target="_blank"
         rel="noopener noreferrer"
-        title={source.repository}
+        data-hint={source.repository}
         class="inline-flex min-w-0 items-center gap-1 font-mono underline-offset-4 hover:underline"
       >
         <span class="truncate">{source.repository}</span>

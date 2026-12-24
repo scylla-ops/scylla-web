@@ -6,7 +6,7 @@ import { msg } from '@lingui/core/macro';
 import { SvelteMap } from 'svelte/reactivity';
 import type { AccessPolicy, RoutePermission, ShellContributions } from '@scylla/core-sdk';
 import { installTestNavigator } from '@test/navigator.ts';
-import { findFloating, findTooltip, queryTooltip } from '@test/render.ts';
+import { findFloating, findTooltip, queryTooltip, getByHint } from '@test/render.ts';
 import { testPermission } from '../../routing/__test__/test-permission.fixture.ts';
 import type { NavEntry } from '../../routing/compilation/nav-entries.ts';
 import type { ShellConfig } from '../shell-config.ts';
@@ -1440,7 +1440,7 @@ describe('the handle of the second sidebar', () => {
   it('gives the full text of a link in its title, because a narrow second sidebar cuts it', () => {
     renderOnPage();
 
-    expect(within(secondSidebar()).getByTitle('Runners')).toHaveClass('truncate');
+    expect(getByHint('Runners', secondSidebar())).toHaveClass('truncate');
   });
 
   it('keeps the width after a page load', async () => {

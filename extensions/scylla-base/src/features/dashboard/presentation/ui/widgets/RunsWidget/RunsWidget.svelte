@@ -161,7 +161,7 @@
               <dd class="truncate text-3xl leading-none @max-3xl:text-2xl @max-3xl:leading-none font-medium tracking-tight">
                 <WidgetLink
                   link={peakHref ? { href: peakHref } : null}
-                  title={bucketHint(peak.start, bucket, period.timeZone ?? 'UTC')}
+                  data-hint={bucketHint(peak.start, bucket, period.timeZone ?? 'UTC')}
                 >
                   {bucketLabel(peak.start, bucket, period.timeZone ?? 'UTC')}
                 </WidgetLink>

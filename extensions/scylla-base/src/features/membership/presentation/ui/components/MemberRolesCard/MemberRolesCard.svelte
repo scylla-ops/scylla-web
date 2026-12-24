@@ -38,7 +38,7 @@
       {#each scopeRoles as role (role.role)}
         <li class="flex items-center justify-between gap-2 text-xs">
           <Badge variant="secondary" class="min-w-0 shrink">
-            <span class="-my-px truncate py-px" title={memberRoleName(role)}>{memberRoleName(role)}</span>
+            <span class="-my-px truncate py-px" data-hint={memberRoleName(role)}>{memberRoleName(role)}</span>
           </Badge>
           <span class="text-muted-foreground">{t(membershipMessages.direct)}</span>
         </li>

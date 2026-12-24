@@ -112,7 +112,7 @@
     {#each shown as row (row.id)}
       <li class="flex h-5 min-w-0 items-center gap-2">
         {@render mark(row)}
-        <WidgetLink link={row.link} title={row.link?.title ?? t(linkMessages.openTriggers)} class="min-w-0 truncate text-sm font-medium">{row.name}</WidgetLink>
+        <WidgetLink link={row.link} data-hint={row.link?.title ?? t(linkMessages.openTriggers)} class="min-w-0 truncate text-sm font-medium">{row.name}</WidgetLink>
         <span class="min-w-0 flex-1 truncate text-xs text-muted-foreground @max-md:invisible">{row.detail}</span>
         <span class="flex h-1 w-[120px] shrink-0 gap-0.5 @max-md:hidden" aria-hidden="true">
           <ChartSegment tone="passed" class="h-full rounded-full" style="width: {(row.delivered / most) * 100}%" />
@@ -183,7 +183,7 @@
             {#each shown as row (row.id)}
               <li class="flex h-5 min-w-0 items-center gap-2">
                 {@render mark(row)}
-                <WidgetLink link={row.link} title={row.link?.title ?? t(linkMessages.openTriggers)} class="truncate text-sm font-medium">{row.name}</WidgetLink>
+                <WidgetLink link={row.link} data-hint={row.link?.title ?? t(linkMessages.openTriggers)} class="truncate text-sm font-medium">{row.name}</WidgetLink>
                 <span class="ml-auto flex shrink-0 items-center gap-1.5 text-xs font-medium tabular-nums">
                   {#if row.failed > 0}<ProblemCount count={formatNumber(row.failed)} label={t(messages.failedCount(row.failed))} word="never" />{/if}
                   {formatNumber(row.delivered)}

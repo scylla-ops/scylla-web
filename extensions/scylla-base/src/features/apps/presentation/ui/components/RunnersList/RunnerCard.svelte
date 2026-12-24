@@ -49,7 +49,7 @@
       onclick={onOpen}
     >
       <IdentityAvatar profile={runnerProfile(runner)} kind="runner" size={24} />
-      <span class="truncate hover:underline" title={runner.name}>{runner.name}</span>
+      <span class="truncate hover:underline" data-hint={runner.name}>{runner.name}</span>
     </button>
     {@render actions(runner)}
   </div>
@@ -89,7 +89,9 @@
         <span class="font-mono text-xs tabular-nums">{total}</span>
       </span>
     {:else}
-      <span class="text-muted-foreground" title={noJobReason}>–</span>
+      <span class="text-muted-foreground" data-hint={noJobReason}>
+        <span aria-hidden="true">–</span><span class="sr-only">{noJobReason}</span>
+      </span>
     {/if}
   </div>
 </article>

@@ -187,7 +187,7 @@ describe('WorkspaceAdmin', () => {
     expect(screen.getByText('alice@example.test')).toBeInTheDocument();
     const name = screen.getByRole('button', { name: 'Open the workspace Personal' });
     // A long name ends with an ellipsis: its title holds it whole, with the slug.
-    expect(name).toHaveAttribute('title', 'Personal (personal-ws-1)');
+    expect(name).toHaveAttribute('data-hint', 'Personal (personal-ws-1)');
     // The icon of the workspace, before its name.
     expect(name.parentElement?.querySelector('[data-slot="workspace-icon"] svg')).toHaveAttribute(
       'stroke',

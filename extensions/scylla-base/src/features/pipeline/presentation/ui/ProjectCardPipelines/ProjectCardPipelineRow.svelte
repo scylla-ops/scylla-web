@@ -86,7 +86,7 @@
           </span>
           {#if row.branch}
             <!-- The branch cuts first. -->
-            <span class="min-w-0 shrink-99 truncate font-mono text-xs text-muted-foreground" title={row.branch}>
+            <span class="min-w-0 shrink-99 truncate font-mono text-xs text-muted-foreground" data-hint={row.branch}>
               {row.branch}
             </span>
           {/if}

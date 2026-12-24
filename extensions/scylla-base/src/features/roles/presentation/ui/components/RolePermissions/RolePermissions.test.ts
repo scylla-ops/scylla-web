@@ -191,7 +191,7 @@ describe('RolePermissions', () => {
 
     const hint = screen.getByText('also delete the project');
     expect(hint).toHaveClass('truncate');
-    expect(hint).toHaveAttribute('title', 'also delete the project');
+    expect(hint).toHaveAttribute('data-hint', 'also delete the project');
     expect(hint.parentElement).toHaveClass('max-w-full');
   });
 

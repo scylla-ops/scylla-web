@@ -64,7 +64,7 @@
     <button
       type="button"
       aria-label={t(swatchName(token))}
-      title={t(swatchName(token))}
+      data-hint={t(swatchName(token))}
       aria-pressed={selected}
       {disabled}
       class={cn(ITEM, selected && 'ring-foreground ring-2')}
@@ -76,7 +76,7 @@
   <Popover {open} onOpenChange={openFreeColor}>
     <PopoverTrigger
       aria-label={t(m.freeColor)}
-      title={t(m.freeColor)}
+      data-hint={t(m.freeColor)}
       aria-pressed={free}
       {disabled}
       class={cn(ITEM, free && 'ring-foreground ring-2')}

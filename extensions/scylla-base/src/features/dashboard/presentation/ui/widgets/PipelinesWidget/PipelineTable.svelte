@@ -36,7 +36,7 @@
         <TableRow class="h-[26px]">
           <TableCell><ChartDot tone={dotTone(row)} /></TableCell>
           <TableCell class="pr-2">
-            <WidgetLink link={pipelineJobsLink(row)} title={t(linkMessages.openJobs)} class="flex w-full min-w-0 items-baseline gap-1.5">
+            <WidgetLink link={pipelineJobsLink(row)} data-hint={t(linkMessages.openJobs)} class="flex w-full min-w-0 items-baseline gap-1.5">
               <span class="truncate text-sm font-medium">{row.name}</span>
               <span class="truncate text-muted-foreground">{row.projectName} · {row.trigger}</span>
             </WidgetLink>

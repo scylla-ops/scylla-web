@@ -28,13 +28,13 @@
   <!-- Not a heading: the title of the page is the one of its list. -->
   <p data-slot="project-title" class="flex min-w-0 flex-wrap items-center gap-x-1.5">
     {#if project.data}
-      <span class="min-w-0 truncate font-medium text-foreground" title={project.data.name}>
+      <span class="min-w-0 truncate font-medium text-foreground" data-hint={project.data.name}>
         {project.data.name}
       </span>
       {#if repository}
         <span aria-hidden="true">·</span>
         <GitBranchIcon class="size-3.5 shrink-0" aria-hidden="true" />
-        <span class="min-w-0 truncate" title={repository}>{repository}</span>
+        <span class="min-w-0 truncate" data-hint={repository}>{repository}</span>
       {/if}
     {:else if project.isPending}
       <span class="flex h-5 items-center"><Skeleton class="h-4 w-40" /></span>

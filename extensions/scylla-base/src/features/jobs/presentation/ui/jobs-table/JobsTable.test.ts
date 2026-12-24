@@ -153,7 +153,7 @@ describe('JobsTable', () => {
     });
 
     expect(screen.getByText('Refactor session store')).toHaveAttribute(
-      'title',
+      'data-hint',
       'Refactor session store',
     );
     const sha = screen.getByText('9f8e7d6');

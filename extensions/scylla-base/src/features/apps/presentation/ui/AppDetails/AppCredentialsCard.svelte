@@ -213,7 +213,7 @@
                     <div class="flex items-center justify-between gap-2">
                       <span class="flex min-w-0 items-center gap-2 text-sm font-medium">
                         <Icon class="size-4 shrink-0" aria-hidden="true" />
-                        <span class="truncate" title={labels.name}>{labels.name}</span>
+                        <span class="truncate" data-hint={labels.name}>{labels.name}</span>
                       </span>
                       {@render rowMenu(row, labels.name)}
                     </div>

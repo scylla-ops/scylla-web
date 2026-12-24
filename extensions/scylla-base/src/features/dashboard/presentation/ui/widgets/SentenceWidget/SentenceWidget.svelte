@@ -93,14 +93,14 @@
             <ChartDot tone="running" />
             <span class="shrink-0 font-medium">{t(messages.running(live.running.length))}</span>
             <span class="truncate text-xs text-muted-foreground">
-              {#each firstOfEach as row, index (row.jobId)}{#if index > 0}<span class="px-1" aria-hidden="true">·</span>{/if}<WidgetLink link={jobLink(row)} title={t(linkMessages.openJob)}>{row.pipelineName}</WidgetLink>{/each}
+              {#each firstOfEach as row, index (row.jobId)}{#if index > 0}<span class="px-1" aria-hidden="true">·</span>{/if}<WidgetLink link={jobLink(row)} data-hint={t(linkMessages.openJob)}>{row.pipelineName}</WidgetLink>{/each}
             </span>
           </li>
           <li class="flex min-w-0 items-center gap-3">
             <span class="size-2 shrink-0 rounded-full border border-foreground/60"></span>
             <span class="shrink-0 font-medium">{t(messages.waiting(live.waiting.length))}</span>
             {#if live.waiting[0]}
-              <WidgetLink link={jobLink(live.waiting[0])} title={t(linkMessages.openJob)} class="truncate text-xs text-muted-foreground">
+              <WidgetLink link={jobLink(live.waiting[0])} data-hint={t(linkMessages.openJob)} class="truncate text-xs text-muted-foreground">
                 {t(messages.longest(live.waiting[0].waited))}
               </WidgetLink>
             {/if}
@@ -108,7 +108,7 @@
           {#if capacity.total > 0}
             <li class="flex min-w-0 items-center gap-3">
               <ChartDot tone={capacity.online === capacity.total ? 'passed' : 'warning'} />
-              <WidgetLink link={runnersLink()} title={t(linkMessages.openRunners)} class="shrink-0 font-medium">
+              <WidgetLink link={runnersLink()} data-hint={t(linkMessages.openRunners)} class="shrink-0 font-medium">
                 {t(messages.runnersOnline(capacity.online, capacity.total))}
               </WidgetLink>
               <span class="truncate text-xs text-muted-foreground">

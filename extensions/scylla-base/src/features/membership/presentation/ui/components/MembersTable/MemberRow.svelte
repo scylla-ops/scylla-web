@@ -76,7 +76,7 @@
 
 {#snippet chip(label: string, variant: 'secondary' | 'outline')}
   <Badge {variant} class="max-w-full">
-    <span class="-my-px truncate py-px" title={label}>{label}</span>
+    <span class="-my-px truncate py-px" data-hint={label}>{label}</span>
   </Badge>
 {/snippet}
 

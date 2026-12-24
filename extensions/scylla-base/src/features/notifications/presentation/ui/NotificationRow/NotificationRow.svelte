@@ -91,6 +91,7 @@
       aria-hidden="true"
     ></span>
     <NotificationMark {mark} icon={view.icon} surface={compact ? 'popover' : 'background'} />
+    {#if mark.workspace}<span class="sr-only">{mark.workspace.name}</span>{/if}
     <div class="min-w-0 flex-1">
       {#if row.invitation && row.kind === 'invitation.received'}
         <InvitationBody
@@ -141,7 +142,7 @@
             size="icon"
             class={ACTION}
             aria-label={t(row.read ? messages.markUnread : messages.markRead)}
-            title={t(row.read ? messages.markUnread : messages.markRead)}
+            data-hint={t(row.read ? messages.markUnread : messages.markRead)}
             onclick={toggleRead}
           >
             {#if row.read}
@@ -156,7 +157,7 @@
           size="icon"
           class={ACTION}
           aria-label={t(row.done ? messages.putBack : messages.markDone)}
-          title={t(row.done ? messages.putBack : messages.markDone)}
+          data-hint={t(row.done ? messages.putBack : messages.markDone)}
           onclick={toggleDone}
         >
           {#if row.done}

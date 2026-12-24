@@ -122,7 +122,7 @@
         {#each shown as item, index (key(item, index))}
           <li class="flex h-5 min-w-0 items-center gap-2">
             <ChartDot tone={ATTENTION_TONES[item.kind]} />
-            <WidgetLink link={attentionLink(item)} title={attentionOpens(item)} class="truncate text-sm font-medium">
+            <WidgetLink link={attentionLink(item)} data-hint={attentionOpens(item)} class="truncate text-sm font-medium">
               {attentionTitle(item)}
             </WidgetLink>
             <span class="ml-auto flex shrink-0 items-center gap-2 text-xs">

@@ -168,7 +168,7 @@
       <!-- A discreet icon: the label is its tooltip and what a screen reader says. -->
       <span
         role="status"
-        title={statusText}
+        data-hint={statusText}
         class={cn(
           'inline-flex size-8 shrink-0 items-center justify-center transition-colors duration-300',
           status === 'dirty' && 'text-warning-strong',

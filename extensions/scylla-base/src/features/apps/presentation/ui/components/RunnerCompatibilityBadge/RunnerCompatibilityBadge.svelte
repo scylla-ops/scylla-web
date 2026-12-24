@@ -13,17 +13,19 @@
   <Badge
     variant="tint"
     tone="warning"
-    title={t(messages.updateNeededHint)}
+    data-hint={t(messages.updateNeededHint)}
   >
     <TriangleAlertIcon aria-hidden="true" />
     {t(messages.updateNeeded)}
+    <span class="sr-only">{t(messages.updateNeededHint)}</span>
   </Badge>
 {:else if runner.compatibility === 'unsupported'}
   <Badge
     variant="destructive"
-    title={t(messages.incompatibleHint)}
+    data-hint={t(messages.incompatibleHint)}
   >
     <TriangleAlertIcon aria-hidden="true" />
     {t(messages.incompatible)}
+    <span class="sr-only">{t(messages.incompatibleHint)}</span>
   </Badge>
 {/if}

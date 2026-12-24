@@ -84,7 +84,7 @@
     <p class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
       <span class="flex items-center gap-1.5">
         {t(runnerPageMessages.id)}
-        <span class="font-mono text-foreground" title={app.id}>{shortId}</span>
+        <span class="font-mono text-foreground" data-hint={app.id}>{shortId}</span>
         <button
           type="button"
           class="flex size-5 items-center justify-center rounded hover:bg-muted"

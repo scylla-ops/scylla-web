@@ -21,7 +21,7 @@
 
 {#snippet fact(label: MessageDescriptor, value: string)}
   <dt class="text-muted-foreground">{t(label)}</dt>
-  <dd class="min-w-0 truncate text-right" title={value}>{value}</dd>
+  <dd class="min-w-0 truncate text-right" data-hint={value}>{value}</dd>
 {/snippet}
 
 {#if runner.host}

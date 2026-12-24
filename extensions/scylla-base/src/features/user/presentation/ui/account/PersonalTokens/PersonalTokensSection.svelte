@@ -161,7 +161,7 @@
             {#each mine.data.tokens as token (token.id)}
               <article class="flex flex-col gap-2 rounded-xl border p-4 text-xs">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="min-w-0 truncate text-sm font-medium" title={token.name}>{token.name}</span>
+                  <span class="min-w-0 truncate text-sm font-medium" data-hint={token.name}>{token.name}</span>
                   {@render tokenMenu(token)}
                 </div>
                 <span>{tokenLimitsText(token.limits)}</span>

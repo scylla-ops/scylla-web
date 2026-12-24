@@ -44,14 +44,14 @@ import type { PipelineNodeViewProps } from './node-appearances.registry.ts';
       <span
         class="absolute -top-1.5 -right-1.5 flex size-4.5 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground"
         aria-hidden="true"
-        title={summary.problem.detail}>!</span
+        data-hint={summary.problem.detail}>!</span
       >
       <span class="sr-only">{summary.problem.detail}</span>
     {/if}
     {#if detached}
       <span
         class="absolute -top-1.5 -left-1.5 flex size-4.5 items-center justify-center rounded-full border border-warning/40 bg-card"
-        title={t(blueprintMessages.detachedHint)}
+        data-hint={t(blueprintMessages.detachedHint)}
       >
         <UnplugIcon class="size-2.5 text-warning" />
       </span>

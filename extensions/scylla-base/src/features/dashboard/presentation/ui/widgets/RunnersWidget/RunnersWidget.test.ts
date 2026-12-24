@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/svelte';
 import { contextStore } from '@platform/context';
-import { render } from '@test/render.ts';
+import { render, getByHint } from '@test/render.ts';
 import type { AppEntity } from '@base/features/apps';
 import type { DashboardWidgets } from '../dashboard-widgets.state.svelte.ts';
 import RunnersWidget from './RunnersWidget.svelte';
@@ -110,7 +110,7 @@ describe('RunnersWidget', () => {
   it.each(['xs', 's'] as const)('opens the runners from the figure, which always shows (%s)', size => {
     render(RunnersWidget, { widgets: widgets([runner('a1', 'build-linux-01')]), size });
 
-    expect(screen.getByTitle('Open the runners')).toHaveAttribute('href', '/acme/runners');
+    expect(getByHint('Open the runners')).toHaveAttribute('href', '/acme/runners');
     expect(document.querySelector('[data-part="widget-aside"] a')).toBeNull();
   });
 

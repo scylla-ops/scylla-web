@@ -195,7 +195,7 @@
             <ul class="flex flex-col gap-1">
               {#each failures as row (row.id)}
                 <li class="flex h-5 items-center gap-3 @max-xl:nth-[n+3]:hidden">
-                  <WidgetLink link={row.link} title={t(linkMessages.openJobs)} class="flex w-[170px] shrink-0 items-baseline gap-1.5 truncate">
+                  <WidgetLink link={row.link} data-hint={t(linkMessages.openJobs)} class="flex w-[170px] shrink-0 items-baseline gap-1.5 truncate">
                     <span class="truncate text-sm font-medium">{row.name}</span>
                     <span class="truncate text-xs text-muted-foreground">{row.project}</span>
                   </WidgetLink>

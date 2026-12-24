@@ -107,9 +107,9 @@ describe('SegmentedControl', () => {
     ];
     render(SegmentedControlFixture, { options, initial: 'list', iconOnly: true });
 
-    expect(screen.getByRole('radio', { name: 'List' })).toHaveAttribute('title', 'List');
+    expect(screen.getByRole('radio', { name: 'List' })).toHaveAttribute('data-hint', 'List');
     // A segment with no icon keeps its label on screen: it needs no tooltip.
-    expect(screen.getByRole('radio', { name: 'Plain' })).not.toHaveAttribute('title');
+    expect(screen.getByRole('radio', { name: 'Plain' })).not.toHaveAttribute('data-hint');
   });
 
   describe('a label that comes back', () => {
@@ -174,7 +174,7 @@ describe('SegmentedControl', () => {
     const options: SegmentedOption[] = [{ value: 'list', label: 'List', icon: ListIcon }];
     render(SegmentedControlFixture, { options, initial: 'list' });
 
-    expect(screen.getByRole('radio', { name: 'List' })).not.toHaveAttribute('title');
+    expect(screen.getByRole('radio', { name: 'List' })).not.toHaveAttribute('data-hint');
   });
 
   it('fades a segment with a count of 0 only while it is not selected', () => {

@@ -94,7 +94,7 @@
         variant="outline"
         size="icon-sm"
         aria-label={t(messages.editDashboard)}
-        title={t(messages.editDashboard)}
+        data-hint={t(messages.editDashboard)}
         onclick={() => dashboardEditor.start(dashboard.id, dashboard.widgets)}
       >
         <PencilIcon aria-hidden="true" />

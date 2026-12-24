@@ -27,7 +27,7 @@
 
 {#snippet badges()}
   {#if user}
-    {#if user.username}<Badge variant="outline" class="max-w-full"><span class="-my-px truncate py-px" title={user.username}>@{user.username}</span></Badge>{/if}
+    {#if user.username}<Badge variant="outline" class="max-w-full"><span class="-my-px truncate py-px" data-hint={user.username}>@{user.username}</span></Badge>{/if}
     <UserStatusBadge isActive={user.isActive} />
   {/if}
 {/snippet}
@@ -38,7 +38,7 @@
       {#if user.email}
         <div class="max-w-full min-w-0">
           <dt class="sr-only">{t(userMessages.email)}</dt>
-          <dd class="truncate" title={user.email}>{user.email}</dd>
+          <dd class="truncate" data-hint={user.email}>{user.email}</dd>
         </div>
       {/if}
       <div>

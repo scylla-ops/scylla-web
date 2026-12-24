@@ -150,8 +150,8 @@ describe('TriggerSourceCell', () => {
 
     const origin = screen.getByText('Defined in .scylla/pipelines/deploy-the-storefront.yaml');
     expect(origin).toHaveClass('max-w-full', 'truncate');
-    expect(origin).toHaveAttribute('title', origin.textContent?.trim());
+    expect(origin).toHaveAttribute('data-hint', origin.textContent?.trim());
     const rules = document.querySelector('code');
-    expect(rules).toHaveAttribute('title', rules?.textContent?.trim());
+    expect(rules).toHaveAttribute('data-hint', rules?.textContent?.trim());
   });
 });

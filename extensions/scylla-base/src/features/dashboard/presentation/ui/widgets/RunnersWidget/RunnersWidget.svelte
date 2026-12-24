@@ -114,7 +114,7 @@
 {/snippet}
 
 {#snippet moreLink(count: number)}
-  <WidgetLink link={runnersLink()} title={t(linkMessages.openRunners)} class="text-xs text-muted-foreground">
+  <WidgetLink link={runnersLink()} data-hint={t(linkMessages.openRunners)} class="text-xs text-muted-foreground">
     {t(messages.moreRunners(count))}
   </WidgetLink>
 {/snippet}
@@ -138,7 +138,7 @@
           <TableCell class="pr-2">
             <!-- A fact is whole or absent: with no room, it wraps to a line that the clip hides. -->
             <span class="flex h-5 min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-4 overflow-clip [overflow-clip-margin:4px] @max-md:flex-nowrap">
-              <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class={cn('max-w-full truncate font-mono text-sm', !runner.connected && 'text-muted-foreground')}>
+              <WidgetLink link={runnerLink(runner.id)} data-hint={t(linkMessages.openRunner)} class={cn('max-w-full truncate font-mono text-sm', !runner.connected && 'text-muted-foreground')}>
                 {runner.name}
               </WidgetLink>
               {#each runner.connected ? hostFacts(runner) : [t(messages.offlineFor(shortAgo(runner.lastSeenAt)))] as fact, index (index)}
@@ -176,7 +176,7 @@
 {/snippet}
 
 {#snippet action()}
-  <WidgetLink link={runnersLink()} title={t(linkMessages.openRunners)} class="text-muted-foreground">
+  <WidgetLink link={runnersLink()} data-hint={t(linkMessages.openRunners)} class="text-muted-foreground">
     {t(messages.onlineOf(capacity.online, capacity.total))}
   </WidgetLink>
 {/snippet}
@@ -206,7 +206,7 @@
   >
     {#if size === 'xs'}
       <div data-part="capacity" class="flex h-7 min-w-0 items-center gap-1.5">
-        <WidgetLink link={runnersLink()} title={t(linkMessages.openRunners)} class="font-display text-xl font-medium tabular-nums">
+        <WidgetLink link={runnersLink()} data-hint={t(linkMessages.openRunners)} class="font-display text-xl font-medium tabular-nums">
           {capacity.busy}/{capacity.slots}
         </WidgetLink>
         <span class="shrink-0 text-xs whitespace-nowrap text-muted-foreground @max-lg:sr-only">{t(messages.slotsBusy)}</span>
@@ -224,7 +224,7 @@
       {@const list = listed(rows.of(Math.min(S_ROWS, runners.length)))}
       <div data-part="capacity" class="flex min-h-0 flex-1 flex-col gap-3 @max-3xl:gap-2">
         <p class="flex min-w-0 items-baseline gap-1.5">
-          <WidgetLink link={runnersLink()} title={t(linkMessages.openRunners)} class="font-display text-3xl leading-10 font-medium tabular-nums @max-3xl:text-2xl @max-3xl:leading-8">
+          <WidgetLink link={runnersLink()} data-hint={t(linkMessages.openRunners)} class="font-display text-3xl leading-10 font-medium tabular-nums @max-3xl:text-2xl @max-3xl:leading-8">
             {capacity.busy}
           </WidgetLink>
           <span class="truncate text-sm text-muted-foreground @max-3xl:text-xs">
@@ -236,7 +236,7 @@
             {#each list.shown as runner (runner.id)}
               <li class="flex h-[18px] min-w-0 items-center gap-2">
                 {@render runnerIcon(runner)}
-                <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class={cn('truncate font-mono text-sm', !runner.connected && 'text-muted-foreground')}>
+                <WidgetLink link={runnerLink(runner.id)} data-hint={t(linkMessages.openRunner)} class={cn('truncate font-mono text-sm', !runner.connected && 'text-muted-foreground')}>
                   {runner.name}
                 </WidgetLink>
                 <span class="ml-auto flex shrink-0 gap-[3px]">

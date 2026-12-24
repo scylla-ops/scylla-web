@@ -185,7 +185,7 @@ describe('AppsList', () => {
     // Else the column takes the width of the name, and the actions go out of the frame.
     const button = await screen.findByRole('button', { name });
     expect(button).toHaveClass('min-w-0', 'truncate');
-    expect(button).toHaveAttribute('title', name);
+    expect(button).toHaveAttribute('data-hint', name);
     expect(button.closest('td')).toHaveClass('max-w-0', 'min-w-44');
     // The width of the frame, not of the window, narrows and hides the columns.
     expect(button.closest('[data-slot="table-frame"]')).toHaveClass('@container');

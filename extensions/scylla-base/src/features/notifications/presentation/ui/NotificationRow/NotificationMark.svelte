@@ -38,7 +38,7 @@
         'absolute -right-1.5 -bottom-1.5 flex rounded-[5px] ring-2',
         surface === 'popover' ? 'ring-popover' : 'ring-background',
       )}
-      title={mark.workspace.name}
+      data-hint={mark.workspace.name}
     >
       <WorkspaceIcon icon={mark.workspace.icon} {imageUrl} size={16} />
     </span>

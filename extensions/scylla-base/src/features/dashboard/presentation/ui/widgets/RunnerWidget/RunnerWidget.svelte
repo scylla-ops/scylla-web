@@ -45,14 +45,16 @@
 <!-- Two shapes, not only two colors: a full dot, and a ring for a runner that is offline. -->
 {#snippet dot()}
   <span
+    role="img"
+    aria-label={t(runner?.connected ? messages.online : messages.offline)}
     class={cn('size-2 shrink-0 rounded-full', runner?.connected ? 'bg-status-passed' : 'border-[1.5px] border-muted-foreground')}
-    title={t(runner?.connected ? messages.online : messages.offline)}
+    data-hint={t(runner?.connected ? messages.online : messages.offline)}
   ></span>
 {/snippet}
 
 {#snippet lead()}
   {@render dot()}
-  <WidgetLink link={runner ? runnerLink(runner.id) : null} title={runner?.name} class="min-w-0 truncate font-display text-base leading-5 font-medium">
+  <WidgetLink link={runner ? runnerLink(runner.id) : null} data-hint={runner?.name} class="min-w-0 truncate font-display text-base leading-5 font-medium">
     {runner?.name}
   </WidgetLink>
 {/snippet}
@@ -141,7 +143,7 @@
         <div data-part="runner" class="flex min-w-0 flex-col gap-0.5">
           <span class="flex min-w-0 items-center gap-2">
             {@render dot()}
-            <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class="truncate font-mono text-sm">{runner.name}</WidgetLink>
+            <WidgetLink link={runnerLink(runner.id)} data-hint={t(linkMessages.openRunner)} class="truncate font-mono text-sm">{runner.name}</WidgetLink>
           </span>
           <!-- A runner that is offline says it first: it has no job. "seen now" goes away with no room. -->
           <span class="flex h-4 flex-wrap gap-x-1 overflow-clip pl-4 text-xs text-muted-foreground">
@@ -163,7 +165,7 @@
               {runner.connected ? t(messages.jobsOf(view.busy, view.slots.length)) : seen || t(messages.offline)}
             </span>
             {#if view.running[0]}
-              <WidgetLink link={jobLink(view.running[0])} title={t(linkMessages.openJob)} class="ml-auto truncate font-medium @max-3xl:hidden">
+              <WidgetLink link={jobLink(view.running[0])} data-hint={t(linkMessages.openJob)} class="ml-auto truncate font-medium @max-3xl:hidden">
                 {view.running[0].pipelineName}
               </WidgetLink>
             {/if}
@@ -176,7 +178,7 @@
             <div class="flex w-[148px] shrink-0 flex-col gap-1.5">
               <span class="text-xs text-muted-foreground">{t(messages.running)}</span>
               {#each view.running.slice(0, 2) as job (job.jobId)}
-                <WidgetLink link={jobLink(job)} title={t(linkMessages.openJob)} class="truncate text-sm font-medium">{job.pipelineName}</WidgetLink>
+                <WidgetLink link={jobLink(job)} data-hint={t(linkMessages.openJob)} class="truncate text-sm font-medium">{job.pipelineName}</WidgetLink>
               {:else}
                 <span class="text-sm text-muted-foreground">{t(messages.nothingRuns)}</span>
               {/each}
@@ -203,7 +205,7 @@
             {#each view.running.slice(0, 2) as job (job.jobId)}
               <div class="flex h-9 min-w-0 items-center gap-3">
                 <span class="flex min-w-0 flex-1 flex-col">
-                  <WidgetLink link={jobLink(job)} title={t(linkMessages.openJob)} class="truncate text-sm font-medium">{job.pipelineName}</WidgetLink>
+                  <WidgetLink link={jobLink(job)} data-hint={t(linkMessages.openJob)} class="truncate text-sm font-medium">{job.pipelineName}</WidgetLink>
                   {#if job.step}
                     <span class="truncate font-mono text-xs text-muted-foreground">{t(messages.attempt(job.step, job.attempt ?? 1, job.maxAttempts ?? 1))}</span>
                   {/if}

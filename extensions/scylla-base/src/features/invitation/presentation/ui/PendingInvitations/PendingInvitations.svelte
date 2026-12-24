@@ -133,16 +133,16 @@
                 <!-- Who sent it, as in the list of the members. A member that left: no avatar. -->
                 <span data-part="inviter" class="flex size-6 shrink-0 items-center justify-center">
                   {#if inviter}
-                    <span class="flex" title={t(invitationMessages.invitedBy(inviter.name))} in:enter>
+                    <span class="flex" data-hint={t(invitationMessages.invitedBy(inviter.name))} in:enter>
                       <IdentityAvatar profile={inviter.profile} kind={inviter.kind} size={24} />
                     </span>
                   {/if}
                 </span>
                 <div class="min-w-0 flex-1">
-                  <p class="truncate text-sm font-medium" title={invitation.email}>
+                  <p class="truncate text-sm font-medium" data-hint={invitation.email}>
                     {invitation.email}
                   </p>
-                  <p class="truncate text-xs text-muted-foreground" title={details}>{details}</p>
+                  <p class="truncate text-xs text-muted-foreground" data-hint={details}>{details}</p>
                 </div>
                 <RowActions name={invitation.email}>
                   {#snippet primary()}

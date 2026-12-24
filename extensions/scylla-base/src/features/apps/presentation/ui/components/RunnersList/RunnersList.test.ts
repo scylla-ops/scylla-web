@@ -13,8 +13,7 @@ import {
   openContextMenu,
   render,
   withQueryClient,
-  withRegistry,
-} from '@test/render.ts';
+  withRegistry, queryByHint } from '@test/render.ts';
 import RunnersList from './RunnersList.svelte';
 
 vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -280,7 +279,7 @@ describe('RunnersList', () => {
     // Else the column takes the width of the name, and the actions go out of the frame.
     const text = await screen.findByText(name);
     expect(text).toHaveClass('truncate');
-    expect(text).toHaveAttribute('title', name);
+    expect(text).toHaveAttribute('data-hint', name);
     expect(text.closest('button')).toHaveClass('max-w-full');
     expect(text.closest('td')).toHaveClass('max-w-0', 'min-w-44');
     // The width of the frame, not of the window, narrows and hides the columns.
@@ -539,7 +538,8 @@ describe('the dash of a runner with no figures', () => {
     const name = await screen.findByText('win-dev-01');
     const item = name.closest<HTMLElement>('tr, article')!;
     // The last one: a runner with no label has a dash too.
-    return within(item).getAllByText('–').at(-1)!;
+    const mark = within(item).getAllByText('–').at(-1)!;
+    return mark.closest<HTMLElement>('[data-hint]') ?? mark;
   };
   const inTable = () => {};
 
@@ -552,9 +552,10 @@ describe('the dash of a runner with no figures', () => {
 
       expect(await dash()).toBeInTheDocument();
       if (reason === null) {
-        expect(screen.queryByTitle('No job')).not.toBeInTheDocument();
+        expect(queryByHint('No job')).not.toBeInTheDocument();
       } else {
-        await waitFor(async () => expect(await dash()).toHaveAttribute('title', reason));
+        await waitFor(async () => expect(await dash()).toHaveAttribute('data-hint', reason));
+        expect(await dash()).toHaveTextContent(reason);
       }
     },
   );

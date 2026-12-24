@@ -20,7 +20,7 @@
 
 <!-- On the start node: the count of the triggers of the pipeline. A click on the node opens them. -->
 {#if count !== undefined}
-  <Badge variant="secondary" size="count" class="px-1.5" title={label}>
+  <Badge variant="secondary" size="count" class="px-1.5" data-hint={label}>
     <ZapIcon aria-hidden="true" />
     <span aria-hidden="true">{count}</span>
     <span class="sr-only">{label}</span>

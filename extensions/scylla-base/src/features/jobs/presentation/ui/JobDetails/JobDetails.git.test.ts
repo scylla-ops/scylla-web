@@ -215,8 +215,8 @@ describe('JobDetailsPage, the Git context', () => {
     ).toEqual(['Repo', 'Branch', 'Commit', 'PR', 'Author', 'Event']);
     const message = within(band).getByRole('link', { name: title });
     expect(message).toHaveClass('truncate');
-    expect(message).toHaveAttribute('title', title);
-    expect(within(band).getByText('Add login form')).toHaveAttribute('title', 'Add login form');
+    expect(message).toHaveAttribute('data-hint', title);
+    expect(within(band).getByText('Add login form')).toHaveAttribute('data-hint', 'Add login form');
     expect(within(band).getByRole('button', { name: 'Copy the SHA' })).toBeInTheDocument();
   });
 
