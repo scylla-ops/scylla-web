@@ -129,7 +129,7 @@ msgstr "Demandez à un admin de {workspace}."
 msgid "Cancel"
 msgstr "Annuler"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:70
+#: extensions/scylla-base/src/shared/utils/status-config.ts:64
 msgid "Cancelled"
 msgstr "Annulé"
 
@@ -195,7 +195,7 @@ msgstr "Expiré le {day}"
 msgid "Expires in"
 msgstr "Expire dans"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:49
+#: extensions/scylla-base/src/shared/utils/status-config.ts:46
 msgid "Failed"
 msgstr "Échoué"
 
@@ -280,11 +280,11 @@ msgstr "Aucun projet pour l'instant."
 msgid "On {day}. A token never lasts forever."
 msgstr "Le {day}. Un token ne dure jamais pour toujours."
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:63
+#: extensions/scylla-base/src/shared/utils/status-config.ts:58
 msgid "Orphaned"
 msgstr "Orphelin"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:35
+#: extensions/scylla-base/src/shared/utils/status-config.ts:34
 msgid "Pending"
 msgstr "En attente"
 
@@ -437,7 +437,7 @@ msgstr "Afficher le secret"
 msgid "Sign-up is closed on this server"
 msgstr "Les inscriptions sont fermées sur ce serveur"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:56
+#: extensions/scylla-base/src/shared/utils/status-config.ts:52
 msgid "Skipped"
 msgstr "Ignoré"
 
@@ -453,7 +453,7 @@ msgstr "Quelqu'un d'autre a modifié cet élément entre-temps. Vérifiez la der
 msgid "Started {time}"
 msgstr "Démarré {time}"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:42
+#: extensions/scylla-base/src/shared/utils/status-config.ts:40
 msgid "Success"
 msgstr "Réussi"
 
@@ -581,7 +581,7 @@ msgstr "Déclencheur mis à jour"
 msgid "Triggers"
 msgstr "Déclencheurs"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:85
+#: extensions/scylla-base/src/shared/utils/status-config.ts:77
 msgid "Unknown"
 msgstr "Inconnu"
 
@@ -625,7 +625,7 @@ msgstr "{seconds, plural, one {Attendez {seconds} seconde avant de le renvoyer} 
 msgid "Wait before you send it again"
 msgstr "Attendez avant de le renvoyer"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:77
+#: extensions/scylla-base/src/shared/utils/status-config.ts:70
 msgid "Waiting for approval"
 msgstr "En attente d'approbation"
 

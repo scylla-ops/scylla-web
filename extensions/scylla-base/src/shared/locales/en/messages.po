@@ -129,7 +129,7 @@ msgstr "Ask an admin of {workspace}."
 msgid "Cancel"
 msgstr "Cancel"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:70
+#: extensions/scylla-base/src/shared/utils/status-config.ts:64
 msgid "Cancelled"
 msgstr "Cancelled"
 
@@ -195,7 +195,7 @@ msgstr "Expired on {day}"
 msgid "Expires in"
 msgstr "Expires in"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:49
+#: extensions/scylla-base/src/shared/utils/status-config.ts:46
 msgid "Failed"
 msgstr "Failed"
 
@@ -280,11 +280,11 @@ msgstr "No project yet."
 msgid "On {day}. A token never lasts forever."
 msgstr "On {day}. A token never lasts forever."
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:63
+#: extensions/scylla-base/src/shared/utils/status-config.ts:58
 msgid "Orphaned"
 msgstr "Orphaned"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:35
+#: extensions/scylla-base/src/shared/utils/status-config.ts:34
 msgid "Pending"
 msgstr "Pending"
 
@@ -437,7 +437,7 @@ msgstr "Show the secret"
 msgid "Sign-up is closed on this server"
 msgstr "Sign-up is closed on this server"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:56
+#: extensions/scylla-base/src/shared/utils/status-config.ts:52
 msgid "Skipped"
 msgstr "Skipped"
 
@@ -453,7 +453,7 @@ msgstr "Someone else changed this item in the meantime. Check the latest version
 msgid "Started {time}"
 msgstr "Started {time}"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:42
+#: extensions/scylla-base/src/shared/utils/status-config.ts:40
 msgid "Success"
 msgstr "Success"
 
@@ -581,7 +581,7 @@ msgstr "Trigger updated"
 msgid "Triggers"
 msgstr "Triggers"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:85
+#: extensions/scylla-base/src/shared/utils/status-config.ts:77
 msgid "Unknown"
 msgstr "Unknown"
 
@@ -625,7 +625,7 @@ msgstr "Wait {seconds} seconds before you send it again"
 msgid "Wait before you send it again"
 msgstr "Wait before you send it again"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:77
+#: extensions/scylla-base/src/shared/utils/status-config.ts:70
 msgid "Waiting for approval"
 msgstr "Waiting for approval"
 
