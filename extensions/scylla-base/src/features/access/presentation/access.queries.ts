@@ -182,6 +182,7 @@ export const refreshMyPermissions = async (): Promise<PermissionRefresh> => {
       access: { kind: 'restricted', permissions: [...EVERY_USER] },
     };
     heldKey = key;
+    lastSyncedKey = key;
     failed = { key, times: 0 };
     setPermissions({ scopes: [...scopes, everyUser], readFor });
     return 'fresh';

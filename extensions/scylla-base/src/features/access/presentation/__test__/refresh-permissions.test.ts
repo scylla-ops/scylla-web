@@ -178,6 +178,11 @@ describe('after a failed read', () => {
     const total = reads();
     await vi.advanceTimersByTimeAsync(600_000);
     expect(reads()).toBe(total);
+
+    // The next page of the same workspace has the answer already.
+    open('w-a');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(reads()).toBe(total);
   });
 
   it('takes a removed role off the page without the person, after a refresh that failed', async () => {
