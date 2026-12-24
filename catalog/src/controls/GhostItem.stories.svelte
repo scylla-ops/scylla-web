@@ -1,6 +1,6 @@
 <script module lang="ts">
   import FolderPlusIcon from '@lucide/svelte/icons/folder-plus';
-  import { GHOST_ITEM_SHAPES, GhostItem, type GhostItemShape } from '@scylla/ui';
+  import { AddRow, GHOST_ITEM_SHAPES, GhostItem, type GhostItemShape } from '@scylla/ui';
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
@@ -29,6 +29,17 @@
     </Specimen>
     <Specimen label="a link, another icon" class="items-stretch">
       <GhostItem label="New group" shape="row" icon={FolderPlusIcon} href="#new-group" />
+    </Specimen>
+  </div>
+</Story>
+
+<Story name="AddRow" asChild>
+  <div class="grid w-full max-w-3xl grid-cols-1 gap-6 sm:grid-cols-2">
+    <Specimen label="under the last row of a list" class="items-stretch">
+      <div class="w-full">
+        <div class="flex h-14 items-center rounded-lg border bg-card px-4 text-sm">DEPLOY_KEY</div>
+        <AddRow label="New secret" shown onclick={() => {}} />
+      </div>
     </Specimen>
   </div>
 </Story>

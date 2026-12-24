@@ -40,7 +40,7 @@ src/
                            SearchSelect, SegmentedControl,
                            ShareLinkButton, StableLabel, ColorPicker, ColorSwatches, IconPicker,
                            IconField, ContextMenu,
-                           GhostItem, Chip, GlyphAvatarEditor, GlyphAvatarDialog,
+                           GhostItem, AddRow, Chip, GlyphAvatarEditor, GlyphAvatarDialog,
                            GlyphAvatarCredit
   data-display/            DataTable, Pagination, PaginationSlot, StatusShape, StatusTrail,
                            CopyableText, TruncatedText, EntityIcon, ColorGlyph, CompactCard,
@@ -140,6 +140,7 @@ they use the language of the browser or no language.
 | Drag an item to another place (cards, sections, widgets) | `@scylla/ui/dnd`: `dragWithPointer` on the root of the items, `dragWithKeys` on each handle, `createDragGhost` in the state of the drag. Never a native drag, never pointer listeners of your own. See "Drag and drop" |
 | The place where a dragged item goes | `DropSlot` (`shape`: `card`, `row`, `header` or `tile`, from `DROP_SLOT_SHAPES`; `children`: a text, centered). Give it the shape of the item, so that the grid does not jump. With no text it is `aria-hidden`: a live region says the place |
 | « New … » as the last item of a grid or a list | `GhostItem` (`label`, `shape`: `card`, `row` or `tile`, from `GHOST_ITEM_SHAPES`; `icon`, `Plus` by default; `href` for a link, else `onclick`): a dashed item, its content centered on both axes |
+| The add action under the last row of a list | `AddRow` (`label`: the text of the header button; `href` or `onclick`; `shown`): a `GhostItem` of 56 px, 8 px under the list. Put it in one box with the list, with no gap, inside the box of `keepHeight`. `shown` = the permission, the list loaded with rows, the last page, no search, no filter, no selection |
 | A small item in a line: a name with its icon, or "+N" | `Chip` (`icon` snippet, `variant`: `default` or `more`, the button attributes): 28 px, rounded, the content centered |
 | A glyph in a color with no tile (the folder of a group of projects) | `ColorGlyph` (`icon`, `color`, `label`, `class` for the size, 16 px by default): the outline in the color on its tint. A free color under 3:1 with the card fills the glyph, with a white or near-black outline (`iconColors`). No color: grey, with no fill |
 | Choose the icon of an entity | `IconPicker` (`value`: an `IconChoice`, `onchange`, `title`, `recent`, and the default icon of the entity: `defaultGlyph`, `defaultColor`): the glyphs with a search, the colors of the theme, the free color, the image tab, and with `avatar` (a person or an App only) the Avatar tab: a `GlyphAvatarEditor` with no preview of its own, which gives `{ kind: 'avatar' }`. The owner puts it in a `ScyllaDialog` and saves. The free color is `ColorPicker`, which also works alone |
