@@ -20,6 +20,7 @@ const setUp = (
   contextStore.setState({ workspace: { id: 'ws-1', name: 'acme', slug: 'acme' } });
   const entity = { id: 'ws-1', name: 'acme', slug: 'acme', personalTokensEnabled, timeZone: 'UTC' };
   workspaces = {
+    getById: vi.fn().mockRejectedValue(new Error('down')),
     getMine: getMine ?? vi.fn().mockResolvedValue([entity]),
     setPersonalTokens: vi.fn((_id: string, enabled: boolean) =>
       Promise.resolve({ ...entity, personalTokensEnabled: enabled }),
@@ -84,6 +85,26 @@ describe('WorkspaceSettingsPage', () => {
     ]);
     expect(await theSwitch()).toHaveAttribute('aria-checked', 'true');
     expect(getMine).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the error of a workspace of another user that does not load, then the page', async () => {
+    const mine = vi.fn().mockResolvedValue([]);
+    setUp(true, true, mine);
+    const alert = await screen.findByRole('alert');
+    expect(document.querySelector('[data-slot="skeleton"]')).toBeNull();
+
+    workspaces.getById.mockResolvedValue({
+      id: 'ws-1',
+      name: 'acme',
+      slug: 'acme',
+      personalTokensEnabled: true,
+      timeZone: 'UTC',
+    });
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await theSwitch()).toBeInTheDocument();
+    expect(workspaces.getById).toHaveBeenCalledTimes(2);
+    expect(mine).toHaveBeenCalledOnce();
   });
 
   it('asks before this workspace refuses the tokens', async () => {
