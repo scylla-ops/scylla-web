@@ -33,6 +33,8 @@
 
   const runnerNames = $derived(new Map((widgets.runners.data ?? []).map(runner => [runner.id, runner.name])));
   const live = $derived(liveJobs(widgets.liveJobs, widgets.pipelines, now()));
+  /** "Nothing runs now" is a fact about now: it does not come from old data. */
+  const idle = $derived(live.running.length + live.waiting.length === 0);
   const running = $derived(live.running.slice(0, ROWS[size]));
   const waiting = $derived(live.waiting.slice(0, ROWS[size]));
   const firstJobs = $derived([...live.running, ...live.waiting].slice(0, ROWS.s));
@@ -107,7 +109,7 @@
     permission={viewPermissionName('jobs')}
     locked={!widgets.canReadJobs}
     loading={widgets.live.isPending}
-    error={isLoadFailed(widgets.live)}
+    error={isLoadFailed(widgets.live) || (widgets.live.isError && idle)}
     onRetry={() => void widgets.live.refetch()}
   >
     {#if size === 'xs'}

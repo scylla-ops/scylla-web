@@ -690,10 +690,6 @@ msgstr "environment {name}"
 msgid "Error loading the credentials"
 msgstr "Error loading the credentials"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:174
-msgid "Error loading the figures"
-msgstr "Error loading the figures"
-
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:17
 msgid "Every project of the workspace, now and later."
 msgstr "Every project of the workspace, now and later."
@@ -1687,6 +1683,7 @@ msgstr "The code expired."
 msgid "The code expires in {time}."
 msgstr "The code expires in {time}."
 
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:174
 #: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:60
 msgid "The figures did not load"
 msgstr "The figures did not load"

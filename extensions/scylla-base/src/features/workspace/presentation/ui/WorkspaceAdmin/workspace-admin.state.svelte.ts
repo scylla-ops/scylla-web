@@ -41,6 +41,11 @@ export const createWorkspaceAdmin = (initialQuery: string) => {
   const list = createQuery(() => workspaceQueries.all(search));
 
   const total = $derived(list.data?.total ?? 0);
+  let known = 0;
+  const knownTotal = $derived.by(() => {
+    if (!searched && list.data && !list.isPlaceholderData) known = total;
+    return known;
+  });
   const pagination = $derived<PaginationInfo>({
     page: tokens.length,
     pageSize: ADMIN_PAGE_SIZE,
@@ -61,6 +66,10 @@ export const createWorkspaceAdmin = (initialQuery: string) => {
     /** The search of the list on screen: the text of the field, after the pause. */
     get searched() {
       return searched;
+    },
+    /** The count of all the workspaces: a search does not change it. */
+    get knownTotal() {
+      return knownTotal;
     },
     get order() {
       return order;

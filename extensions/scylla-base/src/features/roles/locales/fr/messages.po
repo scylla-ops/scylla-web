@@ -787,7 +787,7 @@ msgstr "Le rôle n'a pas été enregistré"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:97
 msgid "The roles did not load"
-msgstr "Les rôles n'ont pas chargé"
+msgstr "Impossible de charger les rôles"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:89
 msgid "The roles of this Scylla server. Instance roles act on the whole server. Workspace and project roles here are offered in every workspace. Only instance admins see this page."

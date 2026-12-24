@@ -196,7 +196,7 @@ describe('createRunnerStats', () => {
 
         expect(view.level).toBe('timeline');
         expect(view.timelineFailure).toMatchObject({
-          title: 'Error loading the figures',
+          title: 'The figures did not load',
           retrying: false,
         });
 

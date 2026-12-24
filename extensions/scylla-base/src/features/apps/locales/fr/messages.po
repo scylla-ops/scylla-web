@@ -690,10 +690,6 @@ msgstr "environnement {name}"
 msgid "Error loading the credentials"
 msgstr "Erreur lors du chargement des identifiants"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:174
-msgid "Error loading the figures"
-msgstr "Erreur lors du chargement des chiffres"
-
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:17
 msgid "Every project of the workspace, now and later."
 msgstr "Chaque projet de l'espace de travail, maintenant et plus tard."
@@ -1687,6 +1683,7 @@ msgstr "Le code a expiré."
 msgid "The code expires in {time}."
 msgstr "Le code expire dans {time}."
 
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:174
 #: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:60
 msgid "The figures did not load"
 msgstr "Les chiffres n'ont pas pu être chargés"
@@ -1722,7 +1719,7 @@ msgstr "Les projets n'ont pas pu être chargés"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:10
 msgid "The roles did not load"
-msgstr "Les rôles n'ont pas pu être chargés"
+msgstr "Impossible de charger les rôles"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:23
 msgid "The runner is created, but its icon is not saved: {reason}"

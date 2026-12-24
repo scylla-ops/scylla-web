@@ -45,7 +45,7 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   show the error. They said that no package was added or published.
 - "Try again" in a form no longer sends the form. In "Save to library", it saved the fragment.
 - When a widget of the dashboard does not refresh, it keeps its last data. The error took its
-  place.
+  place. It does not say that all is clear, or that nothing runs, from old data.
 - The open sessions, the roles to copy, the last 14 days of a runner, a workspace of another user
   and the library in "Save to library" say that they did not load, with a "Try again" button. They
   were empty, or loaded with no end.

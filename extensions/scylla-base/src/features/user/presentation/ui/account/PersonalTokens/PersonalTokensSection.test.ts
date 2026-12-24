@@ -34,12 +34,12 @@ const TOKENS = [
 let teardown: Array<() => void> = [];
 let users: Record<string, ReturnType<typeof vi.fn>>;
 
-/** `list`: the read of the tokens, when the test drives its answers. */
 /** The answer to the read of the projects. */
 let listProjects: ReturnType<typeof vi.fn>;
 /** Changes the fake answers before the page asks for them. */
 let beforeRender = () => {};
 
+/** `list`: the read of the tokens, when the test drives its answers. */
 const setUp = (state: Record<string, unknown> = {}, list?: ReturnType<typeof vi.fn>) => {
   contextStore.setState({ workspace: { id: 'ws-1', name: 'acme', slug: 'acme' } });
   users = {

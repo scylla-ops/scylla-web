@@ -31,6 +31,8 @@
 
   const ranking = createRanking(() => widgets, () => metric);
   const shown = $derived(ranking.rows.slice(0, ROWS[size]));
+  /** "No failure" is a health sentence: it does not come from old data. */
+  const allClear = $derived(metric === 'failing' && ranking.rows.length === 0);
   const tone = $derived<ChartTone>(metric === 'slowest' ? 'passed' : 'failed');
   const unit = $derived(metric === 'slowest' ? t(messages.p50) : t(messages.failed));
   const meta = $derived(
@@ -70,7 +72,7 @@
     {size}
     locked={!widgets.canReadJobs}
     loading={ranking.stats.isPending}
-    error={isLoadFailed(ranking.stats)}
+    error={isLoadFailed(ranking.stats) || (ranking.stats.isError && allClear)}
     onRetry={() => void ranking.stats.refetch()}
     empty={ranking.rows.length === 0}
     emptyKind={metric === 'failing' ? 'all-clear' : 'empty'}

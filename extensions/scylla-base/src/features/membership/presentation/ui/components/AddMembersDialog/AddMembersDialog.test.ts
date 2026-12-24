@@ -26,6 +26,7 @@ let grant: ReturnType<typeof vi.fn>;
 let create: ReturnType<typeof vi.fn>;
 let listRoles: ReturnType<typeof vi.fn>;
 let listProjects: ReturnType<typeof vi.fn>;
+let catalog: ReturnType<typeof vi.fn>;
 /** Changes the fake answers before the dialog asks for them. */
 let beforeRender = () => {};
 let teardown: Array<() => void> = [];
@@ -56,6 +57,7 @@ const open = (
       { id: 'p-2', name: 'web' },
     ],
   });
+  catalog = vi.fn().mockResolvedValue([]);
   beforeRender();
   const cache = withQueryClient();
   const restore = withRegistry({
@@ -69,7 +71,7 @@ const open = (
     },
     roles: {
       roleRepository: {
-        catalog: vi.fn().mockResolvedValue([]),
+        catalog,
         list: listRoles,
       },
     },
@@ -506,6 +508,21 @@ describe('AddMembersDialog', () => {
       expect(await screen.findByDisplayValue('Workspace member')).toBeInTheDocument();
       expect(leaves(alert)).toBe(true);
       expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeEnabled();
+    });
+
+    it('reads again the roles and the catalog with one "Try again"', async () => {
+      beforeRender = () => {
+        listRoles.mockRejectedValueOnce(new Error('raw text'));
+        catalog.mockRejectedValueOnce(new Error('raw text'));
+      };
+      open(['pipelines.edit']);
+      const alert = await screen.findByRole('alert');
+
+      await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+      expect(await screen.findByDisplayValue('Workspace member')).toBeInTheDocument();
+      expect(catalog).toHaveBeenCalledTimes(2);
+      expect(leaves(alert)).toBe(true);
     });
 
     it('says that the roles load, not that none matches', async () => {

@@ -282,6 +282,8 @@ describe('RunnersList', () => {
     expect(text).toHaveAttribute('title', name);
     expect(text.closest('button')).toHaveClass('max-w-full');
     expect(text.closest('td')).toHaveClass('max-w-0', 'min-w-44');
+    // The width of the frame, not of the window, narrows and hides the columns.
+    expect(text.closest('[data-slot="table-frame"]')).toHaveClass('@container');
   });
 
   it('shows the labels of each runner, the labels of an admin first', async () => {

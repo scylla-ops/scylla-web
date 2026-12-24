@@ -86,7 +86,7 @@
     permission={viewPermissionName('jobs')}
     locked={widgets.attentionLocked}
     loading={widgets.attention.isPending && !widgets.attentionLocked}
-    error={isLoadFailed(widgets.attention) && !widgets.attentionLocked}
+    error={isLoadFailed(widgets.attention) || (widgets.attention.isError && clear)}
     onRetry={() => void widgets.attention.refetch()}
   >
     {#if clear}

@@ -131,6 +131,8 @@ describe('MembersTable, a row', () => {
     const button = screen.getAllByRole('button', { name: new RegExp(name) })[0];
     expect(button).toHaveClass('max-w-full');
     expect(button.closest('td')).toHaveClass('max-w-0', 'min-w-44');
+    // The width of the frame, not of the window, narrows and hides the columns.
+    expect(button.closest('[data-slot="table-frame"]')).toHaveClass('@container');
     expect(within(button).getByText(name)).toHaveAttribute('title', name);
   });
 });

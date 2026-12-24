@@ -108,9 +108,20 @@
   const invite = createMutation(() => invitationMutations.create());
 
   /** The parts under the people need the roles and the catalog: one error for the two. */
+  const rolesFailures = $derived(
+    [rolesQuery, catalogQuery].flatMap(
+      query => titledLoadFailureOf(query, membershipMessages.rolesLoadFailed) ?? [],
+    ),
+  );
+  /** "Try again" reads again each of the two that failed: one click is enough. */
   const rolesFailure = $derived(
-    titledLoadFailureOf(rolesQuery, membershipMessages.rolesLoadFailed) ??
-      titledLoadFailureOf(catalogQuery, membershipMessages.rolesLoadFailed),
+    rolesFailures.length === 0
+      ? undefined
+      : {
+          ...rolesFailures[0],
+          retrying: rolesFailures.some(failure => failure.retrying),
+          onRetry: () => rolesFailures.forEach(failure => failure.onRetry()),
+        },
   );
   const projectsFailure = $derived(
     titledLoadFailureOf(projectsQuery, membershipMessages.projectsLoadError),

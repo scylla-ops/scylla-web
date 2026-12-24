@@ -103,6 +103,29 @@ describe('WorkspaceAdmin', () => {
     expect(screen.getByText('Alice Martin')).toBeInTheDocument();
   });
 
+  it('measures the list again when a workspace goes, and not for a search', async () => {
+    let all = [alice, bob];
+    listAll = vi.fn(({ query }: WorkspaceSearch) => {
+      const items = query ? [alice] : all;
+      return Promise.resolve({ items, nextToken: '', total: items.length });
+    });
+    setUp();
+    await screen.findByText('Bob Stone');
+    const removals = vi.spyOn(CSSStyleDeclaration.prototype, 'removeProperty');
+    const measured = () => removals.mock.calls.filter(([name]) => name === 'min-height').length;
+
+    await userEvent.type(screen.getByRole('searchbox'), 'alice');
+    await waitFor(() => expect(screen.queryByText('Bob Stone')).not.toBeInTheDocument());
+    await userEvent.clear(screen.getByRole('searchbox'));
+    await screen.findByText('Bob Stone');
+    expect(measured()).toBe(0);
+
+    all = [alice];
+    await getQueryClient().refetchQueries();
+    await waitFor(() => expect(measured()).toBe(1));
+    removals.mockRestore();
+  });
+
   it('shows skeleton cards of the height of the real ones, below the width where the table is cards', () => {
     listAll = vi.fn(() => new Promise<WorkspacePage>(() => {}));
     const limit = cardLayoutWidthOf(workspaceColumns({} as WorkspaceCells));

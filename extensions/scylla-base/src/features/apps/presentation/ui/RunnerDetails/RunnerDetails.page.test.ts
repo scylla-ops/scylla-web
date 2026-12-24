@@ -1624,7 +1624,7 @@ describe('the lists of the cards of a runner that do not load', () => {
     const card = (await screen.findByRole('heading', { name: 'Last 14 days' })).closest<HTMLElement>(
       '[data-slot="card"]',
     )!;
-    expect(within(card).getByRole('alert')).toHaveTextContent('Error loading the figures');
+    expect(within(card).getByRole('alert')).toHaveTextContent('The figures did not load');
     expect(within(card).queryByRole('img')).not.toBeInTheDocument();
 
     apps.getRunnerStats.mockResolvedValue({

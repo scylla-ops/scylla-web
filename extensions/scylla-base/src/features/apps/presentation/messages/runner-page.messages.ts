@@ -171,7 +171,7 @@ export const runnerPageMessages = {
   noJobMatch: msg`No job matches.`,
   jobsLoadError: msg`The jobs did not load`,
   accessLoadError: msg`The access did not load`,
-  statsLoadError: msg`Error loading the figures`,
+  statsLoadError: msg`The figures did not load`,
   clearFilters: msg`Clear the filters`,
   showMore: (count: number) => msg`Show ${count} more`,
   noActivity: msg`No ended job yet`,
