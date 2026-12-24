@@ -106,13 +106,16 @@
       <!-- The fade is here: in a nested block, the table or the state would come with none. -->
       <div class="-m-1 overflow-hidden p-1" in:enter>
         {#if triggers.length > 0}
-          <TriggersTable
-            {triggers}
-            {pipelineId}
-            {pipelineName}
-            {provider}
-            filePath={origin.filePath}
-          />
+          <!-- A box of its own: the table has 100% height, and would push the row out of the clip. -->
+          <div>
+            <TriggersTable
+              {triggers}
+              {pipelineId}
+              {pipelineName}
+              {provider}
+              filePath={origin.filePath}
+            />
+          </div>
           <AddRow
             label={t(triggersMessages.newTrigger)}
             shown={canManage && selection.selectedIds.length === 0}

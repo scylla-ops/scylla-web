@@ -139,19 +139,22 @@
     </div>
 
     <div {@attach keepHeight(() => users.length)}>
-      <UserTable
-        selfId={currentUserId}
-        data={shown}
-        {canChangeRoles}
-        canDelete={user => canDelete && user.id !== currentUserId}
-        onChangeRoles={rolesOf.open}
-        onDelete={deleting.open}
-        empty={noMatch}
-        onView={user =>
-          user.id === currentUserId
-            ? scyllaNavigate.goToAccount()
-            : scyllaNavigate.goToUser(user.id)}
-      />
+      <!-- A box of its own: the table has 100% height. -->
+      <div>
+        <UserTable
+          selfId={currentUserId}
+          data={shown}
+          {canChangeRoles}
+          canDelete={user => canDelete && user.id !== currentUserId}
+          onChangeRoles={rolesOf.open}
+          onDelete={deleting.open}
+          empty={noMatch}
+          onView={user =>
+            user.id === currentUserId
+              ? scyllaNavigate.goToAccount()
+              : scyllaNavigate.goToUser(user.id)}
+        />
+      </div>
       <AddRow
         label={t(userMessages.addUser)}
         shown={canCreate && shown.length > 0 && filter === 'all' && search.trim() === ''}

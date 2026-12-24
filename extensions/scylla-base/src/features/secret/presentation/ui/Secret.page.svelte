@@ -66,7 +66,8 @@
               : undefined}
           />
         {:else}
-          <SecretList {secrets} {projectId} />
+          <!-- A box of its own: the table has 100% height, and would push the row out of the clip. -->
+          <div><SecretList {secrets} {projectId} /></div>
           <AddRow
             label={t(secretMessages.newSecret)}
             shown={canCreate && selection.selectedIds.length === 0}
