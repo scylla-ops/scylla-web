@@ -43,16 +43,20 @@
   onDestroy(dashboardView.attach(period));
   // `dashboard` and `dashboards/:id` are two routes: from one to the other, this page mounts again.
   // The draft of a new dashboard goes on when the next page shows this dashboard.
-  onDestroy(() => {
-    if (!nextPageShows(dashboardEditor.dashboardId)) dashboardEditor.stop();
-  });
+  // In a microtask: with reduced motion, the page goes in the update that changes the URL, and a
+  // teardown of this update still reads the old URL.
+  onDestroy(() =>
+    queueMicrotask(() => {
+      if (!nextPageShows(dashboardEditor.dashboardId)) dashboardEditor.stop();
+    }),
+  );
 
   const routeId = $derived(routeParams().dashboardId ?? null);
   const dashboard = $derived(dashboards.dashboardOf(routeId));
   // The share button and the crumb of the top bar read this dashboard. Not the placeholder of the
   // first load: its name is not the name of a dashboard of the user.
   onDestroy(dashboardView.show(() => (dashboards.known ? dashboard : undefined)));
-  /** At the destroy of the page, the address is already the one of the next page. */
+  /** After the destroy of the page, the address is the one of the next page. */
   const nextPageShows = (id: string | null) => {
     const { dashboardId } = routeParams();
     if (id === null) return false;

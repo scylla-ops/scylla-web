@@ -19,7 +19,9 @@ import { LocalDashboardPreferences } from '@base/features/dashboard/infrastructu
 import { dashboardEditor } from '@base/features/dashboard/presentation/ui/dashboard-editor.state.svelte.ts';
 import { dashboardView } from '@base/features/dashboard/presentation/ui/dashboard-view.state.svelte.ts';
 import DashboardPage from './Dashboard.page.svelte';
+import DashboardRoutes from './__test__/DashboardRoutes.fixture.svelte';
 import DashboardWithPanel from './__test__/DashboardWithPanel.fixture.svelte';
+import { createTestRoute } from './__test__/test-route.fixture.svelte.ts';
 
 Element.prototype.getAnimations ??= () => [];
 
@@ -718,6 +720,45 @@ describe('The edit mode', () => {
       expect(await panel().findByRole('button', { name: 'Save layout' })).toBeInTheDocument();
     });
 
+    describe('with reduced motion, when the old page goes with the change of the URL', () => {
+      const openRoutes = (path: string) => {
+        const address = createTestRoute(path);
+        navigate = installTestNavigator({
+          pathname: () => address.pathname,
+          params: {
+            get dashboardId() {
+              return address.pathname.split('/dashboards/')[1];
+            },
+          },
+        }).navigate;
+        render(DashboardRoutes);
+        return address.go;
+      };
+
+      it.each([
+        ['/acme/dashboard', false],
+        ['/acme/dashboards/dashboard-2', false],
+        ['/acme/dashboards/dashboard-2', true],
+      ])('keeps the edit mode of a dashboard created from %s', async (from, asDefault) => {
+        await seed();
+        const follow = openRoutes(from);
+
+        follow(await createOne(asDefault));
+
+        expect(await panel().findByRole('button', { name: 'Save layout' })).toBeInTheDocument();
+      });
+
+      it('ends the draft on another page', async () => {
+        await seed();
+        const follow = openRoutes('/acme/dashboards/dashboard-1');
+        await userEvent.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
+
+        follow('/acme/dashboards/dashboard-2');
+
+        await vi.waitFor(() => expect(dashboardEditor.active).toBe(false));
+      });
+    });
+
     it.each(['/acme/jobs', '/acme/dashboards/dashboard-2'])('ends the draft at %s', async path => {
       await seed();
       const { unmount } = openAt('/acme/dashboards/dashboard-1');
@@ -727,7 +768,7 @@ describe('The edit mode', () => {
       goTo(path);
       unmount();
 
-      expect(dashboardEditor.active).toBe(false);
+      await vi.waitFor(() => expect(dashboardEditor.active).toBe(false));
     });
   });
 
