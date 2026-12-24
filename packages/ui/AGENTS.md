@@ -208,6 +208,8 @@ language. The checks are the app's, with translated messages:
   `undefined`. The form shows it under the field (`aria-invalid`, `aria-describedby`) when the
   field loses the focus or when a submit is tried, and does not call `onSubmit` while there is
   one. `values` lets a confirmation compare itself with the new password.
+- A dialog where the person typed closes only from its buttons (`ScyllaDialog`, from the first
+  character; the text of a search does not count). A refusal of the server keeps the dialog open.
 - `errors` (a prop) shows a message from the server under its field, e.g. a wrong current
   password.
 - An input item takes `autocomplete` (always set it: `username`, `email`, `current-password`,

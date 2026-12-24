@@ -12,10 +12,11 @@ import {
   type NodeIdIssue,
 } from '@base/features/pipeline/domain/structs/node-id.struct.ts';
 import { fragmentMutations } from '@base/features/pipeline/presentation/fragment.queries.ts';
+import { isRefused, refusedInField } from '@shared/presentation/presenters/field-refusal.presenter.ts';
 import type { EditorLibrary } from '../editor-library.state.svelte.ts';
 
 /** Why the name cannot be saved: the rule of a node id, or a fragment that the person cannot publish. */
-export type FragmentNameIssue = NodeIdIssue | { kind: 'taken' };
+export type FragmentNameIssue = NodeIdIssue | { kind: 'taken' | 'used' };
 
 export interface SaveFragmentParams {
   /** Read once: the dialog is built again at each opening. */
@@ -57,7 +58,12 @@ export const createSaveFragment = ({
    */
   let sentWith = $state.raw<readonly FragmentEntity[] | null>(null);
 
-  const create = createMutation(() => fragmentMutations.create());
+  const create = createMutation(() => ({
+    ...fragmentMutations.create(),
+    meta: refusedInField({ FRAGMENT_NAME_IN_USE: 'name' }),
+  }));
+  /** The name of a fragment that this library does not show yet: the server refused it. */
+  let takenName = $state<string | null>(null);
   const publish = createMutation(() => fragmentMutations.publishVersion());
 
   const fragments = $derived(sentWith ?? library.fragments);
@@ -68,7 +74,9 @@ export const createSaveFragment = ({
       canPublishVersion(existing, { id: library.author.id, admin: library.admin }),
   );
   const nameIssue = $derived<FragmentNameIssue | null>(
-    nodeIdIssue(name) ?? (existing && !canPublish ? { kind: 'taken' } : null),
+    nodeIdIssue(name) ??
+      (existing && !canPublish ? { kind: 'taken' } : null) ??
+      (!existing && takenName === name.trim() ? { kind: 'used' } : null),
   );
   const versionNumber = $derived(existing ? latestVersion(existing).number + 1 : 1);
   const parameters = $derived(detected.filter(parameter => !hidden.includes(parameter.key)));
@@ -81,8 +89,9 @@ export const createSaveFragment = ({
 
   const outcome = {
     onSuccess: (fragment: FragmentEntity) => onSaved(fragment, replace && replaceable),
-    onError: () => {
+    onError: (error: unknown) => {
       sentWith = null;
+      if (isRefused(error, 'FRAGMENT_NAME_IN_USE')) takenName = name.trim();
     },
   };
 

@@ -72,6 +72,7 @@ export const libraryMessages = {
     })}`,
   name: msg`Name`,
   nameHint: (name: string) => msg`Used as ${name} in pipelines.`,
+  nameUsed: msg`The library already has a fragment with this name`,
   nameTaken: msg`A fragment of the library has this name, and only its author or an admin can publish a new version of it.`,
   newVersionOf: (name: string, number: number) =>
     msg`${name} is in the library: saving publishes its version ${number}.`,

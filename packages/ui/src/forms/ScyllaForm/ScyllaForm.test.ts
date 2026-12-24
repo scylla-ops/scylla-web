@@ -232,15 +232,25 @@ describe('ScyllaForm', () => {
     expect(screen.getByText('Too short')).toBeInTheDocument();
   });
 
-  it('shows a message from the server under its field', () => {
-    render(ScyllaForm, {
+  it('shows a message from the server under its field after the submit, until the field changes', async () => {
+    const { rerender } = render(ScyllaForm, {
       items,
       onSubmit: vi.fn(),
       buttonLabel: 'Save',
-      errors: { bio: 'Taken' },
+      errors: {},
     });
+    const bio = screen.getByLabelText('Bio (optional)');
+    await userEvent.type(screen.getByLabelText('Username'), 'grace');
+    await userEvent.type(bio, 'one');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    expect(screen.getByLabelText('Bio (optional)')).toHaveAccessibleDescription('Taken');
+    await rerender({ errors: { bio: 'Taken' } });
+
+    expect(bio).toHaveAccessibleDescription('Taken');
+    await vi.waitFor(() => expect(bio).toHaveFocus());
+
+    await userEvent.type(bio, '2');
+    expect(bio).not.toHaveAttribute('aria-invalid');
   });
 
   it('does not take the focus when autofocus is off', () => {

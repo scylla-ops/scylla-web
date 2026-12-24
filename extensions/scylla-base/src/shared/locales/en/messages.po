@@ -102,7 +102,7 @@ msgstr "Another account already uses this handle"
 msgid "Another secret of the project already uses this name"
 msgstr "Another secret of the project already uses this name"
 
-#: extensions/scylla-base/src/shared/utils/error-reasons.ts:40
+#: extensions/scylla-base/src/shared/utils/error-reasons.ts:41
 msgid "Another trigger of the pipeline already uses this name"
 msgstr "Another trigger of the pipeline already uses this name"
 
@@ -500,9 +500,13 @@ msgstr "The display name must have 100 characters at most."
 msgid "The identity provider gives no email address"
 msgstr "The identity provider gives no email address"
 
-#: extensions/scylla-base/src/shared/utils/error-reasons.ts:41
+#: extensions/scylla-base/src/shared/utils/error-reasons.ts:42
 msgid "The job has not ended yet"
 msgstr "The job has not ended yet"
+
+#: extensions/scylla-base/src/shared/utils/error-reasons.ts:40
+msgid "The library already has a fragment with this name"
+msgstr "The library already has a fragment with this name"
 
 #: extensions/scylla-base/src/shared/utils/error-reasons.ts:36
 msgid "The limit is reached"
@@ -556,7 +560,7 @@ msgstr "The workspace needs at least one other owner"
 msgid "This account already signs in with this provider"
 msgstr "This account already signs in with this provider"
 
-#: extensions/scylla-base/src/shared/utils/error-reasons.ts:42
+#: extensions/scylla-base/src/shared/utils/error-reasons.ts:43
 msgid "This app is not a runner"
 msgstr "This app is not a runner"
 

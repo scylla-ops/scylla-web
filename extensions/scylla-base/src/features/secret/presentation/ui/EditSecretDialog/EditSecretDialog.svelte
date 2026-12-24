@@ -39,10 +39,14 @@
     replacement = { secretId: secret.id, value };
   };
 
-  const finish = (confirmed: boolean) => {
-    if (confirmed && replacement) update.mutate(replacement);
+  const finish = () => {
     replacement = null;
     onClose();
+  };
+
+  /** Closes on success only: after a refusal, the person tries again with the same value. */
+  const replace = () => {
+    if (replacement) update.mutate(replacement, { onSuccess: finish });
   };
 </script>
 
@@ -61,6 +65,7 @@
   open={replacement !== null}
   {projectId}
   secretName={secret?.name ?? ''}
-  onCancel={() => finish(false)}
-  onConfirm={() => finish(true)}
+  pending={update.isPending}
+  onCancel={finish}
+  onConfirm={replace}
 />

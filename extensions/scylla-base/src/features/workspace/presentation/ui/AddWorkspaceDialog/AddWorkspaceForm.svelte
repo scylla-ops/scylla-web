@@ -18,6 +18,7 @@
     DEFAULT_WORKSPACE_GLYPH,
     workspaceIconChange,
   } from '@base/features/workspace/presentation/presenters/workspace-icon.presenter.ts';
+  import { fieldErrorsOf, refusedInField } from '@shared/presentation/presenters/field-refusal.presenter.ts';
   import { workspaceMessages } from '@base/features/workspace/presentation/messages/workspace.messages.ts';
 
   interface Props {
@@ -29,7 +30,11 @@
 
   let { close, hideCancel = false, stay = false }: Props = $props();
 
-  const createWorkspace = createMutation(() => workspaceMutations.create());
+  const REFUSALS = { SLUG_IN_USE: 'slug' } as const;
+  const createWorkspace = createMutation(() => ({
+    ...workspaceMutations.create(),
+    meta: refusedInField(REFUSALS),
+  }));
   /** From the submit: the icon is read before the call starts. */
   let sending = $state(false);
   const isPending = $derived(sending || createWorkspace.isPending);
@@ -59,7 +64,7 @@
   };
 </script>
 
-<ScyllaForm {items} {isPending} onSubmit={handleSubmit}>
+<ScyllaForm {items} {isPending} errors={fieldErrorsOf(createWorkspace.error, REFUSALS)} onSubmit={handleSubmit}>
   {#snippet leading()}
     <IconField
       value={icon}

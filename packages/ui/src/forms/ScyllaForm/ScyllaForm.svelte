@@ -43,7 +43,10 @@
      */
     extraValid?: boolean;
     buttonLabel?: string;
-    /** Messages from the server, shown under their field when the field has no message of its own. */
+    /**
+     * Messages from the server, shown under their field when the field has no message of its own.
+     * They tell about the values of the last submit: a message leaves when its field changes.
+     */
     errors?: Partial<Record<TId, string>>;
     /** Off on a page with several forms. */
     autofocus?: boolean;
@@ -64,10 +67,13 @@
   }: Props = $props();
 
   const form = createFormState(() => items);
+  /** The values of the last submit. */
+  let sent = $state.raw<FormValues<TId> | null>(null);
 
   const errorOf = (id: TId): string | undefined => {
     const message = form.errorOf(id);
-    return message ? t(message) : errors?.[id];
+    if (message) return t(message);
+    return sent?.[id] === form.values[id] ? errors?.[id] : undefined;
   };
 
   const isRequired = (item: FormItem<TId>): boolean => isFillable(item) && !item.optional;
@@ -93,9 +99,17 @@
     event.preventDefault();
     if (isPending) return;
     // First `validate`: it shows the messages, also when only the extra part is wrong.
-    if (form.validate() && extraValid) onSubmit(form.values);
-    else void focusFirstInvalid(element);
+    if (form.validate() && extraValid) {
+      sent = form.values;
+      onSubmit(form.values);
+    } else void focusFirstInvalid(element);
   };
+
+  // The fields are off while the call runs: a refused one takes the focus back at the answer.
+  const refused = $derived(!isPending && items.some(item => sent && errors?.[item.id]));
+  $effect(() => {
+    if (refused) void focusFirstInvalid(element);
+  });
 </script>
 
 <!-- `novalidate`: the form checks its values itself, with translated messages. -->

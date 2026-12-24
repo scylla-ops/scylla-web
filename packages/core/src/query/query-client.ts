@@ -6,9 +6,15 @@ import {
 } from '@tanstack/query-core';
 import type { QueryErrorHandler, QueryErrorOptions, QueryRetryPolicy } from '@scylla/core-sdk';
 
-/** What the `meta` of a query or a mutation says about its error. */
-const flagsOf = (meta?: Record<string, unknown>): QueryErrorOptions => ({
-  ...(meta?.showsOwnError === true && { showsOwnError: true }),
+/**
+ * What the `meta` of a query or a mutation says about its error. `showsOwnError` can be a function
+ * of the error: a form shows some refusals under a field, and not the others.
+ */
+const flagsOf = (meta?: Record<string, unknown>, error?: unknown): QueryErrorOptions => ({
+  ...((meta?.showsOwnError === true ||
+    (typeof meta?.showsOwnError === 'function' && meta.showsOwnError(error) === true)) && {
+    showsOwnError: true,
+  }),
   ...(meta?.toastsLoadError === true && { toastsLoadError: true }),
 });
 
@@ -86,7 +92,7 @@ export const createAppQueryClient = (
     }),
     mutationCache: new MutationCache({
       onError: (error, _variables, _context, mutation) =>
-        report(error, 'mutation', flagsOf(mutation.meta)),
+        report(error, 'mutation', flagsOf(mutation.meta, error)),
     }),
     defaultOptions: { queries: { retry: shouldRetry } },
   });

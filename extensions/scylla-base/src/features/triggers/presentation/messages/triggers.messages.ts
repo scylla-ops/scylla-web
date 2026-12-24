@@ -2,6 +2,7 @@ import { msg, plural } from '@lingui/core/macro';
 
 /** Keep the msgids (placeholder names included) or the French is lost. */
 export const triggersMessages = {
+  nameTaken: msg`Another trigger of the pipeline already uses this name`,
   pipelineIdMissing: msg`Pipeline ID is missing`,
   loadError: msg`We couldn't load the triggers`,
   noTriggersYet: msg`No triggers yet`,

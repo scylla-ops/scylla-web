@@ -468,7 +468,9 @@ no Result type: TanStack Query already holds the success or the failure of each 
   with no such place, for example one that a click starts, sets `meta: { toastsLoadError: true }`
   where it is used, or in the shared query options when no place of the app shows the error. The
   order of two places that read one query does not matter: one that asks for the toast is enough.
-  A mutation always gets the toast, or shows its own error (`showsOwnError`).
+  A mutation always gets the toast, or shows its own error (`showsOwnError`). A refusal that is
+  about a field (a name in use) shows under it, with no toast: `refusedInField` and `fieldErrorsOf`
+  (`@shared/presentation/presenters/field-refusal.presenter.ts`), and the dialog stays open.
 - **A failed read never becomes a fact.** "No workspace", a first dashboard, an empty list or a
   switch on its default are false when the read failed. Test `loadFailureOf(query)` before the empty
   state and before the default value.

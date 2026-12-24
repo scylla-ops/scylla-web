@@ -11,11 +11,12 @@
     open: boolean;
     projectId: string;
     secretName: string;
+    pending: boolean;
     onCancel: () => void;
     onConfirm: () => void;
   }
 
-  let { open, projectId, secretName, onCancel, onConfirm }: Props = $props();
+  let { open, projectId, secretName, pending, onCancel, onConfirm }: Props = $props();
 
   const canList = $derived(can(Permission.LIST_PIPELINES_BY_PROJECT, { projectId }));
   const usageQuery = createQuery(() => secretQueries.usage(projectId, secretName, open && canList));
@@ -32,6 +33,7 @@
   description={t(messages.valueLost)}
   cancelLabel={t(messages.cancel)}
   continueLabel={t(messages.replaceValue)}
+  isLoading={pending}
   onContinue={onConfirm}
 >
   {#snippet body()}

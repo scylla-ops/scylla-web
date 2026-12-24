@@ -17,6 +17,8 @@
     submitLabel?: string;
     pendingLabel?: string;
     onSubmit: (values: FormValues<TId>) => void;
+    /** Messages from the server, under their field (`ScyllaForm`). */
+    errors?: Partial<Record<TId, string>>;
     hideCancel?: boolean;
   }
 
@@ -30,6 +32,7 @@
     submitLabel,
     pendingLabel,
     onSubmit,
+    errors,
     hideCancel = false,
   }: Props = $props();
 
@@ -39,7 +42,7 @@
 
 <!-- It stays open while the call runs: no Escape, no click outside, the close button off. -->
 <ScyllaDialog {open} {onOpenChange} {title} {description} dismissible={!hideCancel} busy={isPending}>
-  <ScyllaForm {items} {isPending} {onSubmit}>
+  <ScyllaForm {items} {isPending} {onSubmit} {errors}>
     {#snippet footer({ isPending: pending })}
       <DialogFooter>
         {#if !hideCancel}

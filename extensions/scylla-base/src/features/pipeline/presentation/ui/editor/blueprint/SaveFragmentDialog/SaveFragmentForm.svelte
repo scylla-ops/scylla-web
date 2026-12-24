@@ -47,9 +47,9 @@
   /** The precise reason as soon as a name is typed; an empty field is wrong after the submit only. */
   const nameMessage = $derived.by(() => {
     if (!draft.name || !draft.nameIssue) return errors.errorOf('name');
-    return draft.nameIssue.kind === 'taken'
-      ? t(libraryMessages.nameTaken)
-      : nodeIdIssueText(draft.nameIssue);
+    if (draft.nameIssue.kind === 'taken') return t(libraryMessages.nameTaken);
+    if (draft.nameIssue.kind === 'used') return t(libraryMessages.nameUsed);
+    return nodeIdIssueText(draft.nameIssue);
   });
   const nameHint = $derived(
     draft.name && !draft.existing ? t(libraryMessages.nameHint(draft.name.trim())) : '',

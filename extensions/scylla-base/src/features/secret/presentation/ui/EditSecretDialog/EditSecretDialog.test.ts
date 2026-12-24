@@ -106,7 +106,23 @@ describe('EditSecretDialog', () => {
         value: 'postgres://new',
       }),
     );
-    expect(onClose).toHaveBeenCalled();
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+
+  it('stays open when the server refuses the new value', async () => {
+    const user = userEvent.setup();
+    setUp();
+    update.mockRejectedValue(new ScyllaError('down', { code: 'UNAVAILABLE' }));
+    await focusSettled();
+    await user.type(screen.getByLabelText('New value'), 'postgres://new');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await user.click(await screen.findByRole('button', { name: 'Replace value' }));
+
+    await waitFor(() => expect(update).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Replace value' })).toBeEnabled());
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('keeps the name of the secret in the two dialogs while they close', async () => {

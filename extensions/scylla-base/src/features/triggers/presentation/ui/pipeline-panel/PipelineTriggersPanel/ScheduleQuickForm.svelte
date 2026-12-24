@@ -7,6 +7,7 @@
   import { buildTriggerDraft } from '@base/features/triggers/presentation/mappers/trigger-form.mapper.ts';
   import { triggerPanelMessages } from '@base/features/triggers/presentation/messages/trigger-panel.messages.ts';
   import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
+  import { isRefused, refusedInField } from '@shared/presentation/presenters/field-refusal.presenter.ts';
   import { triggerMutations } from '@base/features/triggers/presentation/triggers.queries.ts';
   import CronScheduleBuilder from '@base/features/triggers/presentation/ui/components/trigger-form/CronScheduleBuilder/CronScheduleBuilder.svelte';
 
@@ -30,10 +31,15 @@
   let name = $state(defaultName);
   let expression = $state(DEFAULT_CRON);
 
-  const create = createMutation(() => triggerMutations.create(pipelineId));
+  const create = createMutation(() => ({
+    ...triggerMutations.create(pipelineId),
+    meta: refusedInField({ TRIGGER_NAME_IN_USE: 'name' }),
+  }));
+  /** The name that another trigger of the pipeline has: the server refused it. */
+  let takenName = $state<string | null>(null);
   let form = $state<HTMLFormElement | null>(null);
   const errors = createFieldErrors(() => ({
-    name: name.trim() === '' && formMessages.required,
+    name: name.trim() === '' ? formMessages.required : name === takenName && triggersMessages.nameTaken,
     cron: !isCronExpressionValid(expression) && triggersMessages.cronNotValid,
   }));
 
@@ -41,7 +47,14 @@
     event.preventDefault();
     if (create.isPending || !errors.check(form)) return;
     const draft = buildTriggerDraft({ name, kind: 'cron', cronExpression: expression, inputs: [] });
-    create.mutate(draft, { onSuccess: onClose });
+    create.mutate(draft, {
+      onSuccess: onClose,
+      onError: error => {
+        if (!isRefused(error, 'TRIGGER_NAME_IN_USE')) return;
+        takenName = name;
+        errors.check(form);
+      },
+    });
   };
 </script>
 

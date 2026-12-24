@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
@@ -231,6 +232,28 @@ describe('PipelineTriggersPanel', () => {
     await vi.waitFor(() =>
       expect(screen.queryByRole('form', { name: 'New schedule' })).not.toBeInTheDocument(),
     );
+  });
+
+  it('says under the name that another trigger has it, and keeps the form', async () => {
+    setUp('editor', [trigger()]);
+    create.mockRejectedValue(
+      new ScyllaError('taken', { code: 'FAILED_PRECONDITION', reason: 'TRIGGER_NAME_IN_USE' }),
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Add trigger' }));
+    await userEvent.click(await findFloating('menuitem', 'Schedule'));
+    const form = await screen.findByRole('form', { name: 'New schedule' });
+    await focusSettled();
+    const name = within(form).getByLabelText('Name');
+
+    await userEvent.click(within(form).getByRole('button', { name: 'Create' }));
+
+    await vi.waitFor(() =>
+      expect(name).toHaveAccessibleDescription(
+        'Another trigger of the pipeline already uses this name',
+      ),
+    );
+    await userEvent.type(name, ' b');
+    expect(name).not.toHaveAttribute('aria-invalid');
   });
 
   it('asks for the name of a quick schedule, and sends nothing without it', async () => {

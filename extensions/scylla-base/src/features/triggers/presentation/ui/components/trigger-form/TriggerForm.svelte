@@ -17,6 +17,7 @@
     TriggerDraftKind,
     TriggerEntity,
   } from '@base/features/triggers/domain/entities/trigger.entity.ts';
+  import { isRefused, refusedInField } from '@shared/presentation/presenters/field-refusal.presenter.ts';
   import { triggerMutations } from '@base/features/triggers/presentation/triggers.queries.ts';
   import { convertCronToLocal } from '@base/features/triggers/presentation/mappers/cron-timezone.mapper.ts';
   import { isCronExpressionValid } from '@base/features/triggers/domain/structs/cron-expression.struct.ts';
@@ -72,8 +73,16 @@
     onLinkRepository,
   }: Props = $props();
 
-  const createTrigger = createMutation(() => triggerMutations.create(pipelineId));
-  const updateTrigger = createMutation(() => triggerMutations.update(pipelineId));
+  const createTrigger = createMutation(() => ({
+    ...triggerMutations.create(pipelineId),
+    meta: refusedInField({ TRIGGER_NAME_IN_USE: 'name' }),
+  }));
+  const updateTrigger = createMutation(() => ({
+    ...triggerMutations.update(pipelineId),
+    meta: refusedInField({ TRIGGER_NAME_IN_USE: 'name' }),
+  }));
+  /** The name that another trigger of the pipeline has: the server refused it. */
+  let takenName = $state<string | null>(null);
 
   // svelte-ignore state_referenced_locally
   const isEdit = !!trigger;
@@ -129,7 +138,7 @@
 
   let form = $state<HTMLFormElement | null>(null);
   const errors = createFieldErrors(() => ({
-    name: name.trim() === '' && formMessages.required,
+    name: name.trim() === '' ? formMessages.required : name === takenName && triggersMessages.nameTaken,
     cron: kind === 'cron' && !isCronExpressionValid(cronExpression) && triggersMessages.cronNotValid,
     events:
       kind === 'pullRequest' &&
@@ -174,8 +183,11 @@
         const created = await createTrigger.mutateAsync(draft);
         onSaved(created);
       }
-    } catch {
-      // The global mutation handler toasts the error.
+    } catch (error) {
+      // The global mutation handler toasts any other error.
+      if (!isRefused(error, 'TRIGGER_NAME_IN_USE')) return;
+      takenName = name;
+      errors.check(form);
     }
   };
 </script>

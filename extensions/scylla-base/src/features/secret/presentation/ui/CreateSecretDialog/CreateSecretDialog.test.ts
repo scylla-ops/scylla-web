@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { SecretRepository } from '@base/features/secret/domain/repository/secret.repository.ts';
 import CreateSecretDialog from './CreateSecretDialog.svelte';
 
@@ -60,7 +61,7 @@ describe('CreateSecretDialog', () => {
     expect(create).not.toHaveBeenCalled();
   });
 
-  it('creates the secret scoped to the given project and closes the dialog immediately', async () => {
+  it('creates the secret scoped to the given project and closes the dialog', async () => {
     const setOpen = vi.fn();
     const user = userEvent.setup();
     setUp({ projectId: 'project-42', setOpen });
@@ -75,7 +76,31 @@ describe('CreateSecretDialog', () => {
         value: 'postgres://...',
       }),
     );
-    // Closes at once: it passes no `onSuccess`.
-    expect(setOpen).toHaveBeenCalledWith(false);
+    await waitFor(() => expect(setOpen).toHaveBeenCalledWith(false));
+  });
+
+  it('stays open with the value when the name is taken, and says so under the name', async () => {
+    const setOpen = vi.fn();
+    const user = userEvent.setup();
+    setUp({ setOpen });
+    create.mockRejectedValue(
+      new ScyllaError('taken', { code: 'FAILED_PRECONDITION', reason: 'SECRET_NAME_IN_USE' }),
+    );
+
+    await fillValidForm(user);
+    await user.click(screen.getByRole('button', { name: 'Create' }));
+
+    const name = screen.getByLabelText('Secret name');
+    await waitFor(() =>
+      expect(name).toHaveAccessibleDescription(
+        'Another secret of the project already uses this name',
+      ),
+    );
+    expect(name).toHaveFocus();
+    expect(screen.getByLabelText('Value')).toHaveValue('postgres://...');
+    expect(setOpen).not.toHaveBeenCalled();
+
+    await user.type(name, '_2');
+    expect(name).not.toHaveAttribute('aria-invalid');
   });
 });

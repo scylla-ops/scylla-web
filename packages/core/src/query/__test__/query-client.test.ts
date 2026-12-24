@@ -49,6 +49,25 @@ describe('createAppQueryClient', () => {
   });
 
   it.each([
+    [true, { showsOwnError: true }],
+    [false, {}],
+  ])('asks `showsOwnError` of a mutation about its error: %s', async (shown, options) => {
+    const handler = vi.fn();
+    const client = createAppQueryClient([handler]);
+    const error = new Error('boom');
+    const showsOwnError = vi.fn(() => shown);
+
+    await client
+      .getMutationCache()
+      .build(client, { mutationFn: () => Promise.reject(error), meta: { showsOwnError } })
+      .execute(undefined)
+      .catch(() => {});
+
+    expect(showsOwnError).toHaveBeenCalledWith(error);
+    expect(handler).toHaveBeenCalledWith(error, 'mutation', options);
+  });
+
+  it.each([
     ['a refresh', {}, {}],
     ['a first load that wants the toast', { toastsLoadError: true }, { noData: true }],
   ])('says repeated when the last fetch failed too, and the person was told: %s', async (_case, meta, load) => {
