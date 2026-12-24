@@ -21,7 +21,7 @@
   <span class="shrink-0 tabular-nums">{t(jobLogMessages.lineCount(lineCount))}</span>
   {#if tail.error && !tail.isError}
     <span class="flex min-w-0 items-center gap-2">
-      <span role="status" class="truncate text-destructive">{t(jobsMessages.liveTailStopped)}</span>
+      <span role="status" data-hint="" class="truncate text-destructive">{t(jobsMessages.liveTailStopped)}</span>
       <Button
         variant="link"
         class="h-auto p-0 text-xs focus-visible:ring-inset"
