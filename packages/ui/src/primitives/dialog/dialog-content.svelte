@@ -74,7 +74,7 @@
         {@render children?.()}
         <DialogPrimitive.Close
           disabled={closeDisabled}
-          class="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-foreground focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-30"
+          class="absolute right-4 top-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none disabled:opacity-30"
         >
           <XIcon class="h-4 w-4" />
           <!-- The only accessible name this control has: the icon carries none. -->

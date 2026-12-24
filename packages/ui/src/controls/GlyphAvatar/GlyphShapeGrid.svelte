@@ -41,7 +41,7 @@
       title={label(shape, index)}
       data-special={special || undefined}
       class={cn(
-        'relative flex aspect-square cursor-pointer items-center justify-center rounded-lg p-0.5 outline-none transition-[box-shadow,transform] duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100',
+        'relative flex aspect-square cursor-pointer items-center justify-center rounded-lg p-0.5 transition-[box-shadow,transform] duration-150 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100',
         selected ? 'ring-2 ring-primary' : 'hover:ring-2 hover:ring-border',
         special && !selected && 'ring-1 ring-primary/40',
       )}

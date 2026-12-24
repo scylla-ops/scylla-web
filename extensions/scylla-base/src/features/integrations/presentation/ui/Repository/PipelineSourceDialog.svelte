@@ -52,7 +52,7 @@
         role="group"
         aria-label={t(messages.files)}
         tabindex="0"
-        class="relative h-60 overflow-y-auto rounded-lg border p-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        class="relative h-60 overflow-y-auto rounded-lg border p-3"
         data-part="source-files"
       >
         {#if !files && !source.filesQuery.isError}

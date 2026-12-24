@@ -44,7 +44,7 @@
         role="group"
         aria-label={t(messages.usedBy)}
         tabindex="0"
-        class="relative h-24 overflow-y-auto rounded-lg bg-muted/60 px-4 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        class="relative h-24 overflow-y-auto rounded-lg bg-muted/60 px-4 py-3"
         data-part="secret-usage"
       >
         {#if !canList}

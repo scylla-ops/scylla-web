@@ -114,7 +114,6 @@
                   type="button"
                   class={cn(
                     PILL,
-                    'outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                     open ? 'bg-foreground text-card' : 'bg-muted text-muted-foreground',
                   )}
                 >

@@ -31,7 +31,7 @@
 <button
   type="button"
   class={cn(
-    'flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground transition-colors outline-none select-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 active:cursor-grabbing max-md:size-11 motion-reduce:transition-none pointer-coarse:size-11',
+    'flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground transition-colors select-none hover:bg-accent hover:text-foreground active:cursor-grabbing max-md:size-11 motion-reduce:transition-none pointer-coarse:size-11',
     lifted && 'bg-primary/10 text-primary',
   )}
   aria-label={t(projectMessages.moveGroup(name))}

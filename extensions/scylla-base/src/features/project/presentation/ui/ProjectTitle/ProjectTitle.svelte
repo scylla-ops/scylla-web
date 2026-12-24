@@ -30,7 +30,7 @@
       <Tooltip>
         <TooltipTrigger
           aria-label={t(projectMessages.changeIcon)}
-          class="focus-visible:ring-ring/50 flex shrink-0 cursor-pointer items-center justify-center rounded-xl transition-opacity outline-none hover:opacity-80 focus-visible:ring-[3px]"
+          class="flex shrink-0 cursor-pointer items-center justify-center rounded-xl transition-opacity hover:opacity-80"
           onclick={() => (dialogOpen = true)}
         >
           <ProjectIcon icon={current.icon} size={48} />

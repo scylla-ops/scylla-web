@@ -947,14 +947,22 @@ the app: red, and the red comes from a variant.
   which does not scroll, and it moves away with the content. `overflow-clip` clips the same
   way, also on the rounded corners, but it does not make a scroll container. The table of
   pipelines of the dashboard uses it.
+- **One focus ring: the base layer of `styles.css` draws it.** Each `button`, `a[href]`, `summary`,
+  range field and `[tabindex='0']` shows a solid outline of 2 px in `--ring`, 2 px away, on a
+  keyboard focus. A raw control adds no class for it. Only a control with a border keeps its own
+  (`outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50`: the
+  fields), and a control in a box with no room takes a solid inset ring. Never a ring with an alpha
+  alone, and never `outline-none` on a button or a link with nothing in its place:
+  `src/__test__/focus-ring.test.ts` fails. A segment with no gap to its neighbours adds
+  `focus-visible:relative focus-visible:z-10`.
 - **A box that clips gives room to the focus ring, the border and the shadow of its content.**
   A box clips all that is outside its padding box: the focus ring (`ring-[3px]` is a
   `box-shadow` outside the border), the outline of a focused control, and a `shadow-xs` at rest.
   A box clips when it has a scroll class, `overflow-hidden` or `overflow-clip`, when it is a pane
   of paneforge (an inline `overflow: hidden`), and the window clips too. `overflow-y-auto` also
   makes `overflow-x` `auto`, thus the box clips on the left and on the right too.
-  - **The room is 4 px.** It holds the largest ring: `Button` (`ring-2` + `ring-offset-2`), a
-    field (`ring-[3px]`), `shadow-xs` (2 px). A control with a negative margin needs its margin
+  - **The room is 4 px.** It holds the largest ring: the base outline (2 px, 2 px away), `Button`
+    (`ring-2` + `ring-offset-2`), a field (`ring-[3px]`), `shadow-xs` (2 px). A control with a negative margin needs its margin
     in addition: "More" of the glyph avatar editor (`-ml-1.5`) needs 10 px.
   - **Give the room with `-m-1 p-1` on the box that clips.** The content keeps its place. Put
     the `pr-*` for the scroll bar after `p-1` (`-m-1 p-1 pr-2` replaces `pr-1`). Read the five

@@ -274,7 +274,20 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
+  }
+
+  /* The focus ring of each control: one solid line of 2 px, 2 px away from the control, in the
+     4 px that a scroller keeps free. A control with a ring of its own turns this one off with
+     `outline-none`. `focus-ring.test.ts` keeps the rule true. */
+  :where(button, a[href], summary, input[type='range'], [tabindex='0']):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* A place that only a script gives the focus to (a heading, a section) shows no ring. */
+  :where([tabindex='-1']):not(button, a, input, select, textarea):focus-visible {
+    outline: none;
   }
 
   button:not(:disabled) {

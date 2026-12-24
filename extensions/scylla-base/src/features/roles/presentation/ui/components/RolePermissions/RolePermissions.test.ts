@@ -161,7 +161,7 @@ describe('RolePermissions', () => {
     const line = more.parentElement;
     expect(line).toHaveClass('overflow-hidden', '-m-1', 'p-1', 'min-h-8');
     expect(line?.parentElement).toHaveClass('overflow-hidden', '-m-1', 'p-1');
-    expect(more).toHaveClass('outline-none', 'focus-visible:ring-[3px]');
+    expect(more).not.toHaveClass('outline-none');
   });
 
   it('clips the hidden copy of all the chips, so that it does not widen the scroll of the table', () => {

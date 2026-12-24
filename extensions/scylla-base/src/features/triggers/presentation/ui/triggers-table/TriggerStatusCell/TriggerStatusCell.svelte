@@ -48,7 +48,7 @@
     <Tooltip>
       <TooltipTrigger
         type="button"
-        class="inline-flex cursor-default items-center justify-center gap-1.5 rounded-sm text-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        class="inline-flex cursor-default items-center justify-center gap-1.5 rounded-sm text-xs"
       >
         <StatusShape state="skipped" label={t(triggersMessages.skipped)} size={20} />
         <span aria-hidden="true">{t(triggersMessages.skipped)}</span>

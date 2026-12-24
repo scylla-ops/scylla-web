@@ -76,7 +76,7 @@
     <Tooltip>
       <TooltipTrigger
         type="button"
-        class="flex size-8 shrink-0 cursor-default items-center justify-center rounded-full text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        class="flex size-8 shrink-0 cursor-default items-center justify-center rounded-full text-muted-foreground"
       >
         <LockIcon class="size-3.5" aria-hidden="true" />
         <span class="sr-only">{t(triggersMessages.fileTriggerReadOnly)}</span>

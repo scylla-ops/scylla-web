@@ -24,7 +24,7 @@
       trailDotClass(item.state),
       // A 10 px dot is a small target: the button reaches 6 px around it.
       item.onSelect &&
-        'cursor-pointer outline-none after:absolute after:-inset-1.5 hover:scale-125 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-card',
+        'cursor-pointer after:absolute after:-inset-1.5 hover:scale-125',
     );
 </script>
 

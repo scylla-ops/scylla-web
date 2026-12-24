@@ -105,7 +105,7 @@
     {#each groups as group (group.status)}
       {@const config = getStatusConfig(group.status)}
       {@const groupClass = cn(
-        '@container h-full rounded-sm transition-all duration-150 relative flex items-center justify-center',
+        '@container h-full rounded-sm transition-all duration-150 focus-visible:z-10 relative flex items-center justify-center',
         config.barClassName,
         config.barHoverClassName,
         onSelectNode && 'cursor-pointer',

@@ -20,7 +20,7 @@ export const badgeVariants = cva(
           'border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90',
         destructive:
           // Solid in the two themes: the dark theme gives the red fill a dark text (4.5:1).
-          'border-transparent bg-destructive text-destructive-foreground [a&]:hover:bg-destructive-hover focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
+          'border-transparent bg-destructive text-destructive-foreground [a&]:hover:bg-destructive-hover',
         outline: 'text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
         warning: 'border-transparent bg-warning text-warning-foreground [a&]:hover:bg-warning/90',
       },

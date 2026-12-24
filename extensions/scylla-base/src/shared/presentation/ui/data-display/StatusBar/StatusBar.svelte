@@ -24,7 +24,7 @@
   const segmentClass = (item: TItem) => {
     const config = getStatusConfig(item.status);
     return cn(
-      'flex-1 min-w-[2px] max-w-full h-full rounded-sm transition-all duration-150 shrink',
+      'flex-1 min-w-[2px] max-w-full h-full rounded-sm transition-all duration-150 shrink focus-visible:relative focus-visible:z-10',
       config.barClassName,
       config.barHoverClassName,
       (tooltip || item.onSelect) && 'cursor-pointer',

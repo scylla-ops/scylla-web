@@ -61,7 +61,7 @@
       <!-- The name is the link: a keyboard reaches each package. -->
       <a
         {href}
-        class="min-w-0 truncate font-semibold focus-visible:underline focus-visible:outline-none"
+        class="min-w-0 truncate font-semibold"
         onclick={event => {
           event.preventDefault();
           event.stopPropagation();

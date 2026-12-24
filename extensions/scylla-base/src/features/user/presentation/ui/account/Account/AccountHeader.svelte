@@ -23,7 +23,7 @@
   <Tooltip>
     <TooltipTrigger
       aria-label={t(avatarMessages.changePhoto)}
-      class="focus-visible:ring-ring/50 flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-opacity outline-none hover:opacity-80 focus-visible:ring-[3px]"
+      class="flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-opacity hover:opacity-80"
       onclick={() => (editing = true)}
     >
       <IdentityAvatar profile={user} self size={48} />

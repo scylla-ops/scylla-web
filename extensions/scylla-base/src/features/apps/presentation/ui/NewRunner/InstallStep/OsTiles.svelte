@@ -17,7 +17,7 @@
       type="button"
       aria-pressed={selected}
       class={cn(
-        'relative flex flex-col items-center justify-center gap-1 rounded-lg border px-3 py-4 text-center transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none',
+        'relative flex flex-col items-center justify-center gap-1 rounded-lg border px-3 py-4 text-center transition-colors',
         selected ? 'border-primary bg-primary-subtle' : 'hover:bg-muted/50',
       )}
       onclick={() => (way = value)}

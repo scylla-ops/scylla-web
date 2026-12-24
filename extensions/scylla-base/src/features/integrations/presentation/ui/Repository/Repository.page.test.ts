@@ -392,7 +392,7 @@ describe('Repository page', () => {
       expect(box).toHaveAttribute('tabindex', '0');
       expect(box).toHaveAttribute('role', 'group');
       expect(box).toHaveAccessibleName('Repository files');
-      expect(box).toHaveClass('focus-visible:ring-[3px]');
+      expect(box).not.toHaveClass('outline-none');
       expect(within(dialog).getByRole('button', { name: 'Use the files' })).toBeDisabled();
 
       await expectNoLayoutShift(

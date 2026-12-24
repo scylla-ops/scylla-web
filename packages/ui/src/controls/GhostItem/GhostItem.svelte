@@ -28,7 +28,7 @@
 
   const CLASS = $derived(
     cn(
-      'flex w-full cursor-pointer items-center justify-center gap-2 border border-dashed px-3 text-center text-sm font-medium text-muted-foreground transition-colors outline-none hover:border-primary/50 hover:bg-primary/5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none',
+      'flex w-full cursor-pointer items-center justify-center gap-2 border border-dashed px-3 text-center text-sm font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-foreground motion-reduce:transition-none',
       GHOST_ITEM_SHAPES[shape],
       className,
     ),

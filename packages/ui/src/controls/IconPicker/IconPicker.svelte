@@ -189,7 +189,7 @@
                     aria-pressed={selected}
                     title={option.name}
                     class={cn(
-                      'focus-visible:ring-ring/50 flex size-9 cursor-pointer items-center justify-center rounded-lg transition-[background-color,box-shadow,color] duration-150 outline-none motion-reduce:transition-none focus-visible:ring-[3px]',
+                      'flex size-9 cursor-pointer items-center justify-center rounded-lg transition-[background-color,box-shadow,color] duration-150 motion-reduce:transition-none',
                       selected
                         ? 'bg-secondary text-secondary-foreground ring-primary ring-2'
                         : 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',

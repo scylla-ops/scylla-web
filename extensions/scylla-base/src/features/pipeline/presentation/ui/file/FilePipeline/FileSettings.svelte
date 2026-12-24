@@ -68,7 +68,7 @@
   <li>
     <button
       type="button"
-      class="flex w-full items-center gap-2.5 rounded-lg p-2 text-left transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      class="flex w-full items-center gap-2.5 rounded-lg p-2 text-left transition-colors hover:bg-accent"
       onclick={() => onOpen(node.id)}
     >
       <span

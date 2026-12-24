@@ -50,7 +50,7 @@
   };
 
   const ITEM =
-    'focus-visible:ring-ring/50 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none transition-shadow duration-150 focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none';
+    'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-shadow duration-150 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none';
 </script>
 
 <div

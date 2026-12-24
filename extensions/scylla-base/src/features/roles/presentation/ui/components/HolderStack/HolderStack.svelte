@@ -81,7 +81,7 @@
           type="button"
           class={cn(
             CELL,
-            'group cursor-pointer rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+            'group cursor-pointer rounded-md',
           )}
         >
           {@render cell()}

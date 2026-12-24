@@ -45,7 +45,7 @@
         <!-- The name is the link: a keyboard reaches each fragment. -->
         <a
           href="library/{fragment.id}"
-          class="min-w-0 truncate font-semibold focus-visible:underline focus-visible:outline-none"
+          class="min-w-0 truncate font-semibold"
           onclick={event => {
             event.preventDefault();
             event.stopPropagation();

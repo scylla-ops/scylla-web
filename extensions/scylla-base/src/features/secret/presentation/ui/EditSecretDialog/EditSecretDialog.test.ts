@@ -57,7 +57,7 @@ const usageBox = () => {
   expect(box).toHaveAttribute('tabindex', '0');
   expect(box).toHaveAttribute('role', 'group');
   expect(box).toHaveAccessibleName('Pipelines that use this secret');
-  expect(box).toHaveClass('focus-visible:ring-[3px]');
+  expect(box).not.toHaveClass('outline-none');
   return box!;
 };
 

@@ -60,7 +60,7 @@
     aria-valuemax={100}
     aria-valuenow={Math.round(picker.hsv.s * 100)}
     aria-valuetext={picker.hex}
-    class="focus-visible:ring-ring/50 relative h-37 w-full cursor-crosshair touch-none rounded-md outline-none focus-visible:ring-[3px]"
+    class="relative h-37 w-full cursor-crosshair touch-none rounded-md"
     style:background="linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), {picker.hueColor}"
     onkeydown={onAreaKey}
     {@attach trackPointer((x, y) => picker.setPoint(x, y))}
@@ -81,7 +81,7 @@
     aria-label={t(m.hue)}
     value={picker.hsv.h}
     oninput={event => picker.setHue(Number(event.currentTarget.value))}
-    class="focus-visible:ring-ring/50 h-3 w-full cursor-pointer appearance-none rounded-full outline-none focus-visible:ring-[3px] [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border [&::-moz-range-thumb]:border-border [&::-moz-range-thumb]:bg-[#fff] [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-border [&::-webkit-slider-thumb]:bg-[#fff]"
+    class="h-3 w-full cursor-pointer appearance-none rounded-full [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border [&::-moz-range-thumb]:border-border [&::-moz-range-thumb]:bg-[#fff] [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-border [&::-webkit-slider-thumb]:bg-[#fff]"
     style:background="linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)"
   />
 
