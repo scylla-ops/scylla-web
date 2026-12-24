@@ -42,6 +42,15 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - `@scylla/ui`: `fadeIn`, the motion of a part that covers another one or fills a fixed box.
   `WidgetHeaderLine`, a header where a part with no room goes away whole. `MENU_COLLISION_PADDING`
   in `@scylla/ui/primitives`, the room between a menu and the edges of the window.
+- The log of a job that does not load has "Try again". When the live log stops, a link under it
+  reads the log again: the lines stay on the screen.
+- A cut name shows whole in a short text when you point at it, reach it with the keyboard or tap
+  it. It replaces the slow text of the browser, which a keyboard and a phone could not open.
+- `@scylla/ui`: the attribute `data-hint` gives an element a short text, and `HintHost` shows it: with
+  the pointer, the keyboard focus or a tap.
+- `@scylla/base-sdk`: `formatDuration` and `getRelativeTime`.
+- `@scylla/core-sdk`: `isOffline` for a query, and the `meta` keys `toastsLoadError` and
+  `showsOwnError`, which say where the error of a query shows.
 
 ### Changed
 
@@ -74,6 +83,13 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - The projects that "Show more" adds fade in, in a section and in a search, and the button folds
   after the last ones. The guided tour, the role list of a new app and the other parts that open use
   the same short motions as the rest of the app.
+- The messages, the errors and the confirmations have a more natural text, in English and in
+  French: they say what happened and what you can do next.
+- Each confirmation names the item, "Delete the secret “TOKEN”?", and its button says what it does.
+- `@scylla/ui`, **Breaking**: `ConfirmOperationAlertDialog` needs a `title` and a `continueLabel`.
+- The durations and the ages have one form on each page: "2 min 5 s", "3 h ago".
+- A small widget of the dashboard shows fewer things, for example one figure less or a shorter
+  text, so that nothing is cut.
 
 ### Fixed
 
@@ -191,6 +207,14 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - A screen reader hears one loading on the roles of a workspace. It heard one for each section.
 - In the workspace selector, Escape in "Edit workspace" closes the dialog only, and the focus goes
   back to the selector.
+- An error that a page already shows does not show a second time in a message.
+- With no network, a page says "You're offline", and loads as soon as the network is back. It
+  loaded with no end, or offered a retry that could not work.
+- A delete shows one message: "Trigger deleted", or "2 items deleted" for a selection. It showed one
+  for each item. Cancel and Delete of a job say that they are done.
+- A refused answer to an invitation says why, and keeps the draft of the page.
+- The status of a job has the same color on each page and in each widget.
+- With reduced motion, the parts that change size or place do not move.
 
 ## [0.8.2] - 2026-12-23
 
