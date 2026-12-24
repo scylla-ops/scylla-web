@@ -122,6 +122,17 @@ describe('the pipelines of a project card', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it.each(['compact', 'list', 'tiles'] as const)(
+    'says in the footer of a card with no body (%s) that the pipelines did not load',
+    async density => {
+      setUp([summary({})]);
+      getSummaries.mockRejectedValueOnce(new ScyllaError('boom', { code: 'INTERNAL' }));
+      render(ProjectCardFooter, { props: { context: { ...context, density } } });
+
+      expect(await screen.findByText('Pipelines not loaded')).toBeInTheDocument();
+    },
+  );
+
   it('says that there is no network in the same line, with no button', async () => {
     onlineManager.setOnline(false);
     try {

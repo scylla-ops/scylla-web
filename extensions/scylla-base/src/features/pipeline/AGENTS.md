@@ -380,6 +380,8 @@ the page.
   default branch, with no dialog, and needs `RUN_PIPELINE` on the project. The context of a zone
   has the `density` of the section: `cardBody` shows in the comfortable card only, and the footer
   draws its line for each density (no border in a tile, where it is centered).
+  A failed read of the batch shows one time on each card: in the body, with "Try again", else in
+  the footer.
 
 - **A block of the library is drawn, never saved.** The document always holds the nodes of a
   linked fragment, with the prefix of their block (`instantiate`), so the server runs them as any

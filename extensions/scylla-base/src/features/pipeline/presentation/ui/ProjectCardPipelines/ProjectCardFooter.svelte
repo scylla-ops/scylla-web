@@ -24,6 +24,8 @@
   const now = createNow(() => card.pipelines.footer !== null, 30_000);
 
   const text = $derived.by(() => {
+    // Only a comfortable card has a body, and its body says that the read failed.
+    if (card.failure) return context.density === 'comfortable' ? null : card.failure.title;
     const footer = card.pipelines.footer;
     switch (footer?.kind) {
       case 'live': {
@@ -42,7 +44,8 @@
   });
 </script>
 
-<!-- At the bottom of the card: the job that runs, or the last job. A row has it at its end, a tile
+<!-- At the bottom of the card: the job that runs, or the last job, or the failed read of a
+     card with no body. A row has it at its end, a tile
      under the name: no line above it. -->
 {#if text}
   <p
