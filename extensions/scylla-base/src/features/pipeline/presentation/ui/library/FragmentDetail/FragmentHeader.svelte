@@ -62,7 +62,7 @@
 {#snippet badges()}
   {#if latest && badge}
     <VersionBadge number={latest.number} filled />
-    <Badge variant="outline" class="max-w-full">
+    <Badge variant="tint" tone="primary" class="max-w-full">
       <span class="-my-px truncate py-px" title={t(badge)}>{t(badge)}</span>
     </Badge>
   {/if}
