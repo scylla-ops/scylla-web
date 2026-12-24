@@ -71,7 +71,24 @@ describe('ConnectGitLabDialog', () => {
     ).toBeInTheDocument();
     expect(within(dialog).getByRole('radio', { name: /GitLab\.com/ })).toBeChecked();
     expect(within(dialog).getByRole('radio', { name: /Self-managed/ })).toBeDisabled();
-    expect(within(dialog).getByRole('button', { name: 'Connect' })).toBeDisabled();
+  });
+
+  it('asks for the token, and sends one check for a double click', async () => {
+    const connectGitLab = vi.fn().mockReturnValue(new Promise(() => {}));
+    open({ connectGitLab });
+    const token = await screen.findByLabelText('Token');
+    const connect = screen.getByRole('button', { name: 'Connect' });
+
+    await userEvent.click(connect);
+    await waitFor(() => expect(token).toHaveFocus());
+    expect(token).toHaveAccessibleDescription('Fill in this field.');
+    expect(connectGitLab).not.toHaveBeenCalled();
+
+    await userEvent.type(token, 'glpat-good');
+    await userEvent.dblClick(connect);
+    expect(connectGitLab).toHaveBeenCalledOnce();
+    expect(connect).toHaveAttribute('aria-disabled', 'true');
+    expect(token).not.toHaveAttribute('aria-invalid');
   });
 
   it('shows the refusal of GitLab under the field, and the dialog stays open', async () => {

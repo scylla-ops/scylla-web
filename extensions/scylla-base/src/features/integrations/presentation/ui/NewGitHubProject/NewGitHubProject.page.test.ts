@@ -159,7 +159,25 @@ describe('NewGitHubProjectPage', () => {
       connectionId: 'c-1',
       search: '',
     });
-    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+  });
+
+  it('asks for a repository on Continue, then for a name on Create', async () => {
+    open();
+    const api = await screen.findByRole('radio', { name: 'acme/api' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(api).toHaveFocus());
+    expect(screen.getByRole('radiogroup', { name: 'Repository' })).toHaveAccessibleDescription(
+      'Choose a repository.',
+    );
+
+    await pick('acme/api');
+    const name = screen.getByLabelText('Project name');
+    await userEvent.clear(name);
+    await userEvent.click(screen.getByRole('button', { name: 'Create project' }));
+    await waitFor(() => expect(name).toHaveFocus());
+    expect(name).toHaveAccessibleDescription(/^Fill in this field\./);
+    expect(projects.create).not.toHaveBeenCalled();
   });
 
   it('shows first the connection that the GitHub callback made', async () => {

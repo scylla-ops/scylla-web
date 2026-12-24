@@ -146,9 +146,6 @@ export const createNewGitHubProject = (params: NewGitHubProjectParams) => {
       return unavailableText(github);
     },
 
-    get canContinue() {
-      return !!picker.connection && !!picker.selected;
-    },
     continue: () => {
       const { connection, selected } = picker;
       if (!connection || !selected) return;
@@ -230,21 +227,12 @@ export const createNewGitHubProject = (params: NewGitHubProjectParams) => {
     get working() {
       return working;
     },
-    get canSubmit() {
-      return (
-        !!picked &&
-        !!name.trim() &&
-        !!params.workspaceId() &&
-        groupChoiceComplete(group) &&
-        !working
-      );
-    },
     get failure() {
       return failure;
     },
     submit: async () => {
       const chosen = picked;
-      if (!chosen || !name.trim() || working) return;
+      if (!chosen || !name.trim() || !groupChoiceComplete(group) || working) return;
       working = true;
       failure = null;
       const done = await run(chosen);

@@ -10,10 +10,12 @@
 
   interface Props {
     picker: RepositoryPicker;
+    /** The id of the message, when no repository is chosen at the submit. */
+    errorId?: string;
     class?: string;
   }
 
-  let { picker, class: className }: Props = $props();
+  let { picker, errorId, class: className }: Props = $props();
 
   const id = $props.id();
 </script>
@@ -21,6 +23,8 @@
 <RadioGroup
   class={cn('relative flex flex-col gap-1 overflow-y-auto rounded-lg border p-1', className)}
   aria-label={t(messages.repository)}
+  data-invalid={errorId ? true : undefined}
+  aria-describedby={errorId}
   value={picker.chosen}
   onValueChange={value => picker.choose(value)}
 >

@@ -45,9 +45,6 @@ export const createGitLabToken = (target: () => GitLabTokenTarget) => {
     get pending() {
       return mutation.isPending;
     },
-    get canSubmit() {
-      return token.trim().length > 0 && !mutation.isPending;
-    },
     get error(): string | null {
       return mutation.isError ? gitLabErrorText(mutation.error) : null;
     },

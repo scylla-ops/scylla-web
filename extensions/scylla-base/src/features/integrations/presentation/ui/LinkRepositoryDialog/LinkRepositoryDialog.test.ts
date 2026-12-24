@@ -145,7 +145,25 @@ describe('Link a repository dialog', () => {
       'href',
       'https://github.com/organizations/acme/settings/installations/1',
     );
-    expect(screen.getByRole('button', { name: 'Link repository' })).toBeDisabled();
+  });
+
+  it('asks for a repository when none is chosen, and shows it on the list', async () => {
+    setUp();
+    const api = await screen.findByRole('radio', { name: 'acme/api' });
+    await focusSettled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Link repository' }));
+
+    await waitFor(() => expect(api).toHaveFocus());
+    expect(screen.getByRole('radiogroup', { name: 'Repository' })).toHaveAccessibleDescription(
+      'Choose a repository.',
+    );
+    expect(links.link).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByText('acme/api'));
+    expect(screen.getByRole('radiogroup', { name: 'Repository' })).not.toHaveAttribute(
+      'data-invalid',
+    );
   });
 
   it('links the chosen repository, then closes', async () => {

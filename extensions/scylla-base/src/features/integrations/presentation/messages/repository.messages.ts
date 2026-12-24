@@ -11,6 +11,7 @@ export const repositoryMessages = {
   onlyEditors: msg`Only the editors of the project can change the repository.`,
 
   repository: msg`Repository`,
+  chooseRepository: msg`Choose a repository.`,
   private: msg({ context: 'repository', message: 'Private' }),
   public: msg({ context: 'repository', message: 'Public' }),
   viaConnection: (visibility: string, account: string, host: string) =>

@@ -1,7 +1,15 @@
 <script lang="ts">
   import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
   import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
-  import { ErrorState, FormActions, GatedButton, ListSkeleton } from '@scylla/ui';
+  import {
+    createFieldErrors,
+    ErrorState,
+    FieldMessage,
+    FormActions,
+    GatedButton,
+    ListSkeleton,
+    SubmitButton,
+  } from '@scylla/ui';
   import { Button, buttonVariants } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { ProviderMark } from '@shared/presentation/ui';
@@ -22,6 +30,12 @@
   let { page, backHref, onConnect }: Props = $props();
 
   const picker = $derived(page.picker);
+  const id = $props.id();
+  let step = $state<HTMLElement | null>(null);
+  const errors = createFieldErrors(() => ({
+    repository: !picker.selected && repositoryMessages.chooseRepository,
+  }));
+
   const settingsUrl = $derived(picker.connection?.settingsUrl ?? '');
 </script>
 
@@ -39,7 +53,7 @@
   {/if}
 {/snippet}
 
-<section class="flex flex-col gap-4 rounded-xl border bg-card p-5">
+<section bind:this={step} class="flex flex-col gap-4 rounded-xl border bg-card p-5">
   {#if !page.canLink}
     <p class="text-center text-sm text-muted-foreground">{t(messages.cannotLink)}</p>
   {:else if picker.connectionsFailed}
@@ -92,7 +106,11 @@
         {@render configure()}
       </div>
     {:else}
-      <RepositoryOptions {picker} class="max-h-72" />
+      <RepositoryOptions
+        {picker}
+        errorId={errors.errorOf('repository') && `${id}-error`}
+        class="max-h-72"
+      />
       {#if picker.more}
         <p class="text-xs text-muted-foreground">{t(repositoryMessages.moreRepositories)}</p>
       {/if}
@@ -111,6 +129,7 @@
         {/if}
       </p>
     {/if}
+    <FieldMessage id="{id}-error" message={errors.errorOf('repository')} />
   {/if}
 </section>
 
@@ -119,5 +138,10 @@
     <ArrowLeftIcon aria-hidden="true" />
     {t(messages.back)}
   </Button>
-  <Button disabled={!page.canContinue} onclick={page.continue}>{t(messages.continue)}</Button>
+  <!-- Off with no connection: there is no repository to choose. -->
+  <SubmitButton
+    label={t(messages.continue)}
+    blocked={!page.canLink || !picker.connection}
+    onclick={() => errors.check(step) && page.continue()}
+  />
 </FormActions>

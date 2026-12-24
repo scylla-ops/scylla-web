@@ -477,7 +477,17 @@ describe('the sections of the projects page', () => {
     await userEvent.click(within(section('Deploys')).getByRole('button', { name: 'Group menu' }));
     await userEvent.click(await findFloating('menuitem', 'Rename'));
     const save = screen.getByRole('button', { name: 'Save' });
-    expect(save).toBeDisabled();
+    // Nothing changed: no call, and a message says why.
+    await userEvent.click(save);
+    expect(toast.info).toHaveBeenCalledWith('No changes to save.', { id: 'no-changes' });
+    expect(groups.update).not.toHaveBeenCalled();
+
+    const name = screen.getByLabelText('Group name');
+    await userEvent.clear(name);
+    await userEvent.click(save);
+    await waitFor(() => expect(name).toHaveFocus());
+    expect(name).toHaveAccessibleDescription('Fill in this field.');
+    await userEvent.type(name, 'Deploys');
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Change the folder color of Deploys' }),
