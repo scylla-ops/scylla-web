@@ -1,5 +1,6 @@
 import { createMutation, getModuleDomain } from '@scylla/core-sdk';
 import { navigateTo } from '@platform/context';
+import { toast } from '@scylla/ui/utils';
 import type { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { LogoMarkState } from '@shared/presentation/ui/layout/LogoMark/logo-mark.ts';
 import type { LoginModule } from '@base/features/login/login.module.ts';
@@ -71,6 +72,8 @@ export class LoginState {
   }
 
   submit = (identifier: string, password: string): void => {
+    // The toasts are in the frame of the app: an old refusal would stay after the sign-in.
+    toast.dismiss();
     this.mutation.mutate({ identifier, password });
   };
 }

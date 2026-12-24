@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { render, withRegistry, withQueryClient } from '@test/render.ts';
 import { installTestNavigator } from '@test/navigator.ts';
+import { toast } from '@scylla/ui/utils';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { LoginRepository } from '@base/features/login/domain/repository/login.repository.ts';
 import { loginPath } from '@base/features/login/presentation/mappers/return-path.mapper.ts';
@@ -90,6 +91,24 @@ describe('LoginPage', () => {
     await waitFor(() => expect(signInButton()).not.toHaveAttribute('aria-disabled'));
     expect(testNavigator.navigate).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Email or username')).toBeInTheDocument();
+  });
+
+  it('removes the message of a refusal at the next try', async () => {
+    const login = vi
+      .fn()
+      .mockRejectedValueOnce(new ScyllaError('bad credentials', { code: 'INVALID_CREDENTIALS' }))
+      .mockResolvedValue(undefined);
+    setUp(makeFakeRepository({ login }).repository);
+    render(LoginPage);
+    await signIn('ravenne', 'wrong');
+    await waitFor(() => expect(signInButton()).not.toHaveAttribute('aria-disabled'));
+    // What the global handler of the shell does with the refusal.
+    toast.error('Invalid credentials');
+
+    await userEvent.click(signInButton());
+
+    await waitFor(() => expect(testNavigator.navigate).toHaveBeenCalled());
+    expect(toast.getActiveToasts()).toEqual([]);
   });
 
   describe('an account that waits for the check of its email', () => {

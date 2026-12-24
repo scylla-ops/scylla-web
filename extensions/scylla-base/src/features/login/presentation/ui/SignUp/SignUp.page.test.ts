@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { toast } from '@scylla/ui/utils';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import {
@@ -154,6 +155,21 @@ describe('SignUpPage', () => {
       '/accept-invitation#token=inv-42&signed-up=1',
     );
     expect(screen.queryByRole('button', { name: 'Send the link again' })).not.toBeInTheDocument();
+  });
+
+  it('removes the message of a refusal at the next try', async () => {
+    await openAt('/sign-up');
+    signUp.mockRejectedValueOnce(new ScyllaError('down', { code: 'UNAVAILABLE' }));
+    await fill();
+    const submit = screen.getByRole('button', { name: 'Create the account' });
+    await waitFor(() => expect(submit).not.toHaveAttribute('aria-disabled'));
+    // What the global handler of the shell does with the refusal.
+    toast.error('The server is not available');
+
+    await userEvent.click(submit);
+
+    expect(await screen.findByRole('status')).toHaveTextContent('We sent a link');
+    expect(toast.getActiveToasts()).toEqual([]);
   });
 
   it('does not sign in after a sign-up with no invitation', async () => {

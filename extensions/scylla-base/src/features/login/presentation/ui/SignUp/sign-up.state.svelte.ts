@@ -8,6 +8,7 @@ import {
 } from '@platform/legal';
 import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { navigateTo } from '@platform/context';
+import { toast } from '@scylla/ui/utils';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { SignUpInput } from '@base/features/login/domain/repository/login.repository.ts';
 import type { LoginModule } from '@base/features/login/login.module.ts';
@@ -144,6 +145,8 @@ export class SignUpState {
 
   submit = (input: Omit<SignUpInput, 'invitationToken' | 'acceptedTermsVersion'>): void => {
     if (!this.termsAnswered) return;
+    // The toasts are in the frame of the app: an old refusal would stay after the sign-in.
+    toast.dismiss();
     const terms = this.terms;
     this.mutation.mutate({
       email: input.email.trim(),
