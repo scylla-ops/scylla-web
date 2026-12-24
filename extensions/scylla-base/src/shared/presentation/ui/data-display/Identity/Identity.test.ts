@@ -32,6 +32,20 @@ describe('Identity', () => {
     expect(getByHint('a-very-long-service-account-name')).toBeInTheDocument();
   });
 
+  it('wraps a long name to two lines in a row of a list, and keeps it on one line elsewhere', () => {
+    const profile = { username: 'ac', displayName: 'Anne-Charlotte de La Rochefoucauld-Montbel' };
+    const nameClasses = () => screen.getByText(profile.displayName).classList;
+
+    const { unmount } = render(Identity, { profile });
+    expect(nameClasses()).toContain('line-clamp-2');
+    // A cell of a table does not wrap by default.
+    expect(nameClasses()).toContain('whitespace-normal');
+    unmount();
+
+    render(Identity, { profile, format: 'cell' });
+    expect(nameClasses()).toContain('truncate');
+  });
+
   it('shows a missing user as "Deleted user", with no second line', () => {
     const { container } = render(Identity, { profile: undefined });
 

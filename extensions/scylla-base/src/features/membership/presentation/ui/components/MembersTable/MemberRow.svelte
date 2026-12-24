@@ -10,8 +10,6 @@
     DropdownMenuSeparator,
     TableCell,
     TableRow,
-    TABLE_NAME_COLUMN_CLASS,
-    TABLE_TEXT_COLUMN_CLASS,
   } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import type { UserSummary } from '@base/features/user';
@@ -24,6 +22,11 @@
     type MemberRow as Member,
   } from '../../../presenters/member-rows.presenter.ts';
   import { MEMBER_CARD_CLASS } from '../member-card.ts';
+  import {
+    MEMBER_COLUMN_CLASS,
+    PROJECT_ROLES_COLUMN_CLASS,
+    WORKSPACE_ROLES_COLUMN_CLASS,
+  } from './members-table.ts';
 
   interface Props {
     row: Member;
@@ -134,11 +137,11 @@
   </article>
 {:else}
   <TableRow class="h-14">
-    <TableCell class={TABLE_NAME_COLUMN_CLASS}>{@render identity()}</TableCell>
-    <TableCell class={cn('whitespace-normal', TABLE_TEXT_COLUMN_CLASS)}>
+    <TableCell class={MEMBER_COLUMN_CLASS}>{@render identity()}</TableCell>
+    <TableCell class={cn('whitespace-normal', WORKSPACE_ROLES_COLUMN_CLASS)}>
       <div class="flex flex-wrap gap-1.5">{@render workspaceRoles()}</div>
     </TableCell>
-    <TableCell class={cn('whitespace-normal', TABLE_TEXT_COLUMN_CLASS)}>
+    <TableCell class={cn('whitespace-normal', PROJECT_ROLES_COLUMN_CLASS)}>
       <div class="flex flex-wrap gap-1.5">
         {#if !row.allProjectsRoleKey && row.projectRoles.length === 0}
           <span class="text-xs text-muted-foreground">{t(membershipMessages.noProjectRole)}</span>
@@ -146,7 +149,7 @@
         {@render projectRoles()}
       </div>
     </TableCell>
-    <TableCell class="text-xs text-muted-foreground">
+    <TableCell class="text-xs text-muted-foreground @max-3xl:hidden">
       {row.addedAt ? dateFormat.format(row.addedAt) : NO_VALUE}
     </TableCell>
     <TableCell>{@render actions()}</TableCell>

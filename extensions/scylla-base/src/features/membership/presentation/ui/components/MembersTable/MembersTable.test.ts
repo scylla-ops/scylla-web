@@ -146,6 +146,17 @@ describe('MembersTable, a row', () => {
   });
 });
 
+describe('MembersTable, a narrow frame', () => {
+  it('leaves out the date, and gives its room to the roles', () => {
+    projectRolesCell(admin);
+
+    const hidden = (cells: HTMLElement[]) =>
+      cells.map(cell => cell.classList.contains('@max-3xl:hidden'));
+    expect(hidden(screen.getAllByRole('columnheader'))).toEqual([false, false, false, true, false]);
+    expect(hidden(screen.getAllByRole('cell'))).toEqual([false, false, false, true, false]);
+  });
+});
+
 describe('MembersTable, the actions of a row', () => {
   const openMenu = async (canManage: boolean) => {
     const rows = buildMemberRows([

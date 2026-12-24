@@ -27,7 +27,8 @@
     missing?: MissingUser;
     /**
      * `mention`: in a sentence. `chip`: a picked actor. `cell`: one short line, for a small list
-     * or an option. `row`: the avatar and two lines, for a table.
+     * or an option. `row`: the avatar and two lines, for a table. A
+     * long name takes two lines there: a row can grow, and a cut name does not tell who it is.
      */
     format?: 'mention' | 'chip' | 'cell' | 'row';
     /** A `chip` with a remove button. */
@@ -55,8 +56,10 @@
   const missingLook = $derived(!profile && 'font-normal italic text-muted-foreground');
 </script>
 
-{#snippet nameText(size: string)}
-  <span class={cn('min-w-0 truncate', size, nameLook)} data-hint={name}>{name}</span>
+{#snippet nameText(size: string, wraps = false)}
+  <span
+    class={cn('min-w-0', wraps ? 'line-clamp-2 [overflow-wrap:anywhere] whitespace-normal' : 'truncate', size, nameLook)}
+    data-hint={name}>{name}</span>
   {#if isSelf}
     <Badge>{t(userIdentityMessages.you)}</Badge>
   {/if}
@@ -100,7 +103,7 @@
     <IdentityAvatar {profile} {kind} {self} />
     <span class="flex min-w-0 flex-col gap-0.5 text-left">
       <span class="flex min-w-0 items-center gap-1.5">
-        {@render nameText('text-sm leading-tight')}
+        {@render nameText('text-sm leading-tight', true)}
       </span>
       {#if secondary}
         <span class="truncate text-xs leading-tight text-muted-foreground" data-hint={secondary}>

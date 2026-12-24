@@ -36,7 +36,6 @@
     TableHeader,
     TableRow,
     TABLE_NAME_COLUMN_CLASS,
-    TABLE_TEXT_COLUMN_CLASS,
   } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
   import { cn } from '@scylla/ui/utils';
@@ -65,6 +64,10 @@
   import ScopeLabel from '../components/ScopeLabel.svelte';
 
   let { projectId }: { projectId?: string } = $props();
+
+  // In a narrow frame, the roles have the room of the longest one, and a long name takes two lines.
+  const NAME_COLUMN_CLASS = `${TABLE_NAME_COLUMN_CLASS} @max-3xl:w-[29%]`;
+  const ROLES_COLUMN_CLASS = '@max-3xl:w-[34%] @max-3xl:max-w-0';
 
   interface Changing {
     actorId: string;
@@ -212,8 +215,8 @@
 
 {#snippet tableRow(row: ProjectMemberRow)}
   <TableRow class={cn('h-14', row.inheritedOnly && '[&>td]:bg-muted/50')}>
-    <TableCell class={TABLE_NAME_COLUMN_CLASS}>{@render identity(row)}</TableCell>
-    <TableCell class={cn('whitespace-normal', TABLE_TEXT_COLUMN_CLASS)}>
+    <TableCell class={NAME_COLUMN_CLASS}>{@render identity(row)}</TableCell>
+    <TableCell class={cn('whitespace-normal', ROLES_COLUMN_CLASS)}>
       {@render roles(row)}
     </TableCell>
     <TableCell class="whitespace-normal">{@render scopes(row)}</TableCell>
@@ -275,8 +278,8 @@
             <Table class="min-w-[640px]">
               <TableHeader>
                 <TableRow>
-                  <TableHead class={TABLE_NAME_COLUMN_CLASS}>{t(membershipMessages.member)}</TableHead>
-                  <TableHead class={TABLE_TEXT_COLUMN_CLASS}>{t(membershipMessages.rolesHere)}</TableHead>
+                  <TableHead class={NAME_COLUMN_CLASS}>{t(membershipMessages.member)}</TableHead>
+                  <TableHead class={ROLES_COLUMN_CLASS}>{t(membershipMessages.rolesHere)}</TableHead>
                   <TableHead>{t(membershipMessages.comesFrom)}</TableHead>
                   <TableHead class="w-40">
                     <span class="sr-only">{t(membershipMessages.columnActions)}</span>

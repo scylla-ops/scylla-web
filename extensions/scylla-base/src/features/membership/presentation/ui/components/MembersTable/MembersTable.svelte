@@ -13,13 +13,16 @@
     TableHead,
     TableHeader,
     TableRow,
-    TABLE_NAME_COLUMN_CLASS,
-    TABLE_TEXT_COLUMN_CLASS,
   } from '@scylla/ui/primitives';
   import type { UserSummary } from '@base/features/user';
   import { membershipMessages } from '../../../messages/membership.messages.ts';
   import type { MemberRow as Member } from '../../../presenters/member-rows.presenter.ts';
   import { MEMBER_SKELETON_CARD } from '../member-card.ts';
+  import {
+    MEMBER_COLUMN_CLASS,
+    PROJECT_ROLES_COLUMN_CLASS,
+    WORKSPACE_ROLES_COLUMN_CLASS,
+  } from './members-table.ts';
   import MemberRow from './MemberRow.svelte';
 
   interface Props {
@@ -101,10 +104,11 @@
     <Table class="min-w-[640px]">
       <TableHeader>
         <TableRow>
-          <TableHead class={TABLE_NAME_COLUMN_CLASS}>{t(membershipMessages.member)}</TableHead>
-          <TableHead class={cn('truncate', TABLE_TEXT_COLUMN_CLASS)} data-hint={t(membershipMessages.workspaceRolesColumn)}>{t(membershipMessages.workspaceRolesColumn)}</TableHead>
-          <TableHead class={cn('truncate', TABLE_TEXT_COLUMN_CLASS)} data-hint={t(membershipMessages.projectRoles)}>{t(membershipMessages.projectRoles)}</TableHead>
-          <TableHead class="w-24">{t(membershipMessages.added)}</TableHead>
+          <TableHead class={MEMBER_COLUMN_CLASS}>{t(membershipMessages.member)}</TableHead>
+          <TableHead class={cn('truncate', WORKSPACE_ROLES_COLUMN_CLASS)} data-hint={t(membershipMessages.workspaceRolesColumn)}>{t(membershipMessages.workspaceRolesColumn)}</TableHead>
+          <TableHead class={cn('truncate', PROJECT_ROLES_COLUMN_CLASS)} data-hint={t(membershipMessages.projectRoles)}>{t(membershipMessages.projectRoles)}</TableHead>
+          <!-- In a narrow frame, the roles have its room. -->
+          <TableHead class="w-24 @max-3xl:hidden">{t(membershipMessages.added)}</TableHead>
           <TableHead class="w-16">
             <span class="sr-only">{t(membershipMessages.columnActions)}</span>
           </TableHead>
