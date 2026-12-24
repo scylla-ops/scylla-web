@@ -6,7 +6,7 @@ import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { addRow, expectAddRow } from '@test/add-row.ts';
-import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
+import { entersWith, sizeBoxes, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import {
   findFloating,
@@ -386,21 +386,9 @@ describe('AppsList', () => {
   });
 });
 
-const onAPhone = () => {
-  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    // Only the width: a phone does not ask for less motion.
-    matches: query.includes('max-width'),
-    media: query,
-    onchange: null,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  }));
-};
+const onAPhone = () => sizeBoxes(343);
 
-describe('AppsList on a phone', () => {
+describe('AppsList in a narrow box', () => {
   it.each([
     ['the cards', onAPhone],
     ['the table', () => {}],

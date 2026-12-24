@@ -1,7 +1,8 @@
 <script lang="ts">
   import ShieldPlusIcon from '@lucide/svelte/icons/shield-plus';
   import { createQuery, navigateTo, routePathname } from '@scylla/core-sdk';
-  import { AddRow, EmptyState, enter } from '@scylla/ui';
+  import { AddRow, CARD_LAYOUT_WIDTH_PX, EmptyState, enter } from '@scylla/ui';
+  import { createCompactContainer } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { Skeleton, Table, TableBody } from '@scylla/ui/primitives';
@@ -14,7 +15,7 @@
   import RoleRow from './RoleRow.svelte';
   import RolesLoadError from './RolesLoadError.svelte';
   import RolesTableHeader from './RolesTableHeader.svelte';
-  import { ROLE_HEADER_ROW_PX, ROLE_SKELETON_ROW_PX } from './roles-table.ts';
+  import { ROLE_HEADER_ROW_PX, ROLE_SKELETON_CARD_PX, ROLE_SKELETON_ROW_PX } from './roles-table.ts';
 
   interface Props {
     workspaceId: string;
@@ -37,6 +38,9 @@
   }));
   const failure = $derived(titledLoadFailureOf(rolesQuery, rolesMessages.loadError));
   const loading = $derived((rolesQuery.isLoading || catalogQuery.isLoading) && !failure);
+
+  /** Cards in a narrow box, where the table does not fit. */
+  const layout = createCompactContainer(CARD_LAYOUT_WIDTH_PX);
 
   let sort = $state<RoleSort>('none');
 
@@ -63,15 +67,21 @@
 
 {#snippet rows(list: readonly RoleEntity[])}
   <!-- The table fades in as one part: its rows have no motion of their own here. -->
-  <div class="relative overflow-x-auto p-1.5" in:enter>
-    <Table class="min-w-[640px] table-fixed">
-      <RolesTableHeader {sort} onSortChange={next => (sort = next)} />
-      <TableBody>
-        {#each list as role (role.key)}
-          <RoleRow {role} {areas} {workspaceId} {canSeeHolders} onOpen={open} />
-        {/each}
-      </TableBody>
-    </Table>
+  <div class={layout.isCompact ? 'flex flex-col gap-2 p-1.5' : 'relative overflow-x-auto p-1.5'} in:enter>
+    {#if layout.isCompact}
+      {#each list as role (role.key)}
+        <RoleRow {role} {areas} {workspaceId} {canSeeHolders} asCard onOpen={open} />
+      {/each}
+    {:else}
+      <Table class="table-fixed">
+        <RolesTableHeader {sort} onSortChange={next => (sort = next)} />
+        <TableBody>
+          {#each list as role (role.key)}
+            <RoleRow {role} {areas} {workspaceId} {canSeeHolders} onOpen={open} />
+          {/each}
+        </TableBody>
+      </Table>
+    {/if}
   </div>
 {/snippet}
 
@@ -80,15 +90,20 @@
      role. -->
 {#snippet loadingRows(count: number, announced: boolean)}
   <div
-    class={cn('flex flex-col gap-0.5 p-1.5', announced && 'min-h-48')}
+    class={cn('flex flex-col p-1.5', layout.isCompact ? 'gap-2' : 'gap-0.5', announced && 'min-h-48')}
     data-part="roles-section-skeleton"
     {...announced
       ? { role: 'status', 'aria-busy': 'true', 'aria-label': t(rolesMessages.loading) }
       : { 'aria-hidden': 'true' }}
   >
-    <Skeleton class="w-full rounded-[10px]" style="height: {ROLE_HEADER_ROW_PX}px" />
+    {#if !layout.isCompact}
+      <Skeleton class="w-full rounded-[10px]" style="height: {ROLE_HEADER_ROW_PX}px" />
+    {/if}
     {#each Array.from({ length: count }) as _, index (index)}
-      <Skeleton class="w-full rounded-[10px]" style="height: {ROLE_SKELETON_ROW_PX}px" />
+      <Skeleton
+        class="w-full rounded-[10px]"
+        style="height: {layout.isCompact ? ROLE_SKELETON_CARD_PX : ROLE_SKELETON_ROW_PX}px"
+      />
     {/each}
   </div>
 {/snippet}
@@ -97,7 +112,7 @@
   <RolesLoadError error={rolesQuery.error} {failure} />
 {:else}
   <!-- The frames and the titles of the sections read no data: they show while the roles load. -->
-  <section class="overflow-hidden rounded-2xl border bg-card">
+  <section class="overflow-hidden rounded-2xl border bg-card" {@attach layout.measure}>
     <div class="p-5">
       <h2>{t(workspaceRolesTitle(workspaceName))}</h2>
       <p class="mt-1 text-xs text-muted-foreground">{t(rolesMessages.ownRolesHint)}</p>

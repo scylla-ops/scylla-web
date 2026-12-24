@@ -235,7 +235,9 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
 - **A list of projects to choose shows its load in its box** (`ProjectChooser`, `RolesStep`, and
   `TokenForm` with `projects` and `projectsFailure`): a skeleton, or a compact error with a retry.
   With `projects` `undefined`, `TokenForm` waits: a dialog that reads no project gives an empty list.
-- **The skeleton of a phone list has the height of its card**: `APP_SKELETON_CARD`
+- **The lists of the apps, the runners and the keys are cards in a box under 640 px**
+  (`createCompactContainer(CARD_LAYOUT_WIDTH_PX)`): the width of the box counts, not of the window.
+- **The skeleton of a list of cards has the height of its card**: `APP_SKELETON_CARD`
   (`AppsList/app-card.ts`, 114 px) and `RUNNER_SKELETON_CARD` (`RunnersList/runner-card.ts`,
   146 px, a runner with no label). Measure the card again when you change it.
 - **The phone card of an app does not grow when its calls end.** The credentials and the roles come

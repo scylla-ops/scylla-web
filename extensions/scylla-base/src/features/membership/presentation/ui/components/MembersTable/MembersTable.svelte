@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { MediaQuery } from 'svelte/reactivity';
   import UsersRoundIcon from '@lucide/svelte/icons/users-round';
-  import { EmptyState, ListSkeleton, type EmptyStateAction } from '@scylla/ui';
+  import { CARD_LAYOUT_WIDTH_PX, EmptyState, ListSkeleton, type EmptyStateAction } from '@scylla/ui';
+  import { createCompactContainer } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import {
@@ -60,7 +60,8 @@
     noMatch,
   }: Props = $props();
 
-  const phone = new MediaQuery('(max-width: 639px)');
+  /** Cards in a narrow box (a phone, or a tablet with its sidebar), where the table would scroll. */
+  const layout = createCompactContainer(CARD_LAYOUT_WIDTH_PX);
 </script>
 
 {#snippet member(row: Member)}
@@ -68,7 +69,7 @@
     {row}
     user={userFor(row.actorId)}
     self={row.actorId === selfId}
-    asCard={phone.current}
+    asCard={layout.isCompact}
     onOpen={() => onOpen(row)}
     onChangeRoles={canManage ? () => onChangeRoles(row) : undefined}
     onRemove={canManage ? () => onRemove(row) : undefined}
@@ -76,11 +77,9 @@
 {/snippet}
 
 {#if isLoading}
-  <!-- Cards on a phone, else the table, which scrolls in a narrow box. -->
   <ListSkeleton
     variant="table"
     rows={4}
-    narrow={phone.current ? 'cards' : 'table'}
     class="gap-3"
     rowClass={MEMBER_SKELETON_CARD}
   />
@@ -91,7 +90,9 @@
     description={emptyHint}
     action={emptyAction}
   />
-{:else if phone.current}
+{:else}
+<div {@attach layout.measure}>
+{#if layout.isCompact}
   <div class="flex flex-col gap-3">
     {#each rows as row (row.actorId)}
       {@render member(row)}
@@ -101,7 +102,7 @@
   </div>
 {:else}
   <TableFrame class="@container">
-    <Table class="min-w-[640px]">
+    <Table>
       <TableHeader>
         <TableRow>
           <TableHead class={MEMBER_COLUMN_CLASS}>{t(membershipMessages.member)}</TableHead>
@@ -129,4 +130,6 @@
       </TableBody>
     </Table>
   </TableFrame>
+{/if}
+</div>
 {/if}

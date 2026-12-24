@@ -7,7 +7,7 @@ import type { MemberEntity, MemberRoleEntity } from '@base/features/access';
 import { getQueryClient, navigateTo, type WidgetInjection } from '@scylla/core-sdk';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { addRow, expectAddRow } from '@test/add-row.ts';
-import { entersWith } from '@test/layout.ts';
+import { entersWith, sizeBoxes } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry, withWidgetInjections } from '@test/render.ts';
 import { membershipPoints } from '@base/features/membership/presentation/membership.points.ts';
@@ -111,15 +111,8 @@ afterEach(() => {
   permissionsStore.setState({ permissions: null });
 });
 
-describe('ProjectMembersPage on a phone', () => {
-  beforeEach(() => {
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query.includes('max-width'),
-      media: query,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }));
-  });
+describe('ProjectMembersPage in a narrow box', () => {
+  beforeEach(() => sizeBoxes(343));
 
   it('shows each member as a card, with its action', async () => {
     render(ProjectMembersPage, { projectId: 'project-1' });

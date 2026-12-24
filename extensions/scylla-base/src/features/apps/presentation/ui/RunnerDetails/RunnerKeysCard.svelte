@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { MediaQuery } from 'svelte/reactivity';
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import PencilIcon from '@lucide/svelte/icons/pencil';
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import { createMutation } from '@scylla/core-sdk';
   import {
+    CARD_LAYOUT_WIDTH_PX,
     ConfirmOperationAlertDialog,
     FormDialog,
     FormItemType,
@@ -28,7 +28,7 @@
     TableHeader,
     TableRow,
   } from '@scylla/ui/primitives';
-  import { createDialogTarget } from '@scylla/ui/state';
+  import { createCompactContainer, createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { formatDay } from '@shared/utils/date-utils.ts';
@@ -59,7 +59,8 @@
 
   const nameOf = (key: AppKeyEntity) => key.label || t(messages.unnamed);
 
-  const phone = new MediaQuery('(max-width: 639px)');
+  /** Cards in a narrow box (a phone, or a tablet with its sidebar), where the table would scroll. */
+  const layout = createCompactContainer(CARD_LAYOUT_WIDTH_PX);
 
   const renameItems = $derived<readonly FormItem<'label'>[]>([
     {
@@ -102,8 +103,8 @@
   </RowActions>
 {/snippet}
 
-<Card data-tour={tourAnchor ? 'runner-run' : undefined}>
-  <CardHeader class="flex flex-row items-center justify-between">
+<Card data-tour={tourAnchor ? 'runner-run' : undefined} {@attach layout.measure}>
+  <CardHeader class="flex flex-row flex-wrap items-center justify-between gap-2">
     <CardTitle><h2>{t(messages.keys)}</h2></CardTitle>
     {#if onNewCode}
       <Button variant="outline" size="sm" onclick={onNewCode}>
@@ -113,7 +114,7 @@
     {/if}
   </CardHeader>
   <CardContent class="flex flex-col gap-3">
-    {#if phone.current}
+    {#if layout.isCompact}
       <ul class="flex flex-col gap-3">
         {#each keys as key (key.id)}
           <li class="flex items-start justify-between gap-2 text-sm">

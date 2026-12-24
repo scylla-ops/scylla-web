@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { flushSync } from 'svelte';
 import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { getQueryClient } from '@scylla/core-sdk';
@@ -7,7 +6,7 @@ import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { addRow, expectAddRow } from '@test/add-row.ts';
 import { installTestNavigator } from '@test/navigator.ts';
-import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
+import { entersWith, sizeBoxes, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import {
   findFloating,
   openContextMenu,
@@ -227,25 +226,15 @@ describe('RunnersList', () => {
     expect(search).toHaveFocus();
   });
 
-  it('keeps the table form of the skeleton in a narrow column: the real table scrolls there', () => {
-    const callbacks: Array<(entries: Array<{ contentRect: { width: number } }>) => void> = [];
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        constructor(callback: (typeof callbacks)[number]) {
-          callbacks.push(callback);
-        }
-        observe = vi.fn();
-        unobserve = vi.fn();
-        disconnect = vi.fn();
-      },
-    );
-    setUp(ALL, 'pending');
+  it.each([
+    [639, 'cards'],
+    [640, 'a table'],
+  ])('shows, in a box of %d px, %s: the width of the window does not count', async (width, form) => {
+    sizeBoxes(width);
+    setUp(ALL);
 
-    for (const notify of callbacks) notify([{ contentRect: { width: 422 } }]);
-    flushSync();
-
-    expect(document.querySelector('[data-part="list-skeleton-frame"]')).toBeInTheDocument();
+    expect(await screen.findByText('build-linux-01')).toBeInTheDocument();
+    expect(screen.queryAllByRole('table')).toHaveLength(form === 'cards' ? 0 : 1);
   });
 
   it('sums up the runners, and shows the state, the projects and the jobs of each one', async () => {
@@ -510,19 +499,7 @@ describe('RunnersList', () => {
   });
 });
 
-const onAPhone = () => {
-  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    // Only the width: a phone does not ask for less motion.
-    matches: query.includes('max-width'),
-    media: query,
-    onchange: null,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  }));
-};
+const onAPhone = () => sizeBoxes(343);
 
 describe('the dash of a runner with no figures', () => {
   const states: [string, () => Promise<unknown>, string | null][] = [
@@ -561,7 +538,7 @@ describe('the dash of a runner with no figures', () => {
   );
 });
 
-describe('RunnersList on a phone', () => {
+describe('RunnersList in a narrow box', () => {
   it.each([
     ['the cards', onAPhone],
     ['the table', () => {}],

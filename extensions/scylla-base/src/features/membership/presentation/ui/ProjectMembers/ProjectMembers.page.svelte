@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { MediaQuery } from 'svelte/reactivity';
   import InfoIcon from '@lucide/svelte/icons/info';
   import UsersRoundIcon from '@lucide/svelte/icons/users-round';
   import { can, Permission } from '@platform/authz';
@@ -14,6 +13,7 @@
   import { appQueries } from '@base/features/apps';
   import { userQueries } from '@base/features/user';
   import {
+    CARD_LAYOUT_WIDTH_PX,
     AddRow,
     enter,
     EmptyState,
@@ -23,7 +23,7 @@
     PageFrame,
     PageHeader,
   } from '@scylla/ui';
-  import { createDialogTarget } from '@scylla/ui/state';
+  import { createCompactContainer, createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import {
     Badge,
@@ -75,7 +75,8 @@
     holder: 'people' | 'apps';
   }
 
-  const phone = new MediaQuery('(max-width: 639px)');
+  /** Cards in a narrow box (a phone, or a tablet with its sidebar), where the table would scroll. */
+  const layout = createCompactContainer(CARD_LAYOUT_WIDTH_PX);
 
   const context = toRune(contextStore);
   const workspaceId = $derived(context().workspace.id);
@@ -225,7 +226,7 @@
 {/snippet}
 
 {#if projectId}
-  <PageFrame>
+  <PageFrame {@attach layout.measure}>
     <PageHeader
       title={t(membershipMessages.members)}
       description={t(membershipMessages.projectBlurb)}
@@ -251,7 +252,6 @@
       <ListSkeleton
         variant="table"
         rows={3}
-        narrow={phone.current ? 'cards' : 'table'}
         class="gap-3"
         rowClass={PROJECT_MEMBER_SKELETON_CARD}
       />
@@ -267,7 +267,7 @@
     {:else}
       <!-- The fade is here: in a nested block, the cards or the table would come with none. -->
       <div in:enter>
-        {#if phone.current}
+        {#if layout.isCompact}
           <div class="flex flex-col gap-3">
             {#each rows as row (row.actorId)}
               {@render card(row)}
@@ -275,7 +275,7 @@
           </div>
         {:else}
           <TableFrame class="@container">
-            <Table class="min-w-[640px]">
+            <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead class={NAME_COLUMN_CLASS}>{t(membershipMessages.member)}</TableHead>

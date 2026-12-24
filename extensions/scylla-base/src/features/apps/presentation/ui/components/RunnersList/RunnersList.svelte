@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { MediaQuery } from 'svelte/reactivity';
   import BotIcon from '@lucide/svelte/icons/bot';
   import SearchXIcon from '@lucide/svelte/icons/search-x';
   import XIcon from '@lucide/svelte/icons/x';
@@ -7,6 +6,7 @@
   import { contextStore, scyllaNavigate } from '@platform/context';
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import {
+    CARD_LAYOUT_WIDTH_PX,
     AddRow,
     ConfirmOperationAlertDialog,
     EmptyState,
@@ -31,7 +31,7 @@
     TABLE_NAME_COLUMN_CLASS,
     TABLE_TEXT_COLUMN_CLASS,
   } from '@scylla/ui/primitives';
-  import { createDialogTarget } from '@scylla/ui/state';
+  import { createCompactContainer, createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
   import { isLoadFailed, loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
@@ -66,7 +66,8 @@
   import AppRowMenu from '../AppRowMenu/AppRowMenu.svelte';
   import { runnersListMessages as messages } from '@base/features/apps/presentation/messages/runners-list.messages.ts';
 
-  const phone = new MediaQuery('(max-width: 639px)');
+  /** Cards in a narrow box (a phone, or a tablet with its sidebar), where the table would scroll. */
+  const layout = createCompactContainer(CARD_LAYOUT_WIDTH_PX);
   /** The borders of the four cells of `RunnerStatCards`, for its skeleton. */
   const RUNNER_STAT_CELLS = [
     'border-b lg:border-r lg:border-b-0',
@@ -136,14 +137,14 @@
   } as const;
 
   const filters = $derived(
-    phone.current
+    layout.isCompact
       ? RUNNER_FILTERS.filter(
           value => value !== 'disabled' || counts.disabled > 0 || filter === 'disabled',
         )
       : RUNNER_FILTERS,
   );
   const filterLabel = (value: RunnerFilter) =>
-    phone.current && value === 'never' ? messages.filterNeverShort : FILTER_LABEL[value];
+    layout.isCompact && value === 'never' ? messages.filterNeverShort : FILTER_LABEL[value];
 
   const FILTER_DOT: Record<Exclude<RunnerFilter, 'all'>, SegmentedDot> = {
     online: { color: 'text-success', pulse: true },
@@ -219,7 +220,7 @@
   <p class="text-sm text-muted-foreground">{t(messages.blurb)}</p>
 {/snippet}
 
-<PageFrame data-tour="runners">
+<PageFrame data-tour="runners" {@attach layout.measure}>
   <FeatureHeader
     label={t(messages.runner)}
     pluralLabel={t(messages.runners)}
@@ -235,7 +236,7 @@
     <ErrorState {...failure} />
   {:else if runners.isPending}
     <!-- The stat cards and the toolbar show counts: bars at their height, then the table. -->
-    {#if phone.current}
+    {#if layout.isCompact}
       <div class="flex h-4 items-center" aria-hidden="true">
         <Skeleton class="h-3 w-56" />
       </div>
@@ -272,7 +273,6 @@
     <ListSkeleton
       variant="table"
       rows={5}
-      narrow={phone.current ? 'cards' : 'table'}
       class="gap-3"
       rowClass="{RUNNER_SKELETON_CARD} rounded-xl"
     />
@@ -284,7 +284,7 @@
       action={canCreate ? { label: t(messages.add), onSelect: addRunner } : undefined}
     />
   {:else}
-    {#if phone.current}
+    {#if layout.isCompact}
       <p class="text-xs text-muted-foreground">
         {t(messages.phoneOnline(summary.online, summary.total))} ·
         {t(messages.jobsRunning(summary.runningJobs))}
@@ -306,13 +306,12 @@
         options={filterOptions}
         onChange={next => (filter = next)}
         aria-label={t(messages.filterLabel)}
-        class="max-w-full flex-wrap max-sm:rounded-2xl"
       />
     </div>
 
     <!-- The fade is here: in a nested block, the cards or the table would come with none. -->
     <div in:enter>
-      {#if phone.current}
+      {#if layout.isCompact}
         <div class="flex flex-col gap-3">
           {#each shown as runner (runner.id)}
             {@const runnerStats = stats.data?.get(runner.id)}

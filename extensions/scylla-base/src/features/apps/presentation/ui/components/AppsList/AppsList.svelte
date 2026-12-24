@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { MediaQuery } from 'svelte/reactivity';
   import PlugIcon from '@lucide/svelte/icons/plug';
   import { can, Permission } from '@platform/authz';
   import { contextStore, onOpenRequest, scyllaNavigate } from '@platform/context';
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import {
+    CARD_LAYOUT_WIDTH_PX,
     AddRow,
     ConfirmOperationAlertDialog,
     EmptyState,
@@ -24,7 +24,7 @@
     TABLE_NAME_COLUMN_CLASS,
     TABLE_TEXT_COLUMN_CLASS,
   } from '@scylla/ui/primitives';
-  import { createDialogTarget } from '@scylla/ui/state';
+  import { createCompactContainer, createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
   import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
@@ -36,7 +36,8 @@
   import { appsMessages } from '@base/features/apps/presentation/messages/apps.messages.ts';
   import { appsListMessages as messages } from '@base/features/apps/presentation/messages/apps-list.messages.ts';
 
-  const phone = new MediaQuery('(max-width: 639px)');
+  /** Cards in a narrow box (a phone, or a tablet with its sidebar), where the table would scroll. */
+  const layout = createCompactContainer(CARD_LAYOUT_WIDTH_PX);
 
   const context = toRune(contextStore);
   const workspaceId = $derived(context().workspace.id ?? '');
@@ -75,7 +76,7 @@
   <p class="max-w-3xl text-sm text-muted-foreground">{t(messages.blurb)}</p>
 {/snippet}
 
-<PageFrame data-tour="apps">
+<PageFrame data-tour="apps" {@attach layout.measure}>
   <FeatureHeader
     count={apps.data?.length}
     label={t(appsMessages.app)}
@@ -91,11 +92,9 @@
     <ErrorState {...failure} />
   {:else if apps.isPending}
     <!-- Pending, not loading: the query waits for the permissions before its first call. -->
-    <!-- Cards on a phone, else the table, which scrolls in a narrow box. -->
     <ListSkeleton
       variant="table"
       rows={5}
-      narrow={phone.current ? 'cards' : 'table'}
       class="gap-3"
       rowClass="{APP_SKELETON_CARD} rounded-xl"
     />
@@ -109,7 +108,7 @@
   {:else}
     <!-- The fade is here: in a nested block, the cards or the table would come with none. -->
     <div in:enter>
-      {#if phone.current}
+      {#if layout.isCompact}
         <div class="flex flex-col gap-3">
           {#each apps.data ?? [] as app (app.id)}
             <AppRow
@@ -136,7 +135,7 @@
                   <TableHead class={TABLE_TEXT_COLUMN_CLASS}>{t(messages.columnAccess)}</TableHead>
                 {/if}
                 <!-- In a narrow frame, the page of the app has it. -->
-                <TableHead class="@max-3xl:hidden">{t(messages.columnLastUsed)}</TableHead>
+                <TableHead class="@max-2xl:hidden">{t(messages.columnLastUsed)}</TableHead>
                 <TableHead class="w-16">
                   <span class="sr-only">{t(messages.columnActions)}</span>
                 </TableHead>

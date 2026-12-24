@@ -5,7 +5,7 @@ import { contextStore } from '@platform/context';
 import { getQueryClient } from '@scylla/core-sdk';
 import { addRow, expectAddRow } from '@test/add-row.ts';
 import { installTestNavigator } from '@test/navigator.ts';
-import { expectNoLayoutShift } from '@test/layout.ts';
+import { expectNoLayoutShift, sizeBoxes } from '@test/layout.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import PersonalTokensSection from './PersonalTokensSection.svelte';
 
@@ -497,22 +497,9 @@ describe('PersonalTokensSection', () => {
   });
 });
 
-const onAPhone = () => {
-  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches: true,
-    media: query,
-    onchange: null,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  }));
-};
-
-describe('PersonalTokensSection on a phone', () => {
+describe('PersonalTokensSection in a narrow box', () => {
   it('shows cards, not a table, with the same facts', async () => {
-    onAPhone();
+    sizeBoxes(343);
     setUp();
 
     expect(await screen.findByText('laptop-cli')).toBeInTheDocument();

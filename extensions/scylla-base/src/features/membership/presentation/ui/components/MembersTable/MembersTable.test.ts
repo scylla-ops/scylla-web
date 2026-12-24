@@ -2,7 +2,7 @@ import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import type { MemberRoleEntity } from '@base/features/access';
-import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
+import { sizeBoxes, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { findFloating, openContextMenu, render } from '@test/render.ts';
 import { buildMemberRows } from '../../../presenters/member-rows.presenter.ts';
 import MembersTable from './MembersTable.svelte';
@@ -275,15 +275,8 @@ describe('MembersTable, while the members load', () => {
   });
 });
 
-describe('MembersTable on a phone', () => {
-  beforeEach(() => {
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query.includes('max-width'),
-      media: query,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }));
-  });
+describe('MembersTable in a narrow box', () => {
+  beforeEach(() => sizeBoxes(343));
 
   const renderCards = (props: Record<string, unknown> = {}) =>
     render(MembersTable, {

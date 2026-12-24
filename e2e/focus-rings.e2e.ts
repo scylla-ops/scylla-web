@@ -195,9 +195,9 @@ test('the measure counts the outline that the browser draws', async ({ page }) =
   ]);
 });
 
-// On a phone in French, no permission fits before the "+N" of some roles: the button is then alone
-// in a line that clips.
-test('the "+N" of the permissions of a role shows its whole ring on a phone', async ({
+// In the narrowest table, in French, no permission fits before the "+N" of some roles: the button is
+// then alone in a line that clips. On a phone, the roles are cards.
+test('the "+N" of the permissions of a role shows its whole ring in a table and in a card', async ({
   page,
   browser,
 }) => {
@@ -207,7 +207,7 @@ test('the "+N" of the permissions of a role shows its whole ring on a phone', as
     locale: 'fr',
     reducedMotion: 'reduce',
     storageState: await page.context().storageState(),
-    viewport: { width: 375, height: 812 },
+    viewport: { width: 1000, height: 812 },
   });
   const view = await context.newPage();
   await view.goto(`/${slug}/access/roles`);
@@ -231,6 +231,13 @@ test('the "+N" of the permissions of a role shows its whole ring on a phone', as
   await expect(more.nth(index)).toHaveCSS('outline-style', 'solid');
   await expect(more.nth(index)).toHaveCSS('outline-width', '2px');
   expect(await measure(view, { scope: 'main table' }), 'the table of the roles').toEqual([]);
+
+  await view.setViewportSize({ width: 375, height: 812 });
+  const inCard = view.getByRole('article').getByRole('button', { name: /^\+\d+$/ });
+  await expect(inCard.first()).toBeVisible();
+  await view.keyboard.press('Shift');
+  await inCard.first().focus();
+  expect(await measure(view, { scope: 'main article' }), 'the cards of the roles').toEqual([]);
 
   // In a low window, the card of "+N" keeps 8 px from the edges: its list is cut, not its title or
   // its last line.

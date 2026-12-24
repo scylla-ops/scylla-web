@@ -202,7 +202,7 @@
       {/if}
     </TableCell>
   {/if}
-  <TableCell class="text-xs text-muted-foreground @max-3xl:hidden">
+  <TableCell class="text-xs text-muted-foreground @max-2xl:hidden">
     {@render lastUse()}
   </TableCell>
   <TableCell>

@@ -18,7 +18,7 @@
 <!-- A plain row, not `TableRow`: the table fades in as one part, with its frame. -->
 <TableHeader>
   <tr data-slot="table-row">
-    <TableHead class="w-[38%]" aria-sort={ARIA_SORT[sort]}>
+    <TableHead class="w-[37%]" aria-sort={ARIA_SORT[sort]}>
       <button
         type="button"
         class="inline-flex items-center gap-1 text-foreground"

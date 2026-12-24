@@ -8,6 +8,7 @@
   import { createMutation } from '@scylla/core-sdk';
   import {
     AddRow,
+    CARD_LAYOUT_WIDTH_PX,
     ConfirmOperationAlertDialog,
     enter,
     ErrorState,
@@ -35,7 +36,7 @@
     TableHeader,
     TableRow,
   } from '@scylla/ui/primitives';
-  import { createDialogTarget } from '@scylla/ui/state';
+  import { createCompactContainer, createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { tokenExpiryShape } from '@shared/presentation/presenters/token-labels.presenter.ts';
   import { cn } from '@scylla/ui/utils';
@@ -69,7 +70,11 @@
   const removeIdentity = createMutation(() => credentialMutations.removeCiIdentity(appId));
   const revokeKey = createMutation(() => appMutations.revokeKey());
 
+  /** Cards in a narrow box (a phone, or a tablet with its sidebar), where the table would scroll. */
+  const layout = createCompactContainer(CARD_LAYOUT_WIDTH_PX);
   const phone = new MediaQuery('(max-width: 639px)');
+  /** The window is the guess before the measurement: a table would fade out on a phone. */
+  const asCards = $derived(layout.measured ? layout.isCompact : phone.current);
 
   const keyOf = (row: CredentialRow) => `${row.kind}-${row.id}`;
 
@@ -85,7 +90,7 @@
   /** The part in the box. The error keeps its part, and the focus of its button, when rows come. */
   const part = $derived.by(() => {
     if (failure) return 'failed';
-    if (!phone.current) return 'table';
+    if (!asCards) return 'table';
     return shown.length > 0 ? 'cards' : 'none';
   });
 
@@ -178,8 +183,8 @@
   </RowActions>
 {/snippet}
 
-<Card>
-  <CardHeader class="flex flex-row items-center justify-between">
+<Card {@attach layout.measure}>
+  <CardHeader class="flex flex-row flex-wrap items-center justify-between gap-2">
     <CardTitle><h2>{t(messages.credentials)}</h2></CardTitle>
     {#if onAdd}
       <Button variant="outline" size="sm" onclick={onAdd}>
@@ -197,7 +202,7 @@
             {#if failure}
               <ErrorState size="compact" {...failure} />
             {/if}
-            {#if phone.current && shown.length > 0}
+            {#if asCards && shown.length > 0}
               <div class="flex flex-col gap-2" in:unfold out:fold>
                 {#each shown as row (keyOf(row))}
                   {@const labels = credentialLabels(row, now)}
@@ -227,11 +232,11 @@
                   </article>
                 {/each}
               </div>
-            {:else if phone.current && !failure}
+            {:else if asCards && !failure}
               <div class="rounded-lg border p-4 text-sm text-muted-foreground">
                 {@render noRow()}
               </div>
-            {:else if !phone.current && (shown.length > 0 || !failure)}
+            {:else if !asCards && (shown.length > 0 || !failure)}
               <!-- A row of a table cannot unfold: with one more or one less, a new table takes the place of the old one. -->
               <div class={MORPH_BOX_CLASS} {@attach morphHeight} in:unfold out:fold>
                 {#key shown.length}

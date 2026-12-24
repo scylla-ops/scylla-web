@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { getQueryClient } from '@scylla/core-sdk';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { RoleEntity } from '../../../../domain/entities/role.entity.ts';
+import { sizeBoxes } from '@test/layout.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import RolesList from '../RolesList.svelte';
@@ -51,11 +52,21 @@ describe('RolesList', () => {
     render(RolesList);
 
     const role = await screen.findByRole('columnheader', { name: 'Role' });
-    expect(role.closest('table')).toHaveClass('table-fixed', 'min-w-[640px]');
-    expect(role).toHaveClass('w-[38%]');
+    expect(role.closest('table')).toHaveClass('table-fixed');
+    expect(role).toHaveClass('w-[37%]');
     expect(screen.getByRole('columnheader', { name: 'Permissions' }).className).not.toMatch(
       /\bw-/,
     );
+  });
+
+  it('shows each role as a card in a box under 640 px, with its whole name and no table', async () => {
+    sizeBoxes(510);
+    render(RolesList);
+
+    const card = (await screen.findByText('Workspace owner')).closest('article');
+    expect(card).toBeInTheDocument();
+    expect(screen.getByText('Workspace owner')).not.toHaveClass('truncate');
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
   it('shows the toolbar and the rows of the table at their height while the roles load', () => {

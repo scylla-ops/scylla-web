@@ -8,7 +8,7 @@ import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { addRow, expectAddRow } from '@test/add-row.ts';
-import { entersWith, expectNoLayoutShift, leaves } from '@test/layout.ts';
+import { entersWith, expectNoLayoutShift, leaves, sizeBoxes } from '@test/layout.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import AppDetails from './AppDetails.page.svelte';
@@ -539,6 +539,7 @@ describe('AppDetails', () => {
 
 /** `only`: the start of the queries that match. By default each one, with the reduced motion. */
 const onAPhone = (only = '') => {
+  sizeBoxes(343);
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
     matches: query.startsWith(only),
     media: query,

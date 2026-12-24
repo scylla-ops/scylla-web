@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { MediaQuery } from 'svelte/reactivity';
   import KeySquareIcon from '@lucide/svelte/icons/key-square';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
@@ -7,6 +6,7 @@
   import { contextStore, onOpenRequest } from '@platform/context';
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import {
+    CARD_LAYOUT_WIDTH_PX,
     AddRow,
     ConfirmOperationAlertDialog,
     EmptyState,
@@ -26,7 +26,7 @@
     TableHeader,
     TableRow,
   } from '@scylla/ui/primitives';
-  import { createDialogTarget } from '@scylla/ui/state';
+  import { createCompactContainer, createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
   import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
@@ -45,7 +45,8 @@
   import SettingsSection from '@base/features/user/presentation/ui/components/SettingsSection.svelte';
   import NewPersonalTokenDialog from './NewPersonalTokenDialog.svelte';
 
-  const phone = new MediaQuery('(max-width: 639px)');
+  /** Cards in a narrow box (a phone, or a tablet with its sidebar), where the table would scroll. */
+  const layout = createCompactContainer(CARD_LAYOUT_WIDTH_PX);
 
   const context = toRune(contextStore);
   const workspaceId = $derived(context().workspace.id ?? '');
@@ -113,7 +114,7 @@
   description={t(messages.description)}
   action={newTokenButton}
 >
-  <div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-4" {@attach layout.measure}>
     {#if !enabled}
       <div
         class="flex items-center gap-3 rounded-lg border border-warning/60 bg-warning/10 p-3"
@@ -151,7 +152,7 @@
       />
     {:else}
       <div>
-        {#if phone.current}
+        {#if layout.isCompact}
           <div class="flex flex-col gap-3">
             {#each mine.data.tokens as token (token.id)}
               <article class="flex flex-col gap-2 rounded-xl border p-4 text-xs">

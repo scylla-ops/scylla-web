@@ -70,7 +70,6 @@
         options={choices}
         onChange={jobs.setFilter}
         aria-label={t(messages.jobFilter)}
-        class="max-w-full flex-wrap max-sm:w-full max-sm:justify-center max-sm:rounded-2xl"
       />
     </div>
 
