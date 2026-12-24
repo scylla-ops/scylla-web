@@ -59,8 +59,8 @@ describe('RolesList', () => {
     );
   });
 
-  it('shows each role as a card in a box under 640 px, with its whole name and no table', async () => {
-    sizeBoxes(510);
+  it('shows each role as a card in a box under 800 px, with its whole name and no table', async () => {
+    sizeBoxes(799);
     render(RolesList);
 
     const card = (await screen.findByText('Workspace owner')).closest('article');

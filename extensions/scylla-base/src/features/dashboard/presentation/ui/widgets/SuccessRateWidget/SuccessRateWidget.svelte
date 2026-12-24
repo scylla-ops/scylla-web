@@ -176,11 +176,12 @@
       </div>
     {:else}
       <div data-part="success-rate" class="flex min-h-0 flex-1 flex-col gap-4">
-        <div class="flex items-center gap-4">
+        <!-- On the narrowest phone, the change goes under: the legend keeps its words. -->
+        <div class="flex items-center gap-4 @max-xs:flex-wrap @max-xs:gap-x-3 @max-xs:gap-y-1.5">
           {@render ring('size-24', 'text-2xl')}
           {@render legend()}
           {#if change}
-            <div class="ml-auto flex flex-col items-end gap-1 text-xs text-muted-foreground">
+            <div class="ml-auto flex flex-col items-end gap-1 text-xs text-muted-foreground @max-xs:ml-0 @max-xs:w-full @max-xs:items-start">
               <ChangeBadge {change} />
               <span class="@max-xl:hidden">{t(rateMessages.vsPrevious(periodMeta(period.period)))}</span>
             </div>

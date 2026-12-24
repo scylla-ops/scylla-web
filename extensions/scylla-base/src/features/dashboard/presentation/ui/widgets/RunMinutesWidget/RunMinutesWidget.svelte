@@ -153,8 +153,9 @@
           <ChartDot tone="muted" />
           <span class="truncate">{t(messages.pace(formatNumber(pace), formatUtcDay(lastDay)))}</span>
         </p>
-        <div class="flex flex-col gap-1">
-          <div class="flex h-[88px] items-end gap-1" role="img" aria-label={t(messages.thisMonth)}>
+        <!-- The chart gives its room first: each project and the total stay whole. -->
+        <div class="flex max-h-[108px] min-h-14 flex-1 flex-col gap-1">
+          <div class="flex min-h-0 flex-1 items-end gap-1" role="img" aria-label={t(messages.thisMonth)}>
             {#each days as day (day.day)}
               {#if day.future}
                 <span class="min-w-0 flex-1 border-b border-dashed border-border"></span>
@@ -163,13 +164,13 @@
               {/if}
             {/each}
           </div>
-          <div class="flex justify-between text-xs text-muted-foreground tabular-nums">
+          <div class="flex shrink-0 justify-between text-xs text-muted-foreground tabular-nums">
             <span>{formatUtcDay(`${today.slice(0, 8)}01`)}</span>
             <span>{formatUtcDay(`${today.slice(0, 8)}15`)}</span>
             <span>{formatUtcDay(lastDay)}</span>
           </div>
         </div>
-        <div class="mt-auto">{@render byProject()}</div>
+        <div class="mt-auto shrink-0">{@render byProject()}</div>
       </div>
     {/if}
   </WidgetBody>

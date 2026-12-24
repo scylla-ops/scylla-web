@@ -4,7 +4,6 @@
   import { createQuery, navigateTo, routePathname } from '@scylla/core-sdk';
   import {
     AddRow,
-    CARD_LAYOUT_WIDTH_PX,
     EmptyState,
     enter,
     SearchField,
@@ -36,6 +35,7 @@
   } from '../../presenters/roles-list.presenter.ts';
   import { roleName } from '../../role-labels.ts';
   import { canSeeRoleHolders, roleQueries } from '../../roles.queries.ts';
+  import { ROLE_CARDS_BELOW_PX } from './roles-table.ts';
   import RoleRow from './RoleRow.svelte';
   import RolesTableHeader from './RolesTableHeader.svelte';
   import RolesTableSkeleton from './RolesTableSkeleton.svelte';
@@ -62,7 +62,7 @@
   const loading = $derived((rolesQuery.isLoading || catalogQuery.isLoading) && !failure);
 
   /** Cards in a narrow box, where the table does not fit. */
-  const layout = createCompactContainer(CARD_LAYOUT_WIDTH_PX);
+  const layout = createCompactContainer(ROLE_CARDS_BELOW_PX);
 
   let filter = $state<RoleFilter>('all');
   let search = $state('');

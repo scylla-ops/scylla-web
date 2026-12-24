@@ -1,7 +1,7 @@
 <script lang="ts">
   import ShieldPlusIcon from '@lucide/svelte/icons/shield-plus';
   import { createQuery, navigateTo, routePathname } from '@scylla/core-sdk';
-  import { AddRow, CARD_LAYOUT_WIDTH_PX, EmptyState, enter } from '@scylla/ui';
+  import { AddRow, EmptyState, enter } from '@scylla/ui';
   import { createCompactContainer } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
@@ -15,7 +15,7 @@
   import RoleRow from './RoleRow.svelte';
   import RolesLoadError from './RolesLoadError.svelte';
   import RolesTableHeader from './RolesTableHeader.svelte';
-  import { ROLE_HEADER_ROW_PX, ROLE_SKELETON_CARD_PX, ROLE_SKELETON_ROW_PX } from './roles-table.ts';
+  import { ROLE_CARDS_BELOW_PX, ROLE_HEADER_ROW_PX, ROLE_SKELETON_CARD_PX, ROLE_SKELETON_ROW_PX } from './roles-table.ts';
 
   interface Props {
     workspaceId: string;
@@ -40,7 +40,7 @@
   const loading = $derived((rolesQuery.isLoading || catalogQuery.isLoading) && !failure);
 
   /** Cards in a narrow box, where the table does not fit. */
-  const layout = createCompactContainer(CARD_LAYOUT_WIDTH_PX);
+  const layout = createCompactContainer(ROLE_CARDS_BELOW_PX);
 
   let sort = $state<RoleSort>('none');
 

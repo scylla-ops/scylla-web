@@ -195,8 +195,7 @@ test('the measure counts the outline that the browser draws', async ({ page }) =
   ]);
 });
 
-// In the narrowest table, in French, no permission fits before the "+N" of some roles: the button is
-// then alone in a line that clips. On a phone, the roles are cards.
+// The line of the permissions clips what has no room. On a phone, the roles are cards.
 test('the "+N" of the permissions of a role shows its whole ring in a table and in a card', async ({
   page,
   browser,
@@ -207,7 +206,7 @@ test('the "+N" of the permissions of a role shows its whole ring in a table and 
     locale: 'fr',
     reducedMotion: 'reduce',
     storageState: await page.context().storageState(),
-    viewport: { width: 1000, height: 812 },
+    viewport: { width: 1280, height: 812 },
   });
   const view = await context.newPage();
   await view.goto(`/${slug}/access/roles`);
@@ -216,20 +215,13 @@ test('the "+N" of the permissions of a role shows its whole ring in a table and 
     .getByRole('table')
     .getByRole('button', { name: /^\+\d+$/ });
   await expect(more.first()).toBeVisible();
-  const alone = await more.evaluateAll(
-    buttons => buttons.filter(button => !button.previousElementSibling).length,
-  );
-  expect(alone, 'the "+N" with no permission before them').toBeGreaterThan(0);
 
   // The ring is the solid outline of the base layer, not the one of the browser. The measure reads
   // that its four sides are whole.
-  const index = await more.evaluateAll(buttons =>
-    buttons.findIndex(button => !button.previousElementSibling),
-  );
   await view.keyboard.press('Shift');
-  await more.nth(index).focus();
-  await expect(more.nth(index)).toHaveCSS('outline-style', 'solid');
-  await expect(more.nth(index)).toHaveCSS('outline-width', '2px');
+  await more.first().focus();
+  await expect(more.first()).toHaveCSS('outline-style', 'solid');
+  await expect(more.first()).toHaveCSS('outline-width', '2px');
   expect(await measure(view, { scope: 'main table' }), 'the table of the roles').toEqual([]);
 
   await view.setViewportSize({ width: 375, height: 812 });
