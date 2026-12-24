@@ -413,7 +413,7 @@ module gives an access policy.
   On the closed rail, a click between the rows, beside them, and at least 8 px above and below
   them does nothing and the cursor does not change: a click that misses a row by a few pixels does
   not open the rail. The separator is the way for the keyboard. On the open rail, each click that
-  is not on the bar or on the handle closes it: a row (it also opens its page), a gap between the
+  is not on the bar closes it: a row (it also opens its page), a gap between the
   rows, the logo, the empty part of the brand cell, a footer, the page. A press outside and Escape also close it. While
   one of its menus is open, the rail stays open: the click that opens the menu does not close it,
   and a choice in the menu closes the menu, then the rail. Thus `closeOnClick` reads the menus
@@ -424,11 +424,11 @@ module gives an access policy.
   `separator` role: the arrow keys move it by 16 px, Home and End go to the limits, and Enter gives
   the default width. It is not on a page with no second sidebar, not while the access policy is not
   ready, and not in the sheet of a phone.
-- **The handle is above the rail (`z-30` over `z-20`).** On the open rail, it covers the separator,
-  thus a drag on the edge also sets the width while the rail is open, and a press or a click on
-  it does not close the rail. During a drag, the open rail and the column have no transition
-  (`width.dragging`), thus their edge stays on the pointer. Else the column eases its width in
-  200 ms: a key on the handle, and a page with no second sidebar.
+- **The open rail has no handle.** It covers the second sidebar, and its edge is its separator: a
+  click on it closes the rail, over the full height. The handle comes back when the rail closes.
+  During a drag, the column has no transition (`width.dragging`), thus its edge stays on the
+  pointer. Else the column eases its width in 200 ms: a key on the handle, and a page with no
+  second sidebar.
 - **The width is in pixels, thus `ResizablePaneGroup` does not fit.** Its sizes are percent of the
   group, thus a minimum in percent gives a different width for each window, and the group must
   also hold the page.

@@ -22,9 +22,8 @@
   import type { ShownSidebarHolder } from './shown-sidebar.state.svelte.ts';
 
   const SECOND_SIDEBAR_ID = 'second-sidebar';
-  // The bar: the free room and the separator toggle the rail, the handle on its edge resizes it.
-  const RAIL_BAR =
-    '[data-slot="sidebar-rail-space"], [data-slot="sidebar-rail-separator"], [data-slot="second-sidebar-handle"]';
+  // The bar: the free room and the separator toggle the rail.
+  const RAIL_BAR = '[data-slot="sidebar-rail-space"], [data-slot="sidebar-rail-separator"]';
 
   interface Props {
     sections: NavSection[];
@@ -143,7 +142,7 @@
     openWidth={sidebarWidth}
     onToggle={() => (railOpen = !railOpen)}
     onOpenItem={openItem}
-    class={cn('absolute top-0 bottom-0 left-0 z-20', width.dragging && 'transition-none')}
+    class="absolute top-0 bottom-0 left-0 z-20"
   />
   {#if !collapsed}
     <SecondSidebar
@@ -158,7 +157,8 @@
       class="absolute top-0 right-0 bottom-0 left-14"
     />
   {/if}
-  {#if ready && content}
+  <!-- The open rail covers the second sidebar: a click on its edge closes it, over the full height. -->
+  {#if ready && content && !railOpen}
     <SecondSidebarHandle
       {width}
       controls={SECOND_SIDEBAR_ID}

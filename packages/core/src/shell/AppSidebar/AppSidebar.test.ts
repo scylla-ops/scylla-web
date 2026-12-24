@@ -79,8 +79,6 @@ const freeRoomOf = () => {
   return space;
 };
 
-const layerOf = (element: HTMLElement) => Number(/(?:^|\s)z-(\d+)/.exec(element.className)?.[1]);
-
 /** The box around a search field. */
 const boxOf = (field: HTMLElement) =>
   field.closest('[data-slot="search-field"]')?.parentElement ?? null;
@@ -1474,48 +1472,20 @@ describe('the handle of the second sidebar', () => {
 
     await fireEvent.click(freeRoomOf());
     expect(railOf().style.width).toBe('356px');
-
-    handle().focus();
-    await userEvent.keyboard('{Home}');
-    expect(slot().style.width).toBe('196px');
-    expect(railOf().style.width).toBe('196px');
   });
 
-  it('does not close the rail with a press or a click', async () => {
+  it('is not over the edge of the open rail, whose separator closes the rail over its full height', async () => {
     renderOnPage();
-    await fireEvent.click(freeRoomOf());
-
-    await fireEvent.pointerDown(handle(), { button: 0, isPrimary: true, clientX: 256 });
-    await fireEvent.pointerUp(handle(), { clientX: 256 });
-    await fireEvent.click(handle());
-    await fireEvent.dblClick(handle());
+    const separator = within(railOf()).getByRole('button', { name: 'Toggle Sidebar' });
+    await fireEvent.click(separator);
 
     expect(railOf()).toHaveAttribute('data-state', 'expanded');
-  });
+    expect(screen.queryByRole('separator', { name: 'Resize sidebar' })).not.toBeInTheDocument();
 
-  it('lies above the open rail, thus a drag on its edge sets the width while the rail is open', async () => {
-    renderOnPage();
-    await fireEvent.click(freeRoomOf());
+    await fireEvent.click(separator);
 
-    expect(layerOf(handle())).toBeGreaterThan(layerOf(railOf()));
-    await drag(256, 316);
-
-    expect(railOf()).toHaveAttribute('data-state', 'expanded');
-    expect(railOf().style.width).toBe('316px');
-  });
-
-  it('moves the edge of the open rail with the pointer, with no transition until the drag ends', async () => {
-    renderOnPage();
-    await fireEvent.click(freeRoomOf());
-
-    await fireEvent.pointerDown(handle(), { button: 0, isPrimary: true, clientX: 256 });
-    await fireEvent.pointerMove(handle(), { clientX: 316 });
-    expect(railOf()).toHaveClass('transition-none');
-    expect(railOf()).not.toHaveClass('transition-[width]');
-
-    await fireEvent.pointerUp(handle(), { clientX: 316 });
-    expect(railOf()).toHaveClass('transition-[width]');
-    expect(railOf()).not.toHaveClass('transition-none');
+    expect(railOf()).toHaveAttribute('data-state', 'collapsed');
+    expect(handle()).toBeInTheDocument();
   });
 });
 
