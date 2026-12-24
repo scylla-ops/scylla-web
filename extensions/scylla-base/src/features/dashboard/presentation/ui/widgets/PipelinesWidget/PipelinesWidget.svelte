@@ -111,7 +111,7 @@
       <div data-part="pipelines" class="flex min-h-0 flex-1 flex-col">
         <PipelineTable rows={shown} />
         {#if size === 'l'}
-          <div class="mt-auto flex items-center gap-3 pt-2">
+          <div class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-2">
             <ChartLegendItem tone="passed" label={t(messages.green)} />
             <ChartLegendItem tone="failed" label={t(messages.red)} />
             <ChartLegendItem tone="warning" label={t(messages.runningNow)} />

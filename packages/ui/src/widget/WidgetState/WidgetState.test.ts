@@ -78,11 +78,36 @@ describe('WidgetState', () => {
   });
 
   it.each<WidgetStateKind>(['error', 'missing'])(
-    'has no room for the action of the state %s in the size xs',
+    'gives the action of the state %s in the size xs the room of the icon, on the narrow grid only',
     state => {
-      render(WidgetState, { state, size: 'xs', action: { label: 'Retry', onSelect: vi.fn() } });
+      const { container } = render(WidgetState, {
+        state,
+        size: 'xs',
+        action: { label: 'Retry', onSelect: vi.fn() },
+      });
 
-      expect(screen.queryByRole('button')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Retry' })).toHaveClass('@3xl:hidden');
+      expect(container.querySelector('[data-slot="widget-state"] > span')).toHaveClass(
+        '@max-3xl:hidden',
+      );
     },
   );
+
+  it.each(['xs', 's'] as const)(
+    'keeps the description for a screen reader only in one narrow column (%s)',
+    size => {
+      render(WidgetState, { state: 'error', size });
+
+      expect(screen.getByText('The server did not answer.')).toHaveClass('@max-3xl:sr-only');
+    },
+  );
+
+  it('shows the icon and the description over the full width of the narrow grid', () => {
+    const { container } = render(WidgetState, { state: 'error', size: 'm' });
+
+    expect(screen.getByText('The server did not answer.')).not.toHaveClass('@max-3xl:sr-only');
+    expect(container.querySelector('[data-slot="widget-state"] > span')).not.toHaveClass(
+      '@max-3xl:hidden',
+    );
+  });
 });

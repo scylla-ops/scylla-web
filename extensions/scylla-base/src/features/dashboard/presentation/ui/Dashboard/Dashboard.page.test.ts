@@ -930,7 +930,7 @@ describe('The name of the dashboard for the top bar', () => {
     const state = heading.closest<HTMLElement>('[data-slot="empty-state"]')!;
     expect(state).toHaveAttribute('data-size', 'default');
     expect(
-      within(state).getByText('Select Edit dashboard, then drag a kind from the list.'),
+      within(state).getByText('Select “Edit dashboard”, then add your first widget.'),
     ).toBeInTheDocument();
 
     await userEvent.click(within(state).getByRole('button', { name: 'Edit dashboard' }));

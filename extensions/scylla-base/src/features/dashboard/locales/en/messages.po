@@ -2102,8 +2102,8 @@ msgid "seen now"
 msgstr "seen now"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:44
-msgid "Select Edit dashboard, then drag a kind from the list."
-msgstr "Select Edit dashboard, then drag a kind from the list."
+msgid "Select “Edit dashboard”, then add your first widget."
+msgstr "Select “Edit dashboard”, then add your first widget."
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/catalog.messages.ts:5
 msgid "Sentence"

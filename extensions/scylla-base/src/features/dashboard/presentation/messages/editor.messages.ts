@@ -41,7 +41,7 @@ export const editorMessages = {
     msg`“${title}” is now at place ${place} of ${count}`,
   widgetBack: (title: string) => msg`“${title}” is back at its place`,
   emptyDashboard: msg`This dashboard has no widget yet`,
-  emptyDashboardHint: msg`Select Edit dashboard, then drag a kind from the list.`,
+  emptyDashboardHint: msg`Select “Edit dashboard”, then add your first widget.`,
 
   addWidget: msg`Add a widget`,
   stepKind: msg`Kind`,

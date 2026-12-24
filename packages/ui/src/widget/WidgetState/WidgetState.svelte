@@ -16,7 +16,7 @@
     title?: string;
     /** Replaces the generic description of the state. */
     description?: string;
-    /** Not shown in the size `xs`: the widget has no room for it. */
+    /** In the size `xs`, only the narrow grid shows it, in the place of the icon. */
     action?: WidgetStateAction;
     retrySeconds?: number;
     permission?: string;
@@ -34,6 +34,8 @@
   );
 
   const compact = $derived(size === 'xs');
+  // One column of the narrow grid (a phone) has room for the title and the button alone.
+  const oneColumn = $derived(size === 'xs' || size === 's');
   const ActionIcon = $derived(action?.icon ?? RotateCwIcon);
 </script>
 
@@ -64,22 +66,37 @@
       class={cn(
         'flex shrink-0 items-center justify-center rounded-full',
         compact ? 'size-6' : 'mb-1 size-8',
+        oneColumn && '@max-3xl:hidden',
         appearance.tone,
       )}
     >
       <Icon class={compact ? 'size-3.5' : 'size-4'} />
     </span>
-    <div class={cn('min-w-0', compact ? 'flex flex-col' : 'flex max-w-72 flex-col items-center')}>
-      <p class={cn('font-medium', compact ? 'truncate text-xs' : 'font-display text-[15px]')}>
+    <div class={cn('min-w-0', compact ? 'flex flex-col @max-3xl:flex-1' : 'flex max-w-72 flex-col items-center')}>
+      <p
+        class={cn('font-medium', compact ? 'truncate text-xs' : 'font-display text-[15px]')}
+        title={compact ? (title ?? t(appearance.title)) : undefined}
+      >
         {title ?? t(appearance.title)}
       </p>
-      <p class={cn('text-xs text-muted-foreground', compact ? 'truncate' : 'line-clamp-3')}>
+      <p
+        class={cn(
+          'text-xs text-muted-foreground',
+          compact ? 'truncate' : 'line-clamp-3',
+          oneColumn && '@max-3xl:sr-only',
+        )}
+      >
         {description ?? fallback ?? t(appearance.description)}
       </p>
     </div>
-    {#if action && !compact}
-      <Button variant="outline" size="xs" class="mt-2" onclick={action.onSelect}>
-        <ActionIcon aria-hidden="true" />
+    {#if action}
+      <Button
+        variant="outline"
+        size="xs"
+        class={compact ? '@3xl:hidden' : 'mt-2'}
+        onclick={action.onSelect}
+      >
+        <ActionIcon aria-hidden="true" class={compact ? 'hidden' : undefined} />
         {action.label}
       </Button>
     {/if}

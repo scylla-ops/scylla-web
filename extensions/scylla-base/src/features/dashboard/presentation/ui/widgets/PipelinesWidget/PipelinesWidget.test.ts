@@ -55,4 +55,13 @@ describe('PipelinesWidget', () => {
     expect(screen.getAllByRole('row')).toHaveLength(3);
     expect(screen.getByRole('link', { name: /build-api/ })).toBeInTheDocument();
   });
+
+  it('keeps the name and the success alone in a narrow table', () => {
+    render(PipelinesWidget, { widgets: widgets([summary('p1', 'build-api')]), size: 'm' });
+
+    const hides = (cells: HTMLElement[]) =>
+      cells.map(cell => cell.classList.contains('@max-md:hidden'));
+    expect(hides(screen.getAllByRole('columnheader'))).toEqual([false, false, true, false, true]);
+    expect(hides(screen.getAllByRole('cell'))).toEqual([false, false, true, false, true]);
+  });
 });

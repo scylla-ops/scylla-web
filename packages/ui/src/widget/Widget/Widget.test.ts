@@ -21,8 +21,23 @@ describe('Widget', () => {
       children: textSnippet('content'),
     });
 
-    const header = screen.getByRole('heading', { name: 'Needs you' }).parentElement!;
+    const header = screen.getByRole('heading', { name: 'Needs you' }).closest('header')!;
     expect(header).toHaveTextContent('Needs you open now 2 new');
+  });
+
+  it('puts the legend of a chart under the title on the narrow grid: the title is whole', () => {
+    render(Widget, {
+      size: 'm',
+      title: 'Jobs per day',
+      legend: textSnippet('Completed'),
+      children: textSnippet('content'),
+    });
+
+    expect(screen.getByRole('heading').closest('header')).toHaveClass('@max-3xl:flex-col');
+    expect(document.querySelector('[data-part="widget-legend"]')).toHaveClass(
+      'ml-auto',
+      '@max-3xl:flex-wrap',
+    );
   });
 
   it('takes the cells of its size on the two grids', () => {

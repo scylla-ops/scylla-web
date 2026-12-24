@@ -39,7 +39,7 @@
   const waitingDots = $derived(Math.min(waiting, MAX_LIVE_DOTS - runningDots));
 </script>
 
-{#snippet aside()}
+{#snippet legend()}
   <span class="flex items-center gap-1.5"><ChartDot tone="passed" />{t(widgetMessages.completed)}</span>
   <span class="flex items-center gap-1.5"><ChartDot tone="failed" />{t(widgetMessages.failed)}</span>
   <span class="flex items-center gap-1.5"><ChartDot tone="running" />{t(widgetMessages.orphaned)}</span>
@@ -51,7 +51,7 @@
   title={t(messages.lastTwentyFourHours)}
   icon={ActivityIcon as LucideIcon}
   meta={t(messages.jobsAndFailed(ended.length, failed))}
-  {aside}
+  {legend}
 >
   <WidgetBody
     {size}
