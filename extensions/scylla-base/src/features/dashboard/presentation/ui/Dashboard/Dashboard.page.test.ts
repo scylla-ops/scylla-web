@@ -664,6 +664,73 @@ describe('The edit mode', () => {
     expect(panel().getByRole('button', { name: 'Save layout' })).toBeInTheDocument();
   });
 
+  describe('a change of route, which mounts the page again', () => {
+    let route: { pathname: string; params: { dashboardId?: string } };
+
+    /** The two routes of the page: the default dashboard, and the one of the id in the path. */
+    const goTo = (path: string) => {
+      const [, id] = path.split('/dashboards/');
+      route.pathname = path;
+      if (id) route.params.dashboardId = id;
+      else delete route.params.dashboardId;
+    };
+
+    const openAt = (path: string) => {
+      route = { pathname: '', params: {} };
+      goTo(path);
+      navigate = installTestNavigator({
+        pathname: () => route.pathname,
+        params: route.params as Record<string, string>,
+      }).navigate;
+      return render(DashboardWithPanel);
+    };
+
+    const seed = async () => {
+      const draft = { widgets: [], visibility: 'private' as const };
+      await server.create('org-1', { ...draft, name: 'One' });
+      await server.create('org-1', { ...draft, name: 'Two' });
+    };
+
+    const createOne = async (asDefault: boolean) => {
+      const user = userEvent.setup();
+      const buttons = await panel().findAllByRole('button', { name: 'New dashboard' });
+      await user.click(buttons[0]);
+      await user.type(await screen.findByLabelText('Name'), 'Release day');
+      if (asDefault) await user.click(screen.getByText('Make it my default dashboard'));
+      await user.click(await findFloating('button', 'Create dashboard'));
+      await vi.waitFor(() => expect(navigate).toHaveBeenCalled());
+      return navigate.mock.calls.at(-1)![0];
+    };
+
+    it.each([
+      ['the default dashboard', '/acme/dashboard', false, '/acme/dashboards/dashboard-3'],
+      ['another dashboard', '/acme/dashboards/dashboard-2', false, '/acme/dashboards/dashboard-3'],
+      ['another dashboard, as the default', '/acme/dashboards/dashboard-2', true, '/acme/dashboard'],
+    ])('keeps the edit mode of a dashboard created from %s', async (_name, from, asDefault, to) => {
+      await seed();
+      const { unmount } = openAt(from);
+      expect(await createOne(asDefault)).toBe(to);
+
+      goTo(to);
+      unmount();
+      render(DashboardWithPanel);
+
+      expect(await panel().findByRole('button', { name: 'Save layout' })).toBeInTheDocument();
+    });
+
+    it.each(['/acme/jobs', '/acme/dashboards/dashboard-2'])('ends the draft at %s', async path => {
+      await seed();
+      const { unmount } = openAt('/acme/dashboards/dashboard-1');
+      await userEvent.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
+      expect(dashboardEditor.active).toBe(true);
+
+      goTo(path);
+      unmount();
+
+      expect(dashboardEditor.active).toBe(false);
+    });
+  });
+
   it('asks before it leaves a layout with unsaved changes: Stay keeps the draft', async () => {
     const user = userEvent.setup();
     render(DashboardWithPanel);

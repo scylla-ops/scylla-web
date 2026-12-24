@@ -3,7 +3,7 @@
   import PencilIcon from '@lucide/svelte/icons/pencil';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import { onDestroy } from 'svelte';
-  import { scyllaNavigate } from '@platform/context';
+  import { currentPathname, scyllaNavigate } from '@platform/context';
   import { guardLeave, routeParams } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
@@ -41,13 +41,25 @@
   const widgets = createDashboardWidgets(period, () => dashboardView.projectId);
   const dashboards = createDashboards();
   onDestroy(dashboardView.attach(period));
-  onDestroy(() => dashboardEditor.stop());
+  // `dashboard` and `dashboards/:id` are two routes: from one to the other, this page mounts again.
+  // The draft of a new dashboard goes on when the next page shows this dashboard.
+  onDestroy(() => {
+    if (!nextPageShows(dashboardEditor.dashboardId)) dashboardEditor.stop();
+  });
 
   const routeId = $derived(routeParams().dashboardId ?? null);
   const dashboard = $derived(dashboards.dashboardOf(routeId));
   // The share button and the crumb of the top bar read this dashboard. Not the placeholder of the
   // first load: its name is not the name of a dashboard of the user.
   onDestroy(dashboardView.show(() => (dashboards.known ? dashboard : undefined)));
+  /** At the destroy of the page, the address is already the one of the next page. */
+  const nextPageShows = (id: string | null) => {
+    const { dashboardId } = routeParams();
+    if (id === null) return false;
+    if (dashboardId) return dashboardId === id;
+    return currentPathname().endsWith(`/${dashboardPath(id, true)}`) && dashboards.isDefault(id);
+  };
+
   const editing = $derived(dashboardEditor.active && dashboardEditor.dashboardId === dashboard?.id);
   const items = $derived<readonly LayoutWidget[]>(editing ? dashboardEditor.widgets : (dashboard?.widgets ?? []));
   const drag = $derived(dashboardEditor.drag);
