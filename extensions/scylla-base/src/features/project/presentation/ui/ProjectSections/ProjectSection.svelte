@@ -291,14 +291,16 @@
             onRevealed={() => (reveal = null)}
           />
           {#if section.nextBatch > 0}
-            <ProjectShowMore
-              next={section.nextBatch}
-              shown={section.projects.length}
-              total={section.total}
-              busy={section.busy}
-              {phone}
-              onShowMore={() => sections.showMore(section.key)}
-            />
+            <div out:fold>
+              <ProjectShowMore
+                next={section.nextBatch}
+                shown={section.projects.length}
+                total={section.total}
+                busy={section.busy}
+                {phone}
+                onShowMore={() => sections.showMore(section.key)}
+              />
+            </div>
           {/if}
         {/if}
       </div>

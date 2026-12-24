@@ -232,6 +232,8 @@ choice card links to it by its path only.
   each "Show more". The search, the health (`?health=failed|running|pending`) and the order (`?sort=`)
   are in the URL, and the server applies them (`ListProjects`): a new value shows the first
   batch again. The search goes to the URL and the server 250 ms after the last letter.
+- **The cards of "Show more" fade in** (`enter`), in a section and in a search, and the line of
+  "Show more" folds when no card is left. A card that changes its section slides (`arrive`).
 - **The header counts the whole workspace, the segments count the search.** The health does not
   change the counts of the server, so each segment shows its count with any health. `running`
   counts the projects with a job that runs, and `pending` the projects with a job that waits for

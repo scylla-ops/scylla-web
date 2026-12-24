@@ -2,7 +2,7 @@
   import { can, Permission } from '@platform/authz';
   import { onOpenRequest } from '@platform/context';
   import { createMutation, isRetrying } from '@scylla/core-sdk';
-  import { ErrorState, ListSkeleton, PageFrame } from '@scylla/ui';
+  import { enter, ErrorState, fold, ListSkeleton, PageFrame, reflow } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import ProjectItem from './ProjectCard/ProjectItem.svelte';
@@ -247,23 +247,27 @@
       <!-- A search shows one list, with no section. -->
       <div class={grid} data-density={densities.default}>
         {#each list.items as project (project.id)}
-          <ProjectItem
-            {project}
-            batch={list.batchOf(project.id)}
-            density={densities.default}
-            phone={list.phone}
-          />
+          <div class="h-full" in:enter animate:reflow>
+            <ProjectItem
+              {project}
+              batch={list.batchOf(project.id)}
+              density={densities.default}
+              phone={list.phone}
+            />
+          </div>
         {/each}
       </div>
       {#if list.nextBatch > 0}
-        <ProjectShowMore
-          next={list.nextBatch}
-          shown={list.items.length}
-          total={list.total}
-          busy={list.results.isFetching}
-          phone={list.phone}
-          onShowMore={list.showMore}
-        />
+        <div out:fold>
+          <ProjectShowMore
+            next={list.nextBatch}
+            shown={list.items.length}
+            total={list.total}
+            busy={list.results.isFetching}
+            phone={list.phone}
+            onShowMore={list.showMore}
+          />
+        </div>
       {/if}
     {/if}
   {:else if sections.loading}
