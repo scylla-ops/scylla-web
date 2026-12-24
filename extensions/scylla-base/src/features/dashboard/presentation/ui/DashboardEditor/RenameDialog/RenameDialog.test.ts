@@ -37,7 +37,8 @@ describe('RenameDialog', () => {
     await user.clear(within(dialog).getByLabelText('Name'));
     await user.type(within(dialog).getByLabelText('Name'), '   ');
 
-    expect(within(dialog).getByRole('button', { name: 'Rename' })).toBeDisabled();
+    await user.click(within(dialog).getByRole('button', { name: 'Rename' }));
+    expect(within(dialog).getByLabelText('Name')).toHaveAttribute('aria-invalid', 'true');
     expect(onRename).not.toHaveBeenCalled();
   });
 

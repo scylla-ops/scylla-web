@@ -980,7 +980,9 @@ describe('RunnerDetails', () => {
     const input = within(dialog).getByLabelText('Name');
     await user.clear(input);
     await user.type(input, '   ');
-    expect(within(dialog).getByRole('button', { name: 'Rename' })).toBeDisabled();
+    await user.click(within(dialog).getByRole('button', { name: 'Rename' }));
+    expect(input).toHaveAccessibleDescription(expect.stringContaining('Fill in this field.'));
+    expect(dialog).toBeInTheDocument();
   });
 
   it('keeps the dialog of the access open, with Cancel off, while the change runs', async () => {
