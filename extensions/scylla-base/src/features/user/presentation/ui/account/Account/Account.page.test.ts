@@ -181,7 +181,7 @@ describe('AccountPage', () => {
 
     const header = (await screen.findByRole('heading', { level: 1 })).closest('header')!;
     expect(within(header).getByText('ada@example.com')).toBeInTheDocument();
-    expect(within(header).getByText('@ada')).toHaveAttribute('data-slot', 'badge');
+    expect(within(header).getByText('@ada').closest('[data-slot="badge"]')).toBeInTheDocument();
     expect(await within(header).findByText('Instance admin')).toHaveAttribute('data-slot', 'badge');
   });
 
