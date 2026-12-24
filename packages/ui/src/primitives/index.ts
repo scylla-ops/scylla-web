@@ -119,7 +119,13 @@ export { default as ComboboxTrigger } from './combobox/combobox-trigger.svelte';
 export { default as ComboboxItem } from './select/select-item.svelte';
 
 export { default as Badge } from './badge/badge.svelte';
-export { badgeVariants, type BadgeVariant } from './badge/badge-variants.ts';
+export {
+  BADGE_TINTS,
+  badgeVariants,
+  type BadgeSize,
+  type BadgeTone,
+  type BadgeVariant,
+} from './badge/badge-variants.ts';
 
 export { default as Switch } from './switch/switch.svelte';
 
