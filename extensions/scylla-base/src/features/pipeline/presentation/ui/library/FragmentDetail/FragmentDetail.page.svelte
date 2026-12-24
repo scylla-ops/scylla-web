@@ -70,7 +70,7 @@
           <SourceNotice reference={sourceReference(fragment)} workspace={detail.workspaceName} />
         {/if}
         <FragmentNodes nodes={latest.nodes} {edit} />
-        <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div class="flex min-w-0 flex-col gap-4">
             <FragmentParameters parameters={latest.parameters} />
             {#if fragment.publication}
@@ -80,7 +80,7 @@
               <DeleteFragmentZone {detail} />
             {/if}
           </div>
-          <div class="flex flex-col gap-4">
+          <div class="flex min-w-0 flex-col gap-4">
             <FragmentVersions {detail} />
             <FragmentUsages {fragment} />
           </div>

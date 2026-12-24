@@ -32,7 +32,7 @@
         <span class="mt-px"><VersionBadge number={version.number} filled={version.number === latest} /></span>
         <div class="min-w-0 flex-1">
           <p class="flex flex-wrap items-baseline gap-x-1.5">
-            <span class="font-medium text-foreground">{version.author.name}</span>
+            <span class="min-w-0 font-medium text-foreground">{version.author.name}</span>
             <span class="text-muted-foreground">· {getRelativeTime(version.publishedAt)}</span>
             {#if deprecated}
               <span class="rounded-full border border-destructive/40 px-1.5 text-[10.5px] text-destructive">

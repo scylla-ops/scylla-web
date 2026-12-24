@@ -71,7 +71,7 @@
         <span class="mt-px"><VersionBadge number={row.number} filled={row.latest} /></span>
         <div class="min-w-0 flex-1">
           <p class="flex flex-wrap items-baseline gap-x-1.5">
-            <span class="font-medium text-foreground">{row.author.name}</span>
+            <span class="min-w-0 font-medium text-foreground">{row.author.name}</span>
             {#if row.publishedAt}
               <span class="text-muted-foreground">· {getRelativeTime(row.publishedAt)}</span>
             {/if}
@@ -110,6 +110,6 @@
 
   <p class="flex gap-2 rounded-md bg-muted p-2.5 text-xs text-muted-foreground">
     <InfoIcon class="mt-px size-3.5 shrink-0" />
-    {t(policy)}
+    <span class="min-w-0">{t(policy)}</span>
   </p>
 </Card>

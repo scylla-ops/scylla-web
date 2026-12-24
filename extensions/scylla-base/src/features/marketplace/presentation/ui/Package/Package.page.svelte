@@ -51,7 +51,7 @@
           <TabsTrigger value="readme">{t(marketplaceMessages.readme)}</TabsTrigger>
         </TabsList>
         <TabsContent value="overview">
-          <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div class="flex min-w-0 flex-col gap-4">
               {#await loadFragmentNodes()}
                 <Skeleton class="h-[30rem] w-full rounded-xl" />
@@ -62,7 +62,7 @@
                 <FragmentParameters parameters={latest.parameters} />
               {/await}
             </div>
-            <div class="flex flex-col gap-4">
+            <div class="flex min-w-0 flex-col gap-4">
               <LibraryStatusCard {page} />
               <PackageVersions {pkg} limit={SHOWN_VERSIONS} />
               <BeforeYouAdd {pkg} />

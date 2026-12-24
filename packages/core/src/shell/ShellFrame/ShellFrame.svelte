@@ -32,7 +32,7 @@
   -->
   <div
     style:--shell-bottom-inset="{bottomInset}px"
-    class="relative min-h-0 flex-1 scroll-pb-(--shell-bottom-inset) overflow-y-auto [scrollbar-gutter:stable] px-2 pt-2 pb-[max(0.5rem,var(--shell-bottom-inset))] md:px-8 md:pt-8 md:pb-[max(2rem,var(--shell-bottom-inset))]"
+    class="relative min-h-0 flex-1 wrap-break-word scroll-pb-(--shell-bottom-inset) overflow-y-auto [scrollbar-gutter:stable] px-2 pt-2 pb-[max(0.5rem,var(--shell-bottom-inset))] md:px-8 md:pt-8 md:pb-[max(2rem,var(--shell-bottom-inset))]"
     {@attach overscrollGlow({ edges: 'both', size: 'page' })}
   >
     {@render children()}
