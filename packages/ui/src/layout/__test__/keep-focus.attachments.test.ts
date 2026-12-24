@@ -53,7 +53,9 @@ describe('keepFocusInPage', () => {
   });
 
   it('gives the focus to the list, when a confirmation deletes the row that opened it', async () => {
-    page('<main><h1>Secrets</h1><ul><li id="a"><button>Delete A</button></li><li>B</li></ul></main>');
+    page(
+      '<main><h1>Secrets</h1><ul><li id="a"><button>Delete A</button></li><li>B</li></ul></main>',
+    );
     at('#a button').focus();
     document.body.insertAdjacentHTML(
       'beforeend',
