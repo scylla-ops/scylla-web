@@ -19,7 +19,7 @@
 </script>
 
 <TableHead
-  class="w-[72px] px-1 text-center"
+  class="w-[72px] px-0.5 text-center"
   onpointerenter={() => onHover(mark !== undefined)}
   onpointerleave={() => onHover(false)}
   onfocusin={() => onHover(mark !== undefined)}
@@ -33,7 +33,7 @@
             {...props}
             type="button"
             aria-label={tip}
-            class="rounded-md px-2 py-1 text-xs font-medium transition-colors outline-none hover:bg-foreground/7 hover:text-foreground focus-visible:bg-foreground/7 focus-visible:ring-2 focus-visible:ring-ring"
+            class="rounded-md px-1 py-1 text-xs font-medium transition-colors outline-none hover:bg-foreground/7 hover:text-foreground focus-visible:bg-foreground/7 focus-visible:ring-2 focus-visible:ring-ring"
             onclick={onFlip}
           >
             {label}

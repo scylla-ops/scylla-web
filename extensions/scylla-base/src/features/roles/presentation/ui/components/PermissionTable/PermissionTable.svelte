@@ -83,8 +83,7 @@
                 {#if hint}
                   <p class="px-5 pt-3 text-xs text-muted-foreground">{t(hint)}</p>
                 {/if}
-                <!-- The first column stays on a phone: a focused cell stops beside it, not under it. -->
-                <div class="relative overflow-x-auto p-1.5 max-sm:scroll-pl-37">
+                <div class="relative p-1.5">
                   <PermissionGrid
                     rows={permissionRows(tab.areas, areas, level, selected, held)}
                     {areas}
