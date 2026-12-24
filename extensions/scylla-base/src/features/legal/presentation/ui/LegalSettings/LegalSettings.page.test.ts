@@ -195,6 +195,7 @@ describe('LegalSettingsPage', () => {
   it('shows the error with a retry when the first load fails, and keeps it during the retry', async () => {
     setUp(() => Promise.reject(new Error('raw text')));
     const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent("We couldn't load the legal texts");
     const retry = within(alert).getByRole('button', { name: 'Try again' });
 
     let arrive: (value: LegalInfo) => void = () => undefined;

@@ -15,11 +15,11 @@
     instanceSettingsQueries,
   } from '@base/features/instance-settings/presentation/instance-settings.queries.ts';
   import { instanceSettingsMessages as messages } from '@base/features/instance-settings/presentation/messages/instance-settings.messages.ts';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import LimitSetting from './LimitSetting.svelte';
 
   const settings = createQuery(() => instanceSettingsQueries.get());
-  const failure = $derived(loadFailureOf(settings));
+  const failure = $derived(titledLoadFailureOf(settings, messages.loadError));
   const update = createMutation(() => instanceSettingsMutations.setPersonalTokens());
   const updateLimit = createMutation(() => instanceSettingsMutations.setWorkspaceLimit());
   const updateJobsLimit = createMutation(() => instanceSettingsMutations.setPendingJobsLimit());

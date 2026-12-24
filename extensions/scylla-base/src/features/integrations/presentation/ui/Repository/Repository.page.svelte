@@ -48,7 +48,7 @@
     <ListSkeleton rows={2} rowClass="h-48 w-full rounded-xl" />
   {:else if page.link}
     {@const link = page.link}
-    <div class="flex min-w-0 flex-col gap-4">
+    <div class="flex min-w-0 flex-col gap-6">
       <RepositoryCard {page} {link} />
       <PipelineSourceCard {page} {link} />
       <ReportsCard {page} {link} />

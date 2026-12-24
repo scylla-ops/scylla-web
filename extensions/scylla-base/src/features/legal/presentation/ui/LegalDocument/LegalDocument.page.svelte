@@ -49,7 +49,7 @@
 <!-- One frame for each legal document: public, with no session. Print shows the text only. -->
 <div class="flex min-h-svh flex-col bg-background">
   <header class="border-b border-border print:hidden">
-    <div class="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-6">
+    <div class="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-6 max-sm:gap-2 max-sm:px-4">
       <img src={LogoScylla} alt="Scylla" class="h-6 dark:hidden" />
       <img src={LogoScyllaDark} alt="Scylla" class="hidden h-6 dark:block" />
       <a
@@ -77,13 +77,13 @@
         </Select>
         <Button variant="outline" size="sm" onclick={() => window.print()}>
           <PrinterIcon />
-          {t(messages.print)}
+          <span class="max-sm:sr-only">{t(messages.print)}</span>
         </Button>
       </div>
     </div>
   </header>
 
-  <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 py-10 print:py-0">
+  <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 py-10 max-sm:px-4 print:py-0">
     {#if failure}
       <ErrorState {...failure} />
     {:else if !page}

@@ -11,7 +11,7 @@
   import { ErrorState, ListSkeleton, PageFrame, PageHeader } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { legalSettingsMessages as messages } from '@base/features/legal/presentation/messages/legal-settings.messages.ts';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import ConsentBannerCard from './ConsentBannerCard.svelte';
   import DocumentRow from './DocumentRow.svelte';
   import LegalSection from './LegalSection.svelte';
@@ -19,7 +19,7 @@
   import PrivacyContactCard from './PrivacyContactCard.svelte';
 
   const info = createQuery(() => legalQueries.info());
-  const failure = $derived(loadFailureOf(info));
+  const failure = $derived(titledLoadFailureOf(info, messages.loadError));
   const update = createMutation(() => legalMutations.update());
 
   const disabled = $derived(!can(Permission.MANAGE_INSTANCE_SETTINGS));

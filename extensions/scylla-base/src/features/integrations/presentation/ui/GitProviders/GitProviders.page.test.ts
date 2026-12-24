@@ -69,6 +69,14 @@ afterEach(() => {
 });
 
 describe('Git providers page', () => {
+  it('names what did not load when there is no data', async () => {
+    setUp(null);
+    repository.get.mockRejectedValue(new Error('raw text'));
+    await getQueryClient().resetQueries();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load the Git providers");
+  });
+
   it('keeps the page and the typed login when a refresh fails', async () => {
     setUp(null);
     const login = await screen.findByLabelText('Organization');

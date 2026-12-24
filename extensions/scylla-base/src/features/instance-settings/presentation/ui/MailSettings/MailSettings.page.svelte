@@ -17,12 +17,12 @@
   } from '@base/features/instance-settings/presentation/instance-settings.queries.ts';
   import { mailSettingsMessages as messages } from '@base/features/instance-settings/presentation/messages/mail-settings.messages.ts';
   import { canSendTestMail } from '@base/features/instance-settings/presentation/presenters/mail-settings.presenter.ts';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import MailRelayCard from './MailRelayCard.svelte';
   import TestMailCard from './TestMailCard.svelte';
 
   const settings = createQuery(() => mailSettingsQueries.get());
-  const failure = $derived(loadFailureOf(settings));
+  const failure = $derived(titledLoadFailureOf(settings, messages.loadError));
   const update = createMutation(() => mailSettingsMutations.update());
   const reset = createMutation(() => mailSettingsMutations.reset());
 

@@ -10,7 +10,7 @@
   import { t } from '@scylla/ui/i18n';
   import { gitProvidersMessages as messages } from '@base/features/integrations/presentation/messages/git-providers.messages.ts';
   import { integrationsMessages } from '@base/features/integrations/presentation/messages/integrations.messages.ts';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import ProviderTile from '../ProviderTile.svelte';
   import CreateGitHubApp from './CreateGitHubApp.svelte';
   import GitHubAppDetails from './GitHubAppDetails.svelte';
@@ -18,7 +18,7 @@
   import { postOnMount } from './manifest-form.attachments.ts';
 
   const page = createGitProvidersPage();
-  const failure = $derived(loadFailureOf(page.query));
+  const failure = $derived(titledLoadFailureOf(page.query, messages.loadError));
 </script>
 
 <PageFrame width="column">

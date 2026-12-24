@@ -92,7 +92,7 @@ msgstr "{name} is linked"
 msgid "{name} is unlinked"
 msgstr "{name} is unlinked"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:21
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:22
 msgid "{page} · App ID {appId}"
 msgstr "{page} · App ID {appId}"
 
@@ -116,7 +116,7 @@ msgstr "{provider} isn't responding."
 msgid "{provider} refused the change. Check the connection in Integrations."
 msgstr "{provider} refused the change. Check the connection in Integrations."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:27
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:28
 msgid "{status} · {when}"
 msgstr "{status} · {when}"
 
@@ -148,7 +148,7 @@ msgstr "A file pipeline with no on section starts only on manual runs. Schedules
 msgid "A file with errors gives a pipeline whose runs fail with \"Invalid pipeline file\" until you correct the file."
 msgstr "A file with errors gives a pipeline whose runs fail with \"Invalid pipeline file\" until you correct the file."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:13
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:14
 msgid "A login has letters, digits and hyphens, at most 39 characters."
 msgstr "A login has letters, digits and hyphens, at most 39 characters."
 
@@ -169,7 +169,7 @@ msgstr "Account"
 msgid "Actions"
 msgstr "Actions"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:20
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:21
 msgctxt "app"
 msgid "Active"
 msgstr "Active"
@@ -215,7 +215,7 @@ msgstr "Apply again"
 msgid "Back"
 msgstr "Back"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:43
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:44
 msgid "Back to Git providers"
 msgstr "Back to Git providers"
 
@@ -313,7 +313,7 @@ msgstr "Connection"
 msgid "Connections"
 msgstr "Connections"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:29
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:30
 msgid "Contents: read · Checks: write · Pull requests: read · Administration: write · Metadata: read"
 msgstr "Contents: read · Checks: write · Pull requests: read · Administration: write · Metadata: read"
 
@@ -337,7 +337,7 @@ msgstr "Create a service account in your top-level group."
 msgid "Create a token for it with the scope api."
 msgstr "Create a token for it with the scope api."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:16
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:17
 msgid "Create GitHub App"
 msgstr "Create GitHub App"
 
@@ -345,7 +345,7 @@ msgstr "Create GitHub App"
 msgid "Create project"
 msgstr "Create project"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:36
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:37
 msgid "Creating the GitHub App…"
 msgstr "Creating the GitHub App…"
 
@@ -394,7 +394,7 @@ msgstr "Draw the pipelines in Scylla. Triggers are set in Scylla."
 msgid "e.g., A short description of the project"
 msgstr "e.g., A short description of the project"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:33
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:34
 msgid "Each GitHub connection of this App becomes disconnected in its workspace. Reports, triggers and checkouts stop. The App stays on GitHub: delete it there."
 msgstr "Each GitHub connection of this App becomes disconnected in its workspace. Reports, triggers and checkouts stop. The App stays on GitHub: delete it there."
 
@@ -452,7 +452,7 @@ msgstr "git repository integration app install link"
 msgid "GitHub"
 msgstr "GitHub"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:6
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:7
 msgid "GitHub App"
 msgstr "GitHub App"
 
@@ -476,11 +476,11 @@ msgstr "github gitlab git repository connection"
 msgid "GitHub isn't connected"
 msgstr "GitHub isn't connected"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:42
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:43
 msgid "GitHub isn't responding. Try again in a moment."
 msgstr "GitHub isn't responding. Try again in a moment."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:15
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:16
 msgid "GitHub sends the webhooks to this URL. If GitHub can't reach it, Scylla polls the repositories every 2 minutes."
 msgstr "GitHub sends the webhooks to this URL. If GitHub can't reach it, Scylla polls the repositories every 2 minutes."
 
@@ -488,7 +488,7 @@ msgstr "GitHub sends the webhooks to this URL. If GitHub can't reach it, Scylla 
 msgid "github.com · checks, triggers, checkout"
 msgstr "github.com · checks, triggers, checkout"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:17
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:18
 msgid "github.com only in this release."
 msgstr "github.com only in this release."
 
@@ -574,7 +574,7 @@ msgstr "Install the Scylla App on your GitHub account or organization. After the
 msgid "Integrations"
 msgstr "Integrations"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:25
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:26
 msgid "Last webhook delivery"
 msgstr "Last webhook delivery"
 
@@ -609,7 +609,7 @@ msgstr "Maintainer"
 msgid "Manage branch rules, only for \"Block the merge\""
 msgstr "Manage branch rules, only for \"Block the merge\""
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:10
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:11
 msgid "My GitHub account"
 msgstr "My GitHub account"
 
@@ -630,7 +630,7 @@ msgstr "New project · Linked to GitHub · Step {step} of 2"
 msgid "Next: link a repository to a project, in Project › Settings › Repository."
 msgstr "Next: link a repository to a project, in Project › Settings › Repository."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:7
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:8
 msgid "No App yet. Scylla creates one for this server with the GitHub manifest flow: you confirm on GitHub, and Scylla gets and seals the keys."
 msgstr "No App yet. Scylla creates one for this server with the GitHub manifest flow: you confirm on GitHub, and Scylla gets and seals the keys."
 
@@ -670,7 +670,7 @@ msgstr "No repository linked"
 msgid "No repository matches."
 msgstr "No repository matches."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:26
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:27
 msgid "No webhook yet"
 msgstr "No webhook yet"
 
@@ -734,7 +734,7 @@ msgstr "One run per commit: a push and a pull request on the same commit share o
 msgid "Only a file pipeline can block the merge: a pull request reviews its file. Export this pipeline to a file of the repository first."
 msgstr "Only a file pipeline can block the merge: a pull request reviews its file. Export this pipeline to a file of the repository first."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:18
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:19
 msgid "Only an instance admin can change the GitHub App."
 msgstr "Only an instance admin can change the GitHub App."
 
@@ -755,7 +755,7 @@ msgstr "Open {name} on the provider"
 msgid "Open Integrations"
 msgstr "Open Integrations"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:30
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:31
 msgid "Open on GitHub"
 msgstr "Open on GitHub"
 
@@ -771,8 +771,8 @@ msgstr "Open projects"
 msgid "Open the project settings"
 msgstr "Open the project settings"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:9
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:11
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:10
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:12
 #: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:34
 msgid "Organization"
 msgstr "Organization"
@@ -786,11 +786,11 @@ msgctxt "gitlab-role"
 msgid "Owner"
 msgstr "Owner"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:22
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:23
 msgid "owner {owner}"
 msgstr "owner {owner}"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:8
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:9
 msgid "Owner of the App"
 msgstr "Owner of the App"
 
@@ -798,7 +798,7 @@ msgstr "Owner of the App"
 msgid "Permission needed"
 msgstr "Permission needed"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:28
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:29
 msgid "Permissions"
 msgstr "Permissions"
 
@@ -832,7 +832,7 @@ msgctxt "repository"
 msgid "Public"
 msgstr "Public"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:14
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:15
 msgid "Public URL of Scylla"
 msgstr "Public URL of Scylla"
 
@@ -848,15 +848,15 @@ msgstr "Read pull requests"
 msgid "Read your code, for the checkout and the pipeline files"
 msgstr "Read your code, for the checkout and the pipeline files"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:31
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:32
 msgid "Remove"
 msgstr "Remove"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:34
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:35
 msgid "Remove the App"
 msgstr "Remove the App"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:32
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:33
 msgid "Remove the GitHub App?"
 msgstr "Remove the GitHub App?"
 
@@ -937,7 +937,7 @@ msgstr "Scylla checks the token with GitLab before it saves it. Jobs never get t
 msgid "Scylla couldn't connect GitHub"
 msgstr "Scylla couldn't connect GitHub"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:37
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:38
 msgid "Scylla couldn't create the GitHub App"
 msgstr "Scylla couldn't create the GitHub App"
 
@@ -1041,7 +1041,7 @@ msgstr "The connection can't see a repository."
 msgid "The connection can't see this repository."
 msgstr "The connection can't see this repository."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:41
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:42
 msgid "The GitHub App comes from the settings of the server."
 msgstr "The GitHub App comes from the settings of the server."
 
@@ -1053,7 +1053,7 @@ msgstr "The GitHub App has no webhook."
 msgid "The GitHub App has no webhook. Scylla polls the repository."
 msgstr "The GitHub App has no webhook. Scylla polls the repository."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:5
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:6
 msgid "The GitHub App of this Scylla server. The workspaces connect GitHub with it. GitLab.com needs no App: each workspace gives the token of a service account."
 msgstr "The GitHub App of this Scylla server. The workspaces connect GitHub with it. GitLab.com needs no App: each workspace gives the token of a service account."
 
@@ -1073,7 +1073,7 @@ msgstr "The install was cancelled."
 msgid "The installation on {account} didn't accept the new permission Administration: write."
 msgstr "The installation on {account} didn't accept the new permission Administration: write."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:38
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:39
 msgid "The link expired. Create the App again."
 msgstr "The link expired. Create the App again."
 
@@ -1141,7 +1141,7 @@ msgstr "The Scylla App asks for"
 msgid "The Scylla App is installed on these accounts. Connect one of them to this workspace, or install the App on another account."
 msgstr "The Scylla App is installed on these accounts. Connect one of them to this workspace, or install the App on another account."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:40
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:41
 msgid "The server has no key for the secrets. Set SCYLLA_SECRET_KEY, then try again."
 msgstr "The server has no key for the secrets. Set SCYLLA_SECRET_KEY, then try again."
 
@@ -1175,7 +1175,7 @@ msgstr "The token has no api scope."
 msgid "This account already has a connection in this workspace. Replace its token."
 msgstr "This account already has a connection in this workspace. Replace its token."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:23
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:24
 msgid "This App comes from the settings of the server (SCYLLA_GITHUB_APP_*). Change it there."
 msgstr "This App comes from the settings of the server (SCYLLA_GITHUB_APP_*). Change it there."
 
@@ -1195,7 +1195,7 @@ msgstr "This project already has a repository. Unlink it first."
 msgid "This server can't test the webhook yet."
 msgstr "This server can't test the webhook yet."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:39
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:40
 msgid "This server has a GitHub App. Remove it first."
 msgstr "This server has a GitHub App. Remove it first."
 
@@ -1224,7 +1224,7 @@ msgstr "Try again"
 msgid "Type a name to find the other repositories."
 msgstr "Type a name to find the other repositories."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:12
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:13
 msgid "Type the login of the organization."
 msgstr "Type the login of the organization."
 
@@ -1278,11 +1278,15 @@ msgstr "View on {provider}"
 msgid "We couldn't load the connections"
 msgstr "We couldn't load the connections"
 
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:5
+msgid "We couldn't load the Git providers"
+msgstr "We couldn't load the Git providers"
+
 #: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:81
 msgid "We couldn't load the repositories"
 msgstr "We couldn't load the repositories"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:24
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:25
 msgid "Webhook URL"
 msgstr "Webhook URL"
 

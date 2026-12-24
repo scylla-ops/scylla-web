@@ -5,11 +5,11 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-\n"
 "Content-Transfer-Encoding: 8bi\n"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:62
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:63
 msgid "{count, plural, one {# tracker needs the consent of the users.} other {# trackers need the consent of the users.}}"
 msgstr "{count, plural, one {# tracker needs the consent of the users.} other {# trackers need the consent of the users.}}"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:12
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:13
 msgid "Acme SAS"
 msgstr "Acme SAS"
 
@@ -17,7 +17,7 @@ msgstr "Acme SAS"
 msgid "Address"
 msgstr "Address"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:34
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:35
 msgid "Address of the page"
 msgstr "Address of the page"
 
@@ -25,16 +25,16 @@ msgstr "Address of the page"
 msgid "Back to Scylla"
 msgstr "Back to Scylla"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:53
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:54
 msgid "Consent banner"
 msgstr "Consent banner"
 
 #: extensions/scylla-base/src/features/legal/presentation/messages/legal-document.messages.ts:23
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:13
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:14
 msgid "Contact"
 msgstr "Contact"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:27
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:28
 msgid "Content of {document}"
 msgstr "Content of {document}"
 
@@ -42,37 +42,37 @@ msgstr "Content of {document}"
 msgid "Cookies and storage that Scylla uses"
 msgstr "Cookies and storage that Scylla uses"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:40
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:41
 msgid "Date of effect"
 msgstr "Date of effect"
 
 #: extensions/scylla-base/src/features/legal/presentation/messages/legal-document.messages.ts:22
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:18
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:19
 msgid "Director of publication"
 msgstr "Director of publication"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:22
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:23
 msgid "Documents"
 msgstr "Documents"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:38
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:39
 msgid "Edit"
 msgstr "Edit"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:50
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:51
 msgid "Email or page"
 msgstr "Email or page"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:23
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:24
 msgid "For each document, link to a page on your site or write it here in Markdown and Scylla publishes it. Documents that are off aren't shown anywhere."
 msgstr "For each document, link to a page on your site or write it here in Markdown and Scylla publishes it. Documents that are off aren't shown anywhere."
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:67
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:68
 msgid "Hide the list"
 msgstr "Hide the list"
 
 #: extensions/scylla-base/src/features/legal/presentation/messages/legal-document.messages.ts:24
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:19
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:20
 msgid "Host"
 msgstr "Host"
 
@@ -94,23 +94,23 @@ msgstr "Legal · {kind}"
 msgid "Legal and privacy"
 msgstr "Legal and privacy"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:11
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:12
 msgid "Legal name"
 msgstr "Legal name"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:14
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:15
 msgid "legal@acme.example"
 msgstr "legal@acme.example"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:25
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:26
 msgid "Link"
 msgstr "Link"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:29
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:30
 msgid "Link to {url}"
 msgstr "Link to {url}"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:26
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:27
 msgid "Markdown"
 msgstr "Markdown"
 
@@ -118,20 +118,20 @@ msgstr "Markdown"
 msgid "Name"
 msgstr "Name"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:28
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:29
 msgid "No page and no link"
 msgstr "No page and no link"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:57
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:58
 msgid "No tracker needs consent: the registry lists {count, plural, one {# strictly necessary item} other {# strictly necessary items}}."
 msgstr "No tracker needs consent: the registry lists {count, plural, one {# strictly necessary item} other {# strictly necessary items}}."
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:24
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:54
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:25
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:55
 msgid "Off"
 msgstr "Off"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:55
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:56
 msgid "On"
 msgstr "On"
 
@@ -139,7 +139,7 @@ msgstr "On"
 msgid "On this page"
 msgstr "On this page"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:43
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:44
 msgid "One change on each line. A user who accepted an earlier version sees this list before accepting the new version."
 msgstr "One change on each line. A user who accepted an earlier version sees this list before accepting the new version."
 
@@ -147,7 +147,7 @@ msgstr "One change on each line. A user who accepted an earlier version sees thi
 msgid "Open the document"
 msgstr "Open the document"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:9
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:10
 msgid "Operator identity"
 msgstr "Operator identity"
 
@@ -163,7 +163,7 @@ msgstr "Other documents"
 msgid "Other documents:"
 msgstr "Other documents:"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:37
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:38
 msgid "Preview"
 msgstr "Preview"
 
@@ -172,73 +172,73 @@ msgid "Print"
 msgstr "Print"
 
 #: extensions/scylla-base/src/features/legal/presentation/messages/legal-document.messages.ts:25
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:48
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:49
 msgid "Privacy contact"
 msgstr "Privacy contact"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:51
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:52
 msgid "privacy@acme.example"
 msgstr "privacy@acme.example"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:46
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:47
 msgid "Publish version {version}"
 msgstr "Publish version {version}"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:15
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:16
 msgid "Registered address"
 msgstr "Registered address"
 
 #: extensions/scylla-base/src/features/legal/presentation/messages/legal-document.messages.ts:21
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:16
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:17
 msgid "Registration"
 msgstr "Registration"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:7
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:8
 msgid "Save"
 msgstr "Save"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:66
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:67
 msgid "See the list"
 msgstr "See the list"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:30
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:36
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:31
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:37
 msgid "Text in Markdown"
 msgstr "Text in Markdown"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:35
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:36
 msgid "The address must start with http:// or https://"
 msgstr "The address must start with http:// or https://"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:49
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:50
 msgid "The address that users write to about their personal data. The legal notice shows it."
 msgstr "The address that users write to about their personal data. The legal notice shows it."
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:6
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:7
 msgid "The legal documents of this server and the identity of its operator. The public pages, the footer of the sign-in pages and the mails show them. Only instance admins see this page."
 msgstr "The legal documents of this server and the identity of its operator. The public pages, the footer of the sign-in pages and the mails show them. Only instance admins see this page."
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:20
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:21
 msgid "The name, the address and the phone number of the host of the servers."
 msgstr "The name, the address and the phone number of the host of the servers."
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:10
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:11
 msgid "The organization or the person that runs this server. The legal notice shows these fields above its text."
 msgstr "The organization or the person that runs this server. The legal notice shows these fields above its text."
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:33
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:34
 msgid "The page of the document shows this title. The menus and the links show \"{kind}\" in the language of the user."
 msgstr "The page of the document shows this title. The menus and the links show \"{kind}\" in the language of the user."
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:45
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:46
 msgid "The page shows the operator identity above your text."
 msgstr "The page shows the operator identity above your text."
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:44
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:45
 msgid "The page shows the table of the cookies and storage keys under your text. An empty text shows the table only."
 msgstr "The page shows the table of the cookies and storage keys under your text. An empty text shows the table only."
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:17
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:18
 msgid "The registration number, the share capital and the VAT number."
 msgstr "The registration number, the share capital and the VAT number."
 
@@ -250,15 +250,15 @@ msgstr "This document does not exist"
 msgid "This document hasn't been published on this server."
 msgstr "This document hasn't been published on this server."
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:31
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:32
 msgid "Title"
 msgstr "Title"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:41
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:42
 msgid "Users must accept this version again"
 msgstr "Users must accept this version again"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:39
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:40
 msgid "Version"
 msgstr "Version"
 
@@ -266,7 +266,11 @@ msgstr "Version"
 msgid "Version {version}"
 msgstr "Version {version}"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:42
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:6
+msgid "We couldn't load the legal texts"
+msgstr "We couldn't load the legal texts"
+
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:43
 msgid "What changes"
 msgstr "What changes"
 

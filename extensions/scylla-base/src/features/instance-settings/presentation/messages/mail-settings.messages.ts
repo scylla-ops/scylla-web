@@ -2,6 +2,7 @@ import { msg } from '@lingui/core/macro';
 
 export const mailSettingsMessages = {
   title: msg`Mail`,
+  loadError: msg`We couldn't load the mail settings`,
   description: msg`The mail server that sends the mails of Scylla: the sign-in links, the invitations and the alerts. Only instance admins see this page.`,
 
   relayTitle: msg`Mail server`,

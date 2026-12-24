@@ -2,6 +2,7 @@ import { msg } from '@lingui/core/macro';
 
 export const gitProvidersMessages = {
   title: msg({ context: 'instance', message: 'Git providers' }),
+  loadError: msg`We couldn't load the Git providers`,
   description: msg`The GitHub App of this Scylla server. The workspaces connect GitHub with it. GitLab.com needs no App: each workspace gives the token of a service account.`,
   githubApp: msg`GitHub App`,
   noApp: msg`No App yet. Scylla creates one for this server with the GitHub manifest flow: you confirm on GitHub, and Scylla gets and seals the keys.`,

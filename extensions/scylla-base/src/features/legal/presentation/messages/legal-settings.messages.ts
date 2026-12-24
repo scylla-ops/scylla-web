@@ -3,6 +3,7 @@ import { msg, plural } from '@lingui/core/macro';
 /** The texts of the admin page "Legal and privacy". */
 export const legalSettingsMessages = {
   title: msg`Legal and privacy`,
+  loadError: msg`We couldn't load the legal texts`,
   description: msg`The legal documents of this server and the identity of its operator. The public pages, the footer of the sign-in pages and the mails show them. Only instance admins see this page.`,
   save: msg`Save`,
 

@@ -2,6 +2,7 @@ import { msg, plural } from '@lingui/core/macro';
 
 export const instanceSettingsMessages = {
   title: msg`Settings`,
+  loadError: msg`We couldn't load the settings`,
   workspaceLimit: msg`Workspaces per user`,
   workspaceLimitBody: msg`The number of workspaces that one user can create. The personal workspace does not count, and an instance admin has no limit. A lower number removes no workspace.`,
   limitInvalid: msg`Type a whole number from 0 to 999999999.`,

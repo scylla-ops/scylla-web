@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vite
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
+import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import type {
@@ -65,6 +66,14 @@ afterEach(() => {
 });
 
 describe('MailSettingsPage', () => {
+  it('names what did not load when there is no data', async () => {
+    setUp({ relay: null, defaultHost: '' });
+    repository.get.mockRejectedValue(new Error('raw text'));
+    await getQueryClient().resetQueries();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load the mail settings");
+  });
+
   it('fills the host, the port and the security from a provider, and saves the relay', async () => {
     setUp({ relay: null, defaultHost: '' });
     const user = userEvent.setup();

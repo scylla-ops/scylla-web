@@ -72,6 +72,14 @@ afterEach(() => {
 });
 
 describe('InstanceSettingsPage', () => {
+  it('names what did not load when there is no data', async () => {
+    setUp(true);
+    repository.get.mockRejectedValue(new Error('raw text'));
+    await getQueryClient().resetQueries();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load the settings");
+  });
+
   it('keeps the page and the number that is not saved when a refresh fails', async () => {
     setUp(true);
     const input = (await limitSection('Workspaces per user')).getByLabelText('Workspaces per user');

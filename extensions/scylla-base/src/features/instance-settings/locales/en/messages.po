@@ -13,27 +13,27 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:19
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:20
 msgid "{count, plural, =0 {No active token stops working.} one {# token stops working immediately.} other {# tokens stop working immediately.}} Scripts that use them get \"401 Unauthorized\". People can't create new tokens. App tokens and CI identities keep working. You can turn them on again: tokens that haven't expired then work again."
 msgstr "{count, plural, =0 {No active token stops working.} one {# token stops working immediately.} other {# tokens stop working immediately.}} Scripts that use them get \"401 Unauthorized\". People can't create new tokens. App tokens and CI identities keep working. You can turn them on again: tokens that haven't expired then work again."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:66
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:67
 msgid "Answer"
 msgstr "Answer"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:16
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:17
 msgid "Before you turn it off, you'll see how many tokens will stop working. Workspace admins can also turn personal tokens off in their own workspace."
 msgstr "Before you turn it off, you'll see how many tokens will stop working. Workspace admins can also turn personal tokens off in their own workspace."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:21
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:22
 msgid "Change eu-west-3 in the host to the region of your Amazon SES account. User name and password: the SMTP credentials of Amazon SES, not the access keys of IAM."
 msgstr "Change eu-west-3 in the host to the region of your Amazon SES account. User name and password: the SMTP credentials of Amazon SES, not the access keys of IAM."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:24
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:25
 msgid "Host"
 msgstr "Host"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:39
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:40
 msgid "Leave it empty for a relay that asks for no authentication."
 msgstr "Leave it empty for a relay that asks for no authentication."
 
@@ -43,132 +43,132 @@ msgstr "Leave it empty for a relay that asks for no authentication."
 msgid "Mail"
 msgstr "Mail"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:7
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:8
 msgid "Mail server"
 msgstr "Mail server"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:31
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:32
 msgid "No encryption"
 msgstr "No encryption"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:47
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:48
 msgid "no-reply@example.com"
 msgstr "no-reply@example.com"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:42
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:43
 msgid "Not set"
 msgstr "Not set"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:14
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:15
 msgid "Other SMTP server"
 msgstr "Other SMTP server"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:40
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:41
 msgid "Password or API key"
 msgstr "Password or API key"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:15
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:16
 msgid "People can create tokens that act on their behalf. When this is off, all personal tokens stop working. App tokens aren't affected."
 msgstr "People can create tokens that act on their behalf. When this is off, all personal tokens stop working. App tokens aren't affected."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:14
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:15
 msgid "Personal tokens"
 msgstr "Personal tokens"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:26
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:27
 msgid "Personal tokens turned off"
 msgstr "Personal tokens turned off"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:25
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:26
 msgid "Personal tokens turned on"
 msgstr "Personal tokens turned on"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:26
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:27
 msgid "Port"
 msgstr "Port"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:13
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:14
 msgid "Provider"
 msgstr "Provider"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:67
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:68
 msgid "Queue ID"
 msgstr "Queue ID"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:70
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:71
 msgid "Removes these settings and the saved password. Scylla then uses the mail server of its configuration (SCYLLA_SMTP_URL), or writes the mails to its log."
 msgstr "Removes these settings and the saved password. Scylla then uses the mail server of its configuration (SCYLLA_SMTP_URL), or writes the mails to its log."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:8
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:50
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:9
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:51
 msgid "Save"
 msgstr "Save"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:49
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:50
 msgid "Scylla"
 msgstr "Scylla"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:11
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:12
 msgid "Scylla has no mail server: it writes the mails to its log and sends none. Set a server here to send them, with no restart."
 msgstr "Scylla has no mail server: it writes the mails to its log and sends none. Set a server here to send them, with no restart."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:44
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:45
 msgid "Scylla keeps it encrypted and never shows it again."
 msgstr "Scylla keeps it encrypted and never shows it again."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:73
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:74
 msgid "Scylla removes the settings of this page and its saved password. The next mails go through the mail server of the configuration of the server. To use this server again, you must type its password again."
 msgstr "Scylla removes the settings of this page and its saved password. The next mails go through the mail server of the configuration of the server. To use this server again, you must type its password again."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:8
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:9
 msgid "Scylla sends its emails through this SMTP server. A change applies to the next email, including those already waiting."
 msgstr "Scylla sends its emails through this SMTP server. A change applies to the next email, including those already waiting."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:74
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:75
 msgid "Scylla uses the mail server of its configuration"
 msgstr "Scylla uses the mail server of its configuration"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:10
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:11
 msgid "Scylla uses the mail server of its configuration: {host}. Set a server here to replace it, with no restart."
 msgstr "Scylla uses the mail server of its configuration: {host}. Set a server here to replace it, with no restart."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:27
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:28
 msgid "Security"
 msgstr "Security"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:62
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:63
 msgid "Send a test mail"
 msgstr "Send a test mail"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:60
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:61
 msgid "Send to"
 msgstr "Send to"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:45
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:46
 msgid "Sender address"
 msgstr "Sender address"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:48
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:49
 msgid "Sender name"
 msgstr "Sender name"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:58
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:59
 msgid "Sends an email now with the saved settings, and shows the mail server's answer."
 msgstr "Sends an email now with the saved settings, and shows the mail server's answer."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:65
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:66
 msgid "Server"
 msgstr "Server"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:69
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:70
 msgid "Server default"
 msgstr "Server default"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:41
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:42
 msgid "Set"
 msgstr "Set"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:59
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:60
 msgid "Set a mail server first: Scylla has none to send the test mail."
 msgstr "Set a mail server first: Scylla has none to send the test mail."
 
@@ -178,146 +178,154 @@ msgstr "Set a mail server first: Scylla has none to send the test mail."
 msgid "Settings"
 msgstr "Settings"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:13
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:14
 msgid "Settings of this Scylla server. Only instance admins see this page."
 msgstr "Settings of this Scylla server. Only instance admins see this page."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:25
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:26
 msgid "smtp.example.com"
 msgstr "smtp.example.com"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:30
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:31
 msgid "STARTTLS"
 msgstr "STARTTLS"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:57
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:58
 msgid "Test mail"
 msgstr "Test mail"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:34
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:35
 msgid "The connection is encrypted from the start. Usually port 465."
 msgstr "The connection is encrypted from the start. Usually port 465."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:36
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:37
 msgid "The connection is not encrypted. Use it only for a relay on the same host or on a private network."
 msgstr "The connection is not encrypted. Use it only for a relay on the same host or on a private network."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:35
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:36
 msgid "The connection starts plain, then STARTTLS encrypts it. Usually port 587."
 msgstr "The connection starts plain, then STARTTLS encrypts it. Usually port 587."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:12
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:13
 msgid "The limit of the waiting jobs is saved"
 msgstr "The limit of the waiting jobs is saved"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:9
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:10
 msgid "The limit of the workspaces is saved"
 msgstr "The limit of the workspaces is saved"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:63
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:64
 msgid "The mail server accepted the mail"
 msgstr "The mail server accepted the mail"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:5
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:6
 msgid "The mail server that sends the mails of Scylla: the sign-in links, the invitations and the alerts. Only instance admins see this page."
 msgstr "The mail server that sends the mails of Scylla: the sign-in links, the invitations and the alerts. Only instance admins see this page."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:51
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:52
 msgid "The mail settings are saved"
 msgstr "The mail settings are saved"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:64
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:65
 msgid "The mail was not sent"
 msgstr "The mail was not sent"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:11
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:12
 msgid "The number of jobs of one pipeline that wait for a runner. A new job past this number cancels the oldest waiting job of the pipeline, and Scylla deletes that job after 24 hours. 0 means no limit."
 msgstr "The number of jobs of one pipeline that wait for a runner. A new job past this number cancels the oldest waiting job of the pipeline, and Scylla deletes that job after 24 hours. 0 means no limit."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:6
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:7
 msgid "The number of workspaces that one user can create. The personal workspace does not count, and an instance admin has no limit. A lower number removes no workspace."
 msgstr "The number of workspaces that one user can create. The personal workspace does not count, and an instance admin has no limit. A lower number removes no workspace."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:29
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:30
 msgid "TLS on connect"
 msgstr "TLS on connect"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:24
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:25
 msgid "Turn off"
 msgstr "Turn off"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:17
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:18
 msgid "Turn off personal tokens?"
 msgstr "Turn off personal tokens?"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:43
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:44
 msgid "Type a new one to replace it"
 msgstr "Type a new one to replace it"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:54
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:55
 msgid "Type a port from 1 to 65535."
 msgstr "Type a port from 1 to 65535."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:7
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:8
 msgid "Type a whole number from 0 to 999999999."
 msgstr "Type a whole number from 0 to 999999999."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:53
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:54
 msgid "Type the host of the mail server."
 msgstr "Type the host of the mail server."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:18
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:19
 msgid "Type the outgoing server that LWS Panel shows in the settings of your mail address (for example mail26.lwspanel.com). User name: the full mail address. Password: the password of this address."
 msgstr "Type the outgoing server that LWS Panel shows in the settings of your mail address (for example mail26.lwspanel.com). User name: the full mail address. Password: the password of this address."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:55
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:56
 msgid "Type the password: a user name needs one."
 msgstr "Type the password: a user name needs one."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:16
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:17
 msgid "Type the settings that your mail provider gives."
 msgstr "Type the settings that your mail provider gives."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:71
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:72
 msgid "Use the server default"
 msgstr "Use the server default"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:72
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:73
 msgid "Use the server default?"
 msgstr "Use the server default?"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:38
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:39
 msgid "User name"
 msgstr "User name"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:20
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:21
 msgid "User name and password: the same Server API token of your Postmark server."
 msgstr "User name and password: the same Server API token of your Postmark server."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:17
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:18
 msgid "User name: the ID of your Scaleway project. Password: an API secret key with the permission to send mails. The sender domain must be verified in Transactional Email."
 msgstr "User name: the ID of your Scaleway project. Password: an API secret key with the permission to send mails. The sender domain must be verified in Transactional Email."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:19
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:20
 msgid "User name: the SMTP login that Brevo shows in SMTP & API. Password: an SMTP key, not an API key."
 msgstr "User name: the SMTP login that Brevo shows in SMTP & API. Password: an SMTP key, not an API key."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:22
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:23
 msgid "User name: your Mailjet API key. Password: your Mailjet secret key."
 msgstr "User name: your Mailjet API key. Password: your Mailjet secret key."
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:10
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:11
 msgid "Waiting jobs per pipeline"
 msgstr "Waiting jobs per pipeline"
 
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:5
+msgid "We couldn't load the mail settings"
+msgstr "We couldn't load the mail settings"
+
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:5
+msgid "We couldn't load the settings"
+msgstr "We couldn't load the settings"
+
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:6
 msgid "Workspaces per user"
 msgstr "Workspaces per user"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:61
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:62
 msgid "you@example.com"
 msgstr "you@example.com"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:46
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:47
 msgid "Your provider must allow this address or its domain."
 msgstr "Your provider must allow this address or its domain."
