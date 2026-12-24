@@ -134,6 +134,43 @@ describe('a hint', () => {
     expect(shown()).toBeNull();
   });
 
+  const BOXES = '<div id="log"></div><div id="list"><span id="a" data-hint="Branch"></span></div>';
+
+  it('stays, and still comes, while another box scrolls: the log of a job that runs', async () => {
+    show(BOXES);
+    await hover('#a', 200);
+    one('#log').dispatchEvent(new Event('scroll'));
+    await wait(100);
+    expect(shown()).toBe('Branch');
+
+    one('#log').dispatchEvent(new Event('scroll'));
+    await wait(0);
+    expect(shown()).toBe('Branch');
+  });
+
+  it('goes, or does not come, when the box that holds it scrolls', async () => {
+    show(BOXES);
+    await hover('#a', 200);
+    one('#list').dispatchEvent(new Event('scroll'));
+    await wait(300);
+    expect(shown()).toBeNull();
+
+    pointer('pointerover', page, { pointerType: 'mouse' });
+    await hover('#a');
+    one('#list').dispatchEvent(new Event('scroll'));
+    await wait(0);
+    expect(shown()).toBeNull();
+  });
+
+  it('does not come for an element that left the page during the wait', async () => {
+    show(BOXES);
+    await hover('#a', 200);
+    one('#a').remove();
+    await wait(300);
+
+    expect(shown()).toBeNull();
+  });
+
   it('closes on Escape, and the dialog under it does not see this key', async () => {
     const onKey = vi.fn();
     document.addEventListener('keydown', onKey);

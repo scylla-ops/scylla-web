@@ -80,8 +80,11 @@ export class HintHostState {
       requestAnimationFrame(() => (this.focusScrolls = false));
     });
 
-  private onScroll = (): void => {
-    if (!this.focusScrolls) this.close();
+  /** Only a scroll that moves the element: the log of a job scrolls by itself, beside it. */
+  private onScroll = (event: Event): void => {
+    const element = this.open ? this.target?.element : this.under;
+    const scroller = event.target instanceof Node ? event.target : document;
+    if (!this.focusScrolls && element && scroller.contains(element)) this.close();
   };
 
   /** The hint goes first: the dialog under it stays for the next Escape. */

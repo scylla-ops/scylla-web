@@ -40,7 +40,8 @@ export const isCut = (element: Element): boolean => {
 
 /** The hint of this element, if it says more than the eye reads. An empty hint is the text itself. */
 export const hintOf = (element: Element | null): HintTarget | null => {
-  if (!(element instanceof HTMLElement)) return null;
+  // The element can leave the page while the pointer waits on it: there is no place for the panel.
+  if (!(element instanceof HTMLElement) || !element.isConnected) return null;
   const { hint } = element.dataset;
   if (hint === undefined) return null;
   const visible = visibleTextOf(element);
