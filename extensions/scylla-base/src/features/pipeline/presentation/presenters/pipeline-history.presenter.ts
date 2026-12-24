@@ -25,7 +25,7 @@ const BAR_CLASS: Record<StatusState, string> = {
   idle: 'bg-status-queued',
   skipped: 'bg-status-skipped',
   cancelled: 'bg-status-canceled',
-  orphaned: 'bg-status-canceled',
+  orphaned: 'bg-status-skipped',
 };
 
 export interface HistoryBar {

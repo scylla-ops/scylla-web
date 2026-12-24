@@ -32,7 +32,8 @@ export interface DayBar {
   empty: boolean;
   completed: number;
   failed: number;
-  other: number;
+  orphaned: number;
+  cancelled: number;
   top: number;
 }
 
@@ -57,7 +58,7 @@ const PERCENT = { style: 'percent', maximumFractionDigits: 0 } as const;
 const STATUS_TONES: Readonly<Record<JobStatus, ChartTone>> = {
   completed: 'passed',
   failed: 'failed',
-  orphaned: 'canceled',
+  orphaned: 'skipped',
   cancelled: 'canceled',
   running: 'running',
   pending: 'queued',
@@ -116,7 +117,8 @@ export const dayBars = (buckets: readonly JobBucket[]): DayBar[] => {
     empty: total(outcomes) === 0,
     completed: (outcomes.completed / highest) * 100,
     failed: (outcomes.failed / highest) * 100,
-    other: ((outcomes.orphaned + outcomes.cancelled) / highest) * 100,
+    orphaned: (outcomes.orphaned / highest) * 100,
+    cancelled: (outcomes.cancelled / highest) * 100,
     top: (total(outcomes) / highest) * 100,
   }));
 };

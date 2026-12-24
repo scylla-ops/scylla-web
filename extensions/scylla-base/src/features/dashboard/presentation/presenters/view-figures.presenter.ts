@@ -72,7 +72,7 @@ export interface TimelineTick {
   tone: ChartTone;
 }
 
-const TICK_HEIGHT: Partial<Record<ChartTone, number>> = { failed: 100, canceled: 70 };
+const TICK_HEIGHT: Partial<Record<ChartTone, number>> = { failed: 100, canceled: 70, skipped: 70 };
 
 /** The ended jobs of the last 24 hours as ticks, the oldest at the left. */
 export const timelineTicks = (jobs: readonly JobEntity[], now: number): TimelineTick[] =>

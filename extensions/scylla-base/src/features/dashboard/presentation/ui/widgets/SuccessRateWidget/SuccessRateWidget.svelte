@@ -64,7 +64,7 @@
         arcs={[
           { value: outcomes.completed, tone: 'passed' },
           { value: outcomes.failed, tone: 'failed' },
-          { value: outcomes.orphaned, tone: 'canceled' },
+          { value: outcomes.orphaned, tone: 'skipped' },
         ]}
         total={decidedJobs(outcomes)}
         label={t(messages.successRateLabel(rateText(rate)))}
@@ -86,7 +86,7 @@
     <div class={cn('flex min-w-0 flex-col gap-1', size === 's' && '@max-3xl/widgets:gap-0')}>
       <ChartLegendItem tone="passed" label={t(messages.completed)} value={outcomes.completed} />
       <ChartLegendItem tone="failed" label={t(messages.failed)} value={outcomes.failed} />
-      <ChartLegendItem tone="canceled" label={t(messages.orphaned)} value={outcomes.orphaned} />
+      <ChartLegendItem tone="skipped" label={t(messages.orphaned)} value={outcomes.orphaned} />
       {#if outcomes.cancelled > 0}
         <span class={cn('text-xs text-muted-foreground', size === 's' && '@max-3xl/widgets:sr-only')}>{t(rateMessages.cancelledApart(outcomes.cancelled))}</span>
       {/if}
@@ -113,7 +113,7 @@
       arcs={[
         { value: outcomes.completed, tone: 'passed' },
         { value: outcomes.failed, tone: 'failed' },
-        { value: outcomes.orphaned, tone: 'canceled' },
+        { value: outcomes.orphaned, tone: 'skipped' },
       ]}
       total={decidedJobs(outcomes)}
       label={t(messages.successRateLabel(rateText(rate)))}

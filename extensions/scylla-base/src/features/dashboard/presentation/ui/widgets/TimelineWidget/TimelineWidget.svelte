@@ -42,7 +42,8 @@
 {#snippet legend()}
   <span class="flex items-center gap-1.5"><ChartDot tone="passed" />{t(widgetMessages.completed)}</span>
   <span class="flex items-center gap-1.5"><ChartDot tone="failed" />{t(widgetMessages.failed)}</span>
-  <span class="flex items-center gap-1.5"><ChartDot tone="running" />{t(widgetMessages.orphaned)}</span>
+  <span class="flex items-center gap-1.5"><ChartDot tone="skipped" />{t(widgetMessages.orphaned)}</span>
+  <span class="flex items-center gap-1.5"><ChartDot tone="canceled" />{t(widgetMessages.cancelledLegend)}</span>
 {/snippet}
 
 <Widget
@@ -77,11 +78,11 @@
                 class="absolute bottom-0 w-[3px] -translate-x-1/2 origin-bottom rounded-t-[1px]"
                 style="left: {tick.left}%; height: {tick.height}%"
               >
-                <ChartSegment tone={tick.tone === 'canceled' ? 'running' : tick.tone} class="size-full rounded-t-[1px]" />
+                <ChartSegment tone={tick.tone} class="size-full rounded-t-[1px]" />
               </JobRunMark>
             {:else}
               <ChartSegment
-                tone={tick.tone === 'canceled' ? 'running' : tick.tone}
+                tone={tick.tone}
                 class="absolute bottom-0 w-[3px] -translate-x-1/2 rounded-t-[1px]"
                 style="left: {tick.left}%; height: {tick.height}%"
               />

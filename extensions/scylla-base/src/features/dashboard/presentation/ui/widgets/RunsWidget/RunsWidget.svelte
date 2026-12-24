@@ -82,7 +82,9 @@
         outcomes: item.figures.outcomes,
         completed: scale(completed),
         failed: scale(failed),
-        other: scale(cancelled + orphaned),
+        orphaned: scale(orphaned),
+        cancelled: scale(cancelled),
+        top: scale(completed + failed + orphaned + cancelled),
       };
     }),
   );
@@ -91,7 +93,7 @@
 {#snippet legend()}
   <span class="flex items-center gap-1.5"><ChartDot tone="passed" />{t(widgetMessages.completed)}</span>
   <span class="flex items-center gap-1.5"><ChartDot tone="failed" />{t(widgetMessages.failed)}</span>
-  <span class="flex items-center gap-1.5"><ChartDot tone="canceled" />{t(widgetMessages.orphaned)}</span>
+  <span class="flex items-center gap-1.5"><ChartDot tone="skipped" />{t(widgetMessages.orphaned)}</span>
   <span class="flex items-center gap-1.5"><ChartDot tone="canceled" />{t(widgetMessages.cancelledLegend)}</span>
 {/snippet}
 
@@ -100,18 +102,19 @@
         {#each bars as bar (bar.start)}
           <BarTip
             class="flex h-full min-w-0 flex-1 flex-col-reverse gap-0.5"
-            top={bar.completed + bar.failed + bar.other}
+            top={bar.top}
             href={period.bucketHref(bar.start, bucket)}
             hint={bucketHint(bar.start, bucket, period.timeZone ?? 'UTC')}
           >
             {#if bar.completed > 0}<ChartSegment tone="passed" class="rounded-[3px]" style="height: {bar.completed}%" />{/if}
             {#if bar.failed > 0}<ChartSegment tone="failed" class="rounded-[3px]" style="height: {bar.failed}%" />{/if}
-            {#if bar.other > 0}<ChartSegment tone="canceled" class="rounded-[3px]" style="height: {bar.other}%" />{/if}
+            {#if bar.orphaned > 0}<ChartSegment tone="skipped" class="rounded-[3px]" style="height: {bar.orphaned}%" />{/if}
+            {#if bar.cancelled > 0}<ChartSegment tone="canceled" class="rounded-[3px]" style="height: {bar.cancelled}%" />{/if}
             {#snippet tip()}
               <span class="font-medium">{bucketLabel(bar.start, bucket, period.timeZone ?? 'UTC')}</span>
               <ChartLegendItem tone="passed" label={t(widgetMessages.completed)} value={bar.outcomes.completed} />
               <ChartLegendItem tone="failed" label={t(widgetMessages.failed)} value={bar.outcomes.failed} />
-              <ChartLegendItem tone="canceled" label={t(widgetMessages.orphaned)} value={bar.outcomes.orphaned} />
+              <ChartLegendItem tone="skipped" label={t(widgetMessages.orphaned)} value={bar.outcomes.orphaned} />
               <ChartLegendItem tone="canceled" label={t(widgetMessages.cancelledLegend)} value={bar.outcomes.cancelled} />
             {/snippet}
           </BarTip>
@@ -174,7 +177,8 @@
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
               <ChartLegendItem tone="passed" label={t(widgetMessages.completed)} value={outcomes.completed} />
               <ChartLegendItem tone="failed" label={t(widgetMessages.failed)} value={outcomes.failed} />
-              <ChartLegendItem tone="canceled" label={t(widgetMessages.cancelledLegend)} value={outcomes.cancelled + outcomes.orphaned} />
+              <ChartLegendItem tone="skipped" label={t(widgetMessages.orphaned)} value={outcomes.orphaned} />
+              <ChartLegendItem tone="canceled" label={t(widgetMessages.cancelledLegend)} value={outcomes.cancelled} />
             </div>
           {/if}
         </div>

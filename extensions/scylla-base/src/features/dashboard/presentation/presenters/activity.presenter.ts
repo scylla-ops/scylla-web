@@ -42,7 +42,7 @@ export interface ActivityLine {
 const JOB_TONES: Readonly<Record<string, ChartTone>> = {
   completed: 'passed',
   failed: 'failed',
-  orphaned: 'canceled',
+  orphaned: 'skipped',
   cancelled: 'canceled',
 };
 

@@ -10,8 +10,8 @@ export interface JobSeries {
 
 /** The ends of the jobs in a stacked bar, from the bottom. */
 export const JOB_SERIES: readonly JobSeries[] = [
-  { key: 'completed', color: 'bg-success', label: messages.completed },
-  { key: 'failed', color: 'bg-destructive', label: messages.failed },
-  { key: 'cancelled', color: 'bg-muted-foreground', label: messages.cancelled },
+  { key: 'completed', color: 'bg-status-passed', label: messages.completed },
+  { key: 'failed', color: 'bg-status-failed', label: messages.failed },
+  { key: 'cancelled', color: 'bg-status-canceled', label: messages.cancelled },
   { key: 'orphaned', color: 'bg-status-skipped', label: messages.orphaned },
 ];

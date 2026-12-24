@@ -21,7 +21,7 @@ const DOT_CLASS: Record<StatusState, string> = {
   idle: 'border-[1.5px] border-muted-foreground/60',
   skipped: 'border-[1.5px] border-status-skipped',
   cancelled: 'bg-status-canceled',
-  orphaned: 'bg-status-canceled',
+  orphaned: 'bg-status-skipped',
 };
 
 export const trailDotClass = (state: StatusState): string => DOT_CLASS[state] ?? DOT_CLASS.idle;

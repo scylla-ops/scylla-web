@@ -41,7 +41,8 @@
       >
         {#if o.completed > 0}<ChartSegment tone="passed" class="rounded-[2px]" style="height: {bar.completed}%" />{/if}
         {#if o.failed > 0}<ChartSegment tone="failed" class="rounded-[2px]" style="height: {bar.failed}%" />{/if}
-        {#if o.orphaned + o.cancelled > 0}<ChartSegment tone="canceled" class="rounded-[2px]" style="height: {bar.other}%" />{/if}
+        {#if o.orphaned > 0}<ChartSegment tone="skipped" class="rounded-[2px]" style="height: {bar.orphaned}%" />{/if}
+        {#if o.cancelled > 0}<ChartSegment tone="canceled" class="rounded-[2px]" style="height: {bar.cancelled}%" />{/if}
         {#snippet tip()}
           <span class="font-medium">{bucketLabel(item.start, bucket, timeZone)}</span>
           {#if bar.empty}
@@ -49,7 +50,7 @@
           {:else}
             <ChartLegendItem tone="passed" label={t(widgetMessages.completed)} value={o.completed} />
             <ChartLegendItem tone="failed" label={t(widgetMessages.failed)} value={o.failed} />
-            <ChartLegendItem tone="canceled" label={t(widgetMessages.orphaned)} value={o.orphaned} />
+            <ChartLegendItem tone="skipped" label={t(widgetMessages.orphaned)} value={o.orphaned} />
             <ChartLegendItem tone="canceled" label={t(widgetMessages.cancelledLegend)} value={o.cancelled} />
           {/if}
         {/snippet}

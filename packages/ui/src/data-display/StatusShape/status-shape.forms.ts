@@ -80,7 +80,7 @@ const COLOR_VAR: Record<StatusState, string> = {
   idle: '--status-queued',
   skipped: '--status-skipped',
   cancelled: '--status-canceled',
-  orphaned: '--status-canceled',
+  orphaned: '--status-skipped',
 };
 
 export const shapeColorVarOf = (state: StatusState): string => COLOR_VAR[state] ?? COLOR_VAR.idle;

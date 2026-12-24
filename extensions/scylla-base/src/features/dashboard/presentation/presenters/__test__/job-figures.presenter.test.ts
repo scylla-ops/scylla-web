@@ -169,14 +169,14 @@ describe('dayBars', () => {
   it('scales each bar to the highest, and marks a bucket with no run as empty, not as 0 %', () => {
     const bars = dayBars([
       bucket('a', { outcomes: { completed: 3, failed: 1, cancelled: 0, orphaned: 0 } }),
-      bucket('b', { outcomes: { completed: 0, failed: 2, cancelled: 0, orphaned: 0 } }),
+      bucket('b', { outcomes: { completed: 0, failed: 0, cancelled: 1, orphaned: 1 } }),
       bucket('c'),
     ]);
 
     expect(bars).toEqual([
-      { start: 'a', empty: false, completed: 75, failed: 25, other: 0, top: 100 },
-      { start: 'b', empty: false, completed: 0, failed: 50, other: 0, top: 50 },
-      { start: 'c', empty: true, completed: 0, failed: 0, other: 0, top: 0 },
+      { start: 'a', empty: false, completed: 75, failed: 25, orphaned: 0, cancelled: 0, top: 100 },
+      { start: 'b', empty: false, completed: 0, failed: 0, orphaned: 25, cancelled: 25, top: 50 },
+      { start: 'c', empty: true, completed: 0, failed: 0, orphaned: 0, cancelled: 0, top: 0 },
     ]);
   });
 });

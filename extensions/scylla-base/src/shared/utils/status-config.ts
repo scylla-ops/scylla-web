@@ -56,9 +56,9 @@ export const STATUS_CONFIG: Record<StatusKey, StatusConfig> = {
   },
   orphaned: {
     label: msg`Orphaned`,
-    tone: 'canceled',
-    barClassName: 'bg-status-canceled/80',
-    barHoverClassName: 'hover:bg-status-canceled hover:scale-y-110',
+    tone: 'skipped',
+    barClassName: 'bg-status-skipped/80',
+    barHoverClassName: 'hover:bg-status-skipped hover:scale-y-110',
   },
   cancelled: {
     label: msg`Cancelled`,
