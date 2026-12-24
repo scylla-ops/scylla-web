@@ -9,7 +9,7 @@ export const newProjectMessages = {
   noMatchHint: msg`Not in the list? Add the repository to the installation on GitHub. The list updates when you come back to this tab.`,
   notConnectedTitle: msg`GitHub is not connected`,
   notConnectedBody: msg`Install the Scylla App on your GitHub account or organization. After the installation, you come back to this step.`,
-  cannotLink: msg`You cannot link a repository in this workspace.`,
+  cannotLink: msg`You don't have permission to link a repository in this workspace.`,
 
   repositoryDetails: (details: string, connection: string) => msg`${details} · ${connection}`,
   change: msg`Change`,

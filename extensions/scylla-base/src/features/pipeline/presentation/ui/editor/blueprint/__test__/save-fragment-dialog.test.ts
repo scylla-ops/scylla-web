@@ -154,7 +154,7 @@ describe('SaveFragmentDialog in the blueprint', () => {
     const dialog = await openDialog();
     await userEvent.type(within(dialog).getByLabelText('Name'), 'rust-ci');
     const alert = await within(dialog).findByRole('alert');
-    expect(alert).toHaveTextContent('The library could not be loaded.');
+    expect(alert).toHaveTextContent("We couldn't load the library");
 
     list.mockResolvedValue([saved]);
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));

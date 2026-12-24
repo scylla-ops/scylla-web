@@ -169,7 +169,7 @@ describe('MarketplacePage', () => {
 
         const alert = screen.getByRole('alert');
         expect(alert).toHaveAttribute('data-size', 'compact');
-        expect(alert).toHaveTextContent('The library could not be loaded.');
+        expect(alert).toHaveTextContent("We couldn't load the library");
         expect(screen.queryByText(/has not (added|published) a fragment yet/)).toBeNull();
         expect(screen.queryByRole('heading', { name: /^0 / })).toBeNull();
 

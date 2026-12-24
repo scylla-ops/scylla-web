@@ -204,7 +204,7 @@ describe('MemberAccess when a read fails', () => {
     memberAccess.mockRejectedValue(new Error('raw text'));
     render(MemberAccessPage);
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('This member did not load.');
+    expect(alert).toHaveTextContent("We couldn't load this member");
 
     let arrive: (value: unknown) => void = () => undefined;
     memberAccess.mockReturnValue(new Promise(resolve => (arrive = resolve)));
@@ -231,7 +231,7 @@ describe('MemberAccess when a read fails', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveAttribute('data-size', 'compact');
-    expect(alert).toHaveTextContent('The permissions did not load');
+    expect(alert).toHaveTextContent("We couldn't load the permissions");
     expect(screen.getByRole('heading', { level: 1, name: 'Bob' })).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
 

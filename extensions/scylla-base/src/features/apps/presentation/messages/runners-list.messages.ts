@@ -57,7 +57,7 @@ export const runnersListMessages = {
   allProjects: msg`All projects`,
   noProject: msg`No project`,
   noJob: msg`No job`,
-  figuresNotLoaded: msg`The figures did not load`,
+  figuresNotLoaded: msg`We couldn't load the figures`,
   jobsTotal: (count: number) => msg`${count} jobs in 30 days`,
   actions: (name: string) => msg`Actions of ${name}`,
   openRunner: msg`Open runner`,
@@ -68,7 +68,7 @@ export const runnersListMessages = {
   enable: msg`Enable`,
   delete: msg`Delete`,
   disableTitle: (name: string) => msg`Disable ${name}?`,
-  disableBody: msg`It gets no token and no job until you enable it. Its running jobs stop.`,
+  disableBody: msg`The runner disconnects immediately. Its running jobs stop, and jobs that haven't started go back to the queue. It keeps its keys and access.`,
   deleteTitle: (name: string) => msg`Delete ${name}?`,
-  deleteBody: msg`Its machine cannot sign in any more, and its roles go away. The jobs that it ran stay.`,
+  deleteBody: msg`Its keys and access will be deleted. The jobs it ran are kept. You can't undo this.`,
 };

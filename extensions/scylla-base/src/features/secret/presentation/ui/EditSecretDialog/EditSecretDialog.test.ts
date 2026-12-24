@@ -183,9 +183,9 @@ describe('EditSecretDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(
-      await screen.findByText('Could not load the pipelines that use this secret.'),
+      await screen.findByText("We couldn't load the pipelines that use this secret."),
     ).toBeInTheDocument();
-    expect(usageBox()).toHaveTextContent('Could not load the pipelines that use this secret.');
+    expect(usageBox()).toHaveTextContent("We couldn't load the pipelines that use this secret.");
     // A red text has too little contrast on the box: only the icon is red.
     expect(usageBox().querySelector('p.text-destructive')).toBeNull();
     expect(usageBox().querySelector('svg.text-destructive')).not.toBeNull();

@@ -67,14 +67,14 @@ describe('QuickActionsWidget', () => {
       read: () => summaries,
       data: PIPELINES,
       empty: 'No pipelines yet',
-      error: 'Unable to load pipelines',
+      error: "We couldn't load the pipelines",
     },
     {
       action: 'Fire a trigger',
       read: () => schedules,
       data: SCHEDULES,
       empty: 'No cron trigger yet',
-      error: 'Unable to load triggers',
+      error: "We couldn't load the triggers",
     },
   ])('the list of "$action"', ({ action, read, data, empty, error }) => {
     it('does not look empty while it loads', async () => {

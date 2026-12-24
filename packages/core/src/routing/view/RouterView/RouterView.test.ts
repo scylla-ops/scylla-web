@@ -281,7 +281,7 @@ describe('a page that fails', () => {
     breakOnce();
     await renderAt('/acme/broken');
 
-    expect(await screen.findByText('This page could not be shown')).toBeInTheDocument();
+    expect(await screen.findByText("We couldn't open this page")).toBeInTheDocument();
     expect(screen.getByTestId('layout')).toBeInTheDocument();
     expect(screen.getByTestId('frame')).toBeInTheDocument();
     expect(screen.getByTestId('wrapper')).toBeInTheDocument();
@@ -291,7 +291,7 @@ describe('a page that fails', () => {
   it('renders the page again on "Try again"', async () => {
     breakOnce();
     await renderAt('/acme/broken');
-    await screen.findByText('This page could not be shown');
+    await screen.findByText("We couldn't open this page");
 
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
@@ -302,7 +302,7 @@ describe('a page that fails', () => {
     breakLoadOnce();
     await renderAt('/acme/stale');
 
-    expect(await screen.findByText('This page could not be shown')).toBeInTheDocument();
+    expect(await screen.findByText("We couldn't open this page")).toBeInTheDocument();
     expect(screen.getByTestId('frame')).toBeInTheDocument();
     expect(consoleError).toHaveBeenCalled();
   });
@@ -310,7 +310,7 @@ describe('a page that fails', () => {
   it('imports the page again on "Try again" after a chunk that could not be loaded', async () => {
     breakLoadOnce();
     await renderAt('/acme/stale');
-    await screen.findByText('This page could not be shown');
+    await screen.findByText("We couldn't open this page");
 
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 

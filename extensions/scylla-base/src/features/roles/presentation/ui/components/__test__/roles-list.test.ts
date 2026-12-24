@@ -185,7 +185,7 @@ describe('RolesList', () => {
 
       const alert = await screen.findByRole('alert');
       expect(
-        within(alert).getByRole('heading', { level: 2, name: 'The roles did not load' }),
+        within(alert).getByRole('heading', { level: 2, name: "We couldn't load the roles" }),
       ).toBeInTheDocument();
       expect(within(alert).getByText('UNAVAILABLE · ListPermissionCatalog')).toBeInTheDocument();
     });

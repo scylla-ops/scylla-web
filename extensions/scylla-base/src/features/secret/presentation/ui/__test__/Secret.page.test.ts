@@ -163,7 +163,7 @@ describe('SecretPage', () => {
       render(SecretPage, { projectId: 'project-1' });
 
       const alert = await screen.findByRole('alert');
-      expect(within(alert).getByText('Unable to load secrets')).toBeInTheDocument();
+      expect(within(alert).getByText("We couldn't load the secrets")).toBeInTheDocument();
       expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
       expect(screen.queryByText('No secret yet')).not.toBeInTheDocument();
       // The one create button is the one of the header, which has no count.

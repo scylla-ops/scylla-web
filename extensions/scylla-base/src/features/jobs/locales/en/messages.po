@@ -195,10 +195,6 @@ msgstr "Error"
 msgid "Error {index} of {count}"
 msgstr "Error {index} of {count}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:79
-msgid "Error loading logs..."
-msgstr "Error loading logs..."
-
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:21
 msgid "Errors"
 msgstr "Errors"
@@ -630,8 +626,8 @@ msgid "Secrets"
 msgstr "Secrets"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:66
-msgid "Sending..."
-msgstr "Sending..."
+msgid "Sending…"
+msgstr "Sending…"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:45
 msgid "Shortcut: {key}"
@@ -700,8 +696,8 @@ msgid "The job failed"
 msgstr "The job failed"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:92
-msgid "The live tail stopped. The lines above were read before it broke."
-msgstr "The live tail stopped. The lines above were read before it broke."
+msgid "The live log was interrupted. The lines above are still valid."
+msgstr "The live log was interrupted. The lines above are still valid."
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:80
 msgid "The repository link is not active."
@@ -712,8 +708,8 @@ msgid "The run gets no secrets. Only the editors of the project can approve it."
 msgstr "The run gets no secrets. Only the editors of the project can approve it."
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:56
-msgid "These online runners cannot get the code of this job"
-msgstr "These online runners cannot get the code of this job"
+msgid "These runners are online but can't check out this job's code"
+msgstr "These runners are online but can't check out this job's code"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:35
 msgid "This pull request changes a pipeline file in .scylla/."
@@ -746,14 +742,6 @@ msgstr "Trigger of Scylla"
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:91
 msgid "Try again"
 msgstr "Try again"
-
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:5
-msgid "Unable to load jobs"
-msgstr "Unable to load jobs"
-
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:60
-msgid "Unable to load this job"
-msgstr "Unable to load this job"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:57
 msgid "Update the runner"
@@ -792,12 +780,24 @@ msgid "waiting for a project editor"
 msgstr "waiting for a project editor"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:51
-msgid "Waiting for the first lines..."
-msgstr "Waiting for the first lines..."
+msgid "Waiting for the first lines…"
+msgstr "Waiting for the first lines…"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:49
 msgid "warning"
 msgstr "warning"
+
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:5
+msgid "We couldn't load the jobs"
+msgstr "We couldn't load the jobs"
+
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:79
+msgid "We couldn't load the logs"
+msgstr "We couldn't load the logs"
+
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:60
+msgid "We couldn't load this job"
+msgstr "We couldn't load this job"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:77
 msgid "Whole job"

@@ -192,7 +192,7 @@ describe('DeleteRoleDialog', () => {
     holders.mockRejectedValue(new ScyllaError('no', { code: 'PERMISSION_DENIED' }));
     open(doomed);
 
-    const text = await screen.findByText('Cannot load the names.');
+    const text = await screen.findByText("We couldn't load the names.");
     expect(namesBox()).toHaveClass('h-5.5');
     expect(namesBox()).toContainElement(text);
   });

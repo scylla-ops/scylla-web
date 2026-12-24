@@ -76,8 +76,10 @@ describe('SignInMethods', () => {
       const alert = await screen.findByRole('alert');
 
       expect(alert).toHaveAttribute('data-size', 'compact');
-      expect(within(alert).getByText('The ways to sign in did not load')).toBeInTheDocument();
-      expect(within(alert).getByText('Error loading the ways to sign in')).toBeInTheDocument();
+      expect(within(alert).getByText("We couldn't load the ways to sign in")).toBeInTheDocument();
+      expect(
+        within(alert).getByText('Something went wrong. Try again in a moment.'),
+      ).toBeInTheDocument();
       expect(screen.queryByRole('list', { name: 'Ways to sign in' })).not.toBeInTheDocument();
       expect(screen.queryByText('No password: you sign in with a provider.')).not.toBeInTheDocument();
       expect(screen.queryByRole('link', { name: /^Link / })).not.toBeInTheDocument();

@@ -103,8 +103,10 @@ describe('mergeRuleView', () => {
     const view = (stateReason: string) =>
       mergeRuleView(block({ enabled: true, state: 'failed', stateReason }), github);
 
-    expect(view('PROVIDER_LIMIT').detail).toBe('GitHub limit reached. Try again in some minutes.');
-    expect(view('PROVIDER_UNAVAILABLE').detail).toBe('GitHub did not answer.');
+    expect(view('PROVIDER_LIMIT').detail).toBe(
+      'GitHub is limiting requests. Try again in a few minutes.',
+    );
+    expect(view('PROVIDER_UNAVAILABLE').detail).toBe("GitHub isn't responding.");
     expect(view('SOMETHING_NEW').detail).toBe('The rule did not change on GitHub.');
     expect(view('PROVIDER_LIMIT')).toMatchObject({
       badge: { text: 'Not applied', tone: 'destructive' },

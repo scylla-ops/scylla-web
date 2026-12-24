@@ -52,7 +52,7 @@ describe('vcs-app presenter', () => {
       'The server has no key for the secrets. Set SCYLLA_SECRET_KEY, then try again.',
     ],
     ['APP_MANAGED_BY_SETTINGS', 'The GitHub App comes from the settings of the server.'],
-    ['PROVIDER_UNAVAILABLE', 'GitHub did not answer. Try again.'],
+    ['PROVIDER_UNAVAILABLE', "GitHub isn't responding. Try again in a moment."],
   ])('says what the refusal %s means', (reason, text) => {
     expect(manifestErrorText(refusal(reason))).toBe(text);
   });

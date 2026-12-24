@@ -12,15 +12,15 @@ describe('ErrorState', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: 'Something went wrong' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('This content could not be loaded.')).toBeInTheDocument();
+    expect(screen.getByText("We couldn't load this content.")).toBeInTheDocument();
   });
 
   it('shows the caller title and message instead', () => {
-    render(ErrorState, { title: 'Nothing loaded', message: 'Unable to load triggers' });
+    render(ErrorState, { title: 'Nothing loaded', message: "We couldn't load the triggers" });
 
     expect(screen.getByText('Nothing loaded')).toBeInTheDocument();
-    expect(screen.getByText('Unable to load triggers')).toBeInTheDocument();
-    expect(screen.queryByText('This content could not be loaded.')).toBeNull();
+    expect(screen.getByText("We couldn't load the triggers")).toBeInTheDocument();
+    expect(screen.queryByText("We couldn't load this content.")).toBeNull();
   });
 
   it('is announced as an alert, with the red on the icon tile and not on the title', () => {
@@ -114,7 +114,7 @@ describe('ErrorState', () => {
     await rerender({ onRetry, retrying: true, title: 'Nothing loaded', message: undefined });
 
     expect(screen.getByText('The server is down')).toBeInTheDocument();
-    expect(screen.queryByText('This content could not be loaded.')).toBeNull();
+    expect(screen.queryByText("We couldn't load this content.")).toBeNull();
 
     await rerender({ onRetry, retrying: false, title: 'Still nothing', message: 'Timed out' });
 

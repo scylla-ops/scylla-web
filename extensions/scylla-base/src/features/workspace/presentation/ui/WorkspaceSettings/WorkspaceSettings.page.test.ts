@@ -150,7 +150,7 @@ describe('WorkspaceSettingsPage', () => {
     const user = userEvent.setup();
 
     expect((await theZone()).value).toBe('UTC');
-    const body = `The stats of acme count their days and hours in this zone. This browser is in ${browser}.`;
+    const body = `Statistics for acme use this time zone. Your browser is set to ${browser}.`;
     expect(screen.getByText(body)).toBeInTheDocument();
 
     await user.click(await theZone());

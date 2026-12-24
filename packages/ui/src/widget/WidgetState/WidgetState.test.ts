@@ -15,15 +15,15 @@ describe('WidgetState', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading');
     expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
-    expect(screen.queryByText('Could not load')).toBeNull();
+    expect(screen.queryByText("Couldn't load")).toBeNull();
   });
 
   it.each([
-    ['error', 'Could not load', 'The server did not answer.'],
+    ['error', "Couldn't load", "We can't reach the server."],
     ['empty', 'Nothing to show', 'No data matches the period or the scope of this widget.'],
     ['all-clear', 'All clear', 'Nothing needs you now.'],
     ['locked', 'You cannot see this data', 'Ask an admin for access.'],
-    ['missing', 'This item is gone', 'It was deleted, or you cannot see it any more.'],
+    ['missing', 'This item is gone', 'It was deleted, or you no longer have access to it.'],
   ] as const)('gives the state %s a generic title and description', (state, title, description) => {
     const { container } = render(WidgetState, { state, size: 's' });
 
@@ -101,14 +101,14 @@ describe('WidgetState', () => {
     size => {
       render(WidgetState, { state: 'error', size });
 
-      expect(screen.getByText('The server did not answer.')).toHaveClass('@max-3xl:sr-only');
+      expect(screen.getByText("We can't reach the server.")).toHaveClass('@max-3xl:sr-only');
     },
   );
 
   it('shows the icon and the description over the full width of the narrow grid', () => {
     const { container } = render(WidgetState, { state: 'error', size: 'l' });
 
-    expect(screen.getByText('The server did not answer.')).not.toHaveClass('@max-3xl:sr-only');
+    expect(screen.getByText("We can't reach the server.")).not.toHaveClass('@max-3xl:sr-only');
     expect(container.querySelector('[data-slot="widget-state"] > span')).not.toHaveClass(
       '@max-3xl:hidden',
     );
@@ -121,7 +121,7 @@ describe('WidgetState', () => {
     expect(container.querySelector('[data-slot="widget-state"] > span')).toHaveClass(
       '@max-3xl:hidden',
     );
-    expect(screen.getByText('The server did not answer.')).not.toHaveClass('@max-3xl:sr-only');
+    expect(screen.getByText("We can't reach the server.")).not.toHaveClass('@max-3xl:sr-only');
   });
 
   it('gives the title two lines in the size xs, and the description to a screen reader', () => {
@@ -145,7 +145,7 @@ describe('WidgetState', () => {
     });
 
     expect(screen.getByRole('button', { name: 'Retry' })).toHaveTextContent('');
-    expect(screen.getByText('Could not load').parentElement).not.toHaveClass('@max-3xl:sr-only');
+    expect(screen.getByText("Couldn't load").parentElement).not.toHaveClass('@max-3xl:sr-only');
   });
 
   it('gives the line to an action that says what is not there, in the size xs', () => {

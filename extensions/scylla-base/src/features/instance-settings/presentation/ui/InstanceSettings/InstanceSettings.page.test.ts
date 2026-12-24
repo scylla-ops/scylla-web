@@ -146,7 +146,7 @@ describe('InstanceSettingsPage', () => {
     await user.click(await theSwitch());
     const confirm = await screen.findByRole('alertdialog');
     expect(within(confirm).getByText('Turn off personal tokens?')).toBeInTheDocument();
-    expect(within(confirm).getByText(/14 tokens stop working at once/)).toBeInTheDocument();
+    expect(within(confirm).getByText(/14 tokens stop working immediately/)).toBeInTheDocument();
     expect(repository.setPersonalTokens).not.toHaveBeenCalled();
 
     await user.click(within(confirm).getByRole('button', { name: 'Turn off' }));

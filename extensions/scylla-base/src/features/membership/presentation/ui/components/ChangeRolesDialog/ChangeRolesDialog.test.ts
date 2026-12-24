@@ -145,7 +145,7 @@ describe('ChangeRolesDialog', () => {
 
       const row = await box('release');
       expect(row).toBeDisabled();
-      expect(row).toHaveAccessibleDescription(/^Locked\./);
+      expect(row).toHaveAccessibleDescription(/^Locked:/);
     });
 
     it('keeps a held role in the list when the list of roles does not have it', async () => {
@@ -400,7 +400,7 @@ describe('ChangeRolesDialog', () => {
 
       expect(revoke).not.toHaveBeenCalled();
       expect(row).toBeChecked();
-      expect(screen.getByText(/last role of test in Acme/)).toBeInTheDocument();
+      expect(screen.getByText(/test's last role in Acme/)).toBeInTheDocument();
     });
 
     it('keeps the role with Keep', async () => {
@@ -409,7 +409,7 @@ describe('ChangeRolesDialog', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Keep' }));
 
       expect(revoke).not.toHaveBeenCalled();
-      expect(screen.queryByText(/last role of test in Acme/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/test's last role in Acme/)).not.toBeInTheDocument();
     });
 
     it('closes the question with a second click on the box', async () => {
@@ -418,7 +418,7 @@ describe('ChangeRolesDialog', () => {
       await userEvent.click(row);
 
       expect(revoke).not.toHaveBeenCalled();
-      expect(screen.queryByText(/last role of test in Acme/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/test's last role in Acme/)).not.toBeInTheDocument();
     });
 
     it('takes the role back after the confirmation', async () => {
@@ -562,7 +562,7 @@ describe('ChangeRolesDialog', () => {
       render(ChangeRolesDialog, { ...baseProps, roles: [held('member')] });
 
       const alert = await screen.findByRole('alert');
-      expect(alert).toHaveTextContent('Cannot load the roles');
+      expect(alert).toHaveTextContent("We couldn't load the roles");
       expect(listBox()).toContainElement(alert);
       expect(screen.queryByText('No role')).not.toBeInTheDocument();
       expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
@@ -585,7 +585,7 @@ describe('ChangeRolesDialog', () => {
       await userEvent.click(retry);
 
       await vi.waitFor(() => expect(retry).toHaveAttribute('aria-disabled', 'true'));
-      expect(screen.getByRole('alert')).toHaveTextContent('Cannot load the roles');
+      expect(screen.getByRole('alert')).toHaveTextContent("We couldn't load the roles");
       expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
 

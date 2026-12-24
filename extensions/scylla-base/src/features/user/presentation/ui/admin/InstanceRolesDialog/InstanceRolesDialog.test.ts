@@ -116,7 +116,7 @@ describe('InstanceRolesDialog', () => {
     render(InstanceRolesDialog, { open: true, user, onClose: vi.fn() });
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Cannot load the roles');
+    expect(alert).toHaveTextContent("We couldn't load the roles");
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
     expect(summaryBox()).toBeEmptyDOMElement();
 

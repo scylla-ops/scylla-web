@@ -166,8 +166,8 @@ describe('the text of an error', () => {
   it('is the one of the app, never the raw text', () => {
     const cut = new ScyllaError('Failed to fetch', { code: 'UNAVAILABLE', raw: true });
 
-    expect(errorTextOf(cut)).toBe('Server unreachable');
-    expect(errorTextOf(new Error('raw text'))).toBe('An unexpected error occurred');
+    expect(errorTextOf(cut)).toBe("Can't reach the server. Try again in a moment.");
+    expect(errorTextOf(new Error('raw text'))).toBe('Something went wrong. Try again in a moment.');
   });
 
   it('is none with no error: an ErrorState keeps its text while the new try runs', () => {

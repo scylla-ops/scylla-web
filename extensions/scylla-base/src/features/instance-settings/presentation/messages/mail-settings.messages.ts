@@ -5,7 +5,7 @@ export const mailSettingsMessages = {
   description: msg`The mail server that sends the mails of Scylla: the sign-in links, the invitations and the alerts. Only instance admins see this page.`,
 
   relayTitle: msg`Mail server`,
-  relayOwn: msg`Scylla sends its mails through this SMTP server. A change applies to the next mail at once, also to the mails that wait.`,
+  relayOwn: msg`Scylla sends its emails through this SMTP server. A change applies to the next email, including those already waiting.`,
   relayDefault: (host: string) =>
     msg`Scylla uses the mail server of its configuration: ${host}. Set a server here to replace it, with no restart.`,
   relayNone: msg`Scylla has no mail server: it writes the mails to its log and sends none. Set a server here to send them, with no restart.`,
@@ -55,7 +55,7 @@ export const mailSettingsMessages = {
   passwordRequired: msg`Type the password: a user name needs one.`,
 
   testTitle: msg`Test mail`,
-  testDescription: msg`Sends a mail at once through the saved settings, and shows the answer of the mail server.`,
+  testDescription: msg`Sends an email now with the saved settings, and shows the mail server's answer.`,
   testNoRelay: msg`Set a mail server first: Scylla has none to send the test mail.`,
   testTo: msg`Send to`,
   testToPlaceholder: msg`you@example.com`,

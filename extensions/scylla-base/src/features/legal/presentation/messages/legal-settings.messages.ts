@@ -20,7 +20,7 @@ export const legalSettingsMessages = {
   hostHint: msg`The name, the address and the phone number of the host of the servers.`,
 
   documentsTitle: msg`Documents`,
-  documentsDescription: msg`Each document is off, a link to a page of your site, or a text in Markdown that Scylla shows on a public page. A document that is off has no page and no link.`,
+  documentsDescription: msg`For each document, link to a page on your site or write it here in Markdown and Scylla publishes it. Documents that are off aren't shown anywhere.`,
   off: msg`Off`,
   link: msg`Link`,
   markdown: msg`Markdown`,

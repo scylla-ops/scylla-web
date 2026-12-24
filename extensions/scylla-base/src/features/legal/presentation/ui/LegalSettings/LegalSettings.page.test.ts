@@ -213,7 +213,7 @@ describe('LegalSettingsPage', () => {
     setUp(() => Promise.reject(cut));
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Server unreachable');
+    expect(alert).toHaveTextContent("Can't reach the server. Try again in a moment.");
     expect(alert).not.toHaveTextContent('Failed to fetch');
   });
 

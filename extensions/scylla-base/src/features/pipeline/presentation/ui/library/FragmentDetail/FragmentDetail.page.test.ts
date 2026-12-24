@@ -186,7 +186,7 @@ describe('FragmentDetailPage', () => {
     renderPage({ ...own, versions: [] });
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('The library could not be loaded.');
+    expect(alert).toHaveTextContent("We couldn't load the library");
     expect(within(alert).queryByRole('button')).not.toBeInTheDocument();
     // The header stays, with the kind of the page as its title and no action.
     const title = screen.getByRole('heading', { level: 1, name: 'Fragment' });
@@ -282,7 +282,7 @@ describe('FragmentDetailPage', () => {
     const dialog = await screen.findByRole('dialog');
 
     const alert = await within(dialog).findByRole('alert');
-    expect(alert).toHaveTextContent('Cannot load the pipelines');
+    expect(alert).toHaveTextContent("We couldn't load the pipelines");
     expect(dialog.querySelector('[data-part="pipeline-choices"]')).toContainElement(alert);
     expect(within(dialog).queryByText('No pipeline matches.')).not.toBeInTheDocument();
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));

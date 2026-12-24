@@ -249,7 +249,7 @@ describe('the page of a new runner', () => {
       expect(navigator.navigate).toHaveBeenCalledWith('/acme/runners/a1/connect', { replace: true }),
     );
     expect(toast.error).toHaveBeenCalledWith(
-      'The runner is created, but its icon is not saved: An unexpected error occurred',
+      'The runner is created, but its icon is not saved: Something went wrong. Try again in a moment.',
     );
   });
 
@@ -327,7 +327,7 @@ describe('the page of a new runner', () => {
     render(NewRunnerPage, { appId: 'a1' });
 
     const alert = await screen.findByRole('alert');
-    expect(within(alert).getByText('This runner could not be loaded.')).toBeInTheDocument();
+    expect(within(alert).getByText("We couldn't load this runner")).toBeInTheDocument();
     expect(within(alert).queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
     await userEvent.click(within(alert).getByRole('button', { name: 'Back to runners' }));
     expect(navigator.navigate).toHaveBeenCalledWith('/acme/runners', undefined);

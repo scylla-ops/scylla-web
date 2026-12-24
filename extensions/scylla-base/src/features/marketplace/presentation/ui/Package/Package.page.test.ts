@@ -125,7 +125,7 @@ describe('PackagePage', () => {
     renderPage([], vi.fn().mockResolvedValue(marketPackage({ versions: [] })));
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('The marketplace could not be loaded.');
+    expect(alert).toHaveTextContent("We couldn't load the marketplace");
     expect(within(alert).queryByRole('button')).not.toBeInTheDocument();
   });
 
@@ -154,7 +154,7 @@ describe('PackagePage', () => {
       renderPage([], undefined, vi.fn().mockRejectedValue(error));
 
       const alert = await screen.findByRole('alert');
-      expect(alert).toHaveTextContent('The library could not be loaded.');
+      expect(alert).toHaveTextContent("We couldn't load the library");
       expect(alert).toHaveTextContent(error.userMessage());
       expect(alert).toHaveAttribute('data-size', 'compact');
       expect(screen.getByRole('heading', { name: 'node-ci' })).toBeInTheDocument();
@@ -162,7 +162,7 @@ describe('PackagePage', () => {
       expect(screen.queryByRole('button', { name: 'Open in library' })).not.toBeInTheDocument();
       const star = screen.getByRole('button', { name: 'Star · 10' });
       expect(star).toHaveAttribute('aria-disabled', 'true');
-      expect(star).toHaveAccessibleDescription('The library could not be loaded.');
+      expect(star).toHaveAccessibleDescription("We couldn't load the library");
     });
 
     it('keeps Fork and Add to library in their place, where they do nothing and say why', async () => {
@@ -174,12 +174,12 @@ describe('PackagePage', () => {
 
       // Before the clicks: a click moves the pointer, and the tooltip of the last button can stay.
       await userEvent.hover(await screen.findByRole('button', { name: 'Fork' }));
-      expect(await findTooltip()).toHaveTextContent('The library could not be loaded.');
+      expect(await findTooltip()).toHaveTextContent("We couldn't load the library");
 
       for (const name of ['Fork', 'Add to library']) {
         const button = await screen.findByRole('button', { name });
         expect(button).toHaveAttribute('aria-disabled', 'true');
-        expect(button).toHaveAccessibleDescription('The library could not be loaded.');
+        expect(button).toHaveAccessibleDescription("We couldn't load the library");
         await userEvent.click(button);
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       }

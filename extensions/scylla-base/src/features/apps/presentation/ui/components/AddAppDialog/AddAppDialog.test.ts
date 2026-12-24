@@ -156,7 +156,7 @@ describe('AddAppDialog', () => {
     await focusSettled();
 
     await user.click(within(dialog).getByRole('button', { name: 'Add project roles' }));
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('The projects did not load');
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent("We couldn't load the projects");
 
     await throughRoles(user);
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
@@ -164,7 +164,7 @@ describe('AddAppDialog', () => {
     await user.click(within(dialog).getByRole('radio', { name: 'Some projects' }));
 
     const box = within(dialog).getByRole('radio', { name: 'Some projects' }).closest('fieldset')!;
-    expect(await within(box).findByRole('alert')).toHaveTextContent('The projects did not load');
+    expect(await within(box).findByRole('alert')).toHaveTextContent("We couldn't load the projects");
     expect(within(dialog).queryByText('No project yet.')).not.toBeInTheDocument();
   });
 

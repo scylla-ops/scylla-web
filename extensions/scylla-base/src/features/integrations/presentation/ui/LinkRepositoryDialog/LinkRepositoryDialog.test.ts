@@ -316,7 +316,7 @@ describe('Link a repository dialog', () => {
     const user = userEvent.setup();
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Cannot load the connections');
+    expect(alert).toHaveTextContent("We couldn't load the connections");
     expect(screen.queryByText(/No Git provider is connected/)).not.toBeInTheDocument();
     await user.click(within(alert).getByRole('button', { name: 'Try again' }));
 
@@ -330,7 +330,7 @@ describe('Link a repository dialog', () => {
     const user = userEvent.setup();
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Cannot load the repositories');
+    expect(alert).toHaveTextContent("We couldn't load the repositories");
     expect(document.querySelector('[data-part="repository-list"]')).toContainElement(alert);
     expect(screen.queryByText('The connection cannot see a repository.')).not.toBeInTheDocument();
     await user.click(within(alert).getByRole('button', { name: 'Try again' }));

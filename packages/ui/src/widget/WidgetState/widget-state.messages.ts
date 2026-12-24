@@ -2,9 +2,9 @@ import { msg } from '@lingui/core/macro';
 
 export const widgetStateMessages = {
   loading: msg`Loading`,
-  errorTitle: msg`Could not load`,
-  errorDescription: msg`The server did not answer.`,
-  errorRetryIn: (time: string) => msg`The server did not answer. Scylla tries again in ${time}.`,
+  errorTitle: msg`Couldn't load`,
+  errorDescription: msg`We can't reach the server.`,
+  errorRetryIn: (time: string) => msg`We can't reach the server. Next try in ${time}.`,
   emptyTitle: msg`Nothing to show`,
   emptyDescription: msg`No data matches the period or the scope of this widget.`,
   allClearTitle: msg`All clear`,
@@ -13,5 +13,5 @@ export const widgetStateMessages = {
   lockedDescription: msg`Ask an admin for access.`,
   lockedNeeds: (permission: string) => msg`It needs ${permission}. Ask a workspace admin.`,
   missingTitle: msg`This item is gone`,
-  missingDescription: msg`It was deleted, or you cannot see it any more.`,
+  missingDescription: msg`It was deleted, or you no longer have access to it.`,
 };

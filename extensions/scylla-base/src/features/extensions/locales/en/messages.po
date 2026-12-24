@@ -61,5 +61,5 @@ msgid "plugin"
 msgstr "plugin"
 
 #: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:6
-msgid "The installed extensions could not be read."
-msgstr "The installed extensions could not be read."
+msgid "We couldn't load the extensions."
+msgstr "We couldn't load the extensions."

@@ -296,7 +296,7 @@ describe('UserDetailPage', () => {
       );
 
       const list = await screen.findByRole('region', { name: 'Sessions' });
-      expect(await within(list).findByText('Error loading the sessions')).toBeInTheDocument();
+      expect(await within(list).findByText("We couldn't load the sessions")).toBeInTheDocument();
     });
   });
 
@@ -401,7 +401,7 @@ describe('UserDetailPage', () => {
       },
     );
 
-    expect(await screen.findByText('Error loading the user')).toBeInTheDocument();
+    expect(await screen.findByText("We couldn't load the user")).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'User' })).toBeInTheDocument();
   });
 
@@ -433,7 +433,7 @@ describe('UserDetailPage', () => {
     setUp({ userId: '' });
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Error loading the user');
+    expect(alert).toHaveTextContent("We couldn't load the user");
     expect(within(alert).queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
     expect(repository.getById).not.toHaveBeenCalled();
   });

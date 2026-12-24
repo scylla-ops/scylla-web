@@ -136,10 +136,6 @@ msgstr "Apps"
 msgid "Cancel"
 msgstr "Cancel"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:73
-msgid "Cannot load the roles"
-msgstr "Cannot load the roles"
-
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:126
 msgid "Change in {scope}"
 msgstr "Change in {scope}"
@@ -151,6 +147,10 @@ msgstr "Change roles"
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:121
 msgid "Change the roles of {name}"
 msgstr "Change the roles of {name}"
+
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:46
+msgid "Changes apply immediately."
+msgstr "Changes apply immediately."
 
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:14
 msgid "Choose a member"
@@ -199,10 +199,6 @@ msgstr "Custom"
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:59
 msgid "Direct"
 msgstr "Direct"
-
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:46
-msgid "Each change applies at once."
-msgstr "Each change applies at once."
 
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:134
 msgid "Each permission in {scope}, from all of the roles"
@@ -253,8 +249,8 @@ msgid "Loading…"
 msgstr "Loading…"
 
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:99
-msgid "Locked. You do not have {names}, so you cannot give it."
-msgstr "Locked. You do not have {names}, so you cannot give it."
+msgid "Locked: you can only give permissions you have yourself. Missing: {names}."
+msgstr "Locked: you can only give permissions you have yourself. Missing: {names}."
 
 #: extensions/scylla-base/src/features/membership/membership.module.ts:39
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:69
@@ -414,14 +410,6 @@ msgstr "Select a workspace to see its members."
 msgid "The kind of member"
 msgstr "The kind of member"
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:74
-msgid "The permissions did not load"
-msgstr "The permissions did not load"
-
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:75
-msgid "The projects did not load"
-msgstr "The projects did not load"
-
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:61
 msgid "The scope of the access"
 msgstr "The scope of the access"
@@ -435,36 +423,52 @@ msgid "This app"
 msgstr "This app"
 
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:125
-msgid "This is the last role of {name} in {workspace}. This person leaves the workspace and loses the roles on its projects."
-msgstr "This is the last role of {name} in {workspace}. This person leaves the workspace and loses the roles on its projects."
-
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:56
-msgid "This member did not load."
-msgstr "This member did not load."
+msgid "This is {name}'s last role in {workspace}. Removing it also removes them from the workspace and its projects."
+msgstr "This is {name}'s last role in {workspace}. Removing it also removes them from the workspace and its projects."
 
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:63
 msgid "This member does not have it"
 msgstr "This member does not have it"
 
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:36
-msgid "This person loses all of the access in this workspace at once."
-msgstr "This person loses all of the access in this workspace at once."
+msgid "This person will immediately lose all access to this workspace."
+msgstr "This person will immediately lose all access to this workspace."
 
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:86
 msgid "Try another search."
 msgstr "Try another search."
 
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:77
-msgid "Unable to load members"
-msgstr "Unable to load members"
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:24
+msgid "Type an email address to invite someone, then press Enter, comma or space."
+msgstr "Type an email address to invite someone, then press Enter, comma or space."
 
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:78
-msgid "Unable to load the list"
-msgstr "Unable to load the list"
+msgid "We couldn't load the list"
+msgstr "We couldn't load the list"
+
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:77
+msgid "We couldn't load the members"
+msgstr "We couldn't load the members"
+
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:74
+msgid "We couldn't load the permissions"
+msgstr "We couldn't load the permissions"
+
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:75
+msgid "We couldn't load the projects"
+msgstr "We couldn't load the projects"
+
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:73
+msgid "We couldn't load the roles"
+msgstr "We couldn't load the roles"
+
+#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:56
+msgid "We couldn't load this member"
+msgstr "We couldn't load this member"
 
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:132
-msgid "What {name} can do, and which role gives it. This page is read only. To change this access, change the roles."
-msgstr "What {name} can do, and which role gives it. This page is read only. To change this access, change the roles."
+msgid "What {name} can do, and the role behind each permission. To change it, edit their roles."
+msgstr "What {name} can do, and the role behind each permission. To change it, edit their roles."
 
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:34
 msgid "What they get"
@@ -501,10 +505,6 @@ msgstr "You cannot add {name} to {workspace}"
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:82
 msgid "You cannot add a member from here."
 msgstr "You cannot add a member from here."
-
-#: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:24
-msgid "You cannot browse the users of the server. Type an email to send an invitation. Press Enter, comma or space to add it."
-msgstr "You cannot browse the users of the server. Type an email to send an invitation. Press Enter, comma or space to add it."
 
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:139
 msgid "You cannot remove {name}"

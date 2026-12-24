@@ -20,7 +20,7 @@
   const unlink = createMutation(() => userMutations.unlinkIdentity());
 
   // Without the list, the section says nothing about the account: no password, no link to add.
-  const failure = $derived(loadFailureOf(methods, userMessages.signInMethodsLoadError));
+  const failure = $derived(loadFailureOf(methods));
 
   const apiUrl: string = import.meta.env.VITE_API_URL ?? '';
   const providerOf = (slug: string) =>

@@ -474,10 +474,6 @@ msgstr "annuler"
 msgid "Cancel"
 msgstr "Annuler"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:156
-msgid "Cannot load the pipelines"
-msgstr "Impossible de charger les pipelines"
-
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:75
 msgid "Cases"
 msgstr "Cas"
@@ -612,10 +608,6 @@ msgstr "Copier l'ID"
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/scripting.messages.ts:31
 msgid "Copy the node"
 msgstr "Copier le nœud"
-
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:37
-msgid "Couldn't load the pipeline"
-msgstr "Impossible de charger la pipeline"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:42
 msgid "Create"
@@ -849,10 +841,6 @@ msgstr "Saisissez un nombre entier de 1 à 604800."
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:10
 msgid "Environment"
 msgstr "Environnement"
-
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:28
-msgid "Error loading jobs"
-msgstr "Erreur lors du chargement des jobs"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/file.messages.ts:22
 msgid "Errors on {branch}"
@@ -1434,10 +1422,6 @@ msgstr "Aucun secret dans les valeurs par défaut"
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:34
 msgid "No timeout"
 msgstr "Aucun délai"
-
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:82
-msgid "No workspace can add this version any more, and it cannot be offered again. The workspaces that have it keep it."
-msgstr "Plus aucun workspace ne peut ajouter cette version, et elle ne peut plus être proposée. Les workspaces qui l'ont la gardent."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:11
 msgid "Node added"
@@ -2148,10 +2132,6 @@ msgstr "Le fichier contient la version enregistrée. Enregistrez la pipeline pou
 msgid "The fragment stays in the library, and the other pipelines keep it."
 msgstr "Le fragment reste dans la bibliothèque, et les autres pipelines le gardent."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:160
-msgid "The library could not be loaded."
-msgstr "La bibliothèque n'a pas pu être chargée."
-
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:19
 msgid "The library is empty"
 msgstr "La bibliothèque est vide"
@@ -2350,10 +2330,6 @@ msgstr "Deux voies : vrai ou faux"
 msgid "Type the SHA of a commit."
 msgstr "Saisissez le SHA d'un commit."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:4
-msgid "Unable to load pipelines"
-msgstr "Impossible de charger les pipelines"
-
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/scripting.messages.ts:22
 msgid "Undo"
 msgstr "Annuler"
@@ -2496,6 +2472,23 @@ msgstr "Visibilité"
 msgid "Waits for"
 msgstr "Attend"
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:28
+msgid "We couldn't load the jobs"
+msgstr "Impossible de charger les jobs"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:160
+msgid "We couldn't load the library"
+msgstr "Impossible de charger la bibliothèque"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:37
+msgid "We couldn't load the pipeline"
+msgstr "Impossible de charger la pipeline"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:156
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:4
+msgid "We couldn't load the pipelines"
+msgstr "Impossible de charger les pipelines"
+
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:82
 msgid "What changed, one line each"
 msgstr "Ce qui a changé, une ligne par changement"
@@ -2517,6 +2510,10 @@ msgstr "Répertoire de travail"
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:91
 msgid "Workspace"
 msgstr "Espace de travail"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:82
+msgid "Workspaces can no longer add this version, and you can't offer it again. Workspaces that already have it keep it."
+msgstr "Les espaces de travail ne pourront plus ajouter cette version, et vous ne pourrez plus la proposer. Ceux qui l'ont déjà la gardent."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:11
 msgid "You don't have permission to create pipelines."

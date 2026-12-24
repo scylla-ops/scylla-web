@@ -13,7 +13,7 @@ export const activityMessages = {
   sinceVisitAt: (time: string) => msg({ context: 'activity', message: `Since your visit at ${time}` }),
   events: (count: number) => msg({ context: 'activity', message: `${count} events` }),
   earlier: msg({ context: 'activity', message: 'Earlier' }),
-  readable: msg({ context: 'activity', message: 'You see the events of the projects and areas that you can read.' }),
+  readable: msg({ context: 'activity', message: 'Only events from projects and areas you have access to are shown.' }),
   seeAll: msg({ context: 'activity', message: 'See all' }),
   nothing: msg({ context: 'activity', message: 'No activity yet' }),
   nothingText: msg({ context: 'activity', message: 'The changes of the jobs, triggers, secrets, members, connections and runners show here.' }),

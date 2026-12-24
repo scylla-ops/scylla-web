@@ -370,7 +370,7 @@ describe('NewGitHubProjectPage', () => {
     open({ firstConnectionsError: refused() });
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Cannot load the connections');
+    expect(alert).toHaveTextContent("We couldn't load the connections");
     expect(screen.queryByText('GitHub is not connected')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Connect GitHub' })).not.toBeInTheDocument();
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
@@ -383,7 +383,7 @@ describe('NewGitHubProjectPage', () => {
     open({ firstRepositoriesError: refused() });
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Cannot load the repositories');
+    expect(alert).toHaveTextContent("We couldn't load the repositories");
     expect(screen.queryByText('The connection cannot see a repository.')).not.toBeInTheDocument();
     // The connection and the search stay: another connection can have an answer.
     expect(screen.getByRole('searchbox', { name: 'Find a repository' })).toBeInTheDocument();

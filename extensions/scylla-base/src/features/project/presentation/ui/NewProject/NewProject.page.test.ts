@@ -51,7 +51,9 @@ describe('NewProjectPage', () => {
     expect(screen.queryByRole('link', { name: 'Link a GitHub repository' })).toBeNull();
     const card = screen.getByRole('group', { name: 'Link a GitHub repository' });
     expect(card).toHaveAttribute('aria-disabled', 'true');
-    expect(card).toHaveAccessibleDescription(/You cannot link a repository in this workspace\./);
+    expect(card).toHaveAccessibleDescription(
+      /You don't have permission to link a repository in this workspace\./,
+    );
     expect(screen.getByRole('link', { name: 'Start a regular project' })).toBeInTheDocument();
   });
 

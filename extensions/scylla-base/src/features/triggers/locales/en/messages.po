@@ -41,10 +41,6 @@ msgstr "{field} matches {value}"
 msgid "{name} webhook secret"
 msgstr "{name} webhook secret"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:115
-msgid "5-field cron (min hour day month weekday), evaluated in your local time."
-msgstr "5-field cron (min hour day month weekday), evaluated in your local time."
-
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:55
 msgid "A call to the webhook starts a run. The secret shows once, after you create the trigger."
 msgstr "A call to the webhook starts a run. The secret shows once, after you create the trigger."
@@ -356,6 +352,10 @@ msgstr "Fire {name} now"
 msgid "Fire now"
 msgstr "Fire now"
 
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:115
+msgid "Five fields: minute, hour, day, month, weekday. Uses your local time."
+msgstr "Five fields: minute, hour, day, month, weekday. Uses your local time."
+
 #: extensions/scylla-base/src/features/triggers/presentation/messages/trigger-panel.messages.ts:16
 msgid "For inputs, open the full editor."
 msgstr "For inputs, open the full editor."
@@ -491,6 +491,10 @@ msgstr "Monthly"
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:24
 msgid "Name"
 msgstr "Name"
+
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:52
+msgid "Name your trigger and choose what starts a run."
+msgstr "Name your trigger and choose what starts a run."
 
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:32
 msgid "Never fired"
@@ -703,10 +707,6 @@ msgstr "Target branches"
 msgid "The address of the repository"
 msgstr "The address of the repository"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:52
-msgid "The name of the trigger and the way it starts a run."
-msgstr "The name of the trigger and the way it starts a run."
-
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:184
 msgid "The on table of the pipeline file gives its push, pull request and tag triggers."
 msgstr "The on table of the pipeline file gives its push, pull request and tag triggers."
@@ -764,14 +764,6 @@ msgstr "Tue"
 msgid "Type"
 msgstr "Type"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:58
-msgid "Type can't be changed. Delete and recreate to switch."
-msgstr "Type can't be changed. Delete and recreate to switch."
-
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:6
-msgid "Unable to load triggers"
-msgstr "Unable to load triggers"
-
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:35
 msgid "Unknown"
 msgstr "Unknown"
@@ -783,6 +775,10 @@ msgstr "Value"
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:165
 msgid "Variables"
 msgstr "Variables"
+
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:6
+msgid "We couldn't load the triggers"
+msgstr "We couldn't load the triggers"
 
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:54
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:124
@@ -824,6 +820,10 @@ msgstr "Write a cron expression"
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:116
 msgid "Write a cron expression of 5 fields, for example 0 9 * * *."
 msgstr "Write a cron expression of 5 fields, for example 0 9 * * *."
+
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:58
+msgid "You can't change the type. To switch, delete this trigger and create a new one."
+msgstr "You can't change the type. To switch, delete this trigger and create a new one."
 
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:16
 msgid "You don't have permission to manage triggers."

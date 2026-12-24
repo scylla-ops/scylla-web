@@ -34,12 +34,12 @@ describe('TokenForm: projects', () => {
     const onRetry = vi.fn();
     await setup(0, {
       projects: undefined,
-      projectsFailure: { message: 'The projects did not load', retrying: false, onRetry },
+      projectsFailure: { message: "We couldn't load the projects", retrying: false, onRetry },
     });
 
     const alert = screen.getByRole('alert');
     expect(alert).toHaveAttribute('data-size', 'compact');
-    expect(alert).toHaveTextContent('The projects did not load');
+    expect(alert).toHaveTextContent("We couldn't load the projects");
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalledOnce();
   });

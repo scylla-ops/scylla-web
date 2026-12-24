@@ -625,7 +625,7 @@ describe('The edit mode', () => {
     expect(header).toContainElement(within(dialog).getByRole('heading', { name: 'Add a widget' }));
     // The shared footer stacks the buttons and centers the note on a phone.
     const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
-    expect(within(footer).getByText(/^It lands in the first free spot/)).toHaveAttribute(
+    expect(within(footer).getByText(/^It goes in the first free spot/)).toHaveAttribute(
       'data-slot',
       'dialog-footer-note',
     );

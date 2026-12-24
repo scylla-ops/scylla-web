@@ -402,7 +402,7 @@ msgid "This is not my account"
 msgstr "Ce n'est pas mon compte"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:21
-msgid "This link is not valid any more. If your account is not active yet, enter your email to get a new link."
+msgid "This link is no longer valid. If your account isn't active yet, enter your email to get a new link."
 msgstr "Ce lien n'est plus valide. Si votre compte n'est pas encore actif, saisissez votre adresse e-mail pour recevoir un nouveau lien."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/password-reset.messages.ts:21
@@ -418,8 +418,8 @@ msgid "To connect {provider}, you must be signed in. Sign in, then start again f
 msgstr "Pour associer {provider}, vous devez être connecté. Connectez-vous, puis recommencez depuis votre compte."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:12
-msgid "Too many requests. Wait some minutes, then try again."
-msgstr "Trop de demandes. Attendez quelques minutes, puis réessayez."
+msgid "Too many attempts. Try again in a few minutes."
+msgstr "Trop de tentatives. Réessayez dans quelques minutes."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/pending-link.messages.ts:18
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:5

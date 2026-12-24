@@ -530,7 +530,7 @@ describe('the dash of a runner with no figures', () => {
     [
       'says that the figures did not load',
       () => Promise.reject(new Error('raw text')),
-      'The figures did not load',
+      "We couldn't load the figures",
     ],
     ['says "No job" when the figures loaded', () => Promise.resolve([]), 'No job'],
   ];

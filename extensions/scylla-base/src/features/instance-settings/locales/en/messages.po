@@ -14,12 +14,16 @@ msgstr ""
 "Plural-Forms: \n"
 
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:19
-msgid "{count, plural, =0 {No active token stops.} one {# token stops working at once.} other {# tokens stop working at once.}} Scripts that use them get \"401 Unauthorized\". Users cannot make new tokens. App tokens and CI identities do not change. You can turn them on again: the tokens that did not expire then work again."
-msgstr "{count, plural, =0 {No active token stops.} one {# token stops working at once.} other {# tokens stop working at once.}} Scripts that use them get \"401 Unauthorized\". Users cannot make new tokens. App tokens and CI identities do not change. You can turn them on again: the tokens that did not expire then work again."
+msgid "{count, plural, =0 {No active token stops working.} one {# token stops working immediately.} other {# tokens stop working immediately.}} Scripts that use them get \"401 Unauthorized\". People can't create new tokens. App tokens and CI identities keep working. You can turn them on again: tokens that haven't expired then work again."
+msgstr "{count, plural, =0 {No active token stops working.} one {# token stops working immediately.} other {# tokens stop working immediately.}} Scripts that use them get \"401 Unauthorized\". People can't create new tokens. App tokens and CI identities keep working. You can turn them on again: tokens that haven't expired then work again."
 
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:66
 msgid "Answer"
 msgstr "Answer"
+
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:16
+msgid "Before you turn it off, you'll see how many tokens will stop working. Workspace admins can also turn personal tokens off in their own workspace."
+msgstr "Before you turn it off, you'll see how many tokens will stop working. Workspace admins can also turn personal tokens off in their own workspace."
 
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:21
 msgid "Change eu-west-3 in the host to the region of your Amazon SES account. User name and password: the SMTP credentials of Amazon SES, not the access keys of IAM."
@@ -62,6 +66,10 @@ msgstr "Other SMTP server"
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:40
 msgid "Password or API key"
 msgstr "Password or API key"
+
+#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:15
+msgid "People can create tokens that act on their behalf. When this is off, all personal tokens stop working. App tokens aren't affected."
+msgstr "People can create tokens that act on their behalf. When this is off, all personal tokens stop working. App tokens aren't affected."
 
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:14
 msgid "Personal tokens"
@@ -113,8 +121,8 @@ msgid "Scylla removes the settings of this page and its saved password. The next
 msgstr "Scylla removes the settings of this page and its saved password. The next mails go through the mail server of the configuration of the server. To use this server again, you must type its password again."
 
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:8
-msgid "Scylla sends its mails through this SMTP server. A change applies to the next mail at once, also to the mails that wait."
-msgstr "Scylla sends its mails through this SMTP server. A change applies to the next mail at once, also to the mails that wait."
+msgid "Scylla sends its emails through this SMTP server. A change applies to the next email, including those already waiting."
+msgstr "Scylla sends its emails through this SMTP server. A change applies to the next email, including those already waiting."
 
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:74
 msgid "Scylla uses the mail server of its configuration"
@@ -145,8 +153,8 @@ msgid "Sender name"
 msgstr "Sender name"
 
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:58
-msgid "Sends a mail at once through the saved settings, and shows the answer of the mail server."
-msgstr "Sends a mail at once through the saved settings, and shows the answer of the mail server."
+msgid "Sends an email now with the saved settings, and shows the mail server's answer."
+msgstr "Sends an email now with the saved settings, and shows the mail server's answer."
 
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:65
 msgid "Server"
@@ -242,10 +250,6 @@ msgstr "Turn off"
 msgid "Turn off personal tokens?"
 msgstr "Turn off personal tokens?"
 
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:16
-msgid "Turning it off asks for a confirmation and shows how many tokens stop. Workspace admins can also turn personal tokens off in their own workspace."
-msgstr "Turning it off asks for a confirmation and shows how many tokens stop. Workspace admins can also turn personal tokens off in their own workspace."
-
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:43
 msgid "Type a new one to replace it"
 msgstr "Type a new one to replace it"
@@ -301,10 +305,6 @@ msgstr "User name: the SMTP login that Brevo shows in SMTP & API. Password: an S
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:22
 msgid "User name: your Mailjet API key. Password: your Mailjet secret key."
 msgstr "User name: your Mailjet API key. Password: your Mailjet secret key."
-
-#: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:15
-msgid "Users can make tokens that act as themselves. When off, every personal token stops working at once. App tokens are not affected."
-msgstr "Users can make tokens that act as themselves. When off, every personal token stops working at once. App tokens are not affected."
 
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:10
 msgid "Waiting jobs per pipeline"

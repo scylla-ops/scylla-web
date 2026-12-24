@@ -3,6 +3,7 @@ import { messages } from '@base/features/dashboard/locales/fr/messages.ts';
 import { t } from '@scylla/ui/i18n';
 import { withLocale } from '@test/i18n.ts';
 import { viewMessages } from '@base/features/dashboard/presentation/messages/widgets-view.messages.ts';
+import { editorMessages } from '@base/features/dashboard/presentation/messages/editor.messages.ts';
 import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
 import { loadText } from '../runner-widget.presenter.ts';
 import { durationChange, durationText, rateText } from '../job-figures.presenter.ts';
@@ -33,6 +34,15 @@ describe('the figures of the dashboard in French', () => {
   it('counts the jobs of the last 24 hours with the plural of French', () => {
     expect(t(viewMessages.jobsAndFailed(1, 0))).toBe('1 job · 0 en échec');
     expect(t(viewMessages.jobsAndFailed(3, 1))).toBe('3 jobs · 1 en échec');
+  });
+
+  it('puts the runners online and the changes not saved in the plural of French', () => {
+    expect(t(viewMessages.runnersOnline(1, 4))).toBe('1 runner en ligne sur 4');
+    expect(t(viewMessages.runnersOnline(2, 4))).toBe('2 runners en ligne sur 4');
+    expect(t(editorMessages.leaveText(1))).toBe(
+      'Vous avez 1 modification non enregistrée. Si vous quittez maintenant, elle sera perdue.',
+    );
+    expect(t(editorMessages.leaveText(3))).toMatch(/^Vous avez 3 modifications non enregistrées\./);
   });
 
   it('names the outcomes of the legends, in the plural', () => {

@@ -53,7 +53,7 @@ export const jobGitMessages = {
 
   waitingForEditor: msg`waiting for a project editor`,
   noRunnerWithCheckout: msg`no runner with Git and checkout support is online`,
-  unfitTitle: msg`These online runners cannot get the code of this job`,
+  unfitTitle: msg`These runners are online but can't check out this job's code`,
   unfitUpdate: msg`Update the runner`,
   unfitInstallGit: msg`Install Git on its machine`,
   unfitUnknown: msg`Cannot run this job`,
@@ -63,7 +63,7 @@ export const jobGitMessages = {
   gitHubStatus: (context: string) => msg`GitHub status ${context}`,
   gitLabStatus: (context: string) => msg`GitLab status ${context}`,
   sentAt: (state: string, time: string) => msg`${state} sent at ${time}`,
-  sending: msg`Sending...`,
+  sending: msg`Sending…`,
   retryIn: (seconds: number, attempt: number, maxAttempts: number) =>
     msg`Retry in ${seconds}\u00a0s · attempt ${attempt} of ${maxAttempts}`,
   retrySoon: (attempt: number, maxAttempts: number) =>

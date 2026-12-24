@@ -59,7 +59,7 @@ Second paragraph.`;
       id: 'description',
       type: FormItemType.Textarea,
       label: 'Description',
-      placeholder: 'Add a description...',
+      placeholder: 'Add a description…',
       defaultValue: LONG,
       maxLength: 1024,
       optional: true,

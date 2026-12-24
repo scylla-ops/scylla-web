@@ -73,6 +73,10 @@ msgstr "{count, plural, one {{count} sur {total} sélectionnée} other {{count} 
 msgid "A role is a named set of permissions. You give it to people or apps on the instance, on a workspace or on a project."
 msgstr "Un rôle est un ensemble nommé de permissions. Vous le donnez à des personnes ou à des apps sur l'instance, sur un espace de travail ou sur un projet."
 
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:68
+msgid "A role with this name already exists. Choose another name."
+msgstr "Un rôle porte déjà ce nom. Choisissez-en un autre."
+
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:105
 msgid "A workspace admin or an instance admin."
 msgstr "Un admin de l'espace de travail ou un admin de l'instance."
@@ -153,10 +157,6 @@ msgstr "Les rôles intégrés ne changent pas. Dupliquez le rôle pour en faire 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:129
 msgid "Cancel"
 msgstr "Annuler"
-
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:109
-msgid "Cannot load the names."
-msgstr "Impossible de charger les noms."
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:113
 msgid "Choose a role"
@@ -766,14 +766,6 @@ msgstr "Le dépôt Git lié et la source des pipelines"
 msgid "The output of the jobs"
 msgstr "La sortie des jobs"
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:68
-msgid "The owner already has a role with this name. Choose another name."
-msgstr "Le propriétaire a déjà un rôle avec ce nom. Choisissez un autre nom."
-
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:98
-msgid "The permissions did not load"
-msgstr "Les permissions n'ont pas pu être chargées"
-
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:155
 msgid "The role does not have it"
 msgstr "Le rôle ne l'a pas"
@@ -793,10 +785,6 @@ msgstr "Le rôle est enregistré."
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:117
 msgid "The role was not saved"
 msgstr "Le rôle n'a pas été enregistré"
-
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:97
-msgid "The roles did not load"
-msgstr "Impossible de charger les rôles"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:89
 msgid "The roles of this Scylla server. Instance roles act on the whole server. Workspace and project roles here are offered in every workspace. Only instance admins see this page."
@@ -819,8 +807,8 @@ msgid "They keep their other roles. Compare the two roles before you move the ho
 msgstr "Ils gardent leurs autres rôles. Comparez les deux rôles avant de déplacer les détenteurs."
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:166
-msgid "This role does not exist, or you cannot read it."
-msgstr "Ce rôle n'existe pas, ou vous ne pouvez pas le consulter."
+msgid "This role doesn't exist, or you don't have access to it."
+msgstr "Ce rôle n'existe pas, ou vous n'y avez pas accès."
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:164
 msgid "This workspace"
@@ -853,6 +841,18 @@ msgstr "Voir concerne tous les espaces de travail"
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:126
 msgid "View only"
 msgstr "Lecture seule"
+
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:109
+msgid "We couldn't load the names."
+msgstr "Impossible de charger les noms."
+
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:98
+msgid "We couldn't load the permissions"
+msgstr "Impossible de charger les permissions"
+
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:97
+msgid "We couldn't load the roles"
+msgstr "Impossible de charger les rôles"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:142
 msgid "What this role does"
@@ -905,10 +905,6 @@ msgstr "Espaces de travail"
 msgid "You can change the level only while no one holds the role."
 msgstr "Vous pouvez changer le niveau tant qu'aucun détenteur n'a ce rôle."
 
-#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:14
-msgid "You cannot see the roles of {workspace}"
-msgstr "Vous ne pouvez pas voir les rôles de {workspace}"
-
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:136
 msgid "You cannot undo this. A role that someone holds cannot be deleted."
 msgstr "Cette action est définitive. Un rôle détenu par quelqu'un ne peut pas être supprimé."
@@ -921,6 +917,10 @@ msgstr "Vous n'avez pas {names}, vous ne pouvez donc pas le donner. Retirez-le d
 msgid "You do not have it, or not at this level"
 msgstr "Vous ne l'avez pas, ou pas à ce niveau"
 
+#: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:14
+msgid "You don't have access to the roles of {workspace}"
+msgstr "Vous n'avez pas accès aux rôles de {workspace}"
+
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:104
-msgid "You need the permission Manage workspace roles. One of these people can give it to you."
-msgstr "Il vous faut la permission Gérer les rôles de l'espace de travail. Une de ces personnes peut vous la donner."
+msgid "You need the “Manage workspace roles” permission. One of these people can give it to you."
+msgstr "Il vous faut la permission « Gérer les rôles de l'espace de travail ». Une de ces personnes peut vous la donner."

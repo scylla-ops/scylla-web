@@ -100,17 +100,17 @@ msgstr "{page} · ID de l'App {appId}"
 msgid "{provider} cannot reach this Scylla server."
 msgstr "{provider} ne peut pas joindre ce serveur Scylla."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/merge-block.messages.ts:58
-msgid "{provider} did not answer."
-msgstr "{provider} n'a pas répondu."
-
 #: extensions/scylla-base/src/features/integrations/presentation/messages/merge-block.messages.ts:48
 msgid "{provider} does not allow this rule on this repository."
 msgstr "{provider} n'autorise pas cette règle sur ce dépôt."
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/merge-block.messages.ts:55
-msgid "{provider} limit reached. Try again in some minutes."
-msgstr "Limite de {provider} atteinte. Réessayez dans quelques minutes."
+msgid "{provider} is limiting requests. Try again in a few minutes."
+msgstr "{provider} limite les requêtes. Réessayez dans quelques minutes."
+
+#: extensions/scylla-base/src/features/integrations/presentation/messages/merge-block.messages.ts:58
+msgid "{provider} isn't responding."
+msgstr "{provider} ne répond pas."
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/merge-block.messages.ts:57
 msgid "{provider} refused the change. Check the connection in Integrations."
@@ -244,14 +244,6 @@ msgstr "Bloquer le merge quand une pipeline Scylla échoue"
 #: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:63
 msgid "Cancel"
 msgstr "Annuler"
-
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:80
-msgid "Cannot load the connections"
-msgstr "Impossible de charger les connexions"
-
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:81
-msgid "Cannot load the repositories"
-msgstr "Impossible de charger les dépôts"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/new-project.messages.ts:15
 msgid "Change"
@@ -468,10 +460,6 @@ msgstr "App GitHub"
 msgid "github app manifest webhook git"
 msgstr "github app manifeste webhook git"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:42
-msgid "GitHub did not answer. Try again."
-msgstr "GitHub n'a pas répondu. Réessayez."
-
 #: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:13
 msgid "GitHub Enterprise Server"
 msgstr "GitHub Enterprise Server"
@@ -487,6 +475,10 @@ msgstr "github gitlab git dépôt connexion intégration"
 #: extensions/scylla-base/src/features/integrations/presentation/messages/new-project.messages.ts:10
 msgid "GitHub is not connected"
 msgstr "GitHub n'est pas connecté"
+
+#: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:42
+msgid "GitHub isn't responding. Try again in a moment."
+msgstr "GitHub ne répond pas. Réessayez dans un instant."
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:15
 msgid "GitHub sends the webhooks to this URL. If GitHub cannot reach it, Scylla polls the repositories every 2 minutes."
@@ -1282,6 +1274,14 @@ msgstr "Valide"
 msgid "View on {provider}"
 msgstr "Voir sur {provider}"
 
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:80
+msgid "We couldn't load the connections"
+msgstr "Impossible de charger les connexions"
+
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:81
+msgid "We couldn't load the repositories"
+msgstr "Impossible de charger les dépôts"
+
 #: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:24
 msgid "Webhook URL"
 msgstr "URL du webhook"
@@ -1310,10 +1310,6 @@ msgstr "Sans fichier, le projet n'a pas de pipeline tant que vous n'en ajoutez p
 msgid "Write checks on your commits"
 msgstr "Écrire les checks de vos commits"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/new-project.messages.ts:12
-msgid "You cannot link a repository in this workspace."
-msgstr "Vous ne pouvez pas lier un dépôt dans cet espace."
-
 #: extensions/scylla-base/src/features/integrations/presentation/messages/connect-github.messages.ts:18
 msgid "You cannot see this installation on GitHub."
 msgstr "Vous ne voyez pas cette installation sur GitHub."
@@ -1321,6 +1317,10 @@ msgstr "Vous ne voyez pas cette installation sur GitHub."
 #: extensions/scylla-base/src/features/integrations/presentation/messages/merge-block.messages.ts:46
 msgid "You don't have permission to edit this pipeline."
 msgstr "Vous n'avez pas la permission de modifier cette pipeline."
+
+#: extensions/scylla-base/src/features/integrations/presentation/messages/new-project.messages.ts:12
+msgid "You don't have permission to link a repository in this workspace."
+msgstr "Vous n'avez pas la permission de lier un dépôt dans cet espace de travail."
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/connect-github.messages.ts:29
 msgid "Your changes on GitHub are saved"

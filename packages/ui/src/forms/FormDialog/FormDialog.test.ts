@@ -65,7 +65,7 @@ describe('FormDialog', () => {
   it('shows the pending label and stops both buttons while the mutation runs', async () => {
     render(FormDialog, { ...base, open: true, isPending: true });
 
-    expect(await screen.findByRole('button', { name: 'Creating...' })).toHaveAttribute(
+    expect(await screen.findByRole('button', { name: 'Creating…' })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
@@ -89,7 +89,7 @@ describe('FormDialog', () => {
       ...base,
       open: true,
       submitLabel: 'Save',
-      pendingLabel: 'Saving...',
+      pendingLabel: 'Saving…',
     });
     expect(await screen.findByRole('button', { name: 'Save' })).toBeInTheDocument();
 
@@ -97,11 +97,11 @@ describe('FormDialog', () => {
       ...base,
       open: true,
       submitLabel: 'Save',
-      pendingLabel: 'Saving...',
+      pendingLabel: 'Saving…',
       isPending: true,
     });
 
-    expect(screen.getByRole('button', { name: 'Saving...' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Saving…' })).toBeInTheDocument();
   });
 
   it('leaves only one way out when hideCancel is set', async () => {

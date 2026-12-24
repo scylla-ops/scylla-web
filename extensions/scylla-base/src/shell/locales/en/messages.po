@@ -655,13 +655,9 @@ msgstr "The server does not answer"
 msgid "The trigger starts no job until you enable it again."
 msgstr "The trigger starts no job until you enable it again."
 
-#: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:131
-msgid "These lists could not be read: {lists}."
-msgstr "These lists could not be read: {lists}."
-
 #: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:41
-msgid "This address has no page. The link can be old or wrong."
-msgstr "This address has no page. The link can be old or wrong."
+msgid "There's nothing at this address. The link may be old or incorrect."
+msgstr "There's nothing at this address. The link may be old or incorrect."
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:29
 msgid "To get started, please create your first workspace."
@@ -718,6 +714,10 @@ msgstr "Users"
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:123
 msgid "Version {version}"
 msgstr "Version {version}"
+
+#: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:131
+msgid "We couldn't load: {lists}."
+msgstr "We couldn't load: {lists}."
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:28
 msgid "Welcome to Scylla!"

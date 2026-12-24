@@ -193,7 +193,7 @@ describe('UserAdminPage', () => {
     await getQueryClient().refetchQueries();
 
     expect(repository.getAll.mock.calls.length).toBeGreaterThan(calls);
-    expect(screen.queryByText('Error loading users')).not.toBeInTheDocument();
+    expect(screen.queryByText("We couldn't load the users")).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Actions for alice' })).toBeInTheDocument();
   });
 
@@ -213,7 +213,7 @@ describe('UserAdminPage', () => {
     repository.getAll.mockRejectedValue(new ScyllaError('down', { code: 'INTERNAL' }));
     render(UserAdminPage);
 
-    expect(await screen.findByText('Error loading users')).toBeInTheDocument();
+    expect(await screen.findByText("We couldn't load the users")).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Users' })).toBeInTheDocument();
   });
 });

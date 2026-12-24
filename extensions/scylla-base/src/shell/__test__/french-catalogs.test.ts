@@ -176,6 +176,10 @@ describe('the French catalogs', () => {
     expect(textOf('ID: {id}')).toBe('ID\u00a0: {id}');
   });
 
+  it('writes a running action and a placeholder with "…", never with three dots', () => {
+    expect(linesWith(/\.\.\./)).toEqual([]);
+  });
+
   it('uses straight apostrophes in each catalog', () => {
     expect(catalogs.length).toBeGreaterThan(20);
     expect(linesWith(/[’‘]/)).toEqual([]);

@@ -165,16 +165,16 @@ msgid "Copy your secret"
 msgstr "Copy your secret"
 
 #: packages/ui/src/widget/WidgetState/widget-state.messages.ts:5
-msgid "Could not load"
-msgstr "Could not load"
+msgid "Couldn't load"
+msgstr "Couldn't load"
 
 #: packages/ui/src/forms/FormDialog/form-dialog.messages.ts:5
 msgid "Create"
 msgstr "Create"
 
 #: packages/ui/src/forms/FormDialog/form-dialog.messages.ts:6
-msgid "Creating..."
-msgstr "Creating..."
+msgid "Creating…"
+msgstr "Creating…"
 
 #: packages/ui/src/controls/ColorPicker/color-picker.messages.ts:15
 msgid "Dark theme {ratio}:1: set as a solid tile, dark glyph ({glyph}:1)"
@@ -270,8 +270,8 @@ msgid "It needs {permission}. Ask a workspace admin."
 msgstr "It needs {permission}. Ask a workspace admin."
 
 #: packages/ui/src/widget/WidgetState/widget-state.messages.ts:16
-msgid "It was deleted, or you cannot see it any more."
-msgstr "It was deleted, or you cannot see it any more."
+msgid "It was deleted, or you no longer have access to it."
+msgstr "It was deleted, or you no longer have access to it."
 
 #: packages/ui/src/controls/ColorPicker/color-picker.messages.ts:19
 msgid "Light theme {ratio}:1: set as a solid tile, dark glyph ({glyph}:1)"
@@ -493,18 +493,6 @@ msgstr "The browser did not let the page write to the clipboard."
 msgid "The delete is in progress."
 msgstr "The delete is in progress."
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:6
-msgid "The server did not answer."
-msgstr "The server did not answer."
-
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:7
-msgid "The server did not answer. Scylla tries again in {time}."
-msgstr "The server did not answer. Scylla tries again in {time}."
-
-#: packages/ui/src/feedback/ErrorState/error-state.messages.ts:5
-msgid "This content could not be loaded."
-msgstr "This content could not be loaded."
-
 #: packages/ui/src/controls/IconPicker/icon-picker.messages.ts:14
 msgid "This file is too large: 1 MB max."
 msgstr "This file is too large: 1 MB max."
@@ -532,6 +520,18 @@ msgstr "Vertical"
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:32
 msgid "via DiceBear"
 msgstr "via DiceBear"
+
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:6
+msgid "We can't reach the server."
+msgstr "We can't reach the server."
+
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:7
+msgid "We can't reach the server. Next try in {time}."
+msgstr "We can't reach the server. Next try in {time}."
+
+#: packages/ui/src/feedback/ErrorState/error-state.messages.ts:5
+msgid "We couldn't load this content."
+msgstr "We couldn't load this content."
 
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:9
 msgid "White"

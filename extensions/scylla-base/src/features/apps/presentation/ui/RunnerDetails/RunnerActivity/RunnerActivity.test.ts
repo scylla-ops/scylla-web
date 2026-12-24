@@ -32,7 +32,7 @@ const view = (patch: Partial<RunnerStatsView> = {}): RunnerStatsView => ({
   ...patch,
 });
 const failure = (retrying = false) => ({
-  message: 'Server unreachable',
+  message: "Can't reach the server. Try again in a moment.",
   retrying,
   onRetry: vi.fn(),
 });
@@ -49,7 +49,7 @@ describe('RunnerActivity', () => {
 
     const alert = screen.getByRole('alert');
     expect(alert).toHaveAttribute('data-size', 'compact');
-    expect(within(alert).getByText('Server unreachable')).toBeInTheDocument();
+    expect(within(alert).getByText("Can't reach the server. Try again in a moment.")).toBeInTheDocument();
     expect(screen.queryByText('No ended job yet')).not.toBeInTheDocument();
     expect(document.querySelector('[data-slot="skeleton"]')).toBeNull();
 

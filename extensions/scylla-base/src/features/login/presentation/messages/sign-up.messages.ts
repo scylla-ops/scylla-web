@@ -18,6 +18,6 @@ export const signUpMessages = {
   verifyTitle: msg`Verify your email`,
   verifying: msg`Verifying your email address…`,
   verified: msg`Your email address is verified. You can sign in.`,
-  invalidLink: msg`This link is not valid any more. If your account is not active yet, enter your email to get a new link.`,
+  invalidLink: msg`This link is no longer valid. If your account isn't active yet, enter your email to get a new link.`,
   signIn: msg`Sign in`,
 };

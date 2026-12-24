@@ -91,7 +91,7 @@ describe('AcceptInvitationPage', () => {
     });
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'This invitation is not valid any more',
+      'This invitation is no longer valid',
     );
   });
 });

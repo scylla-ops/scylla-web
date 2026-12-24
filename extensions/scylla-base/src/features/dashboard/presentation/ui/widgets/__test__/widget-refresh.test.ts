@@ -49,7 +49,7 @@ describe('a widget whose read fails', () => {
     render(RightNowWidget, { widgets: widgets({ data: [job] }, [job]) });
 
     expect(document.querySelector('[data-part="right-now"]')).toBeInTheDocument();
-    expect(screen.queryByText('Could not load')).not.toBeInTheDocument();
+    expect(screen.queryByText("Couldn't load")).not.toBeInTheDocument();
   });
 
   it.each(['xs', 's', 'm', 'l'] as const)(
@@ -58,7 +58,7 @@ describe('a widget whose read fails', () => {
       render(RightNowWidget, { widgets: widgets({ data: [] }), size });
 
       expect(screen.queryByText('Nothing runs now.')).not.toBeInTheDocument();
-      expect(screen.getByText('Could not load')).toBeInTheDocument();
+      expect(screen.getByText("Couldn't load")).toBeInTheDocument();
     },
   );
 
@@ -84,7 +84,7 @@ describe('a widget whose read fails', () => {
     render(NeedsYouWidget, { widgets });
 
     expect(screen.queryByText('All clear')).not.toBeInTheDocument();
-    expect(screen.getByText('Could not load')).toBeInTheDocument();
+    expect(screen.getByText("Couldn't load")).toBeInTheDocument();
   });
 
   it('does not say from old figures that no pipeline fails', async () => {
@@ -105,14 +105,14 @@ describe('a widget whose read fails', () => {
 
     await getQueryClient().refetchQueries();
 
-    expect(await screen.findByText('Could not load')).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't load")).toBeInTheDocument();
     expect(screen.queryByText('No failure')).not.toBeInTheDocument();
   });
 
   it('shows the error with no data', () => {
     render(RightNowWidget, { widgets: widgets({ data: undefined }) });
 
-    expect(screen.getByText('Could not load')).toBeInTheDocument();
+    expect(screen.getByText("Couldn't load")).toBeInTheDocument();
     expect(screen.queryByText('Nothing runs now.')).not.toBeInTheDocument();
   });
 

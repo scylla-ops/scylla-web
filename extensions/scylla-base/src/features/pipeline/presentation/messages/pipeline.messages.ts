@@ -1,7 +1,7 @@
 import { msg, plural } from '@lingui/core/macro';
 
 export const pipelineMessages = {
-  loadError: msg`Unable to load pipelines`,
+  loadError: msg`We couldn't load the pipelines`,
   noPipelines: msg`No pipeline found`,
   noPipelinesBody: msg`Create your first pipeline to get started`,
 
@@ -25,7 +25,7 @@ export const pipelineMessages = {
   triggers: msg`Triggers`,
 
   jobsForbidden: msg`You don't have permission to view this pipeline's jobs`,
-  jobsError: msg`Error loading jobs`,
+  jobsError: msg`We couldn't load the jobs`,
   noRunYet: msg`No run yet`,
   lastRunAt: (when: string) => msg`Last run ${when}`,
   historyOfLast: (count: number) =>

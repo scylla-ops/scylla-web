@@ -169,13 +169,13 @@ describe('RoleEditor', () => {
     catalog.mockRejectedValue(new Error('raw text'));
     render(RoleEditor, { listUrl: '/admin/roles' });
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('The permissions did not load');
+    expect(alert).toHaveTextContent("We couldn't load the permissions");
     expect(screen.queryByText(/of 0 selected/)).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Name'), 'Release');
 
     const createButton = screen.getByRole('button', { name: 'Create role' });
     expect(createButton).toHaveAttribute('aria-disabled', 'true');
-    expect(createButton).toHaveAccessibleDescription('The permissions did not load');
+    expect(createButton).toHaveAccessibleDescription("We couldn't load the permissions");
     await userEvent.click(createButton);
     expect(create).not.toHaveBeenCalled();
     await userEvent.click(levels().project);
@@ -330,7 +330,7 @@ describe('RoleEditor: copy from a role', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Copy from a role' }));
 
     const alert = await findFloating('alert');
-    expect(alert).toHaveTextContent('The roles did not load');
+    expect(alert).toHaveTextContent("We couldn't load the roles");
 
     list.mockResolvedValue([operations]);
     await userEvent.click(within(alert).getByText('Try again'));

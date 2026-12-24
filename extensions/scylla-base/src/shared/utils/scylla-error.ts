@@ -164,15 +164,15 @@ export class ScyllaError extends Error {
 
   /** A message of this app as it is; a raw message only for a code that the user can act on. */
   public userMessage(): string {
-    if (this.isNetworkError()) return t`Server unreachable`;
-    if (this.isForbidden()) return t`You don't have permission to perform this action`;
+    if (this.isNetworkError()) return t`Can't reach the server. Try again in a moment.`;
+    if (this.isForbidden()) return t`You don't have permission to do this`;
     if (this.code === 'UNSUPPORTED_RESPONSE') {
-      return t`The server is newer than this page. Reload the page.`;
+      return t`A new version is available. Reload the page to continue.`;
     }
     const known = this.reason ? reasonMessage(this.reason, this.metadata) : undefined;
     if (known) return known;
     if (this.message && (!this.raw || USER_FACING_CODES.has(this.code))) return this.message;
-    return t`An unexpected error occurred`;
+    return t`Something went wrong. Try again in a moment.`;
   }
 
   /** What a failed write tells the user: a conflict asks for a look at the latest version. */

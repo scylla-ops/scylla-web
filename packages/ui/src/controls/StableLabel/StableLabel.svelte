@@ -7,7 +7,7 @@
     /** The text that shows now. */
     text: string;
     /**
-     * The other texts that this place shows in another state ("Saving...", "Reopen"). The place
+     * The other texts that this place shows in another state ("Saving…", "Reopen"). The place
      * takes the width of the longest, thus the button and its neighbours do not move when the
      * text changes.
      */

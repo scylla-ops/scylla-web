@@ -37,13 +37,13 @@ describe('FragmentInspector with no fragment', () => {
 
   it('shows the failure of a library that did not load', () => {
     const failure = {
-      message: 'The library could not be loaded.',
+      message: "We couldn't load the library",
       retrying: false,
       onRetry: vi.fn(),
     };
     render(FragmentInspector, { ...base, failure });
 
-    expect(screen.getByRole('alert')).toHaveTextContent('The library could not be loaded.');
+    expect(screen.getByRole('alert')).toHaveTextContent("We couldn't load the library");
     expect(screen.queryByText(GONE)).not.toBeInTheDocument();
   });
 });

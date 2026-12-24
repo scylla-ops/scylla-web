@@ -49,11 +49,11 @@ describe('SubmitButton', () => {
   });
 
   it('changes its text and shows no spinner with a pending label', async () => {
-    const { rerender } = render(Fixture, { pendingLabel: 'Saving...' });
+    const { rerender } = render(Fixture, { pendingLabel: 'Saving…' });
 
     await expectNoLayoutShift(() => rerender({ pending: true }), button('After'));
 
-    expect(button('Saving...')).toHaveAttribute('aria-disabled', 'true');
+    expect(button('Saving…')).toHaveAttribute('aria-disabled', 'true');
     expect(document.querySelector('svg.animate-spin')).toBeNull();
   });
 

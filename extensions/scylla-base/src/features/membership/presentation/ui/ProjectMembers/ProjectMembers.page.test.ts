@@ -387,7 +387,7 @@ describe('ProjectMembersPage', () => {
       setUp();
 
       const alert = await screen.findByRole('alert');
-      expect(within(alert).getByText('Unable to load members')).toBeInTheDocument();
+      expect(within(alert).getByText("We couldn't load the members")).toBeInTheDocument();
       expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
       expect(document.querySelector('[data-slot="empty-state"]')).not.toBeInTheDocument();
       // The one add button is the one of the header.

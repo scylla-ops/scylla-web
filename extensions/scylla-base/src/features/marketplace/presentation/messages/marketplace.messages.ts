@@ -45,9 +45,9 @@ export const marketplaceMessages = {
   nonePublished: (workspace: string) => msg`${workspace} has not published a fragment yet`,
   nonePublishedHint: msg`Publish one from its page in the library.`,
   openLibrary: msg`Open the library`,
-  loadError: msg`The marketplace could not be loaded.`,
+  loadError: msg`We couldn't load the marketplace`,
   ownPackageStar: msg`You cannot star a package of your workspace.`,
-  libraryLoadError: msg`The library could not be loaded.`,
+  libraryLoadError: msg`We couldn't load the library`,
 
   stars: (count: string) => msg`${count} stars`,
   inLibrary: msg`In library`,

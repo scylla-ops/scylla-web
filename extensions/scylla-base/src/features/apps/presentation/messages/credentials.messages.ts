@@ -11,7 +11,7 @@ export const credentialsMessages = {
   namePlaceholder: msg`release-bot`,
   roleIn: (workspace: string) => msg`Role in ${workspace}`,
   noProjectRoles: msg`No project roles`,
-  projectsLoadError: msg`The projects did not load`,
+  projectsLoadError: msg`We couldn't load the projects`,
   findProject: msg`Find a project`,
   noProjectInWorkspace: msg`No project in this workspace yet.`,
   noProjectMatch: msg`No project matches this search.`,

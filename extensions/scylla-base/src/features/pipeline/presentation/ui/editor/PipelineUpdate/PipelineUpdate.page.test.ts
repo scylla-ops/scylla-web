@@ -108,7 +108,7 @@ describe('PipelineUpdatePage', () => {
     renderPage(getWithLayout);
 
     expect(
-      await screen.findByRole('heading', { name: "Couldn't load the pipeline" }),
+      await screen.findByRole('heading', { name: "We couldn't load the pipeline" }),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
 
@@ -116,7 +116,7 @@ describe('PipelineUpdatePage', () => {
 
     expect(await screen.findByDisplayValue('nightly')).toBeInTheDocument();
     expect(getWithLayout).toHaveBeenCalledTimes(2);
-    expect(screen.queryByRole('heading', { name: "Couldn't load the pipeline" })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: "We couldn't load the pipeline" })).not.toBeInTheDocument();
   });
 
   it('keeps the side panel covered and inert until the graph is fitted', async () => {

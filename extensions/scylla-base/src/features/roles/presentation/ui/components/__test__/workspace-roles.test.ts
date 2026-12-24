@@ -243,8 +243,8 @@ describe('WorkspaceRolesList', () => {
 
 describe('RolesLoadError', () => {
   const failure = {
-    title: 'The roles did not load',
-    message: 'Server unreachable',
+    title: "We couldn't load the roles",
+    message: "Can't reach the server. Try again in a moment.",
     retrying: false,
     onRetry: () => {},
   };
@@ -257,12 +257,12 @@ describe('RolesLoadError', () => {
     expect(alert).toHaveAttribute('data-slot', 'error-state');
     expect(alert).toHaveAttribute('data-size', 'default');
     expect(
-      within(alert).getByRole('heading', { level: 2, name: 'The roles did not load' }),
+      within(alert).getByRole('heading', { level: 2, name: "We couldn't load the roles" }),
     ).toBeInTheDocument();
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalled();
     // The reason of this failure, not one text for all.
-    expect(alert).toHaveTextContent('Server unreachable');
+    expect(alert).toHaveTextContent("Can't reach the server. Try again in a moment.");
   });
 
   it('shows no trace with no network: no server answered', () => {

@@ -385,7 +385,7 @@ describe('TriggerEditorPage — edit mode', () => {
     expect(listByPipelineId).toHaveBeenCalledWith('pipeline-1');
     expect(screen.getByRole('heading', { level: 1, name: 'Edit trigger' })).toBeInTheDocument();
     expect(
-      screen.getByText("Type can't be changed. Delete and recreate to switch."),
+      screen.getByText("You can't change the type. To switch, delete this trigger and create a new one."),
     ).toBeInTheDocument();
   });
 

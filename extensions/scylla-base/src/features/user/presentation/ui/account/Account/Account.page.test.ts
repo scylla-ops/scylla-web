@@ -268,7 +268,7 @@ describe('AccountPage', () => {
   it('shows an error when the account cannot be read', async () => {
     setUp('profile', { getMe: vi.fn().mockRejectedValue(refused('down')) });
 
-    expect(await screen.findByText('Error loading your account')).toBeInTheDocument();
+    expect(await screen.findByText("We couldn't load your account")).toBeInTheDocument();
   });
 
   it('keeps the page and what the user typed when a refetch of the account fails', async () => {
@@ -402,7 +402,7 @@ describe('AccountPage', () => {
         const alert = await within(section('Password')).findByRole('alert');
 
         expect(alert).toHaveAttribute('data-size', 'compact');
-        expect(within(alert).getByText('The ways to sign in did not load')).toBeInTheDocument();
+        expect(within(alert).getByText("We couldn't load the ways to sign in")).toBeInTheDocument();
         expect(within(alert).getByText(refusedMethods.userMessage())).toBeInTheDocument();
         expect(screen.queryByLabelText('Current password')).not.toBeInTheDocument();
         expect(screen.queryByLabelText('New password')).not.toBeInTheDocument();
@@ -419,7 +419,7 @@ describe('AccountPage', () => {
         await screen.findByRole('region', { name: 'Password' });
         const alert = await within(section('Password')).findByRole('alert');
         expect(
-          within(alert).getByText('This page cannot tell if your account has a password.'),
+          within(alert).getByText("We couldn't check whether your account has a password."),
         ).toBeInTheDocument();
         const calls = listSignInMethods.mock.calls.length;
         listSignInMethods.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
@@ -445,7 +445,7 @@ describe('AccountPage', () => {
 
         const alert = await within(dialog).findByRole('alert');
 
-        expect(within(alert).getByText('The ways to sign in did not load')).toBeInTheDocument();
+        expect(within(alert).getByText("We couldn't load the ways to sign in")).toBeInTheDocument();
         expect(within(dialog).queryByLabelText('Password')).not.toBeInTheDocument();
       });
     });
@@ -543,7 +543,7 @@ describe('AccountPage', () => {
       await getQueryClient().refetchQueries();
 
       expect(repository.listSessions).toHaveBeenCalledTimes(2);
-      expect(within(list).queryByText('Error loading the sessions')).not.toBeInTheDocument();
+      expect(within(list).queryByText("We couldn't load the sessions")).not.toBeInTheDocument();
       expect(within(list).getByText('Chrome on macOS')).toBe(row);
     });
 
@@ -551,7 +551,7 @@ describe('AccountPage', () => {
       setUp('security', { listSessions: vi.fn().mockRejectedValue(refused('down')) });
 
       const list = await screen.findByRole('region', { name: 'Sessions' });
-      expect(await within(list).findByText('Error loading the sessions')).toBeInTheDocument();
+      expect(await within(list).findByText("We couldn't load the sessions")).toBeInTheDocument();
     });
 
     it('keeps the error while "Try again" runs, then shows the sessions', async () => {

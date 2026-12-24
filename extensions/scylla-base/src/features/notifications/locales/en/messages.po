@@ -101,14 +101,6 @@ msgstr "All workspaces"
 msgid "An owner suspended the Scylla App on GitHub."
 msgstr "An owner suspended the Scylla App on GitHub."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:34
-msgid "Cannot load notifications."
-msgstr "Cannot load notifications."
-
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:17
-msgid "Cannot load the failed runs."
-msgstr "Cannot load the failed runs."
-
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:40
 msgid "Category"
 msgstr "Category"
@@ -349,6 +341,14 @@ msgstr "Unread"
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:90
 msgid "We closed one of your sessions."
 msgstr "We closed one of your sessions."
+
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:34
+msgid "We couldn't load notifications."
+msgstr "We couldn't load notifications."
+
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:17
+msgid "We couldn't load the failed runs."
+msgstr "We couldn't load the failed runs."
 
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:92
 msgid "We locked your account for a short time."

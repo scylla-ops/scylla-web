@@ -37,7 +37,7 @@ describe('ChooseActorRow', () => {
 
   it.each([
     [false, 'No member left to add'],
-    [true, 'Unable to load the list'],
+    [true, "We couldn't load the list"],
   ])('gives the reason of an empty list (failed: %s)', async (failed, text) => {
     setup({ choices: [], failed });
 

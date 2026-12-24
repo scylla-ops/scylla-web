@@ -7,14 +7,14 @@
   const { Story } = defineMeta({
     title: 'Controls/StableLabel',
     component: StableLabel,
-    args: { text: 'Save', reserve: ['Save', 'Saving...'], busy: false },
+    args: { text: 'Save', reserve: ['Save', 'Saving…'], busy: false },
   });
 </script>
 
 <Story name="Playground" asChild>
   <div class="flex justify-end gap-2">
     <Button variant="outline">Cancel</Button>
-    <Button><StableLabel text="Save" reserve={['Save', 'Saving...']} /></Button>
+    <Button><StableLabel text="Save" reserve={['Save', 'Saving…']} /></Button>
   </div>
 </Story>
 
@@ -24,13 +24,13 @@
       <Specimen label="idle">
         <div class="flex justify-end gap-2">
           <Button variant="outline">Cancel</Button>
-          <Button><StableLabel text="Save" reserve={['Save', 'Saving...']} /></Button>
+          <Button><StableLabel text="Save" reserve={['Save', 'Saving…']} /></Button>
         </div>
       </Specimen>
       <Specimen label="pending: same width">
         <div class="flex justify-end gap-2">
           <Button variant="outline" disabled>Cancel</Button>
-          <Button disabled><StableLabel text="Saving..." reserve={['Save', 'Saving...']} /></Button>
+          <Button disabled><StableLabel text="Saving…" reserve={['Save', 'Saving…']} /></Button>
         </div>
       </Specimen>
       <Specimen label="busy: a spinner in place of the label">

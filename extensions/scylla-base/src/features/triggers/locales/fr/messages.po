@@ -41,10 +41,6 @@ msgstr "{field} correspond à {value}"
 msgid "{name} webhook secret"
 msgstr "Secret webhook {name}"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:115
-msgid "5-field cron (min hour day month weekday), evaluated in your local time."
-msgstr "Cron en 5 champs (min heure jour mois jour de semaine), évalué selon votre heure locale."
-
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:55
 msgid "A call to the webhook starts a run. The secret shows once, after you create the trigger."
 msgstr "Un appel au webhook lance une exécution. Le secret s'affiche une seule fois, après la création du déclencheur."
@@ -356,6 +352,10 @@ msgstr "Déclencher {name}"
 msgid "Fire now"
 msgstr "Déclencher maintenant"
 
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:115
+msgid "Five fields: minute, hour, day, month, weekday. Uses your local time."
+msgstr "Cinq champs : minute, heure, jour, mois, jour de la semaine. Selon votre heure locale."
+
 #: extensions/scylla-base/src/features/triggers/presentation/messages/trigger-panel.messages.ts:16
 msgid "For inputs, open the full editor."
 msgstr "Pour les entrées, ouvrez l'éditeur complet."
@@ -491,6 +491,10 @@ msgstr "Mensuel"
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:24
 msgid "Name"
 msgstr "Nom"
+
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:52
+msgid "Name your trigger and choose what starts a run."
+msgstr "Nommez le déclencheur et choisissez ce qui lance une exécution."
 
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:32
 msgid "Never fired"
@@ -703,10 +707,6 @@ msgstr "Branches cibles"
 msgid "The address of the repository"
 msgstr "L'adresse du dépôt"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:52
-msgid "The name of the trigger and the way it starts a run."
-msgstr "Le nom du déclencheur et la façon dont il lance une exécution."
-
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:184
 msgid "The on table of the pipeline file gives its push, pull request and tag triggers."
 msgstr "La table on du fichier de la pipeline donne ses déclencheurs push, pull request et tag."
@@ -764,14 +764,6 @@ msgstr "Mar"
 msgid "Type"
 msgstr "Type"
 
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:58
-msgid "Type can't be changed. Delete and recreate to switch."
-msgstr "Le type ne peut pas être modifié. Supprimez et recréez pour changer."
-
-#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:6
-msgid "Unable to load triggers"
-msgstr "Impossible de charger les déclencheurs"
-
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:35
 msgid "Unknown"
 msgstr "Inconnu"
@@ -783,6 +775,10 @@ msgstr "Valeur"
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:165
 msgid "Variables"
 msgstr "Variables"
+
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:6
+msgid "We couldn't load the triggers"
+msgstr "Impossible de charger les déclencheurs"
 
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:54
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:124
@@ -824,6 +820,10 @@ msgstr "Rédigez une expression cron"
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:116
 msgid "Write a cron expression of 5 fields, for example 0 9 * * *."
 msgstr "Écrivez une expression cron de 5 champs, par exemple 0 9 * * *."
+
+#: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:58
+msgid "You can't change the type. To switch, delete this trigger and create a new one."
+msgstr "Le type n'est pas modifiable. Pour en changer, supprimez ce déclencheur et créez-en un autre."
 
 #: extensions/scylla-base/src/features/triggers/presentation/messages/triggers.messages.ts:16
 msgid "You don't have permission to manage triggers."

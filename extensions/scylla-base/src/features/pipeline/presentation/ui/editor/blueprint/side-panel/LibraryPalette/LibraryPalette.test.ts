@@ -47,11 +47,11 @@ describe('LibraryPalette', () => {
 
   it('shows the failure in the list box, the same one during the retry, then the fragments', async () => {
     const onRetry = vi.fn();
-    const failure = { message: 'The library could not be loaded.', retrying: false, onRetry };
+    const failure = { message: "We couldn't load the library", retrying: false, onRetry };
     const { rerender } = render(LibraryPalette, { ...base, fragments: [], failure });
     const alert = screen.getByRole('alert');
     expect(alert).toHaveAttribute('data-size', 'compact');
-    expect(alert).toHaveTextContent('The library could not be loaded.');
+    expect(alert).toHaveTextContent("We couldn't load the library");
     expect(screen.queryByText(/^The library is empty/)).not.toBeInTheDocument();
 
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));

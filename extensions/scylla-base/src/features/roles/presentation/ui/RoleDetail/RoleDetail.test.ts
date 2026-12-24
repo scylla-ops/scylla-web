@@ -85,7 +85,7 @@ describe('RoleDetail', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Role' })).toBeInTheDocument();
   });
 
-  const ABSENT = 'This role does not exist, or you cannot read it.';
+  const ABSENT = "This role doesn't exist, or you don't have access to it.";
 
   it.each(['NOT_FOUND', 'PERMISSION_DENIED'] as const)(
     'says that the role does not exist, or that nobody shows it, for %s',
@@ -198,7 +198,7 @@ describe('RoleDetail', () => {
 
       const alert = await screen.findByRole('alert');
       expect(alert).toHaveAttribute('data-size', 'compact');
-      expect(alert).toHaveTextContent('The permissions did not load');
+      expect(alert).toHaveTextContent("We couldn't load the permissions");
       expect(screen.getByRole('heading', { level: 1, name: 'Viewer' })).toBeInTheDocument();
       expect(screen.queryByText(/of 0/)).not.toBeInTheDocument();
 

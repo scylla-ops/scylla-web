@@ -34,6 +34,10 @@ msgstr "{count, plural, one {# projet} other {# projets}}"
 msgid "1 year"
 msgstr "1 an"
 
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:170
+msgid "A new version is available. Reload the page to continue."
+msgstr "Une nouvelle version est disponible. Rechargez la page pour continuer."
+
 #: extensions/scylla-base/src/shared/utils/account-validation.messages.ts:8
 msgid "A username cannot contain \"@\"."
 msgstr "Un nom d'utilisateur ne peut pas contenir \"@\"."
@@ -90,10 +94,6 @@ msgstr "Une invitation est déjà en attente pour cet e-mail"
 msgid "An invitation is required to sign up"
 msgstr "Une invitation est nécessaire pour s'inscrire"
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:175
-msgid "An unexpected error occurred"
-msgstr "Une erreur inattendue s'est produite"
-
 #: extensions/scylla-base/src/shared/utils/error-reasons.ts:12
 msgid "Another account already uses this handle"
 msgstr "Un autre compte utilise déjà cet identifiant"
@@ -129,6 +129,10 @@ msgstr "Apps"
 #: extensions/scylla-base/src/shared/presentation/messages/ask-admin.messages.ts:4
 msgid "Ask an admin of {workspace}."
 msgstr "Demandez à un admin de {workspace}."
+
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:167
+msgid "Can't reach the server. Try again in a moment."
+msgstr "Impossible de joindre le serveur. Réessayez dans un instant."
 
 #: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:31
 msgid "Cancel"
@@ -456,10 +460,6 @@ msgstr "Secrets"
 msgid "Server"
 msgstr "Serveur"
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:167
-msgid "Server unreachable"
-msgstr "Serveur injoignable"
-
 #: extensions/scylla-base/src/shared/presentation/messages/copy-box.messages.ts:6
 msgid "Show the secret"
 msgstr "Afficher le secret"
@@ -479,6 +479,10 @@ msgstr "Certains projets"
 #: extensions/scylla-base/src/shared/utils/scylla-error.ts:181
 msgid "Someone else changed this item in the meantime. Check the latest version and try again."
 msgstr "Quelqu'un d'autre a modifié cet élément entre-temps. Vérifiez la dernière version et réessayez."
+
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:175
+msgid "Something went wrong. Try again in a moment."
+msgstr "Une erreur s'est produite. Réessayez dans un instant."
 
 #: extensions/scylla-base/src/shared/presentation/messages/job-run.messages.ts:5
 msgid "Started {time}"
@@ -524,10 +528,6 @@ msgstr "Le mot de passe ne peut pas contenir que des espaces."
 msgid "The password must have 8 to 128 characters."
 msgstr "Le mot de passe doit contenir de 8 à 128 caractères."
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:39
-msgid "The projects did not load"
-msgstr "Les projets n'ont pas pu être chargés"
-
 #: extensions/scylla-base/src/shared/presentation/messages/job-run.messages.ts:8
 msgid "The queue of the pipeline was full"
 msgstr "La file d'attente de la pipeline était pleine"
@@ -535,10 +535,6 @@ msgstr "La file d'attente de la pipeline était pleine"
 #: extensions/scylla-base/src/shared/utils/error-reasons.ts:39
 msgid "The server has no key to encrypt secrets"
 msgstr "Le serveur n'a pas de clé pour chiffrer les secrets"
-
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:170
-msgid "The server is newer than this page. Reload the page."
-msgstr "Le serveur est plus récent que cette page. Rechargez la page."
 
 #: extensions/scylla-base/src/shared/utils/error-reasons.ts:21
 msgid "The server needs at least one other administrator"
@@ -664,6 +660,10 @@ msgstr "Attendez avant de le renvoyer"
 msgid "Waiting for approval"
 msgstr "En attente d'approbation"
 
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:39
+msgid "We couldn't load the projects"
+msgstr "Impossible de charger les projets"
+
 #: extensions/scylla-base/src/shared/utils/toast-messages.ts:12
 msgid "Workspace created"
 msgstr "Espace de travail créé"
@@ -689,8 +689,8 @@ msgid "You cannot do this on your own account"
 msgstr "Vous ne pouvez pas faire cela sur votre propre compte"
 
 #: extensions/scylla-base/src/shared/utils/scylla-error.ts:168
-msgid "You don't have permission to perform this action"
-msgstr "Vous n'avez pas la permission d'effectuer cette action"
+msgid "You don't have permission to do this"
+msgstr "Vous n'avez pas la permission de faire cela"
 
 #: extensions/scylla-base/src/shared/presentation/messages/load-failure.messages.ts:5
 msgid "You're offline"

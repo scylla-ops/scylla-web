@@ -2,7 +2,7 @@ import { msg, plural } from '@lingui/core/macro';
 
 export const jobsMessages = {
   pipelineIdMissing: msg`Pipeline ID is missing`,
-  loadError: msg`Unable to load jobs`,
+  loadError: msg`We couldn't load the jobs`,
   noJobsFound: msg`No jobs found`,
   noJobsBody: msg`Run your pipeline to create the first job`,
 
@@ -57,7 +57,7 @@ export const jobsMessages = {
 
   jobIdMissing: msg`Job ID is missing`,
   jobNotFound: msg`Job not found`,
-  jobLoadError: msg`Unable to load this job`,
+  jobLoadError: msg`We couldn't load this job`,
   copyJobId: msg`Copy job id`,
   details: msg`Details`,
   facts: msg`Facts of the job`,
@@ -76,7 +76,7 @@ export const jobsMessages = {
   nodeExecutions: msg`Node executions`,
   wholeJob: msg`Whole job`,
 
-  logsError: msg`Error loading logs...`,
+  logsError: msg`We couldn't load the logs`,
   noLogs: msg`No log was written`,
   nodeSkipped: msg`It did not run, because another node of the job failed first`,
   nodeNotTaken: msg`Not taken: the path did not reach it`,
@@ -89,7 +89,7 @@ export const jobsMessages = {
   runner: msg`Runner`,
   runnerStep: msg`runner`,
   tryAgain: msg`Try again`,
-  liveTailStopped: msg`The live tail stopped. The lines above were read before it broke.`,
+  liveTailStopped: msg`The live log was interrupted. The lines above are still valid.`,
 
   // The context menu of a row.
   idCopied: msg`ID copied`,

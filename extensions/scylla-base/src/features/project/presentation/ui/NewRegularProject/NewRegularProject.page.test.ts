@@ -197,7 +197,7 @@ describe('NewRegularProjectPage', () => {
 
     await waitFor(() =>
       expect(toastError).toHaveBeenCalledWith(
-        'The project is created, but its icon is not saved: An unexpected error occurred',
+        'The project is created, but its icon is not saved: Something went wrong. Try again in a moment.',
       ),
     );
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/acme/projects', undefined));
@@ -301,7 +301,7 @@ describe('NewRegularProjectPage', () => {
 
     await waitFor(() =>
       expect(toastError).toHaveBeenCalledWith(
-        'The project is created, but it is not in its group: An unexpected error occurred',
+        'The project is created, but it is not in its group: Something went wrong. Try again in a moment.',
       ),
     );
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/acme/projects', undefined));

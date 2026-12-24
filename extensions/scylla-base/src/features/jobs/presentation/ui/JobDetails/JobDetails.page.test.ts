@@ -427,7 +427,7 @@ describe('JobDetailsPage', () => {
     );
 
     expect(
-      screen.getByText('These online runners cannot get the code of this job'),
+      screen.getByText("These runners are online but can't check out this job's code"),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'build-old' })).toHaveAttribute(
       'href',
@@ -696,7 +696,7 @@ describe('JobDetailsPage', () => {
 
     render(JobDetailsPage, { jobId: 'job-1' });
 
-    expect(await screen.findByText('Unable to load this job')).toBeInTheDocument();
+    expect(await screen.findByText("We couldn't load this job")).toBeInTheDocument();
     // The header stays, with no bar that waits for a job.
     const header = screen.getByRole('heading', { level: 1, name: 'Job' }).closest('header')!;
     expect(header.querySelector('[data-slot="skeleton"]')).not.toBeInTheDocument();

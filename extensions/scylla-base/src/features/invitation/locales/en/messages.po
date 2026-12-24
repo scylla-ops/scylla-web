@@ -69,6 +69,10 @@ msgstr "No open invitation"
 msgid "Open invitations"
 msgstr "Open invitations"
 
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:14
+msgid "People you've invited who haven't joined yet."
+msgstr "People you've invited who haven't joined yet."
+
 #: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:20
 msgid "Revoke"
 msgstr "Revoke"
@@ -98,16 +102,12 @@ msgid "Sign in or create an account to accept the invitation."
 msgstr "Sign in or create an account to accept the invitation."
 
 #: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:22
-msgid "The link of the email stops working. You can invite this person again."
-msgstr "The link of the email stops working. You can invite this person again."
-
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:14
-msgid "The people who have a link and have not joined yet."
-msgstr "The people who have a link and have not joined yet."
+msgid "The link in the email will stop working. You can invite this person again later."
+msgstr "The link in the email will stop working. You can invite this person again later."
 
 #: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:28
-msgid "This invitation is not valid any more. Ask for a new one."
-msgstr "This invitation is not valid any more. Ask for a new one."
+msgid "This invitation is no longer valid. Ask for a new one."
+msgstr "This invitation is no longer valid. Ask for a new one."
 
 #: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:6
 msgid "We send a link to this address. The person joins the workspace with the role."

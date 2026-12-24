@@ -14,8 +14,8 @@ msgstr ""
 "Plural-Forms: \n"
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:14
-msgid "{workspace} refuses them at once: scripts that use them get \"403 Permission denied\" here. They still work in other workspaces. App tokens and CI identities do not change. You can turn them on again at any time."
-msgstr "{workspace} refuses them at once: scripts that use them get \"403 Permission denied\" here. They still work in other workspaces. App tokens and CI identities do not change. You can turn them on again at any time."
+msgid "{workspace} will refuse them: scripts that use them get “403 Permission denied” here. They still work in other workspaces, and app tokens and CI identities keep working. You can turn them on again at any time."
+msgstr "{workspace} will refuse them: scripts that use them get “403 Permission denied” here. They still work in other workspaces, and app tokens and CI identities keep working. You can turn them on again at any time."
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:24
 #: extensions/scylla-base/src/features/workspace/presentation/presenters/workspace-form.presenter.ts:14
@@ -25,6 +25,10 @@ msgstr "Address"
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:42
 msgid "Admin"
 msgstr "Admin"
+
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:6
+msgid "All the workspaces on this server and their owners. Select one to open it."
+msgstr "All the workspaces on this server and their owners. Select one to open it."
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:38
 msgid "All workspaces…"
@@ -63,8 +67,8 @@ msgid "Created"
 msgstr "Created"
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:17
-msgid "Creating..."
-msgstr "Creating..."
+msgid "Creating…"
+msgstr "Creating…"
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:5
 msgid "Current workspace"
@@ -89,10 +93,6 @@ msgstr "e.g., My Workspace"
 #: extensions/scylla-base/src/features/workspace/presentation/presenters/workspace-form.presenter.ts:15
 msgid "e.g., my-workspace"
 msgstr "e.g., my-workspace"
-
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:6
-msgid "Each workspace of this server, with its owner. Select a workspace to open it."
-msgstr "Each workspace of this server, with its owner. Select a workspace to open it."
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:6
 msgid "Edit"
@@ -132,13 +132,13 @@ msgstr "General"
 msgid "Icon saved"
 msgstr "Icon saved"
 
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:10
+msgid "If an instance admin turns off personal tokens for the whole server, this setting is off and locked."
+msgstr "If an instance admin turns off personal tokens for the whole server, this setting is off and locked."
+
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:45
 msgid "Instance admin"
 msgstr "Instance admin"
-
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:27
-msgid "It shows in the workspace switcher, in the list of the workspaces and at the top of the settings."
-msgstr "It shows in the workspace switcher, in the list of the workspaces and at the top of the settings."
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:12
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:19
@@ -155,8 +155,8 @@ msgid "Members"
 msgstr "Members"
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:9
-msgid "Members can use their personal tokens on the projects, pipelines and secrets of {workspace}. When off, {workspace} refuses every personal token at once. App tokens and CI identities do not change."
-msgstr "Members can use their personal tokens on the projects, pipelines and secrets of {workspace}. When off, {workspace} refuses every personal token at once. App tokens and CI identities do not change."
+msgid "Members can use their personal tokens on the projects, pipelines and secrets of {workspace}. When this is off, {workspace} refuses all personal tokens. App tokens and CI identities keep working."
+msgstr "Members can use their personal tokens on the projects, pipelines and secrets of {workspace}. When this is off, {workspace} refuses all personal tokens. App tokens and CI identities keep working."
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:9
 msgid "Members of {name}"
@@ -249,8 +249,8 @@ msgid "Save"
 msgstr "Save"
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:22
-msgid "Saving..."
-msgstr "Saving..."
+msgid "Saving…"
+msgstr "Saving…"
 
 #: extensions/scylla-base/src/features/workspace/workspace.module.ts:48
 #: extensions/scylla-base/src/features/workspace/workspace.module.ts:56
@@ -261,17 +261,17 @@ msgstr "Settings"
 msgid "Settings of the workspace {workspace}. Only admins of {workspace} see this page."
 msgstr "Settings of the workspace {workspace}. Only admins of {workspace} see this page."
 
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:27
+msgid "Shown in the workspace switcher, in lists and at the top of the settings."
+msgstr "Shown in the workspace switcher, in lists and at the top of the settings."
+
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:21
-msgid "The stats of {workspace} count their days and hours in this zone. This browser is in {browser}."
-msgstr "The stats of {workspace} count their days and hours in this zone. This browser is in {browser}."
+msgid "Statistics for {workspace} use this time zone. Your browser is set to {browser}."
+msgstr "Statistics for {workspace} use this time zone. Your browser is set to {browser}."
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:31
 msgid "The workspace is created, but its icon is not saved: {reason}"
 msgstr "The workspace is created, but its icon is not saved: {reason}"
-
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:24
-msgid "The workspaces did not load."
-msgstr "The workspaces did not load."
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:22
 msgid "This browser"
@@ -301,10 +301,6 @@ msgstr "Turn off"
 msgid "Turn off personal tokens in {workspace}?"
 msgstr "Turn off personal tokens in {workspace}?"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:10
-msgid "Turning it off asks for a confirmation. The instance switch comes first: when an instance admin turns personal tokens off on the server, this switch is off and locked."
-msgstr "Turning it off asks for a confirmation. The instance switch comes first: when an instance admin turns personal tokens off on the server, this switch is off and locked."
-
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:20
 msgid "Update the name and the address of the workspace."
 msgstr "Update the name and the address of the workspace."
@@ -312,6 +308,10 @@ msgstr "Update the name and the address of the workspace."
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:44
 msgid "Viewer"
 msgstr "Viewer"
+
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:24
+msgid "We couldn't load the workspaces"
+msgstr "We couldn't load the workspaces"
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:14
 msgid "Workspace"

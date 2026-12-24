@@ -52,10 +52,10 @@ export const mergeBlockMessages = {
   applyAgain: msg`Apply again`,
 
   notApplied: msg`Not applied`,
-  providerLimit: (provider: string) => msg`${provider} limit reached. Try again in some minutes.`,
+  providerLimit: (provider: string) => msg`${provider} is limiting requests. Try again in a few minutes.`,
   providerRefused: (provider: string) =>
     msg`${provider} refused the change. Check the connection in Integrations.`,
-  providerUnavailable: (provider: string) => msg`${provider} did not answer.`,
+  providerUnavailable: (provider: string) => msg`${provider} isn't responding.`,
   repositoryNotActive: msg`The repository cannot be used now. Repair the link first.`,
   notChanged: (provider: string) => msg`The rule did not change on ${provider}.`,
   tryAgain: msg`Try again`,

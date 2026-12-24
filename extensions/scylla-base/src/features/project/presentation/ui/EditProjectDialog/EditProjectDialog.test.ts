@@ -96,7 +96,7 @@ describe('EditProjectDialog', () => {
     expect(screen.getByLabelText('Description (optional)')).toHaveValue('');
     expect(screen.getByLabelText('Description (optional)')).toHaveAttribute(
       'placeholder',
-      'Add a description...',
+      'Add a description…',
     );
   });
 

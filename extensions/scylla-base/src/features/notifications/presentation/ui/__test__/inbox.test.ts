@@ -112,7 +112,7 @@ describe('the panel of the bell', () => {
     repository.list.mockRejectedValueOnce(new ScyllaError('down', { code: 'INTERNAL' }));
     panel();
 
-    await screen.findByText('Cannot load notifications.');
+    await screen.findByText("We couldn't load notifications.");
     lists(row());
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
@@ -148,7 +148,7 @@ describe('the panel of the bell', () => {
       'aria-disabled',
       'true',
     );
-    expect(within(alert).getByText('Cannot load notifications.')).toBeInTheDocument();
+    expect(within(alert).getByText("We couldn't load notifications.")).toBeInTheDocument();
     expect(screen.queryAllByTestId('notification-skeleton')).toEqual(leaving);
     answer({ items: [row()], nextToken: '' });
     await screen.findByText('Your password changed.');
@@ -806,7 +806,7 @@ describe('the failed runs of the page', () => {
 
     failedRuns();
 
-    await screen.findByText('Cannot load the failed runs.');
+    await screen.findByText("We couldn't load the failed runs.");
     expect(screen.queryByText(/No failed run/)).toBeNull();
   });
 });

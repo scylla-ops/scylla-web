@@ -435,10 +435,6 @@ msgstr "By default, the host name of the machine. Only the name changes."
 msgid "Call the API (HTTP/JSON):"
 msgstr "Call the API (HTTP/JSON):"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:43
-msgid "Calls with this token fail at once. Scripts that use it stop working. You cannot undo this."
-msgstr "Calls with this token fail at once. Scripts that use it stop working. You cannot undo this."
-
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:26
 #: extensions/scylla-base/src/features/apps/presentation/messages/credentials.messages.ts:48
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:99
@@ -692,10 +688,6 @@ msgstr "Environment"
 msgid "environment {name}"
 msgstr "environment {name}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:21
-msgid "Error loading the credentials"
-msgstr "Error loading the credentials"
-
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:17
 msgid "Every project of the workspace, now and later."
 msgstr "Every project of the workspace, now and later."
@@ -745,6 +737,10 @@ msgstr "For your user. Starts at each sign-in."
 msgid "From an admin"
 msgstr "From an admin"
 
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:137
+msgid "Generate a join code, then run the command on the runner's machine."
+msgstr "Generate a join code, then run the command on the runner's machine."
+
 #: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:29
 #: extensions/scylla-base/src/features/apps/presentation/messages/credentials.messages.ts:30
 msgid "GitHub Actions"
@@ -762,6 +758,14 @@ msgstr "Give access"
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:57
 msgid "Hello at {time}"
 msgstr "Hello at {time}"
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:6
+msgid "Helps you recognize the app in lists, on its page and among members. Only workspace admins can change it."
+msgstr "Helps you recognize the app in lists, on its page and among members. Only workspace admins can change it."
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:112
+msgid "Helps you recognize the runner in lists, on its page and on its jobs. Only workspace admins can change it."
+msgstr "Helps you recognize the runner in lists, on its page and on its jobs. Only workspace admins can change it."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:58
 msgid "Hostname"
@@ -835,26 +839,6 @@ msgstr "Installed with the script"
 msgid "It asks for your sudo password. It installs the service scylla-runner, which starts again after a restart of the machine. With no sudo, add --no-service."
 msgstr "It asks for your sudo password. It installs the service scylla-runner, which starts again after a restart of the machine. With no sudo, add --no-service."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:12
-msgid "It cannot sign in. Its keys and access stay. Enable it to let it take jobs again."
-msgstr "It cannot sign in. Its keys and access stay. Enable it to let it take jobs again."
-
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:14
-msgid "It disconnects at once and cannot sign in until you enable it. Jobs that did not start go back to the queue. Its keys and access stay."
-msgstr "It disconnects at once and cannot sign in until you enable it. Jobs that did not start go back to the queue. Its keys and access stay."
-
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:187
-msgid "It disconnects at once and takes no job until you enable it. Its keys and access stay."
-msgstr "It disconnects at once and takes no job until you enable it. Its keys and access stay."
-
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:71
-msgid "It gets no token and no job until you enable it. Its running jobs stop."
-msgstr "It gets no token and no job until you enable it. Its running jobs stop."
-
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps-list.messages.ts:35
-msgid "It gets no token until you enable it. Calls with its tokens fail at once."
-msgstr "It gets no token until you enable it. Calls with its tokens fail at once."
-
 #: extensions/scylla-base/src/features/apps/presentation/messages/credentials.messages.ts:44
 msgid "It joins with {method} and an Ed25519 public key."
 msgstr "It joins with {method} and an Ed25519 public key."
@@ -891,34 +875,23 @@ msgstr "It takes the pending jobs of every project."
 msgid "It takes the pending jobs of these projects only."
 msgstr "It takes the pending jobs of these projects only."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:6
-msgid "It tells the app apart in the list of the apps, on its page and in the members. Only the admins of the workspace change it."
-msgstr "It tells the app apart in the list of the apps, on its page and in the members. Only the admins of the workspace change it."
-
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:112
-msgid "It tells the runner apart in the list of the runners, on its page and on its jobs. Only the admins of the workspace change it."
-msgstr "It tells the runner apart in the list of the runners, on its page and on its jobs. Only the admins of the workspace change it."
-
-#: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:96
-msgid "It waits for a machine. Finish its setup when you are ready."
-msgstr "It waits for a machine. Finish its setup when you are ready."
-
 #: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:52
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps-list.messages.ts:38
-msgid "Its credentials and roles go. Calls with its tokens fail at once."
-msgstr "Its credentials and roles go. Calls with its tokens fail at once."
+msgid "Its credentials and roles will be deleted, and its tokens will stop working immediately."
+msgstr "Its credentials and roles will be deleted, and its tokens will stop working immediately."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:140
 msgid "Its keys and access go. The jobs that it ran stay."
 msgstr "Its keys and access go. The jobs that it ran stay."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:145
-msgid "Its keys and access go. The jobs that it ran stay. You cannot undo this."
-msgstr "Its keys and access go. The jobs that it ran stay. You cannot undo this."
-
 #: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:73
-msgid "Its machine cannot sign in any more, and its roles go away. The jobs that it ran stay."
-msgstr "Its machine cannot sign in any more, and its roles go away. The jobs that it ran stay."
+msgid "Its keys and access will be deleted. The jobs it ran are kept. You can't undo this."
+msgstr "Its keys and access will be deleted. The jobs it ran are kept. You can't undo this."
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps-list.messages.ts:35
+msgid "Its tokens stop working immediately, and it can't get a new one until you enable it again."
+msgstr "Its tokens stop working immediately, and it can't get a new one until you enable it again."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:151
 msgid "Jobs"
@@ -1050,10 +1023,6 @@ msgstr "Machines that run your pipeline jobs."
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:31
 msgid "macOS"
 msgstr "macOS"
-
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:137
-msgid "Make a join code, then run its command on the machine of the runner."
-msgstr "Make a join code, then run its command on the machine of the runner."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:71
 msgid "Make a new code to continue."
@@ -1211,6 +1180,10 @@ msgstr "No job yet. The runner has not connected."
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:103
 msgid "No label"
 msgstr "No label"
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:96
+msgid "No machine is connected yet. Finish the setup whenever you're ready."
+msgstr "No machine is connected yet. Finish the setup whenever you're ready."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:126
 msgid "No machine joined yet."
@@ -1508,13 +1481,13 @@ msgstr "Runs in Docker"
 msgid "Runs in Docker. Use the options and the volume of your first command."
 msgstr "Runs in Docker. Use the options and the volume of your first command."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:46
-msgid "Runs of {repository} cannot call Scylla any more."
-msgstr "Runs of {repository} cannot call Scylla any more."
-
 #: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:48
-msgid "Runs of {repository} on {branch} cannot call Scylla any more."
-msgstr "Runs of {repository} on {branch} cannot call Scylla any more."
+msgid "Runs of {repository} on {branch} will no longer be able to call Scylla."
+msgstr "Runs of {repository} on {branch} will no longer be able to call Scylla."
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:46
+msgid "Runs of {repository} will no longer be able to call Scylla."
+msgstr "Runs of {repository} will no longer be able to call Scylla."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:42
 msgid "Runs shell steps and container steps."
@@ -1531,6 +1504,10 @@ msgstr "Save"
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:52
 msgid "Script steps"
 msgstr "Script steps"
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:43
+msgid "Scripts that use this token will stop working immediately. You can't undo this."
+msgstr "Scripts that use this token will stop working immediately. You can't undo this."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:95
 msgid "Scylla could not give {name} its access. Give it on the runner page, or it takes no job."
@@ -1657,18 +1634,6 @@ msgstr "Takes jobs from"
 msgid "Terminal"
 msgstr "Terminal"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:174
-msgid "The access did not load"
-msgstr "The access did not load"
-
-#: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:24
-msgid "The API tokens and the CI identities did not load"
-msgstr "The API tokens and the CI identities did not load"
-
-#: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:22
-msgid "The API tokens did not load"
-msgstr "The API tokens did not load"
-
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:21
 msgid "The app is created, but its icon is not saved: {reason}"
 msgstr "The app is created, but its icon is not saved: {reason}"
@@ -1676,10 +1641,6 @@ msgstr "The app is created, but its icon is not saved: {reason}"
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:179
 msgid "The chart of the jobs shows when the first job of the runner ends."
 msgstr "The chart of the jobs shows when the first job of the runner ends."
-
-#: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:23
-msgid "The CI identities did not load"
-msgstr "The CI identities did not load"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/credentials.messages.ts:56
 msgid "The CI identity of {repository} is ready"
@@ -1692,15 +1653,6 @@ msgstr "The code expired."
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:63
 msgid "The code expires in {time}."
 msgstr "The code expires in {time}."
-
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:175
-#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:60
-msgid "The figures did not load"
-msgstr "The figures did not load"
-
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:173
-msgid "The jobs did not load"
-msgstr "The jobs did not load"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:12
 msgid "The last use is not known."
@@ -1715,21 +1667,18 @@ msgid "The machine sets it. To change it, start the runner again with this optio
 msgstr "The machine sets it. To change it, start the runner again with this option."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:50
-msgid "The machine with this key cannot sign in any more."
-msgstr "The machine with this key cannot sign in any more."
+msgid "The machine that uses this key will no longer be able to sign in."
+msgstr "The machine that uses this key will no longer be able to sign in."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:135
-msgid "The machine with this key cannot sign in any more. If it is the last key, the runner stops."
-msgstr "The machine with this key cannot sign in any more. If it is the last key, the runner stops."
+msgid "The machine that uses this key will no longer be able to sign in. If it's the last key, the runner stops."
+msgstr "The machine that uses this key will no longer be able to sign in. If it's the last key, the runner stops."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:23
-#: extensions/scylla-base/src/features/apps/presentation/messages/credentials.messages.ts:14
-msgid "The projects did not load"
-msgstr "The projects did not load"
-
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:10
-msgid "The roles did not load"
-msgstr "The roles did not load"
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:14
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:187
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:71
+msgid "The runner disconnects immediately. Its running jobs stop, and jobs that haven't started go back to the queue. It keeps its keys and access."
+msgstr "The runner disconnects immediately. Its running jobs stop, and jobs that haven't started go back to the queue. It keeps its keys and access."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:23
 msgid "The runner is created, but its icon is not saved: {reason}"
@@ -1771,13 +1720,13 @@ msgstr "Then remove the runner from its machine. Run this on the machine:"
 msgid "This code expired"
 msgstr "This code expired"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:8
-msgid "This runner could not be loaded."
-msgstr "This runner could not be loaded."
-
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:69
 msgid "This runner has version {runner}. The server has version {server}."
 msgstr "This runner has version {runner}. The server has version {server}."
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:12
+msgid "This runner is disabled. It keeps its keys and access. Enable it to run jobs again."
+msgstr "This runner is disabled. It keeps its keys and access. Enable it to run jobs again."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:18
 msgid "This runner is older than the server. It runs only the jobs that it can run."
@@ -1851,6 +1800,48 @@ msgstr "Waiting for the runner…"
 msgid "Waiting for the server to join…"
 msgstr "Waiting for the server to join…"
 
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:174
+msgid "We couldn't load the access"
+msgstr "We couldn't load the access"
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:22
+msgid "We couldn't load the API tokens"
+msgstr "We couldn't load the API tokens"
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:24
+msgid "We couldn't load the API tokens and the CI identities"
+msgstr "We couldn't load the API tokens and the CI identities"
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:23
+msgid "We couldn't load the CI identities"
+msgstr "We couldn't load the CI identities"
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:21
+msgid "We couldn't load the credentials"
+msgstr "We couldn't load the credentials"
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:175
+#: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:60
+msgid "We couldn't load the figures"
+msgstr "We couldn't load the figures"
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:173
+msgid "We couldn't load the jobs"
+msgstr "We couldn't load the jobs"
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:23
+#: extensions/scylla-base/src/features/apps/presentation/messages/credentials.messages.ts:14
+msgid "We couldn't load the projects"
+msgstr "We couldn't load the projects"
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:10
+msgid "We couldn't load the roles"
+msgstr "We couldn't load the roles"
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:8
+msgid "We couldn't load this runner"
+msgstr "We couldn't load this runner"
+
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:50
 msgid "Week of {day}"
 msgstr "Week of {day}"
@@ -1872,5 +1863,5 @@ msgid "Works once. A new code stops the old one."
 msgstr "Works once. A new code stops the old one."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps-list.messages.ts:6
-msgid "You need the permission \"Create apps\" in {workspace}"
-msgstr "You need the permission \"Create apps\" in {workspace}"
+msgid "You need the “Create apps” permission in {workspace}"
+msgstr "You need the “Create apps” permission in {workspace}"

@@ -930,6 +930,11 @@ turn a red run green. Generated proto code, compiled catalogs, `primitives/` (st
   `` msg({ context: 'date-prefix', message: 'Created' }) `` → "Créé le" vs. the bare column header "Créé";
   `msg({ context: 'feminine', message: 'Unknown' })` → "Inconnue" vs. "Inconnu".
   When the two uses genuinely mean the same thing, unify the wording instead.
+- **The voice of a text**: say "you", and use contractions ("can't", "isn't"). A sentence says what
+  the person can do next. For a list that does not load, "We couldn't load the members" is enough:
+  no "The server did not…". As a title over the reason, it has no final period. No "at once",
+  "any more" or "goes away": write "immediately", "no longer", "will be deleted". A running action
+  and a placeholder end with "…", never with three dots (`french-catalogs.test.ts` checks it).
 - French copy uses **straight apostrophes** (`'`), never `’` — the two are different characters and
   produce two different messages for the same string.
 - `i18n:collisions` compares catalogs; it cannot tell you a French plural or interpolation

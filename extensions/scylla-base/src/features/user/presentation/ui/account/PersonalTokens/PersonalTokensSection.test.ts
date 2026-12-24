@@ -140,7 +140,7 @@ describe('PersonalTokensSection', () => {
 
     const dialog = await openTheProjects(userEvent.setup());
 
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('The projects did not load');
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent("We couldn't load the projects");
     expect(within(dialog).queryByText('No project yet.')).not.toBeInTheDocument();
   });
 

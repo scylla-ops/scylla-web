@@ -325,14 +325,6 @@ msgstr "Le fork est une copie modifiable : les releases de l'éditeur s'affiche
 msgid "The library already has a fragment named {name}."
 msgstr "La bibliothèque a déjà un fragment nommé {name}."
 
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:50
-msgid "The library could not be loaded."
-msgstr "La bibliothèque n'a pas pu être chargée."
-
-#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:48
-msgid "The marketplace could not be loaded."
-msgstr "Impossible de charger la marketplace."
-
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:60
 msgid "This package does not exist, or is no longer in the marketplace."
 msgstr "Ce package n'existe pas, ou n'est plus dans la marketplace."
@@ -380,6 +372,14 @@ msgstr "Versions · {count}"
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:84
 msgid "Versions are immutable. Your library decides when to move to a new one."
 msgstr "Les versions sont immuables. Votre bibliothèque décide quand passer à une nouvelle."
+
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:50
+msgid "We couldn't load the library"
+msgstr "Impossible de charger la bibliothèque"
+
+#: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:48
+msgid "We couldn't load the marketplace"
+msgstr "Impossible de charger la marketplace"
 
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:49
 msgid "You cannot star a package of your workspace."

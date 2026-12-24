@@ -9,7 +9,7 @@ const GROUPS = [
   { id: 'g-1', workspaceId: 'org-1', name: 'Deploys', color: 'chart-3' },
   { id: 'g-2', workspaceId: 'org-1', name: 'Backend' },
 ];
-const FAILED = 'Unable to load the groups';
+const FAILED = "We couldn't load the groups";
 
 let list: ReturnType<typeof vi.fn>;
 let teardown: Array<() => void> = [];

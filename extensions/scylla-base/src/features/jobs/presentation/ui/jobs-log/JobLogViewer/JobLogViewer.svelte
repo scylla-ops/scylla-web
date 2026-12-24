@@ -8,6 +8,7 @@
   import { t } from '@scylla/ui/i18n';
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
   import { jobLogMessages } from '@base/features/jobs/presentation/messages/job-log.messages.ts';
+  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { TailedLogs } from '../tail-job-logs.state.svelte.ts';
   import type { LogDisplay } from '../log-display-settings.state.svelte.ts';
   import { createJobLogViewer, downloadLog } from './job-log-viewer.state.svelte.ts';
@@ -110,7 +111,8 @@
       <ErrorState
         size="compact"
         class="h-full justify-center"
-        message={t(jobsMessages.logsError)}
+        title={t(jobsMessages.logsError)}
+        message={errorTextOf(tail.error)}
         onRetry={tail.retry}
         retrying={tail.isRetrying}
       />

@@ -14,7 +14,7 @@ export const notificationMessages = {
   allNotifications: msg`All notifications`,
   unread: msg`Unread`,
   failedRuns: msg`Failed runs`,
-  loadRunsFailed: msg`Cannot load the failed runs.`,
+  loadRunsFailed: msg`We couldn't load the failed runs.`,
   noFailedRun: msg`No failed run`,
   noFailedRunHint: (count: number) =>
     msg`${plural(count, {
@@ -31,7 +31,7 @@ export const notificationMessages = {
   emptyDoneHint: msg`Notifications that you mark as done show up here.`,
   emptyFilter: msg`No notification matches`,
   clearFilter: msg`Clear filter`,
-  loadFailed: msg`Cannot load notifications.`,
+  loadFailed: msg`We couldn't load notifications.`,
   inbox: msg`Inbox`,
   done: msg({ context: 'notifications', message: 'Done' }),
   workspace: msg`Workspace`,

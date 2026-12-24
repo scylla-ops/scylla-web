@@ -20,7 +20,11 @@ export const viewMessages = {
 
   running: (count: number) => msg`${count} running`,
   waiting: (count: number) => msg`${count} waiting`,
-  runnersOnline: (online: number, total: number) => msg`${online} of ${total} runners online`,
+  runnersOnline: (online: number, total: number) => 
+    msg`${plural(total, {
+      one: `${online} of ${total} runner online`,
+      other: `${online} of ${total} runners online`,
+    })}`,
   runnersOf: (online: number, total: number) => msg`${online} of ${total} runners`,
   ofTotal: (part: number, total: number) => msg`${part} of ${total}`,
   longest: (duration: string) => msg`longest ${duration}`,

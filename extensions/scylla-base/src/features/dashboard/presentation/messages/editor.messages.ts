@@ -1,4 +1,4 @@
-import { msg } from '@lingui/core/macro';
+import { msg, plural } from '@lingui/core/macro';
 
 /** The texts of the edit mode, the dialogs and the drawer of the dashboard. */
 export const editorMessages = {
@@ -50,7 +50,7 @@ export const editorMessages = {
   pickSize: msg`pick a size`,
   whatShouldItShow: msg`What should it show?`,
   sameDataEverySize: msg`Same data in every size. You can switch size later from the widget toolbar.`,
-  landsFirstFreeSpot: msg`It lands in the first free spot. Drag it where you want after.`,
+  landsFirstFreeSpot: msg`It goes in the first free spot. You can then drag it anywhere.`,
   back: msg`Back`,
   addWidgetAction: msg`Add widget`,
   cells: (columns: number, rows: number) => msg`${columns} × ${rows} cells`,
@@ -95,7 +95,11 @@ export const editorMessages = {
   teamBadge: msg({ context: 'dashboard', message: 'Team' }),
   shared: msg`Shared with the workspace`,
   leaveTitle: msg`Leave with unsaved changes?`,
-  leaveText: (count: number) => msg`The layout has ${count} changes that are not saved. They go away when you leave.`,
+  leaveText: (count: number) =>
+    msg`${plural(count, {
+      one: "You have # unsaved change. If you leave now, you'll lose it.",
+      other: "You have # unsaved changes. If you leave now, you'll lose them.",
+    })}`,
   discardAndLeave: msg`Discard and leave`,
   stay: msg`Stay`,
   pickRunner: msg`Choose a runner`,

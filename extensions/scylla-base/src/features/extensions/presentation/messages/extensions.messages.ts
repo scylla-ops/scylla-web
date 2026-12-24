@@ -3,7 +3,7 @@ import { msg, plural } from '@lingui/core/macro';
 export const extensionsMessages = {
   extension: msg`Extension`,
   extensions: msg`Extensions`,
-  loadError: msg`The installed extensions could not be read.`,
+  loadError: msg`We couldn't load the extensions.`,
   noExtensions: msg`No extension installed`,
   noExtensionsHint: msg`Extensions come with the build of this server.`,
   active: msg({ context: 'feminine', message: 'Active' }),

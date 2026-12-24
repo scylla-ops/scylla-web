@@ -55,10 +55,6 @@ msgstr "Directeur de la publication"
 msgid "Documents"
 msgstr "Documents"
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:23
-msgid "Each document is off, a link to a page of your site, or a text in Markdown that Scylla shows on a public page. A document that is off has no page and no link."
-msgstr "Chaque document est désactivé, un lien vers une page de votre site, ou un texte en Markdown que Scylla affiche sur une page publique. Un document désactivé n'a ni page ni lien."
-
 #: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:38
 msgid "Edit"
 msgstr "Modifier"
@@ -66,6 +62,10 @@ msgstr "Modifier"
 #: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:50
 msgid "Email or page"
 msgstr "E-mail ou page"
+
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:23
+msgid "For each document, link to a page on your site or write it here in Markdown and Scylla publishes it. Documents that are off aren't shown anywhere."
+msgstr "Pour chaque document, indiquez un lien vers votre site ou rédigez-le ici en Markdown : Scylla le publie. Un document désactivé n'apparaît nulle part."
 
 #: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:67
 msgid "Hide the list"
@@ -222,10 +222,6 @@ msgstr "Les documents légaux de ce serveur et l'identité de son exploitant. Le
 msgid "The name, the address and the phone number of the host of the servers."
 msgstr "Le nom, l'adresse et le numéro de téléphone de l'hébergeur des serveurs."
 
-#: extensions/scylla-base/src/features/legal/presentation/messages/legal-document.messages.ts:15
-msgid "The operator of this server did not publish this document."
-msgstr "L'exploitant de ce serveur n'a pas publié ce document."
-
 #: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:10
 msgid "The organization or the person that runs this server. The legal notice shows these fields above its text."
 msgstr "L'organisation ou la personne qui exploite ce serveur. Les mentions légales affichent ces champs au-dessus de leur texte."
@@ -249,6 +245,10 @@ msgstr "Le numéro d'immatriculation, le capital social et le numéro de TVA."
 #: extensions/scylla-base/src/features/legal/presentation/messages/legal-document.messages.ts:14
 msgid "This document does not exist"
 msgstr "Ce document n'existe pas"
+
+#: extensions/scylla-base/src/features/legal/presentation/messages/legal-document.messages.ts:15
+msgid "This document hasn't been published on this server."
+msgstr "Ce document n'a pas été publié sur ce serveur."
 
 #: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:31
 msgid "Title"

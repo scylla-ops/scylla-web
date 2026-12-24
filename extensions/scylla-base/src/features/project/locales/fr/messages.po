@@ -98,8 +98,8 @@ msgid "A project holds pipelines, their secrets and their members."
 msgstr "Un projet regroupe des pipelines, leurs secrets et leurs membres."
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:22
-msgid "Add a description..."
-msgstr "Ajouter une description..."
+msgid "Add a description…"
+msgstr "Ajouter une description…"
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:56
 msgid "All"
@@ -289,6 +289,10 @@ msgstr "En échec"
 msgid "Failing first"
 msgstr "Échecs d'abord"
 
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:73
+msgid "Finish reordering first: choose “Done” or “Cancel”."
+msgstr "Terminez d'abord la réorganisation : choisissez « Terminé » ou « Annuler »."
+
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:116
 msgid "Folder color"
 msgstr "Couleur du dossier"
@@ -317,10 +321,6 @@ msgstr "Menu du groupe"
 msgid "Group name"
 msgstr "Nom du groupe"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:44
-msgid "It shows on the card, in the sidebar and at the top of the project page."
-msgstr "Elle s'affiche sur la carte, dans la barre latérale et en tête de la page du projet."
-
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:128
 msgid "Its projects move to “No group”. No project is deleted."
 msgstr "Ses projets passent dans « Sans groupe ». Aucun projet n'est supprimé."
@@ -328,10 +328,6 @@ msgstr "Ses projets passent dans « Sans groupe ». Aucun projet n'est supprimé
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:62
 msgid "Last job"
 msgstr "Dernier job"
-
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:73
-msgid "Leave the reorder mode first: “Done” or “Cancel”."
-msgstr "Quittez d'abord le mode Réorganiser : « Terminé » ou « Annuler »."
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:35
 msgid "Link a GitHub repository"
@@ -530,10 +526,6 @@ msgstr "Renommer"
 msgid "Reorder"
 msgstr "Réorganiser"
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:70
-msgid "Reorder is only available in the custom order."
-msgstr "Réorganiser n'est disponible qu'en ordre personnalisé."
-
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:120
 msgid "Reset"
 msgstr "Réinitialiser"
@@ -547,8 +539,8 @@ msgid "Save"
 msgstr "Enregistrer"
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:27
-msgid "Saving..."
-msgstr "Enregistrement..."
+msgid "Saving…"
+msgstr "Enregistrement…"
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:53
 msgid "Search a project, a repository, a pipeline…"
@@ -581,6 +573,10 @@ msgstr "Afficher {count} de plus"
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:55
 msgid "Show the projects"
 msgstr "Afficher les projets"
+
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:44
+msgid "Shown on the card, in the sidebar and at the top of the project page."
+msgstr "Visible sur la carte, dans la barre latérale et en haut de la page du projet."
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:60
 msgid "Sort the projects"
@@ -638,17 +634,13 @@ msgstr "Cet espace de travail a atteint sa limite de projets."
 msgid "Tiles"
 msgstr "Tuiles"
 
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:70
+msgid "To reorder projects, sort by custom order."
+msgstr "Pour réorganiser les projets, choisissez l'ordre personnalisé."
+
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:146
 msgid "Type a name for the group."
 msgstr "Saisissez un nom pour le groupe."
-
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:6
-msgid "Unable to load projects"
-msgstr "Impossible de charger les projets"
-
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:97
-msgid "Unable to load the groups"
-msgstr "Impossible de charger les groupes"
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:99
 msgid "Unpin"
@@ -658,13 +650,17 @@ msgstr "Désépingler"
 msgid "Update the icon, the name, the description and the group of the project."
 msgstr "Mettez à jour l'icône, le nom, la description et le groupe du projet."
 
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:97
+msgid "We couldn't load the groups"
+msgstr "Impossible de charger les groupes"
+
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:6
+msgid "We couldn't load the projects"
+msgstr "Impossible de charger les projets"
+
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:92
 msgid "You can't undo this."
 msgstr "Cette action est définitive."
-
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:36
-msgid "You cannot link a repository in this workspace."
-msgstr "Vous ne pouvez pas lier un dépôt dans cet espace."
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:11
 msgid "You don't have permission to create projects."
@@ -673,3 +669,7 @@ msgstr "Vous n'avez pas la permission de créer des projets."
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:12
 msgid "You don't have permission to delete projects."
 msgstr "Vous n'avez pas la permission de supprimer des projets."
+
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:36
+msgid "You don't have permission to link a repository in this workspace."
+msgstr "Vous n'avez pas la permission de lier un dépôt dans cet espace de travail."

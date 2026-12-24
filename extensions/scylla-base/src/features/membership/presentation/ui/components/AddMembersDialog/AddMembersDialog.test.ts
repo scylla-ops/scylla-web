@@ -205,13 +205,13 @@ describe('AddMembersDialog', () => {
   it('says that only an email adds someone to a caller who cannot browse', () => {
     open(['pipelines.edit'], { canBrowse: false });
 
-    expect(screen.getByText(/You cannot browse the users/)).toBeInTheDocument();
+    expect(screen.getByText(/Type an email address to invite someone/)).toBeInTheDocument();
   });
 
   it('does not say it to a caller who can browse, with no one left to add', () => {
     open(['pipelines.edit'], { canBrowse: true });
 
-    expect(screen.queryByText(/You cannot browse the users/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Type an email address to invite someone/)).not.toBeInTheDocument();
   });
 
   it('gives the workspace role to a person of the directory', async () => {
@@ -546,14 +546,14 @@ describe('AddMembersDialog', () => {
       open(['pipelines.edit']);
       const alert = await screen.findByRole('alert');
       expect(alert).toHaveAttribute('data-size', 'compact');
-      expect(alert).toHaveTextContent('Cannot load the roles');
+      expect(alert).toHaveTextContent("We couldn't load the roles");
       for (const label of ['Workspace role', 'What they get']) {
         for (const part of screen.queryAllByText(label)) expect(leaves(part)).toBe(true);
       }
 
       await typeAnEmail();
       expect(add()).toHaveAttribute('aria-disabled', 'true');
-      expect(add()).toHaveAccessibleDescription('Cannot load the roles');
+      expect(add()).toHaveAccessibleDescription("We couldn't load the roles");
 
       await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 
@@ -598,7 +598,7 @@ describe('AddMembersDialog', () => {
       await userEvent.click(screen.getByRole('button', { name: '+ Add a project role' }));
 
       const alert = await screen.findByRole('alert');
-      expect(alert).toHaveTextContent('The projects did not load');
+      expect(alert).toHaveTextContent("We couldn't load the projects");
       expect(screen.queryByRole('combobox', { name: 'Project' })).not.toBeInTheDocument();
       await userEvent.click(screen.getByRole('button', { name: 'Add 1 member' }));
       await waitFor(() => expect(alert).toContainElement(document.activeElement as HTMLElement));

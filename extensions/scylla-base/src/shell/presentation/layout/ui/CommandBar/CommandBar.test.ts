@@ -1265,7 +1265,7 @@ describe('CommandBar', () => {
       await user().type(input, 'zzzzzz');
 
       expect(
-        await screen.findByText('These lists could not be read: Projects.'),
+        await screen.findByText("We couldn't load: Projects."),
       ).toBeInTheDocument();
       expect(screen.queryByText('Nothing matches this search.')).not.toBeInTheDocument();
     });

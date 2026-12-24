@@ -54,8 +54,9 @@ const messageOf = (
 
 /**
  * The failure of `isLoadFailed`, with the reason of the server, or else `fallback`. With no network,
- * it says so and has no retry. For one of the codes of `absent`, its message. The retry stays for each code: while it runs, the query has no
- * error, so an alert with no retry for these codes would change.
+ * it says so and has no retry. For one of the codes of `absent`, its message. The retry stays for
+ * each code: while it runs, the query has no error, so an alert with no retry for these codes
+ * would change.
  */
 export const loadFailureOf = (
   query: FailedQuery,

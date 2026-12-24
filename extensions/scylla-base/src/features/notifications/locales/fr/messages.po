@@ -101,14 +101,6 @@ msgstr "Tous les espaces de travail"
 msgid "An owner suspended the Scylla App on GitHub."
 msgstr "Un propriétaire a suspendu l'App Scylla sur GitHub."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:34
-msgid "Cannot load notifications."
-msgstr "Impossible de charger les notifications."
-
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:17
-msgid "Cannot load the failed runs."
-msgstr "Impossible de charger les exécutions en échec."
-
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:40
 msgid "Category"
 msgstr "Catégorie"
@@ -349,6 +341,14 @@ msgstr "Non lues"
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:90
 msgid "We closed one of your sessions."
 msgstr "Nous avons fermé l'une de vos sessions."
+
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:34
+msgid "We couldn't load notifications."
+msgstr "Impossible de charger les notifications."
+
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:17
+msgid "We couldn't load the failed runs."
+msgstr "Impossible de charger les exécutions en échec."
 
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:92
 msgid "We locked your account for a short time."

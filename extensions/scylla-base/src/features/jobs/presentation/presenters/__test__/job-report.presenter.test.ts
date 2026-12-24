@@ -106,7 +106,7 @@ describe('reportLine', () => {
   it('shows a report in flight as sending', () => {
     expect(reportLine(report({ state: 'sending' }), SHA, NOW)).toEqual({
       tone: 'sending',
-      text: 'Sending...',
+      text: 'Sending…',
       detail: '',
     });
   });

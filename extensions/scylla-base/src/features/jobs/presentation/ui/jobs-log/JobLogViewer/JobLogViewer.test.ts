@@ -322,7 +322,7 @@ describe('JobLogViewer', () => {
     render(JobLogViewer, {});
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Error loading logs...');
+    expect(alert).toHaveTextContent("We couldn't load the logs");
     expect(alert).toHaveAttribute('data-size', 'compact');
     expect(editor()).toBeNull();
   });
@@ -356,9 +356,9 @@ describe('JobLogViewer', () => {
 
     render(JobLogViewer, { isLive: true });
 
-    expect(await screen.findByText(/^The live tail stopped\./)).toBeInTheDocument();
+    expect(await screen.findByText(/^The live log was interrupted\./)).toBeInTheDocument();
     expect(content()?.textContent).toContain('first line');
-    expect(screen.queryByText('Error loading logs...')).not.toBeInTheDocument();
+    expect(screen.queryByText("We couldn't load the logs")).not.toBeInTheDocument();
 
     const shown = editor();
     const next = streamOf([logLine('first line'), logLine('second line')]);
@@ -368,7 +368,7 @@ describe('JobLogViewer', () => {
     await linesShown('second line');
     expect(content()?.textContent?.match(/first line/g)).toHaveLength(1);
     expect(editor()).toBe(shown);
-    expect(screen.queryByText(/^The live tail stopped\./)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^The live log was interrupted\./)).not.toBeInTheDocument();
   });
 
   it('says that the log is live only while the job runs and the stream is open', async () => {

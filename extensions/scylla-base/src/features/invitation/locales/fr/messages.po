@@ -69,6 +69,10 @@ msgstr "Aucune invitation en attente"
 msgid "Open invitations"
 msgstr "Invitations en attente"
 
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:14
+msgid "People you've invited who haven't joined yet."
+msgstr "Les personnes invitées qui n'ont pas encore rejoint l'espace."
+
 #: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:20
 msgid "Revoke"
 msgstr "Révoquer"
@@ -98,15 +102,11 @@ msgid "Sign in or create an account to accept the invitation."
 msgstr "Connectez-vous ou créez un compte pour accepter l'invitation."
 
 #: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:22
-msgid "The link of the email stops working. You can invite this person again."
-msgstr "Le lien de l'e-mail ne marchera plus. Vous pourrez inviter cette personne à nouveau."
-
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:14
-msgid "The people who have a link and have not joined yet."
-msgstr "Les personnes qui ont un lien et n'ont pas encore rejoint."
+msgid "The link in the email will stop working. You can invite this person again later."
+msgstr "Le lien de l'e-mail ne fonctionnera plus. Vous pourrez réinviter cette personne plus tard."
 
 #: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:28
-msgid "This invitation is not valid any more. Ask for a new one."
+msgid "This invitation is no longer valid. Ask for a new one."
 msgstr "Cette invitation n'est plus valide. Demandez-en une nouvelle."
 
 #: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:6

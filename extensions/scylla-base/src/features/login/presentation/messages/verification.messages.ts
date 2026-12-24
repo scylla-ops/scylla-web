@@ -9,5 +9,5 @@ export const verificationMessages = {
   resend: msg`Send the link again`,
   resent: (email: string) => msg`We sent a new link to ${email}.`,
   resentIfPending: msg`If an account with this email waits for its check, we sent it a new link.`,
-  limited: msg`Too many requests. Wait some minutes, then try again.`,
+  limited: msg`Too many attempts. Try again in a few minutes.`,
 };

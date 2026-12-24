@@ -63,7 +63,7 @@ A request that does not get to the server is `UNAVAILABLE`. protobuf-ts gives it
 with the text of the browser — and that text is different in each browser ("Failed to fetch",
 "Load failed", "NetworkError when attempting to fetch resource."). The transport uses its own
 `fetch` to give it the right code, so that the app can tell a network failure from a server
-fault: the first is retried and shows "Server unreachable", the second is not.
+fault: the first is retried and shows "Can't reach the server", the second is not.
 
 Because this is in the transport, a new feature or another extension gets it with no code. See
 [shared](../../shared/README.md) for `ScyllaError`.

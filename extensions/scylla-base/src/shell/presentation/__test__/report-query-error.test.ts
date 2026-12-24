@@ -160,7 +160,7 @@ describe('reportQueryError', () => {
     reportQueryError(new ScyllaError('boom', { code: 'ABORTED', raw: true }), 'query');
 
     expect(toastWarning).not.toHaveBeenCalled();
-    expect(toastError).toHaveBeenCalledExactlyOnceWith('An unexpected error occurred');
+    expect(toastError).toHaveBeenCalledExactlyOnceWith('Something went wrong. Try again in a moment.');
     expect(invalidate).not.toHaveBeenCalled();
   });
 
@@ -174,7 +174,7 @@ describe('reportQueryError', () => {
   it('gives an error that does not come from Scylla the generic message, not its own text', () => {
     reportQueryError(new TypeError('x is undefined'), 'query');
 
-    expect(toastError).toHaveBeenCalledWith('An unexpected error occurred');
+    expect(toastError).toHaveBeenCalledWith('Something went wrong. Try again in a moment.');
     expect(console.error).toHaveBeenCalled();
   });
 });

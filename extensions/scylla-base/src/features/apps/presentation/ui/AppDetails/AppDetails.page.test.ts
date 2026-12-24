@@ -253,7 +253,7 @@ describe('AppDetails', () => {
     await user.click(await within(dialog).findByRole('button', { name: 'Change' }));
     await user.click(within(dialog).getByRole('radio', { name: 'Some projects' }));
 
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('The projects did not load');
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent("We couldn't load the projects");
     expect(within(dialog).queryByText('No project yet.')).not.toBeInTheDocument();
   });
 
@@ -576,8 +576,8 @@ describe('the roles that do not load', () => {
 
     const alert = await compactError();
 
-    expect(within(alert).getByText('The roles did not load')).toBeInTheDocument();
-    expect(alert).toHaveTextContent('An unexpected error occurred');
+    expect(within(alert).getByText("We couldn't load the roles")).toBeInTheDocument();
+    expect(alert).toHaveTextContent('Something went wrong. Try again in a moment.');
     expect(screen.getByRole('heading', { level: 2, name: 'Roles' })).toBeInTheDocument();
     expect(screen.queryByText('No role: the app can do nothing yet.')).not.toBeInTheDocument();
     // The card does not know which roles the app has: it offers none to add.
@@ -677,7 +677,7 @@ describe('the credentials that do not load', () => {
 
     const alert = await credentials.findByRole('alert');
     expect(alert).toHaveAttribute('data-size', 'compact');
-    expect(within(alert).getByText('The API tokens did not load')).toBeInTheDocument();
+    expect(within(alert).getByText("We couldn't load the API tokens")).toBeInTheDocument();
     expect(within(alert).getByText(refused.userMessage())).toBeInTheDocument();
     await staying(credentials, 'acme/release-tools');
     await staying(credentials, 'backup-01.acme.lan');
@@ -688,7 +688,7 @@ describe('the credentials that do not load', () => {
     await userEvent.click(retry);
     expect(credentials.getByRole('alert')).toBe(alert);
     expect(retry).toHaveAttribute('aria-disabled', 'true');
-    expect(within(alert).getByText('The API tokens did not load')).toBeInTheDocument();
+    expect(within(alert).getByText("We couldn't load the API tokens")).toBeInTheDocument();
     answer([token]);
 
     expect(await credentials.findByText('deploy-script')).toBeInTheDocument();
@@ -708,8 +708,8 @@ describe('the credentials that do not load', () => {
 
     const alert = await credentials.findByRole('alert');
 
-    expect(within(alert).getByText('The CI identities did not load')).toBeInTheDocument();
-    expect(within(alert).getByText('Error loading the credentials')).toBeInTheDocument();
+    expect(within(alert).getByText("We couldn't load the CI identities")).toBeInTheDocument();
+    expect(within(alert).getByText("We couldn't load the credentials")).toBeInTheDocument();
     await staying(credentials, 'deploy-script');
   });
 
@@ -723,7 +723,7 @@ describe('the credentials that do not load', () => {
     const credentials = await card();
 
     expect(
-      await credentials.findByText('The API tokens and the CI identities did not load'),
+      await credentials.findByText("We couldn't load the API tokens and the CI identities"),
     ).toBeInTheDocument();
     const alert = credentials.getByRole('alert');
     expect(credentials.queryByText(NONE)).not.toBeInTheDocument();
@@ -801,7 +801,7 @@ describe('the credentials that do not load', () => {
     setUp();
     const credentials = await card();
 
-    expect(await credentials.findByText('The API tokens did not load')).toBeInTheDocument();
+    expect(await credentials.findByText("We couldn't load the API tokens")).toBeInTheDocument();
     expect(credentials.queryByText(NONE)).not.toBeInTheDocument();
   });
 
@@ -814,7 +814,7 @@ describe('the credentials that do not load', () => {
     };
     setUp();
     const credentials = await card();
-    await credentials.findByText('The API tokens and the CI identities did not load');
+    await credentials.findByText("We couldn't load the API tokens and the CI identities");
     const alert = credentials.getByRole('alert');
     let answer!: (value: unknown) => void;
     apps.listTokens.mockResolvedValue([token]);
@@ -840,7 +840,7 @@ describe('the credentials that do not load', () => {
     };
     setUp();
     const credentials = await card();
-    await credentials.findByText('The API tokens and the CI identities did not load');
+    await credentials.findByText("We couldn't load the API tokens and the CI identities");
     const alert = credentials.getByRole('alert');
     const retry = within(alert).getByRole('button', { name: 'Try again' });
     apps.listTokens.mockResolvedValue([token]);
@@ -848,7 +848,7 @@ describe('the credentials that do not load', () => {
     await userEvent.click(retry);
 
     expect(await credentials.findByText('deploy-script')).toBeInTheDocument();
-    expect(await credentials.findByText('The CI identities did not load')).toBeInTheDocument();
+    expect(await credentials.findByText("We couldn't load the CI identities")).toBeInTheDocument();
     expect(credentials.getByRole('alert')).toBe(alert);
     expect(retry).toHaveFocus();
   });

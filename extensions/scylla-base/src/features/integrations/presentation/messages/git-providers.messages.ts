@@ -39,6 +39,6 @@ export const gitProvidersMessages = {
   appExists: msg`This server has a GitHub App. Remove it first.`,
   secretKeyMissing: msg`The server has no key for the secrets. Set SCYLLA_SECRET_KEY, then try again.`,
   managedBySettings: msg`The GitHub App comes from the settings of the server.`,
-  githubUnavailable: msg`GitHub did not answer. Try again.`,
+  githubUnavailable: msg`GitHub isn't responding. Try again in a moment.`,
   backToGitProviders: msg`Back to Git providers`,
 };

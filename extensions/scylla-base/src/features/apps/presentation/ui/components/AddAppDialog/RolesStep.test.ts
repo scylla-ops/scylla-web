@@ -52,7 +52,7 @@ describe('RolesStep', () => {
     await setup(0, vi.fn().mockRejectedValue(new Error('raw text')));
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveAttribute('data-size', 'compact');
-    expect(alert).toHaveTextContent('The projects did not load');
+    expect(alert).toHaveTextContent("We couldn't load the projects");
 
     let arrive: (value: unknown) => void = () => undefined;
     list.mockReturnValue(new Promise(resolve => (arrive = resolve)));

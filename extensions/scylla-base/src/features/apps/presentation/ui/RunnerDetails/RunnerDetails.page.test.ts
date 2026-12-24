@@ -1343,8 +1343,8 @@ describe('the jobs of a runner', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveAttribute('data-size', 'compact');
-    expect(within(alert).getByText('The jobs did not load')).toBeInTheDocument();
-    expect(alert).toHaveTextContent('An unexpected error occurred');
+    expect(within(alert).getByText("We couldn't load the jobs")).toBeInTheDocument();
+    expect(alert).toHaveTextContent('Something went wrong. Try again in a moment.');
     expect(screen.queryByRole('status', { name: 'Loading…' })).not.toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Search the jobs' })).toBeInTheDocument();
 
@@ -1598,8 +1598,8 @@ describe('the lists of the cards of a runner that do not load', () => {
 
     const alert = await within(await cardOf('Recent jobs')).findByRole('alert');
 
-    expect(within(alert).getByText('The jobs did not load')).toBeInTheDocument();
-    expect(alert).toHaveTextContent('An unexpected error occurred');
+    expect(within(alert).getByText("We couldn't load the jobs")).toBeInTheDocument();
+    expect(alert).toHaveTextContent('Something went wrong. Try again in a moment.');
   });
 
   it.each([
@@ -1612,8 +1612,8 @@ describe('the lists of the cards of a runner that do not load', () => {
 
     const alert = await within(card).findByRole('alert');
     expect(alert).toHaveAttribute('data-size', 'compact');
-    expect(within(alert).getByText('The access did not load')).toBeInTheDocument();
-    expect(alert).toHaveTextContent('An unexpected error occurred');
+    expect(within(alert).getByText("We couldn't load the access")).toBeInTheDocument();
+    expect(alert).toHaveTextContent('Something went wrong. Try again in a moment.');
     for (const bar of card.querySelectorAll('[data-slot="skeleton"]')) {
       expect(leaves(bar)).toBe(true);
     }
@@ -1682,7 +1682,7 @@ describe('the lists of the cards of a runner that do not load', () => {
     const card = (await screen.findByRole('heading', { name: 'Last 14 days' })).closest<HTMLElement>(
       '[data-slot="card"]',
     )!;
-    expect(within(card).getByRole('alert')).toHaveTextContent('The figures did not load');
+    expect(within(card).getByRole('alert')).toHaveTextContent("We couldn't load the figures");
     expect(within(card).queryByRole('img')).not.toBeInTheDocument();
 
     apps.getRunnerStats.mockResolvedValue({

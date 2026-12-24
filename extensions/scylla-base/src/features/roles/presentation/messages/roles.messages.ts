@@ -11,7 +11,7 @@ export const workspaceRolesTitle = (workspace: string) => msg`Roles of ${workspa
 export const workspaceRolesHint = (workspace: string, again: string) =>
   msg`The roles that you can give in ${workspace}. Roles of ${again} are only seen there. Roles from the instance are the same in every workspace.`;
 
-export const noAccessTitle = (workspace: string) => msg`You cannot see the roles of ${workspace}`;
+export const noAccessTitle = (workspace: string) => msg`You don't have access to the roles of ${workspace}`;
 
 export const deleteTitle = (role: string) => msg`Delete ${role}?`;
 
@@ -65,7 +65,7 @@ export const missingPermissions = (names: string) =>
 
 export const removePermission = (names: string) => msg`Remove ${names}`;
 
-export const nameTaken = msg`The owner already has a role with this name. Choose another name.`;
+export const nameTaken = msg`A role with this name already exists. Choose another name.`;
 
 export const selectedOf = (count: number, total: number) => msg`${count} of ${total} selected`;
 
@@ -94,19 +94,19 @@ export const rolesMessages = {
   noRoleMatches: msg`No role matches`,
   noRoleMatchesHint: msg`Try another filter or another search.`,
   clearFilters: msg`Clear filters`,
-  loadError: msg`The roles did not load`,
-  permissionsLoadError: msg`The permissions did not load`,
+  loadError: msg`We couldn't load the roles`,
+  permissionsLoadError: msg`We couldn't load the permissions`,
   ownRolesHint: msg`Admins of this workspace make and change them.`,
   fromInstance: msg`From the instance`,
   fromInstanceHint: msg`Instance admins manage these roles. You can give them, but you cannot change them.`,
   noCustomRoles: msg`No custom roles yet`,
   noCustomRolesHint: msg`Make a role when the built-in roles give too much or too little. You can start from a built-in role and change its permissions.`,
-  noAccessHint: msg`You need the permission Manage workspace roles. One of these people can give it to you.`,
+  noAccessHint: msg`You need the “Manage workspace roles” permission. One of these people can give it to you.`,
   noAccessGivers: msg`A workspace admin or an instance admin.`,
   noAccessLink: msg`The Access menu does not show Roles to you. You opened this page from a link.`,
   seeMembers: msg`See members`,
   seeAllMembers: msg`See all members`,
-  holderNamesFailed: msg`Cannot load the names.`,
+  holderNamesFailed: msg`We couldn't load the names.`,
   moveHoldersTo: msg`Move the holders to`,
   moveHoldersHint: msg`They keep their other roles. Compare the two roles before you move the holders.`,
   moveAndDelete: msg`Move holders and delete`,
@@ -163,7 +163,7 @@ export const rolesMessages = {
   everyWorkspace: msg`Every workspace`,
   thisWorkspace: msg`This workspace`,
   theInstance: msg`The whole server`,
-  notFound: msg`This role does not exist, or you cannot read it.`,
+  notFound: msg`This role doesn't exist, or you don't have access to it.`,
   created: msg`The role is created.`,
   updated: msg`The role is saved.`,
   deleted: msg`The role is deleted.`,
