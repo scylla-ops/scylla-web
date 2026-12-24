@@ -208,7 +208,7 @@ two augmentations with different types do not compile.
   and for a new visit on a query in error in the cache. A ViewModel that hides its query applies
   the rule in its own `isError` and `isLoading` getters.
 - A `QueryErrorHandler` gets `showsOwnError` when the page shows the error, and `repeated` when the
-  last fetch of this query failed too. A handler that tells the user does not do it for `repeated`.
+  last fetch of this query failed too and the user was told. A handler that tells the user does not do it for `repeated`.
 - **The flags of `meta` belong to a place, not to the query.** Two places can read one query, and
   `query.meta` is the one of the last that mounted. The cache of the app reads the `meta` of each
   mounted `createQuery` that is enabled: one `toastsLoadError` is enough for the toast, and

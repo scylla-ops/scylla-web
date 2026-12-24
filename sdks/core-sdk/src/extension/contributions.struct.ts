@@ -203,7 +203,7 @@ export interface QueryErrorOptions {
   showsOwnError?: true;
   /** From the `meta` of one place at least: it has nothing to show the error, so it gets the toast. */
   toastsLoadError?: true;
-  /** The last fetch of this query failed too, so the user was told already. */
+  /** The last fetch of this query failed too, and the user was told. */
   repeated?: true;
   /** The query has no data: the place of the data shows the error. */
   noData?: true;

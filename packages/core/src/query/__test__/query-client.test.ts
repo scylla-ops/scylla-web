@@ -48,16 +48,41 @@ describe('createAppQueryClient', () => {
     expect(handler).toHaveBeenCalledWith(error, 'mutation', {});
   });
 
-  it('says repeated when the last fetch of the query failed too', async () => {
+  it.each([
+    ['a refresh', {}, {}],
+    ['a first load that wants the toast', { toastsLoadError: true }, { noData: true }],
+  ])('says repeated when the last fetch failed too, and the person was told: %s', async (_case, meta, load) => {
     const handler = vi.fn();
     const client = createAppQueryClient([handler]);
     const error = new Error('boom');
+    if (!('noData' in load)) client.setQueryData(['failing'], 'value');
 
-    await client.fetchQuery(failingQuery(error)).catch(() => {});
-    await client.fetchQuery(failingQuery(error)).catch(() => {});
+    await client.fetchQuery({ ...failingQuery(error), meta }).catch(() => {});
+    await client.fetchQuery({ ...failingQuery(error), meta }).catch(() => {});
 
-    expect(handler).toHaveBeenNthCalledWith(1, error, 'query', { noData: true });
-    expect(handler).toHaveBeenNthCalledWith(2, error, 'query', { repeated: true, noData: true });
+    expect(handler).toHaveBeenNthCalledWith(1, error, 'query', { ...meta, ...load });
+    expect(handler).toHaveBeenNthCalledWith(2, error, 'query', { ...meta, ...load, repeated: true });
+  });
+
+  it('does not say repeated after a failure that nobody was told about', async () => {
+    const handler = vi.fn();
+    const client = createAppQueryClient([handler]);
+    /** A page with one place that reads the query: it mounts, the read fails, the page goes. */
+    const visit = async (meta?: Record<string, unknown>) => {
+      const calls = handler.mock.calls.length;
+      const stop = new QueryObserver(client, {
+        ...failingQuery(new Error('boom')),
+        ...(meta && { meta }),
+      }).subscribe(() => {});
+      await vi.waitFor(() => expect(handler).toHaveBeenCalledTimes(calls + 1));
+      stop();
+      return handler.mock.lastCall?.[2];
+    };
+
+    // The page of the triggers is silent. The page of the pipelines has no place for the error.
+    expect(await visit()).toEqual({ noData: true });
+    expect(await visit({ toastsLoadError: true })).toEqual({ noData: true, toastsLoadError: true });
+    expect(await visit({ toastsLoadError: true })).toMatchObject({ repeated: true });
   });
 
   it('keeps showsOwnError on a repeated failure', async () => {

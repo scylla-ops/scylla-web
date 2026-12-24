@@ -169,7 +169,9 @@ module gives an access policy.
   skeleton during this time.
 - **`createAppQueryClient` tells the handlers when a failure is `repeated`.** A query that failed
   at its last fetch gets `repeated: true` until it has a success. During an outage, each focus and
-  each poll fails again: a handler must not tell the user each time.
+  each poll fails again: a handler must not tell the user each time. A first load with no flag does
+  not count: it gets no toast, and a place can be silent, so the next place that wants the toast
+  (`toastsLoadError`) gets it.
 - **The router takes each link of the same origin, with no page load.** A link to a path that the
   server serves must have `rel="external"`, or the browser never calls the server. The compiled
   build has the same origin as the API, so this failure does not show on a Vite dev server, where

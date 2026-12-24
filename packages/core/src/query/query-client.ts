@@ -40,7 +40,7 @@ const queryFlagsOf = (query: AnyQuery): QueryErrorOptions => {
  * extensions: a query or a mutation never adds its own `onError` toast.
  *
  * A refetch on focus, on reconnect or by a poll fails again at each turn during an outage:
- * the handlers get `repeated` until the query has a success. They get `noData` for a first load: its
+ * the handlers get `repeated` once the person was told, until the query has a success. They get `noData` for a first load: its
  * place on the page shows the error.
  *
  * `@tanstack/query-core` must stay at the exact version that `@tanstack/svelte-query`
@@ -50,7 +50,8 @@ export const createAppQueryClient = (
   handlers: readonly QueryErrorHandler[],
   retryPolicies: readonly QueryRetryPolicy[] = [],
 ): QueryClient => {
-  const failing = new WeakSet<AnyQuery>();
+  /** The queries in error whose failure the person knows: from a toast, or from their place. */
+  const told = new WeakSet<AnyQuery>();
 
   const report = (
     error: unknown,
@@ -69,15 +70,18 @@ export const createAppQueryClient = (
   return new QueryClient({
     queryCache: new QueryCache({
       onError: (error, query) => {
+        const flags = queryFlagsOf(query);
+        const noData = query.state.data === undefined;
         report(error, 'query', {
-          ...queryFlagsOf(query),
-          ...(failing.has(query) && { repeated: true }),
-          ...(query.state.data === undefined && { noData: true }),
+          ...flags,
+          ...(told.has(query) && { repeated: true }),
+          ...(noData && { noData: true }),
         });
-        failing.add(query);
+        // A first load with no flag gets no toast, and its place can be silent: it tells nobody.
+        if (!noData || flags.toastsLoadError || flags.showsOwnError) told.add(query);
       },
       onSuccess: (_data, query) => {
-        failing.delete(query);
+        told.delete(query);
       },
     }),
     mutationCache: new MutationCache({
