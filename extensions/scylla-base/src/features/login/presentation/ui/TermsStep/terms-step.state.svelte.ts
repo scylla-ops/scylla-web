@@ -5,10 +5,12 @@ import {
   termsToAccept,
   type LegalDocument,
 } from '@platform/legal';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import type { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { TermsStatus } from '@base/features/login/domain/structs/terms-status.struct.ts';
 import type { LoginModule } from '@base/features/login/login.module.ts';
 import { TERMS_STATUS_QUERY_KEY } from '../../login.queries.ts';
+import { termsMessages } from '../../messages/terms.messages.ts';
 import { termsRefusalOf, type TermsRefusal } from '../../mappers/terms-refusal.mapper.ts';
 import { termsLinks, type TermsLinks } from '../../presenters/linked-text.presenter.ts';
 
@@ -47,6 +49,11 @@ export class TermsStepState {
   /** The terms to accept, once the legal settings are read. */
   get terms(): LegalDocument | undefined {
     return termsToAccept(this.legal.data);
+  }
+
+  /** The legal settings did not load: there is nothing to accept yet. */
+  get failure() {
+    return titledLoadFailureOf(this.legal, termsMessages.loadError);
   }
 
   get links(): TermsLinks {

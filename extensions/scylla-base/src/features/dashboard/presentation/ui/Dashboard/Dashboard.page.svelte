@@ -8,6 +8,7 @@
   import {
     ConfirmOperationAlertDialog,
     EmptyState,
+    ErrorState,
     PageFrame,
     reflow,
     WidgetGrid,
@@ -170,7 +171,9 @@
     <MobileBar {dashboard} {dashboards} {period} {editing} />
   {/if}
 
-  {#if dashboard && items.length === 0 && !editing}
+  {#if dashboards.failure}
+    <ErrorState {...dashboards.failure} />
+  {:else if dashboard && items.length === 0 && !editing}
     <!-- The action of the panel, here too: the edit mode adds the first widget. -->
     <EmptyState
       icon={LayoutDashboardIcon}

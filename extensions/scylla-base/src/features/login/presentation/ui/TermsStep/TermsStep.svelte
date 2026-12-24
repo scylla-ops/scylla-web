@@ -2,7 +2,7 @@
   import LogOutIcon from '@lucide/svelte/icons/log-out';
   import UserRoundIcon from '@lucide/svelte/icons/user-round';
   import UserRoundXIcon from '@lucide/svelte/icons/user-round-x';
-  import { createFieldErrors, SubmitButton } from '@scylla/ui';
+  import { createFieldErrors, ErrorState, SubmitButton } from '@scylla/ui';
   import { Badge, Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { LegalFooter } from '@platform/legal';
@@ -93,7 +93,9 @@
       </div>
     {/if}
 
-    {#if state.terms}
+    {#if state.failure}
+      <ErrorState size="compact" {...state.failure} />
+    {:else if state.terms}
       <p class="text-center text-sm text-muted-foreground">
         <LinkedText sentence={readSentence} links={state.links} />
       </p>

@@ -2,6 +2,7 @@ import { contextStore } from '@platform/context';
 import { createMutation, createQuery } from '@scylla/core-sdk';
 import { t } from '@scylla/ui/i18n';
 import { toRune } from '@scylla/ui/stores';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import {
   dashboardOf,
   firstDashboardSet,
@@ -21,6 +22,9 @@ import {
 } from '@base/features/dashboard/presentation/dashboard-layout.queries.ts';
 
 const newId = (): string => crypto.randomUUID().slice(0, 8);
+
+/** What there is to show when the dashboards did not load: no dashboard is the one of the user. */
+const NO_DASHBOARD: DashboardSet = { defaultId: '', dashboards: [] };
 
 /** The widgets of a template or of a dashboard, with new ids. */
 const copied = (widgets: readonly LayoutWidget[]): LayoutWidget[] =>
@@ -43,7 +47,10 @@ export const createDashboards = () => {
   const removeOne = createMutation(() => dashboardLayoutMutations.remove(workspaceId));
   const teamDefault = createMutation(() => dashboardLayoutMutations.teamDefault(workspaceId));
 
-  const set = $derived<DashboardSet>(query.data ?? firstDashboardSet(t(dashboardMessages.opsOverview)));
+  const failure = $derived(titledLoadFailureOf(query, dashboardMessages.loadError));
+  const set = $derived<DashboardSet>(
+    query.data ?? (failure ? NO_DASHBOARD : firstDashboardSet(t(dashboardMessages.opsOverview))),
+  );
 
   /** A layout that the server does not have yet is created; else it changes at its version. */
   const change = (id: string, next: { name?: string; widgets?: readonly LayoutWidget[]; visibility?: DashboardVisibility }) => {
@@ -64,12 +71,17 @@ export const createDashboards = () => {
     get set() {
       return set;
     },
+    /** The first load failed, or it waits for the network. `set` is then empty. */
+    get failure() {
+      return failure;
+    },
     get loaded() {
       return query.isSuccess;
     },
     /**
      * True while `set` is the data of the query, not the placeholder of the first load. It stays
-     * true when a later refetch fails (`loaded` is then false).
+     * true when a later refetch fails (`loaded` is then false). No edit before: a save of the
+     * placeholder does not reach the dashboard of the user.
      */
     get known() {
       return query.data !== undefined;

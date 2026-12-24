@@ -13,7 +13,7 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:14
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:15
 msgid "{workspace} will refuse them: scripts that use them get “403 Permission denied” here. They still work in other workspaces, and app tokens and CI identities keep working. You can turn them on again at any time."
 msgstr "{workspace} will refuse them: scripts that use them get “403 Permission denied” here. They still work in other workspaces, and app tokens and CI identities keep working. You can turn them on again at any time."
 
@@ -34,7 +34,7 @@ msgstr "All the workspaces on this server and their owners. Select one to open i
 msgid "All workspaces…"
 msgstr "All workspaces…"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:11
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:12
 msgid "An instance admin turned personal tokens off on this server, so this switch is off and locked."
 msgstr "An instance admin turned personal tokens off on this server, so this switch is off and locked."
 
@@ -110,7 +110,7 @@ msgstr "Edit workspace"
 msgid "Enter a name for your new workspace, and an address if you want to choose it. You can change both later."
 msgstr "Enter a name for your new workspace, and an address if you want to choose it. You can change both later."
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:23
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:24
 msgid "Find a time zone"
 msgstr "Find a time zone"
 
@@ -132,7 +132,7 @@ msgstr "General"
 msgid "Icon saved"
 msgstr "Icon saved"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:10
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:11
 msgid "If an instance admin turns off personal tokens for the whole server, this setting is off and locked."
 msgstr "If an instance admin turns off personal tokens for the whole server, this setting is off and locked."
 
@@ -220,7 +220,7 @@ msgstr "Owner"
 msgid "Owner: {owner} ({hint})"
 msgstr "Owner: {owner} ({hint})"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:16
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:17
 msgid "Personal tokens allowed in this workspace"
 msgstr "Personal tokens allowed in this workspace"
 
@@ -228,7 +228,7 @@ msgstr "Personal tokens allowed in this workspace"
 msgid "Personal tokens in {workspace}"
 msgstr "Personal tokens in {workspace}"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:17
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:18
 msgid "Personal tokens refused in this workspace"
 msgstr "Personal tokens refused in this workspace"
 
@@ -265,7 +265,7 @@ msgstr "Settings of the workspace {workspace}. Only admins of {workspace} see th
 msgid "Shown in the workspace switcher, in lists and at the top of the settings."
 msgstr "Shown in the workspace switcher, in lists and at the top of the settings."
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:21
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:22
 msgid "Statistics for {workspace} use this time zone. Your browser is set to {browser}."
 msgstr "Statistics for {workspace} use this time zone. Your browser is set to {browser}."
 
@@ -273,19 +273,19 @@ msgstr "Statistics for {workspace} use this time zone. Your browser is set to {b
 msgid "The workspace is created, but its icon is not saved: {reason}"
 msgstr "The workspace is created, but its icon is not saved: {reason}"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:22
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:23
 msgid "This browser"
 msgstr "This browser"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:18
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:19
 msgid "Time zone"
 msgstr "Time zone"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:19
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:20
 msgid "Time zone of {workspace}"
 msgstr "Time zone of {workspace}"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:24
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:25
 msgid "Time zone saved"
 msgstr "Time zone saved"
 
@@ -293,11 +293,11 @@ msgstr "Time zone saved"
 msgid "Try another search."
 msgstr "Try another search."
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:15
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:16
 msgid "Turn off"
 msgstr "Turn off"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:12
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:13
 msgid "Turn off personal tokens in {workspace}?"
 msgstr "Turn off personal tokens in {workspace}?"
 
@@ -308,6 +308,10 @@ msgstr "Update the name and the address of the workspace."
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:44
 msgid "Viewer"
 msgstr "Viewer"
+
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:10
+msgid "We couldn't load the personal tokens"
+msgstr "We couldn't load the personal tokens"
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:24
 msgid "We couldn't load the workspaces"

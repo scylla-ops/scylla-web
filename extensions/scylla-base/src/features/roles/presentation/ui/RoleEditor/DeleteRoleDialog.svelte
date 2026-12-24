@@ -3,6 +3,7 @@
   import {
     createFieldErrors,
     enter,
+    ErrorState,
     FieldMessage,
     ListSkeleton,
     ScyllaDialog,
@@ -11,6 +12,7 @@
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { Badge, Button, DialogFooter, Label } from '@scylla/ui/primitives';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
   import {
@@ -39,6 +41,7 @@
     roleQueries.holders(role.key, workspaceId, { enabled: open && hasHolders }),
   );
   const rolesQuery = createQuery(() => roleQueries.list(workspaceId, { enabled: open }));
+  const rolesFailure = $derived(titledLoadFailureOf(rolesQuery, rolesMessages.loadError));
   const remove = createMutation(() => roleMutations.remove());
 
   /** The same level and the same holders. The roles Instance admin and Workspace owner are not targets. */
@@ -130,20 +133,24 @@
           />
         {/if}
       </div>
-      <div class="flex flex-col gap-2">
-        <Label>{t(rolesMessages.moveHoldersTo)}</Label>
-        <SearchSelect
-          options={targetChoices}
-          bind:value={target}
-          loading={rolesQuery.isLoading}
-          placeholder={t(rolesMessages.chooseRole)}
-          aria-label={t(rolesMessages.moveHoldersTo)}
-          aria-invalid={!!errors.errorOf('target')}
-          aria-describedby={errors.errorOf('target') ? `${uid}-error` : undefined}
-        />
-        <FieldMessage id="{uid}-error" message={errors.errorOf('target')} />
-        <p class="text-xs text-muted-foreground">{t(rolesMessages.moveHoldersHint)}</p>
-      </div>
+      {#if rolesFailure}
+        <ErrorState size="compact" {...rolesFailure} />
+      {:else}
+        <div class="flex flex-col gap-2">
+          <Label>{t(rolesMessages.moveHoldersTo)}</Label>
+          <SearchSelect
+            options={targetChoices}
+            bind:value={target}
+            loading={rolesQuery.isLoading}
+            placeholder={t(rolesMessages.chooseRole)}
+            aria-label={t(rolesMessages.moveHoldersTo)}
+            aria-invalid={!!errors.errorOf('target')}
+            aria-describedby={errors.errorOf('target') ? `${uid}-error` : undefined}
+          />
+          <FieldMessage id="{uid}-error" message={errors.errorOf('target')} />
+          <p class="text-xs text-muted-foreground">{t(rolesMessages.moveHoldersHint)}</p>
+        </div>
+      {/if}
     {:else}
       <p class="text-sm text-muted-foreground">{t(rolesMessages.deleteHint)}</p>
     {/if}
@@ -160,6 +167,7 @@
         variant="destructive"
         label={t(hasHolders ? rolesMessages.moveAndDelete : rolesMessages.deleteRole)}
         pending={sending}
+        blocked={hasHolders && !!rolesFailure}
         onclick={() => void confirm()}
       />
     </DialogFooter>

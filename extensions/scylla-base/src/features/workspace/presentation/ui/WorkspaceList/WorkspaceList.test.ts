@@ -433,6 +433,24 @@ describe('WorkspaceList', () => {
       expect(screen.queryByText('Acme Corp')).not.toBeInTheDocument();
     });
 
+    it('does not say that nothing matches when the search of the others fails', async () => {
+      seeAllWorkspaces();
+      listAll.mockRejectedValue(new ScyllaError('boom', { code: 'INTERNAL' }));
+      setUp(() => Promise.resolve(workspaces));
+      render(WorkspaceList);
+
+      await userEvent.type(await screen.findByRole('searchbox'), 'martin');
+
+      await waitFor(() =>
+        expect(listAll).toHaveBeenLastCalledWith(expect.objectContaining({ query: 'martin' })),
+      );
+      await waitFor(() => {
+        finishAnimations();
+        expect(screen.queryByText('Acme Corp')).not.toBeInTheDocument();
+      });
+      expect(screen.queryByText('No workspace matches this search.')).not.toBeInTheDocument();
+    });
+
     it('opens "All workspaces…" with the text of the search', async () => {
       seeAllWorkspaces();
       setUp(() => Promise.resolve(workspaces));

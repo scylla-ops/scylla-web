@@ -57,8 +57,8 @@ The callback of a provider gives a verified email that an account with a passwor
 a link for 10 minutes, with its token in an HttpOnly cookie, and the browser goes to `/sign-in-link`.
 The URL holds no data: the page reads the link with `GetPendingLink`.
 
-- A failure of the network is not a lost link: the page offers to try again, and only an answer of
-  the server gives the card of an expired request.
+- Only `NOT_FOUND` gives the card of an expired request. After each other error (no network, an error
+  of the server) the link can still wait: the page gives the reason and "Try again".
 - A wrong password stays in the page, and the link still waits. It is `FAILED_PRECONDITION`, so the
   global handler does not end a session.
 - At the end the page does a full load of `returnTo`: the session is in its cookie.
@@ -333,6 +333,8 @@ is on and needs an acceptance (fix 1, `GetLegalInfo`). There is no other source.
 - **The sign-up form** shows an unticked box "I accept the Terms of service", and the submit
   stays disabled until the box is ticked. It sends the version that the person saw
   (`acceptedTermsVersion`). The note under the button links the privacy policy when it is on.
+- **Legal settings that do not load are not "no terms".** The form and the step show "We couldn't
+  load the terms" with "Try again" in the place of the box, and nothing goes to the server.
 - **A refusal is a state of the page.** `TERMS_NOT_ACCEPTED` (the terms changed) comes back as
   data with `termsRefusalOf`: the box is unticked, the text under it names the version of the
   ErrorInfo metadata, and the legal settings are read again. A tick removes the text.

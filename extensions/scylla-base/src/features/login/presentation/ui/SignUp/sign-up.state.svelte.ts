@@ -5,11 +5,13 @@ import {
   termsToAccept,
   type LegalDocument,
 } from '@platform/legal';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import type { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { SignUpInput } from '@base/features/login/domain/repository/login.repository.ts';
 import type { LoginModule } from '@base/features/login/login.module.ts';
 import { takeFromFragment } from '../../mappers/fragment-token.mapper.ts';
 import { termsRefusalOf, type TermsRefusal } from '../../mappers/terms-refusal.mapper.ts';
+import { termsMessages } from '../../messages/terms.messages.ts';
 import { termsLinks, type TermsLinks } from '../../presenters/linked-text.presenter.ts';
 
 /** Construct it during component initialisation: `createMutation` needs an owner. */
@@ -38,6 +40,11 @@ export class SignUpState {
     },
   }));
 
+  /** The legal settings did not load: nobody knows whether the terms need an acceptance. */
+  get failure() {
+    return titledLoadFailureOf(this.legal, termsMessages.loadError);
+  }
+
   /** The terms that the person must accept, or `undefined`: no box. */
   get terms(): LegalDocument | undefined {
     return termsToAccept(this.legal.data);
@@ -59,6 +66,7 @@ export class SignUpState {
 
   /** The form can go: the person ticked the box, or the terms need no acceptance. */
   get termsAnswered(): boolean {
+    if (this.failure) return false;
     return !this.terms || this.#acceptedTerms;
   }
 

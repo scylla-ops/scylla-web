@@ -31,6 +31,7 @@ const answer = (names: string[], total = names.length) => ({
 
 let remove: ReturnType<typeof vi.fn>;
 let holders: ReturnType<typeof vi.fn>;
+let list: ReturnType<typeof vi.fn>;
 let teardown: Array<() => void> = [];
 
 beforeEach(() => {
@@ -41,18 +42,19 @@ beforeEach(() => {
   });
   remove = vi.fn().mockResolvedValue(undefined);
   holders = vi.fn().mockResolvedValue(answer([]));
+  list = vi
+    .fn()
+    .mockResolvedValue([
+      doomed,
+      role('qa', 'Quality'),
+      role('ops', 'Operations'),
+      role('other', 'Other level', 'project'),
+    ]);
   const cache = withQueryClient();
   const restore = withRegistry({
     roles: {
       roleRepository: {
-        list: vi
-          .fn()
-          .mockResolvedValue([
-            doomed,
-            role('qa', 'Quality'),
-            role('ops', 'Operations'),
-            role('other', 'Other level', 'project'),
-          ]),
+        list,
         holders,
         remove,
       },
@@ -115,6 +117,25 @@ describe('DeleteRoleDialog', () => {
 
     await userEvent.click(confirm);
     await vi.waitFor(() => expect(remove).toHaveBeenCalledWith('doomed', 'grant-qa'));
+  });
+
+  it('says that the roles did not load, not that none can take the holders', async () => {
+    list.mockRejectedValueOnce(new ScyllaError('boom', { code: 'INTERNAL' }));
+    render(DeleteRoleDialog, {
+      role: doomed,
+      workspaceId: 'w-1',
+      open: true,
+      onOpenChange: vi.fn(),
+      onDeleted: vi.fn(),
+    });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load the roles");
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Move holders and delete' })).toBeDisabled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('combobox')).toBeInTheDocument();
   });
 
   const open = (doomedRole: RoleEntity) =>

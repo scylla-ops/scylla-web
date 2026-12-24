@@ -107,6 +107,20 @@ describe('SignInLinkPage', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('does not say that the request expired when the server fails', async () => {
+    const pendingLink = vi
+      .fn()
+      .mockRejectedValueOnce(new ScyllaError('boom', { code: 'INTERNAL', raw: true }))
+      .mockResolvedValue(pending);
+    open(pendingLink);
+
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeVisible();
+    expect(screen.queryByText('The sign-in request expired')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('heading', { name: 'You already have an account' })).toBeVisible();
+  });
+
   it('keeps the link when the network fails, and the person tries again', async () => {
     const pendingLink = vi
       .fn()

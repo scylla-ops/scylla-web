@@ -3,10 +3,9 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
-import type { LegalInfo } from '@platform/legal';
 import type { TermsStatus } from '@base/features/login/domain/structs/terms-status.struct.ts';
 import { TERMS_STATUS_QUERY_KEY } from '@base/features/login/presentation/login.queries.ts';
-import { termsToAcceptAt, withLegalInfo } from '../../__test__/legal-info.fixture.ts';
+import { termsToAcceptAt, withLegalInfo, type LegalAnswer } from '../../__test__/legal-info.fixture.ts';
 import TermsStep from './TermsStep.svelte';
 
 const signOut = vi.hoisted(() => vi.fn(() => Promise.resolve()));
@@ -34,7 +33,7 @@ afterEach(() => {
   onDecline.mockClear();
 });
 
-const open = (status: TermsStatus, ...legal: [LegalInfo, ...LegalInfo[]]) => {
+const open = (status: TermsStatus, ...legal: [LegalAnswer, ...LegalAnswer[]]) => {
   const acceptTerms = vi
     .fn()
     .mockImplementation((version: string) => Promise.resolve({ version, acceptedAt: '' }));
@@ -153,6 +152,21 @@ describe('TermsStep', () => {
     );
     expect(screen.getByRole('checkbox')).not.toBeChecked();
     await waitFor(() => expect(readLegalInfo).toHaveBeenCalledTimes(2));
+  });
+
+  it('says why the terms are not there, and reads them again', async () => {
+    const boom = Promise.reject(new ScyllaError('boom', { code: 'INTERNAL' }));
+    open(FIRST, boom, termsToAcceptAt('2.0'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load the terms");
+    expect(screen.getByRole('button', { name: 'Accept and continue' })).toBeDisabled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(
+      await screen.findByRole('checkbox', { name: 'I accept the Terms of service' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('signs out', async () => {

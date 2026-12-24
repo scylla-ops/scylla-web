@@ -81,7 +81,8 @@
     roleChoices(
       options,
       roles,
-      heldQuery.data,
+      // Without the list of the permissions, a role can look locked when it is not: the server refuses.
+      catalogQuery.data ? heldQuery.data : undefined,
       catalogQuery.data ?? [],
       can(Permission.MANAGE_OWNERS, { workspaceId }),
     ),

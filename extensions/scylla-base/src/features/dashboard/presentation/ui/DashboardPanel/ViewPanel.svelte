@@ -65,7 +65,10 @@
 
   const context = toRune(contextStore);
   const workspaceId = $derived(context().workspace.id);
-  const projects = createQuery(() => projectQueries.lookup(workspaceId));
+  const projects = createQuery(() => ({
+    ...projectQueries.lookup(workspaceId),
+    meta: { toastsLoadError: true },
+  }));
   const projectItems = $derived(projects.data?.items ?? []);
   const dashboards = createDashboards();
 
@@ -134,6 +137,10 @@
     </Tooltip>
   </div>
   <ul class="flex flex-col gap-0.5 px-2">
+    {#if dashboards.failure}
+      <!-- The reason and "Try again" are on the page. -->
+      <li class="px-2 py-1.5 text-sm text-muted-foreground">{t(messages.loadError)}</li>
+    {/if}
     {#each dashboards.set.dashboards as dashboard (dashboard.id)}
       {@const current = dashboard.id === openId}
       <li class="group/row @container/row relative">
@@ -361,6 +368,7 @@
           icon: PencilIcon as LucideIcon,
           variant: 'outline',
           labeledIcon: true,
+          disabled: !dashboards.known,
           onclick: startEdit,
         },
       ]}

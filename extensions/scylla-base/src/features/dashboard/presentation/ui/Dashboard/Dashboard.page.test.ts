@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { onlineManager } from '@tanstack/query-core';
 import { SvelteMap } from 'svelte/reactivity';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { setAppNavigator, contextStore } from '@platform/context';
@@ -1044,6 +1045,56 @@ describe('The name of the dashboard for the top bar', () => {
     );
     expect(dashboardView.name).toBeUndefined();
     expect(dashboardView.shareUrl).toBeNull();
+  });
+
+  describe('when the dashboards do not load', () => {
+    const boom = () => Promise.reject(new ScyllaError('boom', { code: 'INTERNAL' }));
+    const openWithPanel = (id?: string) => {
+      navigate = installTestNavigator({
+        pathname: id ? `/acme/dashboards/${id}` : '/acme/dashboard',
+        params: { workspaceSlug: 'acme', ...(id && { dashboardId: id }) },
+      }).navigate;
+      render(DashboardWithPanel);
+    };
+
+    it.each([
+      ['the default dashboard', undefined],
+      ['the dashboard of the address', 'dash-7'],
+    ])('says so in the place of %s, with a new try, and shows no dashboard', async (_name, id) => {
+      server.dashboards = [releaseDay];
+      const list = server.list.bind(server);
+      let calls = 0;
+      server.list = () => ((calls += 1) === 1 ? boom() : list());
+      openWithPanel(id);
+
+      expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load your dashboards");
+      expect(screen.queryByText('Ops overview')).not.toBeInTheDocument();
+      expect(screen.queryByRole('region')).not.toBeInTheDocument();
+      expect(navigate).not.toHaveBeenCalled();
+      for (const edit of screen.getAllByRole('button', { name: 'Edit dashboard' })) {
+        expect(edit).toBeDisabled();
+      }
+
+      await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+      expect((await screen.findAllByText('Release day')).length).toBeGreaterThan(0);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'Edit dashboard' })[0]).toBeEnabled();
+    });
+
+    it('says that there is no network, with no dashboard and no edit', async () => {
+      onlineManager.setOnline(false);
+      try {
+        openWithPanel();
+
+        expect(await screen.findByRole('alert')).toHaveTextContent("You're offline");
+        expect(screen.queryByText('Ops overview')).not.toBeInTheDocument();
+        expect(screen.queryByRole('region')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Edit dashboard' })).toBeDisabled();
+      } finally {
+        onlineManager.setOnline(true);
+      }
+    });
   });
 
   it('keeps the name and the share link when a refetch of the dashboards fails', async () => {

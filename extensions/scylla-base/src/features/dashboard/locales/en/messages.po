@@ -336,11 +336,11 @@ msgstr "1 problem"
 msgid "1 thing"
 msgstr "1 thing"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:17
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:18
 msgid "14 d"
 msgstr "14 d"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:15
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:16
 msgid "24 h"
 msgstr "24 h"
 
@@ -353,11 +353,11 @@ msgstr "24 h"
 msgid "24 hours"
 msgstr "24 hours"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:18
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:19
 msgid "30 d"
 msgstr "30 d"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:16
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:17
 msgid "7 d"
 msgstr "7 d"
 
@@ -456,11 +456,11 @@ msgstr "All clear."
 msgid "all online"
 msgstr "all online"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:11
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:12
 msgid "All projects"
 msgstr "All projects"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:23
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:24
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:67
 msgid "Apply"
 msgstr "Apply"
@@ -606,11 +606,11 @@ msgstr "Choose a pipeline"
 msgid "Choose a runner"
 msgstr "Choose a runner"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:26
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:27
 msgid "Choose one year or less."
 msgstr "Choose one year or less."
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:20
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:21
 msgid "Choose the days"
 msgstr "Choose the days"
 
@@ -682,12 +682,12 @@ msgstr "cron"
 msgid "Current dashboard"
 msgstr "Current dashboard"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:19
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:20
 msgctxt "period"
 msgid "Custom"
 msgstr "Custom"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:8
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:9
 msgid "Custom range"
 msgstr "Custom range"
 
@@ -719,7 +719,7 @@ msgstr "Days × hours"
 msgid "Dedicated"
 msgstr "Dedicated"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:7
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:8
 msgctxt "dashboard"
 msgid "Default"
 msgstr "Default"
@@ -938,7 +938,7 @@ msgctxt "schedules"
 msgid "fired"
 msgstr "fired"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:21
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:22
 msgid "First day"
 msgstr "First day"
 
@@ -1079,11 +1079,11 @@ msgstr "Last {runs} runs"
 msgid "Last 24 hours"
 msgstr "Last 24 hours"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:9
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:10
 msgid "Last 30 days"
 msgstr "Last 30 days"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:22
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:23
 msgid "Last day"
 msgstr "Last day"
 
@@ -1600,7 +1600,7 @@ msgctxt "widget link"
 msgid "Open the triggers of this pipeline"
 msgstr "Open the triggers of this pipeline"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:6
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:7
 msgid "Ops overview"
 msgstr "Ops overview"
 
@@ -1728,7 +1728,7 @@ msgctxt "bars"
 msgid "per week"
 msgstr "per week"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:14
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:15
 msgid "Period"
 msgstr "Period"
 
@@ -2060,7 +2060,7 @@ msgctxt "schedules"
 msgid "Schedules"
 msgstr "Schedules"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:10
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:11
 msgid "Scope"
 msgstr "Scope"
 
@@ -2295,7 +2295,7 @@ msgstr "The deliveries of 24 h and the failures"
 msgid "The failed jobs of each pipeline"
 msgstr "The failed jobs of each pipeline"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:24
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:25
 msgid "The first day is after the last day."
 msgstr "The first day is after the last day."
 
@@ -2303,7 +2303,7 @@ msgstr "The first day is after the last day."
 msgid "The jobs of each weekday and hour"
 msgstr "The jobs of each weekday and hour"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:25
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:26
 msgid "The last day is in the future."
 msgstr "The last day is in the future."
 
@@ -2410,11 +2410,11 @@ msgstr "Time missed · {when}"
 msgid "Timeline"
 msgstr "Timeline"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:13
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:14
 msgid "Times in {timeZone} ({offset})"
 msgstr "Times in {timeZone} ({offset})"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:12
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:13
 msgid "Times in UTC"
 msgstr "Times in UTC"
 
@@ -2521,6 +2521,10 @@ msgstr "We couldn't load the pipelines"
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/quick-actions.messages.ts:8
 msgid "We couldn't load the triggers"
 msgstr "We couldn't load the triggers"
+
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:6
+msgid "We couldn't load your dashboards"
+msgstr "We couldn't load your dashboards"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets.messages.ts:50
 msgid "webhook"

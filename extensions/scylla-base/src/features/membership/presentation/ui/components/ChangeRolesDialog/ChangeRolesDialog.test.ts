@@ -46,6 +46,7 @@ const deployer = roleOption('deployer', { holder: 'apps' });
 let grant: ReturnType<typeof vi.fn>;
 let revoke: ReturnType<typeof vi.fn>;
 let list: ReturnType<typeof vi.fn>;
+let catalog: ReturnType<typeof vi.fn>;
 let teardown: Array<() => void> = [];
 
 const setUp = (options: unknown[], permissions: string[] = []) => {
@@ -62,7 +63,7 @@ const setUp = (options: unknown[], permissions: string[] = []) => {
     },
     roles: {
       roleRepository: {
-        catalog: vi.fn().mockResolvedValue([secretsArea]),
+        catalog,
         list,
       },
     },
@@ -95,6 +96,7 @@ const refused = () =>
 beforeEach(() => {
   grant = vi.fn().mockResolvedValue(undefined);
   revoke = vi.fn().mockResolvedValue(undefined);
+  catalog = vi.fn().mockResolvedValue([secretsArea]);
   baseProps.onChanged = vi.fn<() => unknown>();
   permissionsStore.setState({
     permissions: {
@@ -122,6 +124,16 @@ describe('ChangeRolesDialog', () => {
       expect(await box('Workspace viewer')).not.toBeChecked();
       expect(screen.getByText(/Works in every project of the workspace/)).toBeInTheDocument();
       expect(screen.getByRole('heading', { name: 'Roles in Acme' })).toBeInTheDocument();
+    });
+
+    it('locks no role when the list of the permissions does not load', async () => {
+      catalog.mockRejectedValue(new ScyllaError('boom', { code: 'INTERNAL' }));
+      // Without the list, a permission that every person has looks like one that is missing.
+      setUp([roleOption('cleaner', { permissions: ['workspace.read'] })]);
+
+      render(ChangeRolesDialog, baseProps);
+
+      expect(await box('cleaner')).toBeEnabled();
     });
 
     it('shows only the roles of the level of the object and of the kind of the actor', async () => {

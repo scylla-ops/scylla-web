@@ -331,7 +331,7 @@
         {/each}
       </div>
     {/if}
-    {#if seesAll && filter.trim() && shown.length === 0 && others.length === 0 && !othersPending}
+    {#if seesAll && filter.trim() && shown.length === 0 && others.length === 0 && !othersPending && othersQuery.data}
       <p role="status" class="px-2 py-1.5 text-sm text-muted-foreground" in:unfold>
         {t(workspaceMessages.noWorkspaceMatch)}
       </p>

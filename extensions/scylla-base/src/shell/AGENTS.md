@@ -321,7 +321,7 @@ Rules:
   icon of the trigger comes from `createWorkspaceOf`: the workspace of another user that an admin
   opens is not in `mine`.
 - `createShell()` is created once, in `WorkspaceGate`. It loads the workspaces of
-  the user, and an effect calls `syncMyPermissions` (`features/roles`) when the active
+  the user (`failure` when they do not load: the gate says so, and never shows the welcome screen), and an effect calls `syncMyPermissions` (`features/roles`) when the active
   workspace, the project or the page changes. It is the only writer of the permissions store.
 - `reportQueryError` is the app's single error report. **A query or a mutation must not add its
   own `onError` toast.** A failure on the network never ends the session: only the server ends

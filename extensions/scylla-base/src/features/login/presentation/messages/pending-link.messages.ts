@@ -15,5 +15,6 @@ export const pendingLinkMessages = {
   startAgain: msg`Start again`,
   unreachableTitle: msg`Scylla does not answer`,
   unreachable: msg`Your sign-in still waits. Try again in a moment.`,
+  loadErrorTitle: msg`We couldn't load your sign-in request`,
   tryAgain: msg`Try again`,
 };

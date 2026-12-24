@@ -3,6 +3,7 @@ import { msg } from '@lingui/core/macro';
 export const dashboardMessages = {
   dashboard: msg`Dashboard`,
   dashboards: msg`Dashboards`,
+  loadError: msg`We couldn't load your dashboards`,
   opsOverview: msg`Ops overview`,
   defaultBadge: msg({ context: 'dashboard', message: 'Default' }),
   customRange: msg`Custom range`,

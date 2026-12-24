@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { contextStore } from '@platform/context';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import { getQueryClient } from '@scylla/core-sdk';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import WorkspaceSettingsPage from './WorkspaceSettings.page.svelte';
 
@@ -11,6 +12,7 @@ vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } })
 
 let teardown: Array<() => void> = [];
 let workspaces: Record<string, ReturnType<typeof vi.fn>>;
+let listPersonalTokens: ReturnType<typeof vi.fn>;
 
 const setUp = (
   personalTokensEnabled: boolean,
@@ -27,17 +29,17 @@ const setUp = (
     ),
     setTimeZone: vi.fn((_id: string, timeZone: string) => Promise.resolve({ ...entity, timeZone })),
   };
-  const users = {
-    listPersonalTokens: vi
-      .fn()
-      .mockResolvedValue({ tokens: [], enabled: serverEnabled, refusedWorkspaceIds: [] }),
-  };
+  listPersonalTokens.mockResolvedValue({
+    tokens: [],
+    enabled: serverEnabled,
+    refusedWorkspaceIds: [],
+  });
   const cache = withQueryClient();
   teardown = [
     cache.restore,
     withRegistry({
       workspace: { workspaceRepository: workspaces },
-      user: { userRepository: users },
+      user: { userRepository: { listPersonalTokens } },
     }),
   ];
   render(WorkspaceSettingsPage);
@@ -47,10 +49,26 @@ const theSwitch = () => screen.findByRole('switch', { name: 'Personal tokens in 
 const theZone = () =>
   screen.findByRole<HTMLInputElement>('combobox', { name: 'Time zone of acme' });
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  listPersonalTokens = vi.fn();
+});
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('WorkspaceSettingsPage', () => {
+  it('shows no switch when nobody knows if the server allows the tokens', async () => {
+    listPersonalTokens.mockRejectedValueOnce(new ScyllaError('boom', { code: 'INTERNAL' }));
+    setUp(true, false);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load the personal tokens");
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(await theZone()).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await theSwitch()).toBeDisabled();
+  });
+
   it('keeps the page when a refresh fails', async () => {
     setUp(true);
     const control = await theSwitch();

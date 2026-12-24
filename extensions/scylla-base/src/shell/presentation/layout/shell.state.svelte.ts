@@ -4,6 +4,8 @@ import { toRune } from '@scylla/ui/stores';
 import type { FormValues, IconChoice } from '@scylla/ui';
 import { workspaceIconChange, workspaceMutations, workspaceQueries } from '@base/features/workspace';
 import { syncMyPermissions } from '@base/features/access';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { layoutMessages } from './messages/layout.messages.ts';
 
 /** Loads the user's workspaces and keeps the permissions in sync with the context. Create it once, in `Layout`. */
 export const createShell = () => {
@@ -22,6 +24,10 @@ export const createShell = () => {
   });
 
   return {
+    /** The list did not load: nobody knows whether the user has a workspace. Read it first. */
+    get failure() {
+      return titledLoadFailureOf(workspaces, layoutMessages.workspacesLoadError);
+    },
     get isLoading() {
       return workspaces.isLoading;
     },

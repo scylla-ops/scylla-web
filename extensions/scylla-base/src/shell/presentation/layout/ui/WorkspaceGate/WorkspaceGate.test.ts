@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import WorkspaceGateFixture from './WorkspaceGate.fixture.svelte';
@@ -97,6 +98,24 @@ describe('WorkspaceGate', () => {
 
     expect(await screen.findByText('Welcome to Scylla!')).toBeInTheDocument();
     expect(screen.queryByText('page content')).not.toBeInTheDocument();
+  });
+
+  it('says that the workspaces did not load, not that the user has none, and tries again', async () => {
+    holding([Permission.CREATE_WORKSPACE]);
+    const getMine = vi
+      .fn()
+      .mockRejectedValueOnce(new ScyllaError('boom', { code: 'INTERNAL' }))
+      .mockResolvedValue([{ id: 'org-1', name: 'Acme', slug: 'acme' }]);
+    setUp(getMine);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load your workspaces");
+    expect(screen.queryByText('Welcome to Scylla!')).not.toBeInTheDocument();
+    expect(screen.queryByText('page content')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('page content')).toBeInTheDocument();
   });
 
   it('creates the first workspace and opens its dashboard', async () => {

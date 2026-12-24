@@ -167,7 +167,9 @@ The module gives the name of the open dashboard to the top bar
 trail, on a wide screen and on a phone. It shows only while the set of the dashboards is known
 (`known`: the data of the query, which stays true after a failed refetch; `loaded` does not).
 Before the first load the set is a placeholder ("Ops overview"), which is not a crumb: the trail
-then shows the root alone, as a link. The route crumb "Dashboard" does not show.
+then shows the root alone, as a link. When the first load fails, or waits for the network, the set is
+empty and `failure` is there: the page shows it in the place of the dashboard, the panel lists no
+dashboard, and "Edit" is off until the set is known. The route crumb "Dashboard" does not show.
 
 The two routes have the share button of the top bar. Its link is `dashboardView.shareUrl`:
 `/<workspace>/dashboards/<id>` and the query string (the period), never `/dashboard`, which

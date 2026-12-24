@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { FormItemType, ScyllaForm, SubmitButton, type FormItem } from '@scylla/ui';
+  import { ErrorState, FormItemType, ScyllaForm, SubmitButton, type FormItem } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
     checkDisplayName,
@@ -96,7 +96,9 @@
     >
       {#snippet footer({ submitted, isPending })}
         <!-- No box when the operator asks no acceptance of the terms. -->
-        {#if state.terms}
+        {#if state.failure}
+          <ErrorState size="compact" {...state.failure} />
+        {:else if state.terms}
           <TermsCheckbox
             terms={state.terms}
             links={state.links}

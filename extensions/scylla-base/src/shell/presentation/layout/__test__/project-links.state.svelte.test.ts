@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { ProjectEntity, ProjectGroupEntity } from '@base/features/project';
 import { withQueryClient, withRegistry } from '@test/render.ts';
 import { projectLinks } from '../project-links.state.svelte.ts';
@@ -309,5 +310,24 @@ describe('projectLinks', () => {
 
     expect(links()).toEqual([]);
     expect(repository.search).not.toHaveBeenCalled();
+  });
+
+  it('shows no group as empty when the projects do not load', async () => {
+    groups.list.mockResolvedValue([group('g-1', 'Delivery')]);
+    repository.search.mockRejectedValue(new ScyllaError('boom', { code: 'INTERNAL' }));
+    const links = mount('projects');
+    await vi.waitFor(() => expect(groups.list).toHaveBeenCalled());
+    await new Promise(resolve => setTimeout(resolve));
+
+    expect(links()).toEqual([]);
+  });
+
+  it('puts no project in « No group » when the groups do not load', async () => {
+    localStorage.setItem(PINS_KEY, JSON.stringify({ 'org-1': ['p-1'] }));
+    all = [project('p-1', 'feu', 'g-1'), project('p-2', 'td', 'g-1')];
+    groups.list.mockRejectedValue(new ScyllaError('boom', { code: 'INTERNAL' }));
+    const links = mount('projects');
+
+    await vi.waitFor(() => expect(titles(links)).toEqual(['-/feu', '-/td']));
   });
 });

@@ -11,6 +11,7 @@ export const layoutMessages = {
   selectWorkspace: msg`Select Workspace`,
   createWorkspace: msg`Create a workspace`,
   workspaces: msg`Workspaces`,
+  workspacesLoadError: msg`We couldn't load your workspaces`,
   pinned: msg`Pinned`,
   noGroup: msg`No group`,
   newProject: msg`New project`,

@@ -32,14 +32,13 @@
       : [],
   );
 
-  // Only an answer of the server says that the link is gone. A failure of the network does not: the
-  // link still waits, and the person tries again.
-  const unreachable = $derived(
-    pending.error ? ScyllaError.from(pending.error).isNetworkError() : false,
+  // Only NOT_FOUND says that the link is gone. After each other error the link can still wait, and
+  // the person tries again.
+  const isGone = (error: unknown) => !!error && ScyllaError.from(error).code === 'NOT_FOUND';
+  const failure = $derived(
+    pending.error && !isGone(pending.error) ? ScyllaError.from(pending.error) : null,
   );
-  const linkGone = $derived(
-    link.error ? ScyllaError.from(link.error).code === 'NOT_FOUND' : false,
-  );
+  const linkGone = $derived(isGone(link.error));
 </script>
 
 <!-- The legal links that the operator turned on, at the bottom of the frame. -->
@@ -49,8 +48,13 @@
 
 {#if link.isSuccess || pending.isPending}
   <ScyllaLoadingScreen />
-{:else if unreachable}
-  <AuthLayout footer={legalFooter} title={t(m.unreachableTitle)} description={t(m.unreachable)}>
+{:else if failure}
+  {@const unreachable = failure.isNetworkError()}
+  <AuthLayout
+    footer={legalFooter}
+    title={t(unreachable ? m.unreachableTitle : m.loadErrorTitle)}
+    description={unreachable ? t(m.unreachable) : failure.userMessage()}
+  >
     <Button class="w-full" onclick={() => pending.refetch()}>{t(m.tryAgain)}</Button>
   </AuthLayout>
 {:else if !pending.data || linkGone}

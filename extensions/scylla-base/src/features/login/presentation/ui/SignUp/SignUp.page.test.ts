@@ -3,12 +3,12 @@ import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
-import type { LegalInfo } from '@platform/legal';
 import {
   legalDocument,
   legalInfo,
   termsToAcceptAt,
   withLegalInfo,
+  type LegalAnswer,
 } from '../../__test__/legal-info.fixture.ts';
 import SignUpPage from './SignUp.page.svelte';
 
@@ -19,7 +19,7 @@ let resendVerificationEmail: ReturnType<typeof vi.fn>;
 let readLegalInfo: ReturnType<typeof withLegalInfo>['info'];
 
 /** Opens the page. `legal`: the legal settings of each read; none by default. */
-const openAt = async (url: string, ...legal: LegalInfo[]) => {
+const openAt = async (url: string, ...legal: LegalAnswer[]) => {
   history.replaceState(null, '', url);
   signUp = vi.fn().mockResolvedValue(undefined);
   resendVerificationEmail = vi.fn().mockResolvedValue(undefined);
@@ -205,6 +205,20 @@ describe('SignUpPage', () => {
         ),
       );
     });
+  });
+
+  it('says that the terms did not load, sends nothing, and shows the box after a new try', async () => {
+    const boom = Promise.reject(new ScyllaError('boom', { code: 'INTERNAL' }));
+    await openAt('/sign-up', boom, termsToAcceptAt('2.0'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load the terms");
+    await fill();
+    expect(signUp).not.toHaveBeenCalled();
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await termsBox()).not.toBeChecked();
+    expect(screen.queryByText("We couldn't load the terms")).not.toBeInTheDocument();
   });
 
   it('shows no box and sends no version when the terms need no acceptance', async () => {
