@@ -5,6 +5,7 @@ import {
   profileChanges,
   type ProfileValues,
 } from '@base/features/user/presentation/presenters/profile-form.presenter.ts';
+import { tellNoChanges } from '@shared/utils/no-changes.ts';
 import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
 import { loadFailureOf, titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import {
@@ -64,8 +65,10 @@ export const createAccountPage = () => {
     },
     /** The email is the administrator's: it is never sent from here. */
     saveProfile: (values: ProfileValues) => {
-      const changes = me && profileChanges(me, values, false);
+      if (!me) return;
+      const changes = profileChanges(me, values, false);
       if (changes) profileUpdate.mutate(changes);
+      else tellNoChanges();
     },
 
     get passwordForm() {

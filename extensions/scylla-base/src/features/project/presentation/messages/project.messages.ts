@@ -142,6 +142,7 @@ export const projectMessages = {
   newProjectNoGroup: msg`New project with no group`,
   emptyGroupCreate: msg`No project in this group yet. Create one here, or move a card into it.`,
   group: msg`Group`,
+  groupNameMissing: msg`Type a name for the group.`,
   newGroupName: msg`Name of the new group`,
   groupNotSaved: (reason: string) =>
     msg`The project is created, but it is not in its group: ${reason}`,

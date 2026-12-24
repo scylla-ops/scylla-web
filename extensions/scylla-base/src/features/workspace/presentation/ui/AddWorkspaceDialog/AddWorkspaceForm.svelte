@@ -4,7 +4,7 @@
   import {
     IconField,
     ScyllaForm,
-    StableLabel,
+    SubmitButton,
     type FormValues,
     type IconChoice,
   } from '@scylla/ui';
@@ -35,8 +35,6 @@
   const items = $derived((activeLocale(), createWorkspaceItems()));
 
   const handleSubmit = async ({ name, slug }: FormValues<'name' | 'slug'>) => {
-    if (!name.trim()) return;
-
     createWorkspace.mutate(
       {
         name: name.trim(),
@@ -65,7 +63,7 @@
       disabled={createWorkspace.isPending}
     />
   {/snippet}
-  {#snippet footer({ isValid, isPending })}
+  {#snippet footer({ isPending })}
     <DialogFooter>
       {#if !hideCancel}
         <Button
@@ -78,12 +76,11 @@
           {t(workspaceMessages.cancel)}
         </Button>
       {/if}
-      <Button type="submit" disabled={!isValid || isPending}>
-        <StableLabel
-          text={isPending ? t(workspaceMessages.creating) : t(workspaceMessages.createSubmit)}
-          reserve={[t(workspaceMessages.createSubmit), t(workspaceMessages.creating)]}
-        />
-      </Button>
+      <SubmitButton
+        label={t(workspaceMessages.createSubmit)}
+        pendingLabel={t(workspaceMessages.creating)}
+        pending={isPending}
+      />
     </DialogFooter>
   {/snippet}
 </ScyllaForm>

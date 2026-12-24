@@ -37,16 +37,19 @@ beforeEach(() => {
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('AddWorkspaceDialog', () => {
-  it('enables Create once a name is entered: the address is optional', async () => {
+  it('asks for a name on an empty submit, and not for the address', async () => {
     const user = userEvent.setup();
     setUp();
     await focusSettled();
 
     const button = screen.getByRole('button', { name: 'Create Workspace' });
-    expect(button).toBeDisabled();
+    await user.click(button);
 
-    await user.type(screen.getByLabelText('Workspace name'), 'Acme Corp');
-    expect(button).toBeEnabled();
+    const name = screen.getByLabelText('Workspace name');
+    expect(name).toHaveAccessibleDescription('Fill in this field.');
+    await waitFor(() => expect(name).toHaveFocus());
+    expect(screen.getByLabelText('Address (optional)')).not.toHaveAttribute('aria-invalid');
+    expect(create).not.toHaveBeenCalled();
   });
 
   it('creates a workspace without an address', async () => {

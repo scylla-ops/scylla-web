@@ -18,6 +18,7 @@
     PageFrame,
     PageHeader,
     ScyllaForm,
+    SubmitButton,
   } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
@@ -108,6 +109,7 @@
     {items}
     class="gap-4 rounded-xl border bg-card p-5"
     isPending={createProject.isPending}
+    extraValid={groupChoiceComplete(group)}
     onSubmit={submit}
   >
     {#snippet leading()}
@@ -119,25 +121,24 @@
         disabled={createProject.isPending}
       />
     {/snippet}
-    {#snippet trailing()}
+    {#snippet trailing({ submitted })}
       {#if workspaceId}
         <GroupField
           {workspaceId}
           value={group}
           onchange={next => (group = next)}
+          error={submitted && !groupChoiceComplete(group) ? t(messages.groupNameMissing) : undefined}
           disabled={createProject.isPending}
         />
       {/if}
     {/snippet}
-    {#snippet footer({ isValid, isPending })}
+    {#snippet footer({ isPending })}
       <FormActions class="pt-2">
         <Button href={backHref} variant="outline">
           <ArrowLeftIcon aria-hidden="true" />
           {t(messages.back)}
         </Button>
-        <Button type="submit" disabled={!isValid || isPending || !groupChoiceComplete(group)}>
-          {t(messages.createSubmit)}
-        </Button>
+        <SubmitButton label={t(messages.createSubmit)} pending={isPending} />
       </FormActions>
     {/snippet}
   </ScyllaForm>

@@ -44,7 +44,7 @@ const fillValidForm = async (user: ReturnType<typeof userEvent.setup>) => {
 };
 
 describe('CreateSecretDialog', () => {
-  it('rejects a name with characters outside the backend pattern, keeping Create disabled', async () => {
+  it('rejects a name with characters outside the backend pattern, and says which ones it takes', async () => {
     const user = userEvent.setup();
     setUp();
 
@@ -52,7 +52,12 @@ describe('CreateSecretDialog', () => {
     await user.type(screen.getByLabelText('Secret name'), 'not a valid name');
     await user.type(screen.getByLabelText('Value'), 'value');
 
-    expect(screen.getByRole('button', { name: 'Create' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Create' }));
+
+    expect(screen.getByLabelText('Secret name')).toHaveAccessibleDescription(
+      'Use only letters, digits, dots, hyphens and underscores.',
+    );
+    expect(create).not.toHaveBeenCalled();
   });
 
   it('creates the secret scoped to the given project and closes the dialog immediately', async () => {

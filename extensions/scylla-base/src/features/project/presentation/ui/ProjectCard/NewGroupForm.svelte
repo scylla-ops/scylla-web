@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createMutation } from '@scylla/core-sdk';
-  import { FormItemType, ScyllaForm, type FormItem, type FormValues } from '@scylla/ui';
+  import { FormItemType, ScyllaForm, SubmitButton, type FormItem, type FormValues } from '@scylla/ui';
   import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { ProjectEntity } from '@base/features/project/domain/entities/project.entity.ts';
@@ -38,7 +38,7 @@
   {#snippet leading()}
     <GroupColorField value={color} onchange={next => (color = next)} disabled={createGroup.isPending} />
   {/snippet}
-  {#snippet footer({ isValid, isPending })}
+  {#snippet footer({ isPending })}
     <DialogFooter>
       <Button
         type="button"
@@ -49,9 +49,7 @@
       >
         {t(projectMessages.cancel)}
       </Button>
-      <Button type="submit" disabled={!isValid || isPending}>
-        {t(projectMessages.create)}
-      </Button>
+      <SubmitButton label={t(projectMessages.create)} pending={isPending} />
     </DialogFooter>
   {/snippet}
 </ScyllaForm>

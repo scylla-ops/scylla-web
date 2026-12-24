@@ -10,6 +10,7 @@ import {
   profileChanges,
   type ProfileValues,
 } from '@base/features/user/presentation/presenters/profile-form.presenter.ts';
+import { tellNoChanges } from '@shared/utils/no-changes.ts';
 import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
 import { userMutations, userQueries } from '@base/features/user/presentation/user.queries.ts';
 
@@ -122,8 +123,10 @@ export const createUserDetail = (userId: () => string | undefined) => {
       return profileUpdate.isPending;
     },
     saveProfile: (values: ProfileValues) => {
-      const changes = user && profileChanges(user, values, canEditEmail);
+      if (!user) return;
+      const changes = profileChanges(user, values, canEditEmail);
       if (changes) profileUpdate.mutate(changes);
+      else tellNoChanges();
     },
 
     sendResetLink: () => {

@@ -4,7 +4,7 @@
     FormItemType,
     IconField,
     ScyllaForm,
-    StableLabel,
+    SubmitButton,
     type FormItem,
     type FormValues,
     type IconChoice,
@@ -80,7 +80,7 @@
       disabled={updateWorkspace.isPending}
     />
   {/snippet}
-  {#snippet footer({ isValid, isPending })}
+  {#snippet footer({ isPending })}
     <DialogFooter>
       <Button
         type="button"
@@ -91,12 +91,11 @@
       >
         {t(workspaceMessages.cancel)}
       </Button>
-      <Button type="submit" disabled={!isValid || isPending}>
-        <StableLabel
-          text={isPending ? t(workspaceMessages.saving) : t(workspaceMessages.save)}
-          reserve={[t(workspaceMessages.save), t(workspaceMessages.saving)]}
-        />
-      </Button>
+      <SubmitButton
+        label={t(workspaceMessages.save)}
+        pendingLabel={t(workspaceMessages.saving)}
+        pending={isPending}
+      />
     </DialogFooter>
   {/snippet}
 </ScyllaForm>

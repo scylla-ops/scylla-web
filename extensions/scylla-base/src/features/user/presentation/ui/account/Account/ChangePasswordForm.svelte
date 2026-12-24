@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { Button } from '@scylla/ui/primitives';
-  import { FormActions, type FormItem, FormItemType, ScyllaForm } from '@scylla/ui';
+  import { FormActions, type FormItem, FormItemType, ScyllaForm, SubmitButton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
     checkNewPassword,
@@ -59,11 +58,12 @@
   errors={hasPassword ? { currentPassword: refusal } : { newPassword: refusal }}
   onSubmit={values => onSubmit(values.currentPassword ?? '', values.newPassword)}
 >
-  {#snippet footer({ isValid, isPending: pending })}
+  {#snippet footer({ isPending: pending })}
     <FormActions>
-      <Button type="submit" disabled={!isValid || pending}>
-        {t(hasPassword ? userMessages.changePassword : userMessages.setPassword)}
-      </Button>
+      <SubmitButton
+        label={t(hasPassword ? userMessages.changePassword : userMessages.setPassword)}
+        {pending}
+      />
     </FormActions>
   {/snippet}
 </ScyllaForm>

@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { Button } from '@scylla/ui/primitives';
-  import { FormActions, type FormItem, FormItemType, ScyllaForm } from '@scylla/ui';
+  import { FormActions, type FormItem, FormItemType, ScyllaForm, SubmitButton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
     checkDisplayName,
@@ -65,10 +64,10 @@
 <!-- Keyed on the version of the user: the form seeds its values once. -->
 {#key user.updatedAt}
   <ScyllaForm {items} {isPending} autofocus={false} onSubmit={onSave}>
-    {#snippet footer({ isValid, isPending: pending })}
+    {#snippet footer({ isPending: pending })}
       {#if canEdit}
         <FormActions>
-          <Button type="submit" disabled={!isValid || pending}>{t(userMessages.save)}</Button>
+          <SubmitButton label={t(userMessages.save)} {pending} />
         </FormActions>
       {/if}
     {/snippet}

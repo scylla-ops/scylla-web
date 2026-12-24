@@ -12,7 +12,7 @@ import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { UserSessionEntity } from '@base/features/user/domain/entities/user-session.entity.ts';
 import AccountPage from './Account.page.svelte';
 
-vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
 const signOut = vi.fn();
 vi.mock('@base/features/login', async importOriginal => ({
@@ -314,7 +314,7 @@ describe('AccountPage', () => {
       );
     });
 
-    it('calls nothing when nothing changed', async () => {
+    it('calls nothing when nothing changed, and says so', async () => {
       setUp('profile');
       const user = userEvent.setup();
 
@@ -322,6 +322,7 @@ describe('AccountPage', () => {
       await user.click(within(section('Profile')).getByRole('button', { name: 'Save' }));
 
       expect(repository.update).not.toHaveBeenCalled();
+      expect(toast.info).toHaveBeenCalledWith('No changes to save.', { id: 'no-changes' });
     });
   });
 

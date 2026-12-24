@@ -3,7 +3,7 @@
   import FolderPlusIcon from '@lucide/svelte/icons/folder-plus';
   import { can, Permission } from '@platform/authz';
   import { createQuery } from '@scylla/core-sdk';
-  import { ColorGlyph, enter, fold, unfold } from '@scylla/ui';
+  import { ColorGlyph, enter, FieldMessage, fold, unfold } from '@scylla/ui';
   import {
     Field,
     FieldLabel,
@@ -25,9 +25,11 @@
     value: ProjectGroupChoice;
     onchange: (next: ProjectGroupChoice) => void;
     disabled?: boolean;
+    /** Under the name of a new group. */
+    error?: string;
   }
 
-  let { workspaceId, value, onchange, disabled = false }: Props = $props();
+  let { workspaceId, value, onchange, disabled = false, error }: Props = $props();
 
   const id = $props.id();
   // Values that no group id can be.
@@ -130,10 +132,13 @@
         maxlength={100}
         placeholder={t(projectMessages.groupNamePlaceholder)}
         aria-label={t(projectMessages.newGroupName)}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? `${id}-name-error` : undefined}
         class="min-w-0 flex-1"
         {disabled}
         {@attach focus}
       />
     </div>
+    <FieldMessage id="{id}-name-error" message={error} />
   {/if}
 </Field>

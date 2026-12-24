@@ -248,6 +248,10 @@ msgstr "Nouvelle étiquette"
 msgid "No account is linked to this identity"
 msgstr "Aucun compte n'est lié à cette identité"
 
+#: extensions/scylla-base/src/shared/presentation/messages/form.messages.ts:4
+msgid "No changes to save."
+msgstr "Aucune modification à enregistrer."
+
 #: extensions/scylla-base/src/shared/presentation/messages/status-bar.messages.ts:4
 msgid "No data"
 msgstr "Aucune donnée"

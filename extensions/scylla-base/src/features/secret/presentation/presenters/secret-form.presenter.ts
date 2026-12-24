@@ -1,5 +1,8 @@
 import { type FormItem, FormItemType } from '@scylla/ui';
-import { t } from '@lingui/core/macro';
+import { msg, t } from '@lingui/core/macro';
+
+/** The backend rule (scylla-domain secret/name.rs). */
+const NAME_FORMAT = /^[A-Za-z0-9._-]+$/;
 
 /** Built at call time: the caller rebuilds it on a locale switch. The camelCase file name keeps the Lingui ownership. */
 export const createSecretsItems: () => readonly FormItem<'name' | 'value'>[] =
@@ -10,8 +13,11 @@ export const createSecretsItems: () => readonly FormItem<'name' | 'value'>[] =
       placeholder: t`e.g., DATABASE_URL`,
       type: FormItemType.Input,
       inputType: 'text',
-      // The backend rule (scylla-domain secret/name.rs).
-      pattern: '^[A-Za-z0-9._-]+$',
+      // An empty name has the general message.
+      validate: value =>
+        !value.trim() || NAME_FORMAT.test(value)
+          ? undefined
+          : msg`Use only letters, digits, dots, hyphens and underscores.`,
     },
     {
       id: 'value',

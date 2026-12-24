@@ -248,6 +248,10 @@ msgstr "New label"
 msgid "No account is linked to this identity"
 msgstr "No account is linked to this identity"
 
+#: extensions/scylla-base/src/shared/presentation/messages/form.messages.ts:4
+msgid "No changes to save."
+msgstr "No changes to save."
+
 #: extensions/scylla-base/src/shared/presentation/messages/status-bar.messages.ts:4
 msgid "No data"
 msgstr "No data"

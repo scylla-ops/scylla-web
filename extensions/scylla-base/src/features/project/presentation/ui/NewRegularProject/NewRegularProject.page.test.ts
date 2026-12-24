@@ -111,7 +111,9 @@ describe('NewRegularProjectPage', () => {
     open();
     await focusSettled();
 
-    expect(screen.getByRole('button', { name: 'Create project' })).toBeDisabled();
+    await submit();
+    expect(screen.getByLabelText('Project name')).toHaveAccessibleDescription('Fill in this field.');
+    expect(create).not.toHaveBeenCalled();
     await userEvent.type(screen.getByLabelText('Project name'), 'web');
     await userEvent.type(screen.getByLabelText('Description (optional)'), '   ');
     await submit();
@@ -250,8 +252,12 @@ describe('NewRegularProjectPage', () => {
     await userEvent.click(groupField());
     await userEvent.click(await findFloating('option', 'New group…'));
     // A new group needs its name.
-    expect(screen.getByRole('button', { name: 'Create project' })).toBeDisabled();
-    await userEvent.type(screen.getByLabelText('Name of the new group'), 'Backend');
+    await submit();
+    const groupName = screen.getByLabelText('Name of the new group');
+    expect(groupName).toHaveAccessibleDescription('Type a name for the group.');
+    await waitFor(() => expect(groupName).toHaveFocus());
+    expect(create).not.toHaveBeenCalled();
+    await userEvent.type(groupName, 'Backend');
     await submit();
 
     await waitFor(() => expect(groups.create).toHaveBeenCalledWith('ws-1', 'Backend', undefined));

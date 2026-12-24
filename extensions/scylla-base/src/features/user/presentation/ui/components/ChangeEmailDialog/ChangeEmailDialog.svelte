@@ -4,7 +4,7 @@
     FormItemType,
     ScyllaDialog,
     ScyllaForm,
-    StableLabel,
+    SubmitButton,
     type FormItem,
     type FormValues,
   } from '@scylla/ui';
@@ -84,8 +84,7 @@
 >
   <KnownPassword {hasPassword} {failure} fields={2}>
     <ScyllaForm {items} isPending={request.isPending} onSubmit={handleSubmit}>
-      {#snippet footer({ isValid, isPending: pending })}
-        {@const labels = [t(userMessages.sendEmailLink), t(userMessages.creating)]}
+      {#snippet footer({ isPending: pending })}
         <DialogFooter>
           <Button
             type="button"
@@ -96,9 +95,11 @@
           >
             {t(userMessages.cancel)}
           </Button>
-          <Button type="submit" disabled={!isValid || pending}>
-            <StableLabel text={labels[pending ? 1 : 0]} reserve={labels} />
-          </Button>
+          <SubmitButton
+            label={t(userMessages.sendEmailLink)}
+            pendingLabel={t(userMessages.creating)}
+            {pending}
+          />
         </DialogFooter>
       {/snippet}
     </ScyllaForm>
