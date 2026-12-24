@@ -315,7 +315,8 @@ Rules:
   the slide of the layer does not move the place where the mark lands. The layer uses opacity,
   never `hidden`.
 - `WorkspaceSelector` shows `WorkspaceList` from `features/workspace` and opens
-  `AddWorkspaceDialog`, both through the **loaders** of its barrel. Its menu is wider (`w-72`) for a
+  `AddWorkspaceDialog` and `WorkspaceRowDialogs` (edit, delete), all through the **loaders** of its
+  barrel. An action of a row closes the menu first: the dialogs are beside the menu, not in it. Its menu is wider (`w-72`) for a
   user with `LIST_ALL_WORKSPACES`: the rows of the workspaces of other users show their owner. The
   icon of the trigger comes from `createWorkspaceOf`: the workspace of another user that an admin
   opens is not in `mine`.

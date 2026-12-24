@@ -19,8 +19,15 @@ feature runs with `createQuery`.
 **`WorkspaceList` is the one list of workspaces.** The workspace selector of the shell
 shows it inside a dropdown menu, and gives it `DropdownMenuItem` as the `row` prop, so each row
 gets the keyboard focus of the menu. A row shows the name, a check on the active workspace, and
-its actions on hover, in place of the check. Without a `row`, it shows plain rows
-(`WorkspaceRow.svelte`). A row component takes `class`, `onSelect` and `children`.
+its actions in place of the check: on hover, on the row that has the focus of the keyboard, and at
+all times on a touch screen, beside the check. ArrowRight on a row goes into its actions, ArrowLeft
+on the first one goes back to the row, and a hidden text (`aria-describedby`) says it. Without a
+`row`, it shows plain rows (`WorkspaceRow.svelte`). A row component takes `class`, `onSelect`,
+`children` and `aria-describedby`.
+
+**The list shows no dialog.** It calls `onEdit(workspace)` and `onDelete(workspace)`. The caller
+closes its menu, and shows `WorkspaceRowDialogs` out of the menu, with two `createDialogTarget`: a
+dialog in a menu goes away with it, and the two answer the same Escape.
 
 **A row reads its permissions from `createWorkspacePermissions`, not from `can()`.** A row can be
 any workspace, and the store of `can()` holds only the active one, so `can()` refuses each other row.
@@ -69,6 +76,7 @@ DEFAULT_WORKSPACE_GLYPH, DEFAULT_WORKSPACE_COLOR   a building in grey
 OTHERS_LIMIT, SEARCH_DELAY_MS, allWorkspacesHref, ownerName, ownerHint,
 workspaceRoleLabel, workspaceCounts     the owner, the role and the counts of a row (the command bar)
 loadWorkspaceList         () => import(WorkspaceList.svelte)       ← the shell's selector
+loadWorkspaceRowDialogs   () => import(WorkspaceRowDialogs.svelte) ← the shell's selector
 loadAddWorkspaceDialog    () => import(AddWorkspaceDialog.svelte)  ← the shell's selector
 ```
 
@@ -109,6 +117,7 @@ presentation/
   workspace.commands.ts           "Create workspace...", for the search bar
   workspace.queries.ts            every read and write, plus the key factories
   ui/WorkspaceList/               the list; the shell's selector gives it its rows
+  ui/WorkspaceRowDialogs/         the edit dialog and the delete confirmation of a row
   ui/AddWorkspaceDialog/, EditWorkspaceDialog/   the dialogs; their forms: the icon, the name,
                                     the address
   (WorkspaceIcon)                 in `@shared/presentation/ui`: the other modules show it too
@@ -144,13 +153,13 @@ from `ListUserAccess`; that module does not import this one for them.
 
 - `WORKSPACE_MEMBERS_QUERY_KEY` is exported so `membership` invalidates the same entry this
   module reads. Never hand-write the key.
-- The shell depends on `WorkspaceList` / `AddWorkspaceDialog`. Changing their props is a
+- The shell depends on `WorkspaceList` / `WorkspaceRowDialogs` / `AddWorkspaceDialog`. Changing their props is a
   breaking change for `shell/` — update `WorkspaceSelector` in the same commit.
 - `workspaceMutations.update` invalidates all the queries, because members, roles, apps and
   notifications also hold the name of the workspace. `create` and `remove` invalidate only the
   list: a full invalidation after a delete refetches the pages of the deleted workspace, and these
   give error toasts.
-- The confirm of a delete in `WorkspaceList` goes off at the click with a local flag (`sending`),
+- The confirm of a delete in `WorkspaceRowDialogs` goes off at the click with a local flag (`sending`),
   not with `isPending`: that value comes one render later, after the second click of a double click.
   The flag goes back after a success or a refusal. After a refusal the dialog stays open, and the
   `catch` is empty: the global mutation handler shows the error.

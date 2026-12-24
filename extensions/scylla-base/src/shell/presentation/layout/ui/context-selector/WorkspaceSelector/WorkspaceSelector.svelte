@@ -13,13 +13,16 @@
     DropdownMenuSeparator,
     DropdownMenuTrigger,
   } from '@scylla/ui/primitives';
+  import { createDialogTarget, type DialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
   import {
     createWorkspaceOf,
     loadAddWorkspaceDialog,
     loadWorkspaceList,
+    loadWorkspaceRowDialogs,
     workspaceIconProps,
+    type WorkspaceEntity,
   } from '@base/features/workspace';
   import { layoutMessages } from '@base/shell/presentation/layout/messages/layout.messages.ts';
 
@@ -33,10 +36,19 @@
   // The rows of the workspaces of other users also show their owner.
   const seesAll = $derived(can(Permission.LIST_ALL_WORKSPACES));
 
+  let menuOpen = $state(false);
   let addOpen = $state(false);
+  const editing = createDialogTarget<WorkspaceEntity>();
+  const deleting = createDialogTarget<WorkspaceEntity>();
+
+  /** An action of a row: the menu closes, then the dialog opens over the page. */
+  const openIn = (dialog: DialogTarget<WorkspaceEntity>) => (workspace: WorkspaceEntity) => {
+    menuOpen = false;
+    dialog.open(workspace);
+  };
 </script>
 
-<DropdownMenu>
+<DropdownMenu bind:open={menuOpen}>
   <DropdownMenuTrigger>
     {#snippet child({ props })}
       <Button
@@ -72,12 +84,16 @@
     </DropdownMenuLabel>
 
     {#await loadWorkspaceList() then { default: WorkspaceList }}
-      <WorkspaceList row={DropdownMenuItem} />
+      <WorkspaceList
+        row={DropdownMenuItem}
+        onEdit={openIn(editing)}
+        onDelete={openIn(deleting)}
+      />
     {/await}
 
     {#if canCreate}
       <DropdownMenuSeparator class="bg-border" />
-      <DropdownMenuItem class="h-7 gap-2 px-2 py-0" onSelect={() => (addOpen = true)}>
+      <DropdownMenuItem class="h-7 gap-2 rounded-md px-2 py-0" onSelect={() => (addOpen = true)}>
         <PlusIcon class="size-4 text-muted-foreground" />
         {t(layoutMessages.createWorkspace)}
       </DropdownMenuItem>
@@ -88,3 +104,9 @@
 {#await loadAddWorkspaceDialog() then { default: AddWorkspaceDialog }}
   <AddWorkspaceDialog open={addOpen} setOpen={open => (addOpen = open)} />
 {/await}
+
+{#if editing.shown || deleting.shown}
+  {#await loadWorkspaceRowDialogs() then { default: WorkspaceRowDialogs }}
+    <WorkspaceRowDialogs {editing} {deleting} />
+  {/await}
+{/if}

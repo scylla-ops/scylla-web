@@ -12,7 +12,7 @@ import type {
   WorkspacePage,
   WorkspaceSearch,
 } from '@base/features/workspace/domain/entities/workspace.entity.ts';
-import WorkspaceList from './WorkspaceList.svelte';
+import WorkspaceList from './WorkspaceListWithDialogs.fixture.svelte';
 import WorkspaceListFixture from './WorkspaceList.fixture.svelte';
 
 vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));

@@ -17,16 +17,16 @@ msgstr ""
 msgid "{workspace} refuses them at once: scripts that use them get \"403 Permission denied\" here. They still work in other workspaces. App tokens and CI identities do not change. You can turn them on again at any time."
 msgstr "{workspace} les refuse tout de suite : les scripts qui les utilisent reçoivent « 403 Permission denied » ici. Ils marchent encore dans les autres espaces de travail. Les tokens des apps et les identités CI ne changent pas. Vous pouvez les réactiver à tout moment."
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:22
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:23
 #: extensions/scylla-base/src/features/workspace/presentation/presenters/workspace-form.presenter.ts:14
 msgid "Address"
 msgstr "Adresse"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:40
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:41
 msgid "Admin"
 msgstr "Admin"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:36
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:37
 msgid "All workspaces…"
 msgstr "Tous les espaces de travail…"
 
@@ -34,11 +34,11 @@ msgstr "Tous les espaces de travail…"
 msgid "An instance admin turned personal tokens off on this server, so this switch is off and locked."
 msgstr "Un admin de l'instance a désactivé les tokens personnels sur ce serveur : ce réglage est donc désactivé et verrouillé."
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:23
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:24
 msgid "Cancel"
 msgstr "Annuler"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:26
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:27
 msgid "Change the icon…"
 msgstr "Changer l'icône…"
 
@@ -46,7 +46,7 @@ msgstr "Changer l'icône…"
 msgid "Clear search"
 msgstr "Effacer la recherche"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:12
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:13
 msgid "Create a new workspace"
 msgstr "Créer un nouvel espace de travail"
 
@@ -54,7 +54,7 @@ msgstr "Créer un nouvel espace de travail"
 msgid "create add organization"
 msgstr "créer ajouter organisation"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:14
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:15
 msgid "Create Workspace"
 msgstr "Créer l'espace de travail"
 
@@ -62,7 +62,7 @@ msgstr "Créer l'espace de travail"
 msgid "Created"
 msgstr "Créé"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:15
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:16
 msgid "Creating..."
 msgstr "Création..."
 
@@ -98,11 +98,11 @@ msgstr "Modifier"
 msgid "Edit {name}"
 msgstr "Modifier {name}"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:17
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:18
 msgid "Edit workspace"
 msgstr "Modifier l'espace de travail"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:13
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:14
 msgid "Enter a name for your new workspace, and an address if you want to choose it. You can change both later."
 msgstr "Entrez un nom pour votre nouvel espace de travail, et une adresse si vous voulez la choisir. Vous pourrez modifier les deux plus tard."
 
@@ -110,12 +110,12 @@ msgstr "Entrez un nom pour votre nouvel espace de travail, et une adresse si vou
 msgid "Find a time zone"
 msgstr "Trouver un fuseau horaire"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:30
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:31
 msgid "Find a workspace"
 msgstr "Trouver un espace"
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:6
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:33
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:34
 msgid "Find a workspace or an owner"
 msgstr "Espace ou propriétaire"
 
@@ -124,15 +124,15 @@ msgstr "Espace ou propriétaire"
 msgid "General"
 msgstr "Général"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:27
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:28
 msgid "Icon saved"
 msgstr "Icône enregistrée"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:43
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:44
 msgid "Instance admin"
 msgstr "Admin de l'instance"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:25
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:26
 msgid "It shows in the workspace switcher, in the list of the workspaces and at the top of the settings."
 msgstr "Elle apparaît dans le sélecteur d'espace de travail, dans la liste des espaces de travail et en haut des paramètres."
 
@@ -141,7 +141,7 @@ msgstr "Elle apparaît dans le sélecteur d'espace de travail, dans la liste des
 msgid "Last activity"
 msgstr "Dernière activité"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:41
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:42
 msgid "Member"
 msgstr "Membre"
 
@@ -158,7 +158,7 @@ msgstr "Les membres peuvent utiliser leurs tokens personnels sur les projets, pi
 msgid "Members of {name}"
 msgstr "Membres de {name}"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:44
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:45
 msgid "Members: {count}"
 msgstr "Membres : {count}"
 
@@ -186,7 +186,7 @@ msgstr "Aucun propriétaire"
 msgid "No workspace matches"
 msgstr "Aucun espace de travail ne correspond"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:31
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:32
 msgid "No workspace matches this search."
 msgstr "Aucun espace de travail ne correspond à cette recherche."
 
@@ -202,16 +202,16 @@ msgstr "Ouvrir l'espace de travail {name}"
 msgid "Order"
 msgstr "Ordre"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:35
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:36
 msgid "Other workspaces"
 msgstr "Autres espaces de travail"
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:14
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:39
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:40
 msgid "Owner"
 msgstr "Propriétaire"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:37
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:38
 msgid "Owner: {owner} ({hint})"
 msgstr "Propriétaire : {owner} ({hint})"
 
@@ -227,19 +227,23 @@ msgstr "Tokens personnels dans {workspace}"
 msgid "Personal tokens refused in this workspace"
 msgstr "Tokens personnels refusés dans cet espace de travail"
 
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:11
+msgid "Press the right arrow for the actions of this workspace."
+msgstr "Appuyez sur la flèche droite pour les actions de cet espace de travail."
+
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:16
 msgid "Projects"
 msgstr "Projets"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:45
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:46
 msgid "Projects: {count}"
 msgstr "Projets : {count}"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:19
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:20
 msgid "Save"
 msgstr "Enregistrer"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:20
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:21
 msgid "Saving..."
 msgstr "Enregistrement..."
 
@@ -256,7 +260,7 @@ msgstr "Les paramètres de l'espace de travail {workspace}. Seuls ses admins voi
 msgid "The stats of {workspace} count their days and hours in this zone. This browser is in {browser}."
 msgstr "Les statistiques de {workspace} comptent leurs jours et leurs heures dans ce fuseau. Ce navigateur utilise {browser}."
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:29
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:30
 msgid "The workspace is created, but its icon is not saved: {reason}"
 msgstr "L'espace de travail est créé, mais son icône n'est pas enregistrée : {reason}"
 
@@ -296,11 +300,11 @@ msgstr "Désactiver les tokens personnels dans {workspace} ?"
 msgid "Turning it off asks for a confirmation. The instance switch comes first: when an instance admin turns personal tokens off on the server, this switch is off and locked."
 msgstr "La désactivation demande une confirmation. Le réglage de l'instance passe en premier : quand un admin de l'instance désactive les tokens personnels sur le serveur, ce réglage est désactivé et verrouillé."
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:18
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:19
 msgid "Update the name and the address of the workspace."
 msgstr "Mettez à jour le nom et l'adresse de l'espace de travail."
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:42
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:43
 msgid "Viewer"
 msgstr "Lecteur"
 
@@ -308,11 +312,11 @@ msgstr "Lecteur"
 msgid "Workspace"
 msgstr "Espace de travail"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:24
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:25
 msgid "Workspace icon"
 msgstr "Icône de l'espace de travail"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:21
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:22
 #: extensions/scylla-base/src/features/workspace/presentation/presenters/workspace-form.presenter.ts:7
 msgid "Workspace name"
 msgstr "Nom de l'espace de travail"
@@ -331,6 +335,6 @@ msgstr "Espaces de travail"
 msgid "workspaces owners personal"
 msgstr "espaces de travail propriétaires personnel"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:34
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:35
 msgid "Your workspaces"
 msgstr "Vos espaces de travail"

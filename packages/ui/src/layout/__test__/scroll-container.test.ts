@@ -48,8 +48,6 @@ const NO_RING_ROOM: Record<string, string> = {
     'the tabs fill the height of the strip and touch the editor card: they take an inset ring',
   'extensions/scylla-base/src/features/pipeline/presentation/ui/library/FragmentDetail/FragmentNodes.svelte':
     'measured, no defect',
-  'extensions/scylla-base/src/features/workspace/presentation/ui/WorkspaceList/WorkspaceList.svelte':
-    'measured, no defect',
   'extensions/scylla-base/src/shared/presentation/ui/data-display/CopyBox/CopyBox.svelte':
     'SEEDED: not measured',
 };
