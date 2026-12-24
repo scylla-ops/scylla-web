@@ -8,7 +8,8 @@ export const projectCardMessages = {
   morePipelines: (count: number) =>
     msg`${plural(count, { one: '# other pipeline', other: '# other pipelines' })}`,
   noPipeline: msg`No pipeline yet`,
-  loadError: msg`We couldn't load the pipelines`,
+  // Short: a card is 300 px wide, and the line also holds "Try again".
+  loadError: msg`Pipelines not loaded`,
   tryAgain: msg`Try again`,
   createPipeline: msg`Create a pipeline`,
   lastJob: (ago: string) => msg`Last job ${ago}`,

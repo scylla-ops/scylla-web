@@ -112,7 +112,7 @@ describe('the pipelines of a project card', () => {
     render(ProjectCardPipelines, { props: { context } });
 
     const row = await screen.findByRole('alert');
-    expect(row).toHaveTextContent("We couldn't load the pipelines");
+    expect(row).toHaveTextContent('Pipelines not loaded');
     expect(row).toHaveClass('h-9');
     expect(screen.queryByText('No pipeline yet')).not.toBeInTheDocument();
 
