@@ -5,7 +5,7 @@
   import FolderIcon from '@lucide/svelte/icons/folder';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import {
-    navigateTo,
+    openFormAt,
     type SecondSidebarSearch,
     type SecondSidebarSectionAction,
   } from '@scylla/core-sdk';
@@ -42,7 +42,8 @@
     pathname: string;
     ready: boolean;
     badges: readonly Component<{ url: string }>[];
-    onOpenPage: (page: NavItem) => void;
+    /** `go`: how to open it, `navigateTo` by default. */
+    onOpenPage: (page: NavItem, go?: (href: string) => void) => void;
     /** The links only, with no title above them: the top bar of a space shows it. */
     untitled?: boolean;
     class?: string;
@@ -80,7 +81,7 @@
         {label}
         class="absolute top-1 right-1 pointer-fine:opacity-0 pointer-fine:group-hover/nav-row:opacity-100"
         data-part="nav-row-action"
-        onclick={() => onOpenPage({ ...page, href })}
+        onclick={() => onOpenPage({ ...page, href }, openFormAt)}
       />
     </div>
   {:else}
@@ -148,7 +149,7 @@
     label={action.label}
     class="mr-1 pointer-fine:opacity-0 pointer-fine:group-hover/section:opacity-100"
     data-part="second-sidebar-section-action"
-    onclick={() => navigateTo(action.href)}
+    onclick={() => openFormAt(action.href)}
   />
 {/snippet}
 

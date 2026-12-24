@@ -84,9 +84,9 @@
   const badges = $derived(contributions.flatMap(shell => shell.navBadge ?? []));
   const Brand = $derived(contributions.flatMap(shell => shell.brand ?? []).at(-1));
 
-  const openPage = (page: NavItem) => {
+  const openPage = (page: NavItem, go = navigateTo) => {
     contributions.forEach(shell => shell.onNavOpen?.(page.url));
-    navigateTo(page.href);
+    go(page.href);
   };
 
   const openItem = (item: RailItem) => {

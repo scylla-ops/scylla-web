@@ -36,9 +36,9 @@
   );
   const badges = $derived(contributions.flatMap(shell => shell.navBadge ?? []));
 
-  const open = (page: NavItem) => {
+  const open = (page: NavItem, go = navigateTo) => {
     contributions.forEach(shell => shell.onNavOpen?.(page.url));
-    navigateTo(page.href);
+    go(page.href);
     sidebar.openMobile = false;
   };
 </script>

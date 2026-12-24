@@ -4,6 +4,7 @@
   import SearchIcon from '@lucide/svelte/icons/search';
   import { can } from '@platform/authz';
   import { contextStore, navigateTo, workspaceUrl } from '@platform/context';
+  import { openFormAt } from '@scylla/core-sdk';
   import {
     installedExtensions,
     navLinks,
@@ -172,7 +173,9 @@
       case 'go':
         remember(row);
         close();
-        navigateTo(effect.href);
+        // An action opens a form, maybe on the open page, over its draft.
+        if (row.group === 'actions') openFormAt(effect.href);
+        else navigateTo(effect.href);
         break;
       case 'form':
         remember(row);

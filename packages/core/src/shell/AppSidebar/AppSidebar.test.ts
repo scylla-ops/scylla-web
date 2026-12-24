@@ -1635,6 +1635,20 @@ describe('a section with noRailItem', () => {
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     });
 
+    it('adds no entry to the history for the "+" of the open page: "Back" leaves it at once', async () => {
+      navigator.restore();
+      navigator = installTestNavigator({ pathname: '/acme-corp/secrets' });
+      const entries = [entry({ action: { label: msg`New secret`, path: '?add' } })];
+      render(AppSidebarSheetFixture, { config: configWith({ entries }) });
+      await userEvent.click(screen.getByRole('button', { name: 'Toggle Sidebar' }));
+
+      await userEvent.click(await screen.findByRole('button', { name: 'New secret' }));
+
+      expect(navigator.navigate).toHaveBeenCalledExactlyOnceWith('/acme-corp/secrets?add=', {
+        replace: true,
+      });
+    });
+
     it('hides its links on the other pages', async () => {
       await openSheet('/acme-corp/secrets');
 

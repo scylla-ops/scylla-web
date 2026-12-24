@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import { slide } from 'svelte/transition';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-  import { navigateTo, routePathname, type ShellContributions } from '@scylla/core-sdk';
+  import { navigateTo, openFormAt, routePathname, type ShellContributions } from '@scylla/core-sdk';
   import { prefersReducedMotion } from '@scylla/ui';
   import {
     getSidebar,
@@ -44,9 +44,9 @@
 
   const isActive = (item: NavItem) => isNavItemActive(item, pathname);
 
-  const open = (item: NavItem) => {
+  const open = (item: NavItem, go = navigateTo) => {
     contributions.forEach(shell => shell.onNavOpen?.(item.url));
-    navigateTo(item.href);
+    go(item.href);
     // A link that changes only an in-page param mounts nothing, and the sheet would stay open.
     sidebar.openMobile = false;
   };
@@ -64,7 +64,7 @@
         {label}
         class="absolute inset-y-0 right-0 h-full w-11"
         data-part="nav-row-action"
-        onclick={() => open({ ...item, href })}
+        onclick={() => open({ ...item, href }, openFormAt)}
       />
     </div>
   {:else}

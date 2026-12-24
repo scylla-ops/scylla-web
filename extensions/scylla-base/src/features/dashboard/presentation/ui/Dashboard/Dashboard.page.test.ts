@@ -3,7 +3,7 @@ import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { setAppNavigator, contextStore } from '@platform/context';
-import { holdsLeave } from '@scylla/core-sdk';
+import { currentPathname, holdsLeave, openFormAt } from '@scylla/core-sdk';
 import { keepFocusInPage } from '@scylla/ui';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
@@ -808,6 +808,24 @@ describe('The edit mode', () => {
     expect(go).toHaveBeenCalledOnce();
     expect(firstWidgets()).toBe(12);
     expect(holdsLeave(vi.fn())).toBe(false);
+  });
+
+  it('asks before "New dashboard" of the search bar replaces a draft with changes', async () => {
+    const user = userEvent.setup();
+    render(DashboardWithPanel);
+    await user.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Success rate' }));
+
+    openFormAt(`${currentPathname()}?newDashboard`);
+    const dialog = await screen.findByRole('alertdialog', { name: 'Leave with unsaved changes?' });
+    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Stay' }));
+    expect(panel().getByText('1 change · not saved')).toBeInTheDocument();
+
+    openFormAt(`${currentPathname()}?newDashboard`);
+    await user.click(await screen.findByRole('button', { name: 'Discard and leave' }));
+    expect(await screen.findByLabelText('Name')).toBeInTheDocument();
+    expect(dashboardEditor.active).toBe(false);
   });
 
   it('keeps the selection on a press in the toolbar, and drops it on a press on the background', async () => {

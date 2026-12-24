@@ -67,6 +67,7 @@ export {
   type AppNavigator,
   type NavigateOptions,
 } from './navigation/navigator.ts';
+export { openFormAt } from './navigation/open-form.ts';
 export { guardLeave, holdsLeave, type LeaveGuard } from './navigation/leave-guard.ts';
 
 export {
