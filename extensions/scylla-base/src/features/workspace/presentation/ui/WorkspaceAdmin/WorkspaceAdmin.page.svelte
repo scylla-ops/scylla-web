@@ -1,15 +1,18 @@
 <script lang="ts">
   import SearchXIcon from '@lucide/svelte/icons/search-x';
   import XIcon from '@lucide/svelte/icons/x';
+  import { can, Permission } from '@platform/authz';
   import { contextStore, currentSearch, navigateTo, workspaceUrl } from '@platform/context';
   import { isRetrying } from '@scylla/core-sdk';
   import {
+    AddRow,
     DataTable,
     EmptyState,
     enter,
     ErrorState,
     keepHeight,
     ListSkeleton,
+    PageAction,
     PageFrame,
     PageHeader,
     pageIn,
@@ -33,6 +36,7 @@
     WorkspaceOrder,
   } from '@base/features/workspace/domain/entities/workspace.entity.ts';
   import { workspaceAdminMessages as messages } from '@base/features/workspace/presentation/messages/workspace-admin.messages.ts';
+  import AddWorkspaceDialog from '../AddWorkspaceDialog/AddWorkspaceDialog.svelte';
   import {
     WORKSPACE_CARDS_BELOW_PX,
     WORKSPACE_SKELETON_CARD,
@@ -45,6 +49,9 @@
   const list = admin.list;
   const retrying = $derived(isRetrying(list));
   const items = $derived(list.data?.items ?? []);
+
+  const canCreate = $derived(can(Permission.CREATE_WORKSPACE));
+  let addOpen = $state(false);
 
   const ORDERS: { value: WorkspaceOrder; label: string }[] = [
     { value: 'name', label: t(messages.orderName) },
@@ -141,8 +148,14 @@
   </span>
 {/snippet}
 
+{#snippet newWorkspace()}
+  {#if canCreate}
+    <PageAction label={t(messages.newWorkspace)} onclick={() => (addOpen = true)} />
+  {/if}
+{/snippet}
+
 <PageFrame>
-  <PageHeader title={t(messages.title)} description={t(messages.hint)} />
+  <PageHeader title={t(messages.title)} description={t(messages.hint)} pinned={newWorkspace} />
 
   <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
     <SearchField
@@ -201,6 +214,15 @@
             />
           </div>
         {/key}
+        <AddRow
+          label={t(messages.newWorkspace)}
+          shown={canCreate &&
+            items.length > 0 &&
+            !admin.pagination.hasNext &&
+            admin.query.trim() === '' &&
+            admin.searched === ''}
+          onclick={() => (addOpen = true)}
+        />
       </div>
       {#if admin.pagination.totalCount > 0}
         <Pagination paginationInfo={admin.pagination} onPageChange={page => admin.goTo(page)} />
@@ -208,3 +230,5 @@
     </div>
   {/if}
 </PageFrame>
+
+<AddWorkspaceDialog open={addOpen} setOpen={open => (addOpen = open)} stay />

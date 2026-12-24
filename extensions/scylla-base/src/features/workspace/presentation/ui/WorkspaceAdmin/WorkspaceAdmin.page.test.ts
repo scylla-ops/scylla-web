@@ -2,8 +2,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { cardLayoutWidthOf } from '@scylla/ui';
+import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { getQueryClient } from '@scylla/core-sdk';
+import { addRow, expectAddRow } from '@test/add-row.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -44,6 +46,7 @@ const bob = personal('ws-2', 'Bob Stone', 'bob@example.test');
 
 let teardown: Array<() => void> = [];
 let navigator: ReturnType<typeof installTestNavigator>;
+let create: ReturnType<typeof vi.fn>;
 let listAll: ReturnType<typeof vi.fn<(search: WorkspaceSearch) => Promise<WorkspacePage>>>;
 
 const setUp = (search = '') => {
@@ -51,7 +54,7 @@ const setUp = (search = '') => {
   const cache = withQueryClient();
   teardown = [
     cache.restore,
-    withRegistry({ workspace: { workspaceRepository: { listAll } } }),
+    withRegistry({ workspace: { workspaceRepository: { listAll, create } } }),
     navigator.restore,
   ];
   render(WorkspaceAdmin);
@@ -63,6 +66,7 @@ const lastSearch = () => listAll.mock.lastCall?.[0];
 beforeEach(() => {
   vi.clearAllMocks();
   contextStore.setState({ workspace: { id: null, name: null, slug: null } });
+  create = vi.fn().mockResolvedValue({ id: 'ws-9', name: 'Zed', slug: 'zed' });
   // Two pages: the token of the second page is `t2`.
   listAll = vi.fn((search: WorkspaceSearch) =>
     Promise.resolve(
@@ -75,6 +79,7 @@ beforeEach(() => {
 
 afterEach(() => {
   teardown.forEach(restore => restore());
+  permissionsStore.setState({ permissions: null });
 });
 
 describe('WorkspaceAdmin', () => {
@@ -292,5 +297,70 @@ describe('WorkspaceAdmin', () => {
     const heading = await screen.findByRole('heading', { name: 'No workspace matches' });
     const state = heading.closest<HTMLElement>('[data-slot="empty-state"]')!;
     expect(within(state).queryByRole('button')).toBeNull();
+  });
+});
+
+describe('a new workspace', () => {
+  const allow = () =>
+    permissionsStore.setState({
+      permissions: {
+        scopes: [
+          {
+            scope: PermissionScope.SYSTEM,
+            scopeId: '',
+            access: { kind: 'restricted', permissions: [Permission.CREATE_WORKSPACE] },
+          },
+        ],
+      },
+    });
+  const headerButton = () =>
+    within(screen.getByRole('heading', { level: 1 }).closest('header')!).queryByRole('button', {
+      name: 'New workspace',
+    });
+
+  it('stays on the page, keeps the active workspace, and reads the list again', async () => {
+    allow();
+    contextStore.getState().setWorkspace('ws-1', 'Acme', 'acme');
+    setUp();
+    await screen.findByText('Alice Martin');
+    const reads = listAll.mock.calls.length;
+
+    await userEvent.click(headerButton()!);
+    await userEvent.type(await screen.findByLabelText('Workspace name'), 'Zed');
+    await userEvent.click(screen.getByRole('button', { name: 'Create Workspace' }));
+
+    await waitFor(() => expect(create).toHaveBeenCalledWith('Zed', undefined));
+    await waitFor(() => expect(listAll.mock.calls.length).toBeGreaterThan(reads));
+    expect(navigator.navigate).not.toHaveBeenCalled();
+    expect(contextStore.getState().workspace.id).toBe('ws-1');
+  });
+
+  it('is offered at the end of the last page, not in a search', async () => {
+    allow();
+    listAll = vi.fn(() => Promise.resolve({ items: [alice, bob], nextToken: '', total: 2 }));
+    setUp();
+    await expectAddRow('New workspace');
+
+    await userEvent.type(screen.getByRole('searchbox'), 'ali');
+    await expectAddRow(null);
+    await userEvent.clear(screen.getByRole('searchbox'));
+    await expectAddRow('New workspace');
+    await userEvent.click(addRow()!);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('is not offered under a page that has a next one', async () => {
+    allow();
+    setUp();
+    await screen.findByText('Alice Martin');
+    expect(addRow()).toBeNull();
+  });
+
+  it('is not offered to a person who may not create one', async () => {
+    listAll = vi.fn(() => Promise.resolve({ items: [alice], nextToken: '', total: 1 }));
+    setUp();
+    await screen.findByText('Alice Martin');
+    expect(headerButton()).toBeNull();
+    expect(addRow()).toBeNull();
   });
 });

@@ -23,11 +23,13 @@
   interface Props {
     close: () => void;
     hideCancel?: boolean;
+    /** The person stays on the page, in the workspace of before. */
+    stay?: boolean;
   }
 
-  let { close, hideCancel = false }: Props = $props();
+  let { close, hideCancel = false, stay = false }: Props = $props();
 
-  const createWorkspace = createMutation(() => workspaceMutations.create());
+  const createWorkspace = createMutation(() => workspaceMutations.create({ activate: !stay }));
   /** From the submit: the icon is read before the call starts. */
   let sending = $state(false);
   const isPending = $derived(sending || createWorkspace.isPending);
@@ -48,7 +50,7 @@
           // The mutation already made it active; where to land is the caller's choice.
           onSuccess: workspace => {
             close();
-            navigateTo(workspaceUrl(workspace.slug));
+            if (!stay) navigateTo(workspaceUrl(workspace.slug));
           },
         },
       );

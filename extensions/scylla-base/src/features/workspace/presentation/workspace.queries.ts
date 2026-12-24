@@ -116,13 +116,13 @@ const createWithIcon = async (
 };
 
 export const workspaceMutations = {
-  create: () =>
+  /** The new workspace becomes the active one, except with `activate: false`. */
+  create: ({ activate = true }: { activate?: boolean } = {}) =>
     mutationOptions({
       mutationFn: ({ name, slug, icon }: { name: string; slug?: string; icon?: CustomIconChange }) =>
         createWithIcon(name, slug, icon),
       onSuccess: (data, { icon }) => {
-        // The new workspace becomes the active one.
-        contextStore.getState().setWorkspace(data.id, data.name, data.slug);
+        if (activate) contextStore.getState().setWorkspace(data.id, data.name, data.slug);
         toast.success(i18n._(ToastMessages.WORKSPACE_CREATE));
         if (data.icon) keepColorOf(icon);
         return invalidateWorkspaces();

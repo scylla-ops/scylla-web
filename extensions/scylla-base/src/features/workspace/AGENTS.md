@@ -147,7 +147,9 @@ all the workspaces. Name (after the icon of the workspace), owner (avatar, name 
 members, projects, created, last activity. The search (name, slug, owner) and the order run on the server, and the pages use the
 token of the server: the state keeps the token of each open page, so "previous" works. The name is
 a button, so the keyboard opens a workspace. A click on a row opens it too, with the same switch as
-the switcher. On a phone, each row is a card. `?q=` gives the first text of the search. The workspaces and roles of a user show on the pages of [`user`](../user/AGENTS.md),
+the switcher. On a phone, each row is a card. `?q=` gives the first text of the search. "New workspace"
+(`CREATE_WORKSPACE`), in the header and under the last page, opens `AddWorkspaceDialog` with `stay`: the person
+stays here, the active workspace does not change, and `invalidateWorkspaces` reads the list again. The workspaces and roles of a user show on the pages of [`user`](../user/AGENTS.md),
 from `ListUserAccess`; that module does not import this one for them.
 
 ## Rules that bite here
@@ -175,7 +177,7 @@ from `ListUserAccess`; that module does not import this one for them.
   for a member with `UPDATE_WORKSPACE`. The switcher, its rows (also the rows of the workspaces of
   other users), the list of all the workspaces, the command bar and the settings show the icon.
 - `AddWorkspaceDialog` does not set the context: `workspaceMutations.create` makes the new
-  workspace active, then the dialog lands on its dashboard. The description is optional
+  workspace active, then the dialog lands on its dashboard. With `stay`, neither (`create({ activate: false })`). The description is optional
   (`optional: true` in `createWorkspaceItems`), on the first-workspace screen too.
 
 ## Before done

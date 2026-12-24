@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 
 export const workspaceAdminMessages = {
+  newWorkspace: msg`New workspace`,
   title: msg`Workspaces`,
   hint: msg`Each workspace of this server, with its owner. Select a workspace to open it.`,
   search: msg`Find a workspace or an owner`,

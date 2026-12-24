@@ -42,7 +42,7 @@ msgstr "Annuler"
 msgid "Change the icon…"
 msgstr "Changer l'icône…"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:26
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:27
 msgid "Clear search"
 msgstr "Effacer la recherche"
 
@@ -58,7 +58,7 @@ msgstr "créer ajouter organisation"
 msgid "Create Workspace"
 msgstr "Créer l'espace de travail"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:17
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:18
 msgid "Created"
 msgstr "Créé"
 
@@ -86,7 +86,7 @@ msgstr "ex. : Mon espace de travail"
 msgid "e.g., my-workspace"
 msgstr "ex. : mon-espace"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:5
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:6
 msgid "Each workspace of this server, with its owner. Select a workspace to open it."
 msgstr "Chaque espace de travail de ce serveur, avec son propriétaire. Sélectionnez un espace de travail pour l'ouvrir."
 
@@ -114,7 +114,7 @@ msgstr "Trouver un fuseau horaire"
 msgid "Find a workspace"
 msgstr "Trouver un espace"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:6
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:7
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:34
 msgid "Find a workspace or an owner"
 msgstr "Espace ou propriétaire"
@@ -136,8 +136,8 @@ msgstr "Admin de l'instance"
 msgid "It shows in the workspace switcher, in the list of the workspaces and at the top of the settings."
 msgstr "Elle apparaît dans le sélecteur d'espace de travail, dans la liste des espaces de travail et en haut des paramètres."
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:11
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:18
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:12
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:19
 msgid "Last activity"
 msgstr "Dernière activité"
 
@@ -145,7 +145,7 @@ msgstr "Dernière activité"
 msgid "Member"
 msgstr "Membre"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:15
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:16
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:4
 msgid "Members"
 msgstr "Membres"
@@ -162,27 +162,28 @@ msgstr "Membres de {name}"
 msgid "Members: {count}"
 msgstr "Membres : {count}"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:8
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:9
 msgid "Name"
 msgstr "Nom"
 
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:4
 #: extensions/scylla-base/src/features/workspace/presentation/workspace.commands.ts:10
 msgid "New workspace"
 msgstr "Nouvel espace de travail"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:9
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:10
 msgid "Newest first"
 msgstr "Plus récents d'abord"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:19
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:20
 msgid "No activity"
 msgstr "Aucune activité"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:20
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:21
 msgid "No owner"
 msgstr "Aucun propriétaire"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:24
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:25
 msgid "No workspace matches"
 msgstr "Aucun espace de travail ne correspond"
 
@@ -190,15 +191,15 @@ msgstr "Aucun espace de travail ne correspond"
 msgid "No workspace matches this search."
 msgstr "Aucun espace de travail ne correspond à cette recherche."
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:10
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:11
 msgid "Oldest first"
 msgstr "Plus anciens d'abord"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:21
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:22
 msgid "Open the workspace {name}"
 msgstr "Ouvrir l'espace de travail {name}"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:7
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:8
 msgid "Order"
 msgstr "Ordre"
 
@@ -206,7 +207,7 @@ msgstr "Ordre"
 msgid "Other workspaces"
 msgstr "Autres espaces de travail"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:14
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:15
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:40
 msgid "Owner"
 msgstr "Propriétaire"
@@ -231,7 +232,7 @@ msgstr "Tokens personnels refusés dans cet espace de travail"
 msgid "Press the right arrow for the actions of this workspace."
 msgstr "Appuyez sur la flèche droite pour les actions de cet espace de travail."
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:16
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:17
 msgid "Projects"
 msgstr "Projets"
 
@@ -264,7 +265,7 @@ msgstr "Les statistiques de {workspace} comptent leurs jours et leurs heures dan
 msgid "The workspace is created, but its icon is not saved: {reason}"
 msgstr "L'espace de travail est créé, mais son icône n'est pas enregistrée : {reason}"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:23
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:24
 msgid "The workspaces did not load."
 msgstr "Les espaces de travail ne se sont pas chargés."
 
@@ -284,7 +285,7 @@ msgstr "Fuseau horaire de {workspace}"
 msgid "Time zone saved"
 msgstr "Fuseau horaire enregistré"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:25
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:26
 msgid "Try another search."
 msgstr "Essayez une autre recherche."
 
@@ -308,7 +309,7 @@ msgstr "Mettez à jour le nom et l'adresse de l'espace de travail."
 msgid "Viewer"
 msgstr "Lecteur"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:13
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:14
 msgid "Workspace"
 msgstr "Espace de travail"
 
@@ -325,7 +326,7 @@ msgstr "Nom de l'espace de travail"
 msgid "workspace settings name"
 msgstr "paramètres espace de travail nom"
 
-#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:4
+#: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-admin.messages.ts:5
 #: extensions/scylla-base/src/features/workspace/workspace.module.ts:33
 #: extensions/scylla-base/src/features/workspace/workspace.module.ts:37
 msgid "Workspaces"
