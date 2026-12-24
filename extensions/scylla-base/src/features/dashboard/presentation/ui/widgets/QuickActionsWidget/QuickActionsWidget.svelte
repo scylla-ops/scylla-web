@@ -61,6 +61,13 @@
 
   const SMALL_ACTIONS = 4;
 
+  // A label is never cut: a narrow card shows fewer actions. On a small phone, `s` has three labels
+  // of two lines, and `m` one column of four.
+  const S_CLASS =
+    'h-7 w-full text-xs @max-3xl:h-6.5 @max-[22.5rem]:h-9 @max-[22.5rem]:justify-start @max-[22.5rem]:gap-1 @max-[22.5rem]:px-1.5 @max-[22.5rem]:text-left @max-[22.5rem]:leading-tight @max-[22.5rem]:nth-[n+4]:hidden';
+  const M_CLASS =
+    'h-9 w-[calc((100%-8px)/2)] text-sm @max-3xl:h-7 @max-3xl:text-xs @max-xs:h-6.5 @max-xs:w-full @max-xs:nth-[n+5]:hidden';
+
   const runner = createRunPipeline();
   let fireTarget = $state<ScheduleTrigger | null>(null);
   const fireNow = createMutation(() => triggerMutations.fireNow(fireTarget?.pipelineId ?? ''));
@@ -136,12 +143,12 @@
       title={action.label}
       class={cn(
         'min-w-0 gap-1.5 px-2.5',
-        size === 's' ? 'h-7 w-full text-xs @max-3xl:h-6.5' : 'h-9 w-[calc((100%-16px)/3)] text-sm @max-3xl:h-7 @max-3xl:w-[calc((100%-8px)/2)] @max-3xl:text-xs',
+        size === 's' ? S_CLASS : M_CLASS,
       )}
       {...props}
     >
       <Icon aria-hidden="true" />
-      <span class="truncate">{action.label}</span>
+      <span class={cn('truncate', size === 's' && '@max-[22.5rem]:whitespace-normal')}>{action.label}</span>
     </Button>
   {/if}
 {/snippet}
@@ -195,7 +202,7 @@
         'flex flex-1',
         size === 'xs' && 'items-center gap-2 @max-3xl:gap-1',
         size === 's' && 'flex-col gap-1.5 @max-3xl:gap-1',
-        size !== 'xs' && size !== 's' && 'flex-wrap content-center justify-center gap-2',
+        size !== 'xs' && size !== 's' && 'flex-wrap content-center justify-center gap-2 @max-xs:gap-1',
       )}
     >
       {#each shown as action (action.id)}
