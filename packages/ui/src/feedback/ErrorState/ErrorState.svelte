@@ -81,7 +81,9 @@
     <!-- While the retry runs, one spinner in the center of the button: the icon and the label
       keep their room, the label stays the name of the button. The busy button is `aria-disabled`,
       not `disabled`: a browser moves the focus off a button that becomes disabled. -->
+    <!-- `type`: in a form, a button with no type sends the form. -->
     <Button
+      type="button"
       variant="outline"
       size={compact ? 'sm' : 'default'}
       class={cn(

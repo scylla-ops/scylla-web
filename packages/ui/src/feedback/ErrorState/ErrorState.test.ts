@@ -48,6 +48,12 @@ describe('ErrorState', () => {
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
+  it('does not send the form that it is in', () => {
+    render(ErrorState, { onRetry: vi.fn() });
+
+    expect(screen.getByRole('button', { name: 'Try again' })).toHaveAttribute('type', 'button');
+  });
+
   it('marks "Try again" busy while the retry runs, and the button keeps its size', async () => {
     const { rerender } = render(ErrorState, { onRetry: vi.fn() });
     const button = screen.getByRole('button', { name: 'Try again' });
