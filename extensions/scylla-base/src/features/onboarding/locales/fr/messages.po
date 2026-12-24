@@ -46,12 +46,12 @@ msgid "{steps} steps"
 msgstr "{steps, plural, one {{steps} étape} other {{steps} étapes}}"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:44
-msgid "{steps} steps · {minutes} min"
-msgstr "{steps, plural, one {{steps} étape} other {{steps} étapes}} · {minutes} min"
+msgid "{steps} steps · {minutes} min"
+msgstr "{steps, plural, one {{steps} étape} other {{steps} étapes}} · {minutes} min"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:43
-msgid "{steps} steps · about {minutes} min"
-msgstr "{steps, plural, one {{steps} étape} other {{steps} étapes}} · environ {minutes} min"
+msgid "{steps} steps · about {minutes} min"
+msgstr "{steps, plural, one {{steps} étape} other {{steps} étapes}} · environ {minutes} min"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/release-notes.messages.ts:21
 msgid "{total, plural, one {# result} other {# results}} for “{query}” in {versions, plural, one {# version} other {# versions}}: {highlights, plural, one {# highlight} other {# highlights}} and {changes, plural, one {# change} other {# changes}}."
@@ -543,7 +543,7 @@ msgstr "Des tableaux de bord cliquables"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1158
 msgid "Dates, numbers and durations follow the language of the interface: “33 min ago”, “89%”."
-msgstr "Dates, nombres et durées suivent la langue de l'interface : « il y a 33 min », « 89 % »."
+msgstr ""
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:731
 msgid "Deleting a runner shows the command that removes it from its machine, to copy in one click."

@@ -128,14 +128,14 @@ describe('TriggerStatusCell', () => {
       render(TriggerStatusCell, { trigger: trigger({ nextFireAt }) });
 
       const time = screen.getByRole('time');
-      expect(time).toHaveTextContent(/^in 3 hr\.$/);
+      expect(time).toHaveTextContent(/^in 3 h$/);
       expect(time).toHaveAttribute('datetime', nextFireAt);
       expect(time).toHaveAttribute('data-hint', formatDate(nextFireAt));
     });
 
     it.each([
-      ['in 30 s', '2026-06-01T12:00:30.000Z'],
-      ['5 min ago', '2026-06-01T11:55:00.000Z'],
+      ['in 30\u00a0s', '2026-06-01T12:00:30.000Z'],
+      ['5\u00a0min ago', '2026-06-01T11:55:00.000Z'],
       ['2 days ago', '2026-05-30T12:00:00.000Z'],
     ])('says "now" for a next fire of a cron trigger %s, never a past time', (_, nextFireAt) => {
       render(TriggerStatusCell, {
@@ -155,7 +155,7 @@ describe('TriggerStatusCell', () => {
       });
 
       const time = screen.getByRole('time');
-      expect(time).toHaveTextContent(/^2 hr\. ago$/);
+      expect(time).toHaveTextContent(/^2 h ago$/);
       expect(time).toHaveAttribute('datetime', lastFiredAt);
       expect(time).toHaveAttribute('data-hint', formatDate(lastFiredAt));
       expect(time).toHaveClass('max-w-full', 'truncate');

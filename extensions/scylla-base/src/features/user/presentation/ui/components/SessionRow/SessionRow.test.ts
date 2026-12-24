@@ -92,10 +92,7 @@ describe('SessionRow', () => {
   it('gives the time since the last activity after five minutes', () => {
     show({ session: session({ lastActiveAt: minutesAgo(180) }) });
 
-    const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto', style: 'short' })
-      .format(-3, 'hour')
-      .replace(/\s+/g, ' ');
-    expect(screen.getByText(`203.0.113.7 · Last active ${relative}`)).toBeInTheDocument();
+    expect(screen.getByText('203.0.113.7 · Last active 3 h ago')).toBeInTheDocument();
   });
 
   it('leaves out the IP address and the dot when the IP address is not known', () => {

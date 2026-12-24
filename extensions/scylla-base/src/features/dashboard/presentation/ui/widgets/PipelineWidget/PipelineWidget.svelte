@@ -13,7 +13,7 @@
   import { JobRunMark } from '@shared/presentation/ui';
   import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { pipelineWidgetMessages as messages } from '@base/features/dashboard/presentation/messages/pipeline-widget.messages.ts';
-  import { shortAgo } from '@base/features/dashboard/presentation/presenters/attention.presenter.ts';
+  import { formatAge, NO_VALUE } from '@shared/utils/date-utils.ts';
   import { shortPeriod } from '@base/features/dashboard/presentation/presenters/view-figures.presenter.ts';
   import type { DashboardPeriodState } from '@base/features/dashboard/presentation/ui/dashboard-period.state.svelte.ts';
   import type { DashboardWidgets } from '../dashboard-widgets.state.svelte.ts';
@@ -58,9 +58,9 @@
   const lineRun = $derived(live ?? last);
   const lastText = $derived(
     live
-      ? t(messages.liveRun(live.shortId, t(LIVE[live.status as keyof typeof LIVE] ?? messages.pending), shortAgo(live.at)))
+      ? t(messages.liveRun(live.shortId, t(LIVE[live.status as keyof typeof LIVE] ?? messages.pending), formatAge(live.at)))
       : last && last.status in OUTCOMES
-        ? t(messages.lastRun(last.shortId, t(OUTCOMES[last.status as keyof typeof OUTCOMES]), shortAgo(last.at)))
+        ? t(messages.lastRun(last.shortId, t(OUTCOMES[last.status as keyof typeof OUTCOMES]), formatAge(last.at)))
         : t(messages.noRun),
   );
   const onText = $derived(row ? [t(messages.onTrigger(row.trigger)), last?.branch].filter(Boolean).join(' · ') : '');
@@ -169,8 +169,8 @@
           <div class="flex gap-x-10 @max-5xl:gap-x-5 @max-3xl:gap-4 @3xl:h-13 @3xl:flex-wrap @3xl:gap-y-4 @3xl:overflow-clip">
             {@render figure(row.rate, t(messages.success))}
             {@render figure(row.median, t(messages.median))}
-            {@render figure(view.runs === null ? '—' : String(view.runs), t(messages.runsIn(shortPeriod(period.period))))}
-            {@render figure(last ? shortAgo(last.at) : '—', t(messages.sinceLastRun))}
+            {@render figure(view.runs === null ? NO_VALUE : String(view.runs), t(messages.runsIn(shortPeriod(period.period))))}
+            {@render figure(last ? formatAge(last.at) : NO_VALUE, t(messages.sinceLastRun))}
           </div>
           <div class="flex flex-col gap-1.5">
             <span class={cn('text-xs text-muted-foreground', size === 'm' && '@max-3xl:sr-only')}>{t(messages.lastRuns(row.strip.length))}</span>

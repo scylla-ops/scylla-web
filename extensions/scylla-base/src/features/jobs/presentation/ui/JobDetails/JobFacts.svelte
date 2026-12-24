@@ -12,6 +12,7 @@
     calculateExecutionDuration,
     formatDate,
     formatDuration,
+    NO_VALUE,
   } from '@shared/utils/date-utils.ts';
   import { isActiveStatus } from '@shared/domain/structs/job-status.struct.ts';
   import { IdentityAvatar } from '@shared/presentation/ui';
@@ -50,7 +51,7 @@
 >
   <li class="flex items-center gap-1.5" data-hint={t(jobsMessages.duration)}>
     {@render fact(TimerIcon, t(jobsMessages.duration))}
-    <span class="font-mono">{duration === null ? '-' : formatDuration(duration)}</span>
+    <span class="font-mono">{duration === null ? NO_VALUE : formatDuration(duration)}</span>
   </li>
   <li
     class="flex items-center gap-1.5"

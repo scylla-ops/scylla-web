@@ -37,6 +37,7 @@
   import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { cn } from '@scylla/ui/utils';
   import { RunnerLabels, IdentityAvatar } from '@shared/presentation/ui';
+  import { NO_VALUE } from '@shared/utils/date-utils.ts';
   import { runnerProfile } from '@base/features/apps/presentation/presenters/runner-icon.presenter.ts';
   import {
     type AppEntity,
@@ -388,7 +389,7 @@
                         label={t(messages.columnLabels)}
                       />
                     {:else}
-                      <span class="text-muted-foreground">–</span>
+                      <span class="text-muted-foreground">{NO_VALUE}</span>
                     {/if}
                   </TableCell>
                   {#if canReadAccess}
@@ -405,7 +406,7 @@
                       </span>
                     {:else}
                       <span class="text-muted-foreground" data-hint={noJobReason}>
-                        <span aria-hidden="true">–</span><span class="sr-only">{noJobReason}</span>
+                        <span aria-hidden="true">{NO_VALUE}</span><span class="sr-only">{noJobReason}</span>
                       </span>
                     {/if}
                   </TableCell>

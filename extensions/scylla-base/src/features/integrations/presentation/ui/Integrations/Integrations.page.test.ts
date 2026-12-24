@@ -303,7 +303,7 @@ describe('Integrations page', () => {
       (await screen.findByText(account)).closest('[data-part="data-table-row"]') as HTMLElement;
 
     const acme = await row('acme');
-    expect(within(acme).getByText('Organization · connected 2 min. ago')).toBeInTheDocument();
+    expect(within(acme).getByText('Organization · connected 2 min ago')).toBeInTheDocument();
     expect(within(acme).getByText('12 repositories')).toBeInTheDocument();
     expect(within(acme).getByText('Webhooks').parentElement).not.toHaveAttribute('data-hint');
     expect(within(acme).getByText('Active')).toBeInTheDocument();
@@ -315,7 +315,7 @@ describe('Integrations page', () => {
 
     const bot = await row('scylla-bot');
     expect(within(bot).getByText('8 projects')).toBeInTheDocument();
-    const events = getByHint('Scylla polls the repositories every 2 min', bot);
+    const events = getByHint('Scylla polls the repositories every 2\u00a0min', bot);
     expect(within(events).getByText('Every 2 min')).toHaveClass('truncate');
     expect(within(bot).getByText(/^Expires on /)).toBeInTheDocument();
 
@@ -333,7 +333,7 @@ describe('Integrations page', () => {
     const caption = (await screen.findByText('acme'))
       .closest('tr')!
       .querySelector('[data-hint=""]');
-    expect(caption).toHaveTextContent('Organization · connected 2 min. ago');
+    expect(caption).toHaveTextContent('Organization · connected 2 min ago');
     expect(caption).toHaveClass('truncate', 'in-[tr]:whitespace-nowrap');
   });
 

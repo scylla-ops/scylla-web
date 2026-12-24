@@ -46,12 +46,12 @@ msgid "{steps} steps"
 msgstr "{steps} steps"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:44
-msgid "{steps} steps · {minutes} min"
-msgstr "{steps} steps · {minutes} min"
+msgid "{steps} steps · {minutes} min"
+msgstr "{steps} steps · {minutes} min"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:43
-msgid "{steps} steps · about {minutes} min"
-msgstr "{steps} steps · about {minutes} min"
+msgid "{steps} steps · about {minutes} min"
+msgstr "{steps} steps · about {minutes} min"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/release-notes.messages.ts:21
 msgid "{total, plural, one {# result} other {# results}} for “{query}” in {versions, plural, one {# version} other {# versions}}: {highlights, plural, one {# highlight} other {# highlights}} and {changes, plural, one {# change} other {# changes}}."

@@ -76,8 +76,8 @@ describe('view figures', () => {
 describe('the language of the UI', () => {
   it('writes a load and a duration in English', () => {
     expect(loadText(45)).toBe('45%');
-    expect(loadText(null)).toBe('—');
-    expect(durationText(19)).toBe('19s');
+    expect(loadText(null)).toBe('–');
+    expect(durationText(19)).toBe('19\u00a0s');
   });
 
   it('counts one job of the last 24 hours in the singular', () => {

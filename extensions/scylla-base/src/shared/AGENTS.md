@@ -220,6 +220,10 @@ Import it by path. Do not add it to `@shared/presentation/ui`: that barrel holds
 
 ## Rules that bite here
 
+- **One format for a duration, an age and an empty value: `date-utils.ts`.** `formatDuration` (two
+  units at most: "1 min 12 s", "19 d 10 h"), `formatCoarseDuration` and `formatAge` (one unit),
+  `getRelativeTime` ("3 h ago"), `NO_VALUE` (the mark of nothing). A number and its unit have a
+  no-break space between them, also in a message (`\u00a0`). `one-format.test.ts` checks it.
 - **`refusalOf(result)`** is for a call whose FAILED_PRECONDITION a page shows itself, beside a
   field: it gives the server message as data (`null` on success) and throws any other error. A
   `mutationFn` that returns it keeps the global toast from showing the same message a second

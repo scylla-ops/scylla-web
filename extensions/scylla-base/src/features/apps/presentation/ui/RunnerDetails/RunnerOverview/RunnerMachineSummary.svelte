@@ -5,6 +5,7 @@
   import { Button, Card, CardContent, CardHeader, CardTitle } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
+  import { NO_VALUE } from '@shared/utils/date-utils.ts';
   import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
   import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
   import { memoryText } from '@base/features/apps/presentation/presenters/runner-figures.presenter.ts';
@@ -56,10 +57,10 @@
         {@render fact(messages.system, `${host.os} / ${host.arch}`)}
         {@render fact(messages.program, programText(host))}
         {@render fact(messages.runnerVersion, host.version)}
-        {@render fact(messages.cpus, host.cpuCount === null ? '–' : String(host.cpuCount))}
+        {@render fact(messages.cpus, host.cpuCount === null ? NO_VALUE : String(host.cpuCount))}
         {@render fact(
           messages.memory,
-          host.totalMemoryMb === null ? '–' : memoryText(host.totalMemoryMb),
+          host.totalMemoryMb === null ? NO_VALUE : memoryText(host.totalMemoryMb),
         )}
       </dl>
     {:else}

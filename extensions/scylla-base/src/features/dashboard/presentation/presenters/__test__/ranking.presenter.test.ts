@@ -34,10 +34,10 @@ describe('rankingRows', () => {
       nameOf,
     );
     expect(rows.map(row => [row.rank, row.name, row.value, row.bar])).toEqual([
-      [1, 'e2e-tests', '4m 0s', 100],
-      [2, 'build-api', '1m 0s', 25],
+      [1, 'e2e-tests', '4\u00a0min', 100],
+      [2, 'build-api', '1\u00a0min', 25],
     ]);
-    expect(rows[0].change).toMatchObject({ label: '+1m 20s', direction: 'up', tone: 'bad' });
+    expect(rows[0].change).toMatchObject({ label: '+1\u00a0min 20\u00a0s', direction: 'up', tone: 'bad' });
     expect(rows[1].change).toBeNull();
   });
 

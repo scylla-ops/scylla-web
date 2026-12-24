@@ -43,7 +43,7 @@ describe('TriggersOverview', () => {
 
   it('shows a dash for the next scheduled run when there is none', () => {
     render(TriggersOverview, { triggers: [trigger({ enabled: false })] });
-    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.getByText('–')).toBeInTheDocument();
   });
 
   it('ignores a disabled cron trigger and a webhook trigger when picking the next run', () => {
@@ -53,7 +53,7 @@ describe('TriggersOverview', () => {
         trigger({ id: 't2', source: webhookSource, nextFireAt: '2026-01-02T00:00:00.000Z' }),
       ],
     });
-    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.getByText('–')).toBeInTheDocument();
   });
 
   it('picks the earliest next-fire time among enabled cron triggers', () => {
@@ -65,7 +65,7 @@ describe('TriggersOverview', () => {
     });
 
     // Only pins that the earlier date won.
-    expect(screen.queryByText('—')).not.toBeInTheDocument();
+    expect(screen.queryByText('–')).not.toBeInTheDocument();
     expect(screen.getByText(/jan/i)).toBeInTheDocument();
   });
 

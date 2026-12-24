@@ -20,7 +20,7 @@ export const capacityMessages = {
   cpuCount: (count: number) => msg({ context: 'capacity', message: `${count} CPU` }),
   noRuntime: msg({ context: 'capacity', message: 'no container runtime' }),
   offlineFor: (time: string) => msg({ context: 'capacity', message: `offline for ${time}` }),
-  busyLastDay: msg({ context: 'capacity', message: 'Busy slots · last 24 h' }),
+  busyLastDay: msg({ context: 'capacity', message: 'Busy slots · last 24\u00a0h' }),
   averagePerHour: (capacity: number) =>
     msg({ context: 'capacity', message: `average per hour · capacity ${capacity}` }),
   /** The runners that the list has no room for. */

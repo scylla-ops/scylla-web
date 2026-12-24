@@ -1,7 +1,7 @@
 import type { ChartDeltaDirection, ChartDeltaTone, ChartTone } from '@scylla/ui';
 import { deltaTrend } from '@scylla/ui';
 import { formatNumber, t } from '@scylla/ui/i18n';
-import { formatDuration, formatUtcDay } from '@shared/utils/date-utils.ts';
+import { formatDuration, formatUtcDay, NO_VALUE } from '@shared/utils/date-utils.ts';
 import { decidedJobs, type JobBucket, type JobStatus } from '@base/features/jobs';
 import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
 import { linkMessages } from '@base/features/dashboard/presentation/messages/links.messages.ts';
@@ -74,7 +74,7 @@ export const shortJobId = (id: string): string => id.slice(-8);
 
 /** "89%", "89 %" in French. `null` (no job counts) gives an em dash, not 0 %. */
 export const rateText = (rate: number | null): string =>
-  rate === null ? '—' : formatNumber(rate, PERCENT);
+  rate === null ? NO_VALUE : formatNumber(rate, PERCENT);
 
 /** "+3.4 pts". A higher rate is good. */
 export const rateChange = (points: number | null): ChangeView | null => {
@@ -88,7 +88,7 @@ export const rateChange = (points: number | null): ChangeView | null => {
 
 /** "3m 10s". `null` gives an em dash. */
 export const durationText = (seconds: number | null): string =>
-  seconds === null ? '—' : formatDuration(Math.round(seconds));
+  seconds === null ? NO_VALUE : formatDuration(Math.round(seconds));
 
 /** "−12%", "−12 %" in French: the change of a duration in percent. A shorter time is good. */
 export const durationChange = (now: number | null, before: number | null): ChangeView | null => {

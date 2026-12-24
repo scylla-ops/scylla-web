@@ -192,7 +192,7 @@ describe('Repository page', () => {
     );
     expect(screen.getByText('Private · connection acme · github.com')).toBeInTheDocument();
     expect(screen.getByText('main')).toBeInTheDocument();
-    expect(screen.getByText('Webhooks · last event 3 min. ago')).toBeInTheDocument();
+    expect(screen.getByText('Webhooks · last event 3 min ago')).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Report results to GitHub' })).toBeChecked();
     expect(await screen.findByText('scylla/build')).toBeInTheDocument();
     expect(screen.getByText('scylla/deploy')).toBeInTheDocument();

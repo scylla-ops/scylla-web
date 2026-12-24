@@ -73,16 +73,16 @@ msgid "{kind} · connected {when}"
 msgstr "{kind} · connected {when}"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:46
-msgid "{minutes, plural, one {Every minute} other {Every # min}}"
-msgstr "{minutes, plural, one {Every minute} other {Every # min}}"
+msgid "{minutes, plural, one {Every minute} other {Every # min}}"
+msgstr "{minutes, plural, one {Every minute} other {Every # min}}"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:44
-msgid "{minutes, plural, one {Polling every minute} other {Polling every # min}}"
-msgstr "{minutes, plural, one {Polling every minute} other {Polling every # min}}"
+msgid "{minutes, plural, one {Polling every minute} other {Polling every # min}}"
+msgstr "{minutes, plural, one {Polling every minute} other {Polling every # min}}"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:48
-msgid "{minutes, plural, one {Scylla polls the repositories every minute} other {Scylla polls the repositories every # min}}"
-msgstr "{minutes, plural, one {Scylla polls the repositories every minute} other {Scylla polls the repositories every # min}}"
+msgid "{minutes, plural, one {Scylla polls the repositories every minute} other {Scylla polls the repositories every # min}}"
+msgstr "{minutes, plural, one {Scylla polls the repositories every minute} other {Scylla polls the repositories every # min}}"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:90
 msgid "{name} is linked"

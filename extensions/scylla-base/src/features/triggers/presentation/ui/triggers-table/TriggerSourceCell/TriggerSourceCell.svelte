@@ -3,6 +3,7 @@
   import { CopyableText } from '@scylla/ui';
   import { Badge, Tooltip, TooltipContent, TooltipTrigger } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { NO_VALUE } from '@shared/utils/date-utils.ts';
   import type { VcsProvider } from '@base/features/integrations';
   import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
   import { convertCronToLocal } from '@base/features/triggers/presentation/mappers/cron-timezone.mapper.ts';
@@ -26,7 +27,7 @@
 {#if trigger.source.kind === 'cron'}
   <div class="flex items-center gap-2">
     <code class="font-mono text-xs text-muted-foreground">
-      {convertCronToLocal(trigger.source.expression) || '—'}
+      {convertCronToLocal(trigger.source.expression) || NO_VALUE}
     </code>
   </div>
 {:else if trigger.source.kind === 'webhook'}
@@ -67,7 +68,7 @@
   </div>
 {:else if trigger.source.kind === 'unknown'}
   <div class="flex items-center">
-    <code class="font-mono text-xs text-muted-foreground">—</code>
+    <code class="font-mono text-xs text-muted-foreground">{NO_VALUE}</code>
   </div>
 {:else}
   {@const summary = gitSourceSummary(trigger.source)}

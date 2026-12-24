@@ -14,6 +14,7 @@
     calculateExecutionDuration,
     formatDuration,
     getRelativeTime,
+    NO_VALUE,
   } from '@shared/utils/date-utils.ts';
   import type { JobEntity } from '@base/features/jobs/domain/entities/job.entity.ts';
   import { isActiveStatus, isFinishedStatus } from '@shared/domain/structs/job-status.struct.ts';
@@ -133,7 +134,7 @@
   {#if job.source}
     <JobSource source={job.source} reportTone={toneOf(job)} />
   {:else}
-    <span class="text-sm text-muted-foreground">-</span>
+    <span class="text-sm text-muted-foreground">{NO_VALUE}</span>
   {/if}
 {/snippet}
 

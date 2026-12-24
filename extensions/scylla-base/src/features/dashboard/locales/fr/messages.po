@@ -102,11 +102,6 @@ msgctxt "runner widget"
 msgid "{count} CPU"
 msgstr "{count} CPU"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/attention.messages.ts:33
-msgctxt "ago"
-msgid "{count} d"
-msgstr "{count} j"
-
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/minutes.messages.ts:8
 msgctxt "minutes"
 msgid "{count} days left"
@@ -122,20 +117,10 @@ msgctxt "webhooks"
 msgid "{count} failed"
 msgstr "{count} en échec"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/attention.messages.ts:31
-msgctxt "ago"
-msgid "{count} h"
-msgstr "{count} h"
-
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/attention.messages.ts:30
-msgctxt "ago"
-msgid "{count} min"
-msgstr "{count} min"
-
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/minutes.messages.ts:6
 msgctxt "minutes"
-msgid "{count} min"
-msgstr "{count} min"
+msgid "{count} min"
+msgstr "{count} min"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:7
 msgctxt "activity"
@@ -186,7 +171,7 @@ msgstr "{count, plural, one {{count} créneau} other {{count} créneaux}}"
 msgid "{count} things"
 msgstr "{count, plural, one {{count} chose} other {{count} choses}}"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:83
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:81
 msgid "{count} times"
 msgstr "{count} fois"
 
@@ -196,8 +181,8 @@ msgstr "{count} en attente"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/heatmap.messages.ts:5
 msgctxt "heatmap"
-msgid "{days} d"
-msgstr "{days} j"
+msgid "{days} d"
+msgstr "{days} j"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets.messages.ts:14
 msgid "{days} days"
@@ -219,21 +204,8 @@ msgstr "{green} sur {total} au vert"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/heatmap.messages.ts:7
 msgctxt "heatmap"
-msgid "{hour} h"
-msgstr "{hour} h"
-
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:76
-msgid "{hours} h"
-msgstr "{hours} h"
-
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/attention.messages.ts:32
-msgctxt "ago"
-msgid "{hours} h {minutes}"
-msgstr "{hours} h {minutes}"
-
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:75
-msgid "{hours} h ago"
-msgstr "il y a {hours} h"
+msgid "{hour} h"
+msgstr "{hour} h"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:7
 msgid "{jobs, plural, one {# job} other {# jobs}} · {failed} failed"
@@ -299,7 +271,7 @@ msgctxt "capacity"
 msgid "{online}/{total} online"
 msgstr "{online}/{total} en ligne"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:82
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:80
 msgid "{open} open · {fresh} new"
 msgstr "{open, plural, one {{open} ouvert} other {{open} ouverts}} · {fresh, plural, one {{fresh} nouveau} other {{fresh} nouveaux}}"
 
@@ -333,7 +305,7 @@ msgstr "{value} par heure"
 msgid "{value} per week"
 msgstr "{value} par semaine"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:87
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:85
 msgid "+ {count} more"
 msgstr "+ {count} de plus"
 
@@ -361,29 +333,29 @@ msgid "1 thing"
 msgstr "1 chose"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:17
-msgid "14 d"
-msgstr "14 j"
+msgid "14 d"
+msgstr "14 j"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:15
-msgid "24 h"
-msgstr "24 h"
+msgid "24 h"
+msgstr "24 h"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/webhooks.messages.ts:6
 msgctxt "webhooks"
-msgid "24 h"
-msgstr "24 h"
+msgid "24 h"
+msgstr "24 h"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets.messages.ts:13
 msgid "24 hours"
 msgstr "24 heures"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:18
-msgid "30 d"
-msgstr "30 j"
+msgid "30 d"
+msgstr "30 j"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:16
-msgid "7 d"
-msgstr "7 j"
+msgid "7 d"
+msgstr "7 j"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/catalog.messages.ts:6
 msgid "A counted sentence"
@@ -506,13 +478,13 @@ msgstr "approbation"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/minutes.messages.ts:10
 msgctxt "minutes"
-msgid "At this pace: ~{minutes} min"
-msgstr "À ce rythme : ~{minutes} min"
+msgid "At this pace: ~{minutes} min"
+msgstr "À ce rythme : ~{minutes} min"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/minutes.messages.ts:9
 msgctxt "minutes"
-msgid "At this pace: about {minutes} min by {day}"
-msgstr "À ce rythme : environ {minutes} min au {day}"
+msgid "At this pace: about {minutes} min by {day}"
+msgstr "À ce rythme : environ {minutes} min au {day}"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/live.messages.ts:17
 msgctxt "live"
@@ -553,8 +525,8 @@ msgstr "pic"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/heatmap.messages.ts:12
 msgctxt "heatmap"
-msgid "Busiest: {day} {hour} h · {runs} runs"
-msgstr "Pic : {day} {hour} h · {runs, plural, one {{runs} exécution} other {{runs} exécutions}}"
+msgid "Busiest: {day} {hour} h · {runs} runs"
+msgstr "Pic : {day} {hour} h · {runs, plural, one {{runs} exécution} other {{runs} exécutions}}"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/catalog.messages.ts:57
 msgid "Busy job slots on all runners"
@@ -562,7 +534,7 @@ msgstr "Créneaux occupés sur tous les runners"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:23
 msgctxt "capacity"
-msgid "Busy slots · last 24 h"
+msgid "Busy slots · last 24 h"
 msgstr "Créneaux occupés · 24 dernières h"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:41
@@ -683,8 +655,8 @@ msgstr "CPU"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/runner-widget.messages.ts:12
 msgctxt "runner widget"
-msgid "CPU · 24 h"
-msgstr "CPU · 24 h"
+msgid "CPU · 24 h"
+msgstr "CPU · 24 h"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets.messages.ts:45
 msgid "Create a pipeline in a project to see its runs here."
@@ -778,15 +750,15 @@ msgstr "Livrés"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/webhooks.messages.ts:9
 msgctxt "webhooks"
-msgid "delivered in 24 h"
-msgstr "livrés en 24 h"
+msgid "delivered in 24 h"
+msgstr "livrés en 24 h"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/webhooks.messages.ts:19
 msgctxt "webhooks"
 msgid "Deliveries per hour"
 msgstr "Livraisons par heure"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:77
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:75
 msgid "Did not fire · {when}"
 msgstr "Pas déclenché · {when}"
 
@@ -1165,7 +1137,7 @@ msgstr "Compteurs en direct"
 msgid "Logs"
 msgstr "Journaux"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/attention.messages.ts:34
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/attention.messages.ts:30
 msgctxt "attention"
 msgid "Logs"
 msgstr "Logs"
@@ -1270,7 +1242,7 @@ msgid "needs you."
 msgstr "vous attend."
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/attention.messages.ts:11
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:84
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:82
 msgctxt "attention"
 msgid "new"
 msgstr "nouveau"
@@ -1295,8 +1267,8 @@ msgstr "Nouveau projet"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/schedules.messages.ts:7
 msgctxt "schedules"
-msgid "next 24 h"
-msgstr "prochaines 24 h"
+msgid "next 24 h"
+msgstr "prochaines 24 h"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/schedules.messages.ts:6
 msgctxt "schedules"
@@ -1373,7 +1345,7 @@ msgstr "Aucun job n'a démarré sur les jours de la grille."
 msgid "No job started in this period. Choose a longer period."
 msgstr "Aucun job sur cette période. Choisissez une période plus longue."
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:86
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:84
 msgid "No job, fire or runner needs you now."
 msgstr "Aucun job, déclenchement ou runner ne vous attend."
 
@@ -1805,8 +1777,8 @@ msgstr "RAM"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/runner-widget.messages.ts:13
 msgctxt "runner widget"
-msgid "RAM · 24 h"
-msgstr "RAM · 24 h"
+msgid "RAM · 24 h"
+msgstr "RAM · 24 h"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/catalog.messages.ts:23
 msgid "Ranking"
@@ -1943,7 +1915,7 @@ msgstr "runner"
 msgid "Runner"
 msgstr "Runner"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/attention.messages.ts:35
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/attention.messages.ts:31
 msgctxt "attention"
 msgid "Runner"
 msgstr "Runner"
@@ -1958,7 +1930,7 @@ msgctxt "attention"
 msgid "runner offline"
 msgstr "runner hors ligne"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:79
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:77
 msgid "Runner offline · {when}"
 msgstr "Runner hors ligne · {when}"
 
@@ -2177,7 +2149,7 @@ msgctxt "pipeline widget"
 msgid "since last run"
 msgstr "depuis la dernière"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:85
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:83
 msgid "since your last visit"
 msgstr "depuis votre dernière visite"
 
@@ -2307,8 +2279,8 @@ msgstr "Les changements des jobs, déclencheurs, secrets, membres, connexions et
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/webhooks.messages.ts:23
 msgctxt "webhooks"
-msgid "The deliveries of 24 h and the failures"
-msgstr "Les livraisons de 24 h et les échecs"
+msgid "The deliveries of 24 h and the failures"
+msgstr "Les livraisons de 24 h et les échecs"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/catalog.messages.ts:67
 msgid "The failed jobs of each pipeline"
@@ -2371,7 +2343,7 @@ msgstr "Le reste va bien : {running, plural, one {{running} job tourne} other {
 msgid "The run time of the period"
 msgstr "Le temps d'exécution de la période"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:81
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:79
 msgid "The runner is not connected."
 msgstr "Le runner n'est pas connecté."
 
@@ -2379,7 +2351,7 @@ msgstr "Le runner n'est pas connecté."
 msgid "The top items with a bar"
 msgstr "Les premiers éléments avec une barre"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:80
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:78
 msgid "The trigger {trigger} made no job."
 msgstr "Le déclencheur {trigger} n'a lancé aucun job."
 
@@ -2425,7 +2397,7 @@ msgctxt "schedules"
 msgid "time missed"
 msgstr "heure manquée"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:78
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:76
 msgid "Time missed · {when}"
 msgstr "Horaire manqué · {when}"
 

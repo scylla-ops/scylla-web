@@ -37,7 +37,7 @@ describe('rateText', () => {
   });
 
   it('gives an em dash when no job counts', () => {
-    expect(rateText(null)).toBe('—');
+    expect(rateText(null)).toBe('–');
   });
 });
 
@@ -71,11 +71,11 @@ describe('durationChange', () => {
 
 describe('durationText', () => {
   it('rounds to whole seconds', () => {
-    expect(durationText(190.4)).toBe('3m 10s');
+    expect(durationText(190.4)).toBe('3\u00a0min 10\u00a0s');
   });
 
   it('gives an em dash with no duration', () => {
-    expect(durationText(null)).toBe('—');
+    expect(durationText(null)).toBe('–');
   });
 });
 

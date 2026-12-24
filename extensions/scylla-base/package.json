@@ -8,6 +8,7 @@
     "./features/*": "./src/features/*/index.ts",
     "./platform/*": "./src/platform/*/index.ts",
     "./scylla-error": "./src/shared/utils/scylla-error.ts",
+    "./date-utils": "./src/shared/utils/date-utils.ts",
     "./account-validation": "./src/shared/utils/account-validation.ts"
   },
   "dependencies": {

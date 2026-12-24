@@ -260,8 +260,8 @@ describe('RunnerDetails', () => {
     expect(await screen.findByText('412')).toBeInTheDocument();
     expect(screen.getByText('96%')).toBeInTheDocument();
     expect(screen.getByText('396 of 412 completed')).toBeInTheDocument();
-    expect(screen.getByText('3m 12s')).toBeInTheDocument();
-    expect(screen.getByText('8m 40s')).toBeInTheDocument();
+    expect(screen.getByText('3 min 12 s')).toBeInTheDocument();
+    expect(screen.getByText('8 min 40 s')).toBeInTheDocument();
     expect(
       await screen.findByRole('img', { name: '23 jobs in the last 14 days, by day' }),
     ).toBeInTheDocument();
@@ -316,7 +316,7 @@ describe('RunnerDetails', () => {
     setUp(runner(), ALL, DEFAULT_KEYS, true, ACTIVITY);
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('radio', { name: '7 d' }));
+    await user.click(await screen.findByRole('radio', { name: '7\u00a0d' }));
 
     expect(navigate).toHaveBeenCalledWith('/acme/runners/a1?tab=activity&period=7d', {
       replace: true,
@@ -366,7 +366,7 @@ describe('RunnerDetails', () => {
 
     expect(await screen.findByText('412 jobs since the runner joined today.')).toBeInTheDocument();
     expect(screen.queryByRole('slider')).not.toBeInTheDocument();
-    expect(screen.queryByRole('radio', { name: '7 d' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: '7\u00a0d' })).not.toBeInTheDocument();
     expect(periodsAsked()).toEqual([{ from: '2026-11-04', to: '2026-11-04' }]);
 
     await user.click(screen.getByRole('button', { name: 'See the 412 jobs' }));
@@ -383,7 +383,7 @@ describe('RunnerDetails', () => {
     ).toBeInTheDocument();
     expect(await screen.findByRole('img', { name: '412 jobs, Nov 2 – Today' })).toBeInTheDocument();
     expect(screen.queryByRole('slider')).not.toBeInTheDocument();
-    expect(screen.queryByRole('radio', { name: '7 d' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: '7\u00a0d' })).not.toBeInTheDocument();
   });
 
   it('shows a short block with the next step for a runner with no ended job', async () => {

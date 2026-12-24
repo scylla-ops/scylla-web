@@ -3,11 +3,12 @@ import { screen } from '@testing-library/svelte';
 import { render } from '@test/render.ts';
 import { withLocale } from '@test/i18n.ts';
 import { messages } from '@base/features/user/locales/fr/messages.ts';
+import { messages as shared } from '@shared/locales/fr/messages.ts';
 import type { UserSessionEntity } from '@base/features/user/domain/entities/user-session.entity.ts';
 import SessionRow from './SessionRow.svelte';
 
 /** Two placeholders in the title, and a relative time in the active locale. */
-withLocale('fr', messages);
+withLocale('fr', { ...messages, ...shared });
 
 const NOW = Date.parse('2026-10-09T12:00:00.000Z');
 const minutesAgo = (minutes: number) => new Date(NOW - minutes * 60_000).toISOString();

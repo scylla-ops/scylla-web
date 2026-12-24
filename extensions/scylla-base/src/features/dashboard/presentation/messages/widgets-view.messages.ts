@@ -72,8 +72,6 @@ export const viewMessages = {
   medianColumn: msg({ context: 'health', message: 'Median' }),
   peakRuns: (count: number) => msg({ context: 'bars', message: `peak · ${count} runs` }),
   vsPrevious: (change: string) => msg`${change} vs previous`,
-  hoursAgo: (hours: number) => msg`${hours} h ago`,
-  hours: (hours: number) => msg`${hours} h`,
   fireFailedAt: (when: string) => msg`Did not fire · ${when}`,
   timeMissedAt: (when: string) => msg`Time missed · ${when}`,
   runnerOfflineAt: (when: string) => msg`Runner offline · ${when}`,

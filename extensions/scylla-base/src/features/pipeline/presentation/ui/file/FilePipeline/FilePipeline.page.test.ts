@@ -170,7 +170,7 @@ describe('FilePipelinePage', () => {
     expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
     expect(screen.getByText('Working directory').nextElementSibling).toHaveTextContent('web');
     expect(screen.getByText('Container image').nextElementSibling).toHaveTextContent('node:24');
-    expect(screen.getByText('Timeout').nextElementSibling).toHaveTextContent('20m 0s');
+    expect(screen.getByText('Timeout').nextElementSibling).toHaveTextContent('20 min');
     expect(screen.getByText('Retries').nextElementSibling).toHaveTextContent('2');
     expect(screen.getByText('NPM_TOKEN').nextElementSibling).toHaveTextContent('npm-token');
     expect(screen.getByText('Read only. Change this node in the file of the repository.')).toBeInTheDocument();

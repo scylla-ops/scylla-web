@@ -565,8 +565,8 @@ msgid "Resize the list of nodes"
 msgstr "Redimensionner la liste des nœuds"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:68
-msgid "Retry in {seconds} s · attempt {attempt} of {maxAttempts}"
-msgstr "Nouvel essai dans {seconds} s · essai {attempt} sur {maxAttempts}"
+msgid "Retry in {seconds} s · attempt {attempt} of {maxAttempts}"
+msgstr "Nouvel essai dans {seconds} s · essai {attempt} sur {maxAttempts}"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:73
 msgid "Retry now"

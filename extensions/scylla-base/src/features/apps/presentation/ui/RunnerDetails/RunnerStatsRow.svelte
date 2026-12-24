@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
-  import { formatDuration, getRelativeTime } from '@shared/utils/date-utils.ts';
+  import { formatDuration, getRelativeTime, NO_VALUE } from '@shared/utils/date-utils.ts';
   import {
     endedJobs,
     successRate,
@@ -30,14 +30,14 @@
   const total = $derived(stats ? endedJobs(stats.outcomes) : 0);
   const rate = $derived(stats ? successRate(stats.outcomes) : null);
   const duration = (ms: number | null | undefined) =>
-    ms === null || ms === undefined ? '–' : formatDuration(Math.round(ms / 1000));
+    ms === null || ms === undefined ? NO_VALUE : formatDuration(Math.round(ms / 1000));
 </script>
 
 <dl class={cn('grid grid-cols-2 overflow-hidden rounded-xl border bg-card lg:grid-cols-4', className)}>
   <div class="flex flex-col gap-2 border-b p-4 lg:border-r lg:border-b-0">
     <dt class="text-xs text-muted-foreground">{t(messages.jobsOf(periodRange(period, today)))}</dt>
     <dd class="flex flex-col gap-2">
-      <span class="text-xl font-medium">{stats ? total : '–'}</span>
+      <span class="text-xl font-medium">{stats ? total : NO_VALUE}</span>
       <span class="text-xs text-muted-foreground">
         {#if period.to !== today}
           {t(messages.dayCount(periodDays(period)))}

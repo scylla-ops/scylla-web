@@ -73,7 +73,7 @@ describe('repository link presenter', () => {
   it('says why the link polls: the provider cannot reach the server, a low role, a disabled webhook', () => {
     expect(eventsLine(link({ deliveryMode: 'polling' }))).toEqual({
       mode: 'polling',
-      text: 'Polling every 2 min',
+      text: 'Polling every 2\u00a0min',
       reason: 'GitHub cannot reach this Scylla server.',
       action: 'test',
     });
@@ -106,7 +106,7 @@ describe('repository link presenter', () => {
 
     expect(eventsLine(noWebhook)).toEqual({
       mode: 'polling',
-      text: 'Polling every 2 min',
+      text: 'Polling every 2\u00a0min',
       reason: 'The GitHub App has no webhook.',
       action: 'test',
     });

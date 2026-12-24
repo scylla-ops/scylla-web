@@ -2,6 +2,7 @@
   import { t } from '@scylla/ui/i18n';
   import { Badge, badgeVariants, MENU_COLLISION_PADDING, Tooltip, TooltipContent, TooltipTrigger } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
+  import { NO_VALUE } from '@shared/utils/date-utils.ts';
   import type { RoleEntity } from '@base/features/roles/domain/entities/role.entity.ts';
   import type { CatalogArea } from '@base/features/roles/domain/structs/catalog.struct.ts';
   import {
@@ -121,6 +122,6 @@
       </div>
     </div>
   {:else}
-    <span class="text-muted-foreground">—</span>
+    <span class="text-muted-foreground">{NO_VALUE}</span>
   {/if}
 </div>

@@ -13,6 +13,7 @@
   } from '@base/features/roles';
   import { enter, ErrorState, exit, ListSkeleton, MORPH_BOX_CLASS, morphHeight } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { NO_VALUE } from '@shared/utils/date-utils.ts';
   import {
     Badge,
     Table,
@@ -103,7 +104,7 @@
                   {@const permission = cellOf(area, action)}
                   <TableCell class="px-2 text-center">
                     {#if !permission}
-                      <span class="text-muted-foreground/60" aria-hidden="true">—</span>
+                      <span class="text-muted-foreground/60" aria-hidden="true">{NO_VALUE}</span>
                     {:else if sources.has(permission.id)}
                       <button
                         type="button"

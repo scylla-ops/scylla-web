@@ -1,7 +1,7 @@
 import type { ChartTone } from '@scylla/ui';
 import { formatNumber, t } from '@scylla/ui/i18n';
 import type { JobRun } from '@shared/presentation/presenters/job-run.presenter.ts';
-import { formatUtcDay } from '@shared/utils/date-utils.ts';
+import { formatUtcDay, NO_VALUE } from '@shared/utils/date-utils.ts';
 import { isFinishedStatus, type JobEntity, type JobStatus } from '@base/features/jobs';
 import {
   recentSuccessRate,
@@ -305,7 +305,7 @@ export const pipelineRows = (
         status: run.status,
         branch: run.branch,
         duration: durationText(runSeconds(run)),
-        when: run.createdAt ? whenText(run.createdAt, now, timeZone) : '—',
+        when: run.createdAt ? whenText(run.createdAt, now, timeZone) : NO_VALUE,
       })),
     rate: rateText(recentSuccessRate(summary)),
     median: durationText(summary.medianDuration),

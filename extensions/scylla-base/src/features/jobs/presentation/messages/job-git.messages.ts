@@ -65,7 +65,7 @@ export const jobGitMessages = {
   sentAt: (state: string, time: string) => msg`${state} sent at ${time}`,
   sending: msg`Sending...`,
   retryIn: (seconds: number, attempt: number, maxAttempts: number) =>
-    msg`Retry in ${seconds} s · attempt ${attempt} of ${maxAttempts}`,
+    msg`Retry in ${seconds}\u00a0s · attempt ${attempt} of ${maxAttempts}`,
   retrySoon: (attempt: number, maxAttempts: number) =>
     msg`Retry soon · attempt ${attempt} of ${maxAttempts}`,
   notSent: msg`Not sent`,

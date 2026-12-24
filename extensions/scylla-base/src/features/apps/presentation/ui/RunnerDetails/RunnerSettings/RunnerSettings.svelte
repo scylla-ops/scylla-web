@@ -11,6 +11,7 @@
     CardTitle,
   } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { NO_VALUE } from '@shared/utils/date-utils.ts';
   import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
   import type { RunnerPage } from '../runner-page.state.svelte.ts';
   import RunnerAccessCard from '../RunnerAccessCard.svelte';
@@ -45,7 +46,7 @@
         <CardTitle><h2>{t(messages.jobsAtOnce)}</h2></CardTitle>
         <CardDescription>{t(messages.capacityHint)}</CardDescription>
         <CardAction>
-          <span class="text-2xl font-medium tabular-nums">{runner.host?.capacity ?? '–'}</span>
+          <span class="text-2xl font-medium tabular-nums">{runner.host?.capacity ?? NO_VALUE}</span>
         </CardAction>
       </CardHeader>
       <CardContent>

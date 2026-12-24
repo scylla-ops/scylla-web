@@ -15,7 +15,7 @@
   } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
-  import { formatTime } from '@shared/utils/date-utils.ts';
+  import { formatTime, NO_VALUE } from '@shared/utils/date-utils.ts';
   import { type AppEntity, needsUpdate } from '@base/features/apps/domain/entities/app.entity.ts';
   import { releaseOf } from '@base/features/apps/domain/structs/runner-install.struct.ts';
   import { appQueries } from '@base/features/apps/presentation/apps.queries.ts';
@@ -99,17 +99,17 @@
           <dt class="text-muted-foreground">{t(messages.serverVersion)}</dt>
           <dd class="flex items-center justify-end">
             <Badge variant="secondary">
-              {@render text(server.data?.version ?? '–')}
+              {@render text(server.data?.version ?? NO_VALUE)}
             </Badge>
           </dd>
         {:else}
           {@render fact(messages.runnerVersion, host.version, true)}
-          {@render fact(messages.serverVersion, server.data?.version ?? '–', true)}
+          {@render fact(messages.serverVersion, server.data?.version ?? NO_VALUE, true)}
         {/if}
-        {@render fact(messages.cpus, host.cpuCount === null ? '–' : String(host.cpuCount))}
+        {@render fact(messages.cpus, host.cpuCount === null ? NO_VALUE : String(host.cpuCount))}
         {@render fact(
           messages.memory,
-          host.totalMemoryMb === null ? '–' : memoryText(host.totalMemoryMb),
+          host.totalMemoryMb === null ? NO_VALUE : memoryText(host.totalMemoryMb),
         )}
         {@render fact(messages.jobsAtOnce, String(host.capacity))}
         <dt class="text-muted-foreground">{t(messages.runtime)}</dt>

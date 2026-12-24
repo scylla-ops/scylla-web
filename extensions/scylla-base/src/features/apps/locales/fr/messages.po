@@ -154,16 +154,16 @@ msgid "{total} jobs in the last {count} days, by day"
 msgstr "{total, plural, one {{total} job} other {{total} jobs}} sur {count, plural, one {le dernier jour} other {les {count} derniers jours}}, par jour"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:21
-msgid "30 d"
-msgstr "30 j"
+msgid "30 d"
+msgstr "30 j"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:20
-msgid "7 d"
-msgstr "7 j"
+msgid "7 d"
+msgstr "7 j"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:22
-msgid "90 d"
-msgstr "90 j"
+msgid "90 d"
+msgstr "90 j"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:38
 msgid "95% end sooner"
@@ -466,8 +466,8 @@ msgid "Change the labels"
 msgstr "Modifier les étiquettes"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/credentials.messages.ts:47
-msgid "Checks every 2 s"
-msgstr "Vérifie toutes les 2 s"
+msgid "Checks every 2 s"
+msgstr "Vérifie toutes les 2 s"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:19
 msgid "Choose at least one project."

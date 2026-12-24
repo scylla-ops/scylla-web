@@ -44,7 +44,7 @@ export const credentialsMessages = {
   joinWith: (method: string) => msg`It joins with ${method} and an Ed25519 public key.`,
   waitingServer: msg`Waiting for the server to join…`,
   serverJoined: msg`A server joined with a new key.`,
-  checksEvery: msg`Checks every 2 s`,
+  checksEvery: msg`Checks every 2\u00a0s`,
   cancel: msg`Cancel`,
   back: msg`Back`,
   next: msg`Next`,

@@ -1,5 +1,7 @@
 import { deltaTrend, type ChartTone } from '@scylla/ui';
 import { formatNumber, intlLocale, t } from '@scylla/ui/i18n';
+import { ageMessages } from '@shared/presentation/messages/time.messages.ts';
+import { formatHours } from '@shared/utils/date-utils.ts';
 import type { AppEntity } from '@base/features/apps';
 import { decidedJobs, type JobBucket, type JobEntity, type JobOutcomes } from '@base/features/jobs';
 import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
@@ -92,10 +94,10 @@ export const timelineTicks = (jobs: readonly JobEntity[], now: number): Timeline
 
 /** The labels under the axis of the last 24 hours. */
 export const timelineAxis = (): string[] => [
-  t(viewMessages.hoursAgo(24)),
-  t(viewMessages.hours(18)),
-  t(viewMessages.hours(12)),
-  t(viewMessages.hours(6)),
+  t(ageMessages.ago(formatHours(24))),
+  formatHours(18),
+  formatHours(12),
+  formatHours(6),
   t(widgetMessages.now),
 ];
 

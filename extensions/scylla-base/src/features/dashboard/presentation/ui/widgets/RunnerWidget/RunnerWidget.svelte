@@ -9,7 +9,7 @@
   import { JobRunMark } from '@shared/presentation/ui';
   import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { runnerWidgetMessages as messages } from '@base/features/dashboard/presentation/messages/runner-widget.messages.ts';
-  import { shortAgo } from '@base/features/dashboard/presentation/presenters/attention.presenter.ts';
+  import { formatAge, NO_VALUE } from '@shared/utils/date-utils.ts';
   import { periodMeta } from '@base/features/dashboard/presentation/presenters/job-figures.presenter.ts';
   import { loadText } from '@base/features/dashboard/presentation/presenters/runner-widget.presenter.ts';
   import type { DashboardPeriodState } from '@base/features/dashboard/presentation/ui/dashboard-period.state.svelte.ts';
@@ -38,7 +38,7 @@
   const cpuBars = $derived(view.bars.map(bar => bar.cpu));
   const ramBars = $derived(view.bars.map(bar => bar.ram));
   const seen = $derived(
-    runner?.connected ? t(messages.seenNow) : runner?.lastSeenAt ? t(messages.offlineFor(shortAgo(runner.lastSeenAt))) : '',
+    runner?.connected ? t(messages.seenNow) : runner?.lastSeenAt ? t(messages.offlineFor(formatAge(runner.lastSeenAt))) : '',
   );
 </script>
 
@@ -195,10 +195,10 @@
         <div data-part="runner" class="flex min-h-0 flex-1 flex-col gap-3">
           {@render header(view.facts.join(' · '), { action: open })}
           <div class="flex gap-10">
-            {@render figure(view.figures ? String(view.figures.jobs) : '—', t(messages.jobsIn(periodMeta(period.period))))}
-            {@render figure(view.figures?.success ?? '—', t(messages.success))}
-            {@render figure(view.figures?.median ?? '—', t(messages.median))}
-            {@render figure(view.figures?.p95 ?? '—', t(messages.p95))}
+            {@render figure(view.figures ? String(view.figures.jobs) : NO_VALUE, t(messages.jobsIn(periodMeta(period.period))))}
+            {@render figure(view.figures?.success ?? NO_VALUE, t(messages.success))}
+            {@render figure(view.figures?.median ?? NO_VALUE, t(messages.median))}
+            {@render figure(view.figures?.p95 ?? NO_VALUE, t(messages.p95))}
           </div>
           <div class="flex flex-col gap-1.5">
             <span class="text-xs text-muted-foreground">{t(messages.nowRunning(view.busy, view.slots.length))}</span>

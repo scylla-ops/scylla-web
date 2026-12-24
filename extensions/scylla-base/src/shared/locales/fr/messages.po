@@ -13,6 +13,11 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#: extensions/scylla-base/src/shared/presentation/messages/time.messages.ts:14
+msgctxt "age"
+msgid "{age} ago"
+msgstr "il y a {age}"
+
 #: extensions/scylla-base/src/shared/presentation/messages/token-labels.messages.ts:11
 msgid "{count, plural, =0 {Expires today} one {Expires in # day} other {Expires in # days}}"
 msgstr "{count, plural, =0 {Expire aujourd'hui} one {Expire dans # jour} other {Expire dans # jours}}"
@@ -158,6 +163,11 @@ msgstr "Impossible de copier : sélectionnez l'ID manuellement"
 msgid "Custom"
 msgstr "Personnalisé"
 
+#: extensions/scylla-base/src/shared/presentation/messages/time.messages.ts:5
+msgctxt "unit"
+msgid "d"
+msgstr "j"
+
 #: extensions/scylla-base/src/shared/utils/error-reasons.ts:30
 msgid "Delete the projects and the runners of the workspace first"
 msgstr "Supprimez d'abord les projets et les runners de l'espace de travail"
@@ -220,9 +230,19 @@ msgstr "Complet"
 msgid "Give this person a role in the workspace first"
 msgstr "Donnez d'abord à cette personne un rôle dans l'espace de travail"
 
+#: extensions/scylla-base/src/shared/presentation/messages/time.messages.ts:6
+msgctxt "unit"
+msgid "h"
+msgstr "h"
+
 #: extensions/scylla-base/src/shared/presentation/messages/copy-box.messages.ts:7
 msgid "Hidden secret"
 msgstr "Secret masqué"
+
+#: extensions/scylla-base/src/shared/presentation/messages/time.messages.ts:15
+msgctxt "age"
+msgid "in {age}"
+msgstr "dans {age}"
 
 #: extensions/scylla-base/src/shared/presentation/admin-nav.ts:6
 msgid "Integrations"
@@ -252,6 +272,11 @@ msgstr "Limites"
 msgid "Manage"
 msgstr "Gérer"
 
+#: extensions/scylla-base/src/shared/presentation/messages/time.messages.ts:7
+msgctxt "unit"
+msgid "min"
+msgstr "min"
+
 #: extensions/scylla-base/src/shared/presentation/messages/runner-labels.messages.ts:7
 msgid "New label"
 msgstr "Nouvelle étiquette"
@@ -275,6 +300,11 @@ msgstr "Aucun projet ne correspond à cette recherche."
 #: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:40
 msgid "No project yet."
 msgstr "Aucun projet pour l'instant."
+
+#: extensions/scylla-base/src/shared/presentation/messages/time.messages.ts:13
+msgctxt "age"
+msgid "now"
+msgstr "maintenant"
 
 #: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:11
 msgid "On {day}. A token never lasts forever."
@@ -400,6 +430,11 @@ msgstr "En cours"
 #: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:16
 msgid "Runs pipelines. Reads jobs and logs."
 msgstr "Lance les pipelines. Lit les jobs et les logs."
+
+#: extensions/scylla-base/src/shared/presentation/messages/time.messages.ts:8
+msgctxt "unit"
+msgid "s"
+msgstr "s"
 
 #: extensions/scylla-base/src/shared/presentation/messages/copy-box.messages.ts:5
 msgid "Scylla could not copy it. Select the text instead."

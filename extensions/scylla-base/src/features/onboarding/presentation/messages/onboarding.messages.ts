@@ -40,8 +40,8 @@ export const onboardingMessages = {
   startShort: msg`Start ›`,
   chooserLater: msg`Later: Triggers, Secrets, Roles and Users from Help & tours`,
   exploreAlone: msg`Explore on my own`,
-  tourLength: (steps: number, minutes: number) => msg`${steps} steps · about ${minutes} min`,
-  tourLengthShort: (steps: number, minutes: number) => msg`${steps} steps · ${minutes} min`,
+  tourLength: (steps: number, minutes: number) => msg`${steps} steps · about ${minutes}\u00a0min`,
+  tourLengthShort: (steps: number, minutes: number) => msg`${steps} steps · ${minutes}\u00a0min`,
   stepTotal: (steps: number) => msg`${steps} steps`,
   done: msg({ context: 'onboarding', message: 'Done' }),
 

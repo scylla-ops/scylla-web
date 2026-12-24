@@ -16,6 +16,7 @@
   import { cn } from '@scylla/ui/utils';
   import type { UserSummary } from '@base/features/user';
   import { Identity, userName } from '@shared/presentation/ui';
+  import { NO_VALUE } from '@shared/utils/date-utils.ts';
   import { membershipMessages } from '../../../messages/membership.messages.ts';
   import { allProjectsRoleLabel, memberRoleName } from '../../../presenters/member-role-name.ts';
   import {
@@ -146,7 +147,7 @@
       </div>
     </TableCell>
     <TableCell class="text-xs text-muted-foreground">
-      {row.addedAt ? dateFormat.format(row.addedAt) : '—'}
+      {row.addedAt ? dateFormat.format(row.addedAt) : NO_VALUE}
     </TableCell>
     <TableCell>{@render actions()}</TableCell>
   </TableRow>

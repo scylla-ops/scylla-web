@@ -15,7 +15,7 @@
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { IdentityAvatar } from '@shared/presentation/ui';
-  import { getRelativeTime } from '@shared/utils/date-utils.ts';
+  import { getRelativeTime, NO_VALUE } from '@shared/utils/date-utils.ts';
   import { roleLabel } from '@base/features/access';
   import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
   import {
@@ -111,7 +111,7 @@
   {:else if credentials.data}
     <span class="text-xs text-muted-foreground">{t(messages.noCredential)}</span>
   {:else if credentials.isPending === false}
-    <span class="text-muted-foreground">–</span>
+    <span class="text-muted-foreground">{NO_VALUE}</span>
   {/if}
 {/snippet}
 

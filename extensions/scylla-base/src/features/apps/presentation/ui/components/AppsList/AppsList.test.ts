@@ -214,7 +214,7 @@ describe('AppsList', () => {
     expect(summary.closest('span.flex')!.querySelector('svg')).toHaveClass('text-warning-strong');
     expect(row.getByText('+1')).toBeInTheDocument();
     expect(await row.findByText('Member of acme')).toBeInTheDocument();
-    expect(row.getByText(/hr. ago/)).toBeInTheDocument();
+    expect(row.getByText(/h ago/)).toBeInTheDocument();
   });
 
   it('marks an expired token and a disabled app', async () => {

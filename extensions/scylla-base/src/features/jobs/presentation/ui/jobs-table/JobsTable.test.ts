@@ -243,7 +243,7 @@ describe('JobsTable', () => {
       .getAllByRole('row')
       .slice(1)
       .map(row => within(row).getAllByRole('cell').at(-2)!);
-    const duration = within(created[0]).getByText('Duration: 1m 12s');
+    const duration = within(created[0]).getByText('Duration: 1 min 12 s');
     expect(duration).toHaveClass('sr-only');
     // The two lines take the 36 px of a row: there is no gap between them.
     const lines = duration.parentElement!.parentElement!;

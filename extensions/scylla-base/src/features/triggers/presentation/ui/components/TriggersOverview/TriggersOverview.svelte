@@ -3,7 +3,7 @@
   import PowerIcon from '@lucide/svelte/icons/power';
   import WebhookIcon from '@lucide/svelte/icons/webhook';
   import { Card, CardContent } from '@scylla/ui/primitives';
-  import { formatDate } from '@shared/utils/date-utils.ts';
+  import { formatDate, NO_VALUE } from '@shared/utils/date-utils.ts';
   import { t } from '@scylla/ui/i18n';
   import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
   import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
@@ -45,7 +45,7 @@
       <ClockIcon class="size-4 text-info" />
       <div>
         <p class="text-sm font-semibold tracking-tight">
-          {nextFire ? formatDate(nextFire) : '—'}
+          {nextFire ? formatDate(nextFire) : NO_VALUE}
         </p>
         <p class="text-xs text-muted-foreground">{t(triggersMessages.nextScheduledRun)}</p>
       </div>

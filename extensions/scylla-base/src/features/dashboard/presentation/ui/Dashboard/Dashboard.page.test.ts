@@ -383,16 +383,16 @@ describe('DashboardPanel', () => {
     const user = userEvent.setup();
     render(DashboardWithPanel);
 
-    expect(await panel().findByRole('radio', { name: '14 d' })).toHaveAttribute('aria-checked', 'true');
+    expect(await panel().findByRole('radio', { name: '14\u00a0d' })).toHaveAttribute('aria-checked', 'true');
     await vi.waitFor(() => expect(getStats).toHaveBeenCalled());
 
-    await user.click(panel().getByRole('radio', { name: '24 h' }));
+    await user.click(panel().getByRole('radio', { name: '24\u00a0h' }));
 
     await vi.waitFor(() =>
       expect(getStats).toHaveBeenLastCalledWith(expect.objectContaining({ bucket: 'hour' })),
     );
     expect(navigate).toHaveBeenLastCalledWith('/?period=24h', { replace: true });
-    expect(panel().getByRole('radio', { name: '24 h' })).toHaveAttribute('aria-checked', 'true');
+    expect(panel().getByRole('radio', { name: '24\u00a0h' })).toHaveAttribute('aria-checked', 'true');
   });
 
   it('lists the dashboard with its Default mark, and the scope', async () => {

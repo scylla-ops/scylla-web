@@ -38,7 +38,7 @@ describe('vcs-app presenter', () => {
 
     expect(deliveryText(app())).toBe('No webhook yet');
     expect(deliveryText(app({ lastDeliveryAt: recent, lastDeliveryStatus: 202 }))).toMatch(
-      /^202 · 2 min/,
+      /^202 · 2\u00a0min/,
     );
     expect(deliveryPassed(app({ lastDeliveryStatus: 202 }))).toBe(true);
     expect(deliveryPassed(app({ lastDeliveryStatus: 401 }))).toBe(false);

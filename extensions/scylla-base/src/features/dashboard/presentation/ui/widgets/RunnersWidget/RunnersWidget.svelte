@@ -14,7 +14,7 @@
   import { durationText } from '@base/features/dashboard/presentation/presenters/job-figures.presenter.ts';
   import { capacityOf } from '@base/features/dashboard/presentation/presenters/view-figures.presenter.ts';
   import { loadText } from '@base/features/dashboard/presentation/presenters/runner-widget.presenter.ts';
-  import { shortAgo } from '@base/features/dashboard/presentation/presenters/attention.presenter.ts';
+  import { formatAge, NO_VALUE } from '@shared/utils/date-utils.ts';
   import { clockIn } from '@base/features/dashboard/presentation/presenters/zoned-day.presenter.ts';
   import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
   import type { DashboardWidgets } from '../dashboard-widgets.state.svelte.ts';
@@ -104,7 +104,7 @@
 
 {#snippet meter(value: number | null, warn: boolean)}
   {#if value === null}
-    <span class="ml-auto text-muted-foreground">—</span>
+    <span class="ml-auto text-muted-foreground">{NO_VALUE}</span>
   {:else}
     <span class="flex h-1 w-12 shrink-0 overflow-hidden rounded-full bg-muted @max-md:hidden" aria-hidden="true">
       <ChartSegment tone={warn ? 'warning' : 'passed'} class="h-full rounded-full" style="width: {Math.min(100, value)}%" />
@@ -141,7 +141,7 @@
               <WidgetLink link={runnerLink(runner.id)} data-hint={t(linkMessages.openRunner)} class={cn('max-w-full truncate font-mono text-sm', !runner.connected && 'text-muted-foreground')}>
                 {runner.name}
               </WidgetLink>
-              {#each runner.connected ? hostFacts(runner) : [t(messages.offlineFor(shortAgo(runner.lastSeenAt)))] as fact, index (index)}
+              {#each runner.connected ? hostFacts(runner) : [t(messages.offlineFor(formatAge(runner.lastSeenAt)))] as fact, index (index)}
                 <span class="whitespace-nowrap text-muted-foreground @max-md:hidden">{index > 0 ? `· ${fact}` : fact}</span>
               {/each}
             </span>

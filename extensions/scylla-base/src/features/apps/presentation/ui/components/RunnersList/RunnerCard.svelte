@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import FolderIcon from '@lucide/svelte/icons/folder';
   import { t } from '@scylla/ui/i18n';
-  import { getRelativeTime } from '@shared/utils/date-utils.ts';
+  import { getRelativeTime, NO_VALUE } from '@shared/utils/date-utils.ts';
   import { RunnerLabels, IdentityAvatar } from '@shared/presentation/ui';
   import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
   import { runnerStatusOf } from '@base/features/apps/domain/structs/runner-list.struct.ts';
@@ -90,7 +90,7 @@
       </span>
     {:else}
       <span class="text-muted-foreground" data-hint={noJobReason}>
-        <span aria-hidden="true">–</span><span class="sr-only">{noJobReason}</span>
+        <span aria-hidden="true">{NO_VALUE}</span><span class="sr-only">{noJobReason}</span>
       </span>
     {/if}
   </div>

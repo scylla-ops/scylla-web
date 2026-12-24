@@ -75,7 +75,7 @@ describe('the rows of the server search', () => {
       name: '#9f3c2a1b',
       type: 'Job',
       place: 'Build web · web-api',
-      facts: 'feature/deploy · 3 min. ago',
+      facts: 'feature/deploy · 3\u00a0min ago',
       look: { kind: 'status', state: 'failed', label: 'Failed' },
       found: true,
       effect: { kind: 'go', href: `/acme/projects/p1/pipelines/l1/jobs/${JOB_ID}` },
@@ -89,7 +89,7 @@ describe('the rows of the server search', () => {
     );
 
     expect(ofGroup(rows, 'jobs').map(row => row.facts)).toEqual([
-      'feature/deploy · queue full · 3 min. ago',
+      'feature/deploy · queue full · 3\u00a0min ago',
     ]);
   });
 
@@ -103,7 +103,7 @@ describe('the rows of the server search', () => {
       }),
     );
 
-    expect(ofGroup(rows, 'jobs').map(row => row.facts)).toEqual(['By a trigger · 3 min. ago']);
+    expect(ofGroup(rows, 'jobs').map(row => row.facts)).toEqual(['By a trigger · 3\u00a0min ago']);
   });
 
   it('offers to rerun a failed job only to a person who can create a job, with a confirmation', async () => {

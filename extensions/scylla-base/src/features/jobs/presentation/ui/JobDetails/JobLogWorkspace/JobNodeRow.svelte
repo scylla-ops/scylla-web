@@ -4,7 +4,7 @@
   import { Badge } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
-  import { formatDuration } from '@shared/utils/date-utils.ts';
+  import { formatDuration, NO_VALUE } from '@shared/utils/date-utils.ts';
   import { toStatusState } from '@shared/utils/job-status.utils.ts';
   import { getStatusConfig } from '@shared/utils/status-config.ts';
   import type { TimelineBar } from '@base/features/jobs/presentation/presenters/job-node-rows.presenter.ts';
@@ -75,7 +75,7 @@
       </Badge>
     {/if}
     {#if !compact}
-      <span class="tabular-nums">{duration === null ? '-' : formatDuration(duration)}</span>
+      <span class="tabular-nums">{duration === null ? NO_VALUE : formatDuration(duration)}</span>
     {/if}
   </span>
   {#if bar && !compact}

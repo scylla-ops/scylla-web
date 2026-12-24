@@ -15,7 +15,7 @@
   import type { FireState, ScheduleFire, ScheduleTrigger } from '@base/features/dashboard/domain/structs/schedule.struct.ts';
   import { shortJobId, statusTone } from '@base/features/dashboard/presentation/presenters/job-figures.presenter.ts';
   import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
-  import { attentionMessages } from '@base/features/dashboard/presentation/messages/attention.messages.ts';
+  import { formatDuration } from '@shared/utils/date-utils.ts';
   import { clockIn } from '@base/features/dashboard/presentation/presenters/zoned-day.presenter.ts';
   import type { DashboardWidgets } from '../dashboard-widgets.state.svelte.ts';
   import { viewPermissionName } from '@base/features/dashboard/presentation/presenters/permission-name.presenter.ts';
@@ -71,13 +71,9 @@
 
   const fireNow = createMutation(() => triggerMutations.fireNow(firstProblem?.pipelineId ?? ''));
 
-  const until = (at: string): string => {
-    const minutes = Math.max(0, Math.round((Date.parse(at) - start) / 60_000));
-    if (minutes < 60) return t(attentionMessages.minutes(minutes));
-    const rest = minutes % 60;
-    const hours = Math.floor(minutes / 60);
-    return rest ? t(attentionMessages.hoursMinutes(hours, rest)) : t(attentionMessages.hours(hours));
-  };
+  /** To the minute: the seconds of a fire to come do not matter. */
+  const until = (at: string): string =>
+    formatDuration(Math.max(1, Math.round((Date.parse(at) - start) / 60_000)) * 60);
   const left = (at: string) => Math.min(100, Math.max(0, ((Date.parse(at) - start) / DAY_MS) * 100));
   const fireName = (fire: ScheduleFire) => names.get(fire.triggerId) ?? widgets.pipelines.get(fire.pipelineId)?.name ?? fire.triggerName;
   const verb = (fire: ScheduleFire) => t(VERBS[fire.state]);

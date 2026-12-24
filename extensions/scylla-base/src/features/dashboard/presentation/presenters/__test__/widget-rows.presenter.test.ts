@@ -56,8 +56,8 @@ describe('liveJobs', () => {
         pipelineName: 'build-api',
         projectName: 'backend',
         shortId: '00000001',
-        elapsed: '41s',
-        expected: '1m 52s',
+        elapsed: '41\u00a0s',
+        expected: '1\u00a0min 52\u00a0s',
         overrun: null,
       }),
     ]);
@@ -88,8 +88,8 @@ describe('liveJobs', () => {
     );
 
     expect(waiting.map(row => [row.jobId, row.reason, row.waited])).toEqual([
-      ['b', 'approval', '12m 0s'],
-      ['a', 'runner', '2m 9s'],
+      ['b', 'approval', '12\u00a0min'],
+      ['a', 'runner', '2\u00a0min 9\u00a0s'],
     ]);
   });
 
@@ -214,7 +214,7 @@ describe('pipelineRows', () => {
       trigger: 'push',
       strip: ['passed', 'failed'],
       rate: '85%',
-      median: '8m 45s',
+      median: '8\u00a0min 45\u00a0s',
     });
   });
 
@@ -246,10 +246,10 @@ describe('pipelineRows', () => {
       status: 'failed',
       tone: 'failed',
       branch: 'main',
-      duration: '1m 30s',
+      duration: '1\u00a0min 30\u00a0s',
       when: '09:00',
     });
-    expect(row.runs[0]).toMatchObject({ shortId: '1234abcd', duration: '—' });
+    expect(row.runs[0]).toMatchObject({ shortId: '1234abcd', duration: '–' });
   });
 
   it('opens each run of the strip as a job of its pipeline and its project', () => {
@@ -291,7 +291,7 @@ describe('pipelineRows', () => {
   it('shows a pipeline that runs now in the color of a running job, and a pipeline with no trigger as manual', () => {
     const [row] = pipelineRows([summary({ live: 'running', health: 'green' })], 20);
 
-    expect(row).toMatchObject({ tone: 'running', trigger: 'manual', rate: '—', median: '—' });
+    expect(row).toMatchObject({ tone: 'running', trigger: 'manual', rate: '–', median: '–' });
   });
 
   it('shows a pipeline whose job waits in the color of a pending job, never as running', () => {

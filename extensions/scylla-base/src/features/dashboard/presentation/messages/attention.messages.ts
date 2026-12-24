@@ -27,10 +27,6 @@ export const attentionMessages = {
   timeMissed: msg({ context: 'attention', message: 'time missed' }),
   runnerOffline: msg({ context: 'attention', message: 'runner offline' }),
   approval: msg({ context: 'attention', message: 'approval' }),
-  minutes: (count: number) => msg({ context: 'ago', message: `${count} min` }),
-  hours: (count: number) => msg({ context: 'ago', message: `${count} h` }),
-  hoursMinutes: (hours: number, minutes: number) => msg({ context: 'ago', message: `${hours} h ${minutes}` }),
-  days: (count: number) => msg({ context: 'ago', message: `${count} d` }),
   logs: msg({ context: 'attention', message: 'Logs' }),
   runner: msg({ context: 'attention', message: 'Runner' }),
 };

@@ -4,7 +4,7 @@ import { msg } from '@lingui/core/macro';
 export const scheduleMessages = {
   title: msg({ context: 'schedules', message: 'Schedules' }),
   nextFire: msg({ context: 'schedules', message: 'Next fire' }),
-  next24h: msg({ context: 'schedules', message: 'next 24 h' }),
+  next24h: msg({ context: 'schedules', message: 'next 24\u00a0h' }),
   problems: (count: number) => msg({ context: 'schedules', message: `${count} problems` }),
   oneProblem: msg({ context: 'schedules', message: '1 problem' }),
   inTime: (time: string) => msg({ context: 'schedules', message: `in ${time}` }),

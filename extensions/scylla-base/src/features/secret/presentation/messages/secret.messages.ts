@@ -28,7 +28,7 @@ export const secretMessages = {
   reviewPolicy: msg`Review Policy`,
   vaultHealth: msg`Vault Health`,
   uptimeStatus: msg`Uptime status`,
-  lastSync: msg`Last sync: 2 min ago`,
+  lastSync: msg`Last sync: 2\u00a0min ago`,
   auditLogging: msg`Audit Logging`,
   accessAttempts: msg`Access attempts (24h)`,
   unauthorizedAttempts: msg`Unauthorized attempts`,
