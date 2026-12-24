@@ -74,6 +74,22 @@ describe('RolePermissions', () => {
     expect(line.queryByText('Job logs')).toBeNull();
   });
 
+  it('gives "+N" the room of its focus ring in each box that clips it, also when it is alone', () => {
+    cell = 60;
+    render(RolePermissions, { role: role(), areas });
+
+    const more = screen.getByRole('button', { name: '+4' });
+    expect(more.previousElementSibling).toBeNull();
+    const clips: Element[] = [];
+    for (let box = more.parentElement; box; box = box.parentElement) {
+      if (box.classList.contains('overflow-hidden')) clips.push(box);
+    }
+    expect(clips).toHaveLength(2);
+    for (const box of clips) expect(box).toHaveClass('-m-1', 'p-1');
+    // The height of the row, which a chip gave.
+    expect(more.parentElement).toHaveClass('min-h-8', 'items-center');
+  });
+
   it('lists the hidden resources and their actions in the card of "+N"', async () => {
     render(RolePermissions, { role: role(), areas });
 
