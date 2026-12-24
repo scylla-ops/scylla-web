@@ -27,6 +27,15 @@ describe('PageFrame', () => {
     expect(frame()).not.toHaveClass('pb-20');
   });
 
+  it('gives the height of its pagination to the parts that float over the page', () => {
+    render(PageFrame, { children, fill: true });
+
+    expect(frame()).toHaveClass(
+      'has-data-[slot=pagination-slot]:[--page-footer:3.25rem]',
+      'has-data-[part=feature-header-selection-bar]:[--page-float:5rem]',
+    );
+  });
+
   it('keeps the attributes that the guided tour reads', () => {
     render(PageFrame, { children, 'data-tour': 'runners' } as never);
 

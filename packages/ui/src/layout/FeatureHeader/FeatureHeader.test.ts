@@ -475,10 +475,31 @@ describe('FeatureHeader on a phone', () => {
     expect(screen.getAllByRole('button', { name: 'Clear' })).toHaveLength(1);
   });
 
+  it('shows the actions as icons under 400 px, with their names for a screen reader', () => {
+    render(FeatureHeader, {
+      count: 5,
+      label: 'Secret',
+      selectedCount: 2,
+      onSelectAll: vi.fn(),
+      onClearSelection: vi.fn(),
+    });
+
+    const bar = within(selectionBar() as HTMLElement);
+    for (const name of ['Clear', 'Select all']) {
+      const button = bar.getByRole('button', { name });
+      expect(button).toHaveClass('h-11', 'max-[399px]:w-11');
+      expect(button.querySelector('svg')).toHaveClass('min-[400px]:hidden');
+      expect(within(button).getByText(name)).toHaveClass('max-[399px]:sr-only');
+    }
+    expect(bar.getByText('2 selected')).toHaveClass('truncate');
+  });
+
   it('floats the bar above the band that an overlay of the shell covers', () => {
     render(FeatureHeader, { label: 'Secret', selectedCount: 2, onClearSelection: vi.fn() });
 
-    expect(selectionBar()).toHaveClass('bottom-[calc(1rem+var(--shell-bottom-inset,0px))]');
+    expect(selectionBar()).toHaveClass(
+      'bottom-[calc(1rem+var(--shell-bottom-inset,0px)+var(--page-footer,0px))]',
+    );
   });
 
   it('still confirms before a delete started from the bar', async () => {

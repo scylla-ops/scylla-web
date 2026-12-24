@@ -74,9 +74,9 @@
     {@attach dashboard.pagination.measure}
     {@attach area.measure}
     data-part="pipelines-area"
-    class="relative -m-1 min-h-0 flex-1 overflow-auto p-1"
+    class="relative -m-1 min-h-0 flex-1 overflow-auto p-1 max-sm:-m-2 max-sm:p-2"
   >
-    <div class="relative">
+    <div class="relative pb-(--page-float)">
       {#if dashboard.pipelines && dashboard.pipelines.length > 0}
         <div {@attach list.measure} data-part="pipelines-list">
           <PipelineTable

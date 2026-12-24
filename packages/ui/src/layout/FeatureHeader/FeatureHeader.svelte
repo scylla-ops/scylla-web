@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import ListChecksIcon from '@lucide/svelte/icons/list-checks';
   import TrashIcon from '@lucide/svelte/icons/trash-2';
+  import XIcon from '@lucide/svelte/icons/x';
   import { MediaQuery } from 'svelte/reactivity';
   import { Button } from '../../primitives/index.ts';
   import type { LucideIcon } from '../../icon.ts';
@@ -135,9 +137,19 @@
   };
 </script>
 
+<!-- On the bar of a phone under 400 px, an icon with its name for a screen reader. -->
+{#snippet barLabel(Icon: LucideIcon, label: string, onBar: boolean)}
+  {#if onBar}
+    <Icon class="size-4 min-[400px]:hidden" />
+    <span class="max-[399px]:sr-only">{label}</span>
+  {:else}
+    {label}
+  {/if}
+{/snippet}
+
 {#snippet selectionActions(variant: 'outline' | 'ghost')}
   {@const onBar = variant === 'ghost'}
-  {@const barButton = 'h-11 text-background hover:bg-background/10 hover:text-background'}
+  {@const barButton = 'h-11 max-[399px]:w-11 max-[399px]:px-0 text-background hover:bg-background/10 hover:text-background'}
   <!--
     The actions of a selection come first: the row is aligned to the right, thus they appear on
     its left and push nothing. "Select all" stays in its place, disabled when all are selected.
@@ -145,7 +157,7 @@
   {#if selectedCount > 0 && onClearSelection}
     <span class="flex" in:enter out:exit>
       <Button {variant} class={onBar ? barButton : undefined} onclick={onClearSelection}>
-        {t(featureHeaderMessages.clear)}
+        {@render barLabel(XIcon, t(featureHeaderMessages.clear), onBar)}
       </Button>
     </span>
   {/if}
@@ -175,7 +187,7 @@
         disabled={allSelected || selectDisabled}
         onclick={onSelectAll}
       >
-        {t(featureHeaderMessages.selectAll)}
+        {@render barLabel(ListChecksIcon, t(featureHeaderMessages.selectAll), onBar)}
       </Button>
     </span>
   {/if}
@@ -221,9 +233,9 @@
     in:enter
     out:exit
     data-part="feature-header-selection-bar"
-    class="fixed inset-x-3 bottom-[calc(1rem+var(--shell-bottom-inset,0px))] z-40 flex items-center gap-1 rounded-2xl bg-foreground py-1.5 pr-1.5 pl-4 text-background shadow-[0_12px_32px_-8px_oklch(0_0_0/0.35)]"
+    class="fixed inset-x-3 bottom-[calc(1rem+var(--shell-bottom-inset,0px)+var(--page-footer,0px))] z-40 flex items-center gap-1 rounded-2xl bg-foreground py-1.5 pr-1.5 pl-4 text-background shadow-[0_12px_32px_-8px_oklch(0_0_0/0.35)]"
   >
-    <span class="flex-1 text-sm font-semibold">
+    <span class="min-w-0 flex-1 truncate text-sm font-semibold">
       {t(featureHeaderMessages.selected(selectedCount))}
     </span>
     {@render selectionActions('ghost')}
