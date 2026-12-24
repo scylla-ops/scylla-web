@@ -96,7 +96,8 @@ export const createFeatureSelection = (
     const refusals = results.filter(result => result.status === 'rejected');
     const counts = { deletedCount, failedCount: refusals.length };
     if (!reasonOf) return counts;
-    return { ...counts, reasons: [...new Set(refusals.map(({ reason }) => reasonOf(reason)))] };
+    const reasons = refusals.map(({ reason }) => reasonOf(reason));
+    return { ...counts, reasons: reasons.filter((reason, index) => reasons.indexOf(reason) === index) };
   };
 
   return {
