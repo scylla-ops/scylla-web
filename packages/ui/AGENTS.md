@@ -165,7 +165,7 @@ they use the language of the browser or no language.
 | Error state | `ErrorState` (`title`, `message`, `size`, `onRetry`, `retrying`, `offline`, `children`, `class`): an icon tile in the tone of an error (grey with `offline`: nothing failed), a title in the text color, the message, and "Try again" when `onRetry` is set. Give `onRetry` only when a new try can give another answer: a query in error, `onRetry={() => void query.refetch()}` and `retrying={isRetrying(query)}` (`@scylla/core-sdk`: a fetch with no data clears `isError`, so the page keeps its error branch with this rule). While `retrying`, the button shows one spinner in its center (the icon and the label keep their room, hidden), keeps its size and its focus, and is `aria-disabled` (not `disabled`: a browser moves the focus off a button that becomes disabled; a click does nothing), and the state keeps the title and the message that it had before the retry (the page gives a text made from `query.error`, never its raw `message`, and there is none while the new try runs). No `onRetry` when a route parameter is missing, or when the item does not exist or the person cannot see it. One exception: when the server gives the same answer for an item that does not exist and for a refusal, or when only the code of the error tells it, keep "Try again": a new right can change the answer, and the state must not change while the new try runs. `size="compact"` in a container that has its own frame (a card, a table body, a panel). `children` goes under the action: a trace, or another way out. The state has `role="alert"`: put no other live region around it |
 | A list, a table or a section with no item yet | `EmptyState` (`icon`, `title`, `description`, `action`: `{ label, onSelect, icon }`, `Plus` by default, `size`, `titleTag`). The action adds the first item in the context of the page (the project, the pipeline, the scope). Give it only to a person who can do it: with no `action`, no button shows, and the text tells who can do it. `children` goes under the action: other ways to begin, as the starters of a new pipeline. Never a bare sentence for an empty list. The icon and the title are one block, the text and the action are another, so a longer text does not move them. `size="compact"` (no frame, an icon of 16 px, an `h3`, an outline button) in a container that has its own frame (a card, a table body, a panel), and for a filter or a search with no match. `titleTag` changes the level of the title (`h2` full, `h3` compact by default) |
 | A filter or a search with no match | A compact `EmptyState` with the icon `SearchX`, a title "No … matches", and an action that clears the filter and the search (icon `X`, no permission). The handler of the action gives the focus to the search field: give the `SearchField` an `id` and focus the element of that id. In a table, the frame and the header stay: the state goes in the body (`DataTable` `empty`) |
-| A list or a table that loads | `ListSkeleton` (`rows`, `label`, "Loading…" by default; `variant="table"` with `rowHeight` and `cardsBelow` in px, `narrow`, and `rowClass` and `class` for its cards, else `rowClass` and `class`). See "Loading states" |
+| A list or a table that loads | `ListSkeleton` (`rows`, `label`, "Loading…" by default; `variant="table"` with `rowHeight` and `cardsBelow` in px, and `rowClass` and `class` for its cards, else `rowClass` and `class`). See "Loading states" |
 | Class names | `cn()` |
 | Toasts | `toast` from `@scylla/ui/utils` (`svelte-sonner`). Below 640 px they show at the top, 8 px from the edges: the main action of a phone is at the bottom |
 | Light/dark | `getTheme` / `currentTheme()` (reactive): the theme on screen. `getThemePreference` / `currentThemePreference()` / `setThemePreference(choice, origin?)`: the choice of the user (`light`, `dark` or `system`), from `@scylla/ui/stores` |
@@ -629,8 +629,7 @@ not move the page.
    avatar or an icon tile keeps its size and radius. A button is `h-8`. A card is `rounded-xl`.
 4. A table is `ListSkeleton variant="table"` (`rows`, `rowHeight` in px): the frame of a table, a
    header pill of 32 px, then rows 2 px apart, each with three bars. Its height is
-   14 + 32 + rows x (rowHeight + 2) px, as the real table. A table that is not a `DataTable` and
-   scrolls in a narrow box keeps its frame and its rows there: set `narrow="table"`. The default
+   14 + 32 + rows x (rowHeight + 2) px, as the real table. The default
    `rowHeight` is the 56 px of a list row: set it only for a table with another height (the
    pipelines), from one constant beside that table.
    In a narrow box the skeleton is cards, with no frame. **A skeleton card has the height, the gap
@@ -814,7 +813,10 @@ it does not show: the skeleton does not have the number of rows of the list
 ## The width of the container, not of the window
 
 The sidebar takes a part of the window: at 768 px, a page has 422 px. A list and a grid of cards
-read the width of their own box, and all change at the same width:
+read the width of their own box, and all change at the same width. One list has its own width: the
+roles are cards under 800 px (`ROLE_CARDS_BELOW_PX`), as the names, the chips of the permissions
+and the holders do not fit in 640 px. A table of permissions, which has one column for each action,
+is a list under 560 px (`PERMISSION_CARDS_BELOW_PX`):
 
 - A list of rows is cards under `CARD_LAYOUT_WIDTH_PX` (640 px): `DataTable`, `ListSkeleton`, and
   `createCompactContainer(CARD_LAYOUT_WIDTH_PX)` for a plain `Table`.

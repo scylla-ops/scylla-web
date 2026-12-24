@@ -171,22 +171,4 @@ describe('ListSkeleton', () => {
     expect(row).toHaveClass('rounded-[10px]');
     expect(row?.parentElement).toHaveClass('gap-0.5');
   });
-
-  it('keeps the frame and the rows in a narrow box for a table that scrolls (narrow="table")', () => {
-    observeWidths();
-    const { container } = render(ListSkeleton, {
-      variant: 'table',
-      rows: 2,
-      rowHeight: 58,
-      narrow: 'table',
-    });
-
-    notify?.([{ contentRect: { width: 375 } }]);
-    flushSync();
-
-    expect(container.querySelector('[data-part="list-skeleton-frame"]')).toBeInTheDocument();
-    const rows = container.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
-    expect(rows).toHaveLength(2);
-    expect(rows[0]?.style.height).toBe('58px');
-  });
 });
