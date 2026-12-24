@@ -64,7 +64,7 @@
     <!-- As wide as the column of the links: the two lines meet the line of the column. -->
     <div
       data-slot="space-title"
-      class="flex min-w-0 flex-1 items-center gap-2 border-b border-sidebar-border px-2 md:w-64 md:flex-none md:shrink-0 md:border-r md:px-4"
+      class="flex min-w-0 flex-1 items-center gap-2 border-b border-sidebar-border px-2 md:w-64 md:flex-none md:shrink-0 md:border-r md:bg-second-sidebar md:px-4"
     >
       {#if sidebar.isMobile}
         <SidebarTrigger />
