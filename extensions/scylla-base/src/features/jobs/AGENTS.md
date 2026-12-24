@@ -27,7 +27,8 @@ summarizeJobs, isActiveStatus, isFinishedStatus
 JOBS_QUERY_KEY, WORKSPACE_JOBS_QUERY_KEY, JOBS_QUERY_ROOT
 jobQueries, asJobFeed, WORKSPACE_JOBS_WINDOW
 type PeriodScope, JobStatsShape, NewestJobsShape   ← the inputs of jobQueries.stats / .newest
-jobsByPipelinesQueries, type PipelineHistory   ← the history of the pipelines list (30 jobs each)
+jobsByPipelinesQueries, type PipelineHistory   ← the history of the pipelines list (30 jobs each);
+                                        it does not read a pipeline that a delete takes away
 loadJobsPage                          ← a loader, not the page
 ```
 

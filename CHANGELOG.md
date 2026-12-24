@@ -51,6 +51,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - `@scylla/base-sdk`: `formatDuration` and `getRelativeTime`.
 - `@scylla/core-sdk`: `isOffline` for a query, and the `meta` keys `toastsLoadError` and
   `showsOwnError`, which say where the error of a query shows.
+- `@scylla/core-sdk`: `Crumb.locked`, a crumb that is a text because the user cannot open its page,
+  and `leaveDocument`, a full load that asks first when the page has unsaved work.
+- `@scylla/ui`: `errors` of `FormDialog` (a refusal of the server under its field), `onChanged` of
+  `ScyllaForm`, `unreachable` of `WidgetState`, and `toastPlaceStore`.
 
 ### Changed
 
@@ -99,6 +103,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - The filters and the tabs with no room scroll on one line, with a fade on the side with more.
 - The dates of the triggers, the invitations and the account have no seconds.
 - `@scylla/ui`: `CARD_GRID_CLASS`, the grid of cards that reads its own width.
+- `@scylla/ui`: a `ScyllaDialog` closes with Escape or a click outside only while nothing is typed
+  in it. The close button and "Cancel" always close it.
+- The permissions of a role and the access of a member fit the page, and are a list on a phone.
+- A new account starts with the welcome, and no longer with the news of the last version.
+- A duration under one minute shows its seconds.
 
 ### Fixed
 
@@ -235,6 +244,26 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - A refused answer to an invitation says why, and keeps the draft of the page.
 - The status of a job has the same color on each page and in each widget.
 - With reduced motion, the parts that change size or place do not move.
+- The sign-up from an invitation signs in and opens the workspace of the invitation.
+- "Sign out" asks first when a dashboard or a pipeline has changes that are not saved. So do the
+  pages of a new project, a new trigger, a new runner and a role.
+- A name that exists already shows under its field, and the dialog stays with what you typed.
+- A page that does not load says one time what did not load, and the true reason. The page of a
+  pipeline that you cannot open does so too.
+- One service that does not answer no longer reloads the page every few seconds.
+- A delete of several pipelines shows one message, also when the server refuses one of them.
+- A person who cannot publish to the marketplace no longer sees "Publish", and the name of a
+  pipeline that this person cannot open is not a link.
+- One Escape closes a menu whose button shows a short text.
+- The keyboard focus goes to the next useful control after "Select all", after a delete of all the
+  rows, after a cancelled new group and in each step of a tour.
+- With reduced motion, the selected background of a choice does not slide.
+- A message no longer covers the card of a guided tour.
+- A long name in the table of the users is cut with "…" in its card, and does not cross its edge.
+- The role of a member shows whole in the list of the members.
+- The count 0 of a filter is easy to read.
+- The profile of an account with no username can be saved.
+- A bad invitation link has a "Sign in" button.
 
 ## [0.8.2] - 2026-12-23
 

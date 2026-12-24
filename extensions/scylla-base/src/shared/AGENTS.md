@@ -71,7 +71,8 @@ presentation/presenters/load-failure.presenter.ts  isLoadFailed, loadFailureOf: 
                                      shows only with no data, also during its new try; the props
                                      of its `ErrorState`, with the reason of the server, or the
                                      text of `absent` for the codes that say "does not exist".
-                                     errorTextOf: the text of an error, never the raw one
+                                     titledLoadFailureOf: the same with a title that says what did
+                                     not load. errorTextOf: the text of an error, never the raw one
 presentation/presenters/workspace-icon.presenter.ts  workspaceIconProps, the default glyph and color
 presentation/presenters/search-marks.presenter.ts  searchWords, matchesWords, markParts: the words
                                      of a search (the case and the accents do not count), and the
@@ -82,7 +83,9 @@ presentation/command-bar-request.state.svelte.ts  requestCommandBar, commandBarR
                                      out of the top bar (a highlight of a release) opens the
                                      command bar; GlobalSearch of the shell reads the count
 presentation/ui/layout/AuthLayout.svelte  the frame of the public pages; import it by path
-presentation/ui/UnsavedChanges/       holdLeave: the page asks before the user leaves unsaved work; import it by path
+presentation/ui/UnsavedChanges/       holdLeave: the page asks before the user leaves unsaved work; import it by path.
+                                     UnsavedChanges: the same with its dialog, for a form that is a
+                                     whole page (`dirty`: a value that is not saved)
 presentation/ui/layout/LogoMark/     LogoMark: the four dots of the mark, with a state (idle, waiting, lit)
 presentation/ui/layout/flow-controls.ts  FLOW_CONTROLS_CLASS: the zoom buttons of a Svelte Flow
                                      canvas, with no clip (the editor, a fragment, the job graph)

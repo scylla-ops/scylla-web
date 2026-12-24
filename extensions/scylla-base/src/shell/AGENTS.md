@@ -392,6 +392,8 @@ page-level rule (every page in the shell declares a `permission`) is in
   The `instance` mount has no wrapper: a redirect of an old link is not a page to come back to.
 - `LaunchOverlays` shows one window at a time: the release announcement while it is unseen,
   then the onboarding tour (`loadOnboardingTour`). Do not mount a first-launch window beside it.
+  A new account knows no other version: it starts with the welcome, and the announcement of the
+  present release is dismissed for it (`skipReleaseOfNewAccount`).
   It waits for `userState.whenLoaded()`, so a new device does not show a window that the person
   already closed.
 - `/` opens the workspace of the key `last-workspace` when it is on the list of the person, else the

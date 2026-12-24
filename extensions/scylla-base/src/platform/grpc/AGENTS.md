@@ -80,7 +80,8 @@ The refresh token is in an `HttpOnly` cookie that the server sets: this code nev
   awaits the call and never wraps it. A fake client in a test bypasses the transport: give it
   `failedCall(code)` (`@test/grpc.ts`), and read the error with `ScyllaError.from`.
 - **A request that does not get to the server is `UNAVAILABLE`** (`fetchOrUnavailable`), not the
-  `INTERNAL` of protobuf-ts. An abort stays `CANCELLED`.
+  `INTERNAL` of protobuf-ts. An abort stays `CANCELLED`. One such call does not prove an outage:
+  `checkService` asks the server, and the banner shows only when it does not answer either.
 - Generated proto clients live in `src/generated/` and are **never hand-edited** — run
   `pnpm gen-proto`.
 - Proto vocabulary stops at infrastructure. Mappers (`grpc-{entity}.mapper.ts`) convert proto types

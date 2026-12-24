@@ -225,6 +225,8 @@ two augmentations with different types do not compile.
   route crumb before it, e.g. a second step of a page that keeps the trail of its first step. The
   core builds the trail of the top bar from the rail, the second sidebar and these crumbs
   (`packages/core/AGENTS.md`).
+- **A crumb with `locked` is a text, not a link**: the user cannot open its page. The crumb function
+  decides it, with the permission of the page.
 - **The trail has its own parts in `ShellContributions`.** `NavSectionDefinition.icon` is the root
   of the trail for a section with `noRailItem` (the icon of the control that opens it).
   `trailEntityIcons` gives the icon of the entity crumb of a section with `within`, keyed by the id

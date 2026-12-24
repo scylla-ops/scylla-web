@@ -255,6 +255,9 @@ the run is `{ pipelineId, ref? }`: the step reads `pipelineId` from it.
 - **On top.** The card, the ring and the page offer use `z-[200]`, the blocker `z-[195]` and the
   Skip confirmation `z-[210]`: above every dialog of the app (`z-50`). The dim stays at `z-40`,
   under the dialogs. The page offer hides while a dialog shows.
+- **Focus and messages.** When no control has the focus, the card of the step takes it, also when
+  the page takes the control away some time after the step changed. While a tour runs,
+  `markTourActive` moves the toasts to the top of the window: the card is often in their corner.
 - **Hold.** On a `holdsDialog` step, `holdDialogs` sets `dialogHoldStore` of `@scylla/ui`. Every
   `ScyllaDialog` then keeps open on Escape and on a click outside, hides its close button and each
   control with `data-dialog-dismiss` (Cancel, Close), and stops its focus trap. `holdKeyboard` loops
