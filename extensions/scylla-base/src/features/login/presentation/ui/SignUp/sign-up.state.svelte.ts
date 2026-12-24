@@ -83,7 +83,7 @@ export class SignUpState {
 
   /** The page of the invitation, which opens the workspace that the new account joined. */
   private get joinedPath(): string {
-    return `/accept-invitation#${new URLSearchParams({ token: this.invitationToken, 'signed-up': '1' }).toString()}`;
+    return `/accept-invitation#token=${encodeURIComponent(this.invitationToken)}&signed-up=1`;
   }
 
   /** The legal settings did not load: nobody knows whether the terms need an acceptance. */
