@@ -292,8 +292,8 @@ msgid "Delete my account"
 msgstr "Supprimer mon compte"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:164
-msgid "Delete this user?"
-msgstr "Supprimer cet utilisateur ?"
+msgid "Delete the user “{name}”?"
+msgstr "Supprimer l'utilisateur « {name} » ?"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:163
 msgid "Delete user"
@@ -853,12 +853,12 @@ msgid "theme look colors"
 msgstr "thème couleurs"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:165
-msgid "This deletes the account, its sessions and every role it holds. You cannot undo it."
-msgstr "Cette action supprime le compte, ses sessions et tous ses rôles. Vous ne pouvez pas l'annuler."
+msgid "This deletes the account, its sessions and every role it holds. You can't undo this."
+msgstr "Le compte, ses sessions et tous ses rôles seront supprimés. Cette action est définitive."
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:138
-msgid "This deletes your account, its sessions and its roles. You cannot undo it."
-msgstr "Cette action supprime votre compte, ses sessions et ses rôles. Vous ne pouvez pas l'annuler."
+msgid "This deletes your account, its sessions and its roles. You can't undo this."
+msgstr "Votre compte, ses sessions et ses rôles seront supprimés. Cette action est définitive."
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:79
 msgid "This link is not valid any more. Ask for a new one from your account."

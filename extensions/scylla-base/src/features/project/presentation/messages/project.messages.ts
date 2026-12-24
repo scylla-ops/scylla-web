@@ -89,7 +89,7 @@ export const projectMessages = {
   projectMenu: msg`Project menu`,
   delete: msg`Delete`,
   deleteTitle: (name: string) => msg`Delete the project “${name}”?`,
-  deleteBody: msg`This action cannot be undone.`,
+  deleteBody: msg`You can't undo this.`,
 
   pinned: msg`Pinned`,
   ungrouped: msg`No group`,

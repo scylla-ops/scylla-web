@@ -42,6 +42,8 @@ export const triggersMessages = {
   fireNamed: (name: string) => msg`Fire ${name} now`,
   edit: msg`Edit`,
   delete: msg`Delete`,
+  deleteTitle: (name: string) =>
+    name ? msg`Delete the trigger “${name}”?` : msg`Delete this trigger?`,
 
   editTrigger: msg`Edit trigger`,
   formDescription: msg`A trigger starts a run of this pipeline automatically.`,

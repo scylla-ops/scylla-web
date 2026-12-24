@@ -330,11 +330,11 @@ export const pipelineMutations = {
       },
     }),
 
+  /** The caller says that it is done: a bulk delete shows one count, not one message for each one. */
   remove: () =>
     mutationOptions({
       mutationFn: (pipelineId: string) => repository().deleteById(pipelineId),
       onSuccess: () => {
-        toast.success(i18n._(ToastMessages.PIPELINE_DELETE));
         void getQueryClient().invalidateQueries({ queryKey: PIPELINES_QUERY_ROOT });
       },
     }),

@@ -9,6 +9,8 @@ export const secretMessages = {
   emptyTitle: msg`No secret yet`,
   emptyBody: msg`A secret is a value that your pipelines use and nobody can read. Use “New secret” to add one.`,
   createDenied: msg`You don't have permission to create secrets.`,
+  delete: msg`Delete`,
+  deleteTitle: (name: string) => msg`Delete the secret “${name}”?`,
   deleteDenied: msg`You don't have permission to delete secrets.`,
 
   createSecret: msg`Create secret`,

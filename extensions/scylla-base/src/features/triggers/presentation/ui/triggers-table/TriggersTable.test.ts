@@ -14,6 +14,9 @@ import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
 import TriggersTable from './TriggersTable.svelte';
 
+const toastSuccess = vi.hoisted(() => vi.fn());
+vi.mock('svelte-sonner', () => ({ toast: { success: toastSuccess, error: vi.fn() } }));
+
 const trigger = (overrides: Partial<TriggerEntity> = {}): TriggerEntity => ({
   id: 'trigger-1',
   pipelineId: 'pipeline-1',
@@ -37,6 +40,7 @@ beforeEach(() => {
       scopes: [{ scope: PermissionScope.SYSTEM, scopeId: '', access: { kind: 'fullControl' } }],
     },
   });
+  toastSuccess.mockClear();
   deleteById = vi.fn(() => Promise.resolve());
   setEnabled = vi.fn((id: string, enabled: boolean) => Promise.resolve(trigger({ id, enabled })));
   restore = [
@@ -90,8 +94,9 @@ describe('TriggersTable', () => {
       show([trigger({ name: 'nightly' }), trigger({ id: 'trigger-2', name: 'weekly' })]);
       await userEvent.click(screen.getByRole('button', { name: 'Actions for nightly' }));
       await userEvent.click(await findFloating('menuitem', 'Delete'));
-      const dialog = within(await screen.findByRole('alertdialog'));
-      await userEvent.click(dialog.getByRole('button', { name: answer }));
+      const dialog = await screen.findByRole('alertdialog');
+      expect(dialog).toHaveAccessibleName('Delete the trigger “nightly”?');
+      await userEvent.click(within(dialog).getByRole('button', { name: answer }));
     };
 
     it.each([
@@ -111,7 +116,10 @@ describe('TriggersTable', () => {
       expect(selected()).toEqual(before);
 
       end();
-      await waitFor(() => expect(selected()).toEqual(after));
+      await waitFor(() =>
+        expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('Trigger deleted'),
+      );
+      expect(selected()).toEqual(after);
     });
 
     it('keeps the selection when the person cancels, and when the call fails', async () => {
@@ -126,6 +134,7 @@ describe('TriggersTable', () => {
       await waitFor(() => expect(deleteById).toHaveBeenCalledOnce());
       await new Promise(resolve => setTimeout(resolve));
       expect(selected()).toEqual(['trigger-1']);
+      expect(toastSuccess).not.toHaveBeenCalled();
     });
   });
 

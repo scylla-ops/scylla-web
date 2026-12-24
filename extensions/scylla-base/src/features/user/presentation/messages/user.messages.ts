@@ -135,7 +135,7 @@ export const userMessages = {
   signOut: msg`Sign out`,
   dangerZone: msg`Danger zone`,
   deleteMyAccount: msg`Delete my account`,
-  deleteMyAccountDescription: msg`This deletes your account, its sessions and its roles. You cannot undo it.`,
+  deleteMyAccountDescription: msg`This deletes your account, its sessions and its roles. You can't undo this.`,
   cancel: msg`Cancel`,
 
   userLoadError: msg`Error loading the user`,
@@ -161,7 +161,7 @@ export const userMessages = {
   accountDeactivated: msg`Account deactivated`,
   accountReactivated: msg`Account reactivated`,
   deleteUser: msg`Delete user`,
-  deleteUserTitle: msg`Delete this user?`,
-  deleteUserBody: msg`This deletes the account, its sessions and every role it holds. You cannot undo it.`,
+  deleteUserTitle: (name: string) => msg`Delete the user “${name}”?`,
+  deleteUserBody: msg`This deletes the account, its sessions and every role it holds. You can't undo this.`,
   loading: msg`Loading…`,
 };

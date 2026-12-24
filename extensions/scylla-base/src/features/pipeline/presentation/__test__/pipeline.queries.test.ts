@@ -414,14 +414,15 @@ describe('pipelineMutations.saveLayout', () => {
 });
 
 describe('pipelineMutations.remove', () => {
-  it('deletes by id, toasts, and invalidates every pipeline scope', async () => {
+  it('deletes by id, and invalidates every pipeline scope', async () => {
     await runMutationFn(pipelineMutations.remove(), 'pipeline-1');
     expect(repository.deleteById).toHaveBeenCalledWith('pipeline-1');
 
     const invalidate = vi.spyOn(cache.queryClient, 'invalidateQueries');
     runOnSuccess(pipelineMutations.remove(), undefined, 'pipeline-1');
 
-    expect(toastSuccess).toHaveBeenCalledWith('Pipeline deleted');
+    // The caller says it: a bulk delete shows one count.
+    expect(toastSuccess).not.toHaveBeenCalled();
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['pipelines'] });
   });
 });

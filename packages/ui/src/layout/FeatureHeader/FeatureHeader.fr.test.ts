@@ -118,6 +118,6 @@ describe('FeatureHeader in French', () => {
     await userEvent.click(deleteButton());
 
     const dialog = await screen.findByRole('alertdialog', { name: title });
-    expect(within(dialog).getByText('Cette action ne peut pas être annulée.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Cette action est définitive.')).toBeInTheDocument();
   });
 });

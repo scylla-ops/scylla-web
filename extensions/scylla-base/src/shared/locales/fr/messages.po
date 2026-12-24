@@ -118,7 +118,7 @@ msgstr "Accès à l'API"
 msgid "App"
 msgstr "App"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:37
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:36
 msgid "App id copied"
 msgstr "ID d'application copié"
 
@@ -155,7 +155,7 @@ msgstr "Choisissez au moins un projet."
 msgid "Copy"
 msgstr "Copier"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:34
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:33
 msgid "Could not copy: select the id manually"
 msgstr "Impossible de copier : sélectionnez l'ID manuellement"
 
@@ -252,11 +252,11 @@ msgstr "Intégrations"
 msgid "Job {id}: {status}"
 msgstr "Job {id} : {status}"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:28
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:27
 msgid "Job queued: it needs a container, and no connected runner has a container runtime"
 msgstr "Job en attente : il demande un conteneur, et aucun runner connecté n'a de runtime de conteneurs"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:27
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:26
 msgid "Job queued: no runner connected"
 msgstr "Travail mis en file d'attente : aucun runner connecté"
 
@@ -322,23 +322,19 @@ msgstr "En attente"
 msgid "Pipeline created"
 msgstr "Pipeline créée"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:24
-msgid "Pipeline deleted"
-msgstr "Pipeline supprimée"
-
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:30
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:29
 msgid "Pipeline duplicated successfully"
 msgstr "Pipeline dupliquée avec succès"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:25
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:24
 msgid "Pipeline edited"
 msgstr "Pipeline modifiée"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:26
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:25
 msgid "Pipeline ran"
 msgstr "Pipeline exécutée"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:29
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:28
 msgid "Pipeline ran: check that your runners are connected"
 msgstr "Pipeline exécutée : vérifiez que vos runners sont bien connectés"
 
@@ -419,7 +415,7 @@ msgstr "Exécuter"
 msgid "Runner"
 msgstr "Runner"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:33
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:32
 msgid "Runner id copied"
 msgstr "ID de runner copié"
 
@@ -440,15 +436,15 @@ msgstr "s"
 msgid "Scylla could not copy it. Select the text instead."
 msgstr "Scylla n'a pas pu le copier. Sélectionnez le texte à la place."
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:40
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:39
 msgid "Secret created"
 msgstr "Secret créé"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:42
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:41
 msgid "Secret deleted"
 msgstr "Secret supprimé"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:41
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:40
 msgid "Secret updated"
 msgstr "Secret modifié"
 
@@ -592,27 +588,27 @@ msgstr "Le contenu se chargera dès le retour de la connexion."
 msgid "Token name"
 msgstr "Nom du token"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:45
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:44
 msgid "Trigger created"
 msgstr "Déclencheur créé"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:47
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:46
 msgid "Trigger deleted"
 msgstr "Déclencheur supprimé"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:49
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:48
 msgid "Trigger disabled"
 msgstr "Déclencheur désactivé"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:48
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:47
 msgid "Trigger enabled"
 msgstr "Déclencheur activé"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:50
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:49
 msgid "Trigger fired: run started"
 msgstr "Déclencheur déclenché : exécution démarrée"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:46
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:45
 msgid "Trigger updated"
 msgstr "Déclencheur mis à jour"
 

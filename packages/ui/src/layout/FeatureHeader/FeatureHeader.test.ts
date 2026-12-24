@@ -259,7 +259,7 @@ describe('FeatureHeader', () => {
     await userEvent.click(deleteButton());
 
     const dialog = await screen.findByRole('alertdialog', { name: title });
-    expect(within(dialog).getByText('This action cannot be undone.')).toBeInTheDocument();
+    expect(within(dialog).getByText("You can't undo this.")).toBeInTheDocument();
   });
 
   it('follows the selection while the confirmation is open, and closes when nothing is left', async () => {

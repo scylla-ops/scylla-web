@@ -630,10 +630,6 @@ msgstr "The project is saved, but it did not move to its group: {reason}"
 msgid "The project moves into the new group."
 msgstr "The project moves into the new group."
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:92
-msgid "This action cannot be undone."
-msgstr "This action cannot be undone."
-
 #: extensions/scylla-base/src/features/project/infrastructure/default-project.repository.ts:30
 msgid "This workspace has reached its project limit."
 msgstr "This workspace has reached its project limit."
@@ -661,6 +657,10 @@ msgstr "Unpin"
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:25
 msgid "Update the icon, the name, the description and the group of the project."
 msgstr "Update the icon, the name, the description and the group of the project."
+
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:92
+msgid "You can't undo this."
+msgstr "You can't undo this."
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:36
 msgid "You cannot link a repository in this workspace."

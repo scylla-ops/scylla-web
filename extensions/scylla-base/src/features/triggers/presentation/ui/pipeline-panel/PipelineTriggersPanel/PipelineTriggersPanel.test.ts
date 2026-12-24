@@ -35,6 +35,9 @@ const LIST_PATH = '/acme/projects/project-1/pipelines/pipeline-1/triggers';
 let listByPipelineId: ReturnType<typeof vi.fn>;
 let create: ReturnType<typeof vi.fn>;
 let setEnabled: ReturnType<typeof vi.fn>;
+const toastSuccess = vi.hoisted(() => vi.fn());
+vi.mock('svelte-sonner', () => ({ toast: { success: toastSuccess, error: vi.fn() } }));
+
 let deleteById: ReturnType<typeof vi.fn>;
 let navigator: ReturnType<typeof installTestNavigator>;
 let cache: ReturnType<typeof withQueryClient>;
@@ -91,6 +94,7 @@ const setUp = (
 beforeEach(() => {
   create = vi.fn().mockResolvedValue({ trigger: trigger({ id: 'new', name: 'Schedule' }) });
   setEnabled = vi.fn().mockResolvedValue(trigger({ enabled: false }));
+  toastSuccess.mockClear();
   deleteById = vi.fn().mockResolvedValue(undefined);
   navigator = installTestNavigator({ pathname: '/acme/projects/project-1/edit/pipeline-1' });
   cache = withQueryClient();
@@ -191,9 +195,11 @@ describe('PipelineTriggersPanel', () => {
     await userEvent.click(await findFloating('menuitem', 'Delete'));
     expect(deleteById).not.toHaveBeenCalled();
     const dialog = await screen.findByRole('alertdialog');
+    expect(dialog).toHaveAccessibleName('Delete the trigger “nightly”?');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
 
     await vi.waitFor(() => expect(deleteById).toHaveBeenCalledWith('trigger-1'));
+    await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('Trigger deleted'));
   });
 
   it('edits a trigger in the full editor', async () => {

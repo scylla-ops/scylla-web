@@ -34,10 +34,12 @@ export const jobsMessages = {
   cancel: msg`Cancel the job`,
   rerun: msg`Re-run`,
   delete: msg`Delete`,
+  deleted: msg`Job deleted`,
+  cancelled: msg`Job cancelled`,
 
-  deleteJobTitle: msg`Delete Job`,
+  deleteJobTitle: msg`Delete this job?`,
   deleteJobBody: (jobId: string) =>
-    msg`Are you sure you want to delete job ${jobId}? This action cannot be undone.`,
+    msg`Job ${jobId} and its logs will be deleted. You can't undo this.`,
 
   noNodes: msg`No nodes`,
   nodeLabel: (nodeId: string) => msg`Node ${nodeId}`,

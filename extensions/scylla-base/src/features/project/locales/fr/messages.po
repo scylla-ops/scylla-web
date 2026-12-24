@@ -630,10 +630,6 @@ msgstr "Le projet est enregistré, mais il n'a pas changé de groupe : {reason}
 msgid "The project moves into the new group."
 msgstr "Le projet passe dans le nouveau groupe."
 
-#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:92
-msgid "This action cannot be undone."
-msgstr "Cette action ne peut pas être annulée."
-
 #: extensions/scylla-base/src/features/project/infrastructure/default-project.repository.ts:30
 msgid "This workspace has reached its project limit."
 msgstr "Cet espace de travail a atteint sa limite de projets."
@@ -661,6 +657,10 @@ msgstr "Désépingler"
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:25
 msgid "Update the icon, the name, the description and the group of the project."
 msgstr "Mettez à jour l'icône, le nom, la description et le groupe du projet."
+
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:92
+msgid "You can't undo this."
+msgstr "Cette action est définitive."
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:36
 msgid "You cannot link a repository in this workspace."

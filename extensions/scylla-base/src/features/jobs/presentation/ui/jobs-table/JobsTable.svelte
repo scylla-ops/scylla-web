@@ -10,6 +10,7 @@
   } from '@scylla/ui';
   import { createDialogTarget, createNow, createSelection } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
+  import { toast } from '@scylla/ui/utils';
   import {
     calculateExecutionDuration,
     formatDuration,
@@ -58,6 +59,7 @@
       // `select` is a toggle: it drops a selected row, and would select another one.
       .then(() => {
         if (selection.selectedIds.includes(jobId)) selection.select(jobId);
+        toast.success(t(jobsMessages.deleted));
       })
       .catch(() => {
         // The global mutation handler toasts the error.
@@ -207,5 +209,6 @@
   }}
   onContinue={confirmDelete}
   title={t(jobsMessages.deleteJobTitle)}
+  continueLabel={t(jobsMessages.delete)}
   description={t(jobsMessages.deleteJobBody(deleting.shown ?? ''))}
 />

@@ -262,7 +262,7 @@ describe('WorkspaceList', () => {
     render(WorkspaceList);
 
     await userEvent.click(await screen.findByRole('button', { name: 'Delete Acme Corp' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
 
     await waitFor(() => expect(remove).toHaveBeenCalledWith('org-1'));
     await waitFor(() =>
@@ -277,7 +277,7 @@ describe('WorkspaceList', () => {
     render(WorkspaceList);
 
     await userEvent.click(await screen.findByRole('button', { name: 'Delete Globex Inc' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
 
     await waitFor(() => expect(remove).toHaveBeenCalledWith('org-2'));
     expect(contextStore.getState().workspace.id).toBe('org-1');
@@ -291,7 +291,7 @@ describe('WorkspaceList', () => {
     remove.mockReturnValue(new Promise<void>(resolve => (finish = resolve)));
     render(WorkspaceList);
     await userEvent.click(await screen.findByRole('button', { name: 'Delete Globex Inc' }));
-    const confirm = await screen.findByRole('button', { name: 'Continue' });
+    const confirm = await screen.findByRole('button', { name: 'Delete' });
 
     // The two clicks of a fast double click come before the page draws again.
     void fireEvent.click(confirm);
@@ -313,7 +313,7 @@ describe('WorkspaceList', () => {
     remove.mockRejectedValueOnce(new ScyllaError('no', { code: 'PERMISSION_DENIED' }));
     render(WorkspaceList);
     await userEvent.click(await screen.findByRole('button', { name: 'Delete Acme Corp' }));
-    const confirm = await screen.findByRole('button', { name: 'Continue' });
+    const confirm = await screen.findByRole('button', { name: 'Delete' });
 
     await userEvent.click(confirm);
     await waitFor(() => expect(remove).toHaveBeenCalledOnce());

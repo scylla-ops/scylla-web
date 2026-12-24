@@ -5,6 +5,7 @@ export const workspaceMessages = {
   current: msg`Current workspace`,
   edit: msg`Edit`,
   delete: msg`Delete`,
+  deleteTitle: (name: string) => msg`Delete the workspace “${name}”?`,
   membersOf: (name: string) => msg`Members of ${name}`,
   editNamed: (name: string) => msg`Edit ${name}`,
   deleteNamed: (name: string) => msg`Delete ${name}`,

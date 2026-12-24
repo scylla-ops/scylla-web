@@ -1,9 +1,12 @@
+import { i18n } from '@lingui/core';
 import { getQueryClient, mutationOptions, queryOptions, getModuleDomain } from '@scylla/core-sdk';
 import { scyllaNavigate } from '@platform/context';
+import { toast } from '@scylla/ui/utils';
 import { pageOf, type PaginationParams, type PaginatedList } from '@scylla/ui/structs';
 import type { JobEntity, JobFilter, NewestJobsQuery } from '../domain/entities/job.entity.ts';
 import type { JobStats, JobStatsQuery } from '../domain/structs/job-stats.struct.ts';
 import { isActiveStatus } from '@shared/domain/structs/job-status.struct.ts';
+import { jobsMessages } from './messages/jobs.messages.ts';
 import { summarizeJobs } from './presenters/jobs-summary.presenter.ts';
 import type { JobsModule } from '../jobs.module.ts';
 import {
@@ -198,7 +201,10 @@ const decided = (pipelineId: string, job: JobEntity) => {
 };
 
 export const jobMutations = {
-  /** Invalidates the pipeline's list, or every job list when the pipeline is not known. */
+  /**
+   * Invalidates the pipeline's list, or every job list when the pipeline is not known. The caller
+   * says that it is done: a bulk delete shows one count, not one message for each job.
+   */
   remove: (pipelineId?: string) =>
     mutationOptions({
       mutationFn: (jobId: string) => repository().deleteById(jobId),
@@ -214,6 +220,7 @@ export const jobMutations = {
     mutationOptions({
       mutationFn: (jobId: string) => repository().cancel(jobId),
       onSuccess: () => {
+        toast.success(i18n._(jobsMessages.cancelled));
         void getQueryClient().invalidateQueries({ queryKey: JOBS_QUERY_KEY(pipelineId) });
       },
     }),

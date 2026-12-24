@@ -10,7 +10,10 @@
     DataTable,
   } from '@scylla/ui';
   import { createDialogTarget, createSelection } from '@scylla/ui/state';
+  import { i18n } from '@lingui/core';
   import { t } from '@scylla/ui/i18n';
+  import { toast } from '@scylla/ui/utils';
+  import { ToastMessages } from '@shared/utils/toast-messages.ts';
   import type { VcsProvider } from '@base/features/integrations';
   import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
   import { triggerMutations } from '@base/features/triggers/presentation/triggers.queries.ts';
@@ -39,7 +42,7 @@
   const setEnabled = createMutation(() => triggerMutations.setEnabled(pipelineId));
   const fireNow = createMutation(() => triggerMutations.fireNow(pipelineId));
 
-  const deleting = createDialogTarget<string>();
+  const deleting = createDialogTarget<TriggerEntity>();
   const firingIds = new SvelteSet<string>();
 
   const handleFire = (trigger: TriggerEntity) => {
@@ -60,7 +63,7 @@
   };
 
   const confirmDelete = () => {
-    const triggerId = deleting.current;
+    const triggerId = deleting.current?.id;
     if (!triggerId) return;
 
     deleting.close();
@@ -69,6 +72,7 @@
       // `select` is a toggle: it drops a selected row, and would select another one.
       .then(() => {
         if (selection.selectedIds.includes(triggerId)) selection.select(triggerId);
+        toast.success(i18n._(ToastMessages.TRIGGER_DELETE));
       })
       .catch(() => {
         // The global mutation handler toasts the error.
@@ -150,7 +154,7 @@
     }}
     onDelete={event => {
       event.stopPropagation();
-      deleting.open(trigger.id);
+      deleting.open(trigger);
     }}
   />
 {/snippet}
@@ -170,6 +174,7 @@
   onOpenChange={open => {
     if (!open) deleting.close();
   }}
+  title={t(triggersMessages.deleteTitle(deleting.shown?.name ?? ''))}
   continueLabel={t(triggersMessages.delete)}
   onContinue={confirmDelete}
 />

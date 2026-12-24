@@ -8,6 +8,7 @@
   import SettingsSection from '@base/features/user/presentation/ui/components/SettingsSection.svelte';
   import UserProfileForm from '@base/features/user/presentation/ui/components/UserProfileForm/UserProfileForm.svelte';
   import UserSecurity from './UserSecurity.svelte';
+  import { userName } from '@shared/presentation/ui';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
 
   let { page, user }: { page: UserDetail; user: UserEntity } = $props();
@@ -86,7 +87,7 @@
     open={page.confirmDelete}
     onOpenChange={page.askDelete}
     isLoading={page.isRemoving}
-    title={t(userMessages.deleteUserTitle)}
+    title={t(userMessages.deleteUserTitle(userName(user)))}
     description={t(userMessages.deleteUserBody)}
     continueLabel={t(userMessages.deleteUser)}
     onContinue={page.remove}

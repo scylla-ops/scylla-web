@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core';
+import { toast } from '@scylla/ui/utils';
+import { ToastMessages } from '@shared/utils/toast-messages.ts';
 import { createMutation, createQuery } from '@scylla/core-sdk';
 import { createDialogTarget } from '@scylla/ui/state';
 import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
@@ -110,9 +113,12 @@ export const createPipelineTriggersPanel = (context: () => PipelineStartPanelCon
     edit(trigger: TriggerEntity) {
       triggersNavigation.toEdit(pipelineId(), trigger.id);
     },
-    /** The trigger that the confirmation of a delete names. */
     get deleting() {
       return deleting.current;
+    },
+    /** The trigger that the confirmation names: it stays while the dialog closes. */
+    get deletingShown() {
+      return deleting.shown;
     },
     askDelete(trigger: TriggerEntity) {
       deleting.open(trigger);
@@ -121,8 +127,15 @@ export const createPipelineTriggersPanel = (context: () => PipelineStartPanelCon
       deleting.close();
     },
     confirmDelete() {
-      if (deleting.current) remove.mutate(deleting.current.id);
+      const trigger = deleting.current;
       deleting.close();
+      if (!trigger) return;
+      remove
+        .mutateAsync(trigger.id)
+        .then(() => toast.success(i18n._(ToastMessages.TRIGGER_DELETE)))
+        .catch(() => {
+          // The global mutation handler toasts the error.
+        });
     },
   };
 };

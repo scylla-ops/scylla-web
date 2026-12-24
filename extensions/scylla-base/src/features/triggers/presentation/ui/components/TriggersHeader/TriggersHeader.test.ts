@@ -7,6 +7,9 @@ import { selectionStore } from '@scylla/ui/stores';
 import type { TriggersRepository } from '@base/features/triggers/domain/repository/triggers.repository.ts';
 import TriggersHeader from './TriggersHeader.svelte';
 
+const toastSuccess = vi.hoisted(() => vi.fn());
+vi.mock('svelte-sonner', () => ({ toast: { success: toastSuccess, error: vi.fn() } }));
+
 const deleteById = vi.fn();
 
 const grant = (permissions: Permission[] | 'all') =>
@@ -27,6 +30,7 @@ let cache: ReturnType<typeof withQueryClient>;
 let restoreRegistry: () => void;
 
 beforeEach(() => {
+  toastSuccess.mockClear();
   deleteById.mockReset().mockResolvedValue(undefined);
   cache = withQueryClient();
   restoreRegistry = withRegistry({
@@ -94,6 +98,8 @@ describe('TriggersHeader', () => {
 
     await vi.waitFor(() => expect(deleteById).toHaveBeenCalledTimes(2));
     expect(deleteById.mock.calls.map(([id]) => id)).toEqual(['trigger-1', 'trigger-2']);
+    // One message with the count, and none for each trigger.
+    await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('2 items deleted'));
   });
 
   it('the bulk-delete button is disabled without MANAGE_TRIGGERS', async () => {

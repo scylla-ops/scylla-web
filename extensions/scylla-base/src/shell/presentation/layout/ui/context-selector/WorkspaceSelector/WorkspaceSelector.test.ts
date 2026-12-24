@@ -378,7 +378,7 @@ describe('WorkspaceSelector', () => {
       const { user } = await onGlobex();
       await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{Enter}');
 
-      await user.click(await screen.findByRole('button', { name: 'Continue' }));
+      await user.click(await screen.findByRole('button', { name: 'Delete' }));
 
       await waitFor(() => expect(remove).toHaveBeenCalledWith('org-2'));
       expect(contextStore.getState().workspace.id).toBe('org-1');

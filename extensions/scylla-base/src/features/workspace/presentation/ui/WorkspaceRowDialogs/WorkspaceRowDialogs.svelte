@@ -2,12 +2,14 @@
   import { contextStore, openWorkspace } from '@platform/context';
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import { ConfirmOperationAlertDialog } from '@scylla/ui';
+  import { t } from '@scylla/ui/i18n';
   import type { DialogTarget } from '@scylla/ui/state';
   import type { WorkspaceEntity } from '@base/features/workspace/domain/entities/workspace.entity.ts';
   import {
     workspaceMutations,
     workspaceQueries,
   } from '@base/features/workspace/presentation/workspace.queries.ts';
+  import { workspaceMessages } from '@base/features/workspace/presentation/messages/workspace.messages.ts';
   import EditWorkspaceDialog from '../EditWorkspaceDialog/EditWorkspaceDialog.svelte';
 
   interface Props {
@@ -66,5 +68,7 @@
     if (!open) deleting.close();
   }}
   onContinue={onDeleteWorkspace}
+  title={t(workspaceMessages.deleteTitle(deleting.shown?.name ?? ''))}
+  continueLabel={t(workspaceMessages.delete)}
   isLoading={sending}
 />

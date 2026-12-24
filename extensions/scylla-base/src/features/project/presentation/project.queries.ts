@@ -288,11 +288,11 @@ export const projectMutations = {
       },
     }),
 
+  /** The caller says that it is done: a bulk delete shows one count, not one message for each project. */
   remove: () =>
     mutationOptions({
       mutationFn: (projectId: string) => repository().delete(projectId),
       onSuccess: (_, projectId) => {
-        toast.success(i18n._(ToastMessages.PROJECT_DELETE));
         // No `cleanContext` is mounted on the list, and the search bar reads the store there.
         const { project, setProject, setPipeline } = contextStore.getState();
         if (project.id === projectId) {

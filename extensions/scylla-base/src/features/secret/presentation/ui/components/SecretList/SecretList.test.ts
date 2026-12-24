@@ -128,7 +128,9 @@ describe('SecretList', () => {
 
     await pickDelete();
 
-    expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+    expect(await screen.findByRole('alertdialog')).toHaveAccessibleName(
+      'Delete the secret “DATABASE_URL”?',
+    );
     expect(deleteById).not.toHaveBeenCalled();
     expect(selectionStore.getState().selectedIds.secrets ?? []).toEqual([]);
   });
@@ -138,7 +140,7 @@ describe('SecretList', () => {
     setUp([secret({ id: 'secret-42' })]);
 
     await pickDelete();
-    await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
 
     await waitFor(() => expect(deleteById).toHaveBeenCalledWith('secret-42'));
     await waitFor(() => expect(toastSuccess).toHaveBeenCalled());
@@ -157,7 +159,7 @@ describe('SecretList', () => {
       setUp([secret()], new Promise<void>(resolve => (end = resolve)));
 
       await pickDelete();
-      await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+      await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
       await waitFor(() => expect(deleteById).toHaveBeenCalledWith('secret-1'));
       expect(selected()).toEqual(before);
 
@@ -181,7 +183,7 @@ describe('SecretList', () => {
       refused.catch(() => {});
       setUp([secret()], refused);
       await pickDelete();
-      await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+      await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
       await waitFor(() => expect(deleteById).toHaveBeenCalledOnce());
       await new Promise(resolve => setTimeout(resolve));
       expect(selected()).toEqual(['secret-1']);

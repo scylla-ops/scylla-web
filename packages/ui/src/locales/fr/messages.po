@@ -61,10 +61,6 @@ msgstr "Tous les champs sont obligatoires."
 msgid "Angle"
 msgstr "Angle"
 
-#: packages/ui/src/feedback/ConfirmOperationAlertDialog/confirm-operation.messages.ts:4
-msgid "Are you absolutely sure?"
-msgstr "Êtes-vous absolument sûr ?"
-
 #: packages/ui/src/widget/WidgetState/widget-state.messages.ts:13
 msgid "Ask an admin for access."
 msgstr "Demandez l'accès à un admin."
@@ -98,7 +94,7 @@ msgid "by Matt Houser"
 msgstr "par Matt Houser"
 
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:35
-#: packages/ui/src/feedback/ConfirmOperationAlertDialog/confirm-operation.messages.ts:6
+#: packages/ui/src/feedback/ConfirmOperationAlertDialog/confirm-operation.messages.ts:5
 #: packages/ui/src/forms/FormDialog/form-dialog.messages.ts:4
 msgid "Cancel"
 msgstr "Annuler"
@@ -138,10 +134,6 @@ msgstr "Couleur {hex}"
 #: packages/ui/src/controls/ColorSwatches/color-swatches.messages.ts:5
 msgid "Color {index}"
 msgstr "Couleur {index}"
-
-#: packages/ui/src/feedback/ConfirmOperationAlertDialog/confirm-operation.messages.ts:7
-msgid "Continue"
-msgstr "Continuer"
 
 #: packages/ui/src/primitives/code-snippet/code-snippet.messages.ts:6
 msgid "Copied"
@@ -509,10 +501,6 @@ msgstr "Le serveur n'a pas répondu."
 msgid "The server did not answer. Scylla tries again in {time}."
 msgstr "Le serveur n'a pas répondu. Scylla réessaie dans {time}."
 
-#: packages/ui/src/feedback/ConfirmOperationAlertDialog/confirm-operation.messages.ts:5
-msgid "This action cannot be undone."
-msgstr "Cette action ne peut pas être annulée."
-
 #: packages/ui/src/feedback/ErrorState/error-state.messages.ts:5
 msgid "This content could not be loaded."
 msgstr "Impossible de charger ce contenu."
@@ -548,6 +536,10 @@ msgstr "via DiceBear"
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:9
 msgid "White"
 msgstr "Blanc"
+
+#: packages/ui/src/feedback/ConfirmOperationAlertDialog/confirm-operation.messages.ts:4
+msgid "You can't undo this."
+msgstr "Cette action est définitive."
 
 #: packages/ui/src/widget/WidgetState/widget-state.messages.ts:12
 msgid "You cannot see this data"

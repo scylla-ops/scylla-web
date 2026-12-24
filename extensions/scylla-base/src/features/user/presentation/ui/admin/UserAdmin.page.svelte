@@ -24,6 +24,7 @@
   import { Skeleton } from '@scylla/ui/primitives';
   import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
+  import { userName } from '@shared/presentation/ui';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
   import { userMutations, userQueries } from '@base/features/user/presentation/user.queries.ts';
   import AddUserDialog from './AddUserDialog/AddUserDialog.svelte';
@@ -173,6 +174,9 @@
       if (!open) deleting.close();
     }}
     onContinue={confirmDelete}
+    title={t(userMessages.deleteUserTitle(deleting.shown ? userName(deleting.shown) : ''))}
+    description={t(userMessages.deleteUserBody)}
+    continueLabel={t(userMessages.deleteUser)}
     isLoading={deleteUser.isPending}
   />
 </PageFrame>

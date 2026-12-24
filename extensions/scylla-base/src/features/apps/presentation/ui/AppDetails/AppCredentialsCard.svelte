@@ -307,9 +307,9 @@
   onOpenChange={open => {
     if (!open) ending.close();
   }}
-  title={confirm?.title}
+  title={confirm?.title ?? ''}
   description={confirm?.body}
-  continueLabel={confirm?.label}
+  continueLabel={confirm?.label ?? ''}
   isLoading={revokeToken.isPending || removeIdentity.isPending || revokeKey.isPending}
   onContinue={end}
 />

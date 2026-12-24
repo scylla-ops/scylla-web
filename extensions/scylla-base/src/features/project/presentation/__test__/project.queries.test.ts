@@ -375,7 +375,8 @@ describe('the mutations', () => {
     runOnSuccess(projectMutations.remove(), undefined, 'project-9');
 
     expect(repository.delete).toHaveBeenCalledWith('project-9');
-    expect(toastSuccess).toHaveBeenCalledWith('Project deleted');
+    // The caller says it: a bulk delete shows one count.
+    expect(toastSuccess).not.toHaveBeenCalled();
     expect(invalidate).toHaveBeenCalledWith({ queryKey: PROJECTS_QUERY_ROOT });
   });
 

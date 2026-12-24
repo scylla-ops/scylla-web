@@ -31,6 +31,7 @@
   import { t } from '@scylla/ui/i18n';
   import { cn, toast } from '@scylla/ui/utils';
   import type { ProjectEntity } from '@base/features/project/domain/entities/project.entity.ts';
+  import { ToastMessages } from '@shared/utils/toast-messages.ts';
   import { projectMessages } from '@base/features/project/presentation/messages/project.messages.ts';
   import {
     homeOf,
@@ -79,8 +80,17 @@
   let newGroupOpen = $state(false);
   let deleteOpen = $state(false);
 
-  const confirmDelete = () =>
-    deleteProject.mutate(project.id, { onSettled: () => (deleteOpen = false) });
+  // `mutateAsync`: the card is off the list before the end, and a callback of `mutate` goes with it.
+  const confirmDelete = async () => {
+    try {
+      await deleteProject.mutateAsync(project.id);
+      toast.success(t(ToastMessages.PROJECT_DELETE));
+    } catch {
+      // The global mutation handler toasts the error.
+    } finally {
+      deleteOpen = false;
+    }
+  };
   // The copy comes just after the project, in its group.
   const duplicate = () =>
     duplicateProject.mutate({
