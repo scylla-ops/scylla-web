@@ -295,8 +295,8 @@ the run is `{ pipelineId, ref? }`: the step reads `pipelineId` from it.
   box centre), so a hover or press `scale` does not move the ring, the connector or the card.
 - **Motion.** Between two steps the spotlight glides from the old box to the new one
   (`MOVE_MS`, ease-out), and keeps the old box up to `HOLD_MS` while the next page loads. The
-  card flies in and fades out. Scroll and resize follow at once. `motionDuration` makes all of
-  it instant under `prefers-reduced-motion`.
+  card and the offer come with `enter` and go with `exit`. Scroll and resize follow at once. All of
+  it is instant under `prefers-reduced-motion`.
 - **Lost.** The clock counts idle time only: not while the query client fetches or a mutation
   runs, and at most `LOST_LIMIT_MS` in all, so a slow page does not rewind a tour. On the page of
   the step, a step with a `fallback` goes back to it (a dialog the user closed). Otherwise the

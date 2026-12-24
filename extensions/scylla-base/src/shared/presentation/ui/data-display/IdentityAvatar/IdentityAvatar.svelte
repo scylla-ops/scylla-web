@@ -1,8 +1,7 @@
 <script lang="ts">
   import BlocksIcon from '@lucide/svelte/icons/blocks';
   import BotIcon from '@lucide/svelte/icons/bot';
-  import { fade } from 'svelte/transition';
-  import { entityGlyph, motionDuration } from '@scylla/ui';
+  import { entityGlyph, exit, fadeIn } from '@scylla/ui';
   import { currentTheme } from '@scylla/ui/stores';
   import { cn } from '@scylla/ui/utils';
   import {
@@ -97,8 +96,8 @@
   {#key content}
     <span
       class="absolute inset-0 flex items-center justify-center rounded-[inherit]"
-      in:fade={{ duration: motionDuration(200) }}
-      out:fade={{ duration: motionDuration(120) }}
+      in:fadeIn
+      out:exit
     >
       {#if image}
         <img

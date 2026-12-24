@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { slide } from 'svelte/transition';
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
   import {
     Button,
@@ -10,6 +9,7 @@
     SelectItem,
     SelectTrigger,
   } from '@scylla/ui/primitives';
+  import { fold, unfold } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import {
@@ -115,7 +115,7 @@
     </Button>
   </div>
   {#if byHand}
-    <div class="flex flex-col gap-2" transition:slide={{ duration: 200 }}>
+    <div class="flex flex-col gap-2" in:unfold out:fold>
       <CopyBox value={manual} layout="lines" copyToast={t(messages.copied)} />
       <p class="text-xs text-muted-foreground">
         {t(messages.manualHint)}

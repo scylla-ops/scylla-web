@@ -192,7 +192,8 @@ form, and after a sign-in with a provider (see below). A reload opens the app wi
    closed (the normal case), only the mark shows: no wordmark appears.
 
 - **Below `lg`, or with reduced motion, there is no curtain** (`mode` `fade`): a veil fades in for
-  200 ms, the app opens under it, and the veil fades out for 200 ms.
+  200 ms, the app opens under it, and the veil fades out for 200 ms. With reduced motion, the veil
+  comes and goes at once.
 - **The overlay is a shell contribution of this module** (`appOverlays`): the core renders it after
   the router, so it stays on the screen when the route changes, and the page is before it in the
   DOM.

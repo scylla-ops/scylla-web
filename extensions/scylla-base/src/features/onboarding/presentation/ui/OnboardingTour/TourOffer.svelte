@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { fade, fly } from 'svelte/transition';
-  import { motionDuration } from '@scylla/ui';
+  import { enter, exit } from '@scylla/ui';
   import { Badge, Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import {
@@ -42,8 +41,8 @@
 {#if found}
   <div
     {@attach markTourActive}
-    in:fly={{ y: 8, duration: motionDuration(250) }}
-    out:fade={{ duration: motionDuration(150) }}
+    in:enter
+    out:exit
     role="dialog"
     aria-label={t(tour.title)}
     data-tour-offer={tour.id}

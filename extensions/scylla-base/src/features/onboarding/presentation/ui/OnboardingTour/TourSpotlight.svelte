@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { fade } from 'svelte/transition';
-  import { motionDuration } from '@scylla/ui';
+  import { exit, fadeIn } from '@scylla/ui';
   import {
     dimPath,
     ringPath,
@@ -25,7 +24,8 @@
 <svg
   class="pointer-events-none fixed inset-0 z-40 size-full"
   aria-hidden="true"
-  transition:fade={{ duration: motionDuration(200) }}
+  in:fadeIn
+  out:exit
 >
   <path
     {@attach holdPointer}
@@ -52,7 +52,8 @@
 <svg
   class="pointer-events-none fixed inset-0 z-[200] size-full"
   aria-hidden="true"
-  transition:fade={{ duration: motionDuration(200) }}
+  in:fadeIn
+  out:exit
 >
   {#each holes as hole, index (index)}
     <path d={ringPath(hole)} class="fill-none stroke-primary" stroke-width="3" />

@@ -1,7 +1,5 @@
 <script lang="ts">
-  import { cubicOut } from 'svelte/easing';
-  import { fade } from 'svelte/transition';
-  import { motionDuration } from '@scylla/ui';
+  import { exit } from '@scylla/ui';
   import type { CanvasCurtain } from './canvas-curtain.state.svelte.ts';
   import CanvasLoadError from './CanvasLoadError.svelte';
   import CanvasLoader from './CanvasLoader.svelte';
@@ -23,7 +21,7 @@
   <div
     data-slot="canvas-curtain"
     class="curtain pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-background"
-    out:fade={{ duration: motionDuration(200), easing: cubicOut }}
+    out:exit
   >
     {#if curtain.failed}
       <CanvasLoadError {onRetry} />

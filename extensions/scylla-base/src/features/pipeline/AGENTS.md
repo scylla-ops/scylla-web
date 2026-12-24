@@ -585,7 +585,7 @@ the page.
   Until then, `CanvasCurtain` covers the canvas and the side panel with the look of an empty
   canvas, and the blueprint is `inert`: the user does not see the side panel or the view move.
   The times are in `CURTAIN_TIMES`: nothing for 300 ms, then the logo for 400 ms at least, a
-  line after 4 s; the logo fades out in 120 ms, then the curtain in 200 ms. With reduced motion,
+  line after 4 s; the logo fades out in 120 ms, then the curtain in 150 ms (`exit`). With reduced motion,
   the dots do not move and a line says that the pipeline loads. A failed load shows in the
   curtain, with Try again (`refetch`), never as a page of its own.
 - **The view frames the nodes until the user moves it.** `keepFitted` (`@scylla/ui`) fits again

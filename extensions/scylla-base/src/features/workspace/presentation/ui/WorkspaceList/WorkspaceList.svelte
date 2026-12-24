@@ -1,7 +1,6 @@
 <script lang="ts">
   import type { Component, Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
-  import { flip } from 'svelte/animate';
   import CheckIcon from '@lucide/svelte/icons/check';
   import LayoutListIcon from '@lucide/svelte/icons/layout-list';
   import PencilIcon from '@lucide/svelte/icons/pencil';
@@ -16,8 +15,8 @@
     IconButton,
     SearchField,
     fold,
-    motionDuration,
     unfold,
+    reflow,
   } from '@scylla/ui';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
@@ -97,7 +96,6 @@
   );
   const others = $derived(seesAll ? (othersQuery.data?.items ?? []) : []);
   const othersPending = $derived(seesAll && (othersQuery.isPending || searched !== filter.trim()));
-  const flipMs = $derived(motionDuration(200));
   const HEADING = 'px-2 pt-1.5 pb-0.5 text-xs font-medium text-muted-foreground';
 
   // The rows can arrive after the menu took the focus.
@@ -300,7 +298,7 @@
       <div in:unfold out:fold data-testid="other-workspaces">
         <p class={HEADING}>{t(workspaceMessages.otherWorkspaces)}</p>
         {#each others as workspace (workspace.id)}
-          <div animate:flip={{ duration: flipMs }} in:unfold out:fold>
+          <div animate:reflow in:unfold out:fold>
             <Row
               class="group h-auto rounded-md px-2 py-1 transition-colors hover:bg-accent/70 motion-reduce:transition-none"
               onSelect={() => openWorkspace(workspace)}

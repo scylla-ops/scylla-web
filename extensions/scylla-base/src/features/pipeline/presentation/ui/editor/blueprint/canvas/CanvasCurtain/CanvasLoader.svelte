@@ -1,7 +1,5 @@
 <script lang="ts">
-  import { cubicOut } from 'svelte/easing';
-  import { fade } from 'svelte/transition';
-  import { motionDuration } from '@scylla/ui';
+  import { fadeIn } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { blueprintMessages } from '@base/features/pipeline/presentation/messages/blueprint.messages.ts';
 
@@ -21,7 +19,7 @@
 <div
   class="relative transition-opacity duration-120 ease-in"
   class:leaving
-  in:fade={{ duration: motionDuration(200), easing: cubicOut }}
+  in:fadeIn
 >
   <div role="status" aria-label={t(blueprintMessages.loadingPipeline)}>
     <svg width="173" height="57" viewBox="0 0 441 145" aria-hidden="true" class="text-foreground">

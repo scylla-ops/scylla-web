@@ -3,10 +3,9 @@
   import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
   import SmileIcon from '@lucide/svelte/icons/smile';
   import UploadIcon from '@lucide/svelte/icons/upload';
-  import { fade } from 'svelte/transition';
   import EntityIcon from '../../data-display/EntityIcon/EntityIcon.svelte';
   import { t } from '../../i18n/index.ts';
-  import { motionDuration } from '../../motion/reduced-motion.ts';
+  import { fadeIn } from '../../motion/enter.ts';
   import {
     Button,
     Tabs,
@@ -163,7 +162,7 @@
     <div class="grid flex-1 grid-cols-[minmax(0,1fr)] *:col-start-1 *:row-start-1">
     <TabsContent value="icon" class={cn(PANEL, bodyClass)} style={PANEL_STYLE}>
       <!-- A change of tab fades the new content in. -->
-      <div class="flex flex-col gap-4" in:fade={{ duration: motionDuration(150) }}>
+      <div class="flex flex-col gap-4" in:fadeIn>
         <SearchField
           size="sm"
           bind:value={search}
@@ -235,7 +234,7 @@
 
     <!-- A column down to the zone: `h-full` does not resolve in a flex item with no set height. -->
     <TabsContent value="image" class={cn(PANEL, bodyClass)} style={PANEL_STYLE}>
-      <div class="flex min-h-0 flex-1 flex-col" in:fade={{ duration: motionDuration(150) }}>
+      <div class="flex min-h-0 flex-1 flex-col" in:fadeIn>
         <IconImageDrop onfile={chooseImage} />
       </div>
     </TabsContent>
@@ -246,7 +245,7 @@
              body scrolls with a fade and a chevron, so the colors below the shapes show. -->
         <!-- The inner box scrolls and gives the room of the rings: this box does not clip. -->
         <GlyphScrollArea class={cn(bodyClass, 'overflow-visible')}>
-          <div in:fade={{ duration: motionDuration(150) }}>
+          <div in:fadeIn>
             <GlyphAvatarEditor
               value={avatarStart}
               onchange={next => onchange({ kind: 'avatar', avatar: next })}

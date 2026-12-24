@@ -1,7 +1,6 @@
 <script lang="ts">
-  import { fade, fly, slide } from 'svelte/transition';
   import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
-  import { motionDuration } from '@scylla/ui';
+  import { enter, exit, fold, unfold } from '@scylla/ui';
   import { Badge, Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
@@ -69,8 +68,8 @@
   {@attach holdPointer}
   bind:offsetWidth={width}
   bind:offsetHeight={height}
-  in:fly={{ y: 8, duration: motionDuration(250) }}
-  out:fade={{ duration: motionDuration(150) }}
+  in:enter
+  out:exit
   role="dialog"
   aria-label={title}
   tabindex="-1"
@@ -111,7 +110,7 @@
   {/if}
   {#if link}{@render docsLink(link)}{/if}
   {#if hint}
-    <div class="flex flex-col gap-3" transition:slide={{ duration: motionDuration(200) }}>
+    <div class="flex flex-col gap-3" in:unfold out:fold>
       {#each hint.body as paragraph, index (index)}
         <p class="text-sm leading-snug text-muted-foreground">{paragraph}</p>
       {/each}
@@ -122,7 +121,8 @@
     <div
       role="status"
       class="flex flex-col gap-2 rounded-lg border border-warning/40 bg-warning/10 p-2.5"
-      transition:slide={{ duration: motionDuration(200) }}
+      in:unfold
+      out:fold
     >
       <p class="flex gap-2 text-sm leading-snug text-foreground">
         <TriangleAlertIcon class="mt-0.5 size-4 shrink-0 text-warning" />

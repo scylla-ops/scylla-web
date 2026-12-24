@@ -1,9 +1,8 @@
 <script lang="ts">
-  import { scale } from 'svelte/transition';
   import FolderIcon from '@lucide/svelte/icons/folder';
   import ServerIcon from '@lucide/svelte/icons/server';
   import { Badge, Button } from '@scylla/ui/primitives';
-  import { FormActions } from '@scylla/ui';
+  import { FormActions, swapIn } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
   import { addRunnerMessages as messages } from '@base/features/apps/presentation/messages/add-runner.messages.ts';
@@ -38,7 +37,7 @@
       <span
         class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary"
         aria-hidden="true"
-        in:scale={{ start: 0.6, duration: 300 }}
+        in:swapIn
       >
         <ServerIcon class="size-5" />
       </span>

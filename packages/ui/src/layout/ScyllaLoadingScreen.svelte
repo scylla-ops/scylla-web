@@ -1,8 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { fade } from 'svelte/transition';
   import iconScylla from '../assets/icon_scylla.png';
-  import { motionDuration } from '../motion/reduced-motion.ts';
+  import { exit, fadeIn } from '../motion/enter.ts';
 
   /** A fast load shows nothing: a logo that flashes reads as a glitch. */
   const LOGO_DELAY_MS = 300;
@@ -18,7 +17,7 @@
 <div class="flex h-screen w-screen items-center justify-center bg-background">
   {#if showLogo}
     <!-- Two nodes: the fade and the spin both use `animation`. -->
-    <span in:fade={{ duration: motionDuration(200) }} out:fade={{ duration: motionDuration(150) }}>
+    <span in:fadeIn out:exit>
       <img
         src={iconScylla}
         alt="Scylla"

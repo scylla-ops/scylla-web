@@ -1,11 +1,8 @@
 <script lang="ts">
   import { ToggleGroupItem } from '../../primitives/index.ts';
   import { cn } from '../../utils/index.ts';
-  import { cubicOut } from 'svelte/easing';
-  import { fade } from 'svelte/transition';
   import { createCountRoll } from '../../motion/count-roll.ts';
-  import { ENTER_MS } from '../../motion/enter.ts';
-  import { motionDuration } from '../../motion/reduced-motion.ts';
+  import { fadeIn } from '../../motion/enter.ts';
   import type { SegmentedOption, SegmentedSize } from './segmented-control.ts';
 
   interface Props {
@@ -23,6 +20,9 @@
   // The label of an icon-only segment is its name and its tooltip.
   const labelHidden = $derived(iconOnly && !!option.icon);
   const { rollIn, rollOut, pulse } = createCountRoll(() => option.count ?? 0);
+
+  /** The label fades in when it has room again. A label that hides has nothing to show. */
+  const showLabel = (node: Element) => (labelHidden ? { duration: 0 } : fadeIn(node));
 </script>
 
 <ToggleGroupItem
@@ -70,7 +70,7 @@
   {#key labelHidden}
     <span
       class={cn(labelHidden && 'sr-only')}
-      in:fade={{ duration: labelHidden ? 0 : motionDuration(ENTER_MS), easing: cubicOut }}
+      in:showLabel
     >
       {option.label}
     </span>

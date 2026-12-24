@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { MessageDescriptor } from '@lingui/core';
-  import { slide } from 'svelte/transition';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
   import FolderIcon from '@lucide/svelte/icons/folder';
   import {
@@ -9,12 +8,14 @@
     ErrorState,
     exit,
     FieldMessage,
+    fold,
     formMessages,
     ListSkeleton,
     MORPH_BOX_CLASS,
     morphHeight,
     SearchField,
     SegmentedControl,
+    unfold,
   } from '@scylla/ui';
   import {
     Button,
@@ -226,7 +227,8 @@
         aria-describedby={errors.errorOf('actions') ? `${idPrefix}-actions-error` : undefined}
         data-invalid={errors.errorOf('actions') ? true : undefined}
         class="grid grid-cols-2 gap-4 sm:grid-cols-3"
-        transition:slide={{ duration: 200 }}
+        in:unfold
+        out:fold
       >
         {#each ACTION_GROUPS as group (group.id)}
           <fieldset class="flex flex-col gap-2">
@@ -267,7 +269,8 @@
       <div
         class="flex flex-col gap-2"
         data-invalid={errors.errorOf('projects') ? true : undefined}
-        transition:slide={{ duration: 200 }}
+        in:unfold
+        out:fold
       >
         <RadioGroup
           aria-describedby={errors.errorOf('projects') ? `${idPrefix}-projects-error` : undefined}
