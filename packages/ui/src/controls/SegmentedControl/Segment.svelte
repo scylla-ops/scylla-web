@@ -18,10 +18,6 @@
   // A reserved chip with no count yet keeps its room, invisible.
   const chipped = $derived(counted || option.reserveCount !== undefined);
   // The label of an icon-only segment is its name and its tooltip.
-  /** An option with nothing in it: its dot and its count fade, and its label stays readable. */
-  const faded = $derived(
-    option.count === 0 && 'group-data-[state=off]/segment:opacity-45',
-  );
   const labelHidden = $derived(iconOnly && !!option.icon);
   const { rollIn, rollOut, pulse } = createCountRoll(() => option.count ?? 0);
 
@@ -51,7 +47,8 @@
       aria-hidden="true"
       class={cn(
         'relative size-1.5 shrink-0 rounded-full transition-opacity duration-200 motion-reduce:duration-150',
-        faded,
+        // An option with nothing in it: only the dot fades, the texts stay readable.
+        option.count === 0 && 'group-data-[state=off]/segment:opacity-45',
         option.dot.color,
         option.dot.hollow ? 'border-[1.5px] border-current' : 'bg-current',
       )}
@@ -83,10 +80,9 @@
       aria-hidden="true"
       data-part="segmented-count"
       class={cn(
-        'inline-grid place-items-center overflow-hidden rounded-full font-mono text-xs tabular-nums transition-[background-color,opacity] duration-200 group-data-[state=on]/segment:bg-foreground/8 motion-reduce:duration-150',
+        'inline-grid place-items-center overflow-hidden rounded-full font-mono text-xs tabular-nums transition-colors duration-200 group-data-[state=on]/segment:bg-foreground/8 motion-reduce:duration-150',
         size === 'sm' ? 'h-4 min-w-4 px-1' : 'h-[18px] min-w-[18px] px-[5px]',
         !counted && 'invisible',
-        faded,
       )}
     >
       {#if option.reserveCount !== undefined}
