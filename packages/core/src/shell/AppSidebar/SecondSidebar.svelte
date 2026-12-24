@@ -111,7 +111,8 @@
     {:else if page.icon}
       <page.icon class="size-4 shrink-0" />
     {/if}
-    <span class="min-w-0 flex-1 truncate" title={page.title}>{page.title}</span>
+    <!-- `flex-auto`: a badge that can shrink gives its room to the name before the name is cut. -->
+    <span class="min-w-0 flex-auto truncate" title={page.title}>{page.title}</span>
     {#if page.status}
       <!-- One live mark at most, e.g. a job that runs: the shape of the status, as on the jobs.
            A new tone moves the same shape to its new form. -->

@@ -93,7 +93,7 @@ presentation/
                                         "Back to <workspace>" in the administration, Language, Sign out
                                         (sidebar footer); green on the rail while the URL is on the account or the help page
     ui/SessionLine/                     "Signed in as … · Account · Sign out", one centered line, outside the sidebar
-    ui/NewBadge.svelte                  "New" pill of a sidebar link (navBadge)
+    ui/NewBadge.svelte                  "New" pill of a sidebar link (navBadge), a dot with no room
     ui/WhatsNewDialog/                  first-launch release announcement: the highlights of the announced version,
                                         or of the latest one when opened again (HighlightCard), "All the
                                         release notes" (the page of features/onboarding) and

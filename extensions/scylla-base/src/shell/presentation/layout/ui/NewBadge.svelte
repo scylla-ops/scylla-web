@@ -12,10 +12,21 @@
 </script>
 
 {#if highlightId && isUnseen(highlightId)}
-  <!-- Closer to the end of the row than another mark: the name of the page needs the room. -->
-  <span class={cn('relative -mr-1 ml-auto inline-flex', SIDEBAR_FADE)}>
-    <!-- It grows to two times its size: 6 px out of the badge, not over the name and the edge. -->
-    <span class="absolute inset-[20%] animate-ping rounded-full bg-primary opacity-40"></span>
-    <Badge class="relative px-1">{t(layoutMessages.newBadge)}</Badge>
+  <!-- The name of the page takes its room first. With no room for the word, the pill wraps to a
+       second line, which the clip hides, and the dot under it shows. The word stays for a screen
+       reader and in the tooltip. -->
+  <span
+    data-slot="new-badge"
+    title={t(layoutMessages.newBadge)}
+    class={cn('-mr-1 ml-auto flex h-5 min-w-2 shrink-[99999] flex-wrap justify-end overflow-y-clip', SIDEBAR_FADE)}
+  >
+    <span class="my-1.5 size-2 rounded-full bg-primary"></span>
+    <span class="relative -ml-2 flex h-5 shrink-0 items-center">
+      <!-- It grows to two times its size: 6 px out of the pill, not over the name and the edge. -->
+      <span
+        class="absolute inset-x-[20%] inset-y-1/4 animate-ping rounded-full bg-primary opacity-40"
+      ></span>
+      <Badge class="relative px-1">{t(layoutMessages.newBadge)}</Badge>
+    </span>
   </span>
 {/if}
