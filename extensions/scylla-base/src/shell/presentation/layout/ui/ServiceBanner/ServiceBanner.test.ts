@@ -10,6 +10,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const grpcAnswer = () =>
+  new Response(null, { headers: { 'content-type': 'application/grpc-web+proto' } });
+
 describe('ServiceBanner', () => {
   it('shows nothing while the service answers', () => {
     render(ServiceBanner);
@@ -24,9 +27,7 @@ describe('ServiceBanner', () => {
     const fetch = vi
       .fn()
       .mockResolvedValueOnce(new Response('<html>', { headers: { 'content-type': 'text/html' } }))
-      .mockResolvedValue(
-        new Response(null, { headers: { 'content-type': 'application/grpc-web+proto' } }),
-      );
+      .mockResolvedValue(grpcAnswer());
     vi.stubGlobal('fetch', fetch);
     serviceStatus.unavailable = true;
     render(ServiceBanner);
@@ -37,5 +38,22 @@ describe('ServiceBanner', () => {
     expect(reload).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(5000);
     expect(reload).toHaveBeenCalledOnce();
+  });
+
+  it('asks one time only to reload a page that keeps its unsaved work', async () => {
+    vi.useFakeTimers();
+    // The person cancels the question of the browser: the call ends, and the page stays.
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, reload });
+    const fetch = vi.fn().mockResolvedValue(grpcAnswer());
+    vi.stubGlobal('fetch', fetch);
+    serviceStatus.unavailable = true;
+    render(ServiceBanner);
+
+    await vi.advanceTimersByTimeAsync(30_000);
+
+    expect(reload).toHaveBeenCalledOnce();
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(serviceStatus.unavailable).toBe(false);
   });
 });

@@ -7,12 +7,16 @@
   const POLL_MS = 5000;
 
   // While the API is down, ask it every few seconds. When it answers, the page loads again: no
-  // action of the user, and no screen that shows data of before the outage.
+  // action of the user, and no screen that shows data of before the outage. The outage ends before
+  // the load: a person with unsaved work can refuse it, and the page must not ask again.
   $effect(() => {
     if (!serviceStatus.unavailable) return;
     const timer = setInterval(() => {
       void apiAnswers().then(answers => {
-        if (answers) window.location.reload();
+        if (!answers || !serviceStatus.unavailable) return;
+        clearInterval(timer);
+        serviceStatus.unavailable = false;
+        window.location.reload();
       });
     }, POLL_MS);
     return () => clearInterval(timer);
