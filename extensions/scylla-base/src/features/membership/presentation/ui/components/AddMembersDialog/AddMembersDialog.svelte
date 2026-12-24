@@ -19,6 +19,7 @@
   } from '@base/features/roles';
   import type { UserSummary } from '@base/features/user';
   import {
+    createFieldErrors,
     enter,
     ErrorState,
     exit,
@@ -30,6 +31,7 @@
     morphHeight,
     ScyllaDialog,
     SearchSelect,
+    StableLabel,
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
@@ -201,14 +203,33 @@
     }
   });
 
-  const canSubmit = $derived(
-    pendingCount > 0 &&
-      workspaceRoles.length > 0 &&
-      workspaceRoles.every(role => role && !isLocked('workspace', role)) &&
-      projectRows.every(row => row.projectId && row.role && !isLocked('project', row.role)) &&
-      (!hasEmails || inviteRole !== undefined) &&
-      !pending,
+  /** A role that the caller cannot give is a missing right: it turns the button off. */
+  const cannotGive = $derived(
+    workspaceRoles.some(role => isLocked('workspace', role)) ||
+      projectRows.some(row => isLocked('project', row.role)) ||
+      (workspaceOptions.length > 0 &&
+        workspaceOptions.every(role => isLocked('workspace', role.grantName))),
   );
+
+  let content = $state<HTMLElement | null>(null);
+  const errors = createFieldErrors(() => {
+    const wrong: Partial<Record<string, MessageDescriptor | false>> = {
+      people: typeError ?? (pendingCount === 0 && membershipMessages.needsPerson),
+    };
+    workspaceRoles.forEach((role, index) => {
+      wrong[`role-${index}`] = !role && membershipMessages.needsRole;
+    });
+    if (hasEmails && !inviteRole && workspaceRoles[0]) {
+      wrong['role-0'] = membershipMessages.inviteNeedsRole;
+    }
+    projectRows.forEach((row, index) => {
+      wrong[`project-${index}`] = !row.projectId && membershipMessages.needsProject;
+      wrong[`project-role-${index}`] = !row.role && membershipMessages.needsRole;
+    });
+    return wrong;
+  });
+  const peopleError = $derived(typeError ? t(typeError) : errors.errorOf('people'));
+  const errorIdOf = (field: string) => (errors.errorOf(field) ? `${uid}-${field}-error` : undefined);
 
   /** A list with each chosen role one time, at its own level. */
   const chosenRoles = $derived([
@@ -292,6 +313,7 @@
     chips = [];
     text = '';
     typeError = undefined;
+    errors.reset();
     workspaceRoles = ['member'];
     projectRows = [];
     showAll = false;
@@ -305,7 +327,9 @@
 
   /** The workspace roles first: a person needs one before a role on a project. */
   const submit = async () => {
+    if (pending) return;
     addFromText();
+    if (!errors.check(content)) return;
     pending = true;
     const workspace = workspaceRef(workspaceId);
     try {
@@ -341,7 +365,7 @@
   title={t(addTitle(workspaceName))}
   description={t(membershipMessages.addMembersHint)}
 >
-  <div class="flex flex-col gap-5">
+  <div bind:this={content} class="flex flex-col gap-5">
     <div class="flex flex-col gap-2">
       <Label for="add-members-people">{t(membershipMessages.people)}</Label>
       <Combobox
@@ -354,7 +378,7 @@
         <!-- The box shows the focus ring of the field, and the field leaves it its room (`scroll-m-3`). -->
         <div
           bind:this={peopleAnchor}
-          class="flex flex-wrap items-center gap-2 rounded-md border p-2 transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+          class="flex flex-wrap items-center gap-2 rounded-md border p-2 transition-[color,box-shadow] has-aria-invalid:border-destructive focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
         >
           {#each chips as chip, index (index)}
             {@const remove = () => (chips = chips.filter((_, i) => i !== index))}
@@ -382,7 +406,8 @@
             value={text}
             aria-haspopup="listbox"
             aria-controls={showSuggestions ? peopleListId : undefined}
-            aria-describedby={typeError ? `${peopleErrorId} ${peopleHintId}` : peopleHintId}
+            aria-invalid={peopleError ? true : undefined}
+            aria-describedby={peopleError ? `${peopleErrorId} ${peopleHintId}` : peopleHintId}
             onclick={() => (peopleOpen = true)}
             oninput={event => {
               text = event.currentTarget.value;
@@ -415,7 +440,7 @@
           {/if}
         </ComboboxContent>
       </Combobox>
-      <FieldMessage id={peopleErrorId} message={typeError && t(typeError)} />
+      <FieldMessage id={peopleErrorId} message={peopleError} />
       <p id={peopleHintId} class="text-xs text-muted-foreground">
         {#if canBrowse && membersFailed}{t(membershipMessages.membersLoadError)}.{/if}
         {canBrowse ? t(membershipMessages.addPeopleHint) : t(membershipMessages.emailOnlyHint)}
@@ -438,6 +463,7 @@
                   {areas}
                   loading={rolesQuery.isLoading}
                   label={t(membershipMessages.workspaceRole)}
+                  errorId={errorIdOf(`role-${index}`)}
                   onChange={next => (workspaceRoles = workspaceRoles.map((r, i) => (i === index ? next : r)))}
                 />
                 {#if workspaceRoles.length > 1}
@@ -451,6 +477,10 @@
                   </Button>
                 {/if}
               </div>
+              <FieldMessage
+                id="{uid}-role-{index}-error"
+                message={errors.errorOf(`role-${index}`)}
+              />
             {/each}
             <Button
               type="button"
@@ -475,7 +505,7 @@
             </Label>
             <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
               {#if projectsFailure && projectRows.length > 0}
-                <div out:exit>
+                <div out:exit data-invalid="true">
                   <ErrorState size="compact" {...projectsFailure}>
                     <Button variant="ghost" size="sm" onclick={() => (projectRows = [])}>
                       {t(membershipMessages.withoutProjectRole)}
@@ -494,6 +524,8 @@
                         loading={projectsQuery.isLoading}
                         placeholder={t(membershipMessages.chooseProject)}
                         aria-label={t(membershipMessages.project)}
+                        aria-invalid={!!errors.errorOf(`project-${index}`)}
+                        aria-describedby={errorIdOf(`project-${index}`)}
                       />
                       <RolePicker
                         roles={projectOptions}
@@ -502,6 +534,7 @@
                         {areas}
                         loading={rolesQuery.isLoading}
                         label={t(membershipMessages.projectRoles)}
+                        errorId={errorIdOf(`project-role-${index}`)}
                         onChange={next =>
                           (projectRows = projectRows.map((r, i) => (i === index ? { ...r, role: next } : r)))}
                       />
@@ -513,6 +546,19 @@
                       >
                         <XIcon class="size-4" />
                       </Button>
+                      <!-- Each message is in the column of its field. -->
+                      <div class="col-start-1 empty:hidden">
+                        <FieldMessage
+                          id="{uid}-project-{index}-error"
+                          message={errors.errorOf(`project-${index}`)}
+                        />
+                      </div>
+                      <div class="col-start-2 empty:hidden">
+                        <FieldMessage
+                          id="{uid}-project-role-{index}-error"
+                          message={errors.errorOf(`project-role-${index}`)}
+                        />
+                      </div>
                     </div>
                   {/each}
                   <Button
@@ -575,12 +621,14 @@
       </Button>
       <span class="contents" data-tour="members-submit">
         <GatedButton
-          allowed={!rolesFailure}
-          deniedReason={t(membershipMessages.rolesLoadFailed)}
-          disabled={!canSubmit}
+          allowed={!rolesFailure && !cannotGive}
+          deniedReason={t(
+            rolesFailure ? membershipMessages.rolesLoadFailed : membershipMessages.cannotGiveRole,
+          )}
+          {pending}
           onclick={() => void submit()}
         >
-          {t(addCount(pendingCount))}
+          <StableLabel text={t(addCount(pendingCount))} busy={pending} />
         </GatedButton>
       </span>
     </DialogFooter>

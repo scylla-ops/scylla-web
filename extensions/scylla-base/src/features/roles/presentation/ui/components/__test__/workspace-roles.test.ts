@@ -275,7 +275,10 @@ describe('DeleteRoleDialog', () => {
     render(DeleteRoleDialog, props);
 
     expect(await screen.findByText('Lina')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Move holders and delete' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Move holders and delete' }));
+    const target = screen.getByRole('combobox', { name: 'Move the holders to' });
+    await vi.waitFor(() => expect(target).toHaveFocus());
+    expect(target).toHaveAccessibleDescription('Choose a role.');
     expect(remove).not.toHaveBeenCalled();
   });
 

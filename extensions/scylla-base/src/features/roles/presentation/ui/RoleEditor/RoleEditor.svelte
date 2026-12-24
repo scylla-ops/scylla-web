@@ -7,12 +7,15 @@
   import { accessQueries, platformRef, workspaceRef } from '@base/features/access';
   import { t } from '@scylla/ui/i18n';
   import {
+    createFieldErrors,
     FieldMessage,
     FormActions,
+    formMessages,
     GatedButton,
     PageFrame,
     PageHeader,
     SegmentedControl,
+    StableLabel,
     enter,
     prefersReducedMotion,
   } from '@scylla/ui';
@@ -28,6 +31,7 @@
   } from '@scylla/ui/primitives';
   import { untrack } from 'svelte';
   import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { tellNoChanges } from '@shared/utils/no-changes.ts';
   import { ScyllaError } from '@shared/utils/scylla-error.ts';
   import type { RoleEntity, RoleLevel } from '../../../domain/entities/role.entity.ts';
   import { permissionsFor, withoutImplicit } from '../../../domain/structs/catalog.struct.ts';
@@ -98,6 +102,11 @@
   let confirmDelete = $state(false);
   let confirmSave = $state(false);
   let nameError = $state(false);
+  let details = $state<HTMLElement | null>(null);
+  const errors = createFieldErrors(() => ({
+    name: name.trim() === '' ? formMessages.required : nameError && nameTaken,
+  }));
+  const nameMessage = $derived(errors.errorOf('name') ?? (nameError ? t(nameTaken) : undefined));
   let saveError = $state<string | null>(null);
   let saveTrace = $state('');
 
@@ -167,6 +176,7 @@
     saveTrace = error.trace();
     if (error.reason === 'ROLE_NAME_IN_USE') {
       nameError = true;
+      errors.check(details);
     } else if (error.reason === 'ESCALATION' && notHeldIds.length > 0) {
       saveError = t(missingPermissions(notHeldIds.map(id => permissionLabel(id, areas)).join(', ')));
     } else {
@@ -217,7 +227,6 @@
       [...before].some(id => !after.has(id))
     );
   });
-  const canSave = $derived(name.trim().length > 0 && !pending && !nameError && edited);
 
   const changed = $derived(
     role !== undefined &&
@@ -227,7 +236,9 @@
 
   /** A change is live at once for each holder: the dialog shows it before the save. */
   const save = () => {
-    if (role && role.holderCount > 0 && changed) confirmSave = true;
+    if (pending || !errors.check(details)) return;
+    if (!edited) tellNoChanges();
+    else if (role && role.holderCount > 0 && changed) confirmSave = true;
     else void send();
   };
 
@@ -281,7 +292,11 @@
     class="grid items-start gap-6 [&_:where(input,textarea,button,[tabindex])]:scroll-mb-[calc(var(--form-actions-height,5rem)-var(--shell-bottom-inset,0px)+0.5rem)] lg:grid-cols-[320px_minmax(0,1fr)]"
     in:enter
   >
-    <section class="flex flex-col gap-5 rounded-2xl border bg-card p-5" data-tour="role-details">
+    <section
+      bind:this={details}
+      class="flex flex-col gap-5 rounded-2xl border bg-card p-5"
+      data-tour="role-details"
+    >
         <h2 class="text-xl">{t(rolesMessages.details)}</h2>
 
         <div class="flex flex-col gap-2">
@@ -291,15 +306,15 @@
             value={name}
             maxlength={100}
             placeholder={t(rolesMessages.namePlaceholder)}
-            aria-invalid={nameError}
-            class={nameError ? 'border-destructive' : ''}
+            aria-invalid={nameMessage ? true : undefined}
+            aria-describedby={nameMessage ? 'role-name-error' : undefined}
             oninput={event => {
               name = event.currentTarget.value;
               nameError = false;
             }}
             onblur={() => (nameError = nameUsed(name))}
           />
-          <FieldMessage message={nameError && t(nameTaken)} />
+          <FieldMessage id="role-name-error" message={nameMessage} />
         </div>
 
         <div class="flex flex-col gap-2">
@@ -405,10 +420,13 @@
       <GatedButton
         allowed={!!catalogQuery.data}
         deniedReason={t(catalogFailure ? rolesMessages.permissionsLoadError : rolesMessages.loading)}
-        disabled={!canSave}
+        {pending}
         onclick={save}
       >
-        {editing ? t(rolesMessages.saveRole) : t(rolesMessages.createRole)}
+        <StableLabel
+          text={t(editing ? rolesMessages.saveRole : rolesMessages.createRole)}
+          busy={pending}
+        />
       </GatedButton>
     </span>
   </FormActions>

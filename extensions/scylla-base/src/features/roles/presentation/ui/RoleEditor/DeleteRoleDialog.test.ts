@@ -104,14 +104,15 @@ describe('DeleteRoleDialog', () => {
     });
     await focusSettled();
     const confirm = screen.getByRole('button', { name: 'Move holders and delete' });
-    expect(confirm).toBeDisabled();
+    await userEvent.click(confirm);
+    expect(screen.getByText('Choose a role.')).toBeInTheDocument();
+    expect(remove).not.toHaveBeenCalled();
 
     await userEvent.type(screen.getByRole('combobox'), 'qual');
     await findFloating('option', 'Quality');
     expect(screen.queryAllByRole('option', { hidden: true })).toHaveLength(1);
     await userEvent.keyboard('{Enter}');
 
-    expect(confirm).toBeEnabled();
     await userEvent.click(confirm);
     await vi.waitFor(() => expect(remove).toHaveBeenCalledWith('doomed', 'grant-qa'));
   });
@@ -244,7 +245,7 @@ describe('DeleteRoleDialog', () => {
       await userEvent.click(confirm);
       await vi.waitFor(() => expect(onDeleted).toHaveBeenCalled());
 
-      expect(confirm).toBeDisabled();
+      expect(confirm).toHaveAttribute('aria-disabled', 'true');
       expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
       await fireEvent.click(confirm);
       await userEvent.keyboard('{Escape}');

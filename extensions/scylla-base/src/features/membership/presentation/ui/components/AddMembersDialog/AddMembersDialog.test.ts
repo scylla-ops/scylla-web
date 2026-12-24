@@ -132,14 +132,20 @@ afterEach(() => {
 });
 
 describe('AddMembersDialog', () => {
-  it('says "Add members", disabled, while no person is chosen', async () => {
+  it('asks for a person on "Add members" while none is chosen, and sends nothing', async () => {
     open(['pipelines.edit']);
     await ready();
 
-    expect(screen.getByRole('button', { name: 'Add members' })).toBeDisabled();
+    const people = screen.getByLabelText('People');
+    await userEvent.click(screen.getByRole('button', { name: 'Add members' }));
+    await waitFor(() => expect(people).toHaveFocus());
+    expect(people).toHaveAttribute('aria-invalid', 'true');
+    expect(people).toHaveAccessibleDescription(/^Add at least one person\./);
+    expect(grant).not.toHaveBeenCalled();
 
-    await userEvent.type(screen.getByLabelText('People'), 'new@acme.dev');
-    expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeEnabled();
+    await userEvent.type(people, 'new@acme.dev');
+    expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeInTheDocument();
+    expect(people).not.toHaveAttribute('aria-invalid');
   });
 
   it('puts its buttons in the shared footer, with the mark of the tour around Add', async () => {
@@ -158,7 +164,25 @@ describe('AddMembersDialog', () => {
     open(['pipelines.edit'], null, [{ ...lina, username: '' }]);
     await ready();
 
-    expect(screen.getByRole('button', { name: 'Add members' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add members' })).toBeInTheDocument();
+  });
+
+  it('asks for the project and the role of an empty project row', async () => {
+    open(['pipelines.edit']);
+    await ready();
+    await userEvent.type(screen.getByLabelText('People'), 'lina');
+    await userEvent.click(await findPerson('Lina Moreau lina@acme.dev'));
+    await userEvent.click(screen.getByRole('button', { name: '+ Add a project role' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 member' }));
+
+    const project = await screen.findByRole('combobox', { name: 'Project' });
+    await waitFor(() => expect(project).toHaveFocus());
+    expect(project).toHaveAccessibleDescription('Choose a project.');
+    expect(screen.getByRole('combobox', { name: 'Project roles' })).toHaveAccessibleDescription(
+      'Choose a role.',
+    );
+    expect(grant).not.toHaveBeenCalled();
   });
 
   it('opens clean after a close', async () => {
@@ -175,7 +199,7 @@ describe('AddMembersDialog', () => {
 
     expect(screen.queryByText('first@acme.dev')).not.toBeInTheDocument();
     expect(screen.getByLabelText('People')).toHaveValue('');
-    expect(screen.getByRole('button', { name: 'Add members' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add members' })).toBeInTheDocument();
   });
 
   it('says that only an email adds someone to a caller who cannot browse', () => {
@@ -290,7 +314,11 @@ describe('AddMembersDialog', () => {
     );
 
     expect(screen.getByText(/An invitation does not carry the role/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 member' }));
+    expect(screen.getByRole('combobox', { name: 'Workspace role' })).toHaveAccessibleDescription(
+      'An invitation needs a built-in role that is not Workspace owner.',
+    );
+    expect(create).not.toHaveBeenCalled();
   });
 
   it('gives the role owner to a person of the directory', async () => {
@@ -331,7 +359,11 @@ describe('AddMembersDialog', () => {
     await userEvent.type(screen.getByLabelText('People'), 'lina');
     await userEvent.click(await findPerson('Lina Moreau lina@acme.dev'));
 
-    expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeDisabled();
+    const add = screen.getByRole('button', { name: 'Add 1 member' });
+    expect(add).toHaveAttribute('aria-disabled', 'true');
+    expect(add).toHaveAccessibleDescription(
+      'You can only give a role when you have all its permissions.',
+    );
   });
 
   describe('the people field', () => {
@@ -548,7 +580,8 @@ describe('AddMembersDialog', () => {
       const alert = await screen.findByRole('alert');
       expect(alert).toHaveTextContent('The projects did not load');
       expect(screen.queryByRole('combobox', { name: 'Project' })).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeDisabled();
+      await userEvent.click(screen.getByRole('button', { name: 'Add 1 member' }));
+      await waitFor(() => expect(alert).toContainElement(document.activeElement as HTMLElement));
 
       await userEvent.click(within(alert).getByRole('button', { name: 'Continue with no project role' }));
       expect(leaves(alert)).toBe(true);

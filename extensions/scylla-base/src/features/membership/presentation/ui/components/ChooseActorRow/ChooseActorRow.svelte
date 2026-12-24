@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { SearchSelect, type SearchSelectOption } from '@scylla/ui';
+  import {
+    createFieldErrors,
+    FieldMessage,
+    SearchSelect,
+    SubmitButton,
+    type SearchSelectOption,
+  } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Button } from '@scylla/ui/primitives';
   import { Identity } from '@shared/presentation/ui';
@@ -23,6 +29,14 @@
   const byId = $derived(new Map(choices.map(one => [one.id, one])));
   const choice = $derived(byId.get(chosen));
   const options = $derived(choices.map(one => ({ ...one, value: one.id, label: one.name })));
+
+  const uid = $props.id();
+  let root = $state<HTMLElement | null>(null);
+  const errors = createFieldErrors(() => ({ member: !choice && membershipMessages.needsMember }));
+
+  const next = () => {
+    if (errors.check(root) && choice) onChoose(choice);
+  };
 
   const profileOf = (one: ActorChoice) =>
     memberProfile({ name: one.name, handle: one.handle ?? '' });
@@ -53,26 +67,24 @@
   {/if}
 {/snippet}
 
-<div class="flex items-center gap-2 rounded-xl border p-4">
-  <SearchSelect
-    class="flex-1"
-    {options}
-    bind:value={chosen}
-    {loading}
-    focusOnMount
-    placeholder={t(membershipMessages.chooseMember)}
-    aria-label={t(membershipMessages.member)}
-    emptyText={t(failed ? membershipMessages.actorsLoadError : membershipMessages.noMemberToAdd)}
-    {row}
-    {chip}
-  />
-  <Button
-    disabled={!choice}
-    onclick={() => {
-      if (choice) onChoose(choice);
-    }}
-  >
-    {t(membershipMessages.chooseRole)}
-  </Button>
-  <Button variant="ghost" onclick={onCancel}>{t(membershipMessages.cancel)}</Button>
+<div bind:this={root} class="flex flex-col gap-2 rounded-xl border p-4">
+  <div class="flex items-center gap-2">
+    <SearchSelect
+      class="flex-1"
+      {options}
+      bind:value={chosen}
+      {loading}
+      focusOnMount
+      placeholder={t(membershipMessages.chooseMember)}
+      aria-label={t(membershipMessages.member)}
+      aria-invalid={!!errors.errorOf('member')}
+      aria-describedby={errors.errorOf('member') ? `${uid}-error` : undefined}
+      emptyText={t(failed ? membershipMessages.actorsLoadError : membershipMessages.noMemberToAdd)}
+      {row}
+      {chip}
+    />
+    <SubmitButton label={t(membershipMessages.chooseRole)} onclick={next} />
+    <Button variant="ghost" onclick={onCancel}>{t(membershipMessages.cancel)}</Button>
+  </div>
+  <FieldMessage id="{uid}-error" message={errors.errorOf('member')} />
 </div>

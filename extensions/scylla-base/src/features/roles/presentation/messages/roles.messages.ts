@@ -112,6 +112,7 @@ export const rolesMessages = {
   moveHoldersHint: msg`They keep their other roles. Compare the two roles before you move the holders.`,
   moveAndDelete: msg`Move holders and delete`,
   chooseRole: msg`Choose a role`,
+  needsRole: msg`Choose a role.`,
   inEveryProject: msg`in every project`,
   inTheProject: msg`in the project`,
   notSaved: msg`The role was not saved`,

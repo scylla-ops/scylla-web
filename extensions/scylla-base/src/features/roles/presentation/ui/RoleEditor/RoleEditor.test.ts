@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { toast } from 'svelte-sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import { formActions } from '@test/form-actions.ts';
@@ -9,6 +10,8 @@ import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
 import type { CatalogArea } from '../../../domain/structs/catalog.struct.ts';
 import RoleEditor from './RoleEditor.svelte';
+
+vi.mock('svelte-sonner', () => ({ toast: { info: vi.fn(), success: vi.fn(), error: vi.fn() } }));
 
 const areas: CatalogArea[] = [
   {
@@ -57,6 +60,7 @@ let restoreRegistry: () => void;
 let navigator: ReturnType<typeof installTestNavigator>;
 
 beforeEach(() => {
+  vi.clearAllMocks();
   create = vi.fn().mockResolvedValue(role({}));
   update = vi.fn().mockResolvedValue(role({}));
   catalog = vi.fn().mockResolvedValue(areas);
@@ -143,17 +147,22 @@ describe('RoleEditor', () => {
     });
   });
 
-  it('enables Save only while the role differs from the saved one', async () => {
+  it('sends nothing on Save when the role is as it was, and says so', async () => {
     await open(role({}));
     const save = screen.getByRole('button', { name: 'Save' });
-    expect(save).toBeDisabled();
+    await userEvent.click(save);
+    expect(toast.info).toHaveBeenCalledWith('No changes to save.', { id: 'no-changes' });
 
     const edit = screen.getByRole('checkbox', { name: 'Workspace · Edit' });
     await userEvent.click(edit);
-    expect(save).toBeEnabled();
+    await userEvent.click(edit);
+    await userEvent.click(save);
+    expect(toast.info).toHaveBeenCalledTimes(2);
+    expect(update).not.toHaveBeenCalled();
 
     await userEvent.click(edit);
-    expect(save).toBeDisabled();
+    await userEvent.click(save);
+    await waitFor(() => expect(update).toHaveBeenCalledOnce());
   });
 
   it('does not save a role whose permissions did not load, and keeps the choices for them', async () => {
@@ -212,7 +221,7 @@ describe('RoleEditor', () => {
     void fireEvent.click(save);
 
     await waitFor(() => expect(navigator.navigate).toHaveBeenCalledWith('/admin/roles', undefined));
-    expect(save).toBeDisabled();
+    expect(save).toHaveAttribute('aria-disabled', 'true');
     expect(update).toHaveBeenCalledOnce();
   });
 
@@ -242,6 +251,18 @@ describe('RoleEditor: a new role', () => {
     return screen.getByRole('button', { name: 'Create role' });
   };
 
+  it('asks for a name on Create, and sends nothing without it', async () => {
+    render(RoleEditor, { listUrl: '/admin/roles' });
+    await waitFor(() => expect(screen.getAllByRole('checkbox').length).toBeGreaterThan(0));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Create role' }));
+
+    const name = screen.getByLabelText('Name');
+    await waitFor(() => expect(name).toHaveFocus());
+    expect(name).toHaveAccessibleDescription('Fill in this field.');
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it('sends one create for a double click, and keeps Create off until the page goes', async () => {
     const button = await openNew();
 
@@ -249,7 +270,7 @@ describe('RoleEditor: a new role', () => {
     void fireEvent.click(button);
 
     await waitFor(() => expect(navigator.navigate).toHaveBeenCalledWith('/admin/roles', undefined));
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
     await fireEvent.click(button);
     expect(create).toHaveBeenCalledOnce();
   });
