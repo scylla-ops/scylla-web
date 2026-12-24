@@ -1,5 +1,8 @@
+import { signUpSourceOf, withoutSignUpSource, withSignUpSource } from './sign-up-source.mapper.ts';
+
 const ORIGIN = 'http://scylla.invalid';
 const LOGIN = '/login';
+const HOME = '/';
 
 const isUnsafeCharacter = (character: string): boolean => {
   const code = character.charCodeAt(0);
@@ -33,15 +36,23 @@ export const safeReturnPath = (raw: string | null | undefined): string | null =>
 export const loginPath = (returnTo: string): string =>
   `${LOGIN}#${new URLSearchParams({ next: returnTo }).toString()}`;
 
-/** The sign-in page, then back to `current` with its fragment. On the sign-in page: `/login`. */
+/**
+ * The sign-in page, then back to `current` with its fragment. On the sign-in page: `/login`. The
+ * origin of a sign-up goes from the home page to the sign-in page, and stays on it. On each other
+ * page, `from` belongs to that page (the period of a runner) and stays in the return path.
+ */
 export const loginPathBackTo = (current: {
   pathname: string;
   search: string;
   hash: string;
 }): string => {
-  if (current.pathname.replace(/\/+$/, '') === LOGIN) return LOGIN;
-  const back = safeReturnPath(current.pathname + current.search + current.hash);
-  return back ? loginPath(back) : LOGIN;
+  const source = signUpSourceOf(current.search);
+  if (current.pathname.replace(/\/+$/, '') === LOGIN) return withSignUpSource(LOGIN, source);
+  const home = current.pathname === HOME;
+  const search = home ? withoutSignUpSource(current.search) : current.search;
+  const back = safeReturnPath(current.pathname + search + current.hash);
+  const login = back ? loginPath(back) : LOGIN;
+  return home ? withSignUpSource(login, source) : login;
 };
 
 /** The return path of a `loginPath` fragment, when it is safe. */

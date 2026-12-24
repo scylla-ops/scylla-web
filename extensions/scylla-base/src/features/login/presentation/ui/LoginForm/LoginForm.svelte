@@ -2,14 +2,17 @@
   import { ScyllaForm, FormItemType, SubmitButton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { loginPoints } from '@base/features/login/presentation/login.points.ts';
+  import { withSignUpSource } from '@base/features/login/presentation/mappers/sign-up-source.mapper.ts';
   import { loginMessages } from '@base/features/login/presentation/messages/login.messages.ts';
 
   interface Props {
     handleSubmit: (identifier: string, password: string) => void;
     isPending?: boolean;
+    /** The origin of a sign-up, for the link to the next page. */
+    source?: string;
   }
 
-  let { handleSubmit, isPending = false }: Props = $props();
+  let { handleSubmit, isPending = false, source }: Props = $props();
 
   const items = $derived(
     loginPoints.fields.resolve([
@@ -43,7 +46,7 @@
     <!-- Right under the password field. -->
     <div class="-mt-2 flex justify-center">
       <a
-        href="/forgot-password"
+        href={withSignUpSource('/forgot-password', source)}
         class="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
       >
         {t(loginMessages.forgotPassword)}

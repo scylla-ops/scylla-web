@@ -1,5 +1,5 @@
 import { createMutation, getModuleDomain } from '@scylla/core-sdk';
-import { hasSession, loginPath } from '@base/features/login';
+import { hasSession, loginPath, signUpSourceOf, withSignUpSource } from '@base/features/login';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { InvitationModule } from '../../../invitation.module.ts';
 import { openInvitedWorkspace, openJoinedWorkspace } from '../../open-joined-workspace.ts';
@@ -29,6 +29,8 @@ export class AcceptInvitationState {
 
   private readonly link = takeLink();
   private readonly token = this.link.token;
+  /** The button of the public site that brought the person (`?from=…`): the links keep it. */
+  private readonly source = signUpSourceOf(window.location.search);
   private signedIn = $state<boolean | null>(null);
 
   /** The refusal is the page's own state: it must not reach the global error toast. */
@@ -57,15 +59,22 @@ export class AcceptInvitationState {
     return 'accepting';
   }
 
+  /** The sign-in page alone, for a link that is not valid. */
+  get loginHref(): string {
+    return withSignUpSource('/login', this.source);
+  }
+
   /** The sign-in page, then back here with the same link. */
   get signInHref(): string {
     const signedUp = this.link.signedUp ? '&signed-up=1' : '';
-    return loginPath(`/accept-invitation#token=${encodeURIComponent(this.token ?? '')}${signedUp}`);
+    const back = `/accept-invitation#token=${encodeURIComponent(this.token ?? '')}${signedUp}`;
+    return withSignUpSource(loginPath(back), this.source);
   }
 
   /** The sign-up page, with the invitation: the new account joins the workspace. */
   get signUpHref(): string {
-    return `/sign-up#invitation=${encodeURIComponent(this.token ?? '')}`;
+    const page = `/sign-up#invitation=${encodeURIComponent(this.token ?? '')}`;
+    return withSignUpSource(page, this.source);
   }
 
   /** Checks the session, then accepts the link one time. */

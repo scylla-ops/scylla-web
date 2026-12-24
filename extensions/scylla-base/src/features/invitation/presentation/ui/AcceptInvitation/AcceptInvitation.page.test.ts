@@ -87,6 +87,18 @@ describe('AcceptInvitationPage', () => {
     expect(accept).not.toHaveBeenCalled();
   });
 
+  it('keeps the origin of the person in its two links', async () => {
+    openAt('/accept-invitation?from=home-hero#token=tok-1', { signedIn: false });
+
+    expect(await screen.findByRole('link', { name: 'Create an account' })).toHaveAttribute(
+      'href',
+      '/sign-up?from=home-hero#invitation=tok-1',
+    );
+    expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toMatch(
+      /^\/login\?from=home-hero#next=/,
+    );
+  });
+
   it('opens the workspace that a new account joined with its sign-up', async () => {
     localStorage.setItem('userId', 'me');
     openAt('/accept-invitation#token=used&signed-up=1', {
@@ -124,14 +136,17 @@ describe('AcceptInvitationPage', () => {
     expect(navigator.navigate).not.toHaveBeenCalled();
   });
 
-  it('says that a refused link is not valid', async () => {
-    openAt('/accept-invitation#token=used', {
+  it('says that a refused link is not valid, and keeps the origin', async () => {
+    openAt('/accept-invitation?from=home-hero#token=used', {
       refusal: new ScyllaError('the invitation is used', { code: 'FAILED_PRECONDITION' }),
     });
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'This invitation is no longer valid',
     );
-    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+      'href',
+      '/login?from=home-hero',
+    );
   });
 });

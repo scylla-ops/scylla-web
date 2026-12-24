@@ -4,6 +4,7 @@ export { loginPoints, type LoginZoneContext } from './presentation/login.points.
 export { closeSession, hasSession, openSession, sessionUserId } from './infrastructure/session.ts';
 export { leaveSession, signOut } from './presentation/sign-out.ts';
 export { loginPath, loginPathBackTo } from './presentation/mappers/return-path.mapper.ts';
+export { signUpSourceOf, withSignUpSource } from './presentation/mappers/sign-up-source.mapper.ts';
 export { providerStartUrl } from './presentation/mappers/provider-start.mapper.ts';
 export { loginQueries, TERMS_STATUS_QUERY_KEY } from './presentation/login.queries.ts';
 /** The full-page terms step: the auth guard shows it before the app (`loginQueries.terms`). */

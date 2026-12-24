@@ -361,6 +361,45 @@ describe('LoginPage', () => {
     );
   });
 
+  it('keeps the origin of a sign-up in its links, and never sends it with a sign-in', async () => {
+    const { repository, login } = makeFakeRepository({
+      listSignInMethods: vi.fn().mockResolvedValue({ providers: [], signUpMode: 'open' }),
+    });
+    setUp(repository);
+    history.replaceState(null, '', '/login?from=home-hero#next=%2F');
+    render(LoginPage);
+
+    expect(await screen.findByRole('link', { name: 'No account yet? Create one' })).toHaveAttribute(
+      'href',
+      '/sign-up?from=home-hero',
+    );
+    expect(screen.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute(
+      'href',
+      '/forgot-password?from=home-hero',
+    );
+    await signIn();
+
+    await waitFor(() =>
+      expect(testNavigator.navigate).toHaveBeenCalledWith('/', { replace: true }),
+    );
+    expect(login).toHaveBeenCalledExactlyOnceWith('ravenne', 'hunter2');
+  });
+
+  it('ignores a wrong origin, with no message', async () => {
+    const { repository } = makeFakeRepository({
+      listSignInMethods: vi.fn().mockResolvedValue({ providers: [], signUpMode: 'open' }),
+    });
+    setUp(repository);
+    history.replaceState(null, '', '/login?from=%3Cscript%3Ex');
+    render(LoginPage);
+
+    expect(await screen.findByRole('link', { name: 'No account yet? Create one' })).toHaveAttribute(
+      'href',
+      '/sign-up',
+    );
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('shows no sign-up link on a closed server', async () => {
     const { repository } = makeFakeRepository();
     setUp(repository);

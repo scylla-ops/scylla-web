@@ -204,6 +204,53 @@ describe('SignUpPage', () => {
     );
   });
 
+  it.each(['/sign-up?from=home-hero', '/sign-up?from=home-hero#invitation=inv-42'])(
+    'sends the origin of %s, and keeps it in the address and in the link to the sign-in page',
+    async url => {
+      await openAt(url);
+
+      expect(window.location.search).toBe('?from=home-hero');
+      expect(screen.getByRole('link', { name: /Already have an account/ })).toHaveAttribute(
+        'href',
+        '/login?from=home-hero',
+      );
+      await fill();
+
+      await waitFor(() =>
+        expect(signUp).toHaveBeenCalledWith(expect.objectContaining({ signUpSource: 'home-hero' })),
+      );
+    },
+  );
+
+  it.each(['', '?from=%3Cscript%3Ex', '?from=Home', '?from=', '?from=a&from=b'])(
+    'signs up with no origin and no message at /sign-up%s',
+    async search => {
+      await openAt(`/sign-up${search}`);
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /Already have an account/ })).toHaveAttribute(
+        'href',
+        '/login',
+      );
+      await fill();
+
+      expect(await screen.findByRole('status')).toHaveTextContent('We sent a link');
+      expect(signUp.mock.calls[0][0]).not.toHaveProperty('signUpSource');
+    },
+  );
+
+  it('keeps the origin in the link of an account that must sign in', async () => {
+    await openAt('/sign-up?from=home-hero#invitation=inv-42');
+    login.mockRejectedValue(new ScyllaError('no', { code: 'UNAVAILABLE' }));
+
+    await fill();
+
+    await screen.findByRole('status');
+    expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toMatch(
+      /^\/login\?from=home-hero#next=/,
+    );
+  });
+
   describe('when the terms need an acceptance', () => {
     it('asks for the tick of the box at the submit, then sends the version', async () => {
       await openAt('/sign-up', termsToAcceptAt('2.0'));

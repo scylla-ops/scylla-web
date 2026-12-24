@@ -122,7 +122,7 @@
 
   {#if !state.signInNote}
     <a
-      href="/login"
+      href={state.loginHref}
       class="mt-6 block text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
     >
       {t(signUpMessages.haveAccount)}

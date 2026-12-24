@@ -75,6 +75,34 @@ describe('loginPathBackTo', () => {
     expect(back('/login/')).toBe('/login');
   });
 
+  it('moves the origin of a sign-up from the home page to the login page', () => {
+    expect(back('/', '', '?from=home-hero')).toBe('/login?from=home-hero#next=%2F');
+    expect(back('/', '#top', '?a=1&from=home-hero')).toBe(
+      '/login?from=home-hero#next=%2F%3Fa%3D1%23top',
+    );
+  });
+
+  it.each(['?from=%3Cscript%3Ex', '?from=', '?from=a&from=b'])(
+    'drops a wrong origin of the home page, %s, also from the return path',
+    search => {
+      expect(back('/', '', search)).toBe('/login#next=%2F');
+    },
+  );
+
+  it('leaves `from` to each other page: it is the period of a runner', () => {
+    const path = back('/acme/runners/r-1', '', '?from=2026-10-11&to=2026-11-09');
+
+    expect(new URL(path, 'http://scylla.invalid').search).toBe('');
+    expect(returnPathOf(new URL(path, 'http://scylla.invalid').hash)).toBe(
+      '/acme/runners/r-1?from=2026-10-11&to=2026-11-09',
+    );
+  });
+
+  it('keeps a good origin on the login page, and drops a wrong one', () => {
+    expect(back('/login', '#next=%2Facme', '?from=home-hero')).toBe('/login?from=home-hero');
+    expect(back('/login', '', '?from=Home')).toBe('/login');
+  });
+
   it('gives the plain login page for a path that leaves the app', () => {
     expect(back('//evil.example/x')).toBe('/login');
   });

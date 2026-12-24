@@ -14,6 +14,7 @@ import type { SignUpInput } from '@base/features/login/domain/repository/login.r
 import type { LoginModule } from '@base/features/login/login.module.ts';
 import { takeFromFragment } from '../../mappers/fragment-token.mapper.ts';
 import { loginPath } from '../../mappers/return-path.mapper.ts';
+import { signUpSourceOf, withSignUpSource } from '../../mappers/sign-up-source.mapper.ts';
 import { signInOutcomeOf } from '../../mappers/sign-in-outcome.mapper.ts';
 import { termsRefusalOf, type TermsRefusal } from '../../mappers/terms-refusal.mapper.ts';
 import { signUpMessages } from '../../messages/sign-up.messages.ts';
@@ -36,6 +37,9 @@ export class SignUpState {
 
   /** The token of an invitation link: `/sign-up#invitation=…`. */
   private readonly invitationToken = takeFromFragment('invitation') ?? '';
+
+  /** The button of the public site that brought the person (`?from=…`). It stays in the address. */
+  private readonly source = signUpSourceOf(window.location.search);
 
   private readonly legal = createQuery(() => legalQueries.info());
 
@@ -140,10 +144,17 @@ export class SignUpState {
 
   /** The sign-in page, then the workspace of the invitation. */
   get signInHref(): string {
-    return loginPath(this.joinedPath);
+    return withSignUpSource(loginPath(this.joinedPath), this.source);
   }
 
-  submit = (input: Omit<SignUpInput, 'invitationToken' | 'acceptedTermsVersion'>): void => {
+  /** The sign-in page, for a person who has an account. */
+  get loginHref(): string {
+    return withSignUpSource('/login', this.source);
+  }
+
+  submit = (
+    input: Omit<SignUpInput, 'invitationToken' | 'acceptedTermsVersion' | 'signUpSource'>,
+  ): void => {
     if (!this.termsAnswered) return;
     // The toasts are in the frame of the app: an old refusal would stay after the sign-in.
     toast.dismiss();
@@ -154,6 +165,7 @@ export class SignUpState {
       displayName: input.displayName.trim(),
       invitationToken: this.invitationToken,
       ...(terms && this.#acceptedTerms && { acceptedTermsVersion: terms.version }),
+      ...(this.source && { signUpSource: this.source }),
     });
   };
 }
