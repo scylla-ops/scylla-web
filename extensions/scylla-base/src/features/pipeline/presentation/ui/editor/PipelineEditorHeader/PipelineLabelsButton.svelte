@@ -1,4 +1,8 @@
-<script lang="ts">
+  /** Adds the label that is typed with no Enter. `false`: it is refused, and the field says why. */
+  const addTyped = (): boolean => !field || field.add();
+
+  /** For the save of the page. The labels of a saved pipeline have their own save. */
+  export const commit = (): boolean => !!pipelineId || addTyped();<script lang="ts">
   import TagsIcon from '@lucide/svelte/icons/tags';
   import { Permission, can } from '@platform/authz';
   import { createMutation } from '@scylla/core-sdk';
@@ -32,17 +36,20 @@
   let field = $state<ReturnType<typeof RunnerLabelsField>>();
 
   /** Adds the label that is typed with no Enter. `false`: it is refused, and the field says why. */
-  export const commit = (): boolean => !field || field.add();
+  const addTyped = (): boolean => !field || field.add();
+
+  /** For the save of the page. The labels of a saved pipeline have their own save. */
+  export const commit = (): boolean => !!pipelineId || addTyped();
 
   // The labels of a new pipeline have no Save: a close keeps what is typed, or stays open.
   const setOpen = (next: boolean) => {
-    if (!next && !pipelineId && !commit()) return;
+    if (!next && !commit()) return;
     if (next) draft = [...labels];
     open = next;
   };
 
   const submit = () => {
-    if (!commit()) return;
+    if (!addTyped()) return;
     if (sameRunnerLabels(draft, labels)) {
       open = false;
       return;

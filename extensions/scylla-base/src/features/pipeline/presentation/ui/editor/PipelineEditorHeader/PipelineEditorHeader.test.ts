@@ -146,6 +146,25 @@ describe('PipelineEditorHeader', () => {
       expect(onSubmit).not.toHaveBeenCalled();
     });
 
+    it('never stops the save of a saved pipeline, whose labels have their own save', async () => {
+      await typeLabel({ pipelineId: 'p-1', runnerLabels: ['linux'], isDirty: true }, 'linux');
+
+      await fireEvent.click(screen.getByText('Save').closest('button')!);
+
+      expect(onSubmit).toHaveBeenCalledOnce();
+    });
+
+    it('keeps the popover of a saved pipeline open when "Save labels" refuses it', async () => {
+      const setRunnerLabels = vi.fn();
+      teardown.push(withQueryClient().restore, withPipelineRepository({ setRunnerLabels }));
+      const field = await typeLabel({ pipelineId: 'p-1', runnerLabels: ['linux'] }, 'linux');
+
+      await userEvent.click(saveLabels());
+
+      expect(field).toHaveAttribute('aria-invalid', 'true');
+      expect(setRunnerLabels).not.toHaveBeenCalled();
+    });
+
     it('is saved by "Save labels", which is on from the start', async () => {
       const setRunnerLabels = vi.fn().mockResolvedValue({});
       teardown.push(withQueryClient().restore, withPipelineRepository({ setRunnerLabels }));
