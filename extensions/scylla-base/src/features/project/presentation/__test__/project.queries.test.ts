@@ -12,6 +12,7 @@ import type { IProjectServiceClient } from '@base/generated/scylla/projects/v1/p
 import { unaryCall } from '@test/grpc.ts';
 import {
   canListProjects,
+  knownProjectName,
   projectLookupQueries,
   projectMutations,
   projectQueries,
@@ -374,7 +375,8 @@ describe('the mutations', () => {
     runOnSuccess(projectMutations.remove(), undefined, 'project-9');
 
     expect(repository.delete).toHaveBeenCalledWith('project-9');
-    expect(toastSuccess).toHaveBeenCalledWith('Project deleted');
+    // The caller says it: a bulk delete shows one count.
+    expect(toastSuccess).not.toHaveBeenCalled();
     expect(invalidate).toHaveBeenCalledWith({ queryKey: PROJECTS_QUERY_ROOT });
   });
 
@@ -420,5 +422,43 @@ describe('the mutations', () => {
 
     expect(queryClient.getQueryCache().find({ queryKey: projectQueries.byId('project-1').queryKey }))
       .toBeUndefined();
+  });
+});
+
+describe('knownProjectName', () => {
+  const client = new QueryClient();
+
+  beforeEach(() => setQueryClient(client));
+  afterEach(() => client.clear());
+
+  it('gives the name that a list or a search of the projects already has', () => {
+    const search = projectQueries.search({
+      workspaceId: 'org-1',
+      query: '',
+      order: 'position',
+      health: 'all',
+      limit: 6,
+    });
+    client.setQueryData(PROJECTS_QUERY_KEY('org-1', PROJECTS_LOOKUP_PAGE), page([project()]));
+    client.setQueryData<unknown>(search.queryKey, {
+      items: [project({ id: 'project-2', name: 'api' })],
+    });
+
+    expect(knownProjectName('project-1')).toBe('web');
+    expect(knownProjectName('project-2')).toBe('api');
+  });
+
+  it('prefers the read of the project itself', () => {
+    client.setQueryData(PROJECTS_QUERY_KEY('org-1', PROJECTS_LOOKUP_PAGE), page([project()]));
+    client.setQueryData(projectQueries.byId('project-1').queryKey, project({ name: 'web 2' }));
+
+    expect(knownProjectName('project-1')).toBe('web 2');
+  });
+
+  it('gives nothing for a project that no read has, or that is gone', () => {
+    client.setQueryData(projectQueries.byId('project-1').queryKey, null);
+
+    expect(knownProjectName('project-1')).toBeUndefined();
+    expect(knownProjectName('project-9')).toBeUndefined();
   });
 });

@@ -132,7 +132,7 @@
         {#each dependencies as dependency (dependencyText(dependency))}
           <span
             class={cn(
-              'rounded-md border bg-accent px-1.5 py-0.5 font-mono text-[11.5px] text-foreground',
+              'rounded-md border bg-accent px-1.5 py-0.5 font-mono text-xs text-foreground',
               dependency.port === ERROR_PORT && 'border-destructive/40 text-destructive',
             )}
           >

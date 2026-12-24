@@ -1,4 +1,5 @@
 import { formatNumber, t } from '@scylla/ui/i18n';
+import { NO_VALUE } from '@shared/utils/date-utils.ts';
 import type { AppEntity, AppHost, AppJob } from '@base/features/apps';
 import type { PipelineSummary } from '@base/features/pipeline';
 import type { RunnerMetricsBucket } from '@base/features/dashboard/domain/structs/runner-metrics.struct.ts';
@@ -23,7 +24,7 @@ export const loadFill = (value: number | null): number | null =>
 
 /** A load in whole percent: "45%", "45 %" in French. `null` (no sample) gives a dash. */
 export const loadText = (value: number | null): string =>
-  value === null ? '—' : formatNumber(value / 100, { style: 'percent', maximumFractionDigits: 0 });
+  value === null ? NO_VALUE : formatNumber(value / 100, { style: 'percent', maximumFractionDigits: 0 });
 
 const percentOf = (bytes: number, totalMb: number | null | undefined): number | null =>
   totalMb ? Math.min(100, Math.round((bytes / (totalMb * BYTES_IN_MB)) * 100)) : null;

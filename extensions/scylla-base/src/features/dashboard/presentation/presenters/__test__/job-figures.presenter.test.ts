@@ -37,7 +37,7 @@ describe('rateText', () => {
   });
 
   it('gives an em dash when no job counts', () => {
-    expect(rateText(null)).toBe('—');
+    expect(rateText(null)).toBe('–');
   });
 });
 
@@ -71,11 +71,11 @@ describe('durationChange', () => {
 
 describe('durationText', () => {
   it('rounds to whole seconds', () => {
-    expect(durationText(190.4)).toBe('3m 10s');
+    expect(durationText(190.4)).toBe('3\u00a0min 10\u00a0s');
   });
 
   it('gives an em dash with no duration', () => {
-    expect(durationText(null)).toBe('—');
+    expect(durationText(null)).toBe('–');
   });
 });
 
@@ -169,14 +169,14 @@ describe('dayBars', () => {
   it('scales each bar to the highest, and marks a bucket with no run as empty, not as 0 %', () => {
     const bars = dayBars([
       bucket('a', { outcomes: { completed: 3, failed: 1, cancelled: 0, orphaned: 0 } }),
-      bucket('b', { outcomes: { completed: 0, failed: 2, cancelled: 0, orphaned: 0 } }),
+      bucket('b', { outcomes: { completed: 0, failed: 0, cancelled: 1, orphaned: 1 } }),
       bucket('c'),
     ]);
 
     expect(bars).toEqual([
-      { start: 'a', empty: false, completed: 75, failed: 25, other: 0, top: 100 },
-      { start: 'b', empty: false, completed: 0, failed: 50, other: 0, top: 50 },
-      { start: 'c', empty: true, completed: 0, failed: 0, other: 0, top: 0 },
+      { start: 'a', empty: false, completed: 75, failed: 25, orphaned: 0, cancelled: 0, top: 100 },
+      { start: 'b', empty: false, completed: 0, failed: 0, orphaned: 25, cancelled: 25, top: 50 },
+      { start: 'c', empty: true, completed: 0, failed: 0, orphaned: 0, cancelled: 0, top: 0 },
     ]);
   });
 });

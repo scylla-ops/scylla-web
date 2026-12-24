@@ -19,7 +19,7 @@
 
 <!-- A newer version, proposed: the pipeline takes it, or stays on its version. -->
 <section class="mx-4 rounded-lg border border-warning/50 bg-warning/10 p-3">
-  <p class="flex items-center gap-2 text-[13px] font-semibold">
+  <p class="flex items-center gap-2 text-sm font-semibold">
     <RefreshCwIcon class="size-3.5" />
     {t(libraryMessages.versionAvailable(proposed.number))}
     <span class="ml-auto text-xs font-normal text-muted-foreground">

@@ -1,11 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { toast } from 'svelte-sonner';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
+import { getQueryClient } from '@scylla/core-sdk';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import InstanceSettingsPage from './InstanceSettings.page.svelte';
 
-vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
 let teardown: Array<() => void> = [];
 let repository: Record<string, ReturnType<typeof vi.fn>>;
@@ -70,6 +72,29 @@ afterEach(() => {
 });
 
 describe('InstanceSettingsPage', () => {
+  it('names what did not load when there is no data', async () => {
+    setUp(true);
+    repository.get.mockRejectedValue(new Error('raw text'));
+    await getQueryClient().resetQueries();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load the settings");
+  });
+
+  it('keeps the page and the number that is not saved when a refresh fails', async () => {
+    setUp(true);
+    const input = (await limitSection('Workspaces per user')).getByLabelText('Workspaces per user');
+    await userEvent.clear(input);
+    await userEvent.type(input, '7');
+    repository.get.mockRejectedValue(new Error('raw text'));
+
+    await getQueryClient().refetchQueries();
+
+    expect(repository.get).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(document.body).toContainElement(input);
+    expect(input).toHaveValue(7);
+  });
+
   it('saves the limit of the workspaces, and only a new valid number', async () => {
     setUp(true);
     const user = userEvent.setup();
@@ -78,14 +103,22 @@ describe('InstanceSettingsPage', () => {
     const input = section.getByLabelText('Workspaces per user');
     const save = section.getByRole('button', { name: 'Save' });
     expect(input).toHaveValue(1);
-    expect(save).toBeDisabled();
+
+    await user.click(save);
+    expect(toast.info).toHaveBeenCalledWith('No changes to save.', { id: 'no-changes' });
+
+    await user.clear(input);
+    await user.click(save);
+    await waitFor(() => expect(input).toHaveFocus());
+    expect(input).toHaveAccessibleDescription('Type a whole number from 0 to 999999999.');
+    expect(repository.setWorkspaceLimit).not.toHaveBeenCalled();
 
     await user.clear(input);
     await user.type(input, '3');
     await user.click(save);
 
     await waitFor(() => expect(repository.setWorkspaceLimit).toHaveBeenCalledWith(3));
-    await waitFor(() => expect(save).toBeDisabled());
+    await waitFor(() => expect(save).not.toHaveAttribute('aria-disabled'));
     expect(repository.setPendingJobsLimit).not.toHaveBeenCalled();
   });
 
@@ -97,7 +130,6 @@ describe('InstanceSettingsPage', () => {
     const input = section.getByLabelText('Waiting jobs per pipeline');
     const save = section.getByRole('button', { name: 'Save' });
     expect(input).toHaveValue(30);
-    expect(save).toBeDisabled();
 
     await user.clear(input);
     await user.type(input, '0');
@@ -105,7 +137,6 @@ describe('InstanceSettingsPage', () => {
 
     await waitFor(() => expect(repository.setPendingJobsLimit).toHaveBeenCalledWith(0));
     await waitFor(() => expect(input).toHaveValue(0));
-    expect(save).toBeDisabled();
     expect(repository.setWorkspaceLimit).not.toHaveBeenCalled();
   });
 
@@ -123,7 +154,7 @@ describe('InstanceSettingsPage', () => {
     await user.click(await theSwitch());
     const confirm = await screen.findByRole('alertdialog');
     expect(within(confirm).getByText('Turn off personal tokens?')).toBeInTheDocument();
-    expect(within(confirm).getByText(/14 tokens stop working at once/)).toBeInTheDocument();
+    expect(within(confirm).getByText(/14 tokens stop working immediately/)).toBeInTheDocument();
     expect(repository.setPersonalTokens).not.toHaveBeenCalled();
 
     await user.click(within(confirm).getByRole('button', { name: 'Turn off' }));

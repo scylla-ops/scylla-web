@@ -195,9 +195,8 @@ test('the measure counts the outline that the browser draws', async ({ page }) =
   ]);
 });
 
-// On a phone in French, no permission fits before the "+N" of some roles: the button is then alone
-// in a line that clips.
-test('the "+N" of the permissions of a role shows its whole ring on a phone', async ({
+// The line of the permissions clips what has no room. On a phone, the roles are cards.
+test('the "+N" of the permissions of a role shows its whole ring in a table and in a card', async ({
   page,
   browser,
 }) => {
@@ -207,7 +206,7 @@ test('the "+N" of the permissions of a role shows its whole ring on a phone', as
     locale: 'fr',
     reducedMotion: 'reduce',
     storageState: await page.context().storageState(),
-    viewport: { width: 375, height: 812 },
+    viewport: { width: 1280, height: 812 },
   });
   const view = await context.newPage();
   await view.goto(`/${slug}/access/roles`);
@@ -216,20 +215,21 @@ test('the "+N" of the permissions of a role shows its whole ring on a phone', as
     .getByRole('table')
     .getByRole('button', { name: /^\+\d+$/ });
   await expect(more.first()).toBeVisible();
-  const alone = await more.evaluateAll(
-    buttons => buttons.filter(button => !button.previousElementSibling).length,
-  );
-  expect(alone, 'the "+N" with no permission before them').toBeGreaterThan(0);
 
-  // The ring is the one of a chip, not the outline of the browser.
-  const index = await more.evaluateAll(buttons =>
-    buttons.findIndex(button => !button.previousElementSibling),
-  );
+  // The ring is the solid outline of the base layer, not the one of the browser. The measure reads
+  // that its four sides are whole.
   await view.keyboard.press('Shift');
-  await more.nth(index).focus();
-  await expect(more.nth(index)).toHaveCSS('outline-style', 'none');
-  await expect(more.nth(index)).toHaveCSS('box-shadow', /0px 0px 0px 3px/);
+  await more.first().focus();
+  await expect(more.first()).toHaveCSS('outline-style', 'solid');
+  await expect(more.first()).toHaveCSS('outline-width', '2px');
   expect(await measure(view, { scope: 'main table' }), 'the table of the roles').toEqual([]);
+
+  await view.setViewportSize({ width: 375, height: 812 });
+  const inCard = view.getByRole('article').getByRole('button', { name: /^\+\d+$/ });
+  await expect(inCard.first()).toBeVisible();
+  await view.keyboard.press('Shift');
+  await inCard.first().focus();
+  expect(await measure(view, { scope: 'main article' }), 'the cards of the roles').toEqual([]);
 
   // In a low window, the card of "+N" keeps 8 px from the edges: its list is cut, not its title or
   // its last line.
@@ -357,7 +357,7 @@ test('the controls of a row show their whole ring, in a table and in a card', as
       await dismissOverlays(page);
       const row = page
         .getByRole('main')
-        .locator('[data-part="data-table-row"], tbody tr')
+        .locator('[data-part="data-table-row"], tbody tr, article[data-context-menu-target]')
         .filter({ has: page.getByRole('button', { name: control }) })
         .first();
       const last = row.getByRole('button', { name: control });

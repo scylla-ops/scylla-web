@@ -12,10 +12,17 @@
     Separator,
     Switch,
   } from '@scylla/ui/primitives';
-  import { IconField } from '@scylla/ui';
+  import {
+    createFieldErrors,
+    FieldMessage,
+    FormActions,
+    formMessages,
+    IconField,
+    SubmitButton,
+  } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
-  import { loadGroupField, recentColors } from '@base/features/project';
+  import { groupChoiceComplete, loadGroupField, recentColors } from '@base/features/project';
   import type { PipelineSource } from '@base/features/integrations/domain/entities/repository-link.entity.ts';
   import { newProjectMessages as messages } from '@base/features/integrations/presentation/messages/new-project.messages.ts';
   import { pipelineSourceMessages } from '@base/features/integrations/presentation/messages/pipeline-source.messages.ts';
@@ -34,6 +41,12 @@
   const id = $props.id();
   const recent = recentColors();
 
+  let form = $state<HTMLFormElement | null>(null);
+  const errors = createFieldErrors(() => ({
+    name: page.name.trim() === '' && formMessages.required,
+    group: !groupChoiceComplete(page.group) && formMessages.required,
+  }));
+
   const SOURCES = [
     {
       value: 'editor',
@@ -45,11 +58,12 @@
 </script>
 
 <form
+  bind:this={form}
   class="flex flex-col gap-6"
   novalidate
   onsubmit={event => {
     event.preventDefault();
-    void page.submit();
+    if (!page.working && errors.check(form)) void page.submit();
   }}
 >
   <section class="flex flex-col gap-4 rounded-xl border bg-card p-5">
@@ -93,9 +107,13 @@
         id="{id}-name"
         autocomplete="off"
         disabled={page.created || page.working}
-        aria-describedby="{id}-name-description"
+        aria-invalid={errors.errorOf('name') ? true : undefined}
+        aria-describedby={errors.errorOf('name')
+          ? `${id}-name-error ${id}-name-description`
+          : `${id}-name-description`}
         bind:value={page.name}
       />
+      <FieldMessage id="{id}-name-error" message={errors.errorOf('name')} />
       <p id="{id}-name-description" class="text-xs text-muted-foreground">
         {t(messages.fromRepository)}
       </p>
@@ -117,6 +135,7 @@
         workspaceId={page.workspaceId}
         value={page.group}
         onchange={next => (page.group = next)}
+        error={errors.errorOf('group')}
         disabled={page.created || page.working}
       />
     {/await}
@@ -180,25 +199,27 @@
     </Label>
   </section>
 
-  <div class="flex flex-wrap items-center gap-3">
+  {#if page.failure}
+    <div
+      role="alert"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/50 px-3 py-1.5"
+    >
+      <div class="flex min-w-0 flex-col">
+        <p class="text-sm font-medium text-destructive">{t(messages.setupFailed)}</p>
+        <p class="text-xs text-muted-foreground">{page.failure}</p>
+      </div>
+      <Button href={settingsHref} variant="outline" size="sm">{t(messages.openSettings)}</Button>
+    </div>
+  {/if}
+
+  <FormActions>
     <Button type="button" variant="outline" disabled={!page.canChange} onclick={page.change}>
       <ArrowLeftIcon aria-hidden="true" />
       {t(messages.back)}
     </Button>
-    {#if page.failure}
-      <div
-        role="alert"
-        class="flex min-w-64 flex-1 items-center justify-between gap-3 rounded-lg border border-destructive/50 px-3 py-1.5"
-      >
-        <div class="flex min-w-0 flex-col">
-          <p class="text-sm font-medium text-destructive">{t(messages.setupFailed)}</p>
-          <p class="text-xs text-muted-foreground">{page.failure}</p>
-        </div>
-        <Button href={settingsHref} variant="outline" size="sm">{t(messages.openSettings)}</Button>
-      </div>
-    {/if}
-    <Button type="submit" class="ml-auto" disabled={!page.canSubmit}>
-      {t(page.created ? messages.retry : messages.create)}
-    </Button>
-  </div>
+    <SubmitButton
+      label={t(page.created ? messages.retry : messages.create)}
+      pending={page.working}
+    />
+  </FormActions>
 </form>

@@ -1,21 +1,19 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { createSecretsItems } from '@base/features/secret/presentation/presenters/secret-form.presenter.ts';
-import { FormItemType } from '@scylla/ui';
 
 describe('createSecretsItems', () => {
   const [item] = createSecretsItems();
-  if (item.type !== FormItemType.Input) throw new Error('expected an Input item');
-  const pattern = new RegExp(item.pattern!);
+  const isRefused = (name: string) => !!item.validate?.(name, { name, value: '' });
 
   it('mirrors the backend secret-name rule: alphanumeric plus . _ -', () => {
-    expect(pattern.test('DATABASE_URL')).toBe(true);
-    expect(pattern.test('my.secret-name_1')).toBe(true);
+    expect(isRefused('DATABASE_URL')).toBe(false);
+    expect(isRefused('my.secret-name_1')).toBe(false);
   });
 
   it('rejects anything outside that charset (e.g. a space or a slash)', () => {
-    expect(pattern.test('DATABASE URL')).toBe(false);
-    expect(pattern.test('path/to/secret')).toBe(false);
+    expect(isRefused('DATABASE URL')).toBe(true);
+    expect(isRefused('path/to/secret')).toBe(true);
   });
 
   it('declares the name, then the value', () => {

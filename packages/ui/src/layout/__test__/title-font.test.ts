@@ -27,7 +27,7 @@ const titles = sources.flatMap(path =>
 
 describe('a title', () => {
   it('is searched in every component, the list header included', () => {
-    expect(titles.map(title => title.at).join('\n')).toContain('FeatureHeader.svelte');
+    expect(titles.map(title => title.at).join('\n')).toContain('PageHeader.svelte');
   });
 
   it('sets no font and no weight: the base rule of `styles.css` gives them', () => {

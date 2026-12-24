@@ -33,11 +33,11 @@ msgstr "{count, plural, one {# nouvelle ligne} other {# nouvelles lignes}}"
 msgid "{count, plural, one {Waiting for a runner with the label {labels}} other {Waiting for a runner with the labels {labels}}}"
 msgstr "{count, plural, one {En attente d'un runner avec l'étiquette {labels}} other {En attente d'un runner avec les étiquettes {labels}}}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:52
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:54
 msgid "{count} {status} nodes"
 msgstr "{count, plural, one {{count} nœud {status}} other {{count} nœuds {status}}}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:54
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:56
 msgid "{count} / {total} nodes ({percent}%)"
 msgstr "{total, plural, one {{count} / {total} nœud ({percent} %)} other {{count} / {total} nœuds ({percent} %)}}"
 
@@ -81,11 +81,7 @@ msgstr "Approuvé à {time}"
 msgid "Approved by {name} at {time}"
 msgstr "Approuvé par {name} à {time}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:40
-msgid "Are you sure you want to delete job {jobId}? This action cannot be undone."
-msgstr "Voulez-vous vraiment supprimer le job {jobId} ? Cette action ne peut pas être annulée."
-
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:51
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:53
 msgid "Attempt {attempt}/{maxAttempts}"
 msgstr "Tentative {attempt}/{maxAttempts}"
 
@@ -133,7 +129,7 @@ msgstr "Statut de commit sur {sha}."
 msgid "Copy ID"
 msgstr "Copier l'ID"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:59
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:61
 msgid "Copy job id"
 msgstr "Copier l'id du job"
 
@@ -145,12 +141,12 @@ msgstr "Copier le SHA"
 msgid "Created"
 msgstr "Créé"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:66
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:68
 msgctxt "date-prefix"
 msgid "Created"
 msgstr "Créé le"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:68
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:70
 msgctxt "run-time"
 msgid "Created"
 msgstr "Création"
@@ -163,11 +159,11 @@ msgstr "Réduire la taille du texte"
 msgid "Delete"
 msgstr "Supprimer"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:38
-msgid "Delete Job"
-msgstr "Supprimer le job"
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:40
+msgid "Delete this job?"
+msgstr "Supprimer ce job ?"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:60
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:62
 msgid "Details"
 msgstr "Détails"
 
@@ -183,7 +179,7 @@ msgstr "Télécharger le journal"
 msgid "Duration"
 msgstr "Durée"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:47
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:49
 msgid "Duration: {duration}"
 msgstr "Durée : {duration}"
 
@@ -199,10 +195,6 @@ msgstr "Erreur"
 msgid "Error {index} of {count}"
 msgstr "Erreur {index} sur {count}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:77
-msgid "Error loading logs..."
-msgstr "Erreur lors du chargement des journaux…"
-
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:21
 msgid "Errors"
 msgstr "Erreurs"
@@ -215,7 +207,7 @@ msgstr "Événement"
 msgid "Exit full screen"
 msgstr "Quitter le plein écran"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:61
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:63
 msgid "Facts of the job"
 msgstr "Faits du job"
 
@@ -223,12 +215,12 @@ msgstr "Faits du job"
 msgid "Failure"
 msgstr "Échec"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:70
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:72
 msgctxt "run-time"
 msgid "Finished"
 msgstr "Fin"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:46
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:48
 msgid "Finished: {time}"
 msgstr "Terminé : {time}"
 
@@ -268,11 +260,11 @@ msgstr "Aller à la fin du journal"
 msgid "Graph"
 msgstr "Graphe"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:85
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:87
 msgid "Graph of the job"
 msgstr "Graphe du job"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:92
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:95
 msgid "ID copied"
 msgstr "ID copié"
 
@@ -292,7 +284,7 @@ msgstr "Installez Git sur sa machine"
 msgid "Invalid pipeline file"
 msgstr "Fichier de pipeline invalide"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:79
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:81
 msgid "It did not run, because another node of the job failed first"
 msgstr "Il n'a pas tourné, car un autre nœud du job a échoué avant"
 
@@ -300,19 +292,31 @@ msgstr "Il n'a pas tourné, car un autre nœud du job a échoué avant"
 msgid "Job"
 msgstr "Job"
 
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:42
+msgid "Job {jobId} and its logs will be deleted. You can't undo this."
+msgstr "Le job {jobId} et ses journaux seront supprimés. Cette action est définitive."
+
 #: extensions/scylla-base/src/features/jobs/jobs.module.ts:26
 msgid "Job #{jobId}"
 msgstr "Job #{jobId}"
+
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:38
+msgid "Job cancelled"
+msgstr "Job annulé"
+
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:37
+msgid "Job deleted"
+msgstr "Job supprimé"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:18
 msgid "Job ID"
 msgstr "ID du job"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:56
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:58
 msgid "Job ID is missing"
 msgstr "L'identifiant de job est manquant"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:57
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:59
 msgid "Job not found"
 msgstr "Job introuvable"
 
@@ -340,7 +344,7 @@ msgstr "Numéros de ligne"
 msgid "List"
 msgstr "Liste"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:93
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:96
 msgid "Loading…"
 msgstr "Chargement…"
 
@@ -376,7 +380,7 @@ msgstr "Erreur suivante"
 msgid "Next match"
 msgstr "Résultat suivant"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:83
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:85
 msgid "No case matched: the switch opened no port."
 msgstr "Aucun cas ne correspond : le switch n'a ouvert aucun port."
 
@@ -384,7 +388,7 @@ msgstr "Aucun cas ne correspond : le switch n'a ouvert aucun port."
 msgid "No jobs found"
 msgstr "Aucun job trouvé"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:78
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:80
 msgid "No log was written"
 msgstr "Aucun log n'a été écrit"
 
@@ -392,7 +396,7 @@ msgstr "Aucun log n'a été écrit"
 msgid "No match"
 msgstr "Aucun résultat"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:42
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:44
 msgid "No nodes"
 msgstr "Aucun nœud"
 
@@ -404,11 +408,11 @@ msgstr "Aucun dépôt lié."
 msgid "no runner with Git and checkout support is online"
 msgstr "aucun runner avec Git et le checkout n'est en ligne"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:43
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:45
 msgid "Node {nodeId}"
 msgstr "Nœud {nodeId}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:74
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:76
 msgid "Node executions"
 msgstr "Exécutions de nœuds"
 
@@ -428,11 +432,11 @@ msgstr "Non rapporté"
 msgid "Not sent"
 msgstr "Non envoyé"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:81
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:83
 msgid "Not taken"
 msgstr "Non pris"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:80
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:82
 msgid "Not taken: the path did not reach it"
 msgstr "Non pris : le chemin ne l'a pas atteint"
 
@@ -440,7 +444,7 @@ msgstr "Non pris : le chemin ne l'a pas atteint"
 msgid "Only an editor of the project can approve this run."
 msgstr "Seul un éditeur du projet peut approuver cette exécution."
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:86
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:88
 msgid "Open the logs of {id}"
 msgstr "Ouvrir les journaux de {id}"
 
@@ -464,7 +468,7 @@ msgstr "ID de pipeline :"
 msgid "Plain text"
 msgstr "Texte brut"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:82
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:84
 msgid "Ports chosen: {ports}"
 msgstr "Ports choisis : {ports}"
 
@@ -565,8 +569,8 @@ msgid "Resize the list of nodes"
 msgstr "Redimensionner la liste des nœuds"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:68
-msgid "Retry in {seconds} s · attempt {attempt} of {maxAttempts}"
-msgstr "Nouvel essai dans {seconds} s · essai {attempt} sur {maxAttempts}"
+msgid "Retry in {seconds} s · attempt {attempt} of {maxAttempts}"
+msgstr "Nouvel essai dans {seconds} s · essai {attempt} sur {maxAttempts}"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:73
 msgid "Retry now"
@@ -580,7 +584,7 @@ msgstr "Nouvel essai bientôt · essai {attempt} sur {maxAttempts}"
 msgid "Run"
 msgstr "Exécuter"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:63
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:65
 msgctxt "group"
 msgid "Run"
 msgstr "Exécution"
@@ -589,11 +593,11 @@ msgstr "Exécution"
 msgid "Run your pipeline to create the first job"
 msgstr "Exécutez votre pipeline pour créer le premier job"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:88
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:90
 msgid "runner"
 msgstr "runner"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:87
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:89
 msgid "Runner"
 msgstr "Runner"
 
@@ -605,7 +609,7 @@ msgstr "runner déconnecté en cours d'exécution"
 msgid "S"
 msgstr "S"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:49
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:51
 msgid "Scylla cancelled this job before a runner took it"
 msgstr "Scylla a annulé ce job avant qu'un runner le prenne"
 
@@ -622,8 +626,8 @@ msgid "Secrets"
 msgstr "Secrets"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:66
-msgid "Sending..."
-msgstr "Envoi..."
+msgid "Sending…"
+msgstr "Envoi…"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:45
 msgid "Shortcut: {key}"
@@ -641,21 +645,21 @@ msgstr "Taille en px"
 msgid "Source"
 msgstr "Source"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:65
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:67
 msgctxt "date-prefix"
 msgid "Started"
 msgstr "Démarré le"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:69
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:71
 msgctxt "run-time"
 msgid "Started"
 msgstr "Début"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:45
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:47
 msgid "Started: {time}"
 msgstr "Démarré : {time}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:44
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:46
 msgid "State: {state}"
 msgstr "État : {state}"
 
@@ -663,7 +667,7 @@ msgstr "État : {state}"
 msgid "Status"
 msgstr "Statut"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:73
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:75
 msgid "Streaming live output"
 msgstr "Flux de sortie en direct"
 
@@ -683,17 +687,17 @@ msgstr "Taille du texte"
 msgid "The colors of the tools. Off: plain text."
 msgstr "Les couleurs des outils. Désactivé : texte brut."
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:84
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:86
 msgid "The failure went to the error output: {nodes}."
 msgstr "L'échec est allé vers la sortie d'erreur : {nodes}."
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:48
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:50
 msgid "The job failed"
 msgstr "Le job a échoué"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:89
-msgid "The live tail stopped. The lines above were read before it broke."
-msgstr "Le suivi en direct s'est arrêté. Les lignes ci-dessus ont été lues avant la coupure."
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:92
+msgid "The live log was interrupted. The lines above are still valid."
+msgstr "Le suivi en direct a été interrompu. Les lignes ci-dessus restent valables."
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:80
 msgid "The repository link is not active."
@@ -704,8 +708,8 @@ msgid "The run gets no secrets. Only the editors of the project can approve it."
 msgstr "L'exécution ne reçoit aucun secret. Seuls les éditeurs du projet peuvent l'approuver."
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:56
-msgid "These online runners cannot get the code of this job"
-msgstr "Ces runners en ligne ne peuvent pas récupérer le code de ce job"
+msgid "These runners are online but can't check out this job's code"
+msgstr "Ces runners sont en ligne mais ne peuvent pas récupérer le code de ce job"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:35
 msgid "This pull request changes a pipeline file in .scylla/."
@@ -727,7 +731,7 @@ msgstr "Chronologie"
 msgid "Timestamps"
 msgstr "Horodatages"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:50
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:52
 msgid "Too many jobs of this pipeline waited for a runner, and this job was the oldest one. The instance admin sets this limit. Scylla deletes this job 24 hours after its end."
 msgstr "Trop de jobs de cette pipeline attendaient un runner, et ce job était le plus ancien. L'administrateur de l'instance fixe cette limite. Scylla supprime ce job 24 heures après sa fin."
 
@@ -735,13 +739,9 @@ msgstr "Trop de jobs de cette pipeline attendaient un runner, et ce job était l
 msgid "Trigger of Scylla"
 msgstr "Déclencheur de Scylla"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:5
-msgid "Unable to load jobs"
-msgstr "Impossible de charger les jobs"
-
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:58
-msgid "Unable to load this job"
-msgstr "Impossible de charger ce job"
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:91
+msgid "Try again"
+msgstr "Réessayer"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:57
 msgid "Update the runner"
@@ -780,14 +780,26 @@ msgid "waiting for a project editor"
 msgstr "en attente d'un éditeur du projet"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:51
-msgid "Waiting for the first lines..."
-msgstr "En attente des premières lignes..."
+msgid "Waiting for the first lines…"
+msgstr "En attente des premières lignes…"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:49
 msgid "warning"
 msgstr "avertissement"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:75
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:5
+msgid "We couldn't load the jobs"
+msgstr "Impossible de charger les jobs"
+
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:79
+msgid "We couldn't load the logs"
+msgstr "Impossible de charger les journaux"
+
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:60
+msgid "We couldn't load this job"
+msgstr "Impossible de charger ce job"
+
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:77
 msgid "Whole job"
 msgstr "Job entier"
 
@@ -807,6 +819,6 @@ msgstr "Vous n'avez pas la permission de supprimer des jobs."
 msgid "You don't have permission to run this pipeline."
 msgstr "Vous n'avez pas la permission d'exécuter cette pipeline."
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:72
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:74
 msgid "You don't have permission to view this job's logs"
 msgstr "Vous n'avez pas la permission de voir les journaux de ce job"

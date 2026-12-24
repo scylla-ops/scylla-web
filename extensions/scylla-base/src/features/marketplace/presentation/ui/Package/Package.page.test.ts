@@ -72,13 +72,14 @@ beforeEach(() => {
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('PackagePage', () => {
-  it('shapes the loading state as the page: the header, the tabs, the overview and its cards', () => {
+  it('shapes the loading state as the page: the tabs, the overview and its cards, under the header', () => {
     renderPage([], vi.fn().mockReturnValue(new Promise(() => {})));
 
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     expect(screen.getAllByRole('status')).toHaveLength(1);
-    // The tile, three lines and three buttons; the tabs; the overview and three cards.
-    expect(skeleton.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(12);
+    // The tabs, the overview and three cards.
+    expect(skeleton.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(5);
+    expect(document.querySelector('[data-slot="page-header"]')).not.toContainElement(skeleton);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(skeleton.querySelector('[data-part="package-skeleton-overview"]')).toBeInTheDocument();
     expect(skeleton.querySelectorAll('[data-part="package-skeleton-card"]')).toHaveLength(3);
@@ -90,6 +91,9 @@ describe('PackagePage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'This package does not exist, or is no longer in the marketplace.',
     );
+    // The header stays, with the kind of the page as its title and no action.
+    const title = screen.getByRole('heading', { level: 1, name: 'Package' });
+    expect(within(title.closest('header')!).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it.each(['UNAVAILABLE', 'PERMISSION_DENIED'] as const)(
@@ -121,7 +125,7 @@ describe('PackagePage', () => {
     renderPage([], vi.fn().mockResolvedValue(marketPackage({ versions: [] })));
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('The marketplace could not be loaded.');
+    expect(alert).toHaveTextContent("We couldn't load the marketplace");
     expect(within(alert).queryByRole('button')).not.toBeInTheDocument();
   });
 
@@ -150,13 +154,15 @@ describe('PackagePage', () => {
       renderPage([], undefined, vi.fn().mockRejectedValue(error));
 
       const alert = await screen.findByRole('alert');
-      expect(alert).toHaveTextContent('The library could not be loaded.');
+      expect(alert).toHaveTextContent("We couldn't load the library");
       expect(alert).toHaveTextContent(error.userMessage());
       expect(alert).toHaveAttribute('data-size', 'compact');
       expect(screen.getByRole('heading', { name: 'node-ci' })).toBeInTheDocument();
       expect(screen.queryByText(/Not in the Acme library/)).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Open in library' })).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Star · 10' })).toBeDisabled();
+      const star = screen.getByRole('button', { name: 'Star · 10' });
+      expect(star).toHaveAttribute('aria-disabled', 'true');
+      expect(star).toHaveAccessibleDescription("We couldn't load the library");
     });
 
     it('keeps Fork and Add to library in their place, where they do nothing and say why', async () => {
@@ -168,12 +174,12 @@ describe('PackagePage', () => {
 
       // Before the clicks: a click moves the pointer, and the tooltip of the last button can stay.
       await userEvent.hover(await screen.findByRole('button', { name: 'Fork' }));
-      expect(await findTooltip()).toHaveTextContent('The library could not be loaded.');
+      expect(await findTooltip()).toHaveTextContent("We couldn't load the library");
 
       for (const name of ['Fork', 'Add to library']) {
         const button = await screen.findByRole('button', { name });
         expect(button).toHaveAttribute('aria-disabled', 'true');
-        expect(button).toHaveAccessibleDescription('The library could not be loaded.');
+        expect(button).toHaveAccessibleDescription("We couldn't load the library");
         await userEvent.click(button);
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       }
@@ -320,7 +326,16 @@ describe('PackagePage', () => {
     expect(
       within(dialog).getByText('The library already has a fragment named node-ci.'),
     ).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Add v9 to library' })).toBeDisabled();
+    const add = within(dialog).getByRole('button', { name: 'Add v9 to library' });
+    await vi.waitFor(() => expect(add).not.toHaveAttribute('aria-disabled'));
+    await userEvent.click(add);
+    const name = within(dialog).getByLabelText('Name in the library');
+    await vi.waitFor(() => expect(name).toHaveFocus());
+
+    await userEvent.clear(name);
+    await userEvent.click(add);
+    expect(name).toHaveAccessibleDescription('Fill in this field.');
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
   });
 
   it('opens the fragment of the library once the package is in it', async () => {
@@ -353,6 +368,51 @@ describe('PackagePage', () => {
 
     expect(marketplaceRepository.setStar).toHaveBeenCalledWith('pnpm.node-ci', true);
     expect(await screen.findByRole('button', { name: 'Starred · 11' })).toBeInTheDocument();
+  });
+
+  it('sends one call for two presses, and keeps the look of the star during the call', async () => {
+    const { marketplaceRepository } = renderPage();
+    let answer: (value: unknown) => void = () => undefined;
+    marketplaceRepository.setStar.mockReturnValue(new Promise(resolve => (answer = resolve)));
+    const star = await screen.findByRole('button', { name: 'Star · 10' });
+
+    await userEvent.click(star);
+    expect(star).toHaveAttribute('aria-busy', 'true');
+    expect(star).toBeEnabled();
+    expect(star).not.toHaveAttribute('aria-disabled');
+    await userEvent.click(star);
+
+    expect(marketplaceRepository.setStar).toHaveBeenCalledOnce();
+    answer(marketPackage({ starred: true, stars: 11 }));
+    const starred = await screen.findByRole('button', { name: 'Starred · 11' });
+    await vi.waitFor(() => expect(starred).not.toHaveAttribute('aria-busy'));
+  });
+
+  it('says why a package of the workspace takes no star of its members', async () => {
+    const { marketplaceRepository } = renderPage([
+      libraryFragment({
+        publication: {
+          packageId: 'pnpm.node-ci',
+          name: 'node-ci',
+          license: 'MIT',
+          category: 'ci',
+          versions: [1],
+          autoPublish: false,
+          deprecated: [],
+          publishedAt: '2026-11-18T10:00:00Z',
+          publishedBy: { id: 'rem', name: 'Rem' },
+          stats: { stars: 12, pipelines: 0, workspaces: 0 },
+        },
+      } as Partial<FragmentEntity>),
+    ]);
+    const star = await screen.findByRole('button', { name: 'Star · 10' });
+    await vi.waitFor(() =>
+      expect(star).toHaveAccessibleDescription("You can't star a package of your workspace."),
+    );
+
+    await userEvent.click(star);
+
+    expect(marketplaceRepository.setStar).not.toHaveBeenCalled();
   });
 
   it('opens the tab of a link, so that a copied link shows the same tab', async () => {

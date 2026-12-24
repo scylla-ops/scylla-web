@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { cardLayoutWidthOf } from '@scylla/ui';
 import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
+import { addRow, expectAddRow } from '@test/add-row.ts';
 import { withLocale } from '@test/i18n.ts';
 import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -192,15 +193,69 @@ describe('UserAdminPage', () => {
     await getQueryClient().refetchQueries();
 
     expect(repository.getAll.mock.calls.length).toBeGreaterThan(calls);
-    expect(screen.queryByText('Error loading users')).not.toBeInTheDocument();
+    expect(screen.queryByText("We couldn't load the users")).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Actions for alice' })).toBeInTheDocument();
+  });
+
+  it('shows the note under the table with the table, not under the rows that load', async () => {
+    let arrive: (value: unknown) => void = () => undefined;
+    repository.getAll.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    render(UserAdminPage);
+    expect(screen.getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+
+    arrive({ items: [], pagination: undefined });
+
+    expect(await screen.findByRole('complementary')).toBeInTheDocument();
   });
 
   it('keeps the header above the error of the list', async () => {
     repository.getAll.mockRejectedValue(new ScyllaError('down', { code: 'INTERNAL' }));
     render(UserAdminPage);
 
-    expect(await screen.findByText('Error loading users')).toBeInTheDocument();
+    expect(await screen.findByText("We couldn't load the users")).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Users' })).toBeInTheDocument();
+  });
+});
+
+describe('the end of the list', () => {
+  it('opens the form of a new user, and goes away in a search', async () => {
+    repository.getAll.mockResolvedValue({
+      items: [{ id: 'user-1', username: 'alice', isActive: true }],
+    });
+    permissionsStore.setState({
+      permissions: {
+        scopes: [
+          {
+            scope: PermissionScope.SYSTEM,
+            scopeId: '',
+            access: {
+              kind: 'restricted',
+              permissions: [Permission.LIST_USERS, Permission.CREATE_USER],
+            },
+          },
+        ],
+      },
+    });
+    render(UserAdminPage);
+    await expectAddRow('Add user');
+
+    await userEvent.type(screen.getByRole('searchbox'), 'ali');
+    await expectAddRow(null);
+    await userEvent.clear(screen.getByRole('searchbox'));
+    await expectAddRow('Add user');
+
+    await userEvent.click(addRow()!);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('is not there for a person who may not create a user', async () => {
+    repository.getAll.mockResolvedValue({
+      items: [{ id: 'user-1', username: 'alice', isActive: true }],
+    });
+    render(UserAdminPage);
+
+    expect(await screen.findByRole('table')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
   });
 });

@@ -10,11 +10,15 @@ import {
   withQueryClient,
   withRegistry,
 } from '@test/render.ts';
+import { expectLeftColumns } from '@test/table.ts';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { JobReports, VcsReport } from '@base/features/integrations';
 import type { JobEntity, JobSource } from '@base/features/jobs/domain/entities/job.entity.ts';
 import JobsTable from './JobsTable.svelte';
 import { jobColumns, jobSkeletonCard, type JobCells } from './jobs-table.columns.ts';
+
+const toastSuccess = vi.hoisted(() => vi.fn());
+vi.mock('svelte-sonner', () => ({ toast: { success: toastSuccess, error: vi.fn() } }));
 
 const source = (overrides: Partial<JobSource> = {}): JobSource => ({
   provider: 'github',
@@ -64,6 +68,7 @@ let cache: ReturnType<typeof withQueryClient>;
 let restoreRegistry: () => void;
 let listByJobs: ReturnType<typeof vi.fn>;
 let deleteById: ReturnType<typeof vi.fn>;
+let cancel: ReturnType<typeof vi.fn>;
 // True once the server has the last state of the reports.
 let ended = false;
 
@@ -75,6 +80,8 @@ beforeEach(() => {
       scopes: [{ scope: PermissionScope.SYSTEM, scopeId: '', access: { kind: 'fullControl' } }],
     },
   });
+  toastSuccess.mockClear();
+  cancel = vi.fn(() => Promise.resolve());
   deleteById = vi.fn(() => Promise.resolve());
   listByJobs = vi.fn((ids: string[]) =>
     Promise.resolve(
@@ -87,7 +94,7 @@ beforeEach(() => {
   );
   restoreRegistry = withRegistry({
     integrations: { vcsReportRepository: { listByJobs, retry: vi.fn() } },
-    jobs: { jobsRepository: { deleteById } },
+    jobs: { jobsRepository: { deleteById, cancel } },
   });
 });
 
@@ -102,6 +109,13 @@ afterEach(() => {
 });
 
 describe('JobsTable', () => {
+  it('puts each column at the left', () => {
+    const jobs = [job('job-1', { source: source(), startedAt: '2026-01-01T00:00:00.000Z' })];
+    render(JobsTable, { jobs, pipelineId: 'pipeline-1', withSource: true });
+
+    expectLeftColumns();
+  });
+
   it('shows the commit of each job in a Source column, with the state of its report', async () => {
     render(JobsTable, {
       jobs: [job('job-1', { source: source() }), job('job-2')],
@@ -145,7 +159,7 @@ describe('JobsTable', () => {
     });
 
     expect(screen.getByText('Refactor session store')).toHaveAttribute(
-      'title',
+      'data-hint',
       'Refactor session store',
     );
     const sha = screen.getByText('9f8e7d6');
@@ -235,7 +249,7 @@ describe('JobsTable', () => {
       .getAllByRole('row')
       .slice(1)
       .map(row => within(row).getAllByRole('cell').at(-2)!);
-    const duration = within(created[0]).getByText('Duration: 1m 12s');
+    const duration = within(created[0]).getByText('Duration: 1 min 12 s');
     expect(duration).toHaveClass('sr-only');
     // The two lines take the 36 px of a row: there is no gap between them.
     const lines = duration.parentElement!.parentElement!;
@@ -292,15 +306,16 @@ describe('JobsTable', () => {
       let end = () => {};
       deleteById.mockReturnValue(new Promise<void>(resolve => (end = resolve)));
 
-      await pickDelete('Continue');
+      await pickDelete('Delete');
       await waitFor(() => expect(deleteById).toHaveBeenCalledWith('job-1'));
       expect(selected()).toEqual(before);
 
       end();
-      await waitFor(() => expect(selected()).toEqual(after));
+      await waitFor(() => expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('Job deleted'));
+      expect(selected()).toEqual(after);
     });
 
-    it.each(['Cancel', 'Continue'])('keeps the job in the text while the dialog closes (%s)', async answer => {
+    it.each(['Cancel', 'Delete'])('keeps the job in the text while the dialog closes (%s)', async answer => {
       render(JobsTable, { jobs: [job('job-1')], pipelineId: 'pipeline-1', withSource: false });
       await userEvent.click(screen.getByRole('button', { name: 'Actions for job-1' }));
       await userEvent.click(await findFloating('menuitem', 'Delete'));
@@ -309,7 +324,7 @@ describe('JobsTable', () => {
 
       await userEvent.click(within(dialog).getByRole('button', { name: answer }));
 
-      expect(text).toContain('delete job job-1?');
+      expect(text).toContain('Job job-1 and its logs will be deleted.');
       expect(dialog.textContent).toBe(text);
       await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
     });
@@ -322,11 +337,25 @@ describe('JobsTable', () => {
 
       cleanup();
       deleteById.mockRejectedValue(new Error('refused'));
-      await pickDelete('Continue');
+      await pickDelete('Delete');
       await waitFor(() => expect(deleteById).toHaveBeenCalledOnce());
       await new Promise(resolve => setTimeout(resolve));
       expect(selected()).toEqual(['job-1']);
     });
+  });
+
+  it('says that a job is cancelled', async () => {
+    render(JobsTable, {
+      jobs: [{ ...job('job-1'), status: 'running' }],
+      pipelineId: 'pipeline-1',
+      withSource: false,
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Actions for job-1' }));
+    await userEvent.click(await findFloating('menuitem', 'Cancel the job'));
+
+    await waitFor(() => expect(cancel).toHaveBeenCalledWith('job-1'));
+    await waitFor(() => expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('Job cancelled'));
   });
 
   it('has no Source column and reads no report when no job has a commit', () => {

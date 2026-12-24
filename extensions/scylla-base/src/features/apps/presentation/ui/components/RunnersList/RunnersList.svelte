@@ -1,18 +1,20 @@
 <script lang="ts">
-  import { MediaQuery } from 'svelte/reactivity';
   import BotIcon from '@lucide/svelte/icons/bot';
   import SearchXIcon from '@lucide/svelte/icons/search-x';
   import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
   import { contextStore, scyllaNavigate } from '@platform/context';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
   import {
+    CARD_LAYOUT_WIDTH_PX,
+    AddRow,
     ConfirmOperationAlertDialog,
     EmptyState,
     enter,
     ErrorState,
     FeatureHeader,
     ListSkeleton,
+    PageFrame,
     SearchField,
     SegmentedControl,
     type SegmentedDot,
@@ -26,13 +28,16 @@
     TableHead,
     TableHeader,
     TableRow,
+    TABLE_NAME_COLUMN_CLASS,
+    TABLE_TEXT_COLUMN_CLASS,
   } from '@scylla/ui/primitives';
-  import { createDialogTarget } from '@scylla/ui/state';
+  import { createCompactContainer, createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
-  import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { isLoadFailed, titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { cn } from '@scylla/ui/utils';
   import { RunnerLabels, IdentityAvatar } from '@shared/presentation/ui';
+  import { NO_VALUE } from '@shared/utils/date-utils.ts';
   import { runnerProfile } from '@base/features/apps/presentation/presenters/runner-icon.presenter.ts';
   import {
     type AppEntity,
@@ -61,7 +66,8 @@
   import AppRowMenu from '../AppRowMenu/AppRowMenu.svelte';
   import { runnersListMessages as messages } from '@base/features/apps/presentation/messages/runners-list.messages.ts';
 
-  const phone = new MediaQuery('(max-width: 639px)');
+  /** Cards in a narrow box (a phone, or a tablet with its sidebar), where the table would scroll. */
+  const layout = createCompactContainer(CARD_LAYOUT_WIDTH_PX);
   /** The borders of the four cells of `RunnerStatCards`, for its skeleton. */
   const RUNNER_STAT_CELLS = [
     'border-b lg:border-r lg:border-b-0',
@@ -81,10 +87,13 @@
   const canReadAccess = $derived(can(Permission.LIST_WORKSPACE_MEMBERS, target));
 
   const runners = createQuery(() => appQueries.list(workspaceId, 'runners'));
-  const retrying = $derived(isRetrying(runners));
+  const failure = $derived(titledLoadFailureOf(runners, runnerPageMessages.runnersLoadError));
   const stats = createQuery(() => appQueries.runnerStats(workspaceId));
   const runnerIds = $derived((runners.data ?? []).map(runner => runner.id));
-  const access = createQuery(() => appQueries.runnerAccess(workspaceId, runnerIds, canReadAccess));
+  const access = createQuery(() => ({
+    ...appQueries.runnerAccess(workspaceId, runnerIds, canReadAccess),
+    meta: { toastsLoadError: true },
+  }));
 
   const disable = createMutation(() => appMutations.disable());
   const enable = createMutation(() => appMutations.enable());
@@ -107,6 +116,14 @@
   const shown = $derived(
     all.filter(runner => matchesFilter(runner, filter) && matchesSearch(runner, search)),
   );
+  /** Why a runner shows no job: nothing while the page does not know. */
+  const noJobReason = $derived(
+    stats.data
+      ? t(messages.noJob)
+      : isLoadFailed(stats)
+        ? t(messages.figuresNotLoaded)
+        : undefined,
+  );
   const outcomes = $derived(
     stats.data ? sumOutcomes([...stats.data.values()].map(item => item.outcomes)) : null,
   );
@@ -120,14 +137,14 @@
   } as const;
 
   const filters = $derived(
-    phone.current
+    layout.isCompact
       ? RUNNER_FILTERS.filter(
           value => value !== 'disabled' || counts.disabled > 0 || filter === 'disabled',
         )
       : RUNNER_FILTERS,
   );
   const filterLabel = (value: RunnerFilter) =>
-    phone.current && value === 'never' ? messages.filterNeverShort : FILTER_LABEL[value];
+    layout.isCompact && value === 'never' ? messages.filterNeverShort : FILTER_LABEL[value];
 
   const FILTER_DOT: Record<Exclude<RunnerFilter, 'all'>, SegmentedDot> = {
     online: { color: 'text-success', pulse: true },
@@ -203,7 +220,7 @@
   <p class="text-sm text-muted-foreground">{t(messages.blurb)}</p>
 {/snippet}
 
-<div class="flex min-h-full w-full shrink-0 flex-col gap-6 pb-20" data-tour="runners">
+<PageFrame data-tour="runners" {@attach layout.measure}>
   <FeatureHeader
     label={t(messages.runner)}
     pluralLabel={t(messages.runners)}
@@ -215,15 +232,11 @@
     newDeniedReason={t(messages.onlyAdmins)}
   />
 
-  {#if isLoadFailed(runners)}
-    <ErrorState
-      message={errorTextOf(runners.error)}
-      onRetry={() => void runners.refetch()}
-      {retrying}
-    />
+  {#if failure}
+    <ErrorState {...failure} />
   {:else if runners.isPending}
     <!-- The stat cards and the toolbar show counts: bars at their height, then the table. -->
-    {#if phone.current}
+    {#if layout.isCompact}
       <div class="flex h-4 items-center" aria-hidden="true">
         <Skeleton class="h-3 w-56" />
       </div>
@@ -260,7 +273,6 @@
     <ListSkeleton
       variant="table"
       rows={5}
-      narrow={phone.current ? 'cards' : 'table'}
       class="gap-3"
       rowClass="{RUNNER_SKELETON_CARD} rounded-xl"
     />
@@ -272,7 +284,7 @@
       action={canCreate ? { label: t(messages.add), onSelect: addRunner } : undefined}
     />
   {:else}
-    {#if phone.current}
+    {#if layout.isCompact}
       <p class="text-xs text-muted-foreground">
         {t(messages.phoneOnline(summary.online, summary.total))} ·
         {t(messages.jobsRunning(summary.runningJobs))}
@@ -294,13 +306,12 @@
         options={filterOptions}
         onChange={next => (filter = next)}
         aria-label={t(messages.filterLabel)}
-        class="max-w-full flex-wrap max-sm:rounded-2xl"
       />
     </div>
 
     <!-- The fade is here: in a nested block, the cards or the table would come with none. -->
     <div in:enter>
-      {#if phone.current}
+      {#if layout.isCompact}
         <div class="flex flex-col gap-3">
           {#each shown as runner (runner.id)}
             {@const runnerStats = stats.data?.get(runner.id)}
@@ -309,6 +320,7 @@
               access={canReadAccess ? accessLabel(access.data?.get(runner.id)) : ''}
               jobs={runnerStats ? dailyJobs(runnerStats) : []}
               total={runnerStats ? endedJobs(runnerStats.outcomes) : 0}
+              {noJobReason}
               onOpen={() => openRunner(runner.id)}
               onFinishSetup={canCreate ? () => connect(runner) : undefined}
               {actions}
@@ -322,13 +334,14 @@
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t(messages.columnRunner)}</TableHead>
+                <TableHead class={TABLE_NAME_COLUMN_CLASS}>{t(messages.columnRunner)}</TableHead>
                 <TableHead>{t(messages.columnStatus)}</TableHead>
                 <TableHead>{t(messages.columnLabels)}</TableHead>
                 {#if canReadAccess}
-                  <TableHead>{t(messages.columnAccess)}</TableHead>
+                  <TableHead class={TABLE_TEXT_COLUMN_CLASS}>{t(messages.columnAccess)}</TableHead>
                 {/if}
-                <TableHead>{t(messages.columnJobs)}</TableHead>
+                <!-- In a narrow frame, the page of the runner has them. -->
+                <TableHead class="@max-3xl:hidden">{t(messages.columnJobs)}</TableHead>
                 <TableHead class="w-16"><span class="sr-only">{t(messages.columnActions)}</span></TableHead>
               </TableRow>
             </TableHeader>
@@ -337,25 +350,23 @@
                 {@const runnerStats = stats.data?.get(runner.id)}
                 {@const total = runnerStats ? endedJobs(runnerStats.outcomes) : 0}
                 <TableRow class="h-14">
-                  <TableCell>
-                    <!-- Not wider than the frame less the padding of the cell: the focus ring stays
-                      whole. -->
+                  <TableCell class={TABLE_NAME_COLUMN_CLASS}>
                     <button
                       type="button"
-                      class="flex max-w-[calc(100cqw-2rem)] items-center gap-3 text-left"
+                      class="flex max-w-full items-center gap-3 text-left"
                       onclick={() => openRunner(runner.id)}
                     >
                       <IdentityAvatar profile={runnerProfile(runner)} kind="runner" />
                       <span class="flex min-w-0 flex-col">
                         <span
                           class="truncate font-mono font-medium hover:underline"
-                          title={runner.name}
+                          data-hint={runner.name}
                         >
                           {runner.name}
                         </span>
                         <span
                           class="truncate text-xs text-muted-foreground"
-                          title={runner.host?.hostname}
+                          data-hint={runner.host?.hostname}
                         >
                           {runner.host?.hostname ?? t(messages.neverSaidHello)}
                         </span>
@@ -376,20 +387,25 @@
                         label={t(messages.columnLabels)}
                       />
                     {:else}
-                      <span class="text-muted-foreground">–</span>
+                      <span class="text-muted-foreground">{NO_VALUE}</span>
                     {/if}
                   </TableCell>
                   {#if canReadAccess}
-                    <TableCell>{accessLabel(access.data?.get(runner.id))}</TableCell>
+                    {@const label = accessLabel(access.data?.get(runner.id))}
+                    <TableCell class={cn('truncate', TABLE_TEXT_COLUMN_CLASS)} data-hint={label}>
+                      {label}
+                    </TableCell>
                   {/if}
-                  <TableCell>
+                  <TableCell class="@max-3xl:hidden">
                     {#if runnerStats && total > 0}
                       <span class="flex items-center gap-3">
                         <Sparkline values={dailyJobs(runnerStats)} label={t(messages.jobsTotal(total))} />
                         <span class="font-mono tabular-nums">{total}</span>
                       </span>
                     {:else}
-                      <span class="text-muted-foreground" title={t(messages.noJob)}>–</span>
+                      <span class="text-muted-foreground" data-hint={noJobReason}>
+                        <span aria-hidden="true">{NO_VALUE}</span><span class="sr-only">{noJobReason}</span>
+                      </span>
                     {/if}
                   </TableCell>
                   <TableCell>
@@ -409,9 +425,14 @@
           </Table>
         </TableFrame>
       {/if}
+      <AddRow
+        label={t(messages.add)}
+        shown={canCreate && filter === 'all' && search.trim() === ''}
+        onclick={addRunner}
+      />
     </div>
   {/if}
-</div>
+</PageFrame>
 
 <ConfirmOperationAlertDialog
   open={!!disabling.current}

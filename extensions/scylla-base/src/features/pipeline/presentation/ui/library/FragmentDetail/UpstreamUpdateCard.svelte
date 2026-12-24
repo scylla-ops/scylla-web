@@ -59,14 +59,14 @@
     </Button>
   </div>
 
-  <div class="grid gap-4 text-sm md:grid-cols-2">
+  <div class="grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
     <section class="flex flex-col gap-1.5">
-      <h3 class="text-xs text-muted-foreground uppercase">{t(communityMessages.changesHeading)}</h3>
+      <h3 class="text-xs text-muted-foreground">{t(communityMessages.changesHeading)}</h3>
       <VersionChanges {changes} notes={pending.changes} />
       <p class="text-xs text-primary">✓ {t(communityMessages.valuesKept)}</p>
     </section>
     <section class="flex flex-col gap-1.5">
-      <h3 class="text-xs text-muted-foreground uppercase">
+      <h3 class="text-xs text-muted-foreground">
         {t(communityMessages.impactHeading(detail.workspaceName))}
       </h3>
       <p>{t(communityMessages.canSwitch(total - pinning, total))}</p>

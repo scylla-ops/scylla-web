@@ -1,6 +1,10 @@
 import { msg } from '@lingui/core/macro';
 import type { MessageDescriptor } from '@lingui/core';
 
+export const accessMessages = {
+  permissionsNotRefreshed: msg`The change is saved, but your permissions didn't refresh. Reload the page if an access is missing.`,
+};
+
 /** The name of each fixed role. */
 export const roleMessages: Record<string, MessageDescriptor> = {
   owner: msg`Workspace owner`,

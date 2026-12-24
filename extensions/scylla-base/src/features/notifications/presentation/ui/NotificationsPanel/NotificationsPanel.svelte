@@ -1,10 +1,10 @@
 <script lang="ts">
   import { contextStore, navigateTo } from '@platform/context';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
   import { t } from '@scylla/ui/i18n';
   import { Button } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
-  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { notificationMessages as messages } from '../../messages/notifications.messages.ts';
   import { notificationMutations, notificationQueries } from '../../notifications.queries.ts';
   import { canMarkAllRead, panelSkeletonRows } from '../../presenters/bell.presenter.ts';
@@ -24,7 +24,7 @@
   const workspace = $derived(context().workspace);
 
   const list = createQuery(() => notificationQueries.list(INBOX, PANEL_SIZE));
-  const retrying = $derived(isRetrying(list));
+  const failure = $derived(titledLoadFailureOf(list, messages.loadFailed));
   const summary = createQuery(() => notificationQueries.summary());
   const markAll = createMutation(() => notificationMutations.markAllRead());
 
@@ -59,11 +59,9 @@
     <div class="relative -mt-1 min-h-0 flex-1 overflow-y-auto p-1">
       <NotificationList
         rows={list.data?.items ?? []}
-        isLoading={list.isLoading && !retrying}
+        isLoading={list.isLoading && !failure}
         skeletonRows={panelSkeletonRows(summary.data)}
-        isError={isLoadFailed(list)}
-        onRetry={() => void list.refetch()}
-        {retrying}
+        {failure}
         slug={workspace.slug}
         {onNavigate}
         compact

@@ -6,12 +6,14 @@
   import { currentSearch, navigateTo, workspaceUrl } from '@platform/context';
   import {
     EmptyState,
-    SearchField,
-    SegmentedControl,
     enter,
     fold,
     followSections,
+    PageFrame,
+    PageHeader,
     prefersReducedMotion,
+    SearchField,
+    SegmentedControl,
     unfold,
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
@@ -53,7 +55,7 @@
     })),
   );
 
-  let top: HTMLElement | undefined = $state();
+  let top = $state<HTMLElement | null>(null);
 
   /**
    * The index and the list of a phone: the page scrolls to the version, and the address and the
@@ -80,126 +82,131 @@
     top?.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'start' });
 </script>
 
-<div
-  class="@container/page mx-auto flex w-full max-w-5xl scroll-mt-8 flex-col gap-6 pb-12"
+<PageFrame
+  width="column"
+  class="scroll-mt-8 max-md:scroll-mt-2"
   {@attach revealVersion(() => address.link, page.hold)}
 >
-  <header bind:this={top} class="flex scroll-mt-8 flex-col gap-2">
-    <h1>{t(m.releaseNotes)}</h1>
-    <p class="text-sm text-muted-foreground">{t(m.subtitle)}</p>
-  </header>
+  <PageHeader
+    bind:ref={top}
+    class="scroll-mt-8 max-md:scroll-mt-2"
+    title={t(m.releaseNotes)}
+    description={t(m.subtitle)}
+  />
 
-  <!-- The search and the filter keep their place: only the list under them changes. -->
-  <div class="flex flex-col gap-3 @4xl/page:flex-row @4xl/page:items-center">
-    <SearchField
-      id={SEARCH_ID}
-      class="md:w-full @4xl/page:w-72"
-      value={page.text}
-      placeholder={t(m.searchPlaceholder)}
-      label={t(m.search)}
-      shortcut
-      onInput={page.search}
-      onClear={page.clearSearch}
-    />
-    <div class="hidden @4xl/page:block">
-      <SegmentedControl
-        size="sm"
-        value={page.kind}
-        options={kindOptions}
-        onChange={value => page.filter(kindFilterOf(value))}
-        aria-label={t(m.kindFilter)}
+  <div class="@container/page flex flex-col gap-6">
+    <!-- The search and the filter keep their place: only the list under them changes. -->
+    <div class="flex flex-col gap-3 @3xl/page:flex-row @3xl/page:items-center">
+      <SearchField
+        id={SEARCH_ID}
+        class="md:w-full @3xl/page:w-72"
+        value={page.text}
+        placeholder={t(m.searchPlaceholder)}
+        label={t(m.search)}
+        shortcut
+        onInput={page.search}
+        onClear={page.clearSearch}
       />
-    </div>
-    <div class="@4xl/page:hidden">
-      <PhoneFilters
-        view={page.view}
-        kind={page.kind}
-        active={page.active}
-        searching={page.searching}
-        onJump={jump}
-        onFilter={page.filter}
-      />
-    </div>
-  </div>
-
-  <div class="grid gap-10 @4xl/page:grid-cols-[13rem_minmax(0,1fr)]">
-    <div class="hidden @4xl/page:block">
-      <VersionIndex
-        {versions}
-        active={page.active}
-        searching={page.searching}
-        {href}
-        onJump={jump}
-      />
+      <div class="hidden @3xl/page:block">
+        <SegmentedControl
+          size="sm"
+          value={page.kind}
+          options={kindOptions}
+          onChange={value => page.filter(kindFilterOf(value))}
+          aria-label={t(m.kindFilter)}
+        />
+      </div>
+      <div class="@3xl/page:hidden">
+        <PhoneFilters
+          view={page.view}
+          kind={page.kind}
+          active={page.active}
+          searching={page.searching}
+          onJump={jump}
+          onFilter={page.filter}
+        />
+      </div>
     </div>
 
-    <article
-      class="@container/article flex min-w-0 flex-col"
-      {@attach followSections(page.follow)}
-    >
-      <!-- Always in the page, so that a reader of the screen hears each new count, and the
-           empty state. -->
-      <div aria-live="polite">
-        {#if page.summary && page.summary.total > 0}
-          <p class="pb-6 text-sm text-muted-foreground" in:enter>
-            {t(
-              m.results(
-                page.summary.total,
-                page.text.trim(),
-                page.summary.versions,
-                page.summary.highlights,
-                page.summary.changes,
-              ),
-            )}
-          </p>
-        {:else if page.shown.length === 0 && otherKinds}
-          <EmptyState
-            icon={ListIcon}
-            title={t(m.noResultInKind(t(KIND_LABELS[page.kind]), page.text.trim()))}
-            description={t(m.allKindsResults(page.view.allResults))}
-            action={{ label: t(m.showAllKinds), onSelect: () => page.filter('all'), icon: ListIcon }}
-          />
-        {:else if page.shown.length === 0}
-          <EmptyState
-            icon={SearchIcon}
-            title={t(m.noResult(page.text.trim()))}
-            description={t(m.noResultHint)}
-            action={{ label: t(m.clearSearch), onSelect: clearSearch, icon: XIcon }}
-          />
-        {/if}
+    <div class="grid gap-10 @3xl/page:grid-cols-[13rem_minmax(0,1fr)]">
+      <div class="hidden @3xl/page:block">
+        <VersionIndex
+          {versions}
+          active={page.active}
+          searching={page.searching}
+          {href}
+          onJump={jump}
+        />
       </div>
 
-      {#if page.shown.length > 0}
-        <div class="flex flex-col gap-10">
-          {#each page.shown as item (item.note.version)}
-            <div class="not-first:border-t not-first:pt-10" in:unfold out:fold>
-              <VersionSection
-                version={item}
-                latest={item.note.version === latest}
-                href={href(item.note.version)}
-                words={page.view.words}
-                filtered={page.searching || page.kind !== 'all'}
-              />
-            </div>
-          {/each}
-        </div>
-
-        <div class="flex flex-wrap items-center justify-center gap-3 pt-10 text-center">
-          {#if page.searching}
-            <p class="text-sm text-muted-foreground">{t(m.noMoreResult(page.text.trim()))}</p>
-            <Button variant="ghost" size="sm" onclick={clearSearch}>
-              <XIcon aria-hidden="true" />
-              {t(m.clearSearch)}
-            </Button>
-          {:else}
-            <p class="text-sm text-muted-foreground">{t(m.readAll(oldest))}</p>
-            <Button variant="ghost" size="sm" onclick={backToTop}>
-              <ArrowUpIcon aria-hidden="true" />
-              {t(m.backToTop)}
-            </Button>
+      <article
+        class="@container/article flex min-w-0 flex-col"
+        {@attach followSections(page.follow)}
+      >
+        <!-- Always in the page, so that a reader of the screen hears each new count, and the
+             empty state. -->
+        <div aria-live="polite">
+          {#if page.summary && page.summary.total > 0}
+            <p class="pb-6 text-sm text-muted-foreground" in:enter>
+              {t(
+                m.results(
+                  page.summary.total,
+                  page.text.trim(),
+                  page.summary.versions,
+                  page.summary.highlights,
+                  page.summary.changes,
+                ),
+              )}
+            </p>
+          {:else if page.shown.length === 0 && otherKinds}
+            <EmptyState
+              icon={ListIcon}
+              title={t(m.noResultInKind(t(KIND_LABELS[page.kind]), page.text.trim()))}
+              description={t(m.allKindsResults(page.view.allResults))}
+              action={{ label: t(m.showAllKinds), onSelect: () => page.filter('all'), icon: ListIcon }}
+            />
+          {:else if page.shown.length === 0}
+            <EmptyState
+              icon={SearchIcon}
+              title={t(m.noResult(page.text.trim()))}
+              description={t(m.noResultHint)}
+              action={{ label: t(m.clearSearch), onSelect: clearSearch, icon: XIcon }}
+            />
           {/if}
         </div>
-      {/if}
-    </article>
+
+        {#if page.shown.length > 0}
+          <div class="flex flex-col gap-10">
+            {#each page.shown as item (item.note.version)}
+              <div class="not-first:border-t not-first:pt-10" in:unfold out:fold>
+                <VersionSection
+                  version={item}
+                  latest={item.note.version === latest}
+                  href={href(item.note.version)}
+                  words={page.view.words}
+                  filtered={page.searching || page.kind !== 'all'}
+                />
+              </div>
+            {/each}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-10 text-center">
+            {#if page.searching}
+              <p class="text-sm text-muted-foreground">{t(m.noMoreResult(page.text.trim()))}</p>
+              <Button variant="ghost" size="sm" onclick={clearSearch}>
+                <XIcon aria-hidden="true" />
+                {t(m.clearSearch)}
+              </Button>
+            {:else}
+              <p class="text-sm text-muted-foreground">{t(m.readAll(oldest))}</p>
+              <Button variant="ghost" size="sm" onclick={backToTop}>
+                <ArrowUpIcon aria-hidden="true" />
+                {t(m.backToTop)}
+              </Button>
+            {/if}
+          </div>
+        {/if}
+      </article>
+    </div>
   </div>
-</div>
+</PageFrame>

@@ -1,4 +1,8 @@
-import { formatNumber, intlLocale } from '@scylla/ui/i18n';
+import { formatNumber, intlLocale, t } from '@scylla/ui/i18n';
+import { ageMessages, unitMessages } from '@shared/presentation/messages/time.messages.ts';
+
+/** The one mark of "no value", in a cell, a figure or a date. */
+export const NO_VALUE = '–';
 
 /**
  * Cached per locale, never at import time: the locale changes at runtime. The locale is the rune
@@ -45,55 +49,57 @@ export const calculateExecutionDuration = (
   return Math.max(0, Math.floor((end - start) / 1000));
 };
 
-/** English keeps its compact units: "1m 12s". The narrow French units have no space ("1min"). */
-const durationPart = (value: number, unit: 'hour' | 'minute' | 'second'): string =>
-  formatNumber(value, {
-    style: 'unit',
-    unit,
-    unitDisplay: intlLocale() === 'en' ? 'narrow' : 'short',
-  });
+type Unit = keyof typeof unitMessages;
+const UNITS = [
+  ['day', 86_400],
+  ['hour', 3600],
+  ['minute', 60],
+  ['second', 1],
+] as const satisfies readonly (readonly [Unit, number])[];
 
-/** E.g. "1m 12s", "45s", "2h 15m"; "1 min 12 s", "45 s", "2 h 15 min" in French. */
+/** "12 min", with a no-break space. The only place that puts a unit of time after a number. */
+const unitPart = (value: number, unit: Unit): string =>
+  `${formatNumber(value)}\u00a0${t(unitMessages[unit])}`;
+
+/**
+ * Two units at most, and no second unit of 0: "45 s", "1 min 12 s", "2 h", "2 h 15 min", "19 d 10 h"
+ * ("19 j 10 h" in French).
+ */
 export const formatDuration = (seconds: number): string => {
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const secs = seconds % 60;
-
-  if (hours > 0) return `${durationPart(hours, 'hour')} ${durationPart(minutes, 'minute')}`;
-  if (minutes > 0) return `${durationPart(minutes, 'minute')} ${durationPart(secs, 'second')}`;
-  return durationPart(secs, 'second');
+  const total = Math.max(0, Math.floor(seconds));
+  const found = UNITS.findIndex(([, size]) => total >= size);
+  const at = found === -1 ? UNITS.length - 1 : found;
+  const [unit, size] = UNITS[at];
+  const first = unitPart(Math.floor(total / size), unit);
+  const next = UNITS[at + 1];
+  const rest = next ? Math.floor((total % size) / next[1]) : 0;
+  return next && rest > 0 ? `${first} ${unitPart(rest, next[0])}` : first;
 };
 
 /**
- * "3 hr. ago", or "in 3 hr." for a date to come. `now`: a ticking clock of the caller, so that the
+ * "3 h ago", or "in 3 h" for a date to come; from one day, "yesterday", "3 days ago". Under a minute,
+ * "now": the clock of the server can be some seconds ahead. `now`: a ticking clock of the caller, so that the
  * text follows the time.
  */
 export const getRelativeTime = (dateString: string, now: number = Date.now()): string => {
   const date = new Date(dateString);
-  if (isNaN(date.getTime())) return '-';
+  if (isNaN(date.getTime())) return NO_VALUE;
 
   const elapsed = Math.trunc((now - date.getTime()) / 1000);
-  const rtf = getRelativeFormatter();
-  // Less than a minute to come is "now": the clock of the server can be some seconds ahead.
-  if (elapsed <= 0 && elapsed > -60) return rtf.format(0, 'second');
-
-  const sign = elapsed > 0 ? -1 : 1;
   const seconds = Math.abs(elapsed);
-  const minutes = Math.floor(seconds / 60);
-  const hours = Math.floor(minutes / 60);
-  const days = Math.floor(hours / 24);
+  if (seconds < 60) return t(ageMessages.now);
 
-  if (days > 0) return rtf.format(sign * days, 'day');
-  if (hours > 0) return rtf.format(sign * hours, 'hour');
-  if (minutes > 0) return rtf.format(sign * minutes, 'minute');
-  return rtf.format(sign * seconds, 'second');
+  const days = Math.floor(seconds / 86_400);
+  if (days > 0) return getRelativeFormatter().format(elapsed > 0 ? -days : days, 'day');
+  const age = formatCoarseDuration(seconds);
+  return t(elapsed > 0 ? ageMessages.ago(age) : ageMessages.in(age));
 };
 
 export function formatDate(isoString: string | undefined): string {
-  if (!isoString) return '-';
+  if (!isoString) return NO_VALUE;
 
   const date = new Date(isoString);
-  if (isNaN(date.getTime())) return '-';
+  if (isNaN(date.getTime())) return NO_VALUE;
 
   return getDateFormatter('dateTime', {
     year: 'numeric',
@@ -105,11 +111,27 @@ export function formatDate(isoString: string | undefined): string {
   }).format(date);
 }
 
-export function formatDay(isoString: string | undefined): string {
-  if (!isoString) return '-';
+/** `formatDate` with no seconds: a date that a person plans or remembers. The jobs keep the seconds. */
+export function formatDateTime(isoString: string | undefined): string {
+  if (!isoString) return NO_VALUE;
 
   const date = new Date(isoString);
-  if (isNaN(date.getTime())) return '-';
+  if (isNaN(date.getTime())) return NO_VALUE;
+
+  return getDateFormatter('dateTimeShort', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+  }).format(date);
+}
+
+export function formatDay(isoString: string | undefined): string {
+  if (!isoString) return NO_VALUE;
+
+  const date = new Date(isoString);
+  if (isNaN(date.getTime())) return NO_VALUE;
 
   return getDateFormatter('day', {
     year: 'numeric',
@@ -131,10 +153,10 @@ export const formatUtcDay = (day: string, style: keyof typeof UTC_DAY_FORMATS = 
   );
 
 export function formatTime(isoString: string | undefined): string {
-  if (!isoString) return '-';
+  if (!isoString) return NO_VALUE;
 
   const date = new Date(isoString);
-  if (isNaN(date.getTime())) return '-';
+  if (isNaN(date.getTime())) return NO_VALUE;
 
   return getDateFormatter('time', {
     hour: 'numeric',
@@ -143,17 +165,21 @@ export function formatTime(isoString: string | undefined): string {
   }).format(date);
 }
 
-/** One unit only, for a short label: "12 min", "3 h", "2 j" in French. Under a minute: "1 min". */
+/** One unit only, for a short label: "45 s", "12 min", "3 h", "2 d" ("2 j" in French). */
 export const formatCoarseDuration = (seconds: number): string => {
-  const minutes = Math.max(1, Math.floor(seconds / 60));
-  const [value, unit] =
-    minutes < 60
-      ? [minutes, 'minute' as const]
-      : minutes < 24 * 60
-        ? [Math.floor(minutes / 60), 'hour' as const]
-        : [Math.floor(minutes / (24 * 60)), 'day' as const];
-  return formatNumber(value, { style: 'unit', unit, unitDisplay: 'short' });
+  if (seconds < 60) return unitPart(Math.max(0, Math.floor(seconds)), 'second');
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return unitPart(minutes, 'minute');
+  if (minutes < 24 * 60) return unitPart(Math.floor(minutes / 60), 'hour');
+  return unitPart(Math.floor(minutes / (24 * 60)), 'day');
 };
+
+/** The time since a date, in one unit: "12 min", for a label that says the rest ("offline for 3 h"). */
+export const formatAge = (isoString: string, now: number = Date.now()): string =>
+  formatCoarseDuration((now - Date.parse(isoString)) / 1000);
+
+/** "18 h", also over a day: the labels of an axis. */
+export const formatHours = (hours: number): string => unitPart(hours, 'hour');
 
 /**
  * A time to come, short: "03:00" in the next 24 hours, else with the day ("lun. 03:00"). In the
@@ -161,7 +187,7 @@ export const formatCoarseDuration = (seconds: number): string => {
  */
 export const formatUpcomingTime = (isoString: string, now: number = Date.now()): string => {
   const date = new Date(isoString);
-  if (isNaN(date.getTime())) return '-';
+  if (isNaN(date.getTime())) return NO_VALUE;
   const soon = date.getTime() - now < 24 * 60 * 60 * 1000;
   return getDateFormatter(soon ? 'upcoming-time' : 'upcoming-day', {
     ...(soon ? {} : { weekday: 'short' }),

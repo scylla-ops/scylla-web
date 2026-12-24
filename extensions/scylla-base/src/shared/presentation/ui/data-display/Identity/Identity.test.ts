@@ -1,8 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 import { screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { render } from '@test/render.ts';
+import { render, getByHint } from '@test/render.ts';
 import Identity from './Identity.svelte';
+import IdentityBadge from './IdentityBadge.svelte';
 
 const avatarOf = (container: HTMLElement) => container.querySelector('[data-kind]');
 
@@ -28,14 +29,28 @@ describe('Identity', () => {
   it('keeps the full name reachable as a title, since the line truncates', () => {
     render(Identity, { profile: { username: 'a-very-long-service-account-name' } });
 
-    expect(screen.getByTitle('a-very-long-service-account-name')).toBeInTheDocument();
+    expect(getByHint('a-very-long-service-account-name')).toBeInTheDocument();
+  });
+
+  it('wraps a long name to two lines in a row of a list, and keeps it on one line elsewhere', () => {
+    const profile = { username: 'ac', displayName: 'Anne-Charlotte de La Rochefoucauld-Montbel' };
+    const nameClasses = () => screen.getByText(profile.displayName).classList;
+
+    const { unmount } = render(Identity, { profile });
+    expect(nameClasses()).toContain('line-clamp-2');
+    // A cell of a table does not wrap by default.
+    expect(nameClasses()).toContain('whitespace-normal');
+    unmount();
+
+    render(Identity, { profile, format: 'cell' });
+    expect(nameClasses()).toContain('truncate');
   });
 
   it('shows a missing user as "Deleted user", with no second line', () => {
     const { container } = render(Identity, { profile: undefined });
 
     expect(screen.getByText('Deleted user')).toBeInTheDocument();
-    expect(container.querySelectorAll('[title]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-hint]')).toHaveLength(1);
     expect(avatarOf(container)).toHaveAttribute('data-kind', 'missing');
   });
 
@@ -129,36 +144,26 @@ describe('Identity in a sentence and in a chip', () => {
   });
 });
 
-describe('Identity as the header of a page', () => {
-  it('gives the page its title, the handle and the email of a person', () => {
-    const { container } = render(Identity, {
-      profile: { username: 'marie', displayName: 'Marie Dupont', email: 'marie@acme.io' },
-      format: 'header',
-    });
+describe('IdentityBadge, beside the title of the page of an actor', () => {
+  it('shows the handle of a person', () => {
+    render(IdentityBadge, { profile: { username: 'marie', displayName: 'Marie Dupont' } });
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Marie Dupont' })).toBeInTheDocument();
     expect(screen.getByText('@marie')).toBeInTheDocument();
-    expect(screen.getByText('marie@acme.io')).toBeInTheDocument();
-    expect(avatarOf(container)).toHaveClass('size-12');
   });
 
-  it('names a runner as a runner in its badge', () => {
-    const { container } = render(Identity, {
+  it('names a runner as a runner', () => {
+    render(IdentityBadge, {
       profile: { username: '', displayName: 'build-runner-01' },
       kind: 'runner',
-      format: 'header',
     });
 
-    expect(screen.getByRole('heading', { level: 1, name: 'build-runner-01' })).toBeInTheDocument();
     expect(screen.getByText('Runner')).toBeInTheDocument();
-    expect(avatarOf(container)).toHaveAttribute('data-kind', 'runner');
   });
 
   it('marks the reader with "You" in place of the handle', () => {
-    render(Identity, {
+    render(IdentityBadge, {
       profile: { username: 'seb', displayName: 'Sébastien Martin' },
       self: true,
-      format: 'header',
     });
 
     expect(screen.getByText('You')).toBeInTheDocument();

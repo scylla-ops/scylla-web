@@ -3,7 +3,7 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
-  const TONES: ChartTone[] = ['passed', 'failed', 'running', 'queued', 'canceled', 'skipped', 'primary', 'info', 'warning', 'muted'];
+  const TONES: ChartTone[] = ['passed', 'failed', 'running', 'queued', 'canceled', 'skipped', 'primary', 'info', 'warning', 'muted', 'outline'];
 
   const { Story } = defineMeta({ title: 'Chart/Dot', component: ChartDot });
 </script>

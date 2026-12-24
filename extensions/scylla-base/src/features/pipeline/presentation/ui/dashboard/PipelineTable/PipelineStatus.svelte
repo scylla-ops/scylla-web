@@ -107,7 +107,7 @@
             {/if}
             {#if source}
               <!-- A phone shows the icon only; the name stays for a screen reader. -->
-              <Badge variant="outline" class="h-4.5 text-muted-foreground" data-source={source}>
+              <Badge variant="outline" class="text-muted-foreground" data-source={source}>
                 <SourceIcon aria-hidden="true" />
                 <span class="[text-box:trim-both_cap_alphabetic] max-sm:sr-only">
                   {t(source === 'file' ? fileMessages.fromFile : fileMessages.scylla)}
@@ -122,7 +122,6 @@
                       {...noteProps}
                       tabindex={0}
                       variant={note.tone === 'error' ? 'destructive' : 'warning'}
-                      class="h-4.5"
                     >
                       {#if note.tone === 'warning'}<TriangleAlertIcon aria-hidden="true" />{/if}
                       <span class="[text-box:trim-both_cap_alphabetic]">{note.badge}</span>

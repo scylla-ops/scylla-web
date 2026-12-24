@@ -2,9 +2,11 @@ import { onlineManager } from '@tanstack/query-core';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { holdsLeave } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { formActions, headerActions } from '@test/form-actions.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { TriggersRepository } from '@base/features/triggers/domain/repository/triggers.repository.ts';
@@ -131,9 +133,35 @@ describe('TriggerEditorPage — create mode', () => {
     expect(listByPipelineId).not.toHaveBeenCalled();
   });
 
-  it('refuses to submit without a name', () => {
+  it('shows each wrong field on Create, focuses the first one and sends nothing', async () => {
     render(TriggerEditorPage, props());
-    expect(submitButton('Create')).toBeDisabled();
+    await focusSettled();
+    await userEvent.click(screen.getByRole('radio', { name: /custom/i }));
+    await userEvent.clear(screen.getByRole('textbox', { name: 'Custom' }));
+
+    await userEvent.click(submitButton('Create'));
+
+    const name = screen.getByLabelText('Name');
+    await vi.waitFor(() => expect(name).toHaveFocus());
+    expect(name).toHaveAccessibleDescription('Fill in this field.');
+    expect(screen.getByRole('textbox', { name: 'Custom' })).toHaveAccessibleDescription(
+      /^Write a cron expression of 5 fields/,
+    );
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('sends one call for a double click on Create, or for Enter while the call runs', async () => {
+    create.mockReturnValue(new Promise(() => {}));
+    render(TriggerEditorPage, props());
+    await focusSettled();
+    await userEvent.type(screen.getByLabelText('Name'), 'nightly');
+
+    await userEvent.dblClick(submitButton('Create'));
+    await userEvent.click(submitButton('Create'));
+
+    expect(create).toHaveBeenCalledOnce();
+    expect(submitButton('Create')).toHaveAttribute('aria-disabled', 'true');
+    expect(submitButton('Create')).toHaveFocus();
   });
 
   it('refuses to render without the route parameters it needs', () => {
@@ -148,7 +176,6 @@ describe('TriggerEditorPage — create mode', () => {
     await focusSettled();
 
     await userEvent.type(screen.getByLabelText('Name'), 'nightly-build');
-    await vi.waitFor(() => expect(submitButton('Create')).toBeEnabled());
     await userEvent.click(submitButton('Create'));
 
     await vi.waitFor(() => expect(create).toHaveBeenCalled());
@@ -157,6 +184,19 @@ describe('TriggerEditorPage — create mode', () => {
     expect(draft.name).toBe('nightly-build');
     expect(draft.source.kind).toBe('cron');
     await vi.waitFor(() => expect(navigator.navigate).toHaveBeenCalledWith(LIST_PATH, undefined));
+  });
+
+  it('asks before a navigation while the form holds a value, not after the creation', async () => {
+    render(TriggerEditorPage, props());
+    await focusSettled();
+    expect(holdsLeave(vi.fn())).toBe(false);
+    await userEvent.type(screen.getByLabelText('Name'), 'nightly-build');
+    expect(holdsLeave(vi.fn())).toBe(true);
+    await userEvent.click(await screen.findByRole('button', { name: 'Stay' }));
+
+    await userEvent.click(submitButton('Create'));
+    await vi.waitFor(() => expect(navigator.navigate).toHaveBeenCalled());
+    expect(holdsLeave(vi.fn())).toBe(false);
   });
 
   it('reveals a webhook secret once, and goes back to the list when it is closed', async () => {
@@ -220,7 +260,7 @@ describe('TriggerEditorPage — create mode', () => {
     expect(screen.queryByRole('radio', { name: /daily/i })).not.toBeInTheDocument();
   });
 
-  it('creates a webhook trigger with its conditions, and keeps Create off while one is not valid', async () => {
+  it('creates a webhook trigger with its conditions, and sends nothing while one is not valid', async () => {
     render(TriggerEditorPage, props());
     await focusSettled();
 
@@ -229,7 +269,11 @@ describe('TriggerEditorPage — create mode', () => {
     const conditions = screen.getByRole('region', { name: 'Conditions' });
     expect(conditions).toHaveTextContent('No condition: each delivery starts a run.');
     await userEvent.click(screen.getByRole('button', { name: 'Add condition' }));
-    expect(submitButton('Create')).toBeDisabled();
+    await userEvent.click(submitButton('Create'));
+    await vi.waitFor(() => expect(screen.getByLabelText('Header name')).toHaveFocus());
+    expect(screen.getByLabelText('Header name')).toHaveAccessibleDescription('Give a header name.');
+    expect(screen.getByLabelText('Value')).toHaveAccessibleDescription('Give a value.');
+    expect(create).not.toHaveBeenCalled();
 
     await userEvent.type(screen.getByLabelText('Header name'), 'X-GitHub-Event');
     await userEvent.type(screen.getByLabelText('Value'), 'push');
@@ -242,6 +286,19 @@ describe('TriggerEditorPage — create mode', () => {
       kind: 'webhook',
       conditions: [{ source: 'header', field: 'X-GitHub-Event', operator: 'is', values: ['push'] }],
     });
+  });
+
+  it('ends with the way back, then the main action, in a row that stays in view', () => {
+    render(TriggerEditorPage, props());
+
+    expect(formActions()).toEqual(['Cancel', 'Create']);
+    expect(headerActions()).toEqual([]);
+    const row = screen
+      .getByRole('button', { name: 'Cancel' })
+      .closest('[data-slot="form-actions-dock"]');
+    expect(row).toHaveClass('sticky');
+    // No box of the page scrolls around the row: it would hold the row in place of the window.
+    expect(row?.closest('.overflow-y-auto, .overflow-auto, .overflow-hidden')).toBeNull();
   });
 
   it('goes back to the list on cancel, and writes nothing', async () => {
@@ -342,7 +399,7 @@ describe('TriggerEditorPage — edit mode', () => {
     expect(listByPipelineId).toHaveBeenCalledWith('pipeline-1');
     expect(screen.getByRole('heading', { level: 1, name: 'Edit trigger' })).toBeInTheDocument();
     expect(
-      screen.getByText("Type can't be changed. Delete and recreate to switch."),
+      screen.getByText("You can't change the type. To switch, delete this trigger and create a new one."),
     ).toBeInTheDocument();
   });
 
@@ -385,14 +442,14 @@ describe('TriggerEditorPage — edit mode', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('keeps the skeleton while the triggers wait for the network, never a form that creates', async () => {
+  it('says that the network is off, never a form that creates', async () => {
     onlineManager.setOnline(false);
     try {
       render(TriggerEditorPage, props({ triggerId: 'trigger-1' }));
       await new Promise(resolve => setTimeout(resolve, 20));
 
       expect(listByPipelineId).not.toHaveBeenCalled();
-      expect(screen.getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+      expect(screen.getByRole('alert')).toHaveTextContent("You're offline");
       expect(screen.queryByText('This trigger does not exist.')).not.toBeInTheDocument();
       expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
     } finally {
@@ -487,6 +544,71 @@ describe('TriggerEditorPage — Git triggers', () => {
     expect(screen.getByText(/^Pull requests from forks wait for approval/)).toBeInTheDocument();
   });
 
+  describe('a text typed in a field of chips, then Create with no Enter', () => {
+    const openPush = async () => {
+      allowEverything();
+      getByProject.mockResolvedValue(linkOn('github'));
+      render(TriggerEditorPage, props());
+      await focusSettled();
+      await userEvent.type(screen.getByLabelText('Name'), 'push-main');
+      await chooseKind('Push');
+    };
+
+    it('sends the typed branch', async () => {
+      await openPush();
+      await userEvent.type(screen.getByLabelText('Branches to include'), 'main');
+
+      await userEvent.click(submitButton('Create'));
+
+      await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
+      expect(create.mock.calls[0][1].source).toMatchObject({ kind: 'push', branches: ['main'] });
+    });
+
+    it('sends nothing while the field refuses the text, and says why', async () => {
+      await openPush();
+      const branches = screen.getByLabelText('Branches to include');
+      await userEvent.type(branches, 'main{Enter}main');
+
+      for (let press = 0; press < 2; press++) {
+        await userEvent.click(submitButton('Create'));
+        await vi.waitFor(() => expect(branches).toHaveFocus());
+        expect(branches).toHaveAccessibleDescription('This glob is already in the list.');
+      }
+      expect(create).not.toHaveBeenCalled();
+
+      await userEvent.clear(branches);
+      await userEvent.click(submitButton('Create'));
+      await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
+    });
+
+    it('forgets a refused text whose field goes away', async () => {
+      await openPush();
+      await userEvent.type(screen.getByLabelText('Branches to include'), 'main{Enter}main{Tab}');
+      await chooseKind('Tag');
+
+      await userEvent.click(submitButton('Create'));
+
+      await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
+    });
+
+    it('sends the typed value of a "one of" condition', async () => {
+      render(TriggerEditorPage, props());
+      await focusSettled();
+      await userEvent.type(screen.getByLabelText('Name'), 'hook');
+      await chooseKind('Webhook');
+      await userEvent.click(screen.getByRole('button', { name: 'Add condition' }));
+      await userEvent.type(screen.getByLabelText('Header name'), 'X-GitHub-Event');
+      await userEvent.click(screen.getByRole('combobox', { name: 'Comparison' }));
+      await userEvent.click(await findFloating('option', 'is one of'));
+      await userEvent.type(screen.getByLabelText('Value'), 'push');
+
+      await userEvent.click(submitButton('Create'));
+
+      await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
+      expect(create.mock.calls[0][1].source.conditions[0].values).toEqual(['push']);
+    });
+  });
+
   it('offers the Git kinds disabled with no linked repository, and a way to link one', async () => {
     allowEverything();
     render(TriggerEditorPage, props());
@@ -535,7 +657,9 @@ describe('TriggerEditorPage — Git triggers', () => {
 
     expect(screen.getByLabelText('Skip draft merge requests')).toBeChecked();
     expect(screen.getByText('Choose at least one event.')).toBeInTheDocument();
-    expect(submitButton('Create')).toBeDisabled();
+    await userEvent.click(submitButton('Create'));
+    await vi.waitFor(() => expect(screen.getByLabelText('Opened')).toHaveFocus());
+    expect(create).not.toHaveBeenCalled();
   });
 
   describe('a Scylla pipeline in a project of files', () => {

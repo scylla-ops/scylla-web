@@ -59,4 +59,17 @@ describe('ActivityRow', () => {
     expect(avatar(container)).not.toBeInTheDocument();
     expect(container).toHaveTextContent(/^M/);
   });
+
+  it('gives the room of a small widget to the action: the avatar gives the person', () => {
+    const props = { line: line({ kind: 'person', initial: 'M' }), link: null, timeZone: 'UTC' };
+    const { container, unmount } = render(ActivityRow, props);
+
+    // The name is in the text for a screen reader only.
+    expect(container.querySelector('.sr-only')).toHaveTextContent('Marie');
+    expect(container).toHaveTextContent('Marie joined the workspace');
+    unmount();
+
+    const wide = render(ActivityRow, { ...props, wide: true });
+    expect(wide.container.querySelector('.sr-only')).toBeNull();
+  });
 });

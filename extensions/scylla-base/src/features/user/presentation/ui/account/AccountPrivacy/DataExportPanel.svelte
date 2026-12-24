@@ -10,7 +10,7 @@
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
-  import { formatDate } from '@shared/utils/date-utils.ts';
+  import { formatDateTime } from '@shared/utils/date-utils.ts';
   import { createDataExport } from './data-export.state.svelte.ts';
   import { privacyMessages as m } from '@base/features/user/presentation/messages/privacy.messages.ts';
 
@@ -44,7 +44,7 @@
     <Button variant="outline" disabled>{t(m.preparingButton)}</Button>
   {:else if exportation.status === 'ready' && exportation.file}
     {@const { name, size } = exportation.file}
-    {@const text = t(m.readyText(name, size, formatDate(exportation.exportedAt)))}
+    {@const text = t(m.readyText(name, size, formatDateTime(exportation.exportedAt)))}
     {@render info(CircleCheckIcon, m.ready, text, 'text-primary')}
     <div class="flex items-center gap-2">
       <Button variant="ghost" onclick={exportation.start}>{t(m.newExport)}</Button>

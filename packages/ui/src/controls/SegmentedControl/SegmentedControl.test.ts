@@ -5,7 +5,7 @@ import ListIcon from '@lucide/svelte/icons/list';
 import { render } from '@test/render.ts';
 import SegmentedControlFixture from './SegmentedControl.fixture.svelte';
 import type { SegmentedOption } from './segmented-control.ts';
-import { REDUCED_MS, SETTLE, STRETCH_MS, type Box } from './thumb-motion.ts';
+import { SETTLE, STRETCH_MS, type Box } from './thumb-motion.ts';
 import { ENTER_MS } from '../../motion/enter.ts';
 
 const OPTIONS: SegmentedOption[] = [
@@ -107,9 +107,9 @@ describe('SegmentedControl', () => {
     ];
     render(SegmentedControlFixture, { options, initial: 'list', iconOnly: true });
 
-    expect(screen.getByRole('radio', { name: 'List' })).toHaveAttribute('title', 'List');
+    expect(screen.getByRole('radio', { name: 'List' })).toHaveAttribute('data-hint', 'List');
     // A segment with no icon keeps its label on screen: it needs no tooltip.
-    expect(screen.getByRole('radio', { name: 'Plain' })).not.toHaveAttribute('title');
+    expect(screen.getByRole('radio', { name: 'Plain' })).not.toHaveAttribute('data-hint');
   });
 
   describe('a label that comes back', () => {
@@ -174,27 +174,17 @@ describe('SegmentedControl', () => {
     const options: SegmentedOption[] = [{ value: 'list', label: 'List', icon: ListIcon }];
     render(SegmentedControlFixture, { options, initial: 'list' });
 
-    expect(screen.getByRole('radio', { name: 'List' })).not.toHaveAttribute('title');
+    expect(screen.getByRole('radio', { name: 'List' })).not.toHaveAttribute('data-hint');
   });
 
-  it('fades a segment with a count of 0 only while it is not selected', () => {
+  it('fades only the dot of an option with nothing in it, not its label, its count nor its focus ring', () => {
     render(SegmentedControlFixture, { options: OPTIONS, initial: 'all' });
 
-    expect(screen.getByRole('radio', { name: 'Offline 0' })).toHaveClass(
-      'data-[state=off]:opacity-45',
-    );
-    expect(screen.getByRole('radio', { name: 'Online 2' })).not.toHaveClass(
-      'data-[state=off]:opacity-45',
-    );
-  });
-
-  it('stops the fade of a segment with a count of 0 on keyboard focus', () => {
-    render(SegmentedControlFixture, { options: OPTIONS, initial: 'all' });
-
-    // A faded focus ring does not have enough contrast.
-    expect(screen.getByRole('radio', { name: 'Offline 0' })).toHaveClass(
-      'data-[state=off]:focus-visible:opacity-100',
-    );
+    const empty = screen.getByRole('radio', { name: 'Offline 0' });
+    expect(empty.className).not.toContain('opacity-45');
+    expect(screen.getByText('Offline').className).not.toContain('opacity-45');
+    expect(empty.querySelector('[data-part="segmented-count"]')?.className).not.toContain('opacity-45');
+    expect(screen.getByRole('radio', { name: 'Online 2' }).innerHTML).not.toContain('opacity-45');
   });
 
   it('puts the thumb under the selected segment, with no move on the first render', () => {
@@ -217,13 +207,14 @@ describe('SegmentedControl', () => {
     expect(frames.at(-1)).toMatchObject({ left: '135px', width: '76px', offset: 1 });
   });
 
-  it('moves the thumb in a short slide when the user asks for less motion', async () => {
+  it('puts the thumb in its new place at once when the user asks for less motion', async () => {
     setReducedMotion(true);
     render(SegmentedControlFixture, { options: OPTIONS, initial: 'all' });
 
     await userEvent.click(screen.getByRole('radio', { name: 'Online 2' }));
 
-    expect(lastMove()![1]).toEqual({ duration: REDUCED_MS });
+    expect(lastMove()).toBeNull();
+    expect(thumb()).toBeVisible();
   });
 
   it('keeps the name of a segment on its new count while the old one rolls away', async () => {

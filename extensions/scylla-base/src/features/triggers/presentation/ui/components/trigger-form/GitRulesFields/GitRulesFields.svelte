@@ -20,9 +20,11 @@
     provider?: VcsProvider;
     disabled?: boolean;
     onChange: (source: GitSource) => void;
+    /** A field of chips holds a text that it does not take, or no longer does. */
+    onRefuse?: (field: string, refused: boolean) => void;
   }
 
-  let { source, provider, disabled = false, onChange }: Props = $props();
+  let { source, provider, disabled = false, onChange, onRefuse }: Props = $props();
 
   const toggleEvent = (events: PullRequestEvent[], event: PullRequestEvent, on: boolean) =>
     on
@@ -45,6 +47,7 @@
     placeholder={t(triggersMessages.addBranch)}
     hint={t(triggersMessages.emptyIsEachBranch)}
     {disabled}
+    onRefuse={refused => onRefuse?.('trigger-push-branches', refused)}
     onChange={branches => onChange({ ...source, branches })}
   />
   <GlobChipsInput
@@ -53,6 +56,7 @@
     values={source.excludeBranches}
     placeholder={t(triggersMessages.addBranch)}
     {disabled}
+    onRefuse={refused => onRefuse?.('trigger-push-exclude', refused)}
     onChange={excludeBranches => onChange({ ...source, excludeBranches })}
   />
   {@render check('trigger-push-skip-ci', t(triggersMessages.skipCi), source.skipCi, skipCi =>
@@ -66,9 +70,14 @@
     placeholder={t(triggersMessages.addBranch)}
     hint={t(triggersMessages.emptyIsEachBranch)}
     {disabled}
+    onRefuse={refused => onRefuse?.('trigger-pull-request-branches', refused)}
     onChange={branches => onChange({ ...source, branches })}
   />
-  <fieldset class="flex flex-col gap-1.5">
+  <fieldset
+    class="flex flex-col gap-1.5"
+    data-invalid={source.events.length === 0 || undefined}
+    aria-describedby={source.events.length === 0 ? 'trigger-events-error' : undefined}
+  >
     <legend class="mb-1.5 text-sm font-medium">{t(triggersMessages.events)}</legend>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       {#each PULL_REQUEST_EVENTS as event (event)}
@@ -80,7 +89,10 @@
         )}
       {/each}
     </div>
-    <FieldMessage message={source.events.length === 0 && t(triggersMessages.chooseAnEvent)} />
+    <FieldMessage
+      id="trigger-events-error"
+      message={source.events.length === 0 && t(triggersMessages.chooseAnEvent)}
+    />
   </fieldset>
   {@render check(
     'trigger-pull-request-drafts',
@@ -98,6 +110,7 @@
     placeholder={t(triggersMessages.addTag)}
     hint={t(triggersMessages.emptyIsEachTag)}
     {disabled}
+    onRefuse={refused => onRefuse?.('trigger-tag-patterns', refused)}
     onChange={patterns => onChange({ ...source, patterns })}
   />
 {/if}

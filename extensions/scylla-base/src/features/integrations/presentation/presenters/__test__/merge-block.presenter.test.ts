@@ -103,9 +103,11 @@ describe('mergeRuleView', () => {
     const view = (stateReason: string) =>
       mergeRuleView(block({ enabled: true, state: 'failed', stateReason }), github);
 
-    expect(view('PROVIDER_LIMIT').detail).toBe('GitHub limit reached. Try again in some minutes.');
-    expect(view('PROVIDER_UNAVAILABLE').detail).toBe('GitHub did not answer.');
-    expect(view('SOMETHING_NEW').detail).toBe('The rule did not change on GitHub.');
+    expect(view('PROVIDER_LIMIT').detail).toBe(
+      'GitHub is limiting requests. Try again in a few minutes.',
+    );
+    expect(view('PROVIDER_UNAVAILABLE').detail).toBe("GitHub isn't responding.");
+    expect(view('SOMETHING_NEW').detail).toBe("The rule didn't change on GitHub.");
     expect(view('PROVIDER_LIMIT')).toMatchObject({
       badge: { text: 'Not applied', tone: 'destructive' },
       retry: 'Try again',
@@ -142,7 +144,7 @@ describe('mergeRuleView', () => {
   it('says what a GitLab rule that is off does', () => {
     const view = mergeRuleView(block({ pipelineId: undefined, context: '' }), gitlab);
 
-    expect(view.detail).toBe('A failed Scylla pipeline does not block the merge.');
+    expect(view.detail).toBe("A failed Scylla pipeline doesn't block the merge.");
   });
 });
 

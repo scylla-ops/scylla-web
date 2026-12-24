@@ -9,6 +9,8 @@ export * from '@scylla/base/platform/grpc';
 export * from '@scylla/base/platform/trackers';
 export * from '@scylla/base/scylla-error';
 export * from '@scylla/base/account-validation';
+// The one format for a duration and an age.
+export { formatDuration, getRelativeTime } from '@scylla/base/date-utils';
 export * from '@scylla/base/features/access';
 export * from '@scylla/base/features/apps';
 export * from '@scylla/base/features/dashboard';

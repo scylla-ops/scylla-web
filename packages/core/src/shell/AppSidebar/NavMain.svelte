@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import { slide } from 'svelte/transition';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-  import { navigateTo, routePathname, type ShellContributions } from '@scylla/core-sdk';
+  import { navigateTo, openFormAt, routePathname, type ShellContributions } from '@scylla/core-sdk';
   import { prefersReducedMotion } from '@scylla/ui';
   import {
     getSidebar,
@@ -14,12 +14,12 @@
     SIDEBAR_FADE,
   } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
+  import NavRowAction from './NavRowAction.svelte';
   import { NAV_DANGER_APART_CLASS, NAV_HEADING_CLASS, NAV_SECTION_CARD_CLASS } from './nav-classes.ts';
   import { isNavGroupOpen, toggleNavGroup } from './nav-groups.state.svelte.ts';
   import { sheetSections } from './nav-rail.ts';
   import {
     isNavGroup,
-    isNavItemActive,
     type NavItem,
     type NavNode,
     type NavSection,
@@ -27,12 +27,14 @@
 
   interface Props {
     sections: NavSection[];
+    /** The page of the URL, the only selected link of the sheet. */
+    active: NavItem | undefined;
     contributions: readonly ShellContributions[];
     /** A card after one section, e.g. the links of the modules after the section of the URL. */
     after?: { sectionId: string; content: Snippet };
   }
 
-  let { sections, contributions, after }: Props = $props();
+  let { sections, active, contributions, after }: Props = $props();
 
   const FOLD_MS = 200;
 
@@ -41,11 +43,11 @@
   const pathname = $derived(routePathname());
   const badges = $derived(contributions.flatMap(shell => shell.navBadge ?? []));
 
-  const isActive = (item: NavItem) => isNavItemActive(item, pathname);
+  const isActive = (item: NavItem) => item.href === active?.href;
 
-  const open = (item: NavItem) => {
+  const open = (item: NavItem, go = navigateTo) => {
     contributions.forEach(shell => shell.onNavOpen?.(item.url));
-    navigateTo(item.href);
+    go(item.href);
     // A link that changes only an in-page param mounts nothing, and the sheet would stay open.
     sidebar.openMobile = false;
   };
@@ -54,14 +56,34 @@
 </script>
 
 {#snippet link(item: NavItem, size: 'default' | 'sm')}
+  {#if item.action}
+    {@const { label, href } = item.action}
+    <div class="relative">
+      {@render linkButton(item, size, 'pr-11')}
+      <!-- 44 px wide, but not higher than its row: it would cover the next row. -->
+      <NavRowAction
+        {label}
+        class="absolute inset-y-0 right-0 h-full w-11"
+        data-part="nav-row-action"
+        onclick={() => open({ ...item, href }, openFormAt)}
+      />
+    </div>
+  {:else}
+    {@render linkButton(item, size)}
+  {/if}
+{/snippet}
+
+{#snippet linkButton(item: NavItem, size: 'default' | 'sm', room?: string)}
   <SidebarMenuButton
     tooltip={item.title}
     isActive={isActive(item)}
+    aria-current={isActive(item) ? 'page' : undefined}
     onclick={() => open(item)}
     data-nav-url={item.url}
     class={cn(
       item.danger &&
         'text-destructive hover:text-destructive active:text-destructive data-[active=true]:text-destructive',
+      room,
     )}
     {size}
   >

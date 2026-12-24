@@ -11,6 +11,260 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Added
+
+- `@scylla/ui`: `keepHeight` in `@scylla/ui/layout`, which keeps a list at its height while a
+  search makes it shorter. `TABLE_NAME_COLUMN_CLASS` and `TABLE_TEXT_COLUMN_CLASS` in
+  `@scylla/ui/primitives`, the columns of a `Table` that give their room to the others.
+- `@scylla/ui`: `Button` takes `pending`: it looks disabled, does nothing on a click or a submit,
+  and keeps the focus. `keepFocusInPage`, which the core installs, gives the focus to a near place
+  when the focused control goes away; `data-focus-home` marks the control to prefer.
+- In the workspace selector, the keyboard reaches the actions of a workspace: the right arrow on a
+  row goes to Members, Edit and Delete. They always show on a touch screen.
+- `@scylla/ui`: `PageFrame` (the width and the space of a page), `PageHeader` with `PageAction`,
+  and `FormActions` (the buttons at the end of a form page).
+- `@scylla/ui`: `SubmitButton`, `createFieldErrors`, `focusFirstInvalid` and `formMessages` for a
+  form that is not a `ScyllaForm`. `ignoreSecondClick`, which the core installs, stops the second
+  click of a double click behind a dialog that closes.
+
+- In the sidebar and in the sheet of a phone, the rows of Members, Roles, Runners, Apps, Pipelines
+  and Secrets have a "+" that opens the form of a new item, also when the page is already open.
+- Each list ends with a row that adds an item: pipelines, triggers, secrets, runners, apps, members,
+  roles, users, tokens, credentials and open invitations. It goes away in a search, a filter or a
+  selection. The library ends with a tile that leads to the marketplace.
+- An administrator creates a workspace from "Workspaces" of the administration, and stays on the
+  page.
+- The menu of a project card starts with "New pipeline".
+- The search bar adds a user, a personal token, a group of projects and a dashboard, and connects
+  GitHub. "invite" and "email" find "Add members".
+- `@scylla/ui`: `AddRow`, the add action at the end of a list.
+- `@scylla/core-sdk`: `NavLink.action`, the "+" at the end of a sidebar row.
+- `@scylla/ui`: `fadeIn`, the motion of a part that covers another one or fills a fixed box.
+  `WidgetHeaderLine`, a header where a part with no room goes away whole. `MENU_COLLISION_PADDING`
+  in `@scylla/ui/primitives`, the room between a menu and the edges of the window.
+- The log of a job that does not load has "Try again". When the live log stops, a link under it
+  reads the log again: the lines stay on the screen.
+- A cut name shows whole in a short text when you point at it, reach it with the keyboard or tap
+  it. It replaces the slow text of the browser, which a keyboard and a phone could not open.
+- `@scylla/ui`: the attribute `data-hint` gives an element a short text, and `HintHost` shows it: with
+  the pointer, the keyboard focus or a tap.
+- `@scylla/base-sdk`: `formatDuration` and `getRelativeTime`.
+- `@scylla/core-sdk`: `isOffline` for a query, and the `meta` keys `toastsLoadError` and
+  `showsOwnError`, which say where the error of a query shows.
+- `@scylla/core-sdk`: `Crumb.locked`, a crumb that is a text because the user cannot open its page,
+  and `leaveDocument`, a full load that asks first when the page has unsaved work.
+- `@scylla/ui`: `errors` of `FormDialog` (a refusal of the server under its field), `onChanged` of
+  `ScyllaForm`, `unreachable` of `WidgetState`, and `toastPlaceStore`.
+
+### Changed
+
+- The main button of a form is always active. On a click, each field that is missing or wrong says
+  so, and the focus goes to the first one. The button was off with no reason.
+- Save with nothing changed says "No changes to save.", and sends nothing.
+- All the pages have the same header: the title, then the actions, with the main action at the end
+  of its line, on a phone too. The header stays while the page loads and when it does not load.
+- The pages of settings, of one entity and of a form have one width, 896 px, in the middle. The
+  lists use the full width.
+- In the long forms (a trigger, a role, a project, a runner), the main action is at the end, in a
+  row that stays at the bottom of the view, on a phone too. A field with the focus stays above it.
+  "Delete" of a role is in its menu.
+- The library and the marketplace have their search under the title.
+- Each column of a table is at the left, with its title: the dates of the jobs and the triggers were
+  in the middle. The table of the roles has the header of the other tables.
+- `@scylla/ui`, **Breaking**: `DataTable` has no `alignColumnsCenter` and no `alignRowsCenter`. A
+  column is at the left; `meta.align: 'right'` puts a figure at the right.
+- An empty list says who can add an item to a person who cannot: "Ask an admin of Acme."
+- A long title shows whole, on more than one line.
+- The badges have one shape and one look, on each page: a status, a role, a version, a count.
+- The text of a status is easier to read: it is dark on a light fill, and the color stays in the
+  icon, the dot or the arrow. It had too little contrast in the light theme.
+- The labels of the sections, the menus and the details are in normal letters, not in capitals.
+- The texts have one scale of sizes. Most of the small texts of 9 to 11 px are 12 px now, for
+  example in the pipeline editor, the dashboard and the guided tours. The nodes of a graph do not
+  change.
+- `@scylla/ui`: `Badge` takes `variant="tint"` with a `tone`, and the sizes `sm`, `md` and `count`.
+  The theme has `text-2xs`, and `text-3xl` is 32 px.
+- The projects that "Show more" adds fade in, in a section and in a search, and the button folds
+  after the last ones. The guided tour, the role list of a new app and the other parts that open use
+  the same short motions as the rest of the app.
+- The messages, the errors and the confirmations have a more natural text, in English and in
+  French: they say what happened and what you can do next.
+- Each confirmation names the item, "Delete the secret “TOKEN”?", and its button says what it does.
+- `@scylla/ui`, **Breaking**: `ConfirmOperationAlertDialog` needs a `title` and a `continueLabel`.
+- The durations and the ages have one form on each page: "2 min 5 s", "3 h ago".
+- A small widget of the dashboard shows fewer things, for example one figure less or a shorter
+  text, so that nothing is cut.
+- The members, the roles, the apps, the runners, the tokens and the keys show as cards when the page
+  is narrow, on a tablet too: the tables scrolled to the side, and cut the names and the roles.
+- The cards of the projects, the library, the marketplace and the extensions take their columns from
+  the width of the page. The badges are under the name, which has the whole line.
+- On a phone, the triggers have one line of figures in the place of three cards, and the filters of
+  the jobs are in two columns.
+- The filters and the tabs with no room scroll on one line, with a fade on the side with more.
+- The dates of the triggers, the invitations and the account have no seconds.
+- `@scylla/ui`: `CARD_GRID_CLASS`, the grid of cards that reads its own width.
+- `@scylla/ui`: a `ScyllaDialog` closes with Escape or a click outside only while nothing is typed
+  in it. The close button and "Cancel" always close it.
+- The permissions of a role and the access of a member fit the page, and are a list on a phone.
+- A new account starts with the welcome, and no longer with the news of the last version.
+- A duration under one minute shows its seconds.
+
+### Fixed
+
+- A widget of the dashboard shows whole at each size: the hours of its chart, the median, the counts
+  on one line. "+3 more" leads to the rows that have no room, and the focus rings are not cut.
+- With no network, a page and a widget show a neutral icon and say so, not the red one of an error.
+- A failure that no page showed is told again when it comes back.
+- "New dashboard" waits for the dashboards: a click before they loaded could do nothing.
+- After a delete of several items, the list is read again, also when some are refused.
+- An option of a filter with nothing in it has a label with enough contrast.
+- The settings, the mail, the Git providers and the legal texts of the administration say what did
+  not load.
+- An empty password says "Fill in this field.", not that it has only spaces.
+
+- With reduced motion on the computer, nothing turns, jumps or slides any more: the spinners, the
+  role lists of a new app and of a new key, "Install by hand", and the screen after the sign-in.
+- The top bar and the sidebar show the name of a project as soon as it opens from a list. They
+  showed "Project" until the project loaded.
+- The shadow of a menu, a list or a popover is whole at the bottom of the window.
+- In the sidebar, the "New" mark becomes a dot when the name of the page needs the room.
+- Another workspace, chosen or created while a dashboard or a pipeline has changes that are not
+  saved, asks before it leaves the page. The changes went away with no question. "Stay" keeps the
+  page and the workspace. "Accept" on an invitation of the notifications asks too, before it
+  accepts.
+- A branch, a tag or a value of a condition typed in a trigger with no Enter is no longer lost on
+  "Create": a push trigger then started on each branch. The same for a tag of a fragment and a label
+  of a runner or of a pipeline. A text that the field refuses stops the submit and says why.
+- Page of an app: "Revoke" and "Remove" show to a person who can use them, the creator of the app
+  included, and to no other person.
+- A star that a person cannot give in the marketplace says why. It no longer blinks during its call.
+- The guided tour no longer sends a person who cannot start a runner to its page: it says who can.
+- A double click on the main button of a form sends one request.
+- While one card of the legal settings saves, "Save" of the other cards is off: a click did nothing.
+- "Add members" with an email no longer says that the role is wrong while the roles load.
+- A double click on "Cancel" no longer opens the row or the menu that is behind the dialog.
+- A new dashboard opens in edit mode, with the panel to add widgets.
+- After a change of role, a short failure of the network no longer takes the permissions of the
+  person off the page: they stay, a message says it, and the app reads them again by itself. After a
+  change of workspace, a page no longer says "You don't have the permission" while the permissions
+  load.
+- During the delete of several rows, "Delete" stays off also when you leave the page and come back.
+- A space around the link of a legal document is not a change: Save sends nothing.
+- "No runner is connected" shows in the header of the jobs, and no longer moves the table. It has a
+  link to set up a runner, or to see the runners.
+- A click on the edge of the open rail closes it, over its full height.
+- The projects show the form of their sections while they load, and the health filter does not move
+  when its counts come.
+- In French, the administration of the instance has the short title "Administration".
+- The pages of an app, a runner, a job, a user, the access of a member, a legal text and the
+  settings of the instance and of a workspace stay on the screen when a refresh fails. So do the
+  open sessions of an account.
+- When the figures of a runner do not load, its page says so and has a "Try again" button. Its
+  cards did not show, its Activity tab said "0 jobs", and the list of runners said "No job".
+- When the permissions do not load, the page of a role and the access of a member show the error in
+  the place of the table. They said "0 of 0". The editor of a role keeps the permissions that the
+  role has, and Save waits for them.
+- The lists to choose from say that they load, or that they did not load, with a "Try again"
+  button: the projects for an app, a token or a runner, the roles and the projects of "Add
+  members", the library in the pipeline editor, and the pipelines and triggers of "Quick actions".
+  They were empty, or said that there was none.
+- The field Group of a project says when the groups load or did not load. Each opening of the list
+  tries again.
+- On the page of the projects, a good "Try again" also gives the counts of the header.
+- On the page of an app, a role that you give or take back shows its new state, also when the roles
+  do not refresh.
+- When the library does not load, the marketplace keeps its packages, and its tabs of the workspace
+  show the error. They said that no package was added or published.
+- "Try again" in a form no longer sends the form. In "Save to library", it saved the fragment.
+- When a widget of the dashboard does not refresh, it keeps its last data. The error took its
+  place. It does not say that all is clear, or that nothing runs, from old data.
+- The open sessions, the roles to copy, the last 14 days of a runner, a workspace of another user
+  and the library in "Save to library" say that they did not load, with a "Try again" button. They
+  were empty, or loaded with no end.
+- In "Add an app", a workspace with no project says so. The list was an empty box.
+- A long name no longer pushes the actions of a row out of the lists of members, runners and apps.
+  The lists fit a window of 1024 px with the sidebar open. There, the list of apps does not show
+  the last use, and the list of runners does not show the jobs: they are on the page of the app or
+  the runner.
+- The text under the lists of users, members and workspaces stays still while the list loads and
+  when a search makes it shorter.
+- The keyboard focus shows as one solid ring on each button, link and part of a graph. It was pale
+  or absent on many of them, and invisible on the open section of the rail.
+- The focus of the keyboard no longer goes back to the top of the page after "Try again", "Show 10
+  more", a delete or a confirmation that closes.
+- "Next page" and "Previous page" say that they are off on the last and the first page, and keep the
+  focus.
+- The scroll bars, the date fields and the frame of the browser on a phone follow the theme.
+- The actions of "Add members", the cross of a dialog and the checkboxes are easier to click: 24 px
+  at least.
+- A command of the search bar that opens a form, or the "+" of the sidebar, asks before it replaces
+  a draft with changes on the same page: a layout of a dashboard, a new pipeline. The draft went
+  away with no question. "Back" leaves the page at once after several presses on a "+".
+- "Save labels" of a pipeline stays on: with no change, it closes the panel.
+- "New group" of the search bar works after a search in the list of projects.
+- When the search bar cannot read a list, it says so in its window only, with no other message.
+- On a phone, a row of tabs or of segments that is too wide scrolls in itself, with a fade on the
+  side that has more. The table of the permissions of a role keeps the name of the row in view.
+- On a phone, the members of a workspace and of a project show as cards, with their roles and their
+  menu in view. They were tables wider than the screen.
+- On a phone, the bar of a selection no longer covers the pages of a list: it is one line above
+  them.
+- On a phone, the messages show at the top, so they no longer cover the button that you use.
+- On a phone, the list of suggestions of a field has the width of the field, and no text field makes
+  the browser zoom in.
+- On a phone, the menu selects one link: the page that you see. It selected the section and the
+  page.
+- On a phone, the path of a page has more room, and "Copy link" is in its menu.
+- On a phone, a widget of the dashboard gives the room of its header to its title. A title that is
+  still too long ends with "…", and shows whole when you point at it or give it the focus. The
+  content of each widget stays inside its card. The table of the pipelines keeps the name and the
+  success rate.
+- The widgets of the dashboard no longer cut a part of their header to a text with no sense, like
+  "14 d…": the title is first, and a part that has no room goes away. In a small widget, a failed
+  delivery, a problem of a schedule and an offline runner show with an icon or a word, not only with
+  a color. A list shows whole rows only, and the legend of "Success rate" shows whole words.
+- "Quick actions" of the dashboard shows whole labels: a small widget shows fewer actions.
+- In French, the panel that edits a dashboard shows "Enregistrer" on its main button.
+- A long count of holders of a role no longer goes over the arrow of its row.
+- On a phone, the search and the filters of the projects fit on two lines.
+- The long name of a pipeline that is cut in the card of its project shows whole when the pointer or
+  the keyboard is on its row.
+- A name of one long word no longer pushes a page to the side, on a phone or in a narrow window. The
+  page of a role of the server, and the users of the administration, did it too.
+- On a phone, a tour of the help shows its whole text: its button is under it when there is no room.
+- A choice that is too long for its field ends with "…". It was cut in the middle of a letter.
+- A screen reader hears one loading on the roles of a workspace. It heard one for each section.
+- In the workspace selector, Escape in "Edit workspace" closes the dialog only, and the focus goes
+  back to the selector.
+- An error that a page already shows does not show a second time in a message.
+- With no network, a page says "You're offline", and loads as soon as the network is back. It
+  loaded with no end, or offered a retry that could not work.
+- A delete shows one message: "Trigger deleted", or "2 items deleted" for a selection. It showed one
+  for each item. Cancel and Delete of a job say that they are done.
+- A refused answer to an invitation says why, and keeps the draft of the page.
+- The status of a job has the same color on each page and in each widget.
+- With reduced motion, the parts that change size or place do not move.
+- The sign-up from an invitation signs in and opens the workspace of the invitation.
+- "Sign out" asks first when a dashboard or a pipeline has changes that are not saved. So do the
+  pages of a new project, a new trigger, a new runner and a role.
+- A name that exists already shows under its field, and the dialog stays with what you typed.
+- A page that does not load says one time what did not load, and the true reason. The page of a
+  pipeline that you cannot open does so too.
+- One service that does not answer no longer reloads the page every few seconds.
+- A delete of several pipelines shows one message, also when the server refuses one of them.
+- A person who cannot publish to the marketplace no longer sees "Publish", and the name of a
+  pipeline that this person cannot open is not a link.
+- One Escape closes a menu whose button shows a short text.
+- The keyboard focus goes to the next useful control after "Select all", after a delete of all the
+  rows, after a cancelled new group and in each step of a tour.
+- With reduced motion, the selected background of a choice does not slide.
+- A message no longer covers the card of a guided tour.
+- A long name in the table of the users is cut with "…" in its card, and does not cross its edge.
+- The role of a member shows whole in the list of the members.
+- The count 0 of a filter is easy to read.
+- The profile of an account with no username can be saved.
+- A bad invitation link has a "Sign in" button.
+
 ## [0.8.2] - 2026-12-23
 
 A right click on a row opens a menu of its actions, each list shows its actions in the same way, a

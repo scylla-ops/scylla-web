@@ -3,7 +3,7 @@ import { Permission, authorizationReady, can } from '@platform/authz';
 import { userState } from '@platform/user-state';
 import { i18n } from '@lingui/core';
 import { toast } from '@scylla/ui/utils';
-import { signOut } from '@base/features/login';
+import { leaveSession } from '@base/features/login';
 import { refusalOf } from '@shared/utils/scylla-error.ts';
 import { ToastMessages } from '@shared/utils/toast-messages.ts';
 import type {
@@ -212,7 +212,7 @@ export const userMutations = {
           USER_SESSIONS_QUERY_KEY(userId),
         );
         if (sessions?.some(session => session.id === sessionId && session.current)) {
-          await signOut();
+          await leaveSession();
         } else {
           await invalidateSessions(userId);
         }
@@ -229,7 +229,7 @@ export const userMutations = {
       onSuccess: (refusal: string | null) => {
         if (refusal !== null) return undefined;
         userState.forget();
-        return signOut();
+        return leaveSession();
       },
     }),
 

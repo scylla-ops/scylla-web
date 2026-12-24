@@ -13,6 +13,7 @@ export type {
   AccessPolicy,
   NavSectionDefinition,
   QueryErrorHandler,
+  QueryErrorOptions,
   QueryRetryPolicy,
   SecondSidebarLink,
   SecondSidebarSearch,
@@ -27,6 +28,7 @@ export type {
   ModuleRoute,
   ModuleRoutes,
   NavLink,
+  NavLinkAction,
   NavGroup,
   PageComponent,
   PageLoader,
@@ -66,7 +68,8 @@ export {
   type AppNavigator,
   type NavigateOptions,
 } from './navigation/navigator.ts';
-export { guardLeave, holdsLeave, type LeaveGuard } from './navigation/leave-guard.ts';
+export { openFormAt } from './navigation/open-form.ts';
+export { guardLeave, holdsLeave, leaveDocument, type LeaveGuard } from './navigation/leave-guard.ts';
 
 export {
   getModuleDomain,
@@ -81,10 +84,11 @@ export {
   createQuery,
   mutationOptions,
   queryOptions,
+  type CreateMutationOptions,
   type CreateMutationResult,
   type CreateQueryResult,
 } from './query/svelte-query.ts';
-export { isRetrying, type RetryingQuery } from './query/retrying.ts';
+export { isOffline, isRetrying, type RetryingQuery } from './query/retrying.ts';
 
 export type {
   TextsPoint,

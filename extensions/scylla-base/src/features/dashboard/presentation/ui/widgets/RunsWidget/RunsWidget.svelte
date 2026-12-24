@@ -1,8 +1,10 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import ChartColumnIcon from '@lucide/svelte/icons/chart-column';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartDot, ChartLegendItem, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { formatNumber, t } from '@scylla/ui/i18n';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
   import { viewMessages as messages } from '@base/features/dashboard/presentation/messages/widgets-view.messages.ts';
   import {
@@ -81,16 +83,18 @@
         outcomes: item.figures.outcomes,
         completed: scale(completed),
         failed: scale(failed),
-        other: scale(cancelled + orphaned),
+        orphaned: scale(orphaned),
+        cancelled: scale(cancelled),
+        top: scale(completed + failed + orphaned + cancelled),
       };
     }),
   );
 </script>
 
-{#snippet aside()}
+{#snippet legend()}
   <span class="flex items-center gap-1.5"><ChartDot tone="passed" />{t(widgetMessages.completed)}</span>
   <span class="flex items-center gap-1.5"><ChartDot tone="failed" />{t(widgetMessages.failed)}</span>
-  <span class="flex items-center gap-1.5"><ChartDot tone="canceled" />{t(widgetMessages.orphaned)}</span>
+  <span class="flex items-center gap-1.5"><ChartDot tone="skipped" />{t(widgetMessages.orphaned)}</span>
   <span class="flex items-center gap-1.5"><ChartDot tone="canceled" />{t(widgetMessages.cancelledLegend)}</span>
 {/snippet}
 
@@ -99,18 +103,19 @@
         {#each bars as bar (bar.start)}
           <BarTip
             class="flex h-full min-w-0 flex-1 flex-col-reverse gap-0.5"
-            top={bar.completed + bar.failed + bar.other}
+            top={bar.top}
             href={period.bucketHref(bar.start, bucket)}
             hint={bucketHint(bar.start, bucket, period.timeZone ?? 'UTC')}
           >
             {#if bar.completed > 0}<ChartSegment tone="passed" class="rounded-[3px]" style="height: {bar.completed}%" />{/if}
             {#if bar.failed > 0}<ChartSegment tone="failed" class="rounded-[3px]" style="height: {bar.failed}%" />{/if}
-            {#if bar.other > 0}<ChartSegment tone="canceled" class="rounded-[3px]" style="height: {bar.other}%" />{/if}
+            {#if bar.orphaned > 0}<ChartSegment tone="skipped" class="rounded-[3px]" style="height: {bar.orphaned}%" />{/if}
+            {#if bar.cancelled > 0}<ChartSegment tone="canceled" class="rounded-[3px]" style="height: {bar.cancelled}%" />{/if}
             {#snippet tip()}
               <span class="font-medium">{bucketLabel(bar.start, bucket, period.timeZone ?? 'UTC')}</span>
               <ChartLegendItem tone="passed" label={t(widgetMessages.completed)} value={bar.outcomes.completed} />
               <ChartLegendItem tone="failed" label={t(widgetMessages.failed)} value={bar.outcomes.failed} />
-              <ChartLegendItem tone="canceled" label={t(widgetMessages.orphaned)} value={bar.outcomes.orphaned} />
+              <ChartLegendItem tone="skipped" label={t(widgetMessages.orphaned)} value={bar.outcomes.orphaned} />
               <ChartLegendItem tone="canceled" label={t(widgetMessages.cancelledLegend)} value={bar.outcomes.cancelled} />
             {/snippet}
           </BarTip>
@@ -124,7 +129,7 @@
   title={t(TITLES[bucket])}
   icon={ChartColumnIcon as LucideIcon}
   meta={periodMeta(period.period)}
-  aside={size === 'l' ? undefined : aside}
+  legend={size === 'l' ? undefined : legend}
 >
   <WidgetBody
     {size}
@@ -132,7 +137,8 @@
     permission={viewPermissionName('jobs')}
     locked={!widgets.canReadJobs}
     loading={widgets.stats.isPending}
-    error={widgets.stats.isError}
+    error={isLoadFailed(widgets.stats)}
+    offline={isOffline(widgets.stats)}
     onRetry={() => void widgets.stats.refetch()}
     empty={total === 0}
     emptyTitle={t(widgetMessages.noJobsInPeriod)}
@@ -140,24 +146,25 @@
   >
     {#if size === 'l'}
       <div data-part="runs" class="flex min-h-0 flex-1 flex-col gap-4">
-        <dl class="flex min-w-0 gap-12">
+        <dl class="flex min-w-0 gap-12 @max-3xl:gap-5">
           <div class="flex min-w-0 flex-col gap-1">
             <dt class="sr-only">{t(messages.runsUnit)}</dt>
-            <dd class="text-[34px] leading-none font-medium tracking-tight tabular-nums">{countText(total)}</dd>
+            <dd class="text-3xl leading-none @max-3xl:text-2xl @max-3xl:leading-none font-medium tracking-tight tabular-nums">{countText(total)}</dd>
             <dd class="text-xs text-muted-foreground">{t(messages.runsUnit)}</dd>
           </div>
           <div class="flex min-w-0 flex-col gap-1">
             <dt class="sr-only">{t(UNITS[bucket])}</dt>
-            <dd class="text-[34px] leading-none font-medium tracking-tight tabular-nums">{mean}</dd>
+            <dd class="text-3xl leading-none @max-3xl:text-2xl @max-3xl:leading-none font-medium tracking-tight tabular-nums">{mean}</dd>
             <dd class="text-xs text-muted-foreground">{t(UNITS[bucket])}</dd>
           </div>
           {#if peak}
             <div class="flex min-w-0 flex-col gap-1">
               <dt class="sr-only">{t(messages.peakRuns(peak.count))}</dt>
-              <dd class="truncate text-[34px] leading-none font-medium tracking-tight">
+              <dd class="min-w-0 text-3xl leading-none @max-3xl:text-2xl @max-3xl:leading-none font-medium tracking-tight">
                 <WidgetLink
                   link={peakHref ? { href: peakHref } : null}
-                  title={bucketHint(peak.start, bucket, period.timeZone ?? 'UTC')}
+                  data-hint={bucketHint(peak.start, bucket, period.timeZone ?? 'UTC')}
+                  class="block truncate"
                 >
                   {bucketLabel(peak.start, bucket, period.timeZone ?? 'UTC')}
                 </WidgetLink>
@@ -173,7 +180,8 @@
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
               <ChartLegendItem tone="passed" label={t(widgetMessages.completed)} value={outcomes.completed} />
               <ChartLegendItem tone="failed" label={t(widgetMessages.failed)} value={outcomes.failed} />
-              <ChartLegendItem tone="canceled" label={t(widgetMessages.cancelledLegend)} value={outcomes.cancelled + outcomes.orphaned} />
+              <ChartLegendItem tone="skipped" label={t(widgetMessages.orphaned)} value={outcomes.orphaned} />
+              <ChartLegendItem tone="canceled" label={t(widgetMessages.cancelledLegend)} value={outcomes.cancelled} />
             </div>
           {/if}
         </div>
@@ -181,7 +189,7 @@
     {:else}
       <div data-part="runs" class="flex min-h-0 flex-1 items-end gap-6">
         <div class="flex min-w-32 shrink-0 flex-col gap-1">
-          <p class="text-5xl font-medium tracking-tight tabular-nums">{countText(total)}</p>
+          <p class="text-5xl font-medium tracking-tight tabular-nums @max-3xl:text-3xl">{countText(total)}</p>
           <p class="text-xs text-muted-foreground">{perBucketText(total, bars.length, bucket)}</p>
           <div class="mt-1"><ChangeBadge {change} /></div>
         </div>

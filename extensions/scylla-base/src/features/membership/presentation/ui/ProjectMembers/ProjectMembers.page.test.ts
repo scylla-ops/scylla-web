@@ -4,9 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import type { MemberEntity, MemberRoleEntity } from '@base/features/access';
-import { getQueryClient, type WidgetInjection } from '@scylla/core-sdk';
+import { getQueryClient, navigateTo, type WidgetInjection } from '@scylla/core-sdk';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
-import { entersWith } from '@test/layout.ts';
+import { addRow, expectAddRow } from '@test/add-row.ts';
+import { entersWith, sizeBoxes } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry, withWidgetInjections } from '@test/render.ts';
 import { membershipPoints } from '@base/features/membership/presentation/membership.points.ts';
@@ -110,6 +111,23 @@ afterEach(() => {
   permissionsStore.setState({ permissions: null });
 });
 
+describe('ProjectMembersPage in a narrow box', () => {
+  beforeEach(() => sizeBoxes(343));
+
+  it('shows each member as a card, with its action', async () => {
+    render(ProjectMembersPage, { projectId: 'project-1' });
+    await screen.findByText('Alice');
+
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    const [alice, bob] = screen.getAllByRole('article');
+    expect(within(alice).getByText('Alice')).toBeInTheDocument();
+    expect(within(bob).getByRole('button', { name: 'Change in Acme' })).toBeInTheDocument();
+
+    await userEvent.click(within(alice).getByRole('button', { name: 'Change roles' }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+});
+
 describe('ProjectMembersPage', () => {
   it('renders nothing without a project id', () => {
     render(ProjectMembersPage);
@@ -183,12 +201,18 @@ describe('ProjectMembersPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('has the title "Members", as the page of the members of the workspace', () => {
+    setUp();
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Members' })).toBeInTheDocument();
+  });
+
   it('disables adding without MANAGE_PROJECT_GRANTS', async () => {
     grant([Permission.LIST_PROJECT_MEMBERS]);
     setUp();
     await screen.findByText('Alice');
 
-    expect(screen.getByRole('button', { name: 'Add to Web' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Add members' })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
@@ -334,10 +358,10 @@ describe('ProjectMembersPage', () => {
 
     beforeEach(() => listMembers.mockResolvedValue([]));
 
-    it('offers "Add to <project>" in the empty list, and it opens the chooser of a member', async () => {
+    it('offers "Add members" in the empty list, and it opens the chooser of a member', async () => {
       setUp();
 
-      await userEvent.click(within(await emptyState()).getByRole('button', { name: 'Add to Web' }));
+      await userEvent.click(within(await emptyState()).getByRole('button', { name: 'Add members' }));
 
       expect(await screen.findByRole('combobox', { name: 'Member' })).toBeInTheDocument();
     });
@@ -356,11 +380,11 @@ describe('ProjectMembersPage', () => {
       setUp();
 
       const alert = await screen.findByRole('alert');
-      expect(within(alert).getByText('Unable to load members')).toBeInTheDocument();
+      expect(within(alert).getByText("We couldn't load the members")).toBeInTheDocument();
       expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
       expect(document.querySelector('[data-slot="empty-state"]')).not.toBeInTheDocument();
       // The one add button is the one of the header.
-      expect(screen.getAllByRole('button', { name: 'Add to Web' })).toHaveLength(1);
+      expect(screen.getAllByRole('button', { name: 'Add members' })).toHaveLength(1);
     });
 
     it('keeps the list when a refresh fails', async () => {
@@ -427,6 +451,22 @@ describe('ProjectMembersPage', () => {
       expect(await screen.findByRole('combobox', { name: 'Member' })).toBeInTheDocument();
     });
 
+    it('opens the chooser again on the open page', async () => {
+      navigator = installTestNavigator({ pathname: '/acme/projects/project-1/members' });
+      setUp();
+      await screen.findByText('Alice');
+      expect(screen.queryByRole('combobox', { name: 'Member' })).not.toBeInTheDocument();
+
+      for (let press = 0; press < 2; press++) {
+        navigateTo('/acme/projects/project-1/members?add');
+        expect(await screen.findByRole('combobox', { name: 'Member' })).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        await vi.waitFor(() =>
+          expect(screen.queryByRole('combobox', { name: 'Member' })).not.toBeInTheDocument(),
+        );
+      }
+    });
+
     it('opens nothing with ?add without MANAGE_PROJECT_GRANTS', async () => {
       grant([Permission.LIST_PROJECT_MEMBERS]);
       navigator = installTestNavigator({ pathname: '/acme/projects/project-1/members', search: '?add' });
@@ -435,5 +475,25 @@ describe('ProjectMembersPage', () => {
 
       expect(screen.queryByRole('combobox', { name: 'Member' })).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('the end of the list', () => {
+  it('opens the choice of a member, with the focus in it', async () => {
+    setUp();
+    await expectAddRow('Add members');
+
+    await userEvent.click(addRow()!);
+
+    await vi.waitFor(() => expect(document.activeElement).toHaveAttribute('role', 'combobox'));
+    await expectAddRow(null);
+  });
+
+  it('is not there for a person who may only read the members', async () => {
+    grant([Permission.LIST_PROJECT_MEMBERS]);
+    setUp();
+
+    expect(await screen.findByText('Alice')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
   });
 });

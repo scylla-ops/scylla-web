@@ -25,13 +25,17 @@ msgstr "••••••••"
 msgid "A provider can send an email that the person does not own. So Scylla does not link by email alone. Scylla sends a mail to the person after the link."
 msgstr "A provider can send an email that the person does not own. So Scylla does not link by email alone. Scylla sends a mail to the person after the link."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:35
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:37
 msgid "Accept and continue"
 msgstr "Accept and continue"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:25
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:27
 msgid "Accept the terms of service to use your account."
 msgstr "Accept the terms of service to use your account."
+
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:14
+msgid "Accept the terms to continue."
+msgstr "Accept the terms to continue."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:7
 msgid "Ada Lovelace"
@@ -41,7 +45,7 @@ msgstr "Ada Lovelace"
 msgid "Add an email to your account at {provider} and verify it. Then try again."
 msgstr "Add an email to your account at {provider} and verify it. Then try again."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:14
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:17
 msgid "Already have an account? Sign in"
 msgstr "Already have an account? Sign in"
 
@@ -66,11 +70,11 @@ msgstr "Back to sign in"
 msgid "Back to your account"
 msgstr "Back to your account"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:22
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:24
 msgid "By continuing, you agree to the {terms} and acknowledge the {privacy}."
 msgstr "By continuing, you agree to the {terms} and acknowledge the {privacy}."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:23
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:25
 msgid "By continuing, you agree to the {terms}."
 msgstr "By continuing, you agree to the {terms}."
 
@@ -90,7 +94,7 @@ msgstr "Confirm password"
 msgid "Confirm the password"
 msgstr "Confirm the password"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:17
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:20
 msgid "Continue with {provider}"
 msgstr "Continue with {provider}"
 
@@ -102,7 +106,7 @@ msgstr "Create an account"
 msgid "Create the account"
 msgstr "Create the account"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:37
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:39
 msgid "Decline and delete my account"
 msgstr "Decline and delete my account"
 
@@ -143,11 +147,11 @@ msgstr "Forgot password?"
 msgid "Get a new link"
 msgstr "Get a new link"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:11
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:12
 msgid "I accept the {terms}"
 msgstr "I accept the {terms}"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:12
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:13
 msgid "I accept the {terms}, version {version}"
 msgstr "I accept the {terms}, version {version}"
 
@@ -204,11 +208,11 @@ msgstr "New accounts are not allowed here"
 msgid "New password"
 msgstr "New password"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:27
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:29
 msgid "New terms of service"
 msgstr "New terms of service"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:15
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:18
 msgid "No account yet? Create one"
 msgstr "No account yet? Create one"
 
@@ -224,11 +228,11 @@ msgstr "Not in your inbox? Look in your spam or junk folder."
 msgid "Nothing changed. Try again in a few minutes."
 msgstr "Nothing changed. Try again in a few minutes."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:24
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:26
 msgid "One last step"
 msgstr "One last step"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:16
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:19
 msgid "or"
 msgstr "or"
 
@@ -241,15 +245,15 @@ msgstr "Password"
 msgid "Password of {email}"
 msgstr "Password of {email}"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:10
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:11
 msgid "Privacy policy"
 msgstr "Privacy policy"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:33
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:35
 msgid "Read the {terms} and the {privacy} before you accept."
 msgstr "Read the {terms} and the {privacy} before you accept."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:34
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:36
 msgid "Read the {terms} before you accept."
 msgstr "Read the {terms} before you accept."
 
@@ -284,7 +288,7 @@ msgstr "Session"
 #: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:4
 #: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:12
 #: extensions/scylla-base/src/features/login/presentation/messages/password-reset.messages.ts:20
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:22
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:25
 msgid "Sign in"
 msgstr "Sign in"
 
@@ -292,9 +296,13 @@ msgstr "Sign in"
 msgid "Sign in first"
 msgstr "Sign in first"
 
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:16
+msgid "Sign in to join the workspace. If you already had an account, use its password."
+msgstr "Sign in to join the workspace. If you already had an account, use its password."
+
 #: extensions/scylla-base/src/features/login/presentation/login.commands.ts:10
 #: extensions/scylla-base/src/features/login/presentation/login.commands.ts:14
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:36
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:38
 msgid "Sign out"
 msgstr "Sign out"
 
@@ -306,7 +314,7 @@ msgstr "Sign out of Scylla?"
 msgid "Sign-in with {provider} is only for people who have an account. Ask an admin to add you first."
 msgstr "Sign-in with {provider} is only for people who have an account. Ask an admin to add you first."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:26
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:28
 msgid "Signed in as"
 msgstr "Signed in as"
 
@@ -319,7 +327,7 @@ msgstr "Something went wrong on the server. Try again in a few minutes."
 msgid "Start again"
 msgstr "Start again"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:30
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:32
 msgid "Takes effect on {date}"
 msgstr "Takes effect on {date}"
 
@@ -327,7 +335,7 @@ msgstr "Takes effect on {date}"
 msgid "Tell your admin. The redirect URL of Scylla is not accepted at {provider}."
 msgstr "Tell your admin. The redirect URL of Scylla is not accepted at {provider}."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:9
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:10
 msgid "Terms of service"
 msgstr "Terms of service"
 
@@ -369,23 +377,23 @@ msgstr "The sign-in request expired"
 msgid "The sign-in was refused at {provider}"
 msgstr "The sign-in was refused at {provider}"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:19
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:21
 msgid "The terms changed (version {version}). Read them and tick the box again."
 msgstr "The terms changed (version {version}). Read them and tick the box again."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:16
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:18
 msgid "The terms changed while you filled in the form (version {version}). Read them and tick the box again."
 msgstr "The terms changed while you filled in the form (version {version}). Read them and tick the box again."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:17
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:19
 msgid "The terms changed while you filled in the form. Read them and tick the box again."
 msgstr "The terms changed while you filled in the form. Read them and tick the box again."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:20
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:22
 msgid "The terms changed. Read them and tick the box again."
 msgstr "The terms changed. Read them and tick the box again."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:28
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:30
 msgid "The terms of service changed. Accept the new version to keep using your account."
 msgstr "The terms of service changed. Accept the new version to keep using your account."
 
@@ -397,9 +405,9 @@ msgstr "This account at {provider} is used by another person"
 msgid "This is not my account"
 msgstr "This is not my account"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:21
-msgid "This link is not valid any more. If your account is not active yet, enter your email to get a new link."
-msgstr "This link is not valid any more. If your account is not active yet, enter your email to get a new link."
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:24
+msgid "This link is no longer valid. If your account isn't active yet, enter your email to get a new link."
+msgstr "This link is no longer valid. If your account isn't active yet, enter your email to get a new link."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/password-reset.messages.ts:21
 msgid "This link is not valid or has expired."
@@ -414,10 +422,10 @@ msgid "To connect {provider}, you must be signed in. Sign in, then start again f
 msgstr "To connect {provider}, you must be signed in. Sign in, then start again from your account."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:12
-msgid "Too many requests. Wait some minutes, then try again."
-msgstr "Too many requests. Wait some minutes, then try again."
+msgid "Too many attempts. Try again in a few minutes."
+msgstr "Too many attempts. Try again in a few minutes."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/pending-link.messages.ts:18
+#: extensions/scylla-base/src/features/login/presentation/messages/pending-link.messages.ts:19
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:5
 msgid "Try again"
 msgstr "Try again"
@@ -430,17 +438,25 @@ msgstr "Try again. If it happens again, tell your admin."
 msgid "Use the account at {provider} that you linked, or remove it on the Security page of your account first."
 msgstr "Use the account at {provider} that you linked, or remove it on the Security page of your account first."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:18
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:21
 msgid "Verify your email"
 msgstr "Verify your email"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:19
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:22
 msgid "Verifying your email address…"
 msgstr "Verifying your email address…"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:29
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:31
 msgid "Version {version}"
 msgstr "Version {version}"
+
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:9
+msgid "We couldn't load the terms"
+msgstr "We couldn't load the terms"
+
+#: extensions/scylla-base/src/features/login/presentation/messages/pending-link.messages.ts:18
+msgid "We couldn't load your sign-in request"
+msgstr "We couldn't load your sign-in request"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:13
 msgid "We sent a link to {email}. Open it to activate your account."
@@ -450,11 +466,11 @@ msgstr "We sent a link to {email}. Open it to activate your account."
 msgid "We sent a new link to {email}."
 msgstr "We sent a new link to {email}."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:14
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:16
 msgid "We use your data to create and run your account. See the {privacy}."
 msgstr "We use your data to create and run your account. See the {privacy}."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:31
+#: extensions/scylla-base/src/features/login/presentation/messages/terms.messages.ts:33
 msgid "What changes"
 msgstr "What changes"
 
@@ -475,6 +491,10 @@ msgstr "You stopped the sign-in"
 msgid "Your account already signs in with {provider}"
 msgstr "Your account already signs in with {provider}"
 
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:14
+msgid "Your account is ready. Sign in."
+msgstr "Your account is ready. Sign in."
+
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:27
 msgid "Your account is turned off"
 msgstr "Your account is turned off"
@@ -483,7 +503,7 @@ msgstr "Your account is turned off"
 msgid "Your email address is not verified yet. Open the link in the mail that we sent you to activate your account."
 msgstr "Your email address is not verified yet. Open the link in the mail that we sent you to activate your account."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:20
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:23
 msgid "Your email address is verified. You can sign in."
 msgstr "Your email address is verified. You can sign in."
 

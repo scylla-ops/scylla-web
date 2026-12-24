@@ -16,7 +16,7 @@
   const id = $props.id();
 </script>
 
-<div class="grid gap-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
   <MailField id={`${id}-username`} label={t(messages.username)} hint={t(messages.usernameHint)}>
     {#snippet children(describedBy)}
       <Input
@@ -59,7 +59,7 @@
   </MailField>
 </div>
 
-<div class="grid gap-4 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
   <MailField
     id={`${id}-from-address`}
     label={t(messages.fromAddress)}

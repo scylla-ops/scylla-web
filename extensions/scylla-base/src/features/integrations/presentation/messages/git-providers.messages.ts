@@ -2,6 +2,7 @@ import { msg } from '@lingui/core/macro';
 
 export const gitProvidersMessages = {
   title: msg({ context: 'instance', message: 'Git providers' }),
+  loadError: msg`We couldn't load the Git providers`,
   description: msg`The GitHub App of this Scylla server. The workspaces connect GitHub with it. GitLab.com needs no App: each workspace gives the token of a service account.`,
   githubApp: msg`GitHub App`,
   noApp: msg`No App yet. Scylla creates one for this server with the GitHub manifest flow: you confirm on GitHub, and Scylla gets and seals the keys.`,
@@ -12,7 +13,7 @@ export const gitProvidersMessages = {
   organizationRequired: msg`Type the login of the organization.`,
   organizationInvalid: msg`A login has letters, digits and hyphens, at most 39 characters.`,
   publicUrl: msg`Public URL of Scylla`,
-  publicUrlHint: msg`GitHub sends the webhooks to this URL. If GitHub cannot reach it, Scylla polls the repositories every 2 minutes.`,
+  publicUrlHint: msg`GitHub sends the webhooks to this URL. If GitHub can't reach it, Scylla polls the repositories every 2 minutes.`,
   create: msg`Create GitHub App`,
   githubComOnly: msg`github.com only in this release.`,
   onlyAdmins: msg`Only an instance admin can change the GitHub App.`,
@@ -34,11 +35,11 @@ export const gitProvidersMessages = {
   removeContinue: msg`Remove the App`,
 
   creating: msg`Creating the GitHub App…`,
-  failedTitle: msg`Scylla could not create the GitHub App`,
+  failedTitle: msg`Scylla couldn't create the GitHub App`,
   stateExpired: msg`The link expired. Create the App again.`,
   appExists: msg`This server has a GitHub App. Remove it first.`,
   secretKeyMissing: msg`The server has no key for the secrets. Set SCYLLA_SECRET_KEY, then try again.`,
   managedBySettings: msg`The GitHub App comes from the settings of the server.`,
-  githubUnavailable: msg`GitHub did not answer. Try again.`,
+  githubUnavailable: msg`GitHub isn't responding. Try again in a moment.`,
   backToGitProviders: msg`Back to Git providers`,
 };

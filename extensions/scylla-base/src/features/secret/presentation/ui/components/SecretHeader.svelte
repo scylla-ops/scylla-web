@@ -1,9 +1,9 @@
 <script lang="ts">
   import { can, Permission } from '@platform/authz';
-  import { createMutation } from '@scylla/core-sdk';
   import { FeatureHeader } from '@scylla/ui';
   import { createFeatureSelection } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
+  import { createBulkDelete } from '@shared/presentation/bulk-delete.state.ts';
   import { secretMutations } from '@base/features/secret/presentation/secret.queries.ts';
   import { secretMessages } from '@base/features/secret/presentation/messages/secret.messages.ts';
 
@@ -17,12 +17,10 @@
 
   let { activeCount, secretIds, projectId, onAddSecret }: Props = $props();
 
-  const deleteSecret = createMutation(() => secretMutations.remove(projectId));
+  const bulkDelete = createBulkDelete(() => secretMutations.remove(projectId));
 
   // A getter: the ids arrive later.
-  const selection = createFeatureSelection('secrets', () => secretIds, {
-    deleteItem: id => deleteSecret.mutateAsync(id),
-  });
+  const selection = createFeatureSelection('secrets', () => secretIds, bulkDelete);
 
   const canCreate = $derived(can(Permission.CREATE_SECRET, { projectId }));
   const canDelete = $derived(can(Permission.DELETE_SECRET, { projectId }));

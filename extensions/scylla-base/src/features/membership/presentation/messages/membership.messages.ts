@@ -5,16 +5,23 @@ export const membershipMessages = {
   ok: msg`OK`,
   chooseRole: msg`Choose a role`,
   chooseProject: msg`Choose a project`,
+  needsPerson: msg`Add at least one person.`,
+  needsRole: msg`Choose a role.`,
+  needsProject: msg`Choose a project.`,
+  needsMember: msg`Choose a member.`,
+  inviteNeedsRole: msg`An invitation needs a built-in role that isn't Workspace owner.`,
+  cannotGiveRole: msg`You can only give a role when you have all its permissions.`,
   chooseMember: msg`Choose a member`,
   customRole: msg`Custom`,
   addMembers: msg`Add members`,
+  addApp: msg`Add an app`,
   addMembersHint: msg`They get the workspace role, and a role in each project that you choose.`,
   people: msg`People`,
   apps: msg`Apps`,
   removeChip: msg`Remove this person`,
   removeRow: msg`Remove`,
   addPeoplePlaceholder: msg`Add a name or an email`,
-  emailOnlyHint: msg`You cannot browse the users of the server. Type an email to send an invitation. Press Enter, comma or space to add it.`,
+  emailOnlyHint: msg`Type an email address to invite someone, then press Enter, comma or space.`,
   addPeopleHint: msg`Press Enter, comma or space to add an email. You can paste a list.`,
   workspaceRole: msg`Workspace role`,
   addWorkspaceRole: msg`+ Add another workspace role`,
@@ -26,7 +33,7 @@ export const membershipMessages = {
   inviteHint: msg`An invited person gets one built-in workspace role when they accept. Give the project roles after that.`,
   whatTheyGet: msg`What they get`,
   seeAllPermissions: msg`See all permissions`,
-  removeHint: msg`This person loses all of the access in this workspace at once.`,
+  removeHint: msg`This person will immediately lose all access to this workspace.`,
   ownerStays: msg`Only an owner can take back the role Workspace owner. This role stays.`,
   ownerNotInvited: msg`An invitation does not carry the role Workspace owner. Give it after the person joins.`,
   removeFromWorkspaceAction: msg`Remove from the workspace`,
@@ -36,7 +43,7 @@ export const membershipMessages = {
   columnActions: msg`Actions`,
   seeAccess: msg`See the access`,
   changeRoles: msg`Change roles`,
-  eachChangeApplies: msg`Each change applies at once.`,
+  eachChangeApplies: msg`Changes apply immediately.`,
   rolesOnProjects: msg`Roles on projects`,
   rolesFromWorkspace: msg`Roles from the workspace`,
   keep: msg`Keep`,
@@ -46,7 +53,7 @@ export const membershipMessages = {
   projectRuleHint: msg`Add the person in Access › Members, then give the project role. An app gets roles only in the workspace that owns it.`,
   memberKind: msg`The kind of member`,
   searchMembers: msg`Search members`,
-  memberNotFound: msg`This member did not load.`,
+  memberNotFound: msg`We couldn't load this member`,
   theirRoles: msg`Roles`,
   theirRolesHint: msg`On the workspace and on its projects`,
   direct: msg`Direct`,
@@ -63,12 +70,16 @@ export const membershipMessages = {
   members: msg`Members`,
   cancel: msg`Cancel`,
   noRole: msg`No role`,
-  rolesLoadFailed: msg`Cannot load the roles`,
-  membersLoadError: msg`Unable to load members`,
-  actorsLoadError: msg`Unable to load the list`,
+  rolesLoadFailed: msg`We couldn't load the roles`,
+  permissionsLoadError: msg`We couldn't load the permissions`,
+  projectsLoadError: msg`We couldn't load the projects`,
+  withoutProjectRole: msg`Continue with no project role`,
+  membersLoadError: msg`We couldn't load the members`,
+  actorsLoadError: msg`We couldn't load the list`,
 
   selectAnWorkspace: msg`Select a workspace to see its members.`,
   workspaceNewDenied: msg`You don't have permission to admit members here.`,
+  addNotHere: msg`You can't add a member from here.`,
   workspaceEmpty: msg`Nobody belongs to this workspace yet.`,
   appsEmpty: msg`No app has a role in this workspace yet.`,
   noMemberMatches: msg`No member matches`,
@@ -85,7 +96,7 @@ export const membershipMessages = {
 };
 
 export const lockedRole = (names: string) =>
-  msg`Locked. You do not have ${names}, so you cannot give it.`;
+  msg`Locked: you can only give permissions you have yourself. Missing: ${names}.`;
 export const addTitle = (workspace: string) => msg`Add members to ${workspace}`;
 export const morePeople = (count: number) =>
   msg`${plural(count, { one: '# more person. Type to narrow the list.', other: '# more people. Type to narrow the list.' })}`;
@@ -111,22 +122,20 @@ export const changeTitle = (name: string) => msg`Change the roles of ${name}`;
 export const rolesIn = (scope: string) => msg`Roles in ${scope}`;
 export const removeFrom = (scope: string) => msg`Remove from ${scope}`;
 export const lastRoleWarning = (name: string, workspace: string) =>
-  msg`This is the last role of ${name} in ${workspace}. This person leaves the workspace and loses the roles on its projects.`;
-export const membersOf = (project: string) => msg`Members of ${project}`;
+  msg`This is ${name}'s last role in ${workspace}. Removing it also removes them from the workspace and its projects.`;
 export const changeIn = (scope: string) => msg`Change in ${scope}`;
 export const projectRuleTitle = (workspace: string) =>
   msg`A project role needs a role in ${workspace} first`;
 export const workspaceBlurb = (workspace: string, again: string) =>
   msg`People and apps with a role in ${workspace}. A workspace role covers every project of ${again}. A project role adds power on one project.`;
 export const whatCanDo = (name: string) =>
-  msg`What ${name} can do, and which role gives it. This page is read only. To change this access, change the roles.`;
+  msg`What ${name} can do, and the role behind each permission. To change it, edit their roles.`;
 export const effectiveHint = (scope: string) =>
   msg`Each permission in ${scope}, from all of the roles`;
 export const projectOption = (project: string) => msg`Project · ${project}`;
 export const workspaceOption = (workspace: string) => msg`Workspace · ${workspace}`;
 export const effectiveCell = (permission: string, scope: string) => msg`${permission} in ${scope}`;
 export const openRole = (role: string) => msg`Open ${role}`;
-export const addTo = (project: string) => msg`Add to ${project}`;
 export const cannotRemove = (name: string) => msg`You cannot remove ${name}`;
 export const lastOwnerBody = (name: string, workspace: string) =>
   msg`${name} is the last owner of ${workspace}. A workspace must always have one. Make another person an owner first.`;

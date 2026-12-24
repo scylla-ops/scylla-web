@@ -155,7 +155,7 @@ No `domain/`, no `infrastructure/` — correct for this module, do not add them.
 
 | Mount | Path | Permission | Component |
 |---|---|---|---|
-| `workspace` | `dashboard` | `READ_WORKSPACE` | `Dashboard.page.svelte` (the default dashboard) |
+| `workspace` | `dashboard` | `READ_WORKSPACE` | `Dashboard.page.svelte` (the default dashboard). `?newDashboard` opens the form of a new one: the search bar uses it |
 | `workspace` | `dashboards/:dashboardId` | `READ_WORKSPACE` | `Dashboard.page.svelte` |
 
 Sidebar: section `workspace`, order `10`, icon `LayoutDashboard`. The rail item `dashboard`
@@ -167,7 +167,9 @@ The module gives the name of the open dashboard to the top bar
 trail, on a wide screen and on a phone. It shows only while the set of the dashboards is known
 (`known`: the data of the query, which stays true after a failed refetch; `loaded` does not).
 Before the first load the set is a placeholder ("Ops overview"), which is not a crumb: the trail
-then shows the root alone, as a link. The route crumb "Dashboard" does not show.
+then shows the root alone, as a link. When the first load fails, or waits for the network, the set is
+empty and `failure` is there: the page shows it in the place of the dashboard, the panel lists no
+dashboard, and "Edit" is off until the set is known. The route crumb "Dashboard" does not show.
 
 The two routes have the share button of the top bar. Its link is `dashboardView.shareUrl`:
 `/<workspace>/dashboards/<id>` and the query string (the period), never `/dashboard`, which
@@ -219,12 +221,26 @@ narrower permission without moving that redirect target too.
   failed fire, missed time, offline runner), the open and the new counts, and the error of the
   node or of the job. A `PERMISSION_DENIED` shows Locked. The summary sentence counts the open
   items of the server.
+- **A status is never a color alone, and never only at the end of the header**: a small card has no
+  room there. `ProblemCount` gives an icon, the number and its word in the content of `xs` and `s`
+  (Webhooks, Schedules). An offline runner has a ring in place of a full dot, and says "offline".
+- **A row of a list is whole or absent.** `createFittingRows` (`parts/`) counts the rows that fit in
+  the free height of the card (Capacity, Pipelines, Schedules, Right now). When rows stay out, the
+  last line gives their number ("+3 more", `cut`): in Right now it leads to the nearest page that has
+  these jobs (`moreJobsLink`), because the workspace has no list of its jobs.
+- **The projects of Run minutes give the total of the month** (`monthRows`): the last row has the
+  projects that have no row.
+- **`TimeAxis` puts an hour on its place**, centered; the first and the last one stay inside. A row
+  of labels with equal gaps is not on the scale of its chart.
+- **A person of Activity `s` shows by the avatar only**: the line has the room for the action.
 - **An empty widget adds its first item, for a person who can** (`WidgetBody` `emptyAction`, the
   links of `widget-navigation.ts`): Capacity gives "Add a runner" (`create_app`), Pipelines gives
   "New pipeline" in the project of the scope (`create_pipeline`), or "New project" with no scope
   (`create_project`). Without the right, no button.
 - **The list of dashboards has a "+" on its title**, as "New dashboard" at its end. A mouse sees it
   on hover and on focus.
+- The lists of Quick actions show a skeleton or a compact error with a retry until their query has
+  data: "No pipelines yet" is only for a list that loaded.
 - Activity is partial: the job ends only (no G1). Quick actions has no "Fire a trigger" (C1)
   and no "Add a secret" (a secret belongs to a project).
 - **The page has no header.** The Figma page "Dashboard" (`695:13437`, frame `1524:6327`) puts
@@ -239,13 +255,17 @@ narrower permission without moving that redirect target too.
 - **The scope is one project or all.** `GetJobStats` gets `projectIds`. The other widgets keep
   the pipelines and the jobs of the project (by `PipelineSummary.projectId`).
 - **Sentence says "All clear." only from three good reads**: the summaries, the live jobs and the
-  items of Needs you. One of them in error, also after a refresh, shows the error: a health sentence
-  does not come from old data. Its Retry reads again each one in error. The refusal of the items
+  items of Needs you. One of them with no data, or a refresh that fails while no item is open, shows
+  the error: "All clear." does not come from old data. Its Retry reads again each one in error. The refusal of the items
   (`attentionLocked`) shows Locked with no permission name.
+- **Each other widget keeps its data when a refresh fails**: its `error` is `isLoadFailed(query)`,
+  never `query.isError` (`widgets/__test__/widget-refresh.test.ts`). One exception: a widget that would
+  say that all is clear, or that nothing runs, from old data shows the error (Needs you, "Most
+  failures" of Ranking, Right now): `isLoadFailed(query) || (query.isError && clear)`.
 - **Each widget takes `size`.** The default layout of the design: Sentence `l`, Timeline `m`,
   Right now `m`, Needs you `l`, Success rate `s`, Runners `s`, Pipelines `m`, Runs `m`, then four
   `xs` (Run minutes, Run duration, Right now, Runners). An `xs` widget with its own title in the
-  content sets `bare`.
+  content sets `bare`. A title that a phone would cut in `xs` has a `shortTitle` (one word).
 - **A widget that the user cannot read shows Locked.** Success rate, Run duration, Right now
   and Activity need `LIST_JOBS_BY_WORKSPACE`, Pipelines needs `LIST_PIPELINES_BY_WORKSPACE`,
   Needs you needs both. The server gives `GetJobStats` and `ListPipelineSummaries` with the same
@@ -286,7 +306,7 @@ narrower permission without moving that redirect target too.
   Activity opens the jobs of its pipeline.
 - **What looks clickable opens a page, with a real link.** A name, a count or a bar of a widget
   is an `<a href>` (`WidgetLink`, `JobRunMark` with `href`, `BarTip` with `href`, `Button` with
-  `href`), so a middle click opens a new tab. Its `title` tells what a click opens. The URLs come
+  `href`), so a middle click opens a new tab. Its `data-hint` tells what a click opens. The URLs come
   from `scyllaHref` of `@platform/context`, through `widget-navigation.ts`. A link into a project
   sets the project and the pipeline of the store on a plain click (`enterPlace`), as
   `scyllaNavigate` does. With no page (a job of a pipeline that the dashboard does not know, the
@@ -313,7 +333,10 @@ a widget), `1527:8165` (widget data), `1529:8782` (layouts), `1529:9001` (new la
 
 - **"Edit dashboard" starts a draft** (`dashboardEditor`). Each change goes to the draft and to
   its undo list. "Save layout" stores the draft in the set; "Cancel" drops it. The page and the
-  panel read the same module state.
+  panel read the same module state. After "Discard and leave", the draft goes only when the
+  address changes: "Accept" of an invitation leaves after the answer of the server, and a refusal keeps
+  the page with its draft. A draft ends with its workspace: the first dashboard of each
+  workspace has the same id.
 - **The palette replaces the panel.** A kind with data opens "Add a widget", or drags onto the
   grid. A kind with no data shows "soon". Each kind has data now.
 - **The Pipeline widget tells the job that runs or waits now** (`liveRunOf`, with the state of

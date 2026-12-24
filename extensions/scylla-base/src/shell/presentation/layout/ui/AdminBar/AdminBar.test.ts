@@ -23,7 +23,7 @@ describe('AdminBar', () => {
   it('names the server that the administration changes', () => {
     render(AdminBar);
 
-    expect(screen.getByText(window.location.host)).toHaveAttribute('title', window.location.host);
+    expect(screen.getByText(window.location.host)).toHaveAttribute('data-hint', window.location.host);
   });
 
   it('shows the server from 1024 px, before the button, 240 px at most with an ellipsis', () => {

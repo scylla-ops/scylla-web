@@ -9,31 +9,13 @@
   const layout = createCompactContainer(JOB_LOG_SPLIT_MIN_WIDTH_PX);
 </script>
 
-<!--
-  The page of a job that loads: the header, then the nodes beside the log. The header rows wrap
-  as the real ones (`JobHeader`): the title, the id badge (38 px) and the status (34 px), then
-  the buttons, then the facts.
--->
+<!-- The page of a job that loads, under its header: the nodes beside the log. -->
 <div
-  class="flex h-full min-h-0 w-full flex-col gap-3"
+  class="flex min-h-0 w-full flex-1 flex-col"
   role="status"
   aria-busy="true"
   aria-label={t(jobsMessages.loading)}
 >
-  <div data-part="job-skeleton-header" class="flex shrink-0 flex-col gap-2">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-        <div class="flex h-[30px] items-center sm:h-10"><Skeleton class="h-6 w-12 sm:h-7" /></div>
-        <Skeleton class="h-[38px] w-[309px] max-w-full rounded-full" />
-        <Skeleton class="h-[34px] w-48 rounded-full" />
-      </div>
-      <div class="flex items-center gap-2"><Skeleton class="h-7 w-[105px]" /></div>
-    </div>
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <div class="flex h-4 items-center"><Skeleton class="h-3 w-8" /></div>
-      <div class="flex h-4 items-center"><Skeleton class="h-3 w-60" /></div>
-    </div>
-  </div>
   <div
     {@attach layout.measure}
     data-part="job-skeleton-workspace"

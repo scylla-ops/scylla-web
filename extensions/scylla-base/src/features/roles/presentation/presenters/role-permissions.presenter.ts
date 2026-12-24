@@ -18,7 +18,9 @@ export type PermissionSummary =
   | { kind: 'full'; hint: string }
   | { kind: 'viewOnly'; areas: string }
   | { kind: 'chips'; chips: PermissionChip[] }
-  | { kind: 'none' };
+  | { kind: 'none' }
+  /** The catalog did not load: nothing tells which permissions are implicit. */
+  | { kind: 'unknown' };
 
 const split = (id: string) => {
   const at = id.lastIndexOf('.');
@@ -54,11 +56,12 @@ const isViewOnly = (actions: readonly string[]) => actions.length === 1 && actio
  */
 export const permissionSummary = (
   role: RoleEntity,
-  areas: readonly CatalogArea[],
+  areas?: readonly CatalogArea[],
 ): PermissionSummary => {
-  if (role.fullControl || holdsAll(role, areas)) {
+  if (role.fullControl || (areas && holdsAll(role, areas))) {
     return { kind: 'full', hint: t(fullControlHints[role.level]) };
   }
+  if (!areas) return { kind: 'unknown' };
 
   const implicit = new Set(
     areas.flatMap(area => area.permissions.filter(one => one.implicit).map(one => one.id)),

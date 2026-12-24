@@ -22,5 +22,5 @@ export {
   type AppFilter,
 } from './presentation/apps.queries.ts';
 /** A loader: a barrel must not re-export a component. */
-export const loadNoRunnersBanner = () =>
-  import('./presentation/ui/components/NoRunnersBanner/NoRunnersBanner.svelte');
+export const loadNoRunnersNotice = () =>
+  import('./presentation/ui/components/NoRunnersNotice/NoRunnersNotice.svelte');

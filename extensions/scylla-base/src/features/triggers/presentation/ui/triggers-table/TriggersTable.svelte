@@ -10,7 +10,10 @@
     DataTable,
   } from '@scylla/ui';
   import { createDialogTarget, createSelection } from '@scylla/ui/state';
+  import { i18n } from '@lingui/core';
   import { t } from '@scylla/ui/i18n';
+  import { toast } from '@scylla/ui/utils';
+  import { ToastMessages } from '@shared/utils/toast-messages.ts';
   import type { VcsProvider } from '@base/features/integrations';
   import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
   import { triggerMutations } from '@base/features/triggers/presentation/triggers.queries.ts';
@@ -39,7 +42,7 @@
   const setEnabled = createMutation(() => triggerMutations.setEnabled(pipelineId));
   const fireNow = createMutation(() => triggerMutations.fireNow(pipelineId));
 
-  const deleting = createDialogTarget<string>();
+  const deleting = createDialogTarget<TriggerEntity>();
   const firingIds = new SvelteSet<string>();
 
   const handleFire = (trigger: TriggerEntity) => {
@@ -60,7 +63,7 @@
   };
 
   const confirmDelete = () => {
-    const triggerId = deleting.current;
+    const triggerId = deleting.current?.id;
     if (!triggerId) return;
 
     deleting.close();
@@ -69,6 +72,7 @@
       // `select` is a toggle: it drops a selected row, and would select another one.
       .then(() => {
         if (selection.selectedIds.includes(triggerId)) selection.select(triggerId);
+        toast.success(i18n._(ToastMessages.TRIGGER_DELETE));
       })
       .catch(() => {
         // The global mutation handler toasts the error.
@@ -96,11 +100,11 @@
       <Icon class="size-4 text-primary" />
     </div>
     <div class="flex min-w-0 flex-col text-start">
-      <p class="truncate font-semibold text-foreground" title={trigger.name}>{trigger.name}</p>
+      <p class="truncate font-semibold text-foreground" data-hint={trigger.name}>{trigger.name}</p>
       <!-- In a row, the button of 24 px takes 16 px, the height of the line. A card has no room for
         the ring of this button. -->
       <CopyableText
-        class="text-xs text-muted-foreground/80"
+        class="text-xs text-muted-foreground"
         copyButtonClass="in-[tr]:-my-1 in-[tr]:size-6"
         value={trigger.id}
         display={t(triggersMessages.idOf(trigger.id))}
@@ -121,7 +125,7 @@
   <!-- Toggling the switch must not select the row. -->
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="flex justify-center" onclick={event => event.stopPropagation()}>
+  <div class="flex" onclick={event => event.stopPropagation()}>
     <!-- A trigger of a pipeline file follows its pipeline: only the file changes it. -->
     <Switch
       checked={trigger.enabled}
@@ -150,7 +154,7 @@
     }}
     onDelete={event => {
       event.stopPropagation();
-      deleting.open(trigger.id);
+      deleting.open(trigger);
     }}
   />
 {/snippet}
@@ -163,7 +167,6 @@
   }}
   getRowId={trigger => trigger.id}
   isRowSelected={trigger => selection.selectedIds.includes(trigger.id)}
-  alignColumnsCenter
 />
 
 <ConfirmOperationAlertDialog
@@ -171,6 +174,7 @@
   onOpenChange={open => {
     if (!open) deleting.close();
   }}
+  title={t(triggersMessages.deleteTitle(deleting.shown?.name ?? ''))}
   continueLabel={t(triggersMessages.delete)}
   onContinue={confirmDelete}
 />

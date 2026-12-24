@@ -29,7 +29,7 @@
   <dl class="flex gap-3">
     <div class="rounded-lg bg-muted/60 p-2.5">
       <dt class="text-xs text-muted-foreground">{t(communityMessages.stars)}</dt>
-      <dd class="text-lg font-semibold">{publication.stats.stars}</dd>
+      <dd class="text-xl font-semibold">{publication.stats.stars}</dd>
     </div>
   </dl>
 

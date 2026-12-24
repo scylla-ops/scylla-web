@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { FieldMessage } from '@scylla/ui';
+  import { createFieldErrors, FieldMessage, formMessages, SubmitButton } from '@scylla/ui';
   import { untrack } from 'svelte';
-  import { Button, Input, Label } from '@scylla/ui/primitives';
+  import { Input, Label } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { dashboardMessages as messages } from '@base/features/dashboard/presentation/messages/dashboard.messages.ts';
   import { customPeriodIssueText } from '@base/features/dashboard/presentation/presenters/period-options.presenter.ts';
@@ -22,15 +22,29 @@
 
   const id = $props.id();
   const issue = $derived(customPeriodIssue(draftFrom, draftTo, today));
-  const issueText = $derived(customPeriodIssueText(issue));
+  let form = $state<HTMLFormElement | null>(null);
+  const errors = createFieldErrors(() => ({
+    period: issue && (issue === 'incomplete' ? formMessages.required : formMessages.notValid),
+  }));
+  /** A date that is missing is not wrong before the submit. */
+  const message = $derived(customPeriodIssueText(issue) ?? errors.errorOf('period'));
+  const wrongDay = $derived(
+    !message
+      ? null
+      : issue === 'end-in-future' || (issue === 'incomplete' && draftFrom)
+        ? 'to'
+        : 'from',
+  );
 </script>
 
 <form
+  bind:this={form}
+  novalidate
   class="grid gap-3"
   aria-labelledby="{id}-title"
   onsubmit={event => {
     event.preventDefault();
-    if (!issue) onApply(draftFrom, draftTo);
+    if (errors.check(form)) onApply(draftFrom, draftTo);
   }}
 >
   <h2 id="{id}-title" class="text-sm">{t(messages.chooseDays)}</h2>
@@ -41,7 +55,8 @@
         id="{id}-from"
         type="date"
         max={today}
-        aria-invalid={issue === 'start-after-end' || undefined}
+        aria-invalid={wrongDay === 'from' || undefined}
+        aria-describedby={wrongDay === 'from' ? `${id}-error` : undefined}
         bind:value={draftFrom}
       />
     </div>
@@ -51,13 +66,12 @@
         id="{id}-to"
         type="date"
         max={today}
-        aria-invalid={issue === 'end-in-future' || undefined}
+        aria-invalid={wrongDay === 'to' || undefined}
+        aria-describedby={wrongDay === 'to' ? `${id}-error` : undefined}
         bind:value={draftTo}
       />
     </div>
   </div>
-  <FieldMessage role="alert" message={issueText} />
-  <Button type="submit" size="sm" class="justify-self-end" disabled={!!issue}>
-    {t(messages.apply)}
-  </Button>
+  <FieldMessage id="{id}-error" role="alert" {message} />
+  <SubmitButton size="sm" class="justify-self-end" label={t(messages.apply)} />
 </form>

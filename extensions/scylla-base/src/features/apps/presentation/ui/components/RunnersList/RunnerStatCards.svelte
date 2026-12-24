@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from '@scylla/ui/i18n';
+  import { NO_VALUE } from '@shared/utils/date-utils.ts';
   import type { RunnerSummary } from '@base/features/apps/domain/structs/runner-list.struct.ts';
   import {
     endedJobs,
@@ -43,7 +44,7 @@
   <div class="flex flex-col gap-2 border-l p-5 lg:border-l-0">
     <dt class="text-xs text-muted-foreground">{t(messages.jobsLast30Days)}</dt>
     <dd class="flex flex-col gap-2">
-      <span class="text-xl font-medium">{outcomes ? endedJobs(outcomes) : '–'}</span>
+      <span class="text-xl font-medium">{outcomes ? endedJobs(outcomes) : NO_VALUE}</span>
       {#if rate !== null}
         <span class="text-xs text-muted-foreground">
           {t(messages.passed(Math.round(rate * 100)))}

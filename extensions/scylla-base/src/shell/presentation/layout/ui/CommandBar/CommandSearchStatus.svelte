@@ -14,7 +14,7 @@
   out:exit
 >
   <span class="grid size-5 shrink-0 place-items-center" aria-hidden="true">
-    <LoaderCircleIcon class="size-3.5 animate-spin motion-reduce:animate-none" />
+    <LoaderCircleIcon class="size-3.5 animate-spin" />
   </span>
   <span>{t(messages.searching)}</span>
 </p>

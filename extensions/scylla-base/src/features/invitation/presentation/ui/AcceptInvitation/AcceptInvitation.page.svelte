@@ -22,6 +22,7 @@
     <p role="alert" class="text-center text-sm text-destructive">
       {t(invitationMessages.invalidLink)}
     </p>
+    <Button href="/login" class="mt-6 w-full">{t(invitationMessages.signIn)}</Button>
   {:else if state.step === 'signed-out'}
     <p class="mb-6 text-center text-sm">{t(invitationMessages.signInFirst)}</p>
     <div class="flex flex-col gap-2">

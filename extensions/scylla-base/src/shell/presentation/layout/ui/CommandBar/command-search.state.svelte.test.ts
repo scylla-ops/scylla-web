@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vite
 import { flushSync } from 'svelte';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { getQueryClient } from '@scylla/core-sdk';
 import { withQueryClient, withRegistry } from '@test/render.ts';
 import type { CommandFilter } from './command-results.presenter.ts';
 import {
@@ -220,5 +221,18 @@ describe('createCommandSearch', () => {
     await type('nightly');
 
     expect(search.failed).toEqual(['triggers']);
+  });
+
+  it('shows the failures itself: each read asks for no toast', async () => {
+    start();
+
+    await type('nightly');
+
+    const reads = getQueryClient()
+      .getQueryCache()
+      .getAll()
+      .filter(read => read.state.status !== 'pending');
+    expect(reads).toHaveLength(5);
+    expect(reads.map(read => read.meta?.showsOwnError)).toEqual(Array(5).fill(true));
   });
 });

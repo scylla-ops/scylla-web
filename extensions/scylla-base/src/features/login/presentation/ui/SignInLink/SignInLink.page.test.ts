@@ -69,6 +69,17 @@ describe('SignInLinkPage', () => {
     expect(screen.getByRole('button', { name: 'Link GitHub and sign in' })).toBeInTheDocument();
   });
 
+  it('asks for the password when the empty form is sent, and links nothing', async () => {
+    const { linkPendingIdentity } = open();
+    const field = await screen.findByLabelText('Password of lina@acme.dev');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Link GitHub and sign in' }));
+
+    expect(field).toHaveAccessibleDescription('Fill in this field.');
+    await vi.waitFor(() => expect(field).toHaveFocus());
+    expect(linkPendingIdentity).not.toHaveBeenCalled();
+  });
+
   it('offers a way out, with no link', async () => {
     open();
 
@@ -94,6 +105,20 @@ describe('SignInLinkPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'The sign-in request expired' })).toBeVisible();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('does not say that the request expired when the server fails', async () => {
+    const pendingLink = vi
+      .fn()
+      .mockRejectedValueOnce(new ScyllaError('boom', { code: 'INTERNAL', raw: true }))
+      .mockResolvedValue(pending);
+    open(pendingLink);
+
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeVisible();
+    expect(screen.queryByText('The sign-in request expired')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('heading', { name: 'You already have an account' })).toBeVisible();
   });
 
   it('keeps the link when the network fails, and the person tries again', async () => {

@@ -48,6 +48,23 @@ describe('theme store', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(true);
   });
 
+  it('gives the color of the theme to the frame of the browser, at the start and after a change', async () => {
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    document.head.append(meta);
+
+    vi.resetModules();
+    const store = await import('../theme.store.ts');
+    expect(meta.content).toBe('#171715');
+
+    store.setThemePreference('light');
+    expect(meta.content).toBe('#F4F7EB');
+
+    store.setThemePreference('dark');
+    expect(meta.content).toBe('#171715');
+    meta.remove();
+  });
+
   it('persists the choice under the key `index.html` reads before the first paint', () => {
     setThemePreference('light');
     expect(localStorage.getItem('scylla-theme')).toBe('light');

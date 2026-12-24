@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { holdsLeave } from '@scylla/core-sdk';
 import { contextStore } from '@platform/context';
+import { formActions, headerActions } from '@test/form-actions.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -87,6 +89,13 @@ afterEach(() => {
 const groupField = () => screen.getByRole('combobox', { name: 'Group' });
 
 describe('NewRegularProjectPage', () => {
+  it('ends with the way back, then the main action', () => {
+    open();
+
+    expect(formActions()).toEqual(['Back', 'Create project']);
+    expect(headerActions()).toEqual([]);
+  });
+
   it('creates the project in the current workspace, then opens the list of the projects', async () => {
     const { navigate } = open();
     await focusSettled();
@@ -99,11 +108,40 @@ describe('NewRegularProjectPage', () => {
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/acme/projects', undefined));
   });
 
+  it('asks before a navigation while the form holds a value, not after the creation', async () => {
+    const { navigate } = open();
+    expect(holdsLeave(vi.fn())).toBe(false);
+    await userEvent.type(screen.getByLabelText(/^Project name/), 'web');
+    expect(holdsLeave(vi.fn())).toBe(true);
+    await userEvent.click(await screen.findByRole('button', { name: 'Stay' }));
+
+    await submit();
+    await waitFor(() => expect(navigate).toHaveBeenCalled());
+    expect(holdsLeave(vi.fn())).toBe(false);
+  });
+
+  it('sends one call for two submits, also while it reads the icon', async () => {
+    open();
+    await focusSettled();
+    const name = screen.getByLabelText('Project name');
+    await userEvent.type(name, 'web');
+
+    const form = name.closest('form')!;
+    form.requestSubmit();
+    form.requestSubmit();
+
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    await focusSettled();
+    expect(create).toHaveBeenCalledOnce();
+  });
+
   it('needs a name, and sends a blank description as no description', async () => {
     open();
     await focusSettled();
 
-    expect(screen.getByRole('button', { name: 'Create project' })).toBeDisabled();
+    await submit();
+    expect(screen.getByLabelText('Project name')).toHaveAccessibleDescription('Fill in this field.');
+    expect(create).not.toHaveBeenCalled();
     await userEvent.type(screen.getByLabelText('Project name'), 'web');
     await userEvent.type(screen.getByLabelText('Description (optional)'), '   ');
     await submit();
@@ -172,7 +210,7 @@ describe('NewRegularProjectPage', () => {
 
     await waitFor(() =>
       expect(toastError).toHaveBeenCalledWith(
-        'The project is created, but its icon is not saved: An unexpected error occurred',
+        'The project is created, but its icon is not saved: Something went wrong. Try again in a moment.',
       ),
     );
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/acme/projects', undefined));
@@ -242,8 +280,12 @@ describe('NewRegularProjectPage', () => {
     await userEvent.click(groupField());
     await userEvent.click(await findFloating('option', 'New group…'));
     // A new group needs its name.
-    expect(screen.getByRole('button', { name: 'Create project' })).toBeDisabled();
-    await userEvent.type(screen.getByLabelText('Name of the new group'), 'Backend');
+    await submit();
+    const groupName = screen.getByLabelText('Name of the new group');
+    expect(groupName).toHaveAccessibleDescription('Type a name for the group.');
+    await waitFor(() => expect(groupName).toHaveFocus());
+    expect(create).not.toHaveBeenCalled();
+    await userEvent.type(groupName, 'Backend');
     await submit();
 
     await waitFor(() => expect(groups.create).toHaveBeenCalledWith('ws-1', 'Backend', undefined));
@@ -272,7 +314,7 @@ describe('NewRegularProjectPage', () => {
 
     await waitFor(() =>
       expect(toastError).toHaveBeenCalledWith(
-        'The project is created, but it is not in its group: An unexpected error occurred',
+        'The project is created, but it is not in its group: Something went wrong. Try again in a moment.',
       ),
     );
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/acme/projects', undefined));

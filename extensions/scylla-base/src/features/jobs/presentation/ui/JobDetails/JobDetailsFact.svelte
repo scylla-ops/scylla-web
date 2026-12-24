@@ -15,7 +15,7 @@
 -->
 <div class="flex min-h-5 max-w-full min-w-0 items-center gap-2">
   <dt
-    class="w-24 shrink-0 font-mono text-[10px] tracking-wide text-muted-foreground uppercase sm:w-auto"
+    class="w-24 shrink-0 text-xs font-medium text-muted-foreground sm:w-auto"
   >
     {label}
   </dt>

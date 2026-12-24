@@ -17,6 +17,8 @@
     /** False makes the button inert and gives `deniedReason` on hover, on focus and to a screen reader. */
     allowed?: boolean;
     deniedReason?: string;
+    /** Its call runs, as on `Button`. */
+    pending?: boolean;
     /** Hover text while the button is usable, for an icon-only button. */
     tooltip?: string;
     variant?: ButtonVariant;
@@ -29,6 +31,7 @@
     deniedReason,
     tooltip,
     disabled,
+    pending = false,
     onclick,
     class: className,
     children,
@@ -63,7 +66,7 @@
         {...rest}
         {...props}
         {...allowed
-          ? { disabled }
+          ? { disabled, pending }
           : { type: 'button', 'aria-disabled': 'true', 'aria-describedby': reasonId }}
         class={cn(
           className,

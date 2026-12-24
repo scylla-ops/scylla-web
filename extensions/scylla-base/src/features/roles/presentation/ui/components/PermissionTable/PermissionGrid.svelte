@@ -1,8 +1,10 @@
 <script lang="ts">
   import CheckIcon from '@lucide/svelte/icons/check';
+  import { createCompactContainer } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import {
     Checkbox,
+    Label,
     Table,
     TableBody,
     TableCell,
@@ -33,11 +35,13 @@
     openInColumn,
     openInTab,
     permissionLabel,
+    actionLabel,
     tableActions,
+    type PermissionCell,
     type PermissionRow,
   } from '../../../presenters/permission-table.presenter.ts';
   import ActionHead from './ActionHead.svelte';
-  import { ALWAYS_ON_CLASS } from './permission-table.ts';
+  import { ALWAYS_ON_CLASS, PERMISSION_CARDS_BELOW_PX } from './permission-table.ts';
 
   interface Props {
     rows: readonly PermissionRow[];
@@ -53,6 +57,8 @@
   let { rows, areas, level, selected, onChange }: Props = $props();
 
   let hovered = $state<string | null>(null);
+  /** With no room for its columns, the table is a list: the actions of an area under its name. */
+  const layout = createCompactContainer(PERMISSION_CARDS_BELOW_PX);
 
   const actions = $derived(tableActions(rows.map(row => row.area)));
 
@@ -80,10 +86,71 @@
   />
 {/snippet}
 
-<Table class="min-w-[640px]">
+{#snippet cellMark(cell: Exclude<PermissionCell, { kind: 'none' }>)}
+  {@const name = permissionLabel(cell.id, areas)}
+  {#if onChange}
+    <Checkbox
+      checked={cell.checked}
+      disabled={cell.kind !== 'open'}
+      class={cell.kind === 'always' ? ALWAYS_ON_CLASS : undefined}
+      data-hint={cellTitle(cell, areas)}
+      aria-label={name}
+      onCheckedChange={() => onChange?.(togglePermission(selected, cell.id, areas, level))}
+    />
+  {:else if cell.checked}
+    <CheckIcon class="mx-auto size-4 text-primary" aria-label={name} />
+  {:else}
+    <span class="text-muted-foreground/60" data-hint={t(rolesMessages.legendOff)}>
+      <span aria-hidden="true">·</span>
+      <span class="sr-only">{t(rolesMessages.legendOff)}</span>
+    </span>
+  {/if}
+{/snippet}
+
+{#snippet areaName(area: CatalogArea)}
+  <span>
+    <span class="block font-medium">{areaTitle(area)}</span>
+    <span class="block text-xs text-muted-foreground">{areaHint(area)}</span>
+  </span>
+{/snippet}
+
+<div {@attach layout.measure}>
+{#if layout.isCompact}
+  <ul class="flex flex-col divide-y text-sm">
+    {#if onChange && tabIds.length > 0}
+      <li class="p-2.5">
+        <Label class="flex items-center gap-3 text-xs text-muted-foreground">
+          {@render markBox(tabIds, t(rolesMessages.allOnTab))}
+          {t(rolesMessages.allOnTab)}
+        </Label>
+      </li>
+    {/if}
+    {#each rows as row (row.area.id)}
+      <li class="flex flex-col gap-1 p-2.5" data-part="permission-card">
+        <div class="flex items-center gap-3">
+          {#if onChange && row.open.length > 0}
+            {@render markBox(row.open, t(allOf(areaTitle(row.area))))}
+          {/if}
+          {@render areaName(row.area)}
+        </div>
+        <div class={cn('flex flex-wrap gap-x-5', onChange && 'pl-7')}>
+          {#each row.cells as cell (cell.action)}
+            {#if cell.kind !== 'none'}
+              <Label class="flex min-h-9 items-center gap-2 text-xs font-normal">
+                {@render cellMark(cell)}
+                {actionLabel(cell.action)}
+              </Label>
+            {/if}
+          {/each}
+        </div>
+      </li>
+    {/each}
+  </ul>
+{:else}
+<Table>
   <TableHeader>
     <TableRow>
-      <TableHead>
+      <TableHead class="min-w-40">
         <span class="flex items-center">
           {#if onChange}
             <span class="flex w-7 shrink-0 items-center">
@@ -125,14 +192,10 @@
                 {/if}
               </span>
             {/if}
-            <span>
-              <span class="block font-medium">{areaTitle(row.area)}</span>
-              <span class="block text-xs text-muted-foreground">{areaHint(row.area)}</span>
-            </span>
+            {@render areaName(row.area)}
           </span>
         </TableCell>
         {#each row.cells as cell (cell.action)}
-          {@const name = cell.kind === 'none' ? '' : permissionLabel(cell.id, areas)}
           <TableCell
             class={cn(
               'px-2 text-center [&:has([role=checkbox])]:pr-2',
@@ -141,19 +204,8 @@
           >
             {#if cell.kind === 'none'}
               <span class="mx-auto block h-[1.5px] w-2 bg-input" aria-hidden="true"></span>
-            {:else if onChange}
-              <Checkbox
-                checked={cell.checked}
-                disabled={cell.kind !== 'open'}
-                class={cell.kind === 'always' ? ALWAYS_ON_CLASS : undefined}
-                title={cellTitle(cell, areas)}
-                aria-label={name}
-                onCheckedChange={() => onChange?.(togglePermission(selected, cell.id, areas, level))}
-              />
-            {:else if cell.checked}
-              <CheckIcon class="mx-auto size-4 text-primary" aria-label={name} />
             {:else}
-              <span class="text-muted-foreground/60" title={t(rolesMessages.legendOff)}>·</span>
+              {@render cellMark(cell)}
             {/if}
           </TableCell>
         {/each}
@@ -161,3 +213,5 @@
     {/each}
   </TableBody>
 </Table>
+{/if}
+</div>

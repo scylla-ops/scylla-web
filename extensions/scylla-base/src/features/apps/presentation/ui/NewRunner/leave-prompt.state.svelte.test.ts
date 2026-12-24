@@ -101,7 +101,7 @@ describe('the leave prompt of a new runner', () => {
     const [title, options] = vi.mocked(toast.success).mock.calls[0];
     expect(title).toBe('build-win-01 is kept');
     expect(options?.description).toBe(
-      'It waits for a machine. Finish its setup when you are ready.',
+      "No machine is connected yet. Finish the setup whenever you're ready.",
     );
     const action = options?.action as { label: string; onClick: () => void };
     expect(action.label).toBe('Finish setup');

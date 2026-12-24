@@ -4,20 +4,27 @@
   import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
   import { scyllaNavigate } from '@platform/context';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
   import {
+    AddRow,
     ConfirmOperationAlertDialog,
     EmptyState,
+    enter,
     ErrorState,
+    keepHeight,
     ListSkeleton,
+    PageAction,
+    PageFrame,
+    PageHeader,
     SearchField,
     SegmentedControl,
   } from '@scylla/ui';
   import { createDialogTarget } from '@scylla/ui/state';
   import { intlLocale, t } from '@scylla/ui/i18n';
-  import { Button, Skeleton } from '@scylla/ui/primitives';
-  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { Skeleton } from '@scylla/ui/primitives';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { UserEntity } from '@base/features/user/domain/entities/user.entity.ts';
+  import { userName } from '@shared/presentation/ui';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
   import { userMutations, userQueries } from '@base/features/user/presentation/user.queries.ts';
   import AddUserDialog from './AddUserDialog/AddUserDialog.svelte';
@@ -28,7 +35,7 @@
 
   const usersQuery = createQuery(() => userQueries.list());
   const users = $derived(usersQuery.data?.items ?? []);
-  const retrying = $derived(isRetrying(usersQuery));
+  const failure = $derived(titledLoadFailureOf(usersQuery, userMessages.loadError));
   const meQuery = createQuery(() => userQueries.me());
   const currentUserId = $derived(meQuery.data?.id);
 
@@ -77,7 +84,8 @@
 {/snippet}
 
 {#snippet workspaceRolesNote()}
-  <aside class="flex gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-4">
+  <!-- It comes with the table: before, the rows that load would move it. -->
+  <aside class="flex gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-4" in:enter>
     <InfoIcon class="mt-0.5 size-4 shrink-0 text-primary" />
     <div>
       <p class="text-sm font-medium">{t(userMessages.workspaceRolesTitle)}</p>
@@ -86,19 +94,17 @@
   </aside>
 {/snippet}
 
-<!-- The header reads no data: it shows in each state. -->
-<div class="flex w-full flex-col gap-6 pb-20">
-  <header class="flex items-start justify-between gap-6">
-    <div class="flex flex-col gap-2">
-      <h1>{t(userMessages.users)}</h1>
-      <p class="max-w-3xl text-sm text-muted-foreground">{t(userMessages.usersHint)}</p>
-    </div>
-    {#if canCreate}
-      <Button onclick={() => (addOpen = true)}>{t(userMessages.addUser)}</Button>
-    {/if}
-  </header>
+{#snippet addUser()}
+  {#if canCreate}
+    <PageAction label={t(userMessages.addUser)} onclick={() => (addOpen = true)} />
+  {/if}
+{/snippet}
 
-  {#if usersQuery.isLoading && !retrying}
+<!-- The header reads no data: it shows in each state. -->
+<PageFrame>
+  <PageHeader title={t(userMessages.users)} description={t(userMessages.usersHint)} pinned={addUser} />
+
+  {#if usersQuery.isLoading && !failure}
     <!-- The toolbar shows counts: one row of bars at its height, then the rows of the table. -->
     <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center" aria-hidden="true">
       <Skeleton data-part="user-search-skeleton" class="h-11 w-full md:h-8 md:w-72" />
@@ -110,13 +116,8 @@
       rowClass={USER_SKELETON_CARD[intlLocale()] ?? USER_SKELETON_CARD.en}
       cardsBelow={USER_CARDS_BELOW_PX}
     />
-    {@render workspaceRolesNote()}
-  {:else if isLoadFailed(usersQuery)}
-    <ErrorState
-      message={t(userMessages.loadError)}
-      onRetry={() => void usersQuery.refetch()}
-      {retrying}
-    />
+  {:else if failure}
+    <ErrorState {...failure} />
   {:else}
     <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
       <SearchField
@@ -134,17 +135,29 @@
       />
     </div>
 
-    <UserTable
-      selfId={currentUserId}
-      data={shown}
-      {canChangeRoles}
-      canDelete={user => canDelete && user.id !== currentUserId}
-      onChangeRoles={rolesOf.open}
-      onDelete={deleting.open}
-      empty={noMatch}
-      onView={user =>
-        user.id === currentUserId ? scyllaNavigate.goToAccount() : scyllaNavigate.goToUser(user.id)}
-    />
+    <div {@attach keepHeight(() => users.length)}>
+      <!-- A box of its own: the table has 100% height. -->
+      <div>
+        <UserTable
+          selfId={currentUserId}
+          data={shown}
+          {canChangeRoles}
+          canDelete={user => canDelete && user.id !== currentUserId}
+          onChangeRoles={rolesOf.open}
+          onDelete={deleting.open}
+          empty={noMatch}
+          onView={user =>
+            user.id === currentUserId
+              ? scyllaNavigate.goToAccount()
+              : scyllaNavigate.goToUser(user.id)}
+        />
+      </div>
+      <AddRow
+        label={t(userMessages.addUser)}
+        shown={canCreate && shown.length > 0 && filter === 'all' && search.trim() === ''}
+        onclick={() => (addOpen = true)}
+      />
+    </div>
 
     {@render workspaceRolesNote()}
   {/if}
@@ -161,6 +174,9 @@
       if (!open) deleting.close();
     }}
     onContinue={confirmDelete}
+    title={t(userMessages.deleteUserTitle(deleting.shown ? userName(deleting.shown) : ''))}
+    description={t(userMessages.deleteUserBody)}
+    continueLabel={t(userMessages.deleteUser)}
     isLoading={deleteUser.isPending}
   />
-</div>
+</PageFrame>

@@ -57,7 +57,7 @@ const usageBox = () => {
   expect(box).toHaveAttribute('tabindex', '0');
   expect(box).toHaveAttribute('role', 'group');
   expect(box).toHaveAccessibleName('Pipelines that use this secret');
-  expect(box).toHaveClass('focus-visible:ring-[3px]');
+  expect(box).not.toHaveClass('outline-none');
   return box!;
 };
 
@@ -106,7 +106,23 @@ describe('EditSecretDialog', () => {
         value: 'postgres://new',
       }),
     );
-    expect(onClose).toHaveBeenCalled();
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+
+  it('stays open when the server refuses the new value', async () => {
+    const user = userEvent.setup();
+    setUp();
+    update.mockRejectedValue(new ScyllaError('down', { code: 'UNAVAILABLE' }));
+    await focusSettled();
+    await user.type(screen.getByLabelText('New value'), 'postgres://new');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await user.click(await screen.findByRole('button', { name: 'Replace value' }));
+
+    await waitFor(() => expect(update).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Replace value' })).toBeEnabled());
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('keeps the name of the secret in the two dialogs while they close', async () => {
@@ -183,9 +199,9 @@ describe('EditSecretDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(
-      await screen.findByText('Could not load the pipelines that use this secret.'),
+      await screen.findByText("We couldn't load the pipelines that use this secret."),
     ).toBeInTheDocument();
-    expect(usageBox()).toHaveTextContent('Could not load the pipelines that use this secret.');
+    expect(usageBox()).toHaveTextContent("We couldn't load the pipelines that use this secret.");
     // A red text has too little contrast on the box: only the icon is red.
     expect(usageBox().querySelector('p.text-destructive')).toBeNull();
     expect(usageBox().querySelector('svg.text-destructive')).not.toBeNull();

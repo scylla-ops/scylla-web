@@ -2,6 +2,7 @@
   import LibraryBigIcon from '@lucide/svelte/icons/library-big';
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import XIcon from '@lucide/svelte/icons/x';
+  import { ErrorState, ListSkeleton } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { scyllaNavigate } from '@platform/context';
@@ -9,6 +10,7 @@
   import type { FragmentFlowNodeData } from '@base/features/pipeline/presentation/mappers/blueprint-flow.mapper.ts';
   import { blueprintMessages } from '@base/features/pipeline/presentation/messages/blueprint.messages.ts';
   import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
+  import type { LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { FragmentIcon } from '@shared/presentation/ui';
   import type { BlockContent } from '../../blueprint.state.svelte.ts';
   import { createBlockInspector } from './block-inspector.state.svelte.ts';
@@ -21,6 +23,10 @@
     blockId: string;
     block: FragmentFlowNodeData;
     fragment: FragmentEntity | undefined;
+    /** The library loads: nothing tells yet that the fragment is gone. */
+    loading: boolean;
+    /** The library did not load. */
+    failure: LoadFailure | undefined;
     workspaceName: string;
     /** Scopes the secret picker. */
     projectId?: string;
@@ -35,6 +41,8 @@
     blockId,
     block,
     fragment,
+    loading,
+    failure,
     workspaceName,
     projectId,
     onChange,
@@ -65,7 +73,11 @@
   </header>
 
   <div class="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto py-4">
-    {#if !inspector.fragment}
+    {#if failure}
+      <ErrorState size="compact" {...failure} />
+    {:else if loading}
+      <div class="px-4"><ListSkeleton rowClass="h-8 w-full" /></div>
+    {:else if !inspector.fragment}
       <p class="px-4 text-sm text-muted-foreground">{t(libraryMessages.unknownFragment)}</p>
     {:else}
       <BlockVersionPicker {inspector} />
@@ -81,7 +93,7 @@
 
       {#if inspector.version?.parameters.length}
         <section class="flex flex-col gap-3 border-t px-4 pt-4">
-          <h3 class="text-[11px] tracking-wider text-muted-foreground uppercase">
+          <h3 class="text-xs text-muted-foreground">
             {t(libraryMessages.parameters)}
           </h3>
           {#each inspector.version.parameters as parameter (parameter.key)}
@@ -96,7 +108,7 @@
       {/if}
 
       <section class="flex flex-col gap-2 border-t px-4 pt-4">
-        <h3 class="text-[11px] tracking-wider text-muted-foreground uppercase">
+        <h3 class="text-xs text-muted-foreground">
           {t(libraryMessages.actions)}
         </h3>
         <Button
@@ -119,10 +131,10 @@
       </section>
 
       <section class="border-t px-4 pt-4">
-        <h3 class="pb-2 text-[11px] tracking-wider text-muted-foreground uppercase">
+        <h3 class="pb-2 text-xs text-muted-foreground">
           {t(libraryMessages.history)}
         </h3>
-        <VersionHistory versions={inspector.versions} current={inspector.link.version} compact />
+        <VersionHistory versions={inspector.versions} compact />
       </section>
     {/if}
   </div>

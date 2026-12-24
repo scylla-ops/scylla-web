@@ -39,7 +39,7 @@ export const privacyMessages = {
   deleteHint: msg`To delete your account and your personal data, go to the`,
 
   deleteWarning: msg`You cannot undo this. Enter your password to confirm.`,
-  deletedAtOnce: msg`Deleted at once`,
+  deletedAtOnce: msg`Deleted immediately`,
   deletedProfile: msg`Your profile, your emails and your password`,
   deletedSignIn: msg`Your sign-in methods and your sessions`,
   deletedTokens: msg`Your personal tokens and your roles`,

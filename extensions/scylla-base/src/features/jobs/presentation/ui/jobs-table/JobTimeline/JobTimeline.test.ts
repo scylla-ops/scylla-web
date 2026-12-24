@@ -121,7 +121,7 @@ describe('JobTimeline', () => {
     await userEvent.hover(screen.getByRole('button', { name: 'Node build' }));
     const tooltip = await findFloating('tooltip');
 
-    expect(tooltip).toHaveTextContent('Duration: 30s');
+    expect(tooltip).toHaveTextContent('Duration: 30 s');
   });
 
   it('shows no duration line for a node that has not started', async () => {

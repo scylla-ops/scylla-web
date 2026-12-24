@@ -1,4 +1,4 @@
-import { msg } from '@lingui/core/macro';
+import { msg, plural } from '@lingui/core/macro';
 
 /** The texts of the widgets of the dashboard. */
 export const widgetMessages = {
@@ -10,12 +10,27 @@ export const widgetMessages = {
   activity: msg`Activity`,
   quickActions: msg`Quick actions`,
 
+  /** The titles of the size `xs` on a phone, where a card has room for one word. */
+  short: {
+    successRate: msg({ context: 'short title', message: 'Success' }),
+    minutes: msg({ context: 'short title', message: 'Minutes' }),
+    duration: msg({ context: 'short title', message: 'Duration' }),
+    nextFire: msg({ context: 'short title', message: 'Next' }),
+    actions: msg({ context: 'short title', message: 'Actions' }),
+    slowest: msg({ context: 'short title', message: 'Slowest' }),
+    failing: msg({ context: 'short title', message: 'Failures' }),
+    byHour: msg({ context: 'short title', message: 'By hour' }),
+  },
+  /** The last line of a list that has no room for all its rows. */
+  moreRows: (count: number) =>
+    msg({ context: 'widget rows', message: plural(count, { one: '+ # more', other: '+ # more' }) }),
+
   last24Hours: msg`24 hours`,
   lastDays: (days: number) => msg`${days} days`,
   today: msg`today`,
   now: msg`now`,
   noJobsInPeriod: msg`No jobs in this period`,
-  noJobsInPeriodText: msg`No job started in this period. Choose a longer period.`,
+  noJobsInPeriodText: msg`Choose a longer period.`,
   noEndedJobsInPeriod: msg`No ended jobs in this period`,
 
   /** The names of the jobs of a legend, as `cancelledLegend`. */

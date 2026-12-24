@@ -138,6 +138,4 @@
   onRowClick={row => selection.select(row.original.id)}
   getRowId={(pipeline, index) => pipeline.id || String(index)}
   isRowSelected={pipeline => selection.selectedIds.includes(pipeline.id)}
-  alignColumnsCenter
-  alignRowsCenter
 />

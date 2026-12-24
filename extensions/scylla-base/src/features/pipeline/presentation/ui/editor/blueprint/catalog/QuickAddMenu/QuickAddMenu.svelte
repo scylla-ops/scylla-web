@@ -94,7 +94,7 @@
         <div role="group" aria-labelledby="{uid}-{group}">
           <p
             id="{uid}-{group}"
-            class="px-2 pt-1.5 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+            class="px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground"
           >
             {t(CATALOG_GROUP_TITLES[group])}
           </p>
@@ -124,7 +124,7 @@
     </div>
 
     <div
-      class="flex items-center gap-3 border-t bg-sidebar px-3.5 py-2 text-[11.5px] text-muted-foreground"
+      class="flex items-center gap-3 border-t bg-sidebar px-3.5 py-2 text-xs text-muted-foreground"
     >
       <span><kbd class="font-mono">↑↓</kbd> {t(blueprintMessages.keyNavigate)}</span>
       <span><kbd class="font-mono">↵</kbd> {t(blueprintMessages.keyAdd)}</span>

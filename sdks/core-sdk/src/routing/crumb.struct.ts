@@ -16,6 +16,8 @@ export interface Crumb {
    * keeps the trail of its first step. The route before it must have a crumb.
    */
   replacesParent?: boolean;
+  /** The person has no right to open its page: the crumb is a text, not a link. */
+  locked?: boolean;
 }
 
 /**

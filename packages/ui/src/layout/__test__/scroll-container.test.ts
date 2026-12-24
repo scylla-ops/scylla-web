@@ -20,8 +20,8 @@ const POSITIONED_ELSEWHERE: Record<string, string> = {
 /**
  * The files of the scrollers with no padding, and why. A scroller clips the focus ring of a
  * control at its edge: give it room (`-m-1 p-1`, see `packages/ui/AGENTS.md`). "measured, no
- * defect": a browser measure found no cut ring. `SEEDED: not measured` entries are open
- * questions: measure the scroller in a browser, then give it room or a reason.
+ * defect": a browser measure found no cut ring. An entry with no measure and no reason hides a cut
+ * ring: measure the scroller in a browser, then give it room or a reason.
  */
 const NO_RING_ROOM: Record<string, string> = {
   'packages/ui/src/data-display/DataTable/DataTable.svelte': 'measured, no defect',
@@ -32,10 +32,6 @@ const NO_RING_ROOM: Record<string, string> = {
   'packages/ui/src/primitives/sidebar/sidebar-content.svelte': 'measured, no defect',
   'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/ExportPipelineDialog/ExportPipelineDialog.svelte':
     'measured, no defect',
-  'extensions/scylla-base/src/features/apps/presentation/ui/components/AddAppDialog/RolesStep.svelte':
-    'SEEDED: not measured',
-  'extensions/scylla-base/src/features/dashboard/presentation/ui/widgets/QuickActionsWidget/QuickActionsWidget.svelte':
-    'SEEDED: not measured',
   'extensions/scylla-base/src/features/membership/presentation/ui/components/ChangeRolesDialog/ChangeRolesForm.svelte':
     'measured, no defect',
   'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/blueprint/side-panel/NodeInspector/NodeKindFields.svelte':
@@ -43,15 +39,13 @@ const NO_RING_ROOM: Record<string, string> = {
   'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/blueprint/side-panel/SelectionPanel/SelectionPanel.svelte':
     'measured, no defect',
   'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/node/NodeScriptField.svelte':
-    'SEEDED: not measured',
+    'the code editor is the one control in it, and draws its focus inside its frame',
   'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/scripting/NodePane/NodeTabs.svelte':
     'the tabs fill the height of the strip and touch the editor card: they take an inset ring',
   'extensions/scylla-base/src/features/pipeline/presentation/ui/library/FragmentDetail/FragmentNodes.svelte':
     'measured, no defect',
-  'extensions/scylla-base/src/features/workspace/presentation/ui/WorkspaceList/WorkspaceList.svelte':
-    'measured, no defect',
   'extensions/scylla-base/src/shared/presentation/ui/data-display/CopyBox/CopyBox.svelte':
-    'SEEDED: not measured',
+    'it scrolls a text only: the buttons are out of it',
 };
 
 /**
@@ -106,6 +100,12 @@ describe('an element that scrolls', () => {
       .map(scroller => `${scroller.path}: ${scroller.classes}`);
 
     expect(bare, 'add `-m-1 p-1` to the same class string').toEqual([]);
+  });
+
+  it('has a real reason for each exception', () => {
+    const open = Object.entries(NO_RING_ROOM).filter(([, reason]) => /seeded|not measured/i.test(reason));
+
+    expect(open).toEqual([]);
   });
 
   it('keeps no stale entry in `NO_RING_ROOM`', () => {

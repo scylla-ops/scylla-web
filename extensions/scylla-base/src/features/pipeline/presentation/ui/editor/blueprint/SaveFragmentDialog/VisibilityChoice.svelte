@@ -1,7 +1,7 @@
 <script lang="ts">
   import Building2Icon from '@lucide/svelte/icons/building-2';
   import GlobeIcon from '@lucide/svelte/icons/globe';
-  import { RadioGroup, RadioGroupItem } from '@scylla/ui/primitives';
+  import { Badge, RadioGroup, RadioGroupItem } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
 
@@ -32,7 +32,7 @@
       <span class="min-w-0 text-sm">
         <span class="flex items-center gap-1.5 font-medium">
           {t(libraryMessages.visibilityCommunity)}
-          <span class="rounded-full border px-1.5 text-[10.5px] font-medium">{t(libraryMessages.soon)}</span>
+          <Badge variant="tint" tone="primary">{t(libraryMessages.soon)}</Badge>
         </span>
         <span class="text-xs text-muted-foreground">{t(libraryMessages.visibilityCommunityDetail)}</span>
       </span>

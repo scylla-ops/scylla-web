@@ -2,6 +2,7 @@ import { msg } from '@lingui/core/macro';
 
 /** The texts of the public page of a legal document. */
 export const legalDocumentMessages = {
+  loadError: msg`We couldn't load this page`,
   backToScylla: msg`Back to Scylla`,
   print: msg`Print`,
   language: msg`Language`,
@@ -12,7 +13,7 @@ export const legalDocumentMessages = {
   otherDocuments: msg`Other documents`,
   otherDocumentsLead: msg`Other documents:`,
   notFoundTitle: msg`This document does not exist`,
-  notFoundBody: msg`The operator of this server did not publish this document.`,
+  notFoundBody: msg`This document hasn't been published on this server.`,
   elsewhereBody: msg`Your browser opens it now. If it does not, use the link.`,
   open: msg`Open the document`,
   operator: msg`Operator of this service`,

@@ -45,6 +45,13 @@ describe('SignInErrorPage', () => {
     expect(hrefOf('Try again').pathname).toBe('/auth/okta/start');
     expect(screen.getByRole('link', { name: 'Try again' })).toHaveAttribute('rel', 'external');
     expect(hrefOf('Back to sign in').pathname).toBe('/login');
+    // One full-width column, as on the other signed-out pages.
+    for (const name of ['Try again', 'Back to sign in']) {
+      const button = screen.getByRole('link', { name });
+      expect(button).toHaveClass('w-full');
+      expect(button).toHaveAttribute('data-size', 'default');
+      expect(button.parentElement).toHaveClass('flex-col');
+    }
   });
 
   it('sends an expired request to the first page, with no start at the provider', async () => {

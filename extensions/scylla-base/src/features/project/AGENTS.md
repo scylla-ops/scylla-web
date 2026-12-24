@@ -34,7 +34,7 @@ newProjectPath, newProjectGroupIn, withNewProjectGroup   `projects/new?group=<id
 projectPins, closedSections   the user-state keys of the pins and of the closed sections, with
                       `onChange`: the sidebar of the shell shows and folds the same sections
 PINS, UNGROUPED       the keys of the sections « Pinned » and « No group »
-loadProjectTitle      a loader: the icon and the name at the top of the page of a project (pipeline)
+loadProjectTitle      a loader: the icon or the name line of the header of a page of a project (pipeline)
 canListProjects
 PROJECTS_QUERY_KEY, PROJECTS_QUERY_ROOT, PROJECTS_LOOKUP_PAGE
 PROJECT_SEARCHES_QUERY_KEY    // the searches of a workspace; `pipeline` refreshes them after a run
@@ -117,7 +117,7 @@ infrastructure/
   default-project-group.repository.ts   ProjectGroupServiceClient → ProjectGroupEntity
   grpc-project-group.mapper.ts
 presentation/
-  project.commands.ts                "Create project...", for the search bar: it opens projects/new
+  project.commands.ts                for the search bar: "New project" (projects/new), "New group" (projects?newGroup)
   project.queries.ts                 every read and write, plus the key factories
   project-group.queries.ts           the groups, the moves and « Duplicate »
   project-layout.user-state.ts       the keys `project-pins` and `project-sections`
@@ -153,7 +153,7 @@ presentation/
                                      another section
   ui/project-layout.context.ts       what the menu of a card reads from the page
   ui/group-focus.attachments.svelte.ts   `?group=<id>`: opens, scrolls to and flashes a group
-  ui/ProjectSections/                the sections, their headers (with "+" and « New group »), the
+  ui/ProjectSections/                the sections (and the form of two while they load), their headers (with "+" and « New group »), the
                                      group menu, the group name row, the grid with the drop slot and
                                      the ghost card, the line of chips of a folded section
                                      (FoldedPreview, folded-chips.attachments.ts), the stagger of the
@@ -188,7 +188,7 @@ presentation/
                                      description, saved by one UpdateProject, and the group
   ui/ProjectIcon/                    the one component that draws the icon of a project
   ui/ProjectIconDialog/              the icon picker of @scylla/ui in a dialog; the form saves
-  ui/ProjectTitle/                   the icon (a button for an editor) and the name on a project page
+  ui/ProjectTitle/                   `part`: the icon (a button for an editor) or the name, for `PageHeader`
   presenters/project-icon.presenter.ts   ProjectIcon ↔ EntityIcon props, IconChoice, ProjectIconChange
   recent-colors.user-state.ts        the key `recent-colors`; project.module.ts imports it
   ui/NewProject/                     the choice of the kind of project: ProjectKindCard per way
@@ -232,10 +232,14 @@ choice card links to it by its path only.
   each "Show more". The search, the health (`?health=failed|running|pending`) and the order (`?sort=`)
   are in the URL, and the server applies them (`ListProjects`): a new value shows the first
   batch again. The search goes to the URL and the server 250 ms after the last letter.
+- **The cards of "Show more" fade in** (`enter`), in a section and in a search, and the line of
+  "Show more" folds when no card is left. A card that changes its section slides (`arrive`).
 - **The header counts the whole workspace, the segments count the search.** The health does not
   change the counts of the server, so each segment shows its count with any health. `running`
   counts the projects with a job that runs, and `pending` the projects with a job that waits for
   a runner or for an approval: a job that waits is never counted as running.
+  The counts have no "Try again" of their own: the one of the page reads them again if they are
+  not there (`retryCounts`).
 - **A part of a card reads the data of its whole batch.** The cards that came together have the
   same `batch`: the pipelines of a batch are one `ListPipelineSummaries`, the repositories of the
   workspace are one `ListRepositoryLinks`. Do not read in a zone by `projectId` alone.
@@ -375,6 +379,8 @@ choice card links to it by its path only.
   group… ». When only the group fails, the project stays: the success toast shows, and one error
   toast says that the project is not in its group. « New group… » shows only for a person with
   `UPDATE_PROJECT` (the server asks it for `CreateProjectGroup`).
+  While the groups load, or when they did not load, the list says it, and the trigger too for a
+  project in a group. Each opening of a list that did not load is a new try.
 - **A folded section shows one line of chips**, a chip for each first project that fits, then
   "+N". A chip opens the section, scrolls to its card and shows a ring that fades out. "+N" and the
   free part of the line open the section. A closed section thus reads its first cards, as an open

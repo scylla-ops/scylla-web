@@ -13,10 +13,19 @@
   import { openNavGroupsOnArrival } from './nav-groups.state.svelte.ts';
   import { reactiveNavSections } from './nav-sections.svelte.ts';
   import NavMain from './NavMain.svelte';
-  import { railFor, secondSidebarFor, selectedRailItem, sheetHolderOf } from './nav-rail.ts';
+  import {
+    activePageOf,
+    railFor,
+    secondSidebarFor,
+    sectionPages,
+    selectedRailItem,
+    sheetHolderOf,
+    sheetSections,
+  } from './nav-rail.ts';
   import SheetModuleLinks from './SheetModuleLinks.svelte';
   import type { ShownSidebarHolder } from './shown-sidebar.state.svelte.ts';
   import { mergeParams, type ShellConfig } from '../shell-config.ts';
+  import type { NavItem } from '../structs/nav-section.struct.ts';
 
   interface Props {
     config: ShellConfig;
@@ -46,13 +55,25 @@
     const selected = selectedRailItem(railFor(sections), routePathname());
     return selected && secondSidebarFor(selected, sections, titleParams);
   });
+  // One selected link in the sheet: the longest match of the URL, in the nav and in the links of the
+  // modules together.
+  let activeLink = $state.raw<NavItem>();
+  const activePage = $derived.by(() => {
+    const pages = sheetSections(sections, routePathname()).flatMap(sectionPages);
+    return activePageOf(activeLink ? [...pages, activeLink] : pages, routePathname());
+  });
   const holder = $derived(sheetContent && sheetHolderOf(sections, sheetContent.id));
 </script>
 
 {#snippet moduleLinks()}
   {#if sheetContent}
     {#key sheetContent.id}
-      <SheetModuleLinks content={sheetContent} contributions={config.contributions} />
+      <SheetModuleLinks
+        content={sheetContent}
+        contributions={config.contributions}
+        onActive={page => (activeLink = page)}
+        selects={activePage === activeLink}
+      />
     {/key}
   {/if}
 {/snippet}
@@ -63,6 +84,7 @@
       {#if ready}
         <NavMain
           {sections}
+          active={activePage}
           contributions={config.contributions}
           after={holder ? { sectionId: holder, content: moduleLinks } : undefined}
         />

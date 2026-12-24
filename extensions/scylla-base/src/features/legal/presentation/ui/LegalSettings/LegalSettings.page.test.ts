@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { toast } from 'svelte-sonner';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import {
   EMPTY_OPERATOR,
@@ -14,7 +15,7 @@ import { expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, render, withQueryClient } from '@test/render.ts';
 import LegalSettingsPage from './LegalSettings.page.svelte';
 
-vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
 let teardown: Array<() => void> = [];
 let update: Mock<LegalRepository['update']>;
@@ -96,6 +97,24 @@ describe('LegalSettingsPage', () => {
     );
   });
 
+  it('turns off Save of the other cards while one card saves', async () => {
+    setUp();
+    const answer = await update({});
+    let end: () => void = () => undefined;
+    update.mockReturnValue(new Promise(resolve => (end = () => resolve(answer))));
+    await userEvent.type(await screen.findByLabelText('Contact'), 'legal@acme.example');
+    const saves = screen.getAllByRole('button', { name: /^(Save|Publish)/ });
+
+    await userEvent.click(saves[0]);
+
+    expect(saves[0]).toHaveAttribute('aria-busy', 'true');
+    expect(saves.length).toBeGreaterThan(2);
+    saves.slice(1).forEach(save => expect(save).toBeDisabled());
+
+    end();
+    await waitFor(() => saves.forEach(save => expect(save).toBeEnabled()));
+  });
+
   it('publishes a new version of the terms that users must accept', async () => {
     setUp();
     const user = userEvent.setup();
@@ -130,17 +149,33 @@ describe('LegalSettingsPage', () => {
     const row = await rowOf('Terms of service');
     // The next document: the parts of the terms come before it in the flow.
     const next = row.nextElementSibling as HTMLElement;
-    const save = within(row).getByRole('button', { name: /^(Save|Publish version)/ });
-    expect(save).toBeDisabled();
 
     await expectNoLayoutShift(() => user.type(within(row).getByLabelText('Title'), 'Terms'), next);
-    expect(save).toBeEnabled();
-
     await expectNoLayoutShift(
       () => user.click(within(row).getByRole('button', { name: 'Preview' })),
       next,
     );
     expect(within(row).getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+  });
+
+  it('never sends a card with nothing changed, and asks for the address of a link', async () => {
+    setUp();
+    const user = userEvent.setup();
+    await rowOf('Terms of service');
+    const saves = screen.getAllByRole('button', { name: /^(Save|Publish version)/ });
+
+    for (const save of saves) await user.click(save);
+    expect(toast.info).toHaveBeenCalledTimes(saves.length);
+    expect(toast.info).toHaveBeenCalledWith('No changes to save.', { id: 'no-changes' });
+
+    const other = await rowOf('Privacy policy');
+    await user.click(within(other).getByRole('combobox', { name: 'Content of Privacy policy' }));
+    await user.click(await findFloating('option', 'Link'));
+    await user.click(within(other).getByRole('button', { name: 'Save' }));
+    const address = within(other).getByLabelText('Address of the page');
+    await waitFor(() => expect(address).toHaveFocus());
+    expect(address).toHaveAccessibleDescription('Fill in this field.');
+    expect(update).not.toHaveBeenCalled();
   });
 
   it('keeps the page and the text that is not saved when a refresh fails', async () => {
@@ -160,6 +195,7 @@ describe('LegalSettingsPage', () => {
   it('shows the error with a retry when the first load fails, and keeps it during the retry', async () => {
     setUp(() => Promise.reject(new Error('raw text')));
     const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent("We couldn't load the legal texts");
     const retry = within(alert).getByRole('button', { name: 'Try again' });
 
     let arrive: (value: LegalInfo) => void = () => undefined;
@@ -178,7 +214,7 @@ describe('LegalSettingsPage', () => {
     setUp(() => Promise.reject(cut));
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Server unreachable');
+    expect(alert).toHaveTextContent("Can't reach the server. Try again in a moment.");
     expect(alert).not.toHaveTextContent('Failed to fetch');
   });
 

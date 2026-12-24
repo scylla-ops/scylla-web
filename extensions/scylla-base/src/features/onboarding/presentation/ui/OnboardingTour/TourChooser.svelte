@@ -1,6 +1,6 @@
 <script lang="ts">
   import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
-  import { Button } from '@scylla/ui/primitives';
+  import { Badge, Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import {
     onboardingMessages as m,
@@ -30,17 +30,13 @@
         <div class="flex min-w-0 flex-1 flex-col gap-0.5">
           <span class="flex items-center gap-2">
             <span class="font-semibold">{t(recommended.title)}</span>
-            <span
-              class="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground uppercase"
-            >
-              {t(m.recommended)}
-            </span>
+            <Badge variant="tint" tone="primary">{t(m.recommended)}</Badge>
           </span>
-          <span class="text-[13px] text-muted-foreground">{t(recommended.summary)}</span>
+          <span class="text-sm text-muted-foreground">{t(recommended.summary)}</span>
         </div>
       </div>
       {#if recommended.id === 'agent'}
-        <p class="text-[13px] leading-snug text-muted-foreground">{t(m.recommendedWhy)}</p>
+        <p class="text-sm leading-snug text-muted-foreground">{t(m.recommendedWhy)}</p>
       {/if}
       <div class="flex items-center gap-2">
         <span class="text-xs text-muted-foreground">
@@ -63,8 +59,8 @@
         </span>
       </span>
       {#if done.includes(tour.id)}
-        <span class="flex items-center gap-1 text-xs text-success">
-          <CircleCheckIcon class="size-4" aria-hidden="true" />{t(m.done)}
+        <span class="flex items-center gap-1 text-xs">
+          <CircleCheckIcon class="size-4 text-success" aria-hidden="true" />{t(m.done)}
         </span>
       {:else}
         <Button variant="ghost" size="sm" class="text-primary" onclick={() => onStart(tour.id)}>

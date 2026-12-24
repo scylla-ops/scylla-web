@@ -79,7 +79,7 @@ export const communityMessages = {
   versionDeprecated: msg`deprecated`,
   publishFromPipeline: msg`From a pipeline…`,
   deprecateTitle: (number: number) => msg`Deprecate v${number}?`,
-  deprecateBody: msg`No workspace can add this version any more, and it cannot be offered again. The workspaces that have it keep it.`,
+  deprecateBody: msg`Workspaces can no longer add this version, and you can't offer it again. Workspaces that already have it keep it.`,
   makePublic: (number: number) => msg`Make v${number} public`,
   linkedPolicy: (workspace: string) =>
     msg`Only ${workspace} admins accept or skip an upstream version.`,
@@ -118,6 +118,7 @@ export const communityMessages = {
     security: msg`Security`,
     release: msg`Release`,
   } satisfies Record<MarketplaceCategory, MessageDescriptor>,
+  versionNotReady: msg`This version can't be published yet: see the checks below.`,
   beforePublishing: msg`Before publishing`,
   checksPassed: (passed: number, total: number) => msg`${passed} of ${total} passed`,
   checkSecretDefaults: msg`No secret values in defaults`,
@@ -152,6 +153,6 @@ export const communityMessages = {
     msg`Open the pipeline that holds the new nodes, select them, then save them to the library under the name ${name}.`,
   searchPipelines: msg`Search pipelines…`,
   noPipeline: msg`No pipeline matches.`,
-  pipelinesLoadFailed: msg`Cannot load the pipelines`,
+  pipelinesLoadFailed: msg`We couldn't load the pipelines`,
   loadingPipelines: msg`Loading the pipelines…`,
 };

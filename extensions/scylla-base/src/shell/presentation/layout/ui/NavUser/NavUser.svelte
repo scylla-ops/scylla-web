@@ -137,7 +137,7 @@
         <DropdownMenuItem
           class="gap-2.5 text-foreground hover:bg-accent"
           aria-label={t(layoutMessages.changePhoto)}
-          title={t(layoutMessages.changePhoto)}
+          data-hint={t(layoutMessages.changePhoto)}
           onSelect={openProfilePhoto}
         >
           <IdentityAvatar profile={meQuery.data} self size={32} />

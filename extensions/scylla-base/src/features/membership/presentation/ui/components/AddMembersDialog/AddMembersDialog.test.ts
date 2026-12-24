@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import { toast } from 'svelte-sonner';
 import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
-import { expectNoLayoutShift } from '@test/layout.ts';
+import { expectNoLayoutShift, leaves } from '@test/layout.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import AddMembersDialog from './AddMembersDialog.svelte';
 
@@ -24,6 +24,11 @@ const role = (grantName: string, name: string, permissions: string[], level = 'w
 
 let grant: ReturnType<typeof vi.fn>;
 let create: ReturnType<typeof vi.fn>;
+let listRoles: ReturnType<typeof vi.fn>;
+let listProjects: ReturnType<typeof vi.fn>;
+let catalog: ReturnType<typeof vi.fn>;
+/** Changes the fake answers before the dialog asks for them. */
+let beforeRender = () => {};
 let teardown: Array<() => void> = [];
 
 const lina = { id: 'u-1', username: 'lina', displayName: 'Lina Moreau', email: 'lina@acme.dev' };
@@ -38,6 +43,22 @@ const open = (
 ) => {
   grant = vi.fn().mockResolvedValue(undefined);
   create = vi.fn().mockResolvedValue({ id: 'i-1' });
+  listRoles = vi.fn().mockImplementation(async () => {
+    await rolesReady;
+    return [
+      role('member', 'Workspace member', ['pipelines.edit']),
+      role('viewer', 'Workspace viewer', ['pipelines.view']),
+      ...more,
+    ];
+  });
+  listProjects = vi.fn().mockResolvedValue({
+    items: [
+      { id: 'p-1', name: 'api' },
+      { id: 'p-2', name: 'web' },
+    ],
+  });
+  catalog = vi.fn().mockResolvedValue([]);
+  beforeRender();
   const cache = withQueryClient();
   const restore = withRegistry({
     access: {
@@ -50,28 +71,14 @@ const open = (
     },
     roles: {
       roleRepository: {
-        catalog: vi.fn().mockResolvedValue([]),
-        list: vi
-          .fn()
-          .mockImplementation(async () => {
-            await rolesReady;
-            return [
-              role('member', 'Workspace member', ['pipelines.edit']),
-              role('viewer', 'Workspace viewer', ['pipelines.view']),
-              ...more,
-            ];
-          }),
+        catalog,
+        list: listRoles,
       },
     },
     invitation: { invitationRepository: { create } },
     project: {
       projectRepository: {
-        getByWorkspaceId: vi.fn().mockResolvedValue({
-          items: [
-            { id: 'p-1', name: 'api' },
-            { id: 'p-2', name: 'web' },
-          ],
-        }),
+        getByWorkspaceId: listProjects,
       },
     },
   });
@@ -120,18 +127,25 @@ beforeEach(() => {
 
 afterEach(() => {
   teardown.forEach(restore => restore());
+  beforeRender = () => {};
   permissionsStore.setState({ permissions: null });
 });
 
 describe('AddMembersDialog', () => {
-  it('says "Add members", disabled, while no person is chosen', async () => {
+  it('asks for a person on "Add members" while none is chosen, and sends nothing', async () => {
     open(['pipelines.edit']);
     await ready();
 
-    expect(screen.getByRole('button', { name: 'Add members' })).toBeDisabled();
+    const people = screen.getByLabelText('People');
+    await userEvent.click(screen.getByRole('button', { name: 'Add members' }));
+    await waitFor(() => expect(people).toHaveFocus());
+    expect(people).toHaveAttribute('aria-invalid', 'true');
+    expect(people).toHaveAccessibleDescription(/^Add at least one person\./);
+    expect(grant).not.toHaveBeenCalled();
 
-    await userEvent.type(screen.getByLabelText('People'), 'new@acme.dev');
-    expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeEnabled();
+    await userEvent.type(people, 'new@acme.dev');
+    expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeInTheDocument();
+    expect(people).not.toHaveAttribute('aria-invalid');
   });
 
   it('puts its buttons in the shared footer, with the mark of the tour around Add', async () => {
@@ -150,7 +164,25 @@ describe('AddMembersDialog', () => {
     open(['pipelines.edit'], null, [{ ...lina, username: '' }]);
     await ready();
 
-    expect(screen.getByRole('button', { name: 'Add members' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add members' })).toBeInTheDocument();
+  });
+
+  it('asks for the project and the role of an empty project row', async () => {
+    open(['pipelines.edit']);
+    await ready();
+    await userEvent.type(screen.getByLabelText('People'), 'lina');
+    await userEvent.click(await findPerson('Lina Moreau lina@acme.dev'));
+    await userEvent.click(screen.getByRole('button', { name: '+ Add a project role' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 member' }));
+
+    const project = await screen.findByRole('combobox', { name: 'Project' });
+    await waitFor(() => expect(project).toHaveFocus());
+    expect(project).toHaveAccessibleDescription('Choose a project.');
+    expect(screen.getByRole('combobox', { name: 'Project roles' })).toHaveAccessibleDescription(
+      'Choose a role.',
+    );
+    expect(grant).not.toHaveBeenCalled();
   });
 
   it('opens clean after a close', async () => {
@@ -167,19 +199,19 @@ describe('AddMembersDialog', () => {
 
     expect(screen.queryByText('first@acme.dev')).not.toBeInTheDocument();
     expect(screen.getByLabelText('People')).toHaveValue('');
-    expect(screen.getByRole('button', { name: 'Add members' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add members' })).toBeInTheDocument();
   });
 
   it('says that only an email adds someone to a caller who cannot browse', () => {
     open(['pipelines.edit'], { canBrowse: false });
 
-    expect(screen.getByText(/You cannot browse the users/)).toBeInTheDocument();
+    expect(screen.getByText(/Type an email address to invite someone/)).toBeInTheDocument();
   });
 
   it('does not say it to a caller who can browse, with no one left to add', () => {
     open(['pipelines.edit'], { canBrowse: true });
 
-    expect(screen.queryByText(/You cannot browse the users/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Type an email address to invite someone/)).not.toBeInTheDocument();
   });
 
   it('gives the workspace role to a person of the directory', async () => {
@@ -205,6 +237,24 @@ describe('AddMembersDialog', () => {
 
     await vi.waitFor(() => expect(create).toHaveBeenCalled());
     expect(grant).not.toHaveBeenCalled();
+  });
+
+  it('waits for the roles before an invitation, with no false error on the role', async () => {
+    let answer: () => void = () => undefined;
+    open(['pipelines.edit'], null, [lina], [], new Promise<void>(resolve => (answer = resolve)));
+    await userEvent.type(await screen.findByLabelText('People'), 'new@acme.dev{Enter}');
+    const add = screen.getByRole('button', { name: 'Add 1 member' });
+
+    await userEvent.click(add);
+
+    expect(add).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByText(/An invitation needs a built-in role/)).not.toBeInTheDocument();
+    expect(create).not.toHaveBeenCalled();
+
+    answer();
+    await waitFor(() => expect(add).not.toHaveAttribute('aria-busy'));
+    await userEvent.click(add);
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
   });
 
   it('turns the Add button on with a typed email, and shows an Invite row', async () => {
@@ -282,7 +332,11 @@ describe('AddMembersDialog', () => {
     );
 
     expect(screen.getByText(/An invitation does not carry the role/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 member' }));
+    expect(screen.getByRole('combobox', { name: 'Workspace role' })).toHaveAccessibleDescription(
+      "An invitation needs a built-in role that isn't Workspace owner.",
+    );
+    expect(create).not.toHaveBeenCalled();
   });
 
   it('gives the role owner to a person of the directory', async () => {
@@ -323,7 +377,11 @@ describe('AddMembersDialog', () => {
     await userEvent.type(screen.getByLabelText('People'), 'lina');
     await userEvent.click(await findPerson('Lina Moreau lina@acme.dev'));
 
-    expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeDisabled();
+    const add = screen.getByRole('button', { name: 'Add 1 member' });
+    expect(add).toHaveAttribute('aria-disabled', 'true');
+    expect(add).toHaveAccessibleDescription(
+      'You can only give a role when you have all its permissions.',
+    );
   });
 
   describe('the people field', () => {
@@ -339,6 +397,8 @@ describe('AddMembersDialog', () => {
         'focus-within:border-ring',
         'focus-within:ring-[3px]',
         'focus-within:ring-ring/50',
+        // Red while the field is wrong, as each other field.
+        'has-aria-invalid:focus-within:ring-destructive/20',
       );
     });
 
@@ -471,6 +531,81 @@ describe('AddMembersDialog', () => {
 
       const list = await findFloating('listbox');
       expect(people()).toHaveAttribute('aria-controls', list.id);
+    });
+  });
+
+  describe('when a list does not load', () => {
+    const typeAnEmail = async () => {
+      const people = await screen.findByRole('combobox', { name: 'People' });
+      await userEvent.type(people, 'new@acme.dev,');
+    };
+    const add = () => screen.getByRole('button', { name: 'Add 1 member' });
+
+    it('puts one error in the place of the roles, with Add off, then the roles after "Try again"', async () => {
+      beforeRender = () => listRoles.mockRejectedValueOnce(new Error('raw text'));
+      open(['pipelines.edit']);
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveAttribute('data-size', 'compact');
+      expect(alert).toHaveTextContent("We couldn't load the roles");
+      for (const label of ['Workspace role', 'What they get']) {
+        for (const part of screen.queryAllByText(label)) expect(leaves(part)).toBe(true);
+      }
+
+      await typeAnEmail();
+      expect(add()).toHaveAttribute('aria-disabled', 'true');
+      expect(add()).toHaveAccessibleDescription("We couldn't load the roles");
+
+      await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+      expect(await screen.findByDisplayValue('Workspace member')).toBeInTheDocument();
+      expect(leaves(alert)).toBe(true);
+      expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeEnabled();
+    });
+
+    it('reads again the roles and the catalog with one "Try again"', async () => {
+      beforeRender = () => {
+        listRoles.mockRejectedValueOnce(new Error('raw text'));
+        catalog.mockRejectedValueOnce(new Error('raw text'));
+      };
+      open(['pipelines.edit']);
+      const alert = await screen.findByRole('alert');
+
+      await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+      expect(await screen.findByDisplayValue('Workspace member')).toBeInTheDocument();
+      expect(catalog).toHaveBeenCalledTimes(2);
+      expect(leaves(alert)).toBe(true);
+    });
+
+    it('says that the roles load, not that none matches', async () => {
+      open(['pipelines.edit'], null, [lina], [], new Promise(() => {}));
+      const field = await screen.findByRole('combobox', { name: 'Workspace role' });
+
+      await userEvent.click(field);
+
+      const line = field.parentElement?.querySelector('[role="status"]');
+      await waitFor(() => expect(line).toHaveTextContent('Loading…'));
+    });
+
+    it('puts the error of the projects in the place of the project rows, with a way out', async () => {
+      beforeRender = () => listProjects.mockRejectedValue(new Error('raw text'));
+      open(['pipelines.edit']);
+      await ready();
+      // No project is asked: the dialog works without the list.
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      await typeAnEmail();
+
+      await userEvent.click(screen.getByRole('button', { name: '+ Add a project role' }));
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent("We couldn't load the projects");
+      expect(screen.queryByRole('combobox', { name: 'Project' })).not.toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Add 1 member' }));
+      await waitFor(() => expect(alert).toContainElement(document.activeElement as HTMLElement));
+
+      await userEvent.click(within(alert).getByRole('button', { name: 'Continue with no project role' }));
+      expect(leaves(alert)).toBe(true);
+      expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeEnabled();
     });
   });
 

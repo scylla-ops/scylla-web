@@ -1,9 +1,10 @@
 import { msg } from '@lingui/core/macro';
 
 export const appPageMessages = {
+  appLoadError: msg`We couldn't load this app`,
   appBadge: msg`App`,
   icon: msg`App icon`,
-  iconDescription: msg`It tells the app apart in the list of the apps, on its page and in the members. Only the admins of the workspace change it.`,
+  iconDescription: msg`Helps you recognize the app in lists, on its page and among members. Only workspace admins can change it.`,
   iconDialogDescription: msg`It shows in the list of the apps, on the app page and in the members.`,
   activity: msg`Activity`,
   lastUsed: (when: string) => msg`Last used ${when}`,
@@ -18,10 +19,10 @@ export const appPageMessages = {
   lastUsedColumn: msg`Last used`,
   lastUsedLine: (when: string) => msg`Last used: ${when}`,
   noCredential: msg`No credential yet. Add one so the app can sign in.`,
-  credentialsLoadError: msg`Error loading the credentials`,
-  tokensNotLoaded: msg`The API tokens did not load`,
-  identitiesNotLoaded: msg`The CI identities did not load`,
-  tokensAndIdentitiesNotLoaded: msg`The API tokens and the CI identities did not load`,
+  credentialsLoadError: msg`We couldn't load the credentials`,
+  tokensNotLoaded: msg`We couldn't load the API tokens`,
+  identitiesNotLoaded: msg`We couldn't load the CI identities`,
+  tokensAndIdentitiesNotLoaded: msg`We couldn't load the API tokens and the CI identities`,
   credentialsHint: msg`API tokens expire after 7, 30 or 90 days, or 1 year. A warning shows 14 days before the end. A CI identity and a key pair have no secret to expire.`,
   apiToken: msg`API token`,
   ciIdentity: msg`CI identity (OIDC)`,
@@ -40,16 +41,16 @@ export const appPageMessages = {
   remove: msg`Remove`,
   rename: msg`Rename`,
   revokeTokenTitle: (name: string) => msg`Revoke ${name}?`,
-  revokeTokenBody: msg`Calls with this token fail at once. Scripts that use it stop working. You cannot undo this.`,
+  revokeTokenBody: msg`Scripts that use this token will stop working immediately. You can't undo this.`,
   removeIdentityTitle: (provider: string) => msg`Remove the ${provider} identity?`,
   removeIdentityBody: (repository: string) =>
-    msg`Runs of ${repository} cannot call Scylla any more.`,
+    msg`Runs of ${repository} will no longer be able to call Scylla.`,
   removeIdentityBranchBody: (repository: string, branch: string) =>
-    msg`Runs of ${repository} on ${branch} cannot call Scylla any more.`,
+    msg`Runs of ${repository} on ${branch} will no longer be able to call Scylla.`,
   revokeKeyTitle: msg`Revoke this key?`,
-  revokeKeyBody: msg`The machine with this key cannot sign in any more.`,
+  revokeKeyBody: msg`The machine that uses this key will no longer be able to sign in.`,
   dangerTitle: msg`Delete this app`,
-  dangerBody: msg`Its credentials and roles go. Calls with its tokens fail at once.`,
+  dangerBody: msg`Its credentials and roles will be deleted, and its tokens will stop working immediately.`,
   deleteApp: msg`Delete app`,
   deleteAppMenu: msg`Delete the app…`,
 };

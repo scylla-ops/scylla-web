@@ -46,7 +46,7 @@ describe('VerifyEmailPage', () => {
       new ScyllaError('the link is used', { code: 'FAILED_PRECONDITION' }),
     );
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('This link is not valid any more');
+    expect(await screen.findByRole('alert')).toHaveTextContent('This link is no longer valid');
   });
 
   it('says that a bad link is not valid, with no raw server text', async () => {
@@ -55,7 +55,7 @@ describe('VerifyEmailPage', () => {
       new ScyllaError('token is not a valid link', { code: 'INVALID_ARGUMENT' }),
     );
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('This link is not valid any more');
+    expect(await screen.findByRole('alert')).toHaveTextContent('This link is no longer valid');
     expect(screen.queryByText('token is not a valid link')).not.toBeInTheDocument();
   });
 
@@ -105,14 +105,14 @@ describe('VerifyEmailPage', () => {
     await user.click(screen.getByRole('button', { name: 'Send the link again' }));
 
     expect(
-      await screen.findByText('Too many requests. Wait some minutes, then try again.'),
+      await screen.findByText('Too many attempts. Try again in a few minutes.'),
     ).toBeInTheDocument();
   });
 
   it('calls nothing for a link with no token', () => {
     openAt('/verify-email');
 
-    expect(screen.getByRole('alert')).toHaveTextContent('This link is not valid any more');
+    expect(screen.getByRole('alert')).toHaveTextContent('This link is no longer valid');
     expect(verifyEmail).not.toHaveBeenCalled();
   });
 });

@@ -4,9 +4,12 @@ import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
 import { CARD_LAYOUT_WIDTH_PX, cardLayoutWidthOf } from '@scylla/ui';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
-import { getQueryClient } from '@scylla/core-sdk';
+import { contextStore } from '@platform/context';
+import { getQueryClient, navigateTo } from '@scylla/core-sdk';
 import { selectionStore } from '@scylla/ui/stores';
+import { addRow, expectAddRow } from '@test/add-row.ts';
 import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
+import { installTestNavigator } from '@test/navigator.ts';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { SecretRepository } from '@base/features/secret/domain/repository/secret.repository.ts';
@@ -58,6 +61,44 @@ beforeEach(() => {
 afterEach(() => {
   teardown.forEach(restore => restore());
   permissionsStore.setState({ permissions: null });
+});
+
+describe('the "+" of the sidebar', () => {
+  let navigator: ReturnType<typeof installTestNavigator>;
+
+  beforeEach(() => {
+    navigator = installTestNavigator({ pathname: '/acme/projects/project-1/secrets' });
+  });
+
+  afterEach(() => navigator.restore());
+
+  it('opens the form of a new secret, and opens it again on the open page', async () => {
+    grant([Permission.LIST_SECRETS, Permission.CREATE_SECRET]);
+    render(SecretPage, { projectId: 'project-1' });
+    await emptyState();
+
+    for (let press = 0; press < 2; press++) {
+      navigateTo('/acme/projects/project-1/secrets?add');
+      expect(await screen.findByRole('dialog', { name: 'Create secret' })).toBeInTheDocument();
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    }
+  });
+
+  it('opens nothing for a person who may not create a secret', async () => {
+    grant([Permission.LIST_SECRETS]);
+    render(SecretPage, { projectId: 'project-1' });
+    await emptyState();
+
+    navigateTo('/acme/projects/project-1/secrets?add');
+
+    await waitFor(() =>
+      expect(navigator.navigate).toHaveBeenLastCalledWith('/acme/projects/project-1/secrets', {
+        replace: true,
+      }),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
 });
 
 describe('SecretPage', () => {
@@ -122,7 +163,7 @@ describe('SecretPage', () => {
       render(SecretPage, { projectId: 'project-1' });
 
       const alert = await screen.findByRole('alert');
-      expect(within(alert).getByText('Unable to load secrets')).toBeInTheDocument();
+      expect(within(alert).getByText("We couldn't load the secrets")).toBeInTheDocument();
       expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
       expect(screen.queryByText('No secret yet')).not.toBeInTheDocument();
       // The one create button is the one of the header, which has no count.
@@ -293,11 +334,31 @@ describe('the selection of the secrets', () => {
     const dialog = await screen.findByRole('alertdialog', { name: 'Delete 3 secrets?' });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
 
-    await waitFor(() => expect(toast.warning).toHaveBeenCalledWith('2 items deleted, 1 not deleted'));
+    await waitFor(() =>
+      expect(toast.warning).toHaveBeenCalledWith('2 items deleted, 1 not deleted', {
+        description: 'Something went wrong. Try again in a moment.',
+      }),
+    );
     await waitFor(() => expect(screen.queryByText('TOKEN')).not.toBeInTheDocument());
     expect(screen.getByText('KEY')).toBeInTheDocument();
     expect(selectionStore.getState().selectedIds.secrets).toEqual([]);
     expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('reads the list again after a bulk delete that the server refuses whole', async () => {
+    deleteById.mockRejectedValue(new Error('conflict'));
+    render(SecretPage, { projectId: 'project-1' });
+    await screen.findByText('TOKEN');
+    await userEvent.click(screen.getByRole('button', { name: 'Select all' }));
+    // Another person deleted TOKEN: the list on the screen does not know it.
+    listByProjectId.mockResolvedValue([secret('project-1', 'PASSWORD'), secret('project-1', 'KEY')]);
+
+    await userEvent.click(bulkDelete()!);
+    const dialog = await screen.findByRole('alertdialog', { name: 'Delete 3 secrets?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+    await waitFor(() => expect(screen.queryByText('TOKEN')).not.toBeInTheDocument());
+    expect(screen.getByText('KEY')).toBeInTheDocument();
   });
 
   it('stays while a refresh runs, and when the refresh fails', async () => {
@@ -314,5 +375,40 @@ describe('the selection of the secrets', () => {
 
     expect(clear()).toBeInTheDocument();
     expect(selectionStore.getState().selectedIds.secrets).toEqual(['project-1-TOKEN']);
+  });
+});
+
+describe('the end of the list', () => {
+  const secret = { id: 's-1', projectId: 'project-1', name: 'TOKEN', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' };
+
+  it('opens the form of a new secret, except while a secret is selected', async () => {
+    grant([Permission.LIST_SECRETS, Permission.CREATE_SECRET]);
+    listByProjectId.mockResolvedValue([secret]);
+    render(SecretPage, { projectId: 'project-1' });
+    await expectAddRow('New secret');
+
+    selectionStore.setState({ selectedIds: { secrets: ['s-1'] } });
+    await expectAddRow(null);
+    selectionStore.setState({ selectedIds: {} });
+    await expectAddRow('New secret');
+
+    await userEvent.click(addRow()!);
+    expect(await screen.findByRole('dialog', { name: 'Create secret' })).toBeInTheDocument();
+  });
+
+  it('is not there for a person who may not create a secret, nor in an empty list', async () => {
+    grant([Permission.LIST_SECRETS]);
+    listByProjectId.mockResolvedValue([secret]);
+    const { unmount } = render(SecretPage, { projectId: 'project-1' });
+    await screen.findByText('TOKEN');
+    expect(addRow()).toBeNull();
+    unmount();
+
+    getQueryClient().clear();
+    listByProjectId.mockResolvedValue([]);
+    contextStore.setState({ workspace: { id: 'ws-1', name: 'Acme', slug: 'acme' } });
+    render(SecretPage, { projectId: 'project-1' });
+    expect(await emptyState()).toHaveTextContent('Ask an admin of Acme.');
+    expect(addRow()).toBeNull();
   });
 });

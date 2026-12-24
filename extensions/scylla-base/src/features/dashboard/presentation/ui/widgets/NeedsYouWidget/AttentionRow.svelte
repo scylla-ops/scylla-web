@@ -32,7 +32,7 @@
   </span>
   <div class="flex min-w-0 flex-1 flex-col gap-0.5">
     <p class="flex min-w-0 items-center gap-1.5">
-      <WidgetLink link={attentionLink(item)} title={attentionOpens(item)} class="truncate text-sm font-medium">
+      <WidgetLink link={attentionLink(item)} data-hint={attentionOpens(item)} class="truncate text-sm font-medium">
         {attentionTitle(item)}
       </WidgetLink>
       {#if item.projectName}<span class="shrink-0 text-xs text-muted-foreground">{item.projectName}</span>{/if}

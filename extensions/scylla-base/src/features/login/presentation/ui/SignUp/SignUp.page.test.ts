@@ -3,25 +3,32 @@ import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
-import type { LegalInfo } from '@platform/legal';
 import {
   legalDocument,
   legalInfo,
   termsToAcceptAt,
   withLegalInfo,
+  type LegalAnswer,
 } from '../../__test__/legal-info.fixture.ts';
+import { installTestNavigator } from '@test/navigator.ts';
+import { arrival } from '../ArrivalOverlay/arrival.state.svelte.ts';
 import SignUpPage from './SignUp.page.svelte';
 
 let teardown: Array<() => void> = [];
 let signUp: ReturnType<typeof vi.fn>;
+let login: ReturnType<typeof vi.fn>;
+let client: ReturnType<typeof withQueryClient>['queryClient'];
+let navigator: ReturnType<typeof installTestNavigator>;
 let resendVerificationEmail: ReturnType<typeof vi.fn>;
 
 let readLegalInfo: ReturnType<typeof withLegalInfo>['info'];
 
 /** Opens the page. `legal`: the legal settings of each read; none by default. */
-const openAt = async (url: string, ...legal: LegalInfo[]) => {
+const openAt = async (url: string, ...legal: LegalAnswer[]) => {
   history.replaceState(null, '', url);
   signUp = vi.fn().mockResolvedValue(undefined);
+  login = vi.fn().mockResolvedValue(undefined);
+  navigator = installTestNavigator();
   resendVerificationEmail = vi.fn().mockResolvedValue(undefined);
   const listSignInMethods = vi.fn().mockResolvedValue({
     providers: [],
@@ -29,13 +36,16 @@ const openAt = async (url: string, ...legal: LegalInfo[]) => {
     mailSender: 'no-reply@scylla.example',
   });
   const cache = withQueryClient();
+  client = cache.queryClient;
   const served = withLegalInfo(legal[0] ?? legalInfo(), ...legal.slice(1));
   readLegalInfo = served.info;
   teardown = [
     cache.restore,
+    navigator.restore,
+    arrival.reset,
     served.restore,
     withRegistry({
-      login: { loginRepository: { signUp, resendVerificationEmail, listSignInMethods } },
+      login: { loginRepository: { signUp, login, resendVerificationEmail, listSignInMethods } },
     }),
   ];
   render(SignUpPage);
@@ -110,14 +120,62 @@ describe('SignUpPage', () => {
     expect(await screen.findByText('We sent a new link to ada@example.com.')).toBeInTheDocument();
   });
 
-  it('offers no new link after the sign-up of an invitation', async () => {
+  it('signs in after the sign-up of an invitation, then opens its workspace, with no mail to wait for', async () => {
     await openAt('/sign-up#invitation=inv-42');
 
     await fill();
 
-    await screen.findByRole('status');
+    await waitFor(() => expect(login).toHaveBeenCalledWith('ada@example.com', 'correct horse'));
+    await waitFor(() =>
+      expect(navigator.navigate).toHaveBeenCalledWith(
+        '/accept-invitation#token=inv-42&signed-up=1',
+        { replace: true },
+      ),
+    );
+    expect(screen.queryByText(/We sent a link/)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['UNAVAILABLE', 'Your account is ready. Sign in.'],
+    // The email had an account: the server kept its password, and the page cannot say it.
+    [
+      'INVALID_CREDENTIALS',
+      'Sign in to join the workspace. If you already had an account, use its password.',
+    ],
+  ] as const)('asks for a sign-in when its own gives %s', async (code, text) => {
+    await openAt('/sign-up#invitation=inv-42');
+    login.mockRejectedValue(new ScyllaError('no', { code }));
+
+    await fill();
+
+    expect(await screen.findByRole('status')).toHaveTextContent(text);
+    const link = screen.getByRole('link', { name: 'Sign in' });
+    expect(new URLSearchParams(link.getAttribute('href')!.split('#')[1]).get('next')).toBe(
+      '/accept-invitation#token=inv-42&signed-up=1',
+    );
     expect(screen.queryByRole('button', { name: 'Send the link again' })).not.toBeInTheDocument();
   });
+
+  it('does not sign in after a sign-up with no invitation', async () => {
+    await openAt('/sign-up');
+
+    await fill();
+
+    await screen.findByRole('status');
+    expect(login).not.toHaveBeenCalled();
+  });
+
+  it.each(['/sign-up', '/sign-up#invitation=inv-42'])(
+    'keeps no password after the call, at %s',
+    async url => {
+      await openAt(url);
+
+      await fill();
+
+      await waitFor(() => expect(signUp).toHaveBeenCalled());
+      await waitFor(() => expect(client.getMutationCache().getAll()).toEqual([]));
+    },
+  );
 
   it('sends the invitation of the link, and takes it out of the address bar', async () => {
     await openAt('/sign-up#invitation=inv-42');
@@ -131,16 +189,20 @@ describe('SignUpPage', () => {
   });
 
   describe('when the terms need an acceptance', () => {
-    it('keeps the form until the person ticks the box, then sends the version', async () => {
+    it('asks for the tick of the box at the submit, then sends the version', async () => {
       await openAt('/sign-up', termsToAcceptAt('2.0'));
       const box = await termsBox();
       const user = await type();
       const submit = screen.getByRole('button', { name: 'Create the account' });
 
       expect(box).not.toBeChecked();
-      expect(submit).toBeDisabled();
+      await user.click(submit);
+      expect(box).toHaveAccessibleDescription('Accept the terms to continue.');
+      await waitFor(() => expect(box).toHaveFocus());
+      expect(signUp).not.toHaveBeenCalled();
 
       await user.click(box);
+      expect(box).not.toHaveAttribute('aria-invalid');
       await user.click(submit);
 
       await waitFor(() =>
@@ -184,7 +246,10 @@ describe('SignUpPage', () => {
         'The terms changed while you filled in the form (version 3.0). Read them and tick the box again.',
       );
       expect(await termsBox()).not.toBeChecked();
-      expect(screen.getByRole('button', { name: 'Create the account' })).toBeDisabled();
+      await user.click(screen.getByRole('button', { name: 'Create the account' }));
+      // The refusal stays: it says why the box lost its tick.
+      expect(screen.getByRole('alert')).toHaveTextContent('The terms changed');
+      expect(signUp).toHaveBeenCalledOnce();
       expect(screen.queryByRole('status')).not.toBeInTheDocument();
       await waitFor(() => expect(readLegalInfo).toHaveBeenCalledTimes(2));
 
@@ -198,6 +263,20 @@ describe('SignUpPage', () => {
         ),
       );
     });
+  });
+
+  it('says that the terms did not load, sends nothing, and shows the box after a new try', async () => {
+    const boom = Promise.reject(new ScyllaError('boom', { code: 'INTERNAL' }));
+    await openAt('/sign-up', boom, termsToAcceptAt('2.0'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load the terms");
+    await fill();
+    expect(signUp).not.toHaveBeenCalled();
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await termsBox()).not.toBeChecked();
+    expect(screen.queryByText("We couldn't load the terms")).not.toBeInTheDocument();
   });
 
   it('shows no box and sends no version when the terms need no acceptance', async () => {

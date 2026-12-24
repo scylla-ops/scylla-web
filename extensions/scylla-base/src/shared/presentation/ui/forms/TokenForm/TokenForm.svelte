@@ -1,9 +1,22 @@
 <script lang="ts">
   import type { MessageDescriptor } from '@lingui/core';
-  import { slide } from 'svelte/transition';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
   import FolderIcon from '@lucide/svelte/icons/folder';
-  import { SearchField, SegmentedControl } from '@scylla/ui';
+  import {
+    createFieldErrors,
+    enter,
+    ErrorState,
+    exit,
+    FieldMessage,
+    fold,
+    formMessages,
+    ListSkeleton,
+    MORPH_BOX_CLASS,
+    morphHeight,
+    SearchField,
+    SegmentedControl,
+    unfold,
+  } from '@scylla/ui';
   import {
     Button,
     Checkbox,
@@ -25,6 +38,7 @@
     type ActionId,
     type ActionKey,
   } from '@shared/domain/structs/token-actions.struct.ts';
+  import type { LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { formatDay } from '@shared/utils/date-utils.ts';
   import { tokenFormMessages as messages } from '@shared/presentation/messages/token-form.messages.ts';
 
@@ -36,8 +50,10 @@
     keys: ActionKey[];
     someProjects: boolean;
     projectIds: string[];
-    /** The projects that the user can choose. */
-    projects: readonly { id: string; name: string }[];
+    /** The projects that the user can choose. `undefined` while they load. */
+    projects: readonly { id: string; name: string }[] | undefined;
+    /** The projects did not load. */
+    projectsFailure?: LoadFailure;
     /** Below the limits: whose roles bound them. */
     hint: string;
     /** For the ids of the fields. */
@@ -51,10 +67,25 @@
     keys = $bindable(),
     someProjects = $bindable(),
     projectIds = $bindable(),
-    projects,
+    projects: loadedProjects,
+    projectsFailure,
     hint,
     idPrefix = 'token',
   }: Props = $props();
+
+  let root = $state<HTMLElement | null>(null);
+  const errors = createFieldErrors(() => ({
+    name: name.trim() === '' && formMessages.required,
+    actions: preset === 'custom' && keys.length === 0 && messages.chooseAnAction,
+    projects: someProjects && projectIds.length === 0 && messages.chooseAProject,
+  }));
+
+  /** For the submit of the dialog: opens the parts with a wrong field, shows why, gives the focus. */
+  export const check = (): boolean => {
+    if (preset === 'custom' && keys.length === 0) advanced = true;
+    if (someProjects && projectIds.length === 0) choosingProjects = true;
+    return errors.check(root);
+  };
 
   let advanced = $state(false);
   let choosingProjects = $state(false);
@@ -62,6 +93,7 @@
   /** Below this, all the rows show at once. */
   const PROJECT_FILTER_FROM = 8;
   let projectFilter = $state('');
+  const projects = $derived(loadedProjects ?? []);
   const shownProjects = $derived(
     projects.filter(project => matchesSearch(projectFilter, [project.name])),
   );
@@ -125,7 +157,7 @@
   );
 </script>
 
-<div class="flex flex-col gap-4">
+<div bind:this={root} class="flex flex-col gap-4">
   <div class="flex flex-col gap-1.5">
     <Label for="{idPrefix}-name">{t(messages.name)}</Label>
     <Input
@@ -133,7 +165,10 @@
       bind:value={name}
       placeholder={t(messages.namePlaceholder)}
       autocomplete="off"
+      aria-invalid={errors.errorOf('name') ? true : undefined}
+      aria-describedby={errors.errorOf('name') ? `${idPrefix}-name-error` : undefined}
     />
+    <FieldMessage id="{idPrefix}-name-error" message={errors.errorOf('name')} />
   </div>
 
   <div class="flex flex-col gap-1.5">
@@ -155,7 +190,7 @@
     <RadioGroup
       value={preset === 'custom' ? '' : preset}
       onValueChange={value => choosePreset(value as Exclude<TokenPreset, 'custom'>)}
-      class="grid gap-2 sm:grid-cols-3"
+      class="grid grid-cols-1 gap-2 sm:grid-cols-3"
     >
       {#each PRESETS as item (item.value)}
         <Label
@@ -186,7 +221,15 @@
       {preset === 'custom' ? t(messages.advancedCustom) : t(messages.advanced)}
     </button>
     {#if advanced}
-      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3" transition:slide={{ duration: 200 }}>
+      <div
+        role="group"
+        aria-label={t(messages.advanced)}
+        aria-describedby={errors.errorOf('actions') ? `${idPrefix}-actions-error` : undefined}
+        data-invalid={errors.errorOf('actions') ? true : undefined}
+        class="grid grid-cols-2 gap-4 sm:grid-cols-3"
+        in:unfold
+        out:fold
+      >
         {#each ACTION_GROUPS as group (group.id)}
           <fieldset class="flex flex-col gap-2">
             <legend class="mb-1 text-xs font-medium">{t(GROUP_LABEL[group.id])}</legend>
@@ -204,6 +247,7 @@
         {/each}
       </div>
     {/if}
+    <FieldMessage id="{idPrefix}-actions-error" message={errors.errorOf('actions')} />
 
     <div class="flex items-center justify-between gap-2 text-xs">
       <span class="flex items-center gap-2 text-muted-foreground">
@@ -222,8 +266,14 @@
       </Button>
     </div>
     {#if choosingProjects}
-      <div class="flex flex-col gap-2" transition:slide={{ duration: 200 }}>
+      <div
+        class="flex flex-col gap-2"
+        data-invalid={errors.errorOf('projects') ? true : undefined}
+        in:unfold
+        out:fold
+      >
         <RadioGroup
+          aria-describedby={errors.errorOf('projects') ? `${idPrefix}-projects-error` : undefined}
           value={someProjects ? 'some' : 'all'}
           onValueChange={value => (someProjects = value === 'some')}
         >
@@ -246,23 +296,34 @@
             />
           {/if}
           <div class="relative max-h-40 overflow-y-auto rounded-md border px-3 py-1">
-            {#each shownProjects as project (project.id)}
-              <Label class="flex items-center gap-2 py-1.5 font-normal">
-                <Checkbox
-                  checked={projectIds.includes(project.id)}
-                  onCheckedChange={value => chooseProject(project.id, value === true)}
-                />
-                {project.name}
-              </Label>
-            {:else}
-              <p role="status" class="py-1.5 text-xs text-muted-foreground">
-                {projects.length === 0 ? t(messages.noProject) : t(messages.noProjectMatch)}
-              </p>
-            {/each}
+            <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
+              {#if projectsFailure}
+                <div out:exit><ErrorState size="compact" {...projectsFailure} /></div>
+              {:else if !loadedProjects}
+                <div out:exit><ListSkeleton class="gap-3 py-1.5" rowClass="h-5 w-full" /></div>
+              {:else}
+                <div in:enter out:exit>
+                  {#each shownProjects as project (project.id)}
+                    <Label class="flex items-center gap-2 py-1.5 font-normal">
+                      <Checkbox
+                        checked={projectIds.includes(project.id)}
+                        onCheckedChange={value => chooseProject(project.id, value === true)}
+                      />
+                      {project.name}
+                    </Label>
+                  {:else}
+                    <p role="status" class="py-1.5 text-xs text-muted-foreground">
+                      {projects.length === 0 ? t(messages.noProject) : t(messages.noProjectMatch)}
+                    </p>
+                  {/each}
+                </div>
+              {/if}
+            </div>
           </div>
         {/if}
       </div>
     {/if}
+    <FieldMessage id="{idPrefix}-projects-error" message={errors.errorOf('projects')} />
     <p class="text-xs text-muted-foreground">{hint}</p>
   </fieldset>
 </div>

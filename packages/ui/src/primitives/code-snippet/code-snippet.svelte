@@ -87,7 +87,7 @@
 -->
 <div class={cn('overflow-hidden rounded-md border', styles.box, className)}>
   <div class={cn('flex items-center justify-between gap-2 border-b px-3 py-1.5', styles.header)}>
-    <span class="font-mono text-[10px] uppercase tracking-wide">{@render label?.()}</span>
+    <span class="text-xs font-medium">{@render label?.()}</span>
     <button
       type="button"
       aria-label={t(codeSnippetMessages.copy)}

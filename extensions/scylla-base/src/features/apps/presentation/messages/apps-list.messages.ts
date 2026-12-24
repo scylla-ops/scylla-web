@@ -3,7 +3,7 @@ import { msg, plural } from '@lingui/core/macro';
 export const appsListMessages = {
   blurb: msg`Machine identities of your team: a CI, a script or a server that calls the Scylla API.`,
   add: msg`Add an app`,
-  needCreate: (workspace: string) => msg`You need the permission "Create apps" in ${workspace}`,
+  needCreate: (workspace: string) => msg`You need the “Create apps” permission in ${workspace}`,
   firstTitle: msg`Add your first app`,
   firstBody: msg`An app connects with an API token, a CI identity (no secret) or a key pair. A runner is a special app that runs jobs.`,
   emptyTitle: msg`No app yet`,
@@ -32,9 +32,9 @@ export const appsListMessages = {
   repositoryIn: (repository: string, environment: string) =>
     msg`${repository}, environment ${environment}`,
   disableTitle: (name: string) => msg`Disable ${name}?`,
-  disableBody: msg`It gets no token until you enable it. Calls with its tokens fail at once.`,
+  disableBody: msg`Its tokens stop working immediately, and it can't get a new one until you enable it again.`,
   disable: msg`Disable`,
   deleteTitle: (name: string) => msg`Delete ${name}?`,
-  deleteBody: msg`Its credentials and roles go. Calls with its tokens fail at once.`,
+  deleteBody: msg`Its credentials and roles will be deleted, and its tokens will stop working immediately.`,
   delete: msg`Delete`,
 };

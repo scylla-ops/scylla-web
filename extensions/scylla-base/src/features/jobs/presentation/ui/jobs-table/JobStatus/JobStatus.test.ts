@@ -39,8 +39,14 @@ describe('JobStatus', () => {
     render(JobStatus, { job: job('awaiting_approval') });
     const label = screen.getByText('Waiting for approval');
     expect(label).toHaveClass('truncate');
-    expect(label).toHaveAttribute('title', 'Waiting for approval');
+    expect(label).toHaveAttribute('data-hint', 'Waiting for approval');
     expect(label.closest('[data-slot="badge"]')).toHaveClass('max-w-full');
+  });
+
+  it('gives the color of the status to the fill, and keeps its text neutral', () => {
+    render(JobStatus, { job: job('failed') });
+    const badge = screen.getByText('Failed').closest('[data-slot="badge"]');
+    expect(badge).toHaveClass('bg-status-failed/15', 'text-foreground');
   });
 
   it('gives the letters of the label 1 px of room above and below in the box that clips them', () => {

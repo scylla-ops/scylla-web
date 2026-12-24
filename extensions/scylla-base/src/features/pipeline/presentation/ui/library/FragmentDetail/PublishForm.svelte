@@ -2,7 +2,9 @@
   import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
   import CircleXIcon from '@lucide/svelte/icons/circle-x';
   import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
+  import { createFieldErrors, FieldMessage, SubmitButton } from '@scylla/ui';
   import {
+    Badge,
     Button,
     Checkbox,
     DialogFooter,
@@ -48,18 +50,25 @@
   // svelte-ignore state_referenced_locally
   const form = createPublishForm(fragment, scope, version);
 
+  let content = $state<HTMLElement | null>(null);
+  const errors = createFieldErrors(() => ({
+    version: !form.ready && communityMessages.versionNotReady,
+  }));
+
+  const publish = () => {
+    if (!pending && errors.check(content)) onPublish(form.input());
+  };
+
   const passed = $derived(form.checks.filter(check => check.passed).length);
 
   const iconOf = (check: PublicationCheck) =>
     check.passed ? CircleCheckIcon : check.severity === 'error' ? CircleXIcon : TriangleAlertIcon;
   const toneOf = (check: PublicationCheck) =>
     check.passed ? 'text-primary' : check.severity === 'error' ? 'text-destructive' : 'text-warning';
-
-
 </script>
 
-<div class="flex flex-col gap-4">
-  <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
+<div bind:this={content} class="flex flex-col gap-4">
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
     <div class="flex flex-col gap-1.5">
       <Label for="public-name">{t(communityMessages.publicName)}</Label>
       <Input id="public-name" value={form.name} readonly class="font-mono" />
@@ -73,7 +82,14 @@
         items={form.choices.map(number => ({ value: String(number), label: t(libraryMessages.version(number)) }))}
         onValueChange={value => (form.version = Number(value))}
       >
-        <SelectTrigger aria-label={t(communityMessages.version)} class="w-full"><SelectValue /></SelectTrigger>
+        <SelectTrigger
+          aria-label={t(communityMessages.version)}
+          aria-invalid={errors.errorOf('version') ? true : undefined}
+          aria-describedby={errors.errorOf('version') ? 'publish-version-error' : undefined}
+          class="w-full"
+        >
+          <SelectValue />
+        </SelectTrigger>
         <SelectContent>
           {#each form.choices as number (number)}
             <SelectItem value={String(number)} label={t(libraryMessages.version(number))}>
@@ -85,7 +101,14 @@
     </div>
   </div>
 
-  <div class="grid gap-3 sm:grid-cols-2">
+  <!-- On the width of the form: the column of the version is narrow. -->
+  <FieldMessage
+    id="publish-version-error"
+    class="-mt-2"
+    message={errors.errorOf('version')}
+  />
+
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
     <div class="flex flex-col gap-1.5">
       <Label>{t(communityMessages.license)}</Label>
       <Select type="single" value={form.license} onValueChange={value => (form.license = value)}>
@@ -121,7 +144,7 @@
       <Label>{t(communityMessages.tags)}</Label>
       <p class="flex flex-wrap gap-1.5">
         {#each fragment.tags as tag (tag)}
-          <span class="max-w-full truncate rounded-full bg-muted px-2 py-0.5 text-xs" title={tag}>{tag}</span>
+          <Badge variant="tint" tone="primary" class="max-w-full"><span class="-my-px truncate py-px" data-hint={tag}>{tag}</span></Badge>
         {/each}
       </p>
     </div>
@@ -164,8 +187,10 @@
 
   <DialogFooter>
     <Button variant="outline" data-dialog-dismiss onclick={onCancel}>{t(communityMessages.cancel)}</Button>
-    <Button disabled={!form.ready || pending} onclick={() => onPublish(form.input())}>
-      {t(communityMessages.publish(form.version))}
-    </Button>
+    <SubmitButton
+      label={t(communityMessages.publish(form.version))}
+      {pending}
+      onclick={publish}
+    />
   </DialogFooter>
 </div>

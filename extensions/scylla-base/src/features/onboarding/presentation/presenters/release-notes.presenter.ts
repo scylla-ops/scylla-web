@@ -5,6 +5,7 @@ import {
   matchesWords,
   searchWords,
 } from '@shared/presentation/presenters/search-marks.presenter.ts';
+import { NO_VALUE } from '@shared/utils/date-utils.ts';
 import type { ChangeKind, ReleaseChange, ReleaseHighlight, ReleaseNote } from '../release-notes.ts';
 import { releaseNotesMessages as m } from '../messages/release-notes.messages.ts';
 
@@ -156,7 +157,7 @@ export const versionLabel = (
   const detail = searching
     ? item.results > 0
       ? t(m.versionResults(item.results))
-      : '—'
+      : NO_VALUE
     : latest
       ? t(m.latest)
       : releaseDate(date, 'short');

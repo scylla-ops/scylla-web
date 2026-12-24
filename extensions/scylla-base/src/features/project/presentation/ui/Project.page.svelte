@@ -12,7 +12,7 @@
 {#if !workspaceId}
   <div class="flex h-full items-center justify-center">
     <div class="space-y-2 text-center">
-      <h2 class="text-lg text-muted-foreground">
+      <h2 class="text-xl text-muted-foreground">
         {t(projectMessages.noWorkspace)}
       </h2>
       <p class="text-sm text-muted-foreground">{t(projectMessages.noWorkspaceHint)}</p>

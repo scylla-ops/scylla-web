@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from '@xyflow/svelte';
   import { StatusShape } from '@scylla/ui';
+  import { BADGE_TINTS } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { toStatusState } from '@shared/utils/job-status.utils.ts';
@@ -36,7 +37,7 @@
     'rounded-lg border shadow-xs',
     notTaken
       ? 'border-dashed border-muted-foreground/50 bg-muted text-muted-foreground'
-      : config.badgeClassName,
+      : cn('border-border text-foreground', BADGE_TINTS[config.tone]),
     graph.isSelected(id) && 'ring-2 ring-primary ring-offset-1 ring-offset-card',
   )}
   style="width: {JOB_NODE.width}px;"

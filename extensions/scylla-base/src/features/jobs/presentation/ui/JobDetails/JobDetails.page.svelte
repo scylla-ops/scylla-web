@@ -1,9 +1,10 @@
 <script lang="ts">
   import { Permission, can } from '@platform/authz';
   import { createResourceError } from '@platform/context';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
-  import { ErrorState, enter } from '@scylla/ui';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
+  import { enter, ErrorState, PageFrame } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { isFinishedStatus } from '@shared/domain/structs/job-status.struct.ts';
   import { jobMutations, jobQueries } from '@base/features/jobs/presentation/jobs.queries.ts';
   import { createLogDisplay } from '@base/features/jobs/presentation/ui/jobs-log/log-display-settings.state.svelte.ts';
@@ -27,7 +28,7 @@
 
   const jobQuery = createQuery(() => jobQueries.byId(jobId ?? ''));
   const job = $derived(jobQuery.data);
-  const retrying = $derived(isRetrying(jobQuery));
+  const failure = $derived(titledLoadFailureOf(jobQuery, jobsMessages.jobLoadError));
 
   const rerun = createMutation(() => jobMutations.rerun(job?.pipelineId ?? ''));
   const canRerun = $derived(
@@ -55,37 +56,40 @@
 <!-- The node of the log and the full screen are in the URL. The page fills the viewport and only the log scrolls. -->
 {#if !jobId}
   <ErrorState message={t(jobsMessages.jobIdMissing)} />
-{:else if resourceError.redirecting}
-  <!-- The redirect is in flight. -->
-{:else if jobQuery.isLoading && !retrying}
-  <JobDetailsSkeleton />
-{:else if jobQuery.isError || retrying || !job}
-  <!-- No retry when the read gave no job: a new read gives the same answer. -->
-  <ErrorState
-    message={t(jobsMessages.jobLoadError)}
-    onRetry={jobQuery.isError || retrying ? () => void jobQuery.refetch() : undefined}
-    {retrying}
-  />
 {:else}
-  <div data-tour="job-details" class="flex h-full min-h-0 w-full flex-col gap-3" in:enter>
-    <!-- The parts start with the page: only the page fades in, one time. -->
-    {#key job.id}
+  <PageFrame fill data-tour={job && 'job-details'}>
+    <!-- The details of another job start closed. -->
+    {#key jobId}
       <JobHeader
         {job}
-        onRerun={canRerun ? () => rerun.mutate(job.id) : undefined}
+        loading={!job && !failure}
+        onRerun={job && canRerun ? () => rerun.mutate(job.id) : undefined}
         isRerunning={rerun.isPending}
       />
-      <JobAlerts
-        {job}
-        onApprove={canApprove ? () => approve.mutate(job.id) : undefined}
-        onReject={canApprove ? () => reject.mutate(job.id) : undefined}
-        isDeciding={approve.isPending || reject.isPending}
-      />
-      {#if canViewLogs}
-        <JobLogWorkspace {job} {place} {display} />
-      {:else}
-        <p class="text-sm italic text-muted-foreground">{t(jobsMessages.logsDenied)}</p>
-      {/if}
     {/key}
-  </div>
+    {#if resourceError.redirecting}
+      <!-- The redirect is in flight. -->
+    {:else if failure}
+      <ErrorState {...failure} />
+    {:else if !job}
+      <JobDetailsSkeleton />
+    {:else}
+      <!-- The parts start with this box: only the box fades in, one time. -->
+      <div class="flex min-h-0 w-full flex-1 flex-col gap-3" in:enter>
+        {#key job.id}
+          <JobAlerts
+            {job}
+            onApprove={canApprove ? () => approve.mutate(job.id) : undefined}
+            onReject={canApprove ? () => reject.mutate(job.id) : undefined}
+            isDeciding={approve.isPending || reject.isPending}
+          />
+          {#if canViewLogs}
+            <JobLogWorkspace {job} {place} {display} />
+          {:else}
+            <p class="text-sm italic text-muted-foreground">{t(jobsMessages.logsDenied)}</p>
+          {/if}
+        {/key}
+      </div>
+    {/if}
+  </PageFrame>
 {/if}

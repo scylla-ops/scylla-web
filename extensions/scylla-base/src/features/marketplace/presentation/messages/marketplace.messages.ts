@@ -3,7 +3,10 @@ import type { MessageDescriptor } from '@lingui/core';
 import type { PackageOrder } from '@base/features/marketplace/presentation/presenters/package-filter.presenter.ts';
 
 export const marketplaceMessages = {
+  packageLoadError: msg`We couldn't load the package`,
   title: msg`Marketplace`,
+  /** The title of the page of a package that did not load. */
+  package: msg`Package`,
   subtitle: msg`Pipeline fragments shared by the Scylla community.`,
   search: msg`Search fragments, publishers…`,
   sortBy: msg`Sort by`,
@@ -15,6 +18,10 @@ export const marketplaceMessages = {
   publishFragment: msg`Publish a fragment`,
 
   explore: msg`Explore`,
+  /** With no count: the library is not known. */
+  addedToUnknown: (workspace: string) => msg`Added to ${workspace}`,
+  publishedByUnknown: (workspace: string) =>
+    msg({ context: 'marketplace tab', message: `Published by ${workspace}` }),
   addedTo: (workspace: string, count: number) => msg`Added to ${workspace} · ${count}`,
   publishedBy: (workspace: string, count: number) => msg`Published by ${workspace} · ${count}`,
 
@@ -39,8 +46,9 @@ export const marketplaceMessages = {
   nonePublished: (workspace: string) => msg`${workspace} has not published a fragment yet`,
   nonePublishedHint: msg`Publish one from its page in the library.`,
   openLibrary: msg`Open the library`,
-  loadError: msg`The marketplace could not be loaded.`,
-  libraryLoadError: msg`The library could not be loaded.`,
+  loadError: msg`We couldn't load the marketplace`,
+  ownPackageStar: msg`You can't star a package of your workspace.`,
+  libraryLoadError: msg`We couldn't load the library`,
 
   stars: (count: string) => msg`${count} stars`,
   inLibrary: msg`In library`,

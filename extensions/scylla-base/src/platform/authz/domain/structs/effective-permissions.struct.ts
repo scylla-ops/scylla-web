@@ -10,9 +10,17 @@ export interface EffectiveScope {
   access: Access;
 }
 
+/** The workspace and the project that the permissions were read for. */
+export interface PermissionContext {
+  workspaceId: string | null;
+  projectId: string | null;
+}
+
 /** What a principal may do, as the server computes it from its grants. */
 export interface EffectivePermissions {
   scopes: EffectiveScope[];
+  /** Unset: they answer for any context. */
+  readFor?: PermissionContext;
 }
 
 /**

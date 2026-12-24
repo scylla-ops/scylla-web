@@ -1,7 +1,7 @@
 <script lang="ts">
   import { createMutation, createQuery } from '@scylla/core-sdk';
-  import { ScyllaDialog, StableLabel, startStepAtTop } from '@scylla/ui';
-  import { Button, DialogFooter } from '@scylla/ui/primitives';
+  import { ScyllaDialog, startStepAtTop, SubmitButton } from '@scylla/ui';
+  import { Badge, Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { createRevealHold } from '@scylla/ui/state';
   import {
@@ -16,6 +16,8 @@
     presetKeys,
     type ActionKey,
   } from '@shared/domain/structs/token-actions.struct.ts';
+  import { tokenFormMessages } from '@shared/presentation/messages/token-form.messages.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { CopyBox, TokenForm } from '@shared/presentation/ui';
   import { formatDay } from '@shared/utils/date-utils.ts';
   import { projectQueries } from '@base/features/project';
@@ -44,11 +46,7 @@
   let projectIds = $state<string[]>([]);
   let ready = $state<CreatedToken | null>(null);
 
-  const canSubmit = $derived(
-    !!name.trim() &&
-      (!someProjects || projectIds.length > 0) &&
-      (preset !== 'custom' || keys.length > 0),
-  );
+  let tokenForm = $state<TokenForm>();
 
   const reset = () => {
     name = '';
@@ -81,7 +79,7 @@
   const hold = createRevealHold();
 
   const submit = () => {
-    if (sending) return;
+    if (sending || !tokenForm?.check()) return;
     sending = true;
     create.mutate(
       {
@@ -117,9 +115,7 @@
       <div class="flex flex-col gap-2">
         <span class="flex items-center gap-2 text-sm font-medium">
           {t(messages.personalToken)}
-          <span class="rounded-full border px-2 py-0.5 text-xs font-normal">
-            {t(messages.shownOnce)}
-          </span>
+          <Badge variant="outline">{t(messages.shownOnce)}</Badge>
         </span>
         <CopyBox value={ready.secret} copyToast={t(messages.copied)} focusOnMount />
         <p class="text-xs text-muted-foreground">
@@ -139,13 +135,15 @@
     </div>
   {:else}
     <TokenForm
+      bind:this={tokenForm}
       bind:name
       bind:expiry
       bind:preset
       bind:keys
       bind:someProjects
       bind:projectIds
-      projects={projects.data?.items ?? []}
+      projects={workspaceId ? projects.data?.items : []}
+      projectsFailure={titledLoadFailureOf(projects, tokenFormMessages.projectsLoadError)}
       hint={t(messages.limitsHint)}
       idPrefix="personal-token"
     />
@@ -166,15 +164,15 @@
     {/if}
     <!-- Alone, Close is at the right edge with the width of Create that it replaces: the
          transparent border gives Create the 1 px border of an outline button. -->
-    <Button
-      type="button"
+    <SubmitButton
+      label={t(ready ? messages.close : messages.create)}
+      reserve={mainTexts}
+      pending={!ready && pending}
+      blocked={!!ready && hold.active}
       variant={ready ? 'outline' : 'default'}
       class={ready ? undefined : 'border border-transparent'}
       data-dialog-dismiss={ready ? '' : undefined}
-      disabled={ready ? hold.active : !canSubmit || pending}
       onclick={ready ? close : submit}
-    >
-      <StableLabel text={t(ready ? messages.close : messages.create)} reserve={mainTexts} />
-    </Button>
+    />
   </DialogFooter>
 </ScyllaDialog>

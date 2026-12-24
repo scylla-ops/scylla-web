@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack, type Component } from 'svelte';
+  import { onlineManager } from '@tanstack/query-core';
   import { Redirect, currentSearch, type PageLoader, type RouteParams } from '@scylla/core-sdk';
   import { ErrorState } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
@@ -17,7 +18,10 @@
   /** The boundary and the catch swallow the error: write it, so a bug of a page is still seen. */
   const reportPageError = (error: unknown) => console.error('[RouteEntry] page failed', error);
 
+  /** The chunk of the page did not load. */
+  let importFailed = false;
   const failing = (error: unknown): never => {
+    importFailed = true;
     reportPageError(error);
     throw error;
   };
@@ -29,6 +33,9 @@
    * redirect and a guard that shows no page start no import, so no rejection is left unhandled.
    */
   const loading = $derived(reloaded ?? route?.page?.().catch(failing));
+
+  /** A page opened with no network has no chunk: it says so, and comes when the network is back. */
+  let offline = $state(!onlineManager.isOnline());
 
   /**
    * "Try again" after a chunk that could not load: a new import of the page, out of the `{#await}`
@@ -42,14 +49,25 @@
     page().then(
       module => {
         importing = false;
+        importFailed = false;
+        offline = false;
         reloaded = Promise.resolve(module);
       },
       (error: unknown) => {
         reportPageError(error);
         importing = false;
+        offline = !onlineManager.isOnline();
       },
     );
   };
+
+  $effect(() =>
+    onlineManager.subscribe(online => {
+      // The text stays until the new import ends: no other error shows for a moment.
+      if (online && importFailed) importAgain();
+      else offline = !online;
+    }),
+  );
 </script>
 
 {#snippet failure(retry: () => void, retrying = false)}
@@ -81,7 +99,11 @@
         {/snippet}
       </svelte:boundary>
     {:catch}
-      {@render failure(importAgain, importing)}
+      {#if offline}
+        <ErrorState title={t(routeEntryMessages.offline)} message={t(routeEntryMessages.offlineHint)} offline />
+      {:else}
+        {@render failure(importAgain, importing)}
+      {/if}
     {/await}
   {/if}
 {/snippet}

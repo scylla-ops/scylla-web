@@ -42,7 +42,7 @@
           {#if index > 0}<span class="h-px w-4 bg-border" aria-hidden="true"></span>{/if}
           <span
             class={cn(
-              'flex size-5 items-center justify-center rounded-full text-[10px]',
+              'flex size-5 items-center justify-center rounded-full text-2xs',
               index === 0 ? 'bg-primary/15 text-primary' : index === 1 ? 'bg-foreground text-background' : 'bg-muted',
             )}
           >

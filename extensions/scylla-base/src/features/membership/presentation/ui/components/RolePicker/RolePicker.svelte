@@ -18,11 +18,15 @@
     /** What the caller holds on the object. Absent: nothing locks yet. */
     held?: ReadonlySet<string>;
     areas: readonly CatalogArea[];
+    /** The roles can still arrive. */
+    loading?: boolean;
     label: string;
+    /** The id of the message of a wrong choice. Absent: the choice is right. */
+    errorId?: string;
     onChange: (grantName: string) => void;
   }
 
-  let { roles, value, held, areas, label, onChange }: Props = $props();
+  let { roles, value, held, areas, loading = false, label, errorId, onChange }: Props = $props();
 
   const missingOf = (role: RoleEntity): string[] =>
     held ? missingPermissionIds(role, held, areas) : [];
@@ -62,7 +66,10 @@
   {value}
   onValueChange={onChange}
   row={roleRow}
+  {loading}
   contentClass="max-w-md"
   placeholder={t(membershipMessages.chooseRole)}
   aria-label={label}
+  aria-invalid={!!errorId}
+  aria-describedby={errorId}
 />

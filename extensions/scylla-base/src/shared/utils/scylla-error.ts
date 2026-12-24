@@ -111,13 +111,6 @@ export class ScyllaError extends Error {
     this.violations = violations;
   }
 
-  /** "UNAVAILABLE · ListRoles · request 7f3a9c": what a person can tell the admins. */
-  public trace(): string {
-    const rpc = this.rpc?.split('/').pop();
-    const request = this.requestId?.slice(0, 8);
-    return [this.code, rpc, request && `request ${request}`].filter(Boolean).join(' · ');
-  }
-
   /** The violation of one field, e.g. to show it under the input. */
   public violationOf(field: string): FieldViolation | undefined {
     return this.violations.find(violation => violation.field === field);
@@ -164,15 +157,15 @@ export class ScyllaError extends Error {
 
   /** A message of this app as it is; a raw message only for a code that the user can act on. */
   public userMessage(): string {
-    if (this.isNetworkError()) return t`Server unreachable`;
-    if (this.isForbidden()) return t`You don't have permission to perform this action`;
+    if (this.isNetworkError()) return t`Can't reach the server. Try again in a moment.`;
+    if (this.isForbidden()) return t`You don't have permission to do this`;
     if (this.code === 'UNSUPPORTED_RESPONSE') {
-      return t`The server is newer than this page. Reload the page.`;
+      return t`A new version is available. Reload the page to continue.`;
     }
     const known = this.reason ? reasonMessage(this.reason, this.metadata) : undefined;
     if (known) return known;
     if (this.message && (!this.raw || USER_FACING_CODES.has(this.code))) return this.message;
-    return t`An unexpected error occurred`;
+    return t`Something went wrong. Try again in a moment.`;
   }
 
   /** What a failed write tells the user: a conflict asks for a look at the latest version. */
@@ -189,7 +182,8 @@ export class ScyllaError extends Error {
    */
   public log(): void {
     const reason = this.reason ? ` (${this.reason})` : '';
-    const line = `[${this.name}] ${this.code}${reason}${this.rpc ? ` ${this.rpc}` : ''}: ${this.message}`;
+    const request = this.requestId ? ` request ${this.requestId.slice(0, 8)}` : '';
+    const line = `[${this.name}] ${this.code}${reason}${this.rpc ? ` ${this.rpc}` : ''}${request}: ${this.message}`;
     const details = this.cause === undefined ? [] : [this.cause];
     if (!EXPECTED_CODES.has(this.code)) console.error(line, ...details);
     else if (import.meta.env.DEV) console.warn(line, ...details);

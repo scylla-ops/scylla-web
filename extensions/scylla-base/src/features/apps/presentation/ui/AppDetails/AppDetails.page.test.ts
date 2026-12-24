@@ -7,7 +7,8 @@ import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
-import { entersWith, expectNoLayoutShift, leaves } from '@test/layout.ts';
+import { addRow, expectAddRow } from '@test/add-row.ts';
+import { entersWith, expectNoLayoutShift, leaves, sizeBoxes } from '@test/layout.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import AppDetails from './AppDetails.page.svelte';
@@ -60,12 +61,14 @@ const ALL = [
   Permission.READ_APP,
   Permission.CREATE_APP,
   Permission.DELETE_APP,
+  Permission.REVOKE_APP_KEY,
   Permission.LIST_WORKSPACE_MEMBERS,
 ];
 
 let teardown: Array<() => void> = [];
 let apps: Record<string, ReturnType<typeof vi.fn>>;
 let access: { listAccess: ReturnType<typeof vi.fn> };
+let listProjects: ReturnType<typeof vi.fn>;
 let navigate: ReturnType<typeof vi.fn>;
 /** Changes the fake answers before the page asks for them. */
 let beforeRender = () => {};
@@ -106,12 +109,11 @@ const setUp = (permissions = ALL) => {
     setIcon: vi.fn().mockResolvedValue(app),
   };
   access = { listAccess: vi.fn().mockResolvedValue([]) };
-  const projects = {
-    getByWorkspaceId: vi.fn().mockResolvedValue({
-      items: [],
-      pagination: { page: 1, pageSize: 100, total: 0 },
-    }),
-  };
+  listProjects = vi.fn().mockResolvedValue({
+    items: [],
+    pagination: { page: 1, pageSize: 100, total: 0 },
+  });
+  const projects = { getByWorkspaceId: listProjects };
   const cache = withQueryClient();
   const navigator = installTestNavigator({ pathname: '/acme/apps/x' });
   navigate = navigator.navigate;
@@ -136,6 +138,18 @@ afterEach(() => {
 });
 
 describe('AppDetails', () => {
+  it('keeps the page when a refresh fails', async () => {
+    setUp();
+    const title = await screen.findByRole('heading', { name: 'release-bot' });
+    apps.getApp.mockRejectedValue(new Error('raw text'));
+
+    await getQueryClient().refetchQueries();
+
+    expect(apps.getApp).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'release-bot' })).toBe(title);
+  });
+
   it('lists the credentials of the app, with their expiry and their last use', async () => {
     setUp();
 
@@ -157,6 +171,15 @@ describe('AppDetails', () => {
     const row = (await screen.findByText('backup-01.acme.lan')).closest('tr') as HTMLElement;
     expect(row).toHaveClass('h-14');
     expect(within(row).getByText('Key pair')).toHaveClass('block');
+  });
+
+  it('keeps the header on an error, with the kind of the page as its title and no action', async () => {
+    beforeRender = () => apps.getApp.mockRejectedValue(new Error('raw text'));
+    setUp();
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    const title = screen.getByRole('heading', { level: 1, name: 'App' });
+    expect(within(title.closest('header')!).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('ends with a space under the last card, above a floating button at the bottom right', async () => {
@@ -201,7 +224,7 @@ describe('AppDetails', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
@@ -218,11 +241,27 @@ describe('AppDetails', () => {
     expect(await within(dialog).findByText('scya_NEW')).toBeInTheDocument();
   });
 
+  it('says in "Add a credential" that the projects did not load, never "No project yet."', async () => {
+    beforeRender = () => listProjects.mockRejectedValue(new Error('raw text'));
+    setUp();
+    const user = userEvent.setup();
+
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.click(await within(dialog).findByRole('button', { name: 'Change' }));
+    await user.click(within(dialog).getByRole('radio', { name: 'Some projects' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent("We couldn't load the projects");
+    expect(within(dialog).queryByText('No project yet.')).not.toBeInTheDocument();
+  });
+
   it('keeps the main action of "Add a credential" in place, up to a lone Close', async () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
@@ -259,7 +298,7 @@ describe('AppDetails', () => {
     apps.createToken.mockReturnValueOnce(new Promise(resolve => (answer = () => resolve(created))));
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
@@ -289,7 +328,7 @@ describe('AppDetails', () => {
     apps.createToken.mockReturnValueOnce(new Promise(resolve => (answer = () => resolve(created))));
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
@@ -318,7 +357,7 @@ describe('AppDetails', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
@@ -337,7 +376,7 @@ describe('AppDetails', () => {
     setUp();
     let user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
@@ -378,7 +417,7 @@ describe('AppDetails', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.keyboard('{Escape}');
@@ -394,7 +433,7 @@ describe('AppDetails', () => {
     setUp();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Add a credential' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Add a credential' }))[0]);
     let dialog = await screen.findByRole('dialog');
     await focusSettled();
     await user.click(within(dialog).getByRole('radio', { name: /Key pair/ }));
@@ -402,7 +441,7 @@ describe('AppDetails', () => {
     await user.click(await within(dialog).findByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-    await user.click(screen.getByRole('button', { name: 'Add a credential' }));
+    await user.click(screen.getAllByRole('button', { name: 'Add a credential' })[0]);
     dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByRole('radio', { name: /API token/ })).toBeChecked();
     expect(within(dialog).getByRole('button', { name: 'Next' })).toBeInTheDocument();
@@ -500,6 +539,7 @@ describe('AppDetails', () => {
 
 /** `only`: the start of the queries that match. By default each one, with the reduced motion. */
 const onAPhone = (only = '') => {
+  sizeBoxes(343);
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
     matches: query.startsWith(only),
     media: query,
@@ -537,7 +577,8 @@ describe('the roles that do not load', () => {
 
     const alert = await compactError();
 
-    expect(within(alert).getByText('Error loading the roles')).toBeInTheDocument();
+    expect(within(alert).getByText("We couldn't load the roles")).toBeInTheDocument();
+    expect(alert).toHaveTextContent('Something went wrong. Try again in a moment.');
     expect(screen.getByRole('heading', { level: 2, name: 'Roles' })).toBeInTheDocument();
     expect(screen.queryByText('No role: the app can do nothing yet.')).not.toBeInTheDocument();
     // The card does not know which roles the app has: it offers none to add.
@@ -563,6 +604,48 @@ describe('the roles that do not load', () => {
     const text = await screen.findByText('No role: the app can do nothing yet.');
     expect(leaves(alert)).toBe(true);
     expect(entersWith(text)).toBe(true);
+  });
+});
+
+describe('a role change with a refresh that fails', () => {
+  const entry = (role: string) => ({
+    actorId: app.id,
+    actorKind: 'app',
+    displayName: app.name,
+    handle: '',
+    role,
+  });
+
+  const { setPermissions } = permissionsStore.getState();
+  afterEach(() => permissionsStore.setState({ setPermissions }));
+
+  it('shows the roles as they are now', async () => {
+    // A role change reads the permissions of the caller again: they stay the same here.
+    permissionsStore.setState({ setPermissions: vi.fn() });
+    const change = {
+      grant: vi.fn().mockResolvedValue(undefined),
+      revoke: vi.fn().mockResolvedValue(undefined),
+    };
+    beforeRender = () => {
+      Object.assign(access, change);
+      access.listAccess.mockResolvedValue([entry('viewer')]);
+    };
+    setUp([...ALL, Permission.MANAGE_WORKSPACE_GRANTS]);
+    const remove = await screen.findByRole('button', { name: 'Take back Viewer' });
+    access.listAccess.mockRejectedValue(new Error('raw text'));
+
+    await userEvent.click(screen.getByText('Add a role'));
+    await userEvent.click(await findFloating('option', 'Member'));
+    expect(await screen.findByRole('button', { name: 'Take back Member' })).toBeInTheDocument();
+    expect(change.grant).toHaveBeenCalledOnce();
+    await waitFor(() => expect(access.listAccess).toHaveBeenCalledTimes(2));
+
+    await userEvent.click(remove);
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Take back Viewer' })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('button', { name: 'Take back Member' })).toBeInTheDocument();
+    expect(document.querySelector('[data-slot="error-state"]')).toBeNull();
   });
 });
 
@@ -595,7 +678,7 @@ describe('the credentials that do not load', () => {
 
     const alert = await credentials.findByRole('alert');
     expect(alert).toHaveAttribute('data-size', 'compact');
-    expect(within(alert).getByText('The API tokens did not load')).toBeInTheDocument();
+    expect(within(alert).getByText("We couldn't load the API tokens")).toBeInTheDocument();
     expect(within(alert).getByText(refused.userMessage())).toBeInTheDocument();
     await staying(credentials, 'acme/release-tools');
     await staying(credentials, 'backup-01.acme.lan');
@@ -606,7 +689,7 @@ describe('the credentials that do not load', () => {
     await userEvent.click(retry);
     expect(credentials.getByRole('alert')).toBe(alert);
     expect(retry).toHaveAttribute('aria-disabled', 'true');
-    expect(within(alert).getByText('The API tokens did not load')).toBeInTheDocument();
+    expect(within(alert).getByText("We couldn't load the API tokens")).toBeInTheDocument();
     answer([token]);
 
     expect(await credentials.findByText('deploy-script')).toBeInTheDocument();
@@ -626,8 +709,9 @@ describe('the credentials that do not load', () => {
 
     const alert = await credentials.findByRole('alert');
 
-    expect(within(alert).getByText('The CI identities did not load')).toBeInTheDocument();
-    expect(within(alert).getByText('Error loading the credentials')).toBeInTheDocument();
+    expect(within(alert).getByText("We couldn't load the CI identities")).toBeInTheDocument();
+    expect(alert).toHaveTextContent('Something went wrong');
+    expect(alert).not.toHaveTextContent('raw text');
     await staying(credentials, 'deploy-script');
   });
 
@@ -641,7 +725,7 @@ describe('the credentials that do not load', () => {
     const credentials = await card();
 
     expect(
-      await credentials.findByText('The API tokens and the CI identities did not load'),
+      await credentials.findByText("We couldn't load the API tokens and the CI identities"),
     ).toBeInTheDocument();
     const alert = credentials.getByRole('alert');
     expect(credentials.queryByText(NONE)).not.toBeInTheDocument();
@@ -719,7 +803,7 @@ describe('the credentials that do not load', () => {
     setUp();
     const credentials = await card();
 
-    expect(await credentials.findByText('The API tokens did not load')).toBeInTheDocument();
+    expect(await credentials.findByText("We couldn't load the API tokens")).toBeInTheDocument();
     expect(credentials.queryByText(NONE)).not.toBeInTheDocument();
   });
 
@@ -732,7 +816,7 @@ describe('the credentials that do not load', () => {
     };
     setUp();
     const credentials = await card();
-    await credentials.findByText('The API tokens and the CI identities did not load');
+    await credentials.findByText("We couldn't load the API tokens and the CI identities");
     const alert = credentials.getByRole('alert');
     let answer!: (value: unknown) => void;
     apps.listTokens.mockResolvedValue([token]);
@@ -758,7 +842,7 @@ describe('the credentials that do not load', () => {
     };
     setUp();
     const credentials = await card();
-    await credentials.findByText('The API tokens and the CI identities did not load');
+    await credentials.findByText("We couldn't load the API tokens and the CI identities");
     const alert = credentials.getByRole('alert');
     const retry = within(alert).getByRole('button', { name: 'Try again' });
     apps.listTokens.mockResolvedValue([token]);
@@ -766,7 +850,7 @@ describe('the credentials that do not load', () => {
     await userEvent.click(retry);
 
     expect(await credentials.findByText('deploy-script')).toBeInTheDocument();
-    expect(await credentials.findByText('The CI identities did not load')).toBeInTheDocument();
+    expect(await credentials.findByText("We couldn't load the CI identities")).toBeInTheDocument();
     expect(credentials.getByRole('alert')).toBe(alert);
     expect(retry).toHaveFocus();
   });
@@ -813,5 +897,55 @@ describe('the credentials that do not load', () => {
     expect(credentials.queryByRole('alert')).not.toBeInTheDocument();
     expect(credentials.getByText('deploy-script')).toBeInTheDocument();
     expect(credentials.getByText('acme/release-tools')).toBeInTheDocument();
+  });
+});
+
+describe('the end of the credentials', () => {
+  it('opens the form of a new credential', async () => {
+    setUp();
+    await expectAddRow('Add a credential');
+
+    await userEvent.click(addRow()!);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('is not there for a person who may not add one', async () => {
+    setUp([Permission.READ_APP]);
+    expect(await screen.findByText('deploy-script')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
+  });
+});
+
+describe('who ends a credential', () => {
+  afterEach(() => localStorage.removeItem('userId'));
+
+  const NAMES = ['deploy-script', 'acme/release-tools', 'backup-01.acme.lan'];
+  /** The credentials with a menu: a token, a CI identity, a key pair. */
+  const endable = async () => {
+    await screen.findByText('deploy-script');
+    await screen.findByText('acme/release-tools');
+    return screen
+      .getAllByRole('row')
+      .filter(row => within(row).queryByRole('button', { name: /^Actions for/ }))
+      .map(row => NAMES.find(name => row.textContent?.includes(name)));
+  };
+
+  it.each([
+    ['an admin of the keys ends the three', 'u-2', [Permission.REVOKE_APP_KEY], NAMES],
+    ['the creator of the app ends the CI identity and the key', 'u-1', [], NAMES.slice(1)],
+    ['another person who can create an app ends none', 'u-2', [Permission.CREATE_APP], []],
+    ['a session with no user ends none', '', [], []],
+  ])('%s', async (_name, userId, permissions, ends) => {
+    if (userId) localStorage.setItem('userId', userId);
+    beforeRender = () =>
+      apps.getApp.mockResolvedValue({
+        app: { ...app, createdBy: 'u-1' },
+        keys: [
+          { id: 'k-1', label: NAMES[2], createdAt: at(-2), revokedAt: '', lastUsedAt: '' },
+        ],
+      });
+    setUp([Permission.READ_APP, ...permissions]);
+
+    expect(await endable()).toEqual(ends);
   });
 });

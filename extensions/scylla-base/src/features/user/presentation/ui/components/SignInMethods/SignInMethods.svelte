@@ -7,7 +7,7 @@
   import { i18n } from '@lingui/core';
   import { loginQueries, providerStartUrl } from '@base/features/login';
   import { ProviderMark } from '@shared/presentation/ui';
-  import { formatDate } from '@shared/utils/date-utils.ts';
+  import { formatDateTime } from '@shared/utils/date-utils.ts';
   import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     myIdentityQueries,
@@ -20,7 +20,7 @@
   const unlink = createMutation(() => userMutations.unlinkIdentity());
 
   // Without the list, the section says nothing about the account: no password, no link to add.
-  const failure = $derived(loadFailureOf(methods, userMessages.signInMethodsLoadError));
+  const failure = $derived(loadFailureOf(methods));
 
   const apiUrl: string = import.meta.env.VITE_API_URL ?? '';
   const providerOf = (slug: string) =>
@@ -68,7 +68,7 @@
                 {nameOf(identity.provider)}
               </span>
               <span class="block truncate text-xs text-muted-foreground">
-                {identity.email || identity.subject} · {t(userMessages.linkedOn(formatDate(identity.linkedAt)))}
+                {identity.email || identity.subject} · {t(userMessages.linkedOn(formatDateTime(identity.linkedAt)))}
               </span>
             </span>
             <Button

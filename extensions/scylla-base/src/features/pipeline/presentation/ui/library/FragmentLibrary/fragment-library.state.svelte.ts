@@ -1,7 +1,8 @@
-import { createQuery, isRetrying } from '@scylla/core-sdk';
+import { createQuery } from '@scylla/core-sdk';
 import { toRune } from '@scylla/ui/stores';
 import { contextStore } from '@platform/context';
-import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
 import { fragmentQueries } from '@base/features/pipeline/presentation/fragment.queries.ts';
 import {
   countInScope,
@@ -28,7 +29,7 @@ export const createFragmentLibrary = () => {
   const workspace = $derived(context().workspace);
   const fragmentsQuery = createQuery(() => fragmentQueries.list(workspace.id));
   // The error of the library stays on screen while its new try runs.
-  const retrying = $derived(isRetrying(fragmentsQuery));
+  const failure = $derived(titledLoadFailureOf(fragmentsQuery, libraryMessages.loadError));
 
   let query = $state('');
   let tab = $state<LibraryTab>('organization');
@@ -51,16 +52,10 @@ export const createFragmentLibrary = () => {
       return workspace.name ?? '';
     },
     get isLoading() {
-      return fragmentsQuery.isLoading && !retrying;
+      return fragmentsQuery.isLoading && !failure;
     },
-    get isError() {
-      return isLoadFailed(fragmentsQuery);
-    },
-    get isRetrying() {
-      return retrying;
-    },
-    retry() {
-      void fragmentsQuery.refetch();
+    get failure() {
+      return failure;
     },
     /** The tab has no fragment at all, whatever the search. */
     get isEmpty() {
@@ -74,6 +69,10 @@ export const createFragmentLibrary = () => {
     },
     get shown() {
       return shown;
+    },
+    /** A search, a tag or a source narrows the tab. */
+    get isNarrowed() {
+      return query.trim() !== '' || tag !== null || source !== 'all';
     },
     get query() {
       return query;

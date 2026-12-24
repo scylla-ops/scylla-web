@@ -8,19 +8,19 @@
 </script>
 
 <!--
-  The account page with no workspace (`/account/<section>`): no sidebar holds the sign-out, so it comes
-  after the last section, in the style of the line under the first-workspace card. Here, not
-  in the layout: the router places the page out of the flow of its layout.
+  The account page with no workspace (`/account/<section>`): no sidebar holds the sign-out, so it
+  comes after the last section, in the style of the line under the first-workspace card.
 -->
-<div class="flex flex-col gap-2 pb-8">
-  <AccountPage {section} />
-  <p class="flex justify-center text-center text-sm">
-    <button
-      type="button"
-      class="cursor-pointer text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-      onclick={signOut}
-    >
-      {t(userMessages.signOut)}
-    </button>
-  </p>
-</div>
+<AccountPage {section}>
+  {#snippet footer()}
+    <p class="flex justify-center text-center text-sm">
+      <button
+        type="button"
+        class="cursor-pointer text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        onclick={signOut}
+      >
+        {t(userMessages.signOut)}
+      </button>
+    </p>
+  {/snippet}
+</AccountPage>

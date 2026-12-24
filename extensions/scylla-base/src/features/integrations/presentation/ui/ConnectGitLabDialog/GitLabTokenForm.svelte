@@ -1,7 +1,12 @@
 <script lang="ts">
-  import { FieldMessage } from '@scylla/ui';
   import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
-  import { PasswordInput } from '@scylla/ui';
+  import {
+    createFieldErrors,
+    FieldMessage,
+    formMessages,
+    PasswordInput,
+    SubmitButton,
+  } from '@scylla/ui';
   import {
     Badge,
     Button,
@@ -25,6 +30,20 @@
   const fieldId = $props.id();
   const DOCS_URL = 'https://docs.gitlab.com/user/profile/service_accounts/';
 
+  let element = $state<HTMLFormElement | null>(null);
+  const errors = createFieldErrors(() => ({
+    token: form.token.trim() === '' && formMessages.required,
+  }));
+  const error = $derived(form.error ?? errors.errorOf('token'));
+
+  const submit = (event: SubmitEvent) => {
+    event.preventDefault();
+    if (form.pending || !errors.check(element)) return;
+    // The token leaves the field with the call: the empty field is not wrong then.
+    errors.reset();
+    form.submit();
+  };
+
   const steps = $derived([
     t(messages.stepServiceAccount),
     t(messages.stepMaintainer),
@@ -33,12 +52,10 @@
 </script>
 
 <form
+  bind:this={element}
   class="flex flex-1 flex-col gap-5"
   novalidate
-  onsubmit={event => {
-    event.preventDefault();
-    form.submit();
-  }}
+  onsubmit={submit}
 >
   {#if !form.replacing}
     <fieldset>
@@ -104,12 +121,12 @@
       spellcheck={false}
       class="font-mono"
       placeholder="glpat-…"
-      aria-invalid={form.error ? 'true' : undefined}
+      aria-invalid={error ? 'true' : undefined}
       aria-describedby={`${fieldId}-hint`}
       bind:value={form.token}
     />
-    <FieldMessage id={`${fieldId}-hint`} role="alert" message={form.error} />
-    {#if !form.error}
+    <FieldMessage id={`${fieldId}-hint`} role="alert" message={error} />
+    {#if !error}
       <p id={`${fieldId}-hint`} class="text-xs text-muted-foreground">{t(messages.tokenHint)}</p>
     {/if}
   </div>
@@ -118,8 +135,9 @@
     <Button type="button" variant="outline" data-dialog-dismiss onclick={onCancel}>
       {t(messages.cancel)}
     </Button>
-    <Button type="submit" disabled={!form.canSubmit}>
-      {t(form.replacing ? messages.replace : messages.connect)}
-    </Button>
+    <SubmitButton
+      label={t(form.replacing ? messages.replace : messages.connect)}
+      pending={form.pending}
+    />
   </DialogFooter>
 </form>

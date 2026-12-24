@@ -5,7 +5,7 @@
   import FolderIcon from '@lucide/svelte/icons/folder';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import {
-    navigateTo,
+    openFormAt,
     type SecondSidebarSearch,
     type SecondSidebarSectionAction,
   } from '@scylla/core-sdk';
@@ -24,15 +24,11 @@
     swapIn,
     swapOut,
   } from '@scylla/ui';
-  import {
-    Skeleton,
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-  } from '@scylla/ui/primitives';
+  import { Skeleton } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import type { NavItem, SecondSidebarContent } from '../structs/nav-section.struct.ts';
   import { NAV_DANGER_APART_CLASS, NAV_HEADING_CLASS } from './nav-classes.ts';
+  import NavRowAction from './NavRowAction.svelte';
   import { activePageOf, pageRuns, sectionFadeKey, sectionMarks } from './nav-rail.ts';
   import { SECTION_FADE_MS } from '../shell-motion.ts';
 
@@ -44,9 +40,12 @@
     /** A search field above the links. */
     search?: SecondSidebarSearch;
     pathname: string;
+    /** False when the selected link is out of this list, e.g. in the nav of the sheet of a phone. */
+    selects?: boolean;
     ready: boolean;
     badges: readonly Component<{ url: string }>[];
-    onOpenPage: (page: NavItem) => void;
+    /** `go`: how to open it, `navigateTo` by default. */
+    onOpenPage: (page: NavItem, go?: (href: string) => void) => void;
     /** The links only, with no title above them: the top bar of a space shows it. */
     untitled?: boolean;
     class?: string;
@@ -56,6 +55,7 @@
     id,
     content,
     pathname,
+    selects = true,
     ready,
     badges,
     onOpenPage,
@@ -65,7 +65,7 @@
     class: className,
   }: Props = $props();
 
-  const active = $derived(content ? activePageOf(content.pages, pathname) : undefined);
+  const active = $derived(content && selects ? activePageOf(content.pages, pathname) : undefined);
   const runs = $derived(content ? pageRuns(content.pages) : []);
   const COUNT_FADE_MS = 150;
   /** The status shapes of the rows, and the smaller ones of the summary of a folded section. */
@@ -76,6 +76,23 @@
 <!-- `selectable: false`: a row that is never the selected one, e.g. the row back to the list. It has
      no `data-nav-url` and no badge: a tour and a badge find the row of the page itself. -->
 {#snippet row(page: NavItem, selectable = true)}
+  {#if selectable && page.action}
+    {@const { label, href } = page.action}
+    <div class="group/nav-row relative">
+      {@render rowButton(page, selectable, 'pr-8')}
+      <NavRowAction
+        {label}
+        class="absolute top-1 right-1 pointer-fine:opacity-0 pointer-fine:group-hover/nav-row:opacity-100"
+        data-part="nav-row-action"
+        onclick={() => onOpenPage({ ...page, href }, openFormAt)}
+      />
+    </div>
+  {:else}
+    {@render rowButton(page, selectable)}
+  {/if}
+{/snippet}
+
+{#snippet rowButton(page: NavItem, selectable: boolean, room?: string)}
   {@const current = selectable && page.href === active?.href}
   <button
     type="button"
@@ -83,6 +100,7 @@
       'flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-sm transition-colors outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none',
       current ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'hover:bg-accent',
       page.danger && 'text-destructive',
+      room,
     )}
     aria-current={current ? 'page' : undefined}
     data-nav-url={selectable ? page.url : undefined}
@@ -93,14 +111,15 @@
     {:else if page.icon}
       <page.icon class="size-4 shrink-0" />
     {/if}
-    <span class="min-w-0 flex-1 truncate" title={page.title}>{page.title}</span>
+    <!-- `flex-auto`: a badge that can shrink gives its room to the name before the name is cut. -->
+    <span class="min-w-0 flex-auto truncate" data-hint={page.title}>{page.title}</span>
     {#if page.status}
       <!-- One live mark at most, e.g. a job that runs: the shape of the status, as on the jobs.
            A new tone moves the same shape to its new form. -->
       <span
         data-part="second-sidebar-status"
         class="flex shrink-0"
-        title={page.status.label}
+        data-hint={page.status.label}
         in:swapIn
         out:swapOut
       >
@@ -130,19 +149,12 @@
 
 {#snippet sectionAction(action: SecondSidebarSectionAction)}
   <!-- At rest, a mouse sees no "+": it shows on hover and on focus. A touch screen always shows it. -->
-  <Tooltip>
-    <TooltipTrigger
-      class="mr-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-[opacity,color,background-color] outline-hidden hover:bg-background hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none pointer-fine:opacity-0 pointer-fine:group-hover/section:opacity-100"
-      data-part="second-sidebar-section-action"
-      onclick={() => navigateTo(action.href)}
-    >
-      <PlusIcon class="size-3.5" aria-hidden="true" />
-      <span class="sr-only">{action.label}</span>
-    </TooltipTrigger>
-    <TooltipContent>
-      <p>{action.label}</p>
-    </TooltipContent>
-  </Tooltip>
+  <NavRowAction
+    label={action.label}
+    class="mr-1 pointer-fine:opacity-0 pointer-fine:group-hover/section:opacity-100"
+    data-part="second-sidebar-section-action"
+    onclick={() => openFormAt(action.href)}
+  />
 {/snippet}
 
 <aside
@@ -181,7 +193,7 @@
           <!-- On the line of the top bar (68 px): the first link is at the height of the first
                rail row. -->
           <div class="flex h-17 shrink-0 items-center px-4">
-            <h2 class="truncate text-base" title={content.title}>{content.title}</h2>
+            <h2 class="truncate text-base" data-hint={content.title}>{content.title}</h2>
           </div>
         {/if}
         {#if search}
@@ -241,14 +253,14 @@
                     {:else}
                       <ColorGlyph icon={FolderIcon} color={section.color} />
                     {/if}
-                    <span class="min-w-0 flex-1 truncate" title={section.title}>{section.title}</span>
+                    <span class="min-w-0 flex-1 truncate" data-hint={section.title}>{section.title}</span>
                     {#if section.folded}
                       <!-- The hidden rows keep their news: a mark for each tone, a failure first. -->
                       {#each sectionMarks(run.pages) as mark (mark.tone)}
                         <span
                           data-part="second-sidebar-section-status"
                           class="flex shrink-0"
-                          title={mark.label}
+                          data-hint={mark.label}
                           in:swapIn
                           out:swapOut
                         >

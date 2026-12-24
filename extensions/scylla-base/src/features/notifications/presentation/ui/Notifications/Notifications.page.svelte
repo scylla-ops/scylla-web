@@ -4,6 +4,7 @@
   import { contextStore, navigateTo } from '@platform/context';
   import { imageUrl } from '@platform/grpc';
   import { createQuery, Redirect, routeParams } from '@scylla/core-sdk';
+  import { PageFrame, PageHeader } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
     Select,
@@ -59,64 +60,71 @@
   };
 </script>
 
+{#snippet workspaceSelect()}
+  {#if known?.filter}
+    <Select type="single" bind:value={workspaceId}>
+      <SelectTrigger
+        id={WORKSPACE_SELECT_ID}
+        aria-label={t(messages.workspace)}
+        class="w-56 max-sm:w-full"
+      >
+        <SelectValue class="flex min-w-0 items-center gap-2">
+          {#if chosen}
+            <WorkspaceIcon icon={chosen.icon} {imageUrl} size={16} />
+            <span class="truncate">{chosen.name}</span>
+          {:else}
+            {t(messages.allWorkspaces)}
+          {/if}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={ALL} label={t(messages.allWorkspaces)}>
+          {t(messages.allWorkspaces)}
+        </SelectItem>
+        {#each workspaces.data ?? [] as item (item.id)}
+          <SelectItem value={item.id} label={item.name}>
+            <span class="flex min-w-0 items-center gap-2">
+              <WorkspaceIcon icon={item.icon} {imageUrl} size={16} />
+              <span class="truncate">{item.name}</span>
+            </span>
+          </SelectItem>
+        {/each}
+      </SelectContent>
+    </Select>
+  {/if}
+{/snippet}
+
 {#if !known}
   <Redirect to="../inbox" />
 {:else}
-  <div class="flex w-full max-w-4xl flex-col gap-6 pb-20 md:flex-row md:items-start md:gap-10">
-    <!-- In a workspace, the second sidebar of the shell has these links. -->
-    {#if !workspaceSlug}
-      <NotificationsNav current={known.id} />
-    {/if}
+  <PageFrame width="column">
+    <PageHeader title={t(messages.title)} secondary={workspaceSelect} />
 
-    <div class="flex min-w-0 flex-1 flex-col gap-4">
-      <header class="flex flex-wrap items-center justify-between gap-3">
-        <h1>{t(messages.title)}</h1>
-        {#if known.filter}
-          <Select type="single" bind:value={workspaceId}>
-            <SelectTrigger id={WORKSPACE_SELECT_ID} aria-label={t(messages.workspace)} class="w-56">
-              <SelectValue class="flex min-w-0 items-center gap-2">
-                {#if chosen}
-                  <WorkspaceIcon icon={chosen.icon} {imageUrl} size={16} />
-                  <span class="truncate">{chosen.name}</span>
-                {:else}
-                  {t(messages.allWorkspaces)}
-                {/if}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL} label={t(messages.allWorkspaces)}>
-                {t(messages.allWorkspaces)}
-              </SelectItem>
-              {#each workspaces.data ?? [] as item (item.id)}
-                <SelectItem value={item.id} label={item.name}>
-                  <span class="flex min-w-0 items-center gap-2">
-                    <WorkspaceIcon icon={item.icon} {imageUrl} size={16} />
-                    <span class="truncate">{item.name}</span>
-                  </span>
-                </SelectItem>
-              {/each}
-            </SelectContent>
-          </Select>
-        {/if}
-      </header>
-
-      {#if known.filter}
-        <!-- A new list starts on its first page, with no selection. -->
-        {#key `${known.id}:${workspaceId}`}
-          <NotificationsInbox
-            filter={notificationFilterOf(known.filter, workspaceId === ALL ? null : workspaceId)}
-            slug={workspace.slug}
-            onClearFilter={clearFilter}
-          />
-        {/key}
-      {:else if workspace.id && workspace.slug}
-        <RequirePermission
-          permission={Permission.LIST_JOBS_BY_WORKSPACE}
-          target={{ workspaceId: workspace.id }}
-        >
-          <FailedRuns workspaceId={workspace.id} slug={workspace.slug} />
-        </RequirePermission>
+    <div class="flex w-full flex-col gap-6 md:flex-row md:items-start md:gap-10">
+      <!-- In a workspace, the second sidebar of the shell has these links. -->
+      {#if !workspaceSlug}
+        <NotificationsNav current={known.id} />
       {/if}
+
+      <div class="flex min-w-0 flex-1 flex-col gap-4">
+        {#if known.filter}
+          <!-- A new list starts on its first page, with no selection. -->
+          {#key `${known.id}:${workspaceId}`}
+            <NotificationsInbox
+              filter={notificationFilterOf(known.filter, workspaceId === ALL ? null : workspaceId)}
+              slug={workspace.slug}
+              onClearFilter={clearFilter}
+            />
+          {/key}
+        {:else if workspace.id && workspace.slug}
+          <RequirePermission
+            permission={Permission.LIST_JOBS_BY_WORKSPACE}
+            target={{ workspaceId: workspace.id }}
+          >
+            <FailedRuns workspaceId={workspace.id} slug={workspace.slug} />
+          </RequirePermission>
+        {/if}
+      </div>
     </div>
-  </div>
+  </PageFrame>
 {/if}

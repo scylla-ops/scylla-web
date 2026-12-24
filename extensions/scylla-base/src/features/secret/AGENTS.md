@@ -81,7 +81,8 @@ presentation/
 |---|---|---|---|
 | `project` | `secrets` | `LIST_SECRETS` | `SecretPage` |
 
-**No nav entry** — reached from inside a project, not the workspace sidebar.
+The link is in the sidebar of a project. Its "+" opens `secrets?add`, with `CREATE_SECRET`: the page
+reads it with `onOpenRequest` and opens the create dialog.
 
 ## Rules that bite here
 

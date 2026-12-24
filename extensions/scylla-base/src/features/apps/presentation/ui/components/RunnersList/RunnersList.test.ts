@@ -1,19 +1,18 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { flushSync } from 'svelte';
 import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { addRow, expectAddRow } from '@test/add-row.ts';
 import { installTestNavigator } from '@test/navigator.ts';
-import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
+import { entersWith, sizeBoxes, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import {
   findFloating,
   openContextMenu,
   render,
   withQueryClient,
-  withRegistry,
-} from '@test/render.ts';
+  withRegistry, queryByHint } from '@test/render.ts';
 import RunnersList from './RunnersList.svelte';
 
 vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -63,6 +62,8 @@ const day = (completed: number, failed: number) => ({
 let navigate: ReturnType<typeof installTestNavigator>['navigate'];
 let teardown: Array<() => void> = [];
 let apps: Record<string, ReturnType<typeof vi.fn>>;
+/** The figures of the server, in place of those of `setUp`. */
+let listRunnerStats: ReturnType<typeof vi.fn> | undefined;
 
 const setUp = (permissions: Permission[], runners: unknown[] | 'pending' | Promise<unknown> = RUNNERS) => {
   permissionsStore.setState({
@@ -82,7 +83,9 @@ const setUp = (permissions: Permission[], runners: unknown[] | 'pending' | Promi
       runners === 'pending'
         ? vi.fn().mockReturnValue(new Promise(() => {}))
         : vi.fn().mockReturnValue(Promise.resolve(runners)),
-    listRunnerStats: vi.fn().mockResolvedValue([
+    listRunnerStats:
+      listRunnerStats ??
+      vi.fn().mockResolvedValue([
       {
         runnerId: 'a1',
         outcomes: { completed: 9, failed: 1, cancelled: 0, orphaned: 0 },
@@ -150,7 +153,10 @@ const ALL = [
   Permission.LIST_WORKSPACE_MEMBERS,
 ];
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  listRunnerStats = undefined;
+});
 afterEach(() => {
   // Unmounted first: a tooltip and the skeleton still read the ResizeObserver stub of the setup.
   cleanup();
@@ -220,25 +226,15 @@ describe('RunnersList', () => {
     expect(search).toHaveFocus();
   });
 
-  it('keeps the table form of the skeleton in a narrow column: the real table scrolls there', () => {
-    const callbacks: Array<(entries: Array<{ contentRect: { width: number } }>) => void> = [];
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        constructor(callback: (typeof callbacks)[number]) {
-          callbacks.push(callback);
-        }
-        observe = vi.fn();
-        unobserve = vi.fn();
-        disconnect = vi.fn();
-      },
-    );
-    setUp(ALL, 'pending');
+  it.each([
+    [639, 'cards'],
+    [640, 'a table'],
+  ])('shows, in a box of %d px, %s: the width of the window does not count', async (width, form) => {
+    sizeBoxes(width);
+    setUp(ALL);
 
-    for (const notify of callbacks) notify([{ contentRect: { width: 422 } }]);
-    flushSync();
-
-    expect(document.querySelector('[data-part="list-skeleton-frame"]')).toBeInTheDocument();
+    expect(await screen.findByText('build-linux-01')).toBeInTheDocument();
+    expect(screen.queryAllByRole('table')).toHaveLength(form === 'cards' ? 0 : 1);
   });
 
   it('sums up the runners, and shows the state, the projects and the jobs of each one', async () => {
@@ -269,11 +265,13 @@ describe('RunnersList', () => {
     const name = 'build-linux-of-the-continuous-integration-platform-team-europe';
     setUp(ALL, [runner('a1', name)]);
 
-    // The frame is the container of `cqw`. A wider button scrolls the frame, which cuts its ring.
+    // Else the column takes the width of the name, and the actions go out of the frame.
     const text = await screen.findByText(name);
     expect(text).toHaveClass('truncate');
-    expect(text).toHaveAttribute('title', name);
-    expect(text.closest('button')).toHaveClass('max-w-[calc(100cqw-2rem)]');
+    expect(text).toHaveAttribute('data-hint', name);
+    expect(text.closest('button')).toHaveClass('max-w-full');
+    expect(text.closest('td')).toHaveClass('max-w-0', 'min-w-44');
+    // The width of the frame, not of the window, narrows and hides the columns.
     expect(text.closest('[data-slot="table-frame"]')).toHaveClass('@container');
   });
 
@@ -501,21 +499,46 @@ describe('RunnersList', () => {
   });
 });
 
-const onAPhone = () => {
-  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    // Only the width: a phone does not ask for less motion.
-    matches: query.includes('max-width'),
-    media: query,
-    onchange: null,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  }));
-};
+const onAPhone = () => sizeBoxes(343);
 
-describe('RunnersList on a phone', () => {
+describe('the dash of a runner with no figures', () => {
+  const states: [string, () => Promise<unknown>, string | null][] = [
+    ['says nothing while the figures load', () => new Promise(() => {}), null],
+    [
+      'says that the figures did not load',
+      () => Promise.reject(new Error('raw text')),
+      "We couldn't load the figures",
+    ],
+    ['says "No job" when the figures loaded', () => Promise.resolve([]), 'No job'],
+  ];
+  const dash = async () => {
+    const name = await screen.findByText('win-dev-01');
+    const item = name.closest<HTMLElement>('tr, article')!;
+    // The last one: a runner with no label has a dash too.
+    const mark = within(item).getAllByText('–').at(-1)!;
+    return mark.closest<HTMLElement>('[data-hint]') ?? mark;
+  };
+  const inTable = () => {};
+
+  it.each(states.flatMap(state => [inTable, onAPhone].map(device => [...state, device] as const)))(
+    '%s',
+    async (_name, answer, reason, device) => {
+      device();
+      listRunnerStats = vi.fn(answer);
+      setUp(ALL);
+
+      expect(await dash()).toBeInTheDocument();
+      if (reason === null) {
+        expect(queryByHint('No job')).not.toBeInTheDocument();
+      } else {
+        await waitFor(async () => expect(await dash()).toHaveAttribute('data-hint', reason));
+        expect(await dash()).toHaveTextContent(reason);
+      }
+    },
+  );
+});
+
+describe('RunnersList in a narrow box', () => {
   it.each([
     ['the cards', onAPhone],
     ['the table', () => {}],
@@ -680,5 +703,31 @@ describe('RunnersList on a phone', () => {
 
     await screen.findByRole('button', { name: 'build-linux-01' });
     expect(screen.getByRole('radio', { name: /Disabled/ })).toBeInTheDocument();
+  });
+});
+
+describe('the end of the list', () => {
+  it('opens the page of a new runner, and goes away in a search or a filter', async () => {
+    setUp(ALL);
+    await expectAddRow('Add a runner');
+
+    await userEvent.type(screen.getByRole('searchbox'), 'build');
+    await expectAddRow(null);
+    await userEvent.clear(screen.getByRole('searchbox'));
+    await expectAddRow('Add a runner');
+    await userEvent.click(screen.getByRole('radio', { name: /^Online/ }));
+    await expectAddRow(null);
+    await userEvent.click(screen.getByRole('radio', { name: /^All/ }));
+    await expectAddRow('Add a runner');
+
+    await userEvent.click(addRow()!);
+    expect(navigate).toHaveBeenCalledWith('/acme/runners/new', undefined);
+  });
+
+  it('is not there for a person who may not add a runner', async () => {
+    setUp([Permission.LIST_APPS_BY_WORKSPACE]);
+
+    expect(await screen.findByText('build-linux-01')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
   });
 });

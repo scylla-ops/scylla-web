@@ -1,9 +1,19 @@
 <script lang="ts">
   import { createMutation, createQuery } from '@scylla/core-sdk';
-  import { enter, ListSkeleton, ScyllaDialog, SearchSelect } from '@scylla/ui';
+  import {
+    createFieldErrors,
+    enter,
+    ErrorState,
+    FieldMessage,
+    ListSkeleton,
+    ScyllaDialog,
+    SearchSelect,
+    SubmitButton,
+  } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
-  import { Button, DialogFooter, Label } from '@scylla/ui/primitives';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { Badge, Button, DialogFooter, Label } from '@scylla/ui/primitives';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
   import {
     deleteTitle,
@@ -31,6 +41,7 @@
     roleQueries.holders(role.key, workspaceId, { enabled: open && hasHolders }),
   );
   const rolesQuery = createQuery(() => roleQueries.list(workspaceId, { enabled: open }));
+  const rolesFailure = $derived(titledLoadFailureOf(rolesQuery, rolesMessages.loadError));
   const remove = createMutation(() => roleMutations.remove());
 
   /** The same level and the same holders. The roles Instance admin and Workspace owner are not targets. */
@@ -49,8 +60,6 @@
     targets.map(other => ({ value: other.grantName, label: roleName(other) })),
   );
 
-  const CHIP = 'max-w-full truncate rounded-full bg-muted px-2.5 py-1 text-xs';
-
   let target = $state('');
   const chosen = $derived(targets.find(other => other.grantName === target));
 
@@ -62,14 +71,18 @@
     // "+N" takes the place of the last name.
     return all.more > 0 ? holderStack(holdersQuery.data, MAX_CHIPS - 1) : all;
   });
-  const canDelete = $derived(!hasHolders || chosen !== undefined);
+  const uid = $props.id();
+  let content = $state<HTMLElement | null>(null);
+  const errors = createFieldErrors(() => ({
+    target: hasHolders && !chosen && rolesMessages.needsRole,
+  }));
 
   /** From the click until a refusal: after a success the dialog is still on the page that leaves. */
   let sending = $state(false);
 
   /** The list reloads first and unmounts the page: a callback of `mutate` would not run. */
   const confirm = async () => {
-    if (sending) return;
+    if (sending || !errors.check(content)) return;
     sending = true;
     try {
       await remove.mutateAsync({ id: role.key, ...(hasHolders ? { moveTo: target } : {}) });
@@ -82,13 +95,13 @@
 </script>
 
 <ScyllaDialog {open} {onOpenChange} busy={sending} title={t(deleteTitle(roleName(role)))}>
-  <div class="flex flex-col gap-4">
+  <div bind:this={content} class="flex flex-col gap-4">
     {#if hasHolders}
       <p class="text-sm text-muted-foreground">{t(holdersOnDelete(role.holderCount))}</p>
       <!-- The count gives the number of rows: the dialog keeps its size when the names arrive. An
         old count can give fewer rows than the names take: the box clips them. -->
       <div
-        class={cn('overflow-hidden', role.holderCount > 2 ? 'h-14' : 'h-6')}
+        class={cn('overflow-hidden', role.holderCount > 2 ? 'h-13' : 'h-5.5')}
         data-part="holder-names"
       >
         {#if stack}
@@ -98,10 +111,16 @@
             class={cn('grid justify-items-start gap-2', role.holderCount > 1 && 'grid-cols-2')}
           >
             {#each stack.shown as holder (holder.actorId)}
-              <li class={CHIP} title={holder.displayName}>{holder.displayName}</li>
+              <li class="flex max-w-full min-w-0">
+                <Badge variant="secondary" size="md" class="max-w-full">
+                  <span class="-my-px truncate py-px" data-hint={holder.displayName}>{holder.displayName}</span>
+                </Badge>
+              </li>
             {/each}
             {#if stack.more > 0}
-              <li class={cn(CHIP, 'text-muted-foreground')}>{t(moreHolders(stack.more))}</li>
+              <li class="flex">
+                <Badge variant="secondary" size="md">{t(moreHolders(stack.more))}</Badge>
+              </li>
             {/if}
           </ul>
         {:else if holdersQuery.isError}
@@ -110,21 +129,28 @@
           <ListSkeleton
             rows={Math.min(role.holderCount, MAX_CHIPS)}
             class={role.holderCount > 1 ? 'grid grid-cols-2' : undefined}
-            rowClass="h-6 w-24 rounded-full"
+            rowClass="h-5.5 w-24 rounded-full"
           />
         {/if}
       </div>
-      <div class="flex flex-col gap-2">
-        <Label>{t(rolesMessages.moveHoldersTo)}</Label>
-        <SearchSelect
-          options={targetChoices}
-          bind:value={target}
-          loading={rolesQuery.isLoading}
-          placeholder={t(rolesMessages.chooseRole)}
-          aria-label={t(rolesMessages.moveHoldersTo)}
-        />
-        <p class="text-xs text-muted-foreground">{t(rolesMessages.moveHoldersHint)}</p>
-      </div>
+      {#if rolesFailure}
+        <ErrorState size="compact" {...rolesFailure} />
+      {:else}
+        <div class="flex flex-col gap-2">
+          <Label>{t(rolesMessages.moveHoldersTo)}</Label>
+          <SearchSelect
+            options={targetChoices}
+            bind:value={target}
+            loading={rolesQuery.isLoading}
+            placeholder={t(rolesMessages.chooseRole)}
+            aria-label={t(rolesMessages.moveHoldersTo)}
+            aria-invalid={!!errors.errorOf('target')}
+            aria-describedby={errors.errorOf('target') ? `${uid}-error` : undefined}
+          />
+          <FieldMessage id="{uid}-error" message={errors.errorOf('target')} />
+          <p class="text-xs text-muted-foreground">{t(rolesMessages.moveHoldersHint)}</p>
+        </div>
+      {/if}
     {:else}
       <p class="text-sm text-muted-foreground">{t(rolesMessages.deleteHint)}</p>
     {/if}
@@ -137,9 +163,13 @@
       >
         {t(rolesMessages.cancel)}
       </Button>
-      <Button variant="destructive" disabled={!canDelete || sending} onclick={() => void confirm()}>
-        {hasHolders ? t(rolesMessages.moveAndDelete) : t(rolesMessages.deleteRole)}
-      </Button>
+      <SubmitButton
+        variant="destructive"
+        label={t(hasHolders ? rolesMessages.moveAndDelete : rolesMessages.deleteRole)}
+        pending={sending}
+        blocked={hasHolders && !!rolesFailure}
+        onclick={() => void confirm()}
+      />
     </DialogFooter>
   </div>
 </ScyllaDialog>

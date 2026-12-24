@@ -1,14 +1,20 @@
 <script lang="ts">
   import { can, Permission } from '@platform/authz';
-  import { createMutation, isRetrying } from '@scylla/core-sdk';
-  import { ErrorState, ListSkeleton } from '@scylla/ui';
+  import { onOpenRequest } from '@platform/context';
+  import { createMutation } from '@scylla/core-sdk';
+  import { enter, ErrorState, fold, ListSkeleton, PageFrame, reflow } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import {
+    titledLoadFailureOf,
+    type LoadFailure,
+  } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import ProjectItem from './ProjectCard/ProjectItem.svelte';
   import ProjectHeader from './ProjectHeader.svelte';
   import ProjectEmpty from './ProjectResults/ProjectEmpty.svelte';
   import ProjectShowMore from './ProjectResults/ProjectShowMore.svelte';
   import ProjectSections from './ProjectSections/ProjectSections.svelte';
+  import ProjectSectionsSkeleton from './ProjectSections/ProjectSectionsSkeleton.svelte';
   import ProjectToolbar from './ProjectToolbar/ProjectToolbar.svelte';
   import { createGroupReorder } from './group-reorder.state.svelte.ts';
   import { setProjectLayout } from './project-layout.context.ts';
@@ -44,7 +50,18 @@
     list.clearSearch();
     document.getElementById(PROJECT_SEARCH_ID)?.focus();
   };
-  const searchRetrying = $derived(isRetrying(list.results));
+  /** "Try again" reads the counts of the header too: they have no retry of their own. */
+  const withCounts = (failure: LoadFailure | undefined): LoadFailure | undefined =>
+    failure && {
+      ...failure,
+      onRetry: failure.onRetry && (() => {
+        failure.onRetry?.();
+        list.retryCounts();
+      }),
+    };
+  const searchFailure = $derived(
+    withCounts(titledLoadFailureOf(list.results, projectMessages.loadError)),
+  );
   const reorder = createProjectReorder({
     isPinned: id => sections.isPinned(id),
     homeOf: id =>
@@ -81,6 +98,16 @@
 
   // The groups and the order of the workspace: the right to edit its projects.
   const canManage = $derived(can(Permission.UPDATE_PROJECT, { workspaceId }));
+  /** The line of the new group is in the sections, which a search replaces. */
+  const newGroup = () => {
+    list.clearSearch();
+    creating = true;
+  };
+  // `?newGroup`: the "New group" of the search bar.
+  onOpenRequest('newGroup', () => {
+    // As the buttons of the page: no new group on a phone or while the cards move.
+    if (canManage && !list.phone && !reorder.active) newGroup();
+  });
   // Each section offers a new project in it: the right to create a project in the workspace.
   const canCreate = $derived(can(Permission.CREATE_PROJECT, { workspaceId }));
 
@@ -170,11 +197,10 @@
 
 <svelte:window {onkeydown} />
 
-<div
+<PageFrame
   data-tour="projects"
-  class="flex min-h-full w-full shrink-0 flex-col gap-4 pb-20"
   {@attach focusGroup(() => ({
-    ready: !list.query && !sections.loading && !sections.failed,
+    ready: !list.query && !sections.loading && !sections.failure,
     keys: sections.sections.map(section => section.key),
     open: sections.open,
   }))}
@@ -185,7 +211,7 @@
     phone={list.phone}
     reordering={reorder.active}
     canManageGroups={canManage}
-    onNewGroup={() => (creating = true)}
+    onNewGroup={newGroup}
   />
   <!-- The reorder mode changes the controls of the toolbar in their place: nothing moves. -->
   <ProjectToolbar
@@ -211,14 +237,10 @@
   />
 
   {#if list.query}
-    {#if list.results.isPending && !searchRetrying}
+    {#if !searchFailure && !list.results.data}
       <ListSkeleton rows={list.phone ? 3 : 6} class={grid} rowClass={skeleton} />
-    {:else if !list.results.data}
-      <ErrorState
-        message={t(projectMessages.loadError)}
-        onRetry={() => void list.results.refetch()}
-        retrying={searchRetrying}
-      />
+    {:else if searchFailure}
+      <ErrorState {...searchFailure} />
     {:else if list.items.length === 0}
       <ProjectEmpty query={list.query} health={list.health} onClearSearch={clearSearch} />
     {:else}
@@ -233,33 +255,33 @@
       <!-- A search shows one list, with no section. -->
       <div class={grid} data-density={densities.default}>
         {#each list.items as project (project.id)}
-          <ProjectItem
-            {project}
-            batch={list.batchOf(project.id)}
-            density={densities.default}
-            phone={list.phone}
-          />
+          <div class="h-full" in:enter animate:reflow>
+            <ProjectItem
+              {project}
+              batch={list.batchOf(project.id)}
+              density={densities.default}
+              phone={list.phone}
+            />
+          </div>
         {/each}
       </div>
       {#if list.nextBatch > 0}
-        <ProjectShowMore
-          next={list.nextBatch}
-          shown={list.items.length}
-          total={list.total}
-          busy={list.results.isFetching}
-          phone={list.phone}
-          onShowMore={list.showMore}
-        />
+        <div out:fold>
+          <ProjectShowMore
+            next={list.nextBatch}
+            shown={list.items.length}
+            total={list.total}
+            busy={list.results.isFetching}
+            phone={list.phone}
+            onShowMore={list.showMore}
+          />
+        </div>
       {/if}
     {/if}
   {:else if sections.loading}
-    <ListSkeleton rows={list.phone ? 3 : 6} class={grid} rowClass={skeleton} />
-  {:else if sections.failed}
-    <ErrorState
-      message={t(projectMessages.loadError)}
-      onRetry={sections.retry}
-      retrying={sections.retrying}
-    />
+    <ProjectSectionsSkeleton density={densities.default} />
+  {:else if sections.failure}
+    <ErrorState {...withCounts(sections.failure)} />
   {:else if noCard}
     <ProjectEmpty query="" health={list.health} onClearSearch={clearSearch} />
   {:else}
@@ -273,8 +295,8 @@
       {canManage}
       {canCreate}
       {creating}
-      onNewGroup={() => (creating = true)}
+      onNewGroup={newGroup}
       onCreated={() => (creating = false)}
     />
   {/if}
-</div>
+</PageFrame>

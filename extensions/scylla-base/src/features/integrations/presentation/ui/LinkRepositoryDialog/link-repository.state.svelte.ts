@@ -31,9 +31,6 @@ export const createLinkRepository = (params: LinkRepositoryParams) => {
     get linking() {
       return link.isPending;
     },
-    get canSubmit() {
-      return !!picker.connection && !!picker.selected && !link.isPending;
-    },
     get error(): string | null {
       return link.isError ? linkErrorText(link.error) : null;
     },

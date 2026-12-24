@@ -154,10 +154,10 @@ describe('PermissionTable: select all and clear all', () => {
     open({});
 
     expect(screen.getByRole('checkbox', { name: 'Members · Manage' })).toHaveAttribute(
-      'title',
+      'data-hint',
       'Needs Members · View',
     );
-    expect(screen.getByRole('checkbox', { name: 'Members · View' })).not.toHaveAttribute('title');
+    expect(screen.getByRole('checkbox', { name: 'Members · View' })).not.toHaveAttribute('data-hint');
   });
 
   it('leaves out a cell that the caller does not hold', async () => {
@@ -236,7 +236,7 @@ describe('PermissionTable: a role of the instance', () => {
     await userEvent.click(screen.getByRole('tab', { name: /Workspace/ }));
     const cell = screen.getByRole('checkbox', { name: 'Members · View' });
 
-    expect(cell).toHaveAttribute('title', 'Needs Workspaces · View');
+    expect(cell).toHaveAttribute('data-hint', 'Needs Workspaces · View');
     await userEvent.click(cell);
     expect([...(onChange.mock.calls.at(-1)?.[0] ?? [])].sort()).toEqual([
       'members.view',
@@ -334,7 +334,7 @@ describe('PermissionTable: the Approve column', () => {
     const cell = screen.getByRole('checkbox', { name: 'Approve fork runs' });
 
     expect(cell).toHaveAttribute(
-      'title',
+      'data-hint',
       'Approve or reject a run of a pull request from a fork. Such a run never gets the secrets.\nNeeds Jobs · View',
     );
     await userEvent.click(cell);

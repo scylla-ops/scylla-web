@@ -7,11 +7,24 @@ export type LeaveGuard = (leave: () => void) => boolean;
 let guard: LeaveGuard | null = null;
 let leaving = false;
 
+/** A reload or a closed tab: the browser asks, with its own text. */
+const warn = (event: BeforeUnloadEvent) => {
+  event.preventDefault();
+  // Chrome still needs it to show the prompt.
+  event.returnValue = '';
+};
+
+const release = () => {
+  guard = null;
+  window.removeEventListener('beforeunload', warn);
+};
+
 /** One guard at a time: the page on the screen. Returns the function that removes it. */
 export const guardLeave = (next: LeaveGuard): (() => void) => {
   guard = next;
+  window.addEventListener('beforeunload', warn);
   return () => {
-    if (guard === next) guard = null;
+    if (guard === next) release();
   };
 };
 
@@ -30,3 +43,15 @@ const pass = (leave: () => void) => {
  */
 export const holdsLeave = (leave: () => void): boolean =>
   !!guard && !leaving && guard(() => pass(leave));
+
+/**
+ * For a full load of another page that the user asks for, for example the sign-out: `go` runs
+ * after the answer to the page on the screen. The prompt of the browser does not ask again.
+ */
+export const leaveDocument = (go: () => void): void => {
+  const run = () => {
+    release();
+    go();
+  };
+  if (!holdsLeave(run)) run();
+};

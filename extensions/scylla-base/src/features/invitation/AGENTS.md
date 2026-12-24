@@ -23,5 +23,8 @@ The invitations to a workspace, by email (`scylla.workspaces.v1.InvitationServic
   `membership` loads both with `loadInviteDialog` and `loadPendingInvitations`.
 - The public page `accept-invitation` reads the token of the mail link from the fragment.
   Signed in: `AcceptInvitation`, then the workspace opens. Signed out: a link to the sign-in page
-  that comes back here, and a link to the sign-up page with the invitation. It uses the frame of
+  that comes back here, and a link to the sign-up page with the invitation. The sign-up of a new
+  account accepts the invitation itself, then comes here with `signed-up`: the page opens the
+  workspace that the person joined (`openInvitedWorkspace`), or says that the link is not valid when
+  the workspaces of the account do not tell which one. It uses the frame of
   the public pages, `@shared/presentation/ui/layout/AuthLayout.svelte`.

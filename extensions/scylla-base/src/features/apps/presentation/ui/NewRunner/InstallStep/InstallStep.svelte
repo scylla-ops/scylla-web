@@ -32,7 +32,7 @@
 
   const server: string = import.meta.env.VITE_API_URL || window.location.origin;
 
-  const info = createQuery(() => appQueries.server());
+  const info = createQuery(() => ({ ...appQueries.server(), meta: { toastsLoadError: true } }));
 
   let capacity = $state(String(DEFAULT_INSTALL_OPTIONS.capacity));
   let runtime = $state<ContainerRuntime>(DEFAULT_INSTALL_OPTIONS.containerRuntime);
@@ -62,13 +62,13 @@
     />
   </div>
   {#if socket}
-    <p class="text-xs text-warning" role="alert">{t(messages.dockerSocketWarning)}</p>
+    <p class="text-xs text-warning-strong" role="alert">{t(messages.dockerSocketWarning)}</p>
   {:else if way === 'docker' && isLoopback(server)}
     <p class="text-xs text-muted-foreground">{t(messages.dockerLocalHint)}</p>
   {:else if way === 'linux'}
     <!-- install.sh adds its user to the group docker, unless the runtime is none. -->
     <p
-      class={cn('text-xs transition-colors', noRuntime ? 'text-muted-foreground' : 'text-warning')}
+      class={cn('text-xs transition-colors', noRuntime ? 'text-muted-foreground' : 'text-warning-strong')}
       aria-live="polite"
       in:unfold
       out:fold

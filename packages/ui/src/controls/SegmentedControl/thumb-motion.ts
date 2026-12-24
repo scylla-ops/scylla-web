@@ -23,7 +23,6 @@ export const STRETCH_MS = 80;
 export const TRAILING_REACH = 0.15;
 export const LEADING_REACH = 0.7;
 export const SETTLE = { bounce: 0.2, duration: 300 };
-export const REDUCED_MS = 150;
 
 const FRAME_MS = 1000 / 60;
 
@@ -60,23 +59,15 @@ const samples = (from: Edges, to: Edges, ms: number, ease: (t: number) => number
 /**
  * The keyframes of the thumb from one box to another. `stretch`: the leading edge goes first
  * (the trailing edge to 15 % of the way, the leading edge to 70 %), then both settle on a spring.
- * `settle`: the spring only. With a reduced motion, a short ease-out and no stretch.
+ * `settle`: the spring only. With a reduced motion the caller plays nothing.
  */
 export const thumbKeyframes = (
   from: Box,
   to: Box,
-  { move, reduced }: { move: ThumbMove; reduced: boolean },
+  move: ThumbMove,
 ): { keyframes: Keyframe[]; duration: number } => {
   const start = edgesOf(from);
   const end = edgesOf(to);
-  if (reduced) {
-    const steps = samples(start, end, REDUCED_MS, cubicOut);
-    return {
-      keyframes: [frame(start, 0), ...steps.map((edges, i) => frame(edges, (i + 1) / steps.length))],
-      duration: REDUCED_MS,
-    };
-  }
-
   const rightward = end.left + end.right >= start.left + start.right;
   const reach: Edges = {
     left: rightward ? TRAILING_REACH : LEADING_REACH,

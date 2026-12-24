@@ -1,9 +1,10 @@
 import { msg } from '@lingui/core/macro';
 
 export const personalTokensMessages = {
+  loadError: msg`We couldn't load the personal tokens`,
   navTitle: msg`Tokens`,
   title: msg`Personal tokens`,
-  description: msg`Tokens that act as you, with your own roles. For your scripts and tools.`,
+  description: msg`Let your scripts and tools act on your behalf, with your roles.`,
   newToken: msg`New token`,
   columnToken: msg`Token`,
   columnLimits: msg`Limits`,
@@ -16,11 +17,11 @@ export const personalTokensMessages = {
   hint: msg`A personal token never gets more than your roles. If you lose a role, the token loses it too.`,
   revoke: msg`Revoke`,
   revokeTitle: (name: string) => msg`Revoke ${name}?`,
-  revokeBody: msg`Calls with this token fail at once. Scripts that use it stop working. You cannot undo this.`,
+  revokeBody: msg`Scripts that use this token will stop working immediately. You can't undo this.`,
   revoked: msg`Token revoked`,
   turnedOff: msg`Turned off`,
   offServerTitle: msg`Personal tokens are turned off on this server`,
-  offServerBody: msg`An instance admin turned them off. Your tokens do not work while it is off. For automation, use an app.`,
+  offServerBody: msg`An instance admin turned off personal tokens, so yours don't work for now. For automation, use an app.`,
   offWorkspaceTitle: msg`Personal tokens are turned off in this workspace`,
   offWorkspaceBody: (workspace: string) =>
     msg`An admin of ${workspace} turned them off. Your tokens cannot reach its projects, pipelines or secrets. They still work in your other workspaces. For automation in ${workspace}, use an app.`,

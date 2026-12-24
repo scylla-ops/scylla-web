@@ -463,6 +463,17 @@ no Result type: TanStack Query already holds the success or the failure of each 
 - **A query or a mutation returns the call:** `queryFn: () => repository().list(id)`. Do not
   catch an error there. The global handler of the shell (`reportQueryError`) shows the one
   error toast of the app, and `retryQueryError` retries only a transient code.
+- **A query that fails with no data shows no toast: its place on the page shows the error**
+  (`ErrorState`, a widget, a menu). A refresh that fails keeps the data and shows one toast. A read
+  with no such place, for example one that a click starts, sets `meta: { toastsLoadError: true }`
+  where it is used, or in the shared query options when no place of the app shows the error. The
+  order of two places that read one query does not matter: one that asks for the toast is enough.
+  A mutation always gets the toast, or shows its own error (`showsOwnError`). A refusal that is
+  about a field (a name in use) shows under it, with no toast: `refusedInField` and `fieldErrorsOf`
+  (`@shared/presentation/presenters/field-refusal.presenter.ts`), and the dialog stays open.
+- **A failed read never becomes a fact.** "No workspace", a first dashboard, an empty list or a
+  switch on its default are false when the read failed. Test `loadFailureOf(query)` before the empty
+  state and before the default value.
 - **To give a code a more precise meaning, catch, re-code and throw**, in the repository (the
   `login` repository makes `UNAUTHENTICATED` into `INVALID_CREDENTIALS`).
 - **A response this build cannot use has its own code, raw.** Without the entity it must carry:
@@ -506,7 +517,11 @@ The components and helpers below are in `@scylla/ui` (entry points `@scylla/ui`,
   `createFeatureSelection(key, () => ids)`, and its getter gives only the rows on the screen: a
   bulk action never takes another id, and the selection ends with the list (another project,
   another page of the list, a filter).
-- **List headers**: `FeatureHeader` (count, clear/delete selection, new button).
+- **Pages**: `PageFrame` is the root of each page (`width="column"` for a page of settings, of one
+  entity or of a form, `fill` for a page that fills the view), and `PageHeader` its header: the
+  title, then the actions, with the main action last (`PageAction` in `pinned`). The header stays in
+  the loading and error states. A form ends with `FormActions`. `page-frame.test.ts` checks it.
+- **List headers**: `FeatureHeader` (count, clear/delete selection, new button), a `PageHeader`.
 - **Modals**: `ScyllaDialog` for every modal, never `Dialog` + `DialogContent` directly — a
   `{#key}` around `DialogContent` leaves the modal impossible to close.
 - **The UI stays still on a click.** Only what the click is about moves, in one motion. A button
@@ -532,10 +547,19 @@ The components and helpers below are in `@scylla/ui` (entry points `@scylla/ui`,
   of the menu item, the button or `IconButton`, never a red class; in a menu, at the end after a
   separator; confirmed by `ConfirmOperationAlertDialog`; on a settings page, in a `DangerZone`.
   See `packages/ui/AGENTS.md`, "Destructive actions". A conformance test enforces it.
+- **One message for each delete.** The mutation of an item that has a bulk delete shows no success
+  toast: `FeatureHeader` shows the count of a bulk delete, with the reason of the refusals
+  (`createBulkDelete` of `@shared`, never a mutation of its own), and a row action shows "Project deleted"
+  after `mutateAsync` (a callback of `mutate` does not run when the row is off the page).
 - **Forms**: declarative `ScyllaForm` from `FormItem[]`; `FormDialog` wraps it in a dialog;
   `createFormState(() => items)` manages values/changes/reset/validation. Both are generic over
   the item ids — type the items `readonly FormItem<'a' | 'b'>[]` and `onSubmit` hands back a typed
-  `FormValues` record, so never search the values by id.
+  `FormValues` record, so never search the values by id. The submit button of a form is always
+  active. On submit, each field with an error shows its message and the focus goes to the first
+  one. Use `ScyllaForm`, or `createFieldErrors` with `SubmitButton`. Only a missing right or a
+  running call stops the button. No reserved line under a field. `submit-buttons.test.ts` checks it. A field of chips commits its
+  text on blur with `afterPress`; `SubmitButton` runs what waits (`endPress`) before the submit,
+  and a text that the field refuses must be an error of the form (`GlobChipsInput.onRefuse`).
 - **Pagination**: `createPagination(options)` (local page state merged with server
   `totalCount`/`totalPages`).
 - **Navigation**: `scyllaNavigate` and `navigateTo` from `@platform/context` inside scylla-base
@@ -672,12 +696,21 @@ its element), and can be conditional (`{@attach enabled && fn}`).
   on screen during the retry, read `isRetrying(query)` of `@scylla/core-sdk`: the error branch gets
   `|| retrying`, each loading branch before it gets `&& !retrying`, and `ErrorState` gets
   `{retrying}`. Never `retrying={query.isFetching}` alone. See `sdks/core-sdk/AGENTS.md`.
-- **A list keeps its rows when a refresh fails: its error shows only with no data.** Several lists
-  poll. In `scylla-base`, `isLoadFailed(query)` and `loadFailureOf(query, fallback)` of
+- **A list, a card or a page keeps its data when a refresh fails: its error shows only with no
+  data.** Several lists poll. In `scylla-base`, `isLoadFailed(query)` and
+  `loadFailureOf(query, fallback)` of
   `@shared/presentation/presenters/load-failure.presenter.ts` hold this rule and the one of
-  `isRetrying`: use them for the error branch of a list, not `isError || retrying`. An `ErrorState`
-  with its own branch takes `errorTextOf(query.error)`, never `query.error?.message`: this text is
-  technical, in no language of the app (`shell/__test__/error-text.test.ts` fails on it).
+  `isRetrying`: use them for each error branch, not `isError || retrying`, and give the whole
+  result: `<ErrorState {...failure} />`. Where the page names what did not load, use
+  `titledLoadFailureOf(query, title)`: the title says it, and the reason of the server is under it.
+  `oneFailureOf([…])` makes one error for several reads.
+- **With no network, a query with no data waits (`fetchStatus: 'paused'`).** The failure of
+  `loadFailureOf` then says that the user is offline, with no retry: the query fetches again by
+  itself. A loading branch that reads `isPending` comes after the error branch, or gets
+  `&& !failure`. A widget gives `offline={isOffline(query)}` to `WidgetBody`.
+- **The text of an error comes from the app.** An `ErrorState` with its own branch takes
+  `errorTextOf(query.error)`, never `query.error?.message`: this text is technical, in no language
+  of the app (`shell/__test__/error-text.test.ts` fails on it).
 - **A page says "does not exist" only when the server says it.** Give `loadFailureOf` its third
   argument, `absent: { message, codes }`: the message shows for these codes only, and any other
   failure shows its reason. The server answers `PERMISSION_DENIED`, not `NOT_FOUND`, for an unknown
@@ -797,18 +830,19 @@ Where a test goes:
   Fixtures used by several components' tests go there too.
 - `primitives/`: one kebab-case folder per primitive, and its tests go in that folder.
 
-The harness is seven files in `test/` at the repository root (alias `@test/*`), and it is the only
+The harness is eight files in `test/` at the repository root (alias `@test/*`), and it is the only
 shared test code of the workspace:
 
 | | |
 |---|---|
 | `test/setup.ts` | Runs before every file. Activates an empty `en` catalog, and stubs the browser APIs jsdom lacks (`ResizeObserver`, `Element.animate` and `getAnimations`, pointer capture, `scrollIntoView`, `scrollTo`, `matchMedia`, the canvas `getContext`). **Never re-stub these per file.** |
-| `test/render.ts` | `render`, `withRegistry` (stub DI registry), `withQueryClient` (fresh cache, `retry: false`), `focusSettled`, `textSnippet`, `findFloating` / `findTooltip`, `openContextMenu`. |
+| `test/render.ts` | `render`, `withRegistry` (stub DI registry), `withQueryClient` (fresh cache, `retry: false`), `focusSettled`, `textSnippet`, `findFloating` / `findTooltip`, `getByHint` (a `data-hint`), `openContextMenu`. |
 | `test/navigator.ts` | `installTestNavigator` — a fake navigator, for a test that navigates. |
 | `test/queries.ts` | `runQueryFn`, `runMutationFn`, `runOnSuccess`, `stubQuery`, `fakePollTimers`. |
 | `test/i18n.ts` | `withLocale(locale, messages)` — for the handful of tests that assert on a real translation. |
 | `test/grpc.ts` | `unaryCall`, `failedCall` — the calls a fake `I…ServiceClient` returns, to test a repository. |
 | `test/layout.ts` | `expectNoLayoutShift(action, elements, { within, align, checkContent })` — fails when a click moves a part that it is not about. See `packages/ui/AGENTS.md`, "Layout shifts". `sizeListSkeletons(width)` gives the list skeletons a width, `skeletonCardHeights()` reads their cards, and `entersWith(node)` tells if the list around a node fades in. |
+| `test/table.ts` | `expectLeftColumns()` — each header and each cell of the table on the page starts at the left, the row actions apart. |
 
 ### The rules that bite here
 
@@ -904,6 +938,11 @@ turn a red run green. Generated proto code, compiled catalogs, `primitives/` (st
   `` msg({ context: 'date-prefix', message: 'Created' }) `` → "Créé le" vs. the bare column header "Créé";
   `msg({ context: 'feminine', message: 'Unknown' })` → "Inconnue" vs. "Inconnu".
   When the two uses genuinely mean the same thing, unify the wording instead.
+- **The voice of a text**: say "you", and use contractions ("can't", "isn't"). A sentence says what
+  the person can do next. For a list that does not load, "We couldn't load the members" is enough:
+  no "The server did not…". As a title over the reason, it has no final period. No "at once",
+  "any more" or "goes away": write "immediately", "no longer", "will be deleted". A running action
+  and a placeholder end with "…", never with three dots (`french-catalogs.test.ts` checks it).
 - French copy uses **straight apostrophes** (`'`), never `’` — the two are different characters and
   produce two different messages for the same string.
 - `i18n:collisions` compares catalogs; it cannot tell you a French plural or interpolation

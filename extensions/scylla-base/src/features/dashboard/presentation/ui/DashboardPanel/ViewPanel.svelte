@@ -13,6 +13,7 @@
   import { createQuery, routeParams } from '@scylla/core-sdk';
   import { SegmentedControl, overscrollGlow, type LucideIcon } from '@scylla/ui';
   import {
+    Badge,
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
@@ -64,7 +65,10 @@
 
   const context = toRune(contextStore);
   const workspaceId = $derived(context().workspace.id);
-  const projects = createQuery(() => projectQueries.lookup(workspaceId));
+  const projects = createQuery(() => ({
+    ...projectQueries.lookup(workspaceId),
+    meta: { toastsLoadError: true },
+  }));
   const projectItems = $derived(projects.data?.items ?? []);
   const dashboards = createDashboards();
 
@@ -120,8 +124,9 @@
     <p class="min-w-0 flex-1 truncate text-xs text-muted-foreground">{t(messages.dashboards)}</p>
     <Tooltip>
       <TooltipTrigger
-        class="-my-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-[opacity,color,background-color] outline-hidden hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none pointer-fine:opacity-0 pointer-fine:group-hover/section:opacity-100"
+        class="-my-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-[opacity,color,background-color] outline-hidden hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none pointer-fine:opacity-0 pointer-fine:group-hover/section:opacity-100 disabled:pointer-events-none pointer-coarse:disabled:opacity-50"
         data-part="dashboards-new"
+        disabled={!dashboards.known}
         onclick={() => dashboardView.setCreating(true)}
       >
         <PlusIcon class="size-3.5" aria-hidden="true" />
@@ -133,6 +138,10 @@
     </Tooltip>
   </div>
   <ul class="flex flex-col gap-0.5 px-2">
+    {#if dashboards.failure}
+      <!-- The reason and "Try again" are on the page. -->
+      <li class="px-2 py-1.5 text-sm text-muted-foreground">{t(messages.loadError)}</li>
+    {/if}
     {#each dashboards.set.dashboards as dashboard (dashboard.id)}
       {@const current = dashboard.id === openId}
       <li class="group/row @container/row relative">
@@ -145,7 +154,7 @@
           <LayoutDashboardIcon class="size-4 shrink-0" aria-hidden="true" />
           <span
             class="min-w-0 flex-1 truncate"
-            title={dashboards.isDefault(dashboard.id) ? `${dashboard.name} · ${t(messages.defaultBadge)}` : dashboard.name}
+            data-hint={dashboards.isDefault(dashboard.id) ? `${dashboard.name} · ${t(messages.defaultBadge)}` : dashboard.name}
           >
             {dashboard.name}
           </span>
@@ -160,18 +169,14 @@
               <UsersIcon class="size-3.5 shrink-0 text-muted-foreground" aria-label={t(editorMessages.shared)} />
             {/if}
             {#if dashboard.teamDefault && !dashboards.isDefault(dashboard.id)}
-              <span class="shrink-0 rounded-md bg-background px-1.5 py-0.5 text-[11px] text-muted-foreground">
-                {t(editorMessages.teamBadge)}
-              </span>
+              <Badge variant="secondary">{t(editorMessages.teamBadge)}</Badge>
             {/if}
             {#if dashboards.isDefault(dashboard.id)}
-              <span class="shrink-0 rounded-md bg-background px-1.5 py-0.5 text-[11px] font-medium @max-[200px]/row:hidden">
-                {t(messages.defaultBadge)}
-              </span>
+              <Badge variant="secondary" class="@max-[200px]/row:hidden">{t(messages.defaultBadge)}</Badge>
               <span
                 role="img"
                 aria-label={t(messages.defaultBadge)}
-                title={t(messages.defaultBadge)}
+                data-hint={t(messages.defaultBadge)}
                 data-part="default-star"
                 class="hidden shrink-0 @max-[200px]/row:inline-flex"
               >
@@ -242,7 +247,8 @@
             <button
               {...props}
               type="button"
-              class={cn(row, 'relative hover:bg-accent')}
+              class={cn(row, 'relative hover:bg-accent disabled:pointer-events-none disabled:opacity-50')}
+              disabled={!dashboards.known}
               aria-label={newLevel === 'full' ? undefined : t(editorMessages.newDashboard)}
               data-level={newLevel}
               bind:clientWidth={newRowWidth}
@@ -321,7 +327,7 @@
         </PopoverContent>
       </Popover>
       {#if period.timeZone}
-        <p class="px-2 pt-1 text-[11px] text-muted-foreground">
+        <p class="px-2 pt-1 text-xs text-muted-foreground">
           {period.timeZone === 'UTC'
             ? t(messages.timesInUtc)
             : t(messages.timesIn(period.timeZone, utcOffsetLabel(period.timeZone, new Date())))}
@@ -364,6 +370,7 @@
           icon: PencilIcon as LucideIcon,
           variant: 'outline',
           labeledIcon: true,
+          disabled: !dashboards.known,
           onclick: startEdit,
         },
       ]}

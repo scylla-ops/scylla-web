@@ -3,6 +3,8 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { contextStore } from '@platform/context';
 import { PermissionScope, permissionsStore } from '@platform/authz';
+import { getQueryClient } from '@scylla/core-sdk';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import WorkspaceSettingsPage from './WorkspaceSettings.page.svelte';
 
@@ -10,6 +12,7 @@ vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } })
 
 let teardown: Array<() => void> = [];
 let workspaces: Record<string, ReturnType<typeof vi.fn>>;
+let listPersonalTokens: ReturnType<typeof vi.fn>;
 
 const setUp = (
   personalTokensEnabled: boolean,
@@ -19,23 +22,24 @@ const setUp = (
   contextStore.setState({ workspace: { id: 'ws-1', name: 'acme', slug: 'acme' } });
   const entity = { id: 'ws-1', name: 'acme', slug: 'acme', personalTokensEnabled, timeZone: 'UTC' };
   workspaces = {
+    getById: vi.fn().mockRejectedValue(new Error('down')),
     getMine: getMine ?? vi.fn().mockResolvedValue([entity]),
     setPersonalTokens: vi.fn((_id: string, enabled: boolean) =>
       Promise.resolve({ ...entity, personalTokensEnabled: enabled }),
     ),
     setTimeZone: vi.fn((_id: string, timeZone: string) => Promise.resolve({ ...entity, timeZone })),
   };
-  const users = {
-    listPersonalTokens: vi
-      .fn()
-      .mockResolvedValue({ tokens: [], enabled: serverEnabled, refusedWorkspaceIds: [] }),
-  };
+  listPersonalTokens.mockResolvedValue({
+    tokens: [],
+    enabled: serverEnabled,
+    refusedWorkspaceIds: [],
+  });
   const cache = withQueryClient();
   teardown = [
     cache.restore,
     withRegistry({
       workspace: { workspaceRepository: workspaces },
-      user: { userRepository: users },
+      user: { userRepository: { listPersonalTokens } },
     }),
   ];
   render(WorkspaceSettingsPage);
@@ -45,10 +49,38 @@ const theSwitch = () => screen.findByRole('switch', { name: 'Personal tokens in 
 const theZone = () =>
   screen.findByRole<HTMLInputElement>('combobox', { name: 'Time zone of acme' });
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  listPersonalTokens = vi.fn();
+});
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('WorkspaceSettingsPage', () => {
+  it('shows no switch when nobody knows if the server allows the tokens', async () => {
+    listPersonalTokens.mockRejectedValueOnce(new ScyllaError('boom', { code: 'INTERNAL' }));
+    setUp(true, false);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load the personal tokens");
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(await theZone()).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await theSwitch()).toBeDisabled();
+  });
+
+  it('keeps the page when a refresh fails', async () => {
+    setUp(true);
+    const control = await theSwitch();
+    workspaces.getMine.mockRejectedValue(new Error('raw text'));
+
+    await getQueryClient().refetchQueries();
+
+    expect(workspaces.getMine).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(await theSwitch()).toBe(control);
+  });
+
   it('keeps the same error state, with a busy button and no skeleton, while "Try again" runs', async () => {
     let answer!: (value: unknown) => void;
     const getMine = vi
@@ -71,6 +103,26 @@ describe('WorkspaceSettingsPage', () => {
     ]);
     expect(await theSwitch()).toHaveAttribute('aria-checked', 'true');
     expect(getMine).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the error of a workspace of another user that does not load, then the page', async () => {
+    const mine = vi.fn().mockResolvedValue([]);
+    setUp(true, true, mine);
+    const alert = await screen.findByRole('alert');
+    expect(document.querySelector('[data-slot="skeleton"]')).toBeNull();
+
+    workspaces.getById.mockResolvedValue({
+      id: 'ws-1',
+      name: 'acme',
+      slug: 'acme',
+      personalTokensEnabled: true,
+      timeZone: 'UTC',
+    });
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await theSwitch()).toBeInTheDocument();
+    expect(workspaces.getById).toHaveBeenCalledTimes(2);
+    expect(mine).toHaveBeenCalledOnce();
   });
 
   it('asks before this workspace refuses the tokens', async () => {
@@ -116,7 +168,7 @@ describe('WorkspaceSettingsPage', () => {
     const user = userEvent.setup();
 
     expect((await theZone()).value).toBe('UTC');
-    const body = `The stats of acme count their days and hours in this zone. This browser is in ${browser}.`;
+    const body = `Statistics for acme use this time zone. Your browser is set to ${browser}.`;
     expect(screen.getByText(body)).toBeInTheDocument();
 
     await user.click(await theZone());

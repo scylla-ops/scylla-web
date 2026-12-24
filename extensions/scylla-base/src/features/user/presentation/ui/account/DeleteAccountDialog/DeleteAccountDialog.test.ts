@@ -56,7 +56,7 @@ describe('DeleteAccountDialog', () => {
     const onRetry = vi.fn();
     await rerender({ signInMethodsFailure: { message: 'nope', retrying: false, onRetry } });
     const alert = await within(dialog).findByRole('alert');
-    expect(within(alert).getByText('The ways to sign in did not load')).toBeInTheDocument();
+    expect(within(alert).getByText("We couldn't load the ways to sign in")).toBeInTheDocument();
     expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalledOnce();
@@ -74,7 +74,7 @@ describe('DeleteAccountDialog', () => {
   it('tells what the deletion removes and what stays', async () => {
     render(DeleteAccountDialog, base);
 
-    expect(await screen.findByText('Deleted at once')).toBeInTheDocument();
+    expect(await screen.findByText('Deleted immediately')).toBeInTheDocument();
     expect(screen.getByText('Your personal tokens and your roles')).toBeInTheDocument();
     expect(screen.getByText('What stays')).toBeInTheDocument();
     expect(

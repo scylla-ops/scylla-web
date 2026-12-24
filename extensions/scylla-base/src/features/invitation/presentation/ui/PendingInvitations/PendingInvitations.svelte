@@ -4,9 +4,10 @@
   import MailPlusIcon from '@lucide/svelte/icons/mail-plus';
   import SendIcon from '@lucide/svelte/icons/send';
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
   import { can, Permission } from '@platform/authz';
   import {
+    AddRow,
     ConfirmOperationAlertDialog,
     EmptyState,
     ErrorState,
@@ -31,9 +32,10 @@
   } from '@scylla/ui/primitives';
   import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { accessQueries, roleLabel, workspaceRef } from '@base/features/access';
   import { identityKindOf, IdentityAvatar } from '@shared/presentation/ui';
-  import { formatDate } from '@shared/utils/date-utils.ts';
+  import { formatDateTime } from '@shared/utils/date-utils.ts';
   import {
     invitationMutations,
     invitationQueries,
@@ -53,7 +55,7 @@
   const canManage = $derived(can(Permission.ADD_WORKSPACE_MEMBER, { workspaceId: workspaceId }));
 
   const invitations = createQuery(() => invitationQueries.list(workspaceId));
-  const retrying = $derived(isRetrying(invitations));
+  const failure = $derived(titledLoadFailureOf(invitations, invitationMessages.loadError));
   // The page of the members reads the same list: the inviter of each row comes from its cache,
   // with no second read when this card mounts.
   const members = createQuery(() => ({
@@ -92,16 +94,16 @@
     <!-- The skeleton, the states and the list take the place of each other in one box, which
       moves its height once: the parts below the card move once. -->
     <CardContent class={MORPH_BOX_CLASS} {@attach morphHeight}>
-      {#if invitations.isPending && !retrying}
+      {#if invitations.isPending && !failure}
         <!-- The rows of the list: 36 px of text and the padding of a row. -->
         <div class="flex flex-col" role="status" aria-busy="true" out:exit>
           {#each { length: 2 }, index (index)}
             <div class="py-2"><Skeleton class="h-9 w-full rounded-lg" /></div>
           {/each}
         </div>
-      {:else if !invitations.data && (invitations.isError || retrying)}
+      {:else if failure}
         <div out:exit>
-          <ErrorState size="compact" onRetry={() => void invitations.refetch()} {retrying} />
+          <ErrorState size="compact" {...failure} />
         </div>
       {:else if (invitations.data ?? []).length === 0}
         <div out:exit>
@@ -116,55 +118,61 @@
           />
         </div>
       {:else}
-        <ul
-          class="flex flex-col divide-y"
-          aria-label={t(invitationMessages.pending)}
-          in:enter
-          out:exit
-        >
-          {#each invitations.data ?? [] as invitation (invitation.id)}
-            {@const inviter = inviterOf(invitation.invitedBy)}
-            {@const details = [
-              roleLabel(invitation.role),
-              t(invitationMessages.expires(formatDate(invitation.expiresAt))),
-              ...(inviter ? [t(invitationMessages.invitedBy(inviter.name))] : []),
-            ].join(' · ')}
-            <li class="flex items-center gap-3 py-2" in:unfold out:fold animate:reflow>
-              <!-- Who sent it, as in the list of the members. A member that left: no avatar. -->
-              <span data-part="inviter" class="flex size-6 shrink-0 items-center justify-center">
-                {#if inviter}
-                  <span class="flex" title={t(invitationMessages.invitedBy(inviter.name))} in:enter>
-                    <IdentityAvatar profile={inviter.profile} kind={inviter.kind} size={24} />
-                  </span>
-                {/if}
-              </span>
-              <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-medium" title={invitation.email}>
-                  {invitation.email}
-                </p>
-                <p class="truncate text-xs text-muted-foreground" title={details}>{details}</p>
-              </div>
-              <RowActions name={invitation.email}>
-                {#snippet primary()}
-                  {@const sending = isSending(invitation.id)}
-                  <IconButton
-                    icon={sending ? Loader2Icon : SendIcon}
-                    iconClass={sending ? 'animate-spin' : undefined}
-                    tooltip={t(invitationMessages.resend)}
-                    label={`${t(invitationMessages.resend)} ${invitation.email}`}
-                    busy={sending}
-                    disabled={resend.isPending}
-                    onclick={() => resend.mutate({ workspaceId, invitationId: invitation.id })}
-                  />
-                {/snippet}
-                <DropdownMenuItem variant="destructive" onSelect={() => revoking.open(invitation)}>
-                  <Trash2Icon />
-                  {t(invitationMessages.revoke)}
-                </DropdownMenuItem>
-              </RowActions>
-            </li>
-          {/each}
-        </ul>
+        <div in:enter out:exit>
+          <ul
+            class="flex flex-col divide-y"
+            aria-label={t(invitationMessages.pending)}
+          >
+            {#each invitations.data ?? [] as invitation (invitation.id)}
+              {@const inviter = inviterOf(invitation.invitedBy)}
+              {@const details = [
+                roleLabel(invitation.role),
+                t(invitationMessages.expires(formatDateTime(invitation.expiresAt))),
+                ...(inviter ? [t(invitationMessages.invitedBy(inviter.name))] : []),
+              ].join(' · ')}
+              <li class="flex items-center gap-3 py-2" in:unfold out:fold animate:reflow>
+                <!-- Who sent it, as in the list of the members. A member that left: no avatar. -->
+                <span data-part="inviter" class="flex size-6 shrink-0 items-center justify-center">
+                  {#if inviter}
+                    <span class="flex" data-hint={t(invitationMessages.invitedBy(inviter.name))} in:enter>
+                      <IdentityAvatar profile={inviter.profile} kind={inviter.kind} size={24} />
+                    </span>
+                  {/if}
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-medium" data-hint={invitation.email}>
+                    {invitation.email}
+                  </p>
+                  <p class="truncate text-xs text-muted-foreground" data-hint={details}>{details}</p>
+                </div>
+                <RowActions name={invitation.email}>
+                  {#snippet primary()}
+                    {@const sending = isSending(invitation.id)}
+                    <IconButton
+                      icon={sending ? Loader2Icon : SendIcon}
+                      iconClass={sending ? 'animate-spin' : undefined}
+                      tooltip={t(invitationMessages.resend)}
+                      label={`${t(invitationMessages.resend)} ${invitation.email}`}
+                      busy={sending}
+                      disabled={resend.isPending}
+                      onclick={() => resend.mutate({ workspaceId, invitationId: invitation.id })}
+                    />
+                  {/snippet}
+                  <DropdownMenuItem variant="destructive" onSelect={() => revoking.open(invitation)}>
+                    <Trash2Icon />
+                    {t(invitationMessages.revoke)}
+                  </DropdownMenuItem>
+                </RowActions>
+              </li>
+            {/each}
+          </ul>
+          <AddRow
+            label={t(invitationMessages.invite)}
+            icon={MailIcon}
+            shown={!!onInvite}
+            onclick={onInvite}
+          />
+        </div>
       {/if}
     </CardContent>
   </Card>

@@ -7,16 +7,14 @@
   import SessionList from '@base/features/user/presentation/ui/components/SessionList.svelte';
   import SettingsSection from '@base/features/user/presentation/ui/components/SettingsSection.svelte';
   import UserProfileForm from '@base/features/user/presentation/ui/components/UserProfileForm/UserProfileForm.svelte';
-  import UserDetailHeader from './UserDetailHeader.svelte';
   import UserSecurity from './UserSecurity.svelte';
+  import { userName } from '@shared/presentation/ui';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
 
   let { page, user }: { page: UserDetail; user: UserEntity } = $props();
 </script>
 
-<div class="flex w-full flex-col gap-6 pb-20" in:enter>
-  <UserDetailHeader {user} />
-
+<div class="flex w-full flex-col gap-6" in:enter>
   <SettingsSection title={t(userMessages.profile)} description={t(userMessages.profileDescription)}>
     <UserProfileForm
       {user}
@@ -34,8 +32,7 @@
     <div class="flex flex-col gap-4">
       <SessionList
         sessions={page.sessions}
-        isLoading={page.sessionsLoading}
-        isError={page.sessionsError}
+        failure={page.sessionsFailure}
         canRevoke={false}
         isRevoking={page.isRevokingSession}
         onRevoke={page.revokeSession}
@@ -90,7 +87,7 @@
     open={page.confirmDelete}
     onOpenChange={page.askDelete}
     isLoading={page.isRemoving}
-    title={t(userMessages.deleteUserTitle)}
+    title={t(userMessages.deleteUserTitle(userName(user)))}
     description={t(userMessages.deleteUserBody)}
     continueLabel={t(userMessages.deleteUser)}
     onContinue={page.remove}

@@ -7,9 +7,9 @@ import StableLabelFixture from './StableLabel.fixture.svelte';
 
 describe('StableLabel', () => {
   it('keeps the other texts in its cell, invisible and hidden from a screen reader', () => {
-    const { container } = render(StableLabel, { text: 'Save', reserve: ['Save', 'Saving...'] });
+    const { container } = render(StableLabel, { text: 'Save', reserve: ['Save', 'Saving…'] });
 
-    const reserved = screen.getByText('Saving...');
+    const reserved = screen.getByText('Saving…');
     expect(reserved).toHaveClass('invisible');
     expect(reserved).toHaveAttribute('aria-hidden', 'true');
     // The text that shows is not repeated as a reserved one.
@@ -22,7 +22,7 @@ describe('StableLabel', () => {
 
     await rerender({ pending: true });
 
-    expect(screen.getByRole('button', { name: 'Saving...' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled();
   });
 
   it('shows a spinner in place of a busy text, and the text stays its name', () => {

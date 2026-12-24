@@ -3,11 +3,18 @@
   import PlugIcon from '@lucide/svelte/icons/plug';
   import UnplugIcon from '@lucide/svelte/icons/unplug';
   import { scyllaNavigate } from '@platform/context';
-  import { isRetrying } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog, EmptyState, ErrorState, ListSkeleton } from '@scylla/ui';
+  import {
+    ConfirmOperationAlertDialog,
+    EmptyState,
+    ErrorState,
+    ListSkeleton,
+    PageFrame,
+    PageHeader,
+  } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { VcsProvider } from '@base/features/integrations/domain/structs/vcs-provider.struct.ts';
+  import { repositoryMessages } from '@base/features/integrations/presentation/messages/repository.messages.ts';
   import { integrationsMessages as messages } from '@base/features/integrations/presentation/messages/integrations.messages.ts';
   import {
     repairActionOf,
@@ -15,7 +22,7 @@
     stateReasonText,
     unavailableText,
   } from '@base/features/integrations/presentation/presenters/connection.presenter.ts';
-  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import ConnectGitHubDialog from '../ConnectGitHubDialog/ConnectGitHubDialog.svelte';
   import ConnectGitLabDialog from '../ConnectGitLabDialog/ConnectGitLabDialog.svelte';
   import ConnectionTable from './ConnectionTable.svelte';
@@ -25,7 +32,7 @@
   import { createIntegrationsPage } from './integrations-page.state.svelte.ts';
 
   const page = createIntegrationsPage();
-  const retrying = $derived(isRetrying(page.connections));
+  const failure = $derived(titledLoadFailureOf(page.connections, repositoryMessages.connectionsLoadFailed));
 
   const connect = (provider: VcsProvider) => page.open({ kind: provider });
 
@@ -55,11 +62,8 @@
   );
 </script>
 
-<div class="mx-auto flex w-full max-w-4xl shrink-0 flex-col gap-6 pb-20">
-  <div>
-    <h1>{t(messages.title)}</h1>
-    <p class="text-sm text-muted-foreground">{t(messages.description)}</p>
-  </div>
+<PageFrame width="column">
+  <PageHeader title={t(messages.title)} description={t(messages.description)} />
 
   {#if page.justConnected}
     {@const connection = page.justConnected}
@@ -103,13 +107,8 @@
 
   <section class="flex flex-col gap-3" aria-labelledby="integrations-connections">
     <h2 id="integrations-connections" class="text-sm">{t(messages.connections)}</h2>
-    {#if !page.connections.data && (page.connections.isError || retrying)}
-      <ErrorState
-        size="compact"
-        message={errorTextOf(page.connections.error)}
-        onRetry={() => void page.connections.refetch()}
-        {retrying}
-      />
+    {#if failure}
+      <ErrorState size="compact" {...failure} />
     {:else if page.connections.isPending}
       <ListSkeleton variant="table" rows={2} rowClass={CONNECTION_SKELETON_CARD} />
     {:else if page.all.length === 0}
@@ -139,7 +138,7 @@
       />
     {/if}
   </section>
-</div>
+</PageFrame>
 
 <ConnectGitHubDialog
   open={dialog?.kind === 'github'}

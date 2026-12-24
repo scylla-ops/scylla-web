@@ -7,14 +7,13 @@
   import type { Snippet } from 'svelte';
   import ListChecksIcon from '@lucide/svelte/icons/list-checks';
   import PlayIcon from '@lucide/svelte/icons/play';
-  import { loadNoRunnersBanner } from '@base/features/apps';
   import { can, Permission } from '@platform/authz';
   import { createQuery } from '@scylla/core-sdk';
-  import { EmptyState, ErrorState, ListSkeleton, PaginationSlot } from '@scylla/ui';
+  import { EmptyState, ErrorState, ListSkeleton, PageFrame, PaginationSlot } from '@scylla/ui';
   import { createPagination } from '@scylla/ui/state';
   import { pageOf } from '@scylla/ui/structs';
   import { t } from '@scylla/ui/i18n';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { jobQueries } from '../jobs.queries.ts';
   import JobsHeader from './JobsHeader/JobsHeader.svelte';
   import JobsTable from './jobs-table/JobsTable.svelte';
@@ -40,7 +39,7 @@
     jobQueries.byPipeline(pipelineId ?? '', pagination.paginationParams, { filter }),
   );
 
-  const failure = $derived(loadFailureOf(jobsQuery, jobsMessages.loadError));
+  const failure = $derived(titledLoadFailureOf(jobsQuery, jobsMessages.loadError));
 
   // The whole list, cut here: a new page size is a new slice, not a new request.
   const page = $derived(
@@ -76,30 +75,26 @@
 
 {#if !pipelineId}
   <ErrorState message={t(jobsMessages.pipelineIdMissing)} />
-{:else if failure}
-  <ErrorState {...failure} />
 {:else}
-  <!-- The frame renders first: the table area's height decides how many rows show. -->
-  <div class="flex flex-col gap-4 w-full h-full min-h-0">
+  <!-- The frame stays in each state: the height of the table area decides how many rows show. -->
+  <PageFrame fill>
     <JobsHeader
       numberOfJobs={jobs ? (pagination.paginationInfo?.totalCount ?? jobs.length) : undefined}
       jobIds={jobs?.map(job => job.id) ?? []}
       {pipelineId}
+      hasPendingJobs={jobs?.some(job => job.status === 'pending')}
       onRefresh={() => void jobsQuery.refetch()}
       {onRun}
     />
 
     {@render toolbar?.()}
 
-    <!-- A loader from the barrel. Nothing shows until it loads: the banner is advisory. -->
-    {#await loadNoRunnersBanner() then banner}
-      <banner.default hasPendingJobs={jobs?.some(job => job.status === 'pending') ?? false} />
-    {/await}
-
-    <div {@attach pagination.measure} class="relative -m-1 min-h-0 flex-1 overflow-auto p-1">
-      <div class="relative">
+    <div {@attach pagination.measure} class="relative -m-1 min-h-0 flex-1 overflow-auto p-1 max-sm:-m-2 max-sm:p-2">
+      <div class="relative pb-(--page-float)">
         {#if jobs && jobs.length > 0}
           <JobsTable {jobs} {pipelineId} {withSource} />
+        {:else if failure}
+          <ErrorState {...failure} />
         {:else if !jobs}
           <ListSkeleton
             variant="table"
@@ -121,5 +116,5 @@
       paginationInfo={pagination.paginationInfo}
       onPageChange={page => pagination.setPage(page)}
     />
-  </div>
+  </PageFrame>
 {/if}

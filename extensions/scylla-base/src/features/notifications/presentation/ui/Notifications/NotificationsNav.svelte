@@ -19,7 +19,7 @@
     {#each views as view (view.id)}
       <li>
         {#if view.heading}
-          <p class="px-2 pt-3 pb-1 text-xs font-medium text-muted-foreground uppercase max-md:hidden">
+          <p class="px-2 pt-3 pb-1 text-xs font-medium text-muted-foreground max-md:hidden">
             {t(view.heading)}
           </p>
         {/if}

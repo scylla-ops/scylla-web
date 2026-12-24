@@ -3,17 +3,21 @@
   import PencilIcon from '@lucide/svelte/icons/pencil';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import { onDestroy } from 'svelte';
-  import { scyllaNavigate } from '@platform/context';
-  import { guardLeave, routeParams } from '@scylla/core-sdk';
+  import { contextStore, currentPathname, onOpenRequest, scyllaNavigate } from '@platform/context';
+  import { holdLeave } from '@shared/presentation/ui/UnsavedChanges/hold-leave.effect.svelte.ts';
+  import { currentSearch, routeParams } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
     EmptyState,
+    ErrorState,
+    PageFrame,
     reflow,
     WidgetGrid,
     widgetSpanStyle,
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { createDialogTarget } from '@scylla/ui/state';
+  import { toRune } from '@scylla/ui/stores';
   import { cn } from '@scylla/ui/utils';
   import type { LayoutWidget } from '@base/features/dashboard/domain/structs/dashboard-layout.struct.ts';
   import { dashboardMessages } from '@base/features/dashboard/presentation/messages/dashboard.messages.ts';
@@ -40,13 +44,38 @@
   const widgets = createDashboardWidgets(period, () => dashboardView.projectId);
   const dashboards = createDashboards();
   onDestroy(dashboardView.attach(period));
-  onDestroy(() => dashboardEditor.stop());
+  // `dashboard` and `dashboards/:id` are two routes: from one to the other, this page mounts again.
+  // The draft of a new dashboard goes on when the next page shows this dashboard.
+  // In a microtask: with reduced motion, the page goes in the update that changes the URL, and a
+  // teardown of this update still reads the old URL.
+  onDestroy(() =>
+    queueMicrotask(() => {
+      if (!nextPageShows(dashboardEditor.dashboardId)) dashboardEditor.stop();
+    }),
+  );
+
+  // A draft ends with its workspace, also on a path that asks nothing: the delete of the workspace.
+  const context = toRune(contextStore);
+  $effect.pre(() => {
+    if (dashboardEditor.active && dashboardEditor.workspaceId !== context().workspace.id) dashboardEditor.stop();
+  });
+
+  // `?newDashboard`: the "New dashboard" of the search bar.
+  onOpenRequest('newDashboard', () => dashboardView.setCreating(true));
 
   const routeId = $derived(routeParams().dashboardId ?? null);
   const dashboard = $derived(dashboards.dashboardOf(routeId));
   // The share button and the crumb of the top bar read this dashboard. Not the placeholder of the
   // first load: its name is not the name of a dashboard of the user.
   onDestroy(dashboardView.show(() => (dashboards.known ? dashboard : undefined)));
+  /** After the destroy of the page, the address is the one of the next page. */
+  const nextPageShows = (id: string | null) => {
+    const { dashboardId } = routeParams();
+    if (id === null) return false;
+    if (dashboardId) return dashboardId === id;
+    return currentPathname().endsWith(`/${dashboardPath(id, true)}`) && dashboards.isDefault(id);
+  };
+
   const editing = $derived(dashboardEditor.active && dashboardEditor.dashboardId === dashboard?.id);
   const items = $derived<readonly LayoutWidget[]>(editing ? dashboardEditor.widgets : (dashboard?.widgets ?? []));
   const drag = $derived(dashboardEditor.drag);
@@ -68,32 +97,25 @@
     }
   });
 
-  $effect(() => {
-    if (!unsaved) return;
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = '';
-    };
-    window.addEventListener('beforeunload', warn);
-    const stop = guardLeave(leave => {
-      leaving = leave;
-      return true;
-    });
-    return () => {
-      stop();
-      window.removeEventListener('beforeunload', warn);
-    };
-  });
+  holdLeave(
+    () => unsaved,
+    leave => (leaving = leave),
+  );
 
   const startEdit = () => {
     if (dashboard) dashboardEditor.start(dashboard.id, dashboard.widgets);
   };
 
+  /**
+   * The draft goes only when the page goes away. "Accept" of an invitation leaves after the answer of
+   * the server: a refusal keeps the page and its draft, and a good answer changes the workspace.
+   */
   const discardAndLeave = () => {
     const leave = leaving;
     leaving = null;
-    dashboardEditor.stop();
+    const address = currentPathname() + currentSearch();
     leave?.();
+    if (currentPathname() + currentSearch() !== address) dashboardEditor.stop();
   };
 
   const NEW_WIDGET_ID = 'new-widget';
@@ -131,14 +153,16 @@
 </script>
 
 
-<div class="flex w-full flex-col pb-12" data-editing={editing || undefined}>
+<PageFrame class="gap-0" data-editing={editing || undefined}>
   <h1 class="sr-only">{t(dashboardMessages.dashboard)}</h1>
 
   {#if dashboard}
     <MobileBar {dashboard} {dashboards} {period} {editing} />
   {/if}
 
-  {#if dashboard && items.length === 0 && !editing}
+  {#if dashboards.failure}
+    <ErrorState {...dashboards.failure} />
+  {:else if dashboard && items.length === 0 && !editing}
     <!-- The action of the panel, here too: the edit mode adds the first widget. -->
     <EmptyState
       icon={LayoutDashboardIcon}
@@ -193,6 +217,7 @@
           {/each}
           <button
             type="button"
+            data-focus-home
             class="absolute inset-0 flex items-center justify-center gap-2 text-sm text-muted-foreground hover:text-foreground"
             onclick={() => dashboardView.openAdd('ratio')}
           >
@@ -208,7 +233,7 @@
     </WidgetGrid>
     </div>
   {/if}
-</div>
+</PageFrame>
 
 {#if editing}
   <p class="sr-only" aria-live="polite">{news}</p>
@@ -285,7 +310,7 @@
 />
 
 <NewDashboardDialog
-  open={dashboardView.creating}
+  open={dashboardView.creating && dashboards.known}
   current={dashboard ? { id: dashboard.id, name: dashboard.name } : null}
   onCreate={async (name, start, makeDefault) => {
     const created = await dashboards.create(name, start, makeDefault);

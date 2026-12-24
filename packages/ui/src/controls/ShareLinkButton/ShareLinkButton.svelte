@@ -4,9 +4,7 @@
   import { swapIn, swapOut } from '../../motion/swap.ts';
   import { Button, Tooltip, TooltipContent, TooltipTrigger } from '../../primitives/index.ts';
   import { cn } from '../../utils/index.ts';
-  import { t } from '../../i18n/lingui.adapter.svelte.ts';
-  import { shareLinkButtonMessages } from './share-link-button.messages.ts';
-  import { shareLink, sharesWithSystem } from './share-link.ts';
+  import { shareLink, shareLinkLabel, sharesWithSystem } from './share-link.ts';
 
   interface Props {
     /** The link. Default: the address of the page at the click. `null` hides the button. */
@@ -29,9 +27,8 @@
   }: Props = $props();
 
   const label = $derived.by(() => {
-    const shares = sharesWithSystem();
-    if (labels) return shares ? labels.share : labels.copy;
-    return t(shares ? shareLinkButtonMessages.shareLink : shareLinkButtonMessages.copyLink);
+    if (!labels) return shareLinkLabel();
+    return sharesWithSystem() ? labels.share : labels.copy;
   });
 
   let done = $state(false);

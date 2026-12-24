@@ -58,8 +58,9 @@ It composes, through public APIs only:
 - An app gets a role from the Apps tab of the members, or on the members of a project. Only the apps of the workspace are in the list. `?addApp=<id>` is a direct link: an app of another workspace gets a dialog that says why not.
 - **An empty list has its add action** (`EmptyState`), for a person who can add: "Add members" on the workspace page (the add dialog in People, the app chooser in Apps), "Add to <project>" on a project. A search that finds nobody keeps the table and its header, and shows "No member matches" with "Clear search": it empties the field, gives it the focus and keeps the tab. It has no add action.
 - **A list that does not load shows `ErrorState` with a retry**, in the place of the list, on the two pages: never the empty list, and no add action in it. The search and the tabs stay, and the tabs have no count until the list loads. A refresh that fails keeps the list.
+- **What did not load does not look empty.** With no catalog, the page of a member keeps its header and its roles, and the table box shows a skeleton or a compact error. In `AddMembersDialog`, a failed load of the roles puts one error in the place of the roles and of "What they get", and locks Add with the reason; a failed load of the projects shows only after a project row is added, with a way to go on with no project role. A person's access that fails to refresh keeps the page.
 - **With no list of the members, the pages do not say who can be added**: the chooser row and the add dialog offer no one and say that the members did not load (an email still sends an invitation), and `?addApp=` opens its roles dialog only when the members are there.
-- **`?add` opens the add form** of the page for a person who can add: the add dialog of the workspace, the chooser row of a project. The search bar gives "Add members" and "Add members to this project" (`membership.commands.ts`) with this link.
+- **`?add` opens the add form** of the page for a person who can add (`onOpenRequest`, also when the page is already open; the "+" of the two sidebar links uses it): the add dialog of the workspace, the chooser row of a project. The search bar gives "Add members" and "Add members to this project" (`membership.commands.ts`) with this link.
 
 ## Layout
 
@@ -123,6 +124,11 @@ change that the page did not make.
   patches `membership.workspaceAddMember` to `{ withoutDirectory: 'hide', variant: 'outline' }`
   and injects its own button in `membership.workspaceActions`. Then a user without
   `LIST_USERS` sees only the button of the extension, and a system admin sees both.
+- **`replace` on `membership.workspaceActions` replaces the header button only.** The row at the end
+  of the list, the empty list, the card of the invitations and the "+" of the sidebar still open the
+  add dialog of this module. To take it away in each place, patch `membership.workspaceAddMember`
+  too: `withoutDirectory: 'hide'` hides it for a person without `LIST_USERS`. The "+" of the
+  sidebar stays in this case, and a press says why no form opens (`addNotHere`).
 - **A zone component checks its own permission.** The route guard of the page is
   `LIST_WORKSPACE_MEMBERS` (or `LIST_PROJECT_MEMBERS`), not the permission of a write. Use
   `permission` on `inject`, or `when: context => context.canManage`.
@@ -153,6 +159,9 @@ Sidebar: one entry only — section `workspace`, order `30`, icon `UsersRound`, 
   through the workspace is then simply not named. The project page waits for the
   workspace members and grants before it lists anyone, so no name flashes. A name in a
   sentence (a confirmation, a toast, a select) is `userName(user)`.
+- **In a box under 640 px, a member is a card** (`MEMBER_CARD_CLASS` of `components/member-card.ts`, `MemberRow`
+  with `asCard`): no table fits there, on a phone or beside the sidebar of a tablet. The card has the same actions as the row. The heights of the
+  loading cards are in the same file: a change of a card changes them.
 - **The actions of a member are a menu only** (`MembersTable`, on `RowActions`): See the access,
   and for a person who can manage, Change roles, then Remove. The menu has the name that the first
   column shows (`userName` of the profile). A row of the project page has one text button of 28 px:
@@ -160,8 +169,8 @@ Sidebar: one entry only — section `workspace`, order `30`, icon `UsersRound`, 
 - **A row gives its `kind` to `Identity`**: `identityKindOf(member)` makes the `actorKind` and
   the `runner` flag of the server into a person, a runner or another app. The workspace page
   marks the reader with "You" (`selfId`, from `userQueries.me`).
-- **The page of a member starts with `Identity format="header"`**: the name is its `h1`, and
-  the badge tells "You", "Runner", "App" or the handle.
+- **The page of a member starts with `PageHeader`**: `IdentityAvatar` before the name, which is
+  the `h1`, and `IdentityBadge`, which tells "You", "Runner", "App" or the handle.
 - **A picker shows the identity too.** `ChooseActorRow` gives `SearchSelect` a `row` (an
   `Identity format="cell"`, then the email or the handle of a person) and a `chip` (the choice,
   as `Identity format="chip"` with its "x"). An app choice is `appChoice(app)`: `runner` makes

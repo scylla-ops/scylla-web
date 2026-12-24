@@ -46,7 +46,7 @@
   {#if detached}
     <p
       class="mt-2 flex items-center gap-1.5 rounded-md border border-warning/40 bg-warning/10 px-2 py-1 text-[11.5px]"
-      title={t(blueprintMessages.detachedHint)}
+      data-hint={t(blueprintMessages.detachedHint)}
     >
       <UnplugIcon class="size-3.5 shrink-0 text-warning" />
       {t(blueprintMessages.detached)}

@@ -1,5 +1,5 @@
 import { currentPathname, currentSearch, navigateTo } from '@platform/context';
-import { createQuery } from '@scylla/core-sdk';
+import { createQuery, type RetryingQuery } from '@scylla/core-sdk';
 import { appStateOf, type AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
 import {
   endedJobs,
@@ -21,6 +21,10 @@ import {
   type PeriodChoice,
 } from '@base/features/apps/presentation/mappers/period-search.mapper.ts';
 import { appQueries } from '@base/features/apps/presentation/apps.queries.ts';
+import { runnerPageMessages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
+import {
+  titledLoadFailureOf, withoutPlaceholder,   type LoadFailure,
+} from '@shared/presentation/presenters/load-failure.presenter.ts';
 import {
   activityLevel,
   type ActivityLevel,
@@ -38,10 +42,14 @@ export interface RunnerTimelineData {
 export interface RunnerStatsView {
   /** `null` for a runner with no ended job: the chart then shows the last 30 days. */
   readonly timeline: RunnerTimelineData | null;
+  /** The days of the timeline did not load. */
+  readonly timelineFailure: LoadFailure | undefined;
   /** How much the activity shows. While the timeline loads, the level of its days. */
   readonly level: ActivityLevel;
   readonly period: StatsPeriod;
   readonly stats: RunnerStats | undefined;
+  /** The figures of the period did not load. */
+  readonly periodFailure: LoadFailure | undefined;
   readonly today: Day;
   readonly joined: Day;
   readonly disabled: Day | null;
@@ -54,6 +62,20 @@ interface Props {
   workspaceId: string;
   runner: AppEntity | undefined;
 }
+
+type StatsQuery = RetryingQuery & {
+  data: RunnerStats | undefined;
+  isPlaceholderData: boolean;
+  error: unknown;
+  refetch: () => unknown;
+};
+
+/**
+ * The failure of the figures. While a new try runs, the query gives the last period as a
+ * placeholder: it is not the data of this one, and the error stays.
+ */
+const failureOf = (query: StatsQuery): LoadFailure | undefined =>
+  titledLoadFailureOf(withoutPlaceholder(query), runnerPageMessages.statsLoadError);
 
 /**
  * The job stats of the runner page: the timeline since the creation of the runner, and the period
@@ -82,9 +104,7 @@ export const createRunnerStats = (
     appQueries.runnerStatsOf(props().appId, props().workspaceId, canHaveTimeline ? bounds : null),
   );
   const hasTimeline = $derived(
-    canHaveTimeline &&
-      !timelineQuery.isError &&
-      (!timelineQuery.data || endedJobs(timelineQuery.data.outcomes) > 0),
+    canHaveTimeline && (!timelineQuery.data || endedJobs(timelineQuery.data.outcomes) > 0),
   );
 
   const level = $derived(activityLevel(hasTimeline, bounds));
@@ -115,6 +135,9 @@ export const createRunnerStats = (
         preset: typeof choice === 'string' ? choice : null,
       };
     },
+    get timelineFailure() {
+      return failureOf(timelineQuery);
+    },
     get level() {
       return level;
     },
@@ -123,6 +146,9 @@ export const createRunnerStats = (
     },
     get stats() {
       return periodQuery.data;
+    },
+    get periodFailure() {
+      return failureOf(periodQuery);
     },
     today,
     get joined() {

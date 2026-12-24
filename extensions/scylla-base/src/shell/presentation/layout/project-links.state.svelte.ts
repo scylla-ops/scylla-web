@@ -38,7 +38,7 @@ const FAILED_PROJECTS = 100;
 /**
  * The projects of the active workspace, after "All projects", as the projects page shows them:
  * the pins of the person, then each group in its order with its folder, then the projects with no
- * group. With no pin and no group, one list with no section. A section folds as on the page: the
+ * group. With no pin and no group, and while the groups are not known, one list with no section. A section folds as on the page: the
  * two share the closed sections of the person. A project with a job that runs, else with a job
  * that waits, else with a last job that failed, has the shape of that status. It reads only while
  * the projects show: the projects in their order, their groups, the running ones, the pending ones
@@ -99,7 +99,9 @@ export const projectLinks = (
   const links = $derived.by((): SecondSidebarLink[] => {
     const slug = linkParams().workspaceSlug;
     if (!open || !slug) return [];
-    const items = projects.data?.items ?? [];
+    // Not loaded: a group with no project under it would look empty.
+    if (!projects.data) return [];
+    const { items } = projects.data;
     const runningIds = running.data?.items.map(project => project.id) ?? [];
     const pendingIds = pending.data?.items.map(project => project.id) ?? [];
     const failedIds = failed.data?.items.map(project => project.id) ?? [];
@@ -123,7 +125,9 @@ export const projectLinks = (
     });
 
     const pinned = pins.flatMap(id => items.find(project => project.id === id) ?? []);
-    const groupList = groups.data ?? [];
+    const groupList = groups.data;
+    // Not loaded: nobody knows which project has no group.
+    if (!groupList) return items.map(project => linkOf(project));
     if (pinned.length === 0 && groupList.length === 0) return items.map(project => linkOf(project));
 
     const pinSection = sectionOf(PINS, t(layoutMessages.pinned), { icon: PinIcon });

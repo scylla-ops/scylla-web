@@ -86,7 +86,7 @@
   {#if group.percent > 8}
     <span
       class={cn(
-        'hidden text-[10px] font-semibold text-primary-foreground drop-shadow-sm select-none',
+        'hidden text-2xs font-semibold text-primary-foreground drop-shadow-sm select-none',
         COUNT_FITS[Math.min(String(group.count).length, COUNT_FITS.length) - 1],
       )}
     >
@@ -105,7 +105,7 @@
     {#each groups as group (group.status)}
       {@const config = getStatusConfig(group.status)}
       {@const groupClass = cn(
-        '@container h-full rounded-sm transition-all duration-150 relative flex items-center justify-center',
+        '@container h-full rounded-sm transition-all duration-150 focus-visible:z-10 relative flex items-center justify-center',
         config.barClassName,
         config.barHoverClassName,
         onSelectNode && 'cursor-pointer',

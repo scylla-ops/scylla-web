@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { getQueryClient } from '@scylla/core-sdk';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -101,15 +102,25 @@ afterEach(() => {
 });
 
 describe('UserDetailPage', () => {
-  it('shapes the loading state as the page: the identity card, the profile and the sessions', () => {
+  it('shapes the loading state as the page: the profile and the sessions, under the header', () => {
     setUp({}, { getById: vi.fn().mockReturnValue(new Promise(() => {})) });
 
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     expect(screen.getAllByRole('status')).toHaveLength(1);
-    expect(skeleton.querySelector('[data-part="user-skeleton-identity"]')).toBeInTheDocument();
+    expect(document.querySelector('[data-slot="page-header"]')).not.toContainElement(skeleton);
     // The profile and the sessions; their heights follow the width of the page.
     expect(skeleton).toHaveClass('@container');
     expect(skeleton.querySelectorAll('[data-part="user-skeleton-card"]')).toHaveLength(2);
+  });
+
+  it('shows no "User" title while the permissions load: the read of the user waits for them', async () => {
+    setUp();
+    permissionsStore.setState({ permissions: null });
+    await waitFor(() => expect(repository.getMe).toHaveBeenCalled());
+
+    const header = document.querySelector('[data-slot="page-header"]');
+    await waitFor(() => expect(header?.querySelector('[data-slot="skeleton"]')).not.toBeNull());
+    expect(header?.querySelector('h1')).toBeNull();
   });
 
   it('fades the page in one time when the user comes', async () => {
@@ -118,12 +129,14 @@ describe('UserDetailPage', () => {
     vi.mocked(Element.prototype.animate).mockClear();
 
     answer(grace);
-    const heading = await screen.findByRole('heading', { level: 1, name: 'Grace Hopper' });
+    const profile = await screen.findByRole('heading', { name: 'Profile' });
 
     // One box around the content fades in: not zero, and not a second one inside it.
     await waitFor(() => {
       const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
-      expect(animated.filter(element => element.contains(heading))).toHaveLength(1);
+      expect(animated.filter(element => element.contains(profile))).toHaveLength(1);
+      // The header has no motion.
+      expect(animated.filter(element => element.querySelector('h1'))).toHaveLength(0);
     });
   });
 
@@ -283,7 +296,7 @@ describe('UserDetailPage', () => {
       );
 
       const list = await screen.findByRole('region', { name: 'Sessions' });
-      expect(await within(list).findByText('Error loading the sessions')).toBeInTheDocument();
+      expect(await within(list).findByText("We couldn't load the sessions")).toBeInTheDocument();
     });
   });
 
@@ -362,6 +375,24 @@ describe('UserDetailPage', () => {
     await waitFor(() => expect(navigator.navigate).toHaveBeenCalledWith('..', undefined));
   });
 
+  it('keeps the page, its sessions and the email that is not saved when a refresh fails', async () => {
+    setUp();
+    const title = await screen.findByRole('heading', { level: 1, name: 'Grace Hopper' });
+    const email = await screen.findByLabelText('Email');
+    await userEvent.type(email, '.uk');
+    await screen.findByText('Chrome on macOS');
+    repository.listSessions.mockRejectedValue(new ScyllaError('Failed.', { code: 'UNAVAILABLE' }));
+    repository.getById.mockRejectedValue(new ScyllaError('Failed.', { code: 'UNAVAILABLE' }));
+
+    await getQueryClient().refetchQueries();
+
+    expect(repository.getById).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Grace Hopper' })).toBe(title);
+    expect(screen.getByLabelText('Email')).toHaveValue('grace@example.com.uk');
+    expect(screen.getByText('Chrome on macOS')).toBeInTheDocument();
+  });
+
   it('shows an error when the user cannot be read', async () => {
     setUp(
       {},
@@ -370,7 +401,8 @@ describe('UserDetailPage', () => {
       },
     );
 
-    expect(await screen.findByText('Error loading the user')).toBeInTheDocument();
+    expect(await screen.findByText("We couldn't load the user")).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'User' })).toBeInTheDocument();
   });
 
   it('keeps the same error state, with a busy button and no skeleton, while "Try again" runs', async () => {
@@ -401,7 +433,7 @@ describe('UserDetailPage', () => {
     setUp({ userId: '' });
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Error loading the user');
+    expect(alert).toHaveTextContent("We couldn't load the user");
     expect(within(alert).queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
     expect(repository.getById).not.toHaveBeenCalled();
   });

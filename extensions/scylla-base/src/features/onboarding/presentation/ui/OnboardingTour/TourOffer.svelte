@@ -1,7 +1,6 @@
 <script lang="ts">
-  import { fade, fly } from 'svelte/transition';
-  import { motionDuration } from '@scylla/ui';
-  import { Button } from '@scylla/ui/primitives';
+  import { enter, exit } from '@scylla/ui';
+  import { Badge, Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import {
     onboardingMessages as m,
@@ -42,37 +41,33 @@
 {#if found}
   <div
     {@attach markTourActive}
-    in:fly={{ y: 8, duration: motionDuration(250) }}
-    out:fade={{ duration: motionDuration(150) }}
+    in:enter
+    out:exit
     role="dialog"
     aria-label={t(tour.title)}
     data-tour-offer={tour.id}
     class="fixed right-4 bottom-4 z-[200] flex w-[380px] max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-[14px] border border-border bg-background px-5 pt-4 pb-4 text-foreground shadow-xl [body:has([data-slot$=dialog-content])_&]:hidden"
   >
     <div class="flex flex-col gap-1">
-      <span class="text-[11px] font-semibold tracking-wide text-primary uppercase">
+      <span class="text-xs font-medium text-muted-foreground">
         {t(m.offerEyebrow)}
       </span>
       <div class="flex items-center gap-2">
         <TourIcon icon={tour.icon} class="shrink-0 text-primary" />
         <h2 class="text-base leading-tight">{t(tour.title)}</h2>
         <span class="flex-1"></span>
-        <span
-          class="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-primary"
-        >
-          {t(m.tourLengthShort(tour.steps.length, tour.minutes))}
-        </span>
+        <Badge variant="tint" tone="primary" class="tabular-nums">{t(m.tourLengthShort(tour.steps.length, tour.minutes))}</Badge>
       </div>
     </div>
     <div class="flex flex-col gap-1">
-      <p class="text-[13px] leading-snug text-muted-foreground">{t(tour.summary)}</p>
+      <p class="text-sm leading-snug text-muted-foreground">{t(tour.summary)}</p>
       <p class="text-xs leading-snug text-muted-foreground">{t(m.offerLater)}</p>
     </div>
     <div class="flex items-center gap-2 pt-1">
       <Button
         variant="outline"
         size="sm"
-        class="h-[30px] rounded-lg px-3 text-[13px]"
+        class="h-[30px] rounded-lg px-3 text-sm"
         onclick={onDecline}
       >
         {t(m.notNow)}
@@ -80,7 +75,7 @@
       <span class="flex-1"></span>
       <Button
         size="sm"
-        class="h-[30px] rounded-lg px-3.5 text-[13px] font-semibold"
+        class="h-[30px] rounded-lg px-3.5 text-sm font-semibold"
         onclick={onStart}
       >
         {t(m.start)}

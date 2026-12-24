@@ -12,15 +12,24 @@ describe('ErrorState', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: 'Something went wrong' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('This content could not be loaded.')).toBeInTheDocument();
+    expect(screen.getByText("We couldn't load this content.")).toBeInTheDocument();
   });
 
   it('shows the caller title and message instead', () => {
-    render(ErrorState, { title: 'Nothing loaded', message: 'Unable to load triggers' });
+    render(ErrorState, { title: 'Nothing loaded', message: "We couldn't load the triggers" });
 
     expect(screen.getByText('Nothing loaded')).toBeInTheDocument();
-    expect(screen.getByText('Unable to load triggers')).toBeInTheDocument();
-    expect(screen.queryByText('This content could not be loaded.')).toBeNull();
+    expect(screen.getByText("We couldn't load the triggers")).toBeInTheDocument();
+    expect(screen.queryByText("We couldn't load this content.")).toBeNull();
+  });
+
+  it('has a neutral tile and the icon of no network when the user is offline', () => {
+    const { container } = render(ErrorState, { offline: true });
+
+    const tile = container.querySelector('svg.lucide-wifi-off')?.parentElement;
+    expect(tile).toHaveClass('bg-muted', 'text-muted-foreground');
+    expect(tile).not.toHaveClass('text-destructive');
+    expect(container.querySelector('svg.lucide-circle-alert')).toBeNull();
   });
 
   it('is announced as an alert, with the red on the icon tile and not on the title', () => {
@@ -46,6 +55,12 @@ describe('ErrorState', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it('does not send the form that it is in', () => {
+    render(ErrorState, { onRetry: vi.fn() });
+
+    expect(screen.getByRole('button', { name: 'Try again' })).toHaveAttribute('type', 'button');
   });
 
   it('marks "Try again" busy while the retry runs, and the button keeps its size', async () => {
@@ -108,7 +123,7 @@ describe('ErrorState', () => {
     await rerender({ onRetry, retrying: true, title: 'Nothing loaded', message: undefined });
 
     expect(screen.getByText('The server is down')).toBeInTheDocument();
-    expect(screen.queryByText('This content could not be loaded.')).toBeNull();
+    expect(screen.queryByText("We couldn't load this content.")).toBeNull();
 
     await rerender({ onRetry, retrying: false, title: 'Still nothing', message: 'Timed out' });
 

@@ -96,24 +96,34 @@
         : undefined,
   );
 
+  /** Two digits: the counts that come do not move the filter. A phone shows no count. */
+  const reserveCount = $derived(phone ? undefined : 99);
   const healthOptions: SegmentedOption<ProjectHealth>[] = $derived([
-    { value: 'all', label: t(projectMessages.healthAll), count: phone ? undefined : counts?.total },
+    {
+      value: 'all',
+      label: t(projectMessages.healthAll),
+      count: phone ? undefined : counts?.total,
+      reserveCount,
+    },
     {
       value: 'failed',
       label: t(projectMessages.healthFailed),
       count: phone ? undefined : counts?.failed,
+      reserveCount,
       dot: { color: 'text-destructive' },
     },
     {
       value: 'running',
       label: t(projectMessages.healthRunning),
       count: phone ? undefined : counts?.running,
+      reserveCount,
       dot: { color: 'text-warning' },
     },
     {
       value: 'pending',
       label: t(projectMessages.healthPending),
       count: phone ? undefined : counts?.pending,
+      reserveCount,
       dot: { color: 'text-status-queued' },
     },
   ]);
@@ -153,7 +163,7 @@
     shortcut
     onInput={onType}
     {onClear}
-    class={phone ? undefined : 'max-w-[340px] min-w-48 flex-1'}
+    class={phone ? 'min-w-0 flex-1' : 'max-w-[340px] min-w-48 flex-1'}
   />
 {/snippet}
 
@@ -173,39 +183,37 @@
     options={healthOptions}
     onChange={onHealth}
     size={phone ? 'sm' : 'default'}
+    fill={phone}
     aria-label={t(projectMessages.healthLabel)}
     class={cn('shrink-0', phone && 'h-11')}
-    itemClass={phone ? 'max-[359px]:px-1.5' : undefined}
+    itemClass={phone ? 'h-9.5 max-[359px]:px-1.5' : undefined}
   />
 {/snippet}
 
 {#if phone}
-  <div class="flex flex-col gap-4" data-part="project-toolbar">
-    {@render search()}
-    <!-- The two buttons go under the filter on a phone that is too narrow for one row. -->
-    <div class="flex flex-wrap items-center gap-3">
-      {@render healthFilter()}
-      <div class="ml-auto flex items-center gap-3">
-        {@render display()}
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-11 rounded-lg')}
-            aria-label={sortedBy}
-          >
-            <ArrowUpDownIcon class="size-5" aria-hidden="true" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" class="w-56">
-            <DropdownMenuRadioGroup value={order} onValueChange={pickOrder}>
-              {#each PAGE_ORDERS as item (item)}
-                <DropdownMenuRadioItem value={item} class="min-h-11">
-                  {t(ORDER_LABELS[item].item)}
-                </DropdownMenuRadioItem>
-              {/each}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+  <div class="flex flex-col gap-3" data-part="project-toolbar">
+    <div class="flex items-center gap-2">
+      {@render search()}
+      {@render display()}
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-11 rounded-lg')}
+          aria-label={sortedBy}
+        >
+          <ArrowUpDownIcon class="size-5" aria-hidden="true" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" class="w-56">
+          <DropdownMenuRadioGroup value={order} onValueChange={pickOrder}>
+            {#each PAGE_ORDERS as item (item)}
+              <DropdownMenuRadioItem value={item} class="min-h-11">
+                {t(ORDER_LABELS[item].item)}
+              </DropdownMenuRadioItem>
+            {/each}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
+    {@render healthFilter()}
   </div>
 {:else}
   <!-- A narrow column wraps instead of overlapping: the order and the buttons go under the search
@@ -238,7 +246,7 @@
       </div>
     </div>
     <!-- On the right of its row, also when it wraps. -->
-    <div class="ml-auto flex shrink-0 items-center gap-3">
+    <div class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-3">
       <!-- The order stays in its place in the reorder mode, turned off: the mode needs the custom order. -->
       <Select type="single" value={order} onValueChange={pickOrder} disabled={reordering}>
         <SelectTrigger class="w-[220px] shrink-0 bg-background" aria-label={t(projectMessages.sortLabel)}>

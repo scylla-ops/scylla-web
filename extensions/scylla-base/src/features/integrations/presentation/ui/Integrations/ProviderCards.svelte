@@ -44,9 +44,9 @@
   ]);
 </script>
 
-<section class="flex flex-col gap-3" aria-labelledby="integrations-providers">
+<section class="@container flex flex-col gap-3" aria-labelledby="integrations-providers">
   <h2 id="integrations-providers" class="text-sm">{t(messages.providers)}</h2>
-  <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+  <ul class="grid grid-cols-1 gap-3 @lg:grid-cols-2 @4xl:grid-cols-4">
     {#each cards as card (card.provider)}
       <li class="flex flex-col gap-4 rounded-xl border bg-card p-5" data-provider={card.provider}>
         <ProviderTile provider={card.provider} />

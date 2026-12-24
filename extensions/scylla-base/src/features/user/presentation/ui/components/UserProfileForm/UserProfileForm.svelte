@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { Button } from '@scylla/ui/primitives';
-  import { FormItemType, ScyllaForm, type FormItem } from '@scylla/ui';
+  import { FormActions, type FormItem, FormItemType, ScyllaForm, SubmitButton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
     checkDisplayName,
@@ -43,6 +42,8 @@
       type: FormItemType.Input,
       inputType: 'text',
       autocomplete: 'username',
+      // An account can have none. One that has a username keeps one.
+      optional: !user.username,
       readonly: !canEdit,
       validate: checkUsername,
       defaultValue: user.username,
@@ -65,11 +66,11 @@
 <!-- Keyed on the version of the user: the form seeds its values once. -->
 {#key user.updatedAt}
   <ScyllaForm {items} {isPending} autofocus={false} onSubmit={onSave}>
-    {#snippet footer({ isValid, isPending: pending })}
+    {#snippet footer({ isPending: pending })}
       {#if canEdit}
-        <div data-slot="form-actions" class="flex justify-end">
-          <Button type="submit" disabled={!isValid || pending}>{t(userMessages.save)}</Button>
-        </div>
+        <FormActions>
+          <SubmitButton label={t(userMessages.save)} {pending} />
+        </FormActions>
       {/if}
     {/snippet}
   </ScyllaForm>

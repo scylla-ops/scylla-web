@@ -136,7 +136,7 @@ describe('workspaceMutations.create', () => {
     expect(repository.create).toHaveBeenCalledWith('New Org', 'd');
   });
 
-  it('switches the active context to it, toasts and invalidates the list', () => {
+  it('toasts and invalidates the list, and leaves the active workspace to the caller', () => {
     withRepository();
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
 
@@ -144,11 +144,7 @@ describe('workspaceMutations.create', () => {
       name: 'New Org',
     });
 
-    expect(contextStore.getState().workspace).toEqual({
-      id: 'org-new',
-      name: 'New Org',
-      slug: 'scylla-inc',
-    });
+    expect(contextStore.getState().workspace.id).toBeNull();
     expect(toastSuccess).toHaveBeenCalledWith('Workspace created');
     expect(invalidate).toHaveBeenCalledWith({ queryKey: WORKSPACES_QUERY_KEY() });
   });

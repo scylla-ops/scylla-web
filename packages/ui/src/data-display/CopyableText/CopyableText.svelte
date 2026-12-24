@@ -1,7 +1,6 @@
 <script lang="ts">
   import CheckIcon from '@lucide/svelte/icons/check';
   import CopyIcon from '@lucide/svelte/icons/copy';
-  import { Tooltip, TooltipContent, TooltipTrigger } from '../../primitives/index.ts';
   import { cn } from '../../utils/index.ts';
   import { t } from '../../i18n/lingui.adapter.svelte.ts';
   // Not the group barrel: it would import this file back.
@@ -13,7 +12,6 @@
     truncate?: number;
     /** Defaults to `value`, truncated when `truncate` is set. */
     display?: string;
-    showFullOnHover?: boolean;
     /** Default: "Copy". */
     copyLabel?: string;
     class?: string;
@@ -25,7 +23,6 @@
     value,
     truncate,
     display,
-    showFullOnHover = false,
     copyLabel,
     class: className,
     copyButtonClass,
@@ -43,21 +40,12 @@
     resetTimer = setTimeout(() => (copied = false), 2000);
   };
 
-  const text = $derived(display ?? (truncate ? `${value.slice(0, truncate)}...` : value));
+  const text = $derived(display ?? (truncate ? `${value.slice(0, truncate)}…` : value));
 </script>
 
 <!-- `min-w-0` lets the text ellipsize in a flex row. -->
 <div class={cn('flex min-w-0 items-center gap-2', className)}>
-  {#if showFullOnHover}
-    <Tooltip>
-      <TooltipTrigger class="truncate text-left font-mono">{text}</TooltipTrigger>
-      <TooltipContent>
-        <p>{value}</p>
-      </TooltipContent>
-    </Tooltip>
-  {:else}
-    <span class="truncate font-mono">{text}</span>
-  {/if}
+  <span class="truncate font-mono" data-hint={value}>{text}</span>
   <IconButton
     icon={copied ? CheckIcon : CopyIcon}
     tooltip={copied ? t(copyableTextMessages.copied) : (copyLabel ?? t(copyableTextMessages.copy))}

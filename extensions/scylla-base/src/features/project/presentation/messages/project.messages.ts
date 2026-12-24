@@ -3,7 +3,7 @@ import { msg, plural } from '@lingui/core/macro';
 export const projectMessages = {
   noWorkspace: msg`No workspace selected`,
   noWorkspaceHint: msg`Select a workspace from the sidebar to view its projects`,
-  loadError: msg`Unable to load projects`,
+  loadError: msg`We couldn't load the projects`,
 
   project: msg`Project`,
   projects: msg`Projects`,
@@ -19,12 +19,12 @@ export const projectMessages = {
   projectNamePlaceholder: msg`e.g., My project`,
   description: msg`Description`,
   descriptionPlaceholder: msg`e.g., A short description of the project`,
-  addDescription: msg`Add a description...`,
+  addDescription: msg`Add a description…`,
   createSubmit: msg`Create project`,
   editTitle: msg`Edit project`,
   editDescription: msg`Update the icon, the name, the description and the group of the project.`,
   save: msg`Save`,
-  saving: msg`Saving...`,
+  saving: msg`Saving…`,
 
   newProjectDescription: msg`Choose how the pipelines of the project start. You can link a repository later to a regular project.`,
   regularTitle: msg`Regular project`,
@@ -33,7 +33,7 @@ export const projectMessages = {
   githubTitle: msg`Project linked to GitHub`,
   githubBody: msg`Pick a repository. Its pipelines run on its commits, and Scylla reports the results on GitHub.`,
   githubAction: msg`Link a GitHub repository`,
-  cannotLink: msg`You cannot link a repository in this workspace.`,
+  cannotLink: msg`You don't have permission to link a repository in this workspace.`,
 
   regularStep: msg`New project · Regular project`,
   nameTitle: msg`Name the project`,
@@ -41,7 +41,7 @@ export const projectMessages = {
   back: msg`Back`,
 
   iconTitle: msg`Project icon`,
-  iconDescription: msg`It shows on the card, in the sidebar and at the top of the project page.`,
+  iconDescription: msg`Shown on the card, in the sidebar and at the top of the project page.`,
   changeIcon: msg`Change the icon…`,
   iconSaved: msg`Project icon saved`,
   iconNotSaved: (reason: string) =>
@@ -51,7 +51,7 @@ export const projectMessages = {
     msg`${plural(pipelines, { one: '# pipeline', other: '# pipelines' })} · ${failed} failing · ${running} running · ${pending} pending`,
   searchLabel: msg`Search the projects`,
   searchPlaceholder: msg`Search a project, a repository, a pipeline…`,
-  searchPlaceholderShort: msg`Search a project, a repository…`,
+  searchPlaceholderShort: msg`Search projects…`,
   healthLabel: msg`Show the projects`,
   healthAll: msg`All`,
   healthFailed: msg`Failing`,
@@ -67,10 +67,10 @@ export const projectMessages = {
   sortCustom: msg`Custom order`,
   sortedByCustom: msg`Sort: custom order`,
   reorder: msg`Reorder`,
-  reorderNeedsCustom: msg`Reorder is only available in the custom order.`,
+  reorderNeedsCustom: msg`To reorder projects, sort by custom order.`,
   reorderNeedsNoSearch: msg`Clear the search to reorder.`,
   reorderHint: msg`Drag a card to change its order, or drop it on a group or on “Pinned”. Drag the handle of a group to move the group.`,
-  reorderLeaveFirst: msg`Leave the reorder mode first: “Done” or “Cancel”.`,
+  reorderLeaveFirst: msg`Finish reordering first: choose “Done” or “Cancel”.`,
   done: msg`Done`,
   results: (count: number, query: string) =>
     msg`${plural(count, { one: '# result', other: '# results' })} for “${query}” · names, descriptions, repositories and pipelines`,
@@ -89,10 +89,12 @@ export const projectMessages = {
   projectMenu: msg`Project menu`,
   delete: msg`Delete`,
   deleteTitle: (name: string) => msg`Delete the project “${name}”?`,
-  deleteBody: msg`This action cannot be undone.`,
+  deleteBody: msg`You can't undo this.`,
 
   pinned: msg`Pinned`,
   ungrouped: msg`No group`,
+  groupsLoading: msg`Loading…`,
+  groupsLoadError: msg`We couldn't load the groups`,
   pin: msg`Pin`,
   unpin: msg`Unpin`,
   moveToGroup: msg`Move to group`,
@@ -105,6 +107,7 @@ export const projectMessages = {
   sectionFailing: (count: number) => msg`${count} failing`,
   sectionRunning: (count: number) => msg`${count} running`,
   sectionPending: (count: number) => msg`${count} pending`,
+  newPipeline: msg`New pipeline`,
   newGroup: msg`New group`,
   newGroupMenu: msg`New group…`,
   newGroupDescription: msg`The project moves into the new group.`,
@@ -140,6 +143,7 @@ export const projectMessages = {
   newProjectNoGroup: msg`New project with no group`,
   emptyGroupCreate: msg`No project in this group yet. Create one here, or move a card into it.`,
   group: msg`Group`,
+  groupNameMissing: msg`Type a name for the group.`,
   newGroupName: msg`Name of the new group`,
   groupNotSaved: (reason: string) =>
     msg`The project is created, but it is not in its group: ${reason}`,

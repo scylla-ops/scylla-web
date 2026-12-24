@@ -1,8 +1,22 @@
 <script lang="ts">
-  import { slide } from 'svelte/transition';
   import FolderIcon from '@lucide/svelte/icons/folder';
   import { createQuery } from '@scylla/core-sdk';
-  import { IconField, SearchField, type IconChoice } from '@scylla/ui';
+  import {
+    createFieldErrors,
+    enter,
+    ErrorState,
+    exit,
+    FieldMessage,
+    fold,
+    formMessages,
+    IconField,
+    ListSkeleton,
+    MORPH_BOX_CLASS,
+    morphHeight,
+    SearchField,
+    unfold,
+    type IconChoice,
+  } from '@scylla/ui';
   import {
     Button,
     Input,
@@ -14,6 +28,7 @@
   } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { matchesSearch } from '@scylla/ui/utils';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { PROJECT_ROLES, roleLabel, rolesOf } from '@base/features/access';
   import { projectQueries, recentColors } from '@base/features/project';
   import { credentialsMessages as messages } from '@base/features/apps/presentation/messages/credentials.messages.ts';
@@ -44,7 +59,14 @@
     projectRoles = $bindable(),
   }: Props = $props();
 
+  let root = $state<HTMLElement | null>(null);
+  const errors = createFieldErrors(() => ({ name: name.trim() === '' && formMessages.required }));
+
+  /** For "Next": shows what is wrong and gives the focus. */
+  export const check = (): boolean => errors.check(root);
+
   const projects = createQuery(() => projectQueries.lookup(workspaceId));
+  const failure = $derived(titledLoadFailureOf(projects, messages.projectsLoadError));
   const recent = recentColors();
   const WORKSPACE_CHOICES = rolesOf('workspace');
   /** Below this, all the rows show at once. */
@@ -61,7 +83,7 @@
   const labelOf = (role: string) => (role ? roleLabel(role) : noRole);
 </script>
 
-<div class="flex flex-col gap-4">
+<div bind:this={root} class="flex flex-col gap-4">
   {#if canSetIcon}
     <IconField
       value={icon}
@@ -80,7 +102,10 @@
       bind:value={name}
       placeholder={t(messages.namePlaceholder)}
       autocomplete="off"
+      aria-invalid={errors.errorOf('name') ? true : undefined}
+      aria-describedby={errors.errorOf('name') ? 'app-name-error' : undefined}
     />
+    <FieldMessage id="app-name-error" message={errors.errorOf('name')} />
   </div>
 
   <div class="flex flex-col gap-1.5">
@@ -112,40 +137,53 @@
     </Button>
   </div>
   {#if showProjects}
-    {#if allProjects.length >= FILTER_FROM}
-      <SearchField
-        size="sm"
-        label={t(messages.findProject)}
-        placeholder={t(messages.findProject)}
-        bind:value={filter}
-      />
-    {/if}
-    <ul class="relative flex max-h-48 flex-col gap-2 overflow-y-auto" transition:slide={{ duration: 200 }}>
-      {#each shownProjects as project (project.id)}
-        <li class="flex items-center justify-between gap-3 text-sm">
-          <span class="truncate">{project.name}</span>
-          <Select
-            type="single"
-            value={projectRoles[project.id] ?? ''}
-            onValueChange={value => (projectRoles = { ...projectRoles, [project.id]: value })}
-          >
-            <SelectTrigger class="w-36" aria-label={project.name}>
-              {labelOf(projectRoles[project.id] ?? '')}
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="" label={noRole}>{noRole}</SelectItem>
-              {#each PROJECT_ROLES as role (role)}
-                <SelectItem value={role} label={roleLabel(role)}>{roleLabel(role)}</SelectItem>
+    <!-- The filter and the list come and go as one part. -->
+    <div class="flex flex-col gap-4" in:unfold out:fold>
+      {#if allProjects.length >= FILTER_FROM}
+        <SearchField
+          size="sm"
+          label={t(messages.findProject)}
+          placeholder={t(messages.findProject)}
+          bind:value={filter}
+        />
+      {/if}
+      <div class="relative -m-1 max-h-50 overflow-y-auto p-1">
+        <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
+          {#if failure}
+            <div out:exit><ErrorState size="compact" {...failure} /></div>
+          {:else if !projects.data}
+            <div out:exit><ListSkeleton rowClass="h-8 w-full" /></div>
+          {:else}
+            <ul class="flex flex-col gap-2" in:enter out:exit>
+              {#each shownProjects as project (project.id)}
+                <li class="flex items-center justify-between gap-3 text-sm">
+                  <span class="truncate">{project.name}</span>
+                  <Select
+                    type="single"
+                    value={projectRoles[project.id] ?? ''}
+                    onValueChange={value => (projectRoles = { ...projectRoles, [project.id]: value })}
+                  >
+                    <SelectTrigger class="w-36" aria-label={project.name}>
+                      {labelOf(projectRoles[project.id] ?? '')}
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="" label={noRole}>{noRole}</SelectItem>
+                      {#each PROJECT_ROLES as role (role)}
+                        <SelectItem value={role} label={roleLabel(role)}>{roleLabel(role)}</SelectItem>
+                      {/each}
+                    </SelectContent>
+                  </Select>
+                </li>
+              {:else}
+                <li role="status" class="text-xs text-muted-foreground">
+                  {t(allProjects.length > 0 ? messages.noProjectMatch : messages.noProjectInWorkspace)}
+                </li>
               {/each}
-            </SelectContent>
-          </Select>
-        </li>
-      {:else}
-        {#if allProjects.length > 0}
-          <li role="status" class="text-xs text-muted-foreground">{t(messages.noProjectMatch)}</li>
-        {/if}
-      {/each}
-    </ul>
+            </ul>
+          {/if}
+        </div>
+      </div>
+    </div>
   {/if}
   <p class="text-xs text-muted-foreground">{t(messages.rolesHint)}</p>
 </div>

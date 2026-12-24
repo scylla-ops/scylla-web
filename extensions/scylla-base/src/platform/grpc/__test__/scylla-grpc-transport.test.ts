@@ -144,9 +144,24 @@ describe('ScyllaGrpcTransport', () => {
 
       await expect(listSecrets()).rejects.toMatchObject({ code: 'UNAVAILABLE' });
 
-      expect(serviceStatus.unavailable).toBe(true);
+      await vi.waitFor(() => expect(serviceStatus.unavailable).toBe(true));
     }
     serviceStatus.unavailable = false;
+  });
+
+  it('raises no service banner for one call that fails while the API answers', async () => {
+    const fetch = vi.fn((input: RequestInfo | URL) =>
+      urlOf(input).endsWith('Probe/Ping')
+        ? Promise.resolve(refusal(12, 'unknown'))
+        : Promise.reject(new TypeError('Failed to fetch')),
+    );
+    vi.stubGlobal('fetch', fetch);
+
+    await expect(listSecrets()).rejects.toMatchObject({ code: 'UNAVAILABLE' });
+
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    await new Promise(resolve => setTimeout(resolve));
+    expect(serviceStatus.unavailable).toBe(false);
   });
 
   it('knows that the API answers only with a gRPC answer', async () => {
@@ -161,6 +176,25 @@ describe('ScyllaGrpcTransport', () => {
 
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
     expect(await apiAnswers()).toBe(false);
+  });
+
+  it('counts an API that holds the probe with no answer as down', async () => {
+    const limit = new AbortController();
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(limit.signal);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_: RequestInfo | URL, init?: RequestInit) =>
+          new Promise((_resolve, reject) =>
+            init?.signal?.addEventListener('abort', () => reject(new Error('timeout'))),
+          ),
+      ),
+    );
+
+    const answers = apiAnswers();
+    limit.abort();
+
+    expect(await answers).toBe(false);
   });
 
   it('keeps an aborted request CANCELLED, not a network failure', async () => {

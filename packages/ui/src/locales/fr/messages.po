@@ -45,7 +45,7 @@ msgstr "{value}°"
 msgid "Actions for {name}"
 msgstr "Actions pour {name}"
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:10
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:14
 msgid "All clear"
 msgstr "Tout va bien"
 
@@ -61,11 +61,7 @@ msgstr "Tous les champs sont obligatoires."
 msgid "Angle"
 msgstr "Angle"
 
-#: packages/ui/src/feedback/ConfirmOperationAlertDialog/confirm-operation.messages.ts:4
-msgid "Are you absolutely sure?"
-msgstr "Êtes-vous absolument sûr ?"
-
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:13
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:17
 msgid "Ask an admin for access."
 msgstr "Demandez l'accès à un admin."
 
@@ -98,7 +94,7 @@ msgid "by Matt Houser"
 msgstr "par Matt Houser"
 
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:35
-#: packages/ui/src/feedback/ConfirmOperationAlertDialog/confirm-operation.messages.ts:6
+#: packages/ui/src/feedback/ConfirmOperationAlertDialog/confirm-operation.messages.ts:5
 #: packages/ui/src/forms/FormDialog/form-dialog.messages.ts:4
 msgid "Cancel"
 msgstr "Annuler"
@@ -139,10 +135,6 @@ msgstr "Couleur {hex}"
 msgid "Color {index}"
 msgstr "Couleur {index}"
 
-#: packages/ui/src/feedback/ConfirmOperationAlertDialog/confirm-operation.messages.ts:7
-msgid "Continue"
-msgstr "Continuer"
-
 #: packages/ui/src/primitives/code-snippet/code-snippet.messages.ts:6
 msgid "Copied"
 msgstr "Copié"
@@ -153,7 +145,7 @@ msgstr "Copié dans le presse-papiers."
 
 #: packages/ui/src/data-display/CopyableText/copyable-text.messages.ts:5
 msgid "Copied!"
-msgstr "Copié !"
+msgstr "Copié !"
 
 #: packages/ui/src/data-display/CopyableText/copyable-text.messages.ts:4
 #: packages/ui/src/primitives/code-snippet/code-snippet.messages.ts:5
@@ -173,7 +165,7 @@ msgid "Copy your secret"
 msgstr "Copiez votre secret"
 
 #: packages/ui/src/widget/WidgetState/widget-state.messages.ts:5
-msgid "Could not load"
+msgid "Couldn't load"
 msgstr "Chargement impossible"
 
 #: packages/ui/src/forms/FormDialog/form-dialog.messages.ts:5
@@ -181,8 +173,8 @@ msgid "Create"
 msgstr "Créer"
 
 #: packages/ui/src/forms/FormDialog/form-dialog.messages.ts:6
-msgid "Creating..."
-msgstr "Création..."
+msgid "Creating…"
+msgstr "Création…"
 
 #: packages/ui/src/controls/ColorPicker/color-picker.messages.ts:15
 msgid "Dark theme {ratio}:1: set as a solid tile, dark glyph ({glyph}:1)"
@@ -202,7 +194,7 @@ msgstr "Supprimer"
 
 #: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:9
 msgid "Delete {selectedCount} {noun}?"
-msgstr "Supprimer {selectedCount} {noun} ?"
+msgstr "Supprimer {selectedCount} {noun} ?"
 
 #: packages/ui/src/primitives/sidebar/sidebar.messages.ts:5
 msgid "Displays the mobile sidebar."
@@ -223,6 +215,10 @@ msgstr "Couleur de la figure"
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:10
 msgid "Fill"
 msgstr "Remplissage"
+
+#: packages/ui/src/forms/form.messages.ts:4
+msgid "Fill in this field."
+msgstr "Remplissez ce champ."
 
 #: packages/ui/src/controls/ColorSwatches/color-swatches.messages.ts:7
 msgid "Free color"
@@ -269,13 +265,13 @@ msgstr "Icône"
 msgid "Image"
 msgstr "Image"
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:14
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:18
 msgid "It needs {permission}. Ask a workspace admin."
-msgstr "Il faut {permission}. Demandez-le à un admin du workspace."
+msgstr "Il faut {permission}. Demandez-le à un admin de l'espace de travail."
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:16
-msgid "It was deleted, or you cannot see it any more."
-msgstr "Il a été supprimé, ou vous ne pouvez plus le voir."
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:20
+msgid "It was deleted, or you no longer have access to it."
+msgstr "Il a été supprimé, ou vous n'y avez plus accès."
 
 #: packages/ui/src/controls/ColorPicker/color-picker.messages.ts:19
 msgid "Light theme {ratio}:1: set as a solid tile, dark glyph ({glyph}:1)"
@@ -330,7 +326,7 @@ msgstr "Plus"
 msgid "New {label}"
 msgstr "Nouveau {label}"
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:9
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:13
 msgid "No data matches the period or the scope of this widget."
 msgstr "Aucune donnée pour la période ou le périmètre de ce widget."
 
@@ -350,11 +346,11 @@ msgstr "Aucun résultat"
 msgid "None"
 msgstr "Aucun"
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:11
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:15
 msgid "Nothing needs you now."
 msgstr "Rien ne demande votre attention."
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:8
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:12
 msgid "Nothing to show"
 msgstr "Rien à afficher"
 
@@ -489,6 +485,14 @@ msgstr "Unie"
 msgid "Something went wrong"
 msgstr "Une erreur s'est produite"
 
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:6
+msgid "Something went wrong on the server."
+msgstr "Une erreur s'est produite sur le serveur."
+
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:7
+msgid "Something went wrong on the server. Next try in {time}."
+msgstr "Une erreur s'est produite sur le serveur. Prochain essai dans {time}."
+
 #: packages/ui/src/utils/clipboard.messages.ts:5
 msgid "The browser did not let the page write to the clipboard."
 msgstr "Le navigateur n'a pas autorisé la page à écrire dans le presse-papiers."
@@ -497,33 +501,25 @@ msgstr "Le navigateur n'a pas autorisé la page à écrire dans le presse-papier
 msgid "The delete is in progress."
 msgstr "La suppression est en cours."
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:6
-msgid "The server did not answer."
-msgstr "Le serveur n'a pas répondu."
-
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:7
-msgid "The server did not answer. Scylla tries again in {time}."
-msgstr "Le serveur n'a pas répondu. Scylla réessaie dans {time}."
-
-#: packages/ui/src/feedback/ConfirmOperationAlertDialog/confirm-operation.messages.ts:5
-msgid "This action cannot be undone."
-msgstr "Cette action ne peut pas être annulée."
-
-#: packages/ui/src/feedback/ErrorState/error-state.messages.ts:5
-msgid "This content could not be loaded."
-msgstr "Impossible de charger ce contenu."
-
 #: packages/ui/src/controls/IconPicker/icon-picker.messages.ts:14
 msgid "This file is too large: 1 MB max."
 msgstr "Ce fichier est trop lourd : 1 Mo max."
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:15
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:19
 msgid "This item is gone"
 msgstr "Cet élément n'existe plus"
 
 #: packages/ui/src/controls/IconPicker/icon-picker.messages.ts:15
 msgid "This type of file is not accepted: use PNG, JPEG or WebP."
 msgstr "Ce type de fichier n'est pas accepté : utilisez PNG, JPEG ou WebP."
+
+#: packages/ui/src/forms/form.messages.ts:5
+msgid "This value isn't valid."
+msgstr "Cette valeur n'est pas valide."
+
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:11
+msgid "This will load as soon as you're back online."
+msgstr "Le contenu se chargera dès le retour de la connexion."
 
 #: packages/ui/src/feedback/ErrorState/error-state.messages.ts:6
 msgid "Try again"
@@ -537,11 +533,27 @@ msgstr "Vertical"
 msgid "via DiceBear"
 msgstr "via DiceBear"
 
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:8
+msgid "We can't reach the server."
+msgstr "Impossible de joindre le serveur."
+
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:9
+msgid "We can't reach the server. Next try in {time}."
+msgstr "Impossible de joindre le serveur. Prochain essai dans {time}."
+
+#: packages/ui/src/feedback/ErrorState/error-state.messages.ts:5
+msgid "We couldn't load this content."
+msgstr "Impossible de charger ce contenu."
+
 #: packages/ui/src/controls/GlyphAvatar/glyph-avatar.messages.ts:9
 msgid "White"
 msgstr "Blanc"
 
-#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:12
+#: packages/ui/src/feedback/ConfirmOperationAlertDialog/confirm-operation.messages.ts:4
+msgid "You can't undo this."
+msgstr "Cette action est définitive."
+
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:16
 msgid "You cannot see this data"
 msgstr "Vous ne pouvez pas voir ces données"
 
@@ -553,3 +565,7 @@ msgstr "Vous n'avez pas la permission de faire cela."
 #: packages/ui/src/feedback/SecretRevealDialog/secret-reveal.messages.ts:9
 msgid "You won't see this secret again."
 msgstr "Vous ne verrez plus ce secret."
+
+#: packages/ui/src/widget/WidgetState/widget-state.messages.ts:10
+msgid "You're offline"
+msgstr "Vous êtes hors ligne"

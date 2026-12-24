@@ -51,7 +51,9 @@ export const jobsCardText = (input: JobsCardInput): JobsCardText => {
       ? t(messages.chartSummary(range, total, Math.round(rate * 100)))
       : disabled
         ? t(messages.chartDisabled(range, disabledDay))
-        : t(messages.chartEmpty(range));
+        : stats
+          ? t(messages.chartEmpty(range))
+          : range;
   const zones: LabelledZone[] = never
     ? [{ start: 0, end: chart.bars.length }]
     : [

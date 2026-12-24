@@ -1,10 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { setAppNavigator } from '@scylla/core-sdk';
+import { getQueryClient, setAppNavigator } from '@scylla/core-sdk';
 import { contextStore } from '@platform/context';
+import { projectQueries } from '@base/features/project';
+import { withQueryClient } from '@test/render.ts';
 import { goneProject } from '../router/gone-project.state.svelte.ts';
 import { breadcrumbParams, linkParams, shareHint } from '../shell-params.ts';
 
 const PROJECT_1 = '00000000-0000-4000-8000-0000000000a1';
+const PROJECT_2 = '00000000-0000-4000-8000-0000000000a2';
 const PIPELINE_1 = '00000000-0000-4000-8000-0000000000c1';
 const PIPELINE_2 = '00000000-0000-4000-8000-0000000000c2';
 
@@ -39,10 +42,45 @@ describe('breadcrumbParams', () => {
     });
   });
 
-  it('shows the pipeline id when the active pipeline is another one', () => {
+  it('gives no name when the active pipeline is another one: the crumb never shows an id', () => {
     inRoute({ pipelineId: PIPELINE_2 });
 
-    expect(breadcrumbParams().pipelineName).toBe(PIPELINE_2);
+    expect(breadcrumbParams().pipelineName).toBeUndefined();
+  });
+});
+
+describe('the name of a project that opens', () => {
+  let cache: ReturnType<typeof withQueryClient>;
+
+  beforeEach(() => {
+    cache = withQueryClient();
+  });
+
+  afterEach(() => cache.restore());
+
+  it('comes from a list that is loaded, before the read of the project ends', () => {
+    getQueryClient().setQueryData<unknown>(projectQueries.lookup('org-1').queryKey, {
+      items: [{ id: PROJECT_2, name: 'Payments' }],
+    });
+    inRoute({ projectId: PROJECT_2 });
+
+    // The store still has the project before.
+    expect(breadcrumbParams().projectName).toBe('Payments');
+  });
+
+  it('is the name of the server as soon as the read ends', () => {
+    getQueryClient().setQueryData<unknown>(projectQueries.lookup('org-1').queryKey, {
+      items: [{ id: PROJECT_1, name: 'Old name' }],
+    });
+    inRoute({ projectId: PROJECT_1 });
+
+    expect(breadcrumbParams().projectName).toBe('Scylla');
+  });
+
+  it('is unknown after a direct link, and is never the name of the project before', () => {
+    inRoute({ projectId: PROJECT_2 });
+
+    expect(breadcrumbParams().projectName).toBeUndefined();
   });
 });
 

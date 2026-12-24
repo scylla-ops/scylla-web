@@ -52,6 +52,9 @@ describe('JobsPage', () => {
 
     expect(within(alert).getByText(down.userMessage())).toBeInTheDocument();
     expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    // The header stays, with its actions and no count.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Jobs$/);
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument();
   });
 
   it('keeps the jobs when one of its polls fails', async () => {

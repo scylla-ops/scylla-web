@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import XIcon from '@lucide/svelte/icons/x';
   import { t } from '@scylla/ui/i18n';
   import { afterPress } from '@scylla/ui/utils';
@@ -37,6 +38,8 @@
   }: Props = $props();
 
   let text = $state('');
+  // The refused text goes with the field.
+  onDestroy(() => onIssue(null));
 
   /** Enter or a comma adds the text as a chip. A blank text adds nothing. */
   const commit = () => {
@@ -61,7 +64,7 @@
 
 <div
   class={[
-    'flex min-h-8 min-w-0 flex-1 flex-wrap items-center gap-1 rounded-lg border bg-transparent px-1.5 py-0.5 shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50',
+    'flex min-h-8 min-w-0 flex-1 flex-wrap items-center gap-1 rounded-lg border bg-transparent px-1.5 py-0.5 shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:focus-within:border-destructive has-aria-invalid:focus-within:ring-destructive/20 dark:has-aria-invalid:focus-within:ring-destructive/40',
     invalid ? 'border-destructive' : 'border-border',
   ]}
 >

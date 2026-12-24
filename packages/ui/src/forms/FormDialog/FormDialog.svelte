@@ -1,6 +1,6 @@
 <script lang="ts" generics="TId extends string">
   import { Button, DialogFooter } from '../../primitives/index.ts';
-  import StableLabel from '../../controls/StableLabel/StableLabel.svelte';
+  import SubmitButton from '../../controls/SubmitButton/SubmitButton.svelte';
   import ScyllaDialog from '../../feedback/ScyllaDialog/ScyllaDialog.svelte';
   import { t } from '../../i18n/lingui.adapter.svelte.ts';
   import ScyllaForm from '../ScyllaForm/ScyllaForm.svelte';
@@ -17,6 +17,8 @@
     submitLabel?: string;
     pendingLabel?: string;
     onSubmit: (values: FormValues<TId>) => void;
+    /** Messages from the server, under their field (`ScyllaForm`). */
+    errors?: Partial<Record<NoInfer<TId>, string>>;
     hideCancel?: boolean;
   }
 
@@ -30,6 +32,7 @@
     submitLabel,
     pendingLabel,
     onSubmit,
+    errors,
     hideCancel = false,
   }: Props = $props();
 
@@ -39,8 +42,8 @@
 
 <!-- It stays open while the call runs: no Escape, no click outside, the close button off. -->
 <ScyllaDialog {open} {onOpenChange} {title} {description} dismissible={!hideCancel} busy={isPending}>
-  <ScyllaForm {items} {isPending} {onSubmit}>
-    {#snippet footer({ isValid, isPending: pending })}
+  <ScyllaForm {items} {isPending} {onSubmit} {errors}>
+    {#snippet footer({ isPending: pending })}
       <DialogFooter>
         {#if !hideCancel}
           <Button
@@ -54,9 +57,7 @@
           </Button>
         {/if}
         <!-- The button keeps the width of its longer label: Cancel does not move at the submit. -->
-        <Button type="submit" disabled={!isValid || pending}>
-          <StableLabel text={pending ? busyLabel : idleLabel} reserve={[idleLabel, busyLabel]} />
-        </Button>
+        <SubmitButton label={idleLabel} pendingLabel={busyLabel} {pending} />
       </DialogFooter>
     {/snippet}
   </ScyllaForm>

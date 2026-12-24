@@ -25,7 +25,7 @@
     onOpenChange={next => (open = next)}
     onContinue={() => (open = false)}
     title="Delete the pipeline?"
-    description="Its runs and its logs go too. You cannot undo this."
+    description="Its runs and its logs will be deleted. You can't undo this."
     continueLabel="Delete"
   />
 </Story>
@@ -82,6 +82,12 @@
   />
 </Story>
 
-<Story name="Default texts" asChild>
-  <ConfirmOperationAlertDialog open onOpenChange={() => {}} onContinue={() => {}} />
+<Story name="Default description" asChild>
+  <ConfirmOperationAlertDialog
+    open
+    onOpenChange={() => {}}
+    onContinue={() => {}}
+    title="Delete the secret “DATABASE_URL”?"
+    continueLabel="Delete"
+  />
 </Story>

@@ -22,17 +22,18 @@ describe('LoginForm', () => {
     expect(field).toHaveAttribute('type', 'password');
   });
 
-  it('Sign in stays disabled until both fields are filled', async () => {
+  it('says on an empty submit which fields to fill, focuses the first, and sends nothing', async () => {
+    const handleSubmit = vi.fn();
     const user = userEvent.setup();
-    render(LoginForm, { handleSubmit: vi.fn() });
-    const button = screen.getByRole('button', { name: 'Sign in' });
-    expect(button).toBeDisabled();
+    render(LoginForm, { handleSubmit });
+    const identifier = screen.getByLabelText('Email or username');
 
-    await user.type(screen.getByLabelText('Email or username'), 'ravenne');
-    expect(button).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    await user.type(screen.getByLabelText('Password'), 'hunter2');
-    expect(button).toBeEnabled();
+    expect(identifier).toHaveAccessibleDescription('Fill in this field.');
+    expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Fill in this field.');
+    await vi.waitFor(() => expect(identifier).toHaveFocus());
+    expect(handleSubmit).not.toHaveBeenCalled();
   });
 
   it('submitting calls handleSubmit with the identifier and password', async () => {
@@ -47,9 +48,12 @@ describe('LoginForm', () => {
     expect(handleSubmit).toHaveBeenCalledWith('ravenne', 'hunter2');
   });
 
-  it('isPending disables the Sign in button even with valid input', () => {
+  it('isPending stops the Sign in button', () => {
     render(LoginForm, { handleSubmit: vi.fn(), isPending: true });
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Sign in' })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
   });
 
   it('lets the browser fill the saved account', () => {

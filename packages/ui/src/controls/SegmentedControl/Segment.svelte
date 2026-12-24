@@ -1,11 +1,8 @@
 <script lang="ts">
   import { ToggleGroupItem } from '../../primitives/index.ts';
   import { cn } from '../../utils/index.ts';
-  import { cubicOut } from 'svelte/easing';
-  import { fade } from 'svelte/transition';
   import { createCountRoll } from '../../motion/count-roll.ts';
-  import { ENTER_MS } from '../../motion/enter.ts';
-  import { motionDuration } from '../../motion/reduced-motion.ts';
+  import { fadeIn } from '../../motion/enter.ts';
   import type { SegmentedOption, SegmentedSize } from './segmented-control.ts';
 
   interface Props {
@@ -23,14 +20,17 @@
   // The label of an icon-only segment is its name and its tooltip.
   const labelHidden = $derived(iconOnly && !!option.icon);
   const { rollIn, rollOut, pulse } = createCountRoll(() => option.count ?? 0);
+
+  /** The label fades in when it has room again. A label that hides has nothing to show. */
+  const showLabel = (node: Element) => (labelHidden ? { duration: 0 } : fadeIn(node));
 </script>
 
 <ToggleGroupItem
   value={option.value}
-  title={labelHidden ? option.label : undefined}
+  data-hint={labelHidden ? option.label : undefined}
   class={cn(
     'group/segment relative h-auto gap-1.5 rounded-full py-1 font-medium text-muted-foreground',
-    'transition-[color,background-color,opacity] duration-200 motion-reduce:duration-150',
+    'transition-colors duration-200 motion-reduce:duration-150',
     'hover:bg-transparent hover:text-foreground data-[state=off]:hover:bg-foreground/5',
     'data-[state=on]:bg-transparent data-[state=on]:text-foreground',
     'focus-visible:ring-2 focus-visible:ring-ring',
@@ -39,9 +39,6 @@
       : ['text-sm', option.dot || chipped ? 'pl-2.5' : 'pl-3', chipped ? 'pr-1.5' : 'pr-3'],
     // The height of the label line stays: the track keeps its height.
     labelHidden && (size === 'sm' ? 'min-h-6 px-2' : 'min-h-7 px-2.5'),
-    // The fade stops on keyboard focus: the focus ring keeps its full colour.
-    option.count === 0 &&
-      'data-[state=off]:opacity-45 data-[state=off]:focus-visible:opacity-100',
     className,
   )}
 >
@@ -49,7 +46,9 @@
     <span
       aria-hidden="true"
       class={cn(
-        'relative size-1.5 shrink-0 rounded-full',
+        'relative size-1.5 shrink-0 rounded-full transition-opacity duration-200 motion-reduce:duration-150',
+        // An option with nothing in it: only the dot fades, the texts stay readable.
+        option.count === 0 && 'group-data-[state=off]/segment:opacity-45',
         option.dot.color,
         option.dot.hollow ? 'border-[1.5px] border-current' : 'bg-current',
       )}
@@ -70,7 +69,7 @@
   {#key labelHidden}
     <span
       class={cn(labelHidden && 'sr-only')}
-      in:fade={{ duration: labelHidden ? 0 : motionDuration(ENTER_MS), easing: cubicOut }}
+      in:showLabel
     >
       {option.label}
     </span>

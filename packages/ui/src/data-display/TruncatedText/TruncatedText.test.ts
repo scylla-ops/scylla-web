@@ -1,55 +1,21 @@
 import { describe, it, expect } from 'vitest';
 import { screen } from '@testing-library/svelte';
-import userEvent from '@testing-library/user-event';
-import { findTooltip, queryTooltip, render, textSnippet } from '@test/render.ts';
+import { render, textSnippet } from '@test/render.ts';
 import TruncatedText from './TruncatedText.svelte';
 
-/** jsdom lays out nothing: fake the widths. */
-const setOverflow = (element: HTMLElement, { truncated }: { truncated: boolean }) => {
-  Object.defineProperty(element, 'scrollWidth', {
-    configurable: true,
-    value: truncated ? 200 : 100,
-  });
-  Object.defineProperty(element, 'clientWidth', { configurable: true, value: 100 });
-};
-
 describe('TruncatedText', () => {
-  it('never shows a tooltip before the text has been measured (no pointer/focus event yet)', () => {
+  it('gives its own text as the hint, on an element that is valid inside a row button', () => {
     render(TruncatedText, { children: textSnippet('A long line of text') });
 
-    expect(queryTooltip()).toBeNull();
+    const text = screen.getByText('A long line of text').parentElement;
+    expect(text).toHaveAttribute('data-hint', '');
+    expect(text).toHaveClass('truncate');
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('reveals a tooltip once measured as actually overflowing', async () => {
-    render(TruncatedText, { children: textSnippet('A long line of text') });
+  it('gives the hint of the caller in place of its text', () => {
+    render(TruncatedText, { tooltip: 'Full value', children: textSnippet('short label') });
 
-    const trigger = screen.getByRole('button');
-    setOverflow(trigger, { truncated: true });
-    await userEvent.hover(trigger);
-
-    expect(await findTooltip()).toHaveTextContent('A long line of text');
-  });
-
-  it('never shows a tooltip when the text fits — repeating visible text would be noise', async () => {
-    render(TruncatedText, { children: textSnippet('Short') });
-
-    const trigger = screen.getByRole('button');
-    setOverflow(trigger, { truncated: false });
-    await userEvent.hover(trigger);
-
-    expect(queryTooltip()).toBeNull();
-  });
-
-  it('shows a custom tooltip body instead of repeating the children', async () => {
-    render(TruncatedText, {
-      tooltip: 'Full untruncated value',
-      children: textSnippet('short label'),
-    });
-
-    const trigger = screen.getByRole('button');
-    setOverflow(trigger, { truncated: true });
-    await userEvent.hover(trigger);
-
-    expect(await findTooltip()).toHaveTextContent('Full untruncated value');
+    expect(screen.getByText('short label').parentElement).toHaveAttribute('data-hint', 'Full value');
   });
 });

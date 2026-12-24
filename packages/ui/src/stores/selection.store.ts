@@ -12,6 +12,10 @@ interface SelectionState {
   claim: (key: string) => symbol;
   /** Drops the ids that are not in `ids`. No effect for an owner that another list replaced. */
   keepOnly: (key: string, owner: symbol, ids: readonly string[]) => void;
+  /** The ids of the bulk deletes that run now, by key. They outlive the page that started them. */
+  deletingIds: Record<string, readonly string[]>;
+  startDelete: (key: string, ids: readonly string[]) => void;
+  endDelete: (key: string, ids: readonly string[]) => void;
 }
 
 export const selectionStore = createStore<SelectionState>((set, get) => ({
@@ -65,4 +69,19 @@ export const selectionStore = createStore<SelectionState>((set, get) => ({
     // Each `set` calls the readers: no call when nothing changes.
     if (kept.length < current.length) get().selectAll(key, kept);
   },
+
+  deletingIds: {},
+
+  startDelete: (key, ids) =>
+    set(state => ({
+      deletingIds: { ...state.deletingIds, [key]: [...(state.deletingIds[key] ?? []), ...ids] },
+    })),
+
+  endDelete: (key, ids) =>
+    set(state => ({
+      deletingIds: {
+        ...state.deletingIds,
+        [key]: (state.deletingIds[key] ?? []).filter(id => !ids.includes(id)),
+      },
+    })),
 }));

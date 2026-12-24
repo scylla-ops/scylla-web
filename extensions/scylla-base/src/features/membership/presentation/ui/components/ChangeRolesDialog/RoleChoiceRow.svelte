@@ -71,7 +71,7 @@
       <div class="flex justify-end gap-2">
         <Button variant="outline" size="sm" onclick={onKeep}>{t(membershipMessages.keep)}</Button>
         <Button class="min-w-0 shrink" variant="destructive" size="sm" onclick={onConfirm}>
-          <span class="truncate" title={confirmLabel}>{confirmLabel}</span>
+          <span class="truncate" data-hint={confirmLabel}>{confirmLabel}</span>
         </Button>
       </div>
     </div>

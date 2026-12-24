@@ -15,7 +15,7 @@ describe('CompactCard', () => {
       footer: textSnippet('Last job 2 min ago'),
     });
 
-    expect(screen.getByText('Payments')).toHaveAttribute('title', 'Payments');
+    expect(screen.getByText('Payments')).toHaveAttribute('data-hint', 'Payments');
     for (const text of ['icon', '2 failing', 'acme/payments', 'menu', 'Last job 2 min ago']) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }

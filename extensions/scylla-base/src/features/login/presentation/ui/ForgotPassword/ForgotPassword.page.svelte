@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { Button } from '@scylla/ui/primitives';
-  import { FormItemType, ScyllaForm, type FormItem } from '@scylla/ui';
+  import { FormItemType, ScyllaForm, SubmitButton, type FormItem } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { checkEmail } from '@shared/utils/account-validation.ts';
   import type {
@@ -48,7 +47,7 @@
   {#if state.delivery}
     <p role="status" class="text-center text-sm">{t(SENT[state.delivery])}</p>
   {:else}
-    <!-- No autofocus and a button never disabled by an empty field: no error before the person types. -->
+    <!-- No autofocus: no error before the person types. -->
     <ScyllaForm
       {items}
       autofocus={false}
@@ -56,9 +55,11 @@
       isPending={state.isPending}
     >
       {#snippet footer({ isPending })}
-        <Button type="submit" class="mt-2 w-full" disabled={isPending}>
-          {t(passwordResetMessages.sendLink)}
-        </Button>
+        <SubmitButton
+          class="mt-2 w-full"
+          label={t(passwordResetMessages.sendLink)}
+          pending={isPending}
+        />
       {/snippet}
     </ScyllaForm>
   {/if}

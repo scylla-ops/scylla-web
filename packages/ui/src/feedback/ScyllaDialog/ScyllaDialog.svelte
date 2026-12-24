@@ -23,7 +23,8 @@
     header?: Snippet;
     /**
      * `false`: no close button, and Escape or a click outside does nothing. `'button'`: only the
-     * close button closes it, for a dialog that a stray Escape or click must not lose.
+     * close button closes it, for a dialog that a stray Escape or click must not lose. A dialog
+     * where the person typed is `'button'` by itself.
      */
     dismissible?: boolean | 'button';
     /**
@@ -104,6 +105,19 @@
   let openings = 0;
   const opening = $derived(open ? ++openings : openings);
 
+  /**
+   * The opening where the person typed: from the first character, Escape and a click outside do
+   * nothing, so the text is not lost. The text of a search is not kept, thus it holds nothing.
+   */
+  let typedAt = $state(0);
+  const SEARCH = 'input[type=search], [data-slot=command-input]';
+  const holdTypedText = (event: Event) => {
+    const field = event.target;
+    if (!(field instanceof HTMLElement) || field.matches(SEARCH)) return;
+    if (field.matches('input[type=checkbox], input[type=radio]')) return;
+    typedAt = opening;
+  };
+
   const hold = toRune(dialogHoldStore);
   const held = $derived(hold().held);
 
@@ -115,7 +129,7 @@
 
   const keepOpen = (event: Event) => {
     const { held: holding, onBlocked } = dialogHoldStore.getState();
-    if (holding || busy || dismissible !== true) event.preventDefault();
+    if (holding || busy || dismissible !== true || typedAt === opening) event.preventDefault();
     if (holding) onBlocked?.();
   };
 </script>
@@ -161,6 +175,7 @@
     )}
     trapFocus={!held}
     closeDisabled={busy}
+    oninput={holdTypedText}
     onEscapeKeydown={event => {
       // On a second screen, Escape goes back to the main one.
       if (stack.screen) {

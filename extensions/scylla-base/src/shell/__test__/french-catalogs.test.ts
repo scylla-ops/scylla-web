@@ -6,13 +6,16 @@ import { dirname, join } from 'node:path';
 
 /**
  * Reads the French catalogs of scylla-base as text. In French, "pipeline" is feminine, the library
- * of fragments is the "bibliothèque", and the "one" form of a count covers 0 and 1. A count that
- * the English message does not put in the plural gets a plural in the French text. "job" and
- * "Scripting" are names of the product: they stay in English. A slot of a runner is a "créneau".
- * A colon has a no-break space before it, so that it never starts a line.
+ * of fragments is the "bibliothèque", a workspace is an "espace de travail", and the "one" form of
+ * a count covers 0 and 1. A count that the English message does not put in the plural gets a plural
+ * in the French text. "job" and "Scripting" are names of the product: they stay in English. A slot
+ * of a runner is a "créneau".
+ * A colon, a semicolon, a question mark and an exclamation mark have a no-break space before them,
+ * and « » have one inside, so that a sign never starts a line.
  */
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const WORKSPACE = join(SRC, '..', '..', '..');
 
 interface Entry {
   catalog: string;
@@ -30,6 +33,20 @@ const entries: Entry[] = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
     [...readFileSync(join(SRC, catalog), 'utf8').matchAll(ENTRY)]
       .filter(([, , id]) => id !== '')
       .map(([, context, id, text]) => ({ catalog, context: context ?? null, id, text })),
+  );
+
+/** The two languages of each package: a rule on a character is the same for all. */
+const catalogs = ['packages', 'extensions'].flatMap(dir =>
+  readdirSync(join(WORKSPACE, dir), { recursive: true, encoding: 'utf8' })
+    .map(path => `${dir}/${path.replaceAll('\\', '/')}`)
+    .filter(path => /\/locales\/\w+\/messages\.po$/.test(path) && !path.includes('node_modules')),
+);
+const linesWith = (pattern: RegExp): string[] =>
+  catalogs.flatMap(catalog =>
+    readFileSync(join(WORKSPACE, catalog), 'utf8')
+      .split('\n')
+      .filter(line => /^(?:msgid|msgstr)? ?"/.test(line) && pattern.test(line))
+      .map(line => `${catalog}: ${line}`),
   );
 
 const textOf = (id: string, context: string | null = null): string => {
@@ -149,7 +166,28 @@ describe('the French catalogs', () => {
       .map(entry => `${entry.catalog}: ${entry.text}`);
 
     expect(slots).toEqual([]);
-    expect(textOf('of {slots} slots busy', 'capacity')).toBe('créneaux occupés sur {slots}');
+    expect(textOf('slots busy', 'capacity')).toBe('créneaux occupés');
+  });
+
+  it('calls a workspace an espace de travail, in each package', () => {
+    const french = catalogs
+      .filter(catalog => catalog.includes('/fr/'))
+      .flatMap(catalog =>
+        [...readFileSync(join(WORKSPACE, catalog), 'utf8').matchAll(/^msgstr "(.*)"$/gm)]
+          .map(([, text]) => text)
+          // Not a placeholder (`{workspace}`), nor a path (`/workspace`).
+          .filter(text => /(?<![{/\w])workspaces?\b/i.test(text))
+          .map(text => `${catalog}: ${text}`),
+      );
+
+    expect(french).toEqual([]);
+  });
+
+  it('puts a no-break space before each of ; ? ! and inside « »', () => {
+    const french = linesWith(/« | »| [;?!](?=[\s"}])/).filter(
+      line => line.includes('/locales/fr/') && line.includes(': msgstr'),
+    );
+    expect(french).toEqual([]);
   });
 
   it('puts a no-break space before a colon', () => {
@@ -159,6 +197,15 @@ describe('the French catalogs', () => {
 
     expect(breakable).toEqual([]);
     expect(textOf('ID: {id}')).toBe('ID\u00a0: {id}');
+  });
+
+  it('writes a running action and a placeholder with "…", never with three dots', () => {
+    expect(linesWith(/\.\.\./)).toEqual([]);
+  });
+
+  it('uses straight apostrophes in each catalog', () => {
+    expect(catalogs.length).toBeGreaterThan(20);
+    expect(linesWith(/[’‘]/)).toEqual([]);
   });
 
   it('heads a column of dates with the date, not with a past participle', () => {
@@ -182,6 +229,6 @@ describe('the French catalogs', () => {
     const quotes = entries.filter(({ id }) => id.includes(`"${label}`));
     expect(quotes.length).toBeGreaterThan(0);
 
-    for (const { text } of quotes) expect(text).toContain(`« ${french} »`);
+    for (const { text } of quotes) expect(text).toContain(`«\u00a0${french}\u00a0»`);
   });
 });

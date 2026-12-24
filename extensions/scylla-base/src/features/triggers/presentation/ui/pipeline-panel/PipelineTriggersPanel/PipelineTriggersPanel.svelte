@@ -1,7 +1,7 @@
 <script lang="ts">
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
   import PlusIcon from '@lucide/svelte/icons/plus';
-  import { ConfirmOperationAlertDialog } from '@scylla/ui';
+  import { ConfirmOperationAlertDialog, ErrorState } from '@scylla/ui';
   import {
     Button,
     buttonVariants,
@@ -40,7 +40,7 @@
 </script>
 
 {#snippet group(title: string)}
-  <h3 class="px-2 pt-3 pb-1 text-[11px] tracking-wider text-muted-foreground uppercase">
+  <h3 class="px-2 pt-3 pb-1 text-xs text-muted-foreground">
     {title}
   </h3>
 {/snippet}
@@ -67,8 +67,8 @@
         <Skeleton class="h-14 w-full rounded-lg" />
         <Skeleton class="h-14 w-full rounded-lg" />
       </div>
-    {:else if panel.loadError}
-      <p role="alert" class="px-2 py-3 text-sm text-destructive">{panel.loadError}</p>
+    {:else if panel.failure}
+      <ErrorState size="compact" {...panel.failure} />
     {:else}
       {#if panel.showGitNote}
         <div class="px-2 pt-2">
@@ -85,7 +85,7 @@
       {#if panel.stored.length > 0}
         {@render rows(panel.stored)}
       {:else if !panel.adding}
-        <p class="px-2 py-2 text-[12.5px] text-muted-foreground">
+        <p class="px-2 py-2 text-xs text-muted-foreground">
           {panel.triggers.length > 0
             ? t(triggerPanelMessages.noStoredTrigger)
             : t(triggerPanelMessages.noTrigger)}
@@ -157,6 +157,7 @@
   onOpenChange={open => {
     if (!open) panel.cancelDelete();
   }}
+  title={t(triggersMessages.deleteTitle(panel.deletingShown?.name ?? ''))}
   continueLabel={t(triggersMessages.delete)}
   onContinue={() => panel.confirmDelete()}
 />

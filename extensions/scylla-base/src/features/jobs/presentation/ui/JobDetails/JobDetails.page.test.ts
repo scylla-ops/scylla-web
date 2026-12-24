@@ -181,13 +181,16 @@ const renderLoading = (width?: number) => {
 };
 
 describe('JobDetailsPage', () => {
-  it('shapes the loading state as the page: the header, the nodes, then the log', () => {
+  it('shapes the loading state as the page: the nodes, then the log, under the header', () => {
     const skeleton = renderLoading();
+    // The guided tour goes on when this anchor comes: with the job only.
+    expect(document.querySelector('[data-tour="job-details"]')).toBeNull();
 
     expect(screen.getAllByRole('status')).toHaveLength(1);
-    // The title, the id, the status, the button, two facts; six nodes beside the log.
-    const header = skeleton.querySelector('[data-part="job-skeleton-header"]');
-    expect(header?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(6);
+    // The title is there; the id, the status, the button and the facts load.
+    const header = screen.getByRole('heading', { level: 1, name: 'Job' }).closest('header')!;
+    expect(header.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(4);
+    // Six nodes beside the log.
     const workspace = skeleton.querySelector('[data-part="job-skeleton-workspace"]');
     expect(workspace?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(7);
   });
@@ -201,13 +204,13 @@ describe('JobDetailsPage', () => {
 
   it('fades the page in one time when the job comes: its parts have no motion of their own', async () => {
     const { container } = await renderPage(job());
-    const heading = screen.getByRole('heading', { name: 'Job' });
 
     await waitFor(() => {
       const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
       const inPage = animated.filter(element => container.contains(element));
       expect(inPage).toHaveLength(1);
-      expect(inPage[0]).toContainElement(heading);
+      // The header stays still: only the parts under it fade in.
+      expect(inPage[0].previousElementSibling?.querySelector('h1')).toHaveTextContent('Job');
     });
   });
 
@@ -223,6 +226,8 @@ describe('JobDetailsPage', () => {
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: query === '(prefers-reduced-motion: reduce)',
       media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
     }));
     await renderPage(job({ runnerId: 'runner-1' }));
 
@@ -422,7 +427,7 @@ describe('JobDetailsPage', () => {
     );
 
     expect(
-      screen.getByText('These online runners cannot get the code of this job'),
+      screen.getByText("These runners are online but can't check out this job's code"),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'build-old' })).toHaveAttribute(
       'href',
@@ -691,7 +696,33 @@ describe('JobDetailsPage', () => {
 
     render(JobDetailsPage, { jobId: 'job-1' });
 
-    expect(await screen.findByText('Unable to load this job')).toBeInTheDocument();
+    expect(await screen.findByText("We couldn't load this job")).toBeInTheDocument();
+    // The header stays, with no bar that waits for a job.
+    const header = screen.getByRole('heading', { level: 1, name: 'Job' }).closest('header')!;
+    expect(header.querySelector('[data-slot="skeleton"]')).not.toBeInTheDocument();
+  });
+
+  it('keeps the job when a refresh fails, and leaves the page when the job is gone', async () => {
+    const getById = vi.fn().mockResolvedValue(job());
+    restoreRegistry = withRegistry({
+      jobs: { jobsRepository: { getById } as unknown as JobsRepository },
+    });
+    navigator = installTestNavigator({ pathname: PATHNAME });
+    permissionsStore.setState({ permissions: null });
+    render(JobDetailsPage, { jobId: 'job-1' });
+    const title = await screen.findByRole('heading', { name: 'Job' });
+
+    getById.mockRejectedValue(new ScyllaError('boom', { code: 'UNAVAILABLE' }));
+    await cache.queryClient.refetchQueries();
+
+    expect(getById).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Job' })).toBe(title);
+
+    getById.mockRejectedValue(new ScyllaError('gone', { code: 'NOT_FOUND' }));
+    await cache.queryClient.refetchQueries();
+
+    await waitFor(() => expect(navigator.navigate).toHaveBeenCalled());
   });
 
   it('refuses to query at all without a job id', async () => {

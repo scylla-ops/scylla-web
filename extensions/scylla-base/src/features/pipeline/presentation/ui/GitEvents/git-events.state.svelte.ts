@@ -19,10 +19,15 @@ interface GitEventsOptions {
  * pages that show them: no new request.
  */
 export const createGitEvents = (options: GitEventsOptions) => {
-  const linkQuery = createQuery(() => repositoryLinkQueries.byProject(options.projectId()));
+  // No error state here: the opt-in stays out of the page, so a toast tells that a read failed.
+  const linkQuery = createQuery(() => ({
+    ...repositoryLinkQueries.byProject(options.projectId()),
+    meta: { toastsLoadError: true },
+  }));
   const pipelineQuery = createQuery(() => ({
     ...pipelineQueries.byId(options.pipelineId()),
     enabled: !!options.pipelineId() && can(Permission.READ_PIPELINE),
+    meta: { toastsLoadError: true },
   }));
   const set = createMutation(() => gitEventsMutations.set(options.pipelineId()));
   // The change stays while the dialog closes: its text does not change during the animation.

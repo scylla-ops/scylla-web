@@ -72,6 +72,7 @@ const TONE_TEXT: Readonly<Partial<Record<ChartTone, string>>> = {
   running: 'text-status-running',
   queued: 'text-status-queued',
   canceled: 'text-status-canceled',
+  skipped: 'text-status-skipped',
 };
 
 /** The text color of the icon of a pipeline in this tone. */

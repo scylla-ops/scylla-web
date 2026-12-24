@@ -74,7 +74,7 @@ describe('reportLine', () => {
 
     expect(line).toEqual({
       tone: 'retrying',
-      text: 'Retry in 30 s · attempt 3 of 10',
+      text: 'Retry in 30\u00a0s · attempt 3 of 10',
       detail: 'GitHub answered 502 Bad Gateway.',
     });
   });
@@ -106,7 +106,7 @@ describe('reportLine', () => {
   it('shows a report in flight as sending', () => {
     expect(reportLine(report({ state: 'sending' }), SHA, NOW)).toEqual({
       tone: 'sending',
-      text: 'Sending...',
+      text: 'Sending…',
       detail: '',
     });
   });

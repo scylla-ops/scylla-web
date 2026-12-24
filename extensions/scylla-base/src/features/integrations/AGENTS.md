@@ -105,6 +105,7 @@ domain/
 infrastructure/                        Default*Repository and grpc-*.mapper.ts, one for each service,
                                        and the pipeline source on PipelineService
 presentation/
+  integrations.commands.ts             "Connect GitHub", for the search bar: it opens settings/integrations
   vcs-connection.queries.ts            the connections: reads and writes
   repository-link.queries.ts           the link of a project, its refs
   merge-block.queries.ts               the merge rules of a project
@@ -218,7 +219,7 @@ which links to it by its path: that module cannot import this one.
   GitLab. The reports card tells how the provider shows the reports, with no choice.
 - **A test webhook is not an error toast.** `testDelivery` has `meta.showsOwnError`: the card
   shows the result beside the events line. A server that does not serve TestDelivery yet answers
-  `UNIMPLEMENTED`, and the card says "This server cannot test the webhook yet."
+  `UNIMPLEMENTED`, and the card says "This server can't test the webhook yet."
 - **"Enable again" is the test webhook.** GitLab turns a disabled webhook on again when a test
   delivery passes, and the server goes back to webhook mode when the test arrives.
 - **The pipeline source changes only after the dialog.** The radio keeps the current source; a

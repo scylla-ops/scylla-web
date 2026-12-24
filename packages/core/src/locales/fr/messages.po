@@ -13,7 +13,7 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: packages/core/src/routing/view/RouterView/route-entry.messages.ts:5
+#: packages/core/src/routing/view/RouterView/route-entry.messages.ts:7
 msgid "An error stopped the page. The rest of the app still works."
 msgstr "Une erreur a arrêté la page. Le reste de l'application fonctionne toujours."
 
@@ -25,10 +25,18 @@ msgstr "Redimensionner la barre latérale"
 msgid "Show hidden levels"
 msgstr "Afficher les niveaux masqués"
 
-#: packages/core/src/routing/view/RouterView/route-entry.messages.ts:4
-msgid "This page could not be shown"
-msgstr "Cette page n'a pas pu être affichée"
+#: packages/core/src/routing/view/RouterView/route-entry.messages.ts:6
+msgid "This will load as soon as you're back online."
+msgstr "Le contenu se chargera dès le retour de la connexion."
 
 #: packages/core/src/shell/shell.messages.ts:4
 msgid "Toggle Sidebar"
 msgstr "Afficher/masquer la barre latérale"
+
+#: packages/core/src/routing/view/RouterView/route-entry.messages.ts:4
+msgid "We couldn't open this page"
+msgstr "Impossible d'ouvrir cette page"
+
+#: packages/core/src/routing/view/RouterView/route-entry.messages.ts:5
+msgid "You're offline"
+msgstr "Vous êtes hors ligne"

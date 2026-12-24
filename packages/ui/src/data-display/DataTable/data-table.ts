@@ -18,7 +18,8 @@ export type DataTableColumn<TData extends RowData, TValue extends CellData = Cel
   TValue
 >;
 
-export type ColumnAlign = 'left' | 'center' | 'right';
+/** The default is `left`, for the header and for the cells. `right`: the row actions. */
+export type ColumnAlign = 'left' | 'right';
 
 /**
  * Where a column goes when the table is a list of cards. `title`: the top line, beside
@@ -46,19 +47,16 @@ declare module '@tanstack/table-core' {
 
 export const alignClass: Record<ColumnAlign, string> = {
   left: 'text-left',
-  center: 'text-center',
   right: 'text-right',
 };
 
 export const headAlignClass: Record<ColumnAlign, string> = {
   left: 'justify-start',
-  center: 'justify-center',
   right: 'justify-end',
 };
 
 export const cellAlignClass: Record<ColumnAlign, string> = {
   left: '',
-  center: 'flex items-center justify-center',
   right: 'flex items-center justify-end',
 };
 

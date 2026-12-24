@@ -5,11 +5,11 @@
   import { t } from '@scylla/ui/i18n';
   import { legalDocumentHref, legalDocumentOf, legalQueries } from '@platform/legal';
   import { loginQueries } from '@base/features/login';
-  import { formatDate } from '@shared/utils/date-utils.ts';
+  import { formatDateTime } from '@shared/utils/date-utils.ts';
   import SettingsSection from '@base/features/user/presentation/ui/components/SettingsSection.svelte';
   import { privacyMessages as m } from '@base/features/user/presentation/messages/privacy.messages.ts';
 
-  const status = createQuery(() => loginQueries.terms());
+  const status = createQuery(() => ({ ...loginQueries.terms(), meta: { toastsLoadError: true } }));
   const legal = createQuery(() => legalQueries.info());
 
   const accepted = $derived(status.data?.accepted ?? null);
@@ -26,7 +26,7 @@
           {accepted.version ? t(m.termsOfServiceVersion(accepted.version)) : t(m.termsOfService)}
         </p>
         <p class="text-sm text-muted-foreground">
-          {t(m.acceptedOn(formatDate(accepted.acceptedAt)))}
+          {t(m.acceptedOn(formatDateTime(accepted.acceptedAt)))}
         </p>
       </div>
       {#if terms}

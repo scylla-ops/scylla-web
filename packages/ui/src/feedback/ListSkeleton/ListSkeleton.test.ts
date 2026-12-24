@@ -71,6 +71,15 @@ describe('ListSkeleton', () => {
     for (const row of rows) expect(row.style.height).toBe('60px');
   });
 
+  it('draws 20 rows at most in the table form: a page of 100 rows does not fill the page', () => {
+    const { container } = render(ListSkeleton, { variant: 'table', rows: 100 });
+    expect(container.querySelectorAll('[data-part="list-skeleton-row"]')).toHaveLength(20);
+
+    sizeListSkeletons(375);
+    render(ListSkeleton, { variant: 'table', rows: 100 });
+    expect(skeletonCardHeights()).toHaveLength(20);
+  });
+
   it('makes the frame of the table form wait as its bars do: a fast load shows no empty frame', () => {
     const { container } = render(ListSkeleton, { variant: 'table', rows: 2 });
 
@@ -161,23 +170,5 @@ describe('ListSkeleton', () => {
     const row = table.querySelector('[data-part="list-skeleton-row"]');
     expect(row).toHaveClass('rounded-[10px]');
     expect(row?.parentElement).toHaveClass('gap-0.5');
-  });
-
-  it('keeps the frame and the rows in a narrow box for a table that scrolls (narrow="table")', () => {
-    observeWidths();
-    const { container } = render(ListSkeleton, {
-      variant: 'table',
-      rows: 2,
-      rowHeight: 58,
-      narrow: 'table',
-    });
-
-    notify?.([{ contentRect: { width: 375 } }]);
-    flushSync();
-
-    expect(container.querySelector('[data-part="list-skeleton-frame"]')).toBeInTheDocument();
-    const rows = container.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
-    expect(rows).toHaveLength(2);
-    expect(rows[0]?.style.height).toBe('58px');
   });
 });

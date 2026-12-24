@@ -3,6 +3,7 @@
   import { scyllaHref } from '@platform/context';
   import { IconButton, StatusShape } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { Tooltip, TooltipContent, TooltipTrigger } from '@scylla/ui/primitives';
   import {
     formatCoarseDuration,
     formatUpcomingTime,
@@ -26,6 +27,14 @@
   }
 
   let { row, projectId, now, onRun, running, onOpen }: Props = $props();
+
+  let name = $state<HTMLElement | null>(null);
+  let nameCut = $state(false);
+
+  /** The link covers its text, thus the link shows the whole name. */
+  const measureName = () => {
+    nameCut = !!name && name.scrollWidth > name.clientWidth;
+  };
 
   /** Why the server cancelled the last job: the label and the time tell it. */
   const reason = $derived(cancelReasonOf(row.cancelReason));
@@ -62,17 +71,30 @@
 >
   <StatusShape state={row.state} label={statusLabel} size={20} />
   <!-- The row shows the focus ring: the scroll margin holds the row above and below its link. -->
-  <a
-    href={scyllaHref.jobs(projectId, row.id)}
-    onclick={onOpen}
-    aria-label={t(projectCardMessages.openJobs(row.name))}
-    class="flex min-w-0 flex-1 scroll-my-3 items-center gap-1.5 rounded-md outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring max-md:scroll-my-4"
-  >
-    <span class="shrink-0 truncate text-sm font-medium text-foreground">{row.name}</span>
-    {#if row.branch}
-      <span class="min-w-0 truncate font-mono text-xs text-muted-foreground">{row.branch}</span>
-    {/if}
-  </a>
+  <Tooltip>
+    <TooltipTrigger onpointerenter={measureName} onfocus={measureName}>
+      {#snippet child({ props })}
+        <a
+          {...props}
+          href={scyllaHref.jobs(projectId, row.id)}
+          onclick={onOpen}
+          aria-label={t(projectCardMessages.openJobs(row.name))}
+          class="flex min-w-0 flex-1 scroll-my-3 items-center gap-1.5 rounded-md outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring max-md:scroll-my-4"
+        >
+          <span bind:this={name} class="min-w-0 truncate text-sm font-medium text-foreground">
+            {row.name}
+          </span>
+          {#if row.branch}
+            <!-- The branch cuts first. -->
+            <span class="min-w-0 shrink-99 truncate font-mono text-xs text-muted-foreground" data-hint={row.branch}>
+              {row.branch}
+            </span>
+          {/if}
+        </a>
+      {/snippet}
+    </TooltipTrigger>
+    {#if nameCut}<TooltipContent class="wrap-anywhere">{row.name}</TooltipContent>{/if}
+  </Tooltip>
   {#if time}
     <span class="shrink-0 text-xs whitespace-nowrap text-muted-foreground">{time}</span>
   {/if}

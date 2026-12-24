@@ -87,7 +87,8 @@ src/
 3. `initializeAppLocale()` — before the first render, so no frame shows untranslated text.
 4. `keepFocusInView(document)` (`@scylla/ui`): the one listener that brings a control whole into
    view when a navigation key gives it the focus. It covers each scroller of the app: no part of
-   the shell installs it again.
+   the shell installs it again. `keepFocusInPage(document)`, beside it, gives the focus of a control
+   that goes away to a near place of the page.
 5. `setAppNavigator(createAppRouter(app.router))`, then `mount(App)`.
 
 ## `loadExtensions` — what it merges, what it refuses
@@ -168,7 +169,9 @@ module gives an access policy.
   skeleton during this time.
 - **`createAppQueryClient` tells the handlers when a failure is `repeated`.** A query that failed
   at its last fetch gets `repeated: true` until it has a success. During an outage, each focus and
-  each poll fails again: a handler must not tell the user each time.
+  each poll fails again: a handler must not tell the user each time. A first load with no flag does
+  not count: it gets no toast, and a place can be silent, so the next place that wants the toast
+  (`toastsLoadError`) gets it.
 - **The router takes each link of the same origin, with no page load.** A link to a path that the
   server serves must have `rel="external"`, or the browser never calls the server. The compiled
   build has the same origin as the API, so this failure does not show on a Vite dev server, where
@@ -258,6 +261,9 @@ module gives an access policy.
   of links, has the same fade. This fade is opacity only: the frame does not use `in:enter` of
   `packages/ui/AGENTS.md` for the content that replaces a skeleton, because its rise of 4 px moves
   the title of the second sidebar off the line of the top bar.
+- **A long word in a page breaks** (`wrap-break-word` on the scroll area of `ShellFrame`). It does not
+  make a grid or a flex row smaller: a column needs `grid-cols-1` or `min-w-0` too. The spec
+  `e2e/page-width.e2e.ts` opens the pages with names of one long word.
 - **The crumbs stay on one line, always in the bar.** The top bar has a fixed height, so a second
   line goes out of the window. A label is at most `max-w-48`, with an ellipsis. When the full path
   does not fit, the crumbs go into a fold button (`Ellipsis`, 24 px, a `DropdownMenu` of links in
@@ -270,7 +276,8 @@ module gives an access policy.
   (`MIN_CUT_CURRENT_PX`) and less than its full width, the row is the button alone, with no
   separator, and the current level is the last item of the menu (`aria-current="page"`, not a
   link). A row of 0 px is the same case. A trail with no root (a space) has no step that keeps
-  the root. The button is one item of the row, with its own separator, at the place of the first
+  the root. On a phone, a trail of more than two levels always has the button: "Copy link" is the
+  last item of its menu, and the top bar shows no share button. The button is one item of the row, with its own separator, at the place of the first
   hidden crumb. The row has one button at most (`trailEntries`): a crumb between two hidden ones
   goes into it too. `measureTrailFold` (`trail-fold.attachments.svelte.ts`) reads a hidden copy
   of the full row in the `nav` (`aria-hidden`, `inert`, `invisible absolute`, `w-max`): the width
@@ -319,13 +326,20 @@ module gives an access policy.
   current one. A link with `heading` has this title above it, in the second sidebar and in the
   sheet of a phone. The title also covers the links after it, up to the next heading. A link with
   `inCommandBar: false` is in the sidebar only: use it for a filter of a list, not for a page.
+- **A link with `action` has a "+" at the end of its row** (`NavLink.action`, `NavRowAction.svelte`),
+  in the second sidebar and in the sheet of a phone. It is beside the button of the row, because a
+  button cannot hold a button, and the row keeps its room free (`pr-8`, `pr-11` on a phone). On a
+  mouse screen it shows on hover and focus. With no permission, there is no "+". The row back to
+  the list has none. `data-nav-url` stays on the button of the row.
 - **A module can add links of data to the second sidebar** (`shell.secondSidebarLinks`, e.g. the
   projects under "All projects"). They come after the pages, apart from them, and they look and
   open like the pages (`withModuleLinks`). Only the first link is apart, unless a link sets `apart`
   (the dashboards set `false`, and `true` on "New dashboard"). `DoubleSidebar` calls each source once, when it mounts,
   thus a source can create a query: read it only while `shown` is the id of its item. The sheet of a
   phone shows them too, with the search field: `SheetModuleLinks` calls the sources once more and
-  shows the links of the item of the URL in a card after its section (`sheetHolderOf`). A link can
+  shows the links of the item of the URL in a card after its section (`sheetHolderOf`). The sheet
+  selects one link: the page, or the module link when it is on this link (`activePage` of
+  `AppSidebar`). A link can
   have a `section` (`SecondSidebarSection`: a key, a title,
   a pin `icon` or a folder `color`, `folded`, `onToggle`, an `action`): the next links of one section
   show under its title, which folds them (`morphHeight`, as the sections of the projects page)
@@ -412,7 +426,7 @@ module gives an access policy.
   On the closed rail, a click between the rows, beside them, and at least 8 px above and below
   them does nothing and the cursor does not change: a click that misses a row by a few pixels does
   not open the rail. The separator is the way for the keyboard. On the open rail, each click that
-  is not on the bar or on the handle closes it: a row (it also opens its page), a gap between the
+  is not on the bar closes it: a row (it also opens its page), a gap between the
   rows, the logo, the empty part of the brand cell, a footer, the page. A press outside and Escape also close it. While
   one of its menus is open, the rail stays open: the click that opens the menu does not close it,
   and a choice in the menu closes the menu, then the rail. Thus `closeOnClick` reads the menus
@@ -423,11 +437,11 @@ module gives an access policy.
   `separator` role: the arrow keys move it by 16 px, Home and End go to the limits, and Enter gives
   the default width. It is not on a page with no second sidebar, not while the access policy is not
   ready, and not in the sheet of a phone.
-- **The handle is above the rail (`z-30` over `z-20`).** On the open rail, it covers the separator,
-  thus a drag on the edge also sets the width while the rail is open, and a press or a click on
-  it does not close the rail. During a drag, the open rail and the column have no transition
-  (`width.dragging`), thus their edge stays on the pointer. Else the column eases its width in
-  200 ms: a key on the handle, and a page with no second sidebar.
+- **The open rail has no handle.** It covers the second sidebar, and its edge is its separator: a
+  click on it closes the rail, over the full height. The handle comes back when the rail closes.
+  During a drag, the column has no transition (`width.dragging`), thus its edge stays on the
+  pointer. Else the column eases its width in 200 ms: a key on the handle, and a page with no
+  second sidebar.
 - **The width is in pixels, thus `ResizablePaneGroup` does not fit.** Its sizes are percent of the
   group, thus a minimum in percent gives a different width for each window, and the group must
   also hold the page.

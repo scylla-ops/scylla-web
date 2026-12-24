@@ -47,7 +47,7 @@
   {#if source.title || source.authorLogin}
     <div class="flex max-w-full min-w-0 items-center gap-2">
       {#if source.authorLogin}
-        <span class="inline-flex shrink-0 items-center" title={source.authorLogin}>
+        <span class="inline-flex shrink-0 items-center" data-hint={source.authorLogin}>
           {#if source.authorAvatarUrl}
             <img
               src={source.authorAvatarUrl}
@@ -62,7 +62,7 @@
         </span>
       {/if}
       {#if source.title}
-        <span class="min-w-0 truncate text-sm text-foreground" title={source.title}>
+        <span class="min-w-0 truncate text-sm text-foreground" data-hint={source.title}>
           {source.title}
         </span>
       {/if}
@@ -76,7 +76,7 @@
           class="inline-flex items-center"
           role="img"
           aria-label={t(TONE_LABEL[reportTone])}
-          title={t(TONE_LABEL[reportTone])}
+          data-hint={t(TONE_LABEL[reportTone])}
         >
           {#if reportTone === 'sent'}
             <CircleCheckIcon class="size-3.5 text-status-passed" aria-hidden="true" />
@@ -101,7 +101,7 @@
         {:else}
           <GitBranchIcon class="size-3 shrink-0" aria-hidden="true" />
         {/if}
-        <span class="truncate" title={ref.name}>{ref.name}</span>
+        <span class="truncate" data-hint={ref.name}>{ref.name}</span>
       </span>
     {/if}
     {#each source.pullRequests as pullRequest (pullRequest.number)}

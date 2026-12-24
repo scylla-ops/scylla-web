@@ -133,6 +133,8 @@
             blockId={block.id}
             block={block.data}
             fragment={library.fragmentOf(block.data.link.fragmentId)}
+            loading={library.loading}
+            failure={library.failure}
             workspaceName={library.workspaceName}
             {projectId}
             onChange={(content, skipped) => blueprint.updateBlock(block.id, content, skipped)}
@@ -158,6 +160,8 @@
         <PalettePanel
           {entries}
           fragments={library.fragments}
+          libraryLoading={library.loading}
+          libraryFailure={library.failure}
           workspaceName={library.workspaceName}
           {linkable}
           {drag}

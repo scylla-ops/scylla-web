@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { guardLeave } from '@scylla/core-sdk';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findTooltip, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -12,7 +13,7 @@ import type {
   WorkspacePage,
   WorkspaceSearch,
 } from '@base/features/workspace/domain/entities/workspace.entity.ts';
-import WorkspaceList from './WorkspaceList.svelte';
+import WorkspaceList from './WorkspaceListWithDialogs.fixture.svelte';
 import WorkspaceListFixture from './WorkspaceList.fixture.svelte';
 
 vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -126,6 +127,19 @@ describe('WorkspaceList', () => {
 
     expect(contextStore.getState().workspace).toEqual({ id: 'org-2', name: 'Globex Inc', slug: 'globex-inc' });
     expect(navigator.navigate).toHaveBeenCalledWith('/globex-inc/dashboard', undefined);
+  });
+
+  it('keeps the active workspace while the page asks about its draft', async () => {
+    grant({ 'org-1': ['list_access'], 'org-2': ['list_access'] });
+    setUp(() => Promise.resolve(workspaces));
+    teardown.push(guardLeave(() => true));
+    render(WorkspaceList);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Members of Globex Inc' }));
+    await fireEvent.click(screen.getByText('Globex Inc'));
+
+    expect(contextStore.getState().workspace.id).toBe('org-1');
+    expect(navigator.navigate).not.toHaveBeenCalled();
   });
 
   it('hides the row actions that the user may not use', async () => {
@@ -248,13 +262,13 @@ describe('WorkspaceList', () => {
     render(WorkspaceList);
 
     await userEvent.click(await screen.findByRole('button', { name: 'Delete Acme Corp' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
 
     await waitFor(() => expect(remove).toHaveBeenCalledWith('org-1'));
     await waitFor(() =>
       expect(contextStore.getState().workspace).toEqual({ id: 'org-2', name: 'Globex Inc', slug: 'globex-inc' }),
     );
-    expect(navigator.navigate).toHaveBeenCalledWith('/globex-inc/dashboard', undefined);
+    expect(navigator.navigate).toHaveBeenCalledWith('/globex-inc/dashboard', { replace: true });
   });
 
   it('keeps the active workspace after deleting another one', async () => {
@@ -263,7 +277,7 @@ describe('WorkspaceList', () => {
     render(WorkspaceList);
 
     await userEvent.click(await screen.findByRole('button', { name: 'Delete Globex Inc' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
 
     await waitFor(() => expect(remove).toHaveBeenCalledWith('org-2'));
     expect(contextStore.getState().workspace.id).toBe('org-1');
@@ -277,7 +291,7 @@ describe('WorkspaceList', () => {
     remove.mockReturnValue(new Promise<void>(resolve => (finish = resolve)));
     render(WorkspaceList);
     await userEvent.click(await screen.findByRole('button', { name: 'Delete Globex Inc' }));
-    const confirm = await screen.findByRole('button', { name: 'Continue' });
+    const confirm = await screen.findByRole('button', { name: 'Delete' });
 
     // The two clicks of a fast double click come before the page draws again.
     void fireEvent.click(confirm);
@@ -299,7 +313,7 @@ describe('WorkspaceList', () => {
     remove.mockRejectedValueOnce(new ScyllaError('no', { code: 'PERMISSION_DENIED' }));
     render(WorkspaceList);
     await userEvent.click(await screen.findByRole('button', { name: 'Delete Acme Corp' }));
-    const confirm = await screen.findByRole('button', { name: 'Continue' });
+    const confirm = await screen.findByRole('button', { name: 'Delete' });
 
     await userEvent.click(confirm);
     await waitFor(() => expect(remove).toHaveBeenCalledOnce());
@@ -417,6 +431,24 @@ describe('WorkspaceList', () => {
       });
       expect(screen.getByText('Alice Martin')).toBeInTheDocument();
       expect(screen.queryByText('Acme Corp')).not.toBeInTheDocument();
+    });
+
+    it('does not say that nothing matches when the search of the others fails', async () => {
+      seeAllWorkspaces();
+      listAll.mockRejectedValue(new ScyllaError('boom', { code: 'INTERNAL' }));
+      setUp(() => Promise.resolve(workspaces));
+      render(WorkspaceList);
+
+      await userEvent.type(await screen.findByRole('searchbox'), 'martin');
+
+      await waitFor(() =>
+        expect(listAll).toHaveBeenLastCalledWith(expect.objectContaining({ query: 'martin' })),
+      );
+      await waitFor(() => {
+        finishAnimations();
+        expect(screen.queryByText('Acme Corp')).not.toBeInTheDocument();
+      });
+      expect(screen.queryByText('No workspace matches this search.')).not.toBeInTheDocument();
     });
 
     it('opens "All workspaces…" with the text of the search', async () => {

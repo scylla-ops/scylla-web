@@ -89,6 +89,24 @@ export const pipelineJobsLink = (pipeline: PipelineRef | undefined): LinkTarget 
     ? { href: scyllaHref.jobs(pipeline.projectId, pipeline.id), place: pipelinePlace(pipeline) }
     : null;
 
+/**
+ * Where the jobs that a list leaves out are. The workspace has no list of its jobs, so it is the
+ * nearest page that holds them all: the jobs of their pipeline, their project, or the projects.
+ */
+export const moreJobsLink = (jobs: readonly JobPlace[]): LinkTarget | null => {
+  const [first] = jobs;
+  if (!first?.projectId) return null;
+  if (jobs.every(job => job.pipelineId === first.pipelineId)) {
+    return titled(
+      pipelineJobsLink({ ...first, id: first.pipelineId, name: first.pipelineName }),
+      t(linkMessages.openJobs),
+    );
+  }
+  return jobs.every(job => job.projectId === first.projectId)
+    ? titled(projectLink(first.projectId, first.projectName), t(linkMessages.openProject))
+    : { href: scyllaHref.projects(), title: t(linkMessages.openProjects) };
+};
+
 /** The triggers of a pipeline. `null` without the right to manage them: the page refuses. */
 export const triggersLink = (trigger: {
   pipelineId: string;

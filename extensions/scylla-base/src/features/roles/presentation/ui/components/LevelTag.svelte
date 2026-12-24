@@ -10,7 +10,7 @@
   const Icon = $derived(LEVEL_APPEARANCES[level].icon);
 </script>
 
-<Badge variant="secondary" class="gap-1.5 rounded-full font-medium">
-  <Icon class="size-3.5" />
+<Badge variant="secondary">
+  <Icon />
   {t(levelLabels[level])}
 </Badge>

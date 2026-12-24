@@ -13,15 +13,10 @@
   interface Props {
     /** `table`: the frame, the header and the rows of a table, at the height of the real table. */
     variant?: 'list' | 'table';
-    /** The number of rows to show. */
+    /** The number of rows to show. The table form shows 20 at most. */
     rows?: number;
     /** The height of one row of the real table, in px, with no gap. Table form only. */
     rowHeight?: number;
-    /**
-     * The table form in a narrow box (`cardsBelow`). `cards`: the cards of `DataTable`. `table`:
-     * the frame and the rows, for a table that scrolls in a narrow box.
-     */
-    narrow?: 'cards' | 'table';
     /**
      * The width of its own box, in px, below which the table form is cards: the
      * `cardLayoutWidthOf` of the columns of the real table.
@@ -48,7 +43,6 @@
     variant = 'list',
     rows = 3,
     rowHeight = DATA_TABLE_SKELETON_ROW_PX,
-    narrow = 'cards',
     cardsBelow = CARD_LAYOUT_WIDTH_PX,
     rowClass,
     class: className,
@@ -56,15 +50,19 @@
     label,
   }: Props = $props();
 
+  /** A page of 100 rows fills the screen with 20: the skeleton does not draw the others. */
+  const MAX_TABLE_ROWS = 20;
+  const tableRowCount = $derived(Math.min(rows, MAX_TABLE_ROWS));
+
   // As `DataTable`: below this width of its own box, the table is a list of cards.
   const layout = createCompactContainer(() => cardsBelow);
 </script>
 
 {#snippet tableRows()}
-  {#if layout.isCompact && narrow === 'cards'}
+  {#if layout.isCompact}
     <!-- The usual height, the gap and the corners of the cards of `DataTable`. -->
     <div class={cn('@container flex flex-col gap-2.5', className)}>
-      {#each Array.from({ length: rows }) as _, index (index)}
+      {#each Array.from({ length: tableRowCount }) as _, index (index)}
         <Skeleton
           data-part="list-skeleton-card"
           class={cn('h-[136px] w-full rounded-2xl', rowClass)}
@@ -76,7 +74,7 @@
     <div data-part="list-skeleton-frame" class={cn(TABLE_FRAME_CLASS, 'skeleton-frame')}>
       <Skeleton class="mb-0.5 h-8 w-full rounded-[10px]" data-part="list-skeleton-header" />
       <div class="flex flex-col gap-0.5">
-        {#each Array.from({ length: rows }) as _, index (index)}
+        {#each Array.from({ length: tableRowCount }) as _, index (index)}
           <div
             data-part="list-skeleton-row"
             class="flex items-center gap-4 rounded-[10px] px-4"
@@ -94,7 +92,7 @@
 
 <!-- The rows of a list that loads. The `Skeleton` waits before it shows: a fast load shows nothing. -->
 <div
-  {@attach variant === 'table' && narrow === 'cards' && layout.measure}
+  {@attach variant === 'table' && layout.measure}
   data-slot="list-skeleton"
   data-variant={variant}
   class="flex w-full flex-col gap-4"

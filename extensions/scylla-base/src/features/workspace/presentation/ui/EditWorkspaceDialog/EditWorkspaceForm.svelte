@@ -4,7 +4,7 @@
     FormItemType,
     IconField,
     ScyllaForm,
-    StableLabel,
+    SubmitButton,
     type FormItem,
     type FormValues,
     type IconChoice,
@@ -20,6 +20,7 @@
     workspaceIconChange,
     workspaceIconChoice,
   } from '@base/features/workspace/presentation/presenters/workspace-icon.presenter.ts';
+  import { fieldErrorsOf, refusedInField } from '@shared/presentation/presenters/field-refusal.presenter.ts';
   import { workspaceMessages } from '@base/features/workspace/presentation/messages/workspace.messages.ts';
 
   interface Props {
@@ -29,7 +30,11 @@
 
   let { workspace, close }: Props = $props();
 
-  const updateWorkspace = createMutation(() => workspaceMutations.update());
+  const REFUSALS = { SLUG_IN_USE: 'slug' } as const;
+  const updateWorkspace = createMutation(() => ({
+    ...workspaceMutations.update(),
+    meta: refusedInField(REFUSALS),
+  }));
   // svelte-ignore state_referenced_locally
   let icon = $state<IconChoice>(workspaceIconChoice(workspace.icon));
   const recent = recentColors();
@@ -69,7 +74,7 @@
   };
 </script>
 
-<ScyllaForm {items} isPending={updateWorkspace.isPending} onSubmit={handleSubmit}>
+<ScyllaForm {items} isPending={updateWorkspace.isPending} errors={fieldErrorsOf(updateWorkspace.error, REFUSALS)} onSubmit={handleSubmit}>
   {#snippet leading()}
     <IconField
       value={icon}
@@ -80,7 +85,7 @@
       disabled={updateWorkspace.isPending}
     />
   {/snippet}
-  {#snippet footer({ isValid, isPending })}
+  {#snippet footer({ isPending })}
     <DialogFooter>
       <Button
         type="button"
@@ -91,12 +96,11 @@
       >
         {t(workspaceMessages.cancel)}
       </Button>
-      <Button type="submit" disabled={!isValid || isPending}>
-        <StableLabel
-          text={isPending ? t(workspaceMessages.saving) : t(workspaceMessages.save)}
-          reserve={[t(workspaceMessages.save), t(workspaceMessages.saving)]}
-        />
-      </Button>
+      <SubmitButton
+        label={t(workspaceMessages.save)}
+        pendingLabel={t(workspaceMessages.saving)}
+        pending={isPending}
+      />
     </DialogFooter>
   {/snippet}
 </ScyllaForm>

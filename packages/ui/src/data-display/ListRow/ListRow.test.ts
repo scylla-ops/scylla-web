@@ -21,7 +21,7 @@ describe('ListRow', () => {
 
     const row = rowOf(container);
     expect(row).not.toHaveAttribute('data-stacked');
-    expect(screen.getByText('Payments')).toHaveAttribute('title', 'Payments');
+    expect(screen.getByText('Payments')).toHaveAttribute('data-hint', 'Payments');
     // The details are after the title, and the time is at the end, before the actions.
     const texts = [...row.querySelectorAll('span')].map(span => span.textContent);
     expect(texts.indexOf('Last job 2 min ago')).toBeGreaterThan(texts.indexOf('acme/payments'));

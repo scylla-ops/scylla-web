@@ -1,12 +1,13 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach, type Mock } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { getQueryClient } from '@scylla/core-sdk';
+import { getQueryClient, navigateTo } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import type { MemberEntity, MemberRoleEntity } from '@base/features/access';
 import { loadPendingInvitations } from '@base/features/invitation';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { addRow, expectAddRow } from '@test/add-row.ts';
 import { entersWith } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -159,6 +160,19 @@ describe('WorkspaceMembersPage', () => {
     expect(listMembers).not.toHaveBeenCalled();
   });
 
+  it('hides the open invitations while the members load: the rows would move them', async () => {
+    let arrive: (value: MemberEntity[]) => void = () => undefined;
+    listMembers.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    render(WorkspaceMembersPage);
+    const box = (await screen.findByText('Open invitations')).closest('.transition-opacity');
+    expect(box).toHaveClass('invisible');
+
+    arrive([member('user-1', 'Alice', [ownerRole])]);
+
+    await screen.findByText('Alice');
+    expect(box).not.toHaveClass('invisible');
+  });
+
   it('shows the workspace roles and the project roles of each person', async () => {
     render(WorkspaceMembersPage);
 
@@ -236,7 +250,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     await screen.findByText('Alice');
 
-    expect(screen.getByRole('button', { name: 'Add members' })).toBeEnabled();
+    expect(screen.getAllByRole('button', { name: 'Add members' })[0]).toBeEnabled();
   });
 
   it('disables adding members without MANAGE_WORKSPACE_GRANTS', async () => {
@@ -244,7 +258,7 @@ describe('WorkspaceMembersPage', () => {
     render(WorkspaceMembersPage);
     await screen.findByText('Alice');
 
-    expect(screen.getByRole('button', { name: 'Add members' })).toHaveAttribute(
+    expect(screen.getAllByRole('button', { name: 'Add members' })[0]).toHaveAttribute(
       'aria-disabled',
       'true',
     );
@@ -256,7 +270,7 @@ describe('WorkspaceMembersPage', () => {
       render(WorkspaceMembersPage);
 
       const alert = await screen.findByRole('alert');
-      expect(within(alert).getByText('Unable to load members')).toBeInTheDocument();
+      expect(within(alert).getByText("We couldn't load the members")).toBeInTheDocument();
       expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
       expect(document.querySelector('[data-slot="empty-state"]')).not.toBeInTheDocument();
       // The one add button is the one of the header.
@@ -272,12 +286,12 @@ describe('WorkspaceMembersPage', () => {
       getAll.mockResolvedValue({ items: [{ id: 'user-1', username: 'alice', isActive: true }] });
       render(WorkspaceMembersPage);
       await screen.findByRole('alert');
-      await userEvent.click(screen.getByRole('button', { name: 'Add members' }));
+      await userEvent.click(screen.getAllByRole('button', { name: 'Add members' })[0]);
       const dialog = await screen.findByRole('dialog');
 
       await userEvent.click(within(dialog).getByLabelText('People'));
 
-      expect(within(dialog).getByText(/^Unable to load members\. /)).toBeInTheDocument();
+      expect(within(dialog).getByText(/^We couldn't load the members\. /)).toBeInTheDocument();
       expect(screen.queryByRole('option', { hidden: true, name: /alice/ })).not.toBeInTheDocument();
     });
 
@@ -741,6 +755,22 @@ describe('WorkspaceMembersPage', () => {
       expect(await screen.findByRole('dialog', { name: 'Add members to Acme' })).toBeInTheDocument();
     });
 
+    it('opens the add dialog again on the open page', async () => {
+      navigator = installTestNavigator({ pathname: '/acme/access/members' });
+      render(WorkspaceMembersPage);
+      await screen.findByText('Alice');
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+      for (let press = 0; press < 2; press++) {
+        navigateTo('/acme/access/members?add');
+        expect(
+          await screen.findByRole('dialog', { name: 'Add members to Acme' }),
+        ).toBeInTheDocument();
+        await userEvent.keyboard('{Escape}');
+        await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      }
+    });
+
     it('opens nothing with ?add for a person who may not add', async () => {
       grant([Permission.LIST_WORKSPACE_MEMBERS, Permission.LIST_USERS]);
       navigator = installTestNavigator({ pathname: '/acme/access/members', search: '?add' });
@@ -749,5 +779,39 @@ describe('WorkspaceMembersPage', () => {
 
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('the end of the list', () => {
+  it('opens the dialog of the people, and goes away in a search', async () => {
+    render(WorkspaceMembersPage);
+    await expectAddRow('Add members');
+
+    await userEvent.type(screen.getByRole('searchbox'), 'ali');
+    await expectAddRow(null);
+    await userEvent.clear(screen.getByRole('searchbox'));
+    await expectAddRow('Add members');
+
+    await userEvent.click(addRow()!);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('leads the tab of the apps to the form of a new app', async () => {
+    render(WorkspaceMembersPage);
+    await userEvent.click(await screen.findByRole('radio', { name: /^Apps/ }));
+
+    await expectAddRow('Add an app');
+    expect(addRow()).toHaveAttribute('href', '/acme/apps?add');
+  });
+
+  it('is not there for a person who may only read the members', async () => {
+    grant([Permission.LIST_WORKSPACE_MEMBERS, Permission.LIST_USERS]);
+    render(WorkspaceMembersPage);
+
+    expect(await screen.findByText('Alice')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
+    await userEvent.click(screen.getByRole('radio', { name: /^Apps/ }));
+    expect(await screen.findByText('deploy-bot')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
   });
 });

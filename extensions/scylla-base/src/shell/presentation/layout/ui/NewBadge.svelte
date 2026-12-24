@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SIDEBAR_FADE } from '@scylla/ui/primitives';
+  import { Badge, SIDEBAR_FADE } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { highlightIdForNav, isUnseen } from '../whats-new.state.svelte.ts';
@@ -12,12 +12,20 @@
 </script>
 
 {#if highlightId && isUnseen(highlightId)}
-  <span class={cn('relative ml-auto inline-flex', SIDEBAR_FADE)}>
-    <span class="absolute inset-0 animate-ping rounded-full bg-primary opacity-40"></span>
-    <span
-      class="relative rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold leading-none text-primary-foreground"
-    >
-      {t(layoutMessages.newBadge)}
+  <!-- The name of the page takes its room first. With no room for the word, the pill wraps to a
+       second line, which the clip hides, and the dot under it shows. The word stays for a screen
+       reader, and the hint of the dot gives it. -->
+  <span
+    data-slot="new-badge"
+    class={cn('-mr-1 ml-auto flex h-5 min-w-2 shrink-[99999] flex-wrap justify-end overflow-y-clip', SIDEBAR_FADE)}
+  >
+    <span class="my-1.5 size-2 rounded-full bg-primary" data-hint={t(layoutMessages.newBadge)}></span>
+    <span class="relative -ml-2 flex h-5 shrink-0 items-center">
+      <!-- It grows to two times its size: 6 px out of the pill, not over the name and the edge. -->
+      <span
+        class="absolute inset-x-[20%] inset-y-1/4 animate-ping rounded-full bg-primary opacity-40"
+      ></span>
+      <Badge class="relative px-1">{t(layoutMessages.newBadge)}</Badge>
     </span>
   </span>
 {/if}

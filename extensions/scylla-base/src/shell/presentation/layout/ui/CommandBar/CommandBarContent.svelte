@@ -1,9 +1,8 @@
 <script lang="ts">
-  import { flip } from 'svelte/animate';
-  import { fade } from 'svelte/transition';
   import SearchIcon from '@lucide/svelte/icons/search';
   import { can } from '@platform/authz';
-  import { contextStore, navigateTo, workspaceUrl } from '@platform/context';
+  import { contextStore, navigateTo, openWorkspace } from '@platform/context';
+  import { openFormAt } from '@scylla/core-sdk';
   import {
     installedExtensions,
     navLinks,
@@ -11,7 +10,7 @@
     type CommandDefinition,
     type CommandForm,
   } from '@scylla/core-sdk';
-  import { ColorGlyph, motionDuration, swapIn, swapOut } from '@scylla/ui';
+  import { ColorGlyph, fadeIn, reflow, swapIn, swapOut } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
     Command,
@@ -172,7 +171,9 @@
       case 'go':
         remember(row);
         close();
-        navigateTo(effect.href);
+        // An action opens a form, maybe on the open page, over its draft.
+        if (row.group === 'actions') openFormAt(effect.href);
+        else navigateTo(effect.href);
         break;
       case 'form':
         remember(row);
@@ -197,8 +198,7 @@
       case 'switch':
         remember(row);
         close();
-        contextStore.getState().setWorkspace(effect.workspace.id, effect.workspace.name, effect.workspace.slug);
-        navigateTo(workspaceUrl(effect.workspace.slug));
+        openWorkspace(effect.workspace);
         break;
     }
   };
@@ -296,7 +296,7 @@
           tabindex="-1"
           in:swapIn
           out:swapOut
-          animate:flip={{ duration: motionDuration(200) }}
+          animate:reflow
           aria-pressed={chipPressed(value, filter)}
           class={cn(
             'shrink-0 rounded-md px-2 py-0.5 text-xs text-muted-foreground outline-hidden transition-colors hover:bg-accent motion-reduce:transition-none',
@@ -368,7 +368,7 @@
                     <!-- A workspace: the avatar of its owner, then the role and the counts. -->
                     <span
                       class="flex min-w-0 items-center gap-1 text-xs text-muted-foreground"
-                      in:fade|global={{ duration: motionDuration(150) }}
+                      in:fadeIn|global
                     >
                       <span class="shrink-0">{row.type} ·</span>
                       <IdentityAvatar profile={row.owner} size={16} />
@@ -427,7 +427,7 @@
       {/if}
       {#if searching && results.total === 0 && !sources.loading && search.searching.length === 0 && failed.length === 0}
         <p
-          in:fade={{ duration: motionDuration(150) }}
+          in:fadeIn
           class="absolute inset-0 flex items-center justify-center px-3 text-center text-sm text-muted-foreground"
         >
           {t(layoutMessages.searchNoResult)}
@@ -445,7 +445,7 @@
       data-part="command-hint"
       aria-hidden="true"
     >
-      <span class="line-clamp-2 min-w-0 flex-1 sm:line-clamp-1" title={sentence || undefined}>
+      <span class="line-clamp-2 min-w-0 flex-1 sm:line-clamp-1" data-hint={sentence || undefined}>
         {sentence}
       </span>
       <span class="hidden shrink-0 items-center gap-3 sm:flex">

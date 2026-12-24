@@ -319,16 +319,33 @@ describe('JobLogViewer', () => {
       throw new ScyllaError('no stream');
     });
 
-    render(JobLogViewer, {});
+    render(JobLogViewer, { isLive: true });
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Error loading logs...');
+    expect(screen.queryByText('Streaming live output')).not.toBeInTheDocument();
+    expect(alert).toHaveTextContent("We couldn't load the logs");
     expect(alert).toHaveAttribute('data-size', 'compact');
     expect(editor()).toBeNull();
   });
 
+  it('tries again when the log did not load', async () => {
+    const tailLogs = vi
+      .fn()
+      .mockImplementationOnce(() => {
+        throw new ScyllaError('no stream');
+      })
+      .mockImplementation(() => streamOf([logLine('first line')]));
+    install(tailLogs);
+    render(JobLogViewer, {});
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+
+    await linesShown('first line');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('keeps the lines and says so under them when the live tail stops', async () => {
-    install(() => ({
+    const tailLogs = vi.fn<JobsRepository['tailLogs']>(() => ({
       // eslint-disable-next-line @typescript-eslint/require-await
       logs: (async function* () {
         yield logLine('first line');
@@ -336,12 +353,23 @@ describe('JobLogViewer', () => {
       })(),
       cancel: vi.fn(),
     }));
+    install(tailLogs);
 
     render(JobLogViewer, { isLive: true });
 
-    expect(await screen.findByText(/^The live tail stopped\./)).toBeInTheDocument();
+    expect(await screen.findByText(/^The live log was interrupted\./)).toBeInTheDocument();
     expect(content()?.textContent).toContain('first line');
-    expect(screen.queryByText('Error loading logs...')).not.toBeInTheDocument();
+    expect(screen.queryByText("We couldn't load the logs")).not.toBeInTheDocument();
+
+    const shown = editor();
+    const next = streamOf([logLine('first line'), logLine('second line')]);
+    tailLogs.mockImplementation(() => next);
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    await linesShown('second line');
+    expect(content()?.textContent?.match(/first line/g)).toHaveLength(1);
+    expect(editor()).toBe(shown);
+    expect(screen.queryByText(/^The live log was interrupted\./)).not.toBeInTheDocument();
   });
 
   it('says that the log is live only while the job runs and the stream is open', async () => {

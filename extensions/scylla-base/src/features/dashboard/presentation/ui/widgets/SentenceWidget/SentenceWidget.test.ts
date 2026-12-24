@@ -50,7 +50,14 @@ describe('SentenceWidget', () => {
     show(widgets({ attention }));
 
     expect(screen.queryByText('All clear.')).not.toBeInTheDocument();
-    expect(screen.getByText('Could not load')).toBeInTheDocument();
+    expect(screen.getByText("Couldn't load")).toBeInTheDocument();
+  });
+
+  it('keeps the count when a refresh fails: it does not say that all is clear', () => {
+    show(widgets({ attention: failed({ items: [], openCount: 2 }) }));
+
+    expect(screen.getByText('2 things')).toBeInTheDocument();
+    expect(screen.queryByText("Couldn't load")).not.toBeInTheDocument();
   });
 
   it('is locked when the server refuses the items, and names no permission of another list', () => {

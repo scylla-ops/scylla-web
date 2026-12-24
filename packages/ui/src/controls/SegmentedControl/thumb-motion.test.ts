@@ -2,7 +2,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   LEADING_REACH,
-  REDUCED_MS,
   SETTLE,
   STRETCH_MS,
   TRAILING_REACH,
@@ -24,14 +23,14 @@ const at = (keyframes: Keyframe[], ms: number, duration: number) =>
 
 describe('thumbKeyframes', () => {
   it('starts on the old segment and ends on the new one', () => {
-    const { keyframes } = thumbKeyframes(LEFT, RIGHT, { move: 'stretch', reduced: false });
+    const { keyframes } = thumbKeyframes(LEFT, RIGHT, 'stretch');
 
     expect(keyframes[0]).toMatchObject({ offset: 0, left: '3px', width: '40px' });
     expect(keyframes.at(-1)).toMatchObject({ offset: 1, left: '103px', width: '60px' });
   });
 
   it('moves the right edge first when it goes right', () => {
-    const { keyframes, duration } = thumbKeyframes(LEFT, RIGHT, { move: 'stretch', reduced: false });
+    const { keyframes, duration } = thumbKeyframes(LEFT, RIGHT, 'stretch');
 
     const stretched = edges(at(keyframes, STRETCH_MS, duration));
 
@@ -41,7 +40,7 @@ describe('thumbKeyframes', () => {
   });
 
   it('moves the left edge first when it goes left', () => {
-    const { keyframes, duration } = thumbKeyframes(RIGHT, LEFT, { move: 'stretch', reduced: false });
+    const { keyframes, duration } = thumbKeyframes(RIGHT, LEFT, 'stretch');
 
     const stretched = edges(at(keyframes, STRETCH_MS, duration));
 
@@ -50,7 +49,7 @@ describe('thumbKeyframes', () => {
   });
 
   it('goes a little past the new segment before it settles', () => {
-    const { keyframes } = thumbKeyframes(LEFT, RIGHT, { move: 'stretch', reduced: false });
+    const { keyframes } = thumbKeyframes(LEFT, RIGHT, 'stretch');
 
     const furthest = Math.max(...keyframes.map(frame => edges(frame).right));
 
@@ -59,7 +58,7 @@ describe('thumbKeyframes', () => {
   });
 
   it('is on the new segment after a quarter of a second: only the bounce moves it after that', () => {
-    const { keyframes, duration } = thumbKeyframes(LEFT, RIGHT, { move: 'stretch', reduced: false });
+    const { keyframes, duration } = thumbKeyframes(LEFT, RIGHT, 'stretch');
 
     const late = keyframes.filter(frame => (frame.offset ?? 0) * duration >= LANDED_MS);
 
@@ -72,21 +71,9 @@ describe('thumbKeyframes', () => {
   });
 
   it('only settles when it follows a change of size', () => {
-    const { keyframes, duration } = thumbKeyframes(LEFT, RIGHT, { move: 'settle', reduced: false });
+    const { keyframes, duration } = thumbKeyframes(LEFT, RIGHT, 'settle');
 
     expect(duration).toBe(SETTLE.duration);
-    expect(keyframes.at(-1)).toMatchObject({ offset: 1, left: '103px', width: '60px' });
-  });
-
-  it('slides with no stretch and no bounce when the user asks for less motion', () => {
-    const { keyframes, duration } = thumbKeyframes(LEFT, RIGHT, { move: 'stretch', reduced: true });
-
-    expect(duration).toBe(REDUCED_MS);
-    for (const frame of keyframes) {
-      const { left, right } = edges(frame);
-      expect((left - 3) / 100).toBeCloseTo((right - 43) / 120);
-      expect(right).toBeLessThanOrEqual(163);
-    }
     expect(keyframes.at(-1)).toMatchObject({ offset: 1, left: '103px', width: '60px' });
   });
 });

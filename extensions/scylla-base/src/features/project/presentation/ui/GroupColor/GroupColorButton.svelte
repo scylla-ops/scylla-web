@@ -55,11 +55,11 @@
 <Popover {open} onOpenChange={openChange}>
   <PopoverTrigger
     aria-label={label}
-    title={label}
+    data-hint={label}
     {disabled}
     data-part="group-color-button"
     class={cn(
-      'focus-visible:ring-ring/50 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none data-[state=open]:bg-accent',
+      'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors duration-150 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none data-[state=open]:bg-accent',
       className,
     )}
   >

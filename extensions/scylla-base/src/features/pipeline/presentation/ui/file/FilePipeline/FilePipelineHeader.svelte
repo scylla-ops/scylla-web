@@ -59,7 +59,7 @@
   </div>
 
   <div class="flex shrink-0 items-center gap-3">
-    <Badge variant="outline" class="h-6 px-2.5">
+    <Badge variant="outline" size="md">
       <FileCodeIcon aria-hidden="true" />
       {t(fileMessages.fromFile)}
     </Badge>

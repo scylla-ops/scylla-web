@@ -42,5 +42,18 @@ export const buttonVariants = cva(
   },
 );
 
+/** The hover of a pending button: the look at rest, as a disabled button has no hover. */
+export const PENDING_BUTTON_CLASS: Record<NonNullable<ButtonVariant>, string> = {
+  default: 'cursor-not-allowed opacity-50 hover:bg-primary',
+  destructive: 'cursor-not-allowed opacity-50 hover:bg-destructive',
+  outline: 'cursor-not-allowed opacity-50 hover:bg-transparent hover:text-inherit',
+  secondary: 'cursor-not-allowed opacity-50 hover:bg-secondary',
+  ghost:
+    'cursor-not-allowed opacity-50 hover:bg-transparent hover:text-foreground dark:hover:bg-transparent',
+  'ghost-destructive':
+    'cursor-not-allowed opacity-50 hover:bg-transparent hover:text-destructive',
+  link: 'cursor-not-allowed opacity-50 hover:no-underline',
+};
+
 export type ButtonVariant = VariantProps<typeof buttonVariants>['variant'];
 export type ButtonSize = VariantProps<typeof buttonVariants>['size'];

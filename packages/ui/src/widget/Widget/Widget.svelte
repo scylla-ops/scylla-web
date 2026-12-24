@@ -1,17 +1,25 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { LucideIcon } from '../../icon.ts';
+  import { Tooltip, TooltipContent, TooltipTrigger } from '../../primitives/index.ts';
   import { cn } from '../../utils/index.ts';
+  import WidgetHeaderLine from './WidgetHeaderLine.svelte';
   import { widgetSpanStyle, type WidgetSize } from '../widget-size.ts';
 
   interface Props {
     size: WidgetSize;
     title: string;
+    /** One word for the title of the size `xs` on the narrow grid. The name of the widget stays `title`. */
+    shortTitle?: string;
     icon?: LucideIcon;
-    /** A short text after the title: the period, the scope. */
+    /** A short text after the title: the period, the scope. With no room, it goes away whole. */
     meta?: string;
-    /** The right end of the header: a count, a state, or actions. */
+    /** The right end of the header: a count or a state, with no control. With no room, it goes away whole. */
     aside?: Snippet;
+    /** A control at the right end of the header: it always shows, and a long title is cut. */
+    action?: Snippet;
+    /** The names of the colors of a chart, in place of `aside`. With no room, they go under the title. */
+    legend?: Snippet;
     /** The header stays for the screen readers only: the content has its own title. */
     bare?: boolean;
     /** The controls of the edit mode of a dashboard, over the card. */
@@ -25,9 +33,12 @@
   let {
     size,
     title,
+    shortTitle,
     icon: Icon,
     meta,
     aside,
+    action,
+    legend,
     bare = false,
     editing,
     side,
@@ -36,8 +47,55 @@
   }: Props = $props();
 
   const titleId = $props.id();
+
+  let titleCut = $state(false);
+  /** A cut title takes the focus and has a tooltip. A whole title is plain text. */
+  const watchTitle = (heading: HTMLElement) => {
+    const text = document.createRange();
+    const observer = new ResizeObserver(() => {
+      text.selectNodeContents(heading);
+      titleCut = text.getBoundingClientRect().width > heading.clientWidth + 0.5;
+    });
+    observer.observe(heading);
+    return () => observer.disconnect();
+  };
   const compact = $derived(size === 'xs');
+  const short = $derived(compact && shortTitle && shortTitle !== title ? shortTitle : undefined);
 </script>
+
+{#snippet titleText()}
+  {#if short}
+    <span class="@3xl:hidden">{short}</span><span class="@max-3xl:hidden">{title}</span>
+  {:else}
+    {title}
+  {/if}
+{/snippet}
+
+{#snippet lead()}
+  {#if Icon}
+    <Icon aria-hidden="true" class={cn('shrink-0 text-primary', compact ? 'size-3.5' : 'size-4')} />
+  {/if}
+  <h3
+    id={titleId}
+    aria-label={short && title}
+    {@attach bare ? undefined : watchTitle}
+    class={cn('min-w-0 truncate', compact ? 'text-xs text-muted-foreground' : 'font-display text-base leading-5 font-medium', size === 's' && '@max-3xl:text-sm')}
+  >
+    {#if titleCut && !bare}
+      <Tooltip>
+        <TooltipTrigger>
+          {#snippet child({ props })}
+            <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+            <span {...props} tabindex="0" class="block truncate rounded-xs -outline-offset-2">{@render titleText()}</span>
+          {/snippet}
+        </TooltipTrigger>
+        <TooltipContent>{title}</TooltipContent>
+      </Tooltip>
+    {:else}
+      {@render titleText()}
+    {/if}
+  </h3>
+{/snippet}
 
 <section
   data-slot="widget"
@@ -52,31 +110,15 @@
   )}
 >
   <div class={cn('flex min-h-0 min-w-0 flex-col', compact ? 'flex-1 justify-center gap-1' : 'contents')}>
-    <header class={cn('flex min-w-0 shrink-0 items-center gap-2', compact ? 'h-4' : 'h-5', bare && 'sr-only')}>
-      {#if Icon}
-        <Icon aria-hidden="true" class={cn('shrink-0 text-primary', compact ? 'size-3.5' : 'size-4')} />
-      {/if}
-      <h3
-        id={titleId}
-        class={cn('truncate', compact ? 'text-xs text-muted-foreground' : 'font-display text-[15px] font-medium')}
-      >
-        {title}
-      </h3>
-      {#if meta}
-        <span class="truncate text-xs text-muted-foreground">{meta}</span>
-      {/if}
-      {#if aside}
-        <div class="ml-auto flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-          {@render aside()}
-        </div>
-      {/if}
+    <header class={cn('min-w-0 shrink-0', bare && 'sr-only')}>
+      <WidgetHeaderLine {lead} {meta} aside={legend ?? aside} {action} height={compact ? 'h-4' : 'h-5'} wraps={!!legend} />
     </header>
     <div data-part="widget-content" class={cn('flex min-h-0 min-w-0 flex-col', !compact && 'flex-1')}>
       {@render children()}
     </div>
   </div>
   {#if side && compact}
-    <div data-part="widget-side" class="flex shrink-0 items-center self-stretch">
+    <div data-part="widget-side" class="flex shrink-0 items-center self-stretch @max-lg:hidden">
       {@render side()}
     </div>
   {/if}

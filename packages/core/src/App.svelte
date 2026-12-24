@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { HintHost } from '@scylla/ui';
   import { Toaster } from '@scylla/ui/primitives';
   import RouterView from './routing/view/RouterView/RouterView.svelte';
   import { shellConfig } from './shell/shell-config.ts';
@@ -12,3 +13,4 @@
   <Overlay />
 {/each}
 <Toaster />
+<HintHost />

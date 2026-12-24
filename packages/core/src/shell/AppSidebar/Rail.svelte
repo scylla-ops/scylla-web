@@ -63,7 +63,7 @@
   <Tooltip disabled={open} ignoreNonKeyboardFocus>
     <TooltipTrigger
       class={cn(
-        'group/row relative isolate flex h-8 shrink-0 items-center gap-2 rounded-lg px-2 text-left text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+        'group/row relative isolate flex h-8 shrink-0 items-center gap-2 rounded-lg px-2 text-left text-sm',
         rowWidth,
         'motion-reduce:transition-[color] motion-reduce:duration-150 motion-reduce:ease-out',
         active && 'text-sidebar-primary-foreground',
@@ -196,7 +196,7 @@
     )}
     aria-label={label}
     aria-expanded={open}
-    title={label}
+    data-hint={label}
     onclick={onToggle}
   ></button>
 </nav>

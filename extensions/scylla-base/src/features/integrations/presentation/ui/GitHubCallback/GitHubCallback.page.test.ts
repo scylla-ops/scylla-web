@@ -224,7 +224,7 @@ describe('GitHubCallbackPage', () => {
 
   it.each([
     ['STATE_EXPIRED', 'The link expired. Start again.'],
-    ['INSTALLATION_NOT_VISIBLE', 'You cannot see this installation on GitHub.'],
+    ['INSTALLATION_NOT_VISIBLE', "You can't see this installation on GitHub."],
     ['INSTALL_CANCELLED', 'The install was cancelled.'],
     ['INSTALL_PENDING_APPROVAL', 'An organization owner must approve the request on GitHub.'],
   ])(

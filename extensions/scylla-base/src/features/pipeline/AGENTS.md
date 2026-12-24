@@ -246,7 +246,6 @@ presentation/
                                              in a project of files
       pipeline-document.state.svelte.ts      the document of both tabs: script text, baseline, dirty
                                              check, the issue that stops the save; MissingDocument
-      unsaved-changes.effect.svelte.ts       warnBeforeUnload: the browser's prompt while unsaved
       unsaved-changes.state.svelte.ts        createUnsavedChanges: the document, the links and a typed
                                              name; the version that a save sends
       fragment-links.state.svelte.ts         the links of the edited pipeline, and their dirty check
@@ -306,7 +305,9 @@ presentation/
                                              or block / the box selection / the start node
           StartPanel/                        the panel of the start node: its title, and the zone
                                              pipelinePoints.startPanel for its body
-          PalettePanel.svelte                the tabs Nodes and Library (LibraryPalette/)
+          PalettePanel.svelte                the tabs Nodes and Library (LibraryPalette/). With `loading` or
+                                             `failure` of `EditorLibrary`, the library is not "empty"
+                                             and a linked fragment is not "gone"
           FragmentInspector/                 a block: version, parameters, update, detach, remove
                                              (block-inspector.state.svelte.ts)
           SelectionPanel/                    the selected nodes and their parameters
@@ -349,8 +350,8 @@ the tab of a file pipeline (`?ref=branch:dev&tab=scripting`, `createFilePipeline
 reads them and writes them in place of the current history entry. A default value writes no
 parameter.
 
-**One nav entry**, Library, in the workspace section. Pipelines are the project index, reached
-by entering a project. While it shows, the second sidebar lists the fragments of the library
+**Nav entries**: Library, in the workspace section, and Pipelines, the project index, in the
+sidebar of a project, with a "+" to `create` (`CREATE_PIPELINE`). While it shows, the second sidebar lists the fragments of the library
 (`shell.secondSidebarLinks: fragmentLinks`), under a search field that filters them by name
 (`shell.secondSidebarSearch: fragmentSearch`). On the Library list the trail is the root alone,
 the current crumb (its row has the title of the root), and the crumb of a fragment is its name.
@@ -378,6 +379,8 @@ the page.
   default branch, with no dialog, and needs `RUN_PIPELINE` on the project. The context of a zone
   has the `density` of the section: `cardBody` shows in the comfortable card only, and the footer
   draws its line for each density (no border in a tile, where it is centered).
+  A failed read of the batch shows one time on each card: in the body, with "Try again", else in
+  the footer.
 
 - **A block of the library is drawn, never saved.** The document always holds the nodes of a
   linked fragment, with the prefix of their block (`instantiate`), so the server runs them as any
@@ -583,7 +586,7 @@ the page.
   Until then, `CanvasCurtain` covers the canvas and the side panel with the look of an empty
   canvas, and the blueprint is `inert`: the user does not see the side panel or the view move.
   The times are in `CURTAIN_TIMES`: nothing for 300 ms, then the logo for 400 ms at least, a
-  line after 4 s; the logo fades out in 120 ms, then the curtain in 200 ms. With reduced motion,
+  line after 4 s; the logo fades out in 120 ms, then the curtain in 150 ms (`exit`). With reduced motion,
   the dots do not move and a line says that the pipeline loads. A failed load shows in the
   curtain, with Try again (`refetch`), never as a page of its own.
 - **The view frames the nodes until the user moves it.** `keepFitted` (`@scylla/ui`) fits again

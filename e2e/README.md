@@ -55,6 +55,11 @@ Each spec makes its own users, so a run needs no reset of the database.
   Marketplace (with a false empty list), the sidebar of the dashboard and "Add a widget" fits its
   field, in English and in French, at 1280 and 375 px. `scrollWidth` does not count a placeholder:
   the spec puts the text in the field as a value for the time of the measure.
+- `page-width.e2e.ts`: no page scrolls to the side on a phone. The spec opens each main page of a
+  workspace whose names are one long word, at 375 and 320 px, in the two languages, and reads the
+  width of the scroll area of the shell and of the document. The message names the parts that go
+  out the most. The account is no administrator: the pages of the administration get false answers
+  (`false-answers.ts`).
 - `long-words.e2e.ts`: a name of 50 letters with no space stays inside the dialogs of the features,
   at 1280 and 375 px: the workspace, its members and their roles, a secret, an app, a role, and a
   fragment (save, publish, use in a pipeline). The spec makes a workspace where each name is one

@@ -15,7 +15,7 @@
   } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
-  import { formatTime } from '@shared/utils/date-utils.ts';
+  import { formatTime, NO_VALUE } from '@shared/utils/date-utils.ts';
   import { type AppEntity, needsUpdate } from '@base/features/apps/domain/entities/app.entity.ts';
   import { releaseOf } from '@base/features/apps/domain/structs/runner-install.struct.ts';
   import { appQueries } from '@base/features/apps/presentation/apps.queries.ts';
@@ -79,7 +79,6 @@
                     {...props}
                     tabindex={0}
                     variant={refused ? 'destructive' : 'warning'}
-                    class="h-4.5"
                   >
                     <TriangleAlertIcon aria-hidden="true" />
                     {@render text(host.version)}
@@ -99,29 +98,29 @@
           </dd>
           <dt class="text-muted-foreground">{t(messages.serverVersion)}</dt>
           <dd class="flex items-center justify-end">
-            <Badge variant="secondary" class="h-4.5">
-              {@render text(server.data?.version ?? '–')}
+            <Badge variant="secondary">
+              {@render text(server.data?.version ?? NO_VALUE)}
             </Badge>
           </dd>
         {:else}
           {@render fact(messages.runnerVersion, host.version, true)}
-          {@render fact(messages.serverVersion, server.data?.version ?? '–', true)}
+          {@render fact(messages.serverVersion, server.data?.version ?? NO_VALUE, true)}
         {/if}
-        {@render fact(messages.cpus, host.cpuCount === null ? '–' : String(host.cpuCount))}
+        {@render fact(messages.cpus, host.cpuCount === null ? NO_VALUE : String(host.cpuCount))}
         {@render fact(
           messages.memory,
-          host.totalMemoryMb === null ? '–' : memoryText(host.totalMemoryMb),
+          host.totalMemoryMb === null ? NO_VALUE : memoryText(host.totalMemoryMb),
         )}
         {@render fact(messages.jobsAtOnce, String(host.capacity))}
         <dt class="text-muted-foreground">{t(messages.runtime)}</dt>
         <dd class="flex items-center justify-end">
           {#if host.containerRuntime}
-            <Badge variant="secondary" class="h-4.5">
+            <Badge variant="secondary">
               <ContainerIcon aria-hidden="true" />
               {@render text(host.containerRuntime)}
             </Badge>
           {:else}
-            <Badge variant="secondary" class="h-4.5 text-muted-foreground">
+            <Badge variant="secondary" class="text-muted-foreground">
               {@render text(t(messages.noRuntime))}
             </Badge>
           {/if}

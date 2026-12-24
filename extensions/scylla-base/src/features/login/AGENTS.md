@@ -18,7 +18,8 @@ LoginState, type Credentials         // Credentials = { identifier, password }
 loginPoints, type LoginZoneContext   // extension points — see below
 openSession, closeSession            // the only writers of the session; a sign-up flow in another extension uses openSession too
 hasSession                           // is a token stored? the auth guard and other extensions read it, never localStorage
-signOut                              // closeSession + context reset + the local keys of the account + a full load of /login
+signOut                              // the sign-out that the user chooses: a page with unsaved work asks first, then leaveSession
+leaveSession                         // closeSession + context reset + the local keys of the account + a full load of /login
 loginPath(returnTo)                  // '/login#next=...': the sign-in page, then back to returnTo
 loginPathBackTo(location)            // loginPath of the current page; '/login' on /login itself
 type PasswordResetDelivery           // 'mail' | 'server-log' | 'unknown'; `user` uses it too
@@ -57,8 +58,8 @@ The callback of a provider gives a verified email that an account with a passwor
 a link for 10 minutes, with its token in an HttpOnly cookie, and the browser goes to `/sign-in-link`.
 The URL holds no data: the page reads the link with `GetPendingLink`.
 
-- A failure of the network is not a lost link: the page offers to try again, and only an answer of
-  the server gives the card of an expired request.
+- Only `NOT_FOUND` gives the card of an expired request. After each other error (no network, an error
+  of the server) the link can still wait: the page gives the reason and "Try again".
 - A wrong password stays in the page, and the link still waits. It is `FAILED_PRECONDITION`, so the
   global handler does not end a session.
 - At the end the page does a full load of `returnTo`: the session is in its cookie.
@@ -102,7 +103,7 @@ infrastructure/
 presentation/
   login.commands.ts                  "Sign out...", for the search bar
   login.points.ts                    the extension points — see below
-  sign-out.ts                        signOut
+  sign-out.ts                        signOut, leaveSession
   mappers/return-path.mapper.ts      loginPath, loginPathBackTo, safeReturnPath, returnPathOf
   messages/                          login, password-reset
   ui/login.state.svelte.ts           sign-in: the mutation, the dots of the mark, the start of the arrival
@@ -192,7 +193,8 @@ form, and after a sign-in with a provider (see below). A reload opens the app wi
    closed (the normal case), only the mark shows: no wordmark appears.
 
 - **Below `lg`, or with reduced motion, there is no curtain** (`mode` `fade`): a veil fades in for
-  200 ms, the app opens under it, and the veil fades out for 200 ms.
+  200 ms, the app opens under it, and the veil fades out for 200 ms. With reduced motion, the veil
+  comes and goes at once.
 - **The overlay is a shell contribution of this module** (`appOverlays`): the core renders it after
   the router, so it stays on the screen when the route changes, and the page is before it in the
   DOM.
@@ -277,8 +279,14 @@ sign-in, the login page goes to `returnTo` with `replace`, else to `/`.
 A sign-up with a password makes an account that waits for the check of its email. The server
 sends a link to `/verify-email#token=…`. A person who does not get the mail is never stuck:
 
+- **The sign-up of an invitation sends no mail**: the server verifies the email and accepts the
+  invitation. The page signs in with the values of the form, then `/accept-invitation` opens the
+  workspace. When the sign-in fails, it says "Your account is ready. Sign in.". But a refused password
+  (`INVALID_CREDENTIALS`) means that the email had an account already: the server answers the same and
+  sends a mail. The page then asks for a sign-in with the password of that account, and never says
+  that the account exists. The mutation is reset at its end, because its variables hold the password.
 - **Each screen that waits for the mail has `ResendVerification`**: the sign-up page after the
-  submit (not after the sign-up of an invitation, which verifies the email), the sign-in page
+  submit (not after the sign-up of an invitation), the sign-in page
   after EMAIL_NOT_VERIFIED, and the verify page with an expired or used link. It names the sender
   of the mails (`mailSender` of `ListSignInMethods`) and the spam folder, and its button calls
   `ResendVerificationEmail`. Without an `email` prop, it asks for the email.
@@ -332,6 +340,8 @@ is on and needs an acceptance (fix 1, `GetLegalInfo`). There is no other source.
 - **The sign-up form** shows an unticked box "I accept the Terms of service", and the submit
   stays disabled until the box is ticked. It sends the version that the person saw
   (`acceptedTermsVersion`). The note under the button links the privacy policy when it is on.
+- **Legal settings that do not load are not "no terms".** The form and the step show "We couldn't
+  load the terms" with "Try again" in the place of the box, and nothing goes to the server.
 - **A refusal is a state of the page.** `TERMS_NOT_ACCEPTED` (the terms changed) comes back as
   data with `termsRefusalOf`: the box is unticked, the text under it names the version of the
   ErrorInfo metadata, and the legal settings are read again. A tick removes the text.

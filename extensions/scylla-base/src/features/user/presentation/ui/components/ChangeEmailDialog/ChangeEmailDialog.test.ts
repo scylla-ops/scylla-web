@@ -51,7 +51,7 @@ describe('ChangeEmailDialog', () => {
     const dialog = await open();
 
     const alert = await dialog.findByRole('alert');
-    expect(within(alert).getByText('The ways to sign in did not load')).toBeInTheDocument();
+    expect(within(alert).getByText("We couldn't load the ways to sign in")).toBeInTheDocument();
     expect(dialog.queryByLabelText(PASSWORD)).not.toBeInTheDocument();
     expect(dialog.queryByRole('button', { name: 'Send the link' })).not.toBeInTheDocument();
 

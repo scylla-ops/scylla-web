@@ -3,11 +3,13 @@
   import { can, Permission } from '@platform/authz';
   import { contextStore } from '@platform/context';
   import { createQuery } from '@scylla/core-sdk';
-  import { EmptyState, enter, ErrorState, ListSkeleton } from '@scylla/ui';
+  import { AddRow, EmptyState, enter, ErrorState, ListSkeleton, PageFrame } from '@scylla/ui';
   import { Skeleton } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
+  import { createSelection } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { askAdminOf } from '@shared/presentation/messages/ask-admin.messages.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { t } from '@scylla/ui/i18n';
   import { repositoryLinkQueries } from '@base/features/integrations';
   import { createGitEvents, GitEventsDialog, GitEventsNote } from '@base/features/pipeline';
@@ -37,13 +39,14 @@
 
   const triggersQuery = createQuery(() => triggerQueries.byPipeline(pipelineId ?? ''));
   const triggers = $derived(triggersQuery.data ?? []);
-  const failure = $derived(loadFailureOf(triggersQuery, triggersMessages.loadError));
+  const failure = $derived(titledLoadFailureOf(triggersQuery, triggersMessages.loadError));
   // The triggers of a pipeline file have no row to delete.
   const ownTriggerIds = $derived(
     triggers.filter(trigger => !trigger.fromFile).map(trigger => trigger.id),
   );
   const hasGitTrigger = $derived(triggers.some(trigger => isGitSource(trigger.source)));
   const canManage = $derived(can(Permission.MANAGE_TRIGGERS));
+  const selection = createSelection('triggers');
 
   const linkQuery = createQuery(() => repositoryLinkQueries.byProject(projectId ?? ''));
   const provider = $derived(linkQuery.data?.provider);
@@ -58,7 +61,7 @@
   <ErrorState message={t(triggersMessages.pipelineIdMissing)} />
 {:else}
   <!-- The header reads no data: it shows in each state, with no count before the list. -->
-  <div class="flex min-h-full w-full shrink-0 flex-col gap-4 pb-20" data-tour="triggers">
+  <PageFrame data-tour="triggers">
     <TriggersHeader
       count={triggersQuery.data ? triggers.length : undefined}
       triggerIds={ownTriggerIds}
@@ -69,12 +72,13 @@
     {#if failure}
       <ErrorState {...failure} />
     {:else if triggersQuery.isLoading}
-      <!-- The three cards of `TriggersOverview`, then the table. Between 768 and 1024 px the
-        text of the real cards wraps: they are 110 px high. -->
-      <div data-part="triggers-overview-skeleton" class="grid gap-4 md:grid-cols-3" aria-hidden="true">
+      <!-- The three cards of `TriggersOverview`, then the table. In a narrow box, one line. -->
+      <div class="@container" aria-hidden="true">
+      <div class="flex h-8 items-start @[40rem]:hidden"><Skeleton class="h-3 w-56 max-w-full" /></div>
+      <div data-part="triggers-overview-skeleton" class="grid grid-cols-3 gap-4 @max-[40rem]:hidden">
         {#each ['h-8', 'h-5', 'h-8'] as line, index (index)}
           <div
-            class="skeleton-frame flex items-center gap-3 rounded-2xl border px-6 py-3 md:max-lg:min-h-[110px]"
+            class="skeleton-frame flex items-center gap-3 rounded-2xl border px-6 py-3 @max-[47rem]:min-h-[98px]"
           >
             <Skeleton class="size-4 shrink-0" />
             <div class="flex min-w-0 flex-col">
@@ -83,6 +87,7 @@
             </div>
           </div>
         {/each}
+      </div>
       </div>
       <ListSkeleton
         variant="table"
@@ -103,18 +108,28 @@
       <!-- The fade is here: in a nested block, the table or the state would come with none. -->
       <div class="-m-1 overflow-hidden p-1" in:enter>
         {#if triggers.length > 0}
-          <TriggersTable
-            {triggers}
-            {pipelineId}
-            {pipelineName}
-            {provider}
-            filePath={origin.filePath}
+          <!-- A box of its own: the table has 100% height, and would push the row out of the clip. -->
+          <div>
+            <TriggersTable
+              {triggers}
+              {pipelineId}
+              {pipelineName}
+              {provider}
+              filePath={origin.filePath}
+            />
+          </div>
+          <AddRow
+            label={t(triggersMessages.newTrigger)}
+            shown={canManage && selection.selectedIds.length === 0}
+            onclick={() => triggersNavigation.toCreate(pipelineId)}
           />
         {:else}
           <EmptyState
             icon={ZapIcon}
             title={t(triggersMessages.noTriggersYet)}
-            description={t(triggersMessages.noTriggersBody)}
+            description={canManage
+              ? t(triggersMessages.noTriggersBody)
+              : t(askAdminOf(context().workspace.name ?? ''))}
             action={canManage && pipelineId
               ? {
                   label: t(triggersMessages.newTrigger),
@@ -129,7 +144,7 @@
         <GitTriggerNotes {provider} />
       {/if}
     {/if}
-  </div>
+  </PageFrame>
 {/if}
 
 <GitEventsDialog {gitEvents} />

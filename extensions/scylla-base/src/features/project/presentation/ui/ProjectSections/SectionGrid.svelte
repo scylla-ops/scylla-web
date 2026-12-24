@@ -169,14 +169,14 @@
         'h-full',
         entry.kind === 'card' &&
           reorder.active &&
-          'cursor-grab touch-manipulation rounded-xl outline-none select-none [-webkit-touch-callout:none] focus-visible:ring-[3px] focus-visible:ring-ring/50 *:pointer-events-none',
+          'cursor-grab touch-manipulation rounded-xl select-none [-webkit-touch-callout:none] *:pointer-events-none',
         entry.kind === 'card' &&
           entry.lifted &&
           'cursor-grabbing overflow-hidden ring-2 ring-primary/60',
         entry.kind === 'card' && entry.lifted && (reorder.ghost.lifted ? 'shadow-2xl' : 'shadow-sm'),
         entry.kind === 'card' &&
           entry.held &&
-          'scale-[1.02] shadow-xl ring-2 ring-primary/60 transition-transform duration-150 focus-visible:ring-primary/60 motion-reduce:scale-100 motion-reduce:transition-none',
+          'scale-[1.02] shadow-xl ring-2 ring-primary/60 transition-transform duration-150 outline-none motion-reduce:scale-100 motion-reduce:transition-none',
       )}
       style={entry.kind === 'card' && entry.lifted ? reorder.ghost.style || undefined : undefined}
       role="listitem"

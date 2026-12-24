@@ -6,6 +6,8 @@ interface Options {
   trail: readonly unknown[];
   /** True when the first crumb is the root. */
   root: boolean;
+  /** The fold button always shows: see `TrailRoom`. */
+  always: boolean;
   onFold: (fold: TrailFold) => void;
 }
 
@@ -23,7 +25,7 @@ export const measureTrailFold = (options: () => Options) => (nav: HTMLElement) =
   if (!row || !copy) return;
 
   const measure = () => {
-    const { root, onFold } = untrack(options);
+    const { root, always, onFold } = untrack(options);
     const gap = Number.parseFloat(getComputedStyle(copy).columnGap) || 0;
     onFold(
       foldTrail([...copy.querySelectorAll('[data-measure="crumb"]')].map(widthOf), {
@@ -31,14 +33,16 @@ export const measureTrailFold = (options: () => Options) => (nav: HTMLElement) =
         button: widthOf(copy.querySelector('[data-measure="fold"]')),
         available: widthOf(row),
         root,
+        always,
       }),
     );
   };
 
   $effect(() => {
-    const { trail, root } = options();
+    const { trail, root, always } = options();
     void trail;
     void root;
+    void always;
     measure();
   });
 

@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { formMessages } from '../form.messages.ts';
 import { createFormState } from '../form.state.svelte.ts';
 import { FormItemType, type FormItem } from '../scylla-form.struct.ts';
 
@@ -45,36 +46,55 @@ describe('createFormState', () => {
     expect(form.values).toEqual({ username: '', bio: '', email: '' });
   });
 
-  it('is invalid while a required field is empty', () => {
-    expect(createFormState(() => items).isValid).toBe(false);
-  });
-
-  it('does not let an empty optional field block validity', () => {
-    const onlyOptional: readonly FormItem<'bio'>[] = [
-      { id: 'bio', type: FormItemType.Input, inputType: 'text', label: 'Bio', optional: true },
-    ];
-
-    expect(createFormState(() => onlyOptional).isValid).toBe(true);
-  });
-
-  it('still counts a required field that is only whitespace as empty', () => {
+  it('refuses a submit while a required field is empty, and says it at the field', () => {
     const form = createFormState(() => items);
 
+    expect(form.validate()).toBe(false);
+    expect(form.errorOf('username')).toBe(formMessages.required);
+    expect(form.errorOf('bio')).toBeUndefined();
+  });
+
+  it('refuses a required field that holds only spaces', () => {
+    const form = createFormState(() => items);
     form.handleChange('username', '   ');
     form.handleChange('email', 'a@b.co');
 
-    expect(form.isValid).toBe(false);
+    expect(form.validate()).toBe(false);
+    expect(form.errorOf('username')).toBe(formMessages.required);
   });
 
-  it('enforces the item pattern once a value is present', () => {
+  it('shows nothing under an empty field that lost the focus, until a submit', () => {
+    const form = createFormState(() => items);
+
+    form.touch('username');
+    expect(form.errorOf('username')).toBeUndefined();
+
+    form.validate();
+    expect(form.errorOf('username')).toBe(formMessages.required);
+
+    form.handleChange('username', 'ravenne');
+    expect(form.errorOf('username')).toBeUndefined();
+  });
+
+  it('refuses a value that does not match its pattern', () => {
     const form = createFormState(() => items);
     form.handleChange('username', 'ravenne');
-
     form.handleChange('email', 'not-an-email');
-    expect(form.isValid).toBe(false);
 
-    form.handleChange('email', 'ravenne@scylla.dev');
-    expect(form.isValid).toBe(true);
+    expect(form.validate()).toBe(false);
+    expect(form.errorOf('email')).toBe(formMessages.notValid);
+
+    form.handleChange('email', 'a@b.co');
+    expect(form.validate()).toBe(true);
+  });
+
+  it('asks nothing of a field that the person cannot fill', () => {
+    const locked: readonly FormItem<'token' | 'owner'>[] = [
+      { id: 'token', type: FormItemType.Input, inputType: 'text', label: 'Token', readonly: true },
+      { id: 'owner', type: FormItemType.Input, inputType: 'text', label: 'Owner', disabled: true },
+    ];
+
+    expect(createFormState(() => locked).validate()).toBe(true);
   });
 
   it('never pattern-checks a select, whose value comes from a closed list', () => {
@@ -88,7 +108,7 @@ describe('createFormState', () => {
       },
     ];
 
-    expect(createFormState(() => selectItem).isValid).toBe(true);
+    expect(createFormState(() => selectItem).validate()).toBe(true);
   });
 
   it('re-reads the item declarations, so a form whose items arrive later validates against them', () => {
@@ -96,11 +116,11 @@ describe('createFormState', () => {
       { id: 'name', type: FormItemType.Input, inputType: 'text', label: 'Name', optional: true },
     ];
     const form = createFormState(() => declarations);
-    expect(form.isValid).toBe(true);
+    expect(form.validate()).toBe(true);
 
     declarations = [{ id: 'name', type: FormItemType.Input, inputType: 'text', label: 'Name' }];
 
-    expect(form.isValid).toBe(false);
+    expect(form.validate()).toBe(false);
   });
 });
 
@@ -161,6 +181,15 @@ describe('the validate messages', () => {
     form.touch('confirm');
 
     expect(form.errorOf('confirm')).toBe(mismatch);
+  });
+
+  it('prefers the message of the field to the general one, also when it is empty', () => {
+    const form = createFormState(() => passwordItems);
+
+    form.validate();
+
+    expect(form.errorOf('password')).toBe(tooShort);
+    expect(form.errorOf('confirm')).toBe(formMessages.required);
   });
 
   it('shows every message after a submit try, and refuses it', () => {

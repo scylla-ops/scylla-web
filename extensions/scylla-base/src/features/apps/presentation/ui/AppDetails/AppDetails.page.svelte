@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { sessionUserId } from '@base/features/login';
   import { can, Permission } from '@platform/authz';
   import { contextStore, scyllaNavigate } from '@platform/context';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog, ErrorState } from '@scylla/ui';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
+  import { ConfirmOperationAlertDialog, ErrorState, PageFrame } from '@scylla/ui';
   import { Skeleton } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
@@ -10,6 +11,7 @@
   import {
     credentialRows,
     lastUsedOf,
+    type CredentialRow,
   } from '@base/features/apps/domain/structs/app-credentials.struct.ts';
   import { appMutations, appQueries } from '@base/features/apps/presentation/apps.queries.ts';
   import { credentialQueries } from '@base/features/apps/presentation/app-credentials.queries.ts';
@@ -25,8 +27,8 @@
   import DisabledBanner from '../components/DisabledBanner.svelte';
   import { appPageMessages } from '@base/features/apps/presentation/messages/app-page.messages.ts';
   import {
-    errorTextOf,
-    loadFailureOf,
+    titledLoadFailureOf,
+    oneFailureOf,
     type LoadFailure,
   } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { runnerPageMessages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
@@ -39,10 +41,14 @@
 
   const canCreate = $derived(can(Permission.CREATE_APP, target));
   const canManage = $derived(can(Permission.DELETE_APP, target));
+  const userId = sessionUserId() ?? '';
+  /** As the server: its creator also ends the keys and the CI identities of an app, not a token. */
+  const canEnd = (row: CredentialRow) =>
+    can(Permission.REVOKE_APP_KEY, target) ||
+    (row.kind !== 'token' && !!userId && app?.createdBy === userId);
   const canSetIcon = $derived(can(Permission.SET_APP_ICON, target));
 
   const details = createQuery(() => appQueries.byId(appId, workspaceId));
-  const retrying = $derived(isRetrying(details));
   const tokens = createQuery(() => credentialQueries.tokens(appId));
   const identities = createQuery(() => credentialQueries.ciIdentities(appId));
 
@@ -50,6 +56,7 @@
   const enable = createMutation(() => appMutations.enable());
 
   const app = $derived(details.data?.app);
+  const failure = $derived(titledLoadFailureOf(details, appPageMessages.appLoadError));
   $effect(() => {
     setAppCrumbName(app?.name || undefined);
     return () => setAppCrumbName(undefined);
@@ -59,28 +66,21 @@
   );
   const credentialsLoading = $derived(tokens.isPending || identities.isPending);
 
-  const tokensFailure = $derived(loadFailureOf(tokens, appPageMessages.credentialsLoadError));
+  const tokensFailure = $derived(titledLoadFailureOf(tokens, appPageMessages.credentialsLoadError));
   const identitiesFailure = $derived(
-    loadFailureOf(identities, appPageMessages.credentialsLoadError),
+    titledLoadFailureOf(identities, appPageMessages.credentialsLoadError),
   );
   // The card keeps the credentials that loaded, and its error names the ones that are missing.
   const credentialsFailure = $derived.by((): LoadFailure | undefined => {
-    const first = tokensFailure ?? identitiesFailure;
-    if (!first) return undefined;
+    const one = oneFailureOf([tokensFailure, identitiesFailure]);
+    // With no network, the card says so: it does not matter what is missing.
+    if (!one?.onRetry) return one;
     const missing = !identitiesFailure
       ? appPageMessages.tokensNotLoaded
       : !tokensFailure
         ? appPageMessages.identitiesNotLoaded
         : appPageMessages.tokensAndIdentitiesNotLoaded;
-    return {
-      title: t(missing),
-      message: first.message,
-      retrying: !!tokensFailure?.retrying || !!identitiesFailure?.retrying,
-      onRetry: () => {
-        tokensFailure?.onRetry();
-        identitiesFailure?.onRetry();
-      },
-    };
+    return { ...one, title: t(missing) };
   });
 
   let disabling = $state(false);
@@ -95,31 +95,27 @@
   };
 </script>
 
-{#if details.isError || retrying}
-  <ErrorState
-    message={errorTextOf(details.error)}
-    onRetry={() => void details.refetch()}
-    {retrying}
+<PageFrame width="column">
+  <AppHeader
+    {app}
+    loading={!app && !failure}
+    onChangeIcon={canSetIcon ? () => openIcon() : undefined}
+    onDisable={canManage ? () => (disabling = true) : undefined}
+    onEnable={canManage ? () => enable.mutate(appId) : undefined}
+    onDelete={canManage ? () => (deleting = true) : undefined}
   />
-{:else if !app}
-  <div class="flex flex-col gap-4" aria-busy="true">
-    <Skeleton class="h-12 w-72" />
-    <div class="grid gap-4 lg:grid-cols-3">
-      <Skeleton class="h-40 w-full rounded-xl lg:col-span-2" />
-      <Skeleton class="h-40 w-full rounded-xl" />
-    </div>
-    <Skeleton class="h-64 w-full rounded-xl" />
-  </div>
-{:else}
-  <div class="flex flex-col gap-6 pb-20">
-    <AppHeader
-      {app}
-      onChangeIcon={canSetIcon ? () => openIcon() : undefined}
-      onDisable={canManage ? () => (disabling = true) : undefined}
-      onEnable={canManage ? () => enable.mutate(app.id) : undefined}
-      onDelete={canManage ? () => (deleting = true) : undefined}
-    />
 
+  {#if failure}
+    <ErrorState {...failure} />
+  {:else if !app}
+    <div class="flex flex-col gap-6" aria-busy="true">
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Skeleton class="h-40 w-full rounded-xl" />
+        <Skeleton class="h-40 w-full rounded-xl" />
+      </div>
+      <Skeleton class="h-64 w-full rounded-xl" />
+    </div>
+  {:else}
     {#if app.disabledAt}
       <DisabledBanner
         disabledAt={app.disabledAt}
@@ -128,8 +124,8 @@
       />
     {/if}
 
-    <div class="grid gap-4 lg:grid-cols-3">
-      <div class="lg:col-span-2">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div class="min-w-0">
         <AppRolesCard
           {appId}
           {workspaceId}
@@ -155,14 +151,16 @@
       loading={credentialsLoading}
       failure={credentialsFailure}
       onAdd={canCreate && !app.disabledAt ? () => (adding = true) : undefined}
-      canManage={canCreate}
+      {canEnd}
     />
 
     {#if canManage}
       <RunnerDangerZone app onDelete={() => (deleting = true)} />
     {/if}
-  </div>
+  {/if}
+</PageFrame>
 
+{#if app}
   <AddCredentialDialog
     open={adding}
     setOpen={open => (adding = open)}

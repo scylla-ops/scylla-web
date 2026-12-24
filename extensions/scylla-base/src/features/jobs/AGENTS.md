@@ -27,7 +27,8 @@ summarizeJobs, isActiveStatus, isFinishedStatus
 JOBS_QUERY_KEY, WORKSPACE_JOBS_QUERY_KEY, JOBS_QUERY_ROOT
 jobQueries, asJobFeed, WORKSPACE_JOBS_WINDOW
 type PeriodScope, JobStatsShape, NewestJobsShape   ← the inputs of jobQueries.stats / .newest
-jobsByPipelinesQueries, type PipelineHistory   ← the history of the pipelines list (30 jobs each)
+jobsByPipelinesQueries, type PipelineHistory   ← the history of the pipelines list (30 jobs each);
+                                        it does not read a pipeline that a delete takes away
 loadJobsPage                          ← a loader, not the page
 ```
 
@@ -72,7 +73,8 @@ the handle immediately. It is a genuine outside-the-framework subscription, so i
 the stream ends the iteration of `logs` with a throw: the state logs the failure, exposes it as
 `error`, and keeps the lines read before it. `isError` is set only when no line was read: the
 panel then shows the error instead of an empty log; after some lines, it says under them that
-the live tail stopped.
+the live tail stopped. Both have "Try again" (`retry`): the stream starts again from its first
+line, and the lines on screen stay until the new stream has as many.
 
 Each method rejects with a `ScyllaError` on failure. Reach it from `jobs.queries.ts` only — never from a component.
 
@@ -224,8 +226,8 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   long reason wraps there, and the header grows. Keep it: a touch cannot open a tooltip.
 - **`jobQueries.byPipeline` reads all the jobs of the pipeline, and the page cuts them**
   (`pageOf`). The server has no page numbers, so the repository reads the whole list anyway. The
-  page size is not in the key: the height of the table area (and `NoRunnersBanner` above it)
-  changes the page with no call. `page` decides only the poll: the first page polls always,
+  page size is not in the key: the height of the table area changes
+  the page with no call. `page` decides only the poll: the first page polls always,
   another page only while a job of that page runs.
 - **The duration is the second line of "Created"**, in a card on the same line. The table has no
   Duration column: its room goes to the status, whose long labels are whole at 1024 px. A job that

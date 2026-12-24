@@ -18,7 +18,7 @@ export const membershipCommands: readonly CreateCommand[] = [
     id: 'membership.add-workspace-members',
     kind: 'create',
     title: msg`Add members`,
-    keywords: msg`invite people user team workspace role`,
+    keywords: msg`invite email people user team workspace role`,
     icon: UserPlusIcon,
     permission: Permission.MANAGE_WORKSPACE_GRANTS,
     available: () => !!context().workspace.id,

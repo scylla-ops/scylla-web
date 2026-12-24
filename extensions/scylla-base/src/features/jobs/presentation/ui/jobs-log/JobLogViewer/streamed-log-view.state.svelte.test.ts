@@ -50,6 +50,30 @@ describe('createStreamedLogView', () => {
     view.destroy();
   });
 
+  it('adds only the new lines of a stream that starts again', () => {
+    const view = new EditorView({ parent: document.body });
+    const dispatch = vi.spyOn(view, 'dispatch');
+
+    const cleanup = $effect.root(() => {
+      let source = $state.raw<LogSource>({ key: '*', lines: linesOf('one', 'two'), count: 2 });
+      createStreamedLogView(() => source).attach(view);
+      flushSync();
+
+      dispatch.mockClear();
+      source = { key: '*', lines: linesOf('one', 'two', 'three'), count: 3 };
+      flushSync();
+      expect(dispatch).toHaveBeenCalledWith({ changes: { from: 7, insert: '\nthree' } });
+
+      // Two nodes that write at the same time can come in another order.
+      source = { key: '*', lines: linesOf('two', 'one', 'three', 'four'), count: 4 };
+      flushSync();
+      expect(view.state.doc.toString()).toBe('two\none\nthree\nfour');
+    });
+
+    cleanup();
+    view.destroy();
+  });
+
   it('writes the document of another node in place of the first one', () => {
     const view = new EditorView({ parent: document.body });
 

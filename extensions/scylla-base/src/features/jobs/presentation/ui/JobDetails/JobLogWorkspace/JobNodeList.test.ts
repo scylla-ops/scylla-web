@@ -73,7 +73,7 @@ const expectIcons = () => {
   for (const name of NAMES) {
     const toggle = screen.getByRole('radio', { name });
     // The label is hidden: it stays the name of the radio, and is its tooltip.
-    expect(toggle).toHaveAttribute('title', name);
+    expect(toggle).toHaveAttribute('data-hint', name);
     expect(within(toggle).getByText(name)).toHaveClass('sr-only');
   }
 };
@@ -81,7 +81,7 @@ const expectIcons = () => {
 const expectLabels = () => {
   for (const name of NAMES) {
     const toggle = screen.getByRole('radio', { name });
-    expect(toggle).not.toHaveAttribute('title');
+    expect(toggle).not.toHaveAttribute('data-hint');
     expect(within(toggle).getByText(name)).not.toHaveClass('sr-only');
   }
 };

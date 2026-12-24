@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { SvelteMap } from 'svelte/reactivity';
 import { setAppNavigator, type RouteShare, type TrailCrumb } from '@scylla/core-sdk';
 
 /**
@@ -20,11 +21,12 @@ export const installTestNavigator = (
 ) => {
   const { pathname: page = '/' } = options;
   const pathname = typeof page === 'function' ? page : () => page;
-  let search = options.search ?? '';
+  // Reactive, as in the app.
+  const url = new SvelteMap([['search', options.search ?? '']]);
 
   const navigate = vi.fn((to: string) => {
     const index = to.indexOf('?');
-    search = index === -1 ? '' : to.slice(index);
+    url.set('search', index === -1 ? '' : to.slice(index));
   });
   const back = vi.fn();
   const pages = new Set<string>();
@@ -33,7 +35,7 @@ export const installTestNavigator = (
     navigate,
     back,
     pathname,
-    search: () => search,
+    search: () => url.get('search') ?? '',
     params: () => options.params ?? {},
     trail: () => options.trail ?? [],
     hasPage: pathname => pages.has(pathname),

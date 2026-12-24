@@ -36,11 +36,23 @@
     id: string;
     condition: WebhookCondition;
     disabled?: boolean;
+    /** After a submit: each wrong field shows its error. */
+    showErrors?: boolean;
     onChange: (condition: WebhookCondition) => void;
     onRemove: () => void;
+    /** The list of values holds a text that it does not take, or no longer does. */
+    onRefuse?: (refused: boolean) => void;
   }
 
-  let { id, condition, disabled = false, onChange, onRemove }: Props = $props();
+  let {
+    id,
+    condition,
+    disabled = false,
+    showErrors = false,
+    onChange,
+    onRemove,
+    onRefuse,
+  }: Props = $props();
 
   // A field that lost the focus once shows its error. A new condition shows none yet.
   let fieldTouched = $state(false);
@@ -49,8 +61,10 @@
 
   const sources = $derived(conditionSourceOptions());
   const operators = $derived(conditionOperatorOptions());
-  const fieldIssue = $derived(fieldTouched ? conditionFieldIssue(condition) : null);
-  const valueIssue = $derived(chipIssue ?? (valueTouched ? conditionValuesIssue(condition) : null));
+  const fieldIssue = $derived(fieldTouched || showErrors ? conditionFieldIssue(condition) : null);
+  const valueIssue = $derived(
+    chipIssue ?? (valueTouched || showErrors ? conditionValuesIssue(condition) : null),
+  );
   const fieldError = $derived(fieldIssue ? conditionFieldIssueText(fieldIssue) : null);
   const valueError = $derived(valueIssue ? conditionValueIssueText(valueIssue) : null);
 
@@ -124,7 +138,10 @@
           describedBy={valueError ? `${id}-value-error` : undefined}
           {disabled}
           onChange={values => onChange({ ...condition, values })}
-          onIssue={issue => (chipIssue = issue)}
+          onIssue={issue => {
+            chipIssue = issue;
+            onRefuse?.(issue !== null);
+          }}
           onblur={() => (valueTouched = true)}
         />
       {:else}

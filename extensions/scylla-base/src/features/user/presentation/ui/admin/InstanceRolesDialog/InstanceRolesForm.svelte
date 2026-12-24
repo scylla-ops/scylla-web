@@ -1,8 +1,9 @@
 <script lang="ts">
   import { i18n } from '@lingui/core';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
   import { enter, ErrorState, ListSkeleton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { Button, Checkbox, DialogFooter, Skeleton } from '@scylla/ui/primitives';
   import { userName } from '@shared/presentation/ui';
   import {
@@ -23,8 +24,7 @@
   let { user, onClose }: Props = $props();
 
   const rolesQuery = createQuery(() => roleQueries.list());
-  const retrying = $derived(!rolesQuery.data && isRetrying(rolesQuery));
-  const failed = $derived(retrying || (!rolesQuery.data && rolesQuery.isError));
+  const loadFailure = $derived(titledLoadFailureOf(rolesQuery, userMessages.rolesLoadFailed));
   const change = createMutation(() => roleMutations.changeInstanceRoles());
 
   const roles = $derived((rolesQuery.data ?? []).filter(role => role.level === 'platform'));
@@ -68,12 +68,10 @@
 <!-- Two whole rows in each state: the dialog keeps its size when the roles arrive. On a
   phone, the description or the name takes two lines. -->
 <div class="relative -m-1 h-46 overflow-y-auto p-1 sm:h-37" data-part="instance-roles">
-  {#if failed}
+  {#if loadFailure}
     <ErrorState
       size="compact"
-      title={t(userMessages.rolesLoadFailed)}
-      onRetry={() => void rolesQuery.refetch()}
-      {retrying}
+      {...loadFailure}
       class="min-h-full justify-center py-0"
     />
   {:else if rolesQuery.isLoading}
@@ -114,7 +112,7 @@
   >
     {#if rolesQuery.data}
       <p in:enter>{summary}</p>
-    {:else if !failed}
+    {:else if !loadFailure}
       <!-- The list above says that the roles load: this line is only its shape. -->
       <Skeleton class="my-0.5 h-3 w-2/3" />
     {/if}

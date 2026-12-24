@@ -56,7 +56,7 @@
       <span
         class={cn(
           buttonVariants({ variant: 'link', size: 'sm' }),
-          'h-auto self-start p-0 group-hover:underline has-[>svg]:px-0',
+          'h-auto max-w-full self-start p-0 text-left whitespace-normal group-hover:underline has-[>svg]:px-0',
         )}
         aria-hidden="true"
       >

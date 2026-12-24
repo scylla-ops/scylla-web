@@ -9,15 +9,13 @@
   interface Props {
     /** The newest first. */
     versions: FragmentVersion[];
-    /** The version that the reader links: its badge is filled. */
-    current?: number;
     /** With them, each version says how many pipelines link it. */
     usages?: FragmentUsage[];
     /** One line per version: no changes. */
     compact?: boolean;
   }
 
-  let { versions, current, usages, compact = false }: Props = $props();
+  let { versions, usages, compact = false }: Props = $props();
 
   const usageCount = (number: number) => usages?.filter(usage => usage.version === number).length ?? 0;
 </script>
@@ -25,7 +23,7 @@
 <ol class={cn('flex flex-col', compact ? 'gap-2' : 'gap-3.5')}>
   {#each versions as version (version.number)}
     <li class="flex items-start gap-2.5 text-xs">
-      <span class="mt-px"><VersionBadge number={version.number} filled={version.number === current} /></span>
+      <span class="mt-px"><VersionBadge number={version.number} /></span>
       <div class="min-w-0 flex-1">
         <p class="flex flex-wrap items-baseline gap-x-1.5">
           <span class="font-medium text-foreground">{version.author.name}</span>

@@ -54,9 +54,9 @@
 
 {#snippet rolesCell(user: UserEntity)}
   {#if user.instanceRoles?.length}
-    <span class="flex flex-wrap gap-1.5">
+    <span class="flex min-w-0 flex-wrap gap-1.5">
       {#each user.instanceRoles as role (role.key)}
-        <Badge variant="secondary" class="rounded-full font-medium">{role.name}</Badge>
+        <Badge variant="secondary" class="max-w-full"><span class="-my-px truncate py-px" data-hint={role.name}>{role.name}</span></Badge>
       {/each}
     </span>
   {:else}
@@ -71,9 +71,9 @@
       {#each user.workspaceDetails as workspace (workspace.id)}
         <li data-part="user-workspace" class="flex min-w-0 items-center gap-1.5">
           <WorkspaceIcon icon={workspace.icon} {imageUrl} size={16} />
-          <span class="truncate" title={workspace.name}>{workspace.name}</span>
+          <span class="truncate" data-hint={workspace.name}>{workspace.name}</span>
           {#if workspace.owner}
-            <Badge variant="secondary" class="shrink-0 rounded-full px-1.5 py-0 text-[11px] font-medium">
+            <Badge variant="secondary" class="shrink-0">
               {t(userMessages.workspaceOwner)}
             </Badge>
           {:else if workspace.ownerName}
@@ -86,7 +86,7 @@
     </ul>
   {:else}
     {@const names = user.workspaces?.join(', ')}
-    <span class="block truncate" title={names}>{names}</span>
+    <span class="block truncate" data-hint={names}>{names}</span>
   {/if}
 {/snippet}
 
@@ -122,6 +122,5 @@
   {columns}
   data={data ?? []}
   getRowId={(user, index) => user.id || index.toString()}
-  alignRowsCenter
   {empty}
 />

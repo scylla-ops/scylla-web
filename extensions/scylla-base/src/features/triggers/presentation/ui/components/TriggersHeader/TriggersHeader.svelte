@@ -1,9 +1,9 @@
 <script lang="ts">
   import { can, Permission } from '@platform/authz';
-  import { createMutation } from '@scylla/core-sdk';
   import { CopyableText, FeatureHeader } from '@scylla/ui';
   import { createFeatureSelection } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
+  import { createBulkDelete } from '@shared/presentation/bulk-delete.state.ts';
   import { triggerMutations } from '@base/features/triggers/presentation/triggers.queries.ts';
   import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
 
@@ -17,12 +17,10 @@
 
   let { count, triggerIds, pipelineId, onNew }: Props = $props();
 
-  const deleteTrigger = createMutation(() => triggerMutations.remove(pipelineId));
+  const bulkDelete = createBulkDelete(() => triggerMutations.remove(pipelineId));
 
   // A getter: the ids arrive later.
-  const selection = createFeatureSelection('triggers', () => triggerIds, {
-    deleteItem: id => deleteTrigger.mutateAsync(id),
-  });
+  const selection = createFeatureSelection('triggers', () => triggerIds, bulkDelete);
 
   // One permission covers every write.
   const canManage = $derived(can(Permission.MANAGE_TRIGGERS));

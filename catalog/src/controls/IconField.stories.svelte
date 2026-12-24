@@ -4,6 +4,7 @@
     IconField,
     ScyllaDialog,
     ScyllaForm,
+    SubmitButton,
     type FormItem,
     type IconChoice,
   } from '@scylla/ui';
@@ -116,10 +117,10 @@
       {#snippet leading()}
         <IconField value={workspace} onchange={choice => (workspace = choice)} recent={RECENT} />
       {/snippet}
-      {#snippet footer({ isValid })}
+      {#snippet footer()}
         <DialogFooter>
           <Button variant="outline" data-dialog-dismiss onclick={() => (open = false)}>Cancel</Button>
-          <Button type="submit" disabled={!isValid}>Save</Button>
+          <SubmitButton label="Save" />
         </DialogFooter>
       {/snippet}
     </ScyllaForm>

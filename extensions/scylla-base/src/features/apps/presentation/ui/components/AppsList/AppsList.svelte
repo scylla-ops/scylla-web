@@ -1,16 +1,18 @@
 <script lang="ts">
-  import { MediaQuery } from 'svelte/reactivity';
   import PlugIcon from '@lucide/svelte/icons/plug';
   import { can, Permission } from '@platform/authz';
-  import { contextStore, scyllaNavigate } from '@platform/context';
-  import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+  import { contextStore, onOpenRequest, scyllaNavigate } from '@platform/context';
+  import { createMutation, createQuery } from '@scylla/core-sdk';
   import {
+    CARD_LAYOUT_WIDTH_PX,
+    AddRow,
     ConfirmOperationAlertDialog,
     EmptyState,
     enter,
     ErrorState,
     FeatureHeader,
     ListSkeleton,
+    PageFrame,
   } from '@scylla/ui';
   import {
     Table,
@@ -19,11 +21,13 @@
     TableHead,
     TableHeader,
     TableRow,
+    TABLE_NAME_COLUMN_CLASS,
+    TABLE_TEXT_COLUMN_CLASS,
   } from '@scylla/ui/primitives';
-  import { createDialogTarget } from '@scylla/ui/state';
+  import { createCompactContainer, createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
-  import { errorTextOf, isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
   import { appMutations, appQueries } from '@base/features/apps/presentation/apps.queries.ts';
   import AddAppDialog from '../AddAppDialog/AddAppDialog.svelte';
@@ -32,7 +36,8 @@
   import { appsMessages } from '@base/features/apps/presentation/messages/apps.messages.ts';
   import { appsListMessages as messages } from '@base/features/apps/presentation/messages/apps-list.messages.ts';
 
-  const phone = new MediaQuery('(max-width: 639px)');
+  /** Cards in a narrow box (a phone, or a tablet with its sidebar), where the table would scroll. */
+  const layout = createCompactContainer(CARD_LAYOUT_WIDTH_PX);
 
   const context = toRune(contextStore);
   const workspaceId = $derived(context().workspace.id ?? '');
@@ -45,17 +50,22 @@
   const canReadRoles = $derived(can(Permission.LIST_WORKSPACE_MEMBERS, target));
 
   const apps = createQuery(() => appQueries.list(workspaceId, 'others'));
-  const retrying = $derived(isRetrying(apps));
+  const failure = $derived(titledLoadFailureOf(apps, appsMessages.appsLoadError));
   const appIds = $derived((apps.data ?? []).map(app => app.id));
-  const roles = createQuery(() =>
-    appQueries.appRoles(workspaceId, workspaceName, appIds, canReadRoles),
-  );
+  const roles = createQuery(() => ({
+    ...appQueries.appRoles(workspaceId, workspaceName, appIds, canReadRoles),
+    meta: { toastsLoadError: true },
+  }));
 
   const disable = createMutation(() => appMutations.disable());
   const enable = createMutation(() => appMutations.enable());
   const remove = createMutation(() => appMutations.remove());
 
   let addOpen = $state(false);
+  // `?add`: the "+" of the sidebar.
+  onOpenRequest('add', () => {
+    if (canCreate) addOpen = true;
+  });
   const disabling = createDialogTarget<AppEntity>();
   const deleting = createDialogTarget<AppEntity>();
 
@@ -66,7 +76,7 @@
   <p class="max-w-3xl text-sm text-muted-foreground">{t(messages.blurb)}</p>
 {/snippet}
 
-<div class="flex min-h-full w-full shrink-0 flex-col gap-6 pb-20" data-tour="apps">
+<PageFrame data-tour="apps" {@attach layout.measure}>
   <FeatureHeader
     count={apps.data?.length}
     label={t(appsMessages.app)}
@@ -78,15 +88,13 @@
     newDeniedReason={t(messages.needCreate(workspaceName))}
   />
 
-  {#if isLoadFailed(apps)}
-    <ErrorState message={errorTextOf(apps.error)} onRetry={() => void apps.refetch()} {retrying} />
+  {#if failure}
+    <ErrorState {...failure} />
   {:else if apps.isPending}
     <!-- Pending, not loading: the query waits for the permissions before its first call. -->
-    <!-- Cards on a phone, else the table, which scrolls in a narrow box. -->
     <ListSkeleton
       variant="table"
       rows={5}
-      narrow={phone.current ? 'cards' : 'table'}
       class="gap-3"
       rowClass="{APP_SKELETON_CARD} rounded-xl"
     />
@@ -97,56 +105,63 @@
       description={canCreate ? t(messages.firstBody) : t(messages.askAdmin(workspaceName))}
       action={canCreate ? { label: t(messages.add), onSelect: () => (addOpen = true) } : undefined}
     />
-  {:else if phone.current}
-    <div class="flex flex-col gap-3" in:enter>
-      {#each apps.data ?? [] as app (app.id)}
-        <AppRow
-          {app}
-          roles={roles.data?.get(app.id)}
-          showRoles={canReadRoles}
-          {canReadApp}
-          asCard
-          onOpen={() => openApp(app.id)}
-          onDisable={canManage ? () => disabling.open(app) : undefined}
-          onEnable={canManage ? () => enable.mutate(app.id) : undefined}
-          onDelete={canManage ? () => deleting.open(app) : undefined}
-        />
-      {/each}
-    </div>
   {:else}
-    <TableFrame class="@container">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t(messages.columnApp)}</TableHead>
-            <TableHead>{t(messages.columnCredentials)}</TableHead>
-            {#if canReadRoles}
-              <TableHead>{t(messages.columnAccess)}</TableHead>
-            {/if}
-            <TableHead>{t(messages.columnLastUsed)}</TableHead>
-            <TableHead class="w-16">
-              <span class="sr-only">{t(messages.columnActions)}</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
+    <!-- The fade is here: in a nested block, the cards or the table would come with none. -->
+    <div in:enter>
+      {#if layout.isCompact}
+        <div class="flex flex-col gap-3">
           {#each apps.data ?? [] as app (app.id)}
             <AppRow
               {app}
               roles={roles.data?.get(app.id)}
               showRoles={canReadRoles}
               {canReadApp}
+              asCard
               onOpen={() => openApp(app.id)}
               onDisable={canManage ? () => disabling.open(app) : undefined}
               onEnable={canManage ? () => enable.mutate(app.id) : undefined}
               onDelete={canManage ? () => deleting.open(app) : undefined}
             />
           {/each}
-        </TableBody>
-      </Table>
-    </TableFrame>
+        </div>
+      {:else}
+        <TableFrame class="@container">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead class={TABLE_NAME_COLUMN_CLASS}>{t(messages.columnApp)}</TableHead>
+                <TableHead class={TABLE_TEXT_COLUMN_CLASS}>{t(messages.columnCredentials)}</TableHead>
+                {#if canReadRoles}
+                  <TableHead class={TABLE_TEXT_COLUMN_CLASS}>{t(messages.columnAccess)}</TableHead>
+                {/if}
+                <!-- In a narrow frame, the page of the app has it. -->
+                <TableHead class="@max-2xl:hidden">{t(messages.columnLastUsed)}</TableHead>
+                <TableHead class="w-16">
+                  <span class="sr-only">{t(messages.columnActions)}</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {#each apps.data ?? [] as app (app.id)}
+                <AppRow
+                  {app}
+                  roles={roles.data?.get(app.id)}
+                  showRoles={canReadRoles}
+                  {canReadApp}
+                  onOpen={() => openApp(app.id)}
+                  onDisable={canManage ? () => disabling.open(app) : undefined}
+                  onEnable={canManage ? () => enable.mutate(app.id) : undefined}
+                  onDelete={canManage ? () => deleting.open(app) : undefined}
+                />
+              {/each}
+            </TableBody>
+          </Table>
+        </TableFrame>
+      {/if}
+      <AddRow label={t(messages.add)} shown={canCreate} onclick={() => (addOpen = true)} />
+    </div>
   {/if}
-</div>
+</PageFrame>
 
 {#if workspaceId}
   <AddAppDialog open={addOpen} setOpen={open => (addOpen = open)} {workspaceId} {workspaceName} />

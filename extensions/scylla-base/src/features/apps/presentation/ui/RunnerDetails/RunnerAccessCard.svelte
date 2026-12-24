@@ -2,6 +2,7 @@
   import FolderIcon from '@lucide/svelte/icons/folder';
   import { createMutation } from '@scylla/core-sdk';
   import {
+    createFieldErrors,
     enter,
     ErrorState,
     exit,
@@ -9,6 +10,7 @@
     MORPH_BOX_CLASS,
     morphHeight,
     ScyllaDialog,
+    SubmitButton,
   } from '@scylla/ui';
   import {
     Button,
@@ -26,6 +28,7 @@
   } from '@base/features/apps/domain/structs/runner-access.struct.ts';
   import { appMutations } from '@base/features/apps/presentation/apps.queries.ts';
   import ProjectChooser from '../components/ProjectChooser/ProjectChooser.svelte';
+  import { addRunnerMessages } from '@base/features/apps/presentation/messages/add-runner.messages.ts';
   import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
   import type { LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
 
@@ -48,15 +51,20 @@
   let open = $state(false);
   let someProjects = $state(false);
   let projectIds = $state<string[]>([]);
+  let chooser = $state<HTMLElement | null>(null);
+  const errors = createFieldErrors(() => ({
+    projects: someProjects && projectIds.length === 0 && addRunnerMessages.chooseAProject,
+  }));
 
   const start = () => {
     someProjects = access?.kind !== 'all';
     projectIds = access?.kind === 'some' ? access.projects.map(project => project.id) : [];
+    errors.reset();
     open = true;
   };
 
   const save = () => {
-    if (!access) return;
+    if (!access || change.isPending || !errors.check(chooser)) return;
     const changes = runnerChanges(access, { all: !someProjects, projectIds });
     if (changes.length === 0) {
       open = false;
@@ -114,12 +122,15 @@
 </Card>
 
 <ScyllaDialog {open} onOpenChange={next => (open = next)} title={t(messages.changeTitle)}>
-  <ProjectChooser
-    {workspaceId}
-    bind:someProjects
-    bind:projectIds
-    hint={t(messages.changeHint)}
-  />
+  <div bind:this={chooser}>
+    <ProjectChooser
+      {workspaceId}
+      bind:someProjects
+      bind:projectIds
+      error={errors.errorOf('projects')}
+      hint={t(messages.changeHint)}
+    />
+  </div>
   <DialogFooter>
     <Button
       variant="outline"
@@ -129,11 +140,6 @@
     >
       {t(messages.cancel)}
     </Button>
-    <Button
-      onclick={save}
-      disabled={change.isPending || (someProjects && projectIds.length === 0)}
-    >
-      {t(messages.save)}
-    </Button>
+    <SubmitButton label={t(messages.save)} pending={change.isPending} onclick={save} />
   </DialogFooter>
 </ScyllaDialog>

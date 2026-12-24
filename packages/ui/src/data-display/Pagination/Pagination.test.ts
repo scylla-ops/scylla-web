@@ -27,6 +27,21 @@ const slot = () => document.querySelector('[data-slot="pagination-slot"]');
 const part = (name: string) => document.querySelector<HTMLElement>(`[data-part="${name}"]`);
 
 describe('Pagination', () => {
+  it('drops the total of the range in a bar under 20 rem, also in the invisible text', () => {
+    render(Pagination, { paginationInfo: TOTAL, onPageChange: vi.fn() });
+
+    for (const [name, full, narrow] of [
+      ['pagination-range-text', '1–20 of 54', '1–20'],
+      ['pagination-range-reserve', '41–54 of 54', '41–54'],
+    ] as const) {
+      const [wide, short] = [...part(name)!.children];
+      expect(wide).toHaveTextContent(full);
+      expect(wide).toHaveClass('@max-xs:hidden');
+      expect(short.textContent).toBe(narrow);
+      expect(short).toHaveClass('hidden', '@max-xs:inline');
+    }
+  });
+
   describe('with no total', () => {
     it('shows the range of the page and the page number only', () => {
       render(Pagination, { paginationInfo: OPEN, onPageChange: vi.fn() });
@@ -79,6 +94,28 @@ describe('Pagination', () => {
     });
   });
 
+  it('says that "next" is off on the last page, and keeps its focus', async () => {
+    const onPageChange = vi.fn();
+    const { rerender } = render(Pagination, { paginationInfo: TOTAL, onPageChange });
+    const next = screen.getByRole('button', { name: 'Go to next page' });
+    expect(next).not.toHaveAttribute('aria-disabled');
+    expect(screen.getByRole('button', { name: 'Go to previous page' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    next.focus();
+
+    await rerender({
+      paginationInfo: { ...TOTAL, page: 3, hasNext: false, hasPrevious: true },
+      onPageChange,
+    });
+
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(next).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(onPageChange).not.toHaveBeenCalled();
+  });
+
   it('keeps the form with a total: the range of the total and the page of the pages', () => {
     render(Pagination, { paginationInfo: TOTAL, onPageChange: vi.fn() });
 
@@ -114,7 +151,7 @@ describe('Pagination', () => {
     // On the last page, the texts are the widest ones: no copy, each text shows once.
     await rerender({ paginationInfo: { ...TOTAL, page: 3, hasNext: false, hasPrevious: true } });
 
-    expect(screen.getByText('41–54 of 54')).toBe(part('pagination-range-text'));
+    expect(part('pagination-range-text')).toContainElement(screen.getByText('41–54 of 54'));
     expect(screen.getByText('3 / 3')).toBeInTheDocument();
     expect(part('pagination-range-reserve')).toBeNull();
     expect(part('pagination-page-reserve')).toBeNull();

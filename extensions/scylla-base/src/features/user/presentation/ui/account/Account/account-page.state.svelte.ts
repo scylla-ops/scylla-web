@@ -1,12 +1,13 @@
 import { i18n } from '@lingui/core';
-import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+import { createMutation, createQuery } from '@scylla/core-sdk';
 import { toast } from '@scylla/ui/utils';
 import {
   profileChanges,
   type ProfileValues,
 } from '@base/features/user/presentation/presenters/profile-form.presenter.ts';
+import { tellNoChanges } from '@shared/utils/no-changes.ts';
 import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
-import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { loadFailureOf, titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import {
   myIdentityQueries,
   userMutations,
@@ -21,7 +22,7 @@ export const createAccountPage = () => {
   const meQuery = createQuery(() => userQueries.me());
   const me = $derived(meQuery.data);
   // The error of the page stays on screen while its new try runs.
-  const retrying = $derived(isRetrying(meQuery));
+  const failure = $derived(titledLoadFailureOf(meQuery, userMessages.accountLoadError));
   const sessionsQuery = createQuery(() => userQueries.sessions(me?.id));
   const signInMethods = createQuery(() => myIdentityQueries.signInMethods());
   // An account made with a provider has no password: its first one needs no current password.
@@ -46,13 +47,10 @@ export const createAccountPage = () => {
       return me;
     },
     get isLoading() {
-      return meQuery.isLoading && !retrying;
+      return meQuery.isLoading && !failure;
     },
-    get isRetrying() {
-      return retrying;
-    },
-    retry() {
-      void meQuery.refetch();
+    get failure() {
+      return failure;
     },
     /** The role of the first system grant, for the identity card. */
     get systemRole() {
@@ -64,8 +62,10 @@ export const createAccountPage = () => {
     },
     /** The email is the administrator's: it is never sent from here. */
     saveProfile: (values: ProfileValues) => {
-      const changes = me && profileChanges(me, values, false);
+      if (!me) return;
+      const changes = profileChanges(me, values, false);
       if (changes) profileUpdate.mutate(changes);
+      else tellNoChanges();
     },
 
     get passwordForm() {
@@ -102,11 +102,9 @@ export const createAccountPage = () => {
     get sessions() {
       return sessionsQuery.data;
     },
-    get sessionsLoading() {
-      return sessionsQuery.isLoading;
-    },
-    get sessionsError() {
-      return sessionsQuery.isError;
+    /** The sessions did not load. A refresh that fails keeps them. */
+    get sessionsFailure() {
+      return titledLoadFailureOf(sessionsQuery, userMessages.sessionsLoadError);
     },
     get isRevokingSession() {
       return oneSessionRevocation.isPending;

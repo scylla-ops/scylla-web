@@ -1,5 +1,7 @@
-import { createQuery, isRetrying } from '@scylla/core-sdk';
+import { createQuery } from '@scylla/core-sdk';
 import type { WorkspaceEntity } from '@base/features/workspace/domain/entities/workspace.entity.ts';
+import { titledLoadFailureOf, type LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { workspaceMessages } from './messages/workspace.messages.ts';
 import { workspaceQueries } from './workspace.queries.ts';
 
 /**
@@ -12,6 +14,8 @@ export const createWorkspaceOf = (workspaceId: () => string | null) => {
   const other = createQuery(() =>
     workspaceQueries.byId(workspaceId(), { enabled: !!mine.data && !own }),
   );
+  /** The read that gives the workspace: the list of the person, or the one of another user. */
+  const source = $derived(mine.data && !own ? other : mine);
 
   return {
     get workspace(): WorkspaceEntity | undefined {
@@ -20,18 +24,9 @@ export const createWorkspaceOf = (workspaceId: () => string | null) => {
     get isPending(): boolean {
       return mine.isPending || (!own && other.isLoading);
     },
-    get isError(): boolean {
-      return mine.isError;
-    },
-    get error(): Error | null {
-      return mine.error;
-    },
-    /** The list of the person is read again after a failure: a page keeps its error state. */
-    get isRetrying(): boolean {
-      return isRetrying(mine);
-    },
-    retry(): void {
-      void mine.refetch();
+    /** The workspace did not load. A refresh that fails keeps it. */
+    get failure(): LoadFailure | undefined {
+      return titledLoadFailureOf(source, workspaceMessages.loadError);
     },
   };
 };

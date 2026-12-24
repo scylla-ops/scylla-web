@@ -40,6 +40,17 @@ describe('Checkbox', () => {
     expect(box.querySelector('[data-slot="checkbox-indicator"] svg')).toBeInTheDocument();
   });
 
+  it('has a target of 24 px around its box of 16 px', () => {
+    render(Checkbox, { 'aria-label': 'Select row' });
+
+    expect(screen.getByRole('checkbox', { name: 'Select row' })).toHaveClass(
+      'relative',
+      'size-4',
+      'after:absolute',
+      'after:-inset-[5px]',
+    );
+  });
+
   it('does not toggle when disabled', async () => {
     const onCheckedChange = vi.fn();
     render(Checkbox, { 'aria-label': 'Select row', disabled: true, onCheckedChange });

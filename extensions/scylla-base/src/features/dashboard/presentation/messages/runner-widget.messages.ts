@@ -9,8 +9,8 @@ export const runnerWidgetMessages = {
   offlineFor: (time: string) => msg({ context: 'runner widget', message: `offline for ${time}` }),
   cpu: msg({ context: 'runner widget', message: 'CPU' }),
   ram: msg({ context: 'runner widget', message: 'RAM' }),
-  cpuDay: msg({ context: 'runner widget', message: 'CPU · 24 h' }),
-  ramDay: msg({ context: 'runner widget', message: 'RAM · 24 h' }),
+  cpuDay: msg({ context: 'runner widget', message: 'CPU · 24\u00a0h' }),
+  ramDay: msg({ context: 'runner widget', message: 'RAM · 24\u00a0h' }),
   cpuCount: (count: number) => msg({ context: 'runner widget', message: `${count} CPU` }),
   running: msg({ context: 'runner widget', message: 'Running' }),
   nowRunning: (busy: number, slots: number) =>

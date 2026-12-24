@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { FormActions, SubmitButton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { Button } from '@scylla/ui/primitives';
   import type {
     MailSettings,
     UpdateMailSettingsInput,
@@ -15,28 +15,31 @@
   interface Props {
     settings: MailSettings;
     disabled: boolean;
+    saving: boolean;
     /** Calls `saved` when the server holds the values. */
     onSave: (input: UpdateMailSettingsInput, saved: () => void) => void;
   }
 
-  let { settings, disabled, onSave }: Props = $props();
+  let { settings, disabled, saving, onSave }: Props = $props();
 
   const form = createMailRelayForm(() => settings);
+  let element = $state<HTMLFormElement | null>(null);
 </script>
 
 <MailSection title={t(messages.relayTitle)} description={relayDescription(settings)}>
   <form
+    bind:this={element}
     class="flex flex-col gap-4"
     novalidate
     onsubmit={event => {
       event.preventDefault();
-      form.submit(onSave);
+      if (!saving) form.submit(element, onSave);
     }}
   >
-    <MailServerFields {form} {disabled} />
-    <MailAccountFields {form} {disabled} />
-    <div class="flex justify-end">
-      <Button type="submit" disabled={disabled || !form.changed}>{t(messages.save)}</Button>
-    </div>
+    <MailServerFields {form} disabled={disabled || saving} />
+    <MailAccountFields {form} disabled={disabled || saving} />
+    <FormActions>
+      <SubmitButton label={t(messages.save)} pending={saving} blocked={disabled} />
+    </FormActions>
   </form>
 </MailSection>

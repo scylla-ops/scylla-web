@@ -166,6 +166,24 @@ describe('OnboardingTour', () => {
     );
   });
 
+  it('gives the focus to the card of a step, so that Tab and a screen reader start there', async () => {
+    // jsdom has no layout: the card has a height only here, and it is hidden without one.
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(120);
+    teardown.push(() => height.mockRestore());
+    setUp({ kind: 'in-progress', tour: 'agent', step: 'agent-page' });
+    pageElement('<div data-tour="runner-details"></div>', '[data-tour="runner-details"]');
+
+    expect(await screen.findByText('Your runner')).toBeInTheDocument();
+    await waitFor(() => expect(document.activeElement).toHaveAttribute('data-tour-focus'));
+
+    // The step does not change: the page takes its control away later.
+    const control = document.body.appendChild(document.createElement('button'));
+    control.focus();
+    control.remove();
+    expect(document.body).toHaveFocus();
+    await waitFor(() => expect(document.activeElement).toHaveAttribute('data-tour-focus'));
+  });
+
   it('stays away from a user who cannot create a runner', async () => {
     grant(Permission.CREATE_PROJECT);
     const { saveStatus } = setUp();
@@ -562,5 +580,52 @@ describe('OnboardingTour', () => {
 
     expect(within(card).getByText('Previous', { selector: 'button' })).toBeDisabled();
     expect(within(card).getByText('Go', { selector: 'button' })).toBeEnabled();
+  });
+});
+
+describe('a job that waits for the runner of the tour', () => {
+  const waitForJob = (...permissions: Permission[]) => {
+    grant(Permission.LIST_APPS_BY_WORKSPACE, ...permissions);
+    pageElement(
+      '<div data-tour="pipeline-history" data-pipeline-id="pl-1"></div>',
+      '[data-tour="pipeline-history"]',
+    );
+    setUp(
+      {
+        kind: 'in-progress',
+        tour: 'run',
+        step: 'wait-job',
+        subject: { agentId: 'runner-7', projectId: 'p-1', pipelineId: 'pl-1' },
+      },
+      '/acme/projects/p-1',
+    );
+    teardown.push(
+      withRegistry({
+        apps: {
+          appsRepository: {
+            listApps: () => Promise.resolve([{ id: 'runner-7', connected: false }]),
+          },
+        },
+      }),
+    );
+  };
+
+  it('leads the person who can start the runner to its page', async () => {
+    waitForJob(Permission.CREATE_APP);
+
+    expect(await screen.findByText(/Your runner is offline/)).toBeInTheDocument();
+    // By its text: with no layout, the card stays hidden, thus its button has no name.
+    expect(screen.getByText('Open your runner')).toBeInTheDocument();
+  });
+
+  it('names the admins of the workspace to another person, with no action', async () => {
+    waitForJob();
+
+    expect(
+      await screen.findByText(
+        'This job waits for a runner. Ask an admin of Acme to start one.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Open your runner')).not.toBeInTheDocument();
   });
 });

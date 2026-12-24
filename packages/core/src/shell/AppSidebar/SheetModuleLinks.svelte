@@ -4,16 +4,20 @@
   import { getSidebar, SidebarGroup, SidebarGroupLabel } from '@scylla/ui/primitives';
   import type { NavItem, SecondSidebarContent } from '../structs/nav-section.struct.ts';
   import { NAV_SECTION_CARD_CLASS } from './nav-classes.ts';
-  import { withModuleLinks } from './nav-rail.ts';
+  import { activePageOf, withModuleLinks } from './nav-rail.ts';
   import SecondSidebar from './SecondSidebar.svelte';
 
   interface Props {
     /** What the second sidebar of a computer shows for the URL. The sheet shows its pages already. */
     content: SecondSidebarContent;
     contributions: readonly ShellContributions[];
+    /** The link of the URL: the sheet compares it with the pages of its nav. */
+    onActive: (page: NavItem | undefined) => void;
+    /** False when a page of the nav is the selected link. */
+    selects: boolean;
   }
 
-  let { content, contributions }: Props = $props();
+  let { content, contributions, onActive, selects }: Props = $props();
 
   const sidebar = getSidebar();
   const pathname = $derived(routePathname());
@@ -34,11 +38,15 @@
   const shown = $derived(
     withModuleLinks({ id: content.id, title: content.title, pages: [] }, links),
   );
+  $effect.pre(() => {
+    onActive(activePageOf(shown.pages, pathname));
+    return () => onActive(undefined);
+  });
   const badges = $derived(contributions.flatMap(shell => shell.navBadge ?? []));
 
-  const open = (page: NavItem) => {
+  const open = (page: NavItem, go = navigateTo) => {
     contributions.forEach(shell => shell.onNavOpen?.(page.url));
-    navigateTo(page.href);
+    go(page.href);
     sidebar.openMobile = false;
   };
 </script>
@@ -52,6 +60,7 @@
       content={shown}
       {search}
       {pathname}
+      {selects}
       ready
       {badges}
       onOpenPage={open}

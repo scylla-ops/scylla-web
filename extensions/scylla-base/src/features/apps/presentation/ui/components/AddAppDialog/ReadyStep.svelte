@@ -1,6 +1,7 @@
 <script lang="ts">
   import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
   import { t } from '@scylla/ui/i18n';
+  import { Badge } from '@scylla/ui/primitives';
   import { formatDay } from '@shared/utils/date-utils.ts';
   import { httpExample } from '@shared/domain/structs/api-token.struct.ts';
   import { ciExample } from '@base/features/apps/domain/structs/app-snippets.struct.ts';
@@ -32,9 +33,7 @@
     <div class="flex flex-col gap-2">
       <span class="flex items-center gap-2 text-sm font-medium">
         {t(messages.apiToken)}
-        <span class="rounded-full border px-2 py-0.5 text-xs font-normal">
-          {t(messages.shownOnce)}
-        </span>
+        <Badge variant="tint" tone="primary">{t(messages.shownOnce)}</Badge>
       </span>
       <CopyBox value={ready.token.secret} copyToast={t(messages.copied)} focusOnMount />
       <p class="text-xs text-muted-foreground">

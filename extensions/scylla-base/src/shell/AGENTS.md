@@ -93,7 +93,7 @@ presentation/
                                         "Back to <workspace>" in the administration, Language, Sign out
                                         (sidebar footer); green on the rail while the URL is on the account or the help page
     ui/SessionLine/                     "Signed in as … · Account · Sign out", one centered line, outside the sidebar
-    ui/NewBadge.svelte                  "New" pill of a sidebar link (navBadge)
+    ui/NewBadge.svelte                  "New" pill of a sidebar link (navBadge), a dot with no room
     ui/WhatsNewDialog/                  first-launch release announcement: the highlights of the announced version,
                                         or of the latest one when opened again (HighlightCard), "All the
                                         release notes" (the page of features/onboarding) and
@@ -315,17 +315,20 @@ Rules:
   the slide of the layer does not move the place where the mark lands. The layer uses opacity,
   never `hidden`.
 - `WorkspaceSelector` shows `WorkspaceList` from `features/workspace` and opens
-  `AddWorkspaceDialog`, both through the **loaders** of its barrel. Its menu is wider (`w-72`) for a
+  `AddWorkspaceDialog` and `WorkspaceRowDialogs` (edit, delete), all through the **loaders** of its
+  barrel. An action of a row closes the menu first: the dialogs are beside the menu, not in it. Its menu is wider (`w-72`) for a
   user with `LIST_ALL_WORKSPACES`: the rows of the workspaces of other users show their owner. The
   icon of the trigger comes from `createWorkspaceOf`: the workspace of another user that an admin
   opens is not in `mine`.
 - `createShell()` is created once, in `WorkspaceGate`. It loads the workspaces of
-  the user, and an effect calls `syncMyPermissions` (`features/roles`) when the active
-  workspace or project changes. It is the only writer of the permissions store.
+  the user (`failure` when they do not load: the gate says so, and never shows the welcome screen), and an effect calls `syncMyPermissions` (`features/roles`) when the active
+  workspace, the project or the page changes. It is the only writer of the permissions store.
 - `reportQueryError` is the app's single error report. **A query or a mutation must not add its
   own `onError` toast.** A failure on the network never ends the session: only the server ends
-  it, with `UNAUTHENTICATED`. A *query* that fails on the network shows one shared toast and the
-  user stays on the page; a *mutation* only toasts. A failure with `repeated` shows no new toast:
+  it, with `UNAUTHENTICATED`. A *query* that fails on the network waits for the probe of
+  `checkService`: in an outage the banner is the message, and when the API answers, the reads that
+  fail together share one toast. The user stays on the page; a *mutation* only toasts. A read with
+  `toastsLoadError` gets no toast when a list of the page shows the same failure at the same time. A failure with `repeated` shows no new toast:
   the user was told at the first failure, and a focus or a poll fails again at each turn. It still
   goes to the console, and `UNAUTHENTICATED` still ends the session.
 - A *mutation* that the server refused because the item changed since it was read (`ABORTED`,
@@ -391,6 +394,8 @@ page-level rule (every page in the shell declares a `permission`) is in
   The `instance` mount has no wrapper: a redirect of an old link is not a page to come back to.
 - `LaunchOverlays` shows one window at a time: the release announcement while it is unseen,
   then the onboarding tour (`loadOnboardingTour`). Do not mount a first-launch window beside it.
+  A new account knows no other version: it starts with the welcome, and the announcement of the
+  present release is dismissed for it (`skipReleaseOfNewAccount`).
   It waits for `userState.whenLoaded()`, so a new device does not show a window that the person
   already closed.
 - `/` opens the workspace of the key `last-workspace` when it is on the list of the person, else the

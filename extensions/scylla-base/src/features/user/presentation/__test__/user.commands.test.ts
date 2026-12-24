@@ -1,11 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Permission } from '@platform/authz';
+import { installTestNavigator } from '@test/navigator.ts';
 import type { ChoiceCommand } from '@scylla/core-sdk';
 import { getThemePreference, setThemePreference } from '@scylla/ui/stores';
 import { userCommands } from '../user.commands.ts';
 import { photoFocus } from '../ui/components/UserAvatarCard/photo-focus.state.svelte.ts';
 
 const navigate = vi.hoisted(() => ({ goToWorkspaceRoute: vi.fn() }));
-vi.mock('@platform/context', () => ({ scyllaNavigate: navigate }));
+vi.mock('@platform/context', async original => ({
+  ...(await original<object>()),
+  scyllaNavigate: navigate,
+}));
 
 afterEach(() => setThemePreference('dark'));
 
@@ -45,5 +50,24 @@ describe('the command of the glyph avatar', () => {
 
     expect(photoFocus).toEqual({ pending: true, glyph: true });
     expect(navigate.goToWorkspaceRoute).toHaveBeenCalledWith('/account/profile');
+  });
+});
+
+describe('the commands that create', () => {
+  it('opens the dialog of a new user for a person who can create one', () => {
+    const add = command('user.create');
+    expect(add.kind === 'create' && 'load' in add.form).toBe(true);
+    expect(add.permission).toBe(Permission.CREATE_USER);
+  });
+
+  it.each([
+    ['in a workspace', { params: { workspaceSlug: 'acme' } }, '/acme/account/tokens?add'],
+    ['with no workspace', { pathname: '/account/profile' }, '/account/tokens?add'],
+  ])('opens the form of a new personal token %s', (_name, page, path) => {
+    const navigator = installTestNavigator(page);
+    const token = command('user.create-token');
+
+    expect(token.kind === 'create' && 'path' in token.form && token.form.path()).toBe(path);
+    navigator.restore();
   });
 });

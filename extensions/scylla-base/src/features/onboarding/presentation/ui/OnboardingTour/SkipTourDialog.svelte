@@ -33,7 +33,7 @@
     href={SCYLLA_DOCS_URL}
     target="_blank"
     rel="noreferrer"
-    class="text-[13px] font-semibold text-primary hover:underline"
+    class="text-sm font-semibold text-primary hover:underline"
   >
     {t(onboardingMessages.readTheDocs)}
   </a>

@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 
 export const repositoryMessages = {
+  linkLoadFailed: msg`We couldn't load the repository`,
   settings: msg`Settings`,
   description: (project: string) => msg`Settings of the project ${project}.`,
   thisProject: msg`this project`,
@@ -11,6 +12,7 @@ export const repositoryMessages = {
   onlyEditors: msg`Only the editors of the project can change the repository.`,
 
   repository: msg`Repository`,
+  chooseRepository: msg`Choose a repository.`,
   private: msg({ context: 'repository', message: 'Private' }),
   public: msg({ context: 'repository', message: 'Public' }),
   viaConnection: (visibility: string, account: string, host: string) =>
@@ -20,7 +22,7 @@ export const repositoryMessages = {
   events: msg({ context: 'repository', message: 'Events' }),
   webhooksLastEvent: (when: string) => msg`Webhooks · last event ${when}`,
   webhooksNoEvent: msg`Webhooks · no event yet`,
-  cannotReach: (provider: string) => msg`${provider} cannot reach this Scylla server.`,
+  cannotReach: (provider: string) => msg`${provider} can't reach this Scylla server.`,
   roleTooLow: msg`The service account is Developer. Give it Maintainer to create the webhook and block merges.`,
   webhookDisabled: msg`GitLab disabled the webhook after failures.`,
   appHasNoWebhook: msg`The GitHub App has no webhook.`,
@@ -28,14 +30,14 @@ export const repositoryMessages = {
   testWebhook: msg`Test webhook`,
   enableAgain: msg`Enable again`,
   delivered: msg`The test webhook arrived.`,
-  notDelivered: (error: string) => msg`The test webhook did not arrive: ${error}`,
-  notDeliveredNoReason: msg`The test webhook did not arrive.`,
-  testNotServed: msg`This server cannot test the webhook yet.`,
+  notDelivered: (error: string) => msg`The test webhook didn't arrive: ${error}`,
+  notDeliveredNoReason: msg`The test webhook didn't arrive.`,
+  testNotServed: msg`This server can't test the webhook yet.`,
 
   repositoryNotVisibleGitHub: (name: string) =>
-    msg`Scylla cannot see ${name}. Add it to the installation on GitHub.`,
+    msg`Scylla can't see ${name}. Add it to the installation on GitHub.`,
   repositoryNotVisibleGitLab: (name: string) =>
-    msg`Scylla cannot see ${name}. Add the service account to the project on GitLab.`,
+    msg`Scylla can't see ${name}. Add the service account to the project on GitLab.`,
   openIntegrations: msg`Open Integrations`,
 
   reports: msg`Reports`,
@@ -76,15 +78,15 @@ export const repositoryMessages = {
   developer: msg`Developer`,
   maintainer: msg`Maintainer`,
   owner: msg({ context: 'gitlab-role', message: 'Owner' }),
-  connectionsLoadFailed: msg`Cannot load the connections`,
-  repositoriesLoadFailed: msg`Cannot load the repositories`,
-  noRepository: msg`The connection cannot see a repository.`,
+  connectionsLoadFailed: msg`We couldn't load the connections`,
+  repositoriesLoadFailed: msg`We couldn't load the repositories`,
+  noRepository: msg`The connection can't see a repository.`,
   noMatch: msg`No repository matches.`,
   moreRepositories: msg`Type a name to find the other repositories.`,
   notInListGitHub: msg`Not in the list? Add the repository to the installation on GitHub.`,
   notInListGitLab: msg`Not in the list? Add the service account to the project on GitLab, with the role Developer or more.`,
   link: msg`Link repository`,
   alreadyLinked: msg`This project already has a repository. Unlink it first.`,
-  notVisible: msg`The connection cannot see this repository.`,
+  notVisible: msg`The connection can't see this repository.`,
   linked: (name: string) => msg`${name} is linked`,
 };

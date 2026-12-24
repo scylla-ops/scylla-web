@@ -21,6 +21,16 @@ export const enter = (_node?: Element): TransitionConfig => ({
   css: (t, u) => `opacity: ${t}; transform: translateY(${RISE_PX * u}px)`,
 });
 
+/**
+ * A part that covers another one, or that fills a box with a fixed size: an overlay, an image, a
+ * label in a button. It fades in and does not move, because a rise would show its edge.
+ */
+export const fadeIn = (_node?: Element): TransitionConfig => ({
+  duration: motionDuration(ENTER_MS),
+  easing: cubicOut,
+  css: t => `opacity: ${t}`,
+});
+
 /** A part that goes away from a place out of the flow (an overlay, a floating bar): a short fade. */
 export const exit = (_node?: Element): TransitionConfig => ({
   duration: motionDuration(EXIT_MS),

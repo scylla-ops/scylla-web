@@ -24,7 +24,27 @@ describe('NewDashboardDialog', () => {
     const cancel = within(footer).getByRole('button', { name: 'Cancel' });
     expect(cancel).toHaveAttribute('data-dialog-dismiss');
     expect(cancel).toHaveAttribute('data-variant', 'outline');
-    expect(within(footer).getByRole('button', { name: 'Create dashboard' })).toBeDisabled();
+    expect(within(footer).getByRole('button', { name: 'Create dashboard' })).toBeInTheDocument();
+  });
+
+  it('asks for a name, then sends one call for a double click', async () => {
+    const { onCreate: _onCreate, ...rest } = props();
+    const onCreate = vi.fn().mockReturnValue(new Promise(() => {}));
+    render(NewDashboardDialog, { ...rest, onCreate });
+    const dialog = await screen.findByRole('dialog', { name: 'New dashboard' });
+    await focusSettled();
+    const create = within(dialog).getByRole('button', { name: 'Create dashboard' });
+
+    await userEvent.click(create);
+    const name = within(dialog).getByLabelText('Name');
+    await vi.waitFor(() => expect(name).toHaveFocus());
+    expect(name).toHaveAccessibleDescription('Fill in this field.');
+    expect(onCreate).not.toHaveBeenCalled();
+
+    await userEvent.type(name, 'Release day');
+    await userEvent.dblClick(create);
+    expect(onCreate).toHaveBeenCalledOnce();
+    expect(create).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('creates the dashboard with its name, its start and the default mark, also with Enter', async () => {

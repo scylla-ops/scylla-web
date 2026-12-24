@@ -6,6 +6,7 @@ import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { selectionStore } from '@scylla/ui/stores';
+import { addRow, expectAddRow } from '@test/add-row.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -270,7 +271,7 @@ describe('TriggersPage', () => {
     expect(rows[0]?.style.height).toBe('56px');
     // The three cards of the overview come above the table: they wait in their place.
     const overview = document.querySelector('[data-part="triggers-overview-skeleton"]');
-    expect(overview).toHaveClass('md:grid-cols-3');
+    expect(overview).toHaveClass('grid-cols-3', '@max-[40rem]:hidden');
     expect(overview?.children).toHaveLength(3);
   });
 
@@ -307,7 +308,7 @@ describe('TriggersPage', () => {
     render(TriggersPage, props);
     await screen.findByText('nightly');
 
-    await userEvent.click(screen.getByRole('button', { name: 'New trigger' }));
+    await userEvent.click(screen.getAllByRole('button', { name: 'New trigger' })[0]);
 
     expect(navigator.navigate).toHaveBeenCalledWith(
       '/acme/projects/project-1/pipelines/pipeline-1/triggers/new',
@@ -507,5 +508,27 @@ describe('the selection of the triggers', () => {
 
     expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+  });
+});
+
+describe('the end of the list', () => {
+  it('opens the form of a new trigger of the pipeline', async () => {
+    render(TriggersPage, props);
+    await expectAddRow('New trigger');
+
+    await userEvent.click(addRow()!);
+
+    expect(navigator.navigate).toHaveBeenCalledWith(
+      '/acme/projects/project-1/pipelines/pipeline-1/triggers/new',
+      undefined,
+    );
+  });
+
+  it('is not there for a person who may not manage the triggers', async () => {
+    permissionsStore.setState({ permissions: { scopes: [] } });
+    render(TriggersPage, props);
+
+    expect(await screen.findByText('nightly')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
   });
 });

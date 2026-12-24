@@ -1,4 +1,4 @@
-import { formatDate, formatTime } from '@shared/utils/date-utils.ts';
+import { formatDate, formatTime, NO_VALUE } from '@shared/utils/date-utils.ts';
 import type { JobEntity } from '@base/features/jobs/domain/entities/job.entity.ts';
 
 /** A time of the run, in the details of a job. */
@@ -23,7 +23,7 @@ export const runTimes = (
 
   return times.flatMap(({ kind, at }) => {
     const full = formatDate(at);
-    if (full === '-') return [];
+    if (full === NO_VALUE) return [];
     const sameDay = kind !== 'created' && new Date(at ?? '').toDateString() === day;
     return [{ kind, full, text: sameDay ? formatTime(at) : full }];
   });

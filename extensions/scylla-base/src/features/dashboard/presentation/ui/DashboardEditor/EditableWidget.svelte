@@ -176,7 +176,7 @@
     type="button"
     class="absolute -top-2.5 -left-2.5 z-10 flex size-5 items-center justify-center rounded-full bg-foreground text-background shadow"
     aria-label={t(messages.takeOut(title))}
-    title={t(messages.takeOut(title))}
+    data-hint={t(messages.takeOut(title))}
     onclick={event => {
       event.stopPropagation();
       dashboardEditor.remove(item.id);
@@ -194,7 +194,7 @@
     aria-label={t(messages.move(title))}
     aria-describedby={keysHintId}
     aria-pressed={held}
-    title={t(messages.move(title))}
+    data-hint={t(messages.move(title))}
     data-part="widget-handle"
     data-label={title}
     {@attach dragWithKeys(() => ({
@@ -225,7 +225,7 @@
       type="button"
       class="absolute -right-1 -bottom-1 z-10 size-3 cursor-nwse-resize border-r-2 border-b-2 border-foreground/70"
       aria-label={t(messages.resize(title))}
-      title={t(messages.resize(title))}
+      data-hint={t(messages.resize(title))}
       onpointerdown={startResize}
     ></button>
   {/if}
@@ -255,7 +255,7 @@
         data-slot={option.size === size ? 'resize-size' : 'resize-option-label'}
         aria-hidden="true"
         class={cn(
-          'pointer-events-none absolute z-40 -translate-x-full -translate-y-full rounded-md px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap shadow-sm',
+          'pointer-events-none absolute z-40 -translate-x-full -translate-y-full rounded-md px-1.5 py-0.5 font-mono text-xs whitespace-nowrap shadow-sm',
           option.size === size ? 'bg-primary text-primary-foreground' : 'border border-primary/70 bg-background text-foreground',
           !option.fits && 'opacity-40',
         )}
@@ -289,15 +289,15 @@
             role="radio"
             aria-checked={option === size}
             disabled={!allowed}
-            title={allowed ? sizeLabel(option) : t(messages.notInThisSize)}
+            data-hint={allowed ? sizeLabel(option) : t(messages.notInThisSize)}
             class={cn(
-              'h-6 min-w-6 rounded px-1.5 text-[11px] font-medium',
+              'h-6 min-w-6 rounded px-1.5 text-xs font-medium',
               option === size ? 'bg-background text-foreground' : 'hover:bg-background/15',
               !allowed && 'opacity-35',
             )}
             onclick={() => dashboardEditor.resize(item.id, option)}
           >
-            {sizeShort(option)}
+            {sizeShort(option)}{#if !allowed}<span class="sr-only">, {t(messages.notInThisSize)}</span>{/if}
           </button>
         {/each}
       </div>
@@ -309,7 +309,7 @@
         type="button"
         class="flex size-7 items-center justify-center rounded-md hover:bg-background/15"
         aria-label={t(messages.duplicate)}
-        title={t(messages.duplicate)}
+        data-hint={t(messages.duplicate)}
         onclick={() => dashboardEditor.duplicate(item.id)}
       >
         <CopyIcon class="size-3.5" aria-hidden="true" />
@@ -318,7 +318,7 @@
         type="button"
         class="flex size-7 items-center justify-center rounded-md hover:bg-background/15"
         aria-label={t(messages.takeOutSelected)}
-        title={t(messages.takeOutSelected)}
+        data-hint={t(messages.takeOutSelected)}
         onclick={() => dashboardEditor.remove(item.id)}
       >
         <Trash2Icon class="size-3.5" aria-hidden="true" />

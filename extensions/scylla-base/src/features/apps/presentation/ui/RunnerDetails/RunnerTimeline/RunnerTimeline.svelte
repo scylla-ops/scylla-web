@@ -56,7 +56,7 @@
     aria-valuetext={formatUtcDay(day)}
     aria-orientation="horizontal"
     class={cn(
-      'absolute top-1/2 z-20 flex h-[26px] w-2.5 -translate-y-1/2 cursor-ew-resize touch-none flex-col items-center justify-center gap-[3px] rounded-[5px] border-[1.5px] border-primary bg-card outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+      'absolute top-1/2 z-20 flex h-[26px] w-2.5 -translate-y-1/2 cursor-ew-resize touch-none flex-col items-center justify-center gap-[3px] rounded-[5px] border-[1.5px] border-primary bg-card',
       part === 'start' ? '-left-[5px]' : '-right-[5px]',
     )}
     {@attach dragWindow(part, timeline, daysFor)}

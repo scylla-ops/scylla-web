@@ -6,7 +6,7 @@
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import type { LucideIcon } from '@scylla/ui';
   import { Button, DialogFooter } from '@scylla/ui/primitives';
-  import { FormItemType, ScyllaDialog, ScyllaForm, type FormItem } from '@scylla/ui';
+  import { FormItemType, ScyllaDialog, ScyllaForm, SubmitButton, type FormItem } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { privacyMessages as m } from '@base/features/user/presentation/messages/privacy.messages.ts';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
@@ -100,7 +100,7 @@
   {/if}
   <KnownPassword {hasPassword} failure={signInMethodsFailure} fields={1}>
     <ScyllaForm {items} {isPending} onSubmit={values => onConfirm(values.password ?? '')}>
-      {#snippet footer({ isValid, isPending: pending })}
+      {#snippet footer({ isPending: pending })}
         <FieldMessage role="alert" size="sm" message={refusal} />
         <DialogFooter>
           <Button
@@ -112,9 +112,11 @@
           >
             {t(userMessages.cancel)}
           </Button>
-          <Button type="submit" variant="destructive" disabled={!isValid || pending}>
-            {t(userMessages.deleteMyAccount)}
-          </Button>
+          <SubmitButton
+            variant="destructive"
+            label={t(userMessages.deleteMyAccount)}
+            {pending}
+          />
         </DialogFooter>
       {/snippet}
     </ScyllaForm>

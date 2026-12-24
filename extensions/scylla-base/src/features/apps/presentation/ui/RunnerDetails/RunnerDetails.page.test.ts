@@ -235,6 +235,19 @@ afterEach(() => {
 });
 
 describe('RunnerDetails', () => {
+  it('keeps the page and its open tab when a refresh fails', async () => {
+    setUp(runner(), ALL, DEFAULT_KEYS, true, SETTINGS);
+    const title = await screen.findByRole('heading', { name: 'build-linux-01' });
+    apps.getApp.mockRejectedValue(new Error('raw text'));
+
+    await getQueryClient().refetchQueries();
+
+    expect(apps.getApp).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'build-linux-01' })).toBe(title);
+    expect(screen.getByRole('tab', { name: 'Settings' })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('opens on the overview: the state now, the figures, the jobs, the machine and the access', async () => {
     onNovember4();
     setUp();
@@ -247,8 +260,8 @@ describe('RunnerDetails', () => {
     expect(await screen.findByText('412')).toBeInTheDocument();
     expect(screen.getByText('96%')).toBeInTheDocument();
     expect(screen.getByText('396 of 412 completed')).toBeInTheDocument();
-    expect(screen.getByText('3m 12s')).toBeInTheDocument();
-    expect(screen.getByText('8m 40s')).toBeInTheDocument();
+    expect(screen.getByText('3 min 12 s')).toBeInTheDocument();
+    expect(screen.getByText('8 min 40 s')).toBeInTheDocument();
     expect(
       await screen.findByRole('img', { name: '23 jobs in the last 14 days, by day' }),
     ).toBeInTheDocument();
@@ -303,7 +316,7 @@ describe('RunnerDetails', () => {
     setUp(runner(), ALL, DEFAULT_KEYS, true, ACTIVITY);
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('radio', { name: '7 d' }));
+    await user.click(await screen.findByRole('radio', { name: '7\u00a0d' }));
 
     expect(navigate).toHaveBeenCalledWith('/acme/runners/a1?tab=activity&period=7d', {
       replace: true,
@@ -353,7 +366,7 @@ describe('RunnerDetails', () => {
 
     expect(await screen.findByText('412 jobs since the runner joined today.')).toBeInTheDocument();
     expect(screen.queryByRole('slider')).not.toBeInTheDocument();
-    expect(screen.queryByRole('radio', { name: '7 d' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: '7\u00a0d' })).not.toBeInTheDocument();
     expect(periodsAsked()).toEqual([{ from: '2026-11-04', to: '2026-11-04' }]);
 
     await user.click(screen.getByRole('button', { name: 'See the 412 jobs' }));
@@ -370,7 +383,7 @@ describe('RunnerDetails', () => {
     ).toBeInTheDocument();
     expect(await screen.findByRole('img', { name: '412 jobs, Nov 2 – Today' })).toBeInTheDocument();
     expect(screen.queryByRole('slider')).not.toBeInTheDocument();
-    expect(screen.queryByRole('radio', { name: '7 d' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: '7\u00a0d' })).not.toBeInTheDocument();
   });
 
   it('shows a short block with the next step for a runner with no ended job', async () => {
@@ -417,6 +430,15 @@ describe('RunnerDetails', () => {
     expect(screen.getByText('Oct 29 – Today · disabled since Oct 25')).toBeInTheDocument();
     expect(screen.getByText('No ended job')).toBeInTheDocument();
     expect(screen.getAllByText('Disabled since Oct 25').length).toBeGreaterThan(0);
+  });
+
+  it('keeps the header on an error, with the kind of the page as its title and no action', async () => {
+    beforeRender = () => apps.getApp.mockRejectedValue(new Error('raw text'));
+    setUp();
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    const title = screen.getByRole('heading', { level: 1, name: 'Runner' });
+    expect(within(title.closest('header')!).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('ends with a space under the last card, above a floating button at the bottom right', async () => {
@@ -746,6 +768,31 @@ describe('RunnerDetails', () => {
     );
   });
 
+  it('saves a label that is typed with no Enter, and not one that the list refuses', async () => {
+    setUp(
+      runner({ labels: ['deploy'] }),
+      [...ALL, Permission.SET_APP_LABELS],
+      DEFAULT_KEYS,
+      true,
+      SETTINGS,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Change the labels' }));
+    const field = await screen.findByRole('textbox', { name: 'New label' });
+    await userEvent.type(field, 'deploy');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(field).toHaveFocus();
+    expect(apps.setLabels).not.toHaveBeenCalled();
+
+    await userEvent.clear(field);
+    await userEvent.type(field, 'gpu');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(apps.setLabels).toHaveBeenCalledWith('01JBX7AAAAAAAAAAAAAAAAK2M', ['deploy', 'gpu']),
+    );
+  });
+
   it('shows the labels that the runner suggests apart, with no label that it already has, and adds one', async () => {
     setUp(
       runner({
@@ -958,7 +1005,9 @@ describe('RunnerDetails', () => {
     const input = within(dialog).getByLabelText('Name');
     await user.clear(input);
     await user.type(input, '   ');
-    expect(within(dialog).getByRole('button', { name: 'Rename' })).toBeDisabled();
+    await user.click(within(dialog).getByRole('button', { name: 'Rename' }));
+    expect(input).toHaveAccessibleDescription(expect.stringContaining('Fill in this field.'));
+    expect(dialog).toBeInTheDocument();
   });
 
   it('keeps the dialog of the access open, with Cancel off, while the change runs', async () => {
@@ -975,6 +1024,9 @@ describe('RunnerDetails', () => {
     expect(cancel).toHaveAttribute('data-dialog-dismiss');
 
     await user.click(within(dialog).getByRole('radio', { name: 'Some projects' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    expect(within(dialog).getByText('Choose at least one project.')).toBeInTheDocument();
+    expect(apps.changeRunner).not.toHaveBeenCalled();
     await user.click(await within(dialog).findByRole('checkbox', { name: 'web' }));
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
 
@@ -1053,7 +1105,9 @@ describe('RunnerDetails', () => {
     const dialog = await screen.findByRole('dialog');
     await focusSettled();
     const confirm = within(dialog).getByRole('button', { name: 'Delete' });
-    expect(confirm).toBeDisabled();
+    await user.click(confirm);
+    expect(within(dialog).getByText('Type the name exactly as it shows.')).toBeInTheDocument();
+    expect(apps.deleteApp).not.toHaveBeenCalled();
     expect(within(dialog).getByText(/Then remove the runner from its machine/)).toBeInTheDocument();
     expect(within(dialog).getByText(/sh -s -- --uninstall/)).toBeInTheDocument();
     await user.type(
@@ -1114,6 +1168,23 @@ describe('RunnerDetails', () => {
 
     expect(apps.getApp).toHaveBeenCalledTimes(1);
     expect(apps.getRunnerStats).toHaveBeenCalledTimes(1);
+  });
+
+  it('deletes nothing when the typed name is not the name of the runner, and says so', async () => {
+    onNovember4();
+    setUp(runner(), ALL, DEFAULT_KEYS, true, SETTINGS);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Delete runner' }));
+    const dialog = await screen.findByRole('dialog');
+    await focusSettled();
+    const field = within(dialog).getByLabelText('Type build-linux-01 to confirm');
+    await user.type(field, 'build-linux');
+    await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+    await waitFor(() => expect(field).toHaveFocus());
+    expect(field).toHaveAccessibleDescription('Type the name exactly as it shows.');
+    expect(apps.deleteApp).not.toHaveBeenCalled();
   });
 
   it('hides the actions and the tabs that the user may not use', async () => {
@@ -1272,7 +1343,8 @@ describe('the jobs of a runner', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveAttribute('data-size', 'compact');
-    expect(within(alert).getByText('Error loading the jobs')).toBeInTheDocument();
+    expect(within(alert).getByText("We couldn't load the jobs")).toBeInTheDocument();
+    expect(alert).toHaveTextContent('Something went wrong. Try again in a moment.');
     expect(screen.queryByRole('status', { name: 'Loading…' })).not.toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Search the jobs' })).toBeInTheDocument();
 
@@ -1526,7 +1598,8 @@ describe('the lists of the cards of a runner that do not load', () => {
 
     const alert = await within(await cardOf('Recent jobs')).findByRole('alert');
 
-    expect(within(alert).getByText('Error loading the jobs')).toBeInTheDocument();
+    expect(within(alert).getByText("We couldn't load the jobs")).toBeInTheDocument();
+    expect(alert).toHaveTextContent('Something went wrong. Try again in a moment.');
   });
 
   it.each([
@@ -1539,7 +1612,8 @@ describe('the lists of the cards of a runner that do not load', () => {
 
     const alert = await within(card).findByRole('alert');
     expect(alert).toHaveAttribute('data-size', 'compact');
-    expect(within(alert).getByText('Error loading the access')).toBeInTheDocument();
+    expect(within(alert).getByText("We couldn't load the access")).toBeInTheDocument();
+    expect(alert).toHaveTextContent('Something went wrong. Try again in a moment.');
     for (const bar of card.querySelectorAll('[data-slot="skeleton"]')) {
       expect(leaves(bar)).toBe(true);
     }
@@ -1570,6 +1644,72 @@ describe('the lists of the cards of a runner that do not load', () => {
     const alert = await within(await cardOf('Access and labels')).findByRole('alert');
 
     expect(within(alert).getByText(refused.userMessage())).toBeInTheDocument();
+  });
+
+  it('shows the error with a retry in the place of the figures, then the figures', async () => {
+    onNovember4();
+    beforeRender = () => apps.getRunnerStats.mockRejectedValue(refused);
+    setUp();
+
+    // The second one is in the card of the last 14 days.
+    const [alert] = await screen.findAllByRole('alert');
+    expect(within(alert).getByText(refused.userMessage())).toBeInTheDocument();
+    for (const figure of screen.queryAllByText('Success rate')) expect(leaves(figure)).toBe(true);
+
+    const answer = held(apps.getRunnerStats);
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    expect(screen.getAllByRole('alert')[0]).toBe(alert);
+    expect(retry).toHaveAttribute('aria-disabled', 'true');
+    answer({
+      runnerId: runner().id,
+      outcomes: outcomes(396, 16),
+      medianMs: 192_000,
+      p95Ms: 520_000,
+      days: [],
+    });
+
+    expect(await screen.findByText('412')).toBeInTheDocument();
+    expect(leaves(alert)).toBe(true);
+  });
+
+  it('says in the card of the last 14 days that they did not load, then shows them', async () => {
+    onNovember4();
+    beforeRender = () => apps.getRunnerStats.mockRejectedValue(refused);
+    // A runner of more than a year: its figures and its days are two reads.
+    setUp(runner({ createdAt: '2025-01-12T00:00:00.000Z' }));
+
+    const card = (await screen.findByRole('heading', { name: 'Last 14 days' })).closest<HTMLElement>(
+      '[data-slot="card"]',
+    )!;
+    expect(within(card).getByRole('alert')).toHaveTextContent("We couldn't load the figures");
+    expect(within(card).queryByRole('img')).not.toBeInTheDocument();
+
+    apps.getRunnerStats.mockResolvedValue({
+      runnerId: runner().id,
+      outcomes: outcomes(12, 0),
+      medianMs: 192_000,
+      p95Ms: 520_000,
+      days: [{ day: '2026-11-04T00:00:00.000Z', outcomes: outcomes(12, 0) }],
+    });
+    await userEvent.click(within(card).getByRole('button', { name: 'Try again' }));
+
+    expect(
+      await within(card).findByRole('img', { name: '12 jobs in the last 14 days, by day' }),
+    ).toBeVisible();
+  });
+
+  it('keeps the figures when their poll fails', async () => {
+    onNovember4();
+    setUp();
+    const total = await screen.findByText('412');
+    apps.getRunnerStats.mockRejectedValue(refused);
+
+    await getQueryClient().refetchQueries({ queryKey: ['apps', 'stats'] });
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('412')).toBe(total);
+    expect(screen.getByRole('img', { name: '23 jobs in the last 14 days, by day' })).toBeVisible();
   });
 
   it('keeps the jobs and the access when a refresh fails', async () => {

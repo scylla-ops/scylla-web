@@ -136,6 +136,52 @@ describe('SaveFragmentDialog in the blueprint', () => {
     expect(onNodesChange).toHaveBeenCalled();
   });
 
+  it('saves the tag that is typed, with no Enter', async () => {
+    const dialog = await openDialog();
+    await userEvent.type(within(dialog).getByLabelText('Name'), 'rust-ci');
+    const save = within(dialog).getByRole('button', { name: 'Save v1' });
+    await waitFor(() => expect(save).toBeEnabled());
+    await userEvent.type(within(dialog).getByLabelText('Tags'), 'rust');
+
+    await userEvent.click(save);
+
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ tags: ['rust'] }));
+  });
+
+  it('says that the library did not load, then warns for a name that it has', async () => {
+    list.mockRejectedValue(new Error('down'));
+    const dialog = await openDialog();
+    await userEvent.type(within(dialog).getByLabelText('Name'), 'rust-ci');
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert).toHaveTextContent("We couldn't load the library");
+
+    list.mockResolvedValue([saved]);
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await within(dialog).findByText('rust-ci is in the library: saving publishes its version 2.')).toBeInTheDocument();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('asks for a name, then for the new version of a name that the library has', async () => {
+    list.mockResolvedValue([saved]);
+    const dialog = await openDialog();
+    const name = within(dialog).getByLabelText('Name');
+    const save = within(dialog).getByRole('button', { name: 'Save v1' });
+    await waitFor(() => expect(save).toBeEnabled());
+
+    await userEvent.click(save);
+    await waitFor(() => expect(name).toHaveFocus());
+    expect(name).toHaveAccessibleDescription('Fill in this field.');
+
+    await userEvent.type(name, 'rust-ci');
+    const accept = await within(dialog).findByRole('checkbox', { name: /rust-ci is in the library/ });
+    await userEvent.click(within(dialog).getByRole('button', { name: /v2/ }));
+    await waitFor(() => expect(accept).toHaveFocus());
+    expect(accept).toHaveAccessibleDescription('Accept the new version, or choose another name.');
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it('lets the person save again after a save that failed', async () => {
     create.mockRejectedValueOnce(new Error('down'));
     const dialog = await openDialog();
@@ -145,7 +191,7 @@ describe('SaveFragmentDialog in the blueprint', () => {
 
     await userEvent.click(save);
     await waitFor(() => expect(create).toHaveBeenCalledOnce());
-    await waitFor(() => expect(save).toBeEnabled());
+    await waitFor(() => expect(save).not.toHaveAttribute('aria-disabled'));
     await userEvent.click(save);
 
     await waitFor(() => expect(create).toHaveBeenCalledTimes(2));

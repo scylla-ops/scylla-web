@@ -81,7 +81,7 @@ describe('the rows of the triggers panel', () => {
         lastResult: { kind: 'failed', error: 'no runner' },
       }),
     );
-    expect(failed).toMatchObject({ state: 'failed', result: 'Error', text: 'Last run 2 hr. ago' });
+    expect(failed).toMatchObject({ state: 'failed', result: 'Error', text: 'Last run 2\u00a0h ago' });
     expect(failed?.title).toContain('no runner');
     expect(
       lastRun(trigger({ lastFiredAt: '2026-11-25T11:00:00Z', lastResult: { kind: 'succeeded' } })),

@@ -120,6 +120,22 @@ describe('foldTrail', () => {
   });
 });
 
+describe('foldTrail with a button that always shows', () => {
+  const always = (available: number, root = true): TrailRoom => ({ ...room(available, root), always: true });
+
+  it('hides one level also when the full path fits, then folds as the others', () => {
+    expect(foldTrail(JOB, always(2000)).hidden).toEqual([1]);
+    expect(foldTrail([16, 80, 72], always(2000)).hidden).toEqual([1]);
+    expect(foldTrail([40, 120, 60], always(2000, false)).hidden).toEqual([0]);
+    expect(foldTrail(JOB, always(rowOf(16, 16, 72))).hidden).toEqual([1, 2, 3, 4]);
+    expect(foldTrail(JOB, always(0)).hidden).toEqual([0, 1, 2, 3, 4, 5]);
+  });
+
+  it('shows with no measure too: its menu holds an action', () => {
+    expect(foldTrail([0, 0, 0], always(0)).hidden).toEqual([1]);
+  });
+});
+
 describe('trailEntries', () => {
   const item = (label: string): TrailItem => ({ kind: 'route', label, pathname: `/${label}` });
   const trail = [item('a'), item('b'), item('c'), item('d')];

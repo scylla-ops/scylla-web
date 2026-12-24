@@ -46,6 +46,7 @@ const deployer = roleOption('deployer', { holder: 'apps' });
 let grant: ReturnType<typeof vi.fn>;
 let revoke: ReturnType<typeof vi.fn>;
 let list: ReturnType<typeof vi.fn>;
+let catalog: ReturnType<typeof vi.fn>;
 let teardown: Array<() => void> = [];
 
 const setUp = (options: unknown[], permissions: string[] = []) => {
@@ -62,7 +63,7 @@ const setUp = (options: unknown[], permissions: string[] = []) => {
     },
     roles: {
       roleRepository: {
-        catalog: vi.fn().mockResolvedValue([secretsArea]),
+        catalog,
         list,
       },
     },
@@ -95,6 +96,7 @@ const refused = () =>
 beforeEach(() => {
   grant = vi.fn().mockResolvedValue(undefined);
   revoke = vi.fn().mockResolvedValue(undefined);
+  catalog = vi.fn().mockResolvedValue([secretsArea]);
   baseProps.onChanged = vi.fn<() => unknown>();
   permissionsStore.setState({
     permissions: {
@@ -124,6 +126,16 @@ describe('ChangeRolesDialog', () => {
       expect(screen.getByRole('heading', { name: 'Roles in Acme' })).toBeInTheDocument();
     });
 
+    it('locks no role when the list of the permissions does not load', async () => {
+      catalog.mockRejectedValue(new ScyllaError('boom', { code: 'INTERNAL' }));
+      // Without the list, a permission that every person has looks like one that is missing.
+      setUp([roleOption('cleaner', { permissions: ['workspace.read'] })]);
+
+      render(ChangeRolesDialog, baseProps);
+
+      expect(await box('cleaner')).toBeEnabled();
+    });
+
     it('shows only the roles of the level of the object and of the kind of the actor', async () => {
       setUp([
         roleOption('here'),
@@ -145,7 +157,7 @@ describe('ChangeRolesDialog', () => {
 
       const row = await box('release');
       expect(row).toBeDisabled();
-      expect(row).toHaveAccessibleDescription(/^Locked\./);
+      expect(row).toHaveAccessibleDescription(/^Locked:/);
     });
 
     it('keeps a held role in the list when the list of roles does not have it', async () => {
@@ -400,7 +412,7 @@ describe('ChangeRolesDialog', () => {
 
       expect(revoke).not.toHaveBeenCalled();
       expect(row).toBeChecked();
-      expect(screen.getByText(/last role of test in Acme/)).toBeInTheDocument();
+      expect(screen.getByText(/test's last role in Acme/)).toBeInTheDocument();
     });
 
     it('keeps the role with Keep', async () => {
@@ -409,7 +421,7 @@ describe('ChangeRolesDialog', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Keep' }));
 
       expect(revoke).not.toHaveBeenCalled();
-      expect(screen.queryByText(/last role of test in Acme/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/test's last role in Acme/)).not.toBeInTheDocument();
     });
 
     it('closes the question with a second click on the box', async () => {
@@ -418,7 +430,7 @@ describe('ChangeRolesDialog', () => {
       await userEvent.click(row);
 
       expect(revoke).not.toHaveBeenCalled();
-      expect(screen.queryByText(/last role of test in Acme/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/test's last role in Acme/)).not.toBeInTheDocument();
     });
 
     it('takes the role back after the confirmation', async () => {
@@ -562,7 +574,7 @@ describe('ChangeRolesDialog', () => {
       render(ChangeRolesDialog, { ...baseProps, roles: [held('member')] });
 
       const alert = await screen.findByRole('alert');
-      expect(alert).toHaveTextContent('Cannot load the roles');
+      expect(alert).toHaveTextContent("We couldn't load the roles");
       expect(listBox()).toContainElement(alert);
       expect(screen.queryByText('No role')).not.toBeInTheDocument();
       expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
@@ -585,7 +597,7 @@ describe('ChangeRolesDialog', () => {
       await userEvent.click(retry);
 
       await vi.waitFor(() => expect(retry).toHaveAttribute('aria-disabled', 'true'));
-      expect(screen.getByRole('alert')).toHaveTextContent('Cannot load the roles');
+      expect(screen.getByRole('alert')).toHaveTextContent("We couldn't load the roles");
       expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
 

@@ -1,8 +1,6 @@
 import { msg } from '@lingui/core/macro';
 
 export const confirmOperationMessages = {
-  title: msg`Are you absolutely sure?`,
-  description: msg`This action cannot be undone.`,
+  description: msg`You can't undo this.`,
   cancel: msg`Cancel`,
-  continue: msg`Continue`,
 };

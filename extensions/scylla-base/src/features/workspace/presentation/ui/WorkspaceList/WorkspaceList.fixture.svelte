@@ -3,4 +3,4 @@
   import WorkspaceTestRow from './WorkspaceTestRow.fixture.svelte';
 </script>
 
-<WorkspaceList row={WorkspaceTestRow} />
+<WorkspaceList row={WorkspaceTestRow} onEdit={() => undefined} onDelete={() => undefined} />

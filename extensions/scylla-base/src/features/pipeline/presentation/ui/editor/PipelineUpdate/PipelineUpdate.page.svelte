@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Redirect, createMutation, createQuery } from '@scylla/core-sdk';
+  import { PageFrame } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
     pipelineMutations,
@@ -7,6 +8,10 @@
   } from '@base/features/pipeline/presentation/pipeline.queries.ts';
   import { fragmentQueries } from '@base/features/pipeline/presentation/fragment.queries.ts';
   import { toDocument } from '@base/features/pipeline/presentation/mappers/pipeline-document.mapper.ts';
+  import {
+    loadFailureOf,
+    oneFailureOf,
+  } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import PipelineEditor from '../PipelineEditor.svelte';
   import type { MissingDocument } from '../pipeline-document.state.svelte.ts';
   import { pipelineMessages } from '@base/features/pipeline/presentation/messages/pipeline.messages.ts';
@@ -31,13 +36,13 @@
   // A file pipeline changes in its repository: it has a read-only page of its own.
   const fromFile = $derived(pipelineQuery.data?.origin.source === 'file');
 
-  const missing = $derived<MissingDocument | undefined>(
-    pipelineQuery.isLoadingError
-      ? 'failed'
-      : pipelineQuery.isLoading || linksQuery.isLoading
-        ? 'loading'
-        : undefined,
-  );
+  // Without its links, the editor would show a pipeline that is not the saved one.
+  const failure = $derived(oneFailureOf([loadFailureOf(pipelineQuery), loadFailureOf(linksQuery)]));
+
+  const missing = $derived.by<MissingDocument | undefined>(() => {
+    if (failure) return failure.offline ? 'offline' : failure.retrying ? 'loading' : 'failed';
+    return pipelineQuery.isLoading || linksQuery.isLoading ? 'loading' : undefined;
+  });
 </script>
 
 {#if fromFile}
@@ -45,7 +50,8 @@
 {/if}
 
 <!-- The editor shows its frame at once: the canvas waits for the pipeline, or says it failed. -->
-<div class="flex h-full flex-col gap-4">
+<PageFrame fill>
+  <h1 class="sr-only">{pipeline?.name ?? t(pipelineMessages.pipeline)}</h1>
   <PipelineEditor
     mode="edit"
     submitLabel={t(pipelineMessages.save)}
@@ -59,7 +65,8 @@
     runnerLabels={pipeline ? (pipeline.runnerLabels ?? []) : undefined}
     initialLinks={linksQuery.data}
     {missing}
-    onRetry={() => void pipelineQuery.refetch()}
+    missingReason={failure?.message}
+    onRetry={() => failure?.onRetry?.()}
     savedLayout={pipelineQuery.data?.layout}
     savedNodeIds={pipeline?.nodes.map(node => node.id)}
     onPlacesMoved={places => saveLayout.mutate(places)}
@@ -73,4 +80,4 @@
     isSubmitPending={updatePipeline.isPending}
     submitError={updatePipeline.error}
   />
-</div>
+</PageFrame>

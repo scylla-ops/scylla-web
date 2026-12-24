@@ -161,7 +161,7 @@ describe('ScyllaDialog', () => {
   it('opens again after a close, with its content reset', async () => {
     render(ScyllaDialog);
     await userEvent.type(screen.getByRole('textbox', { name: 'Email' }), 'ada@example.com');
-    await userEvent.keyboard('{Escape}');
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     await closed();
 
     await userEvent.click(screen.getByRole('button', { name: 'Open' }));
@@ -184,6 +184,32 @@ describe('ScyllaDialog', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    await closed();
+  });
+
+  it('keeps the text that the person typed: from the first character, only its buttons close it', async () => {
+    render(ScyllaDialog);
+    await userEvent.type(screen.getByRole('textbox', { name: 'Email' }), 'a');
+
+    await userEvent.keyboard('{Escape}');
+    await fireEvent.pointerDown(document.body);
+    await fireEvent.click(document.body);
+    expect(screen.getByRole('textbox', { name: 'Email' })).toHaveValue('a');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await closed();
+  });
+
+  it('closes on Escape after a search, and at its next opening', async () => {
+    render(ScyllaDialog);
+    await userEvent.type(screen.getByRole('textbox', { name: 'Email' }), 'a');
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await closed();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    await userEvent.type(await screen.findByRole('searchbox', { name: 'Search' }), 'a');
+    await userEvent.keyboard('{Escape}');
 
     await closed();
   });

@@ -1,10 +1,10 @@
 import { scyllaNavigate } from '@platform/context';
 import { t } from '@scylla/ui/i18n';
 import { toast } from '@scylla/ui/utils';
+import { holdLeave } from '@shared/presentation/ui/UnsavedChanges/hold-leave.effect.svelte.ts';
 import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
 import { addRunnerMessages as messages } from '@base/features/apps/presentation/messages/add-runner.messages.ts';
 import { runnersListMessages } from '@base/features/apps/presentation/messages/runners-list.messages.ts';
-import { holdLeave } from './leave-guard.effect.svelte.ts';
 import { connectPath } from './new-runner.state.svelte.ts';
 
 interface LeavePromptInput {

@@ -3,7 +3,8 @@
   import GlobeIcon from '@lucide/svelte/icons/globe';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import { scyllaNavigate } from '@platform/context';
-  import { Button } from '@scylla/ui/primitives';
+  import { PageAction, PageHeader } from '@scylla/ui';
+  import { Badge, Button, Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { latestVersion } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
   import {
@@ -23,59 +24,69 @@
 
   let { detail }: Props = $props();
 
-  const fragment = $derived(detail.fragment!);
-  const source = $derived(fragment.source);
+  // With no version, the page shows its error state: the header has no fragment.
+  const latest = $derived(detail.fragment && latestVersion(detail.fragment));
+  const fragment = $derived(latest && detail.fragment);
+  const loading = $derived(!detail.fragment && !detail.failure);
+  const source = $derived(fragment?.source);
   // A public fragment has its own page; a fork that is not public points to its publisher.
   const packageId = $derived(
-    fragment.publication?.packageId ?? source?.package.packageId ?? null,
+    fragment?.publication?.packageId ?? source?.package.packageId ?? null,
   );
 
   const badge = $derived.by(() => {
+    if (!fragment) return undefined;
     if (source?.kind === 'linked') return communityMessages.linkedBadge(source.package.publisher);
     if (source?.kind === 'forked') return communityMessages.forkBadge(sourceReference(fragment), source.baseVersion);
     if (fragment.publication) return communityMessages.publicBadge(publicName(detail.scope, fragment.publication.name));
     return communityMessages.organizationBadge;
   });
-  const byline = $derived(
-    source?.kind === 'linked'
-      ? communityMessages.linkedToSubtitle(source.package.publisher)
-      : libraryMessages.byAuthor(fragment.author.name),
-  );
+  const description = $derived.by(() => {
+    if (!fragment) return undefined;
+    const byline =
+      source?.kind === 'linked'
+        ? communityMessages.linkedToSubtitle(source.package.publisher)
+        : libraryMessages.byAuthor(fragment.author.name);
+    return [fragment.description, t(byline)].filter(Boolean).join(' · ');
+  });
 </script>
 
-<!-- The name gets the whole width; the actions go on a row of their own, under it. -->
-<header class="flex flex-col gap-4">
-  <div class="flex items-start gap-4">
+{#snippet leading()}
+  {#if loading}
+    <Skeleton class="size-12 rounded-xl" />
+  {:else if fragment}
     <FragmentIcon forked={source?.kind === 'forked'} class="size-12 [&>svg]:size-6" />
-    <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-      <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <h1 class="min-w-0 [overflow-wrap:anywhere]">{fragment.name}</h1>
-        <VersionBadge number={latestVersion(fragment).number} filled />
-        <span
-          class="max-w-full truncate rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap"
-          title={t(badge)}
-        >
-          {t(badge)}
-        </span>
-      </div>
-      <p class="text-sm text-muted-foreground">{[fragment.description, t(byline)].filter(Boolean).join(' · ')}</p>
-    </div>
-  </div>
-  <div class="flex flex-wrap items-center gap-2 sm:pl-16">
-    <Button onclick={() => detail.picker.open('use')}>
-      <PlusIcon class="size-4" />
-      {t(communityMessages.useInPipeline)}
-    </Button>
+  {/if}
+{/snippet}
+
+{#snippet badges()}
+  {#if latest && badge}
+    <VersionBadge number={latest.number} />
+    <Badge variant="tint" tone="primary" class="max-w-full">
+      <span class="-my-px truncate py-px" data-hint={t(badge)}>{t(badge)}</span>
+    </Badge>
+  {/if}
+{/snippet}
+
+{#snippet secondary()}
+  {#if loading}
+    <!-- On a narrow header, this row keeps the parts under it in their place. -->
+    <Skeleton class="h-8 w-24" />
+    <Skeleton class="h-8 w-48" />
+  {:else if fragment && latest}
     {#if source?.kind !== 'linked'}
       <FavoriteButton {fragment} labelled />
     {/if}
     {#if packageId}
-      <Button variant="outline" onclick={() => scyllaNavigate.goToWorkspaceRoute(`marketplace/${packageId}`)}>
+      <Button
+        variant="outline"
+        onclick={() => scyllaNavigate.goToWorkspaceRoute(`marketplace/${packageId}`)}
+      >
         <GlobeIcon class="size-4" />
         {t(communityMessages.viewOnMarketplace)}
       </Button>
     {:else if detail.canPublishToMarketplace}
-      <Button variant="outline" onclick={() => detail.publishing.open(latestVersion(fragment).number)}>
+      <Button variant="outline" onclick={() => detail.publishing.open(latest.number)}>
         <GlobeIcon class="size-4" />
         {t(communityMessages.publishToMarketplace)}
       </Button>
@@ -86,5 +97,25 @@
         {t(communityMessages.detachAsFork)}
       </Button>
     {/if}
-  </div>
-</header>
+  {/if}
+{/snippet}
+
+{#snippet use()}
+  {#if fragment}
+    <PageAction
+      icon={PlusIcon}
+      label={t(communityMessages.useInPipeline)}
+      onclick={() => detail.picker.open('use')}
+    />
+  {/if}
+{/snippet}
+
+<PageHeader
+  {loading}
+  title={fragment?.name ?? t(libraryMessages.fragment)}
+  {leading}
+  {badges}
+  {description}
+  {secondary}
+  pinned={use}
+/>

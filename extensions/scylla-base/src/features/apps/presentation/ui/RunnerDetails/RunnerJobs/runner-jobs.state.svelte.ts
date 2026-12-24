@@ -1,4 +1,6 @@
-import { createQuery, isRetrying } from '@scylla/core-sdk';
+import { createQuery } from '@scylla/core-sdk';
+import { titledLoadFailureOf, withoutPlaceholder } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { runnerPageMessages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
 import { appQueries } from '@base/features/apps/presentation/apps.queries.ts';
 import {
   JOB_FILTER_STATUSES,
@@ -51,15 +53,9 @@ export const createRunnerJobs = (props: () => Props) => {
   }));
 
   // A new try of a list that failed shows the last list as a placeholder: it is a retry too.
-  const retrying = $derived(
-    isRetrying({
-      fetchStatus: list.fetchStatus,
-      isError: list.isError && !list.data,
-      isPending: list.isPending || list.isPlaceholderData,
-      isFetchedAfterMount: list.isFetchedAfterMount,
-    }),
+  const failure = $derived(
+    titledLoadFailureOf(withoutPlaceholder(list), runnerPageMessages.jobsLoadError),
   );
-  const listFailed = $derived(retrying || (list.isError && !list.data));
 
   return {
     get filter() {
@@ -97,27 +93,21 @@ export const createRunnerJobs = (props: () => Props) => {
     },
     /** The list did not load, and its new try has not ended. A refresh that fails keeps the list. */
     get failed() {
-      return listFailed && !shorter.data;
+      return !!failure && !shorter.data;
     },
     /** "Show 10 more" failed, and its new try has not ended: the shorter list stays. */
     get moreFailed() {
-      return listFailed && !!shorter.data;
+      return !!failure && !!shorter.data;
     },
-    get error() {
-      return list.error;
-    },
-    get retrying() {
-      return retrying;
-    },
-    retry() {
-      void list.refetch();
+    get failure() {
+      return failure;
     },
     get more() {
       return list.data?.more ?? false;
     },
     /** A longer list or a new filter loads, and the last list stays on the screen. */
     get loading() {
-      return list.isFetching && list.isPlaceholderData && !retrying;
+      return list.isFetching && list.isPlaceholderData && !failure;
     },
     showMore() {
       limit += JOBS_STEP;

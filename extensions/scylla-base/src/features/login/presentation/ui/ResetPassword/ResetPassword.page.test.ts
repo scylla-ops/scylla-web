@@ -59,6 +59,20 @@ describe('ResetPasswordPage', () => {
     await waitFor(() => expect(resetPassword).toHaveBeenCalledWith('a-token', 'hunter22'));
   });
 
+  it('shows what is missing when the empty form is sent, and calls nothing', async () => {
+    openAt('/reset-password#token=a-token');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Change the password' }));
+
+    const field = screen.getByLabelText('New password');
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Confirm password')).toHaveAccessibleDescription(
+      'Fill in this field.',
+    );
+    await waitFor(() => expect(field).toHaveFocus());
+    expect(resetPassword).not.toHaveBeenCalled();
+  });
+
   it('offers to sign in once the password is changed', async () => {
     openAt('/reset-password#token=a-token');
 

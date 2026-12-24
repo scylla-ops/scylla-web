@@ -50,7 +50,7 @@
   };
 
   const ITEM =
-    'focus-visible:ring-ring/50 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none transition-shadow duration-150 focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none';
+    'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-shadow duration-150 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none';
 </script>
 
 <div
@@ -64,7 +64,7 @@
     <button
       type="button"
       aria-label={t(swatchName(token))}
-      title={t(swatchName(token))}
+      data-hint={t(swatchName(token))}
       aria-pressed={selected}
       {disabled}
       class={cn(ITEM, selected && 'ring-foreground ring-2')}
@@ -76,7 +76,7 @@
   <Popover {open} onOpenChange={openFreeColor}>
     <PopoverTrigger
       aria-label={t(m.freeColor)}
-      title={t(m.freeColor)}
+      data-hint={t(m.freeColor)}
       aria-pressed={free}
       {disabled}
       class={cn(ITEM, free && 'ring-foreground ring-2')}

@@ -12,7 +12,9 @@ export type {
   SegmentedSize,
 } from './SegmentedControl/segmented-control.ts';
 export { default as ShareLinkButton } from './ShareLinkButton/ShareLinkButton.svelte';
+export { shareLink, shareLinkLabel } from './ShareLinkButton/share-link.ts';
 export { default as StableLabel } from './StableLabel/StableLabel.svelte';
+export { default as SubmitButton } from './SubmitButton/SubmitButton.svelte';
 export { default as ColorPicker } from './ColorPicker/ColorPicker.svelte';
 export {
   contrastLines,
@@ -40,6 +42,7 @@ export {
   MAX_IMAGE_BYTES,
   type IconChoice,
 } from './IconPicker/icon-picker.ts';
+export { default as AddRow } from './GhostItem/AddRow.svelte';
 export { default as GhostItem } from './GhostItem/GhostItem.svelte';
 export { GHOST_ITEM_SHAPES, type GhostItemShape } from './GhostItem/ghost-item.ts';
 export { default as Chip } from './Chip/Chip.svelte';

@@ -16,7 +16,7 @@
     summary.problem && 'border-destructive',
     !summary.problem && selected && cn(summary.tone.border, 'ring-[3px]', summary.tone.ring),
   )}
-  title={summary.problem?.detail}
+  data-hint={summary.problem?.detail}
 >
   <Handle type="target" position={Position.Left} class={handle} />
   <span

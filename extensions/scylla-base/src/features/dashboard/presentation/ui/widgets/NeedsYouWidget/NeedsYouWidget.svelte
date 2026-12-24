@@ -2,9 +2,12 @@
   import type { Snippet } from 'svelte';
   import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
   import InboxIcon from '@lucide/svelte/icons/inbox';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartDot, ChartLegendItem, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { cn } from '@scylla/ui/utils';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { AttentionItem } from '@base/features/dashboard/domain/structs/attention.struct.ts';
   import { attentionMessages as messages } from '@base/features/dashboard/presentation/messages/attention.messages.ts';
   import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
@@ -85,21 +88,22 @@
     permission={viewPermissionName('jobs')}
     locked={widgets.attentionLocked}
     loading={widgets.attention.isPending && !widgets.attentionLocked}
-    error={widgets.attention.isError && !widgets.attentionLocked}
+    error={isLoadFailed(widgets.attention) || (widgets.attention.isError && clear)}
+    offline={isOffline(widgets.attention)}
     onRetry={() => void widgets.attention.refetch()}
   >
     {#if clear}
       {#if size === 'xs'}
-        <p data-part="needs-you" class="flex items-center gap-2 font-display text-xl leading-7 font-medium">
-          <CircleCheckIcon aria-hidden="true" class="size-4 text-primary" />
+        <p data-part="needs-you" class="flex items-center gap-2 font-display text-xl leading-7 font-medium whitespace-nowrap @max-lg:gap-1.5 @max-lg:text-base @max-xs:text-sm">
+          <CircleCheckIcon aria-hidden="true" class="size-4 shrink-0 text-primary" />
           {t(messages.allClear)}
         </p>
       {:else}
         <div data-part="needs-you" class="m-auto flex max-w-[400px] flex-col items-center gap-2 text-center">
-          <span class="flex size-9 items-center justify-center rounded-full bg-muted">
+          <span class={cn('flex size-9 items-center justify-center rounded-full bg-muted', size === 'm' && '@max-3xl:hidden')}>
             <CircleCheckIcon aria-hidden="true" class="size-[18px] text-primary" />
           </span>
-          <p class="font-display text-[15px] font-medium">{t(messages.allClear)}</p>
+          <p class="font-display text-base font-medium">{t(messages.allClear)}</p>
           {#if size !== 's'}
             <p class="text-xs leading-4 text-muted-foreground">{t(messages.allClearText)}</p>
           {/if}
@@ -108,7 +112,7 @@
     {:else if size === 'xs'}
       <div data-part="needs-you" class="flex h-7 min-w-0 items-center gap-1.5">
         <span class="font-display text-xl font-medium tabular-nums">{openCount}</span>
-        <span class="text-[15px]">{t(messages.open(openCount))}</span>
+        <span class="text-base">{t(messages.open(openCount))}</span>
         <span class="ml-auto flex shrink-0 items-center gap-1" aria-hidden="true">
           {#each items.slice(0, DOTS) as item, index (key(item, index))}
             <ChartDot tone={ATTENTION_TONES[item.kind]} />
@@ -120,7 +124,7 @@
         {#each shown as item, index (key(item, index))}
           <li class="flex h-5 min-w-0 items-center gap-2">
             <ChartDot tone={ATTENTION_TONES[item.kind]} />
-            <WidgetLink link={attentionLink(item)} title={attentionOpens(item)} class="truncate text-sm font-medium">
+            <WidgetLink link={attentionLink(item)} data-hint={attentionOpens(item)} class="truncate text-sm font-medium">
               {attentionTitle(item)}
             </WidgetLink>
             <span class="ml-auto flex shrink-0 items-center gap-2 text-xs">
@@ -135,8 +139,8 @@
       <div data-part="needs-you" class="flex min-h-0 flex-1 items-center gap-5">
         <div class="flex w-[95px] shrink-0 flex-col gap-1">
           <p class="flex items-baseline gap-1.5">
-            <span class="font-display text-[34px] leading-10 font-medium tabular-nums">{openCount}</span>
-            <span class="text-[15px]">{t(messages.open(openCount))}</span>
+            <span class="font-display text-3xl leading-10 font-medium tabular-nums">{openCount}</span>
+            <span class="text-base">{t(messages.open(openCount))}</span>
           </p>
           <div class="flex flex-col gap-0.5">
             {#each counts as count (count.kind)}
@@ -154,9 +158,9 @@
     {:else}
       <div data-part="needs-you" class="flex min-h-0 flex-1 flex-col">
         <div class="flex items-center gap-2.5">
-          <span class="font-display text-[34px] leading-10 font-medium tabular-nums">{openCount}</span>
+          <span class="font-display text-3xl leading-10 font-medium tabular-nums">{openCount}</span>
           <div class="flex min-w-0 flex-col">
-            <span class="text-[15px] leading-5">{t(messages.openNow(openCount))}</span>
+            <span class="text-base leading-5">{t(messages.openNow(openCount))}</span>
             {#if newCount > 0}
               <span class="truncate text-xs text-muted-foreground">
                 {since ? t(messages.newSince(newCount, since)) : t(messages.newSinceFirst(newCount))}

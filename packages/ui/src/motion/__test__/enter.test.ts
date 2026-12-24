@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { ENTER_MS, EXIT_MS, RISE_PX, enter, exit } from '../enter.ts';
+import { ENTER_MS, EXIT_MS, RISE_PX, enter, exit, fadeIn } from '../enter.ts';
 import { enterOnActivate } from '../enter.attachments.ts';
 import { REFLOW_MS, reflow } from '../reflow.ts';
 import { FOLD_MS, UNFOLD_MS } from '../fold.ts';
@@ -28,6 +28,14 @@ describe('enter and exit', () => {
     expect(exit().css?.(0.5, 0.5)).toBe('opacity: 0.5');
   });
 
+  it('fades in with no move a part that covers another one', () => {
+    setReducedMotion(false);
+
+    expect(fadeIn().duration).toBe(ENTER_MS);
+    expect(fadeIn().css?.(0, 1)).toBe('opacity: 0');
+    expect(fadeIn().css?.(1, 0)).toBe('opacity: 1');
+  });
+
   it('keeps every move in the range of 120 to 250 ms, the exit shorter than the enter', () => {
     for (const [enterMs, exitMs] of [
       [ENTER_MS, EXIT_MS],
@@ -45,6 +53,7 @@ describe('enter and exit', () => {
 
     expect(enter().duration).toBe(0);
     expect(exit().duration).toBe(0);
+    expect(fadeIn().duration).toBe(0);
   });
 });
 

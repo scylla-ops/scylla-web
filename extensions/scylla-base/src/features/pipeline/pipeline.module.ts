@@ -12,6 +12,7 @@ import { DefaultPipelineRepository } from './infrastructure/default-pipeline.rep
 import { DefaultNodeTemplateRepository } from './infrastructure/default-node-template.repository.ts';
 import { DefaultFragmentRepository } from './infrastructure/default-fragment.repository.ts';
 import { SavePipelineUseCase } from './domain/use-cases/save-pipeline.use-case.ts';
+import { canOpenPipeline } from './presentation/presenters/pipeline-access.presenter.ts';
 import { pipelineCommands } from './presentation/pipeline.commands.ts';
 import { pipelinePoints } from './presentation/pipeline.points.ts';
 import {
@@ -72,7 +73,13 @@ export const PipelineModule = {
         permission: Permission.LIST_PIPELINES_BY_PROJECT,
         page: () =>
           import('./presentation/ui/dashboard/DashboardPipeline/DashboardPipeline.page.svelte'),
-        nav: { section: 'project', title: msg`Pipelines`, icon: WorkflowIcon, order: 10 },
+        nav: {
+          section: 'project',
+          title: msg`Pipelines`,
+          icon: WorkflowIcon,
+          order: 10,
+          action: { label: msg`New pipeline`, path: '/create', permission: Permission.CREATE_PIPELINE },
+        },
         share: true,
       },
       {
@@ -84,7 +91,7 @@ export const PipelineModule = {
       {
         path: 'edit/:pipelineId',
         permission: Permission.UPDATE_PIPELINE,
-        // The name only (`breadcrumbParams` gives the id while it is not known), not the action.
+        // The name only, not the action.
         breadcrumb: ({ pipelineId, pipelineName }) =>
           pipelineId === '' ? null : { label: pipelineName ?? msg`Pipeline` },
         page: () => import('./presentation/ui/editor/PipelineUpdate/PipelineUpdate.page.svelte'),
@@ -95,7 +102,9 @@ export const PipelineModule = {
         path: 'pipelines/:pipelineId',
         permission: Permission.READ_PIPELINE,
         breadcrumb: ({ pipelineId, pipelineName }) =>
-          pipelineId === '' ? null : { label: pipelineName ?? msg`Pipeline` },
+          pipelineId === ''
+            ? null
+            : { label: pipelineName ?? msg`Pipeline`, locked: !canOpenPipeline(pipelineId) },
         page: () => import('./presentation/ui/file/FilePipeline/FilePipeline.page.svelte'),
         share: true,
       },

@@ -17,8 +17,9 @@ export const deltaTrend = (change: number, better: 'up' | 'down'): ChartDeltaTre
   return { direction, tone: direction === better ? 'good' : 'bad' };
 };
 
+/** The color is in the fill and the arrow: a text in the tone has less than 4.5:1. */
 export const CHART_DELTA_TONE: Readonly<Record<ChartDeltaTone, string>> = {
-  good: 'bg-status-passed/15 text-status-passed',
-  bad: 'bg-status-failed/15 text-status-failed',
+  good: 'bg-status-passed/15 text-foreground [&>svg]:text-success',
+  bad: 'bg-status-failed/15 text-foreground [&>svg]:text-status-failed',
   neutral: 'bg-muted text-muted-foreground',
 };

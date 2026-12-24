@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, waitFor } from '@testing-library/svelte';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { expectNoLayoutShift } from '@test/layout.ts';
-import { render } from '@test/render.ts';
+import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import PipelineEditorHeaderFixture from './PipelineEditorHeader.fixture.svelte';
 
 const onSubmit = vi.fn();
@@ -29,9 +29,24 @@ const renderHeader = (props: Record<string, unknown> = {}) =>
     ...props,
   });
 
+let teardown: (() => void)[] = [];
+const withPipelineRepository = (repository: Record<string, unknown>) =>
+  withRegistry({ pipeline: { pipelineRepository: repository } });
+
 beforeEach(() => vi.clearAllMocks());
 
+afterEach(() => {
+  teardown.forEach(restore => restore());
+  teardown = [];
+});
+
 describe('PipelineEditorHeader', () => {
+  it('shows its controls only, and no line of its code', () => {
+    grantOnly(Permission.UPDATE_PIPELINE);
+    renderHeader({ pipelineId: 'p-1', runnerLabels: ['linux'] });
+    expect(document.body).not.toHaveTextContent(/const |=>|\/\*\*/);
+  });
+
   it('shows a draft for a pipeline that does not exist yet', () => {
     grantOnly(Permission.CREATE_PIPELINE);
     renderHeader({ mode: 'create', submitLabel: 'Create' });
@@ -99,6 +114,87 @@ describe('PipelineEditorHeader', () => {
     expect(screen.queryByText('Save labels')).not.toBeInTheDocument();
   });
 
+  describe('a runner label typed with no Enter', () => {
+    const typeLabel = async (props: Record<string, unknown>, text: string) => {
+      grantOnly(Permission.CREATE_PIPELINE, Permission.UPDATE_PIPELINE);
+      renderHeader(props);
+      await userEvent.click(screen.getByRole('button', { name: /^Runner labels/ }));
+      const field = await screen.findByPlaceholderText('deploy');
+      await waitFor(() => expect(field).toHaveFocus());
+      if (text) await userEvent.type(field, text);
+      return field;
+    };
+    const newPipeline = (onRunnerLabelsChange = vi.fn()) => ({
+      mode: 'create',
+      submitLabel: 'Create',
+      runnerLabels: ['linux'],
+      onRunnerLabelsChange,
+    });
+    const saveLabels = () => screen.getByText('Save labels').closest('button')!;
+
+    it('goes to a new pipeline when the popover closes', async () => {
+      const onChange = vi.fn();
+      await typeLabel(newPipeline(onChange), 'gpu');
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(['linux', 'gpu']);
+      await waitFor(() => expect(screen.queryByPlaceholderText('deploy')).not.toBeInTheDocument());
+    });
+
+    it('keeps the popover open and stops Create when the field refuses it', async () => {
+      const field = await typeLabel(newPipeline(), 'linux');
+
+      await userEvent.keyboard('{Escape}');
+      expect(field).toHaveAttribute('aria-invalid', 'true');
+
+      await fireEvent.click(screen.getByText('Create').closest('button')!);
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it('never stops the save of a saved pipeline, whose labels have their own save', async () => {
+      await typeLabel({ pipelineId: 'p-1', runnerLabels: ['linux'], isDirty: true }, 'linux');
+
+      await fireEvent.click(screen.getByText('Save').closest('button')!);
+
+      expect(onSubmit).toHaveBeenCalledOnce();
+    });
+
+    it('keeps the popover of a saved pipeline open when "Save labels" refuses it', async () => {
+      const setRunnerLabels = vi.fn();
+      teardown.push(withQueryClient().restore, withPipelineRepository({ setRunnerLabels }));
+      const field = await typeLabel({ pipelineId: 'p-1', runnerLabels: ['linux'] }, 'linux');
+
+      await userEvent.click(saveLabels());
+
+      expect(field).toHaveAttribute('aria-invalid', 'true');
+      expect(setRunnerLabels).not.toHaveBeenCalled();
+    });
+
+    it('is saved by "Save labels", which is on from the start', async () => {
+      const setRunnerLabels = vi.fn().mockResolvedValue({});
+      teardown.push(withQueryClient().restore, withPipelineRepository({ setRunnerLabels }));
+      await typeLabel({ pipelineId: 'p-1', runnerLabels: ['linux'] }, 'gpu');
+
+      await userEvent.click(saveLabels());
+
+      await waitFor(() => expect(setRunnerLabels).toHaveBeenCalledOnce());
+      expect(setRunnerLabels.mock.calls[0]).toEqual(['p-1', ['linux', 'gpu']]);
+    });
+
+    it('closes with no call when the labels are the same', async () => {
+      const setRunnerLabels = vi.fn();
+      teardown.push(withQueryClient().restore, withPipelineRepository({ setRunnerLabels }));
+      await typeLabel({ pipelineId: 'p-1', runnerLabels: ['linux'] }, '');
+
+      expect(saveLabels()).toBeEnabled();
+      await userEvent.click(saveLabels());
+
+      await waitFor(() => expect(screen.queryByText('Save labels')).not.toBeInTheDocument());
+      expect(setRunnerLabels).not.toHaveBeenCalled();
+    });
+  });
+
   it('shows the count of the runner labels of a new pipeline on its button', () => {
     grantOnly(Permission.CREATE_PIPELINE);
     renderHeader({
@@ -147,7 +243,7 @@ describe('PipelineEditorHeader', () => {
     grantOnly(Permission.UPDATE_PIPELINE);
     const { rerender } = renderHeader({ isDirty: true, saveError: 'Name already used.' });
 
-    expect(screen.getByRole('status')).toHaveAttribute('title', 'Name already used.');
+    expect(screen.getByRole('status')).toHaveAttribute('data-hint', 'Name already used.');
     expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
 
     await rerender({ isDirty: true, saveError: undefined });

@@ -2,6 +2,8 @@ import { createQuery, getQueryClient } from '@scylla/core-sdk';
 import { contextStore } from '@platform/context';
 import { PROJECT_SEARCHES_QUERY_KEY, type ProjectCardContext } from '@base/features/project';
 import { cardPipelinesOf } from '../../presenters/project-card.presenter.ts';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { projectCardMessages } from '../../messages/project-card.messages.ts';
 import { pipelineQueries } from '../../pipeline.queries.ts';
 
 /**
@@ -14,8 +16,14 @@ export const createProjectCardPipelines = (context: () => ProjectCardContext) =>
   );
   const pipelines = $derived(cardPipelinesOf(summaries.data?.items ?? [], context().projectId));
 
+  const failure = $derived(titledLoadFailureOf(summaries, projectCardMessages.loadError));
+
   return {
     summaries,
+    /** The read of the batch failed. A new try reads the pipelines of each card of the batch. */
+    get failure() {
+      return failure;
+    },
     get pipelines() {
       return pipelines;
     },

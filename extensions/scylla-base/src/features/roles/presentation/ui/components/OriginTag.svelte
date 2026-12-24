@@ -6,6 +6,6 @@
   let { builtin }: { builtin: boolean } = $props();
 </script>
 
-<Badge variant="outline" class="rounded-full font-medium">
+<Badge variant="outline">
   {builtin ? t(rolesMessages.builtIn) : t(rolesMessages.custom)}
 </Badge>

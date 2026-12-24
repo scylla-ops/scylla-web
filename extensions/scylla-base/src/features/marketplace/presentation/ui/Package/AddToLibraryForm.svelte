@@ -2,7 +2,9 @@
   import GitForkIcon from '@lucide/svelte/icons/git-fork';
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import LinkIcon from '@lucide/svelte/icons/link';
+  import { createFieldErrors, FieldMessage, formMessages, SubmitButton } from '@scylla/ui';
   import {
+    Badge,
     Button,
     DialogFooter,
     Input,
@@ -40,6 +42,20 @@
   // svelte-ignore state_referenced_locally
   const form = createAddToLibrary(pkg, mode, takenNames);
 
+  let content = $state<HTMLElement | null>(null);
+  const errors = createFieldErrors(() => ({
+    name: !form.ready && (form.name.trim() ? formMessages.notValid : formMessages.required),
+  }));
+  const nameMessage = $derived.by(() => {
+    if (form.nameIssue) return nodeIdIssueText(form.nameIssue);
+    if (form.nameTaken) return t(marketplaceMessages.nameTaken(form.name.trim()));
+    return errors.errorOf('name');
+  });
+
+  const add = () => {
+    if (!pending && errors.check(content)) onAdd(form);
+  };
+
   const MODES = $derived([
     {
       value: 'linked' as const,
@@ -63,7 +79,7 @@
       : t(marketplaceMessages.versionOption(number));
 </script>
 
-<div class="flex flex-col gap-4">
+<div bind:this={content} class="flex flex-col gap-4">
   <fieldset class="flex min-w-0 flex-col gap-2">
     <legend class="mb-2 max-w-full text-sm font-medium">{t(marketplaceMessages.howToUse(workspace))}</legend>
     <RadioGroup value={form.mode} onValueChange={value => (form.mode = value as AddMode)} class="grid-cols-1 gap-2">
@@ -82,9 +98,7 @@
             <span class="flex items-center gap-2 text-sm font-medium">
               {option.title}
               {#if option.recommended}
-                <span class="rounded-full bg-primary/12 px-2 py-0.5 text-xs text-primary">
-                  {t(marketplaceMessages.recommended)}
-                </span>
+                <Badge variant="outline">{t(marketplaceMessages.recommended)}</Badge>
               {/if}
             </span>
             <span class="text-xs text-muted-foreground">{option.hint}</span>
@@ -119,22 +133,15 @@
         id="library-name"
         value={form.name}
         oninput={event => (form.name = event.currentTarget.value)}
-        aria-invalid={form.nameTaken || !!form.nameIssue}
+        aria-invalid={nameMessage ? true : undefined}
+        aria-describedby="library-name-hint"
       />
-      <p
-        class={cn(
-          'text-xs',
-          form.nameTaken || form.nameIssue ? 'text-destructive' : 'text-muted-foreground',
-        )}
-      >
-        {#if form.nameIssue}
-          {nodeIdIssueText(form.nameIssue)}
-        {:else if form.nameTaken}
-          {t(marketplaceMessages.nameTaken(form.name.trim()))}
-        {:else}
+      <FieldMessage id="library-name-hint" message={nameMessage} />
+      {#if !nameMessage && form.name.trim()}
+        <p id="library-name-hint" class="text-xs text-muted-foreground">
           {t(marketplaceMessages.shownAs(form.name.trim(), pkg.publisher.handle))}
-        {/if}
-      </p>
+        </p>
+      {/if}
     </div>
   </div>
 
@@ -152,8 +159,10 @@
 
   <DialogFooter>
     <Button variant="outline" data-dialog-dismiss onclick={onCancel}>{t(marketplaceMessages.cancel)}</Button>
-    <Button disabled={!form.ready || pending} onclick={() => onAdd(form)}>
-      {t(marketplaceMessages.addVersion(form.version))}
-    </Button>
+    <SubmitButton
+      label={t(marketplaceMessages.addVersion(form.version))}
+      {pending}
+      onclick={add}
+    />
   </DialogFooter>
 </div>

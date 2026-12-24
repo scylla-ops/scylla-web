@@ -1,10 +1,14 @@
 <script lang="ts">
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import { can, Permission } from '@platform/authz';
-  import { EmptyState, enter, ErrorState, ListSkeleton } from '@scylla/ui';
+  import { contextStore, onOpenRequest } from '@platform/context';
+  import { AddRow, EmptyState, enter, ErrorState, ListSkeleton, PageFrame } from '@scylla/ui';
   import { createQuery } from '@scylla/core-sdk';
   import { t } from '@scylla/ui/i18n';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { createSelection } from '@scylla/ui/state';
+  import { toRune } from '@scylla/ui/stores';
+  import { askAdminOf } from '@shared/presentation/messages/ask-admin.messages.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { secretMessages } from '@base/features/secret/presentation/messages/secret.messages.ts';
   import { secretQueries } from '../secret.queries.ts';
   import CreateSecretDialog from './CreateSecretDialog/CreateSecretDialog.svelte';
@@ -21,14 +25,21 @@
   // The children need a defined id, so the page still checks it.
   const secretsQuery = createQuery(() => secretQueries.byProject(projectId ?? ''));
   const secrets = $derived(secretsQuery.data ?? []);
-  const failure = $derived(loadFailureOf(secretsQuery, secretMessages.loadError));
+  const failure = $derived(titledLoadFailureOf(secretsQuery, secretMessages.loadError));
+
+  const context = toRune(contextStore);
+  const selection = createSelection('secrets');
 
   let isCreateDialogOpen = $state(false);
   const canCreate = $derived(can(Permission.CREATE_SECRET, { projectId }));
+  // `?add`: the "+" of the sidebar.
+  onOpenRequest('add', () => {
+    if (canCreate) isCreateDialogOpen = true;
+  });
 </script>
 
 {#if projectId}
-  <div class="flex min-h-full w-full shrink-0 flex-col gap-4 pb-20" data-tour="secrets">
+  <PageFrame data-tour="secrets">
     <SecretHeader
       {projectId}
       activeCount={secretsQuery.data ? secrets.length : undefined}
@@ -47,13 +58,21 @@
           <EmptyState
             icon={KeyRoundIcon}
             title={t(secretMessages.emptyTitle)}
-            description={t(secretMessages.emptyBody)}
+            description={canCreate
+              ? t(secretMessages.emptyBody)
+              : t(askAdminOf(context().workspace.name ?? ''))}
             action={canCreate
               ? { label: t(secretMessages.newSecret), onSelect: () => (isCreateDialogOpen = true) }
               : undefined}
           />
         {:else}
-          <SecretList {secrets} {projectId} />
+          <!-- A box of its own: the table has 100% height, and would push the row out of the clip. -->
+          <div><SecretList {secrets} {projectId} /></div>
+          <AddRow
+            label={t(secretMessages.newSecret)}
+            shown={canCreate && selection.selectedIds.length === 0}
+            onclick={() => (isCreateDialogOpen = true)}
+          />
         {/if}
       </div>
     {/if}
@@ -62,5 +81,5 @@
       open={isCreateDialogOpen}
       setOpen={next => (isCreateDialogOpen = next)}
     />
-  </div>
+  </PageFrame>
 {/if}

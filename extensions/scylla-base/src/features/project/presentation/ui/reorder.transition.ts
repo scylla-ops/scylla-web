@@ -1,6 +1,6 @@
 import { cubicIn, cubicOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
-import { fold, motionDuration, REFLOW_MS } from '@scylla/ui';
+import { enter, fold, motionDuration, REFLOW_MS } from '@scylla/ui';
 
 const IN_MS = 180;
 const OUT_MS = 120;
@@ -37,7 +37,7 @@ const leaving = new Map<string, DOMRect>();
 export const leave = (node: Element, { id, fade = false }: CellParams): TransitionConfig => {
   if (!id) return fade ? reorderOut(node) : { duration: 0 };
   const box = node.getBoundingClientRect();
-  // A hidden grid gives no box: the card shows at once where it comes.
+  // A hidden grid gives no box: the card fades in where it comes.
   if (box.width > 0) leaving.set(id, box);
   setTimeout(() => leaving.delete(id));
   return { duration: 0 };
@@ -45,7 +45,8 @@ export const leave = (node: Element, { id, fade = false }: CellParams): Transiti
 
 /**
  * A card comes in a section: it slides from the box where it left another section in the same
- * update, else it shows at once. The slot fades in and grows a little.
+ * update, else it is new in the page (« Show more », a new group) and fades in as `enter`. The slot
+ * fades in and grows a little.
  */
 export const arrive =
   (node: Element, { id }: CellParams) =>
@@ -59,7 +60,7 @@ export const arrive =
     }
     const from = leaving.get(id);
     leaving.delete(id);
-    if (!from) return { duration: 0 };
+    if (!from) return enter(node);
     const to = node.getBoundingClientRect();
     const dx = from.left - to.left;
     const dy = from.top - to.top;

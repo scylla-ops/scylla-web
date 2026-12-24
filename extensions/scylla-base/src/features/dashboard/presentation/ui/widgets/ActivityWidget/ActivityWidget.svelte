@@ -1,9 +1,11 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import HistoryIcon from '@lucide/svelte/icons/history';
+  import { isOffline } from '@scylla/core-sdk';
   import { Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Button, Dialog, DialogDescription, DialogTitle, SheetContent } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
   import { activityMessages as messages } from '@base/features/dashboard/presentation/messages/activity.messages.ts';
   import { activityLine, activityLook } from '@base/features/dashboard/presentation/presenters/activity.presenter.ts';
@@ -64,7 +66,8 @@
     retrySeconds={10}
     locked={widgets.activityLocked}
     loading={widgets.activityFeed.isPending && !widgets.activityLocked}
-    error={widgets.activityFeed.isError && !widgets.activityLocked}
+    error={isLoadFailed(widgets.activityFeed) && !widgets.activityLocked}
+    offline={isOffline(widgets.activityFeed)}
     onRetry={() => void widgets.activityFeed.refetch()}
     empty={!!feed && lines.length === 0}
     emptyTitle={t(messages.nothing)}
@@ -89,17 +92,17 @@
             <span class="ml-auto text-muted-foreground">{t(messages.events(newCount))}</span>
           </p>
         {/if}
-        <ul class="flex flex-col gap-1">
+        <ul class="flex flex-col gap-1 @max-3xl:gap-0">
           {#each recentShown as line (line.id)}<ActivityRow {line} look={looks.get(line.id)} link={links.get(line.id) ?? null} {timeZone} wide />{/each}
         </ul>
         {#if earlierShown.length > 0}
           <p class="mt-2 text-xs text-muted-foreground">{t(messages.earlier)}</p>
-          <ul class="flex flex-col gap-1">
+          <ul class="flex flex-col gap-1 @max-3xl:gap-0">
             {#each earlierShown as line (line.id)}<ActivityRow {line} look={looks.get(line.id)} link={links.get(line.id) ?? null} {timeZone} wide />{/each}
           </ul>
         {/if}
         <div class="mt-auto flex items-center gap-2 pt-2">
-          <span class="truncate text-xs text-muted-foreground">{t(messages.readable)}</span>
+          <span data-hint="" class="truncate text-xs text-muted-foreground">{t(messages.readable)}</span>
           {#if lines.length > recentShown.length + earlierShown.length}
             <Button variant="ghost" size="xs" class="ml-auto text-primary" onclick={() => (sheetOpen = true)}>{t(messages.seeAll)}</Button>
           {/if}

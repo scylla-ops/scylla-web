@@ -1,11 +1,12 @@
 import './catalog.css';
-import { keepFocusInView } from '@scylla/ui';
+import { keepFocusInPage, keepFocusInView } from '@scylla/ui';
 import { setAppLocale, type SupportedLocale } from '@scylla/ui/i18n';
 import { setThemePreference, type Theme } from '@scylla/ui/stores';
 import type { Preview } from '@storybook/svelte-vite';
 
-// As `startCore` does: a story moves its scrollers as the app does.
+// As `startCore` does: a story moves its scrollers and keeps its focus as the app does.
 keepFocusInView(document);
+keepFocusInPage(document);
 
 const preview: Preview = {
   globalTypes: {

@@ -40,19 +40,29 @@
       ? Math.min(paginationInfo.page * paginationInfo.pageSize, paginationInfo.totalCount)
       : start + paginationInfo.itemCount - 1,
   );
+  /** In a bar under 20 rem: with no total, which the number of pages tells. */
+  const short = (first: number, last: number) => (last >= first ? `${first}–${last}` : '');
   const reserve = $derived(paginationReserve(paginationInfo));
   const reservedRange = $derived(
     total
       ? t(paginationMessages.range(reserve.start, reserve.end, total.totalCount))
-      : `${reserve.start}–${reserve.end}`,
+      : short(reserve.start, reserve.end),
   );
   const rangeText = $derived.by(() => {
     if (total) return t(paginationMessages.range(start, end, total.totalCount));
-    return end >= start ? `${start}–${end}` : '';
+    return short(start, end);
   });
   const pageText = $derived(total ? `${total.page} / ${total.totalPages}` : `${paginationInfo.page}`);
   const reservedPage = $derived(total ? `${reserve.page} / ${reserve.page}` : `${reserve.page}`);
 </script>
+
+{#snippet range(full: string, narrow: string)}
+  {#if full === narrow}
+    {full}
+  {:else}
+    <span class="@max-xs:hidden">{full}</span><span class="hidden @max-xs:inline">{narrow}</span>
+  {/if}
+{/snippet}
 
 <!--
   Under the table, not in it: the range and the page size on the left, the pages on the right.
@@ -62,20 +72,22 @@
 <div
   data-part="pagination-bar"
   class={cn(
-    '@container flex items-center justify-between gap-4 px-4 text-xs text-muted-foreground',
+    '@container flex items-center justify-between gap-1 px-4 text-xs text-muted-foreground',
     className,
   )}
 >
-  <div class="flex items-center gap-4">
+  <div class="flex items-center gap-1 @xs:mr-3 @xs:gap-4">
     <!-- The widest range, invisible, in the same cell: the picker after it does not move. -->
     <p data-part="pagination-range" class="grid whitespace-nowrap tabular-nums">
       <!-- On the widest page, the text itself holds the width: no copy. -->
       {#if reservedRange !== rangeText}
         <span data-part="pagination-range-reserve" class="invisible col-start-1 row-start-1" aria-hidden="true">
-          {reservedRange}
+          {@render range(reservedRange, short(reserve.start, reserve.end))}
         </span>
       {/if}
-      <span data-part="pagination-range-text" class="col-start-1 row-start-1">{rangeText}</span>
+      <span data-part="pagination-range-text" class="col-start-1 row-start-1">
+        {@render range(rangeText, short(start, end))}
+      </span>
     </p>
     {#if pageSizeChoice !== undefined && onPageSizeChange}
       <PageSizeSelect value={pageSizeChoice} onChange={onPageSizeChange} />
@@ -88,8 +100,8 @@
         <PaginationLink
           aria-label={t(navMessages.goToPrevious)}
           size="icon-sm"
-          onclick={() => paginationInfo.hasPrevious && onPageChange(paginationInfo.page - 1)}
-          class={paginationInfo.hasPrevious ? 'cursor-pointer' : 'pointer-events-none opacity-50'}
+          disabled={!paginationInfo.hasPrevious}
+          onclick={() => onPageChange(paginationInfo.page - 1)}
         >
           <ChevronLeftIcon />
         </PaginationLink>
@@ -120,8 +132,8 @@
         <PaginationLink
           aria-label={t(navMessages.goToNext)}
           size="icon-sm"
-          onclick={() => paginationInfo.hasNext && onPageChange(paginationInfo.page + 1)}
-          class={paginationInfo.hasNext ? 'cursor-pointer' : 'pointer-events-none opacity-50'}
+          disabled={!paginationInfo.hasNext}
+          onclick={() => onPageChange(paginationInfo.page + 1)}
         >
           <ChevronRightIcon />
         </PaginationLink>

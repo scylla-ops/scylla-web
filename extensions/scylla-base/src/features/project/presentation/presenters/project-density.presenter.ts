@@ -1,5 +1,5 @@
 import type { MessageDescriptor } from '@lingui/core';
-import type { DropSlotShape, GhostItemShape } from '@scylla/ui';
+import { CARD_GRID_CLASS, type DropSlotShape, type GhostItemShape } from '@scylla/ui';
 import { projectMessages } from '../messages/project.messages.ts';
 import type { SectionKey } from './project-sections.presenter.ts';
 
@@ -89,12 +89,17 @@ export const DENSITY_LABELS: Record<ProjectDensity, MessageDescriptor> = {
   tiles: projectMessages.densityTiles,
 };
 
-/** The grid of a section in each density. A card needs about 300 px, a tile about 140 px. */
+/**
+ * The grid of a section in each density: the columns come from the width of the grid, as in
+ * `CARD_GRID_CLASS`. Not a CSS container: the card that a drag lifts is `fixed` in its grid.
+ */
 export const DENSITY_GRIDS: Record<ProjectDensity, string> = {
-  comfortable: 'grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3',
-  compact: 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4',
+  comfortable: CARD_GRID_CLASS,
+  compact:
+    'grid grid-cols-[repeat(auto-fill,minmax(max(min(100%,15rem),calc((100%-2.25rem)/4.01)),1fr))] gap-3',
   list: 'grid grid-cols-1 gap-2',
-  tiles: 'grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6',
+  tiles:
+    'grid grid-cols-[repeat(auto-fill,minmax(max(8.25rem,calc((100%-3.75rem)/6.01)),1fr))] gap-3',
 };
 
 /** The skeleton of one item while a section loads. */

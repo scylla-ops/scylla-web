@@ -20,7 +20,7 @@
   data-slot="chip"
   data-variant={variant}
   class={cn(
-    'inline-flex h-7 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border bg-card text-xs font-medium transition-colors outline-none hover:border-primary/50 hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none',
+    'inline-flex h-7 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border bg-card text-xs font-medium transition-colors hover:border-primary/50 hover:bg-accent motion-reduce:transition-none',
     icon ? 'max-w-48 pr-2.5 pl-1' : 'px-2.5',
     variant === 'more' && 'border-dashed text-muted-foreground tabular-nums',
     className,

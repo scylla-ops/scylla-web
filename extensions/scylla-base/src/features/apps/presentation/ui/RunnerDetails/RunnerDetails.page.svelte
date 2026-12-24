@@ -8,8 +8,7 @@
   import TerminalIcon from '@lucide/svelte/icons/terminal';
   import WorkflowIcon from '@lucide/svelte/icons/workflow';
   import { scyllaNavigate } from '@platform/context';
-  import { isRetrying } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog, ErrorState, type LucideIcon } from '@scylla/ui';
+  import { ConfirmOperationAlertDialog, ErrorState, PageFrame, type LucideIcon } from '@scylla/ui';
   import {
     Skeleton,
     Tabs,
@@ -20,9 +19,10 @@
   import { t } from '@scylla/ui/i18n';
   import type { MessageDescriptor } from '@lingui/core';
   import { setAppCrumbName } from '@base/features/apps/presentation/app-crumb.state.svelte.ts';
+  import { addRunnerMessages } from '@base/features/apps/presentation/messages/add-runner.messages.ts';
   import { runnerPageMessages as messages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
   import { runnersListMessages } from '@base/features/apps/presentation/messages/runners-list.messages.ts';
-  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import AppIconDialog from '../components/AppIconCard/AppIconDialog.svelte';
   import DeleteAppDialog from '../components/DeleteAppDialog/DeleteAppDialog.svelte';
   import DisabledBanner from '../components/DisabledBanner.svelte';
@@ -38,8 +38,8 @@
   let { appId = '' }: { appId?: string } = $props();
 
   const page = createRunnerPage(() => appId);
-  const retrying = $derived(isRetrying(page.details));
   const runner = $derived(page.runner);
+  const failure = $derived(titledLoadFailureOf(page.details, addRunnerMessages.runnerLoadError));
 
   $effect(() => {
     setAppCrumbName(runner?.name || undefined);
@@ -72,43 +72,33 @@
   );
 </script>
 
-{#if page.details.isError || retrying}
-  <ErrorState
-    message={errorTextOf(page.details.error)}
-    onRetry={() => void page.details.refetch()}
-    {retrying}
+<!--
+  The header and the tabs stay at their place when the tab changes: only the content under them
+  changes, and it fades in.
+-->
+<PageFrame width="column" data-tour={runner && 'runner-details'}>
+  <RunnerHeader
+    {runner}
+    loading={!runner && !failure}
+    noActiveKey={page.noActiveKey}
+    onChangeIcon={page.canSetIcon ? () => page.openIcon() : undefined}
+    onConnect={page.canNewCode ? page.connect : undefined}
+    onDisable={page.canManage ? () => (page.disabling = true) : undefined}
+    onEnable={page.canManage ? page.enable : undefined}
+    onDelete={page.canManage ? () => (page.deleting = true) : undefined}
   />
-{:else if !runner}
-  <div class="mx-auto flex w-full max-w-5xl flex-col gap-6" aria-busy="true">
-    <div class="flex items-center gap-4">
-      <Skeleton class="size-12 rounded-xl" />
-      <div class="flex flex-col gap-2">
-        <Skeleton class="h-7 w-56" />
-        <Skeleton class="h-4 w-72" />
+
+  {#if failure}
+    <ErrorState {...failure} />
+  {:else if !runner}
+    <div class="flex flex-col gap-6" aria-busy="true">
+      <Skeleton class="h-9 w-full rounded-lg sm:w-[30rem]" />
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Skeleton class="h-64 w-full rounded-xl" />
+        <Skeleton class="h-64 w-full rounded-xl" />
       </div>
     </div>
-    <Skeleton class="h-8 w-full rounded-lg sm:w-[30rem]" />
-    <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <Skeleton class="h-64 w-full rounded-xl" />
-      <Skeleton class="h-64 w-full rounded-xl" />
-    </div>
-  </div>
-{:else}
-  <!--
-    One column of at most 64 rem, centered. The header and the tabs stay at their place when the
-    tab changes: only the content under them changes, and it fades in.
-  -->
-  <div class="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-20" data-tour="runner-details">
-    <RunnerHeader
-      {runner}
-      noActiveKey={page.noActiveKey}
-      onChangeIcon={page.canSetIcon ? () => page.openIcon() : undefined}
-      onConnect={page.canNewCode ? page.connect : undefined}
-      onDisable={page.canManage ? () => (page.disabling = true) : undefined}
-      onEnable={page.canManage ? page.enable : undefined}
-      onDelete={page.canManage ? () => (page.deleting = true) : undefined}
-    />
-
+  {:else}
     {#if runner.disabledAt}
       <DisabledBanner
         disabledAt={runner.disabledAt}
@@ -122,7 +112,7 @@
       <TabsList class="h-9 w-full sm:w-fit" aria-label={t(messages.tabsLabel)}>
         {#each page.tabs as tab (tab)}
           {@const Icon = TABS[tab].icon}
-          <TabsTrigger value={tab} class="px-1.5 max-sm:text-[13px] sm:px-3">
+          <TabsTrigger value={tab} class="px-1.5 max-sm:text-xs sm:px-3">
             <Icon class="max-sm:hidden" aria-hidden="true" />
             {t(TABS[tab].label)}
           </TabsTrigger>
@@ -169,8 +159,10 @@
         {/if}
       </TabsContent>
     </Tabs>
-  </div>
+  {/if}
+</PageFrame>
 
+{#if runner}
   {#if page.canSetIcon}
     <AppIconDialog
       app={runner}

@@ -66,6 +66,15 @@ describe('JobsHeader', () => {
     expect(screen.getByText('pipeline-1')).toBeInTheDocument();
   });
 
+  it('says in its text line that jobs wait for a runner', async () => {
+    grant([Permission.RUN_PIPELINE]);
+    render(JobsHeader, props({ hasPendingJobs: true }));
+
+    const notice = await screen.findByText('Jobs wait for a runner.');
+    const header = screen.getByRole('heading', { level: 1 }).closest('header')!;
+    expect(header.querySelector('[data-part="page-header-meta"]')).toContainElement(notice);
+  });
+
   it('Run calls onRun when the caller may run this pipeline', async () => {
     const onRun = vi.fn().mockResolvedValue(undefined);
     render(JobsHeader, props({ onRun }));

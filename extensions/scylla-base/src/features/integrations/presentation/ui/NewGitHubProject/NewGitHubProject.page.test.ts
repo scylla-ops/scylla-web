@@ -3,6 +3,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { formActions, headerActions } from '@test/form-actions.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -158,7 +159,25 @@ describe('NewGitHubProjectPage', () => {
       connectionId: 'c-1',
       search: '',
     });
-    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+  });
+
+  it('asks for a repository on Continue, then for a name on Create', async () => {
+    open();
+    const api = await screen.findByRole('radio', { name: 'acme/api' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(api).toHaveFocus());
+    expect(screen.getByRole('radiogroup', { name: 'Repository' })).toHaveAccessibleDescription(
+      'Choose a repository.',
+    );
+
+    await pick('acme/api');
+    const name = screen.getByLabelText('Project name');
+    await userEvent.clear(name);
+    await userEvent.click(screen.getByRole('button', { name: 'Create project' }));
+    await waitFor(() => expect(name).toHaveFocus());
+    expect(name).toHaveAccessibleDescription(/^Fill in this field\./);
+    expect(projects.create).not.toHaveBeenCalled();
   });
 
   it('shows first the connection that the GitHub callback made', async () => {
@@ -195,6 +214,17 @@ describe('NewGitHubProjectPage', () => {
     expect(sources.setSource).not.toHaveBeenCalled();
     expect(links.update).not.toHaveBeenCalled();
     expect(projects.setIcon).not.toHaveBeenCalled();
+  });
+
+  it('ends each step with the way back, then the main action', async () => {
+    open();
+    await screen.findByRole('radio', { name: 'acme/api' });
+    expect(formActions()).toEqual(['Back', 'Continue']);
+
+    await pick('acme/api');
+
+    expect(formActions()).toEqual(['Back', 'Create project']);
+    expect(headerActions()).toEqual([]);
   });
 
   it('puts the new project in the group of the button that opened the page', async () => {
@@ -286,7 +316,7 @@ describe('NewGitHubProjectPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Create project' }));
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('The project is created, but its setup is not complete.');
+    expect(alert).toHaveTextContent("The project is created, but its setup isn't complete.");
     expect(alert).toHaveTextContent('This project already has a repository. Unlink it first.');
     expect(screen.getByRole('link', { name: 'Open the project settings' })).toHaveAttribute(
       'href',
@@ -304,7 +334,7 @@ describe('NewGitHubProjectPage', () => {
   it('asks to connect GitHub when the workspace has no GitHub connection', async () => {
     open({ workspaceConnections: [connection({ provider: 'gitlab' })] });
 
-    expect(await screen.findByText('GitHub is not connected')).toBeInTheDocument();
+    expect(await screen.findByText("GitHub isn't connected")).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Connect GitHub' }));
 
     expect(await screen.findByRole('dialog', { name: 'Connect GitHub' })).toBeInTheDocument();
@@ -327,7 +357,7 @@ describe('NewGitHubProjectPage', () => {
   it('tells how to add a repository on GitHub when none matches', async () => {
     open({ repositories: [] });
 
-    expect(await screen.findByText('The connection cannot see a repository.')).toBeInTheDocument();
+    expect(await screen.findByText("The connection can't see a repository.")).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Configure on GitHub/ })).toHaveAttribute(
       'href',
       'https://github.com/organizations/acme/settings/installations/1',
@@ -336,12 +366,12 @@ describe('NewGitHubProjectPage', () => {
 
   const refused = () => new ScyllaError('no', { code: 'PERMISSION_DENIED' });
 
-  it('says that the connections cannot load, not that GitHub is not connected, and tries again', async () => {
+  it("says that the connections cannot load, not that GitHub isn't connected, and tries again", async () => {
     open({ firstConnectionsError: refused() });
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Cannot load the connections');
-    expect(screen.queryByText('GitHub is not connected')).not.toBeInTheDocument();
+    expect(alert).toHaveTextContent("We couldn't load the connections");
+    expect(screen.queryByText("GitHub isn't connected")).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Connect GitHub' })).not.toBeInTheDocument();
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 
@@ -353,8 +383,8 @@ describe('NewGitHubProjectPage', () => {
     open({ firstRepositoriesError: refused() });
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Cannot load the repositories');
-    expect(screen.queryByText('The connection cannot see a repository.')).not.toBeInTheDocument();
+    expect(alert).toHaveTextContent("We couldn't load the repositories");
+    expect(screen.queryByText("The connection can't see a repository.")).not.toBeInTheDocument();
     // The connection and the search stay: another connection can have an answer.
     expect(screen.getByRole('searchbox', { name: 'Find a repository' })).toBeInTheDocument();
 

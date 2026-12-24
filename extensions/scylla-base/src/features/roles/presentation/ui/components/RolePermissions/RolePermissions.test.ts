@@ -74,6 +74,22 @@ describe('RolePermissions', () => {
     expect(line.queryByText('Job logs')).toBeNull();
   });
 
+  it('gives "+N" the room of its focus ring in each box that clips it, also when it is alone', () => {
+    cell = 60;
+    render(RolePermissions, { role: role(), areas });
+
+    const more = screen.getByRole('button', { name: '+4' });
+    expect(more.previousElementSibling).toBeNull();
+    const clips: Element[] = [];
+    for (let box = more.parentElement; box; box = box.parentElement) {
+      if (box.classList.contains('overflow-hidden')) clips.push(box);
+    }
+    expect(clips).toHaveLength(2);
+    for (const box of clips) expect(box).toHaveClass('-m-1', 'p-1');
+    // The height of the row, which a chip gave.
+    expect(more.parentElement).toHaveClass('min-h-8', 'items-center');
+  });
+
   it('lists the hidden resources and their actions in the card of "+N"', async () => {
     render(RolePermissions, { role: role(), areas });
 
@@ -161,7 +177,7 @@ describe('RolePermissions', () => {
     const line = more.parentElement;
     expect(line).toHaveClass('overflow-hidden', '-m-1', 'p-1', 'min-h-8');
     expect(line?.parentElement).toHaveClass('overflow-hidden', '-m-1', 'p-1');
-    expect(more).toHaveClass('outline-none', 'focus-visible:ring-[3px]');
+    expect(more).not.toHaveClass('outline-none');
   });
 
   it('clips the hidden copy of all the chips, so that it does not widen the scroll of the table', () => {
@@ -191,7 +207,7 @@ describe('RolePermissions', () => {
 
     const hint = screen.getByText('also delete the project');
     expect(hint).toHaveClass('truncate');
-    expect(hint).toHaveAttribute('title', 'also delete the project');
+    expect(hint).toHaveAttribute('data-hint', 'also delete the project');
     expect(hint.parentElement).toHaveClass('max-w-full');
   });
 

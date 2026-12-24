@@ -4,6 +4,7 @@ import {
   ANNOUNCED_VERSION,
   LATEST_RELEASE,
   RELEASE_NOTES,
+  waitsForWelcome,
   type ReleaseNote,
 } from '@base/features/onboarding';
 
@@ -94,6 +95,20 @@ export const reopenRelease = (): void => {
 export const unseenRelease = (): ReleaseNote | null => {
   if (isUnseen(RELEASE_ID)) return ANNOUNCED_RELEASE;
   return reopened ? LATEST_RELEASE : null;
+};
+
+/** A flag of any version: the person used Scylla before this release, on this device or another one. */
+const hasAnyFlag = () =>
+  Object.keys(localStorage).some(key => key.startsWith('whats-new-seen:'));
+
+/**
+ * For a new account, each version is new: the announcement is seen before it shows, and the welcome
+ * comes first. A person who comes back has a flag, or did the welcome. Call it after
+ * `userState.whenLoaded()`, which gives the flags of the other devices.
+ */
+export const skipReleaseOfNewAccount = async (): Promise<void> => {
+  if (hasAnyFlag()) return;
+  if (await waitsForWelcome(localStorage.getItem('userId') || 'anonymous')) dismissRelease();
 };
 
 export const dismissRelease = (): void => {

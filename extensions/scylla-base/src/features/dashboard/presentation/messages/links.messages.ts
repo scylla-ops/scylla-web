@@ -10,6 +10,7 @@ export const linkMessages = {
   openRunner: msg({ context: 'widget link', message: 'Open the runner' }),
   openRunners: msg({ context: 'widget link', message: 'Open the runners' }),
   openProject: msg({ context: 'widget link', message: 'Open the project' }),
+  openProjects: msg({ context: 'widget link', message: 'Open the projects' }),
   openIntegrations: msg({ context: 'widget link', message: 'Open the integrations' }),
   openNode: (node: string) =>
     msg({ context: 'widget link', message: `Open the logs of ${node} in the newest job` }),

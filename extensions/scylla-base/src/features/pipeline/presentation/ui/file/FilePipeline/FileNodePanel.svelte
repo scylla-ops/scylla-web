@@ -30,7 +30,7 @@
 </script>
 
 {#snippet heading(title: string)}
-  <h3 class="text-[11px] tracking-wider text-muted-foreground uppercase">{title}</h3>
+  <h3 class="text-xs text-muted-foreground">{title}</h3>
 {/snippet}
 
 <!-- One node of a file pipeline, read only: each of its fields, with no field to edit. -->
@@ -66,7 +66,7 @@
     {#each node.deps as dependency (dependencyText(dependency))}
       <span
         class={cn(
-          'rounded-md border bg-accent px-1.5 py-0.5 font-mono text-[11.5px] text-foreground',
+          'rounded-md border bg-accent px-1.5 py-0.5 font-mono text-xs text-foreground',
           dependency.port === ERROR_PORT && 'border-destructive/40 text-destructive',
         )}
       >
@@ -88,16 +88,16 @@
         </Button>
       </div>
       <pre
-        class="relative overflow-x-auto rounded-lg border bg-muted/50 px-3 py-2.5 font-mono text-[12.5px] leading-relaxed whitespace-pre">{code.text}</pre>
+        class="relative overflow-x-auto rounded-lg border bg-muted/50 px-3 py-2.5 font-mono text-xs leading-relaxed whitespace-pre">{code.text}</pre>
     </section>
   {/if}
 
   {#if details.rows.length}
-    <dl class="flex flex-col divide-y rounded-lg border text-[13px]">
+    <dl class="flex flex-col divide-y rounded-lg border text-sm">
       {#each details.rows as row (row.label)}
         <div class="flex items-center justify-between gap-3 px-3 py-2">
           <dt class="shrink-0 text-muted-foreground">{row.label}</dt>
-          <dd class={cn('min-w-0 truncate text-right', row.code && 'font-mono')} title={row.value}>
+          <dd class={cn('min-w-0 truncate text-right', row.code && 'font-mono')} data-hint={row.value}>
             {row.value}
           </dd>
         </div>
@@ -114,11 +114,11 @@
   {#if details.env.length}
     <section class="flex flex-col gap-1.5">
       {@render heading(t(nodeMessages.environment))}
-      <dl class="flex flex-col divide-y rounded-lg border font-mono text-[12.5px]">
+      <dl class="flex flex-col divide-y rounded-lg border font-mono text-xs">
         {#each details.env as entry, index (index)}
           <div class="flex items-center justify-between gap-3 px-3 py-2">
             <dt class="min-w-0 truncate">{entry.key}</dt>
-            <dd class="flex min-w-0 items-center gap-1.5 text-muted-foreground" title={entry.value}>
+            <dd class="flex min-w-0 items-center gap-1.5 text-muted-foreground" data-hint={entry.value}>
               {#if entry.secret}
                 <KeyRoundIcon class="size-3.5 shrink-0" aria-hidden="true" />
                 <span class="sr-only">{t(nodeMessages.envKindSecret)}</span>
@@ -132,6 +132,6 @@
   {/if}
 </div>
 
-<p class="border-t px-4 py-3 text-[11.5px] leading-relaxed text-muted-foreground">
+<p class="border-t px-4 py-3 text-xs leading-relaxed text-muted-foreground">
   {t(fileMessages.nodeReadOnlyHint)}
 </p>

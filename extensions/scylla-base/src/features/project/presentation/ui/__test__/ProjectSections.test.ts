@@ -243,6 +243,7 @@ describe('the sections of the projects page', () => {
       await screen.findByRole('region', { name: 'Deploys' });
 
       expect(await openContextMenu(await cardOf('docs', 'No group'))).toEqual([
+        'New pipeline',
         'Pin',
         'Change the icon…',
         'Move to group',
@@ -477,7 +478,17 @@ describe('the sections of the projects page', () => {
     await userEvent.click(within(section('Deploys')).getByRole('button', { name: 'Group menu' }));
     await userEvent.click(await findFloating('menuitem', 'Rename'));
     const save = screen.getByRole('button', { name: 'Save' });
-    expect(save).toBeDisabled();
+    // Nothing changed: no call, and a message says why.
+    await userEvent.click(save);
+    expect(toast.info).toHaveBeenCalledWith('No changes to save.', { id: 'no-changes' });
+    expect(groups.update).not.toHaveBeenCalled();
+
+    const name = screen.getByLabelText('Group name');
+    await userEvent.clear(name);
+    await userEvent.click(save);
+    await waitFor(() => expect(name).toHaveFocus());
+    expect(name).toHaveAccessibleDescription('Fill in this field.');
+    await userEvent.type(name, 'Deploys');
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Change the folder color of Deploys' }),
@@ -882,6 +893,10 @@ describe('the calls to action of the sections', () => {
     expect(ofUngrouped).not.toBeInTheDocument();
 
     await userEvent.keyboard('{Escape}');
+    // The button is back in the place of the row, with the focus.
+    await waitFor(() =>
+      expect(document.querySelector('[data-part="project-new-group-end"]')).toHaveFocus(),
+    );
     await userEvent.click(within(section('No group')).getByRole('button', { name: 'New group' }));
     expect(screen.getByRole('textbox', { name: 'Group name' })).toBeInTheDocument();
   });

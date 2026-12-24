@@ -31,6 +31,7 @@ const answer = (names: string[], total = names.length) => ({
 
 let remove: ReturnType<typeof vi.fn>;
 let holders: ReturnType<typeof vi.fn>;
+let list: ReturnType<typeof vi.fn>;
 let teardown: Array<() => void> = [];
 
 beforeEach(() => {
@@ -41,18 +42,19 @@ beforeEach(() => {
   });
   remove = vi.fn().mockResolvedValue(undefined);
   holders = vi.fn().mockResolvedValue(answer([]));
+  list = vi
+    .fn()
+    .mockResolvedValue([
+      doomed,
+      role('qa', 'Quality'),
+      role('ops', 'Operations'),
+      role('other', 'Other level', 'project'),
+    ]);
   const cache = withQueryClient();
   const restore = withRegistry({
     roles: {
       roleRepository: {
-        list: vi
-          .fn()
-          .mockResolvedValue([
-            doomed,
-            role('qa', 'Quality'),
-            role('ops', 'Operations'),
-            role('other', 'Other level', 'project'),
-          ]),
+        list,
         holders,
         remove,
       },
@@ -104,16 +106,36 @@ describe('DeleteRoleDialog', () => {
     });
     await focusSettled();
     const confirm = screen.getByRole('button', { name: 'Move holders and delete' });
-    expect(confirm).toBeDisabled();
+    await userEvent.click(confirm);
+    expect(screen.getByText('Choose a role.')).toBeInTheDocument();
+    expect(remove).not.toHaveBeenCalled();
 
     await userEvent.type(screen.getByRole('combobox'), 'qual');
     await findFloating('option', 'Quality');
     expect(screen.queryAllByRole('option', { hidden: true })).toHaveLength(1);
     await userEvent.keyboard('{Enter}');
 
-    expect(confirm).toBeEnabled();
     await userEvent.click(confirm);
     await vi.waitFor(() => expect(remove).toHaveBeenCalledWith('doomed', 'grant-qa'));
+  });
+
+  it('says that the roles did not load, not that none can take the holders', async () => {
+    list.mockRejectedValueOnce(new ScyllaError('boom', { code: 'INTERNAL' }));
+    render(DeleteRoleDialog, {
+      role: doomed,
+      workspaceId: 'w-1',
+      open: true,
+      onOpenChange: vi.fn(),
+      onDeleted: vi.fn(),
+    });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load the roles");
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Move holders and delete' })).toBeDisabled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('combobox')).toBeInTheDocument();
   });
 
   const open = (doomedRole: RoleEntity) =>
@@ -134,7 +156,7 @@ describe('DeleteRoleDialog', () => {
     await screen.findByRole('dialog');
     const box = namesBox()!;
     expect(within(box).getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
-    expect(box).toHaveClass('h-6');
+    expect(box).toHaveClass('h-5.5');
 
     await expectNoLayoutShift(
       async () => {
@@ -151,13 +173,13 @@ describe('DeleteRoleDialog', () => {
   it('reserves the rows that the count gives, and shows the names that fit, then "+N more"', async () => {
     const all = ['Ada', 'Grace', 'Alan', 'Katherine', 'Barbara', 'Margaret'];
     const cases = [
-      { count: 1, box: 'h-6', chips: ['Ada'] },
-      { count: 2, box: 'h-6', chips: ['Ada', 'Grace'] },
-      { count: 3, box: 'h-14', chips: ['Ada', 'Grace', 'Alan'] },
-      { count: 4, box: 'h-14', chips: ['Ada', 'Grace', 'Alan', 'Katherine'] },
-      { count: 5, box: 'h-14', chips: ['Ada', 'Grace', 'Alan', '+2 more'] },
+      { count: 1, box: 'h-5.5', chips: ['Ada'] },
+      { count: 2, box: 'h-5.5', chips: ['Ada', 'Grace'] },
+      { count: 3, box: 'h-13', chips: ['Ada', 'Grace', 'Alan'] },
+      { count: 4, box: 'h-13', chips: ['Ada', 'Grace', 'Alan', 'Katherine'] },
+      { count: 5, box: 'h-13', chips: ['Ada', 'Grace', 'Alan', '+2 more'] },
       // The server sends at most 100 grants: the others count too.
-      { count: 120, box: 'h-14', chips: ['Ada', 'Grace', 'Alan', '+117 more'] },
+      { count: 120, box: 'h-13', chips: ['Ada', 'Grace', 'Alan', '+117 more'] },
     ];
     for (const { count, box, chips } of cases) {
       const cache = withQueryClient();
@@ -170,8 +192,9 @@ describe('DeleteRoleDialog', () => {
       const items = within(list).getAllByRole('listitem');
       expect(items.map(item => item.textContent)).toEqual(chips);
       // A name that is cut keeps its text in the title.
-      expect(items[0]).toHaveClass('truncate');
-      expect(items[0]).toHaveAttribute('title', 'Ada');
+      const name = within(items[0]).getByText('Ada');
+      expect(name).toHaveClass('truncate');
+      expect(name).toHaveAttribute('data-hint', 'Ada');
       unmount();
       cache.restore();
     }
@@ -183,15 +206,15 @@ describe('DeleteRoleDialog', () => {
 
     // The count says two holders: one row. The second row must not go over the label below.
     expect(await screen.findByText('Katherine')).toBeInTheDocument();
-    expect(namesBox()).toHaveClass('h-6', 'overflow-hidden');
+    expect(namesBox()).toHaveClass('h-5.5', 'overflow-hidden');
   });
 
   it('says in the same box that the names cannot load', async () => {
     holders.mockRejectedValue(new ScyllaError('no', { code: 'PERMISSION_DENIED' }));
     open(doomed);
 
-    const text = await screen.findByText('Cannot load the names.');
-    expect(namesBox()).toHaveClass('h-6');
+    const text = await screen.findByText("We couldn't load the names.");
+    expect(namesBox()).toHaveClass('h-5.5');
     expect(namesBox()).toContainElement(text);
   });
 
@@ -244,7 +267,7 @@ describe('DeleteRoleDialog', () => {
       await userEvent.click(confirm);
       await vi.waitFor(() => expect(onDeleted).toHaveBeenCalled());
 
-      expect(confirm).toBeDisabled();
+      expect(confirm).toHaveAttribute('aria-disabled', 'true');
       expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
       await fireEvent.click(confirm);
       await userEvent.keyboard('{Escape}');

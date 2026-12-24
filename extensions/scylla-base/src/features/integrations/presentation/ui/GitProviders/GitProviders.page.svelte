@@ -1,11 +1,16 @@
 <script lang="ts">
-  import { isRetrying } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog, ErrorState, ListSkeleton } from '@scylla/ui';
+  import {
+    ConfirmOperationAlertDialog,
+    ErrorState,
+    ListSkeleton,
+    PageFrame,
+    PageHeader,
+  } from '@scylla/ui';
   import { Badge, Separator } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { gitProvidersMessages as messages } from '@base/features/integrations/presentation/messages/git-providers.messages.ts';
   import { integrationsMessages } from '@base/features/integrations/presentation/messages/integrations.messages.ts';
-  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import ProviderTile from '../ProviderTile.svelte';
   import CreateGitHubApp from './CreateGitHubApp.svelte';
   import GitHubAppDetails from './GitHubAppDetails.svelte';
@@ -13,21 +18,15 @@
   import { postOnMount } from './manifest-form.attachments.ts';
 
   const page = createGitProvidersPage();
-  const retrying = $derived(isRetrying(page.query));
+  const failure = $derived(titledLoadFailureOf(page.query, messages.loadError));
 </script>
 
-<div class="flex flex-col gap-4 pb-20">
-  <div>
-    <h1>{t(messages.title)}</h1>
-    <p class="text-sm text-muted-foreground">{t(messages.description)}</p>
-  </div>
+<PageFrame width="column">
+  <PageHeader title={t(messages.title)} description={t(messages.description)} />
 
-  {#if page.query.isError || retrying}
-    <ErrorState
-      message={errorTextOf(page.query.error)}
-      onRetry={() => void page.query.refetch()}
-      {retrying}
-    />
+  <!-- The form holds a login that is not saved: a refresh that fails keeps it. -->
+  {#if failure}
+    <ErrorState {...failure} />
   {:else if page.query.isPending}
     <ListSkeleton rows={1} rowClass="h-72 w-full rounded-xl" />
   {:else}
@@ -48,7 +47,7 @@
       </div>
     </section>
   {/if}
-</div>
+</PageFrame>
 
 {#if page.manifest}
   <form method="post" action={page.manifest.postUrl} class="hidden" {@attach postOnMount}>

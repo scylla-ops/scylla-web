@@ -127,7 +127,7 @@ beforeEach(() => {
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('FragmentDetailPage', () => {
-  it('shapes the loading state as the page: the header, the nodes, then the cards', () => {
+  it('shapes the loading state as the page: the nodes, then the cards, under the header', () => {
     const cache = withQueryClient();
     teardown = [
       cache.restore,
@@ -139,10 +139,9 @@ describe('FragmentDetailPage', () => {
 
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     expect(screen.getAllByRole('status')).toHaveLength(1);
-    // The header does not shrink, and the card of the nodes has the bar and the graph of the
-    // real card: a fixed height would not follow the bar when it wraps.
-    const header = skeleton.querySelector('[data-part="fragment-skeleton-header"]');
-    expect(header).toHaveClass('shrink-0');
+    expect(document.querySelector('[data-slot="page-header"]')).not.toContainElement(skeleton);
+    // The card of the nodes has the bar and the graph of the real card: a fixed height would not
+    // follow the bar when it wraps.
     const nodes = skeleton.querySelector('[data-part="fragment-skeleton-nodes"]');
     expect(nodes).toHaveClass('shrink-0', 'skeleton-frame');
     expect(nodes?.children).toHaveLength(2);
@@ -187,8 +186,11 @@ describe('FragmentDetailPage', () => {
     renderPage({ ...own, versions: [] });
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('The library could not be loaded.');
+    expect(alert).toHaveTextContent("We couldn't load the library");
     expect(within(alert).queryByRole('button')).not.toBeInTheDocument();
+    // The header stays, with the kind of the page as its title and no action.
+    const title = screen.getByRole('heading', { level: 1, name: 'Fragment' });
+    expect(within(title.closest('header')!).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('shows an admin what the upstream version changes, and accepts it', async () => {
@@ -280,7 +282,7 @@ describe('FragmentDetailPage', () => {
     const dialog = await screen.findByRole('dialog');
 
     const alert = await within(dialog).findByRole('alert');
-    expect(alert).toHaveTextContent('Cannot load the pipelines');
+    expect(alert).toHaveTextContent("We couldn't load the pipelines");
     expect(dialog.querySelector('[data-part="pipeline-choices"]')).toContainElement(alert);
     expect(within(dialog).queryByText('No pipeline matches.')).not.toBeInTheDocument();
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
@@ -300,6 +302,30 @@ describe('FragmentDetailPage', () => {
     expect(repository.publishToMarketplace).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'f1', version: 1, author: REM }),
     );
+  });
+
+  it('says that a version with a failed check cannot be published, and sends nothing', async () => {
+    const leaking: FragmentEntity = {
+      ...own,
+      versions: [
+        {
+          ...own.versions[0],
+          parameters: [{ key: 'API_TOKEN', kind: 'literal', default: 'abc', description: '' }],
+        },
+      ],
+    };
+    const repository = renderPage(leaking);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Publish to marketplace' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Publish v1' }));
+
+    const version = within(dialog).getByLabelText('Version');
+    await vi.waitFor(() => expect(version).toHaveFocus());
+    expect(version).toHaveAccessibleDescription(
+      "This version can't be published yet: see the checks below.",
+    );
+    expect(repository.publishToMarketplace).not.toHaveBeenCalled();
   });
 
   it('marks Cancel of the publish dialog as a control that closes it', async () => {
@@ -356,13 +382,15 @@ describe('FragmentDetailPage', () => {
 
   it('fades the page in one time when the fragment comes: its cards have no motion of their own', async () => {
     renderPage(own);
-    const heading = await screen.findByRole('heading', { level: 1 });
+    const versions = await screen.findByRole('heading', { name: 'Versions' });
 
     await waitFor(() => {
       const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
       const cards = animated.filter(element => element.matches('[data-slot="card"]'));
       expect(cards).toHaveLength(0);
-      expect(animated.filter(element => element.contains(heading))).toHaveLength(1);
+      expect(animated.filter(element => element.contains(versions))).toHaveLength(1);
+      // The header has no motion.
+      expect(animated.filter(element => element.querySelector('h1'))).toHaveLength(0);
     });
   });
 

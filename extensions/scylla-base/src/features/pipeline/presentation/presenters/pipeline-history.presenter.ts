@@ -2,7 +2,7 @@ import type { StatusState } from '@scylla/ui';
 import { formatNumber, t } from '@scylla/ui/i18n';
 import type { JobEntity } from '@base/features/jobs';
 import { isActiveStatus } from '@shared/domain/structs/job-status.struct.ts';
-import { formatDuration } from '@shared/utils/date-utils.ts';
+import { formatDuration, NO_VALUE } from '@shared/utils/date-utils.ts';
 import { toStatusState } from '@shared/utils/job-status.utils.ts';
 import { pipelineMessages } from '../messages/pipeline.messages.ts';
 
@@ -25,7 +25,7 @@ const BAR_CLASS: Record<StatusState, string> = {
   idle: 'bg-status-queued',
   skipped: 'bg-status-skipped',
   cancelled: 'bg-status-canceled',
-  orphaned: 'bg-status-canceled',
+  orphaned: 'bg-status-skipped',
 };
 
 export interface HistoryBar {
@@ -133,12 +133,12 @@ export const historyFigures = (stats: HistoryStats): { label: string; value: str
     label: t(pipelineMessages.passed),
     value:
       stats.passRate === null
-        ? '-'
+        ? NO_VALUE
         : formatNumber(stats.passRate, { style: 'percent', maximumFractionDigits: 0 }),
   },
   {
     label: t(pipelineMessages.median),
-    value: stats.medianDuration === null ? '-' : formatDuration(Math.round(stats.medianDuration)),
+    value: stats.medianDuration === null ? NO_VALUE : formatDuration(Math.round(stats.medianDuration)),
   },
   { label: t(pipelineMessages.failed), value: String(stats.failures) },
 ];

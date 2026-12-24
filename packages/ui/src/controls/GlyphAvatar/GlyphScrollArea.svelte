@@ -51,6 +51,6 @@
       more ? 'opacity-100' : 'opacity-0',
     )}
   >
-    <ChevronDownIcon class="size-4 animate-bounce motion-reduce:animate-none" />
+    <ChevronDownIcon class="size-4 animate-bounce" />
   </span>
 </div>

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fireEvent, screen } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import {
   findFloating,
@@ -21,7 +21,8 @@ import { projectPoints } from '../../project.points.ts';
 import ProjectCard from './ProjectCard.svelte';
 import ProjectCardProbe from './ProjectCardProbe.fixture.svelte';
 
-vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn() } }));
+const toastSuccess = vi.hoisted(() => vi.fn());
+vi.mock('svelte-sonner', () => ({ toast: { success: toastSuccess } }));
 
 const project = (overrides: Partial<ProjectEntity> = {}): ProjectEntity => ({
   id: 'project-1',
@@ -55,6 +56,7 @@ const renderCard = (entity: ProjectEntity = project(), batch?: string[]) => {
 const openMenu = () => userEvent.click(screen.getByRole('button', { name: 'Project menu' }));
 
 beforeEach(() => {
+  toastSuccess.mockClear();
   selectionStore.setState({ selectedIds: {} });
   contextStore.setState({
     workspace: { id: 'org-1', name: 'Acme', slug: null },
@@ -140,6 +142,22 @@ describe('ProjectCard', () => {
 
     expect(remove).toHaveBeenCalledWith('project-1');
     expect(testNavigator.navigate).not.toHaveBeenCalled();
+    await waitFor(() => expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('Project deleted'));
+  });
+
+  it('says that the project is deleted when its card is off the list before the end', async () => {
+    const { unmount } = renderCard();
+    let end = () => {};
+    remove.mockReturnValue(new Promise<void>(resolve => (end = resolve)));
+
+    await openMenu();
+    await userEvent.click(await findFloating('menuitem', 'Delete'));
+    await screen.findByRole('alertdialog');
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    unmount();
+    end();
+
+    await waitFor(() => expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('Project deleted'));
   });
 
   it('gives its zones the project and its batch, and a link of a zone does not open the project', async () => {
@@ -178,7 +196,7 @@ describe('ProjectCard', () => {
     expect(await fireEvent.contextMenu(await screen.findByRole('link'))).toBe(true);
     expect(screen.queryByRole('menu', { hidden: true })).toBeNull();
 
-    expect(await openContextMenu(screen.getByText('web'))).toEqual(['Change the icon…', 'Edit project', 'Delete']);
+    expect(await openContextMenu(screen.getByText('web'))).toEqual(['New pipeline', 'Change the icon…', 'Edit project', 'Delete']);
   });
 
   it('checking the selection checkbox toggles selection without navigating', async () => {
@@ -188,5 +206,43 @@ describe('ProjectCard', () => {
 
     expect(testNavigator.navigate).not.toHaveBeenCalled();
     expect(selectionStore.getState().selectedIds.projects).toContain('project-9');
+  });
+});
+
+describe('"New pipeline" in the menus of the card', () => {
+  it('comes first, and opens the editor of this project', async () => {
+    renderCard();
+
+    await openMenu();
+    const item = await findFloating('menuitem', 'New pipeline');
+    expect(item.parentElement?.querySelector('[role="menuitem"]')).toBe(item);
+    await userEvent.click(item);
+
+    expect(testNavigator.navigate).toHaveBeenCalledWith('/acme/projects/project-1/create', undefined);
+    expect(contextStore.getState().project.id).toBe('project-1');
+  });
+
+  it('is there for a person who may create a pipeline in this project, and only there', async () => {
+    const allow = (projectId: string) =>
+      permissionsStore.setState({
+        permissions: {
+          scopes: [
+            {
+              scope: PermissionScope.PROJECT,
+              scopeId: projectId,
+              access: { kind: 'restricted', permissions: [Permission.CREATE_PIPELINE] },
+            },
+          ],
+        },
+      });
+    allow('project-2');
+    const { unmount } = renderCard();
+    expect(screen.queryByRole('button', { name: 'Project menu' })).toBeNull();
+    unmount();
+
+    allow('project-1');
+    renderCard();
+    await openMenu();
+    expect(await findFloating('menuitem', 'New pipeline')).toBeInTheDocument();
   });
 });

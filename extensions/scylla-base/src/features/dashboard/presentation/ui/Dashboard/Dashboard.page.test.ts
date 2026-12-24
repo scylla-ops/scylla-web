@@ -1,9 +1,13 @@
+import { tick } from 'svelte';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { onlineManager } from '@tanstack/query-core';
+import { SvelteMap } from 'svelte/reactivity';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { setAppNavigator, contextStore } from '@platform/context';
-import { holdsLeave } from '@scylla/core-sdk';
+import { currentPathname, holdsLeave, openFormAt } from '@scylla/core-sdk';
+import { keepFocusInPage } from '@scylla/ui';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -18,7 +22,9 @@ import { LocalDashboardPreferences } from '@base/features/dashboard/infrastructu
 import { dashboardEditor } from '@base/features/dashboard/presentation/ui/dashboard-editor.state.svelte.ts';
 import { dashboardView } from '@base/features/dashboard/presentation/ui/dashboard-view.state.svelte.ts';
 import DashboardPage from './Dashboard.page.svelte';
+import DashboardRoutes from './__test__/DashboardRoutes.fixture.svelte';
 import DashboardWithPanel from './__test__/DashboardWithPanel.fixture.svelte';
+import { createTestRoute } from './__test__/test-route.fixture.svelte.ts';
 
 Element.prototype.getAnimations ??= () => [];
 
@@ -248,7 +254,7 @@ describe('DashboardPage', () => {
     const pipelines = await screen.findByRole('region', { name: 'Pipelines' });
     const name = await within(pipelines).findByRole('link', { name: /^deploy-web/ });
     expect(name).toHaveAttribute('href', '/acme/projects/project-1/pipelines/pipeline-1/jobs');
-    expect(name).toHaveAttribute('title', 'Open the jobs of this pipeline');
+    expect(name).toHaveAttribute('data-hint', 'Open the jobs of this pipeline');
     expect(within(pipelines).getByRole('link', { name: /^Job 00failed/ })).toHaveAttribute('href', job);
 
     const needsYou = screen.getByRole('region', { name: 'Needs you' });
@@ -379,16 +385,16 @@ describe('DashboardPanel', () => {
     const user = userEvent.setup();
     render(DashboardWithPanel);
 
-    expect(await panel().findByRole('radio', { name: '14 d' })).toHaveAttribute('aria-checked', 'true');
+    expect(await panel().findByRole('radio', { name: '14\u00a0d' })).toHaveAttribute('aria-checked', 'true');
     await vi.waitFor(() => expect(getStats).toHaveBeenCalled());
 
-    await user.click(panel().getByRole('radio', { name: '24 h' }));
+    await user.click(panel().getByRole('radio', { name: '24\u00a0h' }));
 
     await vi.waitFor(() =>
       expect(getStats).toHaveBeenLastCalledWith(expect.objectContaining({ bucket: 'hour' })),
     );
     expect(navigate).toHaveBeenLastCalledWith('/?period=24h', { replace: true });
-    expect(panel().getByRole('radio', { name: '24 h' })).toHaveAttribute('aria-checked', 'true');
+    expect(panel().getByRole('radio', { name: '24\u00a0h' })).toHaveAttribute('aria-checked', 'true');
   });
 
   it('lists the dashboard with its Default mark, and the scope', async () => {
@@ -456,6 +462,27 @@ describe('The edit mode', () => {
     expect(panel().getByRole('button', { name: 'Edit dashboard' })).toBeInTheDocument();
   });
 
+  it('gives the focus to "Add a widget" when the button of an empty dashboard starts the edit mode', async () => {
+    const stop = keepFocusInPage(document);
+    server.dashboards = [
+      { id: 'dashboard-1', version: 1, teamDefault: false, name: 'Empty', widgets: [] },
+    ] as unknown as StoredDashboard[];
+    const user = userEvent.setup();
+    render(DashboardPage);
+
+    const heading = await screen.findByRole('heading', { name: 'This dashboard has no widget yet' });
+    const edit = within(heading.parentElement?.parentElement as HTMLElement).getByRole('button', {
+      name: 'Edit dashboard',
+    });
+    edit.focus();
+    await user.keyboard('{Enter}');
+
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Add a widget, or drop one here' })).toHaveFocus(),
+    );
+    stop();
+  });
+
   it.each(['Cancel', 'Apply', 'Remove'])('closes the drawer of a widget with its content and its exit animation: %s', async action => {
     const user = userEvent.setup();
     render(DashboardWithPanel);
@@ -510,7 +537,7 @@ describe('The edit mode', () => {
     await user.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
     await user.click(screen.getByRole('button', { name: 'Last 24 hours', pressed: false }));
     const timelineSizes = screen.getByRole('radiogroup', { name: 'Size of Last 24 hours' });
-    expect(within(timelineSizes).getByRole('radio', { name: 'XS' })).toBeDisabled();
+    expect(within(timelineSizes).getByRole('radio', { name: /^XS, This/ })).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'Success rate', pressed: false }));
     const sizes = screen.getByRole('radiogroup', { name: 'Size of Success rate' });
     expect(within(sizes).getByRole('radio', { name: 'L' })).toBeEnabled();
@@ -600,7 +627,7 @@ describe('The edit mode', () => {
     expect(header).toContainElement(within(dialog).getByRole('heading', { name: 'Add a widget' }));
     // The shared footer stacks the buttons and centers the note on a phone.
     const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!;
-    expect(within(footer).getByText(/^It lands in the first free spot/)).toHaveAttribute(
+    expect(within(footer).getByText(/^It goes in the first free spot/)).toHaveAttribute(
       'data-slot',
       'dialog-footer-note',
     );
@@ -642,13 +669,181 @@ describe('The edit mode', () => {
     expect(panel().getByRole('button', { name: 'Save layout' })).toBeInTheDocument();
   });
 
+  describe('a change of route, which mounts the page again', () => {
+    let route: { pathname: string; params: { dashboardId?: string } };
+
+    /** The two routes of the page: the default dashboard, and the one of the id in the path. */
+    const goTo = (path: string) => {
+      const [, id] = path.split('/dashboards/');
+      route.pathname = path;
+      if (id) route.params.dashboardId = id;
+      else delete route.params.dashboardId;
+    };
+
+    const openAt = (path: string) => {
+      route = { pathname: '', params: {} };
+      goTo(path);
+      navigate = installTestNavigator({
+        pathname: () => route.pathname,
+        params: route.params,
+      }).navigate;
+      return render(DashboardWithPanel);
+    };
+
+    const seed = async () => {
+      const draft = { widgets: [], visibility: 'private' as const };
+      await server.create('org-1', { ...draft, name: 'One' });
+      await server.create('org-1', { ...draft, name: 'Two' });
+    };
+
+    const createOne = async (asDefault: boolean) => {
+      const user = userEvent.setup();
+      const buttons = await panel().findAllByRole('button', { name: 'New dashboard' });
+      await user.click(buttons[0]);
+      await user.type(await screen.findByLabelText('Name'), 'Release day');
+      if (asDefault) await user.click(screen.getByText('Make it my default dashboard'));
+      await user.click(await findFloating('button', 'Create dashboard'));
+      await vi.waitFor(() => expect(navigate).toHaveBeenCalled());
+      return navigate.mock.calls.at(-1)![0];
+    };
+
+    it.each([
+      ['the default dashboard', '/acme/dashboard', false, '/acme/dashboards/dashboard-3'],
+      ['another dashboard', '/acme/dashboards/dashboard-2', false, '/acme/dashboards/dashboard-3'],
+      ['another dashboard, as the default', '/acme/dashboards/dashboard-2', true, '/acme/dashboard'],
+    ])('keeps the edit mode of a dashboard created from %s', async (_name, from, asDefault, to) => {
+      await seed();
+      const { unmount } = openAt(from);
+      expect(await createOne(asDefault)).toBe(to);
+
+      goTo(to);
+      unmount();
+      render(DashboardWithPanel);
+
+      expect(await panel().findByRole('button', { name: 'Save layout' })).toBeInTheDocument();
+    });
+
+    describe('with reduced motion, when the old page goes with the change of the URL', () => {
+      const openRoutes = (path: string, search = '') => {
+        const address = createTestRoute(path);
+        navigate = installTestNavigator({
+          pathname: () => address.pathname,
+          search,
+          params: {
+            get dashboardId() {
+              return address.pathname.split('/dashboards/')[1];
+            },
+          },
+        }).navigate;
+        render(DashboardRoutes);
+        return address.go;
+      };
+
+      it.each([
+        ['/acme/dashboard', false],
+        ['/acme/dashboards/dashboard-2', false],
+        ['/acme/dashboards/dashboard-2', true],
+      ])('keeps the edit mode of a dashboard created from %s', async (from, asDefault) => {
+        await seed();
+        const follow = openRoutes(from);
+
+        follow(await createOne(asDefault));
+
+        expect(await panel().findByRole('button', { name: 'Save layout' })).toBeInTheDocument();
+      });
+
+      it('opens the form with `?newDashboard`, then the new dashboard in edit mode', async () => {
+        await seed();
+        const follow = openRoutes('/acme/dashboard', '?newDashboard');
+
+        await userEvent.type(await screen.findByLabelText('Name'), 'Release day');
+        expect(navigate).toHaveBeenCalledWith('/acme/dashboard', { replace: true });
+        await userEvent.click(await findFloating('button', 'Create dashboard'));
+        await vi.waitFor(() => expect(navigate).toHaveBeenCalledTimes(2));
+        follow(navigate.mock.calls.at(-1)![0]);
+
+        expect(await panel().findByRole('button', { name: 'Save layout' })).toBeInTheDocument();
+      });
+
+      it('ends the draft on another page', async () => {
+        await seed();
+        const follow = openRoutes('/acme/dashboards/dashboard-1');
+        await userEvent.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
+
+        follow('/acme/dashboards/dashboard-2');
+
+        await vi.waitFor(() => expect(dashboardEditor.active).toBe(false));
+      });
+    });
+
+    it.each(['/acme/jobs', '/acme/dashboards/dashboard-2'])('ends the draft at %s', async path => {
+      await seed();
+      const { unmount } = openAt('/acme/dashboards/dashboard-1');
+      await userEvent.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
+      expect(dashboardEditor.active).toBe(true);
+
+      goTo(path);
+      unmount();
+
+      await vi.waitFor(() => expect(dashboardEditor.active).toBe(false));
+    });
+  });
+
+  /** Opens the page with one change in its draft. `go` is a navigation: it changes the address. */
+  const openDraft = async (path: string, to: string) => {
+    const address = new SvelteMap([['path', path]]);
+    installTestNavigator({
+      pathname: () => address.get('path')!,
+      params: {
+        get dashboardId() {
+          return address.get('path')!.split('/dashboards/')[1];
+        },
+      },
+    });
+    const page = render(DashboardWithPanel);
+    await userEvent.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Success rate' }));
+    return { ...page, go: vi.fn(() => void address.set('path', to)) };
+  };
+  const discardAndLeave = async () =>
+    userEvent.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Discard and leave' }),
+    );
+
+  it('keeps the draft when the answer of the server refuses what the person left for', async () => {
+    await openDraft('/acme/dashboard', '/acme/dashboard');
+    // "Accept" of an invitation: the page goes away only after a good answer.
+    const accept = vi.fn().mockRejectedValue(new ScyllaError('no', { code: 'FAILED_PRECONDITION' }));
+    expect(holdsLeave(() => void accept().catch(() => undefined))).toBe(true);
+
+    await discardAndLeave();
+
+    await vi.waitFor(() => expect(accept).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(panel().getByText('1 change · not saved')).toBeInTheDocument();
+    // The next leave asks again.
+    expect(holdsLeave(vi.fn())).toBe(true);
+  });
+
+  it.each([
+    ['another page', '/acme/dashboard', '/acme/jobs'],
+    ['another dashboard, on the same page', '/acme/dashboards/dashboard-1', '/acme/dashboards/dashboard-2'],
+    ['the same dashboard, at its other address', '/acme/dashboard', '/acme/dashboards/dashboard-1'],
+  ])('drops the draft when the person leaves for %s', async (_name, from, to) => {
+    const { go } = await openDraft(from, to);
+    expect(holdsLeave(go)).toBe(true);
+
+    await discardAndLeave();
+
+    expect(go).toHaveBeenCalledOnce();
+    expect(dashboardEditor.active).toBe(false);
+    expect(holdsLeave(vi.fn())).toBe(false);
+  });
+
   it('asks before it leaves a layout with unsaved changes: Stay keeps the draft', async () => {
     const user = userEvent.setup();
-    render(DashboardWithPanel);
+    const { go } = await openDraft('/acme/dashboard', '/acme/jobs');
 
-    await user.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
-    await user.click(screen.getByRole('button', { name: 'Remove Success rate' }));
-    const go = vi.fn();
     expect(holdsLeave(go)).toBe(true);
 
     const dialog = await screen.findByRole('alertdialog');
@@ -660,10 +855,40 @@ describe('The edit mode', () => {
     expect(panel().getByText('1 change · not saved')).toBeInTheDocument();
 
     expect(holdsLeave(go)).toBe(true);
-    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Discard and leave' }));
+    await discardAndLeave();
     expect(go).toHaveBeenCalledOnce();
     expect(firstWidgets()).toBe(12);
     expect(holdsLeave(vi.fn())).toBe(false);
+  });
+
+  it('drops the draft when the active workspace changes with no question, as after its delete', async () => {
+    const user = userEvent.setup();
+    render(DashboardWithPanel);
+    await user.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Success rate' }));
+
+    contextStore.getState().setWorkspace('org-2', 'Globex', 'globex');
+
+    await vi.waitFor(() => expect(dashboardEditor.active).toBe(false));
+    expect(await panel().findByRole('button', { name: 'Edit dashboard' })).toBeInTheDocument();
+  });
+
+  it('asks before "New dashboard" of the search bar replaces a draft with changes', async () => {
+    const user = userEvent.setup();
+    render(DashboardWithPanel);
+    await user.click(await panel().findByRole('button', { name: 'Edit dashboard' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Success rate' }));
+
+    openFormAt(`${currentPathname()}?newDashboard`);
+    const dialog = await screen.findByRole('alertdialog', { name: 'Leave with unsaved changes?' });
+    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Stay' }));
+    expect(panel().getByText('1 change · not saved')).toBeInTheDocument();
+
+    openFormAt(`${currentPathname()}?newDashboard`);
+    await user.click(await screen.findByRole('button', { name: 'Discard and leave' }));
+    expect(await screen.findByLabelText('Name')).toBeInTheDocument();
+    expect(dashboardEditor.active).toBe(false);
   });
 
   it('keeps the selection on a press in the toolbar, and drops it on a press on the background', async () => {
@@ -768,7 +993,7 @@ describe('The name of the dashboard for the top bar', () => {
     const state = heading.closest<HTMLElement>('[data-slot="empty-state"]')!;
     expect(state).toHaveAttribute('data-size', 'default');
     expect(
-      within(state).getByText('Select Edit dashboard, then drag a kind from the list.'),
+      within(state).getByText('Select “Edit dashboard”, then add your first widget.'),
     ).toBeInTheDocument();
 
     await userEvent.click(within(state).getByRole('button', { name: 'Edit dashboard' }));
@@ -821,6 +1046,70 @@ describe('The name of the dashboard for the top bar', () => {
     );
     expect(dashboardView.name).toBeUndefined();
     expect(dashboardView.shareUrl).toBeNull();
+  });
+
+  describe('when the dashboards do not load', () => {
+    const boom = () => Promise.reject(new ScyllaError('boom', { code: 'INTERNAL' }));
+    const openWithPanel = (id?: string) => {
+      navigate = installTestNavigator({
+        pathname: id ? `/acme/dashboards/${id}` : '/acme/dashboard',
+        params: { workspaceSlug: 'acme', ...(id && { dashboardId: id }) },
+      }).navigate;
+      render(DashboardWithPanel);
+    };
+
+    it('makes no new dashboard, also from the search bar: its editor would save nothing', async () => {
+      server.list = boom;
+      openWithPanel();
+      await screen.findByRole('alert');
+
+      const news = screen.getAllByRole('button', { name: 'New dashboard' });
+      expect(news).toHaveLength(2);
+      news.forEach(button => expect(button).toBeDisabled());
+      // `?newDashboard` opens the form only once the dashboards are there.
+      dashboardView.setCreating(true);
+      await tick();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it.each([
+      ['the default dashboard', undefined],
+      ['the dashboard of the address', 'dash-7'],
+    ])('says so in the place of %s, with a new try, and shows no dashboard', async (_name, id) => {
+      server.dashboards = [releaseDay];
+      const list = server.list.bind(server);
+      let calls = 0;
+      server.list = () => ((calls += 1) === 1 ? boom() : list());
+      openWithPanel(id);
+
+      expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load your dashboards");
+      expect(screen.queryByText('Ops overview')).not.toBeInTheDocument();
+      expect(screen.queryByRole('region')).not.toBeInTheDocument();
+      expect(navigate).not.toHaveBeenCalled();
+      for (const edit of screen.getAllByRole('button', { name: 'Edit dashboard' })) {
+        expect(edit).toBeDisabled();
+      }
+
+      await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+      expect((await screen.findAllByText('Release day')).length).toBeGreaterThan(0);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'Edit dashboard' })[0]).toBeEnabled();
+    });
+
+    it('says that there is no network, with no dashboard and no edit', async () => {
+      onlineManager.setOnline(false);
+      try {
+        openWithPanel();
+
+        expect(await screen.findByRole('alert')).toHaveTextContent("You're offline");
+        expect(screen.queryByText('Ops overview')).not.toBeInTheDocument();
+        expect(screen.queryByRole('region')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Edit dashboard' })).toBeDisabled();
+      } finally {
+        onlineManager.setOnline(true);
+      }
+    });
   });
 
   it('keeps the name and the share link when a refetch of the dashboards fails', async () => {

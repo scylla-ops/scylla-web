@@ -128,7 +128,7 @@ export const commandBarMessages = {
   closeResults: msg`No exact match. Close results:`,
   reading: msg`Reading the lists…`,
   searching: msg`Searching…`,
-  failed: (lists: string) => msg`These lists could not be read: ${lists}.`,
+  failed: (lists: string) => msg`We couldn't load: ${lists}.`,
   count: (count: number) => msg`Results: ${count}`,
   inWorkspace: (name: string) => msg`In ${name}`,
 

@@ -1,4 +1,10 @@
-import { currentPathname, navigateBack, navigateTo, type NavigateOptions } from '@scylla/core-sdk';
+import {
+  currentPathname,
+  holdsLeave,
+  navigateBack,
+  navigateTo,
+  type NavigateOptions,
+} from '@scylla/core-sdk';
 import { contextStore } from './context.store.ts';
 import { slugifyWorkspaceName } from '@shared/utils/slug.ts';
 
@@ -93,6 +99,26 @@ const goToAccount = () => {
 /** The URL of a page of any workspace, the active one or not, from its slug. With no path, its dashboard. */
 export const workspaceUrl = (slug: string, path = 'dashboard'): string => `/${slug}/${path}`;
 
+/**
+ * Makes a workspace the active one and opens a page of it. The page on the screen is asked first: a
+ * change of the active workspace closes it, with its draft. When the person stays, nothing changes.
+ * The page that is open already stays as it is, with its draft.
+ */
+export const openWorkspace = (
+  workspace: { id: string; name: string; slug: string },
+  path?: string,
+  options?: NavigateOptions,
+): void => {
+  const url = workspaceUrl(workspace.slug, path);
+  if (url === currentPathname()) return;
+  const go = () => {
+    contextStore.getState().setWorkspace(workspace.id, workspace.name, workspace.slug);
+    navigateTo(url, options);
+  };
+  // The cases of the router: a redirect is not a choice of the person.
+  if (options?.replace || !holdsLeave(go)) go();
+};
+
 const goToRunnerDetails = (runnerId: string) => {
   navigateTo(`${getWorkspacePrefix()}/runners/${runnerId}`);
 };
@@ -108,6 +134,7 @@ const projectPrefix = (projectId: string) => `${getWorkspacePrefix()}/projects/$
  * a new tab. The caller names the project: a link can go out of the active project.
  */
 export const scyllaHref = {
+  projects: (): string => `${getWorkspacePrefix()}/projects`,
   project: (projectId: string): string => projectPrefix(projectId),
   jobs: (projectId: string, pipelineId: string): string =>
     `${projectPrefix(projectId)}/pipelines/${pipelineId}/jobs`,

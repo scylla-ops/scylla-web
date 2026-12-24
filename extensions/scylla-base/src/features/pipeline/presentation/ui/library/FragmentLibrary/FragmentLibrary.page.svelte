@@ -5,9 +5,19 @@
   import StoreIcon from '@lucide/svelte/icons/store';
   import WorkflowIcon from '@lucide/svelte/icons/workflow';
   import XIcon from '@lucide/svelte/icons/x';
+  import { can, Permission } from '@platform/authz';
   import { scyllaNavigate } from '@platform/context';
-  import { EmptyState, ErrorState, enter } from '@scylla/ui';
-  import { Skeleton } from '@scylla/ui/primitives';
+  import {
+    CARD_GRID_CLASS,
+    EmptyState,
+    enter,
+    ErrorState,
+    exit,
+    FeatureHeader,
+    GhostItem,
+    PageFrame,
+  } from '@scylla/ui';
+  import { Button, Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { communityMessages } from '@base/features/pipeline/presentation/messages/community.messages.ts';
   import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
@@ -17,6 +27,12 @@
   import LibraryToolbar from './LibraryToolbar.svelte';
 
   const library = createFragmentLibrary();
+  /** The permission of the route of the marketplace. */
+  const canBrowse = $derived(can(Permission.LIST_PIPELINES_BY_WORKSPACE));
+
+  const title = $derived(
+    library.tab === 'community' ? communityMessages.communityFragments : libraryMessages.fragments,
+  );
 
   const clearSearch = () => {
     library.clear();
@@ -24,22 +40,31 @@
   };
 </script>
 
-{#if library.isError && !library.isLoading}
-  <ErrorState
-    message={t(libraryMessages.loadError)}
-    onRetry={library.retry}
-    retrying={library.isRetrying}
+{#snippet browse()}
+  <Button variant="outline" onclick={() => scyllaNavigate.goToWorkspaceRoute('marketplace')}>
+    <StoreIcon class="size-4" />
+    {t(communityMessages.browseMarketplace)}
+  </Button>
+{/snippet}
+
+<PageFrame data-tour="library">
+  <!-- The header stays in each state: only its count waits for the fragments. -->
+  <FeatureHeader
+    count={library.isLoading || library.failure ? undefined : library.shown.length}
+    label={t(title(1))}
+    pluralLabel={t(title(2))}
+    extraActions={browse}
   />
-{:else}
-  <div data-tour="library" class="flex min-h-full w-full flex-col gap-6 pb-20">
-    <!-- The toolbar shows while the fragments load: only its title waits for them. -->
+  {#if library.failure}
+    <ErrorState {...library.failure} />
+  {:else}
     <LibraryToolbar {library} />
     {#if library.isLoading}
       <div class="flex flex-col gap-6" role="status" aria-busy="true" aria-label={t(libraryMessages.loading)}>
         <Skeleton class="h-8 w-80 max-w-full rounded-lg" />
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div class={CARD_GRID_CLASS}>
           {#each Array.from({ length: 6 }) as _, index (index)}
-            <Skeleton class="h-[182px] w-full rounded-xl" />
+            <Skeleton class="h-[194px] w-full rounded-xl" />
           {/each}
         </div>
       </div>
@@ -84,14 +109,22 @@
             action={{ label: t(libraryMessages.clearSearch), icon: XIcon, onSelect: clearSearch }}
           />
         {:else}
-          <!-- Breakpoints are viewport-wide and the sidebar takes ~16rem: late 2nd and 3rd columns. -->
-          <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div class={CARD_GRID_CLASS}>
             {#each library.shown as fragment (fragment.id)}
               <FragmentCard {fragment} />
             {/each}
+            {#if canBrowse && !library.isNarrowed}
+              <div data-part="add-row" in:enter out:exit>
+                <GhostItem
+                  label={t(communityMessages.browseMarketplace)}
+                  icon={StoreIcon}
+                  onclick={() => scyllaNavigate.goToWorkspaceRoute('marketplace')}
+                />
+              </div>
+            {/if}
           </div>
         {/if}
       </div>
     {/if}
-  </div>
-{/if}
+  {/if}
+</PageFrame>

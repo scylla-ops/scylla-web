@@ -21,8 +21,8 @@ PermissionScope, scopeCovers, type AccessScope
 PrincipalKind, type Principal
 accessConfers, type Access, AccessSpec
 canAccess, holdsFullControl, holdsPermission
-type EffectivePermissions, EffectiveScope, PermissionTarget
-can, authorizationReady                            // reactive in a Svelte component
+type EffectivePermissions, EffectiveScope, PermissionContext, PermissionTarget
+can, authorizationReady, authorizationSettled      // reactive in a Svelte component
 permissionsStore
 Can, RequirePermission, PermissionDenied           // Svelte components
 ```
@@ -35,7 +35,10 @@ synchronously. It never calls the backend.
 `can()` reads the stores through `toRune`, so `$derived(can(…))` in a component updates when the
 permissions arrive or the active project changes. Outside a reactive context it is a plain
 synchronous function. It **denies while the permissions are unknown**; read
-`authorizationReady()` for a loading state.
+`authorizationReady()` for a loading state. After a change of workspace, the store holds the
+permissions of the old one until the server answers: `authorizationReady()` is then false. To show
+a refusal, wait for `authorizationSettled()`, which also checks the active project
+(`RequirePermission` does it).
 
 The store holds only the platform, the active workspace and the active project. For each other
 object, `can()` denies, also when the user holds the permission on it.

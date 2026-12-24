@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { contextStore } from '@platform/context';
-import { signOut } from '../sign-out.ts';
+import { guardLeave } from '@scylla/core-sdk';
+import { leaveSession, signOut } from '../sign-out.ts';
 
 const close = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 vi.mock('@platform/grpc', () => ({ browserSession: { close } }));
@@ -32,9 +33,9 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe('signOut', () => {
+describe('leaveSession', () => {
   it('closes the session on the server, clears the context and loads the login page', async () => {
-    await signOut();
+    await leaveSession();
 
     expect(close).toHaveBeenCalledOnce();
     expect(localStorage.getItem('userId')).toBeNull();
@@ -43,10 +44,36 @@ describe('signOut', () => {
   });
 
   it('removes the local keys of the account, and keeps the theme, the language and the sidebar', async () => {
-    await signOut();
+    await leaveSession();
 
     expect(ACCOUNT_KEYS.filter(key => localStorage.getItem(key) !== null)).toEqual([]);
     expect(localStorage.getItem('scylla-workspace-context')).toBeNull();
     expect(DEVICE_KEYS.map(key => localStorage.getItem(key))).toEqual(['value', 'value', 'value']);
+  });
+});
+
+describe('signOut', () => {
+  it('asks the page with unsaved work first, and signs out when the user leaves it', async () => {
+    let leave: (() => void) | undefined;
+    close.mockClear();
+    const stop = guardLeave(go => {
+      leave = go;
+      return true;
+    });
+
+    signOut();
+    expect(close).not.toHaveBeenCalled();
+
+    leave!();
+    await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
+    stop();
+  });
+
+  it('signs out at once when no page has unsaved work', () => {
+    close.mockClear();
+
+    signOut();
+
+    expect(close).toHaveBeenCalledOnce();
   });
 });

@@ -40,7 +40,7 @@
           {...props}
           {href}
           aria-label={hint}
-          class="relative {className} transition-opacity outline-none hover:opacity-75 focus-visible:ring-2 focus-visible:ring-ring/60"
+          class="relative {className} transition-opacity hover:opacity-75"
           {style}
         >
           {@render bar()}

@@ -23,7 +23,7 @@
   <Tooltip>
     <TooltipTrigger
       aria-label={t(workspaceMessages.changeIcon)}
-      class="focus-visible:ring-ring/50 flex shrink-0 cursor-pointer items-center justify-center rounded-xl transition-opacity outline-none hover:opacity-80 focus-visible:ring-[3px] motion-reduce:transition-none"
+      class="flex shrink-0 cursor-pointer items-center justify-center rounded-xl transition-opacity hover:opacity-80 motion-reduce:transition-none"
       onclick={() => (dialogOpen = true)}
     >
       <WorkspaceIcon icon={workspace.icon} {imageUrl} size={48} />

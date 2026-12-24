@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import FolderPlusIcon from '@lucide/svelte/icons/folder-plus';
   import PinIcon from '@lucide/svelte/icons/pin';
   import { activeWorkspaceSlug, contextStore, workspaceUrl } from '@platform/context';
@@ -70,6 +71,16 @@
       : undefined;
   // A phone has no « New group », as in the header of the page.
   const newGroups = $derived(canManage && !phone && !creating);
+
+  /** The row goes away: the focus goes to the "New group" that takes its place. */
+  const cancelNewGroup = async () => {
+    onCreated();
+    await tick();
+    const again =
+      document.querySelector<HTMLElement>('[data-part="project-new-group-end"]') ??
+      document.querySelector<HTMLElement>('[data-part="project-new-group"]');
+    again?.focus({ preventScroll: true });
+  };
 
   const createGroup = createMutation(() => projectGroupMutations.create());
 
@@ -263,7 +274,7 @@
     <div class="pb-4" in:unfold out:fold>
       <button
         type="button"
-        class="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed text-sm font-medium text-muted-foreground transition-colors outline-none hover:border-primary/50 hover:bg-primary/5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none"
+        class="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed text-sm font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-foreground motion-reduce:transition-none"
         data-part="project-new-group-end"
         onclick={onNewGroup}
       >
@@ -274,7 +285,7 @@
   {/if}
   {#if creating}
     <div class="flex flex-col gap-3 pb-4" in:unfold out:fold>
-      <GroupNameRow busy={createGroup.isPending} onSubmit={create} onCancel={onCreated} />
+      <GroupNameRow busy={createGroup.isPending} onSubmit={create} onCancel={cancelNewGroup} />
       <div
         class="flex items-center justify-center rounded-xl border border-dashed px-6 py-6 text-center text-sm font-medium text-muted-foreground"
         role="note"

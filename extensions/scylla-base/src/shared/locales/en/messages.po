@@ -13,11 +13,16 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#: extensions/scylla-base/src/shared/presentation/messages/time.messages.ts:14
+msgctxt "age"
+msgid "{age} ago"
+msgstr "{age} ago"
+
 #: extensions/scylla-base/src/shared/presentation/messages/token-labels.messages.ts:11
 msgid "{count, plural, =0 {Expires today} one {Expires in # day} other {Expires in # days}}"
 msgstr "{count, plural, =0 {Expires today} one {Expires in # day} other {Expires in # days}}"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:7
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:9
 msgid "{count, plural, one {# day} other {# days}}"
 msgstr "{count, plural, one {# day} other {# days}}"
 
@@ -25,9 +30,13 @@ msgstr "{count, plural, one {# day} other {# days}}"
 msgid "{count, plural, one {# project} other {# projects}}"
 msgstr "{count, plural, one {# project} other {# projects}}"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:8
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:10
 msgid "1 year"
 msgstr "1 year"
+
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:163
+msgid "A new version is available. Reload the page to continue."
+msgstr "A new version is available. Reload the page to continue."
 
 #: extensions/scylla-base/src/shared/utils/account-validation.messages.ts:8
 msgid "A username cannot contain \"@\"."
@@ -49,11 +58,11 @@ msgstr "Add"
 msgid "Add another sign-in method before you remove this one"
 msgstr "Add another sign-in method before you remove this one"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:17
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:19
 msgid "Advanced: choose the actions"
 msgstr "Advanced: choose the actions"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:18
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:20
 msgid "Advanced: custom actions (no preset)"
 msgstr "Advanced: custom actions (no preset)"
 
@@ -61,11 +70,11 @@ msgstr "Advanced: custom actions (no preset)"
 msgid "all projects"
 msgstr "all projects"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:35
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:37
 msgid "All projects"
 msgstr "All projects"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:16
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:18
 msgid "All that the roles allow."
 msgstr "All that the roles allow."
 
@@ -85,10 +94,6 @@ msgstr "An invitation is already pending for this email"
 msgid "An invitation is required to sign up"
 msgstr "An invitation is required to sign up"
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:175
-msgid "An unexpected error occurred"
-msgstr "An unexpected error occurred"
-
 #: extensions/scylla-base/src/shared/utils/error-reasons.ts:12
 msgid "Another account already uses this handle"
 msgstr "Another account already uses this handle"
@@ -97,7 +102,7 @@ msgstr "Another account already uses this handle"
 msgid "Another secret of the project already uses this name"
 msgstr "Another secret of the project already uses this name"
 
-#: extensions/scylla-base/src/shared/utils/error-reasons.ts:40
+#: extensions/scylla-base/src/shared/utils/error-reasons.ts:41
 msgid "Another trigger of the pipeline already uses this name"
 msgstr "Another trigger of the pipeline already uses this name"
 
@@ -113,38 +118,59 @@ msgstr "API access"
 msgid "App"
 msgstr "App"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:37
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:36
 msgid "App id copied"
 msgstr "App id copied"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:24
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:26
 msgid "Apps"
 msgstr "Apps"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:29
+#: extensions/scylla-base/src/shared/presentation/messages/ask-admin.messages.ts:4
+msgid "Ask an admin of {workspace}."
+msgstr "Ask an admin of {workspace}."
+
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:160
+msgid "Can't reach the server. Try again in a moment."
+msgstr "Can't reach the server. Try again in a moment."
+
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:31
 msgid "Cancel"
 msgstr "Cancel"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:70
+#: extensions/scylla-base/src/shared/utils/status-config.ts:64
 msgid "Cancelled"
 msgstr "Cancelled"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:27
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:34
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:29
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:36
 msgid "Change"
 msgstr "Change"
+
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:6
+msgid "Choose at least one action."
+msgstr "Choose at least one action."
+
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:5
+msgid "Choose at least one project."
+msgstr "Choose at least one project."
 
 #: extensions/scylla-base/src/shared/presentation/messages/copy-box.messages.ts:4
 msgid "Copy"
 msgstr "Copy"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:34
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:33
 msgid "Could not copy: select the id manually"
 msgstr "Could not copy: select the id manually"
 
 #: extensions/scylla-base/src/shared/presentation/messages/token-labels.messages.ts:7
 msgid "Custom"
 msgstr "Custom"
+
+#: extensions/scylla-base/src/shared/presentation/messages/time.messages.ts:5
+msgctxt "unit"
+msgid "d"
+msgstr "d"
 
 #: extensions/scylla-base/src/shared/utils/error-reasons.ts:30
 msgid "Delete the projects and the runners of the workspace first"
@@ -158,12 +184,12 @@ msgstr "Deleted user"
 msgid "deploy"
 msgstr "deploy"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:13
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:15
 #: extensions/scylla-base/src/shared/presentation/messages/token-labels.messages.ts:5
 msgid "Deploy"
 msgstr "Deploy"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:5
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:7
 msgid "deploy-script"
 msgstr "deploy-script"
 
@@ -179,15 +205,15 @@ msgstr "Enter a valid email address."
 msgid "Expired on {day}"
 msgstr "Expired on {day}"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:6
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:8
 msgid "Expires in"
 msgstr "Expires in"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:49
+#: extensions/scylla-base/src/shared/utils/status-config.ts:46
 msgid "Failed"
 msgstr "Failed"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:38
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:41
 msgid "Find a project"
 msgstr "Find a project"
 
@@ -199,7 +225,7 @@ msgstr "Finished {time}"
 msgid "From the machine"
 msgstr "From the machine"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:15
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:17
 #: extensions/scylla-base/src/shared/presentation/messages/token-labels.messages.ts:6
 msgid "Full"
 msgstr "Full"
@@ -208,9 +234,19 @@ msgstr "Full"
 msgid "Give this person a role in the workspace first"
 msgstr "Give this person a role in the workspace first"
 
+#: extensions/scylla-base/src/shared/presentation/messages/time.messages.ts:6
+msgctxt "unit"
+msgid "h"
+msgstr "h"
+
 #: extensions/scylla-base/src/shared/presentation/messages/copy-box.messages.ts:7
 msgid "Hidden secret"
 msgstr "Hidden secret"
+
+#: extensions/scylla-base/src/shared/presentation/messages/time.messages.ts:15
+msgctxt "age"
+msgid "in {age}"
+msgstr "in {age}"
 
 #: extensions/scylla-base/src/shared/presentation/admin-nav.ts:6
 msgid "Integrations"
@@ -220,25 +256,38 @@ msgstr "Integrations"
 msgid "Job {id}: {status}"
 msgstr "Job {id}: {status}"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:28
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:27
 msgid "Job queued: it needs a container, and no connected runner has a container runtime"
 msgstr "Job queued: it needs a container, and no connected runner has a container runtime"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:27
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:26
 msgid "Job queued: no runner connected"
 msgstr "Job queued: no runner connected"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:21
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:23
 msgid "Jobs"
 msgstr "Jobs"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:10
+#: extensions/scylla-base/src/shared/presentation/messages/form.messages.ts:8
+msgid "Leave without saving"
+msgstr "Leave without saving"
+
+#: extensions/scylla-base/src/shared/presentation/messages/form.messages.ts:5
+msgid "Leave without saving?"
+msgstr "Leave without saving?"
+
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:12
 msgid "Limits"
 msgstr "Limits"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:31
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:33
 msgid "Manage"
 msgstr "Manage"
+
+#: extensions/scylla-base/src/shared/presentation/messages/time.messages.ts:7
+msgctxt "unit"
+msgid "min"
+msgstr "min"
 
 #: extensions/scylla-base/src/shared/presentation/messages/runner-labels.messages.ts:7
 msgid "New label"
@@ -248,27 +297,36 @@ msgstr "New label"
 msgid "No account is linked to this identity"
 msgstr "No account is linked to this identity"
 
+#: extensions/scylla-base/src/shared/presentation/messages/form.messages.ts:4
+msgid "No changes to save."
+msgstr "No changes to save."
+
 #: extensions/scylla-base/src/shared/presentation/messages/status-bar.messages.ts:4
 msgid "No data"
 msgstr "No data"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:39
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:42
 msgid "No project matches this search."
 msgstr "No project matches this search."
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:37
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:40
 msgid "No project yet."
 msgstr "No project yet."
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:9
+#: extensions/scylla-base/src/shared/presentation/messages/time.messages.ts:13
+msgctxt "age"
+msgid "now"
+msgstr "now"
+
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:11
 msgid "On {day}. A token never lasts forever."
 msgstr "On {day}. A token never lasts forever."
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:63
+#: extensions/scylla-base/src/shared/utils/status-config.ts:58
 msgid "Orphaned"
 msgstr "Orphaned"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:35
+#: extensions/scylla-base/src/shared/utils/status-config.ts:34
 msgid "Pending"
 msgstr "Pending"
 
@@ -276,27 +334,23 @@ msgstr "Pending"
 msgid "Pipeline created"
 msgstr "Pipeline created"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:24
-msgid "Pipeline deleted"
-msgstr "Pipeline deleted"
-
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:30
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:29
 msgid "Pipeline duplicated successfully"
 msgstr "Pipeline duplicated successfully"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:25
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:24
 msgid "Pipeline edited"
 msgstr "Pipeline edited"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:26
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:25
 msgid "Pipeline ran"
 msgstr "Pipeline ran"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:29
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:28
 msgid "Pipeline ran: check that your runners are connected"
 msgstr "Pipeline ran: check that your runners are connected"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:20
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:22
 msgid "Pipelines"
 msgstr "Pipelines"
 
@@ -316,15 +370,15 @@ msgstr "Project name is required and you must select a workspace."
 msgid "Project updated"
 msgstr "Project updated"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:19
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:21
 msgid "Projects"
 msgstr "Projects"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:33
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:35
 msgid "Projects: {names}"
 msgstr "Projects: {names}"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:32
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:34
 msgid "Projects: all projects"
 msgstr "Projects: all projects"
 
@@ -332,24 +386,24 @@ msgstr "Projects: all projects"
 msgid "queue full"
 msgstr "queue full"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:25
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:27
 msgid "Read"
 msgstr "Read"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:30
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:32
 msgid "Read logs"
 msgstr "Read logs"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:26
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:28
 msgid "Read names"
 msgstr "Read names"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:11
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:13
 #: extensions/scylla-base/src/shared/presentation/messages/token-labels.messages.ts:4
 msgid "Read-only"
 msgstr "Read-only"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:12
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:14
 msgid "Reads projects, pipelines, jobs and logs."
 msgstr "Reads projects, pipelines, jobs and logs."
 
@@ -365,7 +419,7 @@ msgstr "Remove {name}"
 msgid "Revoked on {day}"
 msgstr "Revoked on {day}"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:28
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:30
 msgid "Run"
 msgstr "Run"
 
@@ -373,7 +427,7 @@ msgstr "Run"
 msgid "Runner"
 msgstr "Runner"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:33
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:32
 msgid "Runner id copied"
 msgstr "Runner id copied"
 
@@ -381,37 +435,38 @@ msgstr "Runner id copied"
 msgid "Running"
 msgstr "Running"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:14
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:16
 msgid "Runs pipelines. Reads jobs and logs."
 msgstr "Runs pipelines. Reads jobs and logs."
+
+#: extensions/scylla-base/src/shared/presentation/messages/time.messages.ts:8
+msgctxt "unit"
+msgid "s"
+msgstr "s"
 
 #: extensions/scylla-base/src/shared/presentation/messages/copy-box.messages.ts:5
 msgid "Scylla could not copy it. Select the text instead."
 msgstr "Scylla could not copy it. Select the text instead."
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:40
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:39
 msgid "Secret created"
 msgstr "Secret created"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:42
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:41
 msgid "Secret deleted"
 msgstr "Secret deleted"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:41
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:40
 msgid "Secret updated"
 msgstr "Secret updated"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:22
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:24
 msgid "Secrets"
 msgstr "Secrets"
 
 #: extensions/scylla-base/src/shared/presentation/admin-nav.ts:7
 msgid "Server"
 msgstr "Server"
-
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:167
-msgid "Server unreachable"
-msgstr "Server unreachable"
 
 #: extensions/scylla-base/src/shared/presentation/messages/copy-box.messages.ts:6
 msgid "Show the secret"
@@ -421,23 +476,31 @@ msgstr "Show the secret"
 msgid "Sign-up is closed on this server"
 msgstr "Sign-up is closed on this server"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:56
+#: extensions/scylla-base/src/shared/utils/status-config.ts:52
 msgid "Skipped"
 msgstr "Skipped"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:36
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:38
 msgid "Some projects"
 msgstr "Some projects"
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:181
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:174
 msgid "Someone else changed this item in the meantime. Check the latest version and try again."
 msgstr "Someone else changed this item in the meantime. Check the latest version and try again."
+
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:168
+msgid "Something went wrong. Try again in a moment."
+msgstr "Something went wrong. Try again in a moment."
 
 #: extensions/scylla-base/src/shared/presentation/messages/job-run.messages.ts:5
 msgid "Started {time}"
 msgstr "Started {time}"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:42
+#: extensions/scylla-base/src/shared/presentation/messages/form.messages.ts:7
+msgid "Stay"
+msgstr "Stay"
+
+#: extensions/scylla-base/src/shared/utils/status-config.ts:40
 msgid "Success"
 msgstr "Success"
 
@@ -449,9 +512,13 @@ msgstr "The display name must have 100 characters at most."
 msgid "The identity provider gives no email address"
 msgstr "The identity provider gives no email address"
 
-#: extensions/scylla-base/src/shared/utils/error-reasons.ts:41
+#: extensions/scylla-base/src/shared/utils/error-reasons.ts:42
 msgid "The job has not ended yet"
 msgstr "The job has not ended yet"
+
+#: extensions/scylla-base/src/shared/utils/error-reasons.ts:40
+msgid "The library already has a fragment with this name"
+msgstr "The library already has a fragment with this name"
 
 #: extensions/scylla-base/src/shared/utils/error-reasons.ts:36
 msgid "The limit is reached"
@@ -485,10 +552,6 @@ msgstr "The queue of the pipeline was full"
 msgid "The server has no key to encrypt secrets"
 msgstr "The server has no key to encrypt secrets"
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:170
-msgid "The server is newer than this page. Reload the page."
-msgstr "The server is newer than this page. Reload the page."
-
 #: extensions/scylla-base/src/shared/utils/error-reasons.ts:21
 msgid "The server needs at least one other administrator"
 msgstr "The server needs at least one other administrator"
@@ -509,7 +572,7 @@ msgstr "The workspace needs at least one other owner"
 msgid "This account already signs in with this provider"
 msgstr "This account already signs in with this provider"
 
-#: extensions/scylla-base/src/shared/utils/error-reasons.ts:42
+#: extensions/scylla-base/src/shared/utils/error-reasons.ts:43
 msgid "This app is not a runner"
 msgstr "This app is not a runner"
 
@@ -529,39 +592,43 @@ msgstr "This label is already in the list."
 msgid "This password is not valid"
 msgstr "This password is not valid"
 
+#: extensions/scylla-base/src/shared/presentation/messages/load-failure.messages.ts:6
+msgid "This will load as soon as you're back online."
+msgstr "This will load as soon as you're back online."
+
 #: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:4
 msgid "Token name"
 msgstr "Token name"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:45
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:44
 msgid "Trigger created"
 msgstr "Trigger created"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:47
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:46
 msgid "Trigger deleted"
 msgstr "Trigger deleted"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:49
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:48
 msgid "Trigger disabled"
 msgstr "Trigger disabled"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:48
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:47
 msgid "Trigger enabled"
 msgstr "Trigger enabled"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:50
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:49
 msgid "Trigger fired: run started"
 msgstr "Trigger fired: run started"
 
-#: extensions/scylla-base/src/shared/utils/toast-messages.ts:46
+#: extensions/scylla-base/src/shared/utils/toast-messages.ts:45
 msgid "Trigger updated"
 msgstr "Trigger updated"
 
-#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:23
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:25
 msgid "Triggers"
 msgstr "Triggers"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:85
+#: extensions/scylla-base/src/shared/utils/status-config.ts:77
 msgid "Unknown"
 msgstr "Unknown"
 
@@ -605,9 +672,17 @@ msgstr "Wait {seconds} seconds before you send it again"
 msgid "Wait before you send it again"
 msgstr "Wait before you send it again"
 
-#: extensions/scylla-base/src/shared/utils/status-config.ts:77
+#: extensions/scylla-base/src/shared/utils/status-config.ts:70
 msgid "Waiting for approval"
 msgstr "Waiting for approval"
+
+#: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:39
+msgid "We couldn't load the projects"
+msgstr "We couldn't load the projects"
+
+#: extensions/scylla-base/src/shared/presentation/messages/form.messages.ts:6
+msgid "What you entered is not saved. If you leave now, you lose it."
+msgstr "What you entered is not saved. If you leave now, you lose it."
 
 #: extensions/scylla-base/src/shared/utils/toast-messages.ts:12
 msgid "Workspace created"
@@ -633,6 +708,10 @@ msgstr "You cannot delete your own account."
 msgid "You cannot do this on your own account"
 msgstr "You cannot do this on your own account"
 
-#: extensions/scylla-base/src/shared/utils/scylla-error.ts:168
-msgid "You don't have permission to perform this action"
-msgstr "You don't have permission to perform this action"
+#: extensions/scylla-base/src/shared/utils/scylla-error.ts:161
+msgid "You don't have permission to do this"
+msgstr "You don't have permission to do this"
+
+#: extensions/scylla-base/src/shared/presentation/messages/load-failure.messages.ts:5
+msgid "You're offline"
+msgstr "You're offline"

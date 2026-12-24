@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { FieldMessage } from '@scylla/ui';
   import XIcon from '@lucide/svelte/icons/x';
   import { Label } from '@scylla/ui/primitives';
@@ -19,9 +20,20 @@
     hint?: string;
     disabled?: boolean;
     onChange: (values: string[]) => void;
+    /** The field holds a text that it does not take: the form must not submit without it. */
+    onRefuse?: (refused: boolean) => void;
   }
 
-  let { id, label, values, placeholder, hint, disabled = false, onChange }: Props = $props();
+  let {
+    id,
+    label,
+    values,
+    placeholder,
+    hint,
+    disabled = false,
+    onChange,
+    onRefuse,
+  }: Props = $props();
 
   let text = $state('');
   let issue = $state<GitGlobIssue | null>(null);
@@ -34,10 +46,16 @@
   } as const;
   const issueText = $derived(issue ? ISSUE_TEXT[issue] : null);
 
+  const tell = (next: GitGlobIssue | null) => {
+    issue = next;
+    onRefuse?.(next !== null);
+  };
+  onDestroy(() => onRefuse?.(false));
+
   /** Enter or a comma adds the text as a chip. A blank text adds nothing. */
   const commit = () => {
     const found = gitGlobIssue(text, values);
-    issue = found === 'blank' ? null : found;
+    tell(found === 'blank' ? null : found);
     if (found) return;
     onChange([...values, text.trim()]);
     text = '';
@@ -58,7 +76,7 @@
 <div class="flex flex-col gap-1.5">
   <Label for={id}>{label}</Label>
   <div
-    class="flex min-h-8 w-full flex-wrap items-center gap-1 rounded-lg border border-border bg-transparent px-1.5 py-0.5 shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+    class="flex min-h-8 w-full flex-wrap items-center gap-1 rounded-lg border border-border bg-transparent px-1.5 py-0.5 shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:focus-within:border-destructive has-aria-invalid:focus-within:ring-destructive/20 dark:has-aria-invalid:focus-within:ring-destructive/40"
   >
     {#each values as glob (glob)}
       <span
@@ -86,7 +104,7 @@
       aria-describedby={issueText || hint ? `${id}-hint` : undefined}
       oninput={event => {
         text = event.currentTarget.value;
-        issue = null;
+        tell(null);
       }}
       {onkeydown}
       onblur={() => afterPress(commit)}

@@ -41,6 +41,9 @@ export const searchTextFor = (
   return null;
 };
 
+/** The bar shows each change of a read, and names the kinds that failed: no toast. */
+const OPTIONS = { notifyOnChangeProps: 'all' as const, meta: { showsOwnError: true } };
+
 interface Read {
   data?: unknown;
   isFetching: boolean;
@@ -89,31 +92,31 @@ export const createCommandSearch = (
     ...jobQueries.search(workspaceId, textSent('jobs') ?? '', SEARCH_LIMIT, {
       enabled: textSent('jobs') !== null,
     }),
-    notifyOnChangeProps: 'all' as const,
+    ...OPTIONS,
   }));
   const triggers = createQuery(() => ({
     ...triggerQueries.search(workspaceId, textSent('triggers') ?? '', SEARCH_LIMIT, {
       enabled: textSent('triggers') !== null,
     }),
-    notifyOnChangeProps: 'all' as const,
+    ...OPTIONS,
   }));
   const secrets = createQuery(() => ({
     ...secretQueries.search(workspaceId, textSent('secrets') ?? '', SEARCH_LIMIT, {
       enabled: textSent('secrets') !== null,
     }),
-    notifyOnChangeProps: 'all' as const,
+    ...OPTIONS,
   }));
   const users = createQuery(() => ({
     ...userQueries.search(textSent('users') ?? '', SEARCH_LIMIT, {
       enabled: textSent('users') !== null,
     }),
-    notifyOnChangeProps: 'all' as const,
+    ...OPTIONS,
   }));
   // The marketplace is one list: the bar reads it once, and matches the text itself.
   const packages = createQuery(() => ({
     ...marketplaceQueries.list(),
     enabled: textSent('packages') !== null,
-    notifyOnChangeProps: 'all' as const,
+    ...OPTIONS,
   }));
 
   const reads: Record<ServerGroup, Read> = { jobs, triggers, secrets, users, packages };

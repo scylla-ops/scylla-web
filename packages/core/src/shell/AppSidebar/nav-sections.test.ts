@@ -131,6 +131,31 @@ describe('navSectionsFor', () => {
     ]);
   });
 
+  it('puts the path of the action of a link after its URL', () => {
+    const CREATE = testPermission('CREATE_SECRET');
+    const action = (path: string) => ({ label: msg`New secret`, path, permission: CREATE });
+    const actionOf = (path: string, held: readonly RoutePermission[]) =>
+      sectionsFor([entry({ action: action(path) })], [LIST_SECRETS, ...held])[0]?.items[0];
+
+    expect(actionOf('?add', [CREATE])).toMatchObject({
+      href: '/acme-corp/secrets',
+      action: { label: 'New secret', href: '/acme-corp/secrets?add' },
+    });
+    expect(actionOf('/new', [CREATE])).toMatchObject({
+      action: { href: '/acme-corp/secrets/new' },
+    });
+    expect(actionOf('?add', [])).toMatchObject({ action: undefined });
+  });
+
+  it('gives an action with no permission to each person who sees the link', () => {
+    const [section] = sectionsFor(
+      [entry({ action: { label: msg`New secret`, path: '?add' } })],
+      [LIST_SECRETS],
+    );
+
+    expect(section?.items[0]).toMatchObject({ action: { label: 'New secret' } });
+  });
+
   it('translates the heading of a link', () => {
     const [section] = sectionsFor(
       [entry({ heading: msg`Quick filters`, permission: undefined })],

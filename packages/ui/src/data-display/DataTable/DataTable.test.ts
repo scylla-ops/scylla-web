@@ -189,19 +189,21 @@ describe('DataTable', () => {
     expect(screen.getByRole('table').style.minWidth).toBe('');
   });
 
-  it("lets a column's meta.align win over the table-wide default", () => {
+  it('puts the header and the cells of a column at the left, unless its meta.align says right', () => {
     render(DataTable, {
       columns: [
         { id: 'name', header: 'Name', accessorKey: 'name', meta: { align: 'right' } },
         { id: 'status', header: 'Status', accessorKey: 'status' },
       ] satisfies DataTableColumn<Datum>[],
       data,
-      alignColumnsCenter: true,
     });
 
     const [name, status] = screen.getAllByRole('columnheader');
     expect(name).toHaveClass('text-right', 'justify-end');
-    expect(status).toHaveClass('text-center', 'justify-center');
+    expect(status).toHaveClass('text-left', 'justify-start');
+    const [nameCell, statusCell] = screen.getAllByRole('cell');
+    expect(nameCell).toHaveClass('text-right');
+    expect(statusCell).toHaveClass('text-left');
   });
 
   it('keeps the name of a column with srOnlyHeader for the screen readers only', () => {

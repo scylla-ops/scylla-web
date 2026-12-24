@@ -80,4 +80,16 @@ describe('startCore', () => {
 
     expect(scroller.scrollTop).toBe(20);
   });
+
+  it('gives the focus to a near title when the focused control goes away', async () => {
+    const page = document.createElement('section');
+    page.innerHTML = '<h1>Runners</h1><button>Try again</button>';
+    document.body.append(page);
+    const button = page.querySelector('button')!;
+    button.focus();
+
+    button.remove();
+
+    await vi.waitFor(() => expect(page.querySelector('h1')).toHaveFocus());
+  });
 });

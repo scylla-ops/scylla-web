@@ -101,14 +101,6 @@ msgstr "Tous les espaces de travail"
 msgid "An owner suspended the Scylla App on GitHub."
 msgstr "Un propriétaire a suspendu l'App Scylla sur GitHub."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:34
-msgid "Cannot load notifications."
-msgstr "Impossible de charger les notifications."
-
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:17
-msgid "Cannot load the failed runs."
-msgstr "Impossible de charger les exécutions en échec."
-
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:40
 msgid "Category"
 msgstr "Catégorie"
@@ -172,7 +164,7 @@ msgstr "Marquer toutes les notifications comme lues"
 
 #: extensions/scylla-base/src/features/notifications/presentation/notifications.commands.ts:31
 msgid "Mark all notifications as read?"
-msgstr "Marquer toutes les notifications comme lues ?"
+msgstr "Marquer toutes les notifications comme lues ?"
 
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:12
 msgid "Mark as done"
@@ -197,7 +189,7 @@ msgstr "Action requise"
 
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:97
 msgid "New API token: {name}."
-msgstr "Nouveau jeton d'API : {name}."
+msgstr "Nouveau token d'API : {name}."
 
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:29
 msgid "New notifications show up here."
@@ -288,7 +280,7 @@ msgstr "Quelqu'un"
 
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:91
 msgid "Someone used an old sign-in token of this session."
-msgstr "Quelqu'un a utilisé un ancien jeton de connexion de cette session."
+msgstr "Quelqu'un a utilisé un ancien token de connexion de cette session."
 
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:99
 msgid "The {provider} connection {account} needs attention."
@@ -349,6 +341,14 @@ msgstr "Non lues"
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:90
 msgid "We closed one of your sessions."
 msgstr "Nous avons fermé l'une de vos sessions."
+
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:34
+msgid "We couldn't load notifications."
+msgstr "Impossible de charger les notifications."
+
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:17
+msgid "We couldn't load the failed runs."
+msgstr "Impossible de charger les exécutions en échec."
 
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:92
 msgid "We locked your account for a short time."

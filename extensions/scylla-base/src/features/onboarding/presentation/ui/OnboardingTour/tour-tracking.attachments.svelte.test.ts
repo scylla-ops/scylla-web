@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { flushSync, untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
-import { dialogHoldStore } from '@scylla/ui/stores';
+import { dialogHoldStore, toastPlaceStore } from '@scylla/ui/stores';
 import type { TourAnchor, TourSpotStep } from './tour-steps.registry.ts';
 import {
   HOLD_MS,
@@ -600,8 +600,11 @@ describe('markTourActive', () => {
     });
     flushSync();
     expect(document.documentElement).toHaveAttribute('data-tour-active');
+    // The messages leave the corner to the card.
+    expect(toastPlaceStore.getState().away).toBe(true);
 
     stop();
+    expect(toastPlaceStore.getState().away).toBe(false);
     expect(document.documentElement).not.toHaveAttribute('data-tour-active');
   });
 });

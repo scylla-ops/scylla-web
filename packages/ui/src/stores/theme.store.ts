@@ -1,5 +1,6 @@
 import { createSubscriber } from 'svelte/reactivity';
 import { prefersReducedMotion } from '../motion/reduced-motion.ts';
+import { CANVAS_COLORS } from '../utils/color.ts';
 
 /** The theme on screen. */
 export type Theme = 'light' | 'dark';
@@ -51,6 +52,14 @@ const themeInDocument = (): Theme => {
 
 let preference: ThemePreference = preferenceInStorage();
 let current: Theme = themeInDocument();
+
+/** The browser paints its own frame (the address bar of a phone) in the color of the canvas. */
+const paintBrowserFrame = (): void => {
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', CANVAS_COLORS[current]);
+};
+if (hasDocument) paintBrowserFrame();
 
 const listeners = new Set<() => void>();
 
@@ -125,6 +134,7 @@ const apply = (theme: Theme, origin?: ThemeOrigin): void => {
 
   swapWithWave(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
+    paintBrowserFrame();
     notify();
   }, origin);
 };

@@ -1,6 +1,6 @@
 <script lang="ts">
   import WorkflowIcon from '@lucide/svelte/icons/workflow';
-  import { Card } from '@scylla/ui/primitives';
+  import { Badge, Card } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import {
     latestVersion,
@@ -46,15 +46,15 @@
             <span class="block truncate text-sm font-medium">{usage.pipelineName}</span>
             <span class="block truncate text-muted-foreground">{usage.projectName}</span>
             {#each pinsOf(usage) as [key, value] (key)}
-              <span class="block truncate font-mono text-[10.5px] text-warning">
+              <span class="block truncate font-mono text-xs text-foreground">
                 {t(communityMessages.pinsValue(key, value))}
               </span>
             {/each}
           </span>
           {#if usage.version < latest}
-            <span class="rounded-full border px-2 py-0.5 font-medium">{t(libraryMessages.updateAvailable)}</span>
+            <Badge variant="outline">{t(libraryMessages.updateAvailable)}</Badge>
           {/if}
-          <VersionBadge number={usage.version} filled={usage.version === latest} />
+          <VersionBadge number={usage.version} />
         </li>
       {/each}
     </ul>

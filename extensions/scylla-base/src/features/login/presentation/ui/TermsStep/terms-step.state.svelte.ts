@@ -5,10 +5,12 @@ import {
   termsToAccept,
   type LegalDocument,
 } from '@platform/legal';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import type { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { TermsStatus } from '@base/features/login/domain/structs/terms-status.struct.ts';
 import type { LoginModule } from '@base/features/login/login.module.ts';
 import { TERMS_STATUS_QUERY_KEY } from '../../login.queries.ts';
+import { termsMessages } from '../../messages/terms.messages.ts';
 import { termsRefusalOf, type TermsRefusal } from '../../mappers/terms-refusal.mapper.ts';
 import { termsLinks, type TermsLinks } from '../../presenters/linked-text.presenter.ts';
 
@@ -49,6 +51,11 @@ export class TermsStepState {
     return termsToAccept(this.legal.data);
   }
 
+  /** The legal settings did not load: there is nothing to accept yet. */
+  get failure() {
+    return titledLoadFailureOf(this.legal, termsMessages.loadError);
+  }
+
   get links(): TermsLinks {
     return termsLinks(this.legal.data);
   }
@@ -67,13 +74,9 @@ export class TermsStepState {
     return this.mutation.isPending;
   }
 
-  get canAccept(): boolean {
-    return this.terms !== undefined && this.#accepted && !this.mutation.isPending;
-  }
-
   accept = (): void => {
     const terms = this.terms;
-    if (!terms || !this.#accepted) return;
+    if (!terms || !this.#accepted || this.isPending) return;
     this.mutation.mutate(terms.version);
   };
 }

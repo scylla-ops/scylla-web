@@ -40,6 +40,8 @@ describe('checkNewPassword', () => {
   });
 
   it('refuses a password of spaces only, whatever its length', () => {
+    // The form says "Fill in this field." for it.
+    expect(checkNewPassword('')).toBeUndefined();
     expect(checkNewPassword(' '.repeat(12))).toBe(accountValidationMessages.passwordBlank);
   });
 

@@ -42,7 +42,7 @@ export interface ActivityLine {
 const JOB_TONES: Readonly<Record<string, ChartTone>> = {
   completed: 'passed',
   failed: 'failed',
-  orphaned: 'canceled',
+  orphaned: 'skipped',
   cancelled: 'canceled',
 };
 
@@ -68,7 +68,7 @@ export const activityLine = (event: ActivityEvent): ActivityLine => {
         detail: joined(statusText(p.status), project, p.origin),
       };
     case 'trigger.fire_failed':
-      return { ...base, mark: { kind: 'dot', tone: 'warning' }, title: p.pipeline || p.name, detail: joined(t(m.fireFailed), project, p.schedule) };
+      return { ...base, mark: { kind: 'dot', tone: 'failed' }, title: p.pipeline || p.name, detail: joined(t(m.fireFailed), project, p.schedule) };
     case 'pipeline.queue_full':
       return {
         ...base,
@@ -77,7 +77,7 @@ export const activityLine = (event: ActivityEvent): ActivityLine => {
         detail: joined(t(m.queueFull(p.limit ?? '')), project),
       };
     case 'trigger.time_missed':
-      return { ...base, mark: { kind: 'dot', tone: 'skipped' }, title: p.pipeline || p.name, detail: joined(t(m.timeMissed), project, p.schedule) };
+      return { ...base, mark: { kind: 'dot', tone: 'outline' }, title: p.pipeline || p.name, detail: joined(t(m.timeMissed), project, p.schedule) };
     case 'trigger.created':
     case 'trigger.updated':
     case 'trigger.deleted':

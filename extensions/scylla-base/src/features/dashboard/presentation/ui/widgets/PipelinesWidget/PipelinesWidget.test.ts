@@ -55,4 +55,14 @@ describe('PipelinesWidget', () => {
     expect(screen.getAllByRole('row')).toHaveLength(3);
     expect(screen.getByRole('link', { name: /build-api/ })).toBeInTheDocument();
   });
+
+  it('leaves out the runs first, then the median: a widget of 425 px keeps the median', () => {
+    render(PipelinesWidget, { widgets: widgets([summary('p1', 'build-api')]), size: 'm' });
+
+    const hidesBelow = (cells: HTMLElement[]) =>
+      cells.map(cell => /@max-(\w+):hidden/.exec(cell.className)?.[1]);
+    const columns = [undefined, undefined, 'md', undefined, 'sm'];
+    expect(hidesBelow(screen.getAllByRole('columnheader'))).toEqual(columns);
+    expect(hidesBelow(screen.getAllByRole('cell'))).toEqual(columns);
+  });
 });

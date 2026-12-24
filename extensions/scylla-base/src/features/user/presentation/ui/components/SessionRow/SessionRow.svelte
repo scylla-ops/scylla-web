@@ -36,16 +36,16 @@
   const Icon = $derived(ICONS[device.kind]);
 </script>
 
-<div class="flex items-center gap-3 py-3" data-kind={device.kind}>
+<div class="flex items-center gap-3 py-3 max-sm:flex-wrap" data-kind={device.kind}>
   <span
     aria-hidden="true"
     class="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
   >
     <Icon class="size-4" />
   </span>
-  <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+  <div class="flex min-w-0 flex-1 flex-col gap-0.5 max-sm:basis-[calc(100%-3rem)]">
     <p class="flex min-w-0 flex-wrap items-center gap-2">
-      <span class="truncate text-sm font-semibold" title={session.userAgent || undefined}>
+      <span class="min-w-0 text-sm font-semibold wrap-anywhere" data-hint={session.userAgent || undefined}>
         {title}
       </span>
       {#if session.current}
@@ -53,13 +53,14 @@
       {/if}
     </p>
     {#if activity}
-      <p class="truncate text-xs text-muted-foreground">{activity}</p>
+      <p class="text-xs text-muted-foreground wrap-anywhere">{activity}</p>
     {/if}
   </div>
   {#if canRevoke && !session.current}
     <Button
       variant="outline"
       size="sm"
+      class="max-sm:ml-12"
       {disabled}
       aria-label={t(userMessages.signOutSession(title))}
       onclick={() => onRevoke(session.id)}

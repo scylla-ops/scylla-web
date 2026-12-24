@@ -58,7 +58,7 @@
           {dashboard.name}{changes > 0 ? ` · ${changes === 1 ? t(messages.oneChangeNotSaved) : t(messages.changesNotSaved(changes))}` : ''}
         </p>
       </div>
-      <Button size="sm" disabled={changes === 0} onclick={save}>{t(messages.saveLayout)}</Button>
+      <Button size="sm" aria-label={t(messages.saveLayout)} disabled={changes === 0} onclick={save}>{t(messages.saveShort)}</Button>
     </div>
     <div class="fixed inset-x-0 bottom-6 z-30 flex justify-center">
       <Button class="rounded-full shadow-lg" onclick={() => dashboardView.openAdd('sentence')}>
@@ -74,7 +74,7 @@
         onValueChange={id => scyllaNavigate.goToWorkspaceRoute(`/${dashboardPath(id, dashboards.isDefault(id))}`)}
       >
         <SelectTrigger class="h-8 max-w-40 min-w-0" aria-label={t(dashboardMessages.dashboards)}>
-          <SelectValue class="min-w-0 truncate">{dashboard.name}</SelectValue>
+          <SelectValue>{dashboard.name}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           {#each dashboards.set.dashboards as item (item.id)}
@@ -84,7 +84,7 @@
       </Select>
       <SegmentedControl
         size="sm"
-        class="ml-auto"
+        class="ml-auto shrink-0"
         aria-label={t(dashboardMessages.period)}
         value={period.period.kind as PresetPeriodKind}
         {options}
@@ -94,7 +94,8 @@
         variant="outline"
         size="icon-sm"
         aria-label={t(messages.editDashboard)}
-        title={t(messages.editDashboard)}
+        data-hint={t(messages.editDashboard)}
+        disabled={!dashboards.known}
         onclick={() => dashboardEditor.start(dashboard.id, dashboard.widgets)}
       >
         <PencilIcon aria-hidden="true" />

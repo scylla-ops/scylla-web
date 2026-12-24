@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { findTooltip, render } from '@test/render.ts';
-import { formatDate } from '@shared/utils/date-utils.ts';
+import { findTooltip, render, getByHint } from '@test/render.ts';
+import { formatDateTime } from '@shared/utils/date-utils.ts';
 import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
 import TriggerStatusCell from './TriggerStatusCell.svelte';
 
@@ -54,7 +54,7 @@ describe('TriggerStatusCell', () => {
         lastResult: { kind: 'failed', error: 'timeout' },
       }),
     });
-    expect(screen.getByTitle('timeout')).toBeInTheDocument();
+    expect(getByHint('timeout')).toBeInTheDocument();
   });
 
   it('shows "Skipped", not an error, for a delivery that did not match, with the reason in a tooltip', async () => {
@@ -100,12 +100,12 @@ describe('TriggerStatusCell', () => {
 
   it('a disabled webhook trigger explains the URL returns 404', () => {
     render(TriggerStatusCell, { trigger: trigger({ enabled: false, source: webhook }) });
-    expect(screen.getByText('disabled')).toHaveAttribute('title', 'disabled: URL returns 404');
+    expect(screen.getByText('disabled')).toHaveAttribute('data-hint', 'disabled: URL returns 404');
   });
 
   it('a disabled cron trigger just says "disabled"', () => {
     render(TriggerStatusCell, { trigger: trigger({ enabled: false }) });
-    expect(screen.getByText('disabled')).not.toHaveAttribute('title');
+    expect(screen.getByText('disabled')).not.toHaveAttribute('data-hint');
   });
 
   it('an enabled cron trigger with no next fire time shows nothing extra', () => {
@@ -128,14 +128,14 @@ describe('TriggerStatusCell', () => {
       render(TriggerStatusCell, { trigger: trigger({ nextFireAt }) });
 
       const time = screen.getByRole('time');
-      expect(time).toHaveTextContent(/^in 3 hr\.$/);
+      expect(time).toHaveTextContent(/^in 3 h$/);
       expect(time).toHaveAttribute('datetime', nextFireAt);
-      expect(time).toHaveAttribute('title', formatDate(nextFireAt));
+      expect(time).toHaveAttribute('data-hint', formatDateTime(nextFireAt));
     });
 
     it.each([
-      ['in 30 s', '2026-06-01T12:00:30.000Z'],
-      ['5 min ago', '2026-06-01T11:55:00.000Z'],
+      ['in 30\u00a0s', '2026-06-01T12:00:30.000Z'],
+      ['5\u00a0min ago', '2026-06-01T11:55:00.000Z'],
       ['2 days ago', '2026-05-30T12:00:00.000Z'],
     ])('says "now" for a next fire of a cron trigger %s, never a past time', (_, nextFireAt) => {
       render(TriggerStatusCell, {
@@ -145,7 +145,7 @@ describe('TriggerStatusCell', () => {
       const time = screen.getByRole('time');
       expect(time).toHaveTextContent(/^now$/);
       expect(time).toHaveAttribute('datetime', nextFireAt);
-      expect(time).toHaveAttribute('title', formatDate(nextFireAt));
+      expect(time).toHaveAttribute('data-hint', formatDateTime(nextFireAt));
     });
 
     it('tells when an enabled webhook trigger fired, with the whole date in the title', () => {
@@ -155,9 +155,9 @@ describe('TriggerStatusCell', () => {
       });
 
       const time = screen.getByRole('time');
-      expect(time).toHaveTextContent(/^2 hr\. ago$/);
+      expect(time).toHaveTextContent(/^2 h ago$/);
       expect(time).toHaveAttribute('datetime', lastFiredAt);
-      expect(time).toHaveAttribute('title', formatDate(lastFiredAt));
+      expect(time).toHaveAttribute('data-hint', formatDateTime(lastFiredAt));
       expect(time).toHaveClass('max-w-full', 'truncate');
     });
   });

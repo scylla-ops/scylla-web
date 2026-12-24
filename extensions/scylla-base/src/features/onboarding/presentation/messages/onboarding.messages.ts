@@ -40,8 +40,8 @@ export const onboardingMessages = {
   startShort: msg`Start ›`,
   chooserLater: msg`Later: Triggers, Secrets, Roles and Users from Help & tours`,
   exploreAlone: msg`Explore on my own`,
-  tourLength: (steps: number, minutes: number) => msg`${steps} steps · about ${minutes} min`,
-  tourLengthShort: (steps: number, minutes: number) => msg`${steps} steps · ${minutes} min`,
+  tourLength: (steps: number, minutes: number) => msg`${steps} steps · about ${minutes}\u00a0min`,
+  tourLengthShort: (steps: number, minutes: number) => msg`${steps} steps · ${minutes}\u00a0min`,
   stepTotal: (steps: number) => msg`${steps} steps`,
   done: msg({ context: 'onboarding', message: 'Done' }),
 
@@ -172,6 +172,8 @@ export const onboardingMessages = {
   lostAbsentNotice: msg`This page does not show what this step needs. Create it first, or skip the tour.`,
   goBack: msg`Go back to it`,
   runnerOffline: msg`Your runner is offline, so the job cannot run. Start it again with the command on its page: the tour goes on as soon as it is back.`,
+  jobWaitsForRunner: (workspace: string) =>
+    msg`This job waits for a runner. Ask an admin of ${workspace} to start one.`,
   openRunner: msg`Open your runner`,
 
   finishEyebrow: msg`Tour complete`,

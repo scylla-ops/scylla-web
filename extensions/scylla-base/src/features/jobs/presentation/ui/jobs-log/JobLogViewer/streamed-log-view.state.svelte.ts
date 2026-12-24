@@ -35,7 +35,8 @@ const textOf = (lines: LogSource['lines'], from: number, to: number) =>
  * Feeds a growing log into CodeMirror and follows the tail like an IDE console,
  * until the reader scrolls up or selects; following resumes at the end.
  * The document is only appended to: replacing it would lose the scroll and the
- * selection. It is replaced only for another node, or when the stream restarts.
+ * selection. It is replaced only for another node, or when a stream that starts again
+ * gives other lines.
  */
 export const createStreamedLogView = (source: () => LogSource): StreamedLogView => {
   let view = $state.raw<EditorView | null>(null);
@@ -43,6 +44,8 @@ export const createStreamedLogView = (source: () => LogSource): StreamedLogView 
   /** The number of lines when the reader stopped following. */
   let seen = $state(0);
   let written = 0;
+  /** The array of the document: another one with the same key is a stream that started again. */
+  let writtenLines: LogSource['lines'] | null = null;
   let writtenKey: string | null = null;
   let hasAnchored = false;
 
@@ -50,7 +53,13 @@ export const createStreamedLogView = (source: () => LogSource): StreamedLogView 
     const { key, lines, count } = source();
     if (!view) return;
 
-    if (key !== writtenKey || count < written) {
+    const isAnotherLog =
+      lines !== writtenLines &&
+      written > 0 &&
+      view.state.doc.toString() !== textOf(lines, 0, written);
+    writtenLines = lines;
+
+    if (key !== writtenKey || count < written || isAnotherLog) {
       view.dispatch({
         changes: { from: 0, to: view.state.doc.length, insert: textOf(lines, 0, count) },
       });

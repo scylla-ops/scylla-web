@@ -11,13 +11,13 @@
   let { marketplace }: { marketplace: Marketplace } = $props();
 
   const filter = $derived(marketplace.filter);
-  const facets = $derived(marketplace.facets);
+  const facets = $derived(marketplace.tabFailure ? undefined : marketplace.facets);
 </script>
 
 <!-- The checkboxes of a facet add up; the counts say what each one keeps within the search. -->
 <aside class="flex flex-col gap-5 text-sm">
   <section class="flex flex-col gap-2">
-    <h3 class="text-xs text-muted-foreground uppercase">{t(marketplaceMessages.publisherHeading)}</h3>
+    <h3 class="text-xs text-muted-foreground">{t(marketplaceMessages.publisherHeading)}</h3>
     <label class="flex items-center gap-2">
       <span class="flex-1">{t(marketplaceMessages.verifiedOnly)}</span>
       <Switch
@@ -27,18 +27,18 @@
     </label>
     <FacetOption
       label={t(marketplaceMessages.officialOnly)}
-      count={facets.official}
+      count={facets?.official}
       checked={filter.officialOnly}
       onToggle={() => (marketplace.officialOnly = !filter.officialOnly)}
     />
   </section>
 
   <section class="flex flex-col gap-2">
-    <h3 class="text-xs text-muted-foreground uppercase">{t(marketplaceMessages.categoryHeading)}</h3>
+    <h3 class="text-xs text-muted-foreground">{t(marketplaceMessages.categoryHeading)}</h3>
     {#each MARKETPLACE_CATEGORIES as category (category)}
       <FacetOption
         label={t(categoryName(category))}
-        count={facets.categories[category] ?? 0}
+        count={facets && (facets.categories[category] ?? 0)}
         checked={filter.categories.includes(category)}
         onToggle={() => marketplace.toggleCategory(category)}
       />
@@ -46,11 +46,11 @@
   </section>
 
   <section class="flex flex-col gap-2">
-    <h3 class="text-xs text-muted-foreground uppercase">{t(marketplaceMessages.stackHeading)}</h3>
+    <h3 class="text-xs text-muted-foreground">{t(marketplaceMessages.stackHeading)}</h3>
     {#each PACKAGE_STACKS as stack (stack)}
       <FacetOption
         label={STACK_NAMES[stack]}
-        count={facets.stacks[stack] ?? 0}
+        count={facets && (facets.stacks[stack] ?? 0)}
         checked={filter.stacks.includes(stack)}
         onToggle={() => marketplace.toggleStack(stack)}
       />

@@ -125,6 +125,41 @@ const dialogClasses = [...sources]
     });
   });
 
+/** Each dialog of the app with a form or a text field, in its file or in one that it imports. */
+const textFields =
+  /<(?:Input|PasswordInput|Textarea|SearchSelect|GlobChipsInput|FormDialog|\w+Form|\w+Flow|input|textarea)\b/;
+const formDialogs = [...asts]
+  .filter(([path]) => path.startsWith('extensions/'))
+  .flatMap(([path, ast]) => {
+    const source = sources.get(path) ?? '';
+    const forms = [...source.matchAll(/from '(\.\.?\/[^']+\.svelte)'/g)].map(
+      ([, relative]) => sources.get(posix.normalize(posix.join(posix.dirname(path), relative))) ?? '',
+    );
+    if (![source, ...forms].some(text => textFields.test(text))) return [];
+    return ['ScyllaDialog', 'FormDialog'].flatMap(name =>
+      componentsNamed(ast.fragment, name).map(dialog => {
+        const attribute = dialog.attributes?.find(attr => attr.name === 'dismissible');
+        return {
+          name: posix.basename(path, '.svelte'),
+          dismissible: attribute ? source.slice(attribute.start, attribute.end) : 'by the dialog',
+        };
+      }),
+    );
+  });
+
+/**
+ * The dialogs with a form that say themselves how they close, each with its reason. The others
+ * take the rule of `ScyllaDialog`: from the first character, only their buttons close them.
+ */
+const OWN_DISMISS: Record<string, string> = {
+  AddAppDialog: 'its result shows a token one time',
+  AddCredentialDialog: 'its result shows a token one time',
+  AddWorkspaceDialog: 'the first workspace has no way back',
+  ConnectGitLabDialog: 'the person copies values from another page',
+  DeleteAccountDialog: 'it holds while the call runs',
+  NewPersonalTokenDialog: 'its result shows a token one time',
+};
+
 describe('the family of dialogs', () => {
   it('finds the dialogs of the app', () => {
     expect(dialogClasses.length).toBeGreaterThan(30);
@@ -148,6 +183,20 @@ describe('the family of dialogs', () => {
       );
 
     expect(offenders).toEqual([]);
+  });
+
+  it('leaves the close of a dialog with a form to ScyllaDialog, which keeps the typed text', () => {
+    const names = formDialogs.map(dialog => dialog.name);
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'CreateSecretDialog',
+        'AddMembersDialog',
+        'EditProjectDialog',
+        'AddUserDialog',
+      ]),
+    );
+    const own = formDialogs.filter(dialog => dialog.dismissible !== 'by the dialog');
+    expect([...new Set(own.map(dialog => dialog.name))].sort()).toEqual(Object.keys(OWN_DISMISS));
   });
 
   it('finds the dialog files and their close controls', () => {

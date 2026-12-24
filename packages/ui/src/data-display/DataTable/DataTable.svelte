@@ -29,7 +29,6 @@
     groupByCardSlot,
     headAlignClass,
     minTableWidthOf,
-    type ColumnAlign,
     type DataTableColumn,
     type DataTableFeatures,
   } from './data-table.ts';
@@ -45,8 +44,6 @@
     /** Rendered in a full-width row under the row it belongs to. */
     expandedContent?: Snippet<[TableRowOf]>;
     isRowExpanded?: (row: TData) => boolean;
-    alignColumnsCenter?: boolean;
-    alignRowsCenter?: boolean;
     /**
      * What an empty table shows in its body, in place of the default "No results": a compact
      * `EmptyState` of the page (a search with no match and its action, or a first item to add).
@@ -62,8 +59,6 @@
     isRowSelected,
     expandedContent,
     isRowExpanded,
-    alignColumnsCenter = false,
-    alignRowsCenter = false,
     empty,
   }: Props = $props();
 
@@ -84,8 +79,6 @@
   const gridTemplateColumns = $derived(buildGridTemplate(columns));
   const minTableWidth = $derived(minTableWidthOf(columns));
   const rowStyle = $derived(`grid-template-columns: ${gridTemplateColumns}`);
-
-  const defaultAlign = (centered: boolean): ColumnAlign => (centered ? 'center' : 'left');
 
   // Measured on the table's own box: the sidebar takes part of the viewport.
   const layout = createCompactContainer(() => cardLayoutWidthOf(columns));
@@ -161,12 +154,13 @@
           <div class="flex min-w-0 items-center gap-2">
             {#if label}
               <dt
-                class="text-[0.625rem] font-semibold tracking-[0.08em] whitespace-nowrap text-muted-foreground/90 uppercase"
+                class="text-xs font-medium text-muted-foreground whitespace-nowrap"
               >
                 {label}
               </dt>
             {/if}
-            <dd class="min-w-0 *:items-start *:justify-start"><FlexRender {cell} /></dd>
+            <!-- `*:*:max-w-full`: a column that starts at the left has the width of its longest text. -->
+            <dd class="min-w-0 *:items-start *:justify-start *:*:max-w-full"><FlexRender {cell} /></dd>
           </div>
         {/each}
       </dl>
@@ -213,7 +207,7 @@
           {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
             <TableRow role="row" class="grid" style={rowStyle}>
               {#each headerGroup.headers as header (header.id)}
-                {@const align = header.column.columnDef.meta?.align ?? defaultAlign(alignColumnsCenter)}
+                {@const align = header.column.columnDef.meta?.align ?? 'left'}
                 <TableHead
                   role="columnheader"
                   class={cn(
@@ -248,7 +242,7 @@
               class="grid min-h-14"
             >
               {#each row.getAllCells() as cell (cell.id)}
-                {@const align = cell.column.columnDef.meta?.align ?? defaultAlign(alignRowsCenter)}
+                {@const align = cell.column.columnDef.meta?.align ?? 'left'}
                 <TableCell
                   role="cell"
                   class={cn(

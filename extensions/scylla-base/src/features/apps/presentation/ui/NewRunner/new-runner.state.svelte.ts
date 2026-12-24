@@ -80,6 +80,14 @@ export const createNewRunner = (input: () => NewRunnerInput) => {
     };
   });
 
+  /** The runner is made: the page goes to its own URL, with nothing to lose. */
+  let made = $state(false);
+  const dirty = $derived(
+    !appId &&
+      !made &&
+      (name !== '' || icon.kind !== 'default' || someProjects || projectIds.length > 0),
+  );
+
   const mayMakeCode = (app: AppEntity) =>
     app.createdBy === (localStorage.getItem('userId') ?? '') ||
     can(Permission.CREATE_JOIN_CODE, { workspaceId: workspaceId() });
@@ -112,9 +120,9 @@ export const createNewRunner = (input: () => NewRunnerInput) => {
   /** The runner never had a machine: the page made it, or "Finish setup" opened it. */
   const firstMachine = $derived(!!runner && appStateOf(runner) === 'never');
 
-  const canAdd = $derived(
-    !!name.trim() && (!someProjects || projectIds.length > 0) && !create.isPending,
-  );
+  /** From the click: the icon is read before the call starts. */
+  let sending = $state(false);
+  const adding = $derived(sending || create.isPending);
 
   const projectCount = $derived.by((): ProjectCount => {
     if (handed) return handed.projectCount;
@@ -126,6 +134,10 @@ export const createNewRunner = (input: () => NewRunnerInput) => {
   return {
     get step() {
       return step;
+    },
+    /** Step 1 holds a value that no runner has yet. */
+    get dirty() {
+      return dirty;
     },
     get runner() {
       return live;
@@ -187,23 +199,29 @@ export const createNewRunner = (input: () => NewRunnerInput) => {
     set projectIds(value: string[]) {
       projectIds = value;
     },
-    get canAdd() {
-      return canAdd;
+    get adding() {
+      return adding;
     },
     newCode,
     async add() {
-      if (!canAdd) return;
+      if (adding) return;
+      sending = true;
       const chosen = someProjects ? projectIds : [];
-      const change = canSetIcon ? await runnerIconChange(icon, undefined) : undefined;
-      create.mutate(
-        { name, runner: true, projectIds: chosen, icon: change },
-        {
-          onSuccess: result => {
-            created = { ...result, projectCount: chosen.length };
-            scyllaNavigate.goToWorkspaceRoute(connectPath(result.app.id), { replace: true });
+      try {
+        const change = canSetIcon ? await runnerIconChange(icon, undefined) : undefined;
+        create.mutate(
+          { name, runner: true, projectIds: chosen, icon: change },
+          {
+            onSuccess: result => {
+              made = true;
+              created = { ...result, projectCount: chosen.length };
+              scyllaNavigate.goToWorkspaceRoute(connectPath(result.app.id), { replace: true });
+            },
           },
-        },
-      );
+        );
+      } finally {
+        sending = false;
+      }
     },
   };
 };

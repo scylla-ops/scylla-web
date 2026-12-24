@@ -39,15 +39,16 @@ let teardown: Array<() => void> = [];
 /** `packages`: the list, or the read of the list when the test drives its answers. */
 const renderPage = (
   packages: MarketPackage[] | (() => Promise<MarketPackage[]>),
-  fragments: FragmentEntity[] = [],
+  fragments: FragmentEntity[] | (() => Promise<FragmentEntity[]>) = [],
 ) => {
   const cache = withQueryClient();
   const list = typeof packages === 'function' ? packages : () => Promise.resolve(packages);
+  const library = typeof fragments === 'function' ? fragments : () => Promise.resolve(fragments);
   teardown = [
     cache.restore,
     withRegistry({
       marketplace: { marketplaceRepository: { list } },
-      pipeline: { fragmentRepository: { list: () => Promise.resolve(fragments) } },
+      pipeline: { fragmentRepository: { list: library } },
     }),
   ];
   return render(MarketplacePage);
@@ -102,6 +103,9 @@ describe('MarketplacePage', () => {
       .mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
     renderPage(list);
     const alert = await screen.findByRole('alert');
+    // The header stays, with its action; there is nothing to search.
+    expect(screen.getByRole('heading', { level: 1, name: 'Marketplace' })).toBeInTheDocument();
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
 
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 
@@ -139,6 +143,49 @@ describe('MarketplacePage', () => {
     expect(screen.getByText('In library · v8')).toBeInTheDocument();
   });
 
+  describe('with a library that did not load', () => {
+    const failing = () =>
+      vi.fn<() => Promise<FragmentEntity[]>>().mockRejectedValue(new Error('raw text'));
+
+    it('keeps the packages, and says nothing about the library', async () => {
+      renderPage(PACKAGES, failing());
+
+      expect(await screen.findByRole('link', { name: 'helm-deploy' })).toBeInTheDocument();
+      expect(cardNames()).toEqual(['node-ci', 'helm-deploy']);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      // No count: 0 would say that no package is in the library.
+      expect(screen.getByRole('tab', { name: 'Added to Acme' })).toBeInTheDocument();
+      expect(screen.getByRole('tab', { name: 'Published by Acme' })).toBeInTheDocument();
+    });
+
+    it.each(['Added to Acme', 'Published by Acme'])(
+      'shows the failure in the tab "%s", the same one while it tries again, then the packages',
+      async name => {
+        const list = failing();
+        renderPage(PACKAGES, list);
+        await screen.findByRole('link', { name: 'helm-deploy' });
+
+        await userEvent.click(screen.getByRole('tab', { name }));
+
+        const alert = screen.getByRole('alert');
+        expect(alert).toHaveAttribute('data-size', 'compact');
+        expect(alert).toHaveTextContent("We couldn't load the library");
+        expect(screen.queryByText(/has not (added|published) a fragment yet/)).toBeNull();
+        expect(screen.queryByRole('heading', { name: /^0 / })).toBeNull();
+
+        let arrive!: (value: FragmentEntity[]) => void;
+        list.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+        await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+        expect(screen.getByRole('alert')).toBe(alert);
+        expect(screen.getByRole('tab', { name })).toBeInTheDocument();
+
+        arrive([LINKED]);
+        expect(await screen.findByRole('tab', { name: 'Added to Acme · 1' })).toBeInTheDocument();
+        expect(screen.queryByRole('alert')).toBeNull();
+      },
+    );
+  });
+
   it('narrows the packages with the sidebar, then clears the filters', async () => {
     renderPage(PACKAGES);
     await screen.findByRole('link', { name: 'helm-deploy' });
@@ -151,14 +198,22 @@ describe('MarketplacePage', () => {
     expect(cardNames()).toEqual(['node-ci', 'helm-deploy']);
   });
 
-  it('tells that no fragment is published, and leads to the library with its permission', async () => {
-    grant([Permission.LIST_PIPELINES_BY_WORKSPACE]);
+  it('tells that no fragment is published, and leads to the library a person who saves fragments', async () => {
+    grant([Permission.LIST_PIPELINES_BY_WORKSPACE, Permission.UPDATE_PIPELINE]);
     renderPage([]);
 
     const state = await emptyState('No fragment published yet');
     expect(state.getByText('Fragments that workspaces publish show up here.')).toBeInTheDocument();
     expect(state.getByRole('button', { name: 'Publish a fragment' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'No fragment matches' })).not.toBeInTheDocument();
+  });
+
+  it('shows no "Publish a fragment" to a reader, who has none to make public', async () => {
+    grant([Permission.LIST_PIPELINES_BY_WORKSPACE]);
+    renderPage(PACKAGES);
+    await screen.findByRole('link', { name: 'helm-deploy' });
+
+    expect(screen.queryByRole('button', { name: 'Publish a fragment' })).not.toBeInTheDocument();
   });
 
   it('shows no dead button in an empty tab without the permission of the library', async () => {

@@ -129,13 +129,13 @@ describe('historyStats', () => {
     expect(stats.passRate).toBeNull();
     expect(stats.medianDuration).toBeNull();
     expect(stats.lastFailure).toBeNull();
-    expect(historyFigures(stats).map(figure => figure.value)).toEqual(['-', '-', '0']);
+    expect(historyFigures(stats).map(figure => figure.value)).toEqual(['–', '–', '0']);
   });
 
   it('writes the rate in percent and the median as a duration', () => {
     expect(historyFigures(historyStats(jobs, 4, START))).toEqual([
       { label: 'passed', value: '67%' },
-      { label: 'median', value: '1m 20s' },
+      { label: 'median', value: '1\u00a0min 20\u00a0s' },
       { label: 'failed', value: '1' },
     ]);
   });

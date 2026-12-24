@@ -70,7 +70,7 @@
   <div class="relative flex min-w-0 flex-1 items-center">
     <button
       type="button"
-      class="flex h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      class="flex h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md text-left"
       aria-expanded={open}
       onclick={onToggle}
     >

@@ -11,6 +11,8 @@ import {
   type FragmentEntity,
 } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
 import { fragmentQueries } from '@base/features/pipeline/presentation/fragment.queries.ts';
+import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import type { Blueprint, NodePlacement } from './blueprint.state.svelte.ts';
 
 const context = toRune(contextStore);
@@ -25,10 +27,19 @@ export const createEditorLibrary = (blueprint: Blueprint) => {
   const meQuery = createQuery(() => userQueries.me());
 
   const fragments = $derived(fragmentsQuery.data ?? []);
+  const failure = $derived(titledLoadFailureOf(fragmentsQuery, libraryMessages.loadError));
 
   return {
     get fragments() {
       return fragments;
+    },
+    /** The fragments are not known yet: `fragments` is empty, the library may not be. */
+    get loading() {
+      return !fragmentsQuery.data && !failure;
+    },
+    /** The library did not load. */
+    get failure() {
+      return failure;
     },
     get workspaceId() {
       return workspace.id;

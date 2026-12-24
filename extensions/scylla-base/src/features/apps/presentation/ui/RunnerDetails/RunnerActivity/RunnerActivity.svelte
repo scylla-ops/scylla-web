@@ -2,6 +2,11 @@
   import ChartColumnIcon from '@lucide/svelte/icons/chart-column';
   import {
     EmptyState,
+    enter,
+    ErrorState,
+    exit,
+    MORPH_BOX_CLASS,
+    morphHeight,
     SegmentedControl,
     type EmptyStateAction,
     type SegmentedOption,
@@ -60,6 +65,8 @@
       action={emptyAction}
     />
   </Card>
+{:else if stats.timelineFailure}
+  <Card class="py-0"><ErrorState size="compact" {...stats.timelineFailure} /></Card>
 {:else if timeline && !timeline.stats}
   <Skeleton class="h-[30rem] w-full rounded-xl" />
 {:else if timeline && stats.level === 'line'}
@@ -101,15 +108,23 @@
         onChoose={stats.choose}
       />
     {/if}
-    <RunnerStatsRow stats={stats.stats} {lastRunAt} period={stats.period} today={stats.today} />
-    <JobsPerDay
-      stats={stats.stats}
-      period={stats.period}
-      today={stats.today}
-      joined={stats.joined}
-      disabled={stats.disabled}
-      never={stats.never}
-      withTimeline={stats.level === 'timeline'}
-    />
+    <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
+      {#if stats.periodFailure}
+        <div out:exit><ErrorState size="compact" {...stats.periodFailure} /></div>
+      {:else}
+        <div class="flex flex-col gap-5" in:enter out:exit>
+          <RunnerStatsRow stats={stats.stats} {lastRunAt} period={stats.period} today={stats.today} />
+          <JobsPerDay
+            stats={stats.stats}
+            period={stats.period}
+            today={stats.today}
+            joined={stats.joined}
+            disabled={stats.disabled}
+            never={stats.never}
+            withTimeline={stats.level === 'timeline'}
+          />
+        </div>
+      {/if}
+    </div>
   </Card>
 {/if}

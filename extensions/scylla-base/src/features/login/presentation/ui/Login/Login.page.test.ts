@@ -61,6 +61,8 @@ const signIn = async (identifier = 'ravenne', password = 'hunter2') => {
   await user.click(screen.getByRole('button', { name: 'Sign in' }));
 };
 
+const signInButton = () => screen.getByRole('button', { name: 'Sign in' });
+
 describe('LoginPage', () => {
   it('signs in with the typed credentials and redirects to the root, replacing history', async () => {
     const { repository, login } = makeFakeRepository();
@@ -85,7 +87,7 @@ describe('LoginPage', () => {
 
     await signIn('ravenne', 'wrong');
 
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled());
+    await waitFor(() => expect(signInButton()).not.toHaveAttribute('aria-disabled'));
     expect(testNavigator.navigate).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Email or username')).toBeInTheDocument();
   });
@@ -118,7 +120,7 @@ describe('LoginPage', () => {
           'The mail comes from no-reply@scylla.example. Not in your inbox? Look in your spam or junk folder.',
         ),
       ).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
+      expect(signInButton()).not.toHaveAttribute('aria-disabled');
       expect(testNavigator.navigate).not.toHaveBeenCalled();
       expect(arrival.phase).toBe('idle');
     });
@@ -148,7 +150,8 @@ describe('LoginPage', () => {
     await signIn();
 
     await waitFor(() => expect(arrival.phase).not.toBe('idle'));
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled();
+    expect(signInButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByLabelText('Password')).toBeDisabled();
   });
 
   describe('the dots of the mark in the panel', () => {
@@ -201,8 +204,8 @@ describe('LoginPage', () => {
 
       await signIn('ravenne', 'wrong');
 
-      await waitFor(() => expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled());
-      expect(mark()).toHaveAttribute('data-state', 'idle');
+      await waitFor(() => expect(mark()).toHaveAttribute('data-state', 'idle'));
+      expect(signInButton()).not.toHaveAttribute('aria-disabled');
       expect(arrival.phase).toBe('idle');
     });
   });

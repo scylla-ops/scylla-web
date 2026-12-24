@@ -13,57 +13,53 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:13
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:12
 msgid "{count, plural, one {# module} other {# modules}}"
 msgstr "{count, plural, one {# module} other {# modules}}"
 
-#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:14
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:13
 msgid "{count, plural, one {# page} other {# pages}}"
 msgstr "{count, plural, one {# page} other {# pages}}"
 
-#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:10
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:9
 msgctxt "feminine"
 msgid "Active"
 msgstr "Active"
 
-#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:11
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:10
 msgid "Depends on"
 msgstr "Dépend de"
 
-#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:5
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:4
 msgid "Extension"
 msgstr "Extension"
 
 #: extensions/scylla-base/src/features/extensions/extensions.module.ts:18
 #: extensions/scylla-base/src/features/extensions/extensions.module.ts:22
-#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:6
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:5
 msgid "Extensions"
 msgstr "Extensions"
 
-#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:9
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:8
 msgid "Extensions come with the build of this server."
 msgstr "Les extensions sont fournies avec le build de ce serveur."
 
-#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:15
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:14
 msgid "Loading…"
 msgstr "Chargement…"
 
-#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:12
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:11
 msgid "No dependency"
 msgstr "Aucune dépendance"
 
-#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:8
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:7
 msgid "No extension installed"
 msgstr "Aucune extension installée"
-
-#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:4
-msgid "Platform"
-msgstr "Plateforme"
 
 #: extensions/scylla-base/src/features/extensions/extensions.module.ts:23
 msgid "plugin"
 msgstr "plugin"
 
-#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:7
-msgid "The installed extensions could not be read."
-msgstr "Impossible de lire les extensions installées."
+#: extensions/scylla-base/src/features/extensions/presentation/messages/extensions.messages.ts:6
+msgid "We couldn't load the extensions."
+msgstr "Impossible de charger les extensions."

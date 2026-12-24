@@ -3,7 +3,7 @@ import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import type { AccessSourceEntity } from '@base/features/access';
 import type { CatalogArea } from '@base/features/roles';
-import { render } from '@test/render.ts';
+import { render, getAllByHint } from '@test/render.ts';
 import EffectiveAccessTable from './EffectiveAccessTable.svelte';
 
 const areas: CatalogArea[] = [
@@ -54,7 +54,7 @@ describe('EffectiveAccessTable', () => {
     render(EffectiveAccessTable, props);
 
     expect(screen.getByRole('button', { name: 'Run pipelines in api' })).toBeInTheDocument();
-    expect(screen.getAllByTitle('This member does not have it')).toHaveLength(1);
+    expect(getAllByHint('This member does not have it')).toHaveLength(1);
   });
 
   it('names the role that gives a permission, and links to it', async () => {

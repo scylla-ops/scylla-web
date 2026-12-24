@@ -1,6 +1,6 @@
 <script lang="ts">
   import InfoIcon from '@lucide/svelte/icons/info';
-  import { Button, Card } from '@scylla/ui/primitives';
+  import { Badge, Button, Card } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
@@ -68,26 +68,23 @@
     {#each rows as row (`${row.state}-${row.number}`)}
       {@const visibility = visibilityNote(row)}
       <li class={cn('flex items-start gap-2.5 text-xs', row.state === 'skipped' && 'opacity-60')}>
-        <span class="mt-px"><VersionBadge number={row.number} filled={row.latest} /></span>
+        <span class="mt-px"><VersionBadge number={row.number} /></span>
         <div class="min-w-0 flex-1">
           <p class="flex flex-wrap items-baseline gap-x-1.5">
-            <span class="font-medium text-foreground">{row.author.name}</span>
+            <span class="min-w-0 font-medium text-foreground">{row.author.name}</span>
             {#if row.publishedAt}
               <span class="text-muted-foreground">· {getRelativeTime(row.publishedAt)}</span>
             {/if}
-            <span class={cn(row.state === 'pending' ? 'text-warning' : 'text-muted-foreground')}>
+            <span class={cn(row.state === 'pending' ? 'text-foreground' : 'text-muted-foreground')}>
               · {stateNote(row)}
             </span>
             {#if visibility}
-              <span
-                class={cn(
-                  'rounded-full border px-1.5 text-[10.5px]',
-                  row.visibility === 'public' && 'border-primary/40 text-primary',
-                  row.visibility === 'deprecated' && 'border-destructive/40 text-destructive',
-                )}
+              <Badge
+                variant={row.visibility === 'deprecated' ? 'tint' : 'outline'}
+                tone="destructive"
               >
                 {visibility}
-              </span>
+              </Badge>
             {/if}
           </p>
           {#each row.changes as change (change)}
@@ -110,6 +107,6 @@
 
   <p class="flex gap-2 rounded-md bg-muted p-2.5 text-xs text-muted-foreground">
     <InfoIcon class="mt-px size-3.5 shrink-0" />
-    {t(policy)}
+    <span class="min-w-0">{t(policy)}</span>
   </p>
 </Card>

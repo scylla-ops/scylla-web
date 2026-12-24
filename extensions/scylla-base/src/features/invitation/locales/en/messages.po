@@ -13,102 +13,106 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:27
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:28
 msgid "Create an account"
 msgstr "Create an account"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:7
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:8
 msgid "Email"
 msgstr "Email"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:17
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:18
 msgid "Expires {date}"
 msgstr "Expires {date}"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:12
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:13
 msgid "Invitation revoked"
 msgstr "Invitation revoked"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:11
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:12
 msgid "Invitation sent to {email}"
 msgstr "Invitation sent to {email}"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:16
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:17
 msgid "Invitations that wait for an answer show up here."
 msgstr "Invitations that wait for an answer show up here."
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:5
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:6
 msgid "Invite a person"
 msgstr "Invite a person"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:4
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:5
 msgid "Invite by email"
 msgstr "Invite by email"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:18
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:19
 msgid "Invited by {name}"
 msgstr "Invited by {name}"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:23
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:24
 msgid "Join a workspace"
 msgstr "Join a workspace"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:24
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:25
 msgid "Joining the workspace…"
 msgstr "Joining the workspace…"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:8
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:9
 msgid "name@example.com"
 msgstr "name@example.com"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:15
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:16
 msgid "No open invitation"
 msgstr "No open invitation"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:13
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:14
 msgid "Open invitations"
 msgstr "Open invitations"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:20
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:15
+msgid "People you've invited who haven't joined yet."
+msgstr "People you've invited who haven't joined yet."
+
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:21
 msgid "Revoke"
 msgstr "Revoke"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:21
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:22
 msgid "Revoke the invitation of {email}?"
 msgstr "Revoke the invitation of {email}?"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:9
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:10
 msgid "Role"
 msgstr "Role"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:19
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:20
 msgid "Send again"
 msgstr "Send again"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:10
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:11
 msgid "Send the invitation"
 msgstr "Send the invitation"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:26
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:27
 msgid "Sign in"
 msgstr "Sign in"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:25
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:26
 msgid "Sign in or create an account to accept the invitation."
 msgstr "Sign in or create an account to accept the invitation."
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:22
-msgid "The link of the email stops working. You can invite this person again."
-msgstr "The link of the email stops working. You can invite this person again."
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:23
+msgid "The link in the email will stop working. You can invite this person again later."
+msgstr "The link in the email will stop working. You can invite this person again later."
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:14
-msgid "The people who have a link and have not joined yet."
-msgstr "The people who have a link and have not joined yet."
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:29
+msgid "This invitation is no longer valid. Ask for a new one."
+msgstr "This invitation is no longer valid. Ask for a new one."
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:28
-msgid "This invitation is not valid any more. Ask for a new one."
-msgstr "This invitation is not valid any more. Ask for a new one."
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:4
+msgid "We couldn't load the invitations"
+msgstr "We couldn't load the invitations"
 
-#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:6
+#: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:7
 msgid "We send a link to this address. The person joins the workspace with the role."
 msgstr "We send a link to this address. The person joins the workspace with the role."

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createFieldErrors, FieldMessage, formMessages, SubmitButton } from '@scylla/ui';
   import { Button, Checkbox, DialogFooter, Input, Label } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
@@ -8,7 +9,7 @@
   interface Props {
     /** The open dashboard: "Current dashboard" copies it. */
     current: { id: string; name: string } | null;
-    onCreate: (name: string, start: DashboardStart, makeDefault: boolean) => void;
+    onCreate: (name: string, start: DashboardStart, makeDefault: boolean) => void | Promise<void>;
     onClose: () => void;
   }
 
@@ -20,6 +21,22 @@
   let name = $state('');
   let choice = $state<Choice>('calm');
   let makeDefault = $state(false);
+  let pending = $state(false);
+  let form = $state<HTMLFormElement | null>(null);
+  const errors = createFieldErrors(() => ({ name: name.trim() === '' && formMessages.required }));
+
+  const submit = async (event: SubmitEvent) => {
+    event.preventDefault();
+    if (pending || !errors.check(form)) return;
+    pending = true;
+    try {
+      await onCreate(name, start(), makeDefault);
+    } catch {
+      // The global mutation handler toasts the error. The dialog stays open.
+    } finally {
+      pending = false;
+    }
+  };
 
   const CHOICES = $derived([
     { id: 'calm' as const, title: t(messages.calm), hint: t(messages.calmHint) },
@@ -44,16 +61,21 @@
 <!-- The footer is a child of the dialog, not of the form, so it stays sticky: the submit button
      names the form. -->
 <form
+  bind:this={form}
   id={formId}
+  novalidate
   class="flex flex-col gap-4"
-  onsubmit={event => {
-    event.preventDefault();
-    if (name.trim()) onCreate(name, start(), makeDefault);
-  }}
+  onsubmit={submit}
 >
   <div class="flex flex-col gap-1.5">
     <Label for="{formId}-name" class="text-xs text-muted-foreground">{t(messages.name)}</Label>
-    <Input id="{formId}-name" bind:value={name} />
+    <Input
+      id="{formId}-name"
+      bind:value={name}
+      aria-invalid={errors.errorOf('name') ? true : undefined}
+      aria-describedby={errors.errorOf('name') ? `${formId}-name-error` : undefined}
+    />
+    <FieldMessage id="{formId}-name-error" message={errors.errorOf('name')} />
   </div>
   <div class="flex flex-col gap-2">
     <p class="text-xs text-muted-foreground">{t(messages.startFrom)}</p>
@@ -89,5 +111,5 @@
   <Button type="button" variant="outline" data-dialog-dismiss onclick={onClose}>
     {t(messages.cancel)}
   </Button>
-  <Button type="submit" form={formId} disabled={!name.trim()}>{t(messages.createDashboard)}</Button>
+  <SubmitButton form={formId} label={t(messages.createDashboard)} {pending} />
 </DialogFooter>

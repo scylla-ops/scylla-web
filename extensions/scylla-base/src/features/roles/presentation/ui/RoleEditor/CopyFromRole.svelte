@@ -6,6 +6,7 @@
   import PencilIcon from '@lucide/svelte/icons/pencil';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import SearchIcon from '@lucide/svelte/icons/search';
+  import { enter, ErrorState, exit, ListSkeleton, MORPH_BOX_CLASS, morphHeight } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
     Button,
@@ -14,10 +15,12 @@
     CommandInput,
     CommandItem,
     CommandList,
+    MENU_COLLISION_PADDING,
     Popover,
     PopoverContent,
     PopoverTrigger,
   } from '@scylla/ui/primitives';
+  import type { LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { RoleEntity } from '../../../domain/entities/role.entity.ts';
   import { groupLabels, holderLabels, rolesMessages } from '../../messages/roles.messages.ts';
   import { copyGroups } from '../../presenters/role-copy.presenter.ts';
@@ -27,12 +30,15 @@
 
   interface Props {
     roles: readonly RoleEntity[];
+    /** The roles are not known yet: `roles` is empty, the instance has some. */
+    loading?: boolean;
+    failure?: LoadFailure;
     /** The source of the last copy. */
     current: CopySource | null;
     onPick: (source: CopySource) => void;
   }
 
-  let { roles, current, onPick }: Props = $props();
+  let { roles, loading = false, failure, current, onPick }: Props = $props();
 
   let open = $state(false);
   let search = $state('');
@@ -69,7 +75,7 @@
     class="w-[300px] max-w-[calc(100vw-2rem)] rounded-xl p-1.5"
     side="bottom"
     align="end"
-    collisionPadding={16}
+    collisionPadding={{ ...MENU_COLLISION_PADDING, left: 16, right: 16 }}
   >
     <Command shouldFilter={false} loop label={t(rolesMessages.copyFromRole)}>
       <div class="flex h-[34px] items-center gap-2 rounded-lg border border-input bg-background px-2.5">
@@ -128,10 +134,18 @@
             {/each}
           </CommandGroup>
         {/each}
-        {#if groups.length === 0 && search.trim()}
+        {#if !loading && !failure && groups.length === 0 && search.trim()}
           <p class="px-2.5 py-2 text-sm text-muted-foreground">{t(rolesMessages.noMatch)}</p>
         {/if}
       </CommandList>
     </Command>
+    <!-- Out of the command: there, Enter on "Try again" picks the item of the list. -->
+    <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
+      {#if failure}
+        <div in:enter out:exit><ErrorState size="compact" {...failure} /></div>
+      {:else if loading}
+        <div class="pt-1" out:exit><ListSkeleton rowClass="h-8 w-full" /></div>
+      {/if}
+    </div>
   </PopoverContent>
 </Popover>

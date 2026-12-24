@@ -47,7 +47,7 @@ describe('connection presenter', () => {
   it('gives the event mode, with the poll interval in minutes', () => {
     expect(eventsLabel(connection())).toBe('Webhooks');
     expect(eventsLabel(connection({ deliveryMode: 'polling', pollIntervalSeconds: 300 }))).toBe(
-      'Every 5 min',
+      'Every 5\u00a0min',
     );
     expect(eventsLabel(connection({ deliveryMode: 'polling', pollIntervalSeconds: 30 }))).toBe(
       'Every minute',
@@ -57,7 +57,7 @@ describe('connection presenter', () => {
   it('gives the whole sentence of a connection that polls, and none for webhooks', () => {
     expect(eventsTitle(connection())).toBeUndefined();
     expect(eventsTitle(connection({ deliveryMode: 'polling', pollIntervalSeconds: 300 }))).toBe(
-      'Scylla polls the repositories every 5 min',
+      'Scylla polls the repositories every 5\u00a0min',
     );
     expect(eventsTitle(connection({ deliveryMode: 'polling', pollIntervalSeconds: 60 }))).toBe(
       'Scylla polls the repositories every minute',

@@ -4,7 +4,7 @@
     FormItemType,
     IconField,
     ScyllaForm,
-    StableLabel,
+    SubmitButton,
     type FormItem,
     type FormValues,
     type IconChoice,
@@ -42,7 +42,6 @@
   let group = $state<ProjectGroupChoice>(groupChoiceOf(project.groupId));
   const recent = recentColors();
 
-  // Prefilled: Save is enabled on an untouched form.
   const items: readonly FormItem<'name' | 'description'>[] = $derived([
     {
       id: 'name',
@@ -77,7 +76,12 @@
   };
 </script>
 
-<ScyllaForm {items} isPending={updateProject.isPending} onSubmit={submit}>
+<ScyllaForm
+  {items}
+  isPending={updateProject.isPending}
+  extraValid={groupChoiceComplete(group)}
+  onSubmit={submit}
+>
   {#snippet leading()}
     <IconField
       value={icon}
@@ -87,15 +91,16 @@
       disabled={updateProject.isPending}
     />
   {/snippet}
-  {#snippet trailing()}
+  {#snippet trailing({ submitted })}
     <GroupField
       workspaceId={project.workspaceId}
       value={group}
       onchange={next => (group = next)}
+      error={submitted && !groupChoiceComplete(group) ? t(projectMessages.groupNameMissing) : undefined}
       disabled={updateProject.isPending}
     />
   {/snippet}
-  {#snippet footer({ isValid, isPending })}
+  {#snippet footer({ isPending })}
     <DialogFooter>
       <Button
         type="button"
@@ -106,12 +111,11 @@
       >
         {t(projectMessages.cancel)}
       </Button>
-      <Button type="submit" disabled={!isValid || isPending || !groupChoiceComplete(group)}>
-        <StableLabel
-          text={isPending ? t(projectMessages.saving) : t(projectMessages.save)}
-          reserve={[t(projectMessages.save), t(projectMessages.saving)]}
-        />
-      </Button>
+      <SubmitButton
+        label={t(projectMessages.save)}
+        pendingLabel={t(projectMessages.saving)}
+        pending={isPending}
+      />
     </DialogFooter>
   {/snippet}
 </ScyllaForm>

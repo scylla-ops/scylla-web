@@ -1,6 +1,13 @@
 <script lang="ts">
   import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
-  import { enter, ErrorState, FieldMessage, ListSkeleton } from '@scylla/ui';
+  import {
+    createFieldErrors,
+    enter,
+    ErrorState,
+    FieldMessage,
+    ListSkeleton,
+    SubmitButton,
+  } from '@scylla/ui';
   import { Button, buttonVariants, DialogFooter, Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { integrationsMessages } from '@base/features/integrations/presentation/messages/integrations.messages.ts';
@@ -27,25 +34,31 @@
   });
 
   const picker = form.picker;
+  const id = $props.id();
+  let element = $state<HTMLFormElement | null>(null);
+  const errors = createFieldErrors(() => ({
+    repository: !picker.selected && messages.chooseRepository,
+  }));
+  const error = $derived(form.error ?? errors.errorOf('repository'));
+
   const github = $derived(picker.connection?.provider === 'github');
 </script>
 
 <form
+  bind:this={element}
   class="flex flex-1 flex-col gap-4"
   novalidate
   onsubmit={event => {
     event.preventDefault();
-    form.submit();
+    if (picker.connection && !form.linking && errors.check(element)) form.submit();
   }}
 >
-  {#if picker.connectionsFailed}
+  {#if picker.connectionsFailure}
     <!-- In the center of the free room, as the text with no connection. -->
     <div class="flex flex-1 flex-col justify-center">
       <ErrorState
         size="compact"
-        title={t(messages.connectionsLoadFailed)}
-        onRetry={picker.retryConnections}
-        retrying={picker.retryingConnections}
+        {...picker.connectionsFailure}
         class="rounded-lg border"
       />
     </div>
@@ -74,12 +87,10 @@
 
     <!-- One height in each state: the list scrolls, the parts under it keep their place. -->
     <div class="h-64 rounded-lg border" data-part="repository-list">
-      {#if picker.repositoriesFailed}
+      {#if picker.repositoriesFailure}
         <ErrorState
           size="compact"
-          title={t(messages.repositoriesLoadFailed)}
-          onRetry={picker.retryRepositories}
-          retrying={picker.retryingRepositories}
+          {...picker.repositoriesFailure}
           class="h-full justify-center py-0"
         />
       {:else if picker.loadingConnections || picker.loadingRepositories}
@@ -94,7 +105,11 @@
         </p>
       {:else}
         <div in:enter class="h-full">
-          <RepositoryOptions {picker} class="h-full border-0" />
+          <RepositoryOptions
+            {picker}
+            errorId={errors.errorOf('repository') && `${id}-error`}
+            class="h-full border-0"
+          />
         </div>
       {/if}
     </div>
@@ -120,13 +135,18 @@
       </p>
     {/if}
 
-    <FieldMessage role="alert" size="sm" message={form.error} />
+    <FieldMessage id="{id}-error" role="alert" size="sm" message={error} />
   {/if}
 
   <DialogFooter>
     <Button type="button" variant="outline" data-dialog-dismiss onclick={onClose}>
       {t(messages.cancel)}
     </Button>
-    <Button type="submit" disabled={!form.canSubmit}>{t(messages.link)}</Button>
+    <!-- Off with no connection: there is no repository to choose. -->
+    <SubmitButton
+      label={t(messages.link)}
+      pending={form.linking}
+      blocked={!picker.connection}
+    />
   </DialogFooter>
 </form>

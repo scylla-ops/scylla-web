@@ -118,6 +118,32 @@ describe('createFeatureSelection', () => {
     expect(deleteItem).toHaveBeenCalledTimes(3);
     expect(feature.selectedCount).toBe(0);
   });
+
+  it('tells the end of a bulk delete one time, after the last call, also when all are refused', async () => {
+    const onDeleteEnd = vi.fn();
+    const deleteItem = vi.fn(() => {
+      expect(onDeleteEnd).not.toHaveBeenCalled();
+      return Promise.reject(new Error('conflict'));
+    });
+    const { feature } = listOf(ids, { deleteItem, onDeleteEnd });
+    feature.selectAll();
+
+    await feature.headerProps.onDeleteSelection?.();
+
+    expect(deleteItem).toHaveBeenCalledTimes(3);
+    expect(onDeleteEnd).toHaveBeenCalledOnce();
+  });
+
+  it('gives each reason of the refusals one time', async () => {
+    const deleteItem = vi.fn((id: string) => Promise.reject(new Error(id === 'a' ? 'busy' : 'gone')));
+    const reasonOf = (error: unknown) => (error as Error).message;
+    const { feature } = listOf(ids, { deleteItem, reasonOf });
+    feature.selectAll();
+
+    const result = await feature.headerProps.onDeleteSelection?.();
+
+    expect(result).toEqual({ deletedCount: 0, failedCount: 3, reasons: ['busy', 'gone'] });
+  });
 });
 
 describe('the life of a selection', () => {
@@ -205,6 +231,35 @@ describe('the life of a selection', () => {
     const running = list.feature.headerProps.onDeleteSelection?.();
     return { ...list, finish: () => (end(), running) };
   };
+
+  it('says that a delete runs, also in a list that opens again before its end', async () => {
+    const { feature, leave, finish } = slowDelete();
+    expect(feature.headerProps.deleting).toBe(true);
+
+    leave();
+    const again = listOf(ids);
+    expect(again.feature.headerProps.deleting).toBe(true);
+    // The rows of another project: nothing of them is in the delete.
+    again.show(['d', 'e']);
+    expect(again.feature.headerProps.deleting).toBe(false);
+    again.show(ids);
+
+    await finish();
+    expect(again.feature.headerProps.deleting).toBe(false);
+  });
+
+  it('says that no delete runs after a call that fails', async () => {
+    const deleteItem = vi.fn(() => {
+      throw new Error('no transport');
+    });
+    const { feature } = listOf(ids, { deleteItem });
+    feature.select('a');
+
+    const result = await feature.headerProps.onDeleteSelection?.();
+
+    expect(result).toEqual({ deletedCount: 0, failedCount: 1 });
+    expect(feature.headerProps.deleting).toBe(false);
+  });
 
   it('leaves nothing selected after a delete, also a row that was selected while it ran', async () => {
     const { feature, show, finish } = slowDelete();

@@ -52,7 +52,7 @@
       size="sm"
       class="h-7"
       aria-pressed={selectMode}
-      title={t(blueprintMessages.selectModeHint)}
+      data-hint={t(blueprintMessages.selectModeHint)}
       onclick={() => onSelectModeChange?.(!selectMode)}
     >
       <SquareDashedMousePointerIcon class="size-4" />
@@ -63,7 +63,7 @@
     variant="ghost"
     size="sm"
     class="h-7"
-    title={t(blueprintMessages.arrange)}
+    data-hint={t(blueprintMessages.arrange)}
     onclick={onArrange}
   >
     <LayoutGridIcon class="size-4" />

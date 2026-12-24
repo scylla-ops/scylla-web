@@ -102,6 +102,24 @@ export const projectQueries = {
     }),
 };
 
+/**
+ * The name of a project that a read already gave (the project, a list or a search), with no
+ * request. It is not reactive: it fills the time before the read of the project ends.
+ */
+export const knownProjectName = (projectId: string): string | undefined => {
+  const client = getQueryClient();
+  const one = client.getQueryData<ProjectEntity | null>(PROJECT_QUERY_KEY(projectId));
+  if (one) return one.name;
+  const lists = client.getQueriesData<{ items?: readonly ProjectEntity[] } | null>({
+    queryKey: PROJECTS_QUERY_ROOT,
+  });
+  for (const [, list] of lists) {
+    const project = list?.items?.find(item => item.id === projectId);
+    if (project) return project.name;
+  }
+  return undefined;
+};
+
 export interface ProjectLookupEntry {
   name: string;
   workspaceId: string;
@@ -270,11 +288,11 @@ export const projectMutations = {
       },
     }),
 
+  /** The caller says that it is done: a bulk delete shows one count, not one message for each project. */
   remove: () =>
     mutationOptions({
       mutationFn: (projectId: string) => repository().delete(projectId),
       onSuccess: (_, projectId) => {
-        toast.success(i18n._(ToastMessages.PROJECT_DELETE));
         // No `cleanContext` is mounted on the list, and the search bar reads the store there.
         const { project, setProject, setPipeline } = contextStore.getState();
         if (project.id === projectId) {

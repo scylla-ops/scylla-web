@@ -38,14 +38,14 @@
   const selection = createSelection('secrets');
   const deleteSecret = createMutation(() => secretMutations.remove(projectId));
 
-  const deleting = createDialogTarget<string>();
+  const deleting = createDialogTarget<SecretEntity>();
   const editing = createDialogTarget<SecretEntity>();
 
   const canUpdate = $derived(can(Permission.UPDATE_SECRET, { projectId }));
   const canDelete = $derived(can(Permission.DELETE_SECRET, { projectId }));
 
   const confirmDelete = () => {
-    const secretId = deleting.current;
+    const secretId = deleting.current?.id;
     if (!secretId) return;
 
     deleting.close();
@@ -87,7 +87,7 @@
           label: t(secretMessages.deleteSecret),
           icon: Trash2Icon,
           variant: 'destructive',
-          onSelect: () => deleting.open(secret.id),
+          onSelect: () => deleting.open(secret),
         },
       ],
     },
@@ -111,7 +111,7 @@
       <!-- The id: a secret's value never reaches the client. In a row, its button of 24 px takes
         16 px, the height of the line. A card has no room for the ring of this button. -->
       <CopyableText
-        class="text-xs text-muted-foreground/80"
+        class="text-xs text-muted-foreground"
         copyButtonClass="in-[tr]:-my-1 in-[tr]:size-6"
         value={secret.id}
       />
@@ -140,7 +140,7 @@
         />
       {/if}
     {/snippet}
-    <DropdownMenuItem variant="destructive" onSelect={() => deleting.open(secret.id)}>
+    <DropdownMenuItem variant="destructive" onSelect={() => deleting.open(secret)}>
       <Trash2Icon />
       {t(secretMessages.deleteSecret)}
     </DropdownMenuItem>
@@ -153,7 +153,6 @@
   isRowSelected={secret => selection.selectedIds.includes(secret.id)}
   onRowClick={row => selection.select(row.original.id)}
   getRowId={secret => secret.id}
-  alignColumnsCenter
 />
 
 <EditSecretDialog
@@ -169,4 +168,6 @@
     if (!open) deleting.close();
   }}
   onContinue={confirmDelete}
+  title={t(secretMessages.deleteTitle(deleting.shown?.name ?? ''))}
+  continueLabel={t(secretMessages.delete)}
 />

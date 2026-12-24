@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
@@ -35,6 +36,9 @@ const LIST_PATH = '/acme/projects/project-1/pipelines/pipeline-1/triggers';
 let listByPipelineId: ReturnType<typeof vi.fn>;
 let create: ReturnType<typeof vi.fn>;
 let setEnabled: ReturnType<typeof vi.fn>;
+const toastSuccess = vi.hoisted(() => vi.fn());
+vi.mock('svelte-sonner', () => ({ toast: { success: toastSuccess, error: vi.fn() } }));
+
 let deleteById: ReturnType<typeof vi.fn>;
 let navigator: ReturnType<typeof installTestNavigator>;
 let cache: ReturnType<typeof withQueryClient>;
@@ -91,6 +95,7 @@ const setUp = (
 beforeEach(() => {
   create = vi.fn().mockResolvedValue({ trigger: trigger({ id: 'new', name: 'Schedule' }) });
   setEnabled = vi.fn().mockResolvedValue(trigger({ enabled: false }));
+  toastSuccess.mockClear();
   deleteById = vi.fn().mockResolvedValue(undefined);
   navigator = installTestNavigator({ pathname: '/acme/projects/project-1/edit/pipeline-1' });
   cache = withQueryClient();
@@ -172,7 +177,7 @@ describe('PipelineTriggersPanel', () => {
 
     const name = await screen.findByText('The nightly build of the main branch');
     expect(name).toHaveClass('truncate');
-    expect(name).toHaveAttribute('title', 'The nightly build of the main branch');
+    expect(name).toHaveAttribute('data-hint', 'The nightly build of the main branch');
   });
 
   it('stops a trigger with its switch, and keeps it', async () => {
@@ -191,9 +196,11 @@ describe('PipelineTriggersPanel', () => {
     await userEvent.click(await findFloating('menuitem', 'Delete'));
     expect(deleteById).not.toHaveBeenCalled();
     const dialog = await screen.findByRole('alertdialog');
+    expect(dialog).toHaveAccessibleName('Delete the trigger “nightly”?');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
 
     await vi.waitFor(() => expect(deleteById).toHaveBeenCalledWith('trigger-1'));
+    await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('Trigger deleted'));
   });
 
   it('edits a trigger in the full editor', async () => {
@@ -225,6 +232,44 @@ describe('PipelineTriggersPanel', () => {
     await vi.waitFor(() =>
       expect(screen.queryByRole('form', { name: 'New schedule' })).not.toBeInTheDocument(),
     );
+  });
+
+  it('says under the name that another trigger has it, and keeps the form', async () => {
+    setUp('editor', [trigger()]);
+    create.mockRejectedValue(
+      new ScyllaError('taken', { code: 'FAILED_PRECONDITION', reason: 'TRIGGER_NAME_IN_USE' }),
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Add trigger' }));
+    await userEvent.click(await findFloating('menuitem', 'Schedule'));
+    const form = await screen.findByRole('form', { name: 'New schedule' });
+    await focusSettled();
+    const name = within(form).getByLabelText('Name');
+
+    await userEvent.click(within(form).getByRole('button', { name: 'Create' }));
+
+    await vi.waitFor(() =>
+      expect(name).toHaveAccessibleDescription(
+        'Another trigger of the pipeline already uses this name',
+      ),
+    );
+    await userEvent.type(name, ' b');
+    expect(name).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('asks for the name of a quick schedule, and sends nothing without it', async () => {
+    setUp('editor', [trigger()]);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add trigger' }));
+    await userEvent.click(await findFloating('menuitem', 'Schedule'));
+    const form = await screen.findByRole('form', { name: 'New schedule' });
+    await focusSettled();
+    const name = within(form).getByLabelText('Name');
+    await userEvent.clear(name);
+    await userEvent.click(within(form).getByRole('button', { name: 'Create' }));
+
+    await vi.waitFor(() => expect(name).toHaveFocus());
+    expect(name).toHaveAccessibleDescription('Fill in this field.');
+    expect(create).not.toHaveBeenCalled();
   });
 
   it('opens the full editor from the schedule form with no trigger created', async () => {

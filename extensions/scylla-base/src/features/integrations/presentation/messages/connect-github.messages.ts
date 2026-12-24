@@ -13,9 +13,9 @@ export const connectGitHubMessages = {
   continueOnGitHub: msg`Continue on GitHub`,
 
   connecting: msg`Connecting to GitHub…`,
-  failedTitle: msg`Scylla could not connect GitHub`,
+  failedTitle: msg`Scylla couldn't connect GitHub`,
   stateExpired: msg`The link expired. Start again.`,
-  installationNotVisible: msg`You cannot see this installation on GitHub.`,
+  installationNotVisible: msg`You can't see this installation on GitHub.`,
   installCancelled: msg`The install was cancelled.`,
   pendingApproval: msg`An organization owner must approve the request on GitHub.`,
   backToIntegrations: msg`Back to Integrations`,

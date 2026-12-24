@@ -180,15 +180,16 @@ export const expectNoLayoutShift = async (
   });
 };
 
-/** The width that `sizeListSkeletons` gives. */
-let listSkeletonWidth = 0;
+/** The width that `sizeBoxes` gives. */
+let boxWidth = 0;
 
 /**
- * Gives each `ListSkeleton` a box of `width` px: jsdom has no layout. Call it before the render.
+ * Gives a width of `width` px to each element that a `ResizeObserver` watches and that matches
+ * `selector`: jsdom has no layout. A list under 640 px shows cards. Call it before the render.
  * `test/setup.ts` puts back its stub of `ResizeObserver` before each test.
  */
-export const sizeListSkeletons = (width: number): void => {
-  listSkeletonWidth = width;
+export const sizeBoxes = (width: number, selector = '*'): void => {
+  boxWidth = width;
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -196,13 +197,17 @@ export const sizeListSkeletons = (width: number): void => {
         private readonly notify: (entries: Array<{ contentRect: { width: number } }>) => void,
       ) {}
       observe = (node: Element) => {
-        if (node.matches('[data-slot="list-skeleton"]')) this.notify([{ contentRect: { width } }]);
+        if (node.matches(selector)) this.notify([{ contentRect: { width } }]);
       };
       unobserve = vi.fn();
       disconnect = vi.fn();
     },
   );
 };
+
+/** `sizeBoxes` for each `ListSkeleton` only. */
+export const sizeListSkeletons = (width: number): void =>
+  sizeBoxes(width, '[data-slot="list-skeleton"]');
 
 /** The height that the classes of `card` give in a box of `width` px. jsdom has no container query. */
 const heightIn = (card: Element, width: number): string => {
@@ -219,12 +224,12 @@ const heightIn = (card: Element, width: number): string => {
 };
 
 /**
- * The heights of the skeleton cards on screen, in the box of `sizeListSkeletons`. Empty: the
+ * The heights of the skeleton cards on screen, in the box of `sizeBoxes`. Empty: the
  * skeleton has its table form.
  */
 export const skeletonCardHeights = (): string[] =>
   [...document.querySelectorAll('[data-part="list-skeleton-card"]')].map(card =>
-    heightIn(card, listSkeletonWidth),
+    heightIn(card, boxWidth),
   );
 
 /**

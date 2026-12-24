@@ -37,7 +37,7 @@
     aria-label={t(visible ? messages.hide : messages.show)}
     aria-pressed={visible}
     onclick={() => (visible = !visible)}
-    class="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center rounded-r-lg text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
+    class="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
   >
     {#if visible}
       <EyeOffIcon class="h-4 w-4" />

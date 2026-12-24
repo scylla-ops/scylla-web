@@ -99,6 +99,39 @@ describe('accessMutations: the lists of the members, before their refresh', () =
     client.getQueryData<MemberEntity[]>(key)?.map(member => member.roles);
   const access = () => client.getQueryData<MemberAccessEntity>(LISTS.access);
 
+  it('writes the change in the list of the roles on the object, and in no other list', () => {
+    seed(viewer);
+    const object = workspaceRef('w-1');
+    const [here, other] = [object, workspaceRef('w-2')].map(
+      ref => accessQueries.list(ref).queryKey,
+    );
+    const entry = {
+      actorId: 'bot',
+      actorKind: 'app',
+      displayName: 'Bot',
+      handle: '',
+      role: 'viewer',
+    };
+    client.setQueryData(here, [entry]);
+    client.setQueryData(other, [entry]);
+
+    runOnSuccess(accessMutations.grant(), undefined, { object, role: 'member', actorId: 'bot' });
+    expect(client.getQueryData(here)).toEqual([entry, { ...entry, role: 'member' }]);
+
+    runOnSuccess(accessMutations.revoke(), undefined, { object, role: 'viewer', actorId: 'bot' });
+    expect(client.getQueryData(here)).toEqual([{ ...entry, role: 'member' }]);
+    expect(client.getQueryData(other)).toEqual([entry]);
+  });
+
+  it('makes no list of the roles on an object that nothing read', () => {
+    seed(viewer);
+    const object = workspaceRef('w-1');
+
+    runOnSuccess(accessMutations.grant(), undefined, { object, role: 'member', actorId: 'bot' });
+
+    expect(client.getQueryData(accessQueries.list(object).queryKey)).toBeUndefined();
+  });
+
   it('takes the role back in each list in the cache, and leaves what the roles give', () => {
     seed(viewer, editor);
 

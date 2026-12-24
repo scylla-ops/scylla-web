@@ -4,6 +4,7 @@ import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
 import CircleDashedIcon from '@lucide/svelte/icons/circle-dashed';
 import LockIcon from '@lucide/svelte/icons/lock';
 import UnlinkIcon from '@lucide/svelte/icons/unlink';
+import WifiOffIcon from '@lucide/svelte/icons/wifi-off';
 import type { LucideIcon } from '../../icon.ts';
 import type { WidgetStateKind } from './widget-state.ts';
 import { widgetStateMessages as messages } from './widget-state.messages.ts';
@@ -24,6 +25,13 @@ export const WIDGET_STATE_APPEARANCES: Readonly<
     tone: 'bg-destructive-subtle text-destructive',
     title: messages.errorTitle,
     description: messages.errorDescription,
+  },
+  // Nothing failed, and there is no action: the data loads when the network comes back.
+  offline: {
+    icon: WifiOffIcon,
+    tone: 'bg-muted text-muted-foreground',
+    title: messages.offlineTitle,
+    description: messages.offlineDescription,
   },
   empty: {
     icon: CircleDashedIcon,

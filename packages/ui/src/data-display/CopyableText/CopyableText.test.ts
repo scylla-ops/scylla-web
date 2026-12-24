@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { findTooltip, render } from '@test/render.ts';
+import { render } from '@test/render.ts';
 import CopyableText from './CopyableText.svelte';
 
 const writeText = vi.fn().mockResolvedValue(undefined);
@@ -23,7 +23,7 @@ describe('CopyableText', () => {
   it('truncates the displayed text but copies the whole value', async () => {
     render(CopyableText, { value: 'job-abcdef123456', truncate: 7 });
 
-    expect(screen.getByText('job-abc...')).toBeInTheDocument();
+    expect(screen.getByText('job-abc…')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Copy' }));
 
@@ -71,17 +71,9 @@ describe('CopyableText', () => {
     expect(screen.getByRole('button', { name: 'Copy token' })).toBeInTheDocument();
   });
 
-  it('does not wrap the text in a tooltip trigger unless asked to', () => {
-    render(CopyableText, { value: 'token' });
+  it('gives the whole value as the hint of its text', () => {
+    render(CopyableText, { value: 'job-abcdef123456', truncate: 7 });
 
-    expect(screen.getAllByRole('button')).toHaveLength(1);
-  });
-
-  it('reveals the full value on hover when showFullOnHover is set', async () => {
-    render(CopyableText, { value: 'job-abcdef123456', truncate: 7, showFullOnHover: true });
-
-    await userEvent.hover(screen.getByRole('button', { name: 'job-abc...' }));
-
-    expect(await findTooltip()).toHaveTextContent('job-abcdef123456');
+    expect(screen.getByText('job-abc…')).toHaveAttribute('data-hint', 'job-abcdef123456');
   });
 });

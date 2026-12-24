@@ -37,7 +37,7 @@
     onchange(withColor(paint, index, swatchHex(color)));
 
   const SWATCH =
-    'focus-visible:ring-ring/50 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none transition-shadow duration-150 focus-visible:ring-[3px] motion-reduce:transition-none';
+    'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-shadow duration-150 motion-reduce:transition-none';
 </script>
 
 {#snippet colors(index: number, labelId: string)}
@@ -47,7 +47,7 @@
       <button
         type="button"
         aria-label={t(m.white)}
-        title={t(m.white)}
+        data-hint={t(m.white)}
         aria-pressed={isWhite(index)}
         class={cn(SWATCH, isWhite(index) && 'ring-2 ring-foreground')}
         onclick={() => choose(index, WHITE)}

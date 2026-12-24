@@ -4,7 +4,13 @@ import userEvent from '@testing-library/user-event';
 import { render } from '@test/render.ts';
 import ConfirmOperationAlertDialog from './ConfirmOperationAlertDialog.svelte';
 
-const props = { open: true, onOpenChange: vi.fn(), onContinue: vi.fn() };
+const props = {
+  open: true,
+  onOpenChange: vi.fn(),
+  onContinue: vi.fn(),
+  title: 'Delete the secret “TOKEN”?',
+  continueLabel: 'Continue',
+};
 
 describe('ConfirmOperationAlertDialog', () => {
   it('confirms with a destructive button: it confirms an action that takes something away', async () => {

@@ -4,11 +4,11 @@ import userEvent from '@testing-library/user-event';
 import { getQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import type { RoleEntity, RoleHolderEntry } from '../../../../domain/entities/role.entity.ts';
+import { sizeBoxes } from '@test/layout.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import DeleteRoleDialog from '../../RoleEditor/DeleteRoleDialog.svelte';
 import SaveRoleDialog from '../../RoleEditor/SaveRoleDialog.svelte';
-import RolesLoadError from '../RolesLoadError.svelte';
 import WorkspaceRolesList from '../WorkspaceRolesList.svelte';
 
 const role = (overrides: Partial<RoleEntity>): RoleEntity => ({
@@ -53,12 +53,14 @@ const holder = (
 let list: ReturnType<typeof vi.fn>;
 let remove: ReturnType<typeof vi.fn>;
 let holders: ReturnType<typeof vi.fn>;
+let catalog: ReturnType<typeof vi.fn>;
 let cache: ReturnType<typeof withQueryClient>;
 let restoreRegistry: () => void;
 
 beforeEach(() => {
   list = vi.fn().mockResolvedValue([role({}), custom]);
   remove = vi.fn().mockResolvedValue(undefined);
+  catalog = vi.fn().mockResolvedValue([]);
   holders = vi.fn().mockResolvedValue({ total: 1, holders: [holder('a', 'Lina')] });
   cache = withQueryClient();
   restoreRegistry = withRegistry({
@@ -66,7 +68,7 @@ beforeEach(() => {
       roleRepository: {
         list,
         remove,
-        catalog: vi.fn().mockResolvedValue([]),
+        catalog,
         holders,
       },
     },
@@ -94,6 +96,18 @@ describe('WorkspaceRolesList', () => {
     expect(screen.getByText('4 holders')).toBeInTheDocument();
   });
 
+  it('sorts the cards of the two sections with one order, from the header of each', async () => {
+    sizeBoxes(799);
+    render(WorkspaceRolesList, { workspaceId: 'w-1', workspaceName: 'acme' });
+    await screen.findByText('Release manager');
+
+    const [first, second] = screen.getAllByRole('button', { name: /^Sort by name/ });
+    await userEvent.click(first);
+
+    expect(first).toHaveAccessibleName('Sort by name (A to Z)');
+    expect(second).toHaveAccessibleName('Sort by name (A to Z)');
+  });
+
   it('keeps the roles when a refresh fails', async () => {
     render(WorkspaceRolesList, { workspaceId: 'w-1', workspaceName: 'acme' });
     await screen.findByText('Release manager');
@@ -106,20 +120,31 @@ describe('WorkspaceRolesList', () => {
     expect(screen.getByText('Release manager')).toBeInTheDocument();
   });
 
+  it('shows the roles without the summary of their permissions when only the catalog fails', async () => {
+    catalog.mockRejectedValue(new ScyllaError('down', { code: 'INTERNAL' }));
+    render(WorkspaceRolesList, { workspaceId: 'w-1', workspaceName: 'acme' });
+
+    const row = (await screen.findByText('Release manager')).closest('tr')!;
+    expect(within(row).getByText('–')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('shows the two sections and their titles while the roles load, with the rows at their height', () => {
     list.mockReturnValue(new Promise(() => {}));
     render(WorkspaceRolesList, { workspaceId: 'w-1', workspaceName: 'acme' });
 
     expect(screen.getByRole('heading', { name: 'Roles of acme' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'From the instance' })).toBeInTheDocument();
-    const [own, others] = screen.getAllByRole('status', { name: 'Loading…' });
+    const [own, others] = document.querySelectorAll('[data-part="roles-section-skeleton"]');
+    // One loading for the page, not one for each section.
+    expect(screen.getByRole('status', { name: 'Loading…' })).toBe(own);
     // The header of the table, then the roles: 2 in the first section, 5 in the second.
     expect(own?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(3);
     expect(others?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(6);
     const heights = [...own.querySelectorAll<HTMLElement>('[data-slot="skeleton"]')].map(
       bar => bar.style.height,
     );
-    expect(heights).toEqual(['40px', '56px', '56px']);
+    expect(heights).toEqual(['32px', '56px', '56px']);
   });
 
   it('shows the first holders as a stack of avatars, one for each actor, with their kind', async () => {
@@ -228,38 +253,6 @@ describe('WorkspaceRolesList', () => {
   });
 });
 
-describe('RolesLoadError', () => {
-  it('tells what failed in the shared error state, and tries again', async () => {
-    const onRetry = vi.fn();
-    render(RolesLoadError, { error: new Error('boom'), onRetry });
-
-    const alert = screen.getByRole('alert');
-    expect(alert).toHaveAttribute('data-slot', 'error-state');
-    expect(alert).toHaveAttribute('data-size', 'default');
-    expect(
-      within(alert).getByRole('heading', { level: 2, name: 'The roles did not load' }),
-    ).toBeInTheDocument();
-    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
-    expect(onRetry).toHaveBeenCalled();
-  });
-
-  it('keeps the trace of the failure while the retry runs, with a busy button', async () => {
-    const onRetry = vi.fn();
-    const error = new ScyllaError('down', { code: 'UNAVAILABLE', rpc: '/roles.RoleService/List' });
-    const { rerender } = render(RolesLoadError, { error, onRetry });
-    expect(screen.getByText('UNAVAILABLE · List')).toBeInTheDocument();
-
-    // The query gives `error: null` while the new try runs.
-    await rerender({ error: null, onRetry, retrying: true });
-
-    expect(screen.getByText('UNAVAILABLE · List')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Try again' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-  });
-});
-
 describe('DeleteRoleDialog', () => {
   const props = {
     role: custom,
@@ -273,7 +266,10 @@ describe('DeleteRoleDialog', () => {
     render(DeleteRoleDialog, props);
 
     expect(await screen.findByText('Lina')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Move holders and delete' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Move holders and delete' }));
+    const target = screen.getByRole('combobox', { name: 'Move the holders to' });
+    await vi.waitFor(() => expect(target).toHaveFocus());
+    expect(target).toHaveAccessibleDescription('Choose a role.');
     expect(remove).not.toHaveBeenCalled();
   });
 

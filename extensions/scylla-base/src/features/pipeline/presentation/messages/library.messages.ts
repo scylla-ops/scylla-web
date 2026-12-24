@@ -3,6 +3,8 @@ import { msg, plural } from '@lingui/core/macro';
 /** The library of fragments: its pages, and the blocks, panels and dialog of the editor. */
 export const libraryMessages = {
   library: msg`Library`,
+  /** The title of the page of a fragment that did not load. */
+  fragment: msg`Fragment`,
   fragments: (count: number) => msg`${plural(count, { one: 'Fragment', other: 'Fragments' })}`,
   browseLibrary: msg`Browse the whole library`,
   openInLibrary: msg`Open in library`,
@@ -70,6 +72,7 @@ export const libraryMessages = {
     })}`,
   name: msg`Name`,
   nameHint: (name: string) => msg`Used as ${name} in pipelines.`,
+  nameUsed: msg`The library already has a fragment with this name`,
   nameTaken: msg`A fragment of the library has this name, and only its author or an admin can publish a new version of it.`,
   newVersionOf: (name: string, number: number) =>
     msg`${name} is in the library: saving publishes its version ${number}.`,
@@ -92,6 +95,7 @@ export const libraryMessages = {
   visibilityCommunityDetail: msg`Public marketplace`,
   replaceSelection: msg`Replace the selection with the linked block`,
   replaceBlockedByPort: msg`A node after the selection waits for a port of it, such as an error output. A block has no port, so the nodes stay in place.`,
+  acceptNewVersion: msg`Accept the new version, or choose another name.`,
   newVersionWarning: msg`The pipelines that link it are offered this content. Choose another name to make a new fragment.`,
   replaceSelectionDetail: (count: number, name: string) =>
     msg`${plural(count, {
@@ -154,6 +158,7 @@ export const libraryMessages = {
   parameterDefault: msg`Default`,
   parameterDescription: msg`Description`,
   notFound: msg`This fragment is not in the library, or you cannot read it.`,
-  loadError: msg`The library could not be loaded.`,
+  loadError: msg`We couldn't load the library`,
+  fragmentLoadError: msg`We couldn't load the fragment`,
   loading: msg`Loading…`,
 };

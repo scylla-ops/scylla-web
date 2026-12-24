@@ -6,7 +6,7 @@ import { msg } from '@lingui/core/macro';
 import { SvelteMap } from 'svelte/reactivity';
 import type { AccessPolicy, RoutePermission, ShellContributions } from '@scylla/core-sdk';
 import { installTestNavigator } from '@test/navigator.ts';
-import { findFloating, findTooltip, queryTooltip } from '@test/render.ts';
+import { findFloating, findTooltip, queryTooltip, getByHint } from '@test/render.ts';
 import { testPermission } from '../../routing/__test__/test-permission.fixture.ts';
 import type { NavEntry } from '../../routing/compilation/nav-entries.ts';
 import type { ShellConfig } from '../shell-config.ts';
@@ -78,8 +78,6 @@ const freeRoomOf = () => {
   if (!space) throw new Error('no free room in the rail');
   return space;
 };
-
-const layerOf = (element: HTMLElement) => Number(/(?:^|\s)z-(\d+)/.exec(element.className)?.[1]);
 
 /** The box around a search field. */
 const boxOf = (field: HTMLElement) =>
@@ -463,6 +461,26 @@ describe('the second sidebar', () => {
     await userEvent.click(within(secondSidebar()).getByRole('button', { name: /Runners/ }));
 
     expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/runners', undefined);
+  });
+
+  it('gives a row its "+", beside its button, which opens the URL of its action', async () => {
+    const [runners, apps] = groupEntries;
+    const entries = [
+      { ...runners, action: { label: msg`Add a runner`, path: '/new' } },
+      { ...apps, action: { label: msg`Add an app`, path: '?add', permission: LIST_SECRETS } },
+    ];
+    render(AppSidebarFixture, { config: configWith({ entries, access: policy([]) }) });
+
+    const aside = within(secondSidebar());
+    const add = aside.getByRole('button', { name: 'Add a runner' });
+    expect(aside.getByRole('button', { name: 'Runners' })).not.toContainElement(add);
+    expect(aside.getByRole('button', { name: 'Runners' })).toHaveClass('pr-8');
+    expect(aside.queryByRole('button', { name: 'Add an app' })).not.toBeInTheDocument();
+    expect(aside.getByRole('button', { name: 'Apps' })).not.toHaveClass('pr-8');
+
+    await userEvent.click(add);
+
+    expect(navigator.navigate).toHaveBeenCalledExactlyOnceWith('/acme-corp/runners/new', undefined);
   });
 
   it('renders the badge of an extension on each page', () => {
@@ -1422,7 +1440,7 @@ describe('the handle of the second sidebar', () => {
   it('gives the full text of a link in its title, because a narrow second sidebar cuts it', () => {
     renderOnPage();
 
-    expect(within(secondSidebar()).getByTitle('Runners')).toHaveClass('truncate');
+    expect(getByHint('Runners', secondSidebar())).toHaveClass('truncate');
   });
 
   it('keeps the width after a page load', async () => {
@@ -1474,48 +1492,20 @@ describe('the handle of the second sidebar', () => {
 
     await fireEvent.click(freeRoomOf());
     expect(railOf().style.width).toBe('356px');
-
-    handle().focus();
-    await userEvent.keyboard('{Home}');
-    expect(slot().style.width).toBe('196px');
-    expect(railOf().style.width).toBe('196px');
   });
 
-  it('does not close the rail with a press or a click', async () => {
+  it('is not over the edge of the open rail, whose separator closes the rail over its full height', async () => {
     renderOnPage();
-    await fireEvent.click(freeRoomOf());
-
-    await fireEvent.pointerDown(handle(), { button: 0, isPrimary: true, clientX: 256 });
-    await fireEvent.pointerUp(handle(), { clientX: 256 });
-    await fireEvent.click(handle());
-    await fireEvent.dblClick(handle());
+    const separator = within(railOf()).getByRole('button', { name: 'Toggle Sidebar' });
+    await fireEvent.click(separator);
 
     expect(railOf()).toHaveAttribute('data-state', 'expanded');
-  });
+    expect(screen.queryByRole('separator', { name: 'Resize sidebar' })).not.toBeInTheDocument();
 
-  it('lies above the open rail, thus a drag on its edge sets the width while the rail is open', async () => {
-    renderOnPage();
-    await fireEvent.click(freeRoomOf());
+    await fireEvent.click(separator);
 
-    expect(layerOf(handle())).toBeGreaterThan(layerOf(railOf()));
-    await drag(256, 316);
-
-    expect(railOf()).toHaveAttribute('data-state', 'expanded');
-    expect(railOf().style.width).toBe('316px');
-  });
-
-  it('moves the edge of the open rail with the pointer, with no transition until the drag ends', async () => {
-    renderOnPage();
-    await fireEvent.click(freeRoomOf());
-
-    await fireEvent.pointerDown(handle(), { button: 0, isPrimary: true, clientX: 256 });
-    await fireEvent.pointerMove(handle(), { clientX: 316 });
-    expect(railOf()).toHaveClass('transition-none');
-    expect(railOf()).not.toHaveClass('transition-[width]');
-
-    await fireEvent.pointerUp(handle(), { clientX: 316 });
-    expect(railOf()).toHaveClass('transition-[width]');
-    expect(railOf()).not.toHaveClass('transition-none');
+    expect(railOf()).toHaveAttribute('data-state', 'collapsed');
+    expect(handle()).toBeInTheDocument();
   });
 });
 
@@ -1629,6 +1619,36 @@ describe('a section with noRailItem', () => {
       expect(danger).not.toHaveClass('data-[active=true]:text-sidebar-accent-foreground');
     });
 
+    it('gives a row its "+", which opens its URL and closes the sheet', async () => {
+      navigator.restore();
+      navigator = installTestNavigator({ pathname: '/acme-corp/dashboard' });
+      const entries = [entry({ action: { label: msg`New secret`, path: '?add' } })];
+      render(AppSidebarSheetFixture, { config: configWith({ entries }) });
+      await userEvent.click(screen.getByRole('button', { name: 'Toggle Sidebar' }));
+
+      await userEvent.click(await screen.findByRole('button', { name: 'New secret' }));
+
+      expect(navigator.navigate).toHaveBeenCalledExactlyOnceWith(
+        '/acme-corp/secrets?add',
+        undefined,
+      );
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    });
+
+    it('adds no entry to the history for the "+" of the open page: "Back" leaves it at once', async () => {
+      navigator.restore();
+      navigator = installTestNavigator({ pathname: '/acme-corp/secrets' });
+      const entries = [entry({ action: { label: msg`New secret`, path: '?add' } })];
+      render(AppSidebarSheetFixture, { config: configWith({ entries }) });
+      await userEvent.click(screen.getByRole('button', { name: 'Toggle Sidebar' }));
+
+      await userEvent.click(await screen.findByRole('button', { name: 'New secret' }));
+
+      expect(navigator.navigate).toHaveBeenCalledExactlyOnceWith('/acme-corp/secrets?add=', {
+        replace: true,
+      });
+    });
+
     it('hides its links on the other pages', async () => {
       await openSheet('/acme-corp/secrets');
 
@@ -1721,6 +1741,61 @@ describe('the row back to the list in the second sidebar of a project', () => {
     expect(button).not.toHaveAttribute('aria-current');
     expect(button).toHaveClass('h-8', 'hover:bg-accent', 'focus-visible:ring-sidebar-ring');
     expect(aside.getByRole('button', { name: 'Secrets' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  describe('in the sheet of a phone', () => {
+    const matchMedia = window.matchMedia;
+
+    beforeEach(() => {
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: true,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }));
+    });
+
+    afterEach(() => {
+      window.matchMedia = matchMedia;
+    });
+
+    const openSheet = async (contributions: ShellContributions[] = []) => {
+      render(AppSidebarSheetFixture, { config: projectConfig(contributions) });
+      await userEvent.click(screen.getByRole('button', { name: 'Toggle Sidebar' }));
+      await screen.findByRole('button', { name: 'All projects' });
+    };
+    const selected = () =>
+      [...document.querySelectorAll('[aria-current="page"], [data-active="true"]')].map(link =>
+        link.textContent?.trim(),
+      );
+
+    it('selects one link: the longest match of the URL', async () => {
+      await openSheet();
+
+      expect(selected()).toEqual(['Secrets']);
+      expect(screen.getByRole('button', { name: 'Secrets' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+    });
+
+    it('selects the link of a module in place of the page above it', async () => {
+      navigator.restore();
+      navigator = installTestNavigator({
+        pathname: '/acme-corp/projects/p9/jobs',
+        params: { workspaceSlug: 'acme-corp' },
+      });
+      await openSheet([
+        {
+          secondSidebarLinks: id => () =>
+            id() === 'projects'
+              ? [{ title: 'Billing', href: '/acme-corp/projects/p9', icon: Stub as never }]
+              : [],
+        },
+      ]);
+
+      await waitFor(() => expect(selected()).toEqual([expect.stringContaining('Billing')]));
+    });
   });
 
   it('opens the list', async () => {

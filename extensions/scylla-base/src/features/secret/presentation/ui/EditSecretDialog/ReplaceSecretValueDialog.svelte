@@ -11,11 +11,12 @@
     open: boolean;
     projectId: string;
     secretName: string;
+    pending: boolean;
     onCancel: () => void;
     onConfirm: () => void;
   }
 
-  let { open, projectId, secretName, onCancel, onConfirm }: Props = $props();
+  let { open, projectId, secretName, pending, onCancel, onConfirm }: Props = $props();
 
   const canList = $derived(can(Permission.LIST_PIPELINES_BY_PROJECT, { projectId }));
   const usageQuery = createQuery(() => secretQueries.usage(projectId, secretName, open && canList));
@@ -32,6 +33,7 @@
   description={t(messages.valueLost)}
   cancelLabel={t(messages.cancel)}
   continueLabel={t(messages.replaceValue)}
+  isLoading={pending}
   onContinue={onConfirm}
 >
   {#snippet body()}
@@ -44,7 +46,7 @@
         role="group"
         aria-label={t(messages.usedBy)}
         tabindex="0"
-        class="relative h-24 overflow-y-auto rounded-lg bg-muted/60 px-4 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        class="relative h-24 overflow-y-auto rounded-lg bg-muted/60 px-4 py-3"
         data-part="secret-usage"
       >
         {#if !canList}

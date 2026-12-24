@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { navigateTo, workspaceUrl } from '@platform/context';
+  import { openWorkspace } from '@platform/context';
   import { createMutation } from '@scylla/core-sdk';
   import {
     IconField,
     ScyllaForm,
-    StableLabel,
+    SubmitButton,
     type FormValues,
     type IconChoice,
   } from '@scylla/ui';
@@ -18,16 +18,26 @@
     DEFAULT_WORKSPACE_GLYPH,
     workspaceIconChange,
   } from '@base/features/workspace/presentation/presenters/workspace-icon.presenter.ts';
+  import { fieldErrorsOf, refusedInField } from '@shared/presentation/presenters/field-refusal.presenter.ts';
   import { workspaceMessages } from '@base/features/workspace/presentation/messages/workspace.messages.ts';
 
   interface Props {
     close: () => void;
     hideCancel?: boolean;
+    /** The person stays on the page, in the workspace of before. */
+    stay?: boolean;
   }
 
-  let { close, hideCancel = false }: Props = $props();
+  let { close, hideCancel = false, stay = false }: Props = $props();
 
-  const createWorkspace = createMutation(() => workspaceMutations.create());
+  const REFUSALS = { SLUG_IN_USE: 'slug' } as const;
+  const createWorkspace = createMutation(() => ({
+    ...workspaceMutations.create(),
+    meta: refusedInField(REFUSALS),
+  }));
+  /** From the submit: the icon is read before the call starts. */
+  let sending = $state(false);
+  const isPending = $derived(sending || createWorkspace.isPending);
   let icon = $state<IconChoice>({ kind: 'default' });
   const recent = recentColors();
 
@@ -35,26 +45,26 @@
   const items = $derived((activeLocale(), createWorkspaceItems()));
 
   const handleSubmit = async ({ name, slug }: FormValues<'name' | 'slug'>) => {
-    if (!name.trim()) return;
-
-    createWorkspace.mutate(
-      {
-        name: name.trim(),
-        slug: slug.trim() || undefined,
-        icon: await workspaceIconChange(icon, undefined),
-      },
-      {
-        // The mutation already made it active; where to land is the caller's choice.
-        onSuccess: workspace => {
-          close();
-          navigateTo(workspaceUrl(workspace.slug));
+    if (isPending) return;
+    sending = true;
+    try {
+      const iconChange = await workspaceIconChange(icon, undefined);
+      createWorkspace.mutate(
+        { name: name.trim(), slug: slug.trim() || undefined, icon: iconChange },
+        {
+          onSuccess: workspace => {
+            close();
+            if (!stay) openWorkspace(workspace);
+          },
         },
-      },
-    );
+      );
+    } finally {
+      sending = false;
+    }
   };
 </script>
 
-<ScyllaForm {items} isPending={createWorkspace.isPending} onSubmit={handleSubmit}>
+<ScyllaForm {items} {isPending} errors={fieldErrorsOf(createWorkspace.error, REFUSALS)} onSubmit={handleSubmit}>
   {#snippet leading()}
     <IconField
       value={icon}
@@ -62,10 +72,10 @@
       {recent}
       defaultGlyph={DEFAULT_WORKSPACE_GLYPH}
       defaultColor={DEFAULT_WORKSPACE_COLOR}
-      disabled={createWorkspace.isPending}
+      disabled={isPending}
     />
   {/snippet}
-  {#snippet footer({ isValid, isPending })}
+  {#snippet footer({ isPending })}
     <DialogFooter>
       {#if !hideCancel}
         <Button
@@ -78,12 +88,11 @@
           {t(workspaceMessages.cancel)}
         </Button>
       {/if}
-      <Button type="submit" disabled={!isValid || isPending}>
-        <StableLabel
-          text={isPending ? t(workspaceMessages.creating) : t(workspaceMessages.createSubmit)}
-          reserve={[t(workspaceMessages.createSubmit), t(workspaceMessages.creating)]}
-        />
-      </Button>
+      <SubmitButton
+        label={t(workspaceMessages.createSubmit)}
+        pendingLabel={t(workspaceMessages.creating)}
+        pending={isPending}
+      />
     </DialogFooter>
   {/snippet}
 </ScyllaForm>

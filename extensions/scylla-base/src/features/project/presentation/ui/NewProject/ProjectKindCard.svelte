@@ -28,7 +28,7 @@
     >
       {@render icon()}
     </div>
-    <h2 class="text-lg">{title}</h2>
+    <h2 class="text-base">{title}</h2>
     <p id="{id}-body" class="text-sm text-muted-foreground">{body}</p>
   </div>
   <div class="flex w-full flex-col items-center gap-2">
@@ -55,7 +55,7 @@
     data-tour={tour}
     aria-labelledby="{id}-action"
     aria-describedby="{id}-body"
-    class="group flex flex-1 flex-col items-center justify-between gap-8 rounded-xl border bg-card p-8 text-center transition-[background-color,border-color,box-shadow,scale] outline-none hover:border-primary hover:bg-primary/10 hover:shadow-lg focus-visible:border-primary focus-visible:bg-primary/10 focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.98]"
+    class="group flex flex-1 flex-col items-center justify-between gap-8 rounded-xl border bg-card p-8 text-center transition-[background-color,border-color,box-shadow,scale] hover:border-primary hover:bg-primary/10 hover:shadow-lg focus-visible:border-primary focus-visible:bg-primary/10 active:scale-[0.98]"
   >
     {@render content()}
   </a>

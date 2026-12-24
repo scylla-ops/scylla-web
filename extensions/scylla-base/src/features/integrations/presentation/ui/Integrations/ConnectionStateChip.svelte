@@ -23,17 +23,10 @@
     disconnected: UnplugIcon,
   } as const;
 
-  const TONES = {
-    success: '[&>svg]:text-success',
-    warning: '[&>svg]:text-warning',
-    destructive: '[&>svg]:text-destructive',
-    muted: '[&>svg]:text-muted-foreground',
-  } as const;
-
   const Icon = $derived(ICONS[state]);
 </script>
 
-<Badge variant="outline" class={TONES[stateTone(state)]} data-state={state}>
+<Badge variant="tint" tone={stateTone(state)} data-state={state}>
   <Icon aria-hidden="true" />
   {stateLabel(state)}
 </Badge>

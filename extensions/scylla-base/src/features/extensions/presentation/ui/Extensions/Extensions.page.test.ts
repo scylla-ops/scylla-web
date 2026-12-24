@@ -101,7 +101,9 @@ describe('ExtensionsPage', () => {
     render(ExtensionsPage);
 
     expect(
-      await screen.findByText('The installed extensions could not be read.'),
+      await screen.findByText("We couldn't load the extensions."),
     ).toBeInTheDocument();
+    // The title of the page stays, with no count.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Extensions$/);
   });
 });

@@ -71,15 +71,21 @@ presentation/presenters/load-failure.presenter.ts  isLoadFailed, loadFailureOf: 
                                      shows only with no data, also during its new try; the props
                                      of its `ErrorState`, with the reason of the server, or the
                                      text of `absent` for the codes that say "does not exist".
-                                     errorTextOf: the text of an error, never the raw one
+                                     titledLoadFailureOf: the same with a title that says what did
+                                     not load. errorTextOf: the text of an error, never the raw one
 presentation/presenters/workspace-icon.presenter.ts  workspaceIconProps, the default glyph and color
 presentation/presenters/search-marks.presenter.ts  searchWords, matchesWords, markParts: the words
                                      of a search (the case and the accents do not count), and the
                                      parts of a text that MarkedText underlines
+presentation/bulk-delete.state.ts    createBulkDelete: the bulk delete of a list, for
+                                     `createFeatureSelection`: one message, no toast for each item
 presentation/command-bar-request.state.svelte.ts  requestCommandBar, commandBarRequests: a part
                                      out of the top bar (a highlight of a release) opens the
                                      command bar; GlobalSearch of the shell reads the count
 presentation/ui/layout/AuthLayout.svelte  the frame of the public pages; import it by path
+presentation/ui/UnsavedChanges/       holdLeave: the page asks before the user leaves unsaved work; import it by path.
+                                     UnsavedChanges: the same with its dialog, for a form that is a
+                                     whole page (`dirty`: a value that is not saved)
 presentation/ui/layout/LogoMark/     LogoMark: the four dots of the mark, with a state (idle, waiting, lit)
 presentation/ui/layout/flow-controls.ts  FLOW_CONTROLS_CLASS: the zoom buttons of a Svelte Flow
                                      canvas, with no clip (the editor, a fragment, the job graph)
@@ -220,6 +226,10 @@ Import it by path. Do not add it to `@shared/presentation/ui`: that barrel holds
 
 ## Rules that bite here
 
+- **One format for a duration, an age and an empty value: `date-utils.ts`.** `formatDuration` (two
+  units at most: "1 min 12 s", "19 d 10 h"), `formatCoarseDuration` and `formatAge` (one unit),
+  `getRelativeTime` ("3 h ago"), `NO_VALUE` (the mark of nothing). A number and its unit have a
+  no-break space between them, also in a message (`\u00a0`). `one-format.test.ts` checks it.
 - **`refusalOf(result)`** is for a call whose FAILED_PRECONDITION a page shows itself, beside a
   field: it gives the server message as data (`null` on success) and throws any other error. A
   `mutationFn` that returns it keeps the global toast from showing the same message a second

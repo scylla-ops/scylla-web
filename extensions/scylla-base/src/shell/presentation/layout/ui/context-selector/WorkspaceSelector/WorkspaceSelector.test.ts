@@ -16,7 +16,12 @@ const findMenuItem = async (text: string) => {
   });
   return item as HTMLElement;
 };
-import { loadAddWorkspaceDialog, loadWorkspaceList } from '@base/features/workspace';
+import {
+  loadAddWorkspaceDialog,
+  loadWorkspaceList,
+  loadWorkspaceRowDialogs,
+} from '@base/features/workspace';
+import { keepFocusInPage } from '@scylla/ui';
 import InSidebar from '@base/shell/presentation/layout/ui/__test__/InSidebar.fixture.svelte';
 import WorkspaceSelector from './WorkspaceSelector.svelte';
 
@@ -30,6 +35,9 @@ const TWO = [
   { id: 'org-2', name: 'Globex Inc', slug: 'globex-inc' },
 ];
 let mine = TWO;
+/** The names that the server allows on each workspace. */
+let allowed: readonly string[] = [];
+let remove: ReturnType<typeof vi.fn>;
 
 const grant = (...permissions: Permission[]) =>
   permissionsStore.setState({
@@ -41,13 +49,17 @@ const grant = (...permissions: Permission[]) =>
   });
 
 beforeAll(async () => {
-  await Promise.all([loadWorkspaceList(), loadAddWorkspaceDialog()]);
+  await Promise.all([loadWorkspaceList(), loadAddWorkspaceDialog(), loadWorkspaceRowDialogs()]);
 });
 
 beforeEach(() => {
   navigator = installTestNavigator();
   const cache = withQueryClient();
   mine = TWO;
+  allowed = [];
+  remove = vi.fn().mockResolvedValue(undefined);
+  const check = (_object: unknown, names: string[]) =>
+    Promise.resolve(new Set(names.filter(name => allowed.includes(name))));
   const getMine = () => Promise.resolve(mine);
   const create = (name: string) => Promise.resolve({ id: 'org-3', name, slug: name.toLowerCase() });
   // The workspace of another user, that an instance admin opens: it is not in its list.
@@ -60,7 +72,10 @@ beforeEach(() => {
     });
   teardown = [
     cache.restore,
-    withRegistry({ workspace: { workspaceRepository: { getMine, create, getById } } }),
+    withRegistry({
+      workspace: { workspaceRepository: { getMine, create, getById, delete: remove } },
+      access: { accessRepository: { check } },
+    }),
   ];
   contextStore.setState({ workspace: { id: 'org-1', name: 'Acme Corp', slug: 'acme-corp' } });
   permissionsStore.setState({ permissions: null });
@@ -275,6 +290,98 @@ describe('WorkspaceSelector', () => {
 
       expect(await filterField()).toHaveValue('');
       expect(items()).toHaveLength(SIX.length);
+    });
+  });
+
+  describe('the actions of a row, with the keyboard', () => {
+    /** Opens the menu on the row of Globex, which has the three actions. */
+    const onGlobex = async () => {
+      allowed = ['list_access', 'update_workspace', 'delete_workspace'];
+      const user = userEvent.setup();
+      render(InSidebar, { component: WorkspaceSelector });
+      await user.click(screen.getByRole('button', { name: /Acme Corp/ }));
+      const row = await findMenuItem('Globex Inc');
+      await waitFor(() => expect(within(row).getAllByRole('button', { hidden: true })).toHaveLength(3));
+      await focusSettled();
+      // A menu with no field does not take the focus in jsdom: the arrows start from the row.
+      row.focus();
+      return { user, row };
+    };
+    const names = (row: HTMLElement) =>
+      within(row)
+        .getAllByRole('button', { hidden: true })
+        .map(button => button.textContent.trim());
+
+    it('goes to the actions with ArrowRight, and back to the row with ArrowLeft', async () => {
+      const { user, row } = await onGlobex();
+      const [members, edit, erase] = within(row).getAllByRole('button', { hidden: true });
+      expect(names(row)).toEqual(['Members of Globex Inc', 'Edit Globex Inc', 'Delete Globex Inc']);
+      expect(row).toHaveAccessibleDescription(
+        'Press the right arrow for the actions of this workspace.',
+      );
+
+      await user.keyboard('{ArrowRight}');
+      expect(members).toHaveFocus();
+      await user.keyboard('{ArrowRight}{ArrowRight}');
+      expect(erase).toHaveFocus();
+      // The last one: the focus stays.
+      await user.keyboard('{ArrowRight}');
+      expect(erase).toHaveFocus();
+      await user.keyboard('{ArrowLeft}');
+      expect(edit).toHaveFocus();
+      await user.keyboard('{ArrowLeft}{ArrowLeft}');
+      expect(row).toHaveFocus();
+    });
+
+    it('goes to the next row with ArrowUp, from an action', async () => {
+      const { user } = await onGlobex();
+      await user.keyboard('{ArrowRight}{ArrowUp}');
+      expect(document.activeElement).toBe(await findMenuItem('Acme Corp'));
+    });
+
+    it('runs the action on Enter, not the row, and closes the menu before the dialog opens', async () => {
+      const { user, row } = await onGlobex();
+
+      await user.keyboard('{ArrowRight}{ArrowRight}{Enter}');
+
+      expect(await screen.findByRole('dialog', { name: 'Edit workspace' })).toBeInTheDocument();
+      await waitFor(() => expect(row).not.toBeInTheDocument());
+      expect(navigator.navigate).not.toHaveBeenCalled();
+    });
+
+    it('closes the menu when Members goes to its page', async () => {
+      const { user, row } = await onGlobex();
+
+      await user.keyboard('{ArrowRight}{Enter}');
+
+      await waitFor(() => expect(navigator.navigate).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(row).not.toBeInTheDocument());
+    });
+
+    it('closes only the dialog on Escape, and gives the focus back to the switcher', async () => {
+      const stop = keepFocusInPage(document);
+      const { user } = await onGlobex();
+      await user.keyboard('{ArrowRight}{ArrowRight}{Enter}');
+      const dialog = await screen.findByRole('dialog', { name: 'Edit workspace' });
+      await focusSettled();
+      expect(dialog).toContainElement(document.activeElement as HTMLElement);
+
+      await user.keyboard('{Escape}');
+
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      await waitFor(() => expect(screen.getByRole('button', { name: /Acme Corp/ })).toHaveFocus());
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+      stop();
+    });
+
+    it('deletes the workspace of the row after the confirmation', async () => {
+      const { user } = await onGlobex();
+      await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{Enter}');
+
+      await user.click(await screen.findByRole('button', { name: 'Delete' }));
+
+      await waitFor(() => expect(remove).toHaveBeenCalledWith('org-2'));
+      expect(contextStore.getState().workspace.id).toBe('org-1');
     });
   });
 

@@ -94,6 +94,7 @@ export { default as TableFrame } from './table/table-frame.svelte';
 export { default as TableHead } from './table/table-head.svelte';
 export { default as TableHeader } from './table/table-header.svelte';
 export { default as TableRow } from './table/table-row.svelte';
+export { TABLE_NAME_COLUMN_CLASS, TABLE_TEXT_COLUMN_CLASS } from './table/table-frame.ts';
 export type { TableDensity } from './table/table-density.ts';
 
 export { default as Label } from './label/label.svelte';
@@ -118,7 +119,13 @@ export { default as ComboboxTrigger } from './combobox/combobox-trigger.svelte';
 export { default as ComboboxItem } from './select/select-item.svelte';
 
 export { default as Badge } from './badge/badge.svelte';
-export { badgeVariants, type BadgeVariant } from './badge/badge-variants.ts';
+export {
+  BADGE_TINTS,
+  badgeVariants,
+  type BadgeSize,
+  type BadgeTone,
+  type BadgeVariant,
+} from './badge/badge-variants.ts';
 
 export { default as Switch } from './switch/switch.svelte';
 
@@ -177,5 +184,7 @@ export { default as ResizablePaneGroup } from './resizable/resizable-pane-group.
 export { default as ResizableHandle } from './resizable/resizable-handle.svelte';
 export { Pane as ResizablePane } from 'paneforge';
 export type { PaneAPI as ResizablePaneApi } from 'paneforge';
+
+export { MENU_COLLISION_PADDING } from './menu-collision.ts';
 
 export { default as Toaster } from './sonner/sonner.svelte';

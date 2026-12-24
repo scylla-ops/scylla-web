@@ -18,14 +18,14 @@
 <ul class="flex flex-wrap items-center gap-1" aria-label={label}>
   {#each labels as one (one)}
     <li class="flex">
-      <Badge variant="secondary" class="h-4.5 font-mono">
+      <Badge variant="secondary" class="font-mono">
         <span class="[text-box:trim-both_cap_alphabetic]">{one}</span>
       </Badge>
     </li>
   {/each}
   {#each automatic as one (one)}
-    <li class="flex" title={t(messages.fromMachineHint)}>
-      <Badge variant="outline" class="h-4.5 font-mono text-muted-foreground">
+    <li class="flex" data-hint={t(messages.fromMachineHint)}>
+      <Badge variant="outline" class="font-mono text-muted-foreground">
         <span class="[text-box:trim-both_cap_alphabetic]">{one}</span>
       </Badge>
     </li>

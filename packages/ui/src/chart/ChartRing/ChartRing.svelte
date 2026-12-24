@@ -51,7 +51,7 @@
       aria-hidden="true"
       class={cn(
         'absolute inset-0 flex items-center justify-center font-medium tabular-nums',
-        size === 'lg' ? 'text-xl' : 'text-[10px]',
+        size === 'lg' ? 'text-xl' : 'text-2xs',
       )}
     >
       {value}

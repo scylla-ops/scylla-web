@@ -37,7 +37,7 @@ describe('ChooseActorRow', () => {
 
   it.each([
     [false, 'No member left to add'],
-    [true, 'Unable to load the list'],
+    [true, "We couldn't load the list"],
   ])('gives the reason of an empty list (failed: %s)', async (failed, text) => {
     setup({ choices: [], failed });
 
@@ -86,7 +86,10 @@ describe('ChooseActorRow', () => {
   it('shows the chosen member as a chip, and gives it on the next step', async () => {
     const { onChoose } = setup();
     const next = screen.getByRole('button', { name: 'Choose a role' });
-    expect(next).toBeDisabled();
+    await userEvent.click(next);
+    await waitFor(() => expect(field()).toHaveFocus());
+    expect(field()).toHaveAccessibleDescription('Choose a member.');
+    expect(onChoose).not.toHaveBeenCalled();
 
     await userEvent.type(field(), 'runner{Enter}');
 
@@ -99,12 +102,13 @@ describe('ChooseActorRow', () => {
   });
 
   it('drops the choice with the button of the chip', async () => {
-    setup();
+    const { onChoose } = setup();
     await userEvent.type(field(), 'torv{Enter}');
 
     await userEvent.click(await screen.findByRole('button', { name: 'Remove Linus' }));
 
-    expect(screen.getByRole('button', { name: 'Choose a role' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Choose a role' }));
+    expect(onChoose).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Remove Linus' })).not.toBeInTheDocument();
   });
 

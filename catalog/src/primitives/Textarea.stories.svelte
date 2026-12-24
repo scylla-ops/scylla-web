@@ -17,7 +17,7 @@
 <Story name="States" asChild>
   <div class="grid max-w-3xl grid-cols-1 gap-6 sm:grid-cols-2">
     <Specimen label="placeholder, 3 lines" class="w-full">
-      <Textarea placeholder="Add a description..." />
+      <Textarea placeholder="Add a description…" />
     </Specimen>
     <Specimen label="long text: grows to 8 lines, then scrolls" class="w-full">
       <Textarea value={LONG} />

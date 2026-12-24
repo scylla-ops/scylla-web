@@ -3,6 +3,7 @@
   import { CopyableText } from '@scylla/ui';
   import { Badge, Tooltip, TooltipContent, TooltipTrigger } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { NO_VALUE } from '@shared/utils/date-utils.ts';
   import type { VcsProvider } from '@base/features/integrations';
   import type { TriggerEntity } from '@base/features/triggers/domain/entities/trigger.entity.ts';
   import { convertCronToLocal } from '@base/features/triggers/presentation/mappers/cron-timezone.mapper.ts';
@@ -24,20 +25,19 @@
 </script>
 
 {#if trigger.source.kind === 'cron'}
-  <div class="flex items-center justify-center gap-2">
+  <div class="flex items-center gap-2">
     <code class="font-mono text-xs text-muted-foreground">
-      {convertCronToLocal(trigger.source.expression) || '—'}
+      {convertCronToLocal(trigger.source.expression) || NO_VALUE}
     </code>
   </div>
 {:else if trigger.source.kind === 'webhook'}
   {@const conditions = trigger.source.conditions}
   <!-- One line, also with conditions: the row keeps its height. -->
-  <div class="flex w-full min-w-0 items-center justify-center gap-2">
+  <div class="flex w-full min-w-0 items-center gap-2">
     <CopyableText
       value={trigger.source.webhookUrl}
-      showFullOnHover
       copyLabel={t(triggersMessages.copyUrl)}
-      class="min-w-0 justify-center"
+      class="min-w-0"
       copyButtonClass="in-[tr]:size-6"
     />
     {#if conditions.length > 0}
@@ -67,8 +67,8 @@
     {/if}
   </div>
 {:else if trigger.source.kind === 'unknown'}
-  <div class="flex items-center justify-center">
-    <code class="font-mono text-xs text-muted-foreground">—</code>
+  <div class="flex items-center">
+    <code class="font-mono text-xs text-muted-foreground">{NO_VALUE}</code>
   </div>
 {:else}
   {@const summary = gitSourceSummary(trigger.source)}
@@ -76,16 +76,16 @@
     ? t(triggersMessages.definedIn(filePath))
     : t(triggersMessages.definedInFile)}
   <!-- "Push · main, release/*": the kind, then its rules. -->
-  <div class="flex min-w-0 flex-col items-center justify-center">
-    <div class="flex max-w-full min-w-0 items-center justify-center gap-1.5 text-sm">
+  <div class="flex min-w-0 flex-col items-start">
+    <div class="flex max-w-full min-w-0 items-center gap-1.5 text-sm">
       <span class="font-medium">{gitKindLabel(trigger.source.kind, provider)}</span>
       <span class="text-muted-foreground" aria-hidden="true">·</span>
-      <code class="truncate font-mono text-xs text-muted-foreground" title={summary}>
+      <code class="truncate font-mono text-xs text-muted-foreground" data-hint={summary}>
         {summary}
       </code>
     </div>
     {#if trigger.fromFile}
-      <span class="max-w-full truncate text-xs text-muted-foreground" title={origin}>
+      <span class="max-w-full truncate text-xs text-muted-foreground" data-hint={origin}>
         {origin}
       </span>
     {/if}

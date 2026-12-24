@@ -24,7 +24,7 @@
 <!-- The id of the node, checked as it is typed against the rule of the server. -->
 <div class="flex min-w-0 flex-1 flex-col">
   <label class="flex flex-col">
-    <span class="text-[11px] text-muted-foreground">{t(nodeMessages.nodeId)}</span>
+    <span class="text-xs text-muted-foreground">{t(nodeMessages.nodeId)}</span>
     <input
       class={cn(
         '-ml-1 rounded-md border border-transparent bg-transparent px-1 text-base font-semibold outline-none hover:border-border focus:border-primary',
@@ -43,10 +43,10 @@
       {@const suggestion = draft.suggestedId}
       <!-- A long id is cut: the whole id is in its tooltip and in the name of the button. -->
       <div class="mt-1.5 flex min-w-0 items-center gap-2 rounded-md border bg-muted/50 py-1 pr-1 pl-2">
-        <span class="shrink-0 text-[11px] text-muted-foreground">
+        <span class="shrink-0 text-xs text-muted-foreground">
           {t(nodeMessages.suggestedId)}
         </span>
-        <code class="min-w-0 flex-1 truncate font-mono text-xs" title={suggestion}>{suggestion}</code>
+        <code class="min-w-0 flex-1 truncate font-mono text-xs" data-hint={suggestion}>{suggestion}</code>
         <!-- The pointer must not blur the field first: the blur applies the id and rebuilds the panel. -->
         <Button
           variant="outline"

@@ -1,12 +1,13 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { flushSync } from 'svelte';
 import { i18n } from '@lingui/core';
+import { messages as french } from '@shared/locales/fr/messages.ts';
 import { getRelativeTime } from '../date-utils';
 
 /** French puts a no-break space, U+00A0 or U+202F after the version of ICU. */
 const spaced = (text: string): string => text.replace(/\s/gu, ' ');
 
-beforeAll(() => i18n.load('fr', {}));
+beforeAll(() => i18n.load('fr', french));
 
 afterEach(() => {
   i18n.activate('en');
@@ -25,7 +26,7 @@ describe('a relative time on the page', () => {
       });
     });
     flushSync();
-    expect(shown).toBe('33 min. ago');
+    expect(shown).toBe('33\u00a0min ago');
 
     i18n.activate('fr');
     flushSync();

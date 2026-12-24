@@ -1,7 +1,13 @@
 <script lang="ts">
-  import { FieldMessage } from '@scylla/ui';
+  import {
+    createFieldErrors,
+    FieldMessage,
+    FormActions,
+    formMessages,
+    StableLabel,
+    SubmitButton,
+  } from '@scylla/ui';
   import FileTextIcon from '@lucide/svelte/icons/file-text';
-  import { StableLabel } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import {
@@ -14,6 +20,7 @@
     SelectTrigger,
     Switch,
   } from '@scylla/ui/primitives';
+  import { tellNoChanges } from '@shared/utils/no-changes.ts';
   import {
     ACCEPTANCE_KINDS,
     legalKindTitles,
@@ -39,11 +46,14 @@
     /** The document of the server, or `undefined` when the kind is off. */
     document: LegalDocument | undefined;
     disabled: boolean;
+    saving: boolean;
+    /** Another card saves: one call at a time. */
+    waiting: boolean;
     /** Calls `saved` when the server holds the change. */
     onSave: (change: LegalDocumentChange, saved: () => void) => void;
   }
 
-  let { kind, document, disabled, onSave }: Props = $props();
+  let { kind, document, disabled, saving, waiting, onSave }: Props = $props();
 
   const MODES: readonly { mode: DocumentMode; label: () => string }[] = [
     { mode: 'off', label: () => t(messages.off) },
@@ -57,7 +67,24 @@
 
   const draft = $derived(typed ?? toDraft(document));
   const changed = $derived(typed !== null && !sameAsServer(typed, document));
-  const valid = $derived(urlIsValid(draft));
+
+  let row = $state<HTMLElement | null>(null);
+  const urlIssue = $derived(
+    !urlIsValid(draft) && (draft.url.trim() ? messages.urlInvalid : formMessages.required),
+  );
+  const errors = createFieldErrors(() => ({ url: urlIssue }));
+  /** An empty address is not wrong before the save. */
+  const urlError = $derived(
+    urlIssue && draft.url.trim() ? t(urlIssue) : errors.errorOf('url'),
+  );
+
+  /** A document that did not change is never sent: the server can ask every user to accept it again. */
+  const save = () => {
+    if (saving || !errors.check(row)) return;
+    if (!changed) return tellNoChanges();
+    onSave(toChange(kind, draft), () => (typed = null));
+  };
+
   const kindTitle = $derived(t(legalKindTitles[kind]));
   const summary = $derived.by(() => {
     if (!document) return t(messages.stateOff);
@@ -74,10 +101,12 @@
     typed = { ...draft, [field]: value };
   };
 
+  /** The fields wait for the end of the save. */
+  const locked = $derived(disabled || saving);
   const id = $props.id();
 </script>
 
-<li class="flex flex-col gap-4 rounded-xl border border-border p-4">
+<li bind:this={row} class="flex flex-col gap-4 rounded-xl border border-border p-4">
   <div class="flex flex-wrap items-center gap-3">
     <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
       <FileTextIcon class="size-4 text-muted-foreground" />
@@ -89,7 +118,7 @@
     <Select
       type="single"
       value={draft.mode}
-      {disabled}
+      disabled={locked}
       onValueChange={value => set('mode', value as DocumentMode)}
     >
       <SelectTrigger size="sm" class="w-32" aria-label={t(messages.mode(kindTitle))}>
@@ -104,7 +133,7 @@
   </div>
 
   {#if draft.mode !== 'off'}
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div class="flex flex-col gap-2 sm:col-span-2">
         <Label for={`${id}-title`}>{t(messages.documentTitle)}</Label>
         <Input
@@ -113,7 +142,7 @@
           maxlength={100}
           placeholder={kindTitle}
           aria-describedby={`${id}-title-hint`}
-          {disabled}
+          disabled={locked}
           oninput={event => set('title', event.currentTarget.value)}
         />
         <p id={`${id}-title-hint`} class="text-xs text-muted-foreground">
@@ -130,15 +159,12 @@
             value={draft.url}
             maxlength={2048}
             placeholder="https://"
-            aria-invalid={!valid && draft.url.trim() !== '' ? true : undefined}
-            aria-describedby={`${id}-url-error`}
-            {disabled}
+            aria-invalid={urlError ? true : undefined}
+            aria-describedby={urlError ? `${id}-url-error` : undefined}
+            disabled={locked}
             oninput={event => set('url', event.currentTarget.value)}
           />
-          <FieldMessage
-            id={`${id}-url-error`}
-            message={!valid && draft.url.trim() !== '' && t(messages.urlInvalid)}
-          />
+          <FieldMessage id={`${id}-url-error`} message={urlError} />
         </div>
       {:else}
         <div class="flex flex-col gap-2 sm:col-span-2">
@@ -161,7 +187,7 @@
               rows={10}
               class={cn('block font-mono text-xs md:text-xs', previewing && 'invisible')}
               value={draft.markdown}
-              {disabled}
+              disabled={locked}
               oninput={event => set('markdown', event.currentTarget.value)}
             />
             {#if previewing}
@@ -188,7 +214,7 @@
           value={draft.version}
           maxlength={32}
           placeholder="1.0"
-          {disabled}
+          disabled={locked}
           oninput={event => set('version', event.currentTarget.value)}
         />
       </div>
@@ -198,7 +224,7 @@
           id={`${id}-date`}
           type="date"
           value={draft.effectiveDate}
-          {disabled}
+          disabled={locked}
           oninput={event => set('effectiveDate', event.currentTarget.value)}
         />
       </div>
@@ -212,7 +238,7 @@
             value={draft.changes}
             maxlength={2000}
             aria-describedby={`${id}-changes-hint`}
-            {disabled}
+            disabled={locked}
             oninput={event => set('changes', event.currentTarget.value)}
           />
           <p id={`${id}-changes-hint`} class="text-xs text-muted-foreground">
@@ -225,7 +251,7 @@
           <span class="text-sm font-normal">{t(messages.acceptAgain)}</span>
           <Switch
             checked={draft.acceptanceRequired}
-            {disabled}
+            disabled={locked}
             onCheckedChange={checked => set('acceptanceRequired', checked)}
           />
         </Label>
@@ -233,13 +259,8 @@
     </div>
   {/if}
 
-  <!-- Always in its place, disabled until a change: the first change pushes nothing down. -->
-  <div class="flex justify-end">
-    <Button
-      disabled={!changed || disabled || !valid || (draft.mode === 'url' && !draft.url.trim())}
-      onclick={() => onSave(toChange(kind, draft), () => (typed = null))}
-    >
-      {saveLabel}
-    </Button>
-  </div>
+  <!-- Always in its place: the first change pushes nothing down. -->
+  <FormActions>
+    <SubmitButton label={saveLabel} pending={saving} blocked={disabled || waiting} onclick={save} />
+  </FormActions>
 </li>

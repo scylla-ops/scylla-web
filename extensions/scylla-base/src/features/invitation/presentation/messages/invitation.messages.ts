@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 
 export const invitationMessages = {
+  loadError: msg`We couldn't load the invitations`,
   invite: msg`Invite by email`,
   inviteTitle: msg`Invite a person`,
   inviteDescription: msg`We send a link to this address. The person joins the workspace with the role.`,
@@ -11,7 +12,7 @@ export const invitationMessages = {
   sent: (email: string) => msg`Invitation sent to ${email}`,
   revoked: msg`Invitation revoked`,
   pending: msg`Open invitations`,
-  pendingDescription: msg`The people who have a link and have not joined yet.`,
+  pendingDescription: msg`People you've invited who haven't joined yet.`,
   noPending: msg`No open invitation`,
   noPendingHint: msg`Invitations that wait for an answer show up here.`,
   expires: (date: string) => msg`Expires ${date}`,
@@ -19,11 +20,11 @@ export const invitationMessages = {
   resend: msg`Send again`,
   revoke: msg`Revoke`,
   revokeTitle: (email: string) => msg`Revoke the invitation of ${email}?`,
-  revokeBody: msg`The link of the email stops working. You can invite this person again.`,
+  revokeBody: msg`The link in the email will stop working. You can invite this person again later.`,
   acceptTitle: msg`Join a workspace`,
   accepting: msg`Joining the workspace…`,
   signInFirst: msg`Sign in or create an account to accept the invitation.`,
   signIn: msg`Sign in`,
   createAccount: msg`Create an account`,
-  invalidLink: msg`This invitation is not valid any more. Ask for a new one.`,
+  invalidLink: msg`This invitation is no longer valid. Ask for a new one.`,
 };

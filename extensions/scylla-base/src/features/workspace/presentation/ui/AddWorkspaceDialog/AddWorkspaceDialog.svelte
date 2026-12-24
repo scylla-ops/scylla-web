@@ -8,9 +8,11 @@
     open: boolean;
     setOpen: (open: boolean) => void;
     hideCancel?: boolean;
+    /** After the create, the person stays on the page. By default, the new workspace opens. */
+    stay?: boolean;
   }
 
-  let { open, setOpen, hideCancel = false }: Props = $props();
+  let { open, setOpen, hideCancel = false, stay = false }: Props = $props();
 </script>
 
 <!-- The form is built again at each opening: it starts blank, on the default icon. -->
@@ -22,5 +24,5 @@
   dismissible={!hideCancel}
   screens
 >
-  <AddWorkspaceForm close={() => setOpen(false)} {hideCancel} />
+  <AddWorkspaceForm close={() => setOpen(false)} {hideCancel} {stay} />
 </ScyllaDialog>

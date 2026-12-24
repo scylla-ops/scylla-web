@@ -7,14 +7,14 @@ export const mergeBlockMessages = {
   gitLabDescription: (repository: string) =>
     msg`Scylla turns on "Pipelines must succeed" in ${repository}. One rule for all the Scylla pipelines of the project.`,
   noPipeline: msg`No pipeline yet. Each pipeline gets its rule here.`,
-  readFailed: msg`Scylla cannot read the rules now.`,
+  readFailed: msg`Scylla can't read the rules now.`,
 
   gitHubRule: (branch: string, context: string) =>
     msg`Block the merge into ${branch} when ${context} fails`,
   gitLabRule: msg`Block the merge when a Scylla pipeline fails`,
 
-  offGitHub: (context: string) => msg`A failure of ${context} does not block the merge.`,
-  offGitLab: msg`A failed Scylla pipeline does not block the merge.`,
+  offGitHub: (context: string) => msg`A failure of ${context} doesn't block the merge.`,
+  offGitLab: msg`A failed Scylla pipeline doesn't block the merge.`,
 
   requiredOn: (branch: string) => msg`Required on ${branch}`,
   onGitHub: (repository: string) => msg`Ruleset "Scylla required checks" on ${repository}.`,
@@ -25,7 +25,7 @@ export const mergeBlockMessages = {
 
   permissionNeeded: msg`Permission needed`,
   permissionMissing: (account: string) =>
-    msg`The installation on ${account} did not accept the new permission Administration: write.`,
+    msg`The installation on ${account} didn't accept the new permission Administration: write.`,
   grantOnGitHub: msg`Grant the permission on GitHub`,
   roleOnGitLab: msg`Give the Maintainer role on GitLab`,
   byHand: msg`Do it by hand`,
@@ -44,19 +44,19 @@ export const mergeBlockMessages = {
   fileOnly: msg`Only a file pipeline can block the merge: a pull request reviews its file. Export this pipeline to a file of the repository first.`,
   exportToFile: msg`Export to file`,
   exportDenied: msg`You don't have permission to edit this pipeline.`,
-  privateNotAllowed: msg`GitHub Free does not allow rules on private repositories.`,
-  notAllowed: (provider: string) => msg`${provider} does not allow this rule on this repository.`,
+  privateNotAllowed: msg`GitHub Free doesn't allow rules on private repositories.`,
+  notAllowed: (provider: string) => msg`${provider} doesn't allow this rule on this repository.`,
 
   outOfSync: msg`Out of sync`,
   changedOnProvider: (provider: string) => msg`Someone changed the rule on ${provider}.`,
   applyAgain: msg`Apply again`,
 
   notApplied: msg`Not applied`,
-  providerLimit: (provider: string) => msg`${provider} limit reached. Try again in some minutes.`,
+  providerLimit: (provider: string) => msg`${provider} is limiting requests. Try again in a few minutes.`,
   providerRefused: (provider: string) =>
     msg`${provider} refused the change. Check the connection in Integrations.`,
-  providerUnavailable: (provider: string) => msg`${provider} did not answer.`,
-  repositoryNotActive: msg`The repository cannot be used now. Repair the link first.`,
-  notChanged: (provider: string) => msg`The rule did not change on ${provider}.`,
+  providerUnavailable: (provider: string) => msg`${provider} isn't responding.`,
+  repositoryNotActive: msg`The repository can't be used now. Repair the link first.`,
+  notChanged: (provider: string) => msg`The rule didn't change on ${provider}.`,
   tryAgain: msg`Try again`,
 };

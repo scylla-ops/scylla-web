@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createQuery } from '@scylla/core-sdk';
-  import { Button, Card, Input } from '@scylla/ui/primitives';
+  import { Badge, Button, Card, Input } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { PipelineNodeEntity } from '@base/features/pipeline/domain/entities/pipeline-node.entity.ts';
   import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
@@ -32,6 +32,7 @@
   const templatesQuery = createQuery(() => ({
     ...nodeTemplateQueries.list(),
     enabled: editable,
+    meta: { toastsLoadError: true },
   }));
   const quickAdd = createQuickAdd({
     entries: () => catalogEntries(templatesQuery.data ?? []),
@@ -49,9 +50,7 @@
     <h2>{t(libraryMessages.overview)}</h2>
     <span class="text-xs text-muted-foreground">{t(libraryMessages.nodeCount(nodes.length))}</span>
     {#if edit?.dirty}
-      <span class="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning">
-        {t(pipelineMessages.statusDirty)}
-      </span>
+      <Badge variant="outline">{t(pipelineMessages.statusDirty)}</Badge>
       <div class="ml-auto flex flex-wrap items-center gap-2">
         <Input
           class="h-8 w-56"

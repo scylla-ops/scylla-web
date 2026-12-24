@@ -2,9 +2,12 @@
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
   import { can, Permission } from '@platform/authz';
   import { scyllaHref, scyllaNavigate } from '@platform/context';
+  import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
+  import { enter } from '@scylla/ui';
   import { Button, Skeleton } from '@scylla/ui/primitives';
   import { createNow } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
+  import { cn } from '@scylla/ui/utils';
   import type { ProjectCardContext } from '@base/features/project';
   import { projectCardMessages } from '../../messages/project-card.messages.ts';
   import { createRunPipeline } from '../run-pipeline.state.svelte.ts';
@@ -19,8 +22,10 @@
 
   const card = createProjectCardPipelines(() => context);
   const runner = createRunPipeline();
-  // The times move with the clock, each 30 s.
-  const now = createNow(() => card.pipelines.rows.length > 0, 30_000);
+  // The times move with the clock, each 30 s. The time of a job that runs or waits starts in seconds.
+  const slow = createNow(() => card.pipelines.rows.length > 0, 30_000);
+  const quick = createNow(() => card.pipelines.rows.some(row => row.time?.kind === 'live'));
+  const now = $derived(Math.max(slow.value, quick.value));
 
   const canRun = $derived(can(Permission.RUN_PIPELINE, { projectId: context.projectId }));
   const canCreate = $derived(can(Permission.CREATE_PIPELINE, { projectId: context.projectId }));
@@ -37,7 +42,31 @@
 </script>
 
 <!-- The pipelines of the project: a click on a row opens its jobs, its button runs it. -->
-{#if card.summaries.isPending}
+{#if card.failure}
+  {@const { title, message, retrying, onRetry } = card.failure}
+  <!-- One line, of the height of a row: the card keeps its size. -->
+  <div class="rounded-lg bg-background p-1" in:enter>
+    <div role="alert" class="flex h-9 items-center justify-between gap-2 pr-1 pl-2 max-md:h-11">
+      <span class="truncate text-xs text-muted-foreground" data-hint={message ? `${title} · ${message}` : title}>
+        {title}
+      </span>
+      {#if onRetry}
+        <Button
+          variant="ghost"
+          size="xs"
+          class="relative shrink-0 max-md:h-11"
+          pending={retrying}
+          onclick={onRetry}
+        >
+          <span class={cn(retrying && 'opacity-0')}>{t(projectCardMessages.tryAgain)}</span>
+          {#if retrying}
+            <LoaderCircleIcon class="absolute inset-0 m-auto size-3.5 animate-spin" aria-hidden="true" />
+          {/if}
+        </Button>
+      {/if}
+    </div>
+  </div>
+{:else if card.summaries.isPending}
   <div class="flex flex-col gap-0.5 rounded-lg bg-background p-1" aria-hidden="true">
     <Skeleton class="h-9 w-full rounded-md max-md:h-11" />
   </div>
@@ -48,7 +77,7 @@
       <ProjectCardPipelineRow
         {row}
         projectId={context.projectId}
-        now={now.value}
+        now={now}
         running={runner.isRunning(row.id)}
         onRun={canRun ? () => run(row.id) : undefined}
         onOpen={() => card.enterProject(row)}

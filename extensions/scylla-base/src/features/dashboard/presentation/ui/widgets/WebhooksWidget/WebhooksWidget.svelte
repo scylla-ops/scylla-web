@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import WebhookIcon from '@lucide/svelte/icons/webhook';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartDot, ChartLegendItem, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { formatNumber, t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
@@ -8,6 +9,7 @@
   import { toRune } from '@scylla/ui/stores';
   import { ProviderMark } from '@shared/presentation/ui';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { integrationsUrl } from '@base/features/integrations';
   import { webhookMessages as messages } from '@base/features/dashboard/presentation/messages/webhooks.messages.ts';
   import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
@@ -16,6 +18,7 @@
   import { viewPermissionName } from '@base/features/dashboard/presentation/presenters/permission-name.presenter.ts';
   import { linkMessages } from '@base/features/dashboard/presentation/messages/links.messages.ts';
   import { integrationsLink, triggersLink, type LinkTarget } from '../widget-navigation.ts';
+  import ProblemCount from '../parts/ProblemCount.svelte';
   import WidgetBody from '../parts/WidgetBody.svelte';
   import WidgetLink from '../parts/WidgetLink.svelte';
 
@@ -110,26 +113,34 @@
     {#each shown as row (row.id)}
       <li class="flex h-5 min-w-0 items-center gap-2">
         {@render mark(row)}
-        <WidgetLink link={row.link} title={row.link?.title ?? t(linkMessages.openTriggers)} class="shrink-0 text-sm font-medium">{row.name}</WidgetLink>
-        <span class="min-w-0 flex-1 truncate text-xs text-muted-foreground">{row.detail}</span>
-        <span class="flex h-1 w-[120px] shrink-0 gap-0.5" aria-hidden="true">
+        <WidgetLink link={row.link} data-hint={row.link?.title ?? t(linkMessages.openTriggers)} class="min-w-0 truncate text-sm font-medium">{row.name}</WidgetLink>
+        <span class="min-w-0 flex-1 truncate text-xs text-muted-foreground @max-md:invisible">{row.detail}</span>
+        <span class="flex h-1 w-[120px] shrink-0 gap-0.5 @max-md:hidden" aria-hidden="true">
           <ChartSegment tone="passed" class="h-full rounded-full" style="width: {(row.delivered / most) * 100}%" />
           {#if row.failed > 0}
             <ChartSegment tone="failed" class="h-full rounded-full" style="width: {Math.max(4, (row.failed / most) * 100)}%" />
           {/if}
         </span>
         <span class="w-12 shrink-0 text-right text-xs font-medium tabular-nums">{formatNumber(row.delivered)}</span>
-        <span class={cn('w-16 shrink-0 text-right text-xs tabular-nums', row.failed > 0 ? 'text-status-failed' : 'text-muted-foreground')}>
-          {t(messages.failedCount(row.failed))}
+        <span class={cn('flex w-20 shrink-0 items-center justify-end gap-1.5 text-xs whitespace-nowrap tabular-nums', row.failed > 0 ? 'text-foreground' : 'text-muted-foreground')}>
+          {#if row.failed > 0}<ChartDot tone="failed" />{/if}{t(messages.failedCount(row.failed))}
         </span>
       </li>
     {/each}
   </ul>
 {/snippet}
 
+{#snippet failures()}
+  {#if stats && stats.failed > 0}
+    <span class="ml-auto shrink-0">
+      <ProblemCount count={formatNumber(stats.failed)} label={t(messages.failedCount(stats.failed))} word={size === 'xs' ? 'never' : 'room'} />
+    </span>
+  {/if}
+{/snippet}
+
 {#snippet aside()}
   {#if stats && stats.failed > 0}
-    <span class="font-medium text-status-failed">{t(messages.failedCount(stats.failed))}</span>
+    <span class="flex items-center gap-1.5 font-medium text-foreground"><ChartDot tone="failed" />{t(messages.failedCount(stats.failed))}</span>
   {/if}
 {/snippet}
 
@@ -139,7 +150,7 @@
   title={t(messages.title)}
   icon={WebhookIcon as LucideIcon}
   meta={size === 'xs' ? undefined : t(messages.hours24)}
-  {aside}
+  aside={size === 'm' || size === 'l' ? aside : undefined}
 >
   <WidgetBody
     {size}
@@ -147,7 +158,8 @@
     permission={viewPermissionName('integrations')}
     locked={widgets.deliveriesLocked}
     loading={widgets.deliveries.isPending && !widgets.deliveriesLocked}
-    error={widgets.deliveries.isError && !widgets.deliveriesLocked}
+    error={isLoadFailed(widgets.deliveries) && !widgets.deliveriesLocked}
+    offline={isOffline(widgets.deliveries)}
     onRetry={() => void widgets.deliveries.refetch()}
     empty={!!stats && rows.length === 0}
     emptyTitle={t(messages.nothing)}
@@ -158,19 +170,24 @@
         <p data-part="webhooks" class="flex h-7 items-center gap-1.5">
           <span class="font-display text-xl font-medium tabular-nums">{formatNumber(stats.delivered)}</span>
           <span class="truncate text-xs text-muted-foreground">{t(messages.deliveredIn24h)}</span>
+          {@render failures()}
         </p>
       {:else if size === 's'}
         <div data-part="webhooks" class="flex min-h-0 flex-1 flex-col gap-2">
-          <p class="flex items-baseline gap-1.5">
-            <span class="font-display text-[34px] leading-10 font-medium tabular-nums">{formatNumber(stats.delivered)}</span>
-            <span class="text-xs text-muted-foreground">{t(messages.delivered)}</span>
-          </p>
+          <div class="@container/card">
+            <p class="flex items-baseline gap-1.5">
+              <span class="font-display text-3xl leading-10 font-medium tabular-nums">{formatNumber(stats.delivered)}</span>
+              <span class="truncate text-xs text-muted-foreground">{t(messages.delivered)}</span>
+              {@render failures()}
+            </p>
+          </div>
           <ul class="flex flex-col gap-2">
             {#each shown as row (row.id)}
               <li class="flex h-5 min-w-0 items-center gap-2">
                 {@render mark(row)}
-                <WidgetLink link={row.link} title={row.link?.title ?? t(linkMessages.openTriggers)} class="truncate text-sm font-medium">{row.name}</WidgetLink>
-                <span class={cn('ml-auto shrink-0 text-xs font-medium tabular-nums', row.failed > 0 && 'text-status-failed')}>
+                <WidgetLink link={row.link} data-hint={row.link?.title ?? t(linkMessages.openTriggers)} class="truncate text-sm font-medium">{row.name}</WidgetLink>
+                <span class="ml-auto flex shrink-0 items-center gap-1.5 text-xs font-medium tabular-nums">
+                  {#if row.failed > 0}<ProblemCount count={formatNumber(row.failed)} label={t(messages.failedCount(row.failed))} word="never" />{/if}
                   {formatNumber(row.delivered)}
                 </span>
               </li>
@@ -187,12 +204,12 @@
         <div data-part="webhooks" class="flex min-h-0 flex-1 flex-col gap-4">
           <dl class="flex gap-10">
             <div class="flex flex-col">
-              <dd class="font-display text-[34px] leading-10 font-medium tabular-nums">{formatNumber(stats.delivered)}</dd>
+              <dd class="font-display text-3xl leading-10 font-medium tabular-nums">{formatNumber(stats.delivered)}</dd>
               <dt class="text-xs text-muted-foreground">{t(messages.deliveredIn24h)}</dt>
             </div>
             <div class="flex flex-col">
-              <dd class={cn('font-display text-[34px] leading-10 font-medium tabular-nums', stats.failed > 0 && 'text-status-failed')}>{stats.failed}</dd>
-              <dt class="text-xs text-muted-foreground">{t(messages.failed)}</dt>
+              <dd class="font-display text-3xl leading-10 font-medium tabular-nums">{stats.failed}</dd>
+              <dt class="flex items-center gap-1.5 text-xs text-muted-foreground">{#if stats.failed > 0}<ChartDot tone="failed" />{/if}{t(messages.failed)}</dt>
             </div>
           </dl>
           {@render table()}

@@ -15,8 +15,8 @@
 
 <FragmentIcon />
 <span class="min-w-0 flex-1">
-  <span class="block truncate text-[13px] font-medium">{fragment.name}</span>
-  <span class="block truncate font-mono text-[11.5px] text-muted-foreground">
+  <span class="block truncate text-sm font-medium">{fragment.name}</span>
+  <span class="block truncate font-mono text-xs text-muted-foreground">
     {nodesLine(latest.nodes)}
   </span>
 </span>

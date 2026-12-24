@@ -87,14 +87,14 @@ export const triggerMutations = {
       },
     }),
 
-  /** A deleted webhook URL is gone forever, unlike disabling. Confirm first. */
+  /**
+   * A deleted webhook URL is gone forever, unlike disabling. Confirm first. The caller says that it
+   * is done: a bulk delete shows one count, not one message for each trigger.
+   */
   remove: (pipelineId: string) =>
     mutationOptions({
       mutationFn: (triggerId: string) => repository().deleteById(triggerId),
-      onSuccess: () => {
-        toast.success(i18n._(ToastMessages.TRIGGER_DELETE));
-        void invalidateTriggers(pipelineId);
-      },
+      onSuccess: () => void invalidateTriggers(pipelineId),
     }),
 
   /** Optimistic: the switch moves at once, and `onError` rolls it back. */

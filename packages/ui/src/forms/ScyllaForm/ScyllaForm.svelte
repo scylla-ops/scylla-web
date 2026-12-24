@@ -1,7 +1,6 @@
 <script lang="ts" generics="TId extends string">
   import type { Snippet } from 'svelte';
   import {
-    Button,
     Field,
     FieldGroup,
     FieldLabel,
@@ -15,10 +14,18 @@
   } from '../../primitives/index.ts';
   import { t } from '../../i18n/lingui.adapter.svelte.ts';
   import PasswordInput from '../../controls/PasswordInput/PasswordInput.svelte';
+  import SubmitButton from '../../controls/SubmitButton/SubmitButton.svelte';
   import FieldMessage from '../FieldMessage/FieldMessage.svelte';
-  import { createFormState } from '../form.state.svelte.ts';
+  import { focusFirstInvalid } from '../focus-first-invalid.ts';
+  import { createFormState, isFillable } from '../form.state.svelte.ts';
   import { scyllaFormMessages as messages } from './scylla-form.messages.ts';
   import { FormItemType, type FormItem, type FormValues } from '../scylla-form.struct.ts';
+
+  /** What a snippet knows of the form: a wrong field of its own shows its message once `submitted`. */
+  interface FormPart {
+    submitted: boolean;
+    isPending: boolean;
+  }
 
   interface Props {
     items: readonly FormItem<TId>[];
@@ -26,13 +33,23 @@
     onSubmit: (values: FormValues<TId>) => void;
     isPending?: boolean;
     /** A field before the items that is not text or a choice, e.g. an `IconField`. */
-    leading?: Snippet;
+    leading?: Snippet<[FormPart]>;
     /** A field after the items that is not text or a choice of plain labels, e.g. a group picker. */
-    trailing?: Snippet;
-    footer?: Snippet<[{ isValid: boolean; isPending: boolean }]>;
+    trailing?: Snippet<[FormPart]>;
+    footer?: Snippet<[FormPart]>;
+    /**
+     * False: a field of `leading`, `trailing` or `footer` is wrong, and the form does not submit.
+     * That field shows its message once `submitted`, with `aria-invalid` or `data-invalid`.
+     */
+    extraValid?: boolean;
     buttonLabel?: string;
-    /** Messages from the server, shown under their field when the field has no message of its own. */
-    errors?: Partial<Record<TId, string>>;
+    /**
+     * Messages from the server, shown under their field when the field has no message of its own.
+     * They tell about the values of the last submit: a message leaves when its field changes.
+     */
+    errors?: Partial<Record<NoInfer<TId>, string>>;
+    /** Each time a field takes a new value, or gets its first one back: does the form hold a change? */
+    onChanged?: (changed: boolean) => void;
     /** Off on a page with several forms. */
     autofocus?: boolean;
   }
@@ -45,21 +62,24 @@
     leading,
     trailing,
     footer,
+    extraValid = true,
     buttonLabel,
     errors,
+    onChanged,
     autofocus = true,
   }: Props = $props();
 
   const form = createFormState(() => items);
+  $effect(() => onChanged?.(form.changed));
+  /** The values of the last submit. */
+  let sent = $state.raw<FormValues<TId> | null>(null);
 
   const errorOf = (id: TId): string | undefined => {
     const message = form.errorOf(id);
-    return message ? t(message) : errors?.[id];
+    if (message) return t(message);
+    return sent?.[id] === form.values[id] ? errors?.[id] : undefined;
   };
 
-  /** A field that the person can fill: neither disabled nor read-only. */
-  const isFillable = (item: FormItem<TId>): boolean =>
-    !item.disabled && !(item.type === FormItemType.Input && item.readonly);
   const isRequired = (item: FormItem<TId>): boolean => isFillable(item) && !item.optional;
   const isOptional = (item: FormItem<TId>): boolean => isFillable(item) && !!item.optional;
 
@@ -76,21 +96,35 @@
       .filter(Boolean)
       .join(' ') || undefined;
 
+  let element: HTMLFormElement;
+  const part = $derived<FormPart>({ submitted: form.submitted, isPending });
+
   const handleSubmit = (event: SubmitEvent) => {
     event.preventDefault();
-    if (form.validate()) onSubmit(form.values);
+    if (isPending) return;
+    // First `validate`: it shows the messages, also when only the extra part is wrong.
+    if (form.validate() && extraValid) {
+      sent = form.values;
+      onSubmit(form.values);
+    } else void focusFirstInvalid(element);
   };
+
+  // The fields are off while the call runs: a refused one takes the focus back at the answer.
+  const refused = $derived(!isPending && items.some(item => sent && errors?.[item.id]));
+  $effect(() => {
+    if (refused) void focusFirstInvalid(element);
+  });
 </script>
 
 <!-- `novalidate`: the form checks its values itself, with translated messages. -->
-<form novalidate onsubmit={handleSubmit} class="space-y-4">
+<form bind:this={element} novalidate onsubmit={handleSubmit} class="space-y-4">
   <FieldGroup class={className}>
     {#if requiredNotice}
       <p class="text-xs text-muted-foreground" data-testid="required-notice">
         {t(requiredNotice)}
       </p>
     {/if}
-    {@render leading?.()}
+    {@render leading?.(part)}
     {#each items as item, index (item.id)}
       {@const error = errorOf(item.id)}
       {@const required = isRequired(item) ? 'true' : undefined}
@@ -179,6 +213,7 @@
               id={item.id}
               class={item.class ?? 'w-full'}
               aria-required={required}
+              aria-invalid={error ? 'true' : undefined}
               aria-describedby={describedBy(item, error)}
             >
               <SelectValue placeholder={item.placeholder} />
@@ -199,14 +234,14 @@
         <FieldMessage id="{item.id}-error" message={error} />
       </Field>
     {/each}
-    {@render trailing?.()}
+    {@render trailing?.(part)}
   </FieldGroup>
 
   {#if footer}
-    {@render footer({ isValid: form.isValid, isPending })}
+    {@render footer(part)}
   {:else}
     <div class="mt-8 flex justify-end">
-      <Button type="submit" disabled={!form.isValid || isPending}>{buttonLabel}</Button>
+      <SubmitButton label={buttonLabel ?? ''} pending={isPending} />
     </div>
   {/if}
 </form>

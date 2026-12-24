@@ -1,5 +1,6 @@
 <script lang="ts">
   import { createMutation } from '@scylla/core-sdk';
+  import { createFieldErrors, FieldMessage, SubmitButton } from '@scylla/ui';
   import { Button, DialogFooter, Input, Label } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { isOfficialRunner } from '@base/features/apps/domain/entities/app.entity.ts';
@@ -27,10 +28,13 @@
   );
 
   let typed = $state('');
+  let form = $state<HTMLFormElement | null>(null);
+  const errors = createFieldErrors(() => ({ name: typed !== appName && messages.nameNotSame }));
 
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
-    if (typed === appName) remove.mutate(appId, { onSuccess: onDeleted });
+    if (remove.isPending || !errors.check(form)) return;
+    remove.mutate(appId, { onSuccess: onDeleted });
   };
 </script>
 
@@ -42,20 +46,31 @@
     <RunnerUninstallBoxes {os} {program} />
   </div>
 {/if}
-<form id="delete-runner" class="flex flex-col gap-1.5" onsubmit={submit}>
+<form
+  bind:this={form}
+  id="delete-runner"
+  novalidate
+  class="flex flex-col gap-1.5"
+  onsubmit={submit}
+>
   <Label for="delete-runner-name">
     <span class="min-w-0">{t(messages.typeToConfirm(appName))}</span>
   </Label>
-  <Input id="delete-runner-name" bind:value={typed} autocomplete="off" />
+  <Input
+    id="delete-runner-name"
+    bind:value={typed}
+    autocomplete="off"
+    aria-invalid={errors.errorOf('name') ? true : undefined}
+    aria-describedby={errors.errorOf('name') ? 'delete-runner-name-error' : undefined}
+  />
+  <FieldMessage id="delete-runner-name-error" message={errors.errorOf('name')} />
 </form>
 <DialogFooter>
   <Button variant="outline" data-dialog-dismiss onclick={close}>{t(messages.cancel)}</Button>
-  <Button
-    type="submit"
+  <SubmitButton
     form="delete-runner"
     variant="destructive"
-    disabled={typed !== appName || remove.isPending}
-  >
-    {t(messages.delete)}
-  </Button>
+    label={t(messages.delete)}
+    pending={remove.isPending}
+  />
 </DialogFooter>

@@ -9,12 +9,16 @@
   } from '@platform/context';
   import { createMutation } from '@scylla/core-sdk';
   import {
-    FormItemType,
-    IconField,
-    ScyllaForm,
+    FormActions,
     type FormItem,
+    FormItemType,
     type FormValues,
     type IconChoice,
+    IconField,
+    PageFrame,
+    PageHeader,
+    ScyllaForm,
+    SubmitButton,
   } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
@@ -37,6 +41,7 @@
   } from '@base/features/project/presentation/presenters/new-project.presenter.ts';
   import { projectMutations } from '@base/features/project/presentation/project.queries.ts';
   import { recentColors } from '@base/features/project/presentation/recent-colors.user-state.ts';
+  import UnsavedChanges from '@shared/presentation/ui/UnsavedChanges/UnsavedChanges.svelte';
   import GroupField from '../GroupField/GroupField.svelte';
 
   const context = toRune(contextStore);
@@ -51,9 +56,20 @@
   );
 
   const createProject = createMutation(() => projectMutations.create());
+  /** From the submit: the icon is read before the call starts. */
+  let sending = $state(false);
+  const isPending = $derived(sending || createProject.isPending);
   let icon = $state<IconChoice>({ kind: 'default' });
   let group = $state<ProjectGroupChoice>(groupChoiceOf(groupId));
   const recent = recentColors();
+
+  let typed = $state(false);
+  let saved = $state(false);
+  const started = groupChoiceOf(groupId);
+  const dirty = $derived(
+    !saved &&
+      (typed || icon.kind !== 'default' || JSON.stringify(group) !== JSON.stringify(started)),
+  );
 
   const items: readonly FormItem<'name' | 'description'>[] = $derived([
     {
@@ -79,31 +95,47 @@
       toast.error(i18n._(ToastMessages.PROJECT_NAME_REQUIRED_ERROR));
       return;
     }
-    createProject.mutate(
-      {
-        name: name.trim(),
-        workspaceId,
-        description: description.trim() || undefined,
-        icon: await iconChangeOf(icon, undefined),
-        group,
-      },
-      { onSuccess: () => scyllaNavigate.goToWorkspaceRoute('/projects') },
-    );
+    if (isPending) return;
+    sending = true;
+    try {
+      const iconChange = await iconChangeOf(icon, undefined);
+      createProject.mutate(
+        {
+          name: name.trim(),
+          workspaceId,
+          description: description.trim() || undefined,
+          icon: iconChange,
+          group,
+        },
+        {
+          onSuccess: () => {
+            saved = true;
+            scyllaNavigate.goToWorkspaceRoute('/projects');
+          },
+        },
+      );
+    } finally {
+      sending = false;
+    }
   };
 </script>
 
-<div class="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-20" data-tour="add-project-form">
-  <header class="flex flex-col gap-1">
-    <p class="text-xs font-medium text-muted-foreground">{t(messages.regularStep)}</p>
-    <h1>{t(messages.nameTitle)}</h1>
-    <p class="text-sm text-muted-foreground">{t(messages.regularDescription)}</p>
-  </header>
+{#snippet step()}{t(messages.regularStep)}{/snippet}
+
+<PageFrame width="column" data-tour="add-project-form">
+  <PageHeader
+    title={t(messages.nameTitle)}
+    description={t(messages.regularDescription)}
+    meta={step}
+  />
 
   <ScyllaForm
     {items}
     class="gap-4 rounded-xl border bg-card p-5"
-    isPending={createProject.isPending}
+    {isPending}
+    extraValid={groupChoiceComplete(group)}
     onSubmit={submit}
+    onChanged={changed => (typed = changed)}
   >
     {#snippet leading()}
       <IconField
@@ -111,29 +143,30 @@
         onchange={next => (icon = next)}
         {recent}
         defaultGlyph={DEFAULT_PROJECT_GLYPH}
-        disabled={createProject.isPending}
+        disabled={isPending}
       />
     {/snippet}
-    {#snippet trailing()}
+    {#snippet trailing({ submitted })}
       {#if workspaceId}
         <GroupField
           {workspaceId}
           value={group}
           onchange={next => (group = next)}
-          disabled={createProject.isPending}
+          error={submitted && !groupChoiceComplete(group) ? t(messages.groupNameMissing) : undefined}
+          disabled={isPending}
         />
       {/if}
     {/snippet}
-    {#snippet footer({ isValid, isPending })}
-      <div class="flex items-center justify-between gap-2 pt-2">
+    {#snippet footer({ isPending })}
+      <FormActions class="pt-2">
         <Button href={backHref} variant="outline">
           <ArrowLeftIcon aria-hidden="true" />
           {t(messages.back)}
         </Button>
-        <Button type="submit" disabled={!isValid || isPending || !groupChoiceComplete(group)}>
-          {t(messages.createSubmit)}
-        </Button>
-      </div>
+        <SubmitButton label={t(messages.createSubmit)} pending={isPending} />
+      </FormActions>
     {/snippet}
   </ScyllaForm>
-</div>
+</PageFrame>
+
+<UnsavedChanges {dirty} />

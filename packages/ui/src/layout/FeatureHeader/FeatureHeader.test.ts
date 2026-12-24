@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { findTooltip, focusSettled, render, textSnippet } from '@test/render.ts';
+import { ignoreSecondClick } from '../second-click.attachments.ts';
 import FeatureHeader from './FeatureHeader.svelte';
 
 const toastSuccess = vi.fn();
@@ -233,6 +234,25 @@ describe('FeatureHeader', () => {
     expect(toastSuccess).not.toHaveBeenCalled();
   });
 
+  it('gives the reason of the refusals under the count, in the same message', async () => {
+    render(FeatureHeader, {
+      label: 'Secret',
+      selectedCount: 3,
+      onDeleteSelection: vi
+        .fn()
+        .mockResolvedValue({ deletedCount: 1, failedCount: 2, reasons: ['In use.', 'Not yours.'] }),
+    });
+
+    await userEvent.click(deleteButton());
+    await confirm();
+
+    await waitFor(() =>
+      expect(toastWarning).toHaveBeenCalledExactlyOnceWith('1 item deleted, 2 not deleted', {
+        description: 'In use. Not yours.',
+      }),
+    );
+  });
+
   it('does not toast when the delete call fails, and closes the dialog anyway', async () => {
     render(FeatureHeader, {
       label: 'Secret',
@@ -258,7 +278,7 @@ describe('FeatureHeader', () => {
     await userEvent.click(deleteButton());
 
     const dialog = await screen.findByRole('alertdialog', { name: title });
-    expect(within(dialog).getByText('This action cannot be undone.')).toBeInTheDocument();
+    expect(within(dialog).getByText("You can't undo this.")).toBeInTheDocument();
   });
 
   it('follows the selection while the confirmation is open, and closes when nothing is left', async () => {
@@ -304,6 +324,43 @@ describe('FeatureHeader', () => {
     expect(texts).toEqual([]);
   });
 
+  it('gives the focus to the next action, when "Select all" or "Clear" turns itself off', async () => {
+    const onSelectAll = vi.fn(() => void rerender({ selectedCount: 3, allSelected: true }));
+    const onClearSelection = vi.fn(() => void rerender({ selectedCount: 0, allSelected: false }));
+    const { rerender } = render(FeatureHeader, {
+      count: 3,
+      label: 'Secret',
+      onSelectAll,
+      onClearSelection,
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Select all' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Clear' })).toHaveFocus());
+
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Select all' })).toHaveFocus());
+  });
+
+  it('gives the focus to New, after a delete of each item', async () => {
+    const onDeleteSelection = vi.fn(async () => {
+      await rerender({ count: 0, selectedCount: 0, allSelected: false });
+      return { deletedCount: 3, failedCount: 0 };
+    });
+    const { rerender } = render(FeatureHeader, {
+      count: 3,
+      label: 'Secret',
+      selectedCount: 3,
+      allSelected: true,
+      onSelectAll: vi.fn(),
+      onDeleteSelection,
+      onNew: vi.fn(),
+    });
+    await userEvent.click(deleteButton());
+    await confirm();
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'New Secret' })).toHaveFocus());
+  });
+
   it('starts no second delete while one runs, and says why', async () => {
     let end!: () => void;
     const onDeleteSelection = vi.fn(() => new Promise<void>(resolve => (end = resolve)));
@@ -324,6 +381,22 @@ describe('FeatureHeader', () => {
     await waitFor(() => expect(deleteButton()).not.toHaveAttribute('aria-disabled'));
   });
 
+  it('keeps the delete off for a delete that started before the page changed', async () => {
+    const onDeleteSelection = vi.fn();
+    const { rerender } = render(FeatureHeader, {
+      label: 'Secret',
+      selectedCount: 2,
+      onDeleteSelection,
+      deleting: true,
+    });
+
+    expect(deleteButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(deleteButton()).toHaveAccessibleDescription('The delete is in progress.');
+
+    await rerender({ deleting: false });
+    expect(deleteButton()).not.toHaveAttribute('aria-disabled');
+  });
+
   it('turns the delete on again after a call that fails', async () => {
     const onDeleteSelection = vi.fn().mockRejectedValue(new Error('denied'));
     render(FeatureHeader, { label: 'Secret', selectedCount: 2, onDeleteSelection });
@@ -337,6 +410,7 @@ describe('FeatureHeader', () => {
 
   it('stops the second click of a double click on "Delete", not the next click', async () => {
     // The dialog that closes takes no click: the second one lands on what is under the button.
+    const stop = ignoreSecondClick(document);
     const under = document.body.appendChild(document.createElement('button'));
     const onUnder = vi.fn();
     under.addEventListener('click', onUnder);
@@ -350,10 +424,11 @@ describe('FeatureHeader', () => {
     await fireEvent.click(under, { detail: 2 });
     expect(onUnder).toHaveBeenCalledOnce();
 
-    await fireEvent.click(under, { detail: 1 });
-    await fireEvent.click(under, { detail: 2 });
+    await fireEvent.click(under, { detail: 1, clientX: 40 });
+    await fireEvent.click(under, { detail: 2, clientX: 40 });
     expect(onUnder).toHaveBeenCalledTimes(3);
     under.remove();
+    stop();
   });
 
   it('disables the delete action with a tooltip when canDelete is false', async () => {
@@ -456,10 +531,31 @@ describe('FeatureHeader on a phone', () => {
     expect(screen.getAllByRole('button', { name: 'Clear' })).toHaveLength(1);
   });
 
+  it('shows the actions as icons under 400 px, with their names for a screen reader', () => {
+    render(FeatureHeader, {
+      count: 5,
+      label: 'Secret',
+      selectedCount: 2,
+      onSelectAll: vi.fn(),
+      onClearSelection: vi.fn(),
+    });
+
+    const bar = within(selectionBar() as HTMLElement);
+    for (const name of ['Clear', 'Select all']) {
+      const button = bar.getByRole('button', { name });
+      expect(button).toHaveClass('h-11', 'max-[399px]:w-11');
+      expect(button.querySelector('svg')).toHaveClass('min-[400px]:hidden');
+      expect(within(button).getByText(name)).toHaveClass('max-[399px]:sr-only');
+    }
+    expect(bar.getByText('2 selected')).toHaveClass('truncate');
+  });
+
   it('floats the bar above the band that an overlay of the shell covers', () => {
     render(FeatureHeader, { label: 'Secret', selectedCount: 2, onClearSelection: vi.fn() });
 
-    expect(selectionBar()).toHaveClass('bottom-[calc(1rem+var(--shell-bottom-inset,0px))]');
+    expect(selectionBar()).toHaveClass(
+      'bottom-[calc(1rem+var(--shell-bottom-inset,0px)+var(--page-footer,0px))]',
+    );
   });
 
   it('still confirms before a delete started from the bar', async () => {

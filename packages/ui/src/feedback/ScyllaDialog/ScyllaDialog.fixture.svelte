@@ -21,5 +21,6 @@
 <button onclick={() => (open = true)}>Open</button>
 <ScyllaDialog {...rest} {open} onOpenChange={next => (open = next)} {dismissible} {busy} {stable} {size} title="Add member">
   <input aria-label="Email" />
+  <input type="search" aria-label="Search" />
   <button onclick={() => (open = false)}>Done</button>
 </ScyllaDialog>

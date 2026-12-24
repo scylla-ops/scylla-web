@@ -2,8 +2,9 @@ import { msg, plural } from '@lingui/core/macro';
 
 /** Keep the msgids (placeholder names included) or the French is lost. */
 export const triggersMessages = {
+  nameTaken: msg`Another trigger of the pipeline already uses this name`,
   pipelineIdMissing: msg`Pipeline ID is missing`,
-  loadError: msg`Unable to load triggers`,
+  loadError: msg`We couldn't load the triggers`,
   noTriggersYet: msg`No triggers yet`,
   noTriggersBody: msg`Add a cron schedule or webhook to start runs automatically.`,
   webhookSecretOf: (name: string) => msg`${name} webhook secret`,
@@ -17,9 +18,18 @@ export const triggersMessages = {
   pipelineIdLabel: msg`Pipeline ID:`,
   idOf: (id: string) => msg`ID: ${id}`,
 
-  enabled: msg`enabled`,
+  /** After "2/3". */
+  enabledLabel: (enabled: number) =>
+    msg({ context: 'triggers', message: plural(enabled, { one: 'enabled', other: 'enabled' }) }),
+  enabledOf: (enabled: number, total: number) =>
+    msg`${plural(enabled, { one: `# of ${total} enabled`, other: `# of ${total} enabled` })}`,
   nextScheduledRun: msg`next scheduled run (local time)`,
-  webhookEndpoints: msg`webhook endpoints`,
+  nextRunOn: (date: string) => msg`next run ${date}`,
+  /** After the number. */
+  webhookEndpoints: (count: number) =>
+    msg({ context: 'triggers', message: plural(count, { one: 'webhook endpoint', other: 'webhook endpoints' }) }),
+  webhookEndpointCount: (count: number) =>
+    msg`${plural(count, { one: '# webhook endpoint', other: '# webhook endpoints' })}`,
 
   name: msg`Name`,
   source: msg`Source`,
@@ -42,18 +52,20 @@ export const triggersMessages = {
   fireNamed: (name: string) => msg`Fire ${name} now`,
   edit: msg`Edit`,
   delete: msg`Delete`,
+  deleteTitle: (name: string) =>
+    name ? msg`Delete the trigger “${name}”?` : msg`Delete this trigger?`,
 
   editTrigger: msg`Edit trigger`,
   formDescription: msg`A trigger starts a run of this pipeline automatically.`,
   triggerNotFound: msg`This trigger does not exist.`,
   generalSection: msg`General`,
-  generalSectionHint: msg`The name of the trigger and the way it starts a run.`,
+  generalSectionHint: msg`Name your trigger and choose what starts a run.`,
   scheduleSectionHint: msg`When the pipeline runs, in your local time.`,
   webhookSection: msg`Webhook`,
   webhookSectionHint: msg`A call to the webhook starts a run. The secret shows once, after you create the trigger.`,
   inputsSectionHint: msg`The values that each run receives.`,
   type: msg`Type`,
-  typeLocked: msg`Type can't be changed. Delete and recreate to switch.`,
+  typeLocked: msg`You can't change the type. To switch, delete this trigger and create a new one.`,
   schedule: msg`Schedule`,
   signatureHint: msg`The sender signs the body with HMAC-SHA256 and the secret of the trigger, in the header X-Scylla-Signature-256 or X-Hub-Signature-256.`,
   cancel: msg`Cancel`,
@@ -99,7 +111,7 @@ export const triggersMessages = {
   hourly: msg`Hourly`,
   everyHour: msg`Every hour`,
   daily: msg`Daily`,
-  everyDay: msg`Every day`,
+  everyDay: msg`Once a day`,
   weekly: msg`Weekly`,
   onChosenDays: msg`On chosen days`,
   monthly: msg`Monthly`,
@@ -110,7 +122,8 @@ export const triggersMessages = {
   localTime: msg`local time`,
   atMinute: msg`at minute`,
   onDay: msg`on day`,
-  cronHint: msg`5-field cron (min hour day month weekday), evaluated in your local time.`,
+  cronHint: msg`Five fields: minute, hour, day, month, weekday. Uses your local time.`,
+  cronNotValid: msg`Write a cron expression of 5 fields, for example 0 9 * * *.`,
   hour: msg`Hour`,
   minute: msg`Minute`,
   dayOfMonth: msg`Day of the month`,

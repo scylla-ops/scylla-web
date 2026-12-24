@@ -20,14 +20,19 @@ interface HistoryResult {
  *
  * In its own file: `feature-permissions.test.ts` looks for `can(` per file, and
  * `jobQueries` deliberately does not check.
+ *
+ * `leaving`: the pipelines that a delete takes away now. Their jobs stay on the screen, and nothing
+ * reads them again: the server refuses this read for a pipeline that is gone.
  */
-export const jobsByPipelinesQueries = (pipelineIds: string[]) => {
+export const jobsByPipelinesQueries = (pipelineIds: string[], leaving: readonly string[] = []) => {
   // The page is scoped to one project: the ambient target.
   const canListJobs = authorizationReady() && can(Permission.LIST_JOBS_BY_PIPELINE);
 
   return {
     canListJobs,
-    queries: pipelineIds.map(pipelineId => jobQueries.historyOf(pipelineId, canListJobs)),
+    queries: pipelineIds.map(pipelineId =>
+      jobQueries.historyOf(pipelineId, canListJobs && !leaving.includes(pipelineId)),
+    ),
     // Folded here so TanStack Query memoizes it on the results.
     combine: (results: HistoryResult[]) => ({
       historyByPipelineId: new Map<string, PipelineHistory>(

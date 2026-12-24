@@ -1,6 +1,7 @@
 <script lang="ts">
   import { cubicOut } from 'svelte/easing';
   import { fade } from 'svelte/transition';
+  import { motionDuration } from '@scylla/ui';
   import LogoMarkImage from '@scylla/ui/assets/logo_mark.svg';
   import LogoMark from '@shared/presentation/ui/layout/LogoMark/LogoMark.svelte';
   import { ARRIVAL_MS, arrival } from './arrival.state.svelte.ts';
@@ -62,7 +63,8 @@
 {/if}
 
 <!--
-  Below lg, or with reduced motion: a 200 ms fade in, and a 200 ms fade out to the app. After a
+  Below lg: a 200 ms fade in, and a 200 ms fade out to the app. With reduced motion, the veil
+  comes and goes at once. After a
   sign-in with a provider, the veil is on the first frame, with no fade in.
 -->
 {#if arrival.covers && arrival.mode === 'fade'}
@@ -70,7 +72,7 @@
     aria-hidden="true"
     data-slot="arrival"
     class="fixed inset-0 z-100 flex items-center justify-center bg-sidebar"
-    transition:fade={{ duration: ARRIVAL_MS.fade, easing: cubicOut }}
+    transition:fade={{ duration: motionDuration(ARRIVAL_MS.fade), easing: cubicOut }}
   >
     <img src={LogoMarkImage} alt="" class="size-24 lg:size-70" />
   </div>

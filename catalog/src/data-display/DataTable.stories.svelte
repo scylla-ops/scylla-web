@@ -34,7 +34,7 @@
       header: 'State',
       size: 72,
       minSize: 72,
-      meta: { align: 'center', card: 'actions' },
+      meta: { align: 'right', card: 'actions' },
       cell: ({ row }) =>
         renderComponent(StatusShape, { state: row.original.state, label: row.original.state, size: 20 }),
     },

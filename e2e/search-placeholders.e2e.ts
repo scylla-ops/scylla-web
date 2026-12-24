@@ -41,7 +41,7 @@ const emptyMarketplace = (page: Page) =>
 
 const TEXTS = {
   en: { edit: 'Edit dashboard', add: 'Add a widget, or drop one here' },
-  fr: { edit: 'Modifier le tableau de bord', add: 'Ajoutez un widget, ou déposez-en un ici' },
+  fr: { edit: 'Modifier le tableau', add: 'Ajoutez un widget, ou déposez-en un ici' },
 };
 
 // A placeholder that is too long has no ellipsis while the field has the focus: the browser cuts it

@@ -10,7 +10,7 @@ export const editSecretMessages = {
   nextRun: msg`The pipelines that use this secret get the new value at their next run. Jobs that wait for a runner also get it. Running jobs keep the old value.`,
   usedBy: msg`Pipelines that use this secret`,
   noPipeline: msg`No pipeline uses this secret`,
-  usageFailed: msg`Could not load the pipelines that use this secret.`,
+  usageFailed: msg`We couldn't load the pipelines that use this secret.`,
   usageDenied: msg`You cannot see which pipelines use this secret.`,
   andMore: (count: number) => msg`${plural(count, { one: 'and # more', other: 'and # more' })}`,
   replaceValue: msg`Replace value`,

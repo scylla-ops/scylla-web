@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import { getQueryClient } from '@scylla/core-sdk';
+import { leaves } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -23,6 +24,7 @@ const role = {
 };
 
 let get: ReturnType<typeof vi.fn>;
+let catalog: ReturnType<typeof vi.fn>;
 let holders: ReturnType<typeof vi.fn>;
 let list: ReturnType<typeof vi.fn>;
 let remove: ReturnType<typeof vi.fn<(id: string, moveTo?: string) => Promise<void>>>;
@@ -32,6 +34,7 @@ let navigator: ReturnType<typeof installTestNavigator>;
 
 beforeEach(() => {
   get = vi.fn().mockResolvedValue(role);
+  catalog = vi.fn().mockResolvedValue([]);
   holders = vi.fn().mockResolvedValue({ holders: [], total: 0 });
   list = vi.fn().mockResolvedValue([]);
   remove = vi.fn().mockResolvedValue(undefined);
@@ -42,7 +45,7 @@ beforeEach(() => {
       roleRepository: {
         get,
         holders,
-        catalog: vi.fn().mockResolvedValue([]),
+        catalog,
         list,
         remove,
       },
@@ -74,7 +77,15 @@ describe('RoleDetail', () => {
     expect(skeleton.querySelector('[data-part="role-skeleton-about"]')).toBeInTheDocument();
   });
 
-  const ABSENT = 'This role does not exist, or you cannot read it.';
+  it('keeps the header on an error, with the kind of the page as its title', async () => {
+    get.mockRejectedValue(new Error('raw text'));
+    render(RoleDetail);
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Role' })).toBeInTheDocument();
+  });
+
+  const ABSENT = "This role doesn't exist, or you don't have access to it.";
 
   it.each(['NOT_FOUND', 'PERMISSION_DENIED'] as const)(
     'says that the role does not exist, or that nobody shows it, for %s',
@@ -108,18 +119,24 @@ describe('RoleDetail', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('keeps the skeleton while the read waits for the network', async () => {
+  it('says that the network is off, then loads the role when it comes back', async () => {
+    // The provider of the app mounts the client: it follows the network.
+    getQueryClient().mount();
     onlineManager.setOnline(false);
     try {
       render(RoleDetail, {});
       await new Promise(resolve => setTimeout(resolve, 20));
 
       expect(get).not.toHaveBeenCalled();
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-      expect(screen.getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+      const alert = screen.getByRole('alert');
+      expect(within(alert).getByRole('heading', { name: "You're offline" })).toBeInTheDocument();
+      expect(within(alert).queryByRole('button')).not.toBeInTheDocument();
     } finally {
       onlineManager.setOnline(true);
     }
+    expect(await screen.findByDisplayValue('Release')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    getQueryClient().unmount();
   });
 
   it('keeps the draft of the editor when a refetch fails', async () => {
@@ -138,13 +155,77 @@ describe('RoleDetail', () => {
   it('fades a built-in role in one time: its badges have no motion of their own', async () => {
     get.mockResolvedValue({ ...role, name: 'Viewer', builtin: true });
     const { container } = render(RoleDetail, {});
-    const title = await screen.findByRole('heading', { level: 1, name: 'Viewer' });
+    const about = await screen.findByRole('heading', { name: 'About this role' });
 
     await waitFor(() => {
       const animated = vi.mocked(Element.prototype.animate).mock.contexts as Element[];
       const inPage = animated.filter(element => container.contains(element));
       expect(inPage).toHaveLength(1);
-      expect(inPage[0]).toContainElement(title);
+      // The header stays still: only the parts under it fade in.
+      expect(inPage[0]).toContainElement(about);
+      expect(inPage[0].querySelector('h1')).toBeNull();
+    });
+  });
+
+  describe('the catalog of the permissions', () => {
+    const areas = [
+      {
+        id: 'workspace',
+        level: 'workspace',
+        machine: false,
+        permissions: [
+          { id: 'workspace.view', action: 'view', dependsOn: [], implicit: false },
+          { id: 'workspace.edit', action: 'edit', dependsOn: [], implicit: false },
+        ],
+      },
+    ];
+    const builtIn = { ...role, name: 'Viewer', builtin: true, permissions: ['workspace.view'] };
+
+    it('gives no count and no empty table while it loads', async () => {
+      get.mockResolvedValue(builtIn);
+      catalog.mockReturnValue(new Promise(() => {}));
+      render(RoleDetail, {});
+
+      await screen.findByRole('heading', { level: 1, name: 'Viewer' });
+      expect(screen.getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+      expect(screen.queryByText(/of 0/)).not.toBeInTheDocument();
+    });
+
+    it('shows its failure in the place of the table, then the table and the count after "Try again"', async () => {
+      get.mockResolvedValue(builtIn);
+      catalog.mockRejectedValue(new Error('raw text'));
+      render(RoleDetail, {});
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveAttribute('data-size', 'compact');
+      expect(alert).toHaveTextContent("We couldn't load the permissions");
+      expect(screen.getByRole('heading', { level: 1, name: 'Viewer' })).toBeInTheDocument();
+      expect(screen.queryByText(/of 0/)).not.toBeInTheDocument();
+
+      let arrive: (value: unknown) => void = () => undefined;
+      catalog.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+      const retry = within(alert).getByRole('button', { name: 'Try again' });
+      await userEvent.click(retry);
+      await waitFor(() => expect(retry).toHaveAttribute('aria-disabled', 'true'));
+      expect(screen.getByRole('alert')).toBe(alert);
+
+      arrive(areas);
+      expect(await screen.findByRole('tab', { name: /^Workspace/ })).toBeInTheDocument();
+      expect(screen.getByText(/^1 of 2 · \S/)).toBeInTheDocument();
+      expect(leaves(alert)).toBe(true);
+    });
+
+    it('keeps the table when a refresh fails', async () => {
+      get.mockResolvedValue(builtIn);
+      catalog.mockResolvedValue(areas);
+      render(RoleDetail, {});
+      const tab = await screen.findByRole('tab', { name: /^Workspace/ });
+      catalog.mockRejectedValue(new Error('raw text'));
+
+      await getQueryClient().refetchQueries();
+
+      expect(screen.getByRole('tab', { name: /^Workspace/ })).toBe(tab);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
   });
 
@@ -198,7 +279,8 @@ describe('RoleDetail', () => {
 
     const openDelete = async () => {
       render(RoleDetail, {});
-      await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+      await userEvent.click(await screen.findByRole('button', { name: /^Actions of/ }));
+      await userEvent.click(await findFloating('menuitem', 'Delete'));
       return within(await screen.findByRole('dialog'));
     };
 

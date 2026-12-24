@@ -17,11 +17,13 @@ from it.
 contextStore
 scyllaNavigate, type ScyllaNavigate       context-aware navigation (goToUser, goToAccount, …)
 workspaceUrl(name, path = 'dashboard') the URL of a page of any workspace, for a link
+openWorkspace(workspace, path?, options?) makes a workspace the active one and opens a page of it
 scyllaHref                                the URL of a page of the active workspace, for a link:
                                           project, jobs, job (with a node), triggers, runners, runner
 navigateTo, navigateBack                  plain navigation
 currentPathname, currentSearch            the current URL
 createSearchParams(names)                 parameters of the query string as state of a page
+onOpenRequest(name, open)                 opens a form of the page from the URL (`?add`)
 hasPage                                  whether the router has a page for a pathname, also through a redirect
 setAppNavigator, type AppNavigator, type NavigateOptions
 createResourceError                       NOT_FOUND on a detail page → toast + redirect
@@ -81,6 +83,7 @@ context.store.ts                     the store (persisted)
 scylla-navigate.ts                   context-aware navigation
 resource-error.state.svelte.ts             createResourceError
 search-params.state.svelte.ts              createSearchParams
+open-request.effect.svelte.ts              onOpenRequest
 ```
 
 ## The navigator
@@ -100,12 +103,20 @@ The navigator of the app is in `@scylla/core-sdk`; `index.ts` re-exports `naviga
   parameter, thus a default value writes nothing. The caller checks a value of the URL, because
   a person can type anything there.
 
+- **A link that opens a form of a page is `?add`** (or another name), and the page reads it with
+  `onOpenRequest('add', open)`, never one time when it mounts: a press on the "+" of the sidebar
+  while the page is open changes only the query. The parameter goes away when the form opens, thus
+  a second press opens it again and a reload does not. `open` checks the permission.
+
 ## Rules that bite here
 
 - **`scyllaNavigate` is the only sanctioned way to navigate between scoped screens.** It builds
   URLs from the current context so callers do not hand-assemble
   `/${workspaceSlug}/projects/${projectId}/…`. A template string passed to `navigateTo` is how a route
   change becomes fourteen broken links.
+- **A change of the active workspace goes through `openWorkspace`.** `setWorkspace` closes the page on
+  the screen, with its draft: `openWorkspace` asks the leave guard first, and changes nothing when
+  the person stays. `setWorkspace` alone is for the sync with the URL and for a page with no draft.
 - **A link takes its URL from `scyllaHref`**, for the same reason. It reads the workspace of the
   store when it runs, but the caller gives the project: a link of the dashboard opens a job of any
   project. The router follows a click on it in the tab; a middle click opens a new tab.

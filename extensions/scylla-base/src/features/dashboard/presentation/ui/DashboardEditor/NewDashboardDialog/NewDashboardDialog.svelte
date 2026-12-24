@@ -9,7 +9,7 @@
     open: boolean;
     /** The open dashboard: "Current dashboard" copies it. */
     current: { id: string; name: string } | null;
-    onCreate: (name: string, start: DashboardStart, makeDefault: boolean) => void;
+    onCreate: (name: string, start: DashboardStart, makeDefault: boolean) => void | Promise<void>;
     onClose: () => void;
   }
 

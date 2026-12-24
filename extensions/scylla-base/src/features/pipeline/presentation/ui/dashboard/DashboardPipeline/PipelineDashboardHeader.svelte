@@ -1,13 +1,14 @@
 <script lang="ts">
   import KeyIcon from '@lucide/svelte/icons/key';
   import UsersIcon from '@lucide/svelte/icons/users';
+  import { loadProjectTitle } from '@base/features/project';
   import { Permission, can } from '@platform/authz';
   import { scyllaNavigate } from '@platform/context';
-  import { createMutation } from '@scylla/core-sdk';
-  import { Button } from '@scylla/ui/primitives';
+  import { Button, Skeleton } from '@scylla/ui/primitives';
   import { FeatureHeader } from '@scylla/ui';
   import { createFeatureSelection } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
+  import { createBulkDelete } from '@shared/presentation/bulk-delete.state.ts';
   import { pipelineMutations } from '@base/features/pipeline/presentation/pipeline.queries.ts';
   import { pipelineMessages } from '@base/features/pipeline/presentation/messages/pipeline.messages.ts';
 
@@ -15,16 +16,17 @@
     /** `undefined` while the list loads: no `0` shows then. */
     numberOfPipelines: number | undefined;
     pipelineIds: string[];
+    projectId?: string;
+    /** The repository that the project is linked to, e.g. `acme/api`. */
+    repository?: string;
   }
 
-  let { numberOfPipelines, pipelineIds }: Props = $props();
+  let { numberOfPipelines, pipelineIds, projectId, repository }: Props = $props();
 
-  const deletePipeline = createMutation(() => pipelineMutations.remove());
+  const bulkDelete = createBulkDelete(() => pipelineMutations.remove());
 
   // A getter: the ids arrive later.
-  const selection = createFeatureSelection('pipelines', () => pipelineIds, {
-    deleteItem: id => deletePipeline.mutateAsync(id),
-  });
+  const selection = createFeatureSelection('pipelines', () => pipelineIds, bulkDelete);
 
   const canCreate = $derived(can(Permission.CREATE_PIPELINE));
   const canDelete = $derived(can(Permission.DELETE_PIPELINE));
@@ -47,18 +49,38 @@
   {/if}
 {/snippet}
 
-<div class="flex w-full items-center gap-4">
-  <FeatureHeader
-    count={numberOfPipelines}
-    label={t(pipelineMessages.pipeline)}
-    pluralLabel={t(pipelineMessages.pipelines)}
-    onNew={() => scyllaNavigate.goToCreatePipeline()}
-    newLabel={t(pipelineMessages.newPipeline)}
-    canNew={canCreate}
-    newDeniedReason={t(pipelineMessages.createDenied)}
-    {canDelete}
-    deleteDeniedReason={t(pipelineMessages.deleteDenied)}
-    extraActions={projectShortcuts}
-    {...selection.headerProps}
-  />
-</div>
+<!-- A loader from the barrel: the icon and the name of the project. -->
+{#snippet projectIcon()}
+  {#if projectId}
+    <!-- The place of the icon is there from the start: the title does not move. -->
+    {#await loadProjectTitle()}
+      <Skeleton class="size-12 rounded-xl" />
+    {:then title}
+      <title.default part="icon" {projectId} {repository} />
+    {/await}
+  {/if}
+{/snippet}
+
+{#snippet projectName()}
+  {#if projectId}
+    {#await loadProjectTitle() then title}
+      <title.default part="name" {projectId} {repository} />
+    {/await}
+  {/if}
+{/snippet}
+
+<FeatureHeader
+  count={numberOfPipelines}
+  label={t(pipelineMessages.pipeline)}
+  pluralLabel={t(pipelineMessages.pipelines)}
+  leading={projectIcon}
+  underLabel={projectName}
+  onNew={() => scyllaNavigate.goToCreatePipeline()}
+  newLabel={t(pipelineMessages.newPipeline)}
+  canNew={canCreate}
+  newDeniedReason={t(pipelineMessages.createDenied)}
+  {canDelete}
+  deleteDeniedReason={t(pipelineMessages.deleteDenied)}
+  extraActions={projectShortcuts}
+  {...selection.headerProps}
+/>

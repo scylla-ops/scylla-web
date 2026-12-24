@@ -3,6 +3,9 @@ import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { contextStore } from '@platform/context';
 import { getQueryClient } from '@scylla/core-sdk';
+import { addRow, expectAddRow } from '@test/add-row.ts';
+import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
+import { CARD_GRID_CLASS } from '@scylla/ui';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { FragmentEntity } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
 import FragmentLibraryPage from './FragmentLibrary.page.svelte';
@@ -82,17 +85,17 @@ beforeEach(() => contextStore.setState({ workspace: { id: 'ws-1', name: 'acme', 
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('FragmentLibraryPage', () => {
-  it('keeps the toolbar while the fragments load, with a bar in place of the count, then the cards', () => {
+  it('keeps the toolbar while the fragments load, with the title and no count, then the cards', () => {
     renderPage(() => new Promise(() => {}));
 
     const search = screen.getByRole('searchbox', { name: 'Search the library' });
     // "/" from the page reaches the search, also while the list loads.
     expect(search).toHaveAttribute('aria-keyshortcuts', '/');
-    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Fragments$/);
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
-    const cards = skeleton.querySelectorAll('[data-slot="skeleton"].h-\\[182px\\]');
+    const cards = skeleton.querySelectorAll('[data-slot="skeleton"].h-\\[194px\\]');
     expect(cards).toHaveLength(6);
-    expect(cards[0]?.parentElement).toHaveClass('md:grid-cols-2', 'xl:grid-cols-3');
+    expect(cards[0]?.parentElement).toHaveClass(...CARD_GRID_CLASS.split(' '));
   });
 
   it('keeps the load error on screen while "Try again" runs, then shows the cards', async () => {
@@ -103,6 +106,10 @@ describe('FragmentLibraryPage', () => {
       .mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
     renderPage(list);
     const alert = await screen.findByRole('alert');
+    // The header stays, with its action; there is nothing to search.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Fragments$/);
+    expect(screen.getByRole('button', { name: 'Browse marketplace' })).toBeInTheDocument();
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
 
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 
@@ -227,5 +234,37 @@ describe('FragmentLibraryPage', () => {
     const search = screen.getByRole('searchbox', { name: 'Search the library' });
     expect(search).toHaveValue('');
     expect(search).toHaveFocus();
+  });
+});
+
+describe('the end of the fragments', () => {
+  const allow = (permissions: Permission[]) =>
+    permissionsStore.setState({
+      permissions: {
+        scopes: [
+          {
+            scope: PermissionScope.WORKSPACE,
+            scopeId: 'ws-1',
+            access: { kind: 'restricted', permissions },
+          },
+        ],
+      },
+    });
+  afterEach(() => permissionsStore.setState({ permissions: null }));
+
+  it('leads to the marketplace, and goes away in a search', async () => {
+    allow([Permission.LIST_PIPELINES_BY_WORKSPACE]);
+    renderPage(LIBRARY);
+    await expectAddRow('Browse marketplace');
+
+    await userEvent.type(screen.getByRole('searchbox'), 'rust');
+    await expectAddRow(null);
+  });
+
+  it('is not there for a person who may not open the marketplace', async () => {
+    allow([]);
+    renderPage(LIBRARY);
+    expect(await screen.findByText('rust-ci')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
   });
 });

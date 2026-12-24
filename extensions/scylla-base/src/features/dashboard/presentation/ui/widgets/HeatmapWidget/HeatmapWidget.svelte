@@ -1,9 +1,12 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import CalendarDaysIcon from '@lucide/svelte/icons/calendar-days';
+  import { isOffline } from '@scylla/core-sdk';
   import { ChartHeatCell, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { intlLocale, t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
   import { heatmapMessages as messages } from '@base/features/dashboard/presentation/messages/heatmap.messages.ts';
   import {
     busiestCell,
@@ -46,7 +49,7 @@
   >
     {#each levels as row, weekday (weekday)}
       {#if labels}
-        <span class="flex items-center font-mono text-[11px] leading-none text-muted-foreground">{names[weekday]}</span>
+        <span class="flex items-center font-mono text-2xs leading-none text-muted-foreground">{names[weekday]}</span>
       {/if}
       {#each row as level, hour (hour)}<ChartHeatCell {level} class="size-full rounded-[3px]" />{/each}
     {/each}
@@ -54,16 +57,16 @@
 {/snippet}
 
 {#snippet hours()}
-  <div class="flex justify-between font-mono text-[11px] text-muted-foreground tabular-nums" style="padding-left: {labelPx}px" aria-hidden="true">
+  <div class="flex justify-between font-mono text-2xs text-muted-foreground tabular-nums" style="padding-left: {labelPx}px" aria-hidden="true">
     {#each axis as hour (hour)}<span>{t(messages.hour(hour))}</span>{/each}
   </div>
 {/snippet}
 
 {#snippet legend()}
   <span class="flex items-center gap-1.5">
-    <span>{t(messages.less)}</span>
+    <span class="@max-sm:sr-only">{t(messages.less)}</span>
     {#each LEGEND as level (level)}<ChartHeatCell {level} />{/each}
-    <span>{t(messages.more)}</span>
+    <span class="@max-sm:sr-only">{t(messages.more)}</span>
   </span>
 {/snippet}
 
@@ -76,13 +79,15 @@
 {/snippet}
 
 {#snippet side()}
-  {@render grid('h-[34px] w-[64px] gap-px', false)}
+  <!-- On a narrower card, the title needs the room of the picture. The busiest hour stays. -->
+  {@render grid('h-[34px] w-[64px] gap-px @max-5xl:hidden', false)}
 {/snippet}
 
 <Widget
   {size}
   {editing}
   title={t(messages.title)}
+  shortTitle={t(widgetMessages.short.byHour)}
   icon={CalendarDaysIcon as LucideIcon}
   meta={size === 'm' || size === 'l' ? t(messages.lastDays(heatmap.days)) : undefined}
   aside={size === 'xs' ? undefined : aside}
@@ -92,7 +97,8 @@
     {size}
     locked={!widgets.canReadJobs}
     loading={heatmap.stats.isPending}
-    error={heatmap.stats.isError}
+    error={isLoadFailed(heatmap.stats)}
+    offline={isOffline(heatmap.stats)}
     onRetry={() => void heatmap.stats.refetch()}
     empty={!busiest}
     emptyTitle={t(messages.empty)}

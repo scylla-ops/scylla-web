@@ -64,7 +64,7 @@
     >
       <Icon class={compact ? 'size-4' : 'size-5'} />
     </span>
-    <svelte:element this={tag} class={compact ? 'text-[15px] leading-5' : 'text-xl'}>{title}</svelte:element>
+    <svelte:element this={tag} class={compact ? 'text-base leading-5' : 'text-xl'}>{title}</svelte:element>
   </div>
   <div class={compact ? 'contents' : 'flex flex-col items-center gap-3'}>
     {#if description}

@@ -57,13 +57,14 @@
     <div class="flex items-center gap-3">
       <ProjectIcon icon={project.icon} size={36} />
       <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-        <div class="flex min-w-0 items-center gap-2">
-          <CardTitle class="min-w-0 truncate text-base" title={project.name}>
-            {project.name}
-          </CardTitle>
+        <CardTitle class="min-w-0 truncate text-base" data-hint={project.name}>
+          {project.name}
+        </CardTitle>
+        <!-- Under the name: in a narrow card the badge would take its whole room. -->
+        <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
           <WidgetZone point={projectPoints.cardBadge} {context} />
+          <WidgetZone point={projectPoints.cardSubtitle} {context} />
         </div>
-        <WidgetZone point={projectPoints.cardSubtitle} {context} />
       </div>
       <ProjectCardControls {project} {section} {reordering} />
     </div>

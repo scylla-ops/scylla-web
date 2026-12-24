@@ -1,15 +1,13 @@
 <script lang="ts">
   import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
-  import { fade } from 'svelte/transition';
-  import { motionDuration } from '../../motion/reduced-motion.ts';
-  import { SWAP_IN } from '../../motion/swap.ts';
+  import { fadeIn } from '../../motion/enter.ts';
   import { cn } from '../../utils/index.ts';
 
   interface Props {
     /** The text that shows now. */
     text: string;
     /**
-     * The other texts that this place shows in another state ("Saving...", "Reopen"). The place
+     * The other texts that this place shows in another state ("Saving…", "Reopen"). The place
      * takes the width of the longest, thus the button and its neighbours do not move when the
      * text changes.
      */
@@ -34,7 +32,7 @@
     <!-- A fade only, with no scale: the label does not move in the button. -->
     <span
       class={cn('col-start-1 row-start-1', busy && 'opacity-0')}
-      in:fade={{ duration: motionDuration(SWAP_IN.duration) }}
+      in:fadeIn
     >
       {text}
     </span>

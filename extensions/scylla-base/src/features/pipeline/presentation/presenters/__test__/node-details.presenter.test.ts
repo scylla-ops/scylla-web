@@ -24,7 +24,7 @@ describe('nodeDetails', () => {
     expect(details.rows).toEqual([
       { label: 'Working directory', value: 'web', code: true },
       { label: 'Container image', value: 'node:24', code: true },
-      { label: 'Timeout', value: '20m 0s' },
+      { label: 'Timeout', value: '20\u00a0min' },
       { label: 'Retries', value: '2' },
     ]);
     expect(details.env).toEqual([

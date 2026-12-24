@@ -1,7 +1,9 @@
+import { i18n } from '@lingui/core';
+import { toast } from '@scylla/ui/utils';
+import { ToastMessages } from '@shared/utils/toast-messages.ts';
 import { createMutation, createQuery } from '@scylla/core-sdk';
 import { createDialogTarget } from '@scylla/ui/state';
-import { t } from '@scylla/ui/i18n';
-import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { repositoryLinkQueries } from '@base/features/integrations';
 import { createGitEvents, type PipelineStartPanelContext } from '@base/features/pipeline';
 import {
@@ -47,14 +49,11 @@ export const createPipelineTriggersPanel = (context: () => PipelineStartPanelCon
 
   return {
     get isLoading() {
-      return query.isLoading;
+      return query.isLoading && !this.failure;
     },
     /** The first load failed. A failed refetch keeps the rows. */
-    get loadError(): string | null {
-      if (!query.isLoadingError) return null;
-      return query.error instanceof ScyllaError
-        ? query.error.userMessage()
-        : t(triggersMessages.loadError);
+    get failure() {
+      return titledLoadFailureOf(query, triggersMessages.loadError);
     },
     get triggers() {
       return triggers;
@@ -114,9 +113,12 @@ export const createPipelineTriggersPanel = (context: () => PipelineStartPanelCon
     edit(trigger: TriggerEntity) {
       triggersNavigation.toEdit(pipelineId(), trigger.id);
     },
-    /** The trigger that the confirmation of a delete names. */
     get deleting() {
       return deleting.current;
+    },
+    /** The trigger that the confirmation names: it stays while the dialog closes. */
+    get deletingShown() {
+      return deleting.shown;
     },
     askDelete(trigger: TriggerEntity) {
       deleting.open(trigger);
@@ -125,8 +127,15 @@ export const createPipelineTriggersPanel = (context: () => PipelineStartPanelCon
       deleting.close();
     },
     confirmDelete() {
-      if (deleting.current) remove.mutate(deleting.current.id);
+      const trigger = deleting.current;
       deleting.close();
+      if (!trigger) return;
+      remove
+        .mutateAsync(trigger.id)
+        .then(() => toast.success(i18n._(ToastMessages.TRIGGER_DELETE)))
+        .catch(() => {
+          // The global mutation handler toasts the error.
+        });
     },
   };
 };

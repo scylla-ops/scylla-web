@@ -1,9 +1,9 @@
 <script lang="ts">
+  import PencilIcon from '@lucide/svelte/icons/pencil';
   import { can, Permission } from '@platform/authz';
   import { contextStore } from '@platform/context';
   import {
     createQuery,
-    isRetrying,
     navigateTo,
     routeParams,
     routePathname,
@@ -17,12 +17,13 @@
   import { projectQueries } from '@base/features/project';
   import { roleQueries } from '@base/features/roles';
   import { userQueries } from '@base/features/user';
-  import { ErrorState, SearchSelect, enter } from '@scylla/ui';
+  import { enter, ErrorState, PageAction, PageFrame, PageHeader, SearchSelect } from '@scylla/ui';
   import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
-  import { Button } from '@scylla/ui/primitives';
+  import { Skeleton } from '@scylla/ui/primitives';
   import { toRune } from '@scylla/ui/stores';
-  import { Identity, identityKindOf } from '@shared/presentation/ui';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { IdentityAvatar, IdentityBadge, identityKindOf } from '@shared/presentation/ui';
   import {
     effectiveHint,
     membershipMessages,
@@ -47,6 +48,7 @@
   const projectsQuery = createQuery(() => ({
     ...projectQueries.lookup(workspaceId ?? ''),
     enabled: !!workspaceId,
+    meta: { toastsLoadError: true },
   }));
   const projects = $derived(projectsQuery.data?.items ?? []);
 
@@ -69,7 +71,13 @@
   const catalogQuery = createQuery(() => roleQueries.catalog());
   const meQuery = createQuery(() => userQueries.me());
   const member = $derived(accessQuery.data?.member);
-  const retrying = $derived(isRetrying(accessQuery));
+  const failure = $derived(titledLoadFailureOf(accessQuery, membershipMessages.memberNotFound));
+  const loading = $derived(!accessQuery.data && !failure);
+  const kind = $derived(member ? identityKindOf(member) : 'person');
+  const self = $derived(!!member && member.actorId === meQuery.data?.id);
+  const catalogFailure = $derived(
+    titledLoadFailureOf(catalogQuery, membershipMessages.permissionsLoadError),
+  );
 
   const name = $derived(member?.displayName ?? '');
   $effect(() => {
@@ -92,42 +100,54 @@
   };
 </script>
 
-<div class="flex w-full flex-col gap-6 pb-20">
-  {#if (accessQuery.isLoading || catalogQuery.isLoading) && !retrying}
+{#snippet avatar()}
+  {#if member}
+    <IdentityAvatar profile={memberProfile({ ...member, name })} {kind} {self} size={48} />
+  {:else if loading}
+    <Skeleton class="size-12 rounded-full" />
+  {/if}
+{/snippet}
+
+{#snippet badge()}
+  {#if member}<IdentityBadge profile={memberProfile({ ...member, name })} {kind} {self} />{/if}
+{/snippet}
+
+{#snippet actions()}
+  {#if member && canManage}
+    <PageAction
+      label={t(membershipMessages.changeRoles)}
+      icon={PencilIcon}
+      onclick={() =>
+        changing.open({ name, holder: member.actorKind === 'user' ? 'people' : 'apps' })}
+    />
+  {/if}
+{/snippet}
+
+<PageFrame>
+  <PageHeader
+    {loading}
+    title={member ? name : t(membershipMessages.member)}
+    leading={avatar}
+    badges={badge}
+    description={member ? t(whatCanDo(name)) : undefined}
+    pinned={actions}
+  />
+
+  {#if loading}
     <MemberAccessSkeleton />
-  {:else if accessQuery.isError || retrying || !member}
+  {:else if failure}
+    <ErrorState {...failure} />
+  {:else if !member}
     <!-- No retry when the read gave no member: a new read gives the same answer. -->
     <ErrorState
       message={t(membershipMessages.memberNotFound)}
-      onRetry={accessQuery.isError || retrying ? () => void accessQuery.refetch() : undefined}
-      {retrying}
     />
   {:else}
-    <!-- One part fades in: the header, the roles and the access start with it, so their own
-      enter motion does not play. -->
-    <div class="flex flex-col gap-6" in:enter>
+    <!-- One part fades in: the roles and the access start with it, so their own enter motion
+      does not play. -->
+    <div in:enter>
       {#key member.actorId}
-        <header class="flex items-start justify-between gap-6">
-          <div class="flex min-w-0 flex-col gap-3">
-            <Identity
-              format="header"
-              profile={memberProfile({ ...member, name })}
-              kind={identityKindOf(member)}
-              self={member.actorId === meQuery.data?.id}
-            />
-            <p class="max-w-3xl text-sm text-muted-foreground">{t(whatCanDo(name))}</p>
-          </div>
-          {#if canManage}
-            <Button
-              onclick={() =>
-                changing.open({ name, holder: member.actorKind === 'user' ? 'people' : 'apps' })}
-            >
-              {t(membershipMessages.changeRoles)}
-            </Button>
-          {/if}
-        </header>
-
-        <div class="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
           <MemberRolesCard roles={member.roles} workspaceId={workspaceId ?? undefined} {workspaceName} />
 
           <section class="overflow-hidden rounded-2xl border bg-card">
@@ -148,7 +168,8 @@
               />
             </div>
             <EffectiveAccessTable
-              areas={catalogQuery.data ?? []}
+              areas={catalogQuery.data}
+              failure={catalogFailure}
               level={scopeId ? 'project' : 'workspace'}
               scopeId={scopeId || (workspaceId ?? '')}
               {scopeName}
@@ -160,7 +181,6 @@
         </div>
       {/key}
     </div>
-
   {/if}
 
   {#if workspaceId}
@@ -178,4 +198,4 @@
       onChanged={() => accessQuery.refetch()}
     />
   {/if}
-</div>
+</PageFrame>

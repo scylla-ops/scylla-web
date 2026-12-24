@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { getQueryClient } from '@scylla/core-sdk';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { RoleEntity } from '../../../../domain/entities/role.entity.ts';
-import { findTooltip, render, withQueryClient, withRegistry } from '@test/render.ts';
+import { sizeBoxes } from '@test/layout.ts';
+import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import RolesList from '../RolesList.svelte';
 
@@ -51,11 +52,58 @@ describe('RolesList', () => {
     render(RolesList);
 
     const role = await screen.findByRole('columnheader', { name: 'Role' });
-    expect(role.closest('table')).toHaveClass('table-fixed', 'min-w-[640px]');
-    expect(role).toHaveClass('w-[38%]');
+    expect(role.closest('table')).toHaveClass('table-fixed');
+    expect(role).toHaveClass('w-[37%]');
     expect(screen.getByRole('columnheader', { name: 'Permissions' }).className).not.toMatch(
       /\bw-/,
     );
+  });
+
+  it('shows each role as a card in a box under 800 px, with its whole name and no table', async () => {
+    sizeBoxes(799);
+    render(RolesList);
+
+    const card = (await screen.findByText('Workspace owner')).closest('article');
+    expect(card).toBeInTheDocument();
+    expect(screen.getByText('Workspace owner')).not.toHaveClass('truncate');
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('sorts the cards by name with a button that tells the order, and keeps the sort of the table', async () => {
+    const other = { ...owner, key: 'admin', name: 'Workspace admin' };
+    repository.list.mockResolvedValue([owner, other]);
+    sizeBoxes(799);
+    render(RolesList);
+    const names = () => screen.getAllByRole('article').map(card => within(card).getAllByRole('button')[0].textContent?.trim());
+    const button = screen.getByRole('button', { name: 'Sort by name (not sorted)' });
+    await screen.findByText('Workspace owner');
+
+    await userEvent.click(button);
+    expect(names()).toEqual(['Workspace admin', 'Workspace owner']);
+    expect(button).toHaveAccessibleName('Sort by name (A to Z)');
+
+    await userEvent.click(button);
+    expect(names()).toEqual(['Workspace owner', 'Workspace admin']);
+    expect(button).toHaveAccessibleName('Sort by name (Z to A)');
+
+    await userEvent.click(button);
+    expect(button).toHaveAccessibleName('Sort by name (not sorted)');
+  });
+
+  it('gives the chips of a card its whole width, and shows the whole description', async () => {
+    sizeBoxes(799);
+    repository.list.mockResolvedValue([{ ...owner, fullControl: false, permissions: ['project.edit'] }]);
+    repository.catalog.mockResolvedValue([
+      { id: 'project', level: 'project', permissions: ['view', 'edit'].map(action => ({ id: `project.${action}`, action, implies: [] })) },
+    ]);
+    render(RolesList);
+
+    const card = (await screen.findByText('Workspace owner')).closest('article')!;
+    // The chips measure their box: a box as wide as its chips never takes a chip back.
+    for (let box = card.querySelector('[data-measure]')!.parentElement!; box !== card; box = box.parentElement!) {
+      expect(box.className).not.toMatch(/\bw-fit\b/);
+    }
+    expect(within(card).getByText(/its owners/)).not.toHaveClass('truncate');
   });
 
   it('shows the toolbar and the rows of the table at their height while the roles load', () => {
@@ -70,7 +118,7 @@ describe('RolesList', () => {
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     // The header, the label of a group, then the roles, at the heights of the real rows.
     const header = skeleton.querySelector<HTMLElement>('[data-part="roles-skeleton-header"]');
-    expect(header?.style.height).toBe('40px');
+    expect(header?.style.height).toBe('32px');
     const group = skeleton.querySelector<HTMLElement>('[data-part="roles-skeleton-group"]');
     expect(group?.style.height).toBe('36px');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="roles-skeleton-row"]');
@@ -116,11 +164,7 @@ describe('RolesList', () => {
     const line = screen.getAllByText('Workspace').find(one => one.closest('td'))!.parentElement!;
     expect(line).toHaveClass('truncate');
     expect(line).toHaveTextContent(text);
-    // jsdom has no layout: give the line a text wider than its box.
-    Object.defineProperty(line, 'scrollWidth', { configurable: true, value: 400 });
-    Object.defineProperty(line, 'clientWidth', { configurable: true, value: 200 });
-    await userEvent.hover(line);
-    expect(await findTooltip()).toHaveTextContent(text);
+    expect(line).toHaveAttribute('data-hint', text);
   });
 
   it('names its last column for the screen readers: no header cell is empty', async () => {
@@ -138,7 +182,7 @@ describe('RolesList', () => {
 
     const name = await screen.findByRole('button', { name: long });
     expect(name).toHaveClass('truncate');
-    expect(name).toHaveAttribute('title', long);
+    expect(name).toHaveAttribute('data-hint', long);
   });
 
   it('keeps the table and its header on a search with no match, then clears the filter and the search', async () => {
@@ -183,15 +227,16 @@ describe('RolesList', () => {
     const down = (rpc: string) =>
       new ScyllaError('down', { code: 'UNAVAILABLE', rpc: `/roles.RoleService/${rpc}` });
 
-    it('shows the same error state as the roles when only the catalog fails, with its own trace', async () => {
+    it('shows the same error state as the roles when only the catalog fails, with no code of the server', async () => {
       repository.catalog = vi.fn().mockRejectedValue(down('ListPermissionCatalog'));
       render(RolesList);
 
       const alert = await screen.findByRole('alert');
       expect(
-        within(alert).getByRole('heading', { level: 2, name: 'The roles did not load' }),
+        within(alert).getByRole('heading', { level: 2, name: "We couldn't load the roles" }),
       ).toBeInTheDocument();
-      expect(within(alert).getByText('UNAVAILABLE · ListPermissionCatalog')).toBeInTheDocument();
+      expect(alert).toHaveTextContent("Can't reach the server. Try again in a moment.");
+      expect(alert).not.toHaveTextContent(/UNAVAILABLE|ListPermissionCatalog/);
     });
 
     it('reads the roles and the catalog again with one click, and keeps one error state until both load', async () => {
@@ -214,11 +259,10 @@ describe('RolesList', () => {
       expect(repository.list).toHaveBeenCalledTimes(2);
       expect(repository.catalog).toHaveBeenCalledTimes(2);
       roles([owner]);
-      // The roles are back, the catalog still runs: the same state, still busy, with its trace.
+      // The roles are back, the catalog still runs: the same state, still busy.
       await new Promise(resolve => setTimeout(resolve));
       expect(screen.getByRole('alert')).toBe(alert);
       expect(button).toHaveAttribute('aria-disabled', 'true');
-      expect(within(alert).getByText('UNAVAILABLE · ListRoles')).toBeInTheDocument();
 
       catalog([]);
       expect(await screen.findByText('Workspace owner')).toBeInTheDocument();

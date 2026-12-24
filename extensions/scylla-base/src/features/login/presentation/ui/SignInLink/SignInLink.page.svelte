@@ -2,7 +2,7 @@
   import { FieldMessage } from '@scylla/ui';
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import { Button } from '@scylla/ui/primitives';
-  import { FormItemType, ScyllaForm, ScyllaLoadingScreen, type FormItem } from '@scylla/ui';
+  import { FormItemType, ScyllaForm, ScyllaLoadingScreen, SubmitButton, type FormItem } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
   import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -32,14 +32,13 @@
       : [],
   );
 
-  // Only an answer of the server says that the link is gone. A failure of the network does not: the
-  // link still waits, and the person tries again.
-  const unreachable = $derived(
-    pending.error ? ScyllaError.from(pending.error).isNetworkError() : false,
+  // Only NOT_FOUND says that the link is gone. After each other error the link can still wait, and
+  // the person tries again.
+  const isGone = (error: unknown) => !!error && ScyllaError.from(error).code === 'NOT_FOUND';
+  const failure = $derived(
+    pending.error && !isGone(pending.error) ? ScyllaError.from(pending.error) : null,
   );
-  const linkGone = $derived(
-    link.error ? ScyllaError.from(link.error).code === 'NOT_FOUND' : false,
-  );
+  const linkGone = $derived(isGone(link.error));
 </script>
 
 <!-- The legal links that the operator turned on, at the bottom of the frame. -->
@@ -49,8 +48,13 @@
 
 {#if link.isSuccess || pending.isPending}
   <ScyllaLoadingScreen />
-{:else if unreachable}
-  <AuthLayout footer={legalFooter} title={t(m.unreachableTitle)} description={t(m.unreachable)}>
+{:else if failure}
+  {@const unreachable = failure.isNetworkError()}
+  <AuthLayout
+    footer={legalFooter}
+    title={t(unreachable ? m.unreachableTitle : m.loadErrorTitle)}
+    description={unreachable ? t(m.unreachable) : failure.userMessage()}
+  >
     <Button class="w-full" onclick={() => pending.refetch()}>{t(m.tryAgain)}</Button>
   </AuthLayout>
 {:else if !pending.data || linkGone}
@@ -83,16 +87,18 @@
       isPending={link.isPending}
       onSubmit={values => link.mutate(values.password)}
     >
-      {#snippet footer({ isValid, isPending })}
+      {#snippet footer({ isPending })}
         <FieldMessage
           role="alert"
           size="sm"
           class="text-center"
           message={link.error && ScyllaError.from(link.error).userMessage()}
         />
-        <Button type="submit" class="mt-2 w-full" disabled={!isValid || isPending}>
-          {t(m.submit(pending.data?.providerName ?? ''))}
-        </Button>
+        <SubmitButton
+          class="mt-2 w-full"
+          label={t(m.submit(pending.data?.providerName ?? ''))}
+          pending={isPending}
+        />
       {/snippet}
     </ScyllaForm>
     <Button href="/login" variant="outline" class="mt-2 w-full">{t(m.notMine)}</Button>

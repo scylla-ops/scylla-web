@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
+import { addRow, expectAddRow } from '@test/add-row.ts';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -86,7 +87,7 @@ describe('PendingInvitations', () => {
 
     expect(await screen.findByText(/Invited by Grace Hopper/)).toBeInTheDocument();
     const avatar = document.querySelector(
-      '[data-part="inviter"] [title="Invited by Grace Hopper"]',
+      '[data-part="inviter"] [data-hint="Invited by Grace Hopper"]',
     );
     expect(avatar).toBeInTheDocument();
     expect(avatar).toHaveTextContent('GH');
@@ -183,7 +184,7 @@ describe('PendingInvitations', () => {
 
     const email = await screen.findByText('ada@example.com');
     expect(email).toHaveClass('truncate');
-    expect(email).toHaveAttribute('title', 'ada@example.com');
+    expect(email).toHaveAttribute('data-hint', 'ada@example.com');
   });
 
   it('offers to invite by email in the empty card, with the action of the page', async () => {
@@ -250,5 +251,22 @@ describe('PendingInvitations', () => {
 
     expect(screen.queryByText('Open invitations')).not.toBeInTheDocument();
     expect(repository.list).not.toHaveBeenCalled();
+  });
+});
+
+describe('the end of the list', () => {
+  it('invites one more person, only when the page can', async () => {
+    const onInvite = vi.fn();
+    setUp(true, { onInvite });
+    await expectAddRow('Invite by email');
+
+    await userEvent.click(addRow()!);
+    expect(onInvite).toHaveBeenCalledOnce();
+  });
+
+  it('is not there with no dialog to open', async () => {
+    setUp();
+    expect(await screen.findByText('ada@example.com')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
   });
 });

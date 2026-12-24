@@ -11,20 +11,21 @@
 <!-- An outdated runner runs only some jobs; the server refuses an unsupported one. -->
 {#if runner.compatibility === 'outdated'}
   <Badge
-    variant="outline"
-    class="items-center justify-center gap-1 border-warning/60 bg-warning/10 text-foreground"
-    title={t(messages.updateNeededHint)}
+    variant="tint"
+    tone="warning"
+    data-hint={t(messages.updateNeededHint)}
   >
-    <TriangleAlertIcon class="text-warning" aria-hidden="true" />
+    <TriangleAlertIcon aria-hidden="true" />
     {t(messages.updateNeeded)}
+    <span class="sr-only">{t(messages.updateNeededHint)}</span>
   </Badge>
 {:else if runner.compatibility === 'unsupported'}
   <Badge
     variant="destructive"
-    class="items-center justify-center gap-1"
-    title={t(messages.incompatibleHint)}
+    data-hint={t(messages.incompatibleHint)}
   >
     <TriangleAlertIcon aria-hidden="true" />
     {t(messages.incompatible)}
+    <span class="sr-only">{t(messages.incompatibleHint)}</span>
   </Badge>
 {/if}

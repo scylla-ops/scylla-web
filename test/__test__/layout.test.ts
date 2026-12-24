@@ -21,7 +21,7 @@ describe('expectNoLayoutShift', () => {
     const within = row('<button id="cancel">Cancel</button><button id="submit">Save</button>');
 
     await expect(
-      expectNoLayoutShift(() => (byId('submit').textContent = 'Saving...'), byId('cancel'), {
+      expectNoLayoutShift(() => (byId('submit').textContent = 'Saving…'), byId('cancel'), {
         within,
         align: 'end',
       }),

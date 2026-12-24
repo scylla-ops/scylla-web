@@ -17,10 +17,12 @@
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onContinue: () => void;
-    title?: string;
+    /** Asks with the name of the item and the action, e.g. "Delete the secret “TOKEN”?". */
+    title: string;
+    /** Default: "You can't undo this." */
     description?: string;
-    /** Says what the action does, e.g. "Deactivate". Default: "Continue". */
-    continueLabel?: string;
+    /** Says what the action does, e.g. "Deactivate". */
+    continueLabel: string;
     /** Says what the cancel does, e.g. "Stay". Default: "Cancel". */
     cancelLabel?: string;
     /** `default`: an action that takes nothing away, e.g. "Reactivate". */
@@ -58,7 +60,7 @@
 <AlertDialog {open} {onOpenChange}>
   <AlertDialogContent>
     <AlertDialogHeader>
-      <AlertDialogTitle>{title ?? t(confirmOperationMessages.title)}</AlertDialogTitle>
+      <AlertDialogTitle>{title}</AlertDialogTitle>
       <AlertDialogDescription>
         {description ?? t(confirmOperationMessages.description)}
       </AlertDialogDescription>
@@ -79,7 +81,7 @@
         </AlertDialogAction>
       {/if}
       <AlertDialogAction {variant} onclick={onContinue} disabled={isLoading || continueDisabled}>
-        {continueLabel ?? t(confirmOperationMessages.continue)}
+        {continueLabel}
       </AlertDialogAction>
     </AlertDialogFooter>
   </AlertDialogContent>

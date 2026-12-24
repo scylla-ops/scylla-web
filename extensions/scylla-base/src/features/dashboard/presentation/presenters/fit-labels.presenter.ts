@@ -25,12 +25,10 @@ export interface FitAction {
   onclick: () => void;
 }
 
-const NEXT: Readonly<Record<FitLevel, FitLevel | null>> = { full: 'short', short: 'icon', icon: null };
-
 /**
- * The level of each action so that the row fits in `available` px. The actions shorten in
- * `order` (indexes): the first one goes to its short label, then to its icon, before the next one
- * starts. A short label that is not narrower is skipped.
+ * The level of each action so that the row fits in `available` px. First each action goes to its
+ * short label, in `order` (indexes). Then each one goes to its icon, in the same order: the last
+ * one keeps a text the longest. A short label that is not narrower is skipped.
  */
 export const fitLevels = (
   available: number,
@@ -41,13 +39,11 @@ export const fitLevels = (
   const levels: FitLevel[] = widths.map(() => 'full');
   const total = () =>
     widths.reduce((sum, width, index) => sum + width[levels[index]], 0) + gap * Math.max(0, widths.length - 1);
-  for (const index of order) {
-    let next = NEXT[levels[index]];
-    while (next && total() > available) {
-      if (!(next === 'short' && widths[index].short >= widths[index].full)) levels[index] = next;
-      next = NEXT[next];
+  for (const level of ['short', 'icon'] as const) {
+    for (const index of order) {
+      if (total() <= available) return levels;
+      if (level === 'icon' || widths[index].short < widths[index].full) levels[index] = level;
     }
-    if (total() <= available) break;
   }
   return levels;
 };

@@ -11,7 +11,7 @@ import {
 import { t } from '@scylla/ui/i18n';
 import type { ConsentChoice, ConsentGrants } from '../../domain/structs/consent-choice.struct.ts';
 import { consentVersion } from '../../domain/structs/consent-version.struct.ts';
-import { formatDate } from '@shared/utils/date-utils.ts';
+import { formatDateTime } from '@shared/utils/date-utils.ts';
 import { consentMessages as messages } from '../messages/consent.messages.ts';
 
 /** What the consent framework works with: off, and hidden, while each tracker is exempt. */
@@ -76,4 +76,4 @@ export const consentText = (rows: readonly ConsentPurposeRow[]): string =>
 
 /** The line of the last choice, in the cookie settings. */
 export const lastChoiceText = (choice: ConsentChoice | null): string =>
-  choice ? t(messages.lastChoice(formatDate(choice.chosenAt))) : t(messages.noChoice);
+  choice ? t(messages.lastChoice(formatDateTime(choice.chosenAt))) : t(messages.noChoice);

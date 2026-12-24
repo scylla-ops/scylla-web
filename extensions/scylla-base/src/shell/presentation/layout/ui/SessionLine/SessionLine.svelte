@@ -27,7 +27,7 @@
     <Skeleton class="h-4 w-40" />
     <span aria-hidden="true" class="text-muted-foreground">·</span>
   {:else if meQuery.data}
-    <span class="text-muted-foreground" title={userSecondaryLine(meQuery.data)}>
+    <span class="text-muted-foreground" data-hint={userSecondaryLine(meQuery.data)}>
       {t(layoutMessages.signedInAs(userName(meQuery.data)))}
     </span>
     <span aria-hidden="true" class="text-muted-foreground">·</span>

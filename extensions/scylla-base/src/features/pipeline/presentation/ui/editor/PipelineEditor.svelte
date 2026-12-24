@@ -15,7 +15,7 @@
   import { pipelineIssueText } from '@base/features/pipeline/presentation/presenters/pipeline-issue.presenter.ts';
   import { ScyllaError } from '@shared/utils/scylla-error.ts';
   import { createFragmentLinks } from './fragment-links.state.svelte.ts';
-  import { warnBeforeUnload } from './unsaved-changes.effect.svelte.ts';
+  import { holdLeave } from '@shared/presentation/ui/UnsavedChanges/hold-leave.effect.svelte.ts';
   import { createUnsavedChanges } from './unsaved-changes.state.svelte.ts';
   import { createPipelineKeyCheck } from './pipeline-key-check.state.svelte.ts';
   import { createCanvasCurtain } from './blueprint/canvas/CanvasCurtain/canvas-curtain.state.svelte.ts';
@@ -74,6 +74,8 @@
     submitError?: Error | null;
     /** The pipeline is not here yet: the editor shows its frame, and the canvas waits or fails. */
     missing?: MissingDocument;
+    /** Why the load failed. */
+    missingReason?: string;
     onRetry?: () => void;
   }
 
@@ -97,6 +99,7 @@
     isSubmitPending = false,
     submitError,
     missing,
+    missingReason,
     onRetry,
   }: Props = $props();
 
@@ -122,7 +125,7 @@
       : undefined,
   );
   let pendingLeave = $state<(() => void) | null>(null);
-  warnBeforeUnload(
+  holdLeave(
     () => isDirty,
     leave => (pendingLeave = leave),
   );
@@ -139,7 +142,7 @@
   const setExporting = (open: boolean) => search.write({ export: open ? 'file' : '' });
   const curtain = createCanvasCurtain({
     ready: () => !missing && canvasReady,
-    failed: () => missing === 'failed',
+    failed: () => missing === 'failed' || missing === 'offline',
   });
 
   const handleSubmit = () => {
@@ -220,7 +223,7 @@
           />
         </div>
       {/if}
-      <CanvasCurtain {curtain} onRetry={() => onRetry?.()} />
+      <CanvasCurtain {curtain} offline={missing === 'offline'} message={missingReason} onRetry={() => onRetry?.()} />
     </Card>
   </TabsContent>
 </Tabs>

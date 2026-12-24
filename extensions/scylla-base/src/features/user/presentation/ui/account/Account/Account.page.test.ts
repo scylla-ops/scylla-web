@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/query-core';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type * as Login from '@base/features/login';
 import { screen, waitFor, within } from '@testing-library/svelte';
@@ -11,12 +12,12 @@ import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { UserSessionEntity } from '@base/features/user/domain/entities/user-session.entity.ts';
 import AccountPage from './Account.page.svelte';
 
-vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
 const signOut = vi.fn();
 vi.mock('@base/features/login', async importOriginal => ({
   ...(await importOriginal<typeof Login>()),
-  signOut: () => signOut(),
+  leaveSession: () => signOut(),
 }));
 
 const me = {
@@ -117,7 +118,7 @@ describe('AccountPage', () => {
     // The two cards of the profile; their heights follow the width of the column.
     expect(skeleton).toHaveClass('@container');
     expect(skeleton.querySelectorAll('[data-part="account-skeleton-card"]')).toHaveLength(2);
-    expect(document.querySelector('[data-part="account-skeleton-header"]')).toBeInTheDocument();
+    expect(document.querySelector('header [data-slot="skeleton"]')).toBeInTheDocument();
   });
 
   it('keeps the links on screen when the account comes: they do not fade in a second time', async () => {
@@ -180,7 +181,7 @@ describe('AccountPage', () => {
 
     const header = (await screen.findByRole('heading', { level: 1 })).closest('header')!;
     expect(within(header).getByText('ada@example.com')).toBeInTheDocument();
-    expect(within(header).getByText('@ada')).toHaveAttribute('data-slot', 'badge');
+    expect(within(header).getByText('@ada').closest('[data-slot="badge"]')).toBeInTheDocument();
     expect(await within(header).findByText('Instance admin')).toHaveAttribute('data-slot', 'badge');
   });
 
@@ -215,13 +216,12 @@ describe('AccountPage', () => {
     expect(page).toHaveClass('pb-20');
   });
 
-  it('keeps a short space before the sign-out that follows it with no workspace', async () => {
-    setUp('profile', {}, null);
+  it('keeps the header on an error, with "Account" as its title and no avatar', async () => {
+    setUp('profile', { getMe: vi.fn().mockRejectedValue(new Error('down')) });
 
-    const heading = await screen.findByRole('heading', { level: 1 });
-    const page = heading.closest('[data-part="account-page"]');
-    expect(page).toHaveClass('pb-8');
-    expect(page).not.toHaveClass('pb-20');
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Account' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Change your photo' })).not.toBeInTheDocument();
   });
 
   it('has no nav of its own in a workspace: the second sidebar has the links', async () => {
@@ -268,7 +268,7 @@ describe('AccountPage', () => {
   it('shows an error when the account cannot be read', async () => {
     setUp('profile', { getMe: vi.fn().mockRejectedValue(refused('down')) });
 
-    expect(await screen.findByText('Error loading your account')).toBeInTheDocument();
+    expect(await screen.findByText("We couldn't load your account")).toBeInTheDocument();
   });
 
   it('keeps the page and what the user typed when a refetch of the account fails', async () => {
@@ -314,7 +314,7 @@ describe('AccountPage', () => {
       );
     });
 
-    it('calls nothing when nothing changed', async () => {
+    it('calls nothing when nothing changed, and says so', async () => {
       setUp('profile');
       const user = userEvent.setup();
 
@@ -322,6 +322,7 @@ describe('AccountPage', () => {
       await user.click(within(section('Profile')).getByRole('button', { name: 'Save' }));
 
       expect(repository.update).not.toHaveBeenCalled();
+      expect(toast.info).toHaveBeenCalledWith('No changes to save.', { id: 'no-changes' });
     });
   });
 
@@ -401,7 +402,7 @@ describe('AccountPage', () => {
         const alert = await within(section('Password')).findByRole('alert');
 
         expect(alert).toHaveAttribute('data-size', 'compact');
-        expect(within(alert).getByText('The ways to sign in did not load')).toBeInTheDocument();
+        expect(within(alert).getByText("We couldn't load the ways to sign in")).toBeInTheDocument();
         expect(within(alert).getByText(refusedMethods.userMessage())).toBeInTheDocument();
         expect(screen.queryByLabelText('Current password')).not.toBeInTheDocument();
         expect(screen.queryByLabelText('New password')).not.toBeInTheDocument();
@@ -418,7 +419,7 @@ describe('AccountPage', () => {
         await screen.findByRole('region', { name: 'Password' });
         const alert = await within(section('Password')).findByRole('alert');
         expect(
-          within(alert).getByText('This page cannot tell if your account has a password.'),
+          within(alert).getByText("We couldn't check whether your account has a password."),
         ).toBeInTheDocument();
         const calls = listSignInMethods.mock.calls.length;
         listSignInMethods.mockReturnValueOnce(new Promise(resolve => (answer = resolve)));
@@ -444,7 +445,7 @@ describe('AccountPage', () => {
 
         const alert = await within(dialog).findByRole('alert');
 
-        expect(within(alert).getByText('The ways to sign in did not load')).toBeInTheDocument();
+        expect(within(alert).getByText("We couldn't load the ways to sign in")).toBeInTheDocument();
         expect(within(dialog).queryByLabelText('Password')).not.toBeInTheDocument();
       });
     });
@@ -533,11 +534,54 @@ describe('AccountPage', () => {
       expect(await within(list).findByText('No active session.')).toBeInTheDocument();
     });
 
+    it('keeps the sessions when a refresh fails', async () => {
+      setUp('security');
+      const list = await screen.findByRole('region', { name: 'Sessions' });
+      const row = await within(list).findByText('Chrome on macOS');
+      repository.listSessions.mockRejectedValue(new ScyllaError('Failed.', { code: 'UNAVAILABLE' }));
+
+      await getQueryClient().refetchQueries();
+
+      expect(repository.listSessions).toHaveBeenCalledTimes(2);
+      expect(within(list).queryByText("We couldn't load the sessions")).not.toBeInTheDocument();
+      expect(within(list).getByText('Chrome on macOS')).toBe(row);
+    });
+
     it('shows an error when the sessions cannot be read', async () => {
       setUp('security', { listSessions: vi.fn().mockRejectedValue(refused('down')) });
 
       const list = await screen.findByRole('region', { name: 'Sessions' });
-      expect(await within(list).findByText('Error loading the sessions')).toBeInTheDocument();
+      expect(await within(list).findByText("We couldn't load the sessions")).toBeInTheDocument();
+    });
+
+    it('keeps the error while "Try again" runs, then shows the sessions', async () => {
+      setUp('security', { listSessions: vi.fn().mockRejectedValue(refused('down')) });
+      const list = await screen.findByRole('region', { name: 'Sessions' });
+      const alert = await within(list).findByRole('alert');
+      let arrive: (value: unknown) => void = () => undefined;
+      repository.listSessions.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+
+      await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+      expect(within(list).getByRole('alert')).toBe(alert);
+      arrive(sessions);
+      expect(await within(list).findByText('Chrome on macOS')).toBeInTheDocument();
+    });
+
+    it('does not say that no session is active while the read waits for the network', async () => {
+      setUp('security');
+      const list = await screen.findByRole('region', { name: 'Sessions' });
+      await within(list).findByText('Chrome on macOS');
+      onlineManager.setOnline(false);
+
+      try {
+        void getQueryClient().resetQueries({ queryKey: ['user-sessions'] });
+
+        expect(await within(list).findByRole('alert')).toHaveTextContent("You're offline");
+        expect(within(list).queryByText('No active session.')).not.toBeInTheDocument();
+      } finally {
+        onlineManager.setOnline(true);
+      }
     });
   });
 

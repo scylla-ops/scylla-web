@@ -76,14 +76,16 @@
     {/snippet}
     <p role="alert" class="mb-6 text-center text-sm text-muted-foreground">{t(card.body)}</p>
     <div class="flex flex-col items-center gap-4">
-      <div class="flex flex-wrap justify-center gap-2">
+      <div class="flex w-full flex-col gap-2">
         {#if card.action === 'retry' && retry}
-          <Button href={retry} rel="external" size="sm" onclick={leave}>{t(signInErrorMessages.tryAgain)}</Button>
+          <Button href={retry} rel="external" class="w-full" onclick={leave}>
+            {t(signInErrorMessages.tryAgain)}
+          </Button>
         {/if}
         {#if card.action === 'start-again'}
-          <Button href={back} size="sm">{t(signInErrorMessages.startAgain)}</Button>
+          <Button href={back} class="w-full">{t(signInErrorMessages.startAgain)}</Button>
         {:else}
-          <Button href={back} size="sm" variant="outline">{t(backLabel)}</Button>
+          <Button href={back} variant="outline" class="w-full">{t(backLabel)}</Button>
         {/if}
       </div>
       <code class="rounded bg-muted px-2 py-1 text-xs text-muted-foreground">{card.code}</code>

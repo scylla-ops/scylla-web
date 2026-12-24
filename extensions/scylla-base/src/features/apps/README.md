@@ -36,5 +36,5 @@ The apps of a workspace (`scylla.apps.v1.AppService`). A runner is an app that r
   shows the install step of this runner, not a second runner. A user who leaves before a machine
   joins gets a choice (stay, keep, delete): a runner with no machine is not deleted in the
   background, because a close of the tab is not a choice.
-- `appQueries.runners` and `loadNoRunnersBanner` serve the pipelines and the jobs: they warn when
+- `appQueries.runners` and `loadNoRunnersNotice` serve the pipelines and the jobs: they warn when
   jobs wait and no runner is connected.

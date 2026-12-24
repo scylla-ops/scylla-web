@@ -9,6 +9,6 @@
 <div class="flex justify-end gap-2">
   <Button variant="outline">Cancel</Button>
   <Button type="submit" disabled={pending}>
-    <StableLabel text={pending ? 'Saving...' : 'Save'} reserve={['Save', 'Saving...']} busy={pending} />
+    <StableLabel text={pending ? 'Saving…' : 'Save'} reserve={['Save', 'Saving…']} busy={pending} />
   </Button>
 </div>

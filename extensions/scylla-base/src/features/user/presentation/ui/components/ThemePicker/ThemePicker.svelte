@@ -35,7 +35,7 @@
   value={currentThemePreference()}
   onValueChange={choose}
   aria-label={t(userMessages.appearance)}
-  class="grid gap-4 sm:grid-cols-3"
+  class="grid grid-cols-1 gap-4 sm:grid-cols-3"
 >
   {#each options as option (option.value)}
     {@const selected = currentThemePreference() === option.value}

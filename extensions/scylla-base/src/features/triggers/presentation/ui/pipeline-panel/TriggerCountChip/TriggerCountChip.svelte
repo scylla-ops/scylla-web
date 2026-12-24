@@ -2,6 +2,7 @@
   import ZapIcon from '@lucide/svelte/icons/zap';
   import { createQuery } from '@scylla/core-sdk';
   import { t } from '@scylla/ui/i18n';
+  import { Badge } from '@scylla/ui/primitives';
   import type { PipelineStartContext } from '@base/features/pipeline';
   import { triggerPanelMessages } from '@base/features/triggers/presentation/messages/trigger-panel.messages.ts';
   import { triggerQueries } from '@base/features/triggers/presentation/triggers.queries.ts';
@@ -19,12 +20,9 @@
 
 <!-- On the start node: the count of the triggers of the pipeline. A click on the node opens them. -->
 {#if count !== undefined}
-  <span
-    class="inline-flex h-5 min-w-5 shrink-0 items-center justify-center gap-1 rounded-full border border-primary/30 bg-card px-1.5 text-[11px] leading-none font-semibold text-primary tabular-nums shadow-xs"
-    title={label}
-  >
-    <ZapIcon class="size-3 shrink-0" aria-hidden="true" />
+  <Badge variant="secondary" size="count" class="px-1.5" data-hint={label}>
+    <ZapIcon aria-hidden="true" />
     <span aria-hidden="true">{count}</span>
     <span class="sr-only">{label}</span>
-  </span>
+  </Badge>
 {/if}

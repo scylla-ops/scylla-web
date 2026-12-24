@@ -1,4 +1,4 @@
-import type { QueryObserverResult } from '@tanstack/query-core';
+import { onlineManager, type QueryObserverResult } from '@tanstack/query-core';
 
 /** The flags of a query result that `isRetrying` reads. Each result of `createQuery` and `createQueries` has them. */
 export type RetryingQuery = Pick<
@@ -16,3 +16,10 @@ export type RetryingQuery = Pick<
  */
 export const isRetrying = (query: RetryingQuery): boolean =>
   query.fetchStatus !== 'idle' && (query.isError || (query.isPending && query.isFetchedAfterMount));
+
+/**
+ * True for a query with no data that waits for the network: it fetches by itself when the browser is
+ * online again. A hidden tab pauses a retry too: that one is not offline.
+ */
+export const isOffline = (query: Pick<QueryObserverResult, 'fetchStatus' | 'data'>): boolean =>
+  query.fetchStatus === 'paused' && query.data === undefined && !onlineManager.isOnline();

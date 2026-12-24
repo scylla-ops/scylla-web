@@ -36,13 +36,13 @@
 
   <div class="relative min-h-0 flex-1 overflow-y-auto">
     <section class="border-b px-4 py-3">
-      <h3 class="pb-2 text-[11px] tracking-wider text-muted-foreground uppercase">
+      <h3 class="pb-2 text-xs text-muted-foreground">
         {t(libraryMessages.selectionNodes)}
       </h3>
       <ul class="flex flex-col gap-1.5">
         {#each nodes as node (node.id)}
           {@const Icon = nodeIcon(node.kind)}
-          <li class="flex items-center gap-2 text-[13px]">
+          <li class="flex items-center gap-2 text-sm">
             <Icon class="size-3.5 text-muted-foreground" />
             <span class="min-w-0 flex-1 truncate font-medium">{node.id}</span>
             <span class="text-xs text-muted-foreground">
@@ -51,7 +51,7 @@
           </li>
         {/each}
         {#each blocks as block (block)}
-          <li class="flex items-center gap-2 text-[13px]">
+          <li class="flex items-center gap-2 text-sm">
             <FragmentIcon compact />
             <span class="min-w-0 flex-1 truncate font-medium">{block}</span>
           </li>
@@ -63,7 +63,7 @@
     </section>
 
     <section class="px-4 py-3">
-      <h3 class="pb-2 text-[11px] tracking-wider text-muted-foreground uppercase">
+      <h3 class="pb-2 text-xs text-muted-foreground">
         {t(libraryMessages.detectedParameters)}
       </h3>
       {#if parameters.length}

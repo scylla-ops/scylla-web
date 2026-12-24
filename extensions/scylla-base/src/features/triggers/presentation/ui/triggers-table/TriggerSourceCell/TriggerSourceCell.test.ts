@@ -26,14 +26,14 @@ describe('TriggerSourceCell', () => {
 
     // The text depends on the host's offset: only check a 5-field expression.
     expect(screen.getByText(/^\S+ \S+ \S+ \S+ \S+$/)).toBeInTheDocument();
-    expect(screen.queryByText('—')).not.toBeInTheDocument();
+    expect(screen.queryByText('–')).not.toBeInTheDocument();
   });
 
   it('falls back to an em dash for a blank cron expression', () => {
     render(TriggerSourceCell, {
       trigger: trigger({ source: { kind: 'cron', expression: '' } }),
     });
-    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.getByText('–')).toBeInTheDocument();
   });
 
   it("shows a webhook trigger's full URL", () => {
@@ -135,7 +135,7 @@ describe('TriggerSourceCell', () => {
   it('shows a plain em dash for a source arm this build does not understand', () => {
     render(TriggerSourceCell, { trigger: trigger({ source: { kind: 'unknown' } }) });
 
-    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.getByText('–')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
@@ -150,8 +150,8 @@ describe('TriggerSourceCell', () => {
 
     const origin = screen.getByText('Defined in .scylla/pipelines/deploy-the-storefront.yaml');
     expect(origin).toHaveClass('max-w-full', 'truncate');
-    expect(origin).toHaveAttribute('title', origin.textContent?.trim());
+    expect(origin).toHaveAttribute('data-hint', origin.textContent?.trim());
     const rules = document.querySelector('code');
-    expect(rules).toHaveAttribute('title', rules?.textContent?.trim());
+    expect(rules).toHaveAttribute('data-hint', rules?.textContent?.trim());
   });
 });

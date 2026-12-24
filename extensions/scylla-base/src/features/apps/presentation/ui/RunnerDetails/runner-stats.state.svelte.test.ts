@@ -3,6 +3,7 @@ import { flushSync } from 'svelte';
 import { waitFor } from '@testing-library/svelte';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { installTestNavigator } from '@test/navigator.ts';
+import { getQueryClient } from '@scylla/core-sdk';
 import { withQueryClient, withRegistry } from '@test/render.ts';
 import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
 import type { StatsPeriod } from '@base/features/apps/domain/structs/stats-period.struct.ts';
@@ -181,6 +182,68 @@ describe('createRunnerStats', () => {
     await withStats(runner({ connected: false, lastSeenAt: '' }), view => {
       expect(view.never).toBe(true);
       expect(view.timeline).toBeNull();
+    });
+  });
+
+  describe('when the figures do not load', () => {
+    const LAST_30_DAYS = { from: '2026-10-11', to: '2026-11-09' };
+
+    it('tells a failed timeline from a runner with no ended job, and keeps it during the retry', async () => {
+      getRunnerStats.mockRejectedValue(new Error('raw text'));
+
+      await withStats(runner(), async view => {
+        await waitFor(() => expect(view.timelineFailure).toBeDefined());
+
+        expect(view.level).toBe('timeline');
+        expect(view.timelineFailure).toMatchObject({
+          title: "We couldn't load the figures",
+          retrying: false,
+        });
+
+        let answer!: (value: unknown) => void;
+        getRunnerStats.mockReturnValue(new Promise(resolve => (answer = resolve)));
+        view.timelineFailure?.onRetry?.();
+        flushSync();
+        expect(view.timelineFailure).toMatchObject({ retrying: true });
+
+        answer(stats(468));
+        await waitFor(() => expect(view.timeline?.stats).toBeDefined());
+        expect(view.timelineFailure).toBeUndefined();
+      });
+    });
+
+    it('keeps the timeline and the figures when a poll fails', async () => {
+      await withStats(runner(), async view => {
+        await waitFor(() => expect(view.stats).toBeDefined());
+        getRunnerStats.mockRejectedValue(new Error('raw text'));
+
+        await getQueryClient().refetchQueries();
+        flushSync();
+
+        expect(getRunnerStats).toHaveBeenCalledTimes(4);
+        expect(view.timeline?.stats).toBeDefined();
+        expect(view.stats).toBeDefined();
+        expect(view.period).toEqual(LAST_30_DAYS);
+        expect(view.timelineFailure).toBeUndefined();
+        expect(view.periodFailure).toBeUndefined();
+      });
+    });
+
+    it('gives no figure of the last period during the retry of a new one', async () => {
+      await withStats(runner(), async view => {
+        await waitFor(() => expect(view.stats).toBeDefined());
+        getRunnerStats.mockRejectedValue(new Error('raw text'));
+        view.choose('7d');
+        await waitFor(() => expect(view.periodFailure).toMatchObject({ retrying: false }));
+        expect(view.timelineFailure).toBeUndefined();
+
+        getRunnerStats.mockReturnValue(new Promise(() => {}));
+        view.periodFailure?.onRetry?.();
+        flushSync();
+
+        // The query gives the last period as a placeholder: it is not the answer of this one.
+        expect(view.periodFailure).toMatchObject({ retrying: true });
+      });
     });
   });
 

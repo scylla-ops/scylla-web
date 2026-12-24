@@ -5,7 +5,7 @@
   import PrinterIcon from '@lucide/svelte/icons/printer';
   import LogoScylla from '@scylla/ui/assets/logo_scylla.svg';
   import LogoScyllaDark from '@scylla/ui/assets/logo_scylla_dark.svg';
-  import { createQuery, isRetrying } from '@scylla/core-sdk';
+  import { createQuery } from '@scylla/core-sdk';
   import { ErrorState, ListSkeleton, followSections } from '@scylla/ui';
   import { activeLocale, setAppLocale, t, type SupportedLocale } from '@scylla/ui/i18n';
   import {
@@ -24,7 +24,7 @@
     TRACKERS_SECTION,
     legalPage,
   } from '@base/features/legal/presentation/presenters/legal-page.presenter.ts';
-  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import MarkdownView from '../MarkdownView/MarkdownView.svelte';
 
   let { kind }: { kind?: string } = $props();
@@ -35,7 +35,7 @@
   ];
 
   const info = createQuery(() => legalQueries.info());
-  const retrying = $derived(isRetrying(info));
+  const failure = $derived(titledLoadFailureOf(info, messages.loadError));
   const page = $derived(info.data ? legalPage(info.data, kind) : null);
 
   let active = $state<string | null>(null);
@@ -49,7 +49,7 @@
 <!-- One frame for each legal document: public, with no session. Print shows the text only. -->
 <div class="flex min-h-svh flex-col bg-background">
   <header class="border-b border-border print:hidden">
-    <div class="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-6">
+    <div class="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-6 max-sm:gap-2 max-sm:px-4">
       <img src={LogoScylla} alt="Scylla" class="h-6 dark:hidden" />
       <img src={LogoScyllaDark} alt="Scylla" class="hidden h-6 dark:block" />
       <a
@@ -77,15 +77,15 @@
         </Select>
         <Button variant="outline" size="sm" onclick={() => window.print()}>
           <PrinterIcon />
-          {t(messages.print)}
+          <span class="max-sm:sr-only">{t(messages.print)}</span>
         </Button>
       </div>
     </div>
   </header>
 
-  <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 py-10 print:py-0">
-    {#if info.isError || retrying}
-      <ErrorState message={errorTextOf(info.error)} onRetry={() => void info.refetch()} {retrying} />
+  <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 py-10 max-sm:px-4 print:py-0">
+    {#if failure}
+      <ErrorState {...failure} />
     {:else if !page}
       <ListSkeleton rows={6} rowClass="h-5 w-full rounded-md" />
     {:else if page.state === 'missing'}
@@ -104,7 +104,7 @@
         </a>
       </div>
     {:else}
-      <div class="grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
         <nav aria-label={t(messages.onThisPage)} class="hidden lg:block print:hidden">
           {#if page.contents.length > 0}
             <div class="sticky top-10 flex flex-col gap-3">
@@ -134,7 +134,7 @@
         {#key page.kind}
           <article class="flex max-w-3xl min-w-0 flex-col gap-6" {@attach followSections(id => (active = id))}>
             <div class="flex flex-col gap-2">
-              <p class="text-xs font-medium tracking-wide text-primary uppercase">
+              <p class="text-xs font-medium text-muted-foreground">
                 {t(messages.eyebrow(page.kindTitle))}
               </p>
               <h1>{page.title}</h1>
@@ -148,7 +148,7 @@
                 <h2 id={OPERATOR_SECTION} data-section class="scroll-mt-6 text-xl">
                   {t(messages.operator)}
                 </h2>
-                <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[12rem_minmax(0,1fr)]">
+                <dl class="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-[12rem_minmax(0,1fr)]">
                   {#each page.operator as line (line.label)}
                     <dt class="text-muted-foreground">{line.label}</dt>
                     <dd class="whitespace-pre-line">{line.value}</dd>

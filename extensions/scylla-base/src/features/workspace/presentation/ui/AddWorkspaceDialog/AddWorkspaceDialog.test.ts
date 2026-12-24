@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { contextStore } from '@platform/context';
+import { guardLeave } from '@scylla/core-sdk';
 import type { WorkspaceRepository } from '@base/features/workspace/domain/repository/workspace.repository.ts';
 import AddWorkspaceDialog from './AddWorkspaceDialog.svelte';
 
@@ -37,16 +38,19 @@ beforeEach(() => {
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('AddWorkspaceDialog', () => {
-  it('enables Create once a name is entered: the address is optional', async () => {
+  it('asks for a name on an empty submit, and not for the address', async () => {
     const user = userEvent.setup();
     setUp();
     await focusSettled();
 
     const button = screen.getByRole('button', { name: 'Create Workspace' });
-    expect(button).toBeDisabled();
+    await user.click(button);
 
-    await user.type(screen.getByLabelText('Workspace name'), 'Acme Corp');
-    expect(button).toBeEnabled();
+    const name = screen.getByLabelText('Workspace name');
+    expect(name).toHaveAccessibleDescription('Fill in this field.');
+    await waitFor(() => expect(name).toHaveFocus());
+    expect(screen.getByLabelText('Address (optional)')).not.toHaveAttribute('aria-invalid');
+    expect(create).not.toHaveBeenCalled();
   });
 
   it('creates a workspace without an address', async () => {
@@ -76,6 +80,21 @@ describe('AddWorkspaceDialog', () => {
     expect(testNavigator.navigate).toHaveBeenCalledWith('/acme-corp/dashboard', undefined);
   });
 
+  it('keeps the active workspace when the open page holds a draft', async () => {
+    const stop = guardLeave(() => true);
+    const setOpen = vi.fn();
+    const user = userEvent.setup();
+    setUp({ setOpen });
+    await focusSettled();
+
+    await user.type(screen.getByLabelText('Workspace name'), 'Acme Corp');
+    await user.click(screen.getByRole('button', { name: 'Create Workspace' }));
+
+    await waitFor(() => expect(setOpen).toHaveBeenCalledWith(false));
+    expect(contextStore.getState().workspace.id).toBeNull();
+    stop();
+  });
+
   it('sends a trimmed, non-empty address', async () => {
     const user = userEvent.setup();
     setUp();
@@ -86,6 +105,22 @@ describe('AddWorkspaceDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Create Workspace' }));
 
     await waitFor(() => expect(create).toHaveBeenCalledWith('Acme', 'a real one'));
+  });
+
+  it('sends one call for two submits, also while it reads the icon', async () => {
+    setUp();
+    await focusSettled();
+    const name = screen.getByLabelText('Workspace name');
+    await userEvent.type(name, 'Acme');
+
+    // In one task: the read of the icon has not ended at the second one.
+    const form = name.closest('form')!;
+    form.requestSubmit();
+    form.requestSubmit();
+
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    await focusSettled();
+    expect(create).toHaveBeenCalledOnce();
   });
 
   it('hides the Cancel button when hideCancel is set', async () => {

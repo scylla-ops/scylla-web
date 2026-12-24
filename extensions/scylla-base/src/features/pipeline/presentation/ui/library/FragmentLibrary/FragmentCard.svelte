@@ -1,7 +1,7 @@
 <script lang="ts">
   import WorkflowIcon from '@lucide/svelte/icons/workflow';
   import { scyllaNavigate } from '@platform/context';
-  import { Card } from '@scylla/ui/primitives';
+  import { Badge, Card } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
   import { latestVersion, type FragmentEntity } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
@@ -40,28 +40,30 @@
 >
   <div class="flex items-center gap-2.5">
     <FragmentIcon forked={fragment.source?.kind === 'forked'} />
-    <div class="flex min-w-0 flex-col">
-      <span class="flex min-w-0 items-center gap-2">
-        <!-- The name is the link: a keyboard reaches each fragment. -->
-        <a
-          href="library/{fragment.id}"
-          class="min-w-0 truncate font-semibold focus-visible:underline focus-visible:outline-none"
-          onclick={event => {
-            event.preventDefault();
-            event.stopPropagation();
-            open();
-          }}
-        >
-          {fragment.name}
-        </a>
-        <VersionBadge number={latest.number} filled={fragment.source?.kind !== 'forked'} />
+    <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+      <!-- The name is the link: a keyboard reaches each fragment. -->
+      <a
+        href="library/{fragment.id}"
+        class="min-w-0 truncate font-semibold"
+        data-hint={fragment.name}
+        onclick={event => {
+          event.preventDefault();
+          event.stopPropagation();
+          open();
+        }}
+      >
+        {fragment.name}
+      </a>
+      <!-- Under the name: in a narrow card the badges would take its whole room. -->
+      <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+        <VersionBadge number={latest.number} />
         {#if isNewFragment(fragment)}
-          <span class="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">{t(libraryMessages.newFragment)}</span>
+          <Badge variant="tint" tone="primary">{t(libraryMessages.newFragment)}</Badge>
+        {/if}
+        {#if fragment.source}
+          <SourceLine source={fragment.source} />
         {/if}
       </span>
-      {#if fragment.source}
-        <SourceLine source={fragment.source} />
-      {/if}
     </div>
     {#if fragment.source?.kind !== 'linked'}
       <span class="ml-auto"><FavoriteButton {fragment} /></span>

@@ -6,6 +6,7 @@
   import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
   import SparklesIcon from '@lucide/svelte/icons/sparkles';
   import { can } from '@platform/authz';
+  import { PageFrame, PageHeader } from '@scylla/ui';
   import {
     Button,
     buttonVariants,
@@ -37,24 +38,22 @@
   const progress = $derived(tours.length ? (doneCount / tours.length) * 100 : 0);
 </script>
 
-<div class="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-20" data-tour="help-page">
-  <header class="flex items-center gap-4 border-b pb-6">
-    <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/15">
-      <LifeBuoyIcon class="size-7 text-primary" aria-hidden="true" />
-    </span>
-    <div class="flex min-w-0 flex-col gap-1">
-      <h1>{t(m.helpTitle)}</h1>
-      <p class="text-sm text-muted-foreground">{t(m.helpSubtitle)}</p>
-    </div>
-  </header>
+{#snippet icon()}
+  <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/15">
+    <LifeBuoyIcon class="size-6 text-primary" aria-hidden="true" />
+  </span>
+{/snippet}
+
+<PageFrame width="column" data-tour="help-page">
+  <PageHeader title={t(m.helpTitle)} description={t(m.helpSubtitle)} leading={icon} />
 
   <section aria-labelledby="help-tours">
     <Card class="gap-4">
-      <CardHeader>
+      <CardHeader class="max-sm:has-data-[slot=card-action]:grid-cols-1">
         <CardTitle><h2 id="help-tours" class="text-base">{t(m.guidedTours)}</h2></CardTitle>
         <CardDescription>{t(m.helpToursDescription)}</CardDescription>
-        <CardAction>
-          <div class="flex flex-col items-end gap-1.5">
+        <CardAction class="max-sm:col-start-1 max-sm:row-start-3 max-sm:justify-self-start">
+          <div class="flex flex-col items-end gap-1.5 max-sm:items-start">
             <span class="text-xs text-muted-foreground tabular-nums">
               {t(m.toursDone(doneCount, tours.length))}
             </span>
@@ -75,17 +74,17 @@
         <ul class="divide-y overflow-hidden rounded-lg border">
           {#each tours as tour (tour.id)}
             {@const done = launcher.done.includes(tour.id)}
-            <li class="flex items-center gap-3 px-3.5 py-2.5" data-tour-row={tour.id}>
+            <li class="flex items-center gap-3 px-3.5 py-2.5 max-sm:flex-wrap" data-tour-row={tour.id}>
               <span
                 class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15"
               >
                 <TourIcon icon={tour.icon} class="text-primary" />
               </span>
-              <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span class="flex min-w-0 flex-1 flex-col gap-0.5 max-sm:basis-40">
                 <span class="text-sm font-semibold">{t(tour.title)}</span>
-                <span class="text-[13px] text-muted-foreground">{t(tour.summary)}</span>
+                <span class="text-sm text-muted-foreground">{t(tour.summary)}</span>
               </span>
-              <span class="flex shrink-0 items-center justify-end gap-3 sm:w-56">
+              <span class="ml-auto flex shrink-0 items-center justify-end gap-3 sm:w-56">
                 {#if done}
                   <span class="flex items-center gap-1 text-xs font-semibold text-primary">
                     <CircleCheckIcon class="size-3.5" aria-hidden="true" />
@@ -116,14 +115,15 @@
     </Card>
   </section>
 
-  <div class="grid gap-4 md:grid-cols-2">
+  <div class="@container">
+  <div class="grid grid-cols-1 gap-4 @lg:grid-cols-2">
     <Card class="gap-4">
       <CardHeader class="flex items-start gap-3">
         <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15">
           <SparklesIcon class="size-4 text-primary" aria-hidden="true" />
         </span>
         <div class="flex flex-col gap-1">
-          <CardTitle><h2 class="text-[15px]">{t(m.welcomeScreen)}</h2></CardTitle>
+          <CardTitle><h2 class="text-base">{t(m.welcomeScreen)}</h2></CardTitle>
           <CardDescription>{t(m.welcomeScreenBody)}</CardDescription>
         </div>
       </CardHeader>
@@ -139,7 +139,7 @@
           <BookOpenIcon class="size-4 text-primary" aria-hidden="true" />
         </span>
         <div class="flex flex-col gap-1">
-          <CardTitle><h2 class="text-[15px]">{t(m.documentation)}</h2></CardTitle>
+          <CardTitle><h2 class="text-base">{t(m.documentation)}</h2></CardTitle>
           <CardDescription>{t(m.documentationBody)}</CardDescription>
         </div>
       </CardHeader>
@@ -156,4 +156,5 @@
       </CardContent>
     </Card>
   </div>
-</div>
+  </div>
+</PageFrame>

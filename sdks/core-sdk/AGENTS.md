@@ -18,14 +18,14 @@ its routes and its shell parts, and the runtime API the core installs at start-u
 | Group | Exports |
 |---|---|
 | Extension | `Extension` (the class decorator), `extensionOf`, `ExtensionManifest`, `ExtensionClass`, `installedExtensions`, `setInstalledExtensions` |
-| Module | `ScyllaModule`, `ModuleRoute`, `ModuleRoutes`, `NavLink`, `NavGroup`, `PageLoader`, `PageComponent`, `RouteMount`, `RouteParams`, `RouteShare` (the share button of the top bar), `RouteSource` |
+| Module | `ScyllaModule`, `ModuleRoute`, `ModuleRoutes`, `NavLink`, `NavLinkAction`, `NavGroup`, `PageLoader`, `PageComponent`, `RouteMount`, `RouteParams`, `RouteShare` (the share button of the top bar), `RouteSource` |
 | Shell parts of a module | `AccessPolicy`, `NavSectionDefinition`, `ShellContributions`, `SecondSidebarLink` (with its `SecondSidebarSection`, `SecondSidebarSectionAction` and `SecondSidebarStatus`), `QueryErrorHandler`, `QueryRetryPolicy`, `MountDefinition`, `LayoutComponent`, `RouteWrapper` |
 | Crumbs | `BreadcrumbFn`, `BreadcrumbParams`, `Crumb`, `TrailCrumb` |
 | Permission type | `Register` (augmented by one extension), `RoutePermission` |
-| Navigation | `navigateTo`, `navigateBack`, `currentPathname`, `currentSearch`, `hasPage`, `routePathname`, `routeParams`, `routeShare`, `routeTrail`, `setAppNavigator`, `AppNavigator`, `Redirect`, `navLinks`, `setNavLinks`, `AppNavLink`, `guardLeave`, `holdsLeave`, `LeaveGuard` |
+| Navigation | `navigateTo`, `openFormAt` (a "+" or a command that opens a form: it asks the draft of the open page first, and adds no history entry on it), `navigateBack`, `currentPathname`, `currentSearch`, `hasPage`, `routePathname`, `routeParams`, `routeShare`, `routeTrail`, `setAppNavigator`, `AppNavigator`, `Redirect`, `navLinks`, `setNavLinks`, `AppNavLink`, `guardLeave`, `holdsLeave`, `LeaveGuard` |
 | Commands of the bar | `CommandDefinition`, `GoCommand`, `CreateCommand`, `ChoiceCommand`, `ToggleCommand`, `ConfirmCommand`, `CommandBase`, `CommandForm`, `CommandFormProps`, `commandForm` |
 | DI | `getModuleDomain`, `setDependencyRegistry`, `DomainRegistry` |
-| Query | `createQuery`, `createMutation`, `createQueries`, `queryOptions`, `mutationOptions`, `getQueryClient`, `setQueryClient`, `isRetrying`, `RetryingQuery` |
+| Query | `createQuery`, `createMutation`, `createQueries`, `queryOptions`, `mutationOptions`, `getQueryClient`, `setQueryClient`, `isRetrying`, `isOffline`, `RetryingQuery` |
 | Widgets | `point`, `WidgetZone`, `WidgetPoint`, `ZonePoint`, `TextsPoint`, `ValuePoint`, `ZoneComponentOptions`, `ZonePosition`, `WidgetInjection`, `installWidgetInjectionsForTest` |
 | Widgets (core wiring) | `buildWidgetInjectionRegistry`, `setWidgetInjectionRegistry`, `WidgetInjectionRegistry` |
 
@@ -42,11 +42,11 @@ src/
   routing/    scylla-module.struct.ts  ScyllaModule, ModuleRoute, NavLink, NavGroup (links of one group fold under one item)
               mount.struct.ts, route.struct.ts, crumb.struct.ts, Redirect.svelte
   navigation/ navigator.ts             the AppNavigator the core installs, and its readers
-              leave-guard.ts           guardLeave (a page asks before the user leaves it), holdsLeave (the router)
+              leave-guard.ts           guardLeave (a page asks before the user leaves it, also at a reload), holdsLeave (the router), leaveDocument (the sign-out)
               nav-links.ts             the sidebar links of all extensions, for the search bar
   di/         dependencies.registry.ts
   query/      active-query-client.ts, svelte-query.ts
-              retrying.ts              isRetrying: a query fetches again after a failure that its observer saw
+              retrying.ts              isRetrying: a query fetches again after a failure that its observer saw. isOffline: a query with no data waits for the network
   widgets/    widget-points.struct.ts        WidgetPoint, ZonePoint, TextsPoint, ValuePoint, WidgetInjectionItem (internal)
               point.ts                       point.zone / point.texts / point.value
               widget-injection.struct.ts     WidgetInjection
@@ -82,7 +82,8 @@ export class AcmeAuthExtension {}
   field of `@Extension` itself, not of a module — it changes another extension's UI, which is
   not what any one module owns. A feature module declares `domain` and `routes`, with its
   sidebar links in `nav` (one link, or a list with one link per value of a parameter,
-  `NavLink.params`). The module that builds the frame (scylla-base: `ShellModule`) declares
+  `NavLink.params`). `NavLink.action` (`{ label, path, permission? }`) is the "+" at the end of the
+  row: `path` is added to the URL of the link (`/new`, `?add`). The module that builds the frame (scylla-base: `ShellModule`) declares
   `mounts`, `navSections`, `access`, `shell`, `onQueryError`, `onQueryRetry` and `fallback`.
 
 ## Widgets — letting one extension change another's UI
@@ -184,7 +185,9 @@ two augmentations with different types do not compile.
 
 - **`guardLeave(guard)` lets a page ask before the user leaves it.** One guard at a time; it
   returns the function that removes it. The guard gets `leave` and returns `true` to hold the
-  navigation, then calls `leave` to go on, or never. Only the router calls `holdsLeave`. Install
+  navigation, then calls `leave` to go on, or never. While it is there, a reload shows the prompt
+  of the browser. The router calls `holdsLeave`; a full load that the user asks for (the sign-out)
+  goes through `leaveDocument`, which asks once. Install
   the guard only while the page needs it (in an `$effect`), and remove it in the cleanup: a guard
   that stays holds every navigation of the app.
 - **`DomainRegistry` is untyped per module — on purpose.** If it named each module's domain,
@@ -207,7 +210,11 @@ two augmentations with different types do not compile.
   and for a new visit on a query in error in the cache. A ViewModel that hides its query applies
   the rule in its own `isError` and `isLoading` getters.
 - A `QueryErrorHandler` gets `showsOwnError` when the page shows the error, and `repeated` when the
-  last fetch of this query failed too. A handler that tells the user does not do it for `repeated`.
+  last fetch of this query failed too and the user was told. A handler that tells the user does not do it for `repeated`.
+- **The flags of `meta` belong to a place, not to the query.** Two places can read one query, and
+  `query.meta` is the one of the last that mounted. The cache of the app reads the `meta` of each
+  mounted `createQuery` that is enabled: one `toastsLoadError` is enough for the toast, and
+  `showsOwnError` counts only when each place has it.
 - `installedExtensions()` is empty until the core starts. Read it per call, never at import
   time: the modules load before `startCore` installs it.
 - `routeParams()` and `routeTrail()` are empty until a router is installed; `currentPathname()`
@@ -218,6 +225,8 @@ two augmentations with different types do not compile.
   route crumb before it, e.g. a second step of a page that keeps the trail of its first step. The
   core builds the trail of the top bar from the rail, the second sidebar and these crumbs
   (`packages/core/AGENTS.md`).
+- **A crumb with `locked` is a text, not a link**: the user cannot open its page. The crumb function
+  decides it, with the permission of the page.
 - **The trail has its own parts in `ShellContributions`.** `NavSectionDefinition.icon` is the root
   of the trail for a section with `noRailItem` (the icon of the control that opens it).
   `trailEntityIcons` gives the icon of the entity crumb of a section with `within`, keyed by the id

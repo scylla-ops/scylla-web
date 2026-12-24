@@ -1,11 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { getQueryClient } from '@scylla/core-sdk';
+import { getQueryClient, navigateTo } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
-import { entersWith, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
+import { addRow, expectAddRow } from '@test/add-row.ts';
+import { entersWith, sizeBoxes, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
+import { installTestNavigator } from '@test/navigator.ts';
 import {
   findFloating,
   focusSettled,
@@ -122,6 +124,43 @@ afterEach(() => {
   permissionsStore.setState({ permissions: null });
 });
 
+describe('the "+" of the sidebar', () => {
+  let navigator: ReturnType<typeof installTestNavigator>;
+
+  beforeEach(() => {
+    navigator = installTestNavigator({ pathname: '/acme/apps' });
+  });
+
+  afterEach(() => navigator.restore());
+
+  it('opens the form of a new app, and opens it again on the open page', async () => {
+    setUp(ALL, [app('ci')]);
+    render(AppsList);
+    await screen.findByRole('button', { name: 'ci' });
+
+    for (let press = 0; press < 2; press++) {
+      navigateTo('/acme/apps?add');
+      expect(await screen.findByRole('dialog')).toBeInTheDocument();
+      await focusSettled();
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    }
+  });
+
+  it('opens nothing for a person who may not create an app', async () => {
+    setUp([Permission.LIST_APPS_BY_WORKSPACE], [app('ci')]);
+    render(AppsList);
+    await screen.findByRole('button', { name: 'ci' });
+
+    navigateTo('/acme/apps?add');
+
+    await waitFor(() =>
+      expect(navigator.navigate).toHaveBeenLastCalledWith('/acme/apps', { replace: true }),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
 describe('AppsList', () => {
   it('lists the apps that run no job', async () => {
     setUp([Permission.LIST_APPS_BY_WORKSPACE], [app('ci')]);
@@ -143,11 +182,12 @@ describe('AppsList', () => {
     setUp([Permission.LIST_APPS_BY_WORKSPACE], [app(name)]);
     render(AppsList);
 
-    // The frame is the container of `cqw`. A wider button scrolls the frame, which cuts its ring.
+    // Else the column takes the width of the name, and the actions go out of the frame.
     const button = await screen.findByRole('button', { name });
     expect(button).toHaveClass('min-w-0', 'truncate');
-    expect(button).toHaveAttribute('title', name);
-    expect(button.parentElement).toHaveClass('max-w-[calc(100cqw-2rem)]');
+    expect(button).toHaveAttribute('data-hint', name);
+    expect(button.closest('td')).toHaveClass('max-w-0', 'min-w-44');
+    // The width of the frame, not of the window, narrows and hides the columns.
     expect(button.closest('[data-slot="table-frame"]')).toHaveClass('@container');
   });
 
@@ -171,10 +211,10 @@ describe('AppsList', () => {
 
     const row = await rowOf('release-bot');
     const summary = await row.findByText('API token · Deploy · expires in 9 days');
-    expect(summary.closest('span.flex')).toHaveClass('text-warning');
+    expect(summary.closest('span.flex')!.querySelector('svg')).toHaveClass('text-warning-strong');
     expect(row.getByText('+1')).toBeInTheDocument();
     expect(await row.findByText('Member of acme')).toBeInTheDocument();
-    expect(row.getByText(/hr. ago/)).toBeInTheDocument();
+    expect(row.getByText(/h ago/)).toBeInTheDocument();
   });
 
   it('marks an expired token and a disabled app', async () => {
@@ -185,7 +225,7 @@ describe('AppsList', () => {
     const row = await rowOf('old-ci');
     expect(row.getByText('Disabled')).toBeInTheDocument();
     const summary = await row.findByText(/API token · expired on/);
-    expect(summary.closest('span.flex')).toHaveClass('text-destructive');
+    expect(summary.closest('span.flex')!.querySelector('svg')).toHaveClass('text-destructive');
   });
 
   it('shows a CI identity with its repository and its branch', async () => {
@@ -248,14 +288,14 @@ describe('AppsList', () => {
     await userEvent.click(menu);
     await findFloating('menuitem', 'Delete');
     const items = screen.getAllByRole('menuitem', { hidden: true });
-    expect(items.map(item => [item.textContent?.trim(), item.getAttribute('data-variant')])).toEqual(
-      [
-        ['Open app', 'default'],
-        ['Copy ID', 'default'],
-        ['Disable', 'destructive'],
-        ['Delete', 'destructive'],
-      ],
-    );
+    expect(
+      items.map(item => [item.textContent?.trim(), item.getAttribute('data-variant')]),
+    ).toEqual([
+      ['Open app', 'default'],
+      ['Copy ID', 'default'],
+      ['Disable', 'destructive'],
+      ['Delete', 'destructive'],
+    ]);
   });
 
   it.each([
@@ -346,21 +386,9 @@ describe('AppsList', () => {
   });
 });
 
-const onAPhone = () => {
-  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    // Only the width: a phone does not ask for less motion.
-    matches: query.includes('max-width'),
-    media: query,
-    onchange: null,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  }));
-};
+const onAPhone = () => sizeBoxes(343);
 
-describe('AppsList on a phone', () => {
+describe('AppsList in a narrow box', () => {
   it.each([
     ['the cards', onAPhone],
     ['the table', () => {}],
@@ -491,5 +519,24 @@ describe('AppsList on a phone', () => {
     render(AppsList);
 
     expect(await screen.findByText('Never used')).toBeInTheDocument();
+  });
+});
+
+describe('the end of the list', () => {
+  it('opens the form of a new app', async () => {
+    setUp(ALL, [app('deploy')]);
+    render(AppsList);
+    await expectAddRow('Add an app');
+
+    await userEvent.click(addRow()!);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('is not there for a person who may not create an app', async () => {
+    setUp([Permission.LIST_APPS_BY_WORKSPACE], [app('deploy')]);
+    render(AppsList);
+
+    expect(await screen.findByText('deploy')).toBeInTheDocument();
+    expect(addRow()).toBeNull();
   });
 });

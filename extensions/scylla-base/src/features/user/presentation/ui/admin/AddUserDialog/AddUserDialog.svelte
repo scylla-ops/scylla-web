@@ -10,6 +10,7 @@
     checkUsername,
   } from '@shared/utils/account-validation.ts';
   import { userMutations } from '@base/features/user/presentation/user.queries.ts';
+  import { fieldErrorsOf, refusedInField } from '@shared/presentation/presenters/field-refusal.presenter.ts';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
 
   interface Props {
@@ -19,7 +20,11 @@
 
   let { open, setOpen }: Props = $props();
 
-  const createUser = createMutation(() => userMutations.create());
+  const REFUSALS = { EMAIL_IN_USE: 'email', HANDLE_IN_USE: 'username' } as const;
+  const createUser = createMutation(() => ({
+    ...userMutations.create(),
+    meta: refusedInField(REFUSALS),
+  }));
 
   type Ids = 'email' | 'username' | 'displayName' | 'password' | 'confirmPassword';
 
@@ -94,5 +99,6 @@
   {items}
   isPending={createUser.isPending}
   submitLabel={t(userMessages.createSubmit)}
+  errors={fieldErrorsOf(createUser.error, REFUSALS)}
   onSubmit={handleSubmit}
 />

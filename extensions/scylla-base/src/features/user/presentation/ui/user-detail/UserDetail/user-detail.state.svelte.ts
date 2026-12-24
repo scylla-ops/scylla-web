@@ -1,14 +1,16 @@
 import { i18n } from '@lingui/core';
 import { can, Permission } from '@platform/authz';
 import { createResourceError, scyllaNavigate } from '@platform/context';
-import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
+import { createMutation, createQuery } from '@scylla/core-sdk';
 import { t } from '@scylla/ui/i18n';
 import { toast } from '@scylla/ui/utils';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import type { PasswordResetDelivery } from '@base/features/login';
 import {
   profileChanges,
   type ProfileValues,
 } from '@base/features/user/presentation/presenters/profile-form.presenter.ts';
+import { tellNoChanges } from '@shared/utils/no-changes.ts';
 import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
 import { userMutations, userQueries } from '@base/features/user/presentation/user.queries.ts';
 
@@ -26,8 +28,8 @@ export const createUserDetail = (userId: () => string | undefined) => {
 
   const userQuery = createQuery(() => userQueries.byId(userId(), { enabled: !isSelf && canRead }));
   const user = $derived(userQuery.data);
-  // The error of the page stays on screen while its new try runs.
-  const retrying = $derived(isRetrying(userQuery));
+  // The error of the page stays on screen while its new try runs. A refresh that fails keeps the user.
+  const failure = $derived(titledLoadFailureOf(userQuery, userMessages.userLoadError));
   const sessionsQuery = createQuery(() =>
     userQueries.sessions(userId(), { enabled: !isSelf && canRead }),
   );
@@ -74,16 +76,10 @@ export const createUserDetail = (userId: () => string | undefined) => {
       return user;
     },
     get isLoading() {
-      return userQuery.isLoading && !retrying;
+      return userQuery.isPending && userQuery.fetchStatus !== 'idle' && !failure;
     },
-    get isError() {
-      return userQuery.isError || retrying;
-    },
-    get isRetrying() {
-      return retrying;
-    },
-    retry() {
-      void userQuery.refetch();
+    get failure() {
+      return failure;
     },
     get redirecting() {
       return resourceError.redirecting;
@@ -91,11 +87,9 @@ export const createUserDetail = (userId: () => string | undefined) => {
     get sessions() {
       return sessionsQuery.data;
     },
-    get sessionsLoading() {
-      return sessionsQuery.isLoading;
-    },
-    get sessionsError() {
-      return sessionsQuery.isError;
+    /** The sessions did not load. A refresh that fails keeps them. */
+    get sessionsFailure() {
+      return titledLoadFailureOf(sessionsQuery, userMessages.sessionsLoadError);
     },
 
     get canUpdate() {
@@ -123,8 +117,10 @@ export const createUserDetail = (userId: () => string | undefined) => {
       return profileUpdate.isPending;
     },
     saveProfile: (values: ProfileValues) => {
-      const changes = user && profileChanges(user, values, canEditEmail);
+      if (!user) return;
+      const changes = profileChanges(user, values, canEditEmail);
       if (changes) profileUpdate.mutate(changes);
+      else tellNoChanges();
     },
 
     sendResetLink: () => {

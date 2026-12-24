@@ -2,9 +2,8 @@
   import CheckIcon from '@lucide/svelte/icons/check';
   import ImageIcon from '@lucide/svelte/icons/image';
   import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
-  import { fade, scale } from 'svelte/transition';
   import { createMutation, createQuery } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog, motionDuration } from '@scylla/ui';
+  import { ConfirmOperationAlertDialog, exit, fadeIn, swapIn, swapOut } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
@@ -85,8 +84,8 @@
   {@const phase = stateOf(identity)}
   <span
     class="inline-flex"
-    in:fade={{ duration: motionDuration(200) }}
-    out:fade={{ duration: motionDuration(120) }}
+    in:fadeIn
+    out:exit
   >
     <Button
       variant="outline"
@@ -101,8 +100,8 @@
           <span
             class="col-start-1 row-start-1 flex items-center justify-center"
             data-phase={phase}
-            in:scale={{ start: 0.6, duration: motionDuration(180) }}
-            out:fade={{ duration: motionDuration(120) }}
+            in:swapIn
+            out:swapOut
           >
             {#if phase === 'loading'}
               <LoaderCircleIcon class="size-4 animate-spin" />

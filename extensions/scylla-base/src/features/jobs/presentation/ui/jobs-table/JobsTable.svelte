@@ -10,10 +10,12 @@
   } from '@scylla/ui';
   import { createDialogTarget, createNow, createSelection } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
+  import { toast } from '@scylla/ui/utils';
   import {
     calculateExecutionDuration,
     formatDuration,
     getRelativeTime,
+    NO_VALUE,
   } from '@shared/utils/date-utils.ts';
   import type { JobEntity } from '@base/features/jobs/domain/entities/job.entity.ts';
   import { isActiveStatus, isFinishedStatus } from '@shared/domain/structs/job-status.struct.ts';
@@ -57,6 +59,7 @@
       // `select` is a toggle: it drops a selected row, and would select another one.
       .then(() => {
         if (selection.selectedIds.includes(jobId)) selection.select(jobId);
+        toast.success(t(jobsMessages.deleted));
       })
       .catch(() => {
         // The global mutation handler toasts the error.
@@ -133,7 +136,7 @@
   {#if job.source}
     <JobSource source={job.source} reportTone={toneOf(job)} />
   {:else}
-    <span class="text-sm text-muted-foreground">-</span>
+    <span class="text-sm text-muted-foreground">{NO_VALUE}</span>
   {/if}
 {/snippet}
 
@@ -147,9 +150,9 @@
 {#snippet createdCell(job: JobEntity)}
   {@const duration = durationOf(job)}
   <!-- Two lines in a row, one in a card. A job that has not started has no duration. The card
-    aligns the root of a cell to the top: the box keeps the two texts centred on one line. -->
+    aligns the root of a cell to the top: the box keeps the two texts on one line. -->
   <div>
-    <div class="flex items-center gap-x-2 whitespace-nowrap in-[tr]:flex-col">
+    <div class="flex items-center gap-x-2 whitespace-nowrap in-[tr]:flex-col in-[tr]:items-start">
       <span class="text-sm">{getRelativeTime(job.createdAt)}</span>
       {#if duration !== null}
         <span class="flex items-center gap-1 text-xs text-muted-foreground tabular-nums" in:enter>
@@ -197,8 +200,6 @@
   onRowClick={row => selection.select(row.original.id)}
   getRowId={(job, index) => job.id || String(index)}
   isRowSelected={job => selection.selectedIds.includes(job.id)}
-  alignColumnsCenter
-  alignRowsCenter
 />
 
 <ConfirmOperationAlertDialog
@@ -208,5 +209,6 @@
   }}
   onContinue={confirmDelete}
   title={t(jobsMessages.deleteJobTitle)}
+  continueLabel={t(jobsMessages.delete)}
   description={t(jobsMessages.deleteJobBody(deleting.shown ?? ''))}
 />

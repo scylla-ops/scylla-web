@@ -43,12 +43,6 @@
     muted: CircleSlashIcon,
     destructive: CircleXIcon,
   } as const;
-  const TONES = {
-    success: '[&>svg]:text-success',
-    warning: '[&>svg]:text-warning',
-    muted: '[&>svg]:text-muted-foreground',
-    destructive: '[&>svg]:text-destructive',
-  } as const;
   const smallOutline = cn(buttonVariants({ variant: 'outline', size: 'xs' }), 'shrink-0');
   // A link of the text column starts at its left edge, with no padding of a button.
   const TEXT_LINK =
@@ -67,13 +61,13 @@
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
       {#if view.state === 'applying'}
         <LoaderCircleIcon
-          class="size-3.5 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none"
+          class="size-3.5 shrink-0 animate-spin text-muted-foreground"
           aria-hidden="true"
         />
       {/if}
       {#if view.badge}
         {@const Icon = ICONS[view.badge.tone]}
-        <Badge variant="outline" class={TONES[view.badge.tone]}>
+        <Badge variant="tint" tone={view.badge.tone}>
           <Icon aria-hidden="true" />
           {view.badge.text}
         </Badge>

@@ -5,6 +5,7 @@ import { toast } from 'svelte-sonner';
 import { holdsLeave } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { formActions, headerActions } from '@test/form-actions.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { fakePollTimers } from '@test/queries.ts';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -155,6 +156,37 @@ afterEach(() => {
 });
 
 describe('the page of a new runner', () => {
+  it('asks before a navigation while step 1 holds a value, not once the runner is made', async () => {
+    setUp();
+    render(NewRunnerPage, {});
+    expect(leave().held).toBe(false);
+    await userEvent.type(screen.getByLabelText('Name'), 'runner-1');
+    expect(leave().held).toBe(true);
+    await userEvent.click(await screen.findByRole('button', { name: 'Stay' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add runner' }));
+    await waitFor(() => expect(navigator.navigate).toHaveBeenCalled());
+    expect(leave().held).toBe(false);
+  });
+
+  it('ends each step with its buttons, the main action last, and has none in the header', async () => {
+    fakePollTimers();
+    const { apps } = setUp();
+    apps.getApp
+      .mockResolvedValueOnce({ app: app(false), keys: [] })
+      .mockResolvedValue({ app: app(true), keys: [key('k1')] });
+    const first = render(NewRunnerPage, {});
+    expect(formActions()).toEqual(['Cancel', 'Add runner']);
+    first.unmount();
+
+    await createRunner(apps);
+    await waitFor(() => expect(formActions()).toEqual(['Back to runners']));
+
+    await vi.advanceTimersByTimeAsync(2_000);
+    await waitFor(() => expect(formActions()).toEqual(['Add another runner', 'Open runner']));
+    expect(headerActions()).toEqual([]);
+  });
+
   it('names the runner, shows the command of its code, and waits for its connection', async () => {
     fakePollTimers();
     const { apps } = setUp();
@@ -183,7 +215,6 @@ describe('the page of a new runner', () => {
     }
     expect(screen.getByText('It takes jobs from all projects.')).toBeInTheDocument();
     expect(screen.getByText('Linux · Shell')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Back to runners' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add another runner' })).toBeInTheDocument();
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'Open runner' }));
@@ -231,7 +262,7 @@ describe('the page of a new runner', () => {
       expect(navigator.navigate).toHaveBeenCalledWith('/acme/runners/a1/connect', { replace: true }),
     );
     expect(toast.error).toHaveBeenCalledWith(
-      'The runner is created, but its icon is not saved: An unexpected error occurred',
+      'The runner is created, but its icon is not saved: Something went wrong. Try again in a moment.',
     );
   });
 
@@ -258,9 +289,16 @@ describe('the page of a new runner', () => {
     const user = userEvent.setup();
     render(NewRunnerPage, {});
 
-    await user.type(screen.getByLabelText('Name'), 'runner-1');
     await user.click(screen.getByRole('radio', { name: 'Some projects' }));
-    expect(screen.getByRole('button', { name: 'Add runner' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Add runner' }));
+    const name = screen.getByLabelText('Name');
+    await waitFor(() => expect(name).toHaveFocus());
+    expect(name).toHaveAccessibleDescription('Fill in this field.');
+    expect(screen.getByText('Choose at least one project.')).toBeInTheDocument();
+    await user.type(name, 'runner-1');
+    await user.click(screen.getByRole('button', { name: 'Add runner' }));
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Some projects' })).toHaveFocus());
+    expect(apps.createApp).not.toHaveBeenCalled();
     await user.click(await screen.findByRole('checkbox', { name: 'api' }));
     await user.click(screen.getByRole('button', { name: 'Add runner' }));
 
@@ -302,7 +340,7 @@ describe('the page of a new runner', () => {
     render(NewRunnerPage, { appId: 'a1' });
 
     const alert = await screen.findByRole('alert');
-    expect(within(alert).getByText('This runner could not be loaded.')).toBeInTheDocument();
+    expect(within(alert).getByText("We couldn't load this runner")).toBeInTheDocument();
     expect(within(alert).queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
     await userEvent.click(within(alert).getByRole('button', { name: 'Back to runners' }));
     expect(navigator.navigate).toHaveBeenCalledWith('/acme/runners', undefined);

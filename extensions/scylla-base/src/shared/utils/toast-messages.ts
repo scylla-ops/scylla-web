@@ -21,7 +21,6 @@ export const ToastMessages = {
 
   // Pipelines
   PIPELINE_CREATE: msg`Pipeline created`,
-  PIPELINE_DELETE: msg`Pipeline deleted`,
   PIPELINE_UPDATE: msg`Pipeline edited`,
   PIPELINE_RUN: msg`Pipeline ran`,
   PIPELINE_JOB_QUEUED_WARNING: msg`Job queued: no runner connected`,

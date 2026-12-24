@@ -2,7 +2,7 @@ import { msg, plural } from '@lingui/core/macro';
 
 export const jobsMessages = {
   pipelineIdMissing: msg`Pipeline ID is missing`,
-  loadError: msg`Unable to load jobs`,
+  loadError: msg`We couldn't load the jobs`,
   noJobsFound: msg`No jobs found`,
   noJobsBody: msg`Run your pipeline to create the first job`,
 
@@ -34,10 +34,12 @@ export const jobsMessages = {
   cancel: msg`Cancel the job`,
   rerun: msg`Re-run`,
   delete: msg`Delete`,
+  deleted: msg`Job deleted`,
+  cancelled: msg`Job cancelled`,
 
-  deleteJobTitle: msg`Delete Job`,
+  deleteJobTitle: msg`Delete this job?`,
   deleteJobBody: (jobId: string) =>
-    msg`Are you sure you want to delete job ${jobId}? This action cannot be undone.`,
+    msg`Job ${jobId} and its logs will be deleted. You can't undo this.`,
 
   noNodes: msg`No nodes`,
   nodeLabel: (nodeId: string) => msg`Node ${nodeId}`,
@@ -55,7 +57,7 @@ export const jobsMessages = {
 
   jobIdMissing: msg`Job ID is missing`,
   jobNotFound: msg`Job not found`,
-  jobLoadError: msg`Unable to load this job`,
+  jobLoadError: msg`We couldn't load this job`,
   copyJobId: msg`Copy job id`,
   details: msg`Details`,
   facts: msg`Facts of the job`,
@@ -74,7 +76,7 @@ export const jobsMessages = {
   nodeExecutions: msg`Node executions`,
   wholeJob: msg`Whole job`,
 
-  logsError: msg`Error loading logs...`,
+  logsError: msg`We couldn't load the logs`,
   noLogs: msg`No log was written`,
   nodeSkipped: msg`It did not run, because another node of the job failed first`,
   nodeNotTaken: msg`Not taken: the path did not reach it`,
@@ -86,7 +88,8 @@ export const jobsMessages = {
   openLogsOf: (id: string) => msg`Open the logs of ${id}`,
   runner: msg`Runner`,
   runnerStep: msg`runner`,
-  liveTailStopped: msg`The live tail stopped. The lines above were read before it broke.`,
+  tryAgain: msg`Try again`,
+  liveTailStopped: msg`The live log was interrupted. The lines above are still valid.`,
 
   // The context menu of a row.
   idCopied: msg`ID copied`,

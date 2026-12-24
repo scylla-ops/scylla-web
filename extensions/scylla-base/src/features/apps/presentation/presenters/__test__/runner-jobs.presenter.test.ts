@@ -34,7 +34,7 @@ describe('a job of the list', () => {
   it('gives the time from the start to the end of an ended job only', () => {
     expect(
       jobDuration({ startedAt: '2026-11-04T14:00:00Z', finishedAt: '2026-11-04T14:03:12Z' }),
-    ).toBe('3m 12s');
+    ).toBe('3\u00a0min 12\u00a0s');
     expect(jobDuration({ startedAt: '2026-11-04T14:00:00Z' })).toBeNull();
   });
 

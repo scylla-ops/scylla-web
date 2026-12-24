@@ -1,9 +1,10 @@
 <script lang="ts">
   import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
   import { StatusShape } from '@scylla/ui';
+  import { Badge } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
-  import { formatDuration } from '@shared/utils/date-utils.ts';
+  import { formatDuration, NO_VALUE } from '@shared/utils/date-utils.ts';
   import { toStatusState } from '@shared/utils/job-status.utils.ts';
   import { getStatusConfig } from '@shared/utils/status-config.ts';
   import type { TimelineBar } from '@base/features/jobs/presentation/presenters/job-node-rows.presenter.ts';
@@ -50,8 +51,8 @@
   aria-pressed={selected}
   onclick={onSelect}
   class={cn(
-    'grid w-full shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none',
-    selected && 'bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary',
+    'grid w-full shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-accent hover:text-accent-foreground',
+    selected && 'bg-primary/10 hover:bg-primary/15 hover:text-foreground',
   )}
 >
   <span class={cn('flex items-center justify-center', bar && !compact && 'row-span-2')}>
@@ -61,22 +62,20 @@
     <span class="truncate text-sm font-medium">{name}</span>
     {#if !compact}
       {#each extras as extra (extra)}
-        <span class="shrink-0 font-mono text-[11px] text-muted-foreground">{extra}</span>
+        <span class="shrink-0 font-mono text-xs text-muted-foreground">{extra}</span>
       {/each}
     {/if}
   </span>
   <span class="flex items-center justify-end gap-2 text-xs text-muted-foreground">
     {#if errorCount > 0}
-      <span
-        class="flex h-5 items-center justify-center gap-1 rounded-full bg-destructive-subtle px-1.5 font-medium text-destructive tabular-nums"
-      >
-        <CircleAlertIcon class="size-3 shrink-0" aria-hidden="true" />
+      <Badge variant="secondary" size="count" class="px-1.5 [&>svg]:text-destructive">
+        <CircleAlertIcon aria-hidden="true" />
         <span aria-hidden="true">{errorCount}</span>
         <span class="sr-only">{t(jobLogMessages.errorCount(errorCount))}</span>
-      </span>
+      </Badge>
     {/if}
     {#if !compact}
-      <span class="tabular-nums">{duration === null ? '-' : formatDuration(duration)}</span>
+      <span class="tabular-nums">{duration === null ? NO_VALUE : formatDuration(duration)}</span>
     {/if}
   </span>
   {#if bar && !compact}

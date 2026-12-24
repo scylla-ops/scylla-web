@@ -1,14 +1,21 @@
 let pressed = false;
 const waiting = new Set<() => void>();
 
+/**
+ * Runs the callbacks that wait, now. For the click that submits: the last typed text becomes a
+ * chip before the form reads its values. `SubmitButton` calls it.
+ */
+export function endPress(): void {
+  const runs = [...waiting];
+  waiting.clear();
+  for (const run of runs) run();
+}
+
 const release = () => {
   pressed = false;
   // The click comes right after the release: the layout moves after it, not before.
   setTimeout(() => {
-    if (pressed) return;
-    const runs = [...waiting];
-    waiting.clear();
-    for (const run of runs) run();
+    if (!pressed) endPress();
   }, 0);
 };
 

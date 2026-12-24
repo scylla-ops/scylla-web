@@ -34,8 +34,7 @@ export const blueprintMessages = {
 
   loadingPipeline: msg`Loading the pipeline…`,
   slowLoad: msg`Taking longer than usual…`,
-  loadFailed: msg`Couldn't load the pipeline`,
-  loadFailedHint: msg`Check your connection, then try again.`,
+  loadFailed: msg`We couldn't load the pipeline`,
   retry: msg`Try again`,
 
   arrange: msg`Arrange`,

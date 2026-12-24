@@ -6,10 +6,12 @@ import { msg } from '@lingui/core/macro';
  * (`linked-text.presenter.ts`).
  */
 export const termsMessages = {
+  loadError: msg`We couldn't load the terms`,
   termsLink: msg`Terms of service`,
   privacyLink: msg`Privacy policy`,
   accept: (terms: string) => msg`I accept the ${terms}`,
   acceptVersion: (terms: string, version: string) => msg`I accept the ${terms}, version ${version}`,
+  acceptToContinue: msg`Accept the terms to continue.`,
   privacyNote: (privacy: string) =>
     msg`We use your data to create and run your account. See the ${privacy}.`,
   changedInForm: (version: string) =>

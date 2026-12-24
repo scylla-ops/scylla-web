@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ErrorState, enter } from '@scylla/ui';
+  import { ErrorState, PageFrame, enter } from '@scylla/ui';
   import { Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { loadFragmentNodes, loadFragmentParameters } from '@base/features/pipeline';
@@ -33,49 +33,53 @@
   const SHOWN_VERSIONS = 3;
 </script>
 
-{#if page.failure}
-  <ErrorState {...page.failure} />
-{:else if page.isLoading || !pkg}
-  <PackageSkeleton />
-{:else if !latest}
-  <!-- It loaded with no version: a new read gives the same answer. -->
-  <ErrorState message={t(marketplaceMessages.loadError)} />
-{:else}
-  <div class="flex min-h-full w-full flex-col gap-6 pb-20" in:enter>
-    <PackageHeader {page} />
-    <Tabs value={page.tab} onValueChange={tab => page.selectTab(tab)} class="gap-4">
-      <TabsList>
-        <TabsTrigger value="overview">{t(marketplaceMessages.overview)}</TabsTrigger>
-        <TabsTrigger value="versions">{t(marketplaceMessages.versionsTab(pkg.versions.length))}</TabsTrigger>
-        <TabsTrigger value="readme">{t(marketplaceMessages.readme)}</TabsTrigger>
-      </TabsList>
-      <TabsContent value="overview">
-        <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <div class="flex min-w-0 flex-col gap-4">
-            {#await loadFragmentNodes()}
-              <Skeleton class="h-[30rem] w-full rounded-xl" />
-            {:then { default: FragmentNodes }}
-              <FragmentNodes nodes={latest.nodes} />
-            {/await}
-            {#await loadFragmentParameters() then { default: FragmentParameters }}
-              <FragmentParameters parameters={latest.parameters} />
-            {/await}
+<PageFrame>
+  <PackageHeader {page} />
+  {#if page.failure}
+    <ErrorState {...page.failure} />
+  {:else if page.isLoading || !pkg}
+    <PackageSkeleton />
+  {:else if !latest}
+    <!-- It loaded with no version: a new read gives the same answer. -->
+    <ErrorState message={t(marketplaceMessages.loadError)} />
+  {:else}
+    <div in:enter>
+      <Tabs value={page.tab} onValueChange={tab => page.selectTab(tab)} class="gap-4">
+        <TabsList>
+          <TabsTrigger value="overview">{t(marketplaceMessages.overview)}</TabsTrigger>
+          <TabsTrigger value="versions">{t(marketplaceMessages.versionsTab(pkg.versions.length))}</TabsTrigger>
+          <TabsTrigger value="readme">{t(marketplaceMessages.readme)}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="overview">
+          <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div class="flex min-w-0 flex-col gap-4">
+              {#await loadFragmentNodes()}
+                <Skeleton class="h-[30rem] w-full rounded-xl" />
+              {:then { default: FragmentNodes }}
+                <FragmentNodes nodes={latest.nodes} />
+              {/await}
+              {#await loadFragmentParameters() then { default: FragmentParameters }}
+                <FragmentParameters parameters={latest.parameters} />
+              {/await}
+            </div>
+            <div class="flex min-w-0 flex-col gap-4">
+              <LibraryStatusCard {page} />
+              <PackageVersions {pkg} limit={SHOWN_VERSIONS} />
+              <BeforeYouAdd {pkg} />
+            </div>
           </div>
-          <div class="flex flex-col gap-4">
-            <LibraryStatusCard {page} />
-            <PackageVersions {pkg} limit={SHOWN_VERSIONS} />
-            <BeforeYouAdd {pkg} />
-          </div>
-        </div>
-      </TabsContent>
-      <TabsContent value="versions">
-        <PackageVersions {pkg} />
-      </TabsContent>
-      <TabsContent value="readme">
-        <article class="max-w-3xl text-sm whitespace-pre-line">{pkg.readme}</article>
-      </TabsContent>
-    </Tabs>
-  </div>
+        </TabsContent>
+        <TabsContent value="versions">
+          <PackageVersions {pkg} />
+        </TabsContent>
+        <TabsContent value="readme">
+          <article class="max-w-3xl text-sm whitespace-pre-line">{pkg.readme}</article>
+        </TabsContent>
+      </Tabs>
+    </div>
+  {/if}
+</PageFrame>
 
+{#if pkg && latest}
   <AddToLibraryDialog {page} />
 {/if}

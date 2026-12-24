@@ -138,6 +138,6 @@ describe('the parts of the page', () => {
     expect(versionLabel(latest, { latest: true, searching: false })).toBe('0.8.2 · Latest');
     expect(versionLabel(previous, { latest: false, searching: false })).toBe('0.8.1 · Dec 22');
     const searched = view('all', 'avatar').versions.find(item => item.results === 0)!;
-    expect(versionLabel(searched, { latest: false, searching: true })).toMatch(/ · —$/);
+    expect(versionLabel(searched, { latest: false, searching: true })).toMatch(/ · –$/);
   });
 });

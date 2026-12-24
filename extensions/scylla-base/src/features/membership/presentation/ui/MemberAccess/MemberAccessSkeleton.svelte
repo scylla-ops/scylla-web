@@ -4,17 +4,9 @@
   import { membershipMessages } from '@base/features/membership/presentation/messages/membership.messages.ts';
 </script>
 
-<!-- The access of a member that loads: the header, the roles, then the table of the permissions. -->
-<div class="flex w-full flex-col gap-6" role="status" aria-busy="true" aria-label={t(membershipMessages.loading)}>
-  <div class="flex items-start justify-between gap-6">
-    <div class="flex min-w-0 flex-col gap-3">
-      <div class="flex h-12 items-center"><Skeleton class="h-7 w-56" /></div>
-      <div class="flex h-5 items-center"><Skeleton class="h-4 w-72" /></div>
-    </div>
-    <Skeleton class="h-8 w-28 shrink-0" />
-  </div>
-
-  <div class="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+<!-- The access of a member that loads: the roles, then the table of the permissions. -->
+<div role="status" aria-busy="true" aria-label={t(membershipMessages.loading)}>
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
     <Skeleton data-part="member-skeleton-roles" class="h-[193px] w-full rounded-xl" />
     <div class="skeleton-frame flex flex-col overflow-hidden rounded-2xl border">
       <div class="flex items-start justify-between gap-4 p-5">

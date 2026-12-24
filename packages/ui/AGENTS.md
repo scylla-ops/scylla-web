@@ -40,22 +40,26 @@ src/
                            SearchSelect, SegmentedControl,
                            ShareLinkButton, StableLabel, ColorPicker, ColorSwatches, IconPicker,
                            IconField, ContextMenu,
-                           GhostItem, Chip, GlyphAvatarEditor, GlyphAvatarDialog,
+                           GhostItem, AddRow, Chip, GlyphAvatarEditor, GlyphAvatarDialog,
                            GlyphAvatarCredit
   data-display/            DataTable, Pagination, PaginationSlot, StatusShape, StatusTrail,
-                           CopyableText, TruncatedText, EntityIcon, ColorGlyph, CompactCard,
+                           CopyableText, TruncatedText, HintHost, EntityIcon, ColorGlyph, CompactCard,
                            ListRow, Tile, DropSlot
   feedback/                ScyllaDialog, ErrorState, EmptyState, ListSkeleton,
                            ConfirmOperationAlertDialog, SecretRevealDialog
-  forms/                   ScyllaForm, FormDialog, createFormState, FormItem types
-  layout/                  FeatureHeader, ContextItem, DangerZone, PageTransition,
+  forms/                   ScyllaForm, FormDialog, createFormState, FormItem types, FormActions,
+                           FieldMessage, createFieldErrors, focusFirstInvalid, formMessages
+  layout/                  PageFrame, PageHeader (and PageAction), FeatureHeader, ContextItem, DangerZone, PageTransition,
                            ScyllaLoadingScreen, ScreenStack (a second screen that slides over
                            the main one), PreviewBlock (a large centered preview with its
                            actions), keepFitted (an attachment: fits a view again at each resize),
                            followSections (an attachment: the section of an article that the
-                           reader is in, for a table of contents), keepFocusInView (one listener
+                           reader is in, for a table of contents), keepHeight (an attachment: a list that
+                           a search makes shorter keeps its height), keepFocusInView (one listener
                            on the document, which the core installs: a control that a navigation
-                           key focuses comes whole into view)
+                           key focuses comes whole into view), keepFocusInPage (one listener too: a
+                           focused control that goes away gives its focus to a near place),
+                           ignoreSecondClick (one listener too: see "The second click")
   widget/                  Widget, WidgetGrid, WidgetState: the frame of a dashboard widget
   motion/                  page transitions, reduced motion, a spring easing, enter and exit
                            (fade and rise), fold and unfold (height and fade), a box that moves
@@ -108,9 +112,15 @@ they use the language of the browser or no language.
 | Need | Use |
 |---|---|
 | Row selection | `createSelection(key)` over the single `selectionStore` — **no per-feature selection store**. For the rows only: never for a bulk action |
-| Selection for a list header or a bulk action | `createFeatureSelection(key, () => ids, { deleteItem })` → `headerProps` for `FeatureHeader`. The getter gives **only the rows on the screen**. See "The life of a selection" |
-| List header (count, clear, delete, new) | `FeatureHeader` |
-| A form | `FormItem[]` → `ScyllaForm`; `FormDialog` wraps it; `createFormState(() => items)` owns values/validation. Declare the ids in the item type (`readonly FormItem<'name' \| 'description'>[]`) and `onSubmit` receives a typed `FormValues` record — never re-index the values by hand. A field that is not text or a choice (an `IconField`) goes in the `leading` snippet of `ScyllaForm`, before the items, or in `trailing`, after them (a group picker); the owner keeps its value and sends it with the values |
+| Selection for a list header or a bulk action | `createFeatureSelection(key, () => ids, { deleteItem, reasonOf, onDeleteEnd })` → `headerProps` for `FeatureHeader`. The getter gives **only the rows on the screen**. See "The life of a selection" |
+| The root of a page | `PageFrame`: the gaps, the space at the end (80 px), the width. `width="column"` (896 px, in the middle) for settings, one entity, a form; `fill` for a page with its own scroll area (an editor, the logs, the jobs). Never a hand-made root: `shell/__test__/page-frame.test.ts` of scylla-base fails on one |
+| The header of a page | `PageHeader` (`title`, `leading`, `badges`, `description`, `meta`, `secondary`, `pinned`). The same component in each state: `loading` draws the bars, and an error shows under it. The main action is the last one, at the right, in `pinned`: it stays there on a phone |
+| The main action of a page header | `PageAction` (`label`, `icon`, `allowed`, `deniedReason`, `variant`) in `pinned`. On a phone it is an icon with its name |
+| The buttons at the end of a form page | `FormActions`: at the right, the main one last. `sticky` for a form that is longer than the view: the row is docked at the bottom of the view, over its whole width, on a phone too, with the buttons side by side. A field with the focus stays above it |
+| The submit button of a form | `SubmitButton` (`label`, `pending`, `pendingLabel`, `icon`, `blocked`; `onclick` when there is no `<form>`): always active. See "Forms" |
+| The error under a field | `FieldMessage` (`id`, `message`): it opens and closes, and takes no room when there is no error. Never a line of a fixed height |
+| List header (count, clear, delete, new) | `FeatureHeader`, on `PageHeader`: `onNew` is the pinned action, `extraActions` the secondary ones, `pinnedActions` stays beside "New" on a phone. A button that goes away gives its focus to the next one: "Select all" to "Clear", "Clear" to "Select all", a delete of all the rows to "New" |
+| A form | `FormItem[]` → `ScyllaForm`; `FormDialog` wraps it; `createFormState(() => items)` owns values/validation. Declare the ids in the item type (`readonly FormItem<'name' \| 'description'>[]`) and `onSubmit` receives a typed `FormValues` record — never re-index the values by hand. A field that is not text or a choice (an `IconField`) goes in the `leading` snippet of `ScyllaForm`, before the items, or in `trailing`, after them (a group picker); the owner keeps its value and sends it with the values. `onChanged` of `ScyllaForm` tells when the values differ from the first ones: a form that is a whole page uses it to ask before the user leaves |
 | Pagination | `createPagination(options)` — local page merged with server `totalCount`/`totalPages`; `responsive: true` sizes the page to the container and its rows. The state is the first row shown: a new size keeps it on screen. A list that the client reads whole is cut with `pageOf`, so a resize sends no call |
 | How much room the layout left a component | `createMeasuredHeight()` → `{ height, measure }`, and `{@attach measure}` on a container sized by the layout, never by its content |
 | A table | `DataTable` (+ `createPagination`) — row keys are business ids, never indices. Give each column `meta.card` (see "`DataTable` on a phone") |
@@ -130,6 +140,7 @@ they use the language of the browser or no language.
 | Drag an item to another place (cards, sections, widgets) | `@scylla/ui/dnd`: `dragWithPointer` on the root of the items, `dragWithKeys` on each handle, `createDragGhost` in the state of the drag. Never a native drag, never pointer listeners of your own. See "Drag and drop" |
 | The place where a dragged item goes | `DropSlot` (`shape`: `card`, `row`, `header` or `tile`, from `DROP_SLOT_SHAPES`; `children`: a text, centered). Give it the shape of the item, so that the grid does not jump. With no text it is `aria-hidden`: a live region says the place |
 | « New … » as the last item of a grid or a list | `GhostItem` (`label`, `shape`: `card`, `row` or `tile`, from `GHOST_ITEM_SHAPES`; `icon`, `Plus` by default; `href` for a link, else `onclick`): a dashed item, its content centered on both axes |
+| The add action under the last row of a list | `AddRow` (`label`: the text of the header button; `href` or `onclick`; `shown`): a `GhostItem` of 56 px, 8 px under the list. Put it in one box with the list, with no gap, inside the box of `keepHeight`. A `DataTable` has 100% height: give it a `<div>` of its own beside the row, or the row goes out of the box. `shown` = the permission, the list loaded with rows, the last page, no search, no filter, no selection |
 | A small item in a line: a name with its icon, or "+N" | `Chip` (`icon` snippet, `variant`: `default` or `more`, the button attributes): 28 px, rounded, the content centered |
 | A glyph in a color with no tile (the folder of a group of projects) | `ColorGlyph` (`icon`, `color`, `label`, `class` for the size, 16 px by default): the outline in the color on its tint. A free color under 3:1 with the card fills the glyph, with a white or near-black outline (`iconColors`). No color: grey, with no fill |
 | Choose the icon of an entity | `IconPicker` (`value`: an `IconChoice`, `onchange`, `title`, `recent`, and the default icon of the entity: `defaultGlyph`, `defaultColor`): the glyphs with a search, the colors of the theme, the free color, the image tab, and with `avatar` (a person or an App only) the Avatar tab: a `GlyphAvatarEditor` with no preview of its own, which gives `{ kind: 'avatar' }`. The owner puts it in a `ScyllaDialog` and saves. The free color is `ColorPicker`, which also works alone |
@@ -145,26 +156,27 @@ they use the language of the browser or no language.
 | A text that changes with a state in a button or a row ("Save" → "Saving...", "Close" → "Reopen"), or a spinner in place of a label | `StableLabel` (`text`, `reserve`: the other texts of the place, `busy`): all the texts in one grid cell, the others invisible, thus the place has the width of the longest and nothing beside it moves. `busy` shows a spinner in place of the text, which stays the name of the button. See "Layout shifts" |
 | A modal | `ScyllaDialog` (`open`, `onOpenChange`, `title`, `dismissible`, `busy`, `screens`, `size`, and `data-*` attributes, which go on its content). A dialog does not close while its call runs: give it `busy` (the pending state of the call, set at the click, before the call starts). Its close button is then off in its place, and Escape and a click outside do nothing; the caller turns off its own Cancel and Back, and they keep their place too. A dialog that shows a value one time (a secret) in place of its form keeps `busy` and its footer buttons off for 500 ms after the value shows (`createRevealHold` of `@scylla/ui/state`, started in the same update): the second click of a double click then does not land on the "Close" or "Open app" that took the place of the main action. `FormDialog` gives `busy` from `isPending`. `size` gives the width from 640 px up, from one scale: `md` 448 px (a message, a question or one choice, with no text field), `lg` 512 px (a form, each confirm: the default), `xl` 576 px (a form with a wide part: steps, a permission list, a value to copy), `2xl` 672 px (two columns, a preview of code), `4xl` 896 px (a work surface with panes). Never a `max-w-` class: `shell/__test__/dialog-family.test.ts` of scylla-base fails on one. Below 640 px a dialog and a confirm are a card: 16 px from each side, with the radius of a desktop (`DialogContent`, `AlertDialogContent`). Its width is `calc(100%-2rem)`, never `100vw`: `100%` of a fixed box is the view without its scroll bar, where the card is centered, and `100vw` counts the scroll bar of a desktop window. A confirm, as a dialog, is at most the height of the screen less 32 px and scrolls inside its card. `DialogHeader` keeps its text 16 px clear of the close button: 24 px of padding on the two sides of a phone (the title stays centered), on the right from 640 px up. A header with its own padding also sets `sm:pl-` (`SecretRevealChecklist`). A card with no padding (`p-0`) and a `DialogFooter` gives the footer `bottom-0`, `mb-0` and its own `pb-` with the selector of the sticky footer (`[&_[data-slot=dialog-footer]]:`, as `SecretRevealDialog`): else the card scrolls for 24 px. `screens` puts the content in a `ScreenStack`: an `IconField` in it opens its editor over the whole dialog, and Escape goes back first. With `stable` too, the `ScreenStack` takes the free height and its main screen is the column, so the footer stays at the bottom in each step. Every `ScyllaDialog` keeps its top edge at one place (10% of the screen) and the body scrolls under a sticky footer: only the bottom moves when the content changes. When a control of the body gets the focus (the first field at the opening, then Tab), the body scrolls until the control is 8 px above the footer (`keepFocusAboveFooter`, beside `ScyllaDialog`). A focus that a pointer gives (mouse, touch, pen) does not scroll: the control stays under the pointer until its click. A focus that goes back to the control that had it last (after a select, a menu or a confirm in a portal) does not scroll either. The first typed character in a text field that is partly under the footer scrolls it 8 px above the footer, also after a click; a button, a checkbox, a select or a range never moves. It measures the footer at each focus, thus a footer of one, two or three stacked buttons and a note needs no figure, and a dialog with no footer gets no padding. `stable` (the height of the largest state, measured at 1280 px, in rem) is for a dialog with tabs or steps between known sizes: from 640 px up it keeps that height and is centered for it, and its bottom edge stays 16 px or more above the bottom of a short screen, where the body scrolls. Below 640 px the card is narrower and its content taller, so a `stable` dialog takes all the room under its top edge: its bottom edge stays 16 px above the bottom of the screen at each step and tab, the body takes the free height and scrolls, and the footer stays at the bottom of the card. A dialog of a fixed height keeps its scroll position, so each part that one step shows (a step, the result that comes in place of a form) has `{@attach startStepAtTop}` (`@scylla/ui`, beside `ScyllaDialog`) on an element that is made again at each step: the body goes back to its top, and the new step, or Back, starts with its title in view. Tabs are not steps. The heights go to the classes as CSS variables (`--dialog-room`, `--dialog-stable`): a style has no media query. A footer of a `stable` dialog is a `DialogFooter`, so it sticks (the intro of the guided tour too). `IconPicker` `bodyClass` gives each tab a fixed height with a scroll. Never `Dialog` + `DialogContent` directly: `ScyllaDialog` rebuilds its content at each opening without recreating `DialogContent`, which is what keeps it closable; the same test of scylla-base fails on one. In a dialog of the app, each button that closes it ("Cancel", "Close", "Done", "OK", "Got it") has `data-dialog-dismiss`: the test fails on one with no mark, and an exception goes in its `NO_MARK` map with its reason |
 | The item of a list that a dialog is about | `createDialogTarget<T>()` of `@scylla/ui/state`, never a `$state<T \| null>`: `open(item)`, `close()`, `current` (the item while the dialog is open: for `open` and for the action) and `shown` (it stays while the dialog closes: for the title, the texts and the content). Without it, the title loses the name ("Delete ?") and the content goes away during the exit animation |
-| Confirm a destructive action | `ConfirmOperationAlertDialog`; give it a `continueLabel` that says what the action does ("Deactivate"), else it says "Continue". Its button is destructive; `variant="default"` for an action that takes nothing away ("Reactivate"). `isLoading` disables each button; `continueDisabled` disables only the main action (while its `body` loads), and "Cancel" stays on. `alternative` (`{ label, onSelect }`) adds a second action, `outline`, before the main one ("Keep" beside "Delete"): "Cancel" then goes to the left edge. Its "Cancel" has `data-dialog-dismiss`. Never an `AlertDialogContent` by hand: `shell/__test__/dialog-family.test.ts` of scylla-base fails on one |
+| Confirm a destructive action | `ConfirmOperationAlertDialog`; its `title` names the item and the action ("Delete the secret “TOKEN”?", from `.shown` of the dialog target, so the name stays while the dialog closes), and its `continueLabel` says what the action does ("Deactivate"). The two are required. Its button is destructive; `variant="default"` for an action that takes nothing away ("Reactivate"). `isLoading` disables each button; `continueDisabled` disables only the main action (while its `body` loads), and "Cancel" stays on. `alternative` (`{ label, onSelect }`) adds a second action, `outline`, before the main one ("Keep" beside "Delete"): "Cancel" then goes to the left edge. Its "Cancel" has `data-dialog-dismiss`. Never an `AlertDialogContent` by hand: `shell/__test__/dialog-family.test.ts` of scylla-base fails on one |
 | The menu of a right click on a row, a card or an item | `ContextMenu` (`groups`, `target`, `label`). See "`ContextMenu`" |
 | An action that deletes, removes, revokes, disables or deactivates | The destructive variant, never a red class. See "Destructive actions" |
 | The section of a settings page with the actions that cannot be undone | `DangerZone` (`title`, `description`, `action`: the destructive button, centered on the text or under it in a narrow card, `children`) |
 | Show a one-time secret | `SecretRevealDialog` |
 | The buttons of a dialog | `DialogFooter` (`AlertDialogFooter` in a confirm): on the right, 8 px apart, the control that closes or goes back (`outline`) then the main action, last. Below 640 px they are stacked, full width, the main action on top, 8 px apart: the footer has one `gap-2` in the two directions, so a caller adds no gap. `note` puts a short text on the left (a step count, a hint), `text-xs`, above the buttons on a phone and centered there, as the title |
-| Error state | `ErrorState` (`title`, `message`, `size`, `onRetry`, `retrying`, `children`, `class`): an icon tile in the tone of an error, a title in the text color, the message, and "Try again" when `onRetry` is set. Give `onRetry` only when a new try can give another answer: a query in error, `onRetry={() => void query.refetch()}` and `retrying={isRetrying(query)}` (`@scylla/core-sdk`: a fetch with no data clears `isError`, so the page keeps its error branch with this rule). While `retrying`, the button shows one spinner in its center (the icon and the label keep their room, hidden), keeps its size and its focus, and is `aria-disabled` (not `disabled`: a browser moves the focus off a button that becomes disabled; a click does nothing), and the state keeps the title and the message that it had before the retry (the page gives a text made from `query.error`, never its raw `message`, and there is none while the new try runs). No `onRetry` when a route parameter is missing, or when the item does not exist or the person cannot see it. One exception: when the server gives the same answer for an item that does not exist and for a refusal, or when only the code of the error tells it, keep "Try again": a new right can change the answer, and the state must not change while the new try runs. `size="compact"` in a container that has its own frame (a card, a table body, a panel). `children` goes under the action: a trace, or another way out. The state has `role="alert"`: put no other live region around it |
+| Error state | `ErrorState` (`title`, `message`, `size`, `onRetry`, `retrying`, `offline`, `children`, `class`): an icon tile in the tone of an error (grey with `offline`: nothing failed), a title in the text color, the message, and "Try again" when `onRetry` is set. Give `onRetry` only when a new try can give another answer: a query in error, `onRetry={() => void query.refetch()}` and `retrying={isRetrying(query)}` (`@scylla/core-sdk`: a fetch with no data clears `isError`, so the page keeps its error branch with this rule). While `retrying`, the button shows one spinner in its center (the icon and the label keep their room, hidden), keeps its size and its focus, and is `aria-disabled` (not `disabled`: a browser moves the focus off a button that becomes disabled; a click does nothing), and the state keeps the title and the message that it had before the retry (the page gives a text made from `query.error`, never its raw `message`, and there is none while the new try runs). No `onRetry` when a route parameter is missing, or when the item does not exist or the person cannot see it. One exception: when the server gives the same answer for an item that does not exist and for a refusal, or when only the code of the error tells it, keep "Try again": a new right can change the answer, and the state must not change while the new try runs. `size="compact"` in a container that has its own frame (a card, a table body, a panel). `children` goes under the action: a trace, or another way out. The state has `role="alert"`: put no other live region around it |
 | A list, a table or a section with no item yet | `EmptyState` (`icon`, `title`, `description`, `action`: `{ label, onSelect, icon }`, `Plus` by default, `size`, `titleTag`). The action adds the first item in the context of the page (the project, the pipeline, the scope). Give it only to a person who can do it: with no `action`, no button shows, and the text tells who can do it. `children` goes under the action: other ways to begin, as the starters of a new pipeline. Never a bare sentence for an empty list. The icon and the title are one block, the text and the action are another, so a longer text does not move them. `size="compact"` (no frame, an icon of 16 px, an `h3`, an outline button) in a container that has its own frame (a card, a table body, a panel), and for a filter or a search with no match. `titleTag` changes the level of the title (`h2` full, `h3` compact by default) |
 | A filter or a search with no match | A compact `EmptyState` with the icon `SearchX`, a title "No … matches", and an action that clears the filter and the search (icon `X`, no permission). The handler of the action gives the focus to the search field: give the `SearchField` an `id` and focus the element of that id. In a table, the frame and the header stay: the state goes in the body (`DataTable` `empty`) |
-| A list or a table that loads | `ListSkeleton` (`rows`, `label`, "Loading…" by default; `variant="table"` with `rowHeight` and `cardsBelow` in px, `narrow`, and `rowClass` and `class` for its cards, else `rowClass` and `class`). See "Loading states" |
+| A list or a table that loads | `ListSkeleton` (`rows`, `label`, "Loading…" by default; `variant="table"` with `rowHeight` and `cardsBelow` in px, and `rowClass` and `class` for its cards, else `rowClass` and `class`). See "Loading states" |
 | Class names | `cn()` |
-| Toasts | `toast` from `@scylla/ui/utils` (`svelte-sonner`) |
+| Toasts | `toast` from `@scylla/ui/utils` (`svelte-sonner`). Below 640 px they show at the top, 8 px from the edges: the main action of a phone is at the bottom. `toastPlaceStore.setState({ away: true })` puts them at the top of a wide screen too, while something holds the bottom right corner (the card of a guided tour) |
 | Light/dark | `getTheme` / `currentTheme()` (reactive): the theme on screen. `getThemePreference` / `currentThemePreference()` / `setThemePreference(choice, origin?)`: the choice of the user (`light`, `dark` or `system`), from `@scylla/ui/stores` |
 | A store | `createStore` from `@scylla/ui/stores`; rune code reads it with `toRune(store)` |
 | Translating | `t()` from `@scylla/ui/i18n`, over a `*.messages.ts` |
 | A page transition | `PageTransition` — the core's router already wraps every page in it |
 | A dashboard: a grid of widgets | `WidgetGrid` around `Widget`s (`size`: `xs`, `s`, `m`, `l`). See "Widgets" |
-| A widget with no data to draw (loading, error, empty, all clear, locked, missing) | `WidgetState` inside the `Widget`, with the same `size`. Its `action` has a `RotateCw` icon by default; an empty state that adds the first item gives `icon: PlusIcon` |
+| A widget with no data to draw (loading, error, empty, offline, all clear, locked, missing) | `WidgetState` inside the `Widget`, with the same `size`. In the size `xs`, the title has up to two lines and the description is for the hint and a screen reader. Its `action` has a `RotateCw` icon by default; an empty state that adds the first item gives `icon: PlusIcon`. An error says that the server does not answer only with `unreachable`: a refused call is an answer |
 | A mark of a chart: a bar, a legend, a change, a ring | The `Chart*` parts. See "Charts" |
 | Panels the user can resize | `ResizablePaneGroup`, `ResizablePane`, `ResizableHandle` (`@scylla/ui/primitives`, on paneforge). See "`resizable`" below |
+| The whole text of a cut line, or what an icon means | `data-hint={text}` on the element, never a native `title`. An empty `data-hint` is the text of the element itself (`TruncatedText`). `HintHost`, mounted once in `App.svelte`, shows it: after 300 ms under the pointer, on a keyboard focus, after a tap. A scroll closes it only when it moves the element. A hint equal to the visible text shows only when the text is cut. It is not a name: an icon alone also needs an `aria-label` or an `sr-only` text, and so does a reason that nothing else tells. Escape hides an open text and does nothing else, but in an open menu or dialog the same key also closes it: one Escape, one layer |
 | A card that opens on hover and holds links | `HoverCard`, `HoverCardTrigger`, `HoverCardContent` (bits-ui `LinkPreview`). A `Tooltip` holds text only: it must not hold a link. See "`hover-card`" below |
 
 ## Forms: the app checks the values, not the browser
@@ -172,7 +184,19 @@ they use the language of the browser or no language.
 `ScyllaForm` renders `<form novalidate>`: the browser shows no validation tooltip, in no
 language. The checks are the app's, with translated messages:
 
-- `required` is implicit: a field that is not `optional` keeps the submit disabled while empty.
+- **The submit button is always active.** On submit, each wrong field shows its message and the
+  focus goes to the first one; no call starts. Only a running call (`pending`) or a missing right
+  (`blocked`) stops the button, never a value. `submit-buttons.test.ts` of scylla-base checks it.
+- `required` is implicit: a field that is not `optional` says "Fill in this field." on a submit
+  while it is empty.
+- A form that is not a `ScyllaForm` does the same with `createFieldErrors(() => ({ name: isWrong &&
+  message }))`: `check(form)` in `onsubmit` shows the messages and moves the focus, and
+  `errorOf('name')` gives the text of the `FieldMessage`. Each control has `aria-invalid` and
+  `aria-describedby`; a group (cards, a list) has `data-invalid`, and its first control takes the
+  focus. The message leaves as soon as the value is right.
+- **Nothing changed**: Save of an edit form sends no call, and a toast says "No changes to save."
+  (`tellNoChanges` of `@shared/utils` in scylla-base).
+- No reserved line under a field: the message opens, and the dialog may grow.
 - The form tells which fields are required (RGAA 11.10). Before the fields, one line: "All
   fields are required." or, with an optional field, "All fields are required, except those
   marked (optional).". An optional field shows "(optional)" in its label, and a required one has
@@ -184,6 +208,8 @@ language. The checks are the app's, with translated messages:
   `undefined`. The form shows it under the field (`aria-invalid`, `aria-describedby`) when the
   field loses the focus or when a submit is tried, and does not call `onSubmit` while there is
   one. `values` lets a confirmation compare itself with the new password.
+- A dialog where the person typed closes only from its buttons (`ScyllaDialog`, from the first
+  character; the text of a search does not count). A refusal of the server keeps the dialog open.
 - `errors` (a prop) shows a message from the server under its field, e.g. a wrong current
   password.
 - An input item takes `autocomplete` (always set it: `username`, `email`, `current-password`,
@@ -211,7 +237,8 @@ Four rules bite here:
   call it during component initialisation, or in an `$effect.root`. During a page transition two
   lists have the same key: only the new one can take rows away (`claim` and `keepOnly` of the
   store). When a bulk delete ends, nothing stays selected in its list, and the selection of another
-  list does not change.
+  list does not change. While it runs, `headerProps.deleting` is true in each list that shows one of
+  its rows, also after a change of page: the store keeps the ids.
 - **`toRune(store)`** (`stores/to-rune.adapter.svelte.ts`) is how rune code reads a store. It is built on
   `createSubscriber`, so the subscription starts only while something is reading and the helpers
   stay testable in plain TypeScript, outside any component.
@@ -232,10 +259,14 @@ key that is not exempt also names its consent purpose, and the consent framework
 `prefers-color-scheme`, also when it changes. `setThemePreference(choice, origin)` with an
 origin spreads the new theme from that point as one circle (View Transitions API, 450 ms); with
 no origin, no API or a reduced motion setting, the swap is instant. The account page of
-scylla-base is the only place that changes the theme.
+scylla-base is the only place that changes the theme. The store also writes the color of the canvas
+(`CANVAS_COLORS`, equal to `--sidebar`) in `<meta name="theme-color">`, and `styles.css` sets
+`color-scheme` for the parts that the browser draws. `index.html` repeats both for the first paint:
+`styles.test.ts` compares them.
 
 `motion/` holds the transitions. `prefersReducedMotion()` is not optional decoration: the
-`@media (prefers-reduced-motion: reduce)` block in `styles.css` neutralises CSS animations, but a
+`@media (prefers-reduced-motion: reduce)` block in `styles.css` neutralises CSS animations and each
+transition that moves (`transition-transform`, `transition-all`, `transition-[height,scale]`), but a
 Svelte transition writes inline styles from JavaScript and that query never sees it — every
 transition here asks and collapses its duration to zero. `springEasing({ bounce, duration })`
 gives a spring as an easing, with the parameters of the design tools: the thumb of
@@ -247,6 +278,7 @@ kind of element has the same motion everywhere. Use these presets, never a new d
 | What changes | Use | Time |
 |---|---|---|
 | A part that appears in its place: an empty state, a banner over the page, the content that replaces a skeleton | `in:enter` (fade and a rise of 4 px) | 200 ms, ease out |
+| A part that covers another one, or fills a box of a fixed size: a curtain, a photo, the label in a button | `in:fadeIn` (fade, no move) | 200 ms, ease out |
 | A part out of the flow that goes away: an overlay, a floating bar | `out:exit` (fade) | 150 ms, ease in |
 | A part that opens or closes in the flow: a message under a field, a folding section, a banner, a row of a list | `in:unfold` and `out:fold` (height and fade) | 220 ms in, 150 ms out |
 | A part that takes the place of another in the flow, or of nothing: the cards of a section of the projects page and its folded line of chips, the links of a section of the second sidebar | `{@attach morphHeight}` and `MORPH_BOX_CLASS` on the box, `in:enter` and `out:exit` on each part | the box: as `unfold` to grow, as `fold` to shrink |
@@ -466,6 +498,7 @@ What a port has to get right, all of it invisible to the compiler:
   the role when you port a primitive, and add it to *our* wrapper when it is missing.
 - **Use `SearchSelect` before the `Combobox` parts.** The people field of `AddMembersDialog` uses
   the parts, because it holds chips and free text. The parts have these traps:
+  - Below 640 px, `ComboboxContent` has the width of its field.
   - `Combobox.Input` does not open on a click. Open the list in `onclick`.
   - The default of `allowDeselect` is `true`. Set it to `false`, or a second pick clears the value.
   - Enter does not pick an option with an empty value. Give each option a value that is not empty.
@@ -557,6 +590,11 @@ them. A row with `onclick` is `bg-muted/40` on hover; a selected row (`data-stat
   more: when each column has a `size`, `buildGridTemplate` makes them all grow, and the fixed one
   too. In a `Table`, `TableHead class="w-16"` holds an `sr-only`
   text. Never an empty `th`.
+- **Each header and each cell starts at the left**, a date and a count too: `DataTable` has no
+  centered column. Only the row actions are at the right. A cell with two lines is
+  `flex flex-col items-start`. The exceptions are not lists: the boxes of a permission grid and the
+  figures of a `compact` table of a widget.
+- **A caller sets no height and no text size on `TableHead`**: 32 px and `text-xs` in each table.
 - The background goes on the **cells**: a `tr` does not clip it to the rounded corners. A row
   that has its own color writes `[&>td]:bg-…`.
 - A cell does not wrap (`whitespace-nowrap`). A cell with long text writes `whitespace-normal`.
@@ -591,8 +629,7 @@ not move the page.
    avatar or an icon tile keeps its size and radius. A button is `h-8`. A card is `rounded-xl`.
 4. A table is `ListSkeleton variant="table"` (`rows`, `rowHeight` in px): the frame of a table, a
    header pill of 32 px, then rows 2 px apart, each with three bars. Its height is
-   14 + 32 + rows x (rowHeight + 2) px, as the real table. A table that is not a `DataTable` and
-   scrolls in a narrow box keeps its frame and its rows there: set `narrow="table"`. The default
+   14 + 32 + rows x (rowHeight + 2) px, as the real table. The default
    `rowHeight` is the 56 px of a list row: set it only for a table with another height (the
    pipelines), from one constant beside that table.
    In a narrow box the skeleton is cards, with no frame. **A skeleton card has the height, the gap
@@ -675,7 +712,9 @@ Space). The selected background is not on the segment: it is one thumb under the
   ResizeObserver on the track and the segments makes it follow a new label or count. A new
   value stretches it: the leading edge goes first, then both edges settle on a spring
   (`thumb-motion.ts`, plain TypeScript, tested in node). A resize in the middle of a move
-  settles from where the thumb is.
+  settles from where the thumb is. With reduced motion, the thumb goes to its place at once.
+- **A count of 0 is not faded.** Its text keeps a contrast of 4.5:1; only the dot of the segment
+  is lighter.
 - **The value is bound with a function binding** on `ToggleGroup`. A click on the selected
   segment makes bits-ui clear its value; the setter ignores it, thus the segment stays selected.
   With a plain `value` prop and `onValueChange`, bits-ui keeps the cleared value and shows no
@@ -688,6 +727,10 @@ Space). The selected background is not on the segment: it is one thumb under the
   segments of 28 px) and 28 px (`sm`: segments of 24 px). The count chip never makes a segment
   taller: 18 px in `default`, 16 px in `sm` (`h-4 min-w-4 px-1`). A skeleton of the control
   keeps these sizes (`h-8 rounded-full`, or bars of `h-7` in a `p-0.5` box).
+- **An option with a count of 0** fades its dot and its count, never its label: the label keeps its
+  contrast, and the focus ring its color.
+- **With no room, the segments scroll on their one line** (`scrollRow`, a fade on the side with
+  more, no scroll bar), as the tabs do. Do not wrap them.
 - **`reserveCount`** keeps the width of the chip for this number: an invisible copy of it is in
   the grid cell of the count. With no `count` yet, the chip is `invisible`, the name of the radio
   has no number, and the segment has the paddings of a counted segment. Thus a count that comes
@@ -721,24 +764,35 @@ library "scylla :: ui" publishes its page Widget.
 - **A widget has a border and a faint fill**: `bg-muted/30`, no shadow. The fill parts the
   widget from the page in the two themes. Do not use `bg-card`: in the light theme, `--card` is
   the color of the page. Only the dashboard uses `Widget`, so the fill changes no other page.
-- **The header is one line of 20 px**: the icon, the title (an `h3`), `meta` and `aside` at the
-  end. `aside` holds a count, a state or actions. In the size `xs` the header is small (12 px
+- **The header is one line of 20 px** (`WidgetHeaderLine`): the icon, the title (an `h3`), `meta` and
+  `aside` at the end. The title takes its room first, then `aside`, then `meta`. A part with no room
+  goes away whole, never cut; a screen reader still reads it. Thus `aside` holds a count or a state,
+  and a status that matters is also in the content. A control (a button, a link) goes in `action`: it
+  always shows, and a long title is cut, with its whole text in a hint. A content with its own title
+  uses `WidgetHeaderLine` too. In the size `xs` the header is small (12 px
   text), and the content is centered under it. `bare` keeps the header for the screen readers
-  only, for a content that shows its own title.
+  only, for a content that shows its own title. `shortTitle` is one word that replaces the title in
+  `xs` on the narrow grid; the name of the widget stays `title`. A chart gives the names of its colors in `legend`,
+  not in `aside`: with no room, they go under the title.
+- **`@container/widgets` is the grid.** An element with its own container (`@container/card`) names
+  the grid in its classes: `@max-3xl/widgets:`. A class with no name reads the nearest container.
 - **The padding is 24 px (16 px on a phone), 12 × 20 px for `xs`.** The corners are 16 px.
 - **The size of a phone is not the size of the design for `l`.** The design draws `l` 370 px
   high on a phone. Four rows of 80 px and three gaps give 356 px.
 - **`WidgetState` replaces the content, not the widget.** The header stays: the user still sees
   which widget it is. Each state has a generic title and description; a widget gives its own
   texts (`title`, `description`). The action (Retry, Choose data) does not show in the size
-  `xs`. `loading` is a `status` with a skeleton for each size.
+  `xs` of the wide grid. On the narrow grid, only `l` keeps the icon of the state, `xs` and `s` give
+  the description to a screen reader only, and `xs` shows its action: a retry is an icon beside the
+  title, another action ("Add a runner") takes the line. `loading` is a `status` with a skeleton
+  for each size.
 
 ## Charts
 
 The `Chart*` parts are marks, not charts: the widget draws its chart with them.
 
 - **`ChartTone`** names a color: the states of a run (`passed`, `failed`, `running`, `queued`,
-  `canceled`, `skipped`) and `primary`, `info`, `warning`, `muted`. `chart-tone.ts` maps it to
+  `canceled`, `skipped`) and `primary`, `info`, `warning`, `muted`, `outline` (a grey ring: it did not occur). `chart-tone.ts` maps it to
   the theme tokens. Do not give a mark a color class of its own.
 - **`ChartSegment` takes its size from the caller** (`class`): a bar, a part of a stacked bar,
   the fill of a meter, a cell of a strip.
@@ -749,6 +803,29 @@ The `Chart*` parts are marks, not charts: the widget draws its chart with them.
   small part stays visible. The value in the middle is HTML over the SVG, not an SVG `text`.
   `label` is the accessible name of the ring.
 
+## A part under a list
+
+A list that a search, a filter or a tab makes shorter moves the part under it. Put
+`{@attach keepHeight(() => items.length)}` on the box of the list: it keeps its largest height, at
+most the one of the window, and
+measures again when the count of its items or its width changes. While the list loads, a part under
+it does not show: the skeleton does not have the number of rows of the list
+(`WorkspaceMembers.page.svelte`).
+
+## The width of the container, not of the window
+
+The sidebar takes a part of the window: at 768 px, a page has 422 px. A list and a grid of cards
+read the width of their own box, and all change at the same width. One list has its own width: the
+roles are cards under 800 px (`ROLE_CARDS_BELOW_PX`), as the names, the chips of the permissions
+and the holders do not fit in 640 px. A table of permissions, which has one column for each action,
+is a list under 560 px (`PERMISSION_CARDS_BELOW_PX`):
+
+- A list of rows is cards under `CARD_LAYOUT_WIDTH_PX` (640 px): `DataTable`, `ListSkeleton`, and
+  `createCompactContainer(CARD_LAYOUT_WIDTH_PX)` for a plain `Table`.
+- A grid of cards has `CARD_GRID_CLASS` (`layout/card-grid.ts`): 280 px for a card at least, three
+  cards in a row at most. It needs no `@container`, which moves a `fixed` child (a dragged card).
+- In a test, `sizeBoxes(width)` of `test/layout.ts` gives a width to each box.
+
 ## `DataTable` on a phone
 
 Below `CARD_LAYOUT_WIDTH_PX` (640 px) of its **own** width, `DataTable` renders one card per row
@@ -756,6 +833,10 @@ instead of a table. It measures its box, not the viewport: the sidebar takes par
 A table whose columns do not fit is a list of cards too, on a wider screen (`cardLayoutWidthOf`):
 its limit is the sum of the `minSize` of its columns and the 14 px of its frame (padding and border).
 So a `DataTable` does not scroll to the side: give a `minSize` to each column, the room of its text.
+A plain `Table` sizes its columns from their text: one long name pushes the actions out of the
+frame. Give `TABLE_NAME_COLUMN_CLASS` to the head and the cells of the names,
+`TABLE_TEXT_COLUMN_CLASS` to those of the other long texts, and `@container` to the `TableFrame`.
+Check it at 1024 px with the sidebar open, in French.
 `ListSkeleton` does not know the columns: give it the same limit with `cardsBelow` (see "Loading
 states", rule 4).
 The same cell snippets render in both layouts. Each column says where it goes in the card with
@@ -780,10 +861,14 @@ The same cell snippets render in both layouts. Each column says where it goes in
 `FeatureHeader` has its own phone layout, from the viewport (`max-width: 639px`): "New" is an
 icon (`newIcon`, `Plus` by default) with its label for screen readers only, and when something is
 selected, "Select all", "Clear" and Delete go into a bar fixed at the bottom of the screen
-(`data-part="feature-header-selection-bar"`). Without a selection there is no bar.
+(`data-part="feature-header-selection-bar"`). Without a selection there is no bar. The bar is one
+line. It stays above the pagination: `PageFrame fill` gives the height of its last line in
+`--page-footer`, and `--page-float`, the space that the scroll area of the list keeps at its end so
+that the bar covers no row.
 The confirmation of Delete names the count and the kind, from `label` and `pluralLabel` ("Delete 3
 secrets?"). It follows the selection while it is open, and closes when nothing is left. The message
-after it counts only what `onDeleteSelection` says it deleted (`BulkDeleteResult`). While the delete
+after it counts only what `onDeleteSelection` says it deleted (`BulkDeleteResult`), and has the reasons
+of the refusals under the counts. While the delete
 runs, the red button stays in its place, off, with the reason. A dialog that closes takes no click,
 so `FeatureHeader` stops the second click of a double click on "Delete": it would go to the page.
 A mode that takes no selection turns "Select all" off in its place (`selectDisabled`), and "New"
@@ -867,6 +952,30 @@ the app: red, and the red comes from a variant.
   Thus a title has no font class and no weight class, and an `h1` has no size, `leading-*` or
   `tracking-*` class. `layout/__test__/title-font.test.ts` fails when it has one. Text that is a
   title is a heading element: a `p` with a large or bold class keeps Funnel Sans.
+- **A text has a size of the scale**, never `text-[13px]`. `__test__/type-scale.test.ts` fails on
+  one, and its list `ALLOWED_SIZES` holds the exceptions with their reason: the nodes of a graph,
+  which have a computed size, and the letter of an avatar of 16 px.
+
+  | Class | Size | Use |
+  |---|---|---|
+  | `text-2xs` | 10 px | a mark of 24 px or less: a small avatar, the axis of a drawing. Never a text to read |
+  | `text-xs` | 12 px | a help text, a label, a badge, the header of a table, dense facts |
+  | `text-sm` | 14 px | the body, the controls, the rows |
+  | `text-base` | 16 px | the title of a card, an input on a phone |
+  | `text-lg` | 18 px | the title of a dialog only |
+  | `text-xl` | 20 px | the title of a section |
+  | `text-2xl`, `text-3xl` | 24 and 32 px | the title of a page on a phone and on a desktop, a figure |
+  | `text-5xl` | 48 px | the one figure or sentence of a large widget |
+
+  A size sets a line height too. Write a `leading-*` after the size when the height counts.
+- **A section label is in sentence case**: `text-xs font-medium text-muted-foreground`, with no
+  `uppercase` and no `tracking-*`. The same test fails on one.
+- **A pill is a `Badge`.** `default`: what is new, or the user. `tint` with a `tone`: a status, or a
+  mark of a feature. `secondary`: a value, a role, a count (`size="count"`). `outline`: a version or
+  a note. The color of a status is in the fill, the icon or the dot; **its text stays
+  `text-foreground`**: a text in the tone has less than 4.5:1 in the light theme. A control that
+  looks like a badge takes `badgeVariants()`. A caller sets no height, radius or weight; only a
+  badge with a button in it sets a height.
 - **A color class names a token of the theme** (`text-success`, `bg-info/5`), never a color of
   the default palette of Tailwind (`text-green-500`, `bg-black`, `text-white`). A palette color
   does not change with the theme. A new color is a new token in `styles.css`. The dim layer
@@ -909,7 +1018,7 @@ the app: red, and the red comes from a variant.
   of that test, with the reason. `dialog-content.svelte` and `alert-dialog-content.svelte` are
   the only ones: they are `fixed` through `CENTERED_DIALOG_CLASS`. Do not add `relative` to
   them: `cn()` keeps the last position class, thus `relative` replaces `fixed`.
-- **A page that scrolls with the frame ends with `pb-20` on its root.** The `main` of
+- **A page that scrolls with the frame ends with 80 px (`pb-20`), which `PageFrame` gives.** The `main` of
   `PageTransition` is `absolute` and has the height of the view. A page that is taller goes out
   of this `main`, and the padding of the frame does not go below an absolute box. Thus, without
   its own padding, the last element of the page touches the bottom edge of the window. An
@@ -920,7 +1029,7 @@ the app: red, and the red comes from a variant.
   (`h-full`, with its own scroll area: an editor, the logs, the list of jobs) does not get it,
   because the padding takes height from its content. The frame cannot add this space for all
   pages: a page with its own scroll area has the same content height as a page that is taller
-  than the view, thus only the page knows which of the two it is.
+  than the view, thus only the page knows which of the two it is: `fill`.
 - **The frame keeps the band of the overlays free below a page that fills the view.** A module
   gives the height of this band in `shell.bottomInset` (the Feedback launcher: 56 px). The frame
   sets it in `--shell-bottom-inset` on its scroll area (`0px` with no such overlay), and its
@@ -933,14 +1042,37 @@ the app: red, and the red comes from a variant.
   which does not scroll, and it moves away with the content. `overflow-clip` clips the same
   way, also on the rounded corners, but it does not make a scroll container. The table of
   pipelines of the dashboard uses it.
+- **One focus ring: the base layer of `styles.css` draws it.** Each `button`, `a[href]`, `summary`,
+  range field and `[tabindex='0']` shows a solid outline of 2 px in `--ring`, 2 px away, on a
+  keyboard focus. A raw control adds no class for it. Only a control with a border keeps its own
+  (`outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50`: the
+  fields), and a control in a box with no room takes a solid inset ring. Never a ring with an alpha
+  alone, never a ring of its own with the outline too (`outline-none` turns it off), and never
+  `outline-none` on a button or a link with nothing in its place:
+  `src/__test__/focus-ring.test.ts` fails. A segment with no gap to its neighbours adds
+  `focus-visible:relative focus-visible:z-10`.
+- **A button whose call runs takes `pending`, not `disabled`.** `Button pending` is `aria-disabled`
+  and `aria-busy`, looks disabled, and does nothing on a click or a submit. A browser takes the
+  focus off a button that becomes `disabled`. `ErrorState` and the "Show more" buttons use it.
+- **The second click of a double click does not go behind a dialog.** The first click on "Cancel"
+  closes the dialog, and the second one would open what is under the pointer.
+  `ignoreSecondClick(document)`, which `startCore` installs one time, stops a press at the same
+  point for 500 ms after a click in a dialog. Write no local guard.
+- **The focus never falls on `body`.** `keepFocusInPage(document)`, which `startCore` installs one
+  time, acts when the focused control goes away (a "Try again" that worked, a deleted row, the last
+  "Show more"): the focus goes to the first `[data-focus-home]`, else to the first heading, of the
+  nearest part that is still in the page. A control of a dialog or a menu that closed gives it back
+  to the last control of the page. A component that places the focus itself wins. Mark with
+  `data-focus-home` the control that is the next step, when a heading is not enough ("Add a widget"
+  of an empty dashboard).
 - **A box that clips gives room to the focus ring, the border and the shadow of its content.**
   A box clips all that is outside its padding box: the focus ring (`ring-[3px]` is a
   `box-shadow` outside the border), the outline of a focused control, and a `shadow-xs` at rest.
   A box clips when it has a scroll class, `overflow-hidden` or `overflow-clip`, when it is a pane
   of paneforge (an inline `overflow: hidden`), and the window clips too. `overflow-y-auto` also
   makes `overflow-x` `auto`, thus the box clips on the left and on the right too.
-  - **The room is 4 px.** It holds the largest ring: `Button` (`ring-2` + `ring-offset-2`), a
-    field (`ring-[3px]`), `shadow-xs` (2 px). A control with a negative margin needs its margin
+  - **The room is 4 px.** It holds the largest ring: the base outline (2 px, 2 px away), `Button`
+    (`ring-2` + `ring-offset-2`), a field (`ring-[3px]`), `shadow-xs` (2 px). A control with a negative margin needs its margin
     in addition: "More" of the glyph avatar editor (`-ml-1.5`) needs 10 px.
   - **Give the room with `-m-1 p-1` on the box that clips.** The content keeps its place. Put
     the `pr-*` for the scroll bar after `p-1` (`-m-1 p-1 pr-2` replaces `pr-1`). Read the five

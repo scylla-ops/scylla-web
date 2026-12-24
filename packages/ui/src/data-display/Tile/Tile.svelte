@@ -46,7 +46,7 @@
     <div class="absolute top-1 right-1 flex items-center justify-center">{@render actions()}</div>
   {/if}
   <span class="flex shrink-0 items-center justify-center">{@render icon()}</span>
-  <span class="w-full truncate px-4 text-sm font-medium" {title}>{title}</span>
+  <span class="w-full truncate px-4 text-sm font-medium" data-hint={title}>{title}</span>
   {#if status}
     <div class="flex min-h-5 max-w-full items-center justify-center">{@render status()}</div>
   {/if}

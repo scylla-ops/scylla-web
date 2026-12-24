@@ -15,7 +15,7 @@ describe('edit secret messages in French', () => {
 
   it('keeps the name of the secret in the warning title', () => {
     expect(i18n._(editSecretMessages.replaceTitle('API_TOKEN'))).toBe(
-      'Remplacer la valeur de API_TOKEN ?',
+      'Remplacer la valeur de API_TOKEN\u00a0?',
     );
   });
 });

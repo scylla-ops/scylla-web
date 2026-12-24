@@ -16,7 +16,7 @@
   aria-label={label}
   tabindex={-1}
   onclick={() => sidebar.toggle()}
-  title={label}
+  data-hint={label}
   class={cn(
     // The rail is as high as the window, which clips an outer ring: the outline is inside.
     'focus-visible:outline-2 focus-visible:-outline-offset-2',

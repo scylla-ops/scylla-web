@@ -33,7 +33,8 @@ const place = (thumb: HTMLElement, box: Box) => {
 /**
  * Puts the thumb under the selected segment, and moves it there when the selection changes. The
  * thumb is a child of the track, beside the segments. A ResizeObserver on the track and the
- * segments makes the thumb follow a change of label or count.
+ * segments makes the thumb follow a change of label or count. With a reduced motion it changes its
+ * place at once.
  */
 export const followSelection = (selected: () => string) => (thumb: HTMLElement) => {
   const track = thumb.parentElement;
@@ -74,11 +75,8 @@ export const followSelection = (selected: () => string) => (thumb: HTMLElement) 
     motion = null;
     target = next;
     place(thumb, next);
-    if (!from || !move || sameBox(from, next)) return;
-    const { keyframes, duration } = thumbKeyframes(from, next, {
-      move,
-      reduced: prefersReducedMotion(),
-    });
+    if (!from || !move || sameBox(from, next) || prefersReducedMotion()) return;
+    const { keyframes, duration } = thumbKeyframes(from, next, move);
     const running = thumb.animate(keyframes, { duration });
     motion = running;
     running.onfinish = () => {

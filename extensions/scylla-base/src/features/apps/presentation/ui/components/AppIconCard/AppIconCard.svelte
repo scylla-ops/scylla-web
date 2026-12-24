@@ -2,7 +2,7 @@
   import PaletteIcon from '@lucide/svelte/icons/palette';
   import SmileIcon from '@lucide/svelte/icons/smile';
   import { createMutation } from '@scylla/core-sdk';
-  import { swapIn, swapOut } from '@scylla/ui';
+  import { PreviewBlock, swapIn, swapOut } from '@scylla/ui';
   import {
     Button,
     Card,
@@ -42,21 +42,23 @@
       {t(app.runner ? messages.iconDescription : appPageMessages.iconDescription)}
     </CardDescription>
   </CardHeader>
-  <CardContent class="flex items-center gap-4">
-    <!-- A new icon fades in over the old one. -->
-    <span class="grid shrink-0 place-items-center">
-      {#key iconKey}
-        <span class="col-start-1 row-start-1 flex" in:swapIn out:swapOut>
-          <IdentityAvatar
-            profile={runnerProfile(app)}
-            kind={app.runner ? 'runner' : 'app'}
-            size={48}
-          />
+  <CardContent class="flex flex-col gap-4">
+    <PreviewBlock label={app.name} class="wrap-anywhere">
+      {#snippet preview()}
+        <!-- A new icon fades in over the old one. -->
+        <span class="grid shrink-0 place-items-center">
+          {#key iconKey}
+            <span class="col-start-1 row-start-1 flex" in:swapIn out:swapOut>
+              <IdentityAvatar
+                profile={runnerProfile(app)}
+                kind={app.runner ? 'runner' : 'app'}
+                size={72}
+              />
+            </span>
+          {/key}
         </span>
-      {/key}
-    </span>
-    <div class="flex min-w-0 flex-col gap-1.5">
-      <div class="flex flex-wrap items-center gap-2">
+      {/snippet}
+      {#snippet actions()}
         <Button
           variant="outline"
           size="sm"
@@ -83,8 +85,8 @@
         >
           {t(messages.resetIcon)}
         </Button>
-      </div>
-      <p class="text-xs text-muted-foreground">{t(messages.iconHint)}</p>
-    </div>
+      {/snippet}
+    </PreviewBlock>
+    <p class="text-xs text-muted-foreground">{t(messages.iconHint)}</p>
   </CardContent>
 </Card>

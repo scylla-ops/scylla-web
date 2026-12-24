@@ -1,20 +1,25 @@
 <script lang="ts">
   import SearchXIcon from '@lucide/svelte/icons/search-x';
   import XIcon from '@lucide/svelte/icons/x';
-  import { contextStore, currentSearch, navigateTo, workspaceUrl } from '@platform/context';
-  import { isRetrying } from '@scylla/core-sdk';
+  import { can, Permission } from '@platform/authz';
+  import { currentSearch, openWorkspace } from '@platform/context';
   import {
+    AddRow,
     DataTable,
     EmptyState,
     enter,
     ErrorState,
+    keepHeight,
     ListSkeleton,
-    Pagination,
+    PageAction,
+    PageFrame,
+    PageHeader,
     pageIn,
+    Pagination,
     SearchField,
   } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
-  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     Select,
     SelectContent,
@@ -30,6 +35,7 @@
     WorkspaceOrder,
   } from '@base/features/workspace/domain/entities/workspace.entity.ts';
   import { workspaceAdminMessages as messages } from '@base/features/workspace/presentation/messages/workspace-admin.messages.ts';
+  import AddWorkspaceDialog from '../AddWorkspaceDialog/AddWorkspaceDialog.svelte';
   import {
     WORKSPACE_CARDS_BELOW_PX,
     WORKSPACE_SKELETON_CARD,
@@ -40,8 +46,11 @@
   // The switcher gives the text of its search: `?q=`.
   const admin = createWorkspaceAdmin(new URLSearchParams(currentSearch()).get('q') ?? '');
   const list = admin.list;
-  const retrying = $derived(isRetrying(list));
+  const failure = $derived(titledLoadFailureOf(list, messages.loadError));
   const items = $derived(list.data?.items ?? []);
+
+  const canCreate = $derived(can(Permission.CREATE_WORKSPACE));
+  let addOpen = $state(false);
 
   const ORDERS: { value: WorkspaceOrder; label: string }[] = [
     { value: 'name', label: t(messages.orderName) },
@@ -50,12 +59,6 @@
     { value: 'activity', label: t(messages.orderActivity) },
   ];
   const orderLabel = $derived(ORDERS.find(order => order.value === admin.order)?.label);
-
-  /** The same switch as the switcher: the workspace becomes the active one. */
-  const open = (workspace: WorkspaceEntity) => {
-    contextStore.getState().setWorkspace(workspace.id, workspace.name, workspace.slug);
-    navigateTo(workspaceUrl(workspace.slug));
-  };
 
   const SEARCH_ID = 'workspace-admin-search';
   const clearSearch = () => {
@@ -83,10 +86,10 @@
       type="button"
       class="block min-w-0 truncate rounded-sm text-left text-sm font-medium outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-ring"
       aria-label={t(messages.openWorkspace(workspace.name))}
-      title={`${workspace.name} (${workspace.slug})`}
+      data-hint={`${workspace.name} (${workspace.slug})`}
       onclick={event => {
         event.stopPropagation();
-        open(workspace);
+        openWorkspace(workspace);
       }}
     >
       {workspace.name}
@@ -138,11 +141,14 @@
   </span>
 {/snippet}
 
-<div class="flex w-full flex-col gap-6 pb-20">
-  <header class="flex flex-col gap-2">
-    <h1>{t(messages.title)}</h1>
-    <p class="max-w-3xl text-sm text-muted-foreground">{t(messages.hint)}</p>
-  </header>
+{#snippet newWorkspace()}
+  {#if canCreate}
+    <PageAction label={t(messages.newWorkspace)} onclick={() => (addOpen = true)} />
+  {/if}
+{/snippet}
+
+<PageFrame>
+  <PageHeader title={t(messages.title)} description={t(messages.hint)} pinned={newWorkspace} />
 
   <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
     <SearchField
@@ -171,37 +177,50 @@
     </Select>
   </div>
 
-  {#if list.isPending && !retrying}
+  {#if list.isPending && !failure}
     <ListSkeleton
       variant="table"
       rows={5}
       rowClass={WORKSPACE_SKELETON_CARD}
       cardsBelow={WORKSPACE_CARDS_BELOW_PX}
     />
-  {:else if isLoadFailed(list)}
-    <ErrorState message={t(messages.loadError)} onRetry={() => void list.refetch()} {retrying} />
+  {:else if failure}
+    <ErrorState {...failure} />
   {:else}
     <!-- The first list fades in here: `pageIn` plays only when the list changes. -->
     <div class="flex flex-col gap-6" in:enter>
-      {#key list.data}
-        <div
-          class="flex flex-col gap-3 transition-opacity motion-reduce:transition-none"
-          class:opacity-60={list.isPlaceholderData}
-          in:pageIn
-        >
-          <DataTable
-            {columns}
-            data={items}
-            getRowId={workspace => workspace.id}
-            onRowClick={row => open(row.original)}
-            alignRowsCenter
-            empty={noMatch}
-          />
-        </div>
-      {/key}
+      <!-- A search, or a last page with fewer rows, does not move the pages under the table. -->
+      <div {@attach keepHeight(() => admin.knownTotal)}>
+        {#key list.data}
+          <div
+            class="flex flex-col gap-3 transition-opacity motion-reduce:transition-none"
+            class:opacity-60={list.isPlaceholderData}
+            in:pageIn
+          >
+            <DataTable
+              {columns}
+              data={items}
+              getRowId={workspace => workspace.id}
+              onRowClick={row => openWorkspace(row.original)}
+              empty={noMatch}
+            />
+          </div>
+        {/key}
+        <AddRow
+          label={t(messages.newWorkspace)}
+          shown={canCreate &&
+            items.length > 0 &&
+            !admin.pagination.hasNext &&
+            admin.query.trim() === '' &&
+            admin.searched === ''}
+          onclick={() => (addOpen = true)}
+        />
+      </div>
       {#if admin.pagination.totalCount > 0}
         <Pagination paginationInfo={admin.pagination} onPageChange={page => admin.goTo(page)} />
       {/if}
     </div>
   {/if}
-</div>
+</PageFrame>
+
+<AddWorkspaceDialog open={addOpen} setOpen={open => (addOpen = open)} stay />

@@ -17,11 +17,13 @@ import type { CommandSourcesData, CommandGroupId } from './command-rows.presente
 
 /**
  * TanStack tells only the changes of the fields that were read. The state of a list is read at the
- * first key, so a list that fails before it would stay "loading".
+ * first key, so a list that fails before it would stay "loading". The bar names the lists that
+ * failed: no toast.
  */
 const allChanges = <T extends object>(options: T) => ({
   ...options,
   notifyOnChangeProps: 'all' as const,
+  meta: { showsOwnError: true },
 });
 
 /**

@@ -18,6 +18,9 @@
     <Specimen label="the retry runs: the button keeps its size" class="w-full">
       <ErrorState onRetry={() => {}} retrying />
     </Specimen>
+    <Specimen label="offline: nothing failed" class="w-full">
+      <ErrorState offline title="You're offline" message="This will load as soon as you're back online." />
+    </Specimen>
     <Specimen label="compact, in a card" class="w-full">
       <div class="rounded-2xl border bg-card">
         <ErrorState size="compact" onRetry={() => {}} />

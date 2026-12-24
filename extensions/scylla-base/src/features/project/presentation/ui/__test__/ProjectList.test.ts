@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { installTestNavigator } from '@test/navigator.ts';
+import { openFormAt } from '@scylla/core-sdk';
 import { selectionStore } from '@scylla/ui/stores';
 import { contextStore } from '@platform/context';
 import { permissionsStore, PermissionScope } from '@platform/authz';
@@ -99,6 +100,26 @@ describe('ProjectList', () => {
     expect(await screen.findByText('18 of 43 projects')).toBeInTheDocument();
     expect(cards()).toHaveLength(18);
     expect(search).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 18 }));
+  });
+
+  it('shows the form of two sections and keeps the room of the counts while the projects load', async () => {
+    let resolve = (_: never[]) => {};
+    groups.list.mockReturnValue(new Promise<never[]>(done => (resolve = done)));
+    render(ProjectList, { workspaceId: 'org-1' });
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    // Two sections, each with the bar of its header and one row of cards.
+    expect(skeleton.children).toHaveLength(2);
+    for (const section of skeleton.children) {
+      expect(section.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(1 + 3);
+    }
+    const chips = document.querySelectorAll('[data-part="segmented-count"]');
+    expect(chips).toHaveLength(4);
+
+    resolve([]);
+    expect(await screen.findByText('6 of 43 projects')).toBeInTheDocument();
+    expect(skeleton).not.toBeInTheDocument();
+    expect(document.querySelectorAll('[data-part="segmented-count"]')).toHaveLength(4);
   });
 
   it('searches after a pause with the text in the URL, and clears the search', async () => {
@@ -202,6 +223,44 @@ describe('ProjectList', () => {
     answer([]);
     await waitFor(() => expect(cards().length).toBeGreaterThan(0));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['the sections', ''],
+    ['a search', '?q=web'],
+  ])('shows the counts of the header after a good "Try again" of %s', async (_, params) => {
+    teardown.push(installTestNavigator({ pathname: '/acme/projects', search: params }).restore);
+    const found = search.getMockImplementation()!;
+    search.mockRejectedValue(new Error('down'));
+    groups.list.mockRejectedValue(new Error('down'));
+    render(ProjectList, { workspaceId: 'org-1' });
+    const alert = await screen.findByRole('alert');
+    const line = '63 pipelines · 2 failing · 1 running · 4 pending';
+    expect(screen.queryByText(line)).not.toBeInTheDocument();
+
+    search.mockImplementation(found);
+    groups.list.mockResolvedValue([]);
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText(line)).toBeInTheDocument();
+  });
+
+  it('does not read the counts of the header again when they are there', async () => {
+    teardown.push(installTestNavigator({ pathname: '/acme/projects', search: '?q=web' }).restore);
+    const found = search.getMockImplementation()!;
+    search.mockImplementation(input =>
+      input.query ? Promise.reject(new Error('down')) : found(input),
+    );
+    render(ProjectList, { workspaceId: 'org-1' });
+    const alert = await screen.findByRole('alert');
+    const countReads = () => search.mock.calls.filter(([input]) => input.limit === 1).length;
+    expect(countReads()).toBe(1);
+
+    search.mockImplementation(found);
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(cards()).toHaveLength(2));
+
+    expect(countReads()).toBe(1);
   });
 
   it('shows the full error state for a search that fails, as for the sections, and keeps it while "Try again" runs', async () => {
@@ -318,5 +377,46 @@ describe('the selection of the projects', () => {
 
     await waitFor(() => expect(cards()).toHaveLength(1));
     expect(selected()).toEqual([]);
+  });
+});
+
+describe('`?newGroup`, from the search bar', () => {
+  const openFrom = () => {
+    navigator.restore();
+    navigator = installTestNavigator({ pathname: '/acme/projects', search: '?newGroup' });
+    teardown.push(navigator.restore);
+    render(ProjectList, { workspaceId: 'org-1' });
+  };
+
+  it('opens the row of a new group, and takes the parameter away', async () => {
+    permissionsStore.setState({
+      permissions: {
+        scopes: [{ scope: PermissionScope.SYSTEM, scopeId: '', access: { kind: 'fullControl' } }],
+      },
+    });
+    openFrom();
+
+    expect(await screen.findByRole('textbox', { name: 'Group name' })).toBeInTheDocument();
+    expect(navigator.navigate).toHaveBeenCalledWith('/acme/projects', { replace: true });
+  });
+
+  it('clears the search of the page: the row of a new group is in the sections', async () => {
+    render(ProjectList, { workspaceId: 'org-1' });
+    const field = await screen.findByRole('searchbox');
+    await userEvent.type(field, 'web');
+    await waitFor(() => expect(cards()).toHaveLength(2));
+
+    openFormAt('/acme/projects?newGroup');
+
+    expect(await screen.findByRole('textbox', { name: 'Group name' })).toBeInTheDocument();
+    expect(field).toHaveValue('');
+  });
+
+  it('opens nothing for a person who may not change the groups', async () => {
+    permissionsStore.setState({ permissions: { scopes: [] } });
+    openFrom();
+
+    await waitFor(() => expect(navigator.navigate).toHaveBeenCalled());
+    expect(screen.queryByRole('textbox', { name: 'Group name' })).not.toBeInTheDocument();
   });
 });

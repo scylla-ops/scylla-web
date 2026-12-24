@@ -3,6 +3,7 @@
   import { can, Permission } from '@platform/authz';
   import { activeWorkspaceSlug, contextStore, currentSearch } from '@platform/context';
   import { toRune } from '@scylla/ui/stores';
+  import { PageFrame, PageHeader } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { ProviderMark } from '@shared/presentation/ui';
   import { projectMessages as messages } from '@base/features/project/presentation/messages/project.messages.ts';
@@ -20,13 +21,11 @@
   const groupId = newProjectGroupIn(currentSearch());
 </script>
 
-<div class="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-20">
-  <header class="flex flex-col gap-1">
-    <h1>{t(messages.newProject)}</h1>
-    <p class="text-sm text-muted-foreground">{t(messages.newProjectDescription)}</p>
-  </header>
+<PageFrame width="column">
+  <PageHeader title={t(messages.newProject)} description={t(messages.newProjectDescription)} />
 
-  <div class="flex flex-col gap-4 sm:flex-row">
+  <div class="@container">
+  <div class="flex flex-col gap-4 @lg:flex-row">
     <ProjectKindCard
       href={withNewProjectGroup(`${base}/regular`, groupId)}
       title={t(messages.regularTitle)}
@@ -51,4 +50,5 @@
       {/snippet}
     </ProjectKindCard>
   </div>
-</div>
+  </div>
+</PageFrame>

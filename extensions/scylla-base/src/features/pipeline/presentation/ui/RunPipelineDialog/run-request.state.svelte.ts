@@ -16,7 +16,10 @@ export interface RunRequestParams {
  * without one, or while the link loads, it runs at once, as before the integration.
  */
 export const createRunRequest = (params: RunRequestParams) => {
-  const linkQuery = createQuery(() => repositoryLinkQueries.byProject(params.projectId()));
+  const linkQuery = createQuery(() => ({
+    ...repositoryLinkQueries.byProject(params.projectId()),
+    meta: { toastsLoadError: true },
+  }));
 
   let open = $state(false);
   // Kept while the dialog closes: its title does not change during the animation.

@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import FolderIcon from '@lucide/svelte/icons/folder';
   import { t } from '@scylla/ui/i18n';
-  import { getRelativeTime } from '@shared/utils/date-utils.ts';
+  import { getRelativeTime, NO_VALUE } from '@shared/utils/date-utils.ts';
   import { RunnerLabels, IdentityAvatar } from '@shared/presentation/ui';
   import type { AppEntity } from '@base/features/apps/domain/entities/app.entity.ts';
   import { runnerStatusOf } from '@base/features/apps/domain/structs/runner-list.struct.ts';
@@ -19,6 +19,8 @@
     /** The jobs of each day. Empty with no job. */
     jobs: readonly number[];
     total: number;
+    /** The tooltip of the dash with no job. Absent while the page does not know. */
+    noJobReason?: string;
     onOpen: () => void;
     /** Absent: the user may not make a join code. */
     onFinishSetup?: () => void;
@@ -26,7 +28,7 @@
     actions: Snippet<[AppEntity]>;
   }
 
-  let { runner, access, jobs, total, onOpen, onFinishSetup, actions }: Props = $props();
+  let { runner, access, jobs, total, noJobReason, onOpen, onFinishSetup, actions }: Props = $props();
 
   const status = $derived(runnerStatusOf(runner));
   const place = $derived(
@@ -47,7 +49,7 @@
       onclick={onOpen}
     >
       <IdentityAvatar profile={runnerProfile(runner)} kind="runner" size={24} />
-      <span class="truncate hover:underline" title={runner.name}>{runner.name}</span>
+      <span class="truncate hover:underline" data-hint={runner.name}>{runner.name}</span>
     </button>
     {@render actions(runner)}
   </div>
@@ -87,7 +89,9 @@
         <span class="font-mono text-xs tabular-nums">{total}</span>
       </span>
     {:else}
-      <span class="text-muted-foreground" title={t(messages.noJob)}>–</span>
+      <span class="text-muted-foreground" data-hint={noJobReason}>
+        <span aria-hidden="true">{NO_VALUE}</span><span class="sr-only">{noJobReason}</span>
+      </span>
     {/if}
   </div>
 </article>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { activeWorkspaceSlug, contextStore, currentSearch } from '@platform/context';
   import { toRune } from '@scylla/ui/stores';
+  import { PageFrame, PageHeader } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { newProjectGroupIn, withNewProjectGroup } from '@base/features/project';
   import { newProjectMessages as messages } from '@base/features/integrations/presentation/messages/new-project.messages.ts';
@@ -30,14 +31,14 @@
   let connecting = $state(false);
 </script>
 
-<div class="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-20">
-  <header class="flex flex-col gap-1">
-    <p class="text-xs font-medium text-muted-foreground">{t(messages.step(page.step))}</p>
-    <h1>{t(page.step === 1 ? messages.pickTitle : messages.nameTitle)}</h1>
-    <p class="text-sm text-muted-foreground">
-      {t(page.step === 1 ? repositoryMessages.dialogDescription : messages.nameDescription)}
-    </p>
-  </header>
+{#snippet step()}{t(messages.step(page.step))}{/snippet}
+
+<PageFrame width="column">
+  <PageHeader
+    title={t(page.step === 1 ? messages.pickTitle : messages.nameTitle)}
+    description={t(page.step === 1 ? repositoryMessages.dialogDescription : messages.nameDescription)}
+    meta={step}
+  />
 
   {#if page.step === 1}
     <RepositoryStep
@@ -48,7 +49,7 @@
   {:else}
     <ProjectDetails {page} settingsHref={repositorySettingsUrl(slug, page.projectId)} />
   {/if}
-</div>
+</PageFrame>
 
 <ConnectGitHubDialog
   open={connecting}

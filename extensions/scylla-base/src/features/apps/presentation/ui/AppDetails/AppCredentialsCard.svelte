@@ -7,6 +7,8 @@
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import { createMutation } from '@scylla/core-sdk';
   import {
+    AddRow,
+    CARD_LAYOUT_WIDTH_PX,
     ConfirmOperationAlertDialog,
     enter,
     ErrorState,
@@ -34,7 +36,7 @@
     TableHeader,
     TableRow,
   } from '@scylla/ui/primitives';
-  import { createDialogTarget } from '@scylla/ui/state';
+  import { createCompactContainer, createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { tokenExpiryShape } from '@shared/presentation/presenters/token-labels.presenter.ts';
   import { cn } from '@scylla/ui/utils';
@@ -58,17 +60,21 @@
     failure?: LoadFailure;
     /** Absent: the user may not add one. */
     onAdd?: () => void;
-    /** `create_app`: revoke and remove. */
-    canManage: boolean;
+    /** The user may revoke or remove this credential. */
+    canEnd: (row: CredentialRow) => boolean;
   }
 
-  let { appId, rows, loading, failure, onAdd, canManage }: Props = $props();
+  let { appId, rows, loading, failure, onAdd, canEnd }: Props = $props();
 
   const revokeToken = createMutation(() => credentialMutations.revokeToken(appId));
   const removeIdentity = createMutation(() => credentialMutations.removeCiIdentity(appId));
   const revokeKey = createMutation(() => appMutations.revokeKey());
 
+  /** Cards in a narrow box (a phone, or a tablet with its sidebar), where the table would scroll. */
+  const layout = createCompactContainer(CARD_LAYOUT_WIDTH_PX);
   const phone = new MediaQuery('(max-width: 639px)');
+  /** The window is the guess before the measurement: a table would fade out on a phone. */
+  const asCards = $derived(layout.measured ? layout.isCompact : phone.current);
 
   const keyOf = (row: CredentialRow) => `${row.kind}-${row.id}`;
 
@@ -84,7 +90,7 @@
   /** The part in the box. The error keeps its part, and the focus of its button, when rows come. */
   const part = $derived.by(() => {
     if (failure) return 'failed';
-    if (!phone.current) return 'table';
+    if (!asCards) return 'table';
     return shown.length > 0 ? 'cards' : 'none';
   });
 
@@ -142,9 +148,7 @@
   <span
     class={cn(
       'inline-flex items-center gap-1.5 text-xs',
-      state === 'soon' && 'text-warning',
-      (state === 'expired' || state === 'revoked') && 'text-destructive',
-      state === 'ok' && 'text-muted-foreground',
+      state === 'ok' ? 'text-muted-foreground' : 'text-foreground',
     )}
   >
     {#if row.kind === 'token'}
@@ -171,7 +175,7 @@
 {/snippet}
 
 {#snippet rowMenu(row: CredentialRow, name: string)}
-  <RowActions {name} menu={canManage && live(row)}>
+  <RowActions {name} menu={live(row) && canEnd(row)}>
     <DropdownMenuItem variant="destructive" onSelect={() => ending.open(row)}>
       <Trash2Icon />
       {row.kind === 'ci' ? t(messages.remove) : t(messages.revoke)}
@@ -179,8 +183,8 @@
   </RowActions>
 {/snippet}
 
-<Card>
-  <CardHeader class="flex flex-row items-center justify-between">
+<Card {@attach layout.measure}>
+  <CardHeader class="flex flex-row flex-wrap items-center justify-between gap-2">
     <CardTitle><h2>{t(messages.credentials)}</h2></CardTitle>
     {#if onAdd}
       <Button variant="outline" size="sm" onclick={onAdd}>
@@ -191,106 +195,113 @@
   </CardHeader>
   <CardContent class="flex flex-col gap-3">
     <!-- One box for the error and the rows: its height moves once, from what it had to what comes. -->
-    <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
-      {#key part}
-        <div class="flex flex-col gap-3" in:enter out:exit>
-          {#if failure}
-            <ErrorState size="compact" {...failure} />
-          {/if}
-          {#if phone.current && shown.length > 0}
-            <div class="flex flex-col gap-2" in:unfold out:fold>
-              {#each shown as row (keyOf(row))}
-                {@const labels = credentialLabels(row, now)}
-                {@const Icon = ICON[row.kind]}
-                <article
-                  class={cn(
-                    'flex flex-col gap-1 rounded-lg border p-3 text-xs',
-                    !live(row) && 'text-muted-foreground',
-                  )}
-                  in:unfold
-                  out:fold
-                >
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="flex min-w-0 items-center gap-2 text-sm font-medium">
-                      <Icon class="size-4 shrink-0" aria-hidden="true" />
-                      <span class="truncate" title={labels.name}>{labels.name}</span>
+    <div>
+      <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
+        {#key part}
+          <div class="flex flex-col gap-3" in:enter out:exit>
+            {#if failure}
+              <ErrorState size="compact" {...failure} />
+            {/if}
+            {#if asCards && shown.length > 0}
+              <div class="flex flex-col gap-2" in:unfold out:fold>
+                {#each shown as row (keyOf(row))}
+                  {@const labels = credentialLabels(row, now)}
+                  {@const Icon = ICON[row.kind]}
+                  <article
+                    class={cn(
+                      'flex flex-col gap-1 rounded-lg border p-3 text-xs',
+                      !live(row) && 'text-muted-foreground',
+                    )}
+                    in:unfold
+                    out:fold
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="flex min-w-0 items-center gap-2 text-sm font-medium">
+                        <Icon class="size-4 shrink-0" aria-hidden="true" />
+                        <span class="truncate" data-hint={labels.name}>{labels.name}</span>
+                      </span>
+                      {@render rowMenu(row, labels.name)}
+                    </div>
+                    <span class="text-muted-foreground">{labels.kind}</span>
+                    <span class="font-mono break-all">{labels.detail}</span>
+                    <span class="text-muted-foreground">{labels.sub}</span>
+                    {@render expiry(row, labels.expiry)}
+                    <span class="text-muted-foreground">
+                      {t(messages.lastUsedLine(row.lastUsedAt ? getRelativeTime(row.lastUsedAt) : t(messages.never)))}
                     </span>
-                    {@render rowMenu(row, labels.name)}
-                  </div>
-                  <span class="text-muted-foreground">{labels.kind}</span>
-                  <span class="font-mono break-all">{labels.detail}</span>
-                  <span class="text-muted-foreground">{labels.sub}</span>
-                  {@render expiry(row, labels.expiry)}
-                  <span class="text-muted-foreground">
-                    {t(messages.lastUsedLine(row.lastUsedAt ? getRelativeTime(row.lastUsedAt) : t(messages.never)))}
-                  </span>
-                </article>
-              {/each}
-            </div>
-          {:else if phone.current && !failure}
-            <div class="rounded-lg border p-4 text-sm text-muted-foreground">
-              {@render noRow()}
-            </div>
-          {:else if !phone.current && (shown.length > 0 || !failure)}
-            <!-- A row of a table cannot unfold: with one more or one less, a new table takes the place of the old one. -->
-            <div class={MORPH_BOX_CLASS} {@attach morphHeight} in:unfold out:fold>
-              {#key shown.length}
-                <div in:enter out:exit>
-                  <TableFrame>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>{t(messages.credential)}</TableHead>
-                          <TableHead>{t(messages.details)}</TableHead>
-                          <TableHead>{t(messages.expiry)}</TableHead>
-                          <TableHead>{t(messages.lastUsedColumn)}</TableHead>
-                          <TableHead class="w-16">
-                            <span class="sr-only">{t(messages.columnActions)}</span>
-                          </TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {#each shown as row (keyOf(row))}
-                          {@const labels = credentialLabels(row, now)}
-                          {@const Icon = ICON[row.kind]}
-                          <TableRow class={cn('h-14', !live(row) && 'text-muted-foreground')}>
-                            <TableCell>
-                              <span class="flex items-center gap-2 font-medium">
-                                <Icon class="size-4" aria-hidden="true" />
-                                {labels.name}
-                              </span>
-                              <span class="block text-xs text-muted-foreground">{labels.kind}</span>
-                            </TableCell>
-                            <TableCell>
-                              <span class="block font-mono text-xs">{labels.detail}</span>
-                              <span class="block text-xs text-muted-foreground">{labels.sub}</span>
-                            </TableCell>
-                            <TableCell>
-                              {@render expiry(row, labels.expiry)}
-                            </TableCell>
-                            <TableCell class="text-xs">
-                              {row.lastUsedAt ? getRelativeTime(row.lastUsedAt) : t(messages.never)}
-                            </TableCell>
-                            <TableCell>
-                              {@render rowMenu(row, labels.name)}
-                            </TableCell>
-                          </TableRow>
-                        {:else}
+                  </article>
+                {/each}
+              </div>
+            {:else if asCards && !failure}
+              <div class="rounded-lg border p-4 text-sm text-muted-foreground">
+                {@render noRow()}
+              </div>
+            {:else if !asCards && (shown.length > 0 || !failure)}
+              <!-- A row of a table cannot unfold: with one more or one less, a new table takes the place of the old one. -->
+              <div class={MORPH_BOX_CLASS} {@attach morphHeight} in:unfold out:fold>
+                {#key shown.length}
+                  <div in:enter out:exit>
+                    <TableFrame>
+                      <Table>
+                        <TableHeader>
                           <TableRow>
-                            <TableCell colspan={5} class="px-6 py-6 text-muted-foreground">
-                              {@render noRow()}
-                            </TableCell>
+                            <TableHead>{t(messages.credential)}</TableHead>
+                            <TableHead>{t(messages.details)}</TableHead>
+                            <TableHead>{t(messages.expiry)}</TableHead>
+                            <TableHead>{t(messages.lastUsedColumn)}</TableHead>
+                            <TableHead class="w-16">
+                              <span class="sr-only">{t(messages.columnActions)}</span>
+                            </TableHead>
                           </TableRow>
-                        {/each}
-                      </TableBody>
-                    </Table>
-                  </TableFrame>
-                </div>
-              {/key}
-            </div>
-          {/if}
-        </div>
-      {/key}
+                        </TableHeader>
+                        <TableBody>
+                          {#each shown as row (keyOf(row))}
+                            {@const labels = credentialLabels(row, now)}
+                            {@const Icon = ICON[row.kind]}
+                            <TableRow class={cn('h-14', !live(row) && 'text-muted-foreground')}>
+                              <TableCell>
+                                <span class="flex items-center gap-2 font-medium">
+                                  <Icon class="size-4" aria-hidden="true" />
+                                  {labels.name}
+                                </span>
+                                <span class="block text-xs text-muted-foreground">{labels.kind}</span>
+                              </TableCell>
+                              <TableCell>
+                                <span class="block font-mono text-xs">{labels.detail}</span>
+                                <span class="block text-xs text-muted-foreground">{labels.sub}</span>
+                              </TableCell>
+                              <TableCell>
+                                {@render expiry(row, labels.expiry)}
+                              </TableCell>
+                              <TableCell class="text-xs">
+                                {row.lastUsedAt ? getRelativeTime(row.lastUsedAt) : t(messages.never)}
+                              </TableCell>
+                              <TableCell>
+                                {@render rowMenu(row, labels.name)}
+                              </TableCell>
+                            </TableRow>
+                          {:else}
+                            <TableRow>
+                              <TableCell colspan={5} class="px-6 py-6 text-muted-foreground">
+                                {@render noRow()}
+                              </TableCell>
+                            </TableRow>
+                          {/each}
+                        </TableBody>
+                      </Table>
+                    </TableFrame>
+                  </div>
+                {/key}
+              </div>
+            {/if}
+          </div>
+        {/key}
+      </div>
+      <AddRow
+        label={t(messages.addCredential)}
+        shown={!!onAdd && !loading && !failure && shown.length > 0}
+        onclick={onAdd}
+      />
     </div>
     <p class="text-xs text-muted-foreground">{t(messages.credentialsHint)}</p>
   </CardContent>
@@ -301,9 +312,9 @@
   onOpenChange={open => {
     if (!open) ending.close();
   }}
-  title={confirm?.title}
+  title={confirm?.title ?? ''}
   description={confirm?.body}
-  continueLabel={confirm?.label}
+  continueLabel={confirm?.label ?? ''}
   isLoading={revokeToken.isPending || removeIdentity.isPending || revokeKey.isPending}
   onContinue={end}
 />

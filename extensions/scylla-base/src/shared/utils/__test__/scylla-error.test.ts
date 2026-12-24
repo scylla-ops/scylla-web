@@ -90,7 +90,7 @@ describe('ScyllaError', () => {
   describe('userMessage', () => {
     it('returns a generic message for network errors, never leaking transport details', () => {
       expect(new ScyllaError('Load failed', { code: 'UNAVAILABLE' }).userMessage()).toBe(
-        'Server unreachable',
+        "Can't reach the server. Try again in a moment.",
       );
     });
 
@@ -111,7 +111,7 @@ describe('ScyllaError', () => {
 
     it('returns a fixed message for PERMISSION_DENIED regardless of the server text', () => {
       expect(new ScyllaError('internal detail', { code: 'PERMISSION_DENIED' }).userMessage()).toBe(
-        "You don't have permission to perform this action",
+        "You don't have permission to do this",
       );
     });
 
@@ -121,18 +121,18 @@ describe('ScyllaError', () => {
           code: 'ABORTED',
           raw: true,
         }).userMessage(),
-      ).toBe('An unexpected error occurred');
+      ).toBe('Something went wrong. Try again in a moment.');
     });
 
     it('never shows the raw text of a server fault or of a bug', () => {
       expect(
         new ScyllaError('panic at db.rs:42', { code: 'INTERNAL', raw: true }).userMessage(),
-      ).toBe('An unexpected error occurred');
+      ).toBe('Something went wrong. Try again in a moment.');
       expect(
         new ScyllaError('security 9', { code: 'UNSUPPORTED_RESPONSE', raw: true }).userMessage(),
-      ).toBe('The server is newer than this page. Reload the page.');
+      ).toBe('A new version is available. Reload the page to continue.');
       expect(ScyllaError.from(new TypeError('x is undefined')).userMessage()).toBe(
-        'An unexpected error occurred',
+        'Something went wrong. Try again in a moment.',
       );
     });
 
@@ -146,7 +146,7 @@ describe('ScyllaError', () => {
 
     it('falls back to a generic message for an actionable code with no message', () => {
       expect(new ScyllaError('', { code: 'INVALID_ARGUMENT' }).userMessage()).toBe(
-        'An unexpected error occurred',
+        'Something went wrong. Try again in a moment.',
       );
     });
   });
@@ -172,7 +172,7 @@ describe('ScyllaError', () => {
       ).toBe('name must be unique');
       expect(
         new ScyllaError('panic at db.rs:42', { code: 'INTERNAL', raw: true }).mutationMessage(),
-      ).toBe('An unexpected error occurred');
+      ).toBe('Something went wrong. Try again in a moment.');
     });
   });
 

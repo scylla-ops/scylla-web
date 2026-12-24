@@ -12,8 +12,10 @@
     ToggleGroup,
     ToggleGroupItem,
   } from '@scylla/ui/primitives';
+  import { FieldMessage } from '@scylla/ui';
   import { cn } from '@scylla/ui/utils';
   import { t } from '@scylla/ui/i18n';
+  import { NO_VALUE } from '@shared/utils/date-utils.ts';
   import { buildCron, pad2, parseCron, type CronFrequency, type CronModel } from '@base/features/triggers/presentation/mappers/cron.mapper.ts';
   import { describeCron, WEEKDAYS } from '@base/features/triggers/presentation/presenters/cron.presenter.ts';
   import { triggersMessages } from '@base/features/triggers/presentation/messages/triggers.messages.ts';
@@ -21,10 +23,13 @@
   interface Props {
     initialValue: string;
     onChange: (expression: string) => void;
+    /** After a submit: the expression is not valid. Only the custom one can be. */
+    invalid?: boolean;
   }
 
-  let { initialValue, onChange }: Props = $props();
+  let { initialValue, onChange, invalid = false }: Props = $props();
 
+  const id = $props.id();
   const HOURS = Array.from({ length: 24 }, (_, index) => index);
   const MINUTES = Array.from({ length: 60 }, (_, index) => index);
   const DAYS_OF_MONTH = Array.from({ length: 31 }, (_, index) => index + 1);
@@ -176,13 +181,16 @@
         oninput={event => patch({ custom: event.currentTarget.value })}
         class="font-mono"
         aria-label={t(triggersMessages.custom)}
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? `${id}-error ${id}-hint` : `${id}-hint`}
       />
-      <p class="text-xs text-muted-foreground">{t(triggersMessages.cronHint)}</p>
+      <FieldMessage id="{id}-error" message={invalid && t(triggersMessages.cronNotValid)} />
+      <p id="{id}-hint" class="text-xs text-muted-foreground">{t(triggersMessages.cronHint)}</p>
     </div>
   {/if}
 
   <div class="flex flex-wrap items-center gap-2 rounded-md bg-muted/50 px-3 py-2">
     <span class="text-xs text-muted-foreground">{describeCron(model)}</span>
-    <code class="ml-auto font-mono text-xs text-foreground">{expression || '—'}</code>
+    <code class="ml-auto font-mono text-xs text-foreground">{expression || NO_VALUE}</code>
   </div>
 </div>

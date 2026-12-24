@@ -43,6 +43,18 @@ describe('UserProfileForm', () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
+  it('asks no username of a person who has none, and saves the other fields', async () => {
+    const onSave = vi.fn();
+    render(UserProfileForm, { user: { ...ada, username: '' }, emailEditable: false, onSave });
+    const user = userEvent.setup();
+
+    expect(screen.getByLabelText('Username (optional)')).toHaveValue('');
+    await user.type(screen.getByLabelText('Display name (optional)'), 'Ada');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(onSave).toHaveBeenCalledWith({ displayName: 'Ada', username: '', email: 'ada@example.com' });
+  });
+
   it('hands the values to onSave', async () => {
     const onSave = vi.fn();
     render(UserProfileForm, { user: ada, emailEditable: false, onSave });

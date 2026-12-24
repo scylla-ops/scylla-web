@@ -48,5 +48,5 @@ export const jobLogMessages = {
   lineCount: (count: number) => msg`${plural(count, { one: '# line', other: '# lines' })}`,
   newLines: (count: number) => msg`${plural(count, { one: '# new line', other: '# new lines' })}`,
   ended: msg`Ended`,
-  waitingForOutput: msg`Waiting for the first lines...`,
+  waitingForOutput: msg`Waiting for the first lines…`,
 };

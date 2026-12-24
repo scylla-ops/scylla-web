@@ -17,6 +17,12 @@ The fixed roles of the server and the permissions of the caller.
   active project. `domain/structs/permission-map.struct.ts` maps each `Permission` of the UI to
   the permission names of the server, for each kind of object. A name that the definition of a
   kind does not have is refused by the server: keep each list exact.
+- Only the last read writes the store, and it writes the workspace and the project that it read for.
+  A failure that can pass keeps the permissions of the same person on the same objects (`kept`); any
+  other failure empties them (`none`). After a role change with one of the two, a warning toast says
+  that the change is saved and that the permissions did not refresh. After a failure that can pass,
+  the app reads again by itself: after 2 s, then twice the delay each time, 60 s at most, while the
+  person and the objects stay the same. A change of page also reads again after a failed read.
 - One `CheckPermissions` call takes at most 50 names, and a test checks `namesFor` of each kind.
   A new `Permission` asks one name for each cell of the catalog of the server: a cell gives all
   its routes.
@@ -28,7 +34,8 @@ The fixed roles of the server and the permissions of the caller.
   `memberAccess`), then read them again: when this refresh fails, the lists still show the change.
   The rules are `withGrantedRole` and `withRevokedRole` (`member.entity.ts`). `grant` needs `known`
   (the key and the name of the role, the name of the scope), else it writes nothing. The `sources`
-  of `memberAccess` wait for the server.
+  of `memberAccess` wait for the server. They also write it in the list of the roles on the object
+  (`withGrantedEntry` and `withRevokedEntry`, `access-entry.entity.ts`).
 - The roles are fixed (`fixed-role.struct.ts`): there is no roles editor.
 
 Every export is framework-free: no page, no component.

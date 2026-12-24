@@ -12,6 +12,7 @@
     CardTitle,
   } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { NO_VALUE } from '@shared/utils/date-utils.ts';
   import { appQueries } from '@base/features/apps';
   import { userMessages } from '@base/features/user/presentation/messages/user.messages.ts';
 
@@ -30,8 +31,8 @@
   <div class="flex flex-col items-center gap-1.5">
     <dt class="text-muted-foreground">{t(label)}</dt>
     <dd class="flex">
-      <Badge {variant} class="h-4.5">
-        <span class="[text-box:trim-both_cap_alphabetic] {valueClass}">{value || '–'}</span>
+      <Badge {variant}>
+        <span class="[text-box:trim-both_cap_alphabetic] {valueClass}">{value || NO_VALUE}</span>
       </Badge>
     </dd>
   </div>

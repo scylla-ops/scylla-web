@@ -57,7 +57,7 @@
   {#if stacked}
     <div class="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
       <div class="flex min-w-0 items-center gap-2">
-        <span class="min-w-0 truncate text-sm font-medium" {title}>{title}</span>
+        <span class="min-w-0 truncate text-sm font-medium" data-hint={title}>{title}</span>
         {@render badge?.()}
       </div>
       {#if subtitle || meta}
@@ -69,7 +69,7 @@
     </div>
   {:else}
     <div class="flex min-w-0 flex-1 items-center gap-3">
-      <span class="min-w-0 shrink truncate text-sm font-medium" {title}>{title}</span>
+      <span class="min-w-0 shrink truncate text-sm font-medium" data-hint={title}>{title}</span>
       {@render badge?.()}
       {#if subtitle}
         <div class="flex min-w-0 shrink-[2] items-center overflow-hidden">{@render subtitle()}</div>

@@ -34,4 +34,6 @@ export {
 /** Loaders: a barrel must not re-export a component. */
 export const loadAddWorkspaceDialog = () =>
   import('./presentation/ui/AddWorkspaceDialog/AddWorkspaceDialog.svelte');
+export const loadWorkspaceRowDialogs = () =>
+  import('./presentation/ui/WorkspaceRowDialogs/WorkspaceRowDialogs.svelte');
 export const loadWorkspaceList = () => import('./presentation/ui/WorkspaceList/WorkspaceList.svelte');

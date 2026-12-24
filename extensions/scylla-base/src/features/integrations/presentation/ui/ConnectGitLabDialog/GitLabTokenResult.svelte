@@ -45,7 +45,7 @@
           {accountKindLabel(connection.accountKind)}
         </span>
       </div>
-      <Badge variant="outline" class="[&>svg]:text-success">
+      <Badge variant="tint" tone="success">
         <CircleCheckIcon aria-hidden="true" />
         {t(messages.valid)}
       </Badge>

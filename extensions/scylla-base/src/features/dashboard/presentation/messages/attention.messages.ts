@@ -19,7 +19,7 @@ export const attentionMessages = {
   allClearText: msg({
     context: 'attention',
     message:
-      'Nothing needs you now. An item shows here when a job fails, a fire fails or a time is missed, and goes away when it is fixed.',
+      "Nothing needs you right now. You'll see an item here when a job or a trigger fails, or when a scheduled run is missed, until it's fixed.",
   }),
   failed: msg({ context: 'attention', message: 'failed' }),
   fireFailed: msg({ context: 'attention', message: 'fire failed' }),
@@ -27,10 +27,6 @@ export const attentionMessages = {
   timeMissed: msg({ context: 'attention', message: 'time missed' }),
   runnerOffline: msg({ context: 'attention', message: 'runner offline' }),
   approval: msg({ context: 'attention', message: 'approval' }),
-  minutes: (count: number) => msg({ context: 'ago', message: `${count} min` }),
-  hours: (count: number) => msg({ context: 'ago', message: `${count} h` }),
-  hoursMinutes: (hours: number, minutes: number) => msg({ context: 'ago', message: `${hours} h ${minutes}` }),
-  days: (count: number) => msg({ context: 'ago', message: `${count} d` }),
   logs: msg({ context: 'attention', message: 'Logs' }),
   runner: msg({ context: 'attention', message: 'Runner' }),
 };

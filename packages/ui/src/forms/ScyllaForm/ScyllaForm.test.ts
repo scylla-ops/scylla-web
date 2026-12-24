@@ -54,18 +54,23 @@ describe('ScyllaForm', () => {
     expect(screen.queryByTestId('required-notice')).not.toBeInTheDocument();
   });
 
-  it('disables the submit button while a required field is empty', () => {
-    render(ScyllaForm, { items, onSubmit: vi.fn(), buttonLabel: 'Save' });
+  it('says on an empty submit which fields to fill, and focuses the first one', async () => {
+    const onSubmit = vi.fn();
+    render(ScyllaForm, { items, onSubmit, buttonLabel: 'Save' });
+    const save = screen.getByRole('button', { name: 'Save' });
+    expect(save).toBeEnabled();
 
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
-  });
+    await userEvent.click(save);
 
-  it('enables the submit button once the required field is filled', async () => {
-    render(ScyllaForm, { items, onSubmit: vi.fn(), buttonLabel: 'Save' });
+    const username = screen.getByLabelText('Username');
+    expect(username).toHaveAccessibleDescription('Fill in this field.');
+    expect(username).toHaveAttribute('aria-invalid', 'true');
+    await vi.waitFor(() => expect(username).toHaveFocus());
+    expect(screen.getByLabelText('Bio (optional)')).not.toHaveAttribute('aria-invalid');
+    expect(onSubmit).not.toHaveBeenCalled();
 
-    await userEvent.type(screen.getByLabelText('Username'), 'ravenne');
-
-    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+    await userEvent.type(username, 'ravenne');
+    expect(username).not.toHaveAttribute('aria-invalid');
   });
 
   it('submits the current values, keyed by item id', async () => {
@@ -94,7 +99,18 @@ describe('ScyllaForm', () => {
 
     expect(screen.getByLabelText('Username')).toBeDisabled();
     expect(screen.getByLabelText('Bio (optional)')).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('sends nothing on Enter while the call runs', async () => {
+    const onSubmit = vi.fn();
+    const { container, rerender } = render(ScyllaForm, { items, onSubmit, buttonLabel: 'Save' });
+    await userEvent.type(screen.getByLabelText('Username'), 'ravenne');
+    await rerender({ isPending: true });
+
+    container.querySelector('form')?.requestSubmit();
+
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it('autofocuses the first item only', () => {
@@ -103,20 +119,35 @@ describe('ScyllaForm', () => {
     expect(screen.getByLabelText('Username')).toHaveFocus();
   });
 
-  it('lets a footer snippet replace the default submit row, tracking isValid', async () => {
+  it('lets a footer snippet replace the default submit row, and tells it that a submit was tried', async () => {
     render(ScyllaFormFixture);
 
-    expect(screen.getByRole('button', { name: 'Incomplete' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    await userEvent.type(screen.getByLabelText('Username'), 'ravenne');
-
-    expect(screen.getByRole('button', { name: 'Ready' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
   });
 
   it('passes isPending through to the footer snippet', () => {
     render(ScyllaFormFixture, { isPending: true });
 
-    expect(screen.getByRole('button', { name: 'Incomplete' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('does not submit while an extra field is wrong, and focuses it after the items', async () => {
+    const onSubmit = vi.fn();
+    const { rerender } = render(ScyllaFormFixture, { onSubmit, extraValid: false });
+    const terms = screen.getByLabelText('Terms');
+    await userEvent.type(screen.getByLabelText('Username'), 'ravenne');
+    expect(terms).not.toHaveAttribute('aria-invalid');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await vi.waitFor(() => expect(terms).toHaveFocus());
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await rerender({ extraValid: true });
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(onSubmit).toHaveBeenCalledWith({ username: 'ravenne' });
   });
 
   it('leaves the checks to the app, never to the browser tooltip', () => {
@@ -201,21 +232,43 @@ describe('ScyllaForm', () => {
     expect(screen.getByText('Too short')).toBeInTheDocument();
   });
 
-  it('shows a message from the server under its field', () => {
-    render(ScyllaForm, {
+  it('shows a message from the server under its field after the submit, until the field changes', async () => {
+    const { rerender } = render(ScyllaForm, {
       items,
       onSubmit: vi.fn(),
       buttonLabel: 'Save',
-      errors: { bio: 'Taken' },
+      errors: {},
     });
+    const bio = screen.getByLabelText('Bio (optional)');
+    await userEvent.type(screen.getByLabelText('Username'), 'grace');
+    await userEvent.type(bio, 'one');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    expect(screen.getByLabelText('Bio (optional)')).toHaveAccessibleDescription('Taken');
+    await rerender({ errors: { bio: 'Taken' } });
+
+    expect(bio).toHaveAccessibleDescription('Taken');
+    await vi.waitFor(() => expect(bio).toHaveFocus());
+
+    await userEvent.type(bio, '2');
+    expect(bio).not.toHaveAttribute('aria-invalid');
   });
 
   it('does not take the focus when autofocus is off', () => {
     render(ScyllaForm, { items, onSubmit: vi.fn(), buttonLabel: 'Save', autofocus: false });
 
     expect(screen.getByLabelText('Username')).not.toHaveFocus();
+  });
+
+  it('marks a select with no choice, and focuses it', async () => {
+    const onSubmit = vi.fn();
+    render(ScyllaFormSelectFixture, { onSubmit });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    const select = screen.getByRole('combobox');
+    expect(select).toHaveAttribute('aria-invalid', 'true');
+    await vi.waitFor(() => expect(select).toHaveFocus());
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it('renders a select as a combobox, and submits the option chosen', async () => {

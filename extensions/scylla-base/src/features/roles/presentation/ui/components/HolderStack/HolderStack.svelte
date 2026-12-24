@@ -29,7 +29,7 @@
 
   /** The first avatar is on top. */
   const LAYERS = ['z-30', 'z-20', 'z-10'];
-  const CELL = 'flex items-center gap-2 text-xs text-muted-foreground';
+  const CELL = 'flex max-w-full min-w-0 items-center gap-2 text-xs text-muted-foreground';
 
   const holdersQuery = createQuery(() =>
     roleQueries.holders(role.key, workspaceId, {
@@ -46,7 +46,7 @@
 
 {#snippet cell()}
   {#if stack && stack.shown.length > 0}
-    <span data-slot="holder-stack" class="isolate flex items-center">
+    <span data-slot="holder-stack" class="isolate flex shrink-0 items-center">
       {#each stack.shown as holder, index (holder.actorId)}
         <IdentityAvatar
           profile={holderProfile(holder)}
@@ -59,14 +59,14 @@
     </span>
     {#if stack.more > 0}
       <span
-        class="flex h-6 min-w-6 items-center justify-center rounded-full bg-muted px-2 font-medium group-data-[state=open]:bg-foreground group-data-[state=open]:text-card"
+        class="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-muted px-2 font-medium group-data-[state=open]:bg-foreground group-data-[state=open]:text-card"
       >
         +{stack.more}
       </span>
     {/if}
   {/if}
   <span
-    class="whitespace-nowrap tabular-nums group-data-[state=open]:text-foreground group-data-[state=open]:underline"
+    class="truncate tabular-nums group-data-[state=open]:text-foreground group-data-[state=open]:underline"
   >
     {t(holderCount(role.holderCount))}
   </span>
@@ -81,7 +81,7 @@
           type="button"
           class={cn(
             CELL,
-            'group cursor-pointer rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+            'group cursor-pointer rounded-md',
           )}
         >
           {@render cell()}
@@ -91,7 +91,6 @@
     <HoverCardContent
       side="top"
       sideOffset={6}
-      collisionPadding={8}
       class="flex w-[336px] max-w-[calc(100vw-16px)] flex-col gap-1.5 rounded-[10px] border bg-card px-1.5 pt-2.5 pb-1.5 text-card-foreground shadow-[0_1px_3px_0_rgba(0,0,0,0.06),0_4px_12px_-2px_rgba(0,0,0,0.08)]"
     >
       <HolderCard {card} />

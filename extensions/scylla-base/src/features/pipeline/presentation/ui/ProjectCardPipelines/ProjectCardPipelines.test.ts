@@ -1,8 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { onlineManager } from '@tanstack/query-core';
+import { tick } from 'svelte';
 import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { PROJECT_SEARCHES_QUERY_KEY, type ProjectCardContext } from '@base/features/project';
@@ -103,6 +106,46 @@ describe('the pipelines of a project card', () => {
     );
   });
 
+  it('says in one line of the height of a row that the pipelines did not load, and tries again', async () => {
+    setUp([summary({})]);
+    getSummaries.mockRejectedValueOnce(new ScyllaError('boom', { code: 'INTERNAL' }));
+    render(ProjectCardPipelines, { props: { context } });
+
+    const row = await screen.findByRole('alert');
+    expect(row).toHaveTextContent('Pipelines not loaded');
+    expect(row).toHaveClass('h-9');
+    expect(screen.queryByText('No pipeline yet')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('link', { name: 'Open the jobs of CI' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it.each(['compact', 'list', 'tiles'] as const)(
+    'says in the footer of a card with no body (%s) that the pipelines did not load',
+    async density => {
+      setUp([summary({})]);
+      getSummaries.mockRejectedValueOnce(new ScyllaError('boom', { code: 'INTERNAL' }));
+      render(ProjectCardFooter, { props: { context: { ...context, density } } });
+
+      expect(await screen.findByText('Pipelines not loaded')).toBeInTheDocument();
+    },
+  );
+
+  it('says that there is no network in the same line, with no button', async () => {
+    onlineManager.setOnline(false);
+    try {
+      setUp([summary({})]);
+      render(ProjectCardPipelines, { props: { context } });
+
+      expect(await screen.findByRole('alert')).toHaveTextContent("You're offline");
+      expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+    } finally {
+      onlineManager.setOnline(true);
+    }
+  });
+
   it('runs a pipeline in one click, and reads the pipelines and the project counts again', async () => {
     setUp([summary({})]);
     const search = [...PROJECT_SEARCHES_QUERY_KEY('org-1'), { query: '' }];
@@ -126,6 +169,30 @@ describe('the pipelines of a project card', () => {
 
     expect(contextStore.getState().project).toEqual({ id: 'web', name: 'web' });
     expect(contextStore.getState().pipeline).toEqual({ id: 'pipe-ci', name: 'CI' });
+  });
+
+  it('cuts a long name, after its branch, and gives the whole name on focus', async () => {
+    const name = 'n'.repeat(100);
+    setUp([summary({ name })]);
+    render(ProjectCardPipelines, { props: { context } });
+
+    const text = await screen.findByText(name);
+    expect(text).toHaveClass('min-w-0', 'truncate');
+    expect(text).not.toHaveClass('shrink-0');
+    expect(screen.getByText('main')).toHaveClass('min-w-0', 'shrink-99', 'truncate');
+
+    vi.spyOn(text, 'scrollWidth', 'get').mockReturnValue(700);
+    screen.getByRole('link', { name: `Open the jobs of ${name}` }).focus();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(name);
+  });
+
+  it('shows no tooltip for a name that has its room', async () => {
+    setUp([summary({})]);
+    render(ProjectCardPipelines, { props: { context } });
+
+    (await screen.findByRole('link', { name: 'Open the jobs of CI' })).focus();
+    await tick();
+    expect(document.querySelector('[data-slot="tooltip-content"]')).not.toBeInTheDocument();
   });
 
   it('links to the project for the pipelines after the third', async () => {

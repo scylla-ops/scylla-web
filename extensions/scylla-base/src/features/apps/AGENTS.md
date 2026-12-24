@@ -26,7 +26,7 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   keeps at most 366 days. The web uses the same limits (`periodBounds`).
 - "Add a runner" is a page (`ui/NewRunner/`, route `/runners/new`, `CREATE_APP`) in three steps on
   a rail (`RunnerStep`): name and access, install, connected. Every entry opens it: the header and
-  the empty state of the list, `NoRunnersBanner`, the command bar, the tour. Step 1 chooses the
+  the empty state of the list, `NoRunnersNotice`, the command bar, the tour. Step 1 chooses the
   projects in one step (`ProjectChooser`: two radio cards, the list shows at once; "Some
   projects" is disabled in a workspace with no project). After "Add runner", the page replaces
   its URL with `/runners/<id>/connect` (`READ_APP`): the same page, at step 2. The route changes,
@@ -58,7 +58,7 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   type.
 - The leave prompt (`leave-prompt.state.svelte.ts`, `LeaveRunnerDialog`): at step 2 of a runner
   that never had a machine, while no machine joined (waiting or expired code), a navigation in the
-  app (`guardLeave` of `@scylla/core-sdk`: the router, the "Cancel" of the header, back and
+  app (`guardLeave` of `@scylla/core-sdk`: the router, a "Cancel", back and
   forward) opens a dialog: Stay, Keep runner (the navigation goes on, and a toast offers "Finish
   setup"), Delete runner (`appMutations.remove`, then the navigation goes on). A reload or a closed
   tab shows only the prompt of the browser: nothing is deleted in the background. No prompt at
@@ -77,10 +77,13 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   have their own page (`AppsList`).
 - **The actions of a row are a menu only, on `RowActions`**: `AppRowMenu` in the rows and
   the phone cards of the runners and the apps, and the menus of the keys (`RunnerKeysCard`) and of
-  the credentials (`AppCredentialsCard`). A key or a credential with no action, for example a revoked one, has
+  the credentials (`AppCredentialsCard`; `canEnd` tells for each one if the person may end it: `revoke_app_key`, or
+  the creator of the app for a key and a CI identity). A key or a credential with no action, for example a revoked one, has
   `menu={false}`: an empty box keeps the place of the button, thus the row keeps its height.
   The top line of `RunnerCard` holds the name and the menu only: the status and the compatibility
   mark are under it, thus a usual name shows whole at 375 px.
+- The "+" of the two sidebar links needs `CREATE_APP`: `runners/new`, and `apps?add`, which opens
+  `AddAppDialog` (`onOpenRequest` in `AppsList`).
 - The apps page (`components/AppsList/`) is a table of the other apps. Each line reads its own
   credentials (`credentialQueries.allOf`, one query for each line) and shows the one that needs
   attention first (`mainCredential` in `app-list.struct.ts`). A user may list the apps and not
@@ -107,6 +110,12 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
 - **A card says nothing about a list that it does not have**, while it loads and after a failure:
   `RunnerNowCard` then gives the number of jobs that the runner runs, `RunnerStatsRow` a dash in the
   place of the last run, and `AppActivityCard` "The last use is not known."
+- **The figures of a runner keep to the same rule** (`runner-stats.state.svelte.ts`): `level` is `none`
+  only when the server says that no job ended, and `timelineFailure` and `periodFailure` give the two
+  errors. The first takes the place of the Activity card, the second the place of the stats row (and
+  of `JobsPerDay/`), under the timeline. While a new try runs, `runnerStatsOf` gives the last period as
+  a placeholder: it is not the answer, and the error stays. In the list, the dash of a runner has a
+  tooltip only when the page knows its reason.
 - **`runnerAccess` and `appRoles` have `retry: false`**: each read inside them has its own new
   tries. With new tries on the two levels, the error came after 35 s.
 - The runner page (`ui/RunnerDetails/`, route `/runners/:appId`) has one ViewModel
@@ -204,7 +213,7 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   (`SET_APP_ICON`), "Add a credential" (`AddCredentialDialog/`: the dialog and its private form,
   made again at each opening) and the delete zone. The header shows the icon of the
   app. The labels of a credential come from `presenters/credential-labels.presenter.ts`.
-- Both detail pages end with `pb-20` (80 px). The `main` of `PageTransition` is `absolute`, thus
+- Both detail pages end with 80 px, from `PageFrame`. The `main` of `PageTransition` is `absolute`, thus
   the shell adds no space under a page that is taller than the view. A shell overlay can float in
   the last 56 px of the view, at the right. With less space, it covers the last card.
 - "Add an app" (`components/AddAppDialog/`) has three steps: icon, name and roles (`grantsOf`),
@@ -223,7 +232,12 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   `SetAppIcon` just after, in the same action. When only the icon fails, the app stays and one
   error toast says that its icon is not saved. An app has no edit form (no `UpdateApp`): the icon
   card of its page edits the icon. An image goes as bytes at the submit only.
-- **The skeleton of a phone list has the height of its card**: `APP_SKELETON_CARD`
+- **A list of projects to choose shows its load in its box** (`ProjectChooser`, `RolesStep`, and
+  `TokenForm` with `projects` and `projectsFailure`): a skeleton, or a compact error with a retry.
+  With `projects` `undefined`, `TokenForm` waits: a dialog that reads no project gives an empty list.
+- **The lists of the apps, the runners and the keys are cards in a box under 640 px**
+  (`createCompactContainer(CARD_LAYOUT_WIDTH_PX)`): the width of the box counts, not of the window.
+- **The skeleton of a list of cards has the height of its card**: `APP_SKELETON_CARD`
   (`AppsList/app-card.ts`, 114 px) and `RUNNER_SKELETON_CARD` (`RunnersList/runner-card.ts`,
   146 px, a runner with no label). Measure the card again when you change it.
 - **The phone card of an app does not grow when its calls end.** The credentials and the roles come
@@ -231,11 +245,13 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   credentials wait. A call that fails keeps the two lines, with a dash. Without `READ_APP` there is
   no call for the credentials, so the card has no line for them. A text that wraps on two lines
   makes the card higher: the card cannot know it before the call ends.
-- `NoRunnersBanner` has one `{#if}` around its box, with `in:unfold` and `out:fold`: in a nested
-  block, the banner would come with no motion.
-- `appQueries.runners` and `loadNoRunnersBanner` serve the pipelines and the jobs: they warn when
+- `NoRunnersNotice` is in the text line of the header of the jobs, never above it: the table does
+  not move. It takes the id of the pipeline as `children`: the two share one cell of a grid, and in
+  a narrow header the notice takes the place of the id. It has one `{#if}` around its text, with
+  `in:enter` and `out:exit`: in a nested block, the notice would come with no motion.
+- `appQueries.runners` and `loadNoRunnersNotice` serve the pipelines and the jobs: they warn when
   jobs wait and no runner is connected. While the runners load, or when they did not load, nobody
-  knows: the banner shows nothing, and the toast of a run says to check the runners.
+  knows: the notice shows nothing, and the toast of a run says to check the runners.
 - `appQueries.server` serves the About section of the account (`user`): the edition and the
   version of the server.
 

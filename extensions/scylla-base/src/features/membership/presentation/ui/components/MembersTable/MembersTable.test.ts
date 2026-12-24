@@ -1,7 +1,8 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import type { MemberRoleEntity } from '@base/features/access';
+import { sizeBoxes, sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
 import { findFloating, openContextMenu, render } from '@test/render.ts';
 import { buildMemberRows } from '../../../presenters/member-rows.presenter.ts';
 import MembersTable from './MembersTable.svelte';
@@ -80,10 +81,11 @@ describe('MembersTable, the Project roles column', () => {
 
   it('gives the pill the fill of a workspace role, and not the outline of a project role', () => {
     const cell = projectRolesCell(admin, projectRole('project-admin', 'Project admin'));
-    const pill = within(cell).getByText('All projects · Project admin');
+    const lookOf = (label: HTMLElement) => label.closest('[data-slot="badge"]')!.className;
+    const look = lookOf(within(cell).getByText('All projects · Project admin'));
 
-    expect(pill.className).toBe(screen.getByText('Workspace admin').className);
-    expect(pill.className).not.toBe(within(cell).getByText('fdfs · Project admin').className);
+    expect(look).toBe(lookOf(screen.getByText('Workspace admin')));
+    expect(look).not.toBe(lookOf(within(cell).getByText('fdfs · Project admin')));
   });
 
   it('shows only the project roles when the workspace role gives no project access', () => {
@@ -117,7 +119,14 @@ describe('MembersTable, a row', () => {
     const name = 'Maximiliano Fernandez de la Reguera Ortega y Gasset';
     render(MembersTable, {
       rows: buildMemberRows([
-        { actorId: 'a', actorKind: 'user', displayName: name, handle: 'max', runner: false, roles: [admin] },
+        {
+          actorId: 'a',
+          actorKind: 'user',
+          displayName: name,
+          handle: 'max',
+          runner: false,
+          roles: [admin],
+        },
       ]),
       isLoading: false,
       userFor: () => undefined,
@@ -127,11 +136,24 @@ describe('MembersTable, a row', () => {
       onRemove: vi.fn(),
     });
 
-    // The frame is the container of `cqw`. A wider button scrolls the frame, which cuts its ring.
+    // Else the column takes the width of the name, and the actions go out of the frame.
     const button = screen.getAllByRole('button', { name: new RegExp(name) })[0];
-    expect(button).toHaveClass('max-w-[calc(100cqw-2rem)]');
+    expect(button).toHaveClass('max-w-full');
+    expect(button.closest('td')).toHaveClass('max-w-0', 'min-w-44');
+    // The width of the frame, not of the window, narrows and hides the columns.
     expect(button.closest('[data-slot="table-frame"]')).toHaveClass('@container');
-    expect(within(button).getByText(name)).toHaveAttribute('title', name);
+    expect(within(button).getByText(name)).toHaveAttribute('data-hint', name);
+  });
+});
+
+describe('MembersTable, a narrow frame', () => {
+  it('leaves out the date, and gives its room to the roles', () => {
+    projectRolesCell(admin);
+
+    const hidden = (cells: HTMLElement[]) =>
+      cells.map(cell => cell.classList.contains('@max-3xl:hidden'));
+    expect(hidden(screen.getAllByRole('columnheader'))).toEqual([false, false, false, true, false]);
+    expect(hidden(screen.getAllByRole('cell'))).toEqual([false, false, false, true, false]);
   });
 });
 
@@ -199,10 +221,23 @@ describe('MembersTable, the actions of a row', () => {
 describe('MembersTable, the context menu of a row', () => {
   const openMenu = async (canManage: boolean) => {
     const rows = buildMemberRows([
-      { actorId: 'a', actorKind: 'user', displayName: 'Lina', handle: 'lina', runner: false, roles: [admin] },
+      {
+        actorId: 'a',
+        actorKind: 'user',
+        displayName: 'Lina',
+        handle: 'lina',
+        runner: false,
+        roles: [admin],
+      },
     ]);
     const handlers = { onOpen: vi.fn(), onChangeRoles: vi.fn(), onRemove: vi.fn() };
-    render(MembersTable, { rows, isLoading: false, userFor: () => undefined, canManage, ...handlers });
+    render(MembersTable, {
+      rows,
+      isLoading: false,
+      userFor: () => undefined,
+      canManage,
+      ...handlers,
+    });
     return { items: await openContextMenu(screen.getAllByRole('row')[1]), handlers, row: rows[0] };
   };
 
@@ -235,7 +270,65 @@ describe('MembersTable, while the members load', () => {
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     expect(skeleton).toHaveAttribute('data-variant', 'table');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="list-skeleton-row"]');
-    expect(rows).toHaveLength(5);
+    expect(rows).toHaveLength(4);
     expect(rows[0]?.style.height).toBe('56px');
+  });
+});
+
+describe('MembersTable in a narrow box', () => {
+  beforeEach(() => sizeBoxes(343));
+
+  const renderCards = (props: Record<string, unknown> = {}) =>
+    render(MembersTable, {
+      rows: buildMemberRows([
+        {
+          actorId: 'a',
+          actorKind: 'user',
+          displayName: 'Lina',
+          handle: 'lina',
+          runner: false,
+          roles: [admin, projectRole('a-custom-role', 'test')],
+        },
+      ]),
+      isLoading: false,
+      userFor: () => undefined,
+      selfId: 'a',
+      canManage: true,
+      onOpen: vi.fn(),
+      onChangeRoles: vi.fn(),
+      onRemove: vi.fn(),
+      ...props,
+    });
+
+  it('shows each member as a card: the person and the menu, then the roles', async () => {
+    const onChangeRoles = vi.fn();
+    renderCards({ onChangeRoles });
+
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    const card = within(screen.getByRole('article'));
+    expect(card.getByText('Lina')).toBeInTheDocument();
+    expect(card.getByText('You')).toBeInTheDocument();
+    for (const role of ['Workspace admin', 'All projects · Project admin', 'fdfs · test']) {
+      expect(card.getByText(role)).toHaveClass('truncate');
+    }
+
+    await userEvent.click(card.getByRole('button', { name: 'Actions for Lina' }));
+    await userEvent.click(await findFloating('menuitem', 'Change roles'));
+    expect(onChangeRoles).toHaveBeenCalledOnce();
+  });
+
+  it('opens the menu of a right click on the whole card', async () => {
+    renderCards();
+
+    await openContextMenu(screen.getByRole('article'));
+
+    expect(await findFloating('menuitem', 'Remove from the workspace')).toBeInTheDocument();
+  });
+
+  it('loads with cards of the height of a real one', () => {
+    sizeListSkeletons(343);
+    renderCards({ rows: [], isLoading: true });
+
+    expect(new Set(skeletonCardHeights())).toEqual(new Set(['96px']));
   });
 });

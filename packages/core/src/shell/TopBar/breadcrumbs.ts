@@ -7,6 +7,8 @@ export interface BreadcrumbItem {
   label: string;
   tooltip?: string;
   pathname: string;
+  /** A text, not a link. */
+  locked?: boolean;
 }
 
 const textOf = (
@@ -32,6 +34,7 @@ export const breadcrumbsFor = (
     items.push({
       label: textOf(crumb.label, translate),
       ...(crumb.tooltip !== undefined && { tooltip: textOf(crumb.tooltip, translate) }),
+      ...(crumb.locked && { locked: true }),
       pathname,
     });
   }
@@ -50,6 +53,8 @@ export interface TrailItem {
   /** The icon of the entity. Reactive. `undefined`: not known yet. */
   entityIcon?: () => EntityIconProps | undefined;
   tooltip?: string;
+  /** A text, not a link. */
+  locked?: boolean;
 }
 
 /** Where the trail starts: what the rail and the second sidebar show for the URL. */

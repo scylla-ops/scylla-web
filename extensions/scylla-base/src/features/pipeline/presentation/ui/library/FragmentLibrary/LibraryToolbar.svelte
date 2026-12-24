@@ -1,18 +1,13 @@
 <script lang="ts">
   import type { MessageDescriptor } from '@lingui/core';
-  import StoreIcon from '@lucide/svelte/icons/store';
-  import { scyllaNavigate } from '@platform/context';
   import { SearchField } from '@scylla/ui';
   import {
-    Button,
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
-    Skeleton,
   } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
-  import { communityMessages } from '@base/features/pipeline/presentation/messages/community.messages.ts';
   import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
   import {
     FRAGMENT_ORDERS,
@@ -31,24 +26,10 @@
     recent: libraryMessages.sortRecent,
     name: libraryMessages.sortName,
   };
-
-  const title = $derived(
-    library.tab === 'community' ? communityMessages.communityFragments : libraryMessages.fragments,
-  );
 </script>
 
-<header class="flex flex-wrap items-center gap-3">
-  {#if library.isLoading}
-    <!-- The title holds the count: a bar while the fragments load, not a `0`. -->
-    <div class="mr-auto flex h-10 items-center" aria-hidden="true">
-      <Skeleton class="h-7 w-48" />
-    </div>
-  {:else}
-    <h1 class="mr-auto">
-      <span class="text-primary">{library.shown.length}</span>
-      {t(title(library.shown.length))}
-    </h1>
-  {/if}
+<!-- The search shows while the fragments load. -->
+<div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
   <SearchField
     id={LIBRARY_SEARCH_ID}
     value={library.query}
@@ -62,7 +43,7 @@
     value={library.order}
     onValueChange={value => (library.order = value as FragmentOrder)}
   >
-    <SelectTrigger aria-label={t(libraryMessages.sortBy)} class="w-44 bg-background">
+    <SelectTrigger aria-label={t(libraryMessages.sortBy)} class="w-full bg-background md:w-44">
       {t(ORDER_LABELS[library.order])}
     </SelectTrigger>
     <SelectContent>
@@ -71,8 +52,4 @@
       {/each}
     </SelectContent>
   </Select>
-  <Button onclick={() => scyllaNavigate.goToWorkspaceRoute('marketplace')}>
-    <StoreIcon class="size-4" />
-    {t(communityMessages.browseMarketplace)}
-  </Button>
-</header>
+</div>

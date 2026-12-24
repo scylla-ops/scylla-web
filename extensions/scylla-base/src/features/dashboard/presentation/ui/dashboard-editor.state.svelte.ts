@@ -1,3 +1,4 @@
+import { contextStore } from '@platform/context';
 import { createDragGhost } from '@scylla/ui/dnd';
 import {
   addWidget,
@@ -28,6 +29,8 @@ export interface DragEnd {
 
 interface Draft {
   dashboardId: string;
+  /** The first dashboard of each workspace has the same id: the id alone does not name it. */
+  workspaceId: string | null;
   widgets: readonly LayoutWidget[];
   history: readonly (readonly LayoutWidget[])[];
 }
@@ -72,6 +75,9 @@ export const dashboardEditor = {
   get dashboardId() {
     return draft?.dashboardId ?? null;
   },
+  get workspaceId() {
+    return draft?.workspaceId ?? null;
+  },
   get widgets(): readonly LayoutWidget[] {
     return draft?.widgets ?? [];
   },
@@ -90,7 +96,8 @@ export const dashboardEditor = {
     return over;
   },
   start: (dashboardId: string, widgets: readonly LayoutWidget[]) => {
-    draft = { dashboardId, widgets, history: [] };
+    const workspaceId = contextStore.getState().workspace.id;
+    draft = { dashboardId, workspaceId, widgets, history: [] };
     selected = null;
   },
   stop: () => {

@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { installTestNavigator } from '@test/navigator.ts';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
-import { getQueryClient } from '@scylla/core-sdk';
+import { getQueryClient, guardLeave } from '@scylla/core-sdk';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { NotificationEntity } from '../../../domain/entities/notification.entity.ts';
@@ -112,7 +112,7 @@ describe('the panel of the bell', () => {
     repository.list.mockRejectedValueOnce(new ScyllaError('down', { code: 'INTERNAL' }));
     panel();
 
-    await screen.findByText('Cannot load notifications.');
+    await screen.findByText("We couldn't load notifications.");
     lists(row());
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
@@ -148,7 +148,7 @@ describe('the panel of the bell', () => {
       'aria-disabled',
       'true',
     );
-    expect(within(alert).getByText('Cannot load notifications.')).toBeInTheDocument();
+    expect(within(alert).getByText("We couldn't load notifications.")).toBeInTheDocument();
     expect(screen.queryAllByTestId('notification-skeleton')).toEqual(leaving);
     answer({ items: [row()], nextToken: '' });
     await screen.findByText('Your password changed.');
@@ -180,7 +180,8 @@ describe('the panel of the bell', () => {
     const item = (await screen.findByText('Sam invited you to Acme as Member.')).closest('li')!;
     const mark = item.querySelector('[data-part="notification-mark"]');
     expect(mark).toHaveTextContent('S');
-    expect(mark).toHaveClass('size-6');
+    // One column, with or without the icon of a workspace.
+    expect(mark).toHaveClass('w-8');
     const corner = mark?.querySelector('[data-part="notification-workspace"]');
     expect(corner?.querySelector('img')?.getAttribute('src')).toContain('img-1');
     expect(within(item).getByRole('button', { name: /Accept/ })).toBeInTheDocument();
@@ -324,6 +325,47 @@ describe('the answer to an invitation', () => {
     expect(screen.getByRole('button', { name: 'Open account' })).toBeInTheDocument();
   });
 
+  it('tells under the buttons why another refusal happened, and keeps the two answers', async () => {
+    lists(invitedRow());
+    invitations.acceptById.mockRejectedValue(
+      new ScyllaError('raw text', { code: 'PERMISSION_DENIED' }),
+    );
+    panel();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Accept' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/You don't have permission/);
+    expect(await screen.findByRole('button', { name: 'Accept' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Decline' })).toBeEnabled();
+  });
+
+  it('asks the open page about its draft before the server gets the answer', async () => {
+    contextStore.setState({ workspace: { id: 'org-1', name: 'Globex', slug: 'globex' } });
+    workspaces.getMine.mockResolvedValue([{ id: 'org-2', name: 'Acme', slug: 'acme' }]);
+    invitations.acceptById.mockResolvedValue('org-2');
+    lists(invitedRow());
+    let leave = () => {};
+    const guard = vi.fn((go: () => void) => {
+      leave = go;
+      return true;
+    });
+    teardown.push(guardLeave(guard));
+    panel();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Accept' }));
+
+    expect(guard).toHaveBeenCalledOnce();
+    expect(invitations.acceptById).not.toHaveBeenCalled();
+    expect(contextStore.getState().workspace.id).toBe('org-1');
+
+    leave();
+
+    await waitFor(() => expect(contextStore.getState().workspace.id).toBe('org-2'));
+    expect(invitations.acceptById).toHaveBeenCalledExactlyOnceWith('inv-1');
+    expect(navigator.navigate).toHaveBeenCalledWith('/acme/dashboard', { replace: true });
+    expect(guard).toHaveBeenCalledOnce();
+  });
+
   it('reads the list again after a decline', async () => {
     lists(invitedRow());
     invitations.decline.mockResolvedValue(undefined);
@@ -433,7 +475,10 @@ describe('the full page', () => {
     await waitFor(() =>
       expect(repository.list).toHaveBeenCalledWith(expect.anything(), 25, 'second'),
     );
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled());
+    // Off, and still focusable: the focus of the keyboard does not fall on the page body.
+    const next = screen.getByRole('button', { name: 'Next page' });
+    await waitFor(() => expect(next).toHaveAttribute('aria-disabled', 'true'));
+    expect(next).toBeEnabled();
   });
 
   it('acts on the active row with the keys', async () => {
@@ -762,7 +807,7 @@ describe('the failed runs of the page', () => {
 
     failedRuns();
 
-    await screen.findByText('Cannot load the failed runs.');
+    await screen.findByText("We couldn't load the failed runs.");
     expect(screen.queryByText(/No failed run/)).toBeNull();
   });
 });

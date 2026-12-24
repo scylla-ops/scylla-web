@@ -34,6 +34,6 @@ describe('ChangeEmailPage', () => {
   it('says that a used link is not valid', async () => {
     openAt('/change-email#token=old', new ScyllaError('used', { code: 'FAILED_PRECONDITION' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('This link is not valid any more');
+    expect(await screen.findByRole('alert')).toHaveTextContent('This link is no longer valid');
   });
 });

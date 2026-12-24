@@ -2,13 +2,15 @@
   import type { Snippet } from 'svelte';
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
   import ServerIcon from '@lucide/svelte/icons/server';
-  import { ChartSegment, ChartSlot, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
-  import { Button } from '@scylla/ui/primitives';
+  import { isOffline } from '@scylla/core-sdk';
+  import { ChartSegment, ChartSlot, Widget, WidgetHeaderLine, type LucideIcon, type WidgetSize } from '@scylla/ui';
+  import { Badge, Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { JobRunMark } from '@shared/presentation/ui';
+  import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { runnerWidgetMessages as messages } from '@base/features/dashboard/presentation/messages/runner-widget.messages.ts';
-  import { shortAgo } from '@base/features/dashboard/presentation/presenters/attention.presenter.ts';
+  import { formatAge, NO_VALUE } from '@shared/utils/date-utils.ts';
   import { periodMeta } from '@base/features/dashboard/presentation/presenters/job-figures.presenter.ts';
   import { loadText } from '@base/features/dashboard/presentation/presenters/runner-widget.presenter.ts';
   import type { DashboardPeriodState } from '@base/features/dashboard/presentation/ui/dashboard-period.state.svelte.ts';
@@ -37,18 +39,31 @@
   const cpuBars = $derived(view.bars.map(bar => bar.cpu));
   const ramBars = $derived(view.bars.map(bar => bar.ram));
   const seen = $derived(
-    runner?.connected ? t(messages.seenNow) : runner?.lastSeenAt ? t(messages.offlineFor(shortAgo(runner.lastSeenAt))) : '',
+    runner?.connected ? t(messages.seenNow) : runner?.lastSeenAt ? t(messages.offlineFor(formatAge(runner.lastSeenAt))) : '',
   );
 </script>
 
+<!-- Two shapes, not only two colors: a full dot, and a ring for a runner that is offline. -->
 {#snippet dot()}
-  <span class={cn('size-2 shrink-0 rounded-full', runner?.connected ? 'bg-status-passed' : 'bg-muted-foreground/40')}></span>
+  <span
+    role="img"
+    aria-label={t(runner?.connected ? messages.online : messages.offline)}
+    class={cn('size-2 shrink-0 rounded-full', runner?.connected ? 'bg-status-passed' : 'border-[1.5px] border-muted-foreground')}
+    data-hint={t(runner?.connected ? messages.online : messages.offline)}
+  ></span>
+{/snippet}
+
+{#snippet lead()}
+  {@render dot()}
+  <WidgetLink link={runner ? runnerLink(runner.id) : null} data-hint={runner?.name} class="min-w-0 truncate font-display text-base leading-5 font-medium">
+    {runner?.name}
+  </WidgetLink>
 {/snippet}
 
 {#snippet state()}
-  <span class={cn('rounded-full px-2 py-0.5 text-xs', runner?.connected ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground')}>
+  <Badge variant="tint" tone={runner?.connected ? 'success' : 'muted'} size="md">
     {runner?.connected ? t(messages.online) : t(messages.offline)}
-  </span>
+  </Badge>
 {/snippet}
 
 {#snippet slots()}
@@ -59,19 +74,12 @@
 
 {#snippet chips()}
   <span class="flex flex-wrap gap-1.5">
-    {#each view.facts as fact (fact)}<span class="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{fact}</span>{/each}
+    {#each view.facts as fact (fact)}<Badge variant="secondary" size="md">{fact}</Badge>{/each}
   </span>
 {/snippet}
 
-{#snippet header(meta: string, aside: Snippet)}
-  <div class="flex h-5 min-w-0 shrink-0 items-center gap-2">
-    {@render dot()}
-    <WidgetLink link={runner ? runnerLink(runner.id) : null} title={t(linkMessages.openRunner)} class="shrink-0 font-display text-[15px] font-medium">
-      {runner?.name}
-    </WidgetLink>
-    {#if meta}<span class="truncate text-xs text-muted-foreground">{meta}</span>{/if}
-    <span class="ml-auto shrink-0">{@render aside()}</span>
-  </div>
+{#snippet header(meta: string, end: { aside?: Snippet; action?: Snippet })}
+  <div class="shrink-0"><WidgetHeaderLine {lead} {meta} {...end} height="h-6" /></div>
 {/snippet}
 
 {#snippet open()}
@@ -95,7 +103,7 @@
 
 {#snippet figure(value: string, label: string)}
   <div class="flex flex-col">
-    <span class="font-display text-[28px] leading-9 font-medium tabular-nums">{value}</span>
+    <span class="font-display text-2xl leading-9 font-medium tabular-nums">{value}</span>
     <span class="text-xs text-muted-foreground">{label}</span>
   </div>
 {/snippet}
@@ -125,7 +133,8 @@
     {size}
     locked={!widgets.canReadRunners}
     loading={!!target && widgets.runners.isPending && widgets.canReadRunners}
-    error={widgets.runners.isError}
+    error={isLoadFailed(widgets.runners)}
+    offline={isOffline(widgets.runners)}
     onRetry={() => void widgets.runners.refetch()}
     empty={!runner}
     emptyTitle={view.gone ? t(messages.gone) : t(messages.noTarget)}
@@ -136,23 +145,29 @@
         <div data-part="runner" class="flex min-w-0 flex-col gap-0.5">
           <span class="flex min-w-0 items-center gap-2">
             {@render dot()}
-            <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class="truncate font-mono text-[13px]">{runner.name}</WidgetLink>
+            <WidgetLink link={runnerLink(runner.id)} data-hint={t(linkMessages.openRunner)} class="truncate font-mono text-sm">{runner.name}</WidgetLink>
           </span>
-          <span class="truncate pl-4 text-xs text-muted-foreground">{t(messages.jobsOf(view.busy, view.slots.length))} · {seen}</span>
+          <!-- A runner that is offline says it first: it has no job. "seen now" goes away with no room. -->
+          <span class="flex h-4 flex-wrap gap-x-1 overflow-clip pl-4 text-xs text-muted-foreground">
+            {#if runner.connected}<span class="shrink-0">{t(messages.jobsOf(view.busy, view.slots.length))}</span><span class="shrink-0">· {seen}</span>
+            {:else}<span class="truncate">{seen || t(messages.offline)}</span>{/if}
+          </span>
         </div>
       {:else if size === 's'}
-        <div data-part="runner" class="flex min-h-0 flex-1 flex-col gap-3">
-          {@render header('', state)}
-          <p class="truncate font-mono text-xs text-muted-foreground">{view.facts.join(' · ')}</p>
-          <div class="mt-auto flex flex-col gap-3">
+        <div data-part="runner" class="flex min-h-0 flex-1 flex-col gap-3 @max-3xl:gap-2">
+          {@render header('', { aside: state })}
+          <p class="truncate font-mono text-xs text-muted-foreground @max-3xl:hidden">{view.facts.join(' · ')}</p>
+          <div class="mt-auto flex flex-col gap-3 @max-3xl:gap-2">
             {@render meter(t(messages.cpu), view.load.cpu, (view.load.cpu ?? 0) >= HOT_CPU)}
             {@render meter(t(messages.ram), view.load.ram, false)}
           </div>
           <p class="flex min-w-0 items-center gap-2 text-xs">
             {@render slots()}
-            <span class="shrink-0 text-muted-foreground">{t(messages.jobsOf(view.busy, view.slots.length))}</span>
+            <span class="shrink-0 text-muted-foreground @max-3xl:shrink @max-3xl:truncate">
+              {runner.connected ? t(messages.jobsOf(view.busy, view.slots.length)) : seen || t(messages.offline)}
+            </span>
             {#if view.running[0]}
-              <WidgetLink link={jobLink(view.running[0])} title={t(linkMessages.openJob)} class="ml-auto truncate font-medium">
+              <WidgetLink link={jobLink(view.running[0])} data-hint={t(linkMessages.openJob)} class="ml-auto truncate font-medium @max-3xl:hidden">
                 {view.running[0].pipelineName}
               </WidgetLink>
             {/if}
@@ -160,17 +175,17 @@
         </div>
       {:else if size === 'm'}
         <div data-part="runner" class="flex min-h-0 flex-1 flex-col gap-3">
-          {@render header(view.facts.join(' · '), state)}
+          {@render header(view.facts.join(' · '), { aside: state })}
           <div class="flex min-h-0 flex-1 gap-6">
             <div class="flex w-[148px] shrink-0 flex-col gap-1.5">
               <span class="text-xs text-muted-foreground">{t(messages.running)}</span>
               {#each view.running.slice(0, 2) as job (job.jobId)}
-                <WidgetLink link={jobLink(job)} title={t(linkMessages.openJob)} class="truncate text-sm font-medium">{job.pipelineName}</WidgetLink>
+                <WidgetLink link={jobLink(job)} data-hint={t(linkMessages.openJob)} class="truncate text-sm font-medium">{job.pipelineName}</WidgetLink>
               {:else}
                 <span class="text-sm text-muted-foreground">{t(messages.nothingRuns)}</span>
               {/each}
-              <span class="mt-1 flex items-center gap-2 text-xs text-muted-foreground">{@render slots()}{t(messages.slotsOf(view.busy, view.slots.length))}</span>
-              <span class="mt-auto">{@render chips()}</span>
+              <span class="mt-1 flex items-center gap-2 text-xs whitespace-nowrap text-muted-foreground">{@render slots()}{t(messages.slotsOf(view.busy, view.slots.length))}</span>
+              <span class="mt-auto @max-3xl:hidden">{@render chips()}</span>
             </div>
             <div class="flex min-w-0 flex-1 flex-col gap-3">
               <LoadBars class="flex-1" label={t(messages.cpuDay)} value={view.load.cpu} bars={cpuBars} tone="passed" />
@@ -180,19 +195,19 @@
         </div>
       {:else}
         <div data-part="runner" class="flex min-h-0 flex-1 flex-col gap-3">
-          {@render header(view.facts.join(' · '), open)}
+          {@render header(view.facts.join(' · '), { action: open })}
           <div class="flex gap-10">
-            {@render figure(view.figures ? String(view.figures.jobs) : '—', t(messages.jobsIn(periodMeta(period.period))))}
-            {@render figure(view.figures?.success ?? '—', t(messages.success))}
-            {@render figure(view.figures?.median ?? '—', t(messages.median))}
-            {@render figure(view.figures?.p95 ?? '—', t(messages.p95))}
+            {@render figure(view.figures ? String(view.figures.jobs) : NO_VALUE, t(messages.jobsIn(periodMeta(period.period))))}
+            {@render figure(view.figures?.success ?? NO_VALUE, t(messages.success))}
+            {@render figure(view.figures?.median ?? NO_VALUE, t(messages.median))}
+            {@render figure(view.figures?.p95 ?? NO_VALUE, t(messages.p95))}
           </div>
           <div class="flex flex-col gap-1.5">
             <span class="text-xs text-muted-foreground">{t(messages.nowRunning(view.busy, view.slots.length))}</span>
             {#each view.running.slice(0, 2) as job (job.jobId)}
               <div class="flex h-9 min-w-0 items-center gap-3">
                 <span class="flex min-w-0 flex-1 flex-col">
-                  <WidgetLink link={jobLink(job)} title={t(linkMessages.openJob)} class="truncate text-sm font-medium">{job.pipelineName}</WidgetLink>
+                  <WidgetLink link={jobLink(job)} data-hint={t(linkMessages.openJob)} class="truncate text-sm font-medium">{job.pipelineName}</WidgetLink>
                   {#if job.step}
                     <span class="truncate font-mono text-xs text-muted-foreground">{t(messages.attempt(job.step, job.attempt ?? 1, job.maxAttempts ?? 1))}</span>
                   {/if}

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { Button } from '@scylla/ui/primitives';
-  import { FormItemType, ScyllaForm, type FormItem } from '@scylla/ui';
+  import { ErrorState, FormItemType, ScyllaForm, SubmitButton, type FormItem } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { Button } from '@scylla/ui/primitives';
   import {
     checkDisplayName,
     checkEmail,
@@ -21,6 +21,12 @@
 
   // Built during initialisation: it reads the invitation of the link, and its mutation needs an owner.
   const state = new SignUpState();
+
+  /** The refusal of the server wins: it says why the box lost its tick. */
+  const termsError = (submitted: boolean): string | undefined => {
+    if (state.termsRefusal) return termsChangedText(state.termsRefusal, true);
+    return submitted && !state.termsAnswered ? t(termsMessages.acceptToContinue) : undefined;
+  };
 
   type Ids = 'displayName' | 'email' | 'password' | 'confirmPassword';
 
@@ -70,36 +76,38 @@
 <AuthLayout
   footer={legalFooter}
   title={t(signUpMessages.title)}
-  description={state.isSent ? undefined : t(signUpMessages.description)}
+  description={state.sentEmail || state.signInNote ? undefined : t(signUpMessages.description)}
 >
-  {#if state.isSent}
+  {#if state.signInNote}
+    <p role="status" class="mb-6 text-center text-sm">{t(state.signInNote)}</p>
+    <Button href={state.signInHref} class="w-full">{t(signUpMessages.signIn)}</Button>
+  {:else if state.sentEmail}
     <div class="flex flex-col items-center gap-4 text-center">
       <p role="status" class="text-sm">{t(signUpMessages.sent(state.sentEmail))}</p>
-      <!-- A link of an invitation verifies the email: no mail to wait for. -->
-      {#if !state.invited}
-        <ResendVerification email={state.sentEmail} />
-      {/if}
+      <ResendVerification email={state.sentEmail} />
     </div>
   {:else}
     <!-- No autofocus: no error before the person types. -->
-    <ScyllaForm {items} autofocus={false} onSubmit={state.submit} isPending={state.isPending}>
-      {#snippet footer({ isPending })}
+    <ScyllaForm
+      {items}
+      autofocus={false}
+      extraValid={state.termsAnswered}
+      onSubmit={state.submit}
+      isPending={state.isPending}
+    >
+      {#snippet footer({ submitted, isPending })}
         <!-- No box when the operator asks no acceptance of the terms. -->
-        {#if state.terms}
+        {#if state.failure}
+          <ErrorState size="compact" {...state.failure} />
+        {:else if state.terms}
           <TermsCheckbox
             terms={state.terms}
             links={state.links}
             bind:checked={state.acceptedTerms}
-            error={state.termsRefusal ? termsChangedText(state.termsRefusal, true) : undefined}
+            error={termsError(submitted)}
           />
         {/if}
-        <Button
-          type="submit"
-          class="mt-2 w-full"
-          disabled={isPending || !state.canSubmit}
-        >
-          {t(signUpMessages.submit)}
-        </Button>
+        <SubmitButton class="mt-2 w-full" label={t(signUpMessages.submit)} pending={isPending} />
       {/snippet}
     </ScyllaForm>
     {#if state.links.privacy}
@@ -112,10 +120,12 @@
     {/if}
   {/if}
 
-  <a
-    href="/login"
-    class="mt-6 block text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-  >
-    {t(signUpMessages.haveAccount)}
-  </a>
+  {#if !state.signInNote}
+    <a
+      href="/login"
+      class="mt-6 block text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+    >
+      {t(signUpMessages.haveAccount)}
+    </a>
+  {/if}
 </AuthLayout>

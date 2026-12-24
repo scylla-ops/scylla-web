@@ -20,6 +20,8 @@ export const checkEmail = (value: string): MessageDescriptor | undefined =>
   EMAIL_FORMAT.test(value.trim()) ? undefined : accountValidationMessages.invalidEmail;
 
 export const checkNewPassword = (value: string): MessageDescriptor | undefined => {
+  // The form says itself that a required field is empty.
+  if (value === '') return undefined;
   if (value.trim().length === 0) return accountValidationMessages.passwordBlank;
   const length = characters(value);
   return length < PASSWORD_MIN_LENGTH || length > PASSWORD_MAX_LENGTH

@@ -1,9 +1,8 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
   import SearchXIcon from '@lucide/svelte/icons/search-x';
   import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
-  import { contextStore } from '@platform/context';
+  import { contextStore, onOpenRequest, workspaceUrl } from '@platform/context';
   import {
     createQuery,
     currentSearch,
@@ -17,17 +16,23 @@
   import { userQueries, type UserSummary } from '@base/features/user';
   import { invalidateWorkspaceMembers } from '@base/features/workspace';
   import {
+    AddRow,
     EmptyState,
     enter,
     ErrorState,
-    GatedButton,
+    keepHeight,
+    PageAction,
+    PageFrame,
+    PageHeader,
     SearchField,
     SegmentedControl,
   } from '@scylla/ui';
   import { createDialogTarget } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
   import { toRune } from '@scylla/ui/stores';
-  import { isLoadFailed, loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { cn, toast } from '@scylla/ui/utils';
+  import { askAdminOf } from '@shared/presentation/messages/ask-admin.messages.ts';
+  import { isLoadFailed, titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     membershipPoints,
     type WorkspaceMembersContext,
@@ -64,7 +69,10 @@
   // Without LIST_USERS, a name finds nobody: only an email adds someone.
   const canListUsers = $derived(can(Permission.LIST_USERS));
 
-  const usersQuery = createQuery(() => userQueries.list({ enabled: canListUsers }));
+  const usersQuery = createQuery(() => ({
+    ...userQueries.list({ enabled: canListUsers }),
+    meta: { toastsLoadError: true },
+  }));
   const meQuery = createQuery(() => userQueries.me());
   const membersQuery = createQuery(() =>
     accessQueries.members(workspaceId ? workspaceRef(workspaceId) : null, { enabled: canRead }),
@@ -87,8 +95,7 @@
   const outside = createDialogTarget<string>();
 
   // A direct link gives a role to an app: `?addApp=<id>`. Another workspace gets a clear refusal.
-  const linkSearch = new URLSearchParams(currentSearch());
-  const linked = linkSearch.get('addApp');
+  const linked = new URLSearchParams(currentSearch()).get('addApp');
   if (linked) {
     tab = 'apps';
     addingApp.open({ id: linked, name: t(linkedApp), kind: 'app' });
@@ -99,7 +106,7 @@
     return { ...query, enabled: query.enabled && choosingApp };
   });
 
-  const failure = $derived(loadFailureOf(membersQuery, membershipMessages.membersLoadError));
+  const failure = $derived(titledLoadFailureOf(membersQuery, membershipMessages.membersLoadError));
 
   const rows = $derived(buildMemberRows(membersQuery.data ?? []));
   const shown = $derived(filterMemberRows(rows, tab, search));
@@ -176,8 +183,12 @@
   /** The empty card of the invitations opens the dialog of the people, on each tab. */
   const invite = $derived(showAdd && canManage ? () => (addOpen = true) : undefined);
 
-  // `?add` (the "Add members" of the search bar) opens the dialog, for a person who can add.
-  if (linkSearch.has('add')) addOpen = untrack(() => showAdd && canManage);
+  // `?add`: the "+" of the sidebar and the "Add members" of the search bar.
+  onOpenRequest('add', () => {
+    if (showAdd && canManage) addOpen = true;
+    // The link of the sidebar does not know what an extension hides on this page.
+    else toast.info(t(membershipMessages.addNotHere), { description: t(askAdminOf(workspaceName)) });
+  });
 
   const searching = $derived(search.trim() !== '');
   const emptyTitle = $derived(tab === 'apps' ? t(membershipMessages.appsEmpty) : undefined);
@@ -186,6 +197,10 @@
       ? { label: t(membershipMessages.addMembers), onSelect: startAdd }
       : undefined,
   );
+
+  /** The tab Apps adds an app to the workspace: the dialog of the page of the apps. */
+  const canCreateApp = $derived(can(Permission.CREATE_APP, target));
+  const lists = $derived(!!membersQuery.data && shown.length > 0 && !searching);
 
   const SEARCH_ID = 'members-search';
   const clearSearch = () => {
@@ -208,14 +223,13 @@
   <WidgetZone point={membershipPoints.workspaceActions} context={zoneContext}>
     {#if showAdd}
       <span class="contents" data-tour="members-add">
-      <GatedButton
-        allowed={canManage}
-        deniedReason={t(membershipMessages.workspaceNewDenied)}
-        variant={addAction.variant}
-        onclick={startAdd}
-      >
-        {t(membershipMessages.addMembers)}
-      </GatedButton>
+        <PageAction
+          label={t(membershipMessages.addMembers)}
+          allowed={canManage}
+          deniedReason={t(membershipMessages.workspaceNewDenied)}
+          variant={addAction.variant}
+          onclick={startAdd}
+        />
       </span>
     {/if}
   </WidgetZone>
@@ -226,16 +240,12 @@
     <p class="text-sm text-muted-foreground">{t(membershipMessages.selectAnWorkspace)}</p>
   </div>
 {:else}
-  <div class="flex w-full flex-col gap-4 pb-20" data-tour="members">
-    <header class="flex items-start justify-between gap-6">
-      <div class="flex flex-col gap-2">
-        <h1>{t(membershipMessages.members)}</h1>
-        <p class="max-w-3xl text-sm text-muted-foreground">
-          {t(workspaceBlurb(workspaceName, workspaceName))}
-        </p>
-      </div>
-      {@render actions()}
-    </header>
+  <PageFrame data-tour="members">
+    <PageHeader
+      title={t(membershipMessages.members)}
+      description={t(workspaceBlurb(workspaceName, workspaceName))}
+      pinned={actions}
+    />
 
     <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
       <SearchField
@@ -270,7 +280,7 @@
       <ErrorState {...failure} />
     {:else}
       <!-- The fade is here: after an error, the table in its nested block would come with none. -->
-      <div in:enter>
+      <div in:enter {@attach keepHeight(() => membersQuery.data?.length)}>
         <MembersTable
           rows={shown}
           isLoading={membersQuery.isLoading}
@@ -282,16 +292,42 @@
           onRemove={askToRemove}
           {emptyTitle}
           {emptyAction}
+          emptyHint={canManage ? undefined : t(askAdminOf(workspaceName))}
           noMatch={searching ? noMatch : undefined}
         />
+        {#if tab === 'apps'}
+          <AddRow
+            label={t(membershipMessages.addApp)}
+            shown={lists && canCreateApp}
+            href={workspaceUrl(workspace.slug ?? '', 'apps?add')}
+          />
+        {:else}
+          <AddRow
+            label={t(membershipMessages.addMembers)}
+            shown={lists && showAdd && canManage}
+            onclick={() => (addOpen = true)}
+          />
+          {#if membersQuery.isLoading && showAdd && canManage}
+            <!-- The room of the add row: the parts under the list do not move when it loads. -->
+            <div class="h-16" aria-hidden="true"></div>
+          {/if}
+        {/if}
       </div>
     {/if}
 
-    {#await loadPendingInvitations() then { default: PendingInvitations }}
-      <PendingInvitations {workspaceId} onInvite={invite} />
-    {/await}
+    <!-- Under a table that loads, these parts load too but do not show: the rows would move them. -->
+    <div
+      class={cn(
+        'flex flex-col gap-4 transition-opacity duration-200 motion-reduce:transition-none',
+        membersQuery.isLoading && !failure && 'invisible opacity-0',
+      )}
+    >
+      {#await loadPendingInvitations() then { default: PendingInvitations }}
+        <PendingInvitations {workspaceId} onInvite={invite} />
+      {/await}
 
-    <WidgetZone point={membershipPoints.workspaceSection} context={zoneContext} />
+      <WidgetZone point={membershipPoints.workspaceSection} context={zoneContext} />
+    </div>
 
     <AddMembersDialog
       open={addOpen}
@@ -359,5 +395,5 @@
       onClose={removing.close}
       onRemoved={refresh}
     />
-  </div>
+  </PageFrame>
 {/if}

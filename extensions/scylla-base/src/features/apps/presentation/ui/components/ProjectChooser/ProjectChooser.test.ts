@@ -1,22 +1,28 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { render, withQueryClient, withRegistry } from '@test/render.ts';
+import { getQueryClient } from '@scylla/core-sdk';
+import { leaves } from '@test/layout.ts';
+import { endTransitions, render, withQueryClient, withRegistry } from '@test/render.ts';
 import ProjectChooser from './ProjectChooser.svelte';
 
 let teardown: Array<() => void> = [];
+let list: ReturnType<typeof vi.fn>;
 
-const setup = (count: number, someProjects = true) => {
+const setup = (count: number, someProjects = true, answer?: ReturnType<typeof vi.fn>) => {
+  list =
+    answer ??
+    vi.fn().mockResolvedValue({
+      items: Array.from({ length: count }, (_, index) => ({
+        id: `p-${index}`,
+        name: `project-${index}`,
+      })),
+    });
   const cache = withQueryClient();
   const restore = withRegistry({
     project: {
       projectRepository: {
-        getByWorkspaceId: vi.fn().mockResolvedValue({
-          items: Array.from({ length: count }, (_, index) => ({
-            id: `p-${index}`,
-            name: `project-${index}`,
-          })),
-        }),
+        getByWorkspaceId: list,
       },
     },
   });
@@ -27,6 +33,40 @@ const setup = (count: number, someProjects = true) => {
 afterEach(() => teardown.forEach(restore => restore()));
 
 describe('ProjectChooser', () => {
+  it('shows that the projects load, never an empty box', () => {
+    setup(0, true, vi.fn().mockReturnValue(new Promise(() => {})));
+
+    expect(screen.getByRole('status', { name: 'Loading…' })).toBeInTheDocument();
+  });
+
+  it('shows the error in the list box, the same one while it tries again, then the projects', async () => {
+    setup(0, true, vi.fn().mockRejectedValue(new Error('raw text')));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveAttribute('data-size', 'compact');
+    expect(alert).toHaveTextContent("We couldn't load the projects");
+
+    let arrive: (value: unknown) => void = () => undefined;
+    list.mockReturnValue(new Promise(resolve => (arrive = resolve)));
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(screen.getByRole('alert')).toBe(alert);
+
+    arrive({ items: [{ id: 'p-0', name: 'project-0' }] });
+    expect(await screen.findByRole('checkbox', { name: 'project-0' })).toBeInTheDocument();
+    expect(leaves(alert)).toBe(true);
+  });
+
+  it('keeps the projects when a refresh fails', async () => {
+    setup(3);
+    const row = await screen.findByRole('checkbox', { name: 'project-0' });
+    list.mockRejectedValue(new Error('raw text'));
+
+    await getQueryClient().refetchQueries();
+
+    expect(list).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('checkbox', { name: 'project-0' })).toBe(row);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('gives two choices as cards, each with its line', () => {
     setup(3, false);
 
@@ -97,7 +137,9 @@ describe('ProjectChooser', () => {
   it('says when no project matches', async () => {
     setup(8);
 
-    await userEvent.type(await screen.findByRole('searchbox', { name: 'Find a project' }), 'zzz');
+    const field = await screen.findByRole('searchbox', { name: 'Find a project' });
+    endTransitions();
+    await userEvent.type(field, 'zzz');
 
     expect(screen.getByRole('status')).toHaveTextContent('No project matches this search.');
   });

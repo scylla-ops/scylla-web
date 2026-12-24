@@ -71,9 +71,9 @@
             <button
               type="button"
               disabled={!ready}
-              title={ready ? t(item.text) : t(messages.soon)}
+              data-hint={ready ? t(item.text) : t(messages.soon)}
               class={cn(
-                'group/kind relative flex w-full items-center gap-3 rounded-lg border border-transparent p-1 text-left text-sm',
+                'group/kind relative flex w-full items-center gap-2 rounded-lg border border-transparent p-1 text-left text-sm',
                 ready ? 'cursor-grab touch-none hover:border-primary/50 hover:bg-background' : 'opacity-45',
               )}
               data-part="widget-kind"
@@ -85,7 +85,7 @@
               {#if ready}
                 <GripVerticalIcon class="absolute right-2 size-3.5 text-primary opacity-0 group-hover/kind:opacity-100" aria-hidden="true" />
               {:else}
-                <span class="shrink-0 text-[10px] text-muted-foreground">{t(messages.soon)}</span>
+                <span class="shrink-0 text-xs text-muted-foreground">{t(messages.soon)}</span>
               {/if}
             </button>
           </li>
@@ -108,7 +108,7 @@
       type="button"
       class="flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-accent disabled:opacity-40"
       aria-label={t(messages.undo)}
-      title={t(messages.undo)}
+      data-hint={t(messages.undo)}
       disabled={changes === 0}
       onclick={() => dashboardEditor.undo()}
     >
@@ -116,7 +116,7 @@
     </button>
   </div>
   <FitButtons
-    collapseOrder={['save', 'cancel']}
+    collapseOrder={['cancel', 'save']}
     actions={[
       {
         key: 'cancel',

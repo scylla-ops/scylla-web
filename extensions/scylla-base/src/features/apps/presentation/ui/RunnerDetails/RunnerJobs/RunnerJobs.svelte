@@ -13,7 +13,6 @@
   import { Button, Card, CardContent } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
-  import { ScyllaError } from '@shared/utils/scylla-error.ts';
   import { projectQueries } from '@base/features/project';
   import type { RunnerStats } from '@base/features/apps/domain/structs/runner-stats.struct.ts';
   import { jobFilterChoices } from '@base/features/apps/presentation/presenters/runner-jobs.presenter.ts';
@@ -38,9 +37,6 @@
   const projects = createQuery(() => projectQueries.lookup(workspaceId));
   const projectName = (id: string) =>
     projects.data?.items.find(project => project.id === id)?.name ?? '';
-  const errorMessage = $derived(
-    jobs.error instanceof ScyllaError ? jobs.error.userMessage() : t(messages.jobsLoadError),
-  );
   const choices = $derived(jobFilterChoices(stats?.outcomes, running));
 
   const SEARCH_ID = 'runner-jobs-search';
@@ -52,12 +48,7 @@
 </script>
 
 {#snippet loadError()}
-  <ErrorState
-    size="compact"
-    message={errorMessage}
-    onRetry={jobs.retry}
-    retrying={jobs.retrying}
-  />
+  <ErrorState size="compact" {...jobs.failure} />
 {/snippet}
 
 <!-- The search and the filter on one line, the list under them, "Show 10 more" at its end. -->
@@ -79,7 +70,6 @@
         options={choices}
         onChange={jobs.setFilter}
         aria-label={t(messages.jobFilter)}
-        class="max-w-full flex-wrap max-sm:w-full max-sm:justify-center max-sm:rounded-2xl"
       />
     </div>
 
@@ -133,7 +123,7 @@
             <div in:unfold out:unfold>{@render loadError()}</div>
           {:else}
             <div class="flex justify-center" in:unfold out:unfold>
-              <Button variant="outline" size="sm" onclick={jobs.showMore} disabled={jobs.loading}>
+              <Button variant="outline" size="sm" onclick={jobs.showMore} pending={jobs.loading}>
                 <StableLabel
                   text={t(messages.showMore(JOBS_STEP))}
                   reserve={[]}

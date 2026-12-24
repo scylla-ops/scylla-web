@@ -48,7 +48,7 @@
   {/if}
   {#each times as time (time.kind)}
     <JobDetailsFact label={t(TIME_LABELS[time.kind])}>
-      <span class="truncate tabular-nums" title={time.full}>{time.text}</span>
+      <span class="truncate tabular-nums" data-hint={time.full}>{time.text}</span>
     </JobDetailsFact>
   {/each}
   {#if job.runnerId}
