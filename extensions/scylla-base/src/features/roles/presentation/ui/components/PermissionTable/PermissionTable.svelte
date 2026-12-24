@@ -56,7 +56,7 @@
               {@const on = tab.level === active.level}
               <TabsTrigger
                 value={tab.level}
-                class="relative h-auto flex-none gap-2 rounded-none border-0 pt-2.5 pr-3 pb-3 pl-2.5 max-sm:px-2 max-sm:data-[state=active]:shadow-none text-muted-foreground shadow-none data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-transparent"
+                class="relative h-auto flex-none gap-2 rounded-none border-0 pt-2.5 pr-3 pb-3 pl-2.5 max-sm:px-2 max-sm:focus-visible:-outline-offset-2 max-sm:data-[state=active]:shadow-none text-muted-foreground shadow-none data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-transparent"
               >
                 <LevelTile level={tab.level} class="size-[22px] rounded-[6px] max-sm:hidden" />
                 {t(levelLabels[tab.level])}

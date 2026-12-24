@@ -371,8 +371,8 @@
           </div>
         </div>
       {/if}
-      <div class="flex items-center gap-3 px-5 pt-5 pb-3.5">
-        <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-3 px-5 pt-5 pb-3.5">
+        <div class="min-w-0 flex-1 basis-32">
           <h2 class="text-xl">{t(rolesMessages.permissions)}</h2>
           <!-- The line keeps its height while there is no count. -->
           <p class="mt-1 min-h-4 text-xs text-muted-foreground tabular-nums">
