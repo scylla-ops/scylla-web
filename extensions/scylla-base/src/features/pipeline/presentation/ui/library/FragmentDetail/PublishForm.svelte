@@ -4,6 +4,7 @@
   import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
   import { createFieldErrors, FieldMessage, SubmitButton } from '@scylla/ui';
   import {
+    Badge,
     Button,
     Checkbox,
     DialogFooter,
@@ -143,7 +144,7 @@
       <Label>{t(communityMessages.tags)}</Label>
       <p class="flex flex-wrap gap-1.5">
         {#each fragment.tags as tag (tag)}
-          <span class="max-w-full truncate rounded-full bg-muted px-2 py-0.5 text-xs" title={tag}>{tag}</span>
+          <Badge variant="tint" tone="primary" class="max-w-full"><span class="-my-px truncate py-px" title={tag}>{tag}</span></Badge>
         {/each}
       </p>
     </div>

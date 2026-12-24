@@ -1,6 +1,6 @@
 <script lang="ts">
   import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
-  import { Card } from '@scylla/ui/primitives';
+  import { Badge, Card } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
@@ -35,9 +35,7 @@
             <span class="min-w-0 font-medium text-foreground">{version.author.name}</span>
             <span class="text-muted-foreground">· {getRelativeTime(version.publishedAt)}</span>
             {#if deprecated}
-              <span class="rounded-full border border-destructive/40 px-1.5 text-[10.5px] text-destructive">
-                {t(marketplaceMessages.deprecated)}
-              </span>
+              <Badge variant="tint" tone="destructive">{t(marketplaceMessages.deprecated)}</Badge>
             {/if}
           </p>
           {#each version.changes as change (change)}

@@ -2,7 +2,7 @@
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import NetworkIcon from '@lucide/svelte/icons/network';
   import WrenchIcon from '@lucide/svelte/icons/wrench';
-  import { Card } from '@scylla/ui/primitives';
+  import { Badge, Card } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import {
     latestPackageVersion,
@@ -50,7 +50,7 @@
             <span class="block truncate text-sm font-medium">{row.name}</span>
             <span class="block truncate text-muted-foreground">{row.detail}</span>
           </span>
-          <span class="rounded-full border px-2 py-0.5 font-mono">{row.tag}</span>
+          <Badge variant="outline" class="font-mono">{row.tag}</Badge>
         </li>
       {/each}
     </ul>

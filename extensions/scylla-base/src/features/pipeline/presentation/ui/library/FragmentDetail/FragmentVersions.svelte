@@ -1,6 +1,6 @@
 <script lang="ts">
   import InfoIcon from '@lucide/svelte/icons/info';
-  import { Button, Card } from '@scylla/ui/primitives';
+  import { Badge, Button, Card } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
@@ -75,19 +75,16 @@
             {#if row.publishedAt}
               <span class="text-muted-foreground">· {getRelativeTime(row.publishedAt)}</span>
             {/if}
-            <span class={cn(row.state === 'pending' ? 'text-warning' : 'text-muted-foreground')}>
+            <span class={cn(row.state === 'pending' ? 'text-foreground' : 'text-muted-foreground')}>
               · {stateNote(row)}
             </span>
             {#if visibility}
-              <span
-                class={cn(
-                  'rounded-full border px-1.5 text-[10.5px]',
-                  row.visibility === 'public' && 'border-primary/40 text-primary',
-                  row.visibility === 'deprecated' && 'border-destructive/40 text-destructive',
-                )}
+              <Badge
+                variant={row.visibility === 'deprecated' ? 'tint' : 'outline'}
+                tone="destructive"
               >
                 {visibility}
-              </span>
+              </Badge>
             {/if}
           </p>
           {#each row.changes as change (change)}

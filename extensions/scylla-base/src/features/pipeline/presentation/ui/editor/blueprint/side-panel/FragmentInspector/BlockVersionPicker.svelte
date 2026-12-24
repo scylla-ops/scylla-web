@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Select, SelectContent, SelectItem, SelectTrigger } from '@scylla/ui/primitives';
+  import { Badge, Select, SelectContent, SelectItem, SelectTrigger } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
   import type { BlockInspector } from './block-inspector.state.svelte.ts';
@@ -41,8 +41,6 @@
         {/each}
       </SelectContent>
     </Select>
-    <span class="shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium">
-      {inspector.behind ? t(libraryMessages.behind(inspector.behind)) : t(libraryMessages.upToDate)}
-    </span>
+    <Badge variant="outline">{inspector.behind ? t(libraryMessages.behind(inspector.behind)) : t(libraryMessages.upToDate)}</Badge>
   </div>
 </section>

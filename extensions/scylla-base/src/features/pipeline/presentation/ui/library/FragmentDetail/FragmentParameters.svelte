@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    Badge,
     Card,
     Table,
     TableBody,
@@ -40,9 +41,7 @@
               <TableCell><ParameterKey {parameter} /></TableCell>
               <TableCell class="font-mono">
                 {#if parameter.kind === 'secret'}
-                  <span class="rounded-full border px-2 py-0.5 font-sans font-medium">
-                    {t(libraryMessages.secretRequired)}
-                  </span>
+                  <Badge variant="outline" class="font-sans">{t(libraryMessages.secretRequired)}</Badge>
                 {:else}
                   {parameter.default}
                 {/if}

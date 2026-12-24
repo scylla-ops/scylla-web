@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Tabs, TabsContent, TabsList, TabsTrigger } from '@scylla/ui/primitives';
+  import { Badge, Tabs, TabsContent, TabsList, TabsTrigger } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { NodeDraft } from '@base/features/pipeline/presentation/ui/editor/node/node-draft.state.svelte.ts';
   import { blueprintMessages } from '@base/features/pipeline/presentation/messages/blueprint.messages.ts';
@@ -53,7 +53,7 @@
       <TabsTrigger value="environment">
         {t(nodeMessages.environment)}
         {#if envCount}
-          <span class="ml-1 rounded-full bg-muted px-1.5 text-[11px]">{envCount}</span>
+          <Badge variant="secondary" size="count" class="ml-1">{envCount}</Badge>
         {/if}
       </TabsTrigger>
     </TabsList>

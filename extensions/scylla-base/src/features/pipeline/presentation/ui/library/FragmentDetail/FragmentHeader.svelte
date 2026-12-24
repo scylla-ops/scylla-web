@@ -4,7 +4,7 @@
   import PlusIcon from '@lucide/svelte/icons/plus';
   import { scyllaNavigate } from '@platform/context';
   import { PageAction, PageHeader } from '@scylla/ui';
-  import { Button, Skeleton } from '@scylla/ui/primitives';
+  import { Badge, Button, Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { latestVersion } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
   import {
@@ -62,12 +62,9 @@
 {#snippet badges()}
   {#if latest && badge}
     <VersionBadge number={latest.number} filled />
-    <span
-      class="max-w-full truncate rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap"
-      title={t(badge)}
-    >
-      {t(badge)}
-    </span>
+    <Badge variant="outline" class="max-w-full">
+      <span class="-my-px truncate py-px" title={t(badge)}>{t(badge)}</span>
+    </Badge>
   {/if}
 {/snippet}
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import WorkflowIcon from '@lucide/svelte/icons/workflow';
   import { scyllaNavigate } from '@platform/context';
-  import { Card } from '@scylla/ui/primitives';
+  import { Badge, Card } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
   import { latestVersion, type FragmentEntity } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
@@ -56,7 +56,7 @@
         </a>
         <VersionBadge number={latest.number} filled={fragment.source?.kind !== 'forked'} />
         {#if isNewFragment(fragment)}
-          <span class="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">{t(libraryMessages.newFragment)}</span>
+          <Badge variant="tint" tone="primary">{t(libraryMessages.newFragment)}</Badge>
         {/if}
       </span>
       {#if fragment.source}

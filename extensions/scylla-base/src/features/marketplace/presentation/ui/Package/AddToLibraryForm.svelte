@@ -4,6 +4,7 @@
   import LinkIcon from '@lucide/svelte/icons/link';
   import { createFieldErrors, FieldMessage, formMessages, SubmitButton } from '@scylla/ui';
   import {
+    Badge,
     Button,
     DialogFooter,
     Input,
@@ -97,9 +98,7 @@
             <span class="flex items-center gap-2 text-sm font-medium">
               {option.title}
               {#if option.recommended}
-                <span class="rounded-full bg-primary/12 px-2 py-0.5 text-xs text-primary">
-                  {t(marketplaceMessages.recommended)}
-                </span>
+                <Badge variant="outline">{t(marketplaceMessages.recommended)}</Badge>
               {/if}
             </span>
             <span class="text-xs text-muted-foreground">{option.hint}</span>

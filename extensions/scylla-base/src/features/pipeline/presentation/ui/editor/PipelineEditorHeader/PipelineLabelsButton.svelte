@@ -6,7 +6,7 @@
   import TagsIcon from '@lucide/svelte/icons/tags';
   import { Permission, can } from '@platform/authz';
   import { createMutation } from '@scylla/core-sdk';
-  import { Button, Popover, PopoverContent, PopoverTrigger } from '@scylla/ui/primitives';
+  import { Badge, Button, Popover, PopoverContent, PopoverTrigger } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { sameRunnerLabels } from '@shared/domain/structs/runner-label.struct.ts';
   import { RunnerLabels, RunnerLabelsField } from '@shared/presentation/ui';
@@ -75,11 +75,7 @@
         <!-- A narrow header shows the icon only; the name stays for a screen reader. -->
         <span class="max-md:sr-only">{t(messages.runnerLabels)}</span>
         {#if labels.length}
-          <span
-            class="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-secondary px-1 font-mono text-[11px] leading-none text-secondary-foreground"
-          >
-            {labels.length}
-          </span>
+          <Badge variant="secondary" size="count">{labels.length}</Badge>
         {/if}
       </Button>
     {/snippet}

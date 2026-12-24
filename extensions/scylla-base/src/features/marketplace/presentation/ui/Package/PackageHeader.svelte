@@ -4,7 +4,7 @@
   import PlusIcon from '@lucide/svelte/icons/plus';
   import StarIcon from '@lucide/svelte/icons/star';
   import { GatedButton, PageAction, PageHeader } from '@scylla/ui';
-  import { Button, Skeleton } from '@scylla/ui/primitives';
+  import { Badge, Button, Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { FragmentIcon, VersionBadge } from '@shared/presentation/ui';
@@ -40,7 +40,7 @@
 {#snippet badges()}
   {#if latest}<VersionBadge number={latest.number} filled />{/if}
   {#if publisherBadge}
-    <span class="rounded-full border px-2 py-0.5 text-xs font-medium">{t(publisherBadge)}</span>
+    <Badge variant="outline">{t(publisherBadge)}</Badge>
   {/if}
 {/snippet}
 

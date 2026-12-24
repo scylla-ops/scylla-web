@@ -1,7 +1,7 @@
 <script lang="ts">
   import StarIcon from '@lucide/svelte/icons/star';
   import { scyllaNavigate } from '@platform/context';
-  import { Card } from '@scylla/ui/primitives';
+  import { Badge, Card } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
   import { FragmentIcon, VersionBadge } from '@shared/presentation/ui';
@@ -82,7 +82,7 @@
       {compactCount(pkg.stars)}
     </span>
     {#if badgeText}
-      <span class="ml-auto rounded-full border px-2 py-0.5 font-medium">{badgeText}</span>
+      <Badge variant="outline" class="ml-auto">{badgeText}</Badge>
     {:else}
       <span class="ml-auto truncate text-muted-foreground">
         {t(marketplaceMessages.updated(getRelativeTime(latest.publishedAt)))}
