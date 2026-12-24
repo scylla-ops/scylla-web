@@ -1,6 +1,9 @@
 import { hintedAt, hintOf, hintOfFocus, PRESSABLE, type HintTarget } from './hint-target.ts';
 
 const POINTER_DELAY_MS = 300;
+/** An item of a menu or a popover, or the control that has its menu, popover or dialog open. */
+const IN_OPEN_LAYER =
+  '[role="menu"], [role="listbox"], [data-slot="popover-content"], [aria-expanded="true"][aria-haspopup]';
 /** A longer press is for the context menu. */
 const TAP_MS = 500;
 const TAP_MOVE_PX = 10;
@@ -87,9 +90,13 @@ export class HintHostState {
     if (!this.focusScrolls && element && scroller.contains(element)) this.close();
   };
 
-  /** The hint goes first: the dialog under it stays for the next Escape. */
+  /**
+   * The hint goes first: the dialog under it stays for the next Escape. A menu that is open takes
+   * the same Escape: its first item has the focus, and thus its hint, with no action of the person.
+   */
   private onKeyDown = (event: KeyboardEvent): void => {
     if (event.key !== 'Escape' || !this.open) return;
+    if (this.target?.element.closest(IN_OPEN_LAYER)) return this.close();
     event.preventDefault();
     event.stopImmediatePropagation();
     this.close();

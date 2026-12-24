@@ -187,6 +187,24 @@ describe('a hint', () => {
     document.removeEventListener('keydown', onKey);
   });
 
+  it.each([
+    ['an item of a menu', '<div role="menu"><span id="a" data-hint="Photo"></span></div>'],
+    ['a button with its menu open', '<button id="a" data-hint="More" aria-haspopup="menu" aria-expanded="true"></button>'],
+  ])('leaves Escape to the layer, on %s', async (_, html) => {
+    const onKey = vi.fn();
+    document.addEventListener('keydown', onKey);
+    show(html);
+    await hover('#a');
+    expect(shown()).not.toBeNull();
+
+    press('Escape');
+    await wait(0);
+
+    expect(shown()).toBeNull();
+    expect(onKey).toHaveBeenCalledTimes(1);
+    document.removeEventListener('keydown', onKey);
+  });
+
   it('goes away with its element, and follows its text', async () => {
     show('<span id="a" data-hint="Stop"></span>');
     await hover('#a');
