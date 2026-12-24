@@ -87,7 +87,8 @@ src/
 3. `initializeAppLocale()` — before the first render, so no frame shows untranslated text.
 4. `keepFocusInView(document)` (`@scylla/ui`): the one listener that brings a control whole into
    view when a navigation key gives it the focus. It covers each scroller of the app: no part of
-   the shell installs it again.
+   the shell installs it again. `keepFocusInPage(document)`, beside it, gives the focus of a control
+   that goes away to a near place of the page.
 5. `setAppNavigator(createAppRouter(app.router))`, then `mount(App)`.
 
 ## `loadExtensions` — what it merges, what it refuses

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { setAppNavigator, contextStore } from '@platform/context';
 import { holdsLeave } from '@scylla/core-sdk';
+import { keepFocusInPage } from '@scylla/ui';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -454,6 +455,27 @@ describe('The edit mode', () => {
     await vi.waitFor(() => expect(storedSet()?.dashboards[0].widgets).toHaveLength(11));
     expect(storedSet()?.dashboards[0].widgets.some(widget => widget.data === 'success-rate')).toBe(false);
     expect(panel().getByRole('button', { name: 'Edit dashboard' })).toBeInTheDocument();
+  });
+
+  it('gives the focus to "Add a widget" when the button of an empty dashboard starts the edit mode', async () => {
+    const stop = keepFocusInPage(document);
+    server.dashboards = [
+      { id: 'dashboard-1', version: 1, teamDefault: false, name: 'Empty', widgets: [] },
+    ] as unknown as StoredDashboard[];
+    const user = userEvent.setup();
+    render(DashboardPage);
+
+    const heading = await screen.findByRole('heading', { name: 'This dashboard has no widget yet' });
+    const edit = within(heading.parentElement?.parentElement as HTMLElement).getByRole('button', {
+      name: 'Edit dashboard',
+    });
+    edit.focus();
+    await user.keyboard('{Enter}');
+
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Add a widget, or drop one here' })).toHaveFocus(),
+    );
+    stop();
   });
 
   it.each(['Cancel', 'Apply', 'Remove'])('closes the drawer of a widget with its content and its exit animation: %s', async action => {

@@ -8,7 +8,7 @@ import {
   setWidgetInjectionRegistry,
   type ExtensionClass,
 } from '@scylla/core-sdk';
-import { keepFocusInView } from '@scylla/ui';
+import { keepFocusInPage, keepFocusInView } from '@scylla/ui';
 import { initializeAppLocale, registerCatalogs, type CatalogModule } from '@scylla/ui/i18n';
 import App from './App.svelte';
 import { loadExtensions } from './loader/load-extensions.ts';
@@ -44,6 +44,8 @@ export const startCore = async ({ extensions, target }: StartOptions): Promise<v
 
   // One listener for each scroller of the app, the dialogs and the menus in a portal included.
   keepFocusInView(document);
+  // A focused control that goes away gives its focus to a useful place, never to the page body.
+  keepFocusInPage(document);
 
   setAppNavigator(createAppRouter(app.router));
   mount(App, { target });

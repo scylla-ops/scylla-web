@@ -56,7 +56,8 @@ src/
                            reader is in, for a table of contents), keepHeight (an attachment: a list that
                            a search makes shorter keeps its height), keepFocusInView (one listener
                            on the document, which the core installs: a control that a navigation
-                           key focuses comes whole into view)
+                           key focuses comes whole into view), keepFocusInPage (one listener too: a
+                           focused control that goes away gives its focus to a near place)
   widget/                  Widget, WidgetGrid, WidgetState: the frame of a dashboard widget
   motion/                  page transitions, reduced motion, a spring easing, enter and exit
                            (fade and rise), fold and unfold (height and fade), a box that moves
@@ -958,6 +959,13 @@ the app: red, and the red comes from a variant.
 - **A button whose call runs takes `pending`, not `disabled`.** `Button pending` is `aria-disabled`
   and `aria-busy`, looks disabled, and does nothing on a click or a submit. A browser takes the
   focus off a button that becomes `disabled`. `ErrorState` and the "Show more" buttons use it.
+- **The focus never falls on `body`.** `keepFocusInPage(document)`, which `startCore` installs one
+  time, acts when the focused control goes away (a "Try again" that worked, a deleted row, the last
+  "Show more"): the focus goes to the first `[data-focus-home]`, else to the first heading, of the
+  nearest part that is still in the page. A control of a dialog or a menu that closed gives it back
+  to the last control of the page. A component that places the focus itself wins. Mark with
+  `data-focus-home` the control that is the next step, when a heading is not enough ("Add a widget"
+  of an empty dashboard).
 - **A box that clips gives room to the focus ring, the border and the shadow of its content.**
   A box clips all that is outside its padding box: the focus ring (`ring-[3px]` is a
   `box-shadow` outside the border), the outline of a focused control, and a `shadow-xs` at rest.

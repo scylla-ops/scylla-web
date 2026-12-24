@@ -193,6 +193,7 @@
           {/each}
           <button
             type="button"
+            data-focus-home
             class="absolute inset-0 flex items-center justify-center gap-2 text-sm text-muted-foreground hover:text-foreground"
             onclick={() => dashboardView.openAdd('ratio')}
           >
