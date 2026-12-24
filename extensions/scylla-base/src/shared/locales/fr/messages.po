@@ -262,7 +262,7 @@ msgstr "Job en attente : il demande un conteneur, et aucun runner connecté n'a
 
 #: extensions/scylla-base/src/shared/utils/toast-messages.ts:26
 msgid "Job queued: no runner connected"
-msgstr "Travail mis en file d'attente : aucun runner connecté"
+msgstr "Job mis en file d'attente : aucun runner connecté"
 
 #: extensions/scylla-base/src/shared/presentation/messages/token-form.messages.ts:23
 msgid "Jobs"
