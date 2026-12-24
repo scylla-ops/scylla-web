@@ -13,6 +13,7 @@ export const credentialsMessages = {
   noProjectRoles: msg`No project roles`,
   projectsLoadError: msg`The projects did not load`,
   findProject: msg`Find a project`,
+  noProjectInWorkspace: msg`No project in this workspace yet.`,
   noProjectMatch: msg`No project matches this search.`,
   someProjectRoles: (count: number) => msg`${count} project roles`,
   addProjectRoles: msg`Add project roles`,

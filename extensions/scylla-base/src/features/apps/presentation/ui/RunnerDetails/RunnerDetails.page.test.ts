@@ -1590,14 +1590,15 @@ describe('the lists of the cards of a runner that do not load', () => {
     beforeRender = () => apps.getRunnerStats.mockRejectedValue(refused);
     setUp();
 
-    const alert = await screen.findByRole('alert');
+    // The second one is in the card of the last 14 days.
+    const [alert] = await screen.findAllByRole('alert');
     expect(within(alert).getByText(refused.userMessage())).toBeInTheDocument();
     for (const figure of screen.queryAllByText('Success rate')) expect(leaves(figure)).toBe(true);
 
     const answer = held(apps.getRunnerStats);
     const retry = within(alert).getByRole('button', { name: 'Try again' });
     await userEvent.click(retry);
-    expect(screen.getByRole('alert')).toBe(alert);
+    expect(screen.getAllByRole('alert')[0]).toBe(alert);
     expect(retry).toHaveAttribute('aria-disabled', 'true');
     answer({
       runnerId: runner().id,
@@ -1609,6 +1610,32 @@ describe('the lists of the cards of a runner that do not load', () => {
 
     expect(await screen.findByText('412')).toBeInTheDocument();
     expect(leaves(alert)).toBe(true);
+  });
+
+  it('says in the card of the last 14 days that they did not load, then shows them', async () => {
+    onNovember4();
+    beforeRender = () => apps.getRunnerStats.mockRejectedValue(refused);
+    // A runner of more than a year: its figures and its days are two reads.
+    setUp(runner({ createdAt: '2025-01-12T00:00:00.000Z' }));
+
+    const card = (await screen.findByRole('heading', { name: 'Last 14 days' })).closest<HTMLElement>(
+      '[data-slot="card"]',
+    )!;
+    expect(within(card).getByRole('alert')).toHaveTextContent('Error loading the figures');
+    expect(within(card).queryByRole('img')).not.toBeInTheDocument();
+
+    apps.getRunnerStats.mockResolvedValue({
+      runnerId: runner().id,
+      outcomes: outcomes(12, 0),
+      medianMs: 192_000,
+      p95Ms: 520_000,
+      days: [{ day: '2026-11-04T00:00:00.000Z', outcomes: outcomes(12, 0) }],
+    });
+    await userEvent.click(within(card).getByRole('button', { name: 'Try again' }));
+
+    expect(
+      await within(card).findByRole('img', { name: '12 jobs in the last 14 days, by day' }),
+    ).toBeVisible();
   });
 
   it('keeps the figures when their poll fails', async () => {

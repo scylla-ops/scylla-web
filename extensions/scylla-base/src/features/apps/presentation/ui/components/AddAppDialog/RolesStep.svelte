@@ -160,9 +160,9 @@
                 </Select>
               </li>
             {:else}
-              {#if allProjects.length > 0}
-                <li role="status" class="text-xs text-muted-foreground">{t(messages.noProjectMatch)}</li>
-              {/if}
+              <li role="status" class="text-xs text-muted-foreground">
+                {t(allProjects.length > 0 ? messages.noProjectMatch : messages.noProjectInWorkspace)}
+              </li>
             {/each}
           </ul>
         {/if}

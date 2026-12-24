@@ -74,9 +74,10 @@
       workspaceName={page.workspaceName}
       onManage={() => page.tab.select('settings')}
     />
-    {#if page.canReadStats && stats.timeline?.stats}
+    {#if page.canReadStats && stats.timeline && (stats.timeline.stats || stats.timelineFailure)}
       <RunnerRecentActivity
         stats={stats.timeline.stats}
+        failure={stats.timelineFailure}
         today={stats.today}
         joined={stats.joined}
         disabled={stats.disabled}

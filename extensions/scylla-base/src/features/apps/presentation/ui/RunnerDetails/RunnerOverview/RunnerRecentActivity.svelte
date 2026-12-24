@@ -1,7 +1,9 @@
 <script lang="ts">
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+  import { enter, ErrorState, exit, MORPH_BOX_CLASS, morphHeight } from '@scylla/ui';
   import { Button, Card, CardContent, CardHeader, CardTitle } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import type { LoadFailure } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import {
     endedJobs,
     sumOutcomes,
@@ -16,8 +18,9 @@
   import StackedBar from '../StackedBar.svelte';
 
   interface Props {
-    /** The days since the runner joined. */
-    stats: RunnerStats;
+    /** The days since the runner joined. `undefined` when they did not load. */
+    stats: RunnerStats | undefined;
+    failure?: LoadFailure;
     today: Day;
     joined: Day;
     disabled: Day | null;
@@ -25,12 +28,12 @@
     onOpen: () => void;
   }
 
-  let { stats, today, joined, disabled, onOpen }: Props = $props();
+  let { stats, failure, today, joined, disabled, onOpen }: Props = $props();
 
   const DAYS = 14;
 
   const chart = $derived(
-    jobsChart({ period: { from: addDays(today, 1 - DAYS), to: today }, days: stats.days, joined, disabled }),
+    jobsChart({ period: { from: addDays(today, 1 - DAYS), to: today }, days: stats?.days ?? [], joined, disabled }),
   );
   const total = $derived(endedJobs(sumOutcomes(chart.bars.map(bar => bar.outcomes))));
   const peak = $derived(Math.max(1, ...chart.bars.map(bar => bar.total)));
@@ -45,26 +48,34 @@
       <ChevronRightIcon class="size-4" aria-hidden="true" />
     </Button>
   </CardHeader>
-  <CardContent class="flex flex-col gap-2">
-    <div
-      class="flex h-12 items-end gap-1 border-b border-input"
-      role="img"
-      aria-label={t(messages.lastDaysLabel(total, DAYS))}
-    >
-      {#each chart.bars as bar (bar.from)}
-        <span class="flex h-full min-w-0 flex-1 flex-col justify-end">
-          {#if bar.total === 0}
-            <span class="h-0.5 rounded-[1px] bg-muted-foreground/45"></span>
-          {:else}
-            <StackedBar
-              outcomes={bar.outcomes}
-              height={(bar.total / peak) * 100}
-              class="rounded-t-[2px]"
-            />
-          {/if}
-        </span>
-      {/each}
+  <CardContent>
+    <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
+      {#if failure}
+        <div out:exit><ErrorState size="compact" {...failure} /></div>
+      {:else}
+        <div class="flex flex-col gap-2" in:enter out:exit>
+        <div
+          class="flex h-12 items-end gap-1 border-b border-input"
+          role="img"
+          aria-label={t(messages.lastDaysLabel(total, DAYS))}
+        >
+          {#each chart.bars as bar (bar.from)}
+            <span class="flex h-full min-w-0 flex-1 flex-col justify-end">
+              {#if bar.total === 0}
+                <span class="h-0.5 rounded-[1px] bg-muted-foreground/45"></span>
+              {:else}
+                <StackedBar
+                  outcomes={bar.outcomes}
+                  height={(bar.total / peak) * 100}
+                  class="rounded-t-[2px]"
+                />
+              {/if}
+            </span>
+          {/each}
+        </div>
+        <p class="text-xs text-muted-foreground">{t(messages.jobCount(total))}</p>
+        </div>
+      {/if}
     </div>
-    <p class="text-xs text-muted-foreground">{t(messages.jobCount(total))}</p>
   </CardContent>
 </Card>

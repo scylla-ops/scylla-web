@@ -76,6 +76,12 @@ describe('RolesStep', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('says that the workspace has no project, never an empty box', async () => {
+    await setup(0);
+
+    expect(await screen.findByText('No project in this workspace yet.')).toBeInTheDocument();
+  });
+
   it('has no field for a short list', async () => {
     await setup(7);
 
