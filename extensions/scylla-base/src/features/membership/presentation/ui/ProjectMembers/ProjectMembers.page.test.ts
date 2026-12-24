@@ -127,10 +127,10 @@ describe('ProjectMembersPage on a phone', () => {
 
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     const [alice, bob] = screen.getAllByRole('article');
-    expect(within(alice!).getByText('Alice')).toBeInTheDocument();
-    expect(within(bob!).getByRole('button', { name: 'Change in Acme' })).toBeInTheDocument();
+    expect(within(alice).getByText('Alice')).toBeInTheDocument();
+    expect(within(bob).getByRole('button', { name: 'Change in Acme' })).toBeInTheDocument();
 
-    await userEvent.click(within(alice!).getByRole('button', { name: 'Change roles' }));
+    await userEvent.click(within(alice).getByRole('button', { name: 'Change roles' }));
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });
 });

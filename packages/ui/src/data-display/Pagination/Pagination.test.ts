@@ -37,7 +37,7 @@ describe('Pagination', () => {
       const [wide, short] = [...part(name)!.children];
       expect(wide).toHaveTextContent(full);
       expect(wide).toHaveClass('@max-xs:hidden');
-      expect(short!.textContent).toBe(narrow);
+      expect(short.textContent).toBe(narrow);
       expect(short).toHaveClass('hidden', '@max-xs:inline');
     }
   });
