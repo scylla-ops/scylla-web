@@ -47,6 +47,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ### Fixed
 
+- A branch, a tag or a value of a condition typed in a trigger with no Enter is no longer lost on
+  "Create": a push trigger then started on each branch. The same for a tag of a fragment and a label
+  of a runner or of a pipeline. A text that the field refuses stops the submit and says why.
 - A double click on the main button of a form sends one request.
 - A double click on "Cancel" no longer opens the row or the menu that is behind the dialog.
 - A new dashboard opens in edit mode, with the panel to add widgets.

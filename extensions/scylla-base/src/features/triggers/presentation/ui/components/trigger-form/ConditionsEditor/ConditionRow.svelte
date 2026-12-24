@@ -40,9 +40,19 @@
     showErrors?: boolean;
     onChange: (condition: WebhookCondition) => void;
     onRemove: () => void;
+    /** The list of values holds a text that it does not take, or no longer does. */
+    onRefuse?: (refused: boolean) => void;
   }
 
-  let { id, condition, disabled = false, showErrors = false, onChange, onRemove }: Props = $props();
+  let {
+    id,
+    condition,
+    disabled = false,
+    showErrors = false,
+    onChange,
+    onRemove,
+    onRefuse,
+  }: Props = $props();
 
   // A field that lost the focus once shows its error. A new condition shows none yet.
   let fieldTouched = $state(false);
@@ -128,7 +138,10 @@
           describedBy={valueError ? `${id}-value-error` : undefined}
           {disabled}
           onChange={values => onChange({ ...condition, values })}
-          onIssue={issue => (chipIssue = issue)}
+          onIssue={issue => {
+            chipIssue = issue;
+            onRefuse?.(issue !== null);
+          }}
           onblur={() => (valueTouched = true)}
         />
       {:else}

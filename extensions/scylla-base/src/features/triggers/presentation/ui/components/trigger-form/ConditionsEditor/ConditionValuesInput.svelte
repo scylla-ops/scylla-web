@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import XIcon from '@lucide/svelte/icons/x';
   import { t } from '@scylla/ui/i18n';
   import { afterPress } from '@scylla/ui/utils';
@@ -37,6 +38,8 @@
   }: Props = $props();
 
   let text = $state('');
+  // The refused text goes with the field.
+  onDestroy(() => onIssue(null));
 
   /** Enter or a comma adds the text as a chip. A blank text adds nothing. */
   const commit = () => {

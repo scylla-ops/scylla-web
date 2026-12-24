@@ -15,9 +15,11 @@
     /** After a submit: each wrong field shows its error. */
     showErrors?: boolean;
     onChange: (conditions: WebhookCondition[]) => void;
+    /** The values of a condition hold a text that they do not take, or no longer do. */
+    onRefuse?: (field: string, refused: boolean) => void;
   }
 
-  let { conditions, disabled = false, showErrors = false, onChange }: Props = $props();
+  let { conditions, disabled = false, showErrors = false, onChange, onRefuse }: Props = $props();
 
   // A draft condition has no id: each row gets a key, so a removal keeps the state of the others.
   // The form is seeded once, and only this editor changes the list.
@@ -72,13 +74,15 @@
           <span class="w-8 shrink-0"></span>
         </div>
       {/if}
+      {@const id = `condition-${keys[index] ?? index}`}
       <ConditionRow
-        id={`condition-${keys[index] ?? index}`}
+        {id}
         {condition}
         {disabled}
         {showErrors}
         onChange={next => update(index, next)}
         onRemove={() => remove(index)}
+        onRefuse={refused => onRefuse?.(id, refused)}
       />
     {/each}
   {/if}

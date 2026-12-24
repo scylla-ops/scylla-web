@@ -768,6 +768,31 @@ describe('RunnerDetails', () => {
     );
   });
 
+  it('saves a label that is typed with no Enter, and not one that the list refuses', async () => {
+    setUp(
+      runner({ labels: ['deploy'] }),
+      [...ALL, Permission.SET_APP_LABELS],
+      DEFAULT_KEYS,
+      true,
+      SETTINGS,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Change the labels' }));
+    const field = await screen.findByRole('textbox', { name: 'New label' });
+    await userEvent.type(field, 'deploy');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(field).toHaveFocus();
+    expect(apps.setLabels).not.toHaveBeenCalled();
+
+    await userEvent.clear(field);
+    await userEvent.type(field, 'gpu');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(apps.setLabels).toHaveBeenCalledWith('01JBX7AAAAAAAAAAAAAAAAK2M', ['deploy', 'gpu']),
+    );
+  });
+
   it('shows the labels that the runner suggests apart, with no label that it already has, and adds one', async () => {
     setUp(
       runner({

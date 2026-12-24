@@ -530,6 +530,71 @@ describe('TriggerEditorPage — Git triggers', () => {
     expect(screen.getByText(/^Pull requests from forks wait for approval/)).toBeInTheDocument();
   });
 
+  describe('a text typed in a field of chips, then Create with no Enter', () => {
+    const openPush = async () => {
+      allowEverything();
+      getByProject.mockResolvedValue(linkOn('github'));
+      render(TriggerEditorPage, props());
+      await focusSettled();
+      await userEvent.type(screen.getByLabelText('Name'), 'push-main');
+      await chooseKind('Push');
+    };
+
+    it('sends the typed branch', async () => {
+      await openPush();
+      await userEvent.type(screen.getByLabelText('Branches to include'), 'main');
+
+      await userEvent.click(submitButton('Create'));
+
+      await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
+      expect(create.mock.calls[0][1].source).toMatchObject({ kind: 'push', branches: ['main'] });
+    });
+
+    it('sends nothing while the field refuses the text, and says why', async () => {
+      await openPush();
+      const branches = screen.getByLabelText('Branches to include');
+      await userEvent.type(branches, 'main{Enter}main');
+
+      for (let press = 0; press < 2; press++) {
+        await userEvent.click(submitButton('Create'));
+        await vi.waitFor(() => expect(branches).toHaveFocus());
+        expect(branches).toHaveAccessibleDescription('This glob is already in the list.');
+      }
+      expect(create).not.toHaveBeenCalled();
+
+      await userEvent.clear(branches);
+      await userEvent.click(submitButton('Create'));
+      await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
+    });
+
+    it('forgets a refused text whose field goes away', async () => {
+      await openPush();
+      await userEvent.type(screen.getByLabelText('Branches to include'), 'main{Enter}main{Tab}');
+      await chooseKind('Tag');
+
+      await userEvent.click(submitButton('Create'));
+
+      await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
+    });
+
+    it('sends the typed value of a "one of" condition', async () => {
+      render(TriggerEditorPage, props());
+      await focusSettled();
+      await userEvent.type(screen.getByLabelText('Name'), 'hook');
+      await chooseKind('Webhook');
+      await userEvent.click(screen.getByRole('button', { name: 'Add condition' }));
+      await userEvent.type(screen.getByLabelText('Header name'), 'X-GitHub-Event');
+      await userEvent.click(screen.getByRole('combobox', { name: 'Comparison' }));
+      await userEvent.click(await findFloating('option', 'is one of'));
+      await userEvent.type(screen.getByLabelText('Value'), 'push');
+
+      await userEvent.click(submitButton('Create'));
+
+      await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
+      expect(create.mock.calls[0][1].source.conditions[0].values).toEqual(['push']);
+    });
+  });
+
   it('offers the Git kinds disabled with no linked repository, and a way to link one', async () => {
     allowEverything();
     render(TriggerEditorPage, props());

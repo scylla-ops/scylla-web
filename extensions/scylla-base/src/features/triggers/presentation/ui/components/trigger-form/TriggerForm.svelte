@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { SvelteSet } from 'svelte/reactivity';
   import { Badge, Button, Input, Label } from '@scylla/ui/primitives';
   import { createMutation } from '@scylla/core-sdk';
   import {
@@ -119,6 +120,13 @@
     kind === 'cron' || kind === 'webhook' ? null : rules[kind],
   );
 
+  /** The fields of chips with a text that they do not take: each one shows its reason. */
+  const refused = new SvelteSet<string>();
+  const markRefused = (field: string, isRefused: boolean) => {
+    if (isRefused) refused.add(field);
+    else refused.delete(field);
+  };
+
   let form = $state<HTMLFormElement | null>(null);
   const errors = createFieldErrors(() => ({
     name: name.trim() === '' && formMessages.required,
@@ -128,6 +136,7 @@
       rules.pullRequest.events.length === 0 &&
       triggersMessages.chooseAnEvent,
     conditions: kind === 'webhook' && !conditionsAreValid(conditions) && formMessages.notValid,
+    chips: refused.size > 0 && formMessages.notValid,
   }));
 
   const changeRules = (source: GitSource) => {
@@ -234,6 +243,7 @@
             provider={link?.provider}
             disabled={isPending}
             onChange={changeRules}
+            onRefuse={markRefused}
           />
         </TriggerFormSection>
       {:else if kind === 'cron'}
@@ -280,6 +290,7 @@
             disabled={isPending}
             showErrors={!!errors.errorOf('conditions')}
             onChange={next => (conditions = next)}
+            onRefuse={markRefused}
           />
         </TriggerFormSection>
       {/if}

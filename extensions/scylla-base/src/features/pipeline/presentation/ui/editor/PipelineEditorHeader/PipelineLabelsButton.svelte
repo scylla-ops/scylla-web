@@ -29,7 +29,12 @@
   let open = $state(false);
   let draft = $state<string[]>([]);
 
-  const submit = () => save.mutate(draft, { onSuccess: () => (open = false) });
+  let field = $state<ReturnType<typeof RunnerLabelsField>>();
+
+  const submit = () => {
+    if (field && !field.add()) return;
+    save.mutate(draft, { onSuccess: () => (open = false) });
+  };
 </script>
 
 <!--
@@ -78,6 +83,7 @@
       <p class="text-xs text-muted-foreground">{t(messages.runnerLabelsWithCreate)}</p>
     {:else if canEdit}
       <RunnerLabelsField
+        bind:this={field}
         labels={draft}
         onChange={next => (draft = next)}
         label={t(messages.runnerLabels)}

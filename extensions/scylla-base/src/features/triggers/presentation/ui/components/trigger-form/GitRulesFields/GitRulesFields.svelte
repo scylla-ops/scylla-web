@@ -20,9 +20,11 @@
     provider?: VcsProvider;
     disabled?: boolean;
     onChange: (source: GitSource) => void;
+    /** A field of chips holds a text that it does not take, or no longer does. */
+    onRefuse?: (field: string, refused: boolean) => void;
   }
 
-  let { source, provider, disabled = false, onChange }: Props = $props();
+  let { source, provider, disabled = false, onChange, onRefuse }: Props = $props();
 
   const toggleEvent = (events: PullRequestEvent[], event: PullRequestEvent, on: boolean) =>
     on
@@ -45,6 +47,7 @@
     placeholder={t(triggersMessages.addBranch)}
     hint={t(triggersMessages.emptyIsEachBranch)}
     {disabled}
+    onRefuse={refused => onRefuse?.('trigger-push-branches', refused)}
     onChange={branches => onChange({ ...source, branches })}
   />
   <GlobChipsInput
@@ -53,6 +56,7 @@
     values={source.excludeBranches}
     placeholder={t(triggersMessages.addBranch)}
     {disabled}
+    onRefuse={refused => onRefuse?.('trigger-push-exclude', refused)}
     onChange={excludeBranches => onChange({ ...source, excludeBranches })}
   />
   {@render check('trigger-push-skip-ci', t(triggersMessages.skipCi), source.skipCi, skipCi =>
@@ -66,6 +70,7 @@
     placeholder={t(triggersMessages.addBranch)}
     hint={t(triggersMessages.emptyIsEachBranch)}
     {disabled}
+    onRefuse={refused => onRefuse?.('trigger-pull-request-branches', refused)}
     onChange={branches => onChange({ ...source, branches })}
   />
   <fieldset
@@ -105,6 +110,7 @@
     placeholder={t(triggersMessages.addTag)}
     hint={t(triggersMessages.emptyIsEachTag)}
     {disabled}
+    onRefuse={refused => onRefuse?.('trigger-tag-patterns', refused)}
     onChange={patterns => onChange({ ...source, patterns })}
   />
 {/if}

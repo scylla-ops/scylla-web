@@ -27,7 +27,11 @@
 
   let { labels, onChange, label, disabled = false, autofocus = false }: Props = $props();
 
-  const focus: Attachment<HTMLInputElement> = element => element.focus();
+  let input: HTMLInputElement | undefined;
+  const hold: Attachment<HTMLInputElement> = element => {
+    input = element;
+    if (autofocus) element.focus();
+  };
 
   const ISSUES: Record<RunnerLabelIssue, MessageDescriptor> = {
     format: messages.formatIssue,
@@ -40,14 +44,21 @@
   let text = $state('');
   let issue = $state<RunnerLabelIssue | null>(null);
 
-  /** Adds the typed label, or tells why the list does not take it. */
-  const add = () => {
+  /**
+   * Adds the typed label, or tells why the list does not take it. The save of the parent calls it
+   * first: a label typed with no Enter is not lost. `false`: the label is refused, do not save.
+   */
+  export const add = (): boolean => {
     const typed = text.trim();
-    if (!typed) return;
+    if (!typed) return true;
     issue = runnerLabelIssue(typed, labels);
-    if (issue) return;
+    if (issue) {
+      input?.focus();
+      return false;
+    }
     onChange([...labels, typed]);
     text = '';
+    return true;
   };
 
   const remove = (gone: string) => onChange(labels.filter(one => one !== gone));
@@ -85,7 +96,7 @@
       autocomplete="off"
       spellcheck={false}
       {disabled}
-      {@attach autofocus ? focus : undefined}
+      {@attach hold}
       oninput={() => (issue = null)}
       onkeydown={event => {
         if (event.key !== 'Enter') return;
@@ -98,7 +109,7 @@
       variant="outline"
       class="shrink-0"
       disabled={disabled || !text.trim()}
-      onclick={add}
+      onclick={() => add()}
     >
       <PlusIcon aria-hidden="true" />
       {t(messages.add)}

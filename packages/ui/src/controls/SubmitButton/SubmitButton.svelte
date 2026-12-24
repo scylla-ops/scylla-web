@@ -2,7 +2,7 @@
   import type { HTMLButtonAttributes } from 'svelte/elements';
   import type { LucideIcon } from '../../icon.ts';
   import { Button, type ButtonSize, type ButtonVariant } from '../../primitives/index.ts';
-  import { cn } from '../../utils/index.ts';
+  import { cn, endPress } from '../../utils/index.ts';
   import StableLabel from '../StableLabel/StableLabel.svelte';
 
   type Props = Omit<HTMLButtonAttributes, 'type' | 'disabled' | 'children'> & {
@@ -44,6 +44,8 @@
       event.preventDefault();
       return;
     }
+    // The text that a chip field holds joins its values before the form reads them.
+    endPress();
     onclick?.(event);
   };
 </script>

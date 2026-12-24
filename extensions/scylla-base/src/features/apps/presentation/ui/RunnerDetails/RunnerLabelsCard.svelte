@@ -41,6 +41,7 @@
 
   let open = $state(false);
   let draft = $state<string[]>([]);
+  let field = $state<ReturnType<typeof RunnerLabelsField>>();
 
   const start = () => {
     draft = [...runner.labels];
@@ -48,6 +49,7 @@
   };
 
   const save = () => {
+    if (field && !field.add()) return;
     if (sameRunnerLabels(draft, runner.labels)) {
       open = false;
       return;
@@ -133,7 +135,7 @@
   description={t(messages.changeLabelsHint)}
   busy={change.isPending}
 >
-  <RunnerLabelsField labels={draft} onChange={next => (draft = next)} autofocus />
+  <RunnerLabelsField bind:this={field} labels={draft} onChange={next => (draft = next)} autofocus />
   <DialogFooter>
     <Button
       variant="outline"

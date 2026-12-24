@@ -542,7 +542,9 @@ The components and helpers below are in `@scylla/ui` (entry points `@scylla/ui`,
   `FormValues` record, so never search the values by id. The submit button of a form is always
   active. On submit, each field with an error shows its message and the focus goes to the first
   one. Use `ScyllaForm`, or `createFieldErrors` with `SubmitButton`. Only a missing right or a
-  running call stops the button. No reserved line under a field. `submit-buttons.test.ts` checks it.
+  running call stops the button. No reserved line under a field. `submit-buttons.test.ts` checks it. A field of chips commits its
+  text on blur with `afterPress`; `SubmitButton` runs what waits (`endPress`) before the submit,
+  and a text that the field refuses must be an error of the form (`GlobChipsInput.onRefuse`).
 - **Pagination**: `createPagination(options)` (local page state merged with server
   `totalCount`/`totalPages`).
 - **Navigation**: `scyllaNavigate` and `navigateTo` from `@platform/context` inside scylla-base

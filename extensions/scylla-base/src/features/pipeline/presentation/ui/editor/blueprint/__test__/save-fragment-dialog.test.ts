@@ -136,6 +136,19 @@ describe('SaveFragmentDialog in the blueprint', () => {
     expect(onNodesChange).toHaveBeenCalled();
   });
 
+  it('saves the tag that is typed, with no Enter', async () => {
+    const dialog = await openDialog();
+    await userEvent.type(within(dialog).getByLabelText('Name'), 'rust-ci');
+    const save = within(dialog).getByRole('button', { name: 'Save v1' });
+    await waitFor(() => expect(save).toBeEnabled());
+    await userEvent.type(within(dialog).getByLabelText('Tags'), 'rust');
+
+    await userEvent.click(save);
+
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ tags: ['rust'] }));
+  });
+
   it('says that the library did not load, then warns for a name that it has', async () => {
     list.mockRejectedValue(new Error('down'));
     const dialog = await openDialog();
