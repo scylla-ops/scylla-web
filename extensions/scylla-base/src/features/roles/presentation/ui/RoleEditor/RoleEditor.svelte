@@ -69,6 +69,8 @@
   const areas = $derived(catalogQuery.data ?? []);
   const catalogFailure = $derived(titledLoadFailureOf(catalogQuery, rolesMessages.permissionsLoadError));
 
+  const rolesFailure = $derived(titledLoadFailureOf(rolesQuery, rolesMessages.loadError));
+
   const draft = createRoleDraft(untrack(() => role), () => areas);
   let name = $state(untrack(() => role?.name ?? ''));
   let description = $state(untrack(() => role?.description ?? ''));
@@ -338,7 +340,13 @@
             {/if}
           </p>
         </div>
-        <CopyFromRole roles={sources} current={draft.source} onPick={draft.copy} />
+        <CopyFromRole
+          roles={sources}
+          loading={rolesQuery.isPending && rolesQuery.fetchStatus !== 'idle'}
+          failure={rolesFailure}
+          current={draft.source}
+          onPick={draft.copy}
+        />
       </div>
       <PermissionTable
         areas={catalogQuery.data}

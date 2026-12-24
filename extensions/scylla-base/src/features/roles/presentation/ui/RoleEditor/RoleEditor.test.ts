@@ -280,6 +280,19 @@ describe('RoleEditor: copy from a role', () => {
     expect(level('Workspace')).toHaveAttribute('aria-checked', 'true');
   });
 
+  it('says that the roles to copy did not load, and gives them after a new try', async () => {
+    list.mockRejectedValue(new ScyllaError('down', { code: 'UNAVAILABLE' }));
+    render(RoleEditor, { listUrl: '/acme/access/roles', workspaceId: 'w-1' });
+    await userEvent.click(screen.getByRole('button', { name: 'Copy from a role' }));
+
+    const alert = await findFloating('alert');
+    expect(alert).toHaveTextContent('The roles did not load');
+
+    list.mockResolvedValue([operations]);
+    await userEvent.click(within(alert).getByText('Try again'));
+    expect(await findFloating('option', 'Operations')).toBeInTheDocument();
+  });
+
   it('clears every permission with the empty role', async () => {
     await openNew();
     await userEvent.click(screen.getByRole('checkbox', { name: 'Workspace · Edit' }));
