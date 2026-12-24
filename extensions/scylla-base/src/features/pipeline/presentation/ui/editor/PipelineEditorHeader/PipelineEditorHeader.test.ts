@@ -41,6 +41,12 @@ afterEach(() => {
 });
 
 describe('PipelineEditorHeader', () => {
+  it('shows its controls only, and no line of its code', () => {
+    grantOnly(Permission.UPDATE_PIPELINE);
+    renderHeader();
+    expect(document.body).not.toHaveTextContent(/const |=>|\/\*\*/);
+  });
+
   it('shows a draft for a pipeline that does not exist yet', () => {
     grantOnly(Permission.CREATE_PIPELINE);
     renderHeader({ mode: 'create', submitLabel: 'Create' });
