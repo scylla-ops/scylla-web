@@ -160,7 +160,9 @@ describe('PackagePage', () => {
       expect(screen.getByRole('heading', { name: 'node-ci' })).toBeInTheDocument();
       expect(screen.queryByText(/Not in the Acme library/)).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Open in library' })).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Star · 10' })).toBeDisabled();
+      const star = screen.getByRole('button', { name: 'Star · 10' });
+      expect(star).toHaveAttribute('aria-disabled', 'true');
+      expect(star).toHaveAccessibleDescription('The library could not be loaded.');
     });
 
     it('keeps Fork and Add to library in their place, where they do nothing and say why', async () => {
@@ -366,6 +368,51 @@ describe('PackagePage', () => {
 
     expect(marketplaceRepository.setStar).toHaveBeenCalledWith('pnpm.node-ci', true);
     expect(await screen.findByRole('button', { name: 'Starred · 11' })).toBeInTheDocument();
+  });
+
+  it('sends one call for two presses, and keeps the look of the star during the call', async () => {
+    const { marketplaceRepository } = renderPage();
+    let answer: (value: unknown) => void = () => undefined;
+    marketplaceRepository.setStar.mockReturnValue(new Promise(resolve => (answer = resolve)));
+    const star = await screen.findByRole('button', { name: 'Star · 10' });
+
+    await userEvent.click(star);
+    expect(star).toHaveAttribute('aria-busy', 'true');
+    expect(star).toBeEnabled();
+    expect(star).not.toHaveAttribute('aria-disabled');
+    await userEvent.click(star);
+
+    expect(marketplaceRepository.setStar).toHaveBeenCalledOnce();
+    answer(marketPackage({ starred: true, stars: 11 }));
+    const starred = await screen.findByRole('button', { name: 'Starred · 11' });
+    await vi.waitFor(() => expect(starred).not.toHaveAttribute('aria-busy'));
+  });
+
+  it('says why a package of the workspace takes no star of its members', async () => {
+    const { marketplaceRepository } = renderPage([
+      libraryFragment({
+        publication: {
+          packageId: 'pnpm.node-ci',
+          name: 'node-ci',
+          license: 'MIT',
+          category: 'ci',
+          versions: [1],
+          autoPublish: false,
+          deprecated: [],
+          publishedAt: '2026-11-18T10:00:00Z',
+          publishedBy: { id: 'rem', name: 'Rem' },
+          stats: { stars: 12, pipelines: 0, workspaces: 0 },
+        },
+      } as Partial<FragmentEntity>),
+    ]);
+    const star = await screen.findByRole('button', { name: 'Star · 10' });
+    await vi.waitFor(() =>
+      expect(star).toHaveAccessibleDescription('You cannot star a package of your workspace.'),
+    );
+
+    await userEvent.click(star);
+
+    expect(marketplaceRepository.setStar).not.toHaveBeenCalled();
   });
 
   it('opens the tab of a link, so that a copied link shows the same tab', async () => {

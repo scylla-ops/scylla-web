@@ -106,7 +106,11 @@ export const createPackagePage = (packageId: () => string) => {
     },
     /** A package of the workspace is starred by the others only. */
     get canStar() {
-      return mayStar && !star.isPending;
+      return mayStar;
+    },
+    /** The call of the star runs: a second press does nothing. */
+    get isStarring() {
+      return star.isPending;
     },
     adding,
     get tab() {
@@ -117,7 +121,7 @@ export const createPackagePage = (packageId: () => string) => {
     },
 
     toggleStar() {
-      if (pkg && mayStar) star.mutate({ id: pkg.id, starred: !pkg.starred });
+      if (pkg && mayStar && !star.isPending) star.mutate({ id: pkg.id, starred: !pkg.starred });
     },
     openInLibrary() {
       if (inLibrary) scyllaNavigate.goToWorkspaceRoute(`library/${inLibrary.id}`);

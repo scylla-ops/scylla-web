@@ -59,11 +59,11 @@
     failure?: LoadFailure;
     /** Absent: the user may not add one. */
     onAdd?: () => void;
-    /** `create_app`: revoke and remove. */
-    canManage: boolean;
+    /** The user may revoke or remove this credential. */
+    canEnd: (row: CredentialRow) => boolean;
   }
 
-  let { appId, rows, loading, failure, onAdd, canManage }: Props = $props();
+  let { appId, rows, loading, failure, onAdd, canEnd }: Props = $props();
 
   const revokeToken = createMutation(() => credentialMutations.revokeToken(appId));
   const removeIdentity = createMutation(() => credentialMutations.removeCiIdentity(appId));
@@ -172,7 +172,7 @@
 {/snippet}
 
 {#snippet rowMenu(row: CredentialRow, name: string)}
-  <RowActions {name} menu={canManage && live(row)}>
+  <RowActions {name} menu={live(row) && canEnd(row)}>
     <DropdownMenuItem variant="destructive" onSelect={() => ending.open(row)}>
       <Trash2Icon />
       {row.kind === 'ci' ? t(messages.remove) : t(messages.revoke)}

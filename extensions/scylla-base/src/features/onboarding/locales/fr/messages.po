@@ -33,7 +33,7 @@ msgstr "{count, plural, one {# changement} other {# changements}}"
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# résultat} other {# résultats}}"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:199
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:201
 msgid "{done} of {total} done"
 msgstr "{done, plural, one {{done} sur {total} terminée} other {{done} sur {total} terminées}}"
 
@@ -500,7 +500,7 @@ msgstr "Connecter un runner"
 msgid "Connect a runner in three steps, and give your apps a token, a CI identity or a key pair."
 msgstr "Connectez un runner en trois étapes, et donnez à vos apps un token, une identité CI ou une paire de clés."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:190
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:192
 msgid "Continue the tour"
 msgstr "Continuer la visite"
 
@@ -561,7 +561,7 @@ msgstr "Les fenêtres gardent la même taille pendant leur chargement, et les no
 msgid "Docker image"
 msgstr "Image Docker"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:208
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:210
 msgid "Documentation"
 msgstr "Documentation"
 
@@ -651,7 +651,7 @@ msgctxt "onboarding"
 msgid "Finish"
 msgstr "Terminer"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:192
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:194
 msgid "First time here?"
 msgstr "Première fois ici ?"
 
@@ -719,19 +719,19 @@ msgstr "Aller à : {label}"
 msgid "Groups, dashboards, fragments, jobs, triggers, secrets and members: you find them all from the keyboard."
 msgstr "Groupes, tableaux de bord, fragments, jobs, déclencheurs, secrets et membres : tout se retrouve au clavier."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:207
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:209
 msgid "Guided tours"
 msgstr "Visites guidées"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:197
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:199
 msgid "Guided tours, the welcome screen and the docs."
 msgstr "Les visites guidées, l'écran d'accueil et la doc."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:204
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:206
 msgid "Guides and references on scylla-ops.com/docs."
 msgstr "Guides et références sur scylla-ops.com/docs."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:196
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:198
 msgid "Help"
 msgstr "Aide"
 
@@ -812,7 +812,7 @@ msgstr "Inviter votre équipe"
 msgid "It is connected. Open its page to see it work."
 msgstr "Il est connecté. Ouvrez sa page pour le voir travailler."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:181
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:183
 msgid "It runs on a runner. Run it and follow its job next."
 msgstr "Elle tourne sur un runner. Lancez-la, puis suivez son job."
 
@@ -820,7 +820,7 @@ msgstr "Elle tourne sur un runner. Lancez-la, puis suivez son job."
 msgid "It runs the pipeline by itself. Turn it off here at any time."
 msgstr "Il lance la pipeline tout seul. Désactivez-le ici à tout moment."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:179
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:181
 msgid "It waits for its first job. Create a pipeline next, then run it."
 msgstr "Il attend son premier job. Créez ensuite une pipeline, puis lancez-la."
 
@@ -971,7 +971,7 @@ msgstr "Aucun résultat pour « {query} »"
 msgid "No result in “{kind}” for “{query}”"
 msgstr "Aucun résultat dans « {kind} » pour « {query} »"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:193
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:195
 msgid "Not now"
 msgstr "Plus tard"
 
@@ -1031,7 +1031,7 @@ msgstr "Ouvrir la barre de commandes"
 msgid "Open the dashboard"
 msgstr "Ouvrir le tableau de bord"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:205
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:207
 msgid "Open the docs"
 msgstr "Ouvrir la doc"
 
@@ -1083,7 +1083,7 @@ msgstr "Ouvrez la barre de recherche"
 msgid "Open the triggers"
 msgstr "Ouvrir les déclencheurs"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:175
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:177
 msgid "Open your runner"
 msgstr "Ouvrir votre runner"
 
@@ -1179,7 +1179,7 @@ msgstr "Notes de version {version}"
 msgid "release notes changelog news version updates what's new"
 msgstr "notes de version changelog nouveautés version mises à jour quoi de neuf"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:200
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:202
 msgid "Restart"
 msgstr "Recommencer"
 
@@ -1332,11 +1332,11 @@ msgstr "Partagez n'importe quelle page"
 msgid "Share the link of {version}"
 msgstr "Partager le lien de la {version}"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:198
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:200
 msgid "Short tours that use your own workspace. Start one again at any time."
 msgstr "Des visites courtes dans votre propre espace de travail. Relancez-en une à tout moment."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:203
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:205
 msgid "Show again"
 msgstr "Revoir"
 
@@ -1353,11 +1353,11 @@ msgctxt "onboarding"
 msgid "Skip"
 msgstr "Passer"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:189
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:191
 msgid "Skip the tour"
 msgstr "Passer la visite"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:187
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:189
 msgid "Skip the tour?"
 msgstr "Passer la visite ?"
 
@@ -1510,7 +1510,7 @@ msgstr "L'image du runner est désormais ghcr.io/scylla-ops/scylla-runner. insta
 msgid "The instance administration has its breadcrumb too."
 msgstr "L'administration de l'instance a aussi son fil d'Ariane."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:202
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:204
 msgid "The key features of Scylla and the choice of a tour."
 msgstr "Les fonctions clés de Scylla et le choix d'une visite."
 
@@ -1542,7 +1542,7 @@ msgstr "La marketplace"
 msgid "The new Scylla"
 msgstr "Le nouveau Scylla"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:185
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:187
 msgid "The other tours are in Help & tours, and the docs tell you more."
 msgstr "Les autres visites sont dans Aide et visites, et la doc vous en dit plus."
 
@@ -1646,6 +1646,10 @@ msgstr "La fenêtre Nouveautés ne montre plus que les points forts de la derni�
 msgid "They live side by side in one project, each with its badge. An admin can allow push, PR and tag."
 msgstr "Elles cohabitent dans un même projet, chacune avec son badge. Un admin peut autoriser push, PR et tag."
 
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:176
+msgid "This job waits for a runner. Ask an admin of {workspace} to start one."
+msgstr "Ce job attend un runner. Demandez à un admin de {workspace} d'en démarrer un."
+
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:172
 msgid "This page does not show what this step needs. Create it first, or skip the tour."
 msgstr "Cette page n'affiche pas ce dont cette étape a besoin. Créez-le d'abord, ou passez la visite."
@@ -1654,7 +1658,7 @@ msgstr "Cette page n'affiche pas ce dont cette étape a besoin. Créez-le d'abor
 msgid "This step is on another page."
 msgstr "Cette étape se trouve sur une autre page."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:188
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:190
 msgid "This stops the tour. You can start it again at any time from Help & tours."
 msgstr "Cela arrête la visite. Vous pouvez la relancer à tout moment depuis Aide et visites."
 
@@ -1662,11 +1666,11 @@ msgstr "Cela arrête la visite. Vous pouvez la relancer à tout moment depuis Ai
 msgid "Tick what the role can do, then click “Create role”. Give it from Members."
 msgstr "Cochez ce que le rôle peut faire, puis cliquez sur « Créer le rôle ». Attribuez-le depuis Membres."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:177
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:179
 msgid "Tour complete"
 msgstr "Visite terminée"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:184
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:186
 msgid "Tour complete 🎉"
 msgstr "Visite terminée 🎉"
 
@@ -1750,12 +1754,12 @@ msgstr "En attente du runner…"
 msgid "Waiting queues under control"
 msgstr "Des files d'attente maîtrisées"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:201
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:203
 msgid "Welcome screen"
 msgstr "Écran d'accueil"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:13
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:209
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:211
 msgid "Welcome to Scylla"
 msgstr "Bienvenue sur Scylla"
 
@@ -1799,11 +1803,11 @@ msgstr "Vous trouvez tout, vite 🎉"
 msgid "You can search pages, items and actions, narrow the search with a filter and open a result. Open the bar again with Ctrl K (Cmd K on a Mac) or the search button."
 msgstr "Vous savez chercher des pages, des éléments et des actions, affiner la recherche avec un filtre et ouvrir un résultat. Rouvrez la barre avec Ctrl K (Cmd K sur Mac) ou le bouton de recherche."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:194
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:196
 msgid "You can start it later from Help & tours."
 msgstr "Vous pouvez la lancer plus tard depuis Aide et visites."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:183
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:185
 msgid "You connected a runner, created a pipeline and followed a job end to end. Triggers, secrets and roles are in Help & tours."
 msgstr "Vous avez connecté un runner, créé une pipeline et suivi un job de bout en bout. Déclencheurs, secrets et rôles vous attendent dans Aide et visites."
 
@@ -1819,7 +1823,7 @@ msgstr "Vous n'avez pas la permission d'exécuter cette pipeline."
 msgid "You have read everything since {version}."
 msgstr "Vous avez tout lu depuis la {version}."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:182
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:184
 msgid "You ran your first job 🎉"
 msgstr "Vous avez lancé votre premier job 🎉"
 
@@ -1827,7 +1831,7 @@ msgstr "Vous avez lancé votre premier job 🎉"
 msgid "Your machines run the jobs"
 msgstr "Vos machines lancent les jobs"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:180
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:182
 msgid "Your pipeline is ready 🎉"
 msgstr "Votre pipeline est prête 🎉"
 
@@ -1851,7 +1855,7 @@ msgstr "Votre runner est hors ligne : le job ne peut pas s'exécuter. Relancez-
 msgid "Your runner is online"
 msgstr "Votre runner est en ligne"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:178
+#: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:180
 msgid "Your runner is ready 🎉"
 msgstr "Votre runner est prêt 🎉"
 

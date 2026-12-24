@@ -55,15 +55,22 @@
       </Button>
     </Skeleton>
   {:else if pkg}
-    <Button
+    <!-- During the call, the button keeps its look: a press is short, and its answer is the star. -->
+    <GatedButton
       variant="outline"
       aria-pressed={pkg.starred}
-      disabled={!page.canStar}
+      aria-busy={page.isStarring || undefined}
+      allowed={page.canStar}
+      deniedReason={t(
+        page.status.kind === 'own'
+          ? marketplaceMessages.ownPackageStar
+          : marketplaceMessages.libraryLoadError,
+      )}
       onclick={() => page.toggleStar()}
     >
       <StarIcon class={cn('size-4', pkg.starred && 'fill-current text-warning')} />
       {t(pkg.starred ? marketplaceMessages.starred(stars) : marketplaceMessages.star(stars))}
-    </Button>
+    </GatedButton>
     {#if page.showsAdd}
       <GatedButton
         variant="outline"

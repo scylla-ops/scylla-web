@@ -46,6 +46,7 @@ export const marketplaceMessages = {
   nonePublishedHint: msg`Publish one from its page in the library.`,
   openLibrary: msg`Open the library`,
   loadError: msg`The marketplace could not be loaded.`,
+  ownPackageStar: msg`You cannot star a package of your workspace.`,
   libraryLoadError: msg`The library could not be loaded.`,
 
   stars: (count: string) => msg`${count} stars`,

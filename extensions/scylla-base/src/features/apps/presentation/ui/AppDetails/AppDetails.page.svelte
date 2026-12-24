@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { sessionUserId } from '@base/features/login';
   import { can, Permission } from '@platform/authz';
   import { contextStore, scyllaNavigate } from '@platform/context';
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
@@ -10,6 +11,7 @@
   import {
     credentialRows,
     lastUsedOf,
+    type CredentialRow,
   } from '@base/features/apps/domain/structs/app-credentials.struct.ts';
   import { appMutations, appQueries } from '@base/features/apps/presentation/apps.queries.ts';
   import { credentialQueries } from '@base/features/apps/presentation/app-credentials.queries.ts';
@@ -40,6 +42,11 @@
 
   const canCreate = $derived(can(Permission.CREATE_APP, target));
   const canManage = $derived(can(Permission.DELETE_APP, target));
+  const userId = sessionUserId() ?? '';
+  /** As the server: its creator also ends the keys and the CI identities of an app, not a token. */
+  const canEnd = (row: CredentialRow) =>
+    can(Permission.REVOKE_APP_KEY, target) ||
+    (row.kind !== 'token' && !!userId && app?.createdBy === userId);
   const canSetIcon = $derived(can(Permission.SET_APP_ICON, target));
 
   const details = createQuery(() => appQueries.byId(appId, workspaceId));
@@ -157,7 +164,7 @@
       loading={credentialsLoading}
       failure={credentialsFailure}
       onAdd={canCreate && !app.disabledAt ? () => (adding = true) : undefined}
-      canManage={canCreate}
+      {canEnd}
     />
 
     {#if canManage}

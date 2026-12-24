@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { can } from '@platform/authz';
+  import { can, Permission } from '@platform/authz';
+  import { contextStore } from '@platform/context';
   import { t } from '@scylla/ui/i18n';
-  import { dialogHoldStore } from '@scylla/ui/stores';
+  import { dialogHoldStore, toRune } from '@scylla/ui/stores';
   import {
     onboardingMessages,
   } from '@base/features/onboarding/presentation/messages/onboarding.messages.ts';
@@ -36,6 +37,8 @@
   }
 
   let { tour, step }: Props = $props();
+
+  const context = toRune(contextStore);
 
   let layout = $state<TourLayout>({ targets: [], final: [], allowed: null, avoid: [], moving: false });
   let lostAt = $state<{ stepId: string; onPage: boolean } | null>(null);
@@ -131,6 +134,10 @@
       };
     }
     if (tour.runnerOffline) {
+      // The person who can create an app can start its machine again. Another person cannot.
+      if (!can(Permission.CREATE_APP)) {
+        return { text: t(onboardingMessages.jobWaitsForRunner(context().workspace.name ?? '')) };
+      }
       return {
         text: t(onboardingMessages.runnerOffline),
         action: { label: t(onboardingMessages.openRunner), onClick: () => tour.openRunner() },

@@ -61,6 +61,7 @@ const ALL = [
   Permission.READ_APP,
   Permission.CREATE_APP,
   Permission.DELETE_APP,
+  Permission.REVOKE_APP_KEY,
   Permission.LIST_WORKSPACE_MEMBERS,
 ];
 
@@ -910,5 +911,39 @@ describe('the end of the credentials', () => {
     setUp([Permission.READ_APP]);
     expect(await screen.findByText('deploy-script')).toBeInTheDocument();
     expect(addRow()).toBeNull();
+  });
+});
+
+describe('who ends a credential', () => {
+  afterEach(() => localStorage.removeItem('userId'));
+
+  const NAMES = ['deploy-script', 'acme/release-tools', 'backup-01.acme.lan'];
+  /** The credentials with a menu: a token, a CI identity, a key pair. */
+  const endable = async () => {
+    await screen.findByText('deploy-script');
+    await screen.findByText('acme/release-tools');
+    return screen
+      .getAllByRole('row')
+      .filter(row => within(row).queryByRole('button', { name: /^Actions for/ }))
+      .map(row => NAMES.find(name => row.textContent?.includes(name)));
+  };
+
+  it.each([
+    ['an admin of the keys ends the three', 'u-2', [Permission.REVOKE_APP_KEY], NAMES],
+    ['the creator of the app ends the CI identity and the key', 'u-1', [], NAMES.slice(1)],
+    ['another person who can create an app ends none', 'u-2', [Permission.CREATE_APP], []],
+    ['a session with no user ends none', '', [], []],
+  ])('%s', async (_name, userId, permissions, ends) => {
+    if (userId) localStorage.setItem('userId', userId);
+    beforeRender = () =>
+      apps.getApp.mockResolvedValue({
+        app: { ...app, createdBy: 'u-1' },
+        keys: [
+          { id: 'k-1', label: NAMES[2], createdAt: at(-2), revokedAt: '', lastUsedAt: '' },
+        ],
+      });
+    setUp([Permission.READ_APP, ...permissions]);
+
+    expect(await endable()).toEqual(ends);
   });
 });

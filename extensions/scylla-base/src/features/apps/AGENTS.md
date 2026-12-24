@@ -77,7 +77,8 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   have their own page (`AppsList`).
 - **The actions of a row are a menu only, on `RowActions`**: `AppRowMenu` in the rows and
   the phone cards of the runners and the apps, and the menus of the keys (`RunnerKeysCard`) and of
-  the credentials (`AppCredentialsCard`). A key or a credential with no action, for example a revoked one, has
+  the credentials (`AppCredentialsCard`; `canEnd` tells for each one if the person may end it: `revoke_app_key`, or
+  the creator of the app for a key and a CI identity). A key or a credential with no action, for example a revoked one, has
   `menu={false}`: an empty box keeps the place of the button, thus the row keeps its height.
   The top line of `RunnerCard` holds the name and the menu only: the status and the compatibility
   mark are under it, thus a usual name shows whole at 375 px.

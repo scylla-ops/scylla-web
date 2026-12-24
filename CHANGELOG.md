@@ -59,6 +59,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - A branch, a tag or a value of a condition typed in a trigger with no Enter is no longer lost on
   "Create": a push trigger then started on each branch. The same for a tag of a fragment and a label
   of a runner or of a pipeline. A text that the field refuses stops the submit and says why.
+- Page of an app: "Revoke" and "Remove" show to a person who can use them, the creator of the app
+  included, and to no other person.
+- A star that a person cannot give in the marketplace says why. It no longer blinks during its call.
+- The guided tour no longer sends a person who cannot start a runner to its page: it says who can.
 - A double click on the main button of a form sends one request.
 - While one card of the legal settings saves, "Save" of the other cards is off: a click did nothing.
 - "Add members" with an email no longer says that the role is wrong while the roles load.
