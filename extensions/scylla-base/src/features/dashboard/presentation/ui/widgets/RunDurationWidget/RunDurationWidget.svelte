@@ -172,14 +172,14 @@
             <div class="flex flex-col gap-0.5">
               <span class="text-xs text-muted-foreground">{t(messages.p50Median)}</span>
               <p class="flex items-center gap-2 @max-3xl:gap-1.5">
-                <span class="font-display text-3xl leading-10 font-medium whitespace-nowrap tabular-nums @max-3xl:text-lg @max-3xl:leading-7">{durationText(totals.p50Duration)}</span>
+                <span class="font-display text-3xl leading-10 font-medium whitespace-nowrap tabular-nums @max-3xl:text-base @max-3xl:leading-7">{durationText(totals.p50Duration)}</span>
                 <ChangeBadge change={p50Change} />
               </p>
             </div>
             <div class="flex flex-col gap-0.5">
               <span class="text-xs text-muted-foreground">{t(messages.p95)}</span>
               <p class="flex items-center gap-2 @max-3xl:gap-1.5">
-                <span class="font-display text-xl font-medium whitespace-nowrap tabular-nums @max-3xl:text-lg @max-3xl:leading-7">{durationText(totals.p95Duration)}</span>
+                <span class="font-display text-xl font-medium whitespace-nowrap tabular-nums @max-3xl:text-base @max-3xl:leading-7">{durationText(totals.p95Duration)}</span>
                 <ChangeBadge change={p95Change} />
               </p>
             </div>
