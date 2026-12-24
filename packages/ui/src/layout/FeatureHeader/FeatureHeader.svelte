@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import PlusIcon from '@lucide/svelte/icons/plus';
   import TrashIcon from '@lucide/svelte/icons/trash-2';
   import { MediaQuery } from 'svelte/reactivity';
   import { Button } from '../../primitives/index.ts';
@@ -10,6 +9,8 @@
   // Not the group barrels: they would import this file back.
   import GatedButton from '../../controls/GatedButton/GatedButton.svelte';
   import ConfirmOperationAlertDialog from '../../feedback/ConfirmOperationAlertDialog/ConfirmOperationAlertDialog.svelte';
+  import PageAction from '../PageHeader/PageAction.svelte';
+  import PageHeader from '../PageHeader/PageHeader.svelte';
   import { createCountRoll } from '../../motion/count-roll.ts';
   import { enter, exit } from '../../motion/enter.ts';
   import type { BulkDeleteResult } from '../../state/feature-selection.state.svelte.ts';
@@ -20,6 +21,8 @@
   interface Props {
     count?: number;
     label: string;
+    /** The icon of an entity before the title, 48 px. */
+    leading?: Snippet;
     underLabel?: Snippet;
     pluralLabel?: string;
     selectedCount?: number;
@@ -47,6 +50,7 @@
   let {
     count,
     label,
+    leading,
     underLabel,
     pluralLabel,
     selectedCount = 0,
@@ -57,7 +61,7 @@
     onDeleteSelection,
     onNew,
     newLabel,
-    newIcon: NewIcon,
+    newIcon,
     canNew = true,
     newDeniedReason,
     canDelete = true,
@@ -78,9 +82,8 @@
 
   const { rollIn, rollOut } = createCountRoll(() => count ?? 0);
 
-  // A phone: "New" becomes an icon, the selection actions a bar at the bottom of the screen.
+  // A phone: the selection actions are a bar at the bottom of the screen.
   const phone = new MediaQuery('(max-width: 639px)');
-  const PhoneNewIcon = $derived(NewIcon ?? PlusIcon);
   const showSelectionBar = $derived(
     phone.current && selectedCount > 0 && (!!onClearSelection || !!onDeleteSelection),
   );
@@ -165,7 +168,7 @@
         size="icon"
         variant="destructive"
         onclick={() => deleting.open(selectedCount)}
-        class={onBar ? 'size-11' : 'h-9 w-9 cursor-pointer transition-all'}
+        class={onBar ? 'size-11' : undefined}
       >
         <TrashIcon class="size-4" />
         <span class="sr-only">{t(featureHeaderMessages.delete)}</span>
@@ -187,71 +190,60 @@
   {/if}
 {/snippet}
 
-<div class="flex w-full flex-row flex-wrap items-center justify-between gap-x-4 gap-y-3">
-  <div class="flex min-w-0 flex-col gap-0.75">
-    <div class="flex flex-row flex-wrap gap-4">
-      <h1 class="min-w-0 break-words">
-        {#if count !== undefined}
-          <span class="mr-2 inline-grid text-primary">
-            {#key count}
-              <span class="col-start-1 row-start-1" in:rollIn out:rollOut>{count}</span>
-            {/key}
-          </span>
-        {/if}
-        <span class="text-foreground">{displayLabel}</span>
-      </h1>
-    </div>
-    {#if underLabel}{@render underLabel()}{/if}
-  </div>
-
-  <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
-    {#if !phone.current}
-      {@render selectionActions('outline')}
-    {/if}
-
-    {#if extraActions}{@render extraActions()}{/if}
-
-    {#if onNew}
-      <GatedButton
-        allowed={canNew}
-        deniedReason={newDeniedReason}
-        onclick={onNew}
-        size={phone.current ? 'icon' : 'default'}
-        class={phone.current ? 'size-11' : undefined}
-        data-part="feature-header-new"
-      >
-        {#if phone.current}
-          <PhoneNewIcon class="size-5" />
-          <span class="sr-only">{newButtonLabel}</span>
-        {:else}
-          {#if NewIcon}<NewIcon />{/if}
-          {newButtonLabel}
-        {/if}
-      </GatedButton>
-    {/if}
-  </div>
-
-  {#if showSelectionBar}
-    <div
-      in:enter
-      out:exit
-      data-part="feature-header-selection-bar"
-      class="fixed inset-x-3 bottom-[calc(1rem+var(--shell-bottom-inset,0px))] z-40 flex items-center gap-1 rounded-2xl bg-foreground py-1.5 pr-1.5 pl-4 text-background shadow-[0_12px_32px_-8px_oklch(0_0_0/0.35)]"
-    >
-      <span class="flex-1 text-sm font-semibold">
-        {t(featureHeaderMessages.selected(selectedCount))}
-      </span>
-      {@render selectionActions('ghost')}
-    </div>
+{#snippet title()}
+  {#if count !== undefined}
+    <span class="mr-2 inline-grid text-primary">
+      {#key count}
+        <span class="col-start-1 row-start-1" in:rollIn out:rollOut>{count}</span>
+      {/key}
+    </span>
   {/if}
+  <span class="text-foreground">{displayLabel}</span>
+{/snippet}
 
-  {#if onDeleteSelection}
-    <ConfirmOperationAlertDialog
-      open={deleting.current !== null}
-      onOpenChange={next => !next && deleting.close()}
-      onContinue={handleDelete}
-      title={deleteTitle}
-      continueLabel={t(featureHeaderMessages.delete)}
+{#snippet secondary()}
+  {#if !phone.current}
+    {@render selectionActions('outline')}
+  {/if}
+  {@render extraActions?.()}
+{/snippet}
+
+{#snippet pinned()}
+  {#if onNew}
+    <PageAction
+      label={newButtonLabel}
+      icon={newIcon}
+      allowed={canNew}
+      deniedReason={newDeniedReason}
+      onclick={onNew}
+      data-part="feature-header-new"
     />
   {/if}
-</div>
+{/snippet}
+
+<PageHeader {title} {leading} meta={underLabel} {secondary} {pinned} />
+
+<!-- Not in the header: it is a container, which would hold a `fixed` bar. -->
+{#if showSelectionBar}
+  <div
+    in:enter
+    out:exit
+    data-part="feature-header-selection-bar"
+    class="fixed inset-x-3 bottom-[calc(1rem+var(--shell-bottom-inset,0px))] z-40 flex items-center gap-1 rounded-2xl bg-foreground py-1.5 pr-1.5 pl-4 text-background shadow-[0_12px_32px_-8px_oklch(0_0_0/0.35)]"
+  >
+    <span class="flex-1 text-sm font-semibold">
+      {t(featureHeaderMessages.selected(selectedCount))}
+    </span>
+    {@render selectionActions('ghost')}
+  </div>
+{/if}
+
+{#if onDeleteSelection}
+  <ConfirmOperationAlertDialog
+    open={deleting.current !== null}
+    onOpenChange={next => !next && deleting.close()}
+    onContinue={handleDelete}
+    title={deleteTitle}
+    continueLabel={t(featureHeaderMessages.delete)}
+  />
+{/if}
