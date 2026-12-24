@@ -918,14 +918,6 @@ msgstr "Its machine cannot sign in any more, and its roles go away. The jobs tha
 msgid "Jobs"
 msgstr "Jobs"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:26
-msgid "Jobs are waiting and no runner is connected."
-msgstr "Jobs are waiting and no runner is connected."
-
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:27
-msgid "Jobs are waiting. Ask an admin whether a runner is connected."
-msgstr "Jobs are waiting. Ask an admin whether a runner is connected."
-
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:72
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:65
 msgid "Jobs at once"
@@ -938,6 +930,10 @@ msgstr "Jobs per day"
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:40
 msgid "Jobs per week"
 msgstr "Jobs per week"
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:27
+msgid "Jobs wait for a runner."
+msgstr "Jobs wait for a runner."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:28
 msgid "Jobs, {range}"
@@ -1253,6 +1249,10 @@ msgstr "No role: the app can do nothing yet."
 msgid "No run yet"
 msgstr "No run yet"
 
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:26
+msgid "No runner is connected."
+msgstr "No runner is connected."
+
 #: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:13
 msgid "No runner matches"
 msgstr "No runner matches"
@@ -1542,6 +1542,10 @@ msgstr "Search the jobs"
 msgid "Sections of the runner"
 msgstr "Sections of the runner"
 
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:28
+msgid "See the runners"
+msgstr "See the runners"
+
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:62
 msgid "Server version"
 msgstr "Server version"
@@ -1550,7 +1554,7 @@ msgstr "Server version"
 msgid "Service ScyllaRunner. Starts with the machine."
 msgstr "Service ScyllaRunner. Starts with the machine."
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:28
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:29
 msgid "Set up a runner"
 msgstr "Set up a runner"
 

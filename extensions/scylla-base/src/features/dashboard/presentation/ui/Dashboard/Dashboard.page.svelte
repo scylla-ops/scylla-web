@@ -8,6 +8,7 @@
   import {
     ConfirmOperationAlertDialog,
     EmptyState,
+    PageFrame,
     reflow,
     WidgetGrid,
     widgetSpanStyle,
@@ -131,7 +132,7 @@
 </script>
 
 
-<div class="flex w-full flex-col pb-12" data-editing={editing || undefined}>
+<PageFrame class="gap-0" data-editing={editing || undefined}>
   <h1 class="sr-only">{t(dashboardMessages.dashboard)}</h1>
 
   {#if dashboard}
@@ -209,7 +210,7 @@
     </WidgetGrid>
     </div>
   {/if}
-</div>
+</PageFrame>
 
 {#if editing}
   <p class="sr-only" aria-live="polite">{news}</p>

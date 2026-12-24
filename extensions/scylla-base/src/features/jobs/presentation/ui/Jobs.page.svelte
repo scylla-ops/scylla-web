@@ -7,7 +7,6 @@
   import type { Snippet } from 'svelte';
   import ListChecksIcon from '@lucide/svelte/icons/list-checks';
   import PlayIcon from '@lucide/svelte/icons/play';
-  import { loadNoRunnersBanner } from '@base/features/apps';
   import { can, Permission } from '@platform/authz';
   import { createQuery } from '@scylla/core-sdk';
   import { EmptyState, ErrorState, ListSkeleton, PageFrame, PaginationSlot } from '@scylla/ui';
@@ -83,16 +82,12 @@
       numberOfJobs={jobs ? (pagination.paginationInfo?.totalCount ?? jobs.length) : undefined}
       jobIds={jobs?.map(job => job.id) ?? []}
       {pipelineId}
+      hasPendingJobs={jobs?.some(job => job.status === 'pending')}
       onRefresh={() => void jobsQuery.refetch()}
       {onRun}
     />
 
     {@render toolbar?.()}
-
-    <!-- A loader from the barrel. Nothing shows until it loads: the banner is advisory. -->
-    {#await loadNoRunnersBanner() then banner}
-      <banner.default hasPendingJobs={jobs?.some(job => job.status === 'pending') ?? false} />
-    {/await}
 
     <div {@attach pagination.measure} class="relative -m-1 min-h-0 flex-1 overflow-auto p-1">
       <div class="relative">

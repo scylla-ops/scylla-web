@@ -23,7 +23,8 @@ export const appsMessages = {
     msg`The runner is created, but its icon is not saved: ${reason}`,
   disabledToast: (name: string) => msg`${name} is disabled`,
   enabledToast: (name: string) => msg`${name} is enabled`,
-  noRunnerConnected: msg`Jobs are waiting and no runner is connected.`,
-  jobsQueuedCheckRunners: msg`Jobs are waiting. Ask an admin whether a runner is connected.`,
+  noRunnerConnected: msg`No runner is connected.`,
+  jobsWaitForRunner: msg`Jobs wait for a runner.`,
+  seeRunners: msg`See the runners`,
   setUpARunner: msg`Set up a runner`,
 };

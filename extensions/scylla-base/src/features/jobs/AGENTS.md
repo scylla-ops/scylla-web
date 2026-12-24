@@ -224,8 +224,8 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   long reason wraps there, and the header grows. Keep it: a touch cannot open a tooltip.
 - **`jobQueries.byPipeline` reads all the jobs of the pipeline, and the page cuts them**
   (`pageOf`). The server has no page numbers, so the repository reads the whole list anyway. The
-  page size is not in the key: the height of the table area (and `NoRunnersBanner` above it)
-  changes the page with no call. `page` decides only the poll: the first page polls always,
+  page size is not in the key: the height of the table area changes
+  the page with no call. `page` decides only the poll: the first page polls always,
   another page only while a job of that page runs.
 - **The duration is the second line of "Created"**, in a card on the same line. The table has no
   Duration column: its room goes to the status, whose long labels are whole at 1024 px. A job that

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createMutation } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog } from '@scylla/ui';
+  import { ConfirmOperationAlertDialog, PageFrame } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { pipelineMutations } from '@base/features/pipeline/presentation/pipeline.queries.ts';
   import PipelineEditor from '../PipelineEditor.svelte';
@@ -27,7 +27,8 @@
 {#if !projectId}
   <p>{t(pipelineMessages.selectProjectFirst)}</p>
 {:else}
-  <div data-tour="pipeline-editor" class="flex h-full flex-col gap-4">
+  <PageFrame fill data-tour="pipeline-editor">
+    <h1 class="sr-only">{t(pipelineMessages.newPipeline)}</h1>
     <!-- A new starter is a new draft: the editor starts again from its nodes, in one frame. -->
     {#key creation.starter}
       <PipelineEditor
@@ -53,7 +54,7 @@
         submitError={createPipeline.error}
       />
     {/key}
-  </div>
+  </PageFrame>
 
   <ConfirmOperationAlertDialog
     open={creation.pending !== undefined}

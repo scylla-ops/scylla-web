@@ -26,7 +26,7 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   keeps at most 366 days. The web uses the same limits (`periodBounds`).
 - "Add a runner" is a page (`ui/NewRunner/`, route `/runners/new`, `CREATE_APP`) in three steps on
   a rail (`RunnerStep`): name and access, install, connected. Every entry opens it: the header and
-  the empty state of the list, `NoRunnersBanner`, the command bar, the tour. Step 1 chooses the
+  the empty state of the list, `NoRunnersNotice`, the command bar, the tour. Step 1 chooses the
   projects in one step (`ProjectChooser`: two radio cards, the list shows at once; "Some
   projects" is disabled in a workspace with no project). After "Add runner", the page replaces
   its URL with `/runners/<id>/connect` (`READ_APP`): the same page, at step 2. The route changes,
@@ -240,11 +240,13 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   credentials wait. A call that fails keeps the two lines, with a dash. Without `READ_APP` there is
   no call for the credentials, so the card has no line for them. A text that wraps on two lines
   makes the card higher: the card cannot know it before the call ends.
-- `NoRunnersBanner` has one `{#if}` around its box, with `in:unfold` and `out:fold`: in a nested
-  block, the banner would come with no motion.
-- `appQueries.runners` and `loadNoRunnersBanner` serve the pipelines and the jobs: they warn when
+- `NoRunnersNotice` is in the text line of the header of the jobs, never above it: the table does
+  not move. It takes the id of the pipeline as `children`: the two share one cell of a grid, and in
+  a narrow header the notice takes the place of the id. It has one `{#if}` around its text, with
+  `in:enter` and `out:exit`: in a nested block, the notice would come with no motion.
+- `appQueries.runners` and `loadNoRunnersNotice` serve the pipelines and the jobs: they warn when
   jobs wait and no runner is connected. While the runners load, or when they did not load, nobody
-  knows: the banner shows nothing, and the toast of a run says to check the runners.
+  knows: the notice shows nothing, and the toast of a run says to check the runners.
 - `appQueries.server` serves the About section of the account (`user`): the edition and the
   version of the server.
 

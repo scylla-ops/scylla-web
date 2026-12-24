@@ -46,7 +46,7 @@
 <!-- The facts of the job on one line, each with its icon; its label is for a screen reader. -->
 <ul
   aria-label={t(jobsMessages.facts)}
-  class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-foreground"
+  class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1"
 >
   <li class="flex items-center gap-1.5" title={t(jobsMessages.duration)}>
     {@render fact(TimerIcon, t(jobsMessages.duration))}

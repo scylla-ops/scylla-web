@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Redirect, createMutation, createQuery } from '@scylla/core-sdk';
+  import { PageFrame } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
     pipelineMutations,
@@ -45,7 +46,8 @@
 {/if}
 
 <!-- The editor shows its frame at once: the canvas waits for the pipeline, or says it failed. -->
-<div class="flex h-full flex-col gap-4">
+<PageFrame fill>
+  <h1 class="sr-only">{pipeline?.name ?? t(pipelineMessages.pipeline)}</h1>
   <PipelineEditor
     mode="edit"
     submitLabel={t(pipelineMessages.save)}
@@ -73,4 +75,4 @@
     isSubmitPending={updatePipeline.isPending}
     submitError={updatePipeline.error}
   />
-</div>
+</PageFrame>
