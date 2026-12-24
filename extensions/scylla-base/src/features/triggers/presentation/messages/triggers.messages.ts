@@ -111,6 +111,7 @@ export const triggersMessages = {
   atMinute: msg`at minute`,
   onDay: msg`on day`,
   cronHint: msg`5-field cron (min hour day month weekday), evaluated in your local time.`,
+  cronNotValid: msg`Write a cron expression of 5 fields, for example 0 9 * * *.`,
   hour: msg`Hour`,
   minute: msg`Minute`,
   dayOfMonth: msg`Day of the month`,

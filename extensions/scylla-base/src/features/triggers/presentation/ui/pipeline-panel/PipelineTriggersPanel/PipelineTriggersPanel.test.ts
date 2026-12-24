@@ -227,6 +227,22 @@ describe('PipelineTriggersPanel', () => {
     );
   });
 
+  it('asks for the name of a quick schedule, and sends nothing without it', async () => {
+    setUp('editor', [trigger()]);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add trigger' }));
+    await userEvent.click(await findFloating('menuitem', 'Schedule'));
+    const form = await screen.findByRole('form', { name: 'New schedule' });
+    await focusSettled();
+    const name = within(form).getByLabelText('Name');
+    await userEvent.clear(name);
+    await userEvent.click(within(form).getByRole('button', { name: 'Create' }));
+
+    await vi.waitFor(() => expect(name).toHaveFocus());
+    expect(name).toHaveAccessibleDescription('Fill in this field.');
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it('opens the full editor from the schedule form with no trigger created', async () => {
     setUp('editor', [trigger()]);
 

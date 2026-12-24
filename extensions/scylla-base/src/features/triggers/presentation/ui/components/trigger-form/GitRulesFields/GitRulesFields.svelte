@@ -68,7 +68,11 @@
     {disabled}
     onChange={branches => onChange({ ...source, branches })}
   />
-  <fieldset class="flex flex-col gap-1.5">
+  <fieldset
+    class="flex flex-col gap-1.5"
+    data-invalid={source.events.length === 0 || undefined}
+    aria-describedby={source.events.length === 0 ? 'trigger-events-error' : undefined}
+  >
     <legend class="mb-1.5 text-sm font-medium">{t(triggersMessages.events)}</legend>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       {#each PULL_REQUEST_EVENTS as event (event)}
@@ -80,7 +84,10 @@
         )}
       {/each}
     </div>
-    <FieldMessage message={source.events.length === 0 && t(triggersMessages.chooseAnEvent)} />
+    <FieldMessage
+      id="trigger-events-error"
+      message={source.events.length === 0 && t(triggersMessages.chooseAnEvent)}
+    />
   </fieldset>
   {@render check(
     'trigger-pull-request-drafts',

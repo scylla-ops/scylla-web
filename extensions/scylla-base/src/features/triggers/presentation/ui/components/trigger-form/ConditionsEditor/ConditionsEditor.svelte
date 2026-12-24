@@ -12,10 +12,12 @@
   interface Props {
     conditions: WebhookCondition[];
     disabled?: boolean;
+    /** After a submit: each wrong field shows its error. */
+    showErrors?: boolean;
     onChange: (conditions: WebhookCondition[]) => void;
   }
 
-  let { conditions, disabled = false, onChange }: Props = $props();
+  let { conditions, disabled = false, showErrors = false, onChange }: Props = $props();
 
   // A draft condition has no id: each row gets a key, so a removal keeps the state of the others.
   // The form is seeded once, and only this editor changes the list.
@@ -74,6 +76,7 @@
         id={`condition-${keys[index] ?? index}`}
         {condition}
         {disabled}
+        {showErrors}
         onChange={next => update(index, next)}
         onRemove={() => remove(index)}
       />

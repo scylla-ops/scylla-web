@@ -61,7 +61,7 @@ export const triggerToConditions = (trigger?: TriggerEntity): WebhookCondition[]
     ? trigger.source.conditions.map(condition => ({ ...condition, values: [...condition.values] }))
     : [];
 
-/** `true` when the server can take each condition: the form keeps Save off until then. */
+/** `true` when the server can take each condition: the form sends nothing until then. */
 export const conditionsAreValid = (conditions: readonly WebhookCondition[]): boolean =>
   conditions.every(
     condition => !conditionFieldIssue(condition) && !conditionValuesIssue(condition),

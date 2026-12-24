@@ -1,7 +1,13 @@
 <script lang="ts">
   import { Badge, Button, Input, Label } from '@scylla/ui/primitives';
   import { createMutation } from '@scylla/core-sdk';
-  import { FormActions } from '@scylla/ui';
+  import {
+    createFieldErrors,
+    FieldMessage,
+    FormActions,
+    formMessages,
+    SubmitButton,
+  } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import type { RepositoryLink } from '@base/features/integrations';
   import type {
@@ -113,13 +119,16 @@
     kind === 'cron' || kind === 'webhook' ? null : rules[kind],
   );
 
-  const isValid = $derived(
-    !isUnknownSource &&
-      name.trim().length > 0 &&
-      (kind === 'cron' ? isCronExpressionValid(cronExpression) : true) &&
-      (kind === 'pullRequest' ? rules.pullRequest.events.length > 0 : true) &&
-      (kind === 'webhook' ? conditionsAreValid(conditions) : true),
-  );
+  let form = $state<HTMLFormElement | null>(null);
+  const errors = createFieldErrors(() => ({
+    name: name.trim() === '' && formMessages.required,
+    cron: kind === 'cron' && !isCronExpressionValid(cronExpression) && triggersMessages.cronNotValid,
+    events:
+      kind === 'pullRequest' &&
+      rules.pullRequest.events.length === 0 &&
+      triggersMessages.chooseAnEvent,
+    conditions: kind === 'webhook' && !conditionsAreValid(conditions) && formMessages.notValid,
+  }));
 
   const changeRules = (source: GitSource) => {
     switch (source.kind) {
@@ -135,7 +144,9 @@
     }
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (event: SubmitEvent) => {
+    event.preventDefault();
+    if (isUnknownSource || isPending || !errors.check(form)) return;
     const draft = buildTriggerDraft({
       name,
       kind,
@@ -160,7 +171,7 @@
   };
 </script>
 
-<div class="flex flex-col gap-6">
+<form bind:this={form} novalidate class="flex flex-col gap-6" onsubmit={handleSubmit}>
   <!-- A field that takes the focus stops above the sticky row of buttons. -->
   <div
     class="grid grid-cols-1 items-start gap-5 [&_:where(input,textarea,button,[tabindex])]:scroll-mb-[calc(var(--form-actions-height,5rem)-var(--shell-bottom-inset,0px)+0.5rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
@@ -180,8 +191,11 @@
             value={name}
             disabled={isPending}
             placeholder="nightly-build"
+            aria-invalid={errors.errorOf('name') ? true : undefined}
+            aria-describedby={errors.errorOf('name') ? 'trigger-name-error' : undefined}
             oninput={event => (name = event.currentTarget.value)}
           />
+          <FieldMessage id="trigger-name-error" message={errors.errorOf('name')} />
         </div>
 
         {#if isEdit}
@@ -231,6 +245,7 @@
           <CronScheduleBuilder
             initialValue={cronExpression}
             onChange={expression => (cronExpression = expression)}
+            invalid={!!errors.errorOf('cron')}
           />
         </TriggerFormSection>
       {:else}
@@ -263,6 +278,7 @@
           <ConditionsEditor
             {conditions}
             disabled={isPending}
+            showErrors={!!errors.errorOf('conditions')}
             onChange={next => (conditions = next)}
           />
         </TriggerFormSection>
@@ -286,9 +302,11 @@
       {t(triggersMessages.cancel)}
     </Button>
     <span class="contents" data-tour="trigger-submit">
-      <Button type="button" onclick={() => void handleSubmit()} disabled={!isValid || isPending}>
-        {isEdit ? t(triggersMessages.save) : t(triggersMessages.create)}
-      </Button>
+      <SubmitButton
+        label={isEdit ? t(triggersMessages.save) : t(triggersMessages.create)}
+        pending={isPending}
+        blocked={isUnknownSource}
+      />
     </span>
   </FormActions>
-</div>
+</form>

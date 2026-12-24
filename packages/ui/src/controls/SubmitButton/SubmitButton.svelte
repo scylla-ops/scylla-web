@@ -11,6 +11,8 @@
     pending?: boolean;
     /** The text while the call runs. Without it, a spinner takes the place of the label. */
     pendingLabel?: string;
+    /** The labels of the other steps, for one button in a dialog of steps: it keeps one width. */
+    reserve?: readonly string[];
     /** Before the label. */
     icon?: LucideIcon;
     variant?: ButtonVariant;
@@ -25,6 +27,7 @@
     label,
     pending = false,
     pendingLabel,
+    reserve = [],
     icon: Icon,
     onclick,
     blocked = false,
@@ -58,7 +61,7 @@
   {/if}
   <StableLabel
     text={pending && pendingLabel ? pendingLabel : label}
-    reserve={pendingLabel ? [label, pendingLabel] : []}
+    reserve={pendingLabel ? [...reserve, label, pendingLabel] : reserve}
     busy={spinning}
   />
 </Button>

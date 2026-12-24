@@ -12,3 +12,4 @@ export {
   type FormValues,
   type SelectOption,
 } from './scylla-form.struct.ts';
+export { formMessages } from './form.messages.ts';
