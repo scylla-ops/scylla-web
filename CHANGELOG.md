@@ -39,6 +39,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   GitHub. "invite" and "email" find "Add members".
 - `@scylla/ui`: `AddRow`, the add action at the end of a list.
 - `@scylla/core-sdk`: `NavLink.action`, the "+" at the end of a sidebar row.
+- `@scylla/ui`: `fadeIn`, the motion of a part that covers another one or fills a fixed box.
+  `WidgetHeaderLine`, a header where a part with no room goes away whole. `MENU_COLLISION_PADDING`
+  in `@scylla/ui/primitives`, the room between a menu and the edges of the window.
 
 ### Changed
 
@@ -68,9 +71,18 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   change.
 - `@scylla/ui`: `Badge` takes `variant="tint"` with a `tone`, and the sizes `sm`, `md` and `count`.
   The theme has `text-2xs`, and `text-3xl` is 32 px.
+- The projects that "Show more" adds fade in, in a section and in a search, and the button folds
+  after the last ones. The guided tour, the role list of a new app and the other parts that open use
+  the same short motions as the rest of the app.
 
 ### Fixed
 
+- With reduced motion on the computer, nothing turns, jumps or slides any more: the spinners, the
+  role lists of a new app and of a new key, "Install by hand", and the screen after the sign-in.
+- The top bar and the sidebar show the name of a project as soon as it opens from a list. They
+  showed "Project" until the project loaded.
+- The shadow of a menu, a list or a popover is whole at the bottom of the window.
+- In the sidebar, the "New" mark becomes a dot when the name of the page needs the room.
 - Another workspace, chosen or created while a dashboard or a pipeline has changes that are not
   saved, asks before it leaves the page. The changes went away with no question. "Stay" keeps the
   page and the workspace. "Accept" on an invitation of the notifications asks too, before it
@@ -167,8 +179,7 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   delivery, a problem of a schedule and an offline runner show with an icon or a word, not only with
   a color. A list shows whole rows only, and the legend of "Success rate" shows whole words.
 - "Quick actions" of the dashboard shows whole labels: a small widget shows fewer actions.
-- In French, the panel that edits a dashboard shows "Enregistrer" on its main button, and the name
-  of the library shows whole beside its "New" mark.
+- In French, the panel that edits a dashboard shows "Enregistrer" on its main button.
 - A long count of holders of a role no longer goes over the arrow of its row.
 - On a phone, the search and the filters of the projects fit on two lines.
 - The long name of a pipeline that is cut in the card of its project shows whole when the pointer or
