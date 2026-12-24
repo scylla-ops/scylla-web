@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { onlineManager } from '@tanstack/query-core';
 import { tick } from 'svelte';
 import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { PROJECT_SEARCHES_QUERY_KEY, type ProjectCardContext } from '@base/features/project';
@@ -102,6 +104,35 @@ describe('the pipelines of a project card', () => {
     expect(getSummaries).toHaveBeenCalledWith(
       expect.objectContaining({ projectIds: ['web', 'api'], allPages: true, runs: 1 }),
     );
+  });
+
+  it('says in one line of the height of a row that the pipelines did not load, and tries again', async () => {
+    setUp([summary({})]);
+    getSummaries.mockRejectedValueOnce(new ScyllaError('boom', { code: 'INTERNAL' }));
+    render(ProjectCardPipelines, { props: { context } });
+
+    const row = await screen.findByRole('alert');
+    expect(row).toHaveTextContent("We couldn't load the pipelines");
+    expect(row).toHaveClass('h-9');
+    expect(screen.queryByText('No pipeline yet')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('link', { name: 'Open the jobs of CI' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('says that there is no network in the same line, with no button', async () => {
+    onlineManager.setOnline(false);
+    try {
+      setUp([summary({})]);
+      render(ProjectCardPipelines, { props: { context } });
+
+      expect(await screen.findByRole('alert')).toHaveTextContent("You're offline");
+      expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 
   it('runs a pipeline in one click, and reads the pipelines and the project counts again', async () => {
