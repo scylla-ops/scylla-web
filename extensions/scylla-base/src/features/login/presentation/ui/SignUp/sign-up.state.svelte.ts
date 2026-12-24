@@ -63,7 +63,7 @@ export class SignUpState {
       void getQueryClient().invalidateQueries({ queryKey: LEGAL_INFO_QUERY_KEY() });
     },
     // The variables of the call hold the password: they end with it.
-    onSettled: () => this.mutation.reset(),
+    onSettled: (): void => this.mutation.reset(),
     gcTime: 0,
   }));
 
