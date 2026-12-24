@@ -84,12 +84,12 @@
 
 <PageFrame
   width="column"
-  class="scroll-mt-8"
+  class="scroll-mt-8 max-md:scroll-mt-2"
   {@attach revealVersion(() => address.link, page.hold)}
 >
   <PageHeader
     bind:ref={top}
-    class="scroll-mt-8"
+    class="scroll-mt-8 max-md:scroll-mt-2"
     title={t(m.releaseNotes)}
     description={t(m.subtitle)}
   />

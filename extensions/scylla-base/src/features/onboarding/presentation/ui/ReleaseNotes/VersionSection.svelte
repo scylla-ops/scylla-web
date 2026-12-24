@@ -29,7 +29,7 @@
 <section
   id={versionAnchor(version.note.version)}
   data-section
-  class="flex scroll-mt-8 flex-col gap-6"
+  class="flex scroll-mt-8 max-md:scroll-mt-2 flex-col gap-6"
 >
   <VersionHeader note={version.note} {latest} {href} {words} />
 
