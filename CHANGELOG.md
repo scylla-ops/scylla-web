@@ -16,6 +16,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - `@scylla/ui`: `keepHeight` in `@scylla/ui/layout`, which keeps a list at its height while a
   search makes it shorter. `TABLE_NAME_COLUMN_CLASS` and `TABLE_TEXT_COLUMN_CLASS` in
   `@scylla/ui/primitives`, the columns of a `Table` that give their room to the others.
+- `@scylla/ui`: `Button` takes `pending`: it looks disabled, does nothing on a click or a submit,
+  and keeps the focus. `keepFocusInPage`, which the core installs, gives the focus to a near place
+  when the focused control goes away; `data-focus-home` marks the control to prefer.
+- In the workspace selector, the keyboard reaches the actions of a workspace: the right arrow on a
+  row goes to Members, Edit and Delete. They always show on a touch screen.
 
 ### Fixed
 
@@ -51,6 +56,18 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the runner.
 - The text under the lists of users, members and workspaces stays still while the list loads and
   when a search makes it shorter.
+- The keyboard focus shows as one solid ring on each button, link and part of a graph. It was pale
+  or absent on many of them, and invisible on the open section of the rail.
+- The focus of the keyboard no longer goes back to the top of the page after "Try again", "Show 10
+  more", a delete or a confirmation that closes.
+- "Next page" and "Previous page" say that they are off on the last and the first page, and keep the
+  focus.
+- The scroll bars, the date fields and the frame of the browser on a phone follow the theme.
+- The actions of "Add members", the cross of a dialog and the checkboxes are easier to click: 24 px
+  at least.
+- A screen reader hears one loading on the roles of a workspace. It heard one for each section.
+- In the workspace selector, Escape in "Edit workspace" closes the dialog only, and the focus goes
+  back to the selector.
 
 ## [0.8.2] - 2026-12-23
 
