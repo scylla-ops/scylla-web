@@ -2,6 +2,7 @@
   import BlocksIcon from '@lucide/svelte/icons/blocks';
   import BotIcon from '@lucide/svelte/icons/bot';
   import XIcon from '@lucide/svelte/icons/x';
+  import { IconButton } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Badge } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
@@ -96,14 +97,13 @@
     <IdentityAvatar {profile} {kind} {self} size={16} />
     <span class={cn('truncate', missingLook)} title={name}>{shortName}</span>
     {#if onRemove}
-      <button
-        type="button"
-        class="shrink-0 rounded-full text-muted-foreground hover:text-foreground"
-        aria-label={t(removeIdentity(shortName))}
+      <IconButton
+        icon={XIcon}
+        tooltip={t(removeIdentity(shortName))}
         onclick={onRemove}
-      >
-        <XIcon class="size-3" />
-      </button>
+        class="-mx-1.5 -my-1 size-6"
+        iconClass="size-3"
+      />
     {/if}
   </span>
 {:else if format === 'header'}

@@ -112,7 +112,9 @@ describe('WorkspaceRolesList', () => {
 
     expect(screen.getByRole('heading', { name: 'Roles of acme' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'From the instance' })).toBeInTheDocument();
-    const [own, others] = screen.getAllByRole('status', { name: 'Loading…' });
+    const [own, others] = document.querySelectorAll('[data-part="roles-section-skeleton"]');
+    // One loading for the page, not one for each section.
+    expect(screen.getByRole('status', { name: 'Loading…' })).toBe(own);
     // The header of the table, then the roles: 2 in the first section, 5 in the second.
     expect(own?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(3);
     expect(others?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(6);

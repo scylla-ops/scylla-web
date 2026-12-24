@@ -49,7 +49,7 @@
       <div {...props}>
         {@render children?.()}
         <SheetPrimitive.Close
-          class="data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none"
+          class="data-[state=open]:bg-secondary absolute top-3 right-3 flex size-6 items-center justify-center rounded-xs opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none"
         >
           <XIcon class="size-4" />
           <span class="sr-only">{t(dialogMessages.close)}</span>

@@ -24,6 +24,7 @@
     exit,
     FieldMessage,
     GatedButton,
+    IconButton,
     ListSkeleton,
     MORPH_BOX_CLASS,
     morphHeight,
@@ -85,6 +86,8 @@
   /** A long directory stays quick to open: the text narrows the rest. */
   const MAX_SUGGESTIONS = 50;
   const INVITE_PREFIX = 'invite:';
+  /** An action that looks as a line of text: a target of 24 px, and the text keeps its place. */
+  const TEXT_ACTION_CLASS = '-my-1 w-fit px-0';
 
   type Chip = { user: UserSummary } | { email: string };
   interface ProjectRow {
@@ -351,14 +354,13 @@
                 class="flex max-w-full items-center gap-1.5 rounded-full border bg-card py-[3px] pr-1.5 pl-2 text-xs font-medium"
               >
                 <span class="min-w-0 truncate" title={chip.email}>{chip.email}</span>
-                <button
-                  type="button"
-                  class="shrink-0 text-muted-foreground hover:text-foreground"
-                  aria-label={t(membershipMessages.removeChip)}
+                <IconButton
+                  icon={XIcon}
+                  tooltip={t(membershipMessages.removeChip)}
                   onclick={remove}
-                >
-                  <XIcon class="size-3" />
-                </button>
+                  class="-mx-1.5 -my-1 size-6"
+                  iconClass="size-3"
+                />
               </span>
             {/if}
           {/each}
@@ -439,13 +441,15 @@
                 {/if}
               </div>
             {/each}
-            <button
+            <Button
               type="button"
-              class="w-fit text-xs font-medium text-primary hover:underline"
+              variant="link"
+              size="xs"
+              class={TEXT_ACTION_CLASS}
               onclick={() => (workspaceRoles = [...workspaceRoles, ''])}
             >
               {t(membershipMessages.addWorkspaceRole)}
-            </button>
+            </Button>
             {#if hasEmails && workspaceRoles.includes(OWNER_KEY)}
               <p class="text-xs text-muted-foreground">{t(membershipMessages.ownerNotInvited)}</p>
             {/if}
@@ -500,13 +504,15 @@
                       </Button>
                     </div>
                   {/each}
-                  <button
+                  <Button
                     type="button"
-                    class="w-fit text-xs font-medium text-primary hover:underline"
+                    variant="link"
+                    size="xs"
+                    class={TEXT_ACTION_CLASS}
                     onclick={() => (projectRows = [...projectRows, { projectId: '', role: '' }])}
                   >
                     {t(membershipMessages.addProjectRole)}
-                  </button>
+                  </Button>
                 </div>
               {/if}
             </div>
@@ -518,13 +524,15 @@
           <div class="rounded-md bg-muted p-3 text-xs">
             <div class="flex items-center justify-between">
               <span class="font-medium">{t(membershipMessages.whatTheyGet)}</span>
-              <button
+              <Button
                 type="button"
-                class="font-medium text-primary hover:underline"
+                variant="link"
+                size="xs"
+                class={TEXT_ACTION_CLASS}
                 onclick={() => (showAll = !showAll)}
               >
                 {t(membershipMessages.seeAllPermissions)}
-              </button>
+              </Button>
             </div>
             <!-- The room of the text at the opening, in French: the dialog keeps its size when the roles
               arrive. A longer text shows whole, and the dialog grows. -->

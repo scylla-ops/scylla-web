@@ -4,6 +4,7 @@
   import { activeWorkspaceSlug, contextStore, workspaceUrl } from '@platform/context';
   import { navigateTo } from '@scylla/core-sdk';
   import { t } from '@scylla/ui/i18n';
+  import { Button } from '@scylla/ui/primitives';
   import { changeIn } from '../../../messages/membership.messages.ts';
   import type { OtherScope } from '../../../presenters/role-choices.presenter.ts';
   import ScopeLabel from '../ScopeLabel.svelte';
@@ -45,13 +46,16 @@
           <span class="truncate">{scope.roles.join(', ')}</span>
         </span>
         {#if canOpen(scope)}
-          <button
+          <!-- A target of 24 px in a row of 20 px: the row keeps its height. -->
+          <Button
             type="button"
-            class="shrink-0 text-xs font-medium text-primary hover:underline"
+            variant="link"
+            size="xs"
+            class="-my-1 px-0"
             onclick={() => open(scope)}
           >
             {t(changeIn(scope.name))}
-          </button>
+          </Button>
         {/if}
       </li>
     {/each}

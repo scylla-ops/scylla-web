@@ -71,13 +71,15 @@
   </div>
 {/snippet}
 
-<!-- The rows of a section that loads, in the box of its table: the header, then the roles. -->
-{#snippet loadingRows(count: number)}
+<!-- The rows of a section that loads, in the box of its table: the header, then the roles. The
+     sections load as one: only the first is `announced`. -->
+{#snippet loadingRows(count: number, announced: boolean)}
   <div
     class="flex flex-col gap-0.5 p-1.5"
-    role="status"
-    aria-busy="true"
-    aria-label={t(rolesMessages.loading)}
+    data-part="roles-section-skeleton"
+    {...announced
+      ? { role: 'status', 'aria-busy': 'true', 'aria-label': t(rolesMessages.loading) }
+      : { 'aria-hidden': 'true' }}
   >
     <Skeleton class="w-full rounded-[10px]" style="height: {ROLE_HEADER_ROW_PX}px" />
     {#each Array.from({ length: count }) as _, index (index)}
@@ -100,7 +102,7 @@
       <p class="mt-1 text-xs text-muted-foreground">{t(rolesMessages.ownRolesHint)}</p>
     </div>
     {#if loading}
-      {@render loadingRows(2)}
+      {@render loadingRows(2, true)}
     {:else if own.length > 0}
       {@render rows(own)}
     {:else}
@@ -120,7 +122,7 @@
       <p class="mt-1 text-xs text-muted-foreground">{t(rolesMessages.fromInstanceHint)}</p>
     </div>
     {#if loading}
-      {@render loadingRows(5)}
+      {@render loadingRows(5, false)}
     {:else}
       {@render rows(others)}
     {/if}

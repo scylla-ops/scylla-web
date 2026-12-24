@@ -71,6 +71,15 @@ describe('ListSkeleton', () => {
     for (const row of rows) expect(row.style.height).toBe('60px');
   });
 
+  it('draws 20 rows at most in the table form: a page of 100 rows does not fill the page', () => {
+    const { container } = render(ListSkeleton, { variant: 'table', rows: 100 });
+    expect(container.querySelectorAll('[data-part="list-skeleton-row"]')).toHaveLength(20);
+
+    sizeListSkeletons(375);
+    render(ListSkeleton, { variant: 'table', rows: 100 });
+    expect(skeletonCardHeights()).toHaveLength(20);
+  });
+
   it('makes the frame of the table form wait as its bars do: a fast load shows no empty frame', () => {
     const { container } = render(ListSkeleton, { variant: 'table', rows: 2 });
 

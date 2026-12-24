@@ -29,7 +29,8 @@ describe('Dialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Open' }));
     await screen.findByRole('dialog');
 
-    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+    // A target of 24 px, with the icon of 16 px at 16 px from the corner.
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveClass('size-6', 'top-3', 'right-3');
   });
 
   it('shows the note of its footer last in the DOM: above the stacked buttons, first in a row', async () => {
