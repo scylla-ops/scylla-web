@@ -113,7 +113,7 @@
 {/snippet}
 
 {#snippet timeline()}
-  <div class="grid grid-cols-[136px_minmax(0,1fr)] items-center gap-y-2">
+  <div class="grid grid-cols-[136px_minmax(0,1fr)] items-center gap-y-2 @max-3xl:gap-y-1.5">
     <span></span>
     <div class="flex justify-between text-xs text-muted-foreground tabular-nums">
       {#each axis as label, index (index)}
@@ -162,8 +162,8 @@
       {@const next = nextFires[0]}
       <p data-part="schedules" class="flex h-7 min-w-0 items-center gap-2">
         {#if next}
-          <span class="font-display text-xl font-medium whitespace-nowrap tabular-nums">{until(next.at)}</span>
-          <WidgetLink link={triggersLink(next.trigger)} data-hint={t(linkMessages.openTriggers)} class="truncate text-xs text-muted-foreground">
+          <span class="font-display text-xl font-medium whitespace-nowrap tabular-nums @max-xs:text-base">{until(next.at)}</span>
+          <WidgetLink link={triggersLink(next.trigger)} data-hint={t(linkMessages.openTriggers)} class="truncate text-xs text-muted-foreground @max-xs:hidden">
             {next.trigger.pipelineName}
           </WidgetLink>
         {/if}

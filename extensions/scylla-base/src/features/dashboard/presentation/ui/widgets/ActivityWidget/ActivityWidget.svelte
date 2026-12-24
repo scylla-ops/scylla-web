@@ -102,7 +102,7 @@
           </ul>
         {/if}
         <div class="mt-auto flex items-center gap-2 pt-2">
-          <span class="truncate text-xs text-muted-foreground">{t(messages.readable)}</span>
+          <span data-hint="" class="truncate text-xs text-muted-foreground">{t(messages.readable)}</span>
           {#if lines.length > recentShown.length + earlierShown.length}
             <Button variant="ghost" size="xs" class="ml-auto text-primary" onclick={() => (sheetOpen = true)}>{t(messages.seeAll)}</Button>
           {/if}

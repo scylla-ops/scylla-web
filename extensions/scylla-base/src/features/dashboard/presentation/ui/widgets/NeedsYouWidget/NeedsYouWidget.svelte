@@ -94,7 +94,7 @@
   >
     {#if clear}
       {#if size === 'xs'}
-        <p data-part="needs-you" class="flex items-center gap-2 font-display text-xl leading-7 font-medium whitespace-nowrap @max-lg:gap-1.5 @max-lg:text-base">
+        <p data-part="needs-you" class="flex items-center gap-2 font-display text-xl leading-7 font-medium whitespace-nowrap @max-lg:gap-1.5 @max-lg:text-base @max-xs:text-sm">
           <CircleCheckIcon aria-hidden="true" class="size-4 shrink-0 text-primary" />
           {t(messages.allClear)}
         </p>

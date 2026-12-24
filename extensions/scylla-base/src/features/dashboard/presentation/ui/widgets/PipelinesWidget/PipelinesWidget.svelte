@@ -80,8 +80,9 @@
     {#if size === 'xs'}
       <div data-part="pipelines" class="flex h-7 min-w-0 items-center gap-1.5">
         <span class="font-display text-xl font-medium tabular-nums">{green}/{rows.length}</span>
-        <span class="text-xs text-muted-foreground">{t(messages.green)}</span>
-        <span class="ml-auto flex shrink-0 items-center gap-1" aria-hidden="true">
+        <span class="text-xs whitespace-nowrap text-muted-foreground">{t(messages.green)}</span>
+        <!-- A dot with no room goes to a second line, which does not show. -->
+        <span class="ml-auto flex h-2 min-w-0 flex-wrap justify-end gap-1 overflow-hidden" aria-hidden="true">
           {#each rows.slice(0, DOTS) as row (row.id)}<ChartDot tone={dotTone(row)} />{/each}
         </span>
       </div>
