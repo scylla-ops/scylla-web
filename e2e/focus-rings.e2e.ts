@@ -221,14 +221,15 @@ test('the "+N" of the permissions of a role shows its whole ring on a phone', as
   );
   expect(alone, 'the "+N" with no permission before them').toBeGreaterThan(0);
 
-  // The ring is the one of a chip, not the outline of the browser.
+  // The ring is the solid outline of the base layer, not the one of the browser. The measure reads
+  // that its four sides are whole.
   const index = await more.evaluateAll(buttons =>
     buttons.findIndex(button => !button.previousElementSibling),
   );
   await view.keyboard.press('Shift');
   await more.nth(index).focus();
-  await expect(more.nth(index)).toHaveCSS('outline-style', 'none');
-  await expect(more.nth(index)).toHaveCSS('box-shadow', /0px 0px 0px 3px/);
+  await expect(more.nth(index)).toHaveCSS('outline-style', 'solid');
+  await expect(more.nth(index)).toHaveCSS('outline-width', '2px');
   expect(await measure(view, { scope: 'main table' }), 'the table of the roles').toEqual([]);
 
   // In a low window, the card of "+N" keeps 8 px from the edges: its list is cut, not its title or
