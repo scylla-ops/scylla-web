@@ -4,7 +4,14 @@
   import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import UsersRoundIcon from '@lucide/svelte/icons/users-round';
-  import { EmptyState, ListSkeleton, RowActions, type EmptyStateAction } from '@scylla/ui';
+  import {
+    ContextMenu,
+    EmptyState,
+    ListSkeleton,
+    RowActions,
+    type ContextMenuGroup,
+    type EmptyStateAction,
+  } from '@scylla/ui';
   import { intlLocale, t } from '@scylla/ui/i18n';
   import {
     DropdownMenuItem,
@@ -58,6 +65,30 @@
   const dateFormat = $derived(
     new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'short' }),
   );
+  // The menu of a right click on a row: the actions of its kebab menu.
+  const menuOf = (row: MemberRow): ContextMenuGroup[] => [
+    {
+      items: [
+        { label: t(membershipMessages.seeAccess), icon: EyeIcon, onSelect: () => onOpen(row) },
+        canManage && {
+          label: t(membershipMessages.changeRoles),
+          icon: ShieldCheckIcon,
+          onSelect: () => onChangeRoles(row),
+        },
+      ],
+    },
+    {
+      items: [
+        canManage && {
+          label: t(membershipMessages.removeFromWorkspace),
+          icon: Trash2Icon,
+          variant: 'destructive',
+          onSelect: () => onRemove(row),
+        },
+      ],
+    },
+  ];
+
   const chipClass =
     'whitespace-nowrap rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium';
 </script>
@@ -126,6 +157,7 @@
               {row.addedAt ? dateFormat.format(row.addedAt) : '—'}
             </TableCell>
             <TableCell>
+              <ContextMenu groups={menuOf(row)} label={userName(profile)} />
               <RowActions name={userName(profile)} menuClass="w-60">
                 <DropdownMenuItem onSelect={() => onOpen(row)}>
                   <EyeIcon />

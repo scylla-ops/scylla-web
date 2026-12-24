@@ -601,6 +601,10 @@ msgstr "Copy"
 msgid "Copy all"
 msgstr "Copy all"
 
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:88
+msgid "Copy ID"
+msgstr "Copy ID"
+
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/scripting.messages.ts:31
 msgid "Copy the node"
 msgstr "Copy the node"
@@ -1006,6 +1010,10 @@ msgstr "History · last {count, plural, one {# run} other {# runs}}"
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:9
 msgid "Hold Alt to drop with no link"
 msgstr "Hold Alt to drop with no link"
+
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:89
+msgid "ID copied"
+msgstr "ID copied"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:20
 msgid "If"

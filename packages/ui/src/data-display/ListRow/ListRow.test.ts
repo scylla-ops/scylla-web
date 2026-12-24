@@ -43,4 +43,13 @@ describe('ListRow', () => {
 
     expect(rowOf(container)).toHaveAttribute('data-selected');
   });
+
+  it('keeps the look of a hovered row while its context menu is open', () => {
+    const { container } = render(ListRow, props);
+
+    expect(rowOf(container)).toHaveClass(
+      'data-[context-menu=open]:border-primary/50',
+      'data-[context-menu=open]:bg-accent/40',
+    );
+  });
 });

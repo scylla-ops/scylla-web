@@ -11,7 +11,7 @@ import {
 
 const noteOf = (version: string) => RELEASE_NOTES.find(item => item.version === version)!;
 const announced = noteOf('0.8.0');
-const latest = noteOf('0.8.1');
+const latest = noteOf('0.8.2');
 
 afterEach(() => {
   i18n.activate('en');
@@ -26,15 +26,15 @@ describe('the release notes of 0.8.0', () => {
   });
 });
 
-describe('the release notes of 0.8.1', () => {
+describe('the release notes of 0.8.2', () => {
   it('are the latest version, a minor one of its day', () => {
     expect(LATEST_RELEASE).toBe(latest);
-    expect(latest.date).toBe('2026-12-22');
+    expect(latest.date).toBe('2026-12-23');
     expect(latest.major).toBeUndefined();
     expect(latest.highlights.map(item => item.id)).toEqual([
-      'runner-docker-volume',
-      'list-search-field',
-      'focus-in-view',
+      'context-menu',
+      'row-actions',
+      'clear-load-errors',
     ]);
   });
 
@@ -43,8 +43,8 @@ describe('the release notes of 0.8.1', () => {
   });
 });
 
-/** Each text of the two versions, by what it is. */
-const texts = [announced, latest].flatMap(note => [
+/** Each text of the versions of 0.8, by what it is. */
+const texts = [announced, noteOf('0.8.1'), latest].flatMap(note => [
   [`the summary of ${note.version}`, [note.summary]] as const,
   ...note.highlights.map(
     item => [`the highlight ${item.id}`, [item.title, item.description]] as const,

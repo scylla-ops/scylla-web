@@ -124,6 +124,7 @@
       'flex min-w-0 flex-col gap-2.5 rounded-2xl border border-border/70 bg-card py-3 pr-2 pl-3.5 text-sm shadow-[0_1px_2px_oklch(0_0_0/0.04)] transition-colors duration-150',
       onRowClick && 'cursor-pointer',
       onRowClick && !selected && 'active:bg-muted/40',
+      'data-[context-menu=open]:bg-muted/40',
       selected && 'border-primary/60 bg-primary/[0.07]',
     )}
   >

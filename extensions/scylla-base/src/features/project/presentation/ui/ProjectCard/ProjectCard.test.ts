@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen } from '@testing-library/svelte';
+import { fireEvent, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import {
   findFloating,
+  openContextMenu,
   render,
   withQueryClient,
   withRegistry,
@@ -160,6 +161,24 @@ describe('ProjectCard', () => {
     await userEvent.click(link);
 
     expect(testNavigator.navigate).not.toHaveBeenCalled();
+  });
+
+  it('keeps the menu of the browser on a link of a zone, and opens its own on the rest of the card', async () => {
+    teardown.push(
+      withWidgetInjections({
+        Probe: [
+          projectPoints.cardBody.inject({
+            component: () => Promise.resolve({ default: ProjectCardProbe }),
+          }),
+        ],
+      }),
+    );
+    renderCard();
+
+    expect(await fireEvent.contextMenu(await screen.findByRole('link'))).toBe(true);
+    expect(screen.queryByRole('menu', { hidden: true })).toBeNull();
+
+    expect(await openContextMenu(screen.getByText('web'))).toEqual(['Change the icon…', 'Edit project', 'Delete']);
   });
 
   it('checking the selection checkbox toggles selection without navigating', async () => {

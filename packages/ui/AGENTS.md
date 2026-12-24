@@ -39,7 +39,7 @@ src/
   controls/                IconButton, RowActions, GatedButton, PasswordInput, SearchField,
                            SearchSelect, SegmentedControl,
                            ShareLinkButton, StableLabel, ColorPicker, ColorSwatches, IconPicker,
-                           IconField,
+                           IconField, ContextMenu,
                            GhostItem, Chip, GlyphAvatarEditor, GlyphAvatarDialog,
                            GlyphAvatarCredit
   data-display/            DataTable, Pagination, PaginationSlot, StatusShape, StatusTrail,
@@ -146,6 +146,7 @@ they use the language of the browser or no language.
 | A modal | `ScyllaDialog` (`open`, `onOpenChange`, `title`, `dismissible`, `busy`, `screens`, `size`, and `data-*` attributes, which go on its content). A dialog does not close while its call runs: give it `busy` (the pending state of the call, set at the click, before the call starts). Its close button is then off in its place, and Escape and a click outside do nothing; the caller turns off its own Cancel and Back, and they keep their place too. A dialog that shows a value one time (a secret) in place of its form keeps `busy` and its footer buttons off for 500 ms after the value shows (`createRevealHold` of `@scylla/ui/state`, started in the same update): the second click of a double click then does not land on the "Close" or "Open app" that took the place of the main action. `FormDialog` gives `busy` from `isPending`. `size` gives the width from 640 px up, from one scale: `md` 448 px (a message, a question or one choice, with no text field), `lg` 512 px (a form, each confirm: the default), `xl` 576 px (a form with a wide part: steps, a permission list, a value to copy), `2xl` 672 px (two columns, a preview of code), `4xl` 896 px (a work surface with panes). Never a `max-w-` class: `shell/__test__/dialog-family.test.ts` of scylla-base fails on one. Below 640 px a dialog and a confirm are a card: 16 px from each side, with the radius of a desktop (`DialogContent`, `AlertDialogContent`). Its width is `calc(100%-2rem)`, never `100vw`: `100%` of a fixed box is the view without its scroll bar, where the card is centered, and `100vw` counts the scroll bar of a desktop window. A confirm, as a dialog, is at most the height of the screen less 32 px and scrolls inside its card. `DialogHeader` keeps its text 16 px clear of the close button: 24 px of padding on the two sides of a phone (the title stays centered), on the right from 640 px up. A header with its own padding also sets `sm:pl-` (`SecretRevealChecklist`). A card with no padding (`p-0`) and a `DialogFooter` gives the footer `bottom-0`, `mb-0` and its own `pb-` with the selector of the sticky footer (`[&_[data-slot=dialog-footer]]:`, as `SecretRevealDialog`): else the card scrolls for 24 px. `screens` puts the content in a `ScreenStack`: an `IconField` in it opens its editor over the whole dialog, and Escape goes back first. With `stable` too, the `ScreenStack` takes the free height and its main screen is the column, so the footer stays at the bottom in each step. Every `ScyllaDialog` keeps its top edge at one place (10% of the screen) and the body scrolls under a sticky footer: only the bottom moves when the content changes. When a control of the body gets the focus (the first field at the opening, then Tab), the body scrolls until the control is 8 px above the footer (`keepFocusAboveFooter`, beside `ScyllaDialog`). A focus that a pointer gives (mouse, touch, pen) does not scroll: the control stays under the pointer until its click. A focus that goes back to the control that had it last (after a select, a menu or a confirm in a portal) does not scroll either. The first typed character in a text field that is partly under the footer scrolls it 8 px above the footer, also after a click; a button, a checkbox, a select or a range never moves. It measures the footer at each focus, thus a footer of one, two or three stacked buttons and a note needs no figure, and a dialog with no footer gets no padding. `stable` (the height of the largest state, measured at 1280 px, in rem) is for a dialog with tabs or steps between known sizes: from 640 px up it keeps that height and is centered for it, and its bottom edge stays 16 px or more above the bottom of a short screen, where the body scrolls. Below 640 px the card is narrower and its content taller, so a `stable` dialog takes all the room under its top edge: its bottom edge stays 16 px above the bottom of the screen at each step and tab, the body takes the free height and scrolls, and the footer stays at the bottom of the card. A dialog of a fixed height keeps its scroll position, so each part that one step shows (a step, the result that comes in place of a form) has `{@attach startStepAtTop}` (`@scylla/ui`, beside `ScyllaDialog`) on an element that is made again at each step: the body goes back to its top, and the new step, or Back, starts with its title in view. Tabs are not steps. The heights go to the classes as CSS variables (`--dialog-room`, `--dialog-stable`): a style has no media query. A footer of a `stable` dialog is a `DialogFooter`, so it sticks (the intro of the guided tour too). `IconPicker` `bodyClass` gives each tab a fixed height with a scroll. Never `Dialog` + `DialogContent` directly: `ScyllaDialog` rebuilds its content at each opening without recreating `DialogContent`, which is what keeps it closable; the same test of scylla-base fails on one. In a dialog of the app, each button that closes it ("Cancel", "Close", "Done", "OK", "Got it") has `data-dialog-dismiss`: the test fails on one with no mark, and an exception goes in its `NO_MARK` map with its reason |
 | The item of a list that a dialog is about | `createDialogTarget<T>()` of `@scylla/ui/state`, never a `$state<T \| null>`: `open(item)`, `close()`, `current` (the item while the dialog is open: for `open` and for the action) and `shown` (it stays while the dialog closes: for the title, the texts and the content). Without it, the title loses the name ("Delete ?") and the content goes away during the exit animation |
 | Confirm a destructive action | `ConfirmOperationAlertDialog`; give it a `continueLabel` that says what the action does ("Deactivate"), else it says "Continue". Its button is destructive; `variant="default"` for an action that takes nothing away ("Reactivate"). `isLoading` disables each button; `continueDisabled` disables only the main action (while its `body` loads), and "Cancel" stays on. `alternative` (`{ label, onSelect }`) adds a second action, `outline`, before the main one ("Keep" beside "Delete"): "Cancel" then goes to the left edge. Its "Cancel" has `data-dialog-dismiss`. Never an `AlertDialogContent` by hand: `shell/__test__/dialog-family.test.ts` of scylla-base fails on one |
+| The menu of a right click on a row, a card or an item | `ContextMenu` (`groups`, `target`, `label`). See "`ContextMenu`" |
 | An action that deletes, removes, revokes, disables or deactivates | The destructive variant, never a red class. See "Destructive actions" |
 | The section of a settings page with the actions that cannot be undone | `DangerZone` (`title`, `description`, `action`: the destructive button, centered on the text or under it in a narrow card, `children`) |
 | Show a one-time secret | `SecretRevealDialog` |
@@ -477,7 +478,7 @@ What a port has to get right, all of it invisible to the compiler:
 - **A submenu is in a portal, as its menu.** bits-ui puts `DropdownMenuSubContent` in the menu,
   `absolute`. The menu is a `relative` scroller, thus it clips the submenu, which is beside it:
   the submenu opens, but it is not visible. `dropdown-menu.test.ts` fails when the submenu is in
-  the menu.
+  the menu. Below 640 px, there is no room beside the menu: the submenu opens under its item.
 - **A menu gives the focus to its field marked `autofocus`.** Without this field, the menu takes the
   focus. If the field mounts after the menu opens, the field must also take the focus when it
   mounts (`{@attach}`), because Svelte's `autofocus` does nothing while another element has the focus.
@@ -789,6 +790,51 @@ A mode that takes no selection turns "Select all" off in its place (`selectDisab
 off with `canNew` and its reason: the buttons do not move. If this mode does not show the selection,
 do not give `onClearSelection` and `onDeleteSelection`: they leave, and come back after it.
 
+## `ContextMenu`
+
+The menu of a right click. Put `<ContextMenu {groups} />` inside the element that opens it: a row
+of a table, a card. It finds the nearest ancestor that matches `target`, by default
+`CONTEXT_MENU_TARGET`: a `TableRow`, a row or a card of `DataTable`, or an element with
+`data-context-menu-target`. Give the actions of the buttons and of the kebab menu of the row,
+with the same handlers: the menu adds no action of its own.
+
+- **`groups` is data.** A group is a list of items, and a separator goes between two groups. A
+  falsy item is left out: write `canRun && { … }`. An item is an action (`label`, `icon`,
+  `iconColor`, `onSelect`, `variant`, `disabled`, `shortcut`, `checked`) or a submenu (`label`,
+  `icon`, `value`, `groups`), one level deep. `iconColor` draws the icon with `ColorGlyph`: the
+  folder of a group of projects.
+- **The two menus of a row are one family.** The context menu has the measures of the
+  `DropdownMenu` primitives: do not give it a height, a radius, a padding or a shadow. An item has
+  the label and the icon of the same item in the kebab menu.
+- **The menu sorts the destructive actions.** They go last, after a separator, wherever the
+  caller puts them.
+- **The browser keeps its menu** on a field, on a real link (`a[href]`: open in a new tab, copy the
+  address), on a text that the user selected in the element before the click, and when no item is
+  left (no permission). On macOS, the browser selects the word under the pointer before it sends
+  `contextmenu`: the selection is thus read on `pointerdown`.
+- **The keyboard:** Shift+F10 and the Menu key open the menu of the row that has the focus,
+  under the start of the row, also when the focus is on a link of the row. The arrows, Home, End, Enter and Space move and select (bits-ui).
+  ArrowRight opens a submenu and ArrowLeft closes it. Escape closes the menu, and the focus goes
+  back to the element that had it, unless an action gave it to a dialog. Tab closes the menu and
+  goes to the control after the element that had the focus, and Shift+Tab to the control before it,
+  as in a kebab menu. After a right click, Tab goes to the first control of the row, and Shift+Tab
+  to the control before the row.
+- **The position:** the menu opens under the pointer (`pointerAnchor`) or under the row
+  (`elementAnchor`), a point inside the viewport. floating-ui moves the menu sideways, and puts it
+  above the point when there is no room below. The menu stays 8 px from the sides and 20 px from
+  the bottom, for its shadow. Do not use `side="right"`: at 375 px, the menu fits on no side of a
+  pointer at the center, and the window cuts it.
+- **It closes** on a click outside, on a right click out of its element, on a scroll, on a
+  resize and on a move of the history. A route change unmounts it. While it is open, the element
+  has `data-context-menu="open"`: `TableRow`, the cards of `DataTable`, `CompactCard`, `ListRow` and
+  `Tile` keep the look of a hovered row. An element of a feature sets this look itself.
+- **A click outside only closes the menu**, as for a kebab menu: the page gets no press and no
+  click. The page stays live under the menu (`preventScroll={false}`), so that a right click opens
+  the menu of another row at once, or moves the menu in the same row.
+- **The release of the right button selects no item.** On macOS and Linux, the menu opens on the
+  press, and bits-ui selects the item under a release for any button.
+- `shortcut` is a hint only. The menu does not bind the key.
+
 ## Destructive actions
 
 An action that deletes, removes, revokes, disables or deactivates something has one look in all
@@ -797,6 +843,7 @@ the app: red, and the red comes from a variant.
 | Where | Use |
 |---|---|
 | A menu | `DropdownMenuItem variant="destructive"`. The destructive items are the last items, after a `DropdownMenuSeparator` |
+| A context menu | `variant: 'destructive'` on the action. `ContextMenu` puts the destructive actions last, after a separator |
 | A button that stands alone: in a header, a settings section, a `DangerZone`, the footer of a dialog | `Button variant="destructive"` |
 | An action on each row of a table or a list | A destructive item of the menu of `RowActions`, never a button in the row |
 | An action in a side panel or on a row of a form | `IconButton variant="destructive"`, or `Button variant="ghost-destructive"` |

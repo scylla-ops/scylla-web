@@ -6,7 +6,13 @@ import { expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, findTooltip, render } from '@test/render.ts';
 import TriggerActions from './TriggerActions.svelte';
 
-const handlers = () => ({ name: 'nightly', onFire: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn() });
+const handlers = () => ({
+  triggerId: 'trigger-1',
+  name: 'nightly',
+  onFire: vi.fn(),
+  onEdit: vi.fn(),
+  onDelete: vi.fn(),
+});
 
 const menuButton = () => screen.getByRole('button', { name: 'Actions for nightly' });
 

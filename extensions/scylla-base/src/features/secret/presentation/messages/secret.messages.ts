@@ -39,4 +39,8 @@ export const secretMessages = {
     msg`Showing ${firstItem}-${lastItem} of ${totalItems} credentials`,
   previousPage: msg`Prev`,
   nextPage: msg`Next`,
+
+  // The context menu of a row.
+  copyId: msg`Copy ID`,
+  idCopied: msg`ID copied`,
 };

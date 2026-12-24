@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { createRawSnippet, type Snippet } from 'svelte';
 import { QueryClient } from '@tanstack/query-core';
 import {
@@ -94,6 +94,13 @@ export const findFloating = async (role: RoleMatcher, name?: string): Promise<HT
   }
 
   return matches[0];
+};
+
+/** Right-clicks an element, then gives the label of each item of its context menu. */
+export const openContextMenu = async (element: Element): Promise<(string | undefined)[]> => {
+  await fireEvent.contextMenu(element, { clientX: 40, clientY: 40 });
+  const items = within(await findFloating('menu')).getAllByRole('menuitem', { hidden: true });
+  return items.map(item => item.textContent?.trim());
 };
 
 export const findTooltip = (): Promise<HTMLElement> => findFloating('tooltip');

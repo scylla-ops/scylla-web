@@ -5,7 +5,7 @@ import { findFloating, findTooltip, render } from '@test/render.ts';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import JobActions from './JobActions.svelte';
 
-const props = () => ({ name: '057-778e', onView: vi.fn(), onDelete: vi.fn() });
+const props = () => ({ jobId: 'job-057-778e', name: '057-778e', onView: vi.fn(), onDelete: vi.fn() });
 
 const grant = (permissions: Permission[]) =>
   permissionsStore.setState({

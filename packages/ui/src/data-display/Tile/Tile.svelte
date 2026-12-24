@@ -35,7 +35,7 @@
   data-slot="tile"
   data-selected={selected || undefined}
   class={cn(
-    'group relative flex h-full min-h-28 flex-col items-center justify-center gap-1.5 rounded-xl border bg-card p-3 text-center text-card-foreground transition-all duration-200 hover:border-primary/50 hover:shadow-md motion-reduce:transition-none',
+    'group relative flex h-full min-h-28 flex-col items-center justify-center gap-1.5 rounded-xl border bg-card p-3 text-center text-card-foreground transition-all duration-200 hover:border-primary/50 hover:shadow-md data-[context-menu=open]:border-primary/50 motion-reduce:transition-none',
     interactive && 'cursor-pointer active:scale-[0.98]',
     selected && 'border-primary ring-2 ring-primary',
     className,

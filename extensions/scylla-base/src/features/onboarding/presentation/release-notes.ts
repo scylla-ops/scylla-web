@@ -15,6 +15,7 @@ import LibraryBig from '@lucide/svelte/icons/library-big';
 import Link from '@lucide/svelte/icons/link';
 import ListOrdered from '@lucide/svelte/icons/list-ordered';
 import Maximize2 from '@lucide/svelte/icons/maximize-2';
+import MousePointerClick from '@lucide/svelte/icons/mouse-pointer-click';
 import Move from '@lucide/svelte/icons/move';
 import Palette from '@lucide/svelte/icons/palette';
 import PanelLeft from '@lucide/svelte/icons/panel-left';
@@ -134,6 +135,93 @@ const target = {
 
 /** The notes of each version, the newest first. The first one is the latest version. */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    version: '0.8.2',
+    date: '2026-12-23',
+    title: minorFixes,
+    summary: msg`A right click on a row now opens its actions. Every list works the same way, a scheduled trigger keeps its hour, and a page that does not load says so and offers to try again.`,
+    highlights: [
+      {
+        id: 'context-menu',
+        since: '0.8.0',
+        icon: MousePointerClick,
+        title: msg`Right click on any row`,
+        description: msg`Pipelines, jobs, triggers, secrets, members, apps, runners, projects: a right click opens the menu of the row. On the keyboard, use Shift+F10 or the Menu key.`,
+        cta: { label: cta.projects, target: target.projects },
+      },
+      {
+        id: 'row-actions',
+        since: '0.8.0',
+        icon: ListOrdered,
+        title: msg`Actions in the same place`,
+        description: msg`In every list, a row shows its main action, then a menu with the others. The rows have the same height, and a narrow window shows cards.`,
+      },
+      {
+        id: 'clear-load-errors',
+        since: '0.8.0',
+        icon: Sparkles,
+        title: msg`Errors that say what happened`,
+        description: msg`A list that does not load no longer looks empty: the page says so and offers to try again. What is already on the screen stays there.`,
+      },
+    ],
+    groups: [
+      {
+        area: area.pipelinesAndTriggers,
+        changes: [
+          {
+            kind: 'fixed',
+            text: msg`Saving a scheduled trigger no longer moves its hour. An hour that already moved is not corrected: check your scheduled triggers, and set the hour again if needed.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`In the list of pipelines, Run stays on the row, and Edit, Duplicate, View Jobs and Triggers move to its menu.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`In the list of jobs, the duration is under the creation time, and long statuses show in full.`,
+          },
+        ],
+      },
+      {
+        area: area.interface,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`A right click on a row, or Shift+F10, opens the menu of its actions, with Copy ID.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`Every search field looks the same, in the dialogs and the menus too: Escape empties it first, then closes the window.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`A selection ends with its list: Delete no longer acts on items that are not on the screen, and its confirmation says how many items it deletes.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`Dialogs keep one size while their content loads, and long names no longer push their buttons out.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`Focus rings and shadows are no longer cut at the edge of a list, a card or a menu.`,
+          },
+        ],
+      },
+      {
+        area: area.accessAndAccounts,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`Scylla asks for a confirmation before it revokes an invitation.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`“Add members” now names the role chosen on a project and counts the right permissions.`,
+          },
+        ],
+      },
+    ],
+  },
   {
     version: '0.8.1',
     date: '2026-12-22',

@@ -10,7 +10,7 @@ import { ProjectCardRepositoryWidgetInjection } from './features/integrations/wi
 @Extension({
   id: 'scylla-base',
   name: 'Scylla',
-  version: '0.8.1',
+  version: '0.8.2',
   modules: [ShellModule, ...modules],
   widgetInjections: {
     PipelineTriggersWidgetInjection,

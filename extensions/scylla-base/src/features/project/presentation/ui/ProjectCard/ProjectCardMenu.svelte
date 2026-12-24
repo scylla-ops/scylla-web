@@ -3,13 +3,21 @@
   import ArrowUpIcon from '@lucide/svelte/icons/arrow-up';
   import CopyIcon from '@lucide/svelte/icons/copy';
   import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
+  import FolderIcon from '@lucide/svelte/icons/folder';
+  import FolderInputIcon from '@lucide/svelte/icons/folder-input';
+  import FolderPlusIcon from '@lucide/svelte/icons/folder-plus';
   import PaletteIcon from '@lucide/svelte/icons/palette';
   import PencilIcon from '@lucide/svelte/icons/pencil';
   import PinIcon from '@lucide/svelte/icons/pin';
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import { can, Permission } from '@platform/authz';
   import { createMutation } from '@scylla/core-sdk';
-  import { ConfirmOperationAlertDialog } from '@scylla/ui';
+  import {
+    ConfirmOperationAlertDialog,
+    ContextMenu,
+    type ContextMenuAction,
+    type ContextMenuGroup,
+  } from '@scylla/ui';
   import {
     buttonVariants,
     DropdownMenu,
@@ -19,7 +27,7 @@
     DropdownMenuTrigger,
   } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
-  import { cn } from '@scylla/ui/utils';
+  import { cn, toast } from '@scylla/ui/utils';
   import type { ProjectEntity } from '@base/features/project/domain/entities/project.entity.ts';
   import { projectMessages } from '@base/features/project/presentation/messages/project.messages.ts';
   import {
@@ -61,6 +69,7 @@
 
   const deleteProject = createMutation(() => projectMutations.remove());
   const duplicateProject = createMutation(() => projectGroupMutations.duplicate());
+  const move = createMutation(() => projectGroupMutations.move());
 
   let editOpen = $state(false);
   let iconOpen = $state(false);
@@ -76,13 +85,133 @@
       beforeId: layout?.neighbors(homeOf(project.groupId), project.id).next,
     });
 
+  /** The project goes last in the group. */
+  const moveTo = (groupId: string | undefined, name: string) => {
+    if (groupId === project.groupId) {
+      toast.info(t(projectMessages.alreadyIn(name)));
+      return;
+    }
+    move.mutate([{ id: project.id, groupId }], {
+      onSuccess: () => toast.success(t(projectMessages.movedTo(name))),
+    });
+  };
+  // « Pinned » in the groups: with the pin already there, the menu only says so.
+  const pinFromGroups = () => {
+    if (pinned) toast.info(t(projectMessages.alreadyPinned));
+    else layout?.togglePin(project.id);
+  };
+
   const head = $derived(!!layout || canEdit);
   const moves = $derived((!!layout && canEdit) || arranges);
   const edits = $derived(canEdit || (!!layout && canCreate));
+
+  const groupTarget = (
+    groupId: string | undefined,
+    name: string,
+    color?: string,
+  ): ContextMenuAction => ({
+    label: name,
+    icon: FolderIcon,
+    iconColor: color,
+    checked: groupId === project.groupId,
+    onSelect: () => moveTo(groupId, name),
+  });
+
+  // The menu of a right click on the card: the items of the kebab menu, in the same order.
+  const menu: ContextMenuGroup[] = $derived([
+    {
+      items: [
+        layout && {
+          label: t(pinned ? projectMessages.unpin : projectMessages.pin),
+          icon: PinIcon,
+          onSelect: () => layout.togglePin(project.id),
+        },
+        canEdit && {
+          label: t(projectMessages.changeIcon),
+          icon: PaletteIcon,
+          onSelect: () => (iconOpen = true),
+        },
+      ],
+    },
+    {
+      items: [
+        layout &&
+          canEdit && {
+            label: t(projectMessages.moveToGroup),
+            icon: FolderInputIcon,
+            groups: [
+              {
+                items: [
+                  { label: t(projectMessages.pinned), icon: PinIcon, checked: pinned, onSelect: pinFromGroups },
+                ],
+              },
+              {
+                items: [
+                  ...layout.groups.map(group => groupTarget(group.id, group.name, group.color)),
+                  groupTarget(undefined, t(projectMessages.ungrouped)),
+                ],
+              },
+              {
+                items: [
+                  {
+                    label: t(projectMessages.newGroupMenu),
+                    icon: FolderPlusIcon,
+                    onSelect: () => (newGroupOpen = true),
+                  },
+                ],
+              },
+            ],
+          },
+        arranges &&
+          section !== undefined &&
+          layout && {
+            label: t(projectMessages.moveUp),
+            icon: ArrowUpIcon,
+            disabled: !neighbors?.previous,
+            onSelect: () => layout.moveUp(section, project),
+          },
+        arranges &&
+          section !== undefined &&
+          layout && {
+            label: t(projectMessages.moveDown),
+            icon: ArrowDownIcon,
+            disabled: !neighbors?.next,
+            onSelect: () => layout.moveDown(section, project),
+          },
+      ],
+    },
+    {
+      items: [
+        canEdit && {
+          label: t(projectMessages.editTitle),
+          icon: PencilIcon,
+          onSelect: () => (editOpen = true),
+        },
+        layout &&
+          canCreate && {
+            label: t(projectMessages.duplicate),
+            icon: CopyIcon,
+            disabled: duplicateProject.isPending,
+            onSelect: duplicate,
+          },
+      ],
+    },
+    {
+      items: [
+        canDelete && {
+          label: t(projectMessages.delete),
+          icon: Trash2Icon,
+          variant: 'destructive',
+          onSelect: () => (deleteOpen = true),
+        },
+      ],
+    },
+  ]);
 </script>
 
 <!-- The actions of one project: the pin, the icon, the group and the place, the edit, the delete. -->
 {#if head || moves || edits || canDelete}
+  <ContextMenu groups={menu} target="[data-project-id]" label={project.name} />
   <DropdownMenu>
     <DropdownMenuTrigger
       class={cn(
@@ -115,7 +244,8 @@
           {project}
           groups={layout.groups}
           {pinned}
-          onPin={() => layout.togglePin(project.id)}
+          onPin={pinFromGroups}
+          onMove={moveTo}
           onNewGroup={() => (newGroupOpen = true)}
         />
       {/if}

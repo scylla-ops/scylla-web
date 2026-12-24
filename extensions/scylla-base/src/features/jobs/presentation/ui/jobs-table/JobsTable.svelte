@@ -164,6 +164,7 @@
 
 {#snippet actionsCell(job: JobEntity)}
   <JobActions
+    jobId={job.id}
     name={shortId(job)}
     onView={event => {
       event.stopPropagation();

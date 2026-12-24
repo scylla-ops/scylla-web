@@ -1,6 +1,6 @@
 <script lang="ts">
-  import CopyIcon from '@lucide/svelte/icons/copy';
   import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
+  import HashIcon from '@lucide/svelte/icons/hash';
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import PaletteIcon from '@lucide/svelte/icons/palette';
   import PowerIcon from '@lucide/svelte/icons/power';
@@ -71,7 +71,7 @@
     <DropdownMenuItem
       onSelect={() => copyToClipboard(app.id, { copied: t(runnersListMessages.idCopied) })}
     >
-      <CopyIcon class="size-4" aria-hidden="true" />
+      <HashIcon class="size-4" aria-hidden="true" />
       {t(messages.copyId)}
     </DropdownMenuItem>
     {#if enableShown}

@@ -135,7 +135,10 @@
 {#snippet actionsCell(trigger: TriggerEntity)}
   <TriggerActions
     name={trigger.name}
+    triggerId={trigger.id}
     fromFile={trigger.fromFile}
+    enabled={trigger.enabled}
+    onSetEnabled={enabled => setEnabled.mutate({ triggerId: trigger.id, enabled })}
     isFiring={firingIds.has(trigger.id)}
     onFire={event => {
       event.stopPropagation();

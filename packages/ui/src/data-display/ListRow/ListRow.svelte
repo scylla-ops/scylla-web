@@ -45,7 +45,7 @@
   data-selected={selected || undefined}
   data-stacked={stacked || undefined}
   class={cn(
-    'group flex w-full items-center gap-3 rounded-lg border bg-card px-3 text-card-foreground transition-colors duration-150 hover:border-primary/50 hover:bg-accent/40 motion-reduce:transition-none',
+    'group flex w-full items-center gap-3 rounded-lg border bg-card px-3 text-card-foreground transition-colors duration-150 hover:border-primary/50 hover:bg-accent/40 data-[context-menu=open]:border-primary/50 data-[context-menu=open]:bg-accent/40 motion-reduce:transition-none',
     stacked ? 'min-h-14 py-2' : 'h-12',
     interactive && 'cursor-pointer',
     selected && 'border-primary ring-2 ring-primary',

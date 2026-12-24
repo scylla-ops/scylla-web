@@ -31,6 +31,24 @@ describe('DropdownMenu', () => {
     expect(item.closest('[data-slot="dropdown-menu-content"]')).toBeNull();
   });
 
+  it.each([
+    ['beside its item', false, 'right'],
+    ['under its item on a phone, which has no room beside the menu', true, 'bottom'],
+  ])('opens a submenu %s', async (_, phone, side) => {
+    const media = window.matchMedia;
+    window.matchMedia = vi.fn((query: string) => ({
+      ...media(query),
+      matches: phone && query.includes('max-width'),
+    }));
+    const user = await openMenu();
+
+    await user.hover(await findFloating('menuitem', 'Documents'));
+
+    const item = await findFloating('menuitem', 'Privacy policy');
+    expect(item.closest('[data-slot="dropdown-menu-sub-content"]')).toHaveAttribute('data-side', side);
+    window.matchMedia = media;
+  });
+
   it('keeps 20 px under the menu for its shadow, and 8 px on the other sides', async () => {
     await openMenu();
 

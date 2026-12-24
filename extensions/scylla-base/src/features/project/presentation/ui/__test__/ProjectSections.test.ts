@@ -2,7 +2,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
-import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
+import {
+  findFloating,
+  openContextMenu,
+  render,
+  withQueryClient,
+  withRegistry,
+} from '@test/render.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { selectionStore } from '@scylla/ui/stores';
 import { contextStore } from '@platform/context';
@@ -222,6 +228,51 @@ describe('the sections of the projects page', () => {
     await waitFor(() =>
       expect(groups.move).toHaveBeenCalledWith({ id: 'id-docs', groupId: 'g-1' }),
     );
+  });
+
+  describe('the context menu of a card', () => {
+    const cardOf = (name: string, sectionName: string) =>
+      waitFor(() => {
+        const found = section(sectionName).querySelector(`[data-project-id="id-${name}"]`);
+        expect(found).not.toBeNull();
+        return found as HTMLElement;
+      });
+
+    it('holds the items of the kebab menu, and moves the project to a group', async () => {
+      render(ProjectList, { workspaceId: 'org-1' });
+      await screen.findByRole('region', { name: 'Deploys' });
+
+      expect(await openContextMenu(await cardOf('docs', 'No group'))).toEqual([
+        'Pin',
+        'Change the icon…',
+        'Move to group',
+        'Move up',
+        'Move down',
+        'Edit project',
+        'Duplicate',
+        'Delete',
+      ]);
+      await userEvent.click(await findFloating('menuitem', 'Move to group'));
+      const group = await findFloating('menuitem', 'Deploys');
+      // The folder has the color of its group, as in the kebab menu.
+      expect(group.querySelector('[data-slot="color-glyph"] svg')).toHaveAttribute(
+        'stroke',
+        'var(--chart-3)',
+      );
+      await userEvent.click(group);
+
+      await waitFor(() =>
+        expect(groups.move).toHaveBeenCalledWith({ id: 'id-docs', groupId: 'g-1' }),
+      );
+    });
+
+    it('holds only what belongs to the person for a reader', async () => {
+      permissionsStore.setState({ permissions: { scopes: [] } });
+      render(ProjectList, { workspaceId: 'org-1' });
+      await screen.findByRole('region', { name: 'Deploys' });
+
+      expect(await openContextMenu(await cardOf('docs', 'No group'))).toEqual(['Pin']);
+    });
   });
 
   it('moves a card up in its group, and not the first card', async () => {
