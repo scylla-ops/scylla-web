@@ -6,4 +6,4 @@ export const MEMBER_CARD_CLASS =
 export const MEMBER_SKELETON_CARD = 'h-[96px] rounded-xl';
 
 /** The same for the members of a project: their card has a third line, where the roles come from. */
-export const PROJECT_MEMBER_SKELETON_CARD = 'h-[144px] rounded-xl';
+export const PROJECT_MEMBER_SKELETON_CARD = 'h-[132px] rounded-xl';
