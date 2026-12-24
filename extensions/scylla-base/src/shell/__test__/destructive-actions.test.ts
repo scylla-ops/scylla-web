@@ -154,7 +154,7 @@ describe('a destructive action', () => {
     expect(
       actions.some(
         action =>
-          action.at.endsWith('MembersTable/MembersTable.svelte') &&
+          action.at.endsWith('MembersTable/MemberRow.svelte') &&
           action.keys.includes('removeFromWorkspace'),
       ),
     ).toBe(true);
