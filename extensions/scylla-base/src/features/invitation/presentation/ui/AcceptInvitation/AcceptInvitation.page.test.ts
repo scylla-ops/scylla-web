@@ -23,13 +23,14 @@ const openAt = (
     signedIn = true,
     refusal,
     outage,
-  }: { signedIn?: boolean; refusal?: ScyllaError; outage?: ScyllaError } = {},
+    workspaces = [{ id: 'ws-2', name: 'Globex', slug: 'globex' }],
+  }: { signedIn?: boolean; refusal?: ScyllaError; outage?: ScyllaError; workspaces?: unknown[] } = {},
 ) => {
   history.replaceState(null, '', url);
   if (outage) hasSession.mockRejectedValue(outage);
   else hasSession.mockResolvedValue(signedIn);
   accept = refusal ? vi.fn().mockRejectedValue(refusal) : vi.fn().mockResolvedValue('ws-2');
-  const getMine = vi.fn().mockResolvedValue([{ id: 'ws-2', name: 'Globex', slug: 'globex' }]);
+  const getMine = vi.fn().mockResolvedValue(workspaces);
   const cache = withQueryClient();
   navigator = installTestNavigator();
   teardown = [
@@ -46,6 +47,7 @@ const openAt = (
 afterEach(() => {
   teardown.forEach(restore => restore());
   history.replaceState(null, '', '/');
+  localStorage.clear();
 });
 
 describe('AcceptInvitationPage', () => {
@@ -83,6 +85,22 @@ describe('AcceptInvitationPage', () => {
       /^\/login#next=/,
     );
     expect(accept).not.toHaveBeenCalled();
+  });
+
+  it('opens the workspace that a new account joined with its sign-up', async () => {
+    localStorage.setItem('userId', 'me');
+    openAt('/accept-invitation#token=used&signed-up=1', {
+      refusal: new ScyllaError('not open', { code: 'INVALID_ARGUMENT' }),
+      workspaces: [
+        { id: 'ws-1', name: 'Personal', slug: 'ada', owner: { id: 'me', username: 'ada' } },
+        { id: 'ws-2', name: 'Globex', slug: 'globex', owner: { id: 'bob', username: 'bob' } },
+      ],
+    });
+
+    await waitFor(() =>
+      expect(navigator.navigate).toHaveBeenCalledWith('/globex/dashboard', { replace: true }),
+    );
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('says that a refused link is not valid', async () => {

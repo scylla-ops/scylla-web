@@ -45,7 +45,7 @@ msgstr "Ada Lovelace"
 msgid "Add an email to your account at {provider} and verify it. Then try again."
 msgstr "Add an email to your account at {provider} and verify it. Then try again."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:14
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:15
 msgid "Already have an account? Sign in"
 msgstr "Already have an account? Sign in"
 
@@ -94,7 +94,7 @@ msgstr "Confirm password"
 msgid "Confirm the password"
 msgstr "Confirm the password"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:17
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:18
 msgid "Continue with {provider}"
 msgstr "Continue with {provider}"
 
@@ -212,7 +212,7 @@ msgstr "New password"
 msgid "New terms of service"
 msgstr "New terms of service"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:15
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:16
 msgid "No account yet? Create one"
 msgstr "No account yet? Create one"
 
@@ -232,7 +232,7 @@ msgstr "Nothing changed. Try again in a few minutes."
 msgid "One last step"
 msgstr "One last step"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:16
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:17
 msgid "or"
 msgstr "or"
 
@@ -288,7 +288,7 @@ msgstr "Session"
 #: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:4
 #: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:12
 #: extensions/scylla-base/src/features/login/presentation/messages/password-reset.messages.ts:20
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:22
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:23
 msgid "Sign in"
 msgstr "Sign in"
 
@@ -401,7 +401,7 @@ msgstr "This account at {provider} is used by another person"
 msgid "This is not my account"
 msgstr "This is not my account"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:21
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:22
 msgid "This link is no longer valid. If your account isn't active yet, enter your email to get a new link."
 msgstr "This link is no longer valid. If your account isn't active yet, enter your email to get a new link."
 
@@ -434,11 +434,11 @@ msgstr "Try again. If it happens again, tell your admin."
 msgid "Use the account at {provider} that you linked, or remove it on the Security page of your account first."
 msgstr "Use the account at {provider} that you linked, or remove it on the Security page of your account first."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:18
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:19
 msgid "Verify your email"
 msgstr "Verify your email"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:19
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:20
 msgid "Verifying your email address…"
 msgstr "Verifying your email address…"
 
@@ -487,6 +487,10 @@ msgstr "You stopped the sign-in"
 msgid "Your account already signs in with {provider}"
 msgstr "Your account already signs in with {provider}"
 
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:14
+msgid "Your account is ready. Sign in."
+msgstr "Your account is ready. Sign in."
+
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:27
 msgid "Your account is turned off"
 msgstr "Your account is turned off"
@@ -495,7 +499,7 @@ msgstr "Your account is turned off"
 msgid "Your email address is not verified yet. Open the link in the mail that we sent you to activate your account."
 msgstr "Your email address is not verified yet. Open the link in the mail that we sent you to activate your account."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:20
+#: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:21
 msgid "Your email address is verified. You can sign in."
 msgstr "Your email address is verified. You can sign in."
 

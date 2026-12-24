@@ -1,19 +1,33 @@
 import { getQueryClient } from '@scylla/core-sdk';
 import { navigateTo, openWorkspace } from '@platform/context';
-import { workspaceQueries, MY_WORKSPACES_QUERY_KEY } from '@base/features/workspace';
+import { sessionUserId } from '@base/features/login';
+import { workspaceQueries, MY_WORKSPACES_QUERY_KEY, type WorkspaceEntity } from '@base/features/workspace';
 
 /**
  * Makes the workspace that the user just joined the active one, and opens it. It asks nothing: a
  * caller that opens over a page asks its guard (`holdsLeave`) before it accepts the invitation.
  */
 export const openJoinedWorkspace = async (workspaceId: string): Promise<void> => {
+  open((await myWorkspaces()).find(item => item.id === workspaceId));
+};
+
+/**
+ * Opens the workspace that a new account joined with the sign-up of its invitation. The server
+ * gives no id for it: a new account has its own workspace, and this one.
+ */
+export const openInvitedWorkspace = async (): Promise<void> => {
+  const me = sessionUserId();
+  const joined = (await myWorkspaces()).filter(item => item.owner && item.owner.id !== me);
+  open(joined.length === 1 ? joined[0] : undefined);
+};
+
+const myWorkspaces = async (): Promise<WorkspaceEntity[]> => {
   const client = getQueryClient();
   await client.invalidateQueries({ queryKey: MY_WORKSPACES_QUERY_KEY() });
-  const workspaces = await client.fetchQuery(workspaceQueries.mine());
-  const workspace = workspaces.find(item => item.id === workspaceId);
-  if (!workspace) {
-    navigateTo('/', { replace: true });
-    return;
-  }
-  openWorkspace(workspace, undefined, { replace: true });
+  return client.fetchQuery(workspaceQueries.mine());
+};
+
+const open = (workspace: WorkspaceEntity | undefined): void => {
+  if (workspace) openWorkspace(workspace, undefined, { replace: true });
+  else navigateTo('/', { replace: true });
 };

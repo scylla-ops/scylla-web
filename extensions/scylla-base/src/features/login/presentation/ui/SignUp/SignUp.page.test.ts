@@ -10,10 +10,15 @@ import {
   withLegalInfo,
   type LegalAnswer,
 } from '../../__test__/legal-info.fixture.ts';
+import { installTestNavigator } from '@test/navigator.ts';
+import { arrival } from '../ArrivalOverlay/arrival.state.svelte.ts';
 import SignUpPage from './SignUp.page.svelte';
 
 let teardown: Array<() => void> = [];
 let signUp: ReturnType<typeof vi.fn>;
+let login: ReturnType<typeof vi.fn>;
+let client: ReturnType<typeof withQueryClient>['queryClient'];
+let navigator: ReturnType<typeof installTestNavigator>;
 let resendVerificationEmail: ReturnType<typeof vi.fn>;
 
 let readLegalInfo: ReturnType<typeof withLegalInfo>['info'];
@@ -22,6 +27,8 @@ let readLegalInfo: ReturnType<typeof withLegalInfo>['info'];
 const openAt = async (url: string, ...legal: LegalAnswer[]) => {
   history.replaceState(null, '', url);
   signUp = vi.fn().mockResolvedValue(undefined);
+  login = vi.fn().mockResolvedValue(undefined);
+  navigator = installTestNavigator();
   resendVerificationEmail = vi.fn().mockResolvedValue(undefined);
   const listSignInMethods = vi.fn().mockResolvedValue({
     providers: [],
@@ -29,13 +36,16 @@ const openAt = async (url: string, ...legal: LegalAnswer[]) => {
     mailSender: 'no-reply@scylla.example',
   });
   const cache = withQueryClient();
+  client = cache.queryClient;
   const served = withLegalInfo(legal[0] ?? legalInfo(), ...legal.slice(1));
   readLegalInfo = served.info;
   teardown = [
     cache.restore,
+    navigator.restore,
+    arrival.reset,
     served.restore,
     withRegistry({
-      login: { loginRepository: { signUp, resendVerificationEmail, listSignInMethods } },
+      login: { loginRepository: { signUp, login, resendVerificationEmail, listSignInMethods } },
     }),
   ];
   render(SignUpPage);
@@ -110,14 +120,55 @@ describe('SignUpPage', () => {
     expect(await screen.findByText('We sent a new link to ada@example.com.')).toBeInTheDocument();
   });
 
-  it('offers no new link after the sign-up of an invitation', async () => {
+  it('signs in after the sign-up of an invitation, then opens its workspace, with no mail to wait for', async () => {
     await openAt('/sign-up#invitation=inv-42');
 
     await fill();
 
-    await screen.findByRole('status');
+    await waitFor(() => expect(login).toHaveBeenCalledWith('ada@example.com', 'correct horse'));
+    await waitFor(() =>
+      expect(navigator.navigate).toHaveBeenCalledWith(
+        '/accept-invitation#token=inv-42&signed-up=1',
+        { replace: true },
+      ),
+    );
+    expect(screen.queryByText(/We sent a link/)).not.toBeInTheDocument();
+  });
+
+  it('says that the account is ready when the sign-in after an invitation is refused', async () => {
+    await openAt('/sign-up#invitation=inv-42');
+    login.mockRejectedValue(new ScyllaError('no', { code: 'INVALID_CREDENTIALS' }));
+
+    await fill();
+
+    expect(await screen.findByText('Your account is ready. Sign in.')).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: 'Sign in' });
+    expect(new URLSearchParams(link.getAttribute('href')!.split('#')[1]).get('next')).toBe(
+      '/accept-invitation#token=inv-42&signed-up=1',
+    );
     expect(screen.queryByRole('button', { name: 'Send the link again' })).not.toBeInTheDocument();
   });
+
+  it('does not sign in after a sign-up with no invitation', async () => {
+    await openAt('/sign-up');
+
+    await fill();
+
+    await screen.findByRole('status');
+    expect(login).not.toHaveBeenCalled();
+  });
+
+  it.each(['/sign-up', '/sign-up#invitation=inv-42'])(
+    'keeps no password after the call, at %s',
+    async url => {
+      await openAt(url);
+
+      await fill();
+
+      await waitFor(() => expect(signUp).toHaveBeenCalled());
+      await waitFor(() => expect(client.getMutationCache().getAll()).toEqual([]));
+    },
+  );
 
   it('sends the invitation of the link, and takes it out of the address bar', async () => {
     await openAt('/sign-up#invitation=inv-42');

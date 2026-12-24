@@ -278,8 +278,12 @@ sign-in, the login page goes to `returnTo` with `replace`, else to `/`.
 A sign-up with a password makes an account that waits for the check of its email. The server
 sends a link to `/verify-email#token=…`. A person who does not get the mail is never stuck:
 
+- **The sign-up of an invitation sends no mail**: the server verifies the email and accepts the
+  invitation. The page signs in with the values of the form, then `/accept-invitation` opens the
+  workspace. With a refused sign-in it says "Your account is ready. Sign in.". The mutation is reset
+  at its end, because its variables hold the password.
 - **Each screen that waits for the mail has `ResendVerification`**: the sign-up page after the
-  submit (not after the sign-up of an invitation, which verifies the email), the sign-in page
+  submit (not after the sign-up of an invitation), the sign-in page
   after EMAIL_NOT_VERIFIED, and the verify page with an expired or used link. It names the sender
   of the mails (`mailSender` of `ListSignInMethods`) and the spam folder, and its button calls
   `ResendVerificationEmail`. Without an `email` prop, it asks for the email.

@@ -2,7 +2,7 @@ import { createMutation, getModuleDomain } from '@scylla/core-sdk';
 import { hasSession, loginPath } from '@base/features/login';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { InvitationModule } from '../../../invitation.module.ts';
-import { openJoinedWorkspace } from '../../open-joined-workspace.ts';
+import { openInvitedWorkspace, openJoinedWorkspace } from '../../open-joined-workspace.ts';
 
 /** A used, expired or unknown link, or a link for another email. */
 const REFUSALS = new Set(['FAILED_PRECONDITION', 'NOT_FOUND', 'INVALID_ARGUMENT']);
@@ -11,13 +11,15 @@ export type AcceptStep = 'checking' | 'signed-out' | 'accepting' | 'invalid-link
 
 /**
  * The token of the link, from the fragment (`#token=…`), which the server never receives. It
- * leaves the address bar at once.
+ * leaves the address bar at once. `signed-up`: the sign-up page sent the person here, and the
+ * sign-up of a new account accepts the invitation itself.
  */
-const takeToken = (): string | null => {
+const takeLink = (): { token: string | null; signedUp: boolean } => {
   const { hash, pathname, search } = window.location;
-  if (!hash) return null;
+  if (!hash) return { token: null, signedUp: false };
   history.replaceState(history.state, '', pathname + search);
-  return new URLSearchParams(hash.slice(1)).get('token') || null;
+  const params = new URLSearchParams(hash.slice(1));
+  return { token: params.get('token') || null, signedUp: params.has('signed-up') };
 };
 
 /** Construct it during component initialisation: `createMutation` needs an owner. */
@@ -25,7 +27,8 @@ export class AcceptInvitationState {
   private readonly repository =
     getModuleDomain<typeof InvitationModule.domain>('invitation').invitationRepository;
 
-  private readonly token = takeToken();
+  private readonly link = takeLink();
+  private readonly token = this.link.token;
   private signedIn = $state<boolean | null>(null);
 
   /** The refusal is the page's own state: it must not reach the global error toast. */
@@ -36,8 +39,10 @@ export class AcceptInvitationState {
         workspaceId = await this.repository.accept(token);
       } catch (error) {
         const refusal = ScyllaError.from(error);
-        if (REFUSALS.has(refusal.code)) return refusal.userMessage();
-        throw error;
+        if (!REFUSALS.has(refusal.code)) throw error;
+        if (!this.link.signedUp) return refusal.userMessage();
+        await openInvitedWorkspace();
+        return null;
       }
       await openJoinedWorkspace(workspaceId);
       return null;
@@ -55,7 +60,8 @@ export class AcceptInvitationState {
 
   /** The sign-in page, then back here with the same link. */
   get signInHref(): string {
-    return loginPath(`/accept-invitation#token=${encodeURIComponent(this.token ?? '')}`);
+    const signedUp = this.link.signedUp ? '&signed-up=1' : '';
+    return loginPath(`/accept-invitation#token=${encodeURIComponent(this.token ?? '')}${signedUp}`);
   }
 
   /** The sign-up page, with the invitation: the new account joins the workspace. */

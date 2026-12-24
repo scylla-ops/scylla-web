@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ErrorState, FormItemType, ScyllaForm, SubmitButton, type FormItem } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
+  import { Button } from '@scylla/ui/primitives';
   import {
     checkDisplayName,
     checkEmail,
@@ -75,15 +76,15 @@
 <AuthLayout
   footer={legalFooter}
   title={t(signUpMessages.title)}
-  description={state.isSent ? undefined : t(signUpMessages.description)}
+  description={state.sentEmail || state.isReady ? undefined : t(signUpMessages.description)}
 >
-  {#if state.isSent}
+  {#if state.isReady}
+    <p role="status" class="mb-6 text-center text-sm">{t(signUpMessages.ready)}</p>
+    <Button href={state.signInHref} class="w-full">{t(signUpMessages.signIn)}</Button>
+  {:else if state.sentEmail}
     <div class="flex flex-col items-center gap-4 text-center">
       <p role="status" class="text-sm">{t(signUpMessages.sent(state.sentEmail))}</p>
-      <!-- A link of an invitation verifies the email: no mail to wait for. -->
-      {#if !state.invited}
-        <ResendVerification email={state.sentEmail} />
-      {/if}
+      <ResendVerification email={state.sentEmail} />
     </div>
   {:else}
     <!-- No autofocus: no error before the person types. -->
@@ -119,10 +120,12 @@
     {/if}
   {/if}
 
-  <a
-    href="/login"
-    class="mt-6 block text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-  >
-    {t(signUpMessages.haveAccount)}
-  </a>
+  {#if !state.isReady}
+    <a
+      href="/login"
+      class="mt-6 block text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+    >
+      {t(signUpMessages.haveAccount)}
+    </a>
+  {/if}
 </AuthLayout>

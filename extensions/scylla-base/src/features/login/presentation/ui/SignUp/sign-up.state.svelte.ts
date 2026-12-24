@@ -6,13 +6,25 @@ import {
   type LegalDocument,
 } from '@platform/legal';
 import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { navigateTo } from '@platform/context';
 import type { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { SignUpInput } from '@base/features/login/domain/repository/login.repository.ts';
 import type { LoginModule } from '@base/features/login/login.module.ts';
 import { takeFromFragment } from '../../mappers/fragment-token.mapper.ts';
+import { loginPath } from '../../mappers/return-path.mapper.ts';
+import { signInOutcomeOf } from '../../mappers/sign-in-outcome.mapper.ts';
 import { termsRefusalOf, type TermsRefusal } from '../../mappers/terms-refusal.mapper.ts';
 import { termsMessages } from '../../messages/terms.messages.ts';
 import { termsLinks, type TermsLinks } from '../../presenters/linked-text.presenter.ts';
+import { arrival } from '../ArrivalOverlay/arrival.state.svelte.ts';
+
+/**
+ * The end of a sign-up: a mail waits for the person (`sent`), the account of an invitation has its
+ * session (`signed-in`), or it has none and the person signs in (`ready`).
+ */
+type SignUpEnd = 'sent' | 'signed-in' | 'ready';
+
+type SignUpResult = { end: SignUpEnd; email: string } | { refusal: TermsRefusal };
 
 /** Construct it during component initialisation: `createMutation` needs an owner. */
 export class SignUpState {
@@ -28,17 +40,51 @@ export class SignUpState {
   /** The server refused the version of the terms: they changed while the person filled in the form. */
   termsRefusal = $state<TermsRefusal | null>(null);
 
-  private readonly mutation = createMutation<TermsRefusal | null, ScyllaError, SignUpInput>(() => ({
+  #done = $state<{ end: SignUpEnd; email: string } | null>(null);
+
+  private readonly mutation = createMutation<SignUpResult, ScyllaError, SignUpInput>(() => ({
     // A refusal of the terms shows under the box. Another error: the global handler toasts,
     // with the text of the refusal code.
-    mutationFn: (input: SignUpInput) => termsRefusalOf(this.repository.signUp(input)),
-    onSuccess: refusal => {
-      if (!refusal) return;
+    mutationFn: async (input: SignUpInput) => {
+      const refusal = await termsRefusalOf(this.repository.signUp(input));
+      if (refusal) return { refusal };
+      return { end: await this.endOf(input), email: input.email };
+    },
+    onSuccess: result => {
+      if ('end' in result) {
+        this.#done = result;
+        if (result.end === 'signed-in') {
+          arrival.begin(() => navigateTo(this.joinedPath, { replace: true }));
+        }
+        return;
+      }
       this.#acceptedTerms = false;
-      this.termsRefusal = refusal;
+      this.termsRefusal = result.refusal;
       void getQueryClient().invalidateQueries({ queryKey: LEGAL_INFO_QUERY_KEY() });
     },
+    // The variables of the call hold the password: they end with it.
+    onSettled: () => this.mutation.reset(),
+    gcTime: 0,
   }));
+
+  /**
+   * The sign-up of an invitation makes an active account and sends no mail: the values of the form
+   * open its session. A refused sign-in is no error of the page: the person signs in.
+   */
+  private async endOf({ email, password, invitationToken }: SignUpInput): Promise<SignUpEnd> {
+    if (!invitationToken) return 'sent';
+    try {
+      const outcome = await signInOutcomeOf(this.repository.login(email, password));
+      return outcome === 'signed-in' ? 'signed-in' : 'sent';
+    } catch {
+      return 'ready';
+    }
+  }
+
+  /** The page of the invitation, which opens the workspace that the new account joined. */
+  private get joinedPath(): string {
+    return `/accept-invitation#${new URLSearchParams({ token: this.invitationToken, 'signed-up': '1' }).toString()}`;
+  }
 
   /** The legal settings did not load: nobody knows whether the terms need an acceptance. */
   get failure() {
@@ -71,22 +117,22 @@ export class SignUpState {
   }
 
   get isPending(): boolean {
-    return this.mutation.isPending;
+    return this.mutation.isPending || this.#done?.end === 'signed-in';
   }
 
-  /** The server sent a mail. The answer is the same for a known email. */
-  get isSent(): boolean {
-    return this.mutation.isSuccess && this.mutation.data === null;
+  /** The email that the server sent a mail to. The answer is the same for a known email. */
+  get sentEmail(): string | undefined {
+    return this.#done?.end === 'sent' ? this.#done.email : undefined;
   }
 
-  /** The email of the sign-up that the server took: empty before. */
-  get sentEmail(): string {
-    return this.isSent ? (this.mutation.variables?.email ?? '') : '';
+  /** The account of the invitation is active, but this page has no session for it. */
+  get isReady(): boolean {
+    return this.#done?.end === 'ready';
   }
 
-  /** The sign-up came from an invitation link: the email needs no link. */
-  get invited(): boolean {
-    return this.invitationToken !== '';
+  /** The sign-in page, then the workspace of the invitation. */
+  get signInHref(): string {
+    return loginPath(this.joinedPath);
   }
 
   submit = (input: Omit<SignUpInput, 'invitationToken' | 'acceptedTermsVersion'>): void => {
