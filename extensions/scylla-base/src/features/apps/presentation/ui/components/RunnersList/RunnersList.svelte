@@ -89,7 +89,10 @@
   const failure = $derived(loadFailureOf(runners));
   const stats = createQuery(() => appQueries.runnerStats(workspaceId));
   const runnerIds = $derived((runners.data ?? []).map(runner => runner.id));
-  const access = createQuery(() => appQueries.runnerAccess(workspaceId, runnerIds, canReadAccess));
+  const access = createQuery(() => ({
+    ...appQueries.runnerAccess(workspaceId, runnerIds, canReadAccess),
+    meta: { toastsLoadError: true },
+  }));
 
   const disable = createMutation(() => appMutations.disable());
   const enable = createMutation(() => appMutations.enable());

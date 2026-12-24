@@ -9,7 +9,7 @@
   import SettingsSection from '@base/features/user/presentation/ui/components/SettingsSection.svelte';
   import { privacyMessages as m } from '@base/features/user/presentation/messages/privacy.messages.ts';
 
-  const status = createQuery(() => loginQueries.terms());
+  const status = createQuery(() => ({ ...loginQueries.terms(), meta: { toastsLoadError: true } }));
   const legal = createQuery(() => legalQueries.info());
 
   const accepted = $derived(status.data?.accepted ?? null);

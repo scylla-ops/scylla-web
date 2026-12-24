@@ -34,10 +34,15 @@ export type FileTab = (typeof FILE_TABS)[number];
  */
 export const createFilePipeline = (params: FilePipelineParams) => {
   const pipelineQuery = createQuery(() => pipelineQueries.byId(params.pipelineId()));
-  const linkQuery = createQuery(() => repositoryLinkQueries.byProject(params.projectId()));
-  const refsQuery = createQuery(() =>
-    repositoryLinkQueries.refs({ projectId: params.projectId() }),
-  );
+  // The menu of the refs has no place for an error.
+  const linkQuery = createQuery(() => ({
+    ...repositoryLinkQueries.byProject(params.projectId()),
+    meta: { toastsLoadError: true },
+  }));
+  const refsQuery = createQuery(() => ({
+    ...repositoryLinkQueries.refs({ projectId: params.projectId() }),
+    meta: { toastsLoadError: true },
+  }));
 
   const search = createSearchParams(['ref', 'tab']);
 

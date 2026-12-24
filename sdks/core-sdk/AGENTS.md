@@ -209,6 +209,10 @@ two augmentations with different types do not compile.
   the rule in its own `isError` and `isLoading` getters.
 - A `QueryErrorHandler` gets `showsOwnError` when the page shows the error, and `repeated` when the
   last fetch of this query failed too. A handler that tells the user does not do it for `repeated`.
+- **The flags of `meta` belong to a place, not to the query.** Two places can read one query, and
+  `query.meta` is the one of the last that mounted. The cache of the app reads the `meta` of each
+  mounted `createQuery` that is enabled: one `toastsLoadError` is enough for the toast, and
+  `showsOwnError` counts only when each place has it.
 - `installedExtensions()` is empty until the core starts. Read it per call, never at import
   time: the modules load before `startCore` installs it.
 - `routeParams()` and `routeTrail()` are empty until a router is installed; `currentPathname()`

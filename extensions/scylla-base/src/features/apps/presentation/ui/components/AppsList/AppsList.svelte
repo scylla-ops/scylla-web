@@ -51,9 +51,10 @@
   const apps = createQuery(() => appQueries.list(workspaceId, 'others'));
   const failure = $derived(loadFailureOf(apps));
   const appIds = $derived((apps.data ?? []).map(app => app.id));
-  const roles = createQuery(() =>
-    appQueries.appRoles(workspaceId, workspaceName, appIds, canReadRoles),
-  );
+  const roles = createQuery(() => ({
+    ...appQueries.appRoles(workspaceId, workspaceName, appIds, canReadRoles),
+    meta: { toastsLoadError: true },
+  }));
 
   const disable = createMutation(() => appMutations.disable());
   const enable = createMutation(() => appMutations.enable());

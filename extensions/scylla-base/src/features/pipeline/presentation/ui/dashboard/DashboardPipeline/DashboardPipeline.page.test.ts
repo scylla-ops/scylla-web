@@ -5,6 +5,7 @@ import { CARD_LAYOUT_WIDTH_PX, cardLayoutWidthOf } from '@scylla/ui';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { selectionStore } from '@scylla/ui/stores';
+import { withAppQueryClient } from '@test/app-query-client.ts';
 import { addRow, expectAddRow } from '@test/add-row.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
@@ -72,11 +73,14 @@ const grantEverything = () =>
     },
   });
 
-const setUp = (getMetadataByProjectId: () => Promise<unknown>, linked: unknown = null) => {
+const setUp = (
+  getMetadataByProjectId: () => Promise<unknown>,
+  linked: unknown = null,
+  restoreCache = withQueryClient().restore,
+) => {
   run = vi.fn().mockResolvedValue(undefined);
-  const cache = withQueryClient();
   teardown = [
-    cache.restore,
+    restoreCache,
     withRegistry({
       pipeline: {
         pipelineRepository: {
@@ -412,6 +416,16 @@ describe('DashboardPipelinePage', () => {
     expect(navigator.navigate).toHaveBeenCalledWith(
       '/acme/projects/project-1/pipelines/pipeline-1/jobs/job-7',
       undefined,
+    );
+  });
+
+  it('tells the user that the linked repository did not load: "Run" then asks for no commit', async () => {
+    const report = vi.fn();
+    const error = new ScyllaError('boom', { code: 'INTERNAL' });
+    setUp(() => Promise.resolve(page(pipelines)), Promise.reject(error), withAppQueryClient(report));
+
+    await waitFor(() =>
+      expect(report).toHaveBeenCalledWith(error, 'query', { noData: true, toastsLoadError: true }),
     );
   });
 

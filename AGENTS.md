@@ -466,7 +466,12 @@ no Result type: TanStack Query already holds the success or the failure of each 
 - **A query that fails with no data shows no toast: its place on the page shows the error**
   (`ErrorState`, a widget, a menu). A refresh that fails keeps the data and shows one toast. A read
   with no such place, for example one that a click starts, sets `meta: { toastsLoadError: true }`
-  where it is used. A mutation always gets the toast, or shows its own error (`showsOwnError`).
+  where it is used, or in the shared query options when no place of the app shows the error. The
+  order of two places that read one query does not matter: one that asks for the toast is enough.
+  A mutation always gets the toast, or shows its own error (`showsOwnError`).
+- **A failed read never becomes a fact.** "No workspace", a first dashboard, an empty list or a
+  switch on its default are false when the read failed. Test `loadFailureOf(query)` before the empty
+  state and before the default value.
 - **To give a code a more precise meaning, catch, re-code and throw**, in the repository (the
   `login` repository makes `UNAUTHENTICATED` into `INVALID_CREDENTIALS`).
 - **A response this build cannot use has its own code, raw.** Without the entity it must carry:

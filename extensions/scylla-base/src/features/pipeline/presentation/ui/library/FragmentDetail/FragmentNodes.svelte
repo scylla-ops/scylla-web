@@ -32,6 +32,7 @@
   const templatesQuery = createQuery(() => ({
     ...nodeTemplateQueries.list(),
     enabled: editable,
+    meta: { toastsLoadError: true },
   }));
   const quickAdd = createQuickAdd({
     entries: () => catalogEntries(templatesQuery.data ?? []),

@@ -32,7 +32,7 @@
 
   const server: string = import.meta.env.VITE_API_URL || window.location.origin;
 
-  const info = createQuery(() => appQueries.server());
+  const info = createQuery(() => ({ ...appQueries.server(), meta: { toastsLoadError: true } }));
 
   let capacity = $state(String(DEFAULT_INSTALL_OPTIONS.capacity));
   let runtime = $state<ContainerRuntime>(DEFAULT_INSTALL_OPTIONS.containerRuntime);

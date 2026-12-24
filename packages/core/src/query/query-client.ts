@@ -1,4 +1,9 @@
-import { MutationCache, QueryCache, QueryClient, type Query } from '@tanstack/query-core';
+import {
+  MutationCache,
+  QueryCache,
+  QueryClient,
+  type Query,
+} from '@tanstack/query-core';
 import type { QueryErrorHandler, QueryErrorOptions, QueryRetryPolicy } from '@scylla/core-sdk';
 
 /** What the `meta` of a query or a mutation says about its error. */
@@ -6,6 +11,29 @@ const flagsOf = (meta?: Record<string, unknown>): QueryErrorOptions => ({
   ...(meta?.showsOwnError === true && { showsOwnError: true }),
   ...(meta?.toastsLoadError === true && { toastsLoadError: true }),
 });
+
+type AnyQuery = Query<unknown, unknown, unknown>;
+
+/** False for a place that waits for its `enabled`: it reads nothing, so it does not count. */
+const isReading = (query: AnyQuery, { options }: AnyQuery['observers'][number]): boolean =>
+  (typeof options.enabled === 'function' ? options.enabled(query) : options.enabled) !== false;
+
+/**
+ * The flags of a query, from each place that reads it now. The `meta` of the query is the one of
+ * the last place that mounted, so it alone loses the flag of the others. The toast shows as soon as
+ * one place has nothing to show the error, and stops only when each place shows it.
+ */
+const queryFlagsOf = (query: AnyQuery): QueryErrorOptions => {
+  const places = query.observers
+    .filter(observer => isReading(query, observer))
+    .map(observer => flagsOf(observer.options.meta));
+  // A read with no place: `fetchQuery`.
+  if (places.length === 0) return flagsOf(query.meta);
+  return {
+    ...(places.every(place => place.showsOwnError) && { showsOwnError: true }),
+    ...(places.some(place => place.toastsLoadError) && { toastsLoadError: true }),
+  };
+};
 
 /**
  * The app's one query cache. Every error goes to the handlers of the
@@ -22,7 +50,7 @@ export const createAppQueryClient = (
   handlers: readonly QueryErrorHandler[],
   retryPolicies: readonly QueryRetryPolicy[] = [],
 ): QueryClient => {
-  const failing = new WeakSet<Query<unknown, unknown, unknown>>();
+  const failing = new WeakSet<AnyQuery>();
 
   const report = (
     error: unknown,
@@ -42,7 +70,7 @@ export const createAppQueryClient = (
     queryCache: new QueryCache({
       onError: (error, query) => {
         report(error, 'query', {
-          ...flagsOf(query.meta),
+          ...queryFlagsOf(query),
           ...(failing.has(query) && { repeated: true }),
           ...(query.state.data === undefined && { noData: true }),
         });

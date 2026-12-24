@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { QueryObserver, type QueryObserverOptions } from '@tanstack/query-core';
 import { describe, it, expect, vi } from 'vitest';
 import { createAppQueryClient } from '../query-client.ts';
 
@@ -163,5 +164,42 @@ describe('createAppQueryClient retry', () => {
       .catch(() => {});
 
     expect(attempts).toBe(1);
+  });
+});
+
+describe('createAppQueryClient, with several places that read the same query', () => {
+  const FLAG = { toastsLoadError: true };
+  const OWN = { showsOwnError: true };
+
+  /** Mounts one observer for each place, in this order, and gives what the handler got. */
+  const failWith = async (...places: Partial<QueryObserverOptions>[]) => {
+    const handler = vi.fn();
+    const client = createAppQueryClient([handler]);
+    const stops = places.map(place =>
+      new QueryObserver(client, { ...failingQuery(new Error('boom')), ...place }).subscribe(() => {}),
+    );
+    await vi.waitFor(() => expect(handler).toHaveBeenCalled());
+    stops.forEach(stop => stop());
+    return handler.mock.calls[0]?.[2];
+  };
+
+  it.each([
+    ['first', [{ meta: FLAG }, {}]],
+    ['last', [{}, { meta: FLAG }]],
+  ])('keeps the toast of the one with no place for the error, when it mounts %s', async (_order, places) => {
+    expect(await failWith(...places)).toEqual({ noData: true, toastsLoadError: true });
+  });
+
+  it.each([
+    ['first', [{ meta: OWN }, {}]],
+    ['last', [{}, { meta: OWN }]],
+  ])('is silent only when each place shows the error: one that shows it mounts %s', async (_order, places) => {
+    expect(await failWith(...places)).toEqual({ noData: true });
+    expect(await failWith({ meta: OWN }, { meta: OWN })).toEqual({ noData: true, showsOwnError: true });
+  });
+
+  it('does not count a place that does not read', async () => {
+    expect(await failWith({}, { meta: FLAG, enabled: false })).toEqual({ noData: true });
+    expect(await failWith({}, { meta: FLAG, enabled: () => false })).toEqual({ noData: true });
   });
 });

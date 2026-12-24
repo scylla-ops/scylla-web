@@ -69,7 +69,10 @@
   // Without LIST_USERS, a name finds nobody: only an email adds someone.
   const canListUsers = $derived(can(Permission.LIST_USERS));
 
-  const usersQuery = createQuery(() => userQueries.list({ enabled: canListUsers }));
+  const usersQuery = createQuery(() => ({
+    ...userQueries.list({ enabled: canListUsers }),
+    meta: { toastsLoadError: true },
+  }));
   const meQuery = createQuery(() => userQueries.me());
   const membersQuery = createQuery(() =>
     accessQueries.members(workspaceId ? workspaceRef(workspaceId) : null, { enabled: canRead }),

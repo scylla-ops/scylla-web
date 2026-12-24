@@ -37,6 +37,8 @@ export const vcsConnectionQueries = {
       queryFn: () => repository().getProviders(workspaceId),
       enabled: !!workspaceId,
       staleTime: 5 * 60 * 1000,
+      // The providers only change what the page offers: no place shows this error.
+      meta: { toastsLoadError: true },
     }),
 
   byWorkspace: (workspaceId: string, enabled = true) =>

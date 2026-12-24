@@ -25,9 +25,11 @@
   // The jobs of a project with no linked repository have no commit: no filter to offer.
   const filters = createJobFilters();
   const linked = $derived(!!runRequest.link);
-  const refsQuery = createQuery(() =>
-    repositoryLinkQueries.refs({ projectId: projectId ?? '', kind: 'branch' }, linked),
-  );
+  const refsQuery = createQuery(() => ({
+    ...repositoryLinkQueries.refs({ projectId: projectId ?? '', kind: 'branch' }, linked),
+    // The filter is empty, and nothing says why.
+    meta: { toastsLoadError: true },
+  }));
 </script>
 
 {#snippet toolbar()}

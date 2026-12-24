@@ -199,9 +199,9 @@ export interface ShellContributions {
 
 /** What the app knows of a query or a mutation that failed. */
 export interface QueryErrorOptions {
-  /** From `meta`: the page shows this error itself. */
+  /** From the `meta` of each place that reads the query: each of them shows this error itself. */
   showsOwnError?: true;
-  /** From `meta`: a read with no place that shows an error, so it gets the toast. */
+  /** From the `meta` of one place at least: it has nothing to show the error, so it gets the toast. */
   toastsLoadError?: true;
   /** The last fetch of this query failed too, so the user was told already. */
   repeated?: true;

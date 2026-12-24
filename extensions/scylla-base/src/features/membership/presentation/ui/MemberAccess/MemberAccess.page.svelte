@@ -48,6 +48,7 @@
   const projectsQuery = createQuery(() => ({
     ...projectQueries.lookup(workspaceId ?? ''),
     enabled: !!workspaceId,
+    meta: { toastsLoadError: true },
   }));
   const projects = $derived(projectsQuery.data?.items ?? []);
 

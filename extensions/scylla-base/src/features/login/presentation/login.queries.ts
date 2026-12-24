@@ -48,5 +48,7 @@ export const loginQueries = {
       queryKey: SIGN_IN_METHODS_QUERY_KEY(),
       queryFn: () => repository().listSignInMethods(),
       staleTime: Infinity,
+      // The buttons of the providers are absent, and no place says why.
+      meta: { toastsLoadError: true },
     }),
 };
