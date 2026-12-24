@@ -185,4 +185,6 @@ export { default as ResizableHandle } from './resizable/resizable-handle.svelte'
 export { Pane as ResizablePane } from 'paneforge';
 export type { PaneAPI as ResizablePaneApi } from 'paneforge';
 
+export { MENU_COLLISION_PADDING } from './menu-collision.ts';
+
 export { default as Toaster } from './sonner/sonner.svelte';

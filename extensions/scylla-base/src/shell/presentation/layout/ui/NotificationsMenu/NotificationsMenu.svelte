@@ -1,7 +1,14 @@
 <script lang="ts">
   import BellIcon from '@lucide/svelte/icons/bell';
   import { createQuery } from '@scylla/core-sdk';
-  import { Badge, Button, Popover, PopoverContent, PopoverTrigger } from '@scylla/ui/primitives';
+  import {
+    Badge,
+    Button,
+    MENU_COLLISION_PADDING,
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+  } from '@scylla/ui/primitives';
   import {
     badgeText,
     bellLabel,
@@ -46,7 +53,7 @@
     side="bottom"
     align="end"
     sideOffset={4}
-    collisionPadding={16}
+    collisionPadding={{ ...MENU_COLLISION_PADDING, left: 16, right: 16 }}
   >
     {#await loadNotificationsPanel() then { default: NotificationsPanel }}
       <NotificationsPanel onNavigate={() => (open = false)} />

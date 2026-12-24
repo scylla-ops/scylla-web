@@ -2,16 +2,24 @@
   import type { Snippet } from 'svelte';
   import { Select as SelectPrimitive } from 'bits-ui';
   import { cn } from '../../utils/index.ts';
+  import { MENU_COLLISION_PADDING } from '../menu-collision.ts';
 
   type Props = SelectPrimitive.ContentProps & { children?: Snippet };
 
-  let { class: className, align = 'center', children, ...rest }: Props = $props();
+  let {
+    class: className,
+    align = 'center',
+    collisionPadding = MENU_COLLISION_PADDING,
+    children,
+    ...rest
+  }: Props = $props();
 </script>
 
 <SelectPrimitive.Portal>
   <SelectPrimitive.Content
     data-slot="select-content"
     {align}
+    {collisionPadding}
     class={cn(
       // The three `--radix-select-*` variables become bits-ui's own. Missing one
       // costs an animation origin or a max height, and nothing fails loudly.

@@ -2,14 +2,14 @@
   import type { Snippet } from 'svelte';
   import { DropdownMenu as DropdownMenuPrimitive } from 'bits-ui';
   import { cn } from '../../utils/index.ts';
+  import { MENU_COLLISION_PADDING } from '../menu-collision.ts';
 
   type Props = DropdownMenuPrimitive.ContentProps & { children?: Snippet };
 
   let {
     class: className,
     sideOffset = 4,
-    // The least room to each edge of the window. The shadow goes 20 px below the menu.
-    collisionPadding = { top: 8, right: 8, bottom: 20, left: 8 },
+    collisionPadding = MENU_COLLISION_PADDING,
     children,
     onOpenAutoFocus,
     ref = $bindable(null),

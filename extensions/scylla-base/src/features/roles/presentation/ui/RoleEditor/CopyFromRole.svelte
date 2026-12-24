@@ -15,6 +15,7 @@
     CommandInput,
     CommandItem,
     CommandList,
+    MENU_COLLISION_PADDING,
     Popover,
     PopoverContent,
     PopoverTrigger,
@@ -74,7 +75,7 @@
     class="w-[300px] max-w-[calc(100vw-2rem)] rounded-xl p-1.5"
     side="bottom"
     align="end"
-    collisionPadding={16}
+    collisionPadding={{ ...MENU_COLLISION_PADDING, left: 16, right: 16 }}
   >
     <Command shouldFilter={false} loop label={t(rolesMessages.copyFromRole)}>
       <div class="flex h-[34px] items-center gap-2 rounded-lg border border-input bg-background px-2.5">

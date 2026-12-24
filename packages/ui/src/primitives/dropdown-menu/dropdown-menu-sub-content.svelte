@@ -3,6 +3,7 @@
   import { MediaQuery } from 'svelte/reactivity';
   import { DropdownMenu as DropdownMenuPrimitive } from 'bits-ui';
   import { cn } from '../../utils/index.ts';
+  import { MENU_COLLISION_PADDING } from '../menu-collision.ts';
 
   type Props = DropdownMenuPrimitive.SubContentProps & { children?: Snippet };
 
@@ -13,8 +14,7 @@
     class: className,
     side = phone.current ? 'bottom' : 'right',
     sideOffset = 4,
-    // The room of `DropdownMenuContent`.
-    collisionPadding = { top: 8, right: 8, bottom: 20, left: 8 },
+    collisionPadding = MENU_COLLISION_PADDING,
     children,
     ...rest
   }: Props = $props();

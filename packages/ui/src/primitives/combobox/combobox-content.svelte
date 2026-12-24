@@ -2,11 +2,18 @@
   import type { Snippet } from 'svelte';
   import { Combobox as ComboboxPrimitive } from 'bits-ui';
   import { cn } from '../../utils/index.ts';
+  import { MENU_COLLISION_PADDING } from '../menu-collision.ts';
 
   type Props = ComboboxPrimitive.ContentProps & { children?: Snippet };
 
   // On a phone the list has the width of its field; on a larger screen, a long option widens it.
-  let { class: className, align = 'start', collisionPadding = 8, children, ...rest }: Props = $props();
+  let {
+    class: className,
+    align = 'start',
+    collisionPadding = MENU_COLLISION_PADDING,
+    children,
+    ...rest
+  }: Props = $props();
 </script>
 
 <ComboboxPrimitive.Portal>
