@@ -104,6 +104,11 @@
     if (dashboard) dashboardEditor.start(dashboard.id, dashboard.widgets);
   };
 
+  /** Closes on success only: after a refusal, the person tries again with the same name. */
+  const rename = async (name: string) => {
+    if (renaming.current && (await dashboards.rename(renaming.current.id, name))) renaming.close();
+  };
+
   const remove = (id: string) => {
     const wasOpen = id === openId;
     dashboards.remove(id);
@@ -381,9 +386,7 @@
 <RenameDialog
   open={renaming.current !== null}
   name={renaming.shown?.name ?? ''}
-  onRename={name => {
-    if (renaming.current) dashboards.rename(renaming.current.id, name);
-    renaming.close();
-  }}
+  isPending={dashboards.saving}
+  onRename={rename}
   onClose={renaming.close}
 />

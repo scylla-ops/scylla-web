@@ -52,19 +52,30 @@ export const createDashboards = () => {
     query.data ?? (failure ? NO_DASHBOARD : firstDashboardSet(t(dashboardMessages.opsOverview))),
   );
 
-  /** A layout that the server does not have yet is created; else it changes at its version. */
-  const change = (id: string, next: { name?: string; widgets?: readonly LayoutWidget[]; visibility?: DashboardVisibility }) => {
+  /**
+   * A layout that the server does not have yet is created; else it changes at its version. Gives
+   * `false` when the server refuses: the mutation shows the toast.
+   */
+  const change = async (
+    id: string,
+    next: { name?: string; widgets?: readonly LayoutWidget[]; visibility?: DashboardVisibility },
+  ): Promise<boolean> => {
     const dashboard = dashboardOf(set, id);
-    if (!dashboard) return;
-    if (dashboard.version === undefined) {
-      createOne.mutate({
-        name: next.name ?? dashboard.name,
-        widgets: next.widgets ?? dashboard.widgets,
-        visibility: next.visibility ?? 'private',
-      });
-      return;
+    if (!dashboard) return true;
+    try {
+      if (dashboard.version === undefined) {
+        await createOne.mutateAsync({
+          name: next.name ?? dashboard.name,
+          widgets: next.widgets ?? dashboard.widgets,
+          visibility: next.visibility ?? 'private',
+        });
+      } else {
+        await updateOne.mutateAsync({ id, version: dashboard.version, ...next });
+      }
+      return true;
+    } catch {
+      return false;
     }
-    updateOne.mutate({ id, version: dashboard.version, ...next });
   };
 
   return {
@@ -89,11 +100,15 @@ export const createDashboards = () => {
     /** `null`: the default dashboard. `undefined` when no dashboard has the id. */
     dashboardOf: (id: string | null): DashboardLayout | undefined => dashboardOf(set, id),
     isDefault: (id: string) => set.defaultId === id,
-    saveWidgets: (id: string, widgets: readonly LayoutWidget[]) => change(id, { widgets }),
-    rename: (id: string, name: string) => {
-      if (name.trim()) change(id, { name: name.trim() });
+    /** A change of a dashboard is on its way to the server. */
+    get saving() {
+      return createOne.isPending || updateOne.isPending;
     },
-    share: (id: string, visibility: DashboardVisibility) => change(id, { visibility }),
+    saveWidgets: (id: string, widgets: readonly LayoutWidget[]) => void change(id, { widgets }),
+    /** Resolves with `true` when the name is saved, or when there is nothing to change. */
+    rename: async (id: string, name: string): Promise<boolean> =>
+      name.trim() ? change(id, { name: name.trim() }) : true,
+    share: (id: string, visibility: DashboardVisibility) => void change(id, { visibility }),
     setDefault: (id: string) => setMyDefault(workspaceId, id),
     setTeamDefault: (id: string) => teamDefault.mutate(id),
     remove: (id: string) => {
