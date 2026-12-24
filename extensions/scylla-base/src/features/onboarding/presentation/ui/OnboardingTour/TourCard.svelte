@@ -51,6 +51,20 @@
     width = $bindable(0),
     height = $bindable(0),
   }: Props = $props();
+
+  let card = $state<HTMLElement | null>(null);
+  const shown = $derived(!hidden && height > 0);
+
+  // A press on a button of the card does not move the focus, and a step can take away the control
+  // that had it. The card then takes the focus: a screen reader says the step, and Tab starts there.
+  $effect(() => {
+    if (!shown || !title) return;
+    const frame = requestAnimationFrame(() => {
+      const { activeElement, body: page } = document;
+      if (activeElement === null || activeElement === page) card?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  });
 </script>
 
 {#snippet docsLink(target: TourLink)}
@@ -65,6 +79,7 @@
 {/snippet}
 
 <div
+  bind:this={card}
   {@attach holdPointer}
   bind:offsetWidth={width}
   bind:offsetHeight={height}
@@ -82,7 +97,7 @@
   )}
   style:left="{x}px"
   style:top="{y}px"
-  style:visibility={!hidden && height > 0 ? 'visible' : 'hidden'}
+  style:visibility={shown ? 'visible' : 'hidden'}
   style:opacity={hidden ? 0 : undefined}
 >
   <div class="flex items-center gap-2">

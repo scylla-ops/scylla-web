@@ -324,6 +324,43 @@ describe('FeatureHeader', () => {
     expect(texts).toEqual([]);
   });
 
+  it('gives the focus to the next action, when "Select all" or "Clear" turns itself off', async () => {
+    const onSelectAll = vi.fn(() => void rerender({ selectedCount: 3, allSelected: true }));
+    const onClearSelection = vi.fn(() => void rerender({ selectedCount: 0, allSelected: false }));
+    const { rerender } = render(FeatureHeader, {
+      count: 3,
+      label: 'Secret',
+      onSelectAll,
+      onClearSelection,
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Select all' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Clear' })).toHaveFocus());
+
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Select all' })).toHaveFocus());
+  });
+
+  it('gives the focus to New, after a delete of each item', async () => {
+    const onDeleteSelection = vi.fn(async () => {
+      await rerender({ count: 0, selectedCount: 0, allSelected: false });
+      return { deletedCount: 3, failedCount: 0 };
+    });
+    const { rerender } = render(FeatureHeader, {
+      count: 3,
+      label: 'Secret',
+      selectedCount: 3,
+      allSelected: true,
+      onSelectAll: vi.fn(),
+      onDeleteSelection,
+      onNew: vi.fn(),
+    });
+    await userEvent.click(deleteButton());
+    await confirm();
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'New Secret' })).toHaveFocus());
+  });
+
   it('starts no second delete while one runs, and says why', async () => {
     let end!: () => void;
     const onDeleteSelection = vi.fn(() => new Promise<void>(resolve => (end = resolve)));

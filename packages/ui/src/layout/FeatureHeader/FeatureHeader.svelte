@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { tick, type Snippet } from 'svelte';
   import ListChecksIcon from '@lucide/svelte/icons/list-checks';
   import TrashIcon from '@lucide/svelte/icons/trash-2';
   import XIcon from '@lucide/svelte/icons/x';
@@ -120,9 +120,37 @@
   let started = $state(false);
   const running = $derived(started || deleting);
 
+  /**
+   * An action of the selection turns itself off or goes away: the focus goes to the first of
+   * `parts` that is there, and not to the page. Not when the person is elsewhere by now.
+   */
+  const focusNext = async (...parts: ('clear' | 'select-all' | 'new')[]) => {
+    const from = document.activeElement;
+    await tick();
+    const now = document.activeElement;
+    if (now !== from && now !== null && now !== document.body) return;
+    for (const part of parts) {
+      const button = document.querySelector<HTMLButtonElement>(
+        `[data-part="feature-header-${part}"]:not(:disabled)`,
+      );
+      if (button) return button.focus({ preventScroll: true });
+    }
+  };
+
+  const selectAll = () => {
+    onSelectAll?.();
+    void focusNext('clear');
+  };
+
+  const clearSelection = () => {
+    onClearSelection?.();
+    void focusNext('select-all');
+  };
+
   const handleDelete = async () => {
     // The delete clears the selection, so `selectedCount` reads 0 once it resolves.
     const asked = selectedCount;
+    const all = allSelected;
     started = true;
     asking.close();
     try {
@@ -141,6 +169,12 @@
       // The error toast comes from the global mutation handler.
     } finally {
       started = false;
+      const active = document.activeElement;
+      const onDelete = active === document.querySelector('[data-part="feature-header-delete"]');
+      if (selectedCount === 0 && (onDelete || active === document.body)) {
+        // With each item gone, "Select all" goes away too.
+        void (all ? focusNext('new') : focusNext('select-all', 'new'));
+      }
     }
   };
 </script>
@@ -164,7 +198,7 @@
   -->
   {#if selectedCount > 0 && onClearSelection}
     <span class="flex" in:enter out:exit>
-      <Button {variant} class={onBar ? barButton : undefined} onclick={onClearSelection}>
+      <Button {variant} class={onBar ? barButton : undefined} onclick={clearSelection} data-part="feature-header-clear">
         {@render barLabel(XIcon, t(featureHeaderMessages.clear), onBar)}
       </Button>
     </span>
@@ -180,6 +214,7 @@
         variant="destructive"
         onclick={() => asking.open(selectedCount)}
         class={onBar ? 'size-11' : undefined}
+        data-part="feature-header-delete"
       >
         <TrashIcon class="size-4" />
         <span class="sr-only">{t(featureHeaderMessages.delete)}</span>
@@ -193,7 +228,8 @@
         {variant}
         class={onBar ? barButton : undefined}
         disabled={allSelected || selectDisabled}
-        onclick={onSelectAll}
+        onclick={selectAll}
+        data-part="feature-header-select-all"
       >
         {@render barLabel(ListChecksIcon, t(featureHeaderMessages.selectAll), onBar)}
       </Button>

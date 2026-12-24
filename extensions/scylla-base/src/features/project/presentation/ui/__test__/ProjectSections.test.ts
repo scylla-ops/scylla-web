@@ -893,6 +893,10 @@ describe('the calls to action of the sections', () => {
     expect(ofUngrouped).not.toBeInTheDocument();
 
     await userEvent.keyboard('{Escape}');
+    // The button is back in the place of the row, with the focus.
+    await waitFor(() =>
+      expect(document.querySelector('[data-part="project-new-group-end"]')).toHaveFocus(),
+    );
     await userEvent.click(within(section('No group')).getByRole('button', { name: 'New group' }));
     expect(screen.getByRole('textbox', { name: 'Group name' })).toBeInTheDocument();
   });
