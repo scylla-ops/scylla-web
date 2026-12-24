@@ -1,7 +1,7 @@
 import { untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 import { motionDuration } from '@scylla/ui';
-import { dialogHoldStore } from '@scylla/ui/stores';
+import { dialogHoldStore, toastPlaceStore } from '@scylla/ui/stores';
 import type { OnboardingSubject } from '@base/features/onboarding/domain/structs/onboarding-status.struct.ts';
 import {
   easeRects,
@@ -355,11 +355,15 @@ export const holdDialogs =
     return () => dialogHoldStore.setState({ held: false, onBlocked: undefined });
   };
 
-/** Tells what lies outside the tour, such as a launcher in the same corner, to stay out of it. */
+/** Tells what lies outside the tour, such as a launcher or a message in the same corner, to stay out of it. */
 export const markTourActive: Attachment<HTMLElement> = node => {
   const root = node.ownerDocument.documentElement;
   root.setAttribute('data-tour-active', '');
-  return () => root.removeAttribute('data-tour-active');
+  toastPlaceStore.setState({ away: true });
+  return () => {
+    root.removeAttribute('data-tour-active');
+    toastPlaceStore.setState({ away: false });
+  };
 };
 
 export interface TourKeyboard {

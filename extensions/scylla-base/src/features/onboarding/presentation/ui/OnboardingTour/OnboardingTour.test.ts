@@ -166,6 +166,17 @@ describe('OnboardingTour', () => {
     );
   });
 
+  it('gives the focus to the card of a step, so that Tab and a screen reader start there', async () => {
+    // jsdom has no layout: the card has a height only here, and it is hidden without one.
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(120);
+    teardown.push(() => height.mockRestore());
+    setUp({ kind: 'in-progress', tour: 'agent', step: 'agent-page' });
+    pageElement('<div data-tour="runner-details"></div>', '[data-tour="runner-details"]');
+
+    expect(await screen.findByText('Your runner')).toBeInTheDocument();
+    await waitFor(() => expect(document.activeElement).toHaveAttribute('data-tour-focus'));
+  });
+
   it('stays away from a user who cannot create a runner', async () => {
     grant(Permission.CREATE_PROJECT);
     const { saveStatus } = setUp();

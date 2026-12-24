@@ -7,16 +7,19 @@
   import { MediaQuery } from 'svelte/reactivity';
   import { Toaster as Sonner, type ToasterProps } from 'svelte-sonner';
   import { currentTheme } from '../../stores/theme.store.ts';
+  import { toastPlaceStore } from '../../stores/toast-place.store.ts';
+  import { toRune } from '../../stores/to-rune.adapter.svelte.ts';
 
   let { ...rest }: ToasterProps = $props();
 
   // On a phone, the bottom of the screen holds the buttons of a dialog and the selection bar.
   const phone = new MediaQuery('(max-width: 639px)');
+  const place = toRune(toastPlaceStore);
 </script>
 
 <Sonner
   theme={currentTheme()}
-  position={phone.current ? 'top-center' : 'bottom-right'}
+  position={phone.current || place().away ? 'top-center' : 'bottom-right'}
   offset={phone.current ? 8 : undefined}
   mobileOffset={8}
   class="toaster group"
