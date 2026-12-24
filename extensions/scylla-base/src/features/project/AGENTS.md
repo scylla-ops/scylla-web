@@ -153,7 +153,7 @@ presentation/
                                      another section
   ui/project-layout.context.ts       what the menu of a card reads from the page
   ui/group-focus.attachments.svelte.ts   `?group=<id>`: opens, scrolls to and flashes a group
-  ui/ProjectSections/                the sections, their headers (with "+" and « New group »), the
+  ui/ProjectSections/                the sections (and the form of two while they load), their headers (with "+" and « New group »), the
                                      group menu, the group name row, the grid with the drop slot and
                                      the ghost card, the line of chips of a folded section
                                      (FoldedPreview, folded-chips.attachments.ts), the stagger of the

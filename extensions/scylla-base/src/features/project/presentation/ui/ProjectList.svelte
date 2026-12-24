@@ -9,6 +9,7 @@
   import ProjectEmpty from './ProjectResults/ProjectEmpty.svelte';
   import ProjectShowMore from './ProjectResults/ProjectShowMore.svelte';
   import ProjectSections from './ProjectSections/ProjectSections.svelte';
+  import ProjectSectionsSkeleton from './ProjectSections/ProjectSectionsSkeleton.svelte';
   import ProjectToolbar from './ProjectToolbar/ProjectToolbar.svelte';
   import { createGroupReorder } from './group-reorder.state.svelte.ts';
   import { setProjectLayout } from './project-layout.context.ts';
@@ -255,7 +256,7 @@
       {/if}
     {/if}
   {:else if sections.loading}
-    <ListSkeleton rows={list.phone ? 3 : 6} class={grid} rowClass={skeleton} />
+    <ProjectSectionsSkeleton density={densities.default} />
   {:else if sections.failed}
     <ErrorState
       message={t(projectMessages.loadError)}

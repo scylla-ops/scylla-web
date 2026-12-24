@@ -101,6 +101,26 @@ describe('ProjectList', () => {
     expect(search).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 18 }));
   });
 
+  it('shows the form of two sections and keeps the room of the counts while the projects load', async () => {
+    let resolve = (_: never[]) => {};
+    groups.list.mockReturnValue(new Promise<never[]>(done => (resolve = done)));
+    render(ProjectList, { workspaceId: 'org-1' });
+
+    const skeleton = screen.getByRole('status', { name: 'Loading…' });
+    // Two sections, each with the bar of its header and one row of cards.
+    expect(skeleton.children).toHaveLength(2);
+    for (const section of skeleton.children) {
+      expect(section.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(1 + 3);
+    }
+    const chips = document.querySelectorAll('[data-part="segmented-count"]');
+    expect(chips).toHaveLength(4);
+
+    resolve([]);
+    expect(await screen.findByText('6 of 43 projects')).toBeInTheDocument();
+    expect(skeleton).not.toBeInTheDocument();
+    expect(document.querySelectorAll('[data-part="segmented-count"]')).toHaveLength(4);
+  });
+
   it('searches after a pause with the text in the URL, and clears the search', async () => {
     render(ProjectList, { workspaceId: 'org-1' });
     await screen.findByText('6 of 43 projects');

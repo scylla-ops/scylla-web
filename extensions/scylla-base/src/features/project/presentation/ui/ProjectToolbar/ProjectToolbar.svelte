@@ -96,24 +96,34 @@
         : undefined,
   );
 
+  /** Two digits: the counts that come do not move the filter. A phone shows no count. */
+  const reserveCount = $derived(phone ? undefined : 99);
   const healthOptions: SegmentedOption<ProjectHealth>[] = $derived([
-    { value: 'all', label: t(projectMessages.healthAll), count: phone ? undefined : counts?.total },
+    {
+      value: 'all',
+      label: t(projectMessages.healthAll),
+      count: phone ? undefined : counts?.total,
+      reserveCount,
+    },
     {
       value: 'failed',
       label: t(projectMessages.healthFailed),
       count: phone ? undefined : counts?.failed,
+      reserveCount,
       dot: { color: 'text-destructive' },
     },
     {
       value: 'running',
       label: t(projectMessages.healthRunning),
       count: phone ? undefined : counts?.running,
+      reserveCount,
       dot: { color: 'text-warning' },
     },
     {
       value: 'pending',
       label: t(projectMessages.healthPending),
       count: phone ? undefined : counts?.pending,
+      reserveCount,
       dot: { color: 'text-status-queued' },
     },
   ]);
