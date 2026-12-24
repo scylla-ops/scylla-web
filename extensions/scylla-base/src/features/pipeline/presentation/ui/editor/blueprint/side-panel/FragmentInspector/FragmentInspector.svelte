@@ -93,7 +93,7 @@
 
       {#if inspector.version?.parameters.length}
         <section class="flex flex-col gap-3 border-t px-4 pt-4">
-          <h3 class="text-[11px] tracking-wider text-muted-foreground uppercase">
+          <h3 class="text-xs text-muted-foreground">
             {t(libraryMessages.parameters)}
           </h3>
           {#each inspector.version.parameters as parameter (parameter.key)}
@@ -108,7 +108,7 @@
       {/if}
 
       <section class="flex flex-col gap-2 border-t px-4 pt-4">
-        <h3 class="text-[11px] tracking-wider text-muted-foreground uppercase">
+        <h3 class="text-xs text-muted-foreground">
           {t(libraryMessages.actions)}
         </h3>
         <Button
@@ -131,7 +131,7 @@
       </section>
 
       <section class="border-t px-4 pt-4">
-        <h3 class="pb-2 text-[11px] tracking-wider text-muted-foreground uppercase">
+        <h3 class="pb-2 text-xs text-muted-foreground">
           {t(libraryMessages.history)}
         </h3>
         <VersionHistory versions={inspector.versions} current={inspector.link.version} compact />

@@ -13,7 +13,7 @@
 <!-- The cases of a switch, read only: the port that each one opens and the rules it matches. -->
 {#if details.cases.length}
   <section class="flex flex-col gap-1.5">
-    <h3 class="text-[11px] tracking-wider text-muted-foreground uppercase">
+    <h3 class="text-xs text-muted-foreground">
       {t(nodeMessages.cases)}
     </h3>
     <ul class="flex flex-col gap-2">

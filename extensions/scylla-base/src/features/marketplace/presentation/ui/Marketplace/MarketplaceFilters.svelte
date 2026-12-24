@@ -17,7 +17,7 @@
 <!-- The checkboxes of a facet add up; the counts say what each one keeps within the search. -->
 <aside class="flex flex-col gap-5 text-sm">
   <section class="flex flex-col gap-2">
-    <h3 class="text-xs text-muted-foreground uppercase">{t(marketplaceMessages.publisherHeading)}</h3>
+    <h3 class="text-xs text-muted-foreground">{t(marketplaceMessages.publisherHeading)}</h3>
     <label class="flex items-center gap-2">
       <span class="flex-1">{t(marketplaceMessages.verifiedOnly)}</span>
       <Switch
@@ -34,7 +34,7 @@
   </section>
 
   <section class="flex flex-col gap-2">
-    <h3 class="text-xs text-muted-foreground uppercase">{t(marketplaceMessages.categoryHeading)}</h3>
+    <h3 class="text-xs text-muted-foreground">{t(marketplaceMessages.categoryHeading)}</h3>
     {#each MARKETPLACE_CATEGORIES as category (category)}
       <FacetOption
         label={t(categoryName(category))}
@@ -46,7 +46,7 @@
   </section>
 
   <section class="flex flex-col gap-2">
-    <h3 class="text-xs text-muted-foreground uppercase">{t(marketplaceMessages.stackHeading)}</h3>
+    <h3 class="text-xs text-muted-foreground">{t(marketplaceMessages.stackHeading)}</h3>
     {#each PACKAGE_STACKS as stack (stack)}
       <FacetOption
         label={STACK_NAMES[stack]}

@@ -43,7 +43,7 @@
     class="relative flex items-center px-4 pt-3 pb-1.5"
     {@attach acceptNodeDrop(() => ({ target: null, drag }))}
   >
-    <span class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+    <span class="text-xs font-medium text-muted-foreground">
       {t(scriptingMessages.nodes)} · {nodes.length}
     </span>
     {#if drag.dragged !== null}
@@ -67,7 +67,7 @@
       <div role="group" aria-labelledby="{uid}-stage-{index}">
         <h3
           id="{uid}-stage-{index}"
-          class="px-2.5 pt-1 pb-0.5 text-[11px] tracking-wide text-muted-foreground uppercase"
+          class="px-2.5 pt-1 pb-0.5 text-xs text-muted-foreground"
         >
           {t(scriptingMessages.stage(index + 1))}
         </h3>

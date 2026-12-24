@@ -21,7 +21,7 @@
 
 <!-- The version the block links. Another one is taken at once, with the values kept. -->
 <section class="flex flex-col gap-2 px-4">
-  <h3 id="block-version" class="text-[11px] tracking-wider text-muted-foreground uppercase">
+  <h3 id="block-version" class="text-xs text-muted-foreground">
     {t(libraryMessages.versionLabel)}
   </h3>
   <div class="flex items-center gap-2">

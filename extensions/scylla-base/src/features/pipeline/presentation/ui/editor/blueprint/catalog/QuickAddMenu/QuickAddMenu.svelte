@@ -94,7 +94,7 @@
         <div role="group" aria-labelledby="{uid}-{group}">
           <p
             id="{uid}-{group}"
-            class="px-2 pt-1.5 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+            class="px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground"
           >
             {t(CATALOG_GROUP_TITLES[group])}
           </p>

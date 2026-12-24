@@ -80,7 +80,7 @@
       placeholder={t(messages.searchKinds)}
       bind:value={query}
     />
-    <p class="hidden px-1 pt-1 text-[11px] text-muted-foreground uppercase md:block">{t(messages.kinds)}</p>
+    <p class="hidden px-1 pt-1 text-xs font-medium text-muted-foreground md:block">{t(messages.kinds)}</p>
     <ul class="relative -m-1 flex min-h-0 gap-1.5 overflow-x-auto p-1 md:flex-col md:gap-1 md:overflow-x-visible md:overflow-y-auto">
       {#each kinds as item (item.kind)}
         <li class={cn('shrink-0', item.data.length === 0 && 'max-md:hidden')}>

@@ -30,7 +30,7 @@
 </script>
 
 {#snippet heading(title: string)}
-  <h3 class="text-[11px] tracking-wider text-muted-foreground uppercase">{title}</h3>
+  <h3 class="text-xs text-muted-foreground">{title}</h3>
 {/snippet}
 
 <!-- One node of a file pipeline, read only: each of its fields, with no field to edit. -->

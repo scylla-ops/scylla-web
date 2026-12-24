@@ -29,7 +29,7 @@
 <!-- The slides of the intro. The dialog makes this part again at each opening: the first slide
      comes back. Each part is a child of the stable column of the dialog. -->
 <div class="flex items-center gap-2">
-  <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+  <span class="text-xs font-medium text-muted-foreground">
     {choosing ? t(m.introEyebrow) : t(m.introEyebrowCount(index + 1, total))}
   </span>
   <span class="flex-1"></span>

@@ -104,7 +104,7 @@
           {#if section.title}
             <h3
               class={cn(
-                'py-1 text-xs text-muted-foreground uppercase',
+                'py-1 text-xs text-muted-foreground',
                 onToggleSelect ? 'pr-2 pl-6' : 'px-2',
               )}
             >

@@ -13,7 +13,7 @@
 
 <!-- The starters of "New pipeline", as links: a middle click opens the editor in a new tab. -->
 <div class="flex w-full max-w-3xl flex-col items-center gap-3 pt-3">
-  <p class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+  <p class="text-xs font-medium text-muted-foreground">
     {t(m.orStartFrom)}
   </p>
   <!-- On a wide screen each card shares 3 rows: the icons, the titles and the texts line up. -->

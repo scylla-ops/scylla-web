@@ -36,7 +36,7 @@
 
   <div class="relative min-h-0 flex-1 overflow-y-auto">
     <section class="border-b px-4 py-3">
-      <h3 class="pb-2 text-[11px] tracking-wider text-muted-foreground uppercase">
+      <h3 class="pb-2 text-xs text-muted-foreground">
         {t(libraryMessages.selectionNodes)}
       </h3>
       <ul class="flex flex-col gap-1.5">
@@ -63,7 +63,7 @@
     </section>
 
     <section class="px-4 py-3">
-      <h3 class="pb-2 text-[11px] tracking-wider text-muted-foreground uppercase">
+      <h3 class="pb-2 text-xs text-muted-foreground">
         {t(libraryMessages.detectedParameters)}
       </h3>
       {#if parameters.length}

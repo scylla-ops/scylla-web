@@ -90,7 +90,7 @@
 {/snippet}
 
 {#snippet group(title: string)}
-  <h3 class="px-2 pt-3 pb-1 text-[11px] tracking-wider text-muted-foreground uppercase">
+  <h3 class="px-2 pt-3 pb-1 text-xs text-muted-foreground">
     {title}
   </h3>
 {/snippet}

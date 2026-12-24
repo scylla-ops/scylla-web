@@ -22,7 +22,7 @@
     <PlayIcon class="size-3.5 fill-primary-foreground text-primary-foreground" />
   </span>
   <div class="min-w-0 flex-1">
-    <p class="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+    <p class="text-[10px] font-medium text-muted-foreground">
       {t(pipelineMessages.pipeline)}
     </p>
     <p class="truncate text-[13px] font-semibold">{name}</p>

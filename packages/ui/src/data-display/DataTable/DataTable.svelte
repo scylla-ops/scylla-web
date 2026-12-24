@@ -161,7 +161,7 @@
           <div class="flex min-w-0 items-center gap-2">
             {#if label}
               <dt
-                class="text-[0.625rem] font-semibold tracking-[0.08em] whitespace-nowrap text-muted-foreground/90 uppercase"
+                class="text-xs font-medium text-muted-foreground whitespace-nowrap"
               >
                 {label}
               </dt>

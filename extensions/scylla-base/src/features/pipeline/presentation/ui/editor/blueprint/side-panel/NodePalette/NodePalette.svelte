@@ -37,7 +37,7 @@
   <div class="relative min-h-0 flex-1 overflow-y-auto px-2 pb-2">
     {#each groups as { group, items } (group)}
       <h3
-        class="px-2 pt-3 pb-1 text-[11px] tracking-wider text-muted-foreground uppercase"
+        class="px-2 pt-3 pb-1 text-xs text-muted-foreground"
       >
         {t(CATALOG_GROUP_TITLES[group])}
       </h3>

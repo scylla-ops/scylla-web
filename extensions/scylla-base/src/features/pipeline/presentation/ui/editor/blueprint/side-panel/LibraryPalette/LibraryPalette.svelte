@@ -60,7 +60,7 @@
       {:else}
         <div in:enter out:exit>
           {#each groups as group (group.title)}
-            <h3 class="flex items-center gap-1.5 px-2 pt-3 pb-1 text-[11px] tracking-wider text-muted-foreground uppercase">
+            <h3 class="flex items-center gap-1.5 px-2 pt-3 pb-1 text-xs text-muted-foreground">
               {#if group.icon}<StarIcon class="size-3" />{/if}
               {group.title}
             </h3>

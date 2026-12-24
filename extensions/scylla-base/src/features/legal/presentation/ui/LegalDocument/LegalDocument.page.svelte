@@ -134,7 +134,7 @@
         {#key page.kind}
           <article class="flex max-w-3xl min-w-0 flex-col gap-6" {@attach followSections(id => (active = id))}>
             <div class="flex flex-col gap-2">
-              <p class="text-xs font-medium tracking-wide text-primary uppercase">
+              <p class="text-xs font-medium text-muted-foreground">
                 {t(messages.eyebrow(page.kindTitle))}
               </p>
               <h1>{page.title}</h1>
