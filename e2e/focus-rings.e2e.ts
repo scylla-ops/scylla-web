@@ -357,7 +357,7 @@ test('the controls of a row show their whole ring, in a table and in a card', as
       await dismissOverlays(page);
       const row = page
         .getByRole('main')
-        .locator('[data-part="data-table-row"], tbody tr')
+        .locator('[data-part="data-table-row"], tbody tr, article[data-context-menu-target]')
         .filter({ has: page.getByRole('button', { name: control }) })
         .first();
       const last = row.getByRole('button', { name: control });
