@@ -11,6 +11,14 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-25
+
+The forms guide you to the end, the dashboard shows whole at each size, and Scylla is easy to use on
+a phone. This web app works with a server of `scylla-ce` 0.8.3, 0.8.2, 0.8.1 or 0.8.0.
+
+Two changes are **breaking** for the authors of an extension: `DataTable` and
+`ConfirmOperationAlertDialog` of `@scylla/ui`. They are in **Changed**.
+
 ### Added
 
 - `@scylla/ui`: `keepHeight` in `@scylla/ui/layout`, which keeps a list at its height while a
@@ -1405,7 +1413,8 @@ Changed.
 - The tab title shows the version of the app. It said 0.4: the title now comes from the
   version of `apps/web/package.json`.
 
-[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.8.2...HEAD
+[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.8.3...HEAD
+[0.8.3]: https://github.com/scylla-ops/scylla-web/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/scylla-ops/scylla-web/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/scylla-ops/scylla-web/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/scylla-ops/scylla-web/compare/v0.7.7...v0.8.0
