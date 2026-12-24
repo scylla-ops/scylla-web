@@ -66,13 +66,15 @@ export class DefaultLoginRepository implements LoginRepository {
   }
 
   public async signUp(input: SignUpInput) {
-    const { email, password, displayName, invitationToken = '', acceptedTermsVersion } = input;
+    const { email, password, displayName, invitationToken = '' } = input;
+    const { acceptedTermsVersion, signUpSource } = input;
     await this.accounts.signUp({
       email,
       password,
       displayName,
       invitationToken,
       acceptedTermsVersion,
+      signUpSource,
     }).response;
   }
 

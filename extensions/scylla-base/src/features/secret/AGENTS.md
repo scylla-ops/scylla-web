@@ -89,7 +89,10 @@ reads it with `onOpenRequest` and opens the create dialog.
 - **The edit form never shows the current value.** Its value field starts empty, and an empty
   field keeps the value: the UI cannot send an empty value. A new value opens
   `ReplaceSecretValueDialog` first, in the destructive style; a description change alone does
-  not. The edit action and the warning list need their own permissions: `UPDATE_SECRET` on the
+  not. "Cancel" of this warning goes back to the form with the typed value. `EditSecretDialog` keeps
+  that value while it is open only: it forgets it when the form closes and after a success. After
+  "Cancel", the form is `dismissible="button"`: `ScyllaDialog` protects only the text typed in the
+  same opening. The edit action and the warning list need their own permissions: `UPDATE_SECRET` on the
   project for the row action, `LIST_PIPELINES_BY_PROJECT` for the list in the warning. Without
   that permission, or when the list does not load, the warning says so in one line: the user
   must not read a missing list as "no pipeline".

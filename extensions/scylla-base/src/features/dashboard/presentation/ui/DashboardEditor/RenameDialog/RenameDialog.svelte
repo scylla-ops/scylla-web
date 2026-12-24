@@ -6,11 +6,13 @@
   interface Props {
     open: boolean;
     name: string;
+    /** The rename runs: the dialog waits for its answer. */
+    isPending?: boolean;
     onRename: (name: string) => void;
     onClose: () => void;
   }
 
-  let { open, name, onRename, onClose }: Props = $props();
+  let { open, name, isPending = false, onRename, onClose }: Props = $props();
 
   const items = $derived<readonly FormItem<'name'>[]>([
     {
@@ -28,6 +30,7 @@
   onOpenChange={next => !next && onClose()}
   title={t(messages.rename)}
   {items}
+  {isPending}
   submitLabel={t(messages.rename)}
   pendingLabel={t(messages.rename)}
   onSubmit={values => onRename(values.name)}

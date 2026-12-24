@@ -96,6 +96,17 @@ describe('ForgotPasswordPage', () => {
     );
   });
 
+  it('keeps the origin of a sign-up in the way back', () => {
+    history.replaceState(null, '', '/forgot-password?from=home-hero');
+    setUp();
+
+    expect(screen.getByRole('link', { name: 'Back to sign in' })).toHaveAttribute(
+      'href',
+      '/login?from=home-hero',
+    );
+    history.replaceState(null, '', '/');
+  });
+
   it('links back to the sign-in page', () => {
     setUp();
 

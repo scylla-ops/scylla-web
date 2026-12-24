@@ -34,7 +34,12 @@
   import { createCompactContainer, createDialogTarget } from '@scylla/ui/state';
   import { toRune } from '@scylla/ui/stores';
   import { t } from '@scylla/ui/i18n';
-  import { isLoadFailed, titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import {
+    isLoadFailed,
+    loadFailureOf,
+    oneFailureOf,
+    titledLoadFailureOf,
+  } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { cn } from '@scylla/ui/utils';
   import { RunnerLabels, IdentityAvatar } from '@shared/presentation/ui';
   import { NO_VALUE } from '@shared/utils/date-utils.ts';
@@ -87,8 +92,12 @@
   const canReadAccess = $derived(can(Permission.LIST_WORKSPACE_MEMBERS, target));
 
   const runners = createQuery(() => appQueries.list(workspaceId, 'runners'));
-  const failure = $derived(titledLoadFailureOf(runners, runnerPageMessages.runnersLoadError));
   const stats = createQuery(() => appQueries.runnerStats(workspaceId));
+  /** Only the runners replace the list. "Try again" then reads the figures too: their poll is slow. */
+  const failure = $derived.by(() => {
+    const own = titledLoadFailureOf(runners, runnerPageMessages.runnersLoadError);
+    return own && oneFailureOf([own, loadFailureOf(stats)]);
+  });
   const runnerIds = $derived((runners.data ?? []).map(runner => runner.id));
   const access = createQuery(() => ({
     ...appQueries.runnerAccess(workspaceId, runnerIds, canReadAccess),

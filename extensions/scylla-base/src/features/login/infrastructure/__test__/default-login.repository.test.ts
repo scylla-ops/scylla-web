@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { IAccountServiceClient } from '@base/generated/scylla/accounts/v1/account_service.client.ts';
+import { SignUpRequest } from '@base/generated/scylla/accounts/v1/account_service.ts';
 import type { IProfileServiceClient } from '@base/generated/scylla/accounts/v1/profile_service.client.ts';
 import { failedCall, unaryCall } from '@test/grpc.ts';
 import { DefaultLoginRepository } from '../default-login.repository.ts';
@@ -103,6 +104,22 @@ describe('DefaultLoginRepository', () => {
       displayName: 'Ada',
       invitationToken: '',
     });
+  });
+
+  it('sends the origin of the sign-up, and no field when it is not known', async () => {
+    const fields = { email: 'ada@example.com', password: 'hunter22', displayName: 'Ada' };
+    const client = accounts();
+    const repository = new DefaultLoginRepository(client, profiles());
+
+    await repository.signUp({ ...fields, signUpSource: 'home-hero' });
+    await repository.signUp(fields);
+
+    const [known, unknown] = vi
+      .mocked(client.signUp)
+      .mock.calls.map(([request]) => SignUpRequest.toBinary(request));
+    expect(SignUpRequest.fromBinary(known).signUpSource).toBe('home-hero');
+    // An older server gets the message that it knows.
+    expect(unknown).toEqual(SignUpRequest.toBinary({ ...fields, invitationToken: '' }));
   });
 
   it('sends the version of the terms that the person accepted', async () => {

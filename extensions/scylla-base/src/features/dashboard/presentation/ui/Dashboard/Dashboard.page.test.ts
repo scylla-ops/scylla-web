@@ -935,6 +935,52 @@ describe('The edit mode', () => {
   });
 });
 
+describe('The rename of a dashboard', () => {
+  const refusal = () => Promise.reject(new ScyllaError('down', { code: 'UNAVAILABLE' }));
+  const sent = expect.objectContaining({ name: 'Release day' });
+
+  const nightBuilds = {
+    id: 'dashboard-1',
+    version: 1,
+    teamDefault: false,
+    name: 'Night builds',
+    widgets: [],
+    visibility: 'private',
+  } satisfies StoredDashboard;
+
+  it.each([
+    ['the server has', 'update', [nightBuilds], 'Night builds', [sent]],
+    // With no right to create, the page shows a first dashboard that the server does not have.
+    ['the server does not have yet', 'create', [], 'Ops overview', ['org-1', sent]],
+  ] as const)('keeps the dialog and the name when the server refuses, for a dashboard that %s', async (_case, call, stored, name, args) => {
+    const user = userEvent.setup();
+    server.dashboards = [...stored];
+    const spy = vi.spyOn(server, call).mockImplementation(refusal);
+    render(DashboardWithPanel);
+    await user.click(await screen.findByRole('button', { name: `Actions of ${name}` }));
+    await user.click(await findFloating('menuitem', 'Rename'));
+    const dialog = await screen.findByRole('dialog', { name: 'Rename' });
+    await focusSettled();
+    const field = within(dialog).getByRole('textbox', { name: 'Name' });
+    const send = within(dialog).getByRole('button', { name: 'Rename' });
+    await user.clear(field);
+    await user.type(field, 'Release day');
+
+    await user.click(send);
+
+    await vi.waitFor(() => expect(spy).toHaveBeenCalledWith(...args));
+    await vi.waitFor(() => expect(field).toBeEnabled());
+    expect(dialog).toBeInTheDocument();
+    expect(field).toHaveValue('Release day');
+
+    spy.mockRestore();
+    await user.click(send);
+
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(server.dashboards.map(item => item.name)).toContain('Release day');
+  });
+});
+
 describe('The share link', () => {
   const widgets = [{ id: 'w1', data: 'success-rate' as const, size: 's' as const }];
   const openOn = (visibility: 'private' | 'workspace') => {

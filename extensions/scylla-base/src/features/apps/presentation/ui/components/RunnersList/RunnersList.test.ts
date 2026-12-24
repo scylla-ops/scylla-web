@@ -202,6 +202,32 @@ describe('RunnersList', () => {
     expect(screen.getByText('build-linux-01')).toBeInTheDocument();
   });
 
+  it('reads the figures again with the runners on one "Try again"', async () => {
+    const user = userEvent.setup();
+    listRunnerStats = vi.fn().mockRejectedValue(new Error('down'));
+    setUp(ALL, Promise.reject(new Error('down')));
+    const retry = await screen.findByRole('button', { name: 'Try again' });
+    await waitFor(() => expect(listRunnerStats).toHaveBeenCalledOnce());
+    apps.listApps.mockResolvedValue(RUNNERS);
+    listRunnerStats.mockResolvedValue([]);
+
+    await user.click(retry);
+
+    expect(await screen.findByText('build-linux-01')).toBeInTheDocument();
+    expect(apps.listApps).toHaveBeenCalledTimes(2);
+    expect(listRunnerStats).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(queryByHint("We couldn't load the figures")).not.toBeInTheDocument());
+  });
+
+  it('keeps the list when only the figures fail', async () => {
+    listRunnerStats = vi.fn().mockRejectedValue(new Error('down'));
+    setUp(ALL);
+
+    expect(await screen.findByText('build-linux-01')).toBeInTheDocument();
+    await waitFor(() => expect(queryByHint("We couldn't load the figures")).toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+  });
+
   it('gives each row the height of a list row', async () => {
     setUp(ALL);
 

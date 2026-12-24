@@ -157,6 +157,7 @@ const OWN_DISMISS: Record<string, string> = {
   AddWorkspaceDialog: 'the first workspace has no way back',
   ConnectGitLabDialog: 'the person copies values from another page',
   DeleteAccountDialog: 'it holds while the call runs',
+  EditSecretDialog: 'it opens again with the typed value, after the warning',
   NewPersonalTokenDialog: 'its result shows a token one time',
 };
 

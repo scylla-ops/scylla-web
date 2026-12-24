@@ -1,6 +1,14 @@
 <script lang="ts">
   import { createMutation } from '@scylla/core-sdk';
-  import { FormDialog, FormItemType, type FormItem, type FormValues } from '@scylla/ui';
+  import {
+    FormItemType,
+    ScyllaDialog,
+    ScyllaForm,
+    SubmitButton,
+    type FormItem,
+    type FormValues,
+  } from '@scylla/ui';
+  import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { SecretEntity } from '@base/features/secret/domain/entities/secret.entity.ts';
   import {
@@ -22,12 +30,19 @@
 
   const update = createMutation(() => secretMutations.update(projectId));
 
-  let replacement = $state<UpdateSecretValues | null>(null);
+  /**
+   * The typed value, for the form when the person comes back from the warning. A secret value must
+   * not stay in memory: it goes when the dialogs close.
+   */
+  let typed = $state.raw<UpdateSecretValues | null>(null);
+  /** The warning is open, over the form that waits. */
+  let confirming = $state(false);
 
   const items = $derived<readonly FormItem<'value'>[]>([
     {
       id: 'value',
       label: t(messages.newValue),
+      defaultValue: typed?.secretId === secret?.id ? typed?.value : undefined,
       type: FormItemType.Input,
       inputType: 'text',
     },
@@ -36,36 +51,49 @@
   /** A new value breaks what the old one gave: the pipelines that use it are listed first. */
   const handleSubmit = ({ value }: FormValues<'value'>) => {
     if (!secret || !value.trim()) return;
-    replacement = { secretId: secret.id, value };
+    typed = { secretId: secret.id, value };
+    confirming = true;
   };
 
   const finish = () => {
-    replacement = null;
+    confirming = false;
+    typed = null;
     onClose();
   };
 
   /** Closes on success only: after a refusal, the person tries again with the same value. */
   const replace = () => {
-    if (replacement) update.mutate(replacement, { onSuccess: finish });
+    if (typed) update.mutate(typed, { onSuccess: finish });
   };
 </script>
 
-<FormDialog
-  open={open && replacement === null}
+<!-- Not `FormDialog`: after the warning, the form opens again with the typed value, and Escape or a
+  click outside must not lose it. -->
+<ScyllaDialog
+  open={open && !confirming}
   onOpenChange={next => {
-    if (!next) onClose();
+    if (!next) finish();
   }}
   title={t(messages.title(secret?.name ?? ''))}
-  {items}
-  submitLabel={t(messages.save)}
-  onSubmit={handleSubmit}
-/>
+  dismissible={typed ? 'button' : true}
+>
+  <ScyllaForm {items} onSubmit={handleSubmit}>
+    {#snippet footer()}
+      <DialogFooter>
+        <Button type="button" variant="outline" data-dialog-dismiss onclick={finish}>
+          {t(messages.cancel)}
+        </Button>
+        <SubmitButton label={t(messages.save)} />
+      </DialogFooter>
+    {/snippet}
+  </ScyllaForm>
+</ScyllaDialog>
 
 <ReplaceSecretValueDialog
-  open={replacement !== null}
+  open={confirming}
   {projectId}
   secretName={secret?.name ?? ''}
   pending={update.isPending}
-  onCancel={finish}
+  onCancel={() => (confirming = false)}
   onConfirm={replace}
 />

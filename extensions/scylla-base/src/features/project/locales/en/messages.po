@@ -452,6 +452,10 @@ msgstr "No project yet"
 msgid "No workspace selected"
 msgstr "No workspace selected"
 
+#: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:188
+msgid "Open the project"
+msgstr "Open the project"
+
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:59
 msgid "Pending"
 msgstr "Pending"

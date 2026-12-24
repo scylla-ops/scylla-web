@@ -537,7 +537,7 @@ describe('nodeIssues', () => {
   });
 });
 
-describe('pipelineIssue: switches and needs', () => {
+describe('pipelineIssue: steps, switches and needs', () => {
   it('names each node whose switch or needs the server refuses', () => {
     expect(
       pipelineIssue({
@@ -547,10 +547,22 @@ describe('pipelineIssue: switches and needs', () => {
     ).toEqual({ kind: 'nodes', ids: ['a', 'm'] });
   });
 
-  it('lets a node that cannot run yet go to the server, as before', () => {
+  it('names each node with no command or an empty script: the server refuses them', () => {
+    const script = (id: string, source: string): PipelineNodeEntity => ({
+      id,
+      deps: [],
+      env: [],
+      kind: 'script',
+      shell: 'sh',
+      script: source,
+    });
+
     expect(
-      pipelineIssue({ name: 'nightly', nodes: [{ ...execNode('a'), command: '' }] }),
-    ).toBeNull();
+      pipelineIssue({
+        name: 'nightly',
+        nodes: [{ ...execNode('a'), command: '' }, script('b', ' \n'), script('c', 'make')],
+      }),
+    ).toEqual({ kind: 'nodes', ids: ['a', 'b'] });
   });
 });
 

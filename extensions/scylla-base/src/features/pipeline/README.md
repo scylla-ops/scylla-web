@@ -93,7 +93,8 @@ what will happen, and you can still connect it to the node you meant.
   of a selected edge inserts a node in it.
 - The inspector applies every edit to the draft at once — there is no Save in the panel; the
   header's Save still saves the pipeline. A node that cannot run yet (no command, empty script)
-  is applied too, and the inspector and the node both say why: holding the edit back would show
+  is applied too, and the inspector and the node both say why. The header names it, and Save waits
+  for its step, because the server refuses the pipeline. Holding the edit back would show
   one node in the panel and another on the canvas, and lose the edit when the panel closes.
 
 ### The canvas opens on a still view

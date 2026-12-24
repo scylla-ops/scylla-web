@@ -14,6 +14,8 @@ export interface SignUpInput {
   invitationToken?: string;
   /** The version of the terms of service that the person accepted: absent when none need it. */
   acceptedTermsVersion?: string;
+  /** The button of the public site that brought the person: absent when it is not known. */
+  signUpSource?: string;
 }
 
 export interface LoginRepository {

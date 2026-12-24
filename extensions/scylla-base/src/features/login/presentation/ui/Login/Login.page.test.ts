@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { render, withRegistry, withQueryClient } from '@test/render.ts';
 import { installTestNavigator } from '@test/navigator.ts';
+import { toast } from '@scylla/ui/utils';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { LoginRepository } from '@base/features/login/domain/repository/login.repository.ts';
 import { loginPath } from '@base/features/login/presentation/mappers/return-path.mapper.ts';
@@ -90,6 +91,24 @@ describe('LoginPage', () => {
     await waitFor(() => expect(signInButton()).not.toHaveAttribute('aria-disabled'));
     expect(testNavigator.navigate).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Email or username')).toBeInTheDocument();
+  });
+
+  it('removes the message of a refusal at the next try', async () => {
+    const login = vi
+      .fn()
+      .mockRejectedValueOnce(new ScyllaError('bad credentials', { code: 'INVALID_CREDENTIALS' }))
+      .mockResolvedValue(undefined);
+    setUp(makeFakeRepository({ login }).repository);
+    render(LoginPage);
+    await signIn('ravenne', 'wrong');
+    await waitFor(() => expect(signInButton()).not.toHaveAttribute('aria-disabled'));
+    // What the global handler of the shell does with the refusal.
+    toast.error('Invalid credentials');
+
+    await userEvent.click(signInButton());
+
+    await waitFor(() => expect(testNavigator.navigate).toHaveBeenCalled());
+    expect(toast.getActiveToasts()).toEqual([]);
   });
 
   describe('an account that waits for the check of its email', () => {
@@ -273,7 +292,26 @@ describe('LoginPage', () => {
     const href = new URL(button.getAttribute('href') ?? '', window.location.origin);
     expect(href.pathname).toBe('/auth/github/start');
     expect(href.searchParams.get('return_to')).toBe(`${window.location.origin}/acme/projects`);
+    expect(href.searchParams.has('from')).toBe(false);
     expect(button).toHaveAttribute('rel', 'external');
+  });
+
+  it('gives the origin of a sign-up to the provider, and keeps it out of the way back', async () => {
+    setUp(
+      makeFakeRepository({
+        listSignInMethods: vi.fn().mockResolvedValue({
+          providers: [{ slug: 'github', displayName: 'GitHub', kind: 'github' }],
+          signUpMode: 'open',
+        }),
+      }).repository,
+    );
+    history.replaceState(null, '', '/login?from=home-hero#next=%2F');
+    render(LoginPage);
+
+    const button = await screen.findByRole('link', { name: 'Continue with GitHub' });
+    const { searchParams } = new URL(button.getAttribute('href') ?? '', window.location.origin);
+    expect(searchParams.get('from')).toBe('home-hero');
+    expect(searchParams.get('return_to')).toBe(`${window.location.origin}/`);
   });
 
   describe('the notice of the terms under the providers', () => {
@@ -340,6 +378,45 @@ describe('LoginPage', () => {
       'href',
       '/sign-up',
     );
+  });
+
+  it('keeps the origin of a sign-up in its links, and never sends it with a sign-in', async () => {
+    const { repository, login } = makeFakeRepository({
+      listSignInMethods: vi.fn().mockResolvedValue({ providers: [], signUpMode: 'open' }),
+    });
+    setUp(repository);
+    history.replaceState(null, '', '/login?from=home-hero#next=%2F');
+    render(LoginPage);
+
+    expect(await screen.findByRole('link', { name: 'No account yet? Create one' })).toHaveAttribute(
+      'href',
+      '/sign-up?from=home-hero',
+    );
+    expect(screen.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute(
+      'href',
+      '/forgot-password?from=home-hero',
+    );
+    await signIn();
+
+    await waitFor(() =>
+      expect(testNavigator.navigate).toHaveBeenCalledWith('/', { replace: true }),
+    );
+    expect(login).toHaveBeenCalledExactlyOnceWith('ravenne', 'hunter2');
+  });
+
+  it('ignores a wrong origin, with no message', async () => {
+    const { repository } = makeFakeRepository({
+      listSignInMethods: vi.fn().mockResolvedValue({ providers: [], signUpMode: 'open' }),
+    });
+    setUp(repository);
+    history.replaceState(null, '', '/login?from=%3Cscript%3Ex');
+    render(LoginPage);
+
+    expect(await screen.findByRole('link', { name: 'No account yet? Create one' })).toHaveAttribute(
+      'href',
+      '/sign-up',
+    );
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('shows no sign-up link on a closed server', async () => {

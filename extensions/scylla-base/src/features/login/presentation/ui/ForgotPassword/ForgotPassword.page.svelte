@@ -10,10 +10,15 @@
   } from './forgot-password.state.svelte.ts';
   import AuthLayout from '@shared/presentation/ui/layout/AuthLayout.svelte';
   import { LegalFooter } from '@platform/legal';
+  import {
+    signUpSourceOf,
+    withSignUpSource,
+  } from '@base/features/login/presentation/mappers/sign-up-source.mapper.ts';
   import { passwordResetMessages } from '@base/features/login/presentation/messages/password-reset.messages.ts';
 
   // Built during initialisation: its mutation needs an owner.
   const state = new ForgotPasswordState();
+  const signInHref = withSignUpSource('/login', signUpSourceOf(window.location.search));
 
   const SENT = {
     mail: passwordResetMessages.sentByMail,
@@ -65,7 +70,7 @@
   {/if}
 
   <a
-    href="/login"
+    href={signInHref}
     class="mt-6 block text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
   >
     {t(passwordResetMessages.backToSignIn)}

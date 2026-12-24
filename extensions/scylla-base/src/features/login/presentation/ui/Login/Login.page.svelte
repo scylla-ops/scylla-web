@@ -5,6 +5,10 @@
   import { loginPoints } from '@base/features/login/presentation/login.points.ts';
   import { loginQueries } from '@base/features/login/presentation/login.queries.ts';
   import { returnPathOf } from '@base/features/login/presentation/mappers/return-path.mapper.ts';
+  import {
+    signUpSourceOf,
+    withSignUpSource,
+  } from '@base/features/login/presentation/mappers/sign-up-source.mapper.ts';
   import AuthLayout from '@shared/presentation/ui/layout/AuthLayout.svelte';
   import { LegalFooter } from '@platform/legal';
   import LoginForm from '../LoginForm/LoginForm.svelte';
@@ -18,6 +22,7 @@
   const state = new LoginState();
   const methods = createQuery(() => loginQueries.signInMethods());
   const returnPath = returnPathOf(window.location.hash) ?? '/';
+  const source = signUpSourceOf(window.location.search);
 </script>
 
 <!-- The legal links that the operator turned on, at the bottom of the frame. -->
@@ -40,13 +45,13 @@
       <ResendVerification email={state.unverifiedEmail} />
     </div>
   {/if}
-  <LoginForm handleSubmit={state.submit} isPending={state.isPending} />
-  <SignInProviders providers={methods.data?.providers ?? []} {returnPath} />
+  <LoginForm handleSubmit={state.submit} isPending={state.isPending} {source} />
+  <SignInProviders providers={methods.data?.providers ?? []} {returnPath} {source} />
 
   {#snippet below()}
     {#if methods.data?.signUpMode === 'open'}
       <a
-        href="/sign-up"
+        href={withSignUpSource('/sign-up', source)}
         class="mt-6 text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
       >
         {t(signUpMessages.noAccount)}

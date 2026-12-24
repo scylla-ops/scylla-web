@@ -39,8 +39,8 @@ export class InvalidPipelineError extends ScyllaError {
 }
 
 /**
- * Applies the rules of the server before it is called: a name of one word, node ids, switches and
- * needs that it accepts. Drops the link of a block whose nodes were edited outside it (the
+ * Applies the rules of the server before it is called: a name of one word, node ids, steps, switches
+ * and needs that it accepts. Drops the link of a block whose nodes were edited outside it (the
  * scripting tab): they no longer run its version. Then creates the pipeline, or edits it, and
  * returns its id and the blocks that it detached.
  */

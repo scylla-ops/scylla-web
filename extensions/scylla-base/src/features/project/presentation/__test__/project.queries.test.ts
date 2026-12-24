@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { QueryClient } from '@tanstack/query-core';
 import { setDependencyRegistry, setQueryClient } from '@scylla/core-sdk';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
-import { contextStore } from '@platform/context';
+import { contextStore, scyllaNavigate } from '@platform/context';
 import { runMutationFn, runOnSuccess, runQueryFn } from '@test/queries.ts';
 import type { ProjectEntity } from '@base/features/project/domain/entities/project.entity.ts';
 import type { ProjectRepository } from '@base/features/project/domain/repository/project.repository.ts';
@@ -283,8 +283,27 @@ describe('the mutations', () => {
     runOnSuccess(projectMutations.create(), project(), { name: 'web', workspaceId: 'org-1' });
 
     expect(repository.create).toHaveBeenCalledWith('web', 'org-1', 'd');
-    expect(toastSuccess).toHaveBeenCalledWith('Project created');
+    expect(toastSuccess).toHaveBeenCalledWith('Project created', expect.anything());
     expect(invalidate).toHaveBeenCalledWith({ queryKey: PROJECTS_QUERY_ROOT });
+  });
+
+  it('create leads to the new project from its message', () => {
+    withRepository();
+    const goToProject = vi.spyOn(scyllaNavigate, 'goToProject').mockImplementation(() => undefined);
+
+    runOnSuccess(projectMutations.create(), project({ id: 'project-7', name: 'api' }), {
+      name: 'api',
+      workspaceId: 'org-1',
+    });
+    const [, { action }] = toastSuccess.mock.calls[0] as [
+      string,
+      { action: { label: string; onClick: () => void } },
+    ];
+    action.onClick();
+
+    expect(action.label).toBe('Open the project');
+    expect(goToProject).toHaveBeenCalledExactlyOnceWith('project-7', 'api');
+    goToProject.mockRestore();
   });
 
   it('update sends only what changed and refetches each list, also one that nothing has mounted', async () => {

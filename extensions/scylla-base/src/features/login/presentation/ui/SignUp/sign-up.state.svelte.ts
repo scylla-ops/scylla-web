@@ -8,11 +8,15 @@ import {
 } from '@platform/legal';
 import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { navigateTo } from '@platform/context';
+import { toast } from '@scylla/ui/utils';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { SignUpInput } from '@base/features/login/domain/repository/login.repository.ts';
+import type { SignInProvider } from '@base/features/login/domain/structs/sign-in-methods.struct.ts';
 import type { LoginModule } from '@base/features/login/login.module.ts';
+import { loginQueries } from '../../login.queries.ts';
 import { takeFromFragment } from '../../mappers/fragment-token.mapper.ts';
 import { loginPath } from '../../mappers/return-path.mapper.ts';
+import { signUpSourceOf, withSignUpSource } from '../../mappers/sign-up-source.mapper.ts';
 import { signInOutcomeOf } from '../../mappers/sign-in-outcome.mapper.ts';
 import { termsRefusalOf, type TermsRefusal } from '../../mappers/terms-refusal.mapper.ts';
 import { signUpMessages } from '../../messages/sign-up.messages.ts';
@@ -36,7 +40,11 @@ export class SignUpState {
   /** The token of an invitation link: `/sign-up#invitation=…`. */
   private readonly invitationToken = takeFromFragment('invitation') ?? '';
 
+  /** The button of the public site that brought the person (`?from=…`). It stays in the address. */
+  readonly source = signUpSourceOf(window.location.search);
+
   private readonly legal = createQuery(() => legalQueries.info());
+  private readonly methods = createQuery(() => loginQueries.signInMethods());
 
   #acceptedTerms = $state(false);
 
@@ -86,9 +94,32 @@ export class SignUpState {
     }
   }
 
+  /** The page of the invitation, which accepts it. */
+  private get invitationPath(): string {
+    return `/accept-invitation#token=${encodeURIComponent(this.invitationToken)}`;
+  }
+
   /** The page of the invitation, which opens the workspace that the new account joined. */
   private get joinedPath(): string {
-    return `/accept-invitation#token=${encodeURIComponent(this.invitationToken)}&signed-up=1`;
+    return `${this.invitationPath}&signed-up=1`;
+  }
+
+  /**
+   * The page after the sign-in with a provider. The server accepts the invitation during the
+   * sign-up in `invite_only` only. In `open`, the page accepts it, and must show a refusal.
+   */
+  get returnPath(): string {
+    if (!this.invitationToken) return '/';
+    return this.methods.data?.signUpMode === 'invite_only' ? this.joinedPath : this.invitationPath;
+  }
+
+  /** The providers that can make an account: none while the sign-up mode of the server is not known. */
+  get providers(): readonly SignInProvider[] {
+    const { data } = this.methods;
+    const accepts =
+      data?.signUpMode === 'open' ||
+      (data?.signUpMode === 'invite_only' && this.invitationToken !== '');
+    return accepts ? data.providers : [];
   }
 
   /** The legal settings did not load: nobody knows whether the terms need an acceptance. */
@@ -139,11 +170,20 @@ export class SignUpState {
 
   /** The sign-in page, then the workspace of the invitation. */
   get signInHref(): string {
-    return loginPath(this.joinedPath);
+    return withSignUpSource(loginPath(this.joinedPath), this.source);
   }
 
-  submit = (input: Omit<SignUpInput, 'invitationToken' | 'acceptedTermsVersion'>): void => {
+  /** The sign-in page, for a person who has an account. */
+  get loginHref(): string {
+    return withSignUpSource('/login', this.source);
+  }
+
+  submit = (
+    input: Omit<SignUpInput, 'invitationToken' | 'acceptedTermsVersion' | 'signUpSource'>,
+  ): void => {
     if (!this.termsAnswered) return;
+    // The toasts are in the frame of the app: an old refusal would stay after the sign-in.
+    toast.dismiss();
     const terms = this.terms;
     this.mutation.mutate({
       email: input.email.trim(),
@@ -151,6 +191,7 @@ export class SignUpState {
       displayName: input.displayName.trim(),
       invitationToken: this.invitationToken,
       ...(terms && this.#acceptedTerms && { acceptedTermsVersion: terms.version }),
+      ...(this.source && { signUpSource: this.source }),
     });
   };
 }

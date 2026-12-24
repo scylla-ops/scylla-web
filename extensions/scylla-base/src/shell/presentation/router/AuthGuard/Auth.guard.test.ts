@@ -67,6 +67,19 @@ describe('AuthGuard', () => {
     expect(screen.queryByTestId('outlet')).not.toBeInTheDocument();
   });
 
+  it('keeps the origin of a sign-up in the query of the sign-in page, not in the return path', async () => {
+    hasSession.mockResolvedValue(false);
+    history.replaceState(null, '', '/?from=home-hero');
+    render(AuthGuardFixture);
+
+    await waitFor(() =>
+      expect(navigator.navigate).toHaveBeenCalledWith('/login?from=home-hero#next=%2F', {
+        replace: true,
+      }),
+    );
+    history.replaceState(null, '', '/');
+  });
+
   it('reads the state of the person before it renders the routes', async () => {
     localStorage.setItem('userId', 'ada');
     hasSession.mockResolvedValue(true);
