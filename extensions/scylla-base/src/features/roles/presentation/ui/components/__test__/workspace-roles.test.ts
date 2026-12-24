@@ -121,7 +121,7 @@ describe('WorkspaceRolesList', () => {
     const heights = [...own.querySelectorAll<HTMLElement>('[data-slot="skeleton"]')].map(
       bar => bar.style.height,
     );
-    expect(heights).toEqual(['40px', '56px', '56px']);
+    expect(heights).toEqual(['32px', '56px', '56px']);
   });
 
   it('shows the first holders as a stack of avatars, one for each actor, with their kind', async () => {

@@ -29,7 +29,7 @@
       </button>
     </TableHead>
     <TableHead class="pl-0">{t(rolesMessages.permissions)}</TableHead>
-    <TableHead class="w-[184px] pl-0">{t(rolesMessages.holders)}</TableHead>
+    <TableHead class="w-[216px] pl-0">{t(rolesMessages.holders)}</TableHead>
     <TableHead class="w-8 pl-0">
       <span class="sr-only">{t(rolesMessages.columnActions)}</span>
     </TableHead>

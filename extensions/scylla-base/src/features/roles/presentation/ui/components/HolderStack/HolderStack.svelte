@@ -29,7 +29,7 @@
 
   /** The first avatar is on top. */
   const LAYERS = ['z-30', 'z-20', 'z-10'];
-  const CELL = 'flex items-center gap-2 text-xs text-muted-foreground';
+  const CELL = 'flex max-w-full min-w-0 items-center gap-2 text-xs text-muted-foreground';
 
   const holdersQuery = createQuery(() =>
     roleQueries.holders(role.key, workspaceId, {
@@ -46,7 +46,7 @@
 
 {#snippet cell()}
   {#if stack && stack.shown.length > 0}
-    <span data-slot="holder-stack" class="isolate flex items-center">
+    <span data-slot="holder-stack" class="isolate flex shrink-0 items-center">
       {#each stack.shown as holder, index (holder.actorId)}
         <IdentityAvatar
           profile={holderProfile(holder)}
@@ -59,14 +59,14 @@
     </span>
     {#if stack.more > 0}
       <span
-        class="flex h-6 min-w-6 items-center justify-center rounded-full bg-muted px-2 font-medium group-data-[state=open]:bg-foreground group-data-[state=open]:text-card"
+        class="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-muted px-2 font-medium group-data-[state=open]:bg-foreground group-data-[state=open]:text-card"
       >
         +{stack.more}
       </span>
     {/if}
   {/if}
   <span
-    class="whitespace-nowrap tabular-nums group-data-[state=open]:text-foreground group-data-[state=open]:underline"
+    class="truncate tabular-nums group-data-[state=open]:text-foreground group-data-[state=open]:underline"
   >
     {t(holderCount(role.holderCount))}
   </span>
