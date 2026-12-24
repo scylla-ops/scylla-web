@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { toast } from 'svelte-sonner';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
 import type {
@@ -10,7 +11,7 @@ import type {
 import type { MailSettingsRepository } from '@base/features/instance-settings/domain/repository/mail-settings.repository.ts';
 import MailSettingsPage from './MailSettings.page.svelte';
 
-vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
 const RELAY: MailRelay = {
   host: 'smtp-relay.brevo.com',
@@ -109,7 +110,10 @@ describe('MailSettingsPage', () => {
     expect(password).toHaveAttribute('placeholder', 'Type a new one to replace it');
     expect(screen.getByText('Set')).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Provider' })).toHaveTextContent('Brevo');
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    // Nothing changed: no call, and a message says why.
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(toast.info).toHaveBeenCalledWith('No changes to save.', { id: 'no-changes' });
+    expect(repository.update).not.toHaveBeenCalled();
 
     await user.clear(await field('Sender name'));
     await user.type(await field('Sender name'), 'Scylla Ops');
@@ -130,6 +134,7 @@ describe('MailSettingsPage', () => {
     await user.type(await field('User name'), 'login');
     await user.type(await field('Sender address'), 'no-reply');
     await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(async () => expect(await field('Port')).toHaveFocus());
 
     expect(await field('Port')).toHaveAccessibleDescription('Type a port from 1 to 65535.');
     expect(await field(/Password or API key/)).toHaveAttribute('aria-invalid', 'true');

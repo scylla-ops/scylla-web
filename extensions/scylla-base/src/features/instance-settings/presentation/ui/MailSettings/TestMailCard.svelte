@@ -1,8 +1,9 @@
 <script lang="ts">
   import SendIcon from '@lucide/svelte/icons/send';
+  import { focusFirstInvalid, SubmitButton } from '@scylla/ui';
   import { createMutation } from '@scylla/core-sdk';
   import { t } from '@scylla/ui/i18n';
-  import { Button, Input } from '@scylla/ui/primitives';
+  import { Input } from '@scylla/ui/primitives';
   import { checkEmail } from '@shared/utils/account-validation.ts';
   import { mailSettingsMutations } from '@base/features/instance-settings/presentation/instance-settings.queries.ts';
   import { mailSettingsMessages as messages } from '@base/features/instance-settings/presentation/messages/mail-settings.messages.ts';
@@ -25,10 +26,16 @@
   const issue = $derived(checkEmail(to));
   const error = $derived(touched && issue ? t(issue) : undefined);
 
+  let form = $state<HTMLFormElement | null>(null);
+
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
+    if (send.isPending) return;
     touched = true;
-    if (issue) return;
+    if (issue) {
+      if (form) void focusFirstInvalid(form);
+      return;
+    }
     send.mutate(to.trim());
   };
 
@@ -37,7 +44,7 @@
 
 <MailSection title={t(messages.testTitle)} description={t(messages.testDescription)}>
   <div class="flex flex-col gap-4">
-    <form novalidate onsubmit={submit}>
+    <form bind:this={form} novalidate onsubmit={submit}>
       <MailField
         id={`${id}-to`}
         label={t(messages.testTo)}
@@ -60,10 +67,12 @@
               oninput={event => (to = event.currentTarget.value)}
               onblur={() => (touched = to !== '')}
             />
-            <Button type="submit" disabled={disabled || !canSend || send.isPending}>
-              <SendIcon />
-              {t(messages.testSend)}
-            </Button>
+            <SubmitButton
+              icon={SendIcon}
+              label={t(messages.testSend)}
+              pending={send.isPending}
+              blocked={disabled || !canSend}
+            />
           </div>
         {/snippet}
       </MailField>

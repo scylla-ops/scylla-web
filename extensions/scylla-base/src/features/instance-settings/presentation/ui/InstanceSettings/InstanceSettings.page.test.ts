@@ -1,12 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { toast } from 'svelte-sonner';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { getQueryClient } from '@scylla/core-sdk';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import InstanceSettingsPage from './InstanceSettings.page.svelte';
 
-vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
 let teardown: Array<() => void> = [];
 let repository: Record<string, ReturnType<typeof vi.fn>>;
@@ -94,14 +95,22 @@ describe('InstanceSettingsPage', () => {
     const input = section.getByLabelText('Workspaces per user');
     const save = section.getByRole('button', { name: 'Save' });
     expect(input).toHaveValue(1);
-    expect(save).toBeDisabled();
+
+    await user.click(save);
+    expect(toast.info).toHaveBeenCalledWith('No changes to save.', { id: 'no-changes' });
+
+    await user.clear(input);
+    await user.click(save);
+    await waitFor(() => expect(input).toHaveFocus());
+    expect(input).toHaveAccessibleDescription('Type a whole number from 0 to 999999999.');
+    expect(repository.setWorkspaceLimit).not.toHaveBeenCalled();
 
     await user.clear(input);
     await user.type(input, '3');
     await user.click(save);
 
     await waitFor(() => expect(repository.setWorkspaceLimit).toHaveBeenCalledWith(3));
-    await waitFor(() => expect(save).toBeDisabled());
+    await waitFor(() => expect(save).not.toHaveAttribute('aria-disabled'));
     expect(repository.setPendingJobsLimit).not.toHaveBeenCalled();
   });
 
@@ -113,7 +122,6 @@ describe('InstanceSettingsPage', () => {
     const input = section.getByLabelText('Waiting jobs per pipeline');
     const save = section.getByRole('button', { name: 'Save' });
     expect(input).toHaveValue(30);
-    expect(save).toBeDisabled();
 
     await user.clear(input);
     await user.type(input, '0');
@@ -121,7 +129,6 @@ describe('InstanceSettingsPage', () => {
 
     await waitFor(() => expect(repository.setPendingJobsLimit).toHaveBeenCalledWith(0));
     await waitFor(() => expect(input).toHaveValue(0));
-    expect(save).toBeDisabled();
     expect(repository.setWorkspaceLimit).not.toHaveBeenCalled();
   });
 

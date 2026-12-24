@@ -22,10 +22,17 @@
   const retrying = $derived(isRetrying(info));
   const update = createMutation(() => legalMutations.update());
 
-  const disabled = $derived(update.isPending || !can(Permission.MANAGE_INSTANCE_SETTINGS));
+  const disabled = $derived(!can(Permission.MANAGE_INSTANCE_SETTINGS));
+  /** The card of the running call: only its button shows the wait. */
+  let savingPart = $state('');
+  const saves = (part: string) => update.isPending && savingPart === part;
 
-  const save = (input: UpdateLegalSettingsInput, saved: () => void) =>
+  /** One call at a time: the callback of a second one would take the place of the first. */
+  const save = (part: string, input: UpdateLegalSettingsInput, saved: () => void) => {
+    if (update.isPending) return;
+    savingPart = part;
     update.mutate(input, { onSuccess: saved });
+  };
 </script>
 
 <PageFrame width="column">
@@ -41,7 +48,8 @@
       <OperatorCard
         operator={info.data.operator}
         {disabled}
-        onSave={(operator, saved) => save({ operator }, saved)}
+        saving={saves('operator')}
+        onSave={(operator, saved) => save('operator', { operator }, saved)}
       />
       <LegalSection title={t(messages.documentsTitle)} description={t(messages.documentsDescription)}>
         <ul class="flex flex-col gap-3">
@@ -50,7 +58,8 @@
               {kind}
               document={legalDocumentOf(info.data, kind)}
               {disabled}
-              onSave={(change, saved) => save({ documents: [change] }, saved)}
+              saving={saves(kind)}
+              onSave={(change, saved) => save(kind, { documents: [change] }, saved)}
             />
           {/each}
         </ul>
@@ -58,7 +67,8 @@
       <PrivacyContactCard
         contact={info.data.privacyContact}
         {disabled}
-        onSave={(privacyContact, saved) => save({ privacyContact }, saved)}
+        saving={saves('privacy')}
+        onSave={(privacyContact, saved) => save('privacy', { privacyContact }, saved)}
       />
       <ConsentBannerCard />
     {/if}

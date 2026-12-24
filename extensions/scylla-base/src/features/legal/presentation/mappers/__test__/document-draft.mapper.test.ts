@@ -30,6 +30,13 @@ describe('the draft of a document', () => {
     });
   });
 
+  it('sees no change in the spaces around a link: the server would ask to accept it again', () => {
+    const link: LegalDocument = { ...terms, content: { type: 'url', url: 'https://acme.example' } };
+
+    expect(sameAsServer({ ...toDraft(link), url: ' https://acme.example ' }, link)).toBe(true);
+    expect(sameAsServer({ ...toDraft(link), url: 'https://acme.example/a' }, link)).toBe(false);
+  });
+
   it('turns a kind off with no content, and forgets the other fields', () => {
     const draft = { ...toDraft(terms), mode: 'off' as const };
 

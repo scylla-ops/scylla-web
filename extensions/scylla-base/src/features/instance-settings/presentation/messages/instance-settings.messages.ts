@@ -4,6 +4,7 @@ export const instanceSettingsMessages = {
   title: msg`Settings`,
   workspaceLimit: msg`Workspaces per user`,
   workspaceLimitBody: msg`The number of workspaces that one user can create. The personal workspace does not count, and an instance admin has no limit. A lower number removes no workspace.`,
+  limitInvalid: msg`Type a whole number from 0 to 999999999.`,
   workspaceLimitSave: msg`Save`,
   workspaceLimitSaved: msg`The limit of the workspaces is saved`,
   pendingJobsLimit: msg`Waiting jobs per pipeline`,

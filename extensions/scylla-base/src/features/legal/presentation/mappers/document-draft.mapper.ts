@@ -54,10 +54,14 @@ export const sameAsServer = (
 ): boolean => {
   const server = toDraft(document);
   if (draft.mode === 'off' || server.mode === 'off') return draft.mode === server.mode;
-  const field = draft.mode === 'url' ? 'url' : 'markdown';
+  // As `toChange` sends it: the spaces around a link are no change.
+  const sameContent =
+    draft.mode === 'url'
+      ? draft.url.trim() === server.url
+      : draft.markdown === server.markdown;
   return (
     draft.mode === server.mode &&
-    draft[field] === server[field] &&
+    sameContent &&
     draft.title.trim() === server.title &&
     draft.version.trim() === server.version &&
     draft.effectiveDate === server.effectiveDate &&

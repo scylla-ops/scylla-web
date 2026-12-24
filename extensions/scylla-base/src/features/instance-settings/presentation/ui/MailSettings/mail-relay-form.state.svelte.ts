@@ -4,6 +4,8 @@ import type {
   UpdateMailSettingsInput,
 } from '@base/features/instance-settings/domain/entities/mail-settings.entity.ts';
 import type { MailProvider } from '@base/features/instance-settings/domain/structs/mail-provider.struct.ts';
+import { focusFirstInvalid } from '@scylla/ui';
+import { tellNoChanges } from '@shared/utils/no-changes.ts';
 import * as relayDraft from '@base/features/instance-settings/presentation/mappers/mail-relay-draft.mapper.ts';
 
 export type MailRelayForm = ReturnType<typeof createMailRelayForm>;
@@ -26,9 +28,6 @@ export const createMailRelayForm = (settings: () => MailSettings) => {
     get shown() {
       return shown;
     },
-    get changed() {
-      return changed;
-    },
     get passwordSet() {
       return settings().relay?.passwordSet === true;
     },
@@ -45,10 +44,20 @@ export const createMailRelayForm = (settings: () => MailSettings) => {
     choose(provider: MailProvider) {
       typed = relayDraft.withProvider(shown, provider);
     },
-    /** Gives the change to `save`, or shows the wrong fields. `saved` forgets the draft. */
-    submit(save: (input: UpdateMailSettingsInput, saved: () => void) => void) {
+    /**
+     * Gives the change to `save`, or shows the wrong fields of `root` and focuses the first one.
+     * `saved` forgets the draft.
+     */
+    submit(
+      root: HTMLElement | null,
+      save: (input: UpdateMailSettingsInput, saved: () => void) => void,
+    ) {
       tried = true;
-      if (Object.keys(issues).length > 0) return;
+      if (Object.keys(issues).length > 0) {
+        if (root) void focusFirstInvalid(root);
+        return;
+      }
+      if (!changed) return tellNoChanges();
       save(relayDraft.toInput(shown), () => {
         typed = null;
         tried = false;

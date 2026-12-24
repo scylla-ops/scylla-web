@@ -49,7 +49,8 @@
       {#key settings.data.relay === null}
         <MailRelayCard
           settings={settings.data}
-          {disabled}
+          disabled={!canManage || reset.isPending}
+          saving={update.isPending}
           onSave={(input, saved) => update.mutate(input, { onSuccess: saved })}
         />
       {/key}
