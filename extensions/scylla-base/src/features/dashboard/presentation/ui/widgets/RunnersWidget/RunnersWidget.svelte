@@ -80,6 +80,13 @@
 
   const rows = createFittingRows({ height: 18, gap: 6 });
   const tableRows = createFittingRows({ height: 24, gap: 0, header: 24 });
+  const MIN_ROWS_WITH_MORE = 3;
+  /** The runners of a list with room for `fit` rows. When some stay out, the last row tells how many. */
+  const listed = (fit: number): { shown: AppEntity[]; more: number } => {
+    const cut = fit < runners.length && fit >= MIN_ROWS_WITH_MORE;
+    const shown = runners.slice(0, cut ? fit - 1 : fit);
+    return { shown, more: cut ? runners.length - shown.length : 0 };
+  };
 
   const hourLabels = $derived.by(() => {
     const buckets = usage?.buckets ?? [];
@@ -106,7 +113,14 @@
   {/if}
 {/snippet}
 
+{#snippet moreLink(count: number)}
+  <WidgetLink link={runnersLink()} title={t(linkMessages.openRunners)} class="text-xs text-muted-foreground">
+    {t(messages.moreRunners(count))}
+  </WidgetLink>
+{/snippet}
+
 {#snippet table()}
+  {@const list = listed(tableRows.of(runners.length))}
   <Table density="compact" data-part="capacity-table" class="table-fixed text-xs">
     <TableHeader>
       <TableRow>
@@ -118,7 +132,7 @@
       </TableRow>
     </TableHeader>
     <TableBody>
-      {#each runners.slice(0, tableRows.of(runners.length)) as runner (runner.id)}
+      {#each list.shown as runner (runner.id)}
         <TableRow class="h-6">
           <TableCell>{@render runnerIcon(runner)}</TableCell>
           <TableCell class="pr-2">
@@ -141,6 +155,12 @@
           <TableCell><span class="flex items-center gap-1.5">{@render meter(ram(runner), false)}</span></TableCell>
         </TableRow>
       {/each}
+      {#if list.more > 0}
+        <TableRow class="h-6">
+          <TableCell></TableCell>
+          <TableCell colspan={4}>{@render moreLink(list.more)}</TableCell>
+        </TableRow>
+      {/if}
     </TableBody>
   </Table>
 {/snippet}
@@ -149,14 +169,16 @@
   {#if capacity.total > 0}
     {#if size === 'xs'}
       {t(messages.runnersOf(capacity.online, capacity.total))}
-    {:else if size === 's'}
-      {t(messages.onlineOf(capacity.online, capacity.total))}
     {:else}
-      <WidgetLink link={runnersLink()} title={t(linkMessages.openRunners)}>
-        {t(messages.onlineOf(capacity.online, capacity.total))}
-      </WidgetLink>
+      {t(messages.onlineOf(capacity.online, capacity.total))}
     {/if}
   {/if}
+{/snippet}
+
+{#snippet action()}
+  <WidgetLink link={runnersLink()} title={t(linkMessages.openRunners)} class="text-muted-foreground">
+    {t(messages.onlineOf(capacity.online, capacity.total))}
+  </WidgetLink>
 {/snippet}
 
 <Widget
@@ -165,7 +187,8 @@
   title={t(messages.title)}
   icon={ServerIcon as LucideIcon}
   meta={size === 'xs' ? undefined : t(messages.runners)}
-  {aside}
+  aside={size === 'xs' || size === 's' ? aside : undefined}
+  action={(size === 'm' || size === 'l') && capacity.total > 0 ? action : undefined}
 >
   <WidgetBody
     {size}
@@ -198,6 +221,7 @@
         </span>
       </div>
     {:else if size === 's'}
+      {@const list = listed(rows.of(Math.min(S_ROWS, runners.length)))}
       <div data-part="capacity" class="flex min-h-0 flex-1 flex-col gap-3 @max-3xl:gap-2">
         <p class="flex min-w-0 items-baseline gap-1.5">
           <WidgetLink link={runnersLink()} title={t(linkMessages.openRunners)} class="font-display text-3xl leading-10 font-medium tabular-nums @max-3xl:text-2xl @max-3xl:leading-8">
@@ -209,7 +233,7 @@
         </p>
         <div class="min-h-0 flex-1" {@attach rows.attach}>
           <ul class="flex flex-col gap-1.5">
-            {#each runners.slice(0, rows.of(S_ROWS)) as runner (runner.id)}
+            {#each list.shown as runner (runner.id)}
               <li class="flex h-[18px] min-w-0 items-center gap-2">
                 {@render runnerIcon(runner)}
                 <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class={cn('truncate font-mono text-sm', !runner.connected && 'text-muted-foreground')}>
@@ -220,6 +244,9 @@
                 </span>
               </li>
             {/each}
+            {#if list.more > 0}
+              <li class="flex h-[18px] items-center pl-6">{@render moreLink(list.more)}</li>
+            {/if}
           </ul>
         </div>
       </div>

@@ -20,5 +20,13 @@
         </div>
       </Specimen>
     {/each}
+    <Specimen label="A control always shows: a long title is cut">
+      <div style="width: 200px">
+        <WidgetHeaderLine meta="14 days">
+          {#snippet lead()}<h3 class="truncate leading-5 font-medium">Build and deploy the production site</h3>{/snippet}
+          {#snippet action()}<button type="button">Run</button>{/snippet}
+        </WidgetHeaderLine>
+      </div>
+    </Specimen>
   </div>
 </Story>

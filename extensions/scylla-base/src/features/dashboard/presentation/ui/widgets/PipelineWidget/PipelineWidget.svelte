@@ -70,13 +70,13 @@
 
 {#snippet lead()}
   <Icon aria-hidden="true" class={cn('size-4 shrink-0', view.toneText)} />
-  <WidgetLink link={pipelineJobsLink(summary)} title={t(linkMessages.openJobs)} class="min-w-0 truncate font-display text-base leading-6 font-medium">
+  <WidgetLink link={pipelineJobsLink(summary)} title={summary?.name} class="min-w-0 truncate font-display text-base leading-6 font-medium">
     {summary?.name}
   </WidgetLink>
 {/snippet}
 
-{#snippet header(meta: string, aside: Snippet)}
-  <div class="shrink-0"><WidgetHeaderLine {lead} {meta} {aside} height="h-6" /></div>
+{#snippet header(meta: string, end: { aside?: Snippet; action?: Snippet })}
+  <div class="shrink-0"><WidgetHeaderLine {lead} {meta} {...end} height="h-6" /></div>
 {/snippet}
 
 {#snippet project()}
@@ -84,11 +84,9 @@
 {/snippet}
 
 {#snippet runButton()}
-  {#if view.canRun}
-    <Button variant="outline" size="xs" disabled={view.isRunning} title={t(messages.runNow)} onclick={() => void view.run()}>
-      <PlayIcon aria-hidden="true" />{t(messages.run)}
-    </Button>
-  {/if}
+  <Button variant="outline" size="xs" disabled={view.isRunning} title={t(messages.runNow)} onclick={() => void view.run()}>
+    <PlayIcon aria-hidden="true" />{t(messages.run)}
+  </Button>
 {/snippet}
 
 {#snippet strip(className: string, count: number)}
@@ -150,7 +148,7 @@
         </div>
       {:else if size === 's'}
         <div data-part="pipeline" class="flex min-h-0 flex-1 flex-col gap-2">
-          {@render header('', project)}
+          {@render header('', { aside: project })}
           <WidgetLink link={lineRun ? view.jobLink(lineRun.id) : null} title={t(linkMessages.openJob)} class="truncate text-xs text-muted-foreground @max-3xl:hidden">
             {lastText}
           </WidgetLink>
@@ -166,7 +164,7 @@
         </div>
       {:else}
         <div data-part="pipeline" class="flex min-h-0 flex-1 flex-col gap-3 @max-3xl:gap-2">
-          {@render header(`${summary.projectName} · ${row.trigger}`, runButton)}
+          {@render header(`${summary.projectName} · ${row.trigger}`, { action: view.canRun ? runButton : undefined })}
           <!-- One line: a figure or a node with no room goes away whole, thus the last row stays in the card. -->
           <div class="flex gap-x-10 @max-5xl:gap-x-5 @max-3xl:gap-4 @3xl:h-13 @3xl:flex-wrap @3xl:gap-y-4 @3xl:overflow-clip">
             {@render figure(row.rate, t(messages.success))}

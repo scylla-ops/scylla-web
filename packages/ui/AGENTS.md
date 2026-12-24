@@ -758,7 +758,8 @@ library "scylla :: ui" publishes its page Widget.
 - **The header is one line of 20 px** (`WidgetHeaderLine`): the icon, the title (an `h3`), `meta` and
   `aside` at the end. The title takes its room first, then `aside`, then `meta`. A part with no room
   goes away whole, never cut; a screen reader still reads it. Thus `aside` holds a count or a state,
-  not a control, and a status that matters is also in the content. A content with its own title
+  and a status that matters is also in the content. A control (a button, a link) goes in `action`: it
+  always shows, and a long title is cut, with its whole text in a hint. A content with its own title
   uses `WidgetHeaderLine` too. In the size `xs` the header is small (12 px
   text), and the content is centered under it. `bare` keeps the header for the screen readers
   only, for a content that shows its own title. A chart gives the names of its colors in `legend`,

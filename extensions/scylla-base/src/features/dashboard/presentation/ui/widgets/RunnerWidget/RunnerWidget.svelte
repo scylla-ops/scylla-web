@@ -52,7 +52,7 @@
 
 {#snippet lead()}
   {@render dot()}
-  <WidgetLink link={runner ? runnerLink(runner.id) : null} title={t(linkMessages.openRunner)} class="min-w-0 truncate font-display text-base leading-5 font-medium">
+  <WidgetLink link={runner ? runnerLink(runner.id) : null} title={runner?.name} class="min-w-0 truncate font-display text-base leading-5 font-medium">
     {runner?.name}
   </WidgetLink>
 {/snippet}
@@ -75,8 +75,8 @@
   </span>
 {/snippet}
 
-{#snippet header(meta: string, aside: Snippet)}
-  <div class="shrink-0"><WidgetHeaderLine {lead} {meta} {aside} height="h-6" /></div>
+{#snippet header(meta: string, end: { aside?: Snippet; action?: Snippet })}
+  <div class="shrink-0"><WidgetHeaderLine {lead} {meta} {...end} height="h-6" /></div>
 {/snippet}
 
 {#snippet open()}
@@ -151,7 +151,7 @@
         </div>
       {:else if size === 's'}
         <div data-part="runner" class="flex min-h-0 flex-1 flex-col gap-3 @max-3xl:gap-2">
-          {@render header('', state)}
+          {@render header('', { aside: state })}
           <p class="truncate font-mono text-xs text-muted-foreground @max-3xl:hidden">{view.facts.join(' · ')}</p>
           <div class="mt-auto flex flex-col gap-3 @max-3xl:gap-2">
             {@render meter(t(messages.cpu), view.load.cpu, (view.load.cpu ?? 0) >= HOT_CPU)}
@@ -171,7 +171,7 @@
         </div>
       {:else if size === 'm'}
         <div data-part="runner" class="flex min-h-0 flex-1 flex-col gap-3">
-          {@render header(view.facts.join(' · '), state)}
+          {@render header(view.facts.join(' · '), { aside: state })}
           <div class="flex min-h-0 flex-1 gap-6">
             <div class="flex w-[148px] shrink-0 flex-col gap-1.5">
               <span class="text-xs text-muted-foreground">{t(messages.running)}</span>
@@ -191,7 +191,7 @@
         </div>
       {:else}
         <div data-part="runner" class="flex min-h-0 flex-1 flex-col gap-3">
-          {@render header(view.facts.join(' · '), open)}
+          {@render header(view.facts.join(' · '), { action: open })}
           <div class="flex gap-10">
             {@render figure(view.figures ? String(view.figures.jobs) : '—', t(messages.jobsIn(periodMeta(period.period))))}
             {@render figure(view.figures?.success ?? '—', t(messages.success))}

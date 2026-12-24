@@ -9,19 +9,22 @@
     meta?: string;
     /** The right end of the line: a count, a state, the legend of a chart. */
     aside?: Snippet;
+    /** A control at the end of the line. It always shows: a long title is cut, not the control. */
+    action?: Snippet;
     /** The height of the line, e.g. `h-5`. */
     height?: string;
     /** An aside with no room goes under the title. Without it, the aside goes away. */
     wraps?: boolean;
   }
 
-  let { lead, meta, aside, height = 'h-5', wraps = false }: Props = $props();
+  let { lead, meta, aside, action, height = 'h-5', wraps = false }: Props = $props();
 </script>
 
 <!--
   A part that has no room goes away whole: it wraps to a second line, which the clip hides. A screen
-  reader still reads it. Thus put no control in an aside that can go away.
+  reader still reads it. Thus a control goes in `action`, not in an aside that can go away.
 -->
+{#snippet line()}
 <div
   data-slot="widget-header-line"
   class={cn(
@@ -52,3 +55,15 @@
     </div>
   {/if}
 </div>
+{/snippet}
+
+{#if action}
+  <div class="flex w-full min-w-0 items-center gap-2">
+    <div class="min-w-0 flex-1">{@render line()}</div>
+    <div data-part="widget-action" class="flex shrink-0 items-center text-xs whitespace-nowrap">
+      {@render action()}
+    </div>
+  </div>
+{:else}
+  {@render line()}
+{/if}

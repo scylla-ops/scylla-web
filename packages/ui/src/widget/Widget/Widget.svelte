@@ -14,6 +14,8 @@
     meta?: string;
     /** The right end of the header: a count or a state, with no control. With no room, it goes away whole. */
     aside?: Snippet;
+    /** A control at the right end of the header: it always shows, and a long title is cut. */
+    action?: Snippet;
     /** The names of the colors of a chart, in place of `aside`. With no room, they go under the title. */
     legend?: Snippet;
     /** The header stays for the screen readers only: the content has its own title. */
@@ -32,6 +34,7 @@
     icon: Icon,
     meta,
     aside,
+    action,
     legend,
     bare = false,
     editing,
@@ -95,7 +98,7 @@
 >
   <div class={cn('flex min-h-0 min-w-0 flex-col', compact ? 'flex-1 justify-center gap-1' : 'contents')}>
     <header class={cn('min-w-0 shrink-0', bare && 'sr-only')}>
-      <WidgetHeaderLine {lead} {meta} aside={legend ?? aside} height={compact ? 'h-4' : 'h-5'} wraps={!!legend} />
+      <WidgetHeaderLine {lead} {meta} aside={legend ?? aside} {action} height={compact ? 'h-4' : 'h-5'} wraps={!!legend} />
     </header>
     <div data-part="widget-content" class={cn('flex min-h-0 min-w-0 flex-col', !compact && 'flex-1')}>
       {@render children()}

@@ -342,6 +342,11 @@ msgctxt "attention"
 msgid "+ {count} more"
 msgstr "{count, plural, one {+ {count} autre} other {+ {count} autres}}"
 
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:27
+msgctxt "capacity"
+msgid "+ {count} more"
+msgstr "{count, plural, one {+ {count} autre} other {+ {count} autres}}"
+
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:12
 msgid "1 change · not saved"
 msgstr "1 à enregistrer"
@@ -1422,7 +1427,7 @@ msgstr "Aucune exécution pour l’instant"
 msgid "No runner"
 msgstr "Aucun runner"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:26
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:28
 msgctxt "capacity"
 msgid "No runner"
 msgstr "Aucun runner"

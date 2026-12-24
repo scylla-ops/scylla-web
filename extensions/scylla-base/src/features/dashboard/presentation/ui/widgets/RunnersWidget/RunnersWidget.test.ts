@@ -95,6 +95,16 @@ describe('RunnersWidget', () => {
 
       expect(screen.getAllByRole('listitem')).toHaveLength(rows);
     });
+
+    it('tells how many runners are not in the list, with a link to all of them', () => {
+      vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(24 * 5);
+      const many = Array.from({ length: 9 }, (_, index) => runner(`a${index}`, `runner-${index}`));
+
+      render(RunnersWidget, { widgets: widgets(many), size: 'm' });
+
+      expect(screen.getAllByRole('link', { name: /^runner-/ })).toHaveLength(3);
+      expect(screen.getByRole('link', { name: '+ 6 more' })).toHaveAttribute('href', '/acme/runners');
+    });
   });
 
   it.each(['xs', 's'] as const)('opens the runners from the figure, which always shows (%s)', size => {
@@ -102,6 +112,12 @@ describe('RunnersWidget', () => {
 
     expect(screen.getByTitle('Open the runners')).toHaveAttribute('href', '/acme/runners');
     expect(document.querySelector('[data-part="widget-aside"] a')).toBeNull();
+  });
+
+  it.each(['m', 'l'] as const)('keeps the link to the runners in the part of the header that always shows (%s)', size => {
+    render(RunnersWidget, { widgets: widgets([runner('a1', 'build-linux-01')]), size });
+
+    expect(document.querySelector('[data-part="widget-action"] a')).toHaveAttribute('href', '/acme/runners');
   });
 
   it('says that no runner is online in the smallest size', () => {

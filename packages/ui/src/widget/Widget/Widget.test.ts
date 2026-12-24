@@ -104,6 +104,22 @@ describe('Widget', () => {
     expect(document.querySelector('[data-part="widget-legend"]')).toHaveClass('flex-wrap');
   });
 
+  it('keeps the control of the header on the screen, out of the part that can go away', () => {
+    render(Widget, {
+      size: 'm',
+      title: 'Build and deploy the production site',
+      meta: '14 days',
+      action: textSnippet('Run'),
+      children: textSnippet('content'),
+    });
+
+    const action = document.querySelector('[data-part="widget-action"]')!;
+    expect(action).toHaveTextContent('Run');
+    expect(action).toHaveClass('shrink-0');
+    expect(action.closest('[data-slot="widget-header-line"]')).toBeNull();
+    expect(screen.getByRole('heading')).toHaveClass('truncate');
+  });
+
   it('takes the cells of its size on the two grids', () => {
     render(Widget, { size: 'l', title: 'Pipelines', children: textSnippet('content') });
 
