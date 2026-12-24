@@ -1,25 +1,33 @@
 import type { MessageDescriptor } from '@lingui/core';
+import { formMessages } from './form.messages.ts';
 import { FormItemType, type FormItem, type FormValues } from './scylla-form.struct.ts';
 
 export interface FormState<TId extends string> {
   readonly values: FormValues<TId>;
-  /** The required fields are filled and match their pattern. */
-  readonly isValid: boolean;
+  /** A submit was tried: each wrong field shows its message. */
+  readonly submitted: boolean;
   handleChange: (id: TId, value: string) => void;
   reset: () => void;
-  /** The field lost the focus: its `validate` message shows from now on. */
+  /** The field lost the focus: the message of a wrong value shows from now on. */
   touch: (id: TId) => void;
-  /** The `validate` message of a touched field, or of any field after `validate()`. */
+  /**
+   * The message of a touched field, or of any field after `validate()`. An empty field has none
+   * before `validate()`: a person who leaves the form does not see it.
+   */
   errorOf: (id: TId) => MessageDescriptor | undefined;
-  /** Shows every `validate` message. True when there is none. */
+  /** Shows every message. True when there is none: the one check before a submit. */
   validate: () => boolean;
 }
 
 const initialValues = <TId extends string>(items: readonly FormItem<TId>[]): FormValues<TId> =>
   Object.fromEntries(items.map(item => [item.id, item.defaultValue ?? ''])) as FormValues<TId>;
 
+/** A field that the person can fill: neither disabled nor read-only. */
+export const isFillable = (item: FormItem): boolean =>
+  !item.disabled && !(item.type === FormItemType.Input && item.readonly);
+
 /**
- * Values, changes, reset and validity of a declarative form. `items` typed with
+ * Values, changes, reset and messages of a declarative form. `items` typed with
  * literal ids types `values` (`values.username`). `items` is a getter; the values
  * are seeded once, so what the user typed survives a change of the items.
  */
@@ -30,30 +38,31 @@ export const createFormState = <TId extends string>(
   let touched = $state<readonly TId[]>([]);
   let submitted = $state(false);
 
-  const isValid = $derived(
-    items().every(item => {
-      if (item.optional) return true;
-      const value = values[item.id] ?? '';
-      if (value.trim().length === 0) return false;
-      // Only inputs have a pattern; a select picks from a closed list.
-      if (item.type !== FormItemType.Input || !item.pattern) return true;
-      return new RegExp(item.pattern).test(value);
-    }),
-  );
+  const isEmpty = (item: FormItem<TId>): boolean => (values[item.id] ?? '').trim().length === 0;
 
-  /** An empty optional field is never wrong. */
   const messageOf = (item: FormItem<TId>): MessageDescriptor | undefined => {
+    if (!isFillable(item)) return undefined;
     const value = values[item.id] ?? '';
+    // An empty optional field is never wrong.
     if (item.optional && value.length === 0) return undefined;
-    return item.validate?.(value, values);
+
+    const message = item.validate?.(value, values);
+    if (message || item.optional) return message;
+    if (isEmpty(item)) return formMessages.required;
+    // Only inputs have a pattern; a select picks from a closed list.
+    const matches =
+      item.type !== FormItemType.Input ||
+      !item.pattern ||
+      new RegExp(item.pattern).test(value);
+    return matches ? undefined : formMessages.notValid;
   };
 
   return {
     get values() {
       return values;
     },
-    get isValid() {
-      return isValid;
+    get submitted() {
+      return submitted;
     },
     handleChange: (id: TId, value: string) => {
       values = { ...values, [id]: value };
@@ -67,9 +76,9 @@ export const createFormState = <TId extends string>(
       if (!touched.includes(id)) touched = [...touched, id];
     },
     errorOf: (id: TId) => {
-      if (!submitted && !touched.includes(id)) return undefined;
       const item = items().find(candidate => candidate.id === id);
-      return item ? messageOf(item) : undefined;
+      if (!item || (!submitted && (!touched.includes(id) || isEmpty(item)))) return undefined;
+      return messageOf(item);
     },
     validate: () => {
       submitted = true;

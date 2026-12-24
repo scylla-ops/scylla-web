@@ -224,6 +224,10 @@ msgstr "Couleur de la figure"
 msgid "Fill"
 msgstr "Remplissage"
 
+#: packages/ui/src/forms/form.messages.ts:4
+msgid "Fill in this field."
+msgstr "Remplissez ce champ."
+
 #: packages/ui/src/controls/ColorSwatches/color-swatches.messages.ts:7
 msgid "Free color"
 msgstr "Couleur libre"
@@ -524,6 +528,10 @@ msgstr "Cet élément n'existe plus"
 #: packages/ui/src/controls/IconPicker/icon-picker.messages.ts:15
 msgid "This type of file is not accepted: use PNG, JPEG or WebP."
 msgstr "Ce type de fichier n'est pas accepté : utilisez PNG, JPEG ou WebP."
+
+#: packages/ui/src/forms/form.messages.ts:5
+msgid "This value is not valid."
+msgstr "Cette valeur n'est pas valide."
 
 #: packages/ui/src/feedback/ErrorState/error-state.messages.ts:6
 msgid "Try again"

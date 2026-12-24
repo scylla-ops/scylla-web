@@ -73,7 +73,7 @@ Second paragraph.`;
 
 <Story name="Cases" asChild>
   <div class="grid max-w-4xl grid-cols-1 gap-10 md:grid-cols-2">
-    <Specimen label="empty: submit disabled" class="w-full">
+    <Specimen label="empty: press Invite to see the messages" class="w-full">
       <ScyllaForm items={ITEMS} onSubmit={() => {}} buttonLabel="Invite" autofocus={false} class="w-full" />
     </Specimen>
     <Specimen label="error from the server" class="w-full">

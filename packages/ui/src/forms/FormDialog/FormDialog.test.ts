@@ -28,12 +28,14 @@ describe('FormDialog', () => {
     expect(dialog).toHaveAccessibleDescription('Available to every pipeline.');
   });
 
-  it('keeps Create disabled until the form is valid, then submits the values', async () => {
+  it('says what is missing on Create, then submits the values', async () => {
     const onSubmit = vi.fn();
     render(FormDialog, { ...base, open: true, onSubmit });
 
     await screen.findByRole('dialog');
-    expect(screen.getByRole('button', { name: 'Create' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Create' }));
+    expect(screen.getByLabelText('Name')).toHaveAccessibleDescription('Fill in this field.');
+    expect(onSubmit).not.toHaveBeenCalled();
 
     await userEvent.type(screen.getByLabelText('Name'), 'api-token');
     await userEvent.click(screen.getByRole('button', { name: 'Create' }));
@@ -60,10 +62,13 @@ describe('FormDialog', () => {
     await expectNoLayoutShift(() => rerender({ isPending: true }), cancel, { within, align: 'end' });
   });
 
-  it('shows the pending label and disables both buttons while the mutation runs', async () => {
+  it('shows the pending label and stops both buttons while the mutation runs', async () => {
     render(FormDialog, { ...base, open: true, isPending: true });
 
-    expect(await screen.findByRole('button', { name: 'Creating...' })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: 'Creating...' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
   });
 
