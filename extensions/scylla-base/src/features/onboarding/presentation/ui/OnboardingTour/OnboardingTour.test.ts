@@ -175,6 +175,13 @@ describe('OnboardingTour', () => {
 
     expect(await screen.findByText('Your runner')).toBeInTheDocument();
     await waitFor(() => expect(document.activeElement).toHaveAttribute('data-tour-focus'));
+
+    // The step does not change: the page takes its control away later.
+    const control = document.body.appendChild(document.createElement('button'));
+    control.focus();
+    control.remove();
+    expect(document.body).toHaveFocus();
+    await waitFor(() => expect(document.activeElement).toHaveAttribute('data-tour-focus'));
   });
 
   it('stays away from a user who cannot create a runner', async () => {

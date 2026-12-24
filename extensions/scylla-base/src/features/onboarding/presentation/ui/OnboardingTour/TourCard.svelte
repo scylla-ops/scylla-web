@@ -10,6 +10,8 @@
   import type { TourLink } from './tour-steps.registry.ts';
   import { holdPointer } from './tour-tracking.attachments.svelte.ts';
 
+  const FOCUS_CHECK_MS = 150;
+
   interface Props {
     title: string;
     body: readonly string[];
@@ -56,14 +58,19 @@
   const shown = $derived(!hidden && height > 0);
 
   // A press on a button of the card does not move the focus, and a step can take away the control
-  // that had it. The card then takes the focus: a screen reader says the step, and Tab starts there.
+  // that had it, some time later when its page leaves: no event tells it. The card then takes the
+  // focus: a screen reader says the step, and Tab starts there. Two checks: a dialog that opens or
+  // closes moves the focus itself.
   $effect(() => {
-    if (!shown || !title) return;
-    const frame = requestAnimationFrame(() => {
+    if (!shown) return;
+    let lost = false;
+    const timer = setInterval(() => {
       const { activeElement, body: page } = document;
-      if (activeElement === null || activeElement === page) card?.focus({ preventScroll: true });
-    });
-    return () => cancelAnimationFrame(frame);
+      const nowhere = activeElement === null || activeElement === page;
+      if (lost && nowhere) card?.focus({ preventScroll: true });
+      lost = nowhere;
+    }, FOCUS_CHECK_MS);
+    return () => clearInterval(timer);
   });
 </script>
 
