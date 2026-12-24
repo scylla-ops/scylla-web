@@ -1,6 +1,7 @@
 <script lang="ts" generics="T extends string">
   import { ToggleGroup } from '../../primitives/index.ts';
   import { cn } from '../../utils/index.ts';
+  import { SCROLL_ROW_CLASS, scrollRow } from '../../layout/scroll-row.attachments.ts';
   import Segment from './Segment.svelte';
   import type { SegmentedOption, SegmentedSize } from './segmented-control.ts';
   import { followSelection } from './thumb.attachments.svelte.ts';
@@ -48,11 +49,13 @@
     }
   }
   class={cn(
-    'relative w-fit rounded-full bg-muted p-0.5',
-    fill && 'grid w-full auto-cols-fr grid-flow-col',
+    'relative w-fit rounded-full bg-muted p-0.5 max-sm:overflow-x-auto',
+    SCROLL_ROW_CLASS,
+    fill && 'grid w-full auto-cols-fr grid-flow-col max-sm:auto-cols-[minmax(max-content,1fr)]',
     className,
   )}
   {...aria}
+  {@attach scrollRow}
 >
   <span
     aria-hidden="true"

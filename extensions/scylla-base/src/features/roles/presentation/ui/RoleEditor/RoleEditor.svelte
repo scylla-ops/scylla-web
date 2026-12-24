@@ -294,7 +294,7 @@
   >
     <section
       bind:this={details}
-      class="flex flex-col gap-5 rounded-2xl border bg-card p-5"
+      class="flex min-w-0 flex-col gap-5 rounded-2xl border bg-card p-5"
       data-tour="role-details"
     >
         <h2 class="text-xl">{t(rolesMessages.details)}</h2>
@@ -350,7 +350,7 @@
     </section>
 
     <!-- `clip`, not `hidden`: a box that scrolls would keep the space over the buttons for itself. -->
-    <section class="overflow-clip rounded-2xl border bg-card" data-tour="role-permissions">
+    <section class="min-w-0 overflow-clip rounded-2xl border bg-card" data-tour="role-permissions">
       {#if saveError}
         <div
           class="m-5 flex flex-col gap-2 rounded-xl border border-destructive p-4"

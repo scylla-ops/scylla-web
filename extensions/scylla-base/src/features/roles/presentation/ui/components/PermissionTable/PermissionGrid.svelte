@@ -83,7 +83,7 @@
 <Table class="min-w-[640px]">
   <TableHeader>
     <TableRow>
-      <TableHead>
+      <TableHead class="max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:w-36 max-sm:min-w-36 max-sm:px-2">
         <span class="flex items-center">
           {#if onChange}
             <span class="flex w-7 shrink-0 items-center">
@@ -116,7 +116,9 @@
   <TableBody>
     {#each rows as row (row.area.id)}
       <TableRow>
-        <TableCell class="whitespace-normal">
+        <TableCell
+          class="whitespace-normal max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:w-36 max-sm:min-w-36 max-sm:bg-card max-sm:px-2"
+        >
           <span class="flex items-center">
             {#if onChange}
               <span class="flex w-7 shrink-0 items-center">

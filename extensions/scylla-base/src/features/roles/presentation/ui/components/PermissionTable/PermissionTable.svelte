@@ -56,9 +56,9 @@
               {@const on = tab.level === active.level}
               <TabsTrigger
                 value={tab.level}
-                class="relative h-auto flex-none gap-2 rounded-none border-0 pt-2.5 pr-3 pb-3 pl-2.5 text-muted-foreground shadow-none data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-transparent"
+                class="relative h-auto flex-none gap-2 rounded-none border-0 pt-2.5 pr-3 pb-3 pl-2.5 max-sm:px-2 max-sm:data-[state=active]:shadow-none text-muted-foreground shadow-none data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-transparent"
               >
-                <LevelTile level={tab.level} class="size-[22px] rounded-[6px]" />
+                <LevelTile level={tab.level} class="size-[22px] rounded-[6px] max-sm:hidden" />
                 {t(levelLabels[tab.level])}
                 <span
                   class={cn(
@@ -66,12 +66,12 @@
                     on ? [LEVEL_TONES[tab.level].count, 'text-foreground'] : 'bg-muted text-muted-foreground',
                   )}
                 >
-                  {tab.count} / {tab.total}
+                  {tab.count}<span class="max-sm:sr-only">{` / ${tab.total}`}</span>
                 </span>
                 {#if on}
                   <span
                     aria-hidden="true"
-                    class={cn('absolute inset-x-0 -bottom-px h-0.5', LEVEL_TONES[tab.level].bar)}
+                    class={cn('absolute inset-x-0 -bottom-px h-0.5 max-sm:bottom-0', LEVEL_TONES[tab.level].bar)}
                   ></span>
                 {/if}
               </TabsTrigger>
@@ -84,7 +84,8 @@
                 {#if hint}
                   <p class="px-5 pt-3 text-xs text-muted-foreground">{t(hint)}</p>
                 {/if}
-                <div class="relative overflow-x-auto p-1.5">
+                <!-- The first column stays on a phone: a focused cell stops beside it, not under it. -->
+                <div class="relative overflow-x-auto p-1.5 max-sm:scroll-pl-37">
                   <PermissionGrid
                     rows={permissionRows(tab.areas, areas, level, selected, held)}
                     {areas}
