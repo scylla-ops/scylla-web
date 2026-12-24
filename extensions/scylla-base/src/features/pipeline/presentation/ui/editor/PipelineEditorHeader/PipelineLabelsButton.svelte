@@ -31,8 +31,22 @@
 
   let field = $state<ReturnType<typeof RunnerLabelsField>>();
 
+  /** Adds the label that is typed with no Enter. `false`: it is refused, and the field says why. */
+  export const commit = (): boolean => !field || field.add();
+
+  // The labels of a new pipeline have no Save: a close keeps what is typed, or stays open.
+  const setOpen = (next: boolean) => {
+    if (!next && !pipelineId && !commit()) return;
+    if (next) draft = [...labels];
+    open = next;
+  };
+
   const submit = () => {
-    if (field && !field.add()) return;
+    if (!commit()) return;
+    if (sameRunnerLabels(draft, labels)) {
+      open = false;
+      return;
+    }
     save.mutate(draft, { onSuccess: () => (open = false) });
   };
 </script>
@@ -41,12 +55,7 @@
   A saved pipeline: the labels save at once, apart from the nodes, and the document keeps its
   unsaved changes. A new pipeline: Create sends them, so its first job already asks them.
 -->
-<Popover
-  bind:open
-  onOpenChange={next => {
-    if (next) draft = [...labels];
-  }}
->
+<Popover bind:open={() => open, setOpen}>
   <PopoverTrigger>
     {#snippet child({ props })}
       <Button
@@ -75,6 +84,7 @@
     </div>
     {#if canEdit && !pipelineId}
       <RunnerLabelsField
+        bind:this={field}
         {labels}
         onChange={next => onChange?.(next)}
         label={t(messages.runnerLabels)}
@@ -92,7 +102,7 @@
       />
       <Button
         class="self-end"
-        disabled={save.isPending || sameRunnerLabels(draft, labels)}
+        disabled={save.isPending}
         onclick={submit}
       >
         {t(messages.saveLabels)}

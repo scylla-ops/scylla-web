@@ -113,6 +113,13 @@
   const shownName = $derived(typed?.saved === pipelineName ? typed.text : pipelineName);
   const keyBlock = $derived(keyIssueOf?.(shownName.trim()) ?? null);
 
+  let labelsButton = $state<ReturnType<typeof PipelineLabelsButton>>();
+  /** A label that the open field refuses is not lost: its message shows, and nothing is sent. */
+  const submit = () => {
+    if (labelsButton && !labelsButton.commit()) return;
+    onSubmit();
+  };
+
   const canSubmit = $derived(
     can(mode === 'create' ? Permission.CREATE_PIPELINE : Permission.UPDATE_PIPELINE),
   );
@@ -196,6 +203,7 @@
 
     {#if runnerLabels && (pipelineId || onRunnerLabelsChange)}
       <PipelineLabelsButton
+        bind:this={labelsButton}
         {pipelineId}
         labels={runnerLabels}
         onChange={onRunnerLabelsChange}
@@ -224,7 +232,7 @@
           ? t(pipelineMessages.createDenied)
           : t(pipelineMessages.editDenied)
         : (keyBlock ?? undefined)}
-      onclick={onSubmit}
+      onclick={submit}
       disabled={submitDisabled || !!missing || !!issue || isSaving || (mode === 'edit' && !isDirty)}
       aria-busy={isSaving || undefined}
       data-tour="pipeline-submit"
