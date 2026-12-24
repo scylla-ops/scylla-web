@@ -37,13 +37,14 @@ const projectNameOf = (active: { id: string | null; name: string | null }): stri
 export const breadcrumbParams = (): BreadcrumbParams => {
   const { workspace, project, pipeline } = context();
   const { pipelineId } = routeParams();
-  // The name of the active pipeline only when it is the one in the URL. Else its id.
+  // The name of the active pipeline only when it is the one in the URL. Else the crumb of the
+  // route has its neutral text, never the id.
   const pipelineName = pipeline.id === pipelineId ? pipeline.name : null;
 
   return {
     workspaceName: workspace.name || undefined,
     projectName: projectNameOf(project),
-    pipelineName: pipelineName || pipelineId || undefined,
+    pipelineName: pipelineName || undefined,
     ...goneParams(),
   };
 };

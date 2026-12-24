@@ -1,6 +1,7 @@
 import { createMutation, createQuery, isOffline } from '@scylla/core-sdk';
 import { Permission, can } from '@platform/authz';
 import { createSearchParams } from '@platform/context';
+import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { repositoryLinkQueries } from '@base/features/integrations';
 import type { CommitRef } from '@base/features/pipeline/domain/structs/commit-ref.struct.ts';
@@ -34,13 +35,18 @@ export type FileTab = (typeof FILE_TABS)[number];
  */
 export const createFilePipeline = (params: FilePipelineParams) => {
   const pipelineQuery = createQuery(() => pipelineQueries.byId(params.pipelineId()));
-  // The menu of the refs has no place for an error.
-  const linkQuery = createQuery(() => ({
-    ...repositoryLinkQueries.byProject(params.projectId()),
-    meta: { toastsLoadError: true },
-  }));
+  // The menu of the refs has no place for an error. When the pipeline does not load, its own error
+  // is the only one: these two wait for it.
+  const linkQuery = createQuery(() => {
+    const link = repositoryLinkQueries.byProject(params.projectId());
+    return {
+      ...link,
+      enabled: link.enabled && pipelineQuery.isSuccess,
+      meta: { toastsLoadError: true },
+    };
+  });
   const refsQuery = createQuery(() => ({
-    ...repositoryLinkQueries.refs({ projectId: params.projectId() }),
+    ...repositoryLinkQueries.refs({ projectId: params.projectId() }, pipelineQuery.isSuccess),
     meta: { toastsLoadError: true },
   }));
 
@@ -106,6 +112,10 @@ export const createFilePipeline = (params: FilePipelineParams) => {
     /** The pipeline has no file: its page is the editor. */
     get fromEditor() {
       return pipelineQuery.data?.origin.source === 'editor';
+    },
+    /** Why the pipeline did not load. */
+    get missingReason() {
+      return loadFailureOf(pipelineQuery)?.message;
     },
     get missing() {
       return missing;

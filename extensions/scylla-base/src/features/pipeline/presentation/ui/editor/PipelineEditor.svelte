@@ -74,6 +74,8 @@
     submitError?: Error | null;
     /** The pipeline is not here yet: the editor shows its frame, and the canvas waits or fails. */
     missing?: MissingDocument;
+    /** Why the load failed. */
+    missingReason?: string;
     onRetry?: () => void;
   }
 
@@ -97,6 +99,7 @@
     isSubmitPending = false,
     submitError,
     missing,
+    missingReason,
     onRetry,
   }: Props = $props();
 
@@ -220,7 +223,7 @@
           />
         </div>
       {/if}
-      <CanvasCurtain {curtain} offline={missing === 'offline'} onRetry={() => onRetry?.()} />
+      <CanvasCurtain {curtain} offline={missing === 'offline'} message={missingReason} onRetry={() => onRetry?.()} />
     </Card>
   </TabsContent>
 </Tabs>

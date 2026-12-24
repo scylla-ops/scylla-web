@@ -10,10 +10,12 @@
 
   interface Props {
     offline?: boolean;
+    /** The reason of the server. */
+    message?: string;
     onRetry: () => void;
   }
 
-  let { offline = false, onRetry }: Props = $props();
+  let { offline = false, message, onRetry }: Props = $props();
 
   const title = $derived(t(offline ? loadFailureMessages.offline : blueprintMessages.loadFailed));
 </script>
@@ -32,7 +34,7 @@
   </div>
   <h2 class={cn('mt-1 text-base', !offline && 'text-destructive')}>{title}</h2>
   <p class="text-sm text-muted-foreground">
-    {t(offline ? loadFailureMessages.offlineHint : blueprintMessages.loadFailedHint)}
+    {offline ? t(loadFailureMessages.offlineHint) : message}
   </p>
   {#if !offline}
   <Button variant="outline" size="sm" class="mt-1" onclick={onRetry}>

@@ -63,11 +63,11 @@ msgstr "{count, plural, one {# run in total} other {# runs in total}}"
 msgid "{count, plural, one {# runner label} other {# runner labels}}"
 msgstr "{count, plural, one {# runner label} other {# runner labels}}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:58
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:57
 msgid "{count, plural, one {# secret} other {# secrets}}"
 msgstr "{count, plural, one {# secret} other {# secrets}}"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:57
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:56
 msgid "{count, plural, one {# variable} other {# variables}}"
 msgstr "{count, plural, one {# variable} other {# variables}}"
 
@@ -328,7 +328,7 @@ msgstr "Added by {name} · {date}"
 msgid "Added to the library"
 msgstr "Added to the library"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:49
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:48
 msgid "After"
 msgstr "After"
 
@@ -367,7 +367,7 @@ msgstr "Any"
 msgid "Any Scylla organization will be able to add it. {workspace} stays the owner and the only one who can publish versions."
 msgstr "Any Scylla organization will be able to add it. {workspace} stays the owner and the only one who can publish versions."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:54
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:53
 msgid "Applied to the draft"
 msgstr "Applied to the draft"
 
@@ -383,7 +383,7 @@ msgstr "Archived when the project moved to the repository files. To bring it bac
 msgid "Arguments"
 msgstr "Arguments"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:41
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:40
 msgid "Arrange"
 msgstr "Arrange"
 
@@ -490,10 +490,6 @@ msgstr "Changed node: {id}"
 msgid "Changes"
 msgstr "Changes"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:38
-msgid "Check your connection, then try again."
-msgstr "Check your connection, then try again."
-
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/file.messages.ts:36
 msgid "Checkout"
 msgstr "Checkout"
@@ -526,7 +522,7 @@ msgstr "Click a node to change it, or pull a link from it to add a node. Your ch
 msgid "Click a node to see its code."
 msgstr "Click a node to see its code."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:51
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:50
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:72
 msgid "Close"
 msgstr "Close"
@@ -543,7 +539,7 @@ msgstr "Close the menu"
 msgid "Close the pane"
 msgstr "Close the pane"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:50
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:49
 msgid "Close the panel"
 msgstr "Close the panel"
 
@@ -552,7 +548,7 @@ msgctxt "node-kind"
 msgid "cmd"
 msgstr "cmd"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:48
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:47
 msgid "Code"
 msgstr "Code"
 
@@ -726,7 +722,7 @@ msgstr "Detached from the library: {blocks}. Their nodes were edited, so the pip
 msgid "Detaching breaks the link: future versions will no longer be proposed."
 msgstr "Detaching breaks the link: future versions will no longer be proposed."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:45
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:44
 msgid "Detailed"
 msgstr "Detailed"
 
@@ -766,7 +762,7 @@ msgstr "drafts included"
 msgid "drafts skipped"
 msgstr "drafts skipped"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:43
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:42
 msgid "Drag a box around nodes to select them, then save them to the library. Shift does the same."
 msgstr "Drag a box around nodes to select them, then save them to the library. Shift does the same."
 
@@ -1367,7 +1363,7 @@ msgstr "No fragment matches"
 msgid "No fragment matches this search."
 msgstr "No fragment matches this search."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:55
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:54
 msgid "No input link"
 msgstr "No input link"
 
@@ -1443,7 +1439,7 @@ msgstr "Node of the output"
 msgid "Node properties"
 msgstr "Node properties"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:44
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:43
 msgid "Node style"
 msgstr "Node style"
 
@@ -1509,7 +1505,7 @@ msgstr "Only the admins of the workspace accept or skip an upstream version."
 msgid "Only the author ({author}) and the admins can publish a new version. Change the nodes in the graph above, or save nodes of a pipeline under the name of this fragment."
 msgstr "Only the author ({author}) and the admins can publish a new version. Change the nodes in the graph above, or save nodes of a pipeline under the name of this fragment."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:53
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:52
 msgid "Only the members who can manage the triggers see them here."
 msgstr "Only the members who can manage the triggers see them here."
 
@@ -1950,7 +1946,7 @@ msgstr "Secrets"
 msgid "Security"
 msgstr "Security"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:42
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:41
 msgid "Select"
 msgstr "Select"
 
@@ -1990,7 +1986,7 @@ msgstr "Show or hide the node properties"
 msgid "Show or hide the nodes"
 msgstr "Show or hide the nodes"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:46
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:45
 msgid "Simplified"
 msgstr "Simplified"
 
@@ -2260,7 +2256,7 @@ msgstr "This fragment is not in the library, or you cannot read it."
 msgid "This node cannot run as it is."
 msgstr "This node cannot run as it is."
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:56
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:55
 msgid "This node has no input link. On save, it is linked to the start of the pipeline."
 msgstr "This node has no input link. On save, it is linked to the start of the pipeline."
 
@@ -2296,7 +2292,7 @@ msgstr "Timeout (seconds)"
 msgid "Trigger"
 msgstr "Trigger"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:52
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:51
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:25
 msgid "Triggers"
 msgstr "Triggers"
@@ -2305,7 +2301,7 @@ msgstr "Triggers"
 msgid "Triggers · from on"
 msgstr "Triggers · from on"
 
-#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:39
+#: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:38
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/export.messages.ts:14
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/project-card.messages.ts:13
 msgid "Try again"

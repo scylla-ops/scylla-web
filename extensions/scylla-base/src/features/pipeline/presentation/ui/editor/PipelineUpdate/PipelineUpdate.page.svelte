@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Redirect, createMutation, createQuery, isOffline } from '@scylla/core-sdk';
+  import { Redirect, createMutation, createQuery } from '@scylla/core-sdk';
   import { PageFrame } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import {
@@ -8,6 +8,10 @@
   } from '@base/features/pipeline/presentation/pipeline.queries.ts';
   import { fragmentQueries } from '@base/features/pipeline/presentation/fragment.queries.ts';
   import { toDocument } from '@base/features/pipeline/presentation/mappers/pipeline-document.mapper.ts';
+  import {
+    loadFailureOf,
+    oneFailureOf,
+  } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import PipelineEditor from '../PipelineEditor.svelte';
   import type { MissingDocument } from '../pipeline-document.state.svelte.ts';
   import { pipelineMessages } from '@base/features/pipeline/presentation/messages/pipeline.messages.ts';
@@ -21,10 +25,7 @@
   let { pipelineId }: Props = $props();
 
   const pipelineQuery = createQuery(() => pipelineQueries.byId(pipelineId ?? ''));
-  const linksQuery = createQuery(() => ({
-    ...fragmentQueries.links(pipelineId ?? ''),
-    meta: { toastsLoadError: true },
-  }));
+  const linksQuery = createQuery(() => fragmentQueries.links(pipelineId ?? ''));
   const updatePipeline = createMutation(() => pipelineMutations.update());
   const saveLayout = createMutation(() => pipelineMutations.saveLayout(pipelineId ?? ''));
 
@@ -35,15 +36,13 @@
   // A file pipeline changes in its repository: it has a read-only page of its own.
   const fromFile = $derived(pipelineQuery.data?.origin.source === 'file');
 
-  const missing = $derived<MissingDocument | undefined>(
-    isOffline(pipelineQuery)
-      ? 'offline'
-      : pipelineQuery.isLoadingError
-      ? 'failed'
-      : pipelineQuery.isLoading || linksQuery.isLoading
-        ? 'loading'
-        : undefined,
-  );
+  // Without its links, the editor would show a pipeline that is not the saved one.
+  const failure = $derived(oneFailureOf([loadFailureOf(pipelineQuery), loadFailureOf(linksQuery)]));
+
+  const missing = $derived.by<MissingDocument | undefined>(() => {
+    if (failure) return failure.offline ? 'offline' : failure.retrying ? 'loading' : 'failed';
+    return pipelineQuery.isLoading || linksQuery.isLoading ? 'loading' : undefined;
+  });
 </script>
 
 {#if fromFile}
@@ -66,7 +65,8 @@
     runnerLabels={pipeline ? (pipeline.runnerLabels ?? []) : undefined}
     initialLinks={linksQuery.data}
     {missing}
-    onRetry={() => void pipelineQuery.refetch()}
+    missingReason={failure?.message}
+    onRetry={() => failure?.onRetry?.()}
     savedLayout={pipelineQuery.data?.layout}
     savedNodeIds={pipeline?.nodes.map(node => node.id)}
     onPlacesMoved={places => saveLayout.mutate(places)}

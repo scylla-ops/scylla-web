@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { holdsLeave } from '@scylla/core-sdk';
+import { getQueryClient, holdsLeave } from '@scylla/core-sdk';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { installTestNavigator } from '@test/navigator.ts';
@@ -38,7 +38,11 @@ const renderPage = (
   edit: () => Promise<unknown> = () => new Promise(() => {}),
   setRunnerLabels: (id: string, labels: string[]) => Promise<unknown> = () => new Promise(() => {}),
   /** The link of the project, and more methods of the pipeline repository. */
-  more: { link?: unknown; repository?: Record<string, unknown> } = {},
+  more: {
+    link?: unknown;
+    repository?: Record<string, unknown>;
+    linksOf?: () => Promise<unknown>;
+  } = {},
 ) => {
   const cache = withQueryClient();
   const pipelineRepository = { getWithLayout, edit, setRunnerLabels, ...more.repository };
@@ -49,7 +53,7 @@ const renderPage = (
         pipelineRepository,
         savePipeline: new SavePipelineUseCase(pipelineRepository as unknown as PipelineRepository),
         nodeTemplateRepository: { list: () => Promise.resolve([]) },
-        fragmentRepository: { list: () => Promise.resolve([]), linksOf: () => Promise.resolve([]) },
+        fragmentRepository: { list: () => Promise.resolve([]), linksOf: more.linksOf ?? (() => Promise.resolve([])) },
       },
       integrations: {
         repositoryLinkRepository: { getByProject: () => Promise.resolve(more.link ?? null) },
@@ -117,6 +121,27 @@ describe('PipelineUpdatePage', () => {
     expect(await screen.findByDisplayValue('nightly')).toBeInTheDocument();
     expect(getWithLayout).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole('heading', { name: "We couldn't load the pipeline" })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['the pipeline', true],
+    ['only its fragments', false],
+  ])('gives the reason of the server one time, with no toast, when it refuses %s', async (_what, both) => {
+    const report = vi.fn();
+    const denied = () => Promise.reject(new ScyllaError('no', { code: 'PERMISSION_DENIED' }));
+    const isDenied = (error: unknown) => ScyllaError.from(error).code === 'PERMISSION_DENIED';
+    renderPage(both ? denied : () => Promise.resolve(loaded), undefined, undefined, {
+      linksOf: denied,
+    });
+    getQueryClient().getQueryCache().subscribe(event => {
+      if (event.type === 'updated' && event.action.type === 'error' && isDenied(event.action.error))
+        report(event.query.observers.some(one => one.options.meta?.toastsLoadError));
+    });
+
+    await screen.findByRole('heading', { name: "We couldn't load the pipeline" });
+    expect(screen.getAllByText("You don't have permission to do this")).toHaveLength(1);
+    expect(screen.queryByText(/Check your connection/)).not.toBeInTheDocument();
+    expect(report).not.toHaveBeenCalledWith(true);
   });
 
   it('keeps the side panel covered and inert until the graph is fitted', async () => {

@@ -8,10 +8,12 @@
     curtain: CanvasCurtain;
     /** The network is off: the pipeline loads by itself when it comes back. */
     offline?: boolean;
+    /** Why the pipeline did not load. */
+    message?: string;
     onRetry: () => void;
   }
 
-  let { curtain, offline = false, onRetry }: Props = $props();
+  let { curtain, offline = false, message, onRetry }: Props = $props();
 </script>
 
 <!--
@@ -26,7 +28,7 @@
     out:exit
   >
     {#if curtain.failed}
-      <CanvasLoadError {offline} {onRetry} />
+      <CanvasLoadError {offline} {message} {onRetry} />
     {:else if curtain.phase !== 'waiting'}
       <CanvasLoader leaving={curtain.phase === 'leaving'} slow={curtain.slow} />
     {/if}

@@ -90,7 +90,7 @@ export const PipelineModule = {
       {
         path: 'edit/:pipelineId',
         permission: Permission.UPDATE_PIPELINE,
-        // The name only (`breadcrumbParams` gives the id while it is not known), not the action.
+        // The name only, not the action.
         breadcrumb: ({ pipelineId, pipelineName }) =>
           pipelineId === '' ? null : { label: pipelineName ?? msg`Pipeline` },
         page: () => import('./presentation/ui/editor/PipelineUpdate/PipelineUpdate.page.svelte'),

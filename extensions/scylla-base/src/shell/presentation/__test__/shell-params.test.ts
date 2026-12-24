@@ -42,10 +42,10 @@ describe('breadcrumbParams', () => {
     });
   });
 
-  it('shows the pipeline id when the active pipeline is another one', () => {
+  it('gives no name when the active pipeline is another one: the crumb never shows an id', () => {
     inRoute({ pipelineId: PIPELINE_2 });
 
-    expect(breadcrumbParams().pipelineName).toBe(PIPELINE_2);
+    expect(breadcrumbParams().pipelineName).toBeUndefined();
   });
 });
 

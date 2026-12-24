@@ -87,6 +87,7 @@
           <CanvasCurtain
             {curtain}
             offline={view.missing === 'offline'}
+            message={view.missingReason}
             onRetry={() => view.retry()}
           />
         </Card>
