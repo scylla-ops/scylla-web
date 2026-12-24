@@ -105,7 +105,7 @@ describe('the release announcement', () => {
     expect(unseenRelease()).toBe(ANNOUNCED_RELEASE);
     expect(unseenRelease()?.version).toBe('0.8.0');
     expect(LATEST_RELEASE).toBe(RELEASE_NOTES[0]);
-    expect(LATEST_RELEASE.version).toBe('0.8.2');
+    expect(LATEST_RELEASE.version).toBe('0.8.3');
   });
 
   it('is null after the user dismisses it', () => {
@@ -242,7 +242,7 @@ describe('the flags on the server', () => {
   });
 });
 
-describe.each(['0.8.0', '0.8.1', '0.8.2'])('the highlights of %s', version => {
+describe.each(['0.8.0', '0.8.1', '0.8.2', '0.8.3'])('the highlights of %s', version => {
   it('put no new badge in the sidebar', () => {
     const highlights = RELEASE_NOTES.find(note => note.version === version)!.highlights;
 

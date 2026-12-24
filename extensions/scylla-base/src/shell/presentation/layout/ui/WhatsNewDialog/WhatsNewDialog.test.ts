@@ -85,11 +85,14 @@ describe('WhatsNewDialog', () => {
     render(WhatsNewDialog);
 
     const dialog = await screen.findByRole('dialog', { name: latestTitle });
-    expect(dialog).toHaveAccessibleDescription('Minor fixes and improvements · December 23, 2026');
+    expect(dialog).toHaveAccessibleDescription('Forms, dashboard and phone · December 25, 2026');
     expect(cardTitles(dialog)).toEqual([
-      'Right click on any row',
-      'Actions in the same place',
-      'Errors that say what happened',
+      'Forms that guide you',
+      'Add, from anywhere',
+      'A dashboard you can read at every size',
+      'Scylla on a phone',
+      'Your work stays safe',
+      'Even stronger accessibility',
     ]);
     await userEvent.click(screen.getByRole('button', { name: 'Got it' }));
     await waitFor(() => expect(screen.queryByText(latestTitle)).not.toBeInTheDocument());

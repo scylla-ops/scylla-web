@@ -124,7 +124,7 @@ presentation/
 ## Release notes
 
 - **A new version is a new entry at the top of `RELEASE_NOTES`**: its day, title, summary, the
-  highlights (2 to 4 cards, 6 at most for a large version, as 0.7.2 and 0.8.0; a `cta` when a
+  highlights (2 to 4 cards, 6 at most for a large version, as 0.7.2, 0.8.0 and 0.8.3; a `cta` when a
   page or an action shows the feature) and the changes by area (`added`, `changed`, `fixed`). The
   text is the natural French product voice in the French catalog. The page, the index, the
   counts, the command bar and the dialog follow.
