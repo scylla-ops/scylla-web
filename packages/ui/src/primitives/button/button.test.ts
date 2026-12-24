@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { render, textSnippet } from '@test/render.ts';
@@ -58,5 +58,50 @@ describe('Button', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Run' }));
 
     expect(clicked).toBe(0);
+  });
+
+  it('keeps the focus while it is pending, and a click then does nothing', async () => {
+    const onclick = vi.fn();
+    const children = textSnippet('Save');
+    const { rerender } = render(Button, { onclick, children });
+    const button = screen.getByRole('button', { name: 'Save' });
+    button.focus();
+
+    await rerender({ onclick, children, pending: true });
+
+    // A browser takes the focus off a `disabled` button: a pending one must not be disabled.
+    expect(button).toBeEnabled();
+    expect(button).toHaveFocus();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    await userEvent.click(button);
+    await userEvent.keyboard('{Enter}');
+    expect(onclick).not.toHaveBeenCalled();
+
+    await rerender({ onclick, children, pending: false });
+    expect(button).not.toHaveAttribute('aria-disabled');
+    await userEvent.click(button);
+    expect(onclick).toHaveBeenCalledOnce();
+  });
+
+  it('does not send its form while it is pending, also with Enter in a field', async () => {
+    const form = document.createElement('form');
+    const field = document.createElement('input');
+    const onSubmit = vi.fn((event: Event) => event.preventDefault());
+    form.addEventListener('submit', onSubmit);
+    form.append(field);
+    document.body.append(form);
+    const props = { type: 'submit', children: textSnippet('Save') } as const;
+    const { rerender } = render(Button, { props, target: form });
+
+    await rerender({ ...props, pending: true });
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await userEvent.type(field, 'a{Enter}');
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await rerender({ ...props, pending: false });
+    await userEvent.type(field, '{Enter}');
+    expect(onSubmit).toHaveBeenCalledOnce();
+    form.remove();
   });
 });

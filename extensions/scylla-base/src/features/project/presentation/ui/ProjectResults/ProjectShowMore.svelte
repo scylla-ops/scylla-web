@@ -29,8 +29,7 @@
   <Button
     variant="outline"
     class={cn(phone && 'h-11 w-full')}
-    disabled={busy}
-    aria-busy={busy || undefined}
+    pending={busy}
     onclick={onShowMore}
   >
     {t(projectMessages.showMore(next))}

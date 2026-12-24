@@ -79,22 +79,15 @@
   </p>
   {#if onRetry}
     <!-- While the retry runs, one spinner in the center of the button: the icon and the label
-      keep their room, the label stays the name of the button. The busy button is `aria-disabled`,
-      not `disabled`: a browser moves the focus off a button that becomes disabled. -->
+      keep their room, the label stays the name of the button. -->
     <!-- `type`: in a form, a button with no type sends the form. -->
     <Button
       type="button"
       variant="outline"
       size={compact ? 'sm' : 'default'}
-      class={cn(
-        'relative aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
-        'aria-disabled:hover:bg-transparent aria-disabled:hover:text-inherit',
-        compact && 'mt-2',
-      )}
-      aria-disabled={retrying ? 'true' : undefined}
-      onclick={() => {
-        if (!retrying) onRetry?.();
-      }}
+      class={cn('relative', compact && 'mt-2')}
+      pending={retrying}
+      onclick={() => onRetry?.()}
       data-part="error-state-action"
     >
       <RotateCwIcon class={cn('size-4', retrying && 'invisible')} aria-hidden="true" />

@@ -131,7 +131,7 @@
             <div in:unfold out:unfold>{@render loadError()}</div>
           {:else}
             <div class="flex justify-center" in:unfold out:unfold>
-              <Button variant="outline" size="sm" onclick={jobs.showMore} disabled={jobs.loading}>
+              <Button variant="outline" size="sm" onclick={jobs.showMore} pending={jobs.loading}>
                 <StableLabel
                   text={t(messages.showMore(JOBS_STEP))}
                   reserve={[]}

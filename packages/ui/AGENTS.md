@@ -955,6 +955,9 @@ the app: red, and the red comes from a variant.
   alone, and never `outline-none` on a button or a link with nothing in its place:
   `src/__test__/focus-ring.test.ts` fails. A segment with no gap to its neighbours adds
   `focus-visible:relative focus-visible:z-10`.
+- **A button whose call runs takes `pending`, not `disabled`.** `Button pending` is `aria-disabled`
+  and `aria-busy`, looks disabled, and does nothing on a click or a submit. A browser takes the
+  focus off a button that becomes `disabled`. `ErrorState` and the "Show more" buttons use it.
 - **A box that clips gives room to the focus ring, the border and the shadow of its content.**
   A box clips all that is outside its padding box: the focus ring (`ring-[3px]` is a
   `box-shadow` outside the border), the outline of a focused control, and a `shadow-xs` at rest.
