@@ -299,7 +299,7 @@ msgstr "Désactiver"
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace-settings.messages.ts:12
 msgid "Turn off personal tokens in {workspace}?"
-msgstr "Désactiver les tokens personnels dans {workspace} ?"
+msgstr "Désactiver les tokens personnels dans {workspace} ?"
 
 #: extensions/scylla-base/src/features/workspace/presentation/messages/workspace.messages.ts:20
 msgid "Update the name and the address of the workspace."

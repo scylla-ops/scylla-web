@@ -228,7 +228,7 @@ msgstr "L'organisation ou la personne qui exploite ce serveur. Les mentions lég
 
 #: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:33
 msgid "The page of the document shows this title. The menus and the links show \"{kind}\" in the language of the user."
-msgstr "La page du document affiche ce titre. Les menus et les liens affichent « {kind} » dans la langue de l'utilisateur."
+msgstr "La page du document affiche ce titre. Les menus et les liens affichent « {kind} » dans la langue de l'utilisateur."
 
 #: extensions/scylla-base/src/features/legal/presentation/messages/legal-settings.messages.ts:45
 msgid "The page shows the operator identity above your text."

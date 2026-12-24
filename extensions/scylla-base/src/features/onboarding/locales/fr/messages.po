@@ -19,7 +19,7 @@ msgstr "« Ajouter des membres » nomme désormais le rôle choisi sur un proj
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:947
 msgid "“Send the link again” for an email address that is not verified yet."
-msgstr "« Renvoyer le lien » pour une adresse e-mail qui n'est pas encore vérifiée."
+msgstr "« Renvoyer le lien » pour une adresse e-mail qui n'est pas encore vérifiée."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/release-notes.messages.ts:46
 msgid "{count, plural, one {# change of {total}} other {# changes of {total}}}"
@@ -55,7 +55,7 @@ msgstr "{steps, plural, one {{steps} étape} other {{steps} étapes}} · environ
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/release-notes.messages.ts:21
 msgid "{total, plural, one {# result} other {# results}} for “{query}” in {versions, plural, one {# version} other {# versions}}: {highlights, plural, one {# highlight} other {# highlights}} and {changes, plural, one {# change} other {# changes}}."
-msgstr "{total, plural, one {# résultat} other {# résultats}} pour « {query} » dans {versions, plural, one {# version} other {# versions}} : {highlights, plural, one {# point fort} other {# points forts}} et {changes, plural, one {# changement} other {# changements}}."
+msgstr "{total, plural, one {# résultat} other {# résultats}} pour « {query} » dans {versions, plural, one {# version} other {# versions}} : {highlights, plural, one {# point fort} other {# points forts}} et {changes, plural, one {# changement} other {# changements}}."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:327
 msgid "A breadcrumb that shows the way"
@@ -127,7 +127,7 @@ msgstr "Un job affiche les lignes des hooks de son runner dans une étape à par
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:855
 msgid "A job that waits for a runner shows as “pending”, no longer as “running”."
-msgstr "Un job qui attend un runner s'affiche « en attente », et non plus « en cours »."
+msgstr "Un job qui attend un runner s'affiche « en attente », et non plus « en cours »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1021
 msgid "A library of fragments"
@@ -199,7 +199,7 @@ msgstr "Un chemin trop long se replie dans un bouton « … » qui ouvre les n
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:91
 msgid "A pipeline lists the steps to run. Click “New pipeline”."
-msgstr "Une pipeline liste les étapes à lancer. Cliquez sur « Nouvelle pipeline »."
+msgstr "Une pipeline liste les étapes à lancer. Cliquez sur « Nouvelle pipeline »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:614
 msgid "A pipeline now keeps at most 30 waiting jobs. Past that, Scylla cancels the oldest ones and tells you."
@@ -215,7 +215,7 @@ msgstr "Un projet et sa première pipeline."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:82
 msgid "A project groups your pipelines and its members. Click “Projects” in the menu."
-msgstr "Un projet regroupe vos pipelines et ses membres. Cliquez sur « Projets » dans le menu."
+msgstr "Un projet regroupe vos pipelines et ses membres. Cliquez sur « Projets » dans le menu."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:534
 msgid "A public Docker image of the Community server, for amd64 and arm64: ghcr.io/scylla-ops/scylla-ce."
@@ -251,7 +251,7 @@ msgstr "Un runner peut suggérer des étiquettes. Un admin en ajoute une en un c
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:68
 msgid "A runner is a machine that runs your jobs. Click “Add a runner”."
-msgstr "Un runner est une machine qui lance vos jobs. Cliquez sur « Ajouter un runner »."
+msgstr "Un runner est une machine qui lance vos jobs. Cliquez sur « Ajouter un runner »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:23
 msgid "A runner is a machine that you connect to Scylla: a server, a laptop, a container. It picks the jobs of your pipelines and runs them."
@@ -430,27 +430,27 @@ msgstr "Effacer la recherche"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:152
 msgid "Click “Add members”."
-msgstr "Cliquez sur « Ajouter des membres »."
+msgstr "Cliquez sur « Ajouter des membres »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:84
 msgid "Click “New project”."
-msgstr "Cliquez sur « Nouveau projet »."
+msgstr "Cliquez sur « Nouveau projet »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:142
 msgid "Click “New role”."
-msgstr "Cliquez sur « Nouveau rôle »."
+msgstr "Cliquez sur « Nouveau rôle »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:130
 msgid "Click “New secret”."
-msgstr "Cliquez sur « Nouveau secret »."
+msgstr "Cliquez sur « Nouveau secret »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:119
 msgid "Click “New trigger”."
-msgstr "Cliquez sur « Nouveau déclencheur »."
+msgstr "Cliquez sur « Nouveau déclencheur »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:85
 msgid "Click “Start a regular project”. You draw its pipelines in the Scylla editor, and you can link a repository later."
-msgstr "Cliquez sur « Créer un projet standard ». Vous dessinez ses pipelines dans l'éditeur Scylla, et vous pouvez lier un dépôt plus tard."
+msgstr "Cliquez sur « Créer un projet standard ». Vous dessinez ses pipelines dans l'éditeur Scylla, et vous pouvez lier un dépôt plus tard."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:96
 msgid "Click ▶ to run the pipeline. Your runner picks the job."
@@ -535,7 +535,7 @@ msgstr "Ctrl K surligne ce qui correspond à votre recherche, et une courte visi
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1137
 msgid "Custom roles, with a tab for each level and “Copy from a role”."
-msgstr "Des rôles sur mesure, avec un onglet par niveau et « Copier depuis un rôle »."
+msgstr "Des rôles sur mesure, avec un onglet par niveau et « Copier depuis un rôle »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:902
 msgid "Dashboards you can click"
@@ -572,7 +572,7 @@ msgstr "Fait"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:93
 msgid "Draw it in Blueprint or write it in Scripting. The template works as is: click “Create”."
-msgstr "Dessinez-la en Blueprint ou écrivez-la en Scripting. Le modèle marche tel quel : cliquez sur « Créer »."
+msgstr "Dessinez-la en Blueprint ou écrivez-la en Scripting. Le modèle marche tel quel : cliquez sur « Créer »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:26
 msgid "Draw the steps in Blueprint, or write them in Scripting. Templates give you a pipeline that works from the start."
@@ -584,7 +584,7 @@ msgstr "Chaque liste vide affiche le même état vide, avec l'action qui ajoute 
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:156
 msgid "Each member and app of the workspace, with its roles. Instance admins also create accounts under Instance, in “Users”."
-msgstr "Chaque membre et chaque app de l'espace de travail, avec ses rôles. Les admins de l'instance créent aussi des comptes sous Instance, dans « Utilisateurs »."
+msgstr "Chaque membre et chaque app de l'espace de travail, avec ses rôles. Les admins de l'instance créent aussi des comptes sous Instance, dans « Utilisateurs »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:32
 msgid "Each run gives a job: its timeline, its live logs and its history, so you see at once what passed and what failed."
@@ -653,7 +653,7 @@ msgstr "Terminer"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:194
 msgid "First time here?"
-msgstr "Première fois ici ?"
+msgstr "Première fois ici ?"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/release-notes.messages.ts:15
 msgctxt "release-notes"
@@ -688,11 +688,11 @@ msgstr "GitHub et GitLab"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:87
 msgid "Give it a name and a short description, then click “Create project”."
-msgstr "Donnez-lui un nom et une courte description, puis cliquez sur « Créer le projet »."
+msgstr "Donnez-lui un nom et une courte description, puis cliquez sur « Créer le projet »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:70
 msgid "Give it a name, then click “Add runner”."
-msgstr "Donnez-lui un nom, puis cliquez sur « Ajouter le runner »."
+msgstr "Donnez-lui un nom, puis cliquez sur « Ajouter le runner »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:57
 msgid "Give your pipelines a value nobody can read."
@@ -965,11 +965,11 @@ msgstr "Suivant"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/release-notes.messages.ts:22
 msgid "No result for “{query}”"
-msgstr "Aucun résultat pour « {query} »"
+msgstr "Aucun résultat pour « {query} »"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/release-notes.messages.ts:24
 msgid "No result in “{kind}” for “{query}”"
-msgstr "Aucun résultat dans « {kind} » pour « {query} »"
+msgstr "Aucun résultat dans « {kind} » pour « {query} »"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:195
 msgid "Not now"
@@ -985,7 +985,7 @@ msgstr "Sur téléphone, la page des projets et la page des jobs d'une pipeline 
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:993
 msgid "One “Service unavailable” banner only, and the page loads again as soon as the server answers."
-msgstr "Une seule bannière « Service indisponible », et la page se recharge dès que le serveur répond."
+msgstr "Une seule bannière « Service indisponible », et la page se recharge dès que le serveur répond."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:243
 msgid "One search field for every list"
@@ -1097,7 +1097,7 @@ msgstr "Des pages qui chargent sans à-coups"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:150
 msgid "People and apps of the workspace are under Access. Click “Members”."
-msgstr "Les personnes et les apps de l'espace de travail sont sous Accès. Cliquez sur « Membres »."
+msgstr "Les personnes et les apps de l'espace de travail sont sous Accès. Cliquez sur « Membres »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:153
 msgid "People and role"
@@ -1105,7 +1105,7 @@ msgstr "Personnes et rôle"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:123
 msgid "Pick a schedule in your local time, then click “Create”."
-msgstr "Choisissez un horaire à votre heure locale, puis cliquez sur « Créer »."
+msgstr "Choisissez un horaire à votre heure locale, puis cliquez sur « Créer »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:146
 msgid "Pick the permissions"
@@ -1189,7 +1189,7 @@ msgstr "Le clic droit sur chaque ligne"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:138
 msgid "Roles are under Access. Click “Roles”."
-msgstr "Les rôles sont sous Accès. Cliquez sur « Rôles »."
+msgstr "Les rôles sont sous Accès. Cliquez sur « Rôles »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:145
 msgid "Roles in the docs ›"
@@ -1238,7 +1238,7 @@ msgstr "Lancez le serveur Community avec son image publique, pour amd64 et arm64
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:17
 msgid "Run the tests at each push, build and push a Docker image, deploy your app. “New pipeline” gives each of them as a starter that you complete."
-msgstr "Lancez les tests à chaque push, construisez et publiez une image Docker, déployez votre application. « Nouvelle pipeline » vous propose chacun de ces cas comme modèle de départ, prêt à compléter."
+msgstr "Lancez les tests à chaque push, construisez et publiez une image Docker, déployez votre application. « Nouvelle pipeline » vous propose chacun de ces cas comme modèle de départ, prêt à compléter."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:72
 msgid "Run this command on the machine. The code works once, for 15 minutes."
@@ -1261,7 +1261,7 @@ msgstr "Runners"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:66
 msgid "Runners are under “Machines” in the menu. Click it, or use Go."
-msgstr "Les runners sont sous « Machines » dans le menu. Cliquez dessus, ou utilisez « Y aller »."
+msgstr "Les runners sont sous « Machines » dans le menu. Cliquez dessus, ou utilisez « Y aller »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:24
 msgid "Runners in the docs ›"
@@ -1313,7 +1313,7 @@ msgstr "Les secrets appartiennent à un projet. Cliquez sur le projet à utilise
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:128
 msgid "Secrets belong to the project. Click “Secrets” in its menu."
-msgstr "Les secrets appartiennent au projet. Cliquez sur « Secrets » dans son menu."
+msgstr "Les secrets appartiennent au projet. Cliquez sur « Secrets » dans son menu."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:133
 msgid "Secrets in the docs ›"
@@ -1359,7 +1359,7 @@ msgstr "Passer la visite"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:189
 msgid "Skip the tour?"
-msgstr "Passer la visite ?"
+msgstr "Passer la visite ?"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:4
 msgctxt "onboarding"
@@ -1412,7 +1412,7 @@ msgstr "Tests à chaque push, image Docker ou déploiement : partez d'un modèl
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:295
 msgid "The “People” field of “Add members” shows its focus ring."
-msgstr "Le champ « Personnes » de « Ajouter des membres » affiche son anneau de focus."
+msgstr "Le champ « Personnes » de « Ajouter des membres » affiche son anneau de focus."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1154
 msgid "The actions that delete are red, and last in the menus."
@@ -1472,7 +1472,7 @@ msgstr "Les fenêtres partagent une même échelle de largeurs et une même rang
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:236
 msgid "The Docker command of “Add a runner” now stores the key of the runner in its volume: a new container reconnects by itself."
-msgstr "La commande Docker de « Ajouter un runner » range désormais la clé du runner dans son volume : un nouveau conteneur se reconnecte tout seul."
+msgstr "La commande Docker de « Ajouter un runner » range désormais la clé du runner dans son volume : un nouveau conteneur se reconnecte tout seul."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:229
 msgid "The Docker command of a new runner now keeps the key of the runner across updates. Every list gets the same search field, and keyboard focus always stays in view."
@@ -1480,7 +1480,7 @@ msgstr "La commande Docker d'un nouveau runner conserve désormais sa clé d'une
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:261
 msgid "The Docker commands of “Add a runner” now mount the volume on /var/lib/scylla-agent, where the image keeps the key of the runner. A runner started with a command of 0.8.0 needs a new join code when its container is replaced."
-msgstr "Les commandes Docker de « Ajouter un runner » montent désormais le volume sur /var/lib/scylla-agent, là où l'image garde la clé du runner. Un runner lancé avec une commande de la 0.8.0 a besoin d'un nouveau code d'adhésion quand son conteneur est remplacé."
+msgstr "Les commandes Docker de « Ajouter un runner » montent désormais le volume sur /var/lib/scylla-agent, là où l'image garde la clé du runner. Un runner lancé avec une commande de la 0.8.0 a besoin d'un nouveau code d'adhésion quand son conteneur est remplacé."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:927
 msgid "The editor takes a pipeline name with spaces, as the server does."
@@ -1524,7 +1524,7 @@ msgstr "L'installation sous Linux précise que le script ajoute son utilisateur 
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:937
 msgid "The log keeps the colors of the terminal; E and Shift+E go from error to error, F opens the full screen."
-msgstr "Le log garde les couleurs du terminal ; E et Maj+E vont d'erreur en erreur, F passe en plein écran."
+msgstr "Le log garde les couleurs du terminal ; E et Maj+E vont d'erreur en erreur, F passe en plein écran."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:384
 msgid "The logo is in the sidebar, and the band at the top of the window is gone."
@@ -1548,7 +1548,7 @@ msgstr "Les autres visites sont dans Aide et visites, et la doc vous en dit plus
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/release-notes.messages.ts:28
 msgid "The other versions do not mention “{query}”."
-msgstr "Les autres versions ne parlent pas de « {query} »."
+msgstr "Les autres versions ne parlent pas de « {query} »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:951
 msgid "The page after the sign-up repeats the address that you typed and tells you to look in your spam."
@@ -1664,7 +1664,7 @@ msgstr "Cela arrête la visite. Vous pouvez la relancer à tout moment depuis Ai
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:147
 msgid "Tick what the role can do, then click “Create role”. Give it from Members."
-msgstr "Cochez ce que le rôle peut faire, puis cliquez sur « Créer le rôle ». Attribuez-le depuis Membres."
+msgstr "Cochez ce que le rôle peut faire, puis cliquez sur « Créer le rôle ». Attribuez-le depuis Membres."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:179
 msgid "Tour complete"
@@ -1704,7 +1704,7 @@ msgstr "Saisissez un nom"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:154
 msgid "Type a name or an email, pick their role, then click “Add members”."
-msgstr "Tapez un nom ou un e-mail, choisissez son rôle, puis cliquez sur « Ajouter des membres »."
+msgstr "Tapez un nom ou un e-mail, choisissez son rôle, puis cliquez sur « Ajouter des membres »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:117
 msgid "Type a name to go on."
@@ -1720,7 +1720,7 @@ msgstr "Type de changement"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:278
 msgid "Under a list, the Previous and Next buttons and the “Rows per page” picker no longer move from one page to the next."
-msgstr "Sous une liste, les boutons Précédent et Suivant et le sélecteur « Lignes par page » ne bougent plus d'une page à l'autre."
+msgstr "Sous une liste, les boutons Précédent et Suivant et le sélecteur « Lignes par page » ne bougent plus d'une page à l'autre."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:132
 msgid "Use a name like DATABASE_URL. Once saved, nobody can read the value again."
@@ -1777,7 +1777,7 @@ msgstr "Fenêtres, onglets et sections s'ouvrent en douceur, et plus rien ne sau
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:846
 msgid "Windows, tabs, lists and sections move smoothly; Scylla follows your system setting."
-msgstr "Fenêtres, onglets, listes et sections s'animent en douceur ; Scylla suit votre réglage système."
+msgstr "Fenêtres, onglets, listes et sections s'animent en douceur ; Scylla suit votre réglage système."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/release-notes.messages.ts:26
 msgid "With all the types: {count, plural, one {# result} other {# results}}."
@@ -1861,7 +1861,7 @@ msgstr "Votre runner est prêt 🎉"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:100
 msgid "Your runner runs the job. Next unlocks when it ends."
-msgstr "Votre runner lance le job. « Suivant » se débloque quand il se termine."
+msgstr "Votre runner lance le job. « Suivant » se débloque quand il se termine."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:155
 msgid "Your team"

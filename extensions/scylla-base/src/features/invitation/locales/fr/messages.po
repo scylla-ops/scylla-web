@@ -79,7 +79,7 @@ msgstr "Révoquer"
 
 #: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:21
 msgid "Revoke the invitation of {email}?"
-msgstr "Révoquer l'invitation de {email} ?"
+msgstr "Révoquer l'invitation de {email} ?"
 
 #: extensions/scylla-base/src/features/invitation/presentation/messages/invitation.messages.ts:9
 msgid "Role"

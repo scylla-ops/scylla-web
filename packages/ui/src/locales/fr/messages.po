@@ -145,7 +145,7 @@ msgstr "Copié dans le presse-papiers."
 
 #: packages/ui/src/data-display/CopyableText/copyable-text.messages.ts:5
 msgid "Copied!"
-msgstr "Copié !"
+msgstr "Copié !"
 
 #: packages/ui/src/data-display/CopyableText/copyable-text.messages.ts:4
 #: packages/ui/src/primitives/code-snippet/code-snippet.messages.ts:5
@@ -194,7 +194,7 @@ msgstr "Supprimer"
 
 #: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:9
 msgid "Delete {selectedCount} {noun}?"
-msgstr "Supprimer {selectedCount} {noun} ?"
+msgstr "Supprimer {selectedCount} {noun} ?"
 
 #: packages/ui/src/primitives/sidebar/sidebar.messages.ts:5
 msgid "Displays the mobile sidebar."

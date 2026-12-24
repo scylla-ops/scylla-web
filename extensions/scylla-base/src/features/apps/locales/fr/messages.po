@@ -306,7 +306,7 @@ msgstr "Ajouté sans accès"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps-list.messages.ts:11
 msgid "Admins of {workspace} can create apps. Ask an admin for the role \"App creator\"."
-msgstr "Les admins de {workspace} peuvent créer des apps. Demandez à un admin le rôle « Créateur d'apps »."
+msgstr "Les admins de {workspace} peuvent créer des apps. Demandez à un admin le rôle « Créateur d'apps »."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:104
 msgid "After the first connection"
@@ -589,7 +589,7 @@ msgstr "Supprimer"
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:144
 #: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:72
 msgid "Delete {name}?"
-msgstr "Supprimer {name} ?"
+msgstr "Supprimer {name} ?"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:53
 msgid "Delete app"
@@ -631,7 +631,7 @@ msgstr "Désactiver"
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:13
 #: extensions/scylla-base/src/features/apps/presentation/messages/runners-list.messages.ts:70
 msgid "Disable {name}?"
-msgstr "Désactiver {name} ?"
+msgstr "Désactiver {name} ?"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:186
 msgid "Disable this runner"
@@ -773,7 +773,7 @@ msgstr "Nom d'hôte"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/credentials.messages.ts:22
 msgid "How will it connect?"
-msgstr "Comment va-t-elle se connecter ?"
+msgstr "Comment va-t-elle se connecter ?"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:20
 msgid "Icon changed"
@@ -994,7 +994,7 @@ msgstr "Dernière utilisation : {when}"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:90
 msgid "Leave before {name} connects?"
-msgstr "Quitter avant que {name} se connecte ?"
+msgstr "Quitter avant que {name} se connecte ?"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/credentials.messages.ts:29
 msgid "Limits never go beyond the roles of the app."
@@ -1123,7 +1123,7 @@ msgstr "Aucune app pour l'instant"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:72
 msgid "No connection after one minute? Read the logs of the runner:"
-msgstr "Pas de connexion après une minute ? Lisez les journaux du runner :"
+msgstr "Pas de connexion après une minute ? Lisez les journaux du runner :"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps-list.messages.ts:20
 msgid "No credential"
@@ -1372,7 +1372,7 @@ msgstr "Supprimer"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:44
 msgid "Remove the {provider} identity?"
-msgstr "Supprimer l'identité {provider} ?"
+msgstr "Supprimer l'identité {provider} ?"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:189
 msgid "Remove the runner from its machine"
@@ -1402,12 +1402,12 @@ msgstr "Révoquer"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:42
 msgid "Revoke {name}?"
-msgstr "Révoquer {name} ?"
+msgstr "Révoquer {name} ?"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:49
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:134
 msgid "Revoke this key?"
-msgstr "Révoquer cette clé ?"
+msgstr "Révoquer cette clé ?"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:125
 msgid "Revoked on {day}"

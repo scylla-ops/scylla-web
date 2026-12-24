@@ -10,10 +10,10 @@ withLocale('fr', messages);
 describe('release notes messages in French', () => {
   it('agrees each count of the results line', () => {
     expect(i18n._(m.results(1, 'cron', 1, 0, 1))).toBe(
-      '1 résultat pour « cron » dans 1 version : 0 point fort et 1 changement.',
+      '1 résultat pour «\u00a0cron\u00a0» dans 1 version : 0 point fort et 1 changement.',
     );
     expect(i18n._(m.results(5, 'cron', 3, 2, 3))).toBe(
-      '5 résultats pour « cron » dans 3 versions : 2 points forts et 3 changements.',
+      '5 résultats pour «\u00a0cron\u00a0» dans 3 versions : 2 points forts et 3 changements.',
     );
   });
 
@@ -31,10 +31,10 @@ describe('release notes messages in French', () => {
 
   it('says where the search finds nothing, in the words of the design', () => {
     expect(i18n._(m.noMoreResult('avatar'))).toBe(
-      'Les autres versions ne parlent pas de « avatar ».',
+      'Les autres versions ne parlent pas de «\u00a0avatar\u00a0».',
     );
     expect(i18n._(m.noResultInKind('Corrections', 'avatar'))).toBe(
-      'Aucun résultat dans « Corrections » pour « avatar »',
+      'Aucun résultat dans «\u00a0Corrections\u00a0» pour «\u00a0avatar\u00a0»',
     );
   });
 });

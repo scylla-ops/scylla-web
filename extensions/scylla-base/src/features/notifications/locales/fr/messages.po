@@ -164,7 +164,7 @@ msgstr "Marquer toutes les notifications comme lues"
 
 #: extensions/scylla-base/src/features/notifications/presentation/notifications.commands.ts:31
 msgid "Mark all notifications as read?"
-msgstr "Marquer toutes les notifications comme lues ?"
+msgstr "Marquer toutes les notifications comme lues ?"
 
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:12
 msgid "Mark as done"

@@ -248,7 +248,7 @@ msgstr "Désactiver"
 
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/instance-settings.messages.ts:17
 msgid "Turn off personal tokens?"
-msgstr "Désactiver les tokens personnels ?"
+msgstr "Désactiver les tokens personnels ?"
 
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:43
 msgid "Type a new one to replace it"
@@ -284,7 +284,7 @@ msgstr "Utiliser la valeur par défaut du serveur"
 
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:72
 msgid "Use the server default?"
-msgstr "Utiliser la valeur par défaut du serveur ?"
+msgstr "Utiliser la valeur par défaut du serveur ?"
 
 #: extensions/scylla-base/src/features/instance-settings/presentation/messages/mail-settings.messages.ts:38
 msgid "User name"

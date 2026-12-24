@@ -15,23 +15,23 @@ msgstr ""
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:42
 msgid "“{title}” is back at its place"
-msgstr "« {title} » est revenu à sa place"
+msgstr "« {title} » est revenu à sa place"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:37
 msgid "“{title}” is lifted, at place {place} of {count}. The arrow keys move it, Space drops it, and Escape cancels."
-msgstr "« {title} » est soulevé, à la place {place} sur {count}. Les flèches le déplacent, Espace le dépose et Échap annule."
+msgstr "« {title} » est soulevé, à la place {place} sur {count}. Les flèches le déplacent, Espace le dépose et Échap annule."
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:41
 msgid "“{title}” is now at place {place} of {count}"
-msgstr "« {title} » est maintenant à la place {place} sur {count}"
+msgstr "« {title} » est maintenant à la place {place} sur {count}"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:35
 msgid "“{title}” is picked up, at place {place} of {count}"
-msgstr "« {title} » est saisi, à la place {place} sur {count}"
+msgstr "« {title} » est saisi, à la place {place} sur {count}"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:39
 msgid "“{title}”: place {place} of {count}"
-msgstr "« {title} » : place {place} sur {count}"
+msgstr "« {title} » : place {place} sur {count}"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/webhooks.messages.ts:14
 msgctxt "webhooks"
@@ -1109,7 +1109,7 @@ msgstr "Dernière exécution {id} · {outcome} il y a {ago}"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:97
 msgid "Leave with unsaved changes?"
-msgstr "Quitter sans enregistrer ?"
+msgstr "Quitter sans enregistrer ?"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/heatmap.messages.ts:8
 msgctxt "heatmap"
@@ -2099,7 +2099,7 @@ msgstr "vu à l'instant"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:44
 msgid "Select “Edit dashboard”, then add your first widget."
-msgstr "Choisissez « Modifier le tableau », puis ajoutez votre premier widget."
+msgstr "Choisissez « Modifier le tableau », puis ajoutez votre premier widget."
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/catalog.messages.ts:5
 msgid "Sentence"
@@ -2542,7 +2542,7 @@ msgstr "Ce qui vous attend"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:51
 msgid "What should it show?"
-msgstr "Que doit-il afficher ?"
+msgstr "Que doit-il afficher ?"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets.messages.ts:89
 msgid "You do not have the permission to read this data."

@@ -269,7 +269,7 @@ msgstr "Désactiver le compte"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:154
 msgid "Deactivate this account?"
-msgstr "Désactiver ce compte ?"
+msgstr "Désactiver ce compte ?"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:56
 msgid "Deactivated"
@@ -637,7 +637,7 @@ msgstr "Réactiver le compte"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:156
 msgid "Reactivate this account?"
-msgstr "Réactiver ce compte ?"
+msgstr "Réactiver ce compte ?"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/privacy.messages.ts:29
 msgid "Read"
@@ -657,7 +657,7 @@ msgstr "Remplacer"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/avatar.messages.ts:19
 msgid "Replace your profile photo?"
-msgstr "Remplacer votre photo de profil ?"
+msgstr "Remplacer votre photo de profil ?"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:17
 msgid "Revoke"
@@ -665,7 +665,7 @@ msgstr "Révoquer"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:18
 msgid "Revoke {name}?"
-msgstr "Révoquer {name} ?"
+msgstr "Révoquer {name} ?"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:91
 msgid "Save"
@@ -899,7 +899,7 @@ msgstr "Utiliser mes initiales"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/avatar.messages.ts:11
 msgid "Use your initials instead?"
-msgstr "Utiliser vos initiales à la place ?"
+msgstr "Utiliser vos initiales à la place ?"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:4
 #: extensions/scylla-base/src/features/user/user.module.ts:52

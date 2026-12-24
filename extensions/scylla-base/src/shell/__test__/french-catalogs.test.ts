@@ -9,7 +9,8 @@ import { dirname, join } from 'node:path';
  * of fragments is the "bibliothèque", and the "one" form of a count covers 0 and 1. A count that
  * the English message does not put in the plural gets a plural in the French text. "job" and
  * "Scripting" are names of the product: they stay in English. A slot of a runner is a "créneau".
- * A colon has a no-break space before it, so that it never starts a line.
+ * A colon, a semicolon, a question mark and an exclamation mark have a no-break space before them,
+ * and « » have one inside, so that a sign never starts a line.
  */
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -167,6 +168,13 @@ describe('the French catalogs', () => {
     expect(textOf('slots busy', 'capacity')).toBe('créneaux occupés');
   });
 
+  it('puts a no-break space before each of ; ? ! and inside « »', () => {
+    const french = linesWith(/« | »| [;?!](?=[\s"}])/).filter(
+      line => line.includes('/locales/fr/') && line.includes(': msgstr'),
+    );
+    expect(french).toEqual([]);
+  });
+
   it('puts a no-break space before a colon', () => {
     const breakable = entries
       .filter(entry => / :(?=\s|$)/.test(entry.text))
@@ -206,6 +214,6 @@ describe('the French catalogs', () => {
     const quotes = entries.filter(({ id }) => id.includes(`"${label}`));
     expect(quotes.length).toBeGreaterThan(0);
 
-    for (const { text } of quotes) expect(text).toContain(`« ${french} »`);
+    for (const { text } of quotes) expect(text).toContain(`«\u00a0${french}\u00a0»`);
   });
 });

@@ -104,9 +104,9 @@ describe('FeatureHeader in French', () => {
   });
 
   it.each([
-    [1, 'Projet', 'Projets', 'Supprimer 1 projet ?'],
-    [3, 'Déclencheur', 'Déclencheurs', 'Supprimer 3 déclencheurs ?'],
-    [2, 'API', 'APIs', 'Supprimer 2 APIs ?'],
+    [1, 'Projet', 'Projets', 'Supprimer 1 projet\u00a0?'],
+    [3, 'Déclencheur', 'Déclencheurs', 'Supprimer 3 déclencheurs\u00a0?'],
+    [2, 'API', 'APIs', 'Supprimer 2 APIs\u00a0?'],
   ])('names what the confirmation deletes: %i %s', async (selectedCount, label, plural, title) => {
     render(FeatureHeader, {
       label,

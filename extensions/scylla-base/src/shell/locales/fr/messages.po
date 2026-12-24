@@ -177,7 +177,7 @@ msgstr "Désactiver le déclencheur {name} : vous confirmez à l'étape suivant
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:103
 msgid "Disable the trigger {name}?"
-msgstr "Désactiver le déclencheur {name} ?"
+msgstr "Désactiver le déclencheur {name} ?"
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:58
 msgid "Disable…"
@@ -523,7 +523,7 @@ msgstr "Relancer le job {name} : vous confirmez à l'étape suivante."
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:101
 msgid "Rerun the job {name}?"
-msgstr "Relancer le job {name} ?"
+msgstr "Relancer le job {name} ?"
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:57
 msgid "Rerun…"
@@ -547,7 +547,7 @@ msgstr "Lancer {name}"
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:98
 msgid "Run {name}?"
-msgstr "Lancer {name} ?"
+msgstr "Lancer {name} ?"
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/command-bar.messages.ts:97
 msgid "run start launch execute"
@@ -721,7 +721,7 @@ msgstr "Chargement impossible : {lists}."
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:28
 msgid "Welcome to Scylla!"
-msgstr "Bienvenue sur Scylla !"
+msgstr "Bienvenue sur Scylla !"
 
 #: extensions/scylla-base/src/shell/presentation/layout/messages/layout.messages.ts:45
 msgid "What's new"

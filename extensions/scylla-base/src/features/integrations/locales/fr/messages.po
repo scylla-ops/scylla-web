@@ -146,7 +146,7 @@ msgstr "Une pipeline de fichier sans section on démarre seulement par une exéc
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/pipeline-source.messages.ts:26
 msgid "A file with errors gives a pipeline whose runs fail with \"Invalid pipeline file\" until you correct the file."
-msgstr "Un fichier avec des erreurs donne une pipeline dont les exécutions échouent avec « Fichier de pipeline invalide » tant que vous ne corrigez pas le fichier."
+msgstr "Un fichier avec des erreurs donne une pipeline dont les exécutions échouent avec « Fichier de pipeline invalide » tant que vous ne corrigez pas le fichier."
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:13
 msgid "A login has letters, digits and hyphens, at most 39 characters."
@@ -367,7 +367,7 @@ msgstr "Déconnecter"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:80
 msgid "Disconnect {account}?"
-msgstr "Déconnecter {account} ?"
+msgstr "Déconnecter {account} ?"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:58
 msgctxt "connection"
@@ -546,7 +546,7 @@ msgstr "Donner le rôle Maintainer sur GitLab"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/pipeline-source.messages.ts:28
 msgid "Go back to the Scylla editor?"
-msgstr "Revenir à l'éditeur Scylla ?"
+msgstr "Revenir à l'éditeur Scylla ?"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/merge-block.messages.ts:29
 msgid "Grant the permission on GitHub"
@@ -688,15 +688,15 @@ msgstr "Pas encore disponible"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:85
 msgid "Not in the list? Add the repository to the installation on GitHub."
-msgstr "Absent de la liste ? Ajoutez le dépôt à l'installation sur GitHub."
+msgstr "Absent de la liste ? Ajoutez le dépôt à l'installation sur GitHub."
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/new-project.messages.ts:9
 msgid "Not in the list? Add the repository to the installation on GitHub. The list updates when you come back to this tab."
-msgstr "Absent de la liste ? Ajoutez le dépôt à l'installation sur GitHub. La liste se met à jour quand vous revenez sur cet onglet."
+msgstr "Absent de la liste ? Ajoutez le dépôt à l'installation sur GitHub. La liste se met à jour quand vous revenez sur cet onglet."
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:86
 msgid "Not in the list? Add the service account to the project on GitLab, with the role Developer or more."
-msgstr "Absent de la liste ? Ajoutez le compte de service au projet sur GitLab, avec le rôle Developer ou plus."
+msgstr "Absent de la liste ? Ajoutez le compte de service au projet sur GitLab, avec le rôle Developer ou plus."
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/merge-block.messages.ts:34
 msgid "On GitHub, open {repository} › Settings › Rules › Rulesets › New branch ruleset."
@@ -858,7 +858,7 @@ msgstr "Supprimer l'App"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:32
 msgid "Remove the GitHub App?"
-msgstr "Supprimer l'App GitHub ?"
+msgstr "Supprimer l'App GitHub ?"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/connect-gitlab.messages.ts:5
 msgid "Replace the token of {account}"
@@ -1234,7 +1234,7 @@ msgstr "Sous Merge checks, cochez \"Pipelines must succeed\"."
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:54
 msgid "Unlink {name}?"
-msgstr "Dissocier {name} ?"
+msgstr "Dissocier {name} ?"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:53
 msgid "Unlink repository"
@@ -1258,7 +1258,7 @@ msgstr "Utiliser les fichiers"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/pipeline-source.messages.ts:22
 msgid "Use the repository files?"
-msgstr "Utiliser les fichiers du dépôt ?"
+msgstr "Utiliser les fichiers du dépôt ?"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:35
 msgctxt "git-account"

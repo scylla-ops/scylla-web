@@ -230,11 +230,11 @@ msgstr "Supprimer"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:16
 msgid "Delete {role}?"
-msgstr "Supprimer {role} ?"
+msgstr "Supprimer {role} ?"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:135
 msgid "Delete this role?"
-msgstr "Supprimer ce rôle ?"
+msgstr "Supprimer ce rôle ?"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:141
 msgid "Description"
@@ -692,7 +692,7 @@ msgstr "Enregistrer"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:18
 msgid "Save {role}?"
-msgstr "Enregistrer {role} ?"
+msgstr "Enregistrer {role} ?"
 
 #: extensions/scylla-base/src/features/roles/presentation/messages/roles.messages.ts:264
 msgid "Saved layouts of widgets, and the team default"

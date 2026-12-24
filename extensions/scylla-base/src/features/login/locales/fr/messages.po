@@ -47,7 +47,7 @@ msgstr "Ajoutez un email à votre compte chez {provider} et vérifiez-le. Puis r
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:14
 msgid "Already have an account? Sign in"
-msgstr "Déjà un compte ? Connectez-vous"
+msgstr "Déjà un compte ? Connectez-vous"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:21
 msgid "An account uses this email. Sign in to it, then connect {provider} on the Security page of your account."
@@ -141,7 +141,7 @@ msgstr "Mot de passe oublié"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:13
 msgid "Forgot password?"
-msgstr "Mot de passe oublié ?"
+msgstr "Mot de passe oublié ?"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/password-reset.messages.ts:22
 msgid "Get a new link"
@@ -214,7 +214,7 @@ msgstr "Nouvelles conditions générales d'utilisation"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:15
 msgid "No account yet? Create one"
-msgstr "Pas encore de compte ? Créez-en un"
+msgstr "Pas encore de compte ? Créez-en un"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:13
 msgid "No verified email from {provider}"
@@ -222,7 +222,7 @@ msgstr "Aucun email vérifié de {provider}"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:8
 msgid "Not in your inbox? Look in your spam or junk folder."
-msgstr "Pas dans votre boîte de réception ? Regardez dans le dossier des spams ou des courriers indésirables."
+msgstr "Pas dans votre boîte de réception ? Regardez dans le dossier des spams ou des courriers indésirables."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:40
 msgid "Nothing changed. Try again in a few minutes."
@@ -304,7 +304,7 @@ msgstr "Se déconnecter"
 
 #: extensions/scylla-base/src/features/login/presentation/login.commands.ts:15
 msgid "Sign out of Scylla?"
-msgstr "Se déconnecter de Scylla ?"
+msgstr "Se déconnecter de Scylla ?"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:18
 msgid "Sign-in with {provider} is only for people who have an account. Ask an admin to add you first."
@@ -341,7 +341,7 @@ msgstr "La réponse de {provider} n'est pas valide"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:7
 msgid "The mail comes from {sender}. Not in your inbox? Look in your spam or junk folder."
-msgstr "Le mail vient de {sender}. Pas dans votre boîte de réception ? Regardez dans le dossier des spams ou des courriers indésirables."
+msgstr "Le mail vient de {sender}. Pas dans votre boîte de réception ? Regardez dans le dossier des spams ou des courriers indésirables."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:4
 msgid "the provider"

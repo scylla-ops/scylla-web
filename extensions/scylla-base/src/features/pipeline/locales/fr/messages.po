@@ -352,7 +352,7 @@ msgstr "Autoriser les événements Git"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/git-events.messages.ts:9
 msgid "Allow the Git events of this pipeline?"
-msgstr "Autoriser les événements Git de cette pipeline ?"
+msgstr "Autoriser les événements Git de cette pipeline ?"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/blueprint.messages.ts:10
 msgid "Alt: dropped with no link"
@@ -651,7 +651,7 @@ msgstr "Supprimer"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:147
 msgid "Delete {name}?"
-msgstr "Supprimer {name} ?"
+msgstr "Supprimer {name} ?"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:67
 msgid "Delete edge"
@@ -695,7 +695,7 @@ msgstr "Déprécier la v{number}"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:81
 msgid "Deprecate v{number}?"
-msgstr "Déprécier la v{number} ?"
+msgstr "Déprécier la v{number} ?"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:79
 msgid "deprecated"
@@ -1026,7 +1026,7 @@ msgstr "Dans le cas {port}, \"{name}\" n'est pas un nom de variable."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:62
 msgid "In the case {port}, \"{value}\" is not a number."
-msgstr "Dans le cas {port}, « {value} » n'est pas un nombre."
+msgstr "Dans le cas {port}, « {value} » n'est pas un nombre."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:70
 msgid "In the case {port}, {node} is not a node that runs a step before this switch."
@@ -1170,7 +1170,7 @@ msgstr "Quitter sans enregistrer"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/pipeline.messages.ts:52
 msgid "Leave without saving?"
-msgstr "Quitter sans enregistrer ?"
+msgstr "Quitter sans enregistrer ?"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:93
 msgid "Left value"
@@ -1290,7 +1290,7 @@ msgstr "naviguer"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:102
 msgid "Need to stop a version? Organizations already using it keep it, new ones cannot add it."
-msgstr "Besoin d'arrêter une version ? Les organisations qui l'utilisent la gardent, les nouvelles ne peuvent plus l'ajouter."
+msgstr "Besoin d'arrêter une version ? Les organisations qui l'utilisent la gardent, les nouvelles ne peuvent plus l'ajouter."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:32
 msgid "New"
@@ -1333,7 +1333,7 @@ msgstr "Nouvelle pipeline : lancer les tests à chaque push"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/file.messages.ts:49
 msgid "New runs fail with \"Invalid pipeline file\" until the file is valid."
-msgstr "Les nouvelles exécutions échouent avec « Fichier de pipeline invalide » tant que le fichier n'est pas valide."
+msgstr "Les nouvelles exécutions échouent avec « Fichier de pipeline invalide » tant que le fichier n'est pas valide."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:108
 msgid "New version published"
@@ -1761,7 +1761,7 @@ msgstr "Remplacer la sélection par le bloc lié"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/starter.messages.ts:15
 msgid "Replace this pipeline?"
-msgstr "Remplacer cette pipeline ?"
+msgstr "Remplacer cette pipeline ?"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/scripting.messages.ts:39
 msgid "Required by"
@@ -2056,7 +2056,7 @@ msgstr "Reste le même d'une version à l'autre."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/git-events.messages.ts:12
 msgid "Stop the Git events of this pipeline?"
-msgstr "Arrêter les événements Git de cette pipeline ?"
+msgstr "Arrêter les événements Git de cette pipeline ?"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/file.messages.ts:44
 msgid "submodules"
@@ -2190,11 +2190,11 @@ msgstr "Ce contenu est proposé aux pipelines qui le lient. Choisissez un autre 
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:57
 msgid "The port \"{port}\" is not valid. Use 1 to 128 lowercase letters (a-z), digits, - and _."
-msgstr "Le port « {port} » n'est pas valide. Utilisez de 1 à 128 lettres minuscules (a-z), chiffres, - et _."
+msgstr "Le port « {port} » n'est pas valide. Utilisez de 1 à 128 lettres minuscules (a-z), chiffres, - et _."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:59
 msgid "The port name \"error\" is for the error output of a node that runs a step. Use another name."
-msgstr "Le nom de port « error » est réservé à la sortie d'erreur d'un nœud qui exécute une étape. Utilisez un autre nom."
+msgstr "Le nom de port « error » est réservé à la sortie d'erreur d'un nœud qui exécute une étape. Utilisez un autre nom."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/git-events.messages.ts:5
 msgid "The push, pull request and tag triggers of this Scylla pipeline start no run: in a project of files, a workspace admin must allow them first."
@@ -2495,7 +2495,7 @@ msgstr "Ce qui a changé, une ligne par changement"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/library.messages.ts:136
 msgid "What changed?"
-msgstr "Qu'est-ce qui a changé ?"
+msgstr "Qu'est-ce qui a changé ?"
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:71
 msgid "What changes for a pipeline that switches."

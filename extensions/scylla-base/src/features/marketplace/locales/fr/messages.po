@@ -127,7 +127,7 @@ msgstr "Les fragments publiés par les espaces de travail apparaissent ici."
 
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:98
 msgid "How should {workspace} use it?"
-msgstr "Comment {workspace} doit-il l'utiliser ?"
+msgstr "Comment {workspace} doit-il l'utiliser ?"
 
 #: extensions/scylla-base/src/features/marketplace/presentation/messages/marketplace.messages.ts:53
 msgid "In library"
