@@ -274,6 +274,7 @@ kind of element has the same motion everywhere. Use these presets, never a new d
 | What changes | Use | Time |
 |---|---|---|
 | A part that appears in its place: an empty state, a banner over the page, the content that replaces a skeleton | `in:enter` (fade and a rise of 4 px) | 200 ms, ease out |
+| A part that covers another one, or fills a box of a fixed size: a curtain, a photo, the label in a button | `in:fadeIn` (fade, no move) | 200 ms, ease out |
 | A part out of the flow that goes away: an overlay, a floating bar | `out:exit` (fade) | 150 ms, ease in |
 | A part that opens or closes in the flow: a message under a field, a folding section, a banner, a row of a list | `in:unfold` and `out:fold` (height and fade) | 220 ms in, 150 ms out |
 | A part that takes the place of another in the flow, or of nothing: the cards of a section of the projects page and its folded line of chips, the links of a section of the second sidebar | `{@attach morphHeight}` and `MORPH_BOX_CLASS` on the box, `in:enter` and `out:exit` on each part | the box: as `unfold` to grow, as `fold` to shrink |
