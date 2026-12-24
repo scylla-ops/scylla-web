@@ -7,7 +7,7 @@ interface PermissionsState {
   setPermissions: (permissions: EffectivePermissions | null) => void;
 }
 
-/** Not persisted. Written only by `syncMyPermissions` in `features/roles`. */
+/** Not persisted. Written only by `features/access`. */
 export const permissionsStore = createStore<PermissionsState>(set => ({
   permissions: null,
   setPermissions: permissions => set({ permissions }),

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { can, Permission } from '@platform/authz';
+  import { authorizationSettled, can, Permission } from '@platform/authz';
   import { contextStore } from '@platform/context';
   import { navigateTo, routePathname } from '@scylla/core-sdk';
   import { PageAction, PageFrame, PageHeader } from '@scylla/ui';
@@ -36,6 +36,9 @@
       <div class="contents" data-tour="roles-list">
         <WorkspaceRolesList {workspaceId} {workspaceName} onNew={newRole} />
       </div>
+    {:else if !authorizationSettled()}
+      <!-- The permissions of this workspace load: no refusal before the answer. -->
+      <PageHeader title={t(rolesMessages.roles)} loading />
     {:else}
       <RolesNoAccess {workspaceId} {workspaceName} />
     {/if}

@@ -17,6 +17,10 @@ The fixed roles of the server and the permissions of the caller.
   active project. `domain/structs/permission-map.struct.ts` maps each `Permission` of the UI to
   the permission names of the server, for each kind of object. A name that the definition of a
   kind does not have is refused by the server: keep each list exact.
+- Only the last read writes the store, and it writes the workspace and the project that it read for.
+  A failure that can pass keeps the permissions of the same person on the same objects (`kept`); any
+  other failure empties them (`none`). After a role change with one of the two, a warning toast says
+  that the change is saved and that the permissions did not refresh.
 - One `CheckPermissions` call takes at most 50 names, and a test checks `namesFor` of each kind.
   A new `Permission` asks one name for each cell of the catalog of the server: a cell gives all
   its routes.

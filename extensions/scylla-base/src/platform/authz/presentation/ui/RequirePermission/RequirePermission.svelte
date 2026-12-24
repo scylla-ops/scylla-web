@@ -5,7 +5,11 @@
   import type {
     PermissionTarget,
   } from '@platform/authz/domain/structs/effective-permissions.struct.ts';
-  import { authorizationReady, can } from '@platform/authz/presentation/authorization.ts';
+  import {
+    authorizationReady,
+    authorizationSettled,
+    can,
+  } from '@platform/authz/presentation/authorization.ts';
   import PermissionDenied from '../PermissionDenied/PermissionDenied.svelte';
 
   interface Props {
@@ -17,16 +21,16 @@
 
   let { permission, target, message, children }: Props = $props();
 
-  const ready = $derived(authorizationReady());
-  const allowed = $derived(can(permission, target));
+  const allowed = $derived(authorizationReady() && can(permission, target));
+  const settled = $derived(authorizationSettled());
 </script>
 
-{#if !ready}
+{#if allowed}
+  {@render children()}
+{:else if !settled}
   <div class="flex h-full w-full items-center justify-center py-16">
     <Loader2Icon role="status" class="size-6 animate-spin text-muted-foreground" />
   </div>
-{:else if allowed}
-  {@render children()}
 {:else}
   <PermissionDenied {message} />
 {/if}

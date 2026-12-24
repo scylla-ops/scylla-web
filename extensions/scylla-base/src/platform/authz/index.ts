@@ -1,6 +1,6 @@
 /**
  * Read-only authorization: `can` reads a store and never calls the backend.
- * `features/roles` loads the store (`syncMyPermissions`).
+ * `features/access` loads the store (`syncMyPermissions`).
  */
 export {
   Permission,
@@ -19,9 +19,10 @@ export {
   holdsPermission,
   type EffectivePermissions,
   type EffectiveScope,
+  type PermissionContext,
   type PermissionTarget,
 } from './domain/structs/effective-permissions.struct.ts';
-export { authorizationReady, can } from './presentation/authorization.ts';
+export { authorizationReady, authorizationSettled, can } from './presentation/authorization.ts';
 export { permissionsStore } from './presentation/stores/permissions.store.ts';
 export { default as Can } from './presentation/ui/Can/Can.svelte';
 export { default as PermissionDenied } from './presentation/ui/PermissionDenied/PermissionDenied.svelte';

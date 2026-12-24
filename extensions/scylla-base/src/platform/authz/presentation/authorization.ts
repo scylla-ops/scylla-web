@@ -30,4 +30,22 @@ export const can = (permission: Permission, target?: PermissionTarget): boolean 
   });
 };
 
-export const authorizationReady = (): boolean => readPermissions().permissions !== null;
+/**
+ * The permissions of the active workspace are there. False just after a change of workspace, until
+ * the server answers for the new one: the store then holds the permissions of the old one.
+ */
+export const authorizationReady = (): boolean => {
+  const { permissions } = readPermissions();
+  if (!permissions) return false;
+  const { readFor } = permissions;
+  return !readFor || readFor.workspaceId === readContext().workspace.id;
+};
+
+/**
+ * As `authorizationReady`, for the active project too: only then does a refusal of `can` count. A
+ * permission of the workspace also covers its projects, thus a page that is allowed does not wait.
+ */
+export const authorizationSettled = (): boolean => {
+  const readFor = readPermissions().permissions?.readFor;
+  return authorizationReady() && (!readFor || readFor.projectId === readContext().project.id);
+};

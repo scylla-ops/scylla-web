@@ -1,5 +1,9 @@
 import { getModuleDomain, getQueryClient, mutationOptions, queryOptions } from '@scylla/core-sdk';
-import { permissionsStore, type EffectiveScope } from '@platform/authz';
+import { permissionsStore, type EffectiveScope, type PermissionContext } from '@platform/authz';
+import { contextStore } from '@platform/context';
+import { t } from '@scylla/ui/i18n';
+import { toast } from '@scylla/ui/utils';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { AccessModule } from '../access.module.ts';
 import {
   withGrantedEntry,
@@ -28,6 +32,7 @@ import {
   namesFor,
   permissionsFrom,
 } from '../domain/structs/permission-map.struct.ts';
+import { accessMessages } from './messages/access.messages.ts';
 
 const repository = () => getModuleDomain<typeof AccessModule.domain>('access').accessRepository;
 
@@ -94,20 +99,54 @@ export const accessQueries = {
     }),
 };
 
-let current = { workspaceId: null as string | null, projectId: null as string | null };
+const activeContext = (): PermissionContext => {
+  const { workspace, project } = contextStore.getState();
+  return { workspaceId: workspace.id, projectId: project.id };
+};
+
+/** The person and the objects of a read of the permissions. */
+const keyOf = ({ workspaceId, projectId }: PermissionContext): string =>
+  `${localStorage.getItem('userId') ?? ''}/${workspaceId ?? ''}/${projectId ?? ''}`;
+
+let lastSyncedKey: string | null = null;
+/** The key of the permissions that the store holds from a good read. */
+let heldKey: string | null = null;
+/** Only the last call writes: an answer that comes late never replaces a newer one. */
+let lastRead = 0;
+
+/**
+ * - `fresh`: the server answered, the store has its answer.
+ * - `kept`: a failure that can pass. The store keeps the last permissions of the same person, on the
+ *   same objects.
+ * - `none`: no permissions.
+ * - `late`: another read started, or the person or the objects changed. Nothing is written.
+ */
+export type PermissionRefresh = 'fresh' | 'kept' | 'none' | 'late';
 
 /**
  * Every `can()` reads the store this writes: the permissions on the platform, on the active
- * workspace and on the active project, each one in one `CheckPermissions` call.
+ * workspace and on the active project, each one in one `CheckPermissions` call. Only what the page
+ * shows depends on it: the server checks each call.
  */
-export const refreshMyPermissions = async (): Promise<void> => {
+export const refreshMyPermissions = async (): Promise<PermissionRefresh> => {
   const setPermissions = permissionsStore.getState().setPermissions;
+  const read = ++lastRead;
+  const readFor = activeContext();
+  const key = keyOf(readFor);
+  const isLate = () => read !== lastRead || key !== keyOf(activeContext());
+  const empty = (): PermissionRefresh => {
+    lastSyncedKey = null;
+    heldKey = null;
+    setPermissions({ scopes: [], readFor });
+    return 'none';
+  };
+  // Nobody is signed in: no permission is the right answer, not a failure.
   if (!localStorage.getItem('userId')) {
-    setPermissions({ scopes: [] });
-    return;
+    empty();
+    return 'fresh';
   }
 
-  const { workspaceId, projectId } = current;
+  const { workspaceId, projectId } = readFor;
   const objects = [
     platformRef,
     ...(workspaceId ? [workspaceRef(workspaceId)] : []),
@@ -115,41 +154,52 @@ export const refreshMyPermissions = async (): Promise<void> => {
   ];
   try {
     const scopes = await Promise.all(objects.map(scopeOf));
+    if (isLate()) return 'late';
     const everyUser: EffectiveScope = {
       scope: SCOPE_OF.platform,
       scopeId: '',
       access: { kind: 'restricted', permissions: [...EVERY_USER] },
     };
-    setPermissions({ scopes: [...scopes, everyUser] });
-  } catch {
-    // On failure: no permissions. The backend still enforces.
-    setPermissions({ scopes: [] });
+    heldKey = key;
+    setPermissions({ scopes: [...scopes, everyUser], readFor });
+    return 'fresh';
+  } catch (error) {
+    if (isLate()) return 'late';
+    if (heldKey !== key || !ScyllaError.from(error).isTransient()) return empty();
+    // The next navigation reads them again.
+    lastSyncedKey = null;
+    return 'kept';
   }
 };
 
-/** Reloads only when user, workspace or project change. */
-let lastSyncedKey: string | null = null;
-
+/** For the shell, when the active workspace or project changes. Reads only for a new key. */
 export const syncMyPermissions = (workspaceId: string | null, projectId: string | null): void => {
-  const userId = localStorage.getItem('userId') ?? '';
-  const key = `${userId}/${workspaceId ?? ''}/${projectId ?? ''}`;
+  const key = keyOf({ workspaceId, projectId });
   if (lastSyncedKey === key) return;
 
   lastSyncedKey = key;
-  current = { workspaceId, projectId };
   void refreshMyPermissions();
 };
 
 /** For tests and sign-out. */
 export const resetPermissionSync = (): void => {
   lastSyncedKey = null;
+  heldKey = null;
+  lastRead += 1;
+};
+
+/** The role change worked, its effect on the own permissions did not come: one toast for many roles. */
+const refreshAfterChange = async (): Promise<void> => {
+  const refresh = await refreshMyPermissions();
+  if (refresh === 'fresh' || refresh === 'late') return;
+  toast.warning(t(accessMessages.permissionsNotRefreshed), { id: 'permissions-not-refreshed' });
 };
 
 /** A role change can change what the caller may do: its permissions reload too. */
 const afterAccessChange = (object: ObjectRef) => {
   void getQueryClient().invalidateQueries({ queryKey: ACCESS_QUERY_KEY(object) });
   void getQueryClient().invalidateQueries({ queryKey: [MEMBERS_QUERY_ROOT] });
-  void refreshMyPermissions();
+  void refreshAfterChange();
 };
 
 export interface RoleChange extends MemberRoleChange {

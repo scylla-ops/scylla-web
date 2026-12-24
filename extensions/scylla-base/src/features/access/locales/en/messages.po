@@ -13,50 +13,54 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:7
+#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:11
 msgid "Admin"
 msgstr "Admin"
 
-#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:19
+#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:23
 msgid "Changes the pipelines of the project."
 msgstr "Changes the pipelines of the project."
 
-#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:18
+#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:22
 msgid "Creates and changes projects and pipelines."
 msgstr "Creates and changes projects and pipelines."
 
-#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:9
+#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:13
 msgid "Editor"
 msgstr "Editor"
 
-#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:17
+#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:21
 msgid "Everything in the workspace, its members included."
 msgstr "Everything in the workspace, its members included."
 
-#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:16
+#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:20
 msgid "Everything, the deletion of the workspace and its owners included."
 msgstr "Everything, the deletion of the workspace and its owners included."
 
-#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:8
+#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:12
 msgid "Member"
 msgstr "Member"
 
-#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:20
+#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:24
 msgid "Reads only."
 msgstr "Reads only."
 
-#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:11
+#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:15
 msgid "Runner"
 msgstr "Runner"
 
-#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:21
+#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:25
 msgid "Runs the jobs: for a runner."
 msgstr "Runs the jobs: for a runner."
 
-#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:10
+#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:5
+msgid "The change is saved, but your permissions did not refresh. Reload the page if an access is missing."
+msgstr "The change is saved, but your permissions did not refresh. Reload the page if an access is missing."
+
+#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:14
 msgid "Viewer"
 msgstr "Viewer"
 
-#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:6
+#: extensions/scylla-base/src/features/access/presentation/messages/access.messages.ts:10
 msgid "Workspace owner"
 msgstr "Workspace owner"
