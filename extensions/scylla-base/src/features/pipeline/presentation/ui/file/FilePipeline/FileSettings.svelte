@@ -55,8 +55,8 @@
       <Icon class="size-4" aria-hidden="true" />
     </span>
     <span class="flex min-w-0 flex-1 flex-col text-left">
-      <span class="truncate text-[13px] font-medium">{title}</span>
-      <span class="truncate text-[11.5px] text-muted-foreground" title={detail}>{detail}</span>
+      <span class="truncate text-sm font-medium">{title}</span>
+      <span class="truncate text-xs text-muted-foreground" title={detail}>{detail}</span>
     </span>
   </li>
 {/snippet}
@@ -81,8 +81,8 @@
         <summary.icon class="size-4" aria-hidden="true" />
       </span>
       <span class="flex min-w-0 flex-1 flex-col">
-        <span class="truncate font-mono text-[13px] font-medium">{node.id}</span>
-        <span class="truncate text-[11.5px] text-muted-foreground" title={detail}>{detail}</span>
+        <span class="truncate font-mono text-sm font-medium">{node.id}</span>
+        <span class="truncate text-xs text-muted-foreground" title={detail}>{detail}</span>
       </span>
       <ChevronRightIcon class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
     </button>
@@ -140,7 +140,7 @@
   {/if}
 </div>
 
-<div class="flex flex-col gap-1.5 border-t px-4 py-3 text-[11.5px] leading-relaxed text-muted-foreground">
+<div class="flex flex-col gap-1.5 border-t px-4 py-3 text-xs leading-relaxed text-muted-foreground">
   <p>{invalid ? t(fileMessages.invalidHint) : t(fileMessages.readOnlyHint)}</p>
   {#if view.canArrange}
     <p>{t(fileMessages.placesHint)}</p>

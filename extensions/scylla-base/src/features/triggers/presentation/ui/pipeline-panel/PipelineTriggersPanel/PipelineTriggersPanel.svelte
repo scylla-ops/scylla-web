@@ -85,7 +85,7 @@
       {#if panel.stored.length > 0}
         {@render rows(panel.stored)}
       {:else if !panel.adding}
-        <p class="px-2 py-2 text-[12.5px] text-muted-foreground">
+        <p class="px-2 py-2 text-xs text-muted-foreground">
           {panel.triggers.length > 0
             ? t(triggerPanelMessages.noStoredTrigger)
             : t(triggerPanelMessages.noTrigger)}

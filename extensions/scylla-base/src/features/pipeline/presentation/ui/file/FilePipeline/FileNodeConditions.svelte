@@ -20,14 +20,14 @@
       {#each details.cases as item (item.port)}
         <li class="flex flex-col gap-1.5 rounded-lg border px-3 py-2">
           <div class="flex items-center justify-between gap-3">
-            <span class="rounded-md border bg-accent px-1.5 py-0.5 font-mono text-[11.5px]">
+            <span class="rounded-md border bg-accent px-1.5 py-0.5 font-mono text-xs">
               {item.port}
             </span>
             <span class="text-xs text-muted-foreground">
               {t(nodeMessages.matchRules)} · {item.match}
             </span>
           </div>
-          <ul class="flex flex-col gap-1 font-mono text-[12px]">
+          <ul class="flex flex-col gap-1 font-mono text-xs">
             {#each item.rules as rule, index (index)}
               <li class="break-words">{rule}</li>
             {/each}

@@ -46,7 +46,7 @@
             <span class="block truncate text-sm font-medium">{usage.pipelineName}</span>
             <span class="block truncate text-muted-foreground">{usage.projectName}</span>
             {#each pinsOf(usage) as [key, value] (key)}
-              <span class="block truncate font-mono text-[10.5px] text-foreground">
+              <span class="block truncate font-mono text-xs text-foreground">
                 {t(communityMessages.pinsValue(key, value))}
               </span>
             {/each}

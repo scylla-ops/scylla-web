@@ -66,7 +66,7 @@
     {#each node.deps as dependency (dependencyText(dependency))}
       <span
         class={cn(
-          'rounded-md border bg-accent px-1.5 py-0.5 font-mono text-[11.5px] text-foreground',
+          'rounded-md border bg-accent px-1.5 py-0.5 font-mono text-xs text-foreground',
           dependency.port === ERROR_PORT && 'border-destructive/40 text-destructive',
         )}
       >
@@ -88,12 +88,12 @@
         </Button>
       </div>
       <pre
-        class="relative overflow-x-auto rounded-lg border bg-muted/50 px-3 py-2.5 font-mono text-[12.5px] leading-relaxed whitespace-pre">{code.text}</pre>
+        class="relative overflow-x-auto rounded-lg border bg-muted/50 px-3 py-2.5 font-mono text-xs leading-relaxed whitespace-pre">{code.text}</pre>
     </section>
   {/if}
 
   {#if details.rows.length}
-    <dl class="flex flex-col divide-y rounded-lg border text-[13px]">
+    <dl class="flex flex-col divide-y rounded-lg border text-sm">
       {#each details.rows as row (row.label)}
         <div class="flex items-center justify-between gap-3 px-3 py-2">
           <dt class="shrink-0 text-muted-foreground">{row.label}</dt>
@@ -114,7 +114,7 @@
   {#if details.env.length}
     <section class="flex flex-col gap-1.5">
       {@render heading(t(nodeMessages.environment))}
-      <dl class="flex flex-col divide-y rounded-lg border font-mono text-[12.5px]">
+      <dl class="flex flex-col divide-y rounded-lg border font-mono text-xs">
         {#each details.env as entry, index (index)}
           <div class="flex items-center justify-between gap-3 px-3 py-2">
             <dt class="min-w-0 truncate">{entry.key}</dt>
@@ -132,6 +132,6 @@
   {/if}
 </div>
 
-<p class="border-t px-4 py-3 text-[11.5px] leading-relaxed text-muted-foreground">
+<p class="border-t px-4 py-3 text-xs leading-relaxed text-muted-foreground">
   {t(fileMessages.nodeReadOnlyHint)}
 </p>

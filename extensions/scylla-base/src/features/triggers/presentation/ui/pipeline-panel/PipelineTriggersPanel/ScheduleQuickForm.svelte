@@ -53,7 +53,7 @@
   aria-labelledby="{id}-title"
   onsubmit={submit}
 >
-  <h3 id="{id}-title" class="text-[13px]">{t(triggerPanelMessages.newSchedule)}</h3>
+  <h3 id="{id}-title" class="text-sm">{t(triggerPanelMessages.newSchedule)}</h3>
   <div class="flex flex-col gap-1.5">
     <Label for="{id}-name">{t(triggersMessages.name)}</Label>
     <Input
