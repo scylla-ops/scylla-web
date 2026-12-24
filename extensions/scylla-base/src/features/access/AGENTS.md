@@ -20,7 +20,9 @@ The fixed roles of the server and the permissions of the caller.
 - Only the last read writes the store, and it writes the workspace and the project that it read for.
   A failure that can pass keeps the permissions of the same person on the same objects (`kept`); any
   other failure empties them (`none`). After a role change with one of the two, a warning toast says
-  that the change is saved and that the permissions did not refresh.
+  that the change is saved and that the permissions did not refresh. After a failure that can pass,
+  the app reads again by itself: after 2 s, then twice the delay each time, 60 s at most, while the
+  person and the objects stay the same. A change of page also reads again after a failed read.
 - One `CheckPermissions` call takes at most 50 names, and a test checks `namesFor` of each kind.
   A new `Permission` asks one name for each cell of the catalog of the server: a cell gives all
   its routes.

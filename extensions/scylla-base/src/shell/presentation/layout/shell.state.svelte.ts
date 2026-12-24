@@ -1,4 +1,4 @@
-import { navigateTo, contextStore, workspaceUrl } from '@platform/context';
+import { contextStore, currentPathname, navigateTo, workspaceUrl } from '@platform/context';
 import { createMutation, createQuery } from '@scylla/core-sdk';
 import { toRune } from '@scylla/ui/stores';
 import type { FormValues, IconChoice } from '@scylla/ui';
@@ -13,6 +13,8 @@ export const createShell = () => {
 
   $effect(() => {
     const { workspace, project } = context();
+    // A change of page too: it reads again the permissions whose last read failed, and only them.
+    void currentPathname();
     syncMyPermissions(workspace.id, project.id);
   });
 

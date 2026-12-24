@@ -114,6 +114,26 @@ let heldKey: string | null = null;
 /** Only the last call writes: an answer that comes late never replaces a newer one. */
 let lastRead = 0;
 
+const RETRY_FIRST_MS = 2_000;
+const RETRY_MAX_MS = 60_000;
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+/** The reads of `key` that failed one after the other: each one doubles the delay. */
+let failed = { key: '', times: 0 };
+
+const stopRetry = () => clearTimeout(retryTimer);
+
+/** Reads again without the person, while the person and the objects stay the same. */
+const retryLater = (key: string): void => {
+  failed = { key, times: failed.key === key ? failed.times + 1 : 1 };
+  stopRetry();
+  retryTimer = setTimeout(
+    () => {
+      if (key === keyOf(activeContext())) void refreshMyPermissions();
+    },
+    Math.min(RETRY_FIRST_MS * 2 ** (failed.times - 1), RETRY_MAX_MS),
+  );
+};
+
 /**
  * - `fresh`: the server answered, the store has its answer.
  * - `kept`: a failure that can pass. The store keeps the last permissions of the same person, on the
@@ -130,6 +150,7 @@ export type PermissionRefresh = 'fresh' | 'kept' | 'none' | 'late';
  */
 export const refreshMyPermissions = async (): Promise<PermissionRefresh> => {
   const setPermissions = permissionsStore.getState().setPermissions;
+  stopRetry();
   const read = ++lastRead;
   const readFor = activeContext();
   const key = keyOf(readFor);
@@ -161,18 +182,24 @@ export const refreshMyPermissions = async (): Promise<PermissionRefresh> => {
       access: { kind: 'restricted', permissions: [...EVERY_USER] },
     };
     heldKey = key;
+    failed = { key, times: 0 };
     setPermissions({ scopes: [...scopes, everyUser], readFor });
     return 'fresh';
   } catch (error) {
     if (isLate()) return 'late';
-    if (heldKey !== key || !ScyllaError.from(error).isTransient()) return empty();
-    // The next navigation reads them again.
+    const canPass = ScyllaError.from(error).isTransient();
+    if (canPass) retryLater(key);
+    if (heldKey !== key || !canPass) return empty();
+    // The next change of page reads them again, before the delay ends.
     lastSyncedKey = null;
     return 'kept';
   }
 };
 
-/** For the shell, when the active workspace or project changes. Reads only for a new key. */
+/**
+ * For the shell, when the active workspace, the project or the page changes. Reads only for a new
+ * key, or when the last read failed.
+ */
 export const syncMyPermissions = (workspaceId: string | null, projectId: string | null): void => {
   const key = keyOf({ workspaceId, projectId });
   if (lastSyncedKey === key) return;
@@ -183,6 +210,8 @@ export const syncMyPermissions = (workspaceId: string | null, projectId: string 
 
 /** For tests and sign-out. */
 export const resetPermissionSync = (): void => {
+  stopRetry();
+  failed = { key: '', times: 0 };
   lastSyncedKey = null;
   heldKey = null;
   lastRead += 1;

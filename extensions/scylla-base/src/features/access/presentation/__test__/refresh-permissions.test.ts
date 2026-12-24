@@ -151,6 +151,74 @@ describe('refreshMyPermissions', () => {
   });
 });
 
+describe('after a failed read', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  /** The reads of the workspace, not of the platform. */
+  const reads = () => check.mock.calls.filter(([object]) => object.kind === 'workspace').length;
+
+  it('reads again with a growing delay, until the server answers', async () => {
+    check.mockRejectedValue(unavailable());
+    open('w-a');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(reads()).toBe(1);
+    expect(canListProjects()).toBe(false);
+
+    for (const [index, delay] of [2_000, 4_000, 8_000].entries()) {
+      await vi.advanceTimersByTimeAsync(delay - 1);
+      expect(reads()).toBe(index + 1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(reads()).toBe(index + 2);
+    }
+
+    check.mockImplementation(all);
+    await vi.advanceTimersByTimeAsync(16_000);
+    expect(canListProjects()).toBe(true);
+    const total = reads();
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(reads()).toBe(total);
+  });
+
+  it('takes a removed role off the page without the person, after a refresh that failed', async () => {
+    open('w-a');
+    await vi.advanceTimersByTimeAsync(0);
+    check.mockRejectedValueOnce(unavailable());
+    expect(await refreshMyPermissions()).toBe('kept');
+    expect(canListProjects()).toBe(true);
+
+    check.mockResolvedValue(new Set());
+    await vi.advanceTimersByTimeAsync(2_000);
+
+    expect(canListProjects()).toBe(false);
+  });
+
+  it.each([
+    ['another workspace', () => open('w-b')],
+    ['the sign-out', () => localStorage.removeItem('userId')],
+    ['a reset', () => resetPermissionSync()],
+  ])('reads the old objects no more after %s', async (_name, leave) => {
+    check.mockRejectedValue(unavailable());
+    open('w-a');
+    await vi.advanceTimersByTimeAsync(0);
+    check.mockClear();
+    check.mockImplementation(all);
+
+    leave();
+    await vi.advanceTimersByTimeAsync(600_000);
+
+    expect(check.mock.calls.filter(([object]) => object.id === 'w-a')).toEqual([]);
+  });
+
+  it('does not repeat a read that the server refuses', async () => {
+    check.mockRejectedValue(denied());
+    open('w-a');
+    await vi.advanceTimersByTimeAsync(600_000);
+
+    expect(reads()).toBe(1);
+  });
+});
+
 describe('a role change', () => {
   const grant = () =>
     runOnSuccess(accessMutations.grant(), undefined, {

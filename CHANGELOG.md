@@ -54,7 +54,7 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - A double click on "Cancel" no longer opens the row or the menu that is behind the dialog.
 - A new dashboard opens in edit mode, with the panel to add widgets.
 - After a change of role, a short failure of the network no longer takes the permissions of the
-  person off the page: they stay, and a message asks to reload if an access is missing. After a
+  person off the page: they stay, a message says it, and the app reads them again by itself. After a
   change of workspace, a page no longer says "You don't have the permission" while the permissions
   load.
 - During the delete of several rows, "Delete" stays off also when you leave the page and come back.

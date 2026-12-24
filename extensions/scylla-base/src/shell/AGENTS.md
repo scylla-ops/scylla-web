@@ -322,7 +322,7 @@ Rules:
   opens is not in `mine`.
 - `createShell()` is created once, in `WorkspaceGate`. It loads the workspaces of
   the user, and an effect calls `syncMyPermissions` (`features/roles`) when the active
-  workspace or project changes. It is the only writer of the permissions store.
+  workspace, the project or the page changes. It is the only writer of the permissions store.
 - `reportQueryError` is the app's single error report. **A query or a mutation must not add its
   own `onError` toast.** A failure on the network never ends the session: only the server ends
   it, with `UNAUTHENTICATED`. A *query* that fails on the network shows one shared toast and the
