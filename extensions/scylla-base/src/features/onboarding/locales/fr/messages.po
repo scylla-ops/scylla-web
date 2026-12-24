@@ -543,7 +543,7 @@ msgstr "Des tableaux de bord cliquables"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1158
 msgid "Dates, numbers and durations follow the language of the interface: “33 min ago”, “89%”."
-msgstr ""
+msgstr "Dates, nombres et durées suivent la langue de l'interface : « il y a 33 min », « 89 % »."
 
 #: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:731
 msgid "Deleting a runner shows the command that removes it from its machine, to copy in one click."
