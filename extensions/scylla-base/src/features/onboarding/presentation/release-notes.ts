@@ -41,12 +41,12 @@ import type { LucideIcon } from '@scylla/ui';
 
 /**
  * The version of the flag of the What's new dialog: bump it to open the dialog at the next launch.
- * A minor release keeps the flag of the last major one, so the dialog does not open again.
+ * A small release keeps the flag of the last announced one, so the dialog does not open again.
  */
-export const ANNOUNCED_VERSION = '0.8.0';
+export const ANNOUNCED_VERSION = '0.8.3';
 
 /** The versions that announced a highlight: the version of its "seen" flag. */
-export const HIGHLIGHT_VERSIONS = ['0.7.0', '0.7.2', '0.7.3', '0.8.0'] as const;
+export const HIGHLIGHT_VERSIONS = ['0.7.0', '0.7.2', '0.7.3', '0.8.0', '0.8.3'] as const;
 export type HighlightVersion = (typeof HIGHLIGHT_VERSIONS)[number];
 
 /** What the link of a highlight does: opens a page, or runs an action. */
@@ -151,21 +151,21 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
     highlights: [
       {
         id: 'guided-forms',
-        since: '0.8.0',
+        since: '0.8.3',
         icon: ListChecks,
         title: msg`Forms that guide you`,
         description: msg`The main button is always active: a click shows what is missing and takes you to the right field.`,
       },
       {
         id: 'add-from-anywhere',
-        since: '0.8.0',
+        since: '0.8.3',
         icon: CirclePlus,
         title: msg`Add, from anywhere`,
         description: msg`A “+” in the sidebar and a row at the end of each list open the form directly.`,
       },
       {
         id: 'dashboard-every-size',
-        since: '0.8.0',
+        since: '0.8.3',
         icon: LayoutDashboard,
         title: msg`A dashboard you can read at every size`,
         description: msg`Each widget adapts to its place, and keeps its last data when a refresh fails.`,
@@ -173,21 +173,21 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
       },
       {
         id: 'phone-cards',
-        since: '0.8.0',
+        since: '0.8.3',
         icon: Smartphone,
         title: msg`Scylla on a phone`,
         description: msg`Members, roles, apps and runners now show as cards, and no page scrolls sideways any more.`,
       },
       {
         id: 'unsaved-work',
-        since: '0.8.0',
+        since: '0.8.3',
         icon: ShieldCheck,
         title: msg`Your work stays safe`,
         description: msg`Changing workspace or signing out now asks first when some changes are not saved.`,
       },
       {
         id: 'clear-focus',
-        since: '0.8.0',
+        since: '0.8.3',
         icon: PersonWheelchairMobility,
         title: msg`Even stronger accessibility`,
         description: msg`A clearly visible focus, statuses with more contrast, and animations that follow the settings of your device.`,

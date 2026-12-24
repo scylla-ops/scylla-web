@@ -101,9 +101,9 @@ describe('markNavSeen', () => {
 });
 
 describe('the release announcement', () => {
-  it('is the announced version while the user did not dismiss it, not the latest one', () => {
+  it('is the announced version while the user did not dismiss it', () => {
     expect(unseenRelease()).toBe(ANNOUNCED_RELEASE);
-    expect(unseenRelease()?.version).toBe('0.8.0');
+    expect(unseenRelease()?.version).toBe('0.8.3');
     expect(LATEST_RELEASE).toBe(RELEASE_NOTES[0]);
     expect(LATEST_RELEASE.version).toBe('0.8.3');
   });
@@ -122,12 +122,12 @@ describe('the release announcement', () => {
     expect(unseenRelease()).toBeNull();
   });
 
-  it('opens one time for a user who dismissed the 0.7.3 dialog', () => {
-    localStorage.setItem('whats-new-seen:0.7.3:release', '1');
+  it.each(['0.7.3', '0.8.0'])('opens one time for a user who dismissed the %s dialog', seen => {
+    localStorage.setItem(`whats-new-seen:${seen}:release`, '1');
     expect(unseenRelease()).toBe(ANNOUNCED_RELEASE);
 
     dismissRelease();
-    expect(localStorage.getItem('whats-new-seen:0.8.0:release')).toBe('1');
+    expect(localStorage.getItem('whats-new-seen:0.8.3:release')).toBe('1');
     expect(unseenRelease()).toBeNull();
   });
 });

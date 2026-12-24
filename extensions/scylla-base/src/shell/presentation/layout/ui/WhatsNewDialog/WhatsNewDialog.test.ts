@@ -111,30 +111,31 @@ describe('WhatsNewDialog', () => {
     await waitFor(() => expect(screen.queryByText(latestTitle)).not.toBeInTheDocument());
   });
 
-  it.each(['0.7.0', '0.7.3'])('shows again for a user who dismissed the %s dialog', async seen => {
-    localStorage.setItem(`whats-new-seen:${seen}:release`, '1');
-    render(WhatsNewDialog);
+  it.each(['0.7.0', '0.7.3', '0.8.0'])(
+    'shows again for a user who dismissed the %s dialog',
+    async seen => {
+      localStorage.setItem(`whats-new-seen:${seen}:release`, '1');
+      render(WhatsNewDialog);
 
-    expect(await screen.findByText(title)).toBeInTheDocument();
-  });
+      expect(await screen.findByText(title)).toBeInTheDocument();
+    },
+  );
 
   it('shows at launch the highlights of the announced version only, with no tab', async () => {
     render(WhatsNewDialog);
 
-    const dialog = await screen.findByRole('dialog', { name: "What's new in Scylla 0.8.0" });
-    expect(dialog).toHaveAccessibleDescription(
-      'Runners, navigation and polish · December 22, 2026',
-    );
+    const dialog = await screen.findByRole('dialog', { name: "What's new in Scylla 0.8.3" });
+    expect(dialog).toHaveAccessibleDescription('Forms, dashboard and phone · December 25, 2026');
     expect(cardTitles(dialog)).toEqual([
-      'Agents become runners',
-      'Build your own runner',
-      'A breadcrumb that shows the way',
-      'A lighter navigation',
-      'Pages that load without a jolt',
-      'Stronger accessibility',
+      'Forms that guide you',
+      'Add, from anywhere',
+      'A dashboard you can read at every size',
+      'Scylla on a phone',
+      'Your work stays safe',
+      'Even stronger accessibility',
     ]);
     expect(within(dialog).queryByRole('tab')).not.toBeInTheDocument();
-    expect(within(dialog).queryByText('A new look')).not.toBeInTheDocument();
+    expect(within(dialog).queryByText('Agents become runners')).not.toBeInTheDocument();
   });
 
   it('opens the release notes page at the announced version, and closes', async () => {
