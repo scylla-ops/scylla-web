@@ -612,6 +612,10 @@ msgctxt "activity"
 msgid "changed the trigger {name}"
 msgstr "changed the trigger {name}"
 
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets.messages.ts:33
+msgid "Choose a longer period."
+msgstr "Choose a longer period."
+
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:106
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets.messages.ts:102
 msgid "Choose a pipeline"
@@ -1380,10 +1384,6 @@ msgctxt "heatmap"
 msgid "No job started in the days of the grid."
 msgstr "No job started in the days of the grid."
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets.messages.ts:33
-msgid "No job started in this period. Choose a longer period."
-msgstr "No job started in this period. Choose a longer period."
-
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:88
 msgid "No job, fire or runner needs you now."
 msgstr "No job, fire or runner needs you now."
@@ -1438,7 +1438,7 @@ msgstr "No run yet"
 msgid "No runner"
 msgstr "No runner"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:27
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:26
 msgctxt "capacity"
 msgid "No runner"
 msgstr "No runner"

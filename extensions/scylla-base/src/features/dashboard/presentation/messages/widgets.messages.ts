@@ -30,7 +30,7 @@ export const widgetMessages = {
   today: msg`today`,
   now: msg`now`,
   noJobsInPeriod: msg`No jobs in this period`,
-  noJobsInPeriodText: msg`No job started in this period. Choose a longer period.`,
+  noJobsInPeriodText: msg`Choose a longer period.`,
   noEndedJobsInPeriod: msg`No ended jobs in this period`,
 
   /** The names of the jobs of a legend, as `cancelledLegend`. */
