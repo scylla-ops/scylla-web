@@ -7,7 +7,7 @@ import { appStateOf } from '@base/features/apps/domain/entities/app.entity.ts';
 import { hasNoActiveKey } from '@base/features/apps/domain/structs/runner-list.struct.ts';
 import { appMutations, appQueries } from '@base/features/apps/presentation/apps.queries.ts';
 import { runnerPageMessages } from '@base/features/apps/presentation/messages/runner-page.messages.ts';
-import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { createRunnerStats } from './runner-stats.state.svelte.ts';
 import { createRunnerTab, type RunnerTab } from './runner-tab.state.svelte.ts';
 
@@ -100,13 +100,13 @@ export const createRunnerPage = (appId: () => string) => {
       return recent.data ? (recent.data.jobs[0]?.createdAt ?? null) : undefined;
     },
     get recentJobsFailure() {
-      return loadFailureOf(recent, runnerPageMessages.jobsLoadError);
+      return titledLoadFailureOf(recent, runnerPageMessages.jobsLoadError);
     },
     get access() {
       return runner ? accessQuery.data?.get(runner.id) : undefined;
     },
     get accessFailure() {
-      return loadFailureOf(accessQuery, runnerPageMessages.accessLoadError);
+      return titledLoadFailureOf(accessQuery, runnerPageMessages.accessLoadError);
     },
     get stats() {
       return stats;

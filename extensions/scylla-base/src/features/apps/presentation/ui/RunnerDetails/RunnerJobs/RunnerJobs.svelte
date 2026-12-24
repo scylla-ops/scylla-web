@@ -13,7 +13,7 @@
   import { Button, Card, CardContent } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
-  import { ScyllaError } from '@shared/utils/scylla-error.ts';
+  import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { projectQueries } from '@base/features/project';
   import type { RunnerStats } from '@base/features/apps/domain/structs/runner-stats.struct.ts';
   import { jobFilterChoices } from '@base/features/apps/presentation/presenters/runner-jobs.presenter.ts';
@@ -38,9 +38,6 @@
   const projects = createQuery(() => projectQueries.lookup(workspaceId));
   const projectName = (id: string) =>
     projects.data?.items.find(project => project.id === id)?.name ?? '';
-  const errorMessage = $derived(
-    jobs.error instanceof ScyllaError ? jobs.error.userMessage() : t(messages.jobsLoadError),
-  );
   const choices = $derived(jobFilterChoices(stats?.outcomes, running));
 
   const SEARCH_ID = 'runner-jobs-search';
@@ -54,7 +51,8 @@
 {#snippet loadError()}
   <ErrorState
     size="compact"
-    message={errorMessage}
+    title={t(messages.jobsLoadError)}
+    message={errorTextOf(jobs.error)}
     onRetry={jobs.retry}
     retrying={jobs.retrying}
   />

@@ -23,7 +23,7 @@
   } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
-  import { loadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import XIcon from '@lucide/svelte/icons/x';
   import {
     WORKSPACE_ROLES,
@@ -51,7 +51,7 @@
   const revoke = createMutation(() => accessMutations.revoke());
 
   // Without the roles that the app has, the card cannot say which ones to add or to take back.
-  const failure = $derived(loadFailureOf(access, appsMessages.rolesLoadError));
+  const failure = $derived(titledLoadFailureOf(access, appsMessages.rolesLoadError));
 
   const held = $derived(
     (access.data ?? []).filter(entry => entry.actorId === appId).map(entry => entry.role),

@@ -1285,7 +1285,8 @@ describe('the jobs of a runner', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveAttribute('data-size', 'compact');
-    expect(within(alert).getByText('Error loading the jobs')).toBeInTheDocument();
+    expect(within(alert).getByText('The jobs did not load')).toBeInTheDocument();
+    expect(alert).toHaveTextContent('An unexpected error occurred');
     expect(screen.queryByRole('status', { name: 'Loading…' })).not.toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Search the jobs' })).toBeInTheDocument();
 
@@ -1539,7 +1540,8 @@ describe('the lists of the cards of a runner that do not load', () => {
 
     const alert = await within(await cardOf('Recent jobs')).findByRole('alert');
 
-    expect(within(alert).getByText('Error loading the jobs')).toBeInTheDocument();
+    expect(within(alert).getByText('The jobs did not load')).toBeInTheDocument();
+    expect(alert).toHaveTextContent('An unexpected error occurred');
   });
 
   it.each([
@@ -1552,7 +1554,8 @@ describe('the lists of the cards of a runner that do not load', () => {
 
     const alert = await within(card).findByRole('alert');
     expect(alert).toHaveAttribute('data-size', 'compact');
-    expect(within(alert).getByText('Error loading the access')).toBeInTheDocument();
+    expect(within(alert).getByText('The access did not load')).toBeInTheDocument();
+    expect(alert).toHaveTextContent('An unexpected error occurred');
     for (const bar of card.querySelectorAll('[data-slot="skeleton"]')) {
       expect(leaves(bar)).toBe(true);
     }

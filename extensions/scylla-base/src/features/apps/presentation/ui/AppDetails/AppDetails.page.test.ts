@@ -565,7 +565,8 @@ describe('the roles that do not load', () => {
 
     const alert = await compactError();
 
-    expect(within(alert).getByText('Error loading the roles')).toBeInTheDocument();
+    expect(within(alert).getByText('The roles did not load')).toBeInTheDocument();
+    expect(alert).toHaveTextContent('An unexpected error occurred');
     expect(screen.getByRole('heading', { level: 2, name: 'Roles' })).toBeInTheDocument();
     expect(screen.queryByText('No role: the app can do nothing yet.')).not.toBeInTheDocument();
     // The card does not know which roles the app has: it offers none to add.

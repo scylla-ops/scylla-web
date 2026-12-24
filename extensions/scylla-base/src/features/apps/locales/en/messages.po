@@ -686,10 +686,6 @@ msgstr "Environment"
 msgid "environment {name}"
 msgstr "environment {name}"
 
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:173
-msgid "Error loading the access"
-msgstr "Error loading the access"
-
 #: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:21
 msgid "Error loading the credentials"
 msgstr "Error loading the credentials"
@@ -697,14 +693,6 @@ msgstr "Error loading the credentials"
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:174
 msgid "Error loading the figures"
 msgstr "Error loading the figures"
-
-#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:172
-msgid "Error loading the jobs"
-msgstr "Error loading the jobs"
-
-#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:10
-msgid "Error loading the roles"
-msgstr "Error loading the roles"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:17
 msgid "Every project of the workspace, now and later."
@@ -1663,6 +1651,10 @@ msgstr "Takes jobs from"
 msgid "Terminal"
 msgstr "Terminal"
 
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:173
+msgid "The access did not load"
+msgstr "The access did not load"
+
 #: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:24
 msgid "The API tokens and the CI identities did not load"
 msgstr "The API tokens and the CI identities did not load"
@@ -1699,6 +1691,10 @@ msgstr "The code expires in {time}."
 msgid "The figures did not load"
 msgstr "The figures did not load"
 
+#: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:172
+msgid "The jobs did not load"
+msgstr "The jobs did not load"
+
 #: extensions/scylla-base/src/features/apps/presentation/messages/app-page.messages.ts:12
 msgid "The last use is not known."
 msgstr "The last use is not known."
@@ -1723,6 +1719,10 @@ msgstr "The machine with this key cannot sign in any more. If it is the last key
 #: extensions/scylla-base/src/features/apps/presentation/messages/credentials.messages.ts:14
 msgid "The projects did not load"
 msgstr "The projects did not load"
+
+#: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:10
+msgid "The roles did not load"
+msgstr "The roles did not load"
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:23
 msgid "The runner is created, but its icon is not saved: {reason}"
