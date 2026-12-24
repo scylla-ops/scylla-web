@@ -310,4 +310,105 @@ describe('createTailJobLogs', () => {
     });
     cleanup();
   });
+
+  describe('a new try', () => {
+    const broken = () => {
+      const failure = new ScyllaError('gone', { code: 'UNAVAILABLE' });
+      vi.spyOn(failure, 'log').mockImplementation(() => failure);
+      return failure;
+    };
+    /** Two streams: the first one breaks after `lines`, then the reader tries again. */
+    const retryAfter = async (...lines: string[]) => {
+      const first = createControllableStream();
+      const second = createControllableStream();
+      tailLogs.mockReturnValueOnce(first.stream).mockReturnValueOnce(second.stream);
+      install({ tailLogs });
+      const { tail, cleanup } = start();
+      lines.forEach(line => first.push(line, 'build'));
+      first.fail(broken());
+      await settle();
+      tail().retry();
+      flushSync();
+      return { tail: tail(), second, cleanup };
+    };
+
+    it('opens the stream again, and keeps the error until the first answer', async () => {
+      const { tail, second, cleanup } = await retryAfter();
+
+      expect(tailLogs).toHaveBeenCalledTimes(2);
+      expect(tail).toMatchObject({ isError: true, isRetrying: true, isLoading: false });
+
+      second.push('first line');
+      await settle();
+
+      expect(tail).toMatchObject({ isError: false, isRetrying: false, error: null });
+      expect(textOf(tail)).toBe('first line');
+      cleanup();
+    });
+
+    it('ends the try when the stream fails again', async () => {
+      const { tail, second, cleanup } = await retryAfter();
+
+      second.fail(broken());
+      await settle();
+
+      expect(tail).toMatchObject({ isError: true, isRetrying: false });
+      cleanup();
+    });
+
+    it('takes a silent stream for an open one after a moment: a running job can write nothing', () => {
+      vi.useFakeTimers();
+      try {
+        const stream = createControllableStream();
+        tailLogs.mockImplementationOnce(() => {
+          throw broken();
+        });
+        tailLogs.mockReturnValueOnce(stream.stream);
+        install({ tailLogs });
+        const { tail, cleanup } = start();
+        tail().retry();
+        flushSync();
+        expect(tail()).toMatchObject({ isError: true, isRetrying: true });
+
+        vi.advanceTimersByTime(3000);
+
+        expect(tail()).toMatchObject({ isError: false, isRetrying: false, error: null });
+        cleanup();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('keeps the lines on screen until the new stream has as many, and adds none twice', async () => {
+      const { tail, second, cleanup } = await retryAfter('one', 'two');
+      expect(textOf(tail)).toBe('one\ntwo');
+      expect(tail).toMatchObject({ isError: false, isLoading: false });
+
+      second.push('one', 'build');
+      await settle();
+      expect(textOf(tail)).toBe('one\ntwo');
+      expect(tail.error).toBeNull();
+
+      second.push('two', 'build');
+      second.push('error: three', 'build');
+      await settle();
+      expect(textOf(tail)).toBe('one\ntwo\nerror: three');
+      expect(textOf(tail, 'build')).toBe('one\ntwo\nerror: three');
+      expect(tail.errorCount('build')).toBe(1);
+      cleanup();
+    });
+
+    it('keeps the longer log when the new stream breaks before the end of the first one', async () => {
+      const { tail, second, cleanup } = await retryAfter('one', 'two');
+
+      second.push('one', 'build');
+      second.fail(broken());
+      await settle();
+
+      expect(textOf(tail)).toBe('one\ntwo');
+      expect(tail).toMatchObject({ isError: false, isRetrying: false });
+      expect(tail.error).not.toBeNull();
+      cleanup();
+    });
+  });
 });

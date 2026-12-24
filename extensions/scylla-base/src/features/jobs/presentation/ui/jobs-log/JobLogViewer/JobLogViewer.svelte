@@ -107,7 +107,13 @@
         {/each}
       </div>
     {:else if tail.isError}
-      <ErrorState size="compact" class="h-full justify-center" message={t(jobsMessages.logsError)} />
+      <ErrorState
+        size="compact"
+        class="h-full justify-center"
+        message={t(jobsMessages.logsError)}
+        onRetry={tail.retry}
+        retrying={tail.isRetrying}
+      />
     {:else if tail.isEnded && !hasLines}
       <EmptyState
         size="compact"

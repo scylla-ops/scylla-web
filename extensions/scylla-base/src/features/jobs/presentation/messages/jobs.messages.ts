@@ -88,6 +88,7 @@ export const jobsMessages = {
   openLogsOf: (id: string) => msg`Open the logs of ${id}`,
   runner: msg`Runner`,
   runnerStep: msg`runner`,
+  tryAgain: msg`Try again`,
   liveTailStopped: msg`The live tail stopped. The lines above were read before it broke.`,
 
   // The context menu of a row.

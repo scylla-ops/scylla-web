@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
   import { jobLogMessages } from '@base/features/jobs/presentation/messages/job-log.messages.ts';
@@ -17,9 +18,19 @@
 <div
   class="flex h-7 shrink-0 items-center justify-between gap-3 border-t border-border bg-card px-3 text-xs text-muted-foreground"
 >
-  <span class="tabular-nums">{t(jobLogMessages.lineCount(lineCount))}</span>
+  <span class="shrink-0 tabular-nums">{t(jobLogMessages.lineCount(lineCount))}</span>
   {#if tail.error && !tail.isError}
-    <span role="status" class="truncate text-destructive">{t(jobsMessages.liveTailStopped)}</span>
+    <span class="flex min-w-0 items-center gap-2">
+      <span role="status" class="truncate text-destructive">{t(jobsMessages.liveTailStopped)}</span>
+      <Button
+        variant="link"
+        class="h-auto p-0 text-xs focus-visible:ring-inset"
+        pending={tail.isRetrying}
+        onclick={tail.retry}
+      >
+        {t(jobsMessages.tryAgain)}
+      </Button>
+    </span>
   {:else if isLive && !tail.isEnded}
     <span class="flex items-center gap-1.5">
       <span class="size-2 shrink-0 animate-pulse rounded-full bg-success" aria-hidden="true"></span>

@@ -268,7 +268,7 @@ msgstr "Graphe"
 msgid "Graph of the job"
 msgstr "Graphe du job"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:94
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:95
 msgid "ID copied"
 msgstr "ID copié"
 
@@ -348,7 +348,7 @@ msgstr "Numéros de ligne"
 msgid "List"
 msgstr "Liste"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:95
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:96
 msgid "Loading…"
 msgstr "Chargement…"
 
@@ -699,7 +699,7 @@ msgstr "L'échec est allé vers la sortie d'erreur : {nodes}."
 msgid "The job failed"
 msgstr "Le job a échoué"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:91
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:92
 msgid "The live tail stopped. The lines above were read before it broke."
 msgstr "Le suivi en direct s'est arrêté. Les lignes ci-dessus ont été lues avant la coupure."
 
@@ -742,6 +742,10 @@ msgstr "Trop de jobs de cette pipeline attendaient un runner, et ce job était l
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:31
 msgid "Trigger of Scylla"
 msgstr "Déclencheur de Scylla"
+
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:91
+msgid "Try again"
+msgstr "Réessayer"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:5
 msgid "Unable to load jobs"

@@ -72,7 +72,8 @@ the handle immediately. It is a genuine outside-the-framework subscription, so i
 the stream ends the iteration of `logs` with a throw: the state logs the failure, exposes it as
 `error`, and keeps the lines read before it. `isError` is set only when no line was read: the
 panel then shows the error instead of an empty log; after some lines, it says under them that
-the live tail stopped.
+the live tail stopped. Both have "Try again" (`retry`): the stream starts again from its first
+line, and the lines on screen stay until the new stream has as many.
 
 Each method rejects with a `ScyllaError` on failure. Reach it from `jobs.queries.ts` only — never from a component.
 
