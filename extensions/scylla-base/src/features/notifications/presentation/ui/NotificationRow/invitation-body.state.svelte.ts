@@ -1,5 +1,6 @@
 import { createMutation, holdsLeave } from '@scylla/core-sdk';
 import { invitationMutations, openJoinedWorkspace } from '@base/features/invitation';
+import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { refreshNotifications } from '../../notifications.queries.ts';
 
@@ -31,6 +32,8 @@ export class InvitationBodyState {
   }));
 
   public refusal = $state<InvitationRefusal | null>(null);
+  /** The reason of a `failed` answer: the call shows its own error, so it gets no toast. */
+  public failure = $state<string | undefined>();
 
   constructor(private readonly onJoined: () => void) {}
 
@@ -48,19 +51,25 @@ export class InvitationBodyState {
    */
   accept = (invitationId: string): void => {
     const send = () => {
-      this.refusal = null;
+      this.reset();
       this.acceptCall.mutate(invitationId);
     };
     if (!holdsLeave(send)) send();
   };
 
   decline = (invitationId: string): void => {
-    this.refusal = null;
+    this.reset();
     this.declineCall.mutate(invitationId);
   };
 
+  private reset(): void {
+    this.refusal = null;
+    this.failure = undefined;
+  }
+
   private settle(error: unknown): void {
     this.refusal = refusalOf(error);
+    this.failure = this.refusal === 'failed' ? errorTextOf(error) : undefined;
     if (this.refusal === 'gone') void refreshNotifications();
   }
 }

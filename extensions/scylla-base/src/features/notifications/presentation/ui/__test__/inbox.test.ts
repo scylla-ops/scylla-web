@@ -324,6 +324,20 @@ describe('the answer to an invitation', () => {
     expect(screen.getByRole('button', { name: 'Open account' })).toBeInTheDocument();
   });
 
+  it('tells under the buttons why another refusal happened, and keeps the two answers', async () => {
+    lists(invitedRow());
+    invitations.acceptById.mockRejectedValue(
+      new ScyllaError('raw text', { code: 'PERMISSION_DENIED' }),
+    );
+    panel();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Accept' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/You don't have permission/);
+    expect(await screen.findByRole('button', { name: 'Accept' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Decline' })).toBeEnabled();
+  });
+
   it('asks the open page about its draft before the server gets the answer', async () => {
     contextStore.setState({ workspace: { id: 'org-1', name: 'Globex', slug: 'globex' } });
     workspaces.getMine.mockResolvedValue([{ id: 'org-2', name: 'Acme', slug: 'acme' }]);

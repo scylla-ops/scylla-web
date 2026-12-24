@@ -2,6 +2,7 @@
   import { roleLabel } from '@base/features/access';
   import { navigateTo, workspaceUrl } from '@platform/context';
   import { imageUrl } from '@platform/grpc';
+  import { FieldMessage } from '@scylla/ui';
   import { t } from '@scylla/ui/i18n';
   import { Button } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
@@ -85,4 +86,5 @@
       {t(body.declining ? messages.declining : messages.decline)}
     </Button>
   </div>
+  <FieldMessage role="alert" message={body.failure} />
 {/if}
