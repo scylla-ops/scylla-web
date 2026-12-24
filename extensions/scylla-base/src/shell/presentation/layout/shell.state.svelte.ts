@@ -1,4 +1,4 @@
-import { contextStore, currentPathname, navigateTo, workspaceUrl } from '@platform/context';
+import { contextStore, currentPathname, openWorkspace } from '@platform/context';
 import { createMutation, createQuery } from '@scylla/core-sdk';
 import { toRune } from '@scylla/ui/stores';
 import type { FormValues, IconChoice } from '@scylla/ui';
@@ -43,7 +43,7 @@ export const createShell = () => {
         const iconChange = await workspaceIconChange(icon, undefined);
         createWorkspace.mutate(
           { name: name.trim(), slug: slug.trim() || undefined, icon: iconChange },
-          { onSuccess: workspace => navigateTo(workspaceUrl(workspace.slug)) },
+          { onSuccess: workspace => openWorkspace(workspace) },
         );
       } finally {
         sending = false;

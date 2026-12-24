@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { guardLeave } from '@scylla/core-sdk';
 import { installTestNavigator } from '@test/navigator.ts';
 import { contextStore } from '../context.store.ts';
-import { workspaceUrl, scyllaHref, scyllaNavigate } from '../scylla-navigate.ts';
+import { openWorkspace, workspaceUrl, scyllaHref, scyllaNavigate } from '../scylla-navigate.ts';
 
 let navigator: ReturnType<typeof installTestNavigator>;
 
@@ -42,6 +43,46 @@ describe('the prefix of the URLs', () => {
     scyllaNavigate.goToAccount();
 
     expect(navigator.navigate).toHaveBeenCalledWith('/acme/account', undefined);
+  });
+});
+
+describe('openWorkspace', () => {
+  const globex = { id: 'org-2', name: 'Globex', slug: 'globex' };
+  const active = () => contextStore.getState().workspace.id;
+
+  it('makes the workspace the active one and opens its page', () => {
+    openWorkspace(globex, 'access/members');
+
+    expect(contextStore.getState().workspace).toEqual(globex);
+    expect(navigator.navigate).toHaveBeenCalledWith('/globex/access/members', undefined);
+  });
+
+  it('keeps the active workspace while the page asks about its draft, and when the person stays', () => {
+    let leave = () => {};
+    const stop = guardLeave(go => {
+      leave = go;
+      return true;
+    });
+
+    openWorkspace(globex);
+    expect(active()).toBe('org-1');
+    expect(navigator.navigate).not.toHaveBeenCalled();
+
+    leave();
+    expect(active()).toBe('org-2');
+    expect(navigator.navigate).toHaveBeenCalledWith('/globex/dashboard', undefined);
+    stop();
+  });
+
+  it('asks nothing when the page is replaced: its workspace is gone', () => {
+    const guard = vi.fn(() => true);
+    const stop = guardLeave(guard);
+
+    openWorkspace(globex, 'dashboard', { replace: true });
+
+    expect(guard).not.toHaveBeenCalled();
+    expect(active()).toBe('org-2');
+    stop();
   });
 });
 

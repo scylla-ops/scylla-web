@@ -56,6 +56,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ### Fixed
 
+- Another workspace, chosen or created while a dashboard or a pipeline has changes that are not saved,
+  asks before it leaves the page. The changes went away with no question. "Stay" keeps the page and
+  the workspace.
 - A branch, a tag or a value of a condition typed in a trigger with no Enter is no longer lost on
   "Create": a push trigger then started on each branch. The same for a tag of a fragment and a label
   of a runner or of a pipeline. A text that the field refuses stops the submit and says why.

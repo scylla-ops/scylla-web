@@ -6,6 +6,7 @@ import FolderIcon from '@lucide/svelte/icons/folder';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import {
+  guardLeave,
   setAppNavigator,
   setInstalledExtensions,
   setNavLinks,
@@ -539,6 +540,20 @@ describe('CommandBar', () => {
       await go('globex', 'Switch to the workspace Globex.', '/globex/dashboard');
 
       expect(contextStore.getState().workspace).toMatchObject({ id: 'w2', slug: 'globex' });
+    });
+
+    it('keeps the workspace while the page asks about its draft', async () => {
+      const asked = vi.fn(() => true);
+      const stop = guardLeave(asked);
+      const input = await open();
+      const typing = user();
+      await typing.type(input, 'globex');
+      await waitFor(() => expect(selected()).toBe('Switch to the workspace Globex.'));
+      await typing.keyboard('{Enter}');
+
+      await waitFor(() => expect(asked).toHaveBeenCalled());
+      expect(contextStore.getState().workspace).toMatchObject({ slug: 'acme' });
+      stop();
     });
 
     it('opens a form, which outlives the bar', async () => {

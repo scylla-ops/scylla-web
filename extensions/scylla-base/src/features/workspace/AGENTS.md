@@ -176,8 +176,9 @@ from `ListUserAccess`; that module does not import this one for them.
   tells when only the icon fails. A click on the icon at the top of the settings opens the picker,
   for a member with `UPDATE_WORKSPACE`. The switcher, its rows (also the rows of the workspaces of
   other users), the list of all the workspaces, the command bar and the settings show the icon.
-- `AddWorkspaceDialog` does not set the context: `workspaceMutations.create` makes the new
-  workspace active, then the dialog lands on its dashboard. With `stay`, neither (`create({ activate: false })`). The description is optional
+- `workspaceMutations.create` does not change the active workspace: `AddWorkspaceDialog` opens the
+  new one with `openWorkspace`, which asks the open page about its draft first. With `stay`, the
+  person stays where they are. The description is optional
   (`optional: true` in `createWorkspaceItems`), on the first-workspace screen too.
 
 ## Before done

@@ -2,7 +2,7 @@
   import SearchXIcon from '@lucide/svelte/icons/search-x';
   import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
-  import { contextStore, currentSearch, navigateTo, workspaceUrl } from '@platform/context';
+  import { currentSearch, openWorkspace } from '@platform/context';
   import { isRetrying } from '@scylla/core-sdk';
   import {
     AddRow,
@@ -61,12 +61,6 @@
   ];
   const orderLabel = $derived(ORDERS.find(order => order.value === admin.order)?.label);
 
-  /** The same switch as the switcher: the workspace becomes the active one. */
-  const open = (workspace: WorkspaceEntity) => {
-    contextStore.getState().setWorkspace(workspace.id, workspace.name, workspace.slug);
-    navigateTo(workspaceUrl(workspace.slug));
-  };
-
   const SEARCH_ID = 'workspace-admin-search';
   const clearSearch = () => {
     admin.query = '';
@@ -96,7 +90,7 @@
       title={`${workspace.name} (${workspace.slug})`}
       onclick={event => {
         event.stopPropagation();
-        open(workspace);
+        openWorkspace(workspace);
       }}
     >
       {workspace.name}
@@ -208,7 +202,7 @@
               {columns}
               data={items}
               getRowId={workspace => workspace.id}
-              onRowClick={row => open(row.original)}
+              onRowClick={row => openWorkspace(row.original)}
               alignRowsCenter
               empty={noMatch}
             />

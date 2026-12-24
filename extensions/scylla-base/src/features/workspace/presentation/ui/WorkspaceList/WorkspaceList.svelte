@@ -9,7 +9,7 @@
   import UsersIcon from '@lucide/svelte/icons/users';
   import { can, Permission } from '@platform/authz';
   import { imageUrl } from '@platform/grpc';
-  import { navigateTo, contextStore, workspaceUrl } from '@platform/context';
+  import { contextStore, navigateTo, openWorkspace } from '@platform/context';
   import { createQuery } from '@scylla/core-sdk';
   import { Skeleton } from '@scylla/ui/primitives';
   import {
@@ -168,11 +168,6 @@
   const context = toRune(contextStore);
   const currentWorkspaceId = $derived(context().workspace.id);
 
-  const selectWorkspace = (id: string, name: string, slug: string) => {
-    contextStore.getState().setWorkspace(id, name, slug);
-    navigateTo(workspaceUrl(slug));
-  };
-
   const ownerLabel = (workspace: WorkspaceEntity): string | undefined =>
     workspace.owner &&
     t(workspaceMessages.ownedBy(ownerName(workspace.owner), ownerHint(workspace.owner)));
@@ -223,7 +218,7 @@
       <Row
         aria-describedby={hasActions ? actionsHintId : undefined}
         class="group h-7 rounded-md px-2 py-0 transition-colors hover:bg-accent/70 motion-reduce:transition-none"
-        onSelect={() => selectWorkspace(workspace.id, workspace.name, workspace.slug)}
+        onSelect={() => openWorkspace(workspace)}
       >
         <div class="flex w-full min-w-0 items-center gap-2">
           <WorkspaceIcon icon={workspace.icon} {imageUrl} size={20} />
@@ -256,12 +251,8 @@
                   label={t(workspaceMessages.membersOf(workspace.name))}
                   onclick={event => {
                     event.stopPropagation();
-                    // The members page reads the workspace from the context.
-                    contextStore
-                      .getState()
-                      .setWorkspace(workspace.id, workspace.name, workspace.slug);
                     onLeave?.();
-                    navigateTo(workspaceUrl(workspace.slug, 'access/members'));
+                    openWorkspace(workspace, 'access/members');
                   }}
                   class="size-6"
                   iconClass="size-3.5"
@@ -312,7 +303,7 @@
           <div animate:flip={{ duration: flipMs }} in:unfold out:fold>
             <Row
               class="group h-auto rounded-md px-2 py-1 transition-colors hover:bg-accent/70 motion-reduce:transition-none"
-              onSelect={() => selectWorkspace(workspace.id, workspace.name, workspace.slug)}
+              onSelect={() => openWorkspace(workspace)}
             >
               <div class="flex w-full min-w-0 items-center gap-2" title={ownerLabel(workspace)}>
                 <WorkspaceIcon icon={workspace.icon} {imageUrl} size={20} />

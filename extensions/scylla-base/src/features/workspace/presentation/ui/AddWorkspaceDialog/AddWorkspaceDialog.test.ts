@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { contextStore } from '@platform/context';
+import { guardLeave } from '@scylla/core-sdk';
 import type { WorkspaceRepository } from '@base/features/workspace/domain/repository/workspace.repository.ts';
 import AddWorkspaceDialog from './AddWorkspaceDialog.svelte';
 
@@ -77,6 +78,21 @@ describe('AddWorkspaceDialog', () => {
     await waitFor(() => expect(setOpen).toHaveBeenCalledWith(false));
     expect(contextStore.getState().workspace).toEqual({ id: 'org-1', name: 'Acme Corp', slug: 'acme-corp' });
     expect(testNavigator.navigate).toHaveBeenCalledWith('/acme-corp/dashboard', undefined);
+  });
+
+  it('keeps the active workspace when the open page holds a draft', async () => {
+    const stop = guardLeave(() => true);
+    const setOpen = vi.fn();
+    const user = userEvent.setup();
+    setUp({ setOpen });
+    await focusSettled();
+
+    await user.type(screen.getByLabelText('Workspace name'), 'Acme Corp');
+    await user.click(screen.getByRole('button', { name: 'Create Workspace' }));
+
+    await waitFor(() => expect(setOpen).toHaveBeenCalledWith(false));
+    expect(contextStore.getState().workspace.id).toBeNull();
+    stop();
   });
 
   it('sends a trimmed, non-empty address', async () => {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { navigateTo, workspaceUrl } from '@platform/context';
+  import { openWorkspace } from '@platform/context';
   import { createMutation } from '@scylla/core-sdk';
   import {
     IconField,
@@ -29,7 +29,7 @@
 
   let { close, hideCancel = false, stay = false }: Props = $props();
 
-  const createWorkspace = createMutation(() => workspaceMutations.create({ activate: !stay }));
+  const createWorkspace = createMutation(() => workspaceMutations.create());
   /** From the submit: the icon is read before the call starts. */
   let sending = $state(false);
   const isPending = $derived(sending || createWorkspace.isPending);
@@ -47,10 +47,9 @@
       createWorkspace.mutate(
         { name: name.trim(), slug: slug.trim() || undefined, icon: iconChange },
         {
-          // The mutation already made it active; where to land is the caller's choice.
           onSuccess: workspace => {
             close();
-            if (!stay) navigateTo(workspaceUrl(workspace.slug));
+            if (!stay) openWorkspace(workspace);
           },
         },
       );

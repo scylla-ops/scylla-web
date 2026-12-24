@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { contextStore, navigateTo, workspaceUrl } from '@platform/context';
+  import { contextStore, openWorkspace } from '@platform/context';
   import { createMutation, createQuery } from '@scylla/core-sdk';
   import { ConfirmOperationAlertDialog } from '@scylla/ui';
   import type { DialogTarget } from '@scylla/ui/state';
@@ -42,10 +42,9 @@
     if (deletedId !== contextStore.getState().workspace.id) return;
 
     const other = workspacesQuery.data?.find(workspace => workspace.id !== deletedId);
-    contextStore
-      .getState()
-      .setWorkspace(other?.id ?? null, other?.name ?? null, other?.slug ?? null);
-    if (other) navigateTo(workspaceUrl(other.slug));
+    // The page of a workspace that is gone has no draft to keep, and Back must not return to it.
+    if (other) openWorkspace(other, undefined, { replace: true });
+    else contextStore.getState().setWorkspace(null, null, null);
   };
 </script>
 

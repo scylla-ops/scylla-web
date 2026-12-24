@@ -17,6 +17,7 @@ from it.
 contextStore
 scyllaNavigate, type ScyllaNavigate       context-aware navigation (goToUser, goToAccount, …)
 workspaceUrl(name, path = 'dashboard') the URL of a page of any workspace, for a link
+openWorkspace(workspace, path?, options?) makes a workspace the active one and opens a page of it
 scyllaHref                                the URL of a page of the active workspace, for a link:
                                           project, jobs, job (with a node), triggers, runners, runner
 navigateTo, navigateBack                  plain navigation
@@ -113,6 +114,9 @@ The navigator of the app is in `@scylla/core-sdk`; `index.ts` re-exports `naviga
   URLs from the current context so callers do not hand-assemble
   `/${workspaceSlug}/projects/${projectId}/…`. A template string passed to `navigateTo` is how a route
   change becomes fourteen broken links.
+- **A change of the active workspace goes through `openWorkspace`.** `setWorkspace` closes the page on
+  the screen, with its draft: `openWorkspace` asks the leave guard first, and changes nothing when
+  the person stays. `setWorkspace` alone is for the sync with the URL and for a page with no draft.
 - **A link takes its URL from `scyllaHref`**, for the same reason. It reads the workspace of the
   store when it runs, but the caller gives the project: a link of the dashboard opens a job of any
   project. The router follows a click on it in the tab; a middle click opens a new tab.

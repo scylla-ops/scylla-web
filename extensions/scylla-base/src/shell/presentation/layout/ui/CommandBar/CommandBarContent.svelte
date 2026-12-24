@@ -3,7 +3,7 @@
   import { fade } from 'svelte/transition';
   import SearchIcon from '@lucide/svelte/icons/search';
   import { can } from '@platform/authz';
-  import { contextStore, navigateTo, workspaceUrl } from '@platform/context';
+  import { contextStore, navigateTo, openWorkspace } from '@platform/context';
   import { openFormAt } from '@scylla/core-sdk';
   import {
     installedExtensions,
@@ -200,8 +200,7 @@
       case 'switch':
         remember(row);
         close();
-        contextStore.getState().setWorkspace(effect.workspace.id, effect.workspace.name, effect.workspace.slug);
-        navigateTo(workspaceUrl(effect.workspace.slug));
+        openWorkspace(effect.workspace);
         break;
     }
   };

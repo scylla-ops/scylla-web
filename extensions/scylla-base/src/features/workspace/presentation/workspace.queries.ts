@@ -1,5 +1,4 @@
 import { getQueryClient, mutationOptions, queryOptions, getModuleDomain } from '@scylla/core-sdk';
-import { contextStore } from '@platform/context';
 import { i18n } from '@lingui/core';
 import { toast } from '@scylla/ui/utils';
 import { ToastMessages } from '@shared/utils/toast-messages.ts';
@@ -116,13 +115,12 @@ const createWithIcon = async (
 };
 
 export const workspaceMutations = {
-  /** The new workspace becomes the active one, except with `activate: false`. */
-  create: ({ activate = true }: { activate?: boolean } = {}) =>
+  /** The caller opens the new workspace (`openWorkspace`), or stays where it is. */
+  create: () =>
     mutationOptions({
       mutationFn: ({ name, slug, icon }: { name: string; slug?: string; icon?: CustomIconChange }) =>
         createWithIcon(name, slug, icon),
       onSuccess: (data, { icon }) => {
-        if (activate) contextStore.getState().setWorkspace(data.id, data.name, data.slug);
         toast.success(i18n._(ToastMessages.WORKSPACE_CREATE));
         if (data.icon) keepColorOf(icon);
         return invalidateWorkspaces();

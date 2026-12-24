@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
+import { guardLeave } from '@scylla/core-sdk';
 import { installTestNavigator } from '@test/navigator.ts';
 import { findTooltip, render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -126,6 +127,19 @@ describe('WorkspaceList', () => {
 
     expect(contextStore.getState().workspace).toEqual({ id: 'org-2', name: 'Globex Inc', slug: 'globex-inc' });
     expect(navigator.navigate).toHaveBeenCalledWith('/globex-inc/dashboard', undefined);
+  });
+
+  it('keeps the active workspace while the page asks about its draft', async () => {
+    grant({ 'org-1': ['list_access'], 'org-2': ['list_access'] });
+    setUp(() => Promise.resolve(workspaces));
+    teardown.push(guardLeave(() => true));
+    render(WorkspaceList);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Members of Globex Inc' }));
+    await fireEvent.click(screen.getByText('Globex Inc'));
+
+    expect(contextStore.getState().workspace.id).toBe('org-1');
+    expect(navigator.navigate).not.toHaveBeenCalled();
   });
 
   it('hides the row actions that the user may not use', async () => {
@@ -254,7 +268,7 @@ describe('WorkspaceList', () => {
     await waitFor(() =>
       expect(contextStore.getState().workspace).toEqual({ id: 'org-2', name: 'Globex Inc', slug: 'globex-inc' }),
     );
-    expect(navigator.navigate).toHaveBeenCalledWith('/globex-inc/dashboard', undefined);
+    expect(navigator.navigate).toHaveBeenCalledWith('/globex-inc/dashboard', { replace: true });
   });
 
   it('keeps the active workspace after deleting another one', async () => {

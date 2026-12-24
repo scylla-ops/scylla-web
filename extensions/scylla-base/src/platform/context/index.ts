@@ -19,6 +19,7 @@ export { onOpenRequest } from './open-request.effect.svelte.ts';
 export { createSearchParams } from './search-params.state.svelte.ts';
 export {
   activeWorkspaceSlug,
+  openWorkspace,
   workspaceUrl,
   scyllaHref,
   scyllaNavigate,
