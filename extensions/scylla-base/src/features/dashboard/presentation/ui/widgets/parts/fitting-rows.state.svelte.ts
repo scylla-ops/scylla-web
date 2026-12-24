@@ -1,8 +1,5 @@
 import type { Attachment } from 'svelte/attachments';
 
-/** With room for fewer rows, a line that counts the others would take the place of too many. */
-const MIN_ROWS_OVER_MORE = 2;
-
 /**
  * How many rows of a list fit in its height: a row is whole or absent, never cut in two. Put
  * `attach` on the box that takes the free height, not on the list. `header`: the height that the
@@ -38,7 +35,8 @@ export const createFittingRows = (row: {
     of,
     /**
      * The rows that show, `max` at most, and how many stay out: a last line under the rows tells
-     * this number (`more`).
+     * this number (`more`). With room for one line only, it is the first row, and `more` is 0: the
+     * widget then needs another count, e.g. in its header.
      */
     cut: <T>(items: readonly T[], max = items.length): { shown: readonly T[]; more: number } => {
       const fit = of(Math.min(max, items.length));
@@ -49,7 +47,7 @@ export const createFittingRows = (row: {
           )
         : max - 1;
       const count = Math.min(over, max - 1);
-      return count < MIN_ROWS_OVER_MORE
+      return count < 1
         ? { shown: items.slice(0, fit), more: 0 }
         : { shown: items.slice(0, count), more: items.length - count };
     },

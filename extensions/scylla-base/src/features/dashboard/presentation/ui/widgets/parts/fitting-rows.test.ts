@@ -34,7 +34,11 @@ describe('createFittingRows', () => {
     expect(measured(500, row).cut(ITEMS, 4)).toEqual({ shown: ['a', 'b', 'c'], more: 3 });
   });
 
-  it('has no last line where it would leave one row only', () => {
-    expect(measured(50, row).cut(ITEMS)).toEqual({ shown: ['a', 'b'], more: 0 });
+  it('tells the number of the others also under one row only', () => {
+    expect(measured(50, row).cut(ITEMS)).toEqual({ shown: ['a'], more: 5 });
+  });
+
+  it('keeps the first row with room for one line only', () => {
+    expect(measured(20, row).cut(ITEMS)).toEqual({ shown: ['a'], more: 0 });
   });
 });

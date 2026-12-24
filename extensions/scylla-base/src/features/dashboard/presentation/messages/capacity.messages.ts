@@ -23,6 +23,5 @@ export const capacityMessages = {
   busyLastDay: msg({ context: 'capacity', message: 'Busy slots · last 24\u00a0h' }),
   averagePerHour: (capacity: number) =>
     msg({ context: 'capacity', message: `average per hour · capacity ${capacity}` }),
-  /** The runners that the list has no room for. */
   noRunner: msg({ context: 'capacity', message: 'No runner' }),
 };

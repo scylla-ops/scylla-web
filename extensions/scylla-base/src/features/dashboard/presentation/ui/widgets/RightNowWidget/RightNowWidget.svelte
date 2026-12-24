@@ -104,7 +104,8 @@
   </p>
 {/snippet}
 
-<!-- The jobs that have no row. A widget never leaves out a job without a word. -->
+<!-- The jobs that have no row. A widget never leaves out a job without a word: this line, or the
+  two counts of the header when there is room for one row only. -->
 {#snippet more(hidden: readonly JobPlace[])}
   {@const link = moreJobsLink(hidden)}
   <li class="flex h-4 items-center">
