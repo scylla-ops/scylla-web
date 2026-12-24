@@ -178,6 +178,25 @@ describe('ScyllaGrpcTransport', () => {
     expect(await apiAnswers()).toBe(false);
   });
 
+  it('counts an API that holds the probe with no answer as down', async () => {
+    const limit = new AbortController();
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(limit.signal);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_: RequestInfo | URL, init?: RequestInit) =>
+          new Promise((_resolve, reject) =>
+            init?.signal?.addEventListener('abort', () => reject(new Error('timeout'))),
+          ),
+      ),
+    );
+
+    const answers = apiAnswers();
+    limit.abort();
+
+    expect(await answers).toBe(false);
+  });
+
   it('keeps an aborted request CANCELLED, not a network failure', async () => {
     const abort = Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(abort));
