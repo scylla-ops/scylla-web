@@ -68,9 +68,14 @@
     aria-label={t(projectCardMessages.openJobs(row.name))}
     class="flex min-w-0 flex-1 scroll-my-3 items-center gap-1.5 rounded-md outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring max-md:scroll-my-4"
   >
-    <span class="shrink-0 truncate text-sm font-medium text-foreground">{row.name}</span>
+    <span class="min-w-0 truncate text-sm font-medium text-foreground" title={row.name}>
+      {row.name}
+    </span>
     {#if row.branch}
-      <span class="min-w-0 truncate font-mono text-xs text-muted-foreground">{row.branch}</span>
+      <!-- The branch cuts first. -->
+      <span class="min-w-0 shrink-99 truncate font-mono text-xs text-muted-foreground" title={row.branch}>
+        {row.branch}
+      </span>
     {/if}
   </a>
   {#if time}
