@@ -42,6 +42,8 @@
       type: FormItemType.Input,
       inputType: 'text',
       autocomplete: 'username',
+      // An account can have none. One that has a username keeps one.
+      optional: !user.username,
       readonly: !canEdit,
       validate: checkUsername,
       defaultValue: user.username,
