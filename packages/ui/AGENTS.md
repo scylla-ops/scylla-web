@@ -753,7 +753,8 @@ The `Chart*` parts are marks, not charts: the widget draws its chart with them.
 ## A part under a list
 
 A list that a search, a filter or a tab makes shorter moves the part under it. Put
-`{@attach keepHeight(() => items.length)}` on the box of the list: it keeps its largest height, and
+`{@attach keepHeight(() => items.length)}` on the box of the list: it keeps its largest height, at
+most the one of the window, and
 measures again when the count of its items or its width changes. While the list loads, a part under
 it does not show: the skeleton does not have the number of rows of the list
 (`WorkspaceMembers.page.svelte`).

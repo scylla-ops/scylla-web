@@ -56,6 +56,13 @@ describe('keepHeight', () => {
     expect(node.style.minHeight).toBe('520px');
   });
 
+  it('keeps no more than the height of the window', () => {
+    resize({ height: 29_000 });
+    resize({ height: 120 });
+
+    expect(node.style.minHeight).toBe(`${window.innerHeight}px`);
+  });
+
   it('measures again when the list has another number of items', () => {
     size.height = 340;
     count.value = 4;

@@ -16,7 +16,8 @@ export const keepHeight =
       const box = node.getBoundingClientRect();
       width = box.width;
       kept = box.height;
-      node.style.minHeight = `${kept}px`;
+      // Under a list taller than the window, nothing shows: no long empty page for one match.
+      node.style.minHeight = `${Math.min(kept, window.innerHeight)}px`;
     };
     const measureAgain = () => {
       node.style.removeProperty('min-height');
