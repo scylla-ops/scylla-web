@@ -112,7 +112,7 @@ they use the language of the browser or no language.
 | Need | Use |
 |---|---|
 | Row selection | `createSelection(key)` over the single `selectionStore` — **no per-feature selection store**. For the rows only: never for a bulk action |
-| Selection for a list header or a bulk action | `createFeatureSelection(key, () => ids, { deleteItem, reasonOf })` → `headerProps` for `FeatureHeader`. The getter gives **only the rows on the screen**. See "The life of a selection" |
+| Selection for a list header or a bulk action | `createFeatureSelection(key, () => ids, { deleteItem, reasonOf, onDeleteEnd })` → `headerProps` for `FeatureHeader`. The getter gives **only the rows on the screen**. See "The life of a selection" |
 | The root of a page | `PageFrame`: the gaps, the space at the end (80 px), the width. `width="column"` (896 px, in the middle) for settings, one entity, a form; `fill` for a page with its own scroll area (an editor, the logs, the jobs). Never a hand-made root: `shell/__test__/page-frame.test.ts` of scylla-base fails on one |
 | The header of a page | `PageHeader` (`title`, `leading`, `badges`, `description`, `meta`, `secondary`, `pinned`). The same component in each state: `loading` draws the bars, and an error shows under it. The main action is the last one, at the right, in `pinned`: it stays there on a phone |
 | The main action of a page header | `PageAction` (`label`, `icon`, `allowed`, `deniedReason`, `variant`) in `pinned`. On a phone it is an icon with its name |

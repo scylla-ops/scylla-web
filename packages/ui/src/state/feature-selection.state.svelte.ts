@@ -10,6 +10,8 @@ export interface FeatureSelectionOptions {
   deleteItem?: (id: string) => Promise<unknown>;
   /** The text of a refusal of `deleteItem`, for the one message of a bulk delete. */
   reasonOf?: (error: unknown) => string;
+  /** When the calls of a bulk delete ended, also with refusals: read the list again. */
+  onDeleteEnd?: () => void;
 }
 
 /** What a bulk delete did: one refused item does not stop the others. */
@@ -54,7 +56,7 @@ export interface FeatureSelection {
 export const createFeatureSelection = (
   key: string,
   allIds: () => string[],
-  { deleteItem, reasonOf }: FeatureSelectionOptions = {},
+  { deleteItem, reasonOf, onDeleteEnd }: FeatureSelectionOptions = {},
 ): FeatureSelection => {
   const selection = createSelection(key);
   const read = toRune(selectionStore);
@@ -92,6 +94,7 @@ export const createFeatureSelection = (
     // Also a row that was selected while the calls ran. Not when another list is on the screen now:
     // it has another owner, or another page of the list, which has none of these rows.
     if (onScreen.some(id => rows.includes(id))) selectionStore.getState().keepOnly(key, owner, []);
+    onDeleteEnd?.();
     const deletedCount = results.filter(result => result.status === 'fulfilled').length;
     const refusals = results.filter(result => result.status === 'rejected');
     const counts = { deletedCount, failedCount: refusals.length };

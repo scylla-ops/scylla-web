@@ -345,6 +345,22 @@ describe('the selection of the secrets', () => {
     expect(toast.success).not.toHaveBeenCalled();
   });
 
+  it('reads the list again after a bulk delete that the server refuses whole', async () => {
+    deleteById.mockRejectedValue(new Error('conflict'));
+    render(SecretPage, { projectId: 'project-1' });
+    await screen.findByText('TOKEN');
+    await userEvent.click(screen.getByRole('button', { name: 'Select all' }));
+    // Another person deleted TOKEN: the list on the screen does not know it.
+    listByProjectId.mockResolvedValue([secret('project-1', 'PASSWORD'), secret('project-1', 'KEY')]);
+
+    await userEvent.click(bulkDelete()!);
+    const dialog = await screen.findByRole('alertdialog', { name: 'Delete 3 secrets?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+    await waitFor(() => expect(screen.queryByText('TOKEN')).not.toBeInTheDocument());
+    expect(screen.getByText('KEY')).toBeInTheDocument();
+  });
+
   it('stays while a refresh runs, and when the refresh fails', async () => {
     render(SecretPage, { projectId: 'project-1' });
     await select('TOKEN');

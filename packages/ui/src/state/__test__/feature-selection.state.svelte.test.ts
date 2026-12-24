@@ -119,6 +119,21 @@ describe('createFeatureSelection', () => {
     expect(feature.selectedCount).toBe(0);
   });
 
+  it('tells the end of a bulk delete one time, after the last call, also when all are refused', async () => {
+    const onDeleteEnd = vi.fn();
+    const deleteItem = vi.fn(() => {
+      expect(onDeleteEnd).not.toHaveBeenCalled();
+      return Promise.reject(new Error('conflict'));
+    });
+    const { feature } = listOf(ids, { deleteItem, onDeleteEnd });
+    feature.selectAll();
+
+    await feature.headerProps.onDeleteSelection?.();
+
+    expect(deleteItem).toHaveBeenCalledTimes(3);
+    expect(onDeleteEnd).toHaveBeenCalledOnce();
+  });
+
   it('gives each reason of the refusals one time', async () => {
     const deleteItem = vi.fn((id: string) => Promise.reject(new Error(id === 'a' ? 'busy' : 'gone')));
     const reasonOf = (error: unknown) => (error as Error).message;
