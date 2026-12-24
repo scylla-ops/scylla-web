@@ -8,7 +8,7 @@
 <TabsPrimitive.Trigger
   data-slot="tabs-trigger"
   class={cn(
-    "data-[state=active]:bg-background dark:data-[state=active]:text-foreground dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 text-foreground dark:text-muted-foreground inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:relative focus-visible:z-10 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:shadow-sm max-sm:shrink-0 max-sm:focus-visible:outline-offset-0 max-sm:data-[state=active]:shadow-xs [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+    "data-[state=active]:bg-background dark:data-[state=active]:text-foreground dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 text-foreground dark:text-muted-foreground inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:relative focus-visible:z-10 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:shadow-xs shrink-0 focus-visible:outline-offset-0 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
     className,
   )}
   {...rest}

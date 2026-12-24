@@ -177,24 +177,14 @@ describe('SegmentedControl', () => {
     expect(screen.getByRole('radio', { name: 'List' })).not.toHaveAttribute('data-hint');
   });
 
-  it('fades a segment with a count of 0 only while it is not selected', () => {
+  it('fades the count of an option with nothing in it, not its label nor its focus ring', () => {
     render(SegmentedControlFixture, { options: OPTIONS, initial: 'all' });
 
-    expect(screen.getByRole('radio', { name: 'Offline 0' })).toHaveClass(
-      'data-[state=off]:opacity-45',
-    );
-    expect(screen.getByRole('radio', { name: 'Online 2' })).not.toHaveClass(
-      'data-[state=off]:opacity-45',
-    );
-  });
-
-  it('stops the fade of a segment with a count of 0 on keyboard focus', () => {
-    render(SegmentedControlFixture, { options: OPTIONS, initial: 'all' });
-
-    // A faded focus ring does not have enough contrast.
-    expect(screen.getByRole('radio', { name: 'Offline 0' })).toHaveClass(
-      'data-[state=off]:focus-visible:opacity-100',
-    );
+    const empty = screen.getByRole('radio', { name: 'Offline 0' });
+    expect(empty.className).not.toContain('opacity-45');
+    expect(screen.getByText('Offline').className).not.toContain('opacity-45');
+    expect(empty.querySelector('[data-part="segmented-count"]')?.className).toContain('opacity-45');
+    expect(screen.getByRole('radio', { name: 'Online 2' }).innerHTML).not.toContain('opacity-45');
   });
 
   it('puts the thumb under the selected segment, with no move on the first render', () => {

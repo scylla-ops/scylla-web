@@ -9,8 +9,8 @@
 <TabsPrimitive.List
   data-slot="tabs-list"
   class={cn(
-    // From the start on a phone: a centered row that is too wide hides its first tabs.
-    'relative bg-muted text-muted-foreground inline-flex h-8 w-fit items-center justify-center rounded-lg p-[3px] max-sm:justify-start max-sm:overflow-x-auto',
+    // With no room, the tabs scroll. From the start: a centered row that is too wide hides its first tabs.
+    'relative bg-muted text-muted-foreground inline-flex h-8 w-fit max-w-full items-center justify-start overflow-x-auto rounded-lg p-[3px]',
     SCROLL_ROW_CLASS,
     className,
   )}

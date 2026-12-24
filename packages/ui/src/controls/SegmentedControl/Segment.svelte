@@ -18,6 +18,10 @@
   // A reserved chip with no count yet keeps its room, invisible.
   const chipped = $derived(counted || option.reserveCount !== undefined);
   // The label of an icon-only segment is its name and its tooltip.
+  /** An option with nothing in it: its dot and its count fade, and its label stays readable. */
+  const faded = $derived(
+    option.count === 0 && 'group-data-[state=off]/segment:opacity-45',
+  );
   const labelHidden = $derived(iconOnly && !!option.icon);
   const { rollIn, rollOut, pulse } = createCountRoll(() => option.count ?? 0);
 
@@ -30,7 +34,7 @@
   data-hint={labelHidden ? option.label : undefined}
   class={cn(
     'group/segment relative h-auto gap-1.5 rounded-full py-1 font-medium text-muted-foreground',
-    'transition-[color,background-color,opacity] duration-200 motion-reduce:duration-150',
+    'transition-colors duration-200 motion-reduce:duration-150',
     'hover:bg-transparent hover:text-foreground data-[state=off]:hover:bg-foreground/5',
     'data-[state=on]:bg-transparent data-[state=on]:text-foreground',
     'focus-visible:ring-2 focus-visible:ring-ring',
@@ -39,9 +43,6 @@
       : ['text-sm', option.dot || chipped ? 'pl-2.5' : 'pl-3', chipped ? 'pr-1.5' : 'pr-3'],
     // The height of the label line stays: the track keeps its height.
     labelHidden && (size === 'sm' ? 'min-h-6 px-2' : 'min-h-7 px-2.5'),
-    // The fade stops on keyboard focus: the focus ring keeps its full colour.
-    option.count === 0 &&
-      'data-[state=off]:opacity-45 data-[state=off]:focus-visible:opacity-100',
     className,
   )}
 >
@@ -49,7 +50,8 @@
     <span
       aria-hidden="true"
       class={cn(
-        'relative size-1.5 shrink-0 rounded-full',
+        'relative size-1.5 shrink-0 rounded-full transition-opacity duration-200 motion-reduce:duration-150',
+        faded,
         option.dot.color,
         option.dot.hollow ? 'border-[1.5px] border-current' : 'bg-current',
       )}
@@ -81,9 +83,10 @@
       aria-hidden="true"
       data-part="segmented-count"
       class={cn(
-        'inline-grid place-items-center overflow-hidden rounded-full font-mono text-xs tabular-nums transition-colors duration-200 group-data-[state=on]/segment:bg-foreground/8 motion-reduce:duration-150',
+        'inline-grid place-items-center overflow-hidden rounded-full font-mono text-xs tabular-nums transition-[background-color,opacity] duration-200 group-data-[state=on]/segment:bg-foreground/8 motion-reduce:duration-150',
         size === 'sm' ? 'h-4 min-w-4 px-1' : 'h-[18px] min-w-[18px] px-[5px]',
         !counted && 'invisible',
+        faded,
       )}
     >
       {#if option.reserveCount !== undefined}

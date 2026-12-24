@@ -11,8 +11,8 @@ const SELECTED = '[data-state="active"], [data-state="on"]';
  * one string. The important class wins over the scroll bar of the base styles.
  */
 export const SCROLL_ROW_CLASS =
-  'max-sm:max-w-full max-sm:scroll-px-5 max-sm:overflow-y-hidden max-sm:[scrollbar-width:none]! max-sm:[&::-webkit-scrollbar]:hidden ' +
-  'max-sm:data-[more=both]:mask-x-from-[calc(100%-1rem)] max-sm:data-[more=end]:mask-r-from-[calc(100%-1rem)] max-sm:data-[more=start]:mask-l-from-[calc(100%-1rem)]';
+  'max-w-full scroll-px-5 overflow-y-hidden [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden ' +
+  'data-[more=both]:mask-x-from-[calc(100%-1rem)] data-[more=end]:mask-r-from-[calc(100%-1rem)] data-[more=start]:mask-l-from-[calc(100%-1rem)]';
 
 /**
  * For a row of tabs or segments that scrolls in itself when it is too wide. It writes the sides

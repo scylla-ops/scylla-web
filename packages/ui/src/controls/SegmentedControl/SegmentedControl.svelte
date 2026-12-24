@@ -49,7 +49,8 @@
     }
   }
   class={cn(
-    'relative w-fit rounded-full bg-muted p-0.5 max-sm:overflow-x-auto',
+    // With no room, the segments scroll on their one line, at each width of the window.
+    'relative w-fit max-w-full overflow-x-auto rounded-full bg-muted p-0.5 sm:shrink-0',
     SCROLL_ROW_CLASS,
     fill && 'grid w-full auto-cols-fr grid-flow-col max-sm:auto-cols-[minmax(max-content,1fr)]',
     className,
