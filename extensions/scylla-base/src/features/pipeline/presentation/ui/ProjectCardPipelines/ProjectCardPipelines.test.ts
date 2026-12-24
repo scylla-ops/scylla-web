@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { tick } from 'svelte';
 import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { PermissionScope, permissionsStore } from '@platform/authz';
@@ -126,6 +127,30 @@ describe('the pipelines of a project card', () => {
 
     expect(contextStore.getState().project).toEqual({ id: 'web', name: 'web' });
     expect(contextStore.getState().pipeline).toEqual({ id: 'pipe-ci', name: 'CI' });
+  });
+
+  it('cuts a long name, after its branch, and gives the whole name on focus', async () => {
+    const name = 'n'.repeat(100);
+    setUp([summary({ name })]);
+    render(ProjectCardPipelines, { props: { context } });
+
+    const text = await screen.findByText(name);
+    expect(text).toHaveClass('min-w-0', 'truncate');
+    expect(text).not.toHaveClass('shrink-0');
+    expect(screen.getByText('main')).toHaveClass('min-w-0', 'shrink-99', 'truncate');
+
+    vi.spyOn(text, 'scrollWidth', 'get').mockReturnValue(700);
+    screen.getByRole('link', { name: `Open the jobs of ${name}` }).focus();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(name);
+  });
+
+  it('shows no tooltip for a name that has its room', async () => {
+    setUp([summary({})]);
+    render(ProjectCardPipelines, { props: { context } });
+
+    (await screen.findByRole('link', { name: 'Open the jobs of CI' })).focus();
+    await tick();
+    expect(document.querySelector('[data-slot="tooltip-content"]')).not.toBeInTheDocument();
   });
 
   it('links to the project for the pipelines after the third', async () => {
