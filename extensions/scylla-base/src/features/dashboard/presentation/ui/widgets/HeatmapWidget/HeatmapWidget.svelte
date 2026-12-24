@@ -77,7 +77,8 @@
 {/snippet}
 
 {#snippet side()}
-  {@render grid('h-[34px] w-[64px] gap-px', false)}
+  <!-- On a narrower card, the title needs the room of the picture. The busiest hour stays. -->
+  {@render grid('h-[34px] w-[64px] gap-px @max-5xl:hidden', false)}
 {/snippet}
 
 <Widget

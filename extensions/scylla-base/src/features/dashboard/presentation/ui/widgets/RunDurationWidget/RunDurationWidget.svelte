@@ -93,7 +93,8 @@
 {/snippet}
 
 {#snippet side()}
-  <div class="flex h-[34px] w-[60px] items-end gap-0.5" aria-hidden="true">
+  <!-- On a narrower card, the title needs the room of the two oldest bars. -->
+  <div class="flex h-[34px] w-[60px] items-end gap-0.5 @max-5xl:w-12 @max-5xl:*:nth-[-n+2]:hidden" aria-hidden="true">
     {#each sideBars as bar (bar.start)}
       <ChartSegment tone="info" class="w-1 shrink-0 rounded-[1px]" style="height: {Math.max(8, (bar.p50 / sideTop) * 100)}%" />
     {/each}

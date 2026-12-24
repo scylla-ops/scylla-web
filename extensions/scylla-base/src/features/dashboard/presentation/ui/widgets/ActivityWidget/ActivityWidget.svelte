@@ -90,12 +90,12 @@
             <span class="ml-auto text-muted-foreground">{t(messages.events(newCount))}</span>
           </p>
         {/if}
-        <ul class="flex flex-col gap-1">
+        <ul class="flex flex-col gap-1 @max-3xl:gap-0">
           {#each recentShown as line (line.id)}<ActivityRow {line} look={looks.get(line.id)} link={links.get(line.id) ?? null} {timeZone} wide />{/each}
         </ul>
         {#if earlierShown.length > 0}
           <p class="mt-2 text-xs text-muted-foreground">{t(messages.earlier)}</p>
-          <ul class="flex flex-col gap-1">
+          <ul class="flex flex-col gap-1 @max-3xl:gap-0">
             {#each earlierShown as line (line.id)}<ActivityRow {line} look={looks.get(line.id)} link={links.get(line.id) ?? null} {timeZone} wide />{/each}
           </ul>
         {/if}
