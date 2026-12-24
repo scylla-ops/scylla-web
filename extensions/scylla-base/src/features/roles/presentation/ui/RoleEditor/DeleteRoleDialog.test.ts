@@ -171,7 +171,7 @@ describe('DeleteRoleDialog', () => {
       const items = within(list).getAllByRole('listitem');
       expect(items.map(item => item.textContent)).toEqual(chips);
       // A name that is cut keeps its text in the title.
-      const name = within(items[0]!).getByText('Ada');
+      const name = within(items[0]).getByText('Ada');
       expect(name).toHaveClass('truncate');
       expect(name).toHaveAttribute('title', 'Ada');
       unmount();
