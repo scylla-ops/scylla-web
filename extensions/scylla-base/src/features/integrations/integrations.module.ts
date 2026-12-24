@@ -17,6 +17,7 @@ import { DefaultRepositoryLinkRepository } from './infrastructure/default-reposi
 import { DefaultVcsAppRepository } from './infrastructure/default-vcs-app.repository.ts';
 import { DefaultVcsConnectionRepository } from './infrastructure/default-vcs-connection.repository.ts';
 import { DefaultVcsReportRepository } from './infrastructure/default-vcs-report.repository.ts';
+import { integrationsCommands } from './presentation/integrations.commands.ts';
 import { gitProvidersMessages } from './presentation/messages/git-providers.messages.ts';
 
 const transport = grpcTransport.getTransport();
@@ -43,6 +44,7 @@ export const IntegrationsModule = {
     ),
     vcsAppRepository: new DefaultVcsAppRepository(new VcsAppServiceClient(transport)),
   },
+  commands: integrationsCommands,
   routes: {
     workspace: [
       {

@@ -685,6 +685,10 @@ msgstr "CPU · 24 h"
 msgid "Create a pipeline in a project to see its runs here."
 msgstr "Create a pipeline in a project to see its runs here."
 
+#: extensions/scylla-base/src/features/dashboard/presentation/dashboard.commands.ts:11
+msgid "create add widgets overview"
+msgstr "create add widgets overview"
+
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:87
 msgid "Create dashboard"
 msgstr "Create dashboard"
@@ -706,14 +710,14 @@ msgstr "Custom"
 msgid "Custom range"
 msgstr "Custom range"
 
-#: extensions/scylla-base/src/features/dashboard/dashboard.module.ts:60
-#: extensions/scylla-base/src/features/dashboard/dashboard.module.ts:69
-#: extensions/scylla-base/src/features/dashboard/dashboard.module.ts:75
+#: extensions/scylla-base/src/features/dashboard/dashboard.module.ts:62
+#: extensions/scylla-base/src/features/dashboard/dashboard.module.ts:71
+#: extensions/scylla-base/src/features/dashboard/dashboard.module.ts:77
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/dashboard.messages.ts:4
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: extensions/scylla-base/src/features/dashboard/dashboard.module.ts:66
+#: extensions/scylla-base/src/features/dashboard/dashboard.module.ts:68
 msgid "dashboard home"
 msgstr "dashboard home"
 
@@ -1271,6 +1275,7 @@ msgctxt "dashboard panel"
 msgid "New"
 msgstr "New"
 
+#: extensions/scylla-base/src/features/dashboard/presentation/dashboard.commands.ts:10
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:74
 msgid "New dashboard"
 msgstr "New dashboard"
@@ -1627,7 +1632,7 @@ msgstr "Orphaned"
 msgid "Orphaned · {when}"
 msgstr "Orphaned · {when}"
 
-#: extensions/scylla-base/src/features/dashboard/dashboard.module.ts:65
+#: extensions/scylla-base/src/features/dashboard/dashboard.module.ts:67
 msgid "Overview"
 msgstr "Overview"
 

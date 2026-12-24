@@ -10,7 +10,9 @@
   import PencilIcon from '@lucide/svelte/icons/pencil';
   import PinIcon from '@lucide/svelte/icons/pin';
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
+  import WorkflowIcon from '@lucide/svelte/icons/workflow';
   import { can, Permission } from '@platform/authz';
+  import { contextStore, scyllaNavigate } from '@platform/context';
   import { createMutation } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
@@ -58,6 +60,7 @@
   const canEdit = $derived(can(Permission.UPDATE_PROJECT, { projectId: project.id }));
   const canDelete = $derived(can(Permission.DELETE_PROJECT, { projectId: project.id }));
   const canCreate = $derived(can(Permission.CREATE_PROJECT, { workspaceId: project.workspaceId }));
+  const canCreatePipeline = $derived(can(Permission.CREATE_PIPELINE, { projectId: project.id }));
   const pinned = $derived(layout?.isPinned(project.id) ?? false);
   // The order of the pins belongs to the person; the order of a group needs the edit right.
   const arranges = $derived(
@@ -101,6 +104,12 @@
     else layout?.togglePin(project.id);
   };
 
+  /** The editor of a new pipeline, in this project. */
+  const newPipeline = () => {
+    contextStore.getState().setProject(project.id, project.name);
+    scyllaNavigate.goToCreatePipeline();
+  };
+
   const head = $derived(!!layout || canEdit);
   const moves = $derived((!!layout && canEdit) || arranges);
   const edits = $derived(canEdit || (!!layout && canCreate));
@@ -119,6 +128,15 @@
 
   // The menu of a right click on the card: the items of the kebab menu, in the same order.
   const menu: ContextMenuGroup[] = $derived([
+    {
+      items: [
+        canCreatePipeline && {
+          label: t(projectMessages.newPipeline),
+          icon: WorkflowIcon,
+          onSelect: newPipeline,
+        },
+      ],
+    },
     {
       items: [
         layout && {
@@ -209,8 +227,8 @@
   ]);
 </script>
 
-<!-- The actions of one project: the pin, the icon, the group and the place, the edit, the delete. -->
-{#if head || moves || edits || canDelete}
+<!-- The actions of one project: a new pipeline, the pin, the icon, the group and the place, the edit, the delete. -->
+{#if canCreatePipeline || head || moves || edits || canDelete}
   <ContextMenu groups={menu} target="[data-project-id]" label={project.name} />
   <DropdownMenu>
     <DropdownMenuTrigger
@@ -225,6 +243,14 @@
       <span class="sr-only">{t(projectMessages.projectMenu)}</span>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="w-60">
+      {#if canCreatePipeline}
+        <DropdownMenuItem onSelect={newPipeline}>
+          <WorkflowIcon class="size-4" aria-hidden="true" />
+          {t(projectMessages.newPipeline)}
+        </DropdownMenuItem>
+      {/if}
+
+      {#if canCreatePipeline && head}<DropdownMenuSeparator />{/if}
       {#if layout}
         <DropdownMenuItem onSelect={() => layout.togglePin(project.id)}>
           <PinIcon class="size-4" aria-hidden="true" />
@@ -238,7 +264,7 @@
         </DropdownMenuItem>
       {/if}
 
-      {#if head && moves}<DropdownMenuSeparator />{/if}
+      {#if (canCreatePipeline || head) && moves}<DropdownMenuSeparator />{/if}
       {#if layout && canEdit}
         <ProjectGroupSubmenu
           {project}
@@ -266,7 +292,7 @@
         </DropdownMenuItem>
       {/if}
 
-      {#if (head || moves) && edits}<DropdownMenuSeparator />{/if}
+      {#if (canCreatePipeline || head || moves) && edits}<DropdownMenuSeparator />{/if}
       {#if canEdit}
         <DropdownMenuItem onSelect={() => (editOpen = true)}>
           <PencilIcon class="size-4" aria-hidden="true" />
@@ -280,7 +306,7 @@
         </DropdownMenuItem>
       {/if}
 
-      {#if (head || moves || edits) && canDelete}<DropdownMenuSeparator />{/if}
+      {#if (canCreatePipeline || head || moves || edits) && canDelete}<DropdownMenuSeparator />{/if}
       {#if canDelete}
         <DropdownMenuItem variant="destructive" onSelect={() => (deleteOpen = true)}>
           <Trash2Icon class="size-4" aria-hidden="true" />

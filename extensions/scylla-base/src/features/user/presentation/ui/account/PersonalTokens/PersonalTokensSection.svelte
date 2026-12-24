@@ -4,7 +4,7 @@
   import PlusIcon from '@lucide/svelte/icons/plus';
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
-  import { contextStore } from '@platform/context';
+  import { contextStore, onOpenRequest } from '@platform/context';
   import { createMutation, createQuery, isRetrying } from '@scylla/core-sdk';
   import {
     AddRow,
@@ -61,6 +61,15 @@
 
   const now = new Date();
   const enabled = $derived(mine.data?.enabled ?? true);
+  // `?add`: the "New personal token" of the search bar. The page of a link still loads: the server
+  // can have the tokens turned off.
+  let requested = $state(false);
+  onOpenRequest('add', () => (requested = true));
+  $effect(() => {
+    if (!requested || !mine.data) return;
+    requested = false;
+    if (enabled) newOpen = true;
+  });
   const refusedHere = $derived(mine.data?.refusedWorkspaceIds.includes(workspaceId) ?? false);
 </script>
 

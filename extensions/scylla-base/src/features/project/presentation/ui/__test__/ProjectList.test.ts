@@ -378,3 +378,32 @@ describe('the selection of the projects', () => {
     expect(selected()).toEqual([]);
   });
 });
+
+describe('`?newGroup`, from the search bar', () => {
+  const openFrom = () => {
+    navigator.restore();
+    navigator = installTestNavigator({ pathname: '/acme/projects', search: '?newGroup' });
+    teardown.push(navigator.restore);
+    render(ProjectList, { workspaceId: 'org-1' });
+  };
+
+  it('opens the row of a new group, and takes the parameter away', async () => {
+    permissionsStore.setState({
+      permissions: {
+        scopes: [{ scope: PermissionScope.SYSTEM, scopeId: '', access: { kind: 'fullControl' } }],
+      },
+    });
+    openFrom();
+
+    expect(await screen.findByRole('textbox', { name: 'Group name' })).toBeInTheDocument();
+    expect(navigator.navigate).toHaveBeenCalledWith('/acme/projects', { replace: true });
+  });
+
+  it('opens nothing for a person who may not change the groups', async () => {
+    permissionsStore.setState({ permissions: { scopes: [] } });
+    openFrom();
+
+    await waitFor(() => expect(navigator.navigate).toHaveBeenCalled());
+    expect(screen.queryByRole('textbox', { name: 'Group name' })).not.toBeInTheDocument();
+  });
+});

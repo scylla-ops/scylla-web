@@ -105,6 +105,7 @@ domain/
 infrastructure/                        Default*Repository and grpc-*.mapper.ts, one for each service,
                                        and the pipeline source on PipelineService
 presentation/
+  integrations.commands.ts             "Connect GitHub", for the search bar: it opens settings/integrations
   vcs-connection.queries.ts            the connections: reads and writes
   repository-link.queries.ts           the link of a project, its refs
   merge-block.queries.ts               the merge rules of a project

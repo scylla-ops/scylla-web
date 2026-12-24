@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { contextStore } from '@platform/context';
 import { getQueryClient } from '@scylla/core-sdk';
 import { addRow, expectAddRow } from '@test/add-row.ts';
+import { installTestNavigator } from '@test/navigator.ts';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { findFloating, focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
 import PersonalTokensSection from './PersonalTokensSection.svelte';
@@ -531,5 +532,28 @@ describe('the end of the list', () => {
     setUp({ enabled: false });
     expect(await screen.findByText('laptop-cli')).toBeInTheDocument();
     expect(addRow()).toBeNull();
+  });
+});
+
+describe('`?add`, from the search bar', () => {
+  const openFrom = (state: Record<string, unknown> = {}) => {
+    const navigator = installTestNavigator({ pathname: '/acme/account/tokens', search: '?add' });
+    setUp(state);
+    teardown.push(navigator.restore);
+    return navigator;
+  };
+
+  it('opens the form of a new token after the load, and takes the parameter away', async () => {
+    const { navigate } = openFrom();
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(navigate).toHaveBeenCalledWith('/acme/account/tokens', { replace: true });
+  });
+
+  it('opens nothing while the server has the tokens turned off', async () => {
+    openFrom({ enabled: false });
+
+    expect(await screen.findByText('laptop-cli')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

@@ -95,7 +95,8 @@ infrastructure/
   default-user.repository.ts         UserServiceClient → UserEntity
   grpc-user.mapper.ts                user, requests, access, session, delivery
 presentation/
-  user.commands.ts                   the theme, for the search bar
+  user.commands.ts                   for the search bar: the theme, the glyph avatar, "Add user" (its dialog),
+                                     "New personal token" (account/tokens?add)
   user.queries.ts                    the reads, the writes, `canListUsers`
   messages/user.messages.ts                every string the screens show
   messages/privacy.messages.ts             the section Privacy and the facts of the deletion

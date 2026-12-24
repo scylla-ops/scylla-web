@@ -3,7 +3,7 @@
   import PencilIcon from '@lucide/svelte/icons/pencil';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import { onDestroy } from 'svelte';
-  import { currentPathname, scyllaNavigate } from '@platform/context';
+  import { currentPathname, onOpenRequest, scyllaNavigate } from '@platform/context';
   import { guardLeave, routeParams } from '@scylla/core-sdk';
   import {
     ConfirmOperationAlertDialog,
@@ -50,6 +50,9 @@
       if (!nextPageShows(dashboardEditor.dashboardId)) dashboardEditor.stop();
     }),
   );
+
+  // `?newDashboard`: the "New dashboard" of the search bar.
+  onOpenRequest('newDashboard', () => dashboardView.setCreating(true));
 
   const routeId = $derived(routeParams().dashboardId ?? null);
   const dashboard = $derived(dashboards.dashboardOf(routeId));

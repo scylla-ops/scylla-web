@@ -97,6 +97,7 @@ msgid "Active now"
 msgstr "Active now"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:6
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:58
 msgid "Add user"
 msgstr "Add user"
 
@@ -128,7 +129,7 @@ msgstr "api key personal token"
 msgid "Appearance"
 msgstr "Appearance"
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:48
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:84
 msgid "auto os device"
 msgstr "auto os device"
 
@@ -140,7 +141,7 @@ msgstr "Avatar"
 msgid "Back to your account"
 msgstr "Back to your account"
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:46
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:82
 msgid "bright day white"
 msgstr "bright day white"
 
@@ -221,6 +222,14 @@ msgstr "Copy the user ID"
 msgid "Create a new user"
 msgstr "Create a new user"
 
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:68
+msgid "create add api key"
+msgstr "create add api key"
+
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:59
+msgid "create new account person instance"
+msgstr "create new account person instance"
+
 #: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:33
 msgid "Create token"
 msgstr "Create token"
@@ -254,7 +263,7 @@ msgctxt "theme"
 msgid "Dark"
 msgstr "Dark"
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:47
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:83
 msgid "Dark theme"
 msgstr "Dark theme"
 
@@ -382,7 +391,7 @@ msgstr "Get a copy of the data of your account, in a format that other tools can
 msgid "Give these versions when you report a problem."
 msgstr "Give these versions when you report a problem."
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:40
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:49
 msgid "glyph dicebear profile photo picture figure"
 msgstr "glyph dicebear profile photo picture figure"
 
@@ -455,7 +464,7 @@ msgctxt "theme"
 msgid "Light"
 msgstr "Light"
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:46
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:82
 msgid "Light theme"
 msgstr "Light theme"
 
@@ -513,6 +522,7 @@ msgid "New password"
 msgstr "New password"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:27
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:67
 msgid "New personal token"
 msgstr "New personal token"
 
@@ -524,7 +534,7 @@ msgstr "New token"
 msgid "New user"
 msgstr "New user"
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:47
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:83
 msgid "night black"
 msgstr "night black"
 
@@ -750,7 +760,7 @@ msgctxt "theme"
 msgid "System"
 msgstr "System"
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:48
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:84
 msgid "System theme"
 msgstr "System theme"
 
@@ -834,7 +844,7 @@ msgstr "The work that you did in a workspace stays in that workspace"
 msgid "The workspaces that you share stay with their other owners"
 msgstr "The workspaces that you share stay with their other owners"
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:17
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:26
 msgid "Theme"
 msgstr "Theme"
 

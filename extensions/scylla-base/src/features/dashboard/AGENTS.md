@@ -155,7 +155,7 @@ No `domain/`, no `infrastructure/` — correct for this module, do not add them.
 
 | Mount | Path | Permission | Component |
 |---|---|---|---|
-| `workspace` | `dashboard` | `READ_WORKSPACE` | `Dashboard.page.svelte` (the default dashboard) |
+| `workspace` | `dashboard` | `READ_WORKSPACE` | `Dashboard.page.svelte` (the default dashboard). `?newDashboard` opens the form of a new one: the search bar uses it |
 | `workspace` | `dashboards/:dashboardId` | `READ_WORKSPACE` | `Dashboard.page.svelte` |
 
 Sidebar: section `workspace`, order `10`, icon `LayoutDashboard`. The rail item `dashboard`

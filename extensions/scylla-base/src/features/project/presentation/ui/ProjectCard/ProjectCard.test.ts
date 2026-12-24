@@ -178,7 +178,7 @@ describe('ProjectCard', () => {
     expect(await fireEvent.contextMenu(await screen.findByRole('link'))).toBe(true);
     expect(screen.queryByRole('menu', { hidden: true })).toBeNull();
 
-    expect(await openContextMenu(screen.getByText('web'))).toEqual(['Change the icon…', 'Edit project', 'Delete']);
+    expect(await openContextMenu(screen.getByText('web'))).toEqual(['New pipeline', 'Change the icon…', 'Edit project', 'Delete']);
   });
 
   it('checking the selection checkbox toggles selection without navigating', async () => {
@@ -188,5 +188,43 @@ describe('ProjectCard', () => {
 
     expect(testNavigator.navigate).not.toHaveBeenCalled();
     expect(selectionStore.getState().selectedIds.projects).toContain('project-9');
+  });
+});
+
+describe('"New pipeline" in the menus of the card', () => {
+  it('comes first, and opens the editor of this project', async () => {
+    renderCard();
+
+    await openMenu();
+    const item = await findFloating('menuitem', 'New pipeline');
+    expect(item.parentElement?.querySelector('[role="menuitem"]')).toBe(item);
+    await userEvent.click(item);
+
+    expect(testNavigator.navigate).toHaveBeenCalledWith('/acme/projects/project-1/create', undefined);
+    expect(contextStore.getState().project.id).toBe('project-1');
+  });
+
+  it('is there for a person who may create a pipeline in this project, and only there', async () => {
+    const allow = (projectId: string) =>
+      permissionsStore.setState({
+        permissions: {
+          scopes: [
+            {
+              scope: PermissionScope.PROJECT,
+              scopeId: projectId,
+              access: { kind: 'restricted', permissions: [Permission.CREATE_PIPELINE] },
+            },
+          ],
+        },
+      });
+    allow('project-2');
+    const { unmount } = renderCard();
+    expect(screen.queryByRole('button', { name: 'Project menu' })).toBeNull();
+    unmount();
+
+    allow('project-1');
+    renderCard();
+    await openMenu();
+    expect(await findFloating('menuitem', 'New pipeline')).toBeInTheDocument();
   });
 });

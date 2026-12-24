@@ -236,13 +236,13 @@ msgstr "Inviter {email}"
 msgid "invite add people"
 msgstr "inviter ajouter personnes"
 
+#: extensions/scylla-base/src/features/membership/presentation/membership.commands.ts:21
+msgid "invite email people user team workspace role"
+msgstr "inviter ajouter e-mail personnes utilisateur équipe espace de travail rôle"
+
 #: extensions/scylla-base/src/features/membership/presentation/membership.commands.ts:32
 msgid "invite people user team access role"
 msgstr "inviter ajouter personnes utilisateur équipe accès rôle"
-
-#: extensions/scylla-base/src/features/membership/presentation/membership.commands.ts:21
-msgid "invite people user team workspace role"
-msgstr "inviter ajouter personnes utilisateur équipe espace de travail rôle"
 
 #: extensions/scylla-base/src/features/membership/presentation/messages/membership.messages.ts:49
 msgid "Keep"

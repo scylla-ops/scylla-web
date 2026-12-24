@@ -16,6 +16,7 @@ import { GrpcSchedulesRepository } from './infrastructure/grpc-schedules.reposit
 import { GrpcActivityRepository } from './infrastructure/grpc-activity.repository.ts';
 import { GrpcDeliveryStatsRepository } from './infrastructure/grpc-delivery-stats.repository.ts';
 import { LocalDashboardPreferences } from './infrastructure/local-dashboard-preferences.ts';
+import { dashboardCommands } from './presentation/dashboard.commands.ts';
 import DashboardPanel from './presentation/ui/DashboardPanel/DashboardPanel.svelte';
 import { dashboardView } from './presentation/ui/dashboard-view.state.svelte.ts';
 
@@ -51,6 +52,7 @@ export const DashboardModule = {
     activityRepository,
     deliveryStatsRepository,
   },
+  commands: dashboardCommands,
   routes: {
     workspace: [
       {

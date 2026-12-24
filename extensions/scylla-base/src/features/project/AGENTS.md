@@ -117,7 +117,7 @@ infrastructure/
   default-project-group.repository.ts   ProjectGroupServiceClient → ProjectGroupEntity
   grpc-project-group.mapper.ts
 presentation/
-  project.commands.ts                "Create project...", for the search bar: it opens projects/new
+  project.commands.ts                for the search bar: "New project" (projects/new), "New group" (projects?newGroup)
   project.queries.ts                 every read and write, plus the key factories
   project-group.queries.ts           the groups, the moves and « Duplicate »
   project-layout.user-state.ts       the keys `project-pins` and `project-sections`

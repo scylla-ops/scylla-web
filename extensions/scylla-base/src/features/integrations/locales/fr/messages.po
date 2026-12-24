@@ -282,6 +282,7 @@ msgstr "Connecter"
 msgid "Connect {account}"
 msgstr "Connecter {account}"
 
+#: extensions/scylla-base/src/features/integrations/presentation/integrations.commands.ts:10
 #: extensions/scylla-base/src/features/integrations/presentation/messages/connect-github.messages.ts:4
 #: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:18
 msgid "Connect GitHub"
@@ -451,6 +452,10 @@ msgctxt "instance"
 msgid "Git providers"
 msgstr "Services Git"
 
+#: extensions/scylla-base/src/features/integrations/presentation/integrations.commands.ts:11
+msgid "git repository integration app install link"
+msgstr "git dépôt intégration app installer lier"
+
 #: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:9
 msgid "GitHub"
 msgstr "GitHub"
@@ -459,7 +464,7 @@ msgstr "GitHub"
 msgid "GitHub App"
 msgstr "App GitHub"
 
-#: extensions/scylla-base/src/features/integrations/integrations.module.ts:95
+#: extensions/scylla-base/src/features/integrations/integrations.module.ts:97
 msgid "github app manifest webhook git"
 msgstr "github app manifeste webhook git"
 
@@ -475,7 +480,7 @@ msgstr "GitHub Enterprise Server"
 msgid "GitHub Free does not allow rules on private repositories."
 msgstr "GitHub Free n'autorise pas de règles sur les dépôts privés."
 
-#: extensions/scylla-base/src/features/integrations/integrations.module.ts:56
+#: extensions/scylla-base/src/features/integrations/integrations.module.ts:58
 msgid "github gitlab git repository connection"
 msgstr "github gitlab git dépôt connexion intégration"
 
@@ -571,8 +576,8 @@ msgstr "Installer sur un autre compte"
 msgid "Install the Scylla App on your GitHub account or organization. After the installation, you come back to this step."
 msgstr "Installez l'App Scylla sur votre compte ou votre organisation GitHub. Après l'installation, vous revenez à cette étape."
 
-#: extensions/scylla-base/src/features/integrations/integrations.module.ts:51
-#: extensions/scylla-base/src/features/integrations/integrations.module.ts:55
+#: extensions/scylla-base/src/features/integrations/integrations.module.ts:53
+#: extensions/scylla-base/src/features/integrations/integrations.module.ts:57
 #: extensions/scylla-base/src/features/integrations/presentation/messages/integrations.messages.ts:4
 msgid "Integrations"
 msgstr "Intégrations"
@@ -892,7 +897,7 @@ msgstr "Dépôt"
 msgid "Repository files"
 msgstr "Fichiers du dépôt"
 
-#: extensions/scylla-base/src/features/integrations/integrations.module.ts:79
+#: extensions/scylla-base/src/features/integrations/integrations.module.ts:81
 msgid "repository github gitlab git webhook reports"
 msgstr "dépôt github gitlab git webhook rapports"
 
@@ -992,9 +997,9 @@ msgstr "Self-managed"
 msgid "Service account"
 msgstr "Compte de service"
 
-#: extensions/scylla-base/src/features/integrations/integrations.module.ts:59
-#: extensions/scylla-base/src/features/integrations/integrations.module.ts:74
-#: extensions/scylla-base/src/features/integrations/integrations.module.ts:78
+#: extensions/scylla-base/src/features/integrations/integrations.module.ts:61
+#: extensions/scylla-base/src/features/integrations/integrations.module.ts:76
+#: extensions/scylla-base/src/features/integrations/integrations.module.ts:80
 #: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:4
 msgid "Settings"
 msgstr "Paramètres"

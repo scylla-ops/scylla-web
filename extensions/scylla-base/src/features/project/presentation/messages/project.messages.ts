@@ -107,6 +107,7 @@ export const projectMessages = {
   sectionFailing: (count: number) => msg`${count} failing`,
   sectionRunning: (count: number) => msg`${count} running`,
   sectionPending: (count: number) => msg`${count} pending`,
+  newPipeline: msg`New pipeline`,
   newGroup: msg`New group`,
   newGroupMenu: msg`New group…`,
   newGroupDescription: msg`The project moves into the new group.`,

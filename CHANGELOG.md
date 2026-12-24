@@ -33,6 +33,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   roles, users, tokens, credentials and open invitations. It goes away in a search, a filter or a
   selection. The library ends with a tile that leads to the marketplace.
 - An administrator creates a workspace from "Workspaces" of the administration, and stays on the page.
+- The menu of a project card starts with "New pipeline".
+- The search bar adds a user, a personal token, a group of projects and a dashboard, and connects
+  GitHub. "invite" and "email" find "Add members".
 - `@scylla/ui`: `AddRow`, the add action at the end of a list.
 - `@scylla/core-sdk`: `NavLink.action`, the "+" at the end of a sidebar row.
 

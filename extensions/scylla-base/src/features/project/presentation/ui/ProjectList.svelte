@@ -1,5 +1,6 @@
 <script lang="ts">
   import { can, Permission } from '@platform/authz';
+  import { onOpenRequest } from '@platform/context';
   import { createMutation, isRetrying } from '@scylla/core-sdk';
   import { ErrorState, ListSkeleton, PageFrame } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
@@ -82,6 +83,10 @@
 
   // The groups and the order of the workspace: the right to edit its projects.
   const canManage = $derived(can(Permission.UPDATE_PROJECT, { workspaceId }));
+  // `?newGroup`: the "New group" of the search bar.
+  onOpenRequest('newGroup', () => {
+    if (canManage) creating = true;
+  });
   // Each section offers a new project in it: the right to create a project in the workspace.
   const canCreate = $derived(can(Permission.CREATE_PROJECT, { workspaceId }));
 

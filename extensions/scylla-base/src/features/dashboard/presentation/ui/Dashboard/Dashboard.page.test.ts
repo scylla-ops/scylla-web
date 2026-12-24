@@ -721,10 +721,11 @@ describe('The edit mode', () => {
     });
 
     describe('with reduced motion, when the old page goes with the change of the URL', () => {
-      const openRoutes = (path: string) => {
+      const openRoutes = (path: string, search = '') => {
         const address = createTestRoute(path);
         navigate = installTestNavigator({
           pathname: () => address.pathname,
+          search,
           params: {
             get dashboardId() {
               return address.pathname.split('/dashboards/')[1];
@@ -744,6 +745,19 @@ describe('The edit mode', () => {
         const follow = openRoutes(from);
 
         follow(await createOne(asDefault));
+
+        expect(await panel().findByRole('button', { name: 'Save layout' })).toBeInTheDocument();
+      });
+
+      it('opens the form with `?newDashboard`, then the new dashboard in edit mode', async () => {
+        await seed();
+        const follow = openRoutes('/acme/dashboard', '?newDashboard');
+
+        await userEvent.type(await screen.findByLabelText('Name'), 'Release day');
+        expect(navigate).toHaveBeenCalledWith('/acme/dashboard', { replace: true });
+        await userEvent.click(await findFloating('button', 'Create dashboard'));
+        await vi.waitFor(() => expect(navigate).toHaveBeenCalledTimes(2));
+        follow(navigate.mock.calls.at(-1)![0]);
 
         expect(await panel().findByRole('button', { name: 'Save layout' })).toBeInTheDocument();
       });
