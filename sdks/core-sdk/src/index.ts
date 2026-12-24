@@ -27,6 +27,7 @@ export type {
   ModuleRoute,
   ModuleRoutes,
   NavLink,
+  NavLinkAction,
   NavGroup,
   PageComponent,
   PageLoader,

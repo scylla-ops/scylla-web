@@ -14,6 +14,7 @@
     SIDEBAR_FADE,
   } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
+  import NavRowAction from './NavRowAction.svelte';
   import { NAV_DANGER_APART_CLASS, NAV_HEADING_CLASS, NAV_SECTION_CARD_CLASS } from './nav-classes.ts';
   import { isNavGroupOpen, toggleNavGroup } from './nav-groups.state.svelte.ts';
   import { sheetSections } from './nav-rail.ts';
@@ -54,6 +55,24 @@
 </script>
 
 {#snippet link(item: NavItem, size: 'default' | 'sm')}
+  {#if item.action}
+    {@const { label, href } = item.action}
+    <div class="relative">
+      {@render linkButton(item, size, 'pr-11')}
+      <!-- 44 px wide, but not higher than its row: it would cover the next row. -->
+      <NavRowAction
+        {label}
+        class="absolute inset-y-0 right-0 h-full w-11"
+        data-part="nav-row-action"
+        onclick={() => open({ ...item, href })}
+      />
+    </div>
+  {:else}
+    {@render linkButton(item, size)}
+  {/if}
+{/snippet}
+
+{#snippet linkButton(item: NavItem, size: 'default' | 'sm', room?: string)}
   <SidebarMenuButton
     tooltip={item.title}
     isActive={isActive(item)}
@@ -62,6 +81,7 @@
     class={cn(
       item.danger &&
         'text-destructive hover:text-destructive active:text-destructive data-[active=true]:text-destructive',
+      room,
     )}
     {size}
   >

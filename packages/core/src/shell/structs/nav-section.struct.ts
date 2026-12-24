@@ -22,6 +22,13 @@ export interface NavItem {
   placeholder?: boolean;
   /** A small live mark at the end of the row of a link of a module. */
   status?: SecondSidebarStatus;
+  /** A "+" at the end of the row, beside its button. */
+  action?: NavItemAction;
+}
+
+export interface NavItemAction {
+  label: string;
+  href: string;
 }
 
 /** A folding item with the links of one `NavGroup`, e.g. the runners and the apps. */

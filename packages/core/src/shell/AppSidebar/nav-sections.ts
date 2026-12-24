@@ -96,6 +96,8 @@ export const navSectionsFor = ({
       const headings = headingsOf(entries, id, new Set(openable.map(({ entry }) => entry)));
       const links = openable.map(({ entry, href }): Link => {
         const heading = headings.get(entry);
+        const { action } = entry;
+        const offered = action && (action.permission === undefined || can(action.permission));
         return {
           entry,
           item: {
@@ -105,6 +107,9 @@ export const navSectionsFor = ({
             icon: entry.icon,
             danger: entry.danger,
             heading: heading && translate(heading),
+            action: offered
+              ? { label: translate(action.label), href: `${href}${action.path}` }
+              : undefined,
           },
         };
       });

@@ -43,6 +43,16 @@ export interface NavLink {
   heading?: MessageDescriptor;
   /** `false`: the link is in the sidebar only, not in the command bar. */
   inCommandBar?: boolean;
+  /** A "+" at the end of the row, for a person with the permission. */
+  action?: NavLinkAction;
+}
+
+/** The action of the page that its sidebar row offers, e.g. "Add members". */
+export interface NavLinkAction {
+  label: MessageDescriptor;
+  /** Added to the URL of the link: `/new`, `?add`. */
+  path: string;
+  permission?: RoutePermission;
 }
 
 /** A folding item of a nav section. The links that name the same `id` go under it. */

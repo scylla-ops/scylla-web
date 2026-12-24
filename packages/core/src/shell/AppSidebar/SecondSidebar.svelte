@@ -24,15 +24,11 @@
     swapIn,
     swapOut,
   } from '@scylla/ui';
-  import {
-    Skeleton,
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-  } from '@scylla/ui/primitives';
+  import { Skeleton } from '@scylla/ui/primitives';
   import { cn } from '@scylla/ui/utils';
   import type { NavItem, SecondSidebarContent } from '../structs/nav-section.struct.ts';
   import { NAV_DANGER_APART_CLASS, NAV_HEADING_CLASS } from './nav-classes.ts';
+  import NavRowAction from './NavRowAction.svelte';
   import { activePageOf, pageRuns, sectionFadeKey, sectionMarks } from './nav-rail.ts';
   import { SECTION_FADE_MS } from '../shell-motion.ts';
 
@@ -76,6 +72,23 @@
 <!-- `selectable: false`: a row that is never the selected one, e.g. the row back to the list. It has
      no `data-nav-url` and no badge: a tour and a badge find the row of the page itself. -->
 {#snippet row(page: NavItem, selectable = true)}
+  {#if selectable && page.action}
+    {@const { label, href } = page.action}
+    <div class="group/nav-row relative">
+      {@render rowButton(page, selectable, 'pr-8')}
+      <NavRowAction
+        {label}
+        class="absolute top-1 right-1 pointer-fine:opacity-0 pointer-fine:group-hover/nav-row:opacity-100"
+        data-part="nav-row-action"
+        onclick={() => onOpenPage({ ...page, href })}
+      />
+    </div>
+  {:else}
+    {@render rowButton(page, selectable)}
+  {/if}
+{/snippet}
+
+{#snippet rowButton(page: NavItem, selectable: boolean, room?: string)}
   {@const current = selectable && page.href === active?.href}
   <button
     type="button"
@@ -83,6 +96,7 @@
       'flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-sm transition-colors outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none',
       current ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'hover:bg-accent',
       page.danger && 'text-destructive',
+      room,
     )}
     aria-current={current ? 'page' : undefined}
     data-nav-url={selectable ? page.url : undefined}
@@ -130,19 +144,12 @@
 
 {#snippet sectionAction(action: SecondSidebarSectionAction)}
   <!-- At rest, a mouse sees no "+": it shows on hover and on focus. A touch screen always shows it. -->
-  <Tooltip>
-    <TooltipTrigger
-      class="mr-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-[opacity,color,background-color] outline-hidden hover:bg-background hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none pointer-fine:opacity-0 pointer-fine:group-hover/section:opacity-100"
-      data-part="second-sidebar-section-action"
-      onclick={() => navigateTo(action.href)}
-    >
-      <PlusIcon class="size-3.5" aria-hidden="true" />
-      <span class="sr-only">{action.label}</span>
-    </TooltipTrigger>
-    <TooltipContent>
-      <p>{action.label}</p>
-    </TooltipContent>
-  </Tooltip>
+  <NavRowAction
+    label={action.label}
+    class="mr-1 pointer-fine:opacity-0 pointer-fine:group-hover/section:opacity-100"
+    data-part="second-sidebar-section-action"
+    onclick={() => navigateTo(action.href)}
+  />
 {/snippet}
 
 <aside

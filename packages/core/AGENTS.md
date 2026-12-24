@@ -320,6 +320,11 @@ module gives an access policy.
   current one. A link with `heading` has this title above it, in the second sidebar and in the
   sheet of a phone. The title also covers the links after it, up to the next heading. A link with
   `inCommandBar: false` is in the sidebar only: use it for a filter of a list, not for a page.
+- **A link with `action` has a "+" at the end of its row** (`NavLink.action`, `NavRowAction.svelte`),
+  in the second sidebar and in the sheet of a phone. It is beside the button of the row, because a
+  button cannot hold a button, and the row keeps its room free (`pr-8`, `pr-11` on a phone). On a
+  mouse screen it shows on hover and focus. With no permission, there is no "+". The row back to
+  the list has none. `data-nav-url` stays on the button of the row.
 - **A module can add links of data to the second sidebar** (`shell.secondSidebarLinks`, e.g. the
   projects under "All projects"). They come after the pages, apart from them, and they look and
   open like the pages (`withModuleLinks`). Only the first link is apart, unless a link sets `apart`

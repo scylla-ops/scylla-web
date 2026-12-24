@@ -463,6 +463,26 @@ describe('the second sidebar', () => {
     expect(navigator.navigate).toHaveBeenCalledWith('/acme-corp/runners', undefined);
   });
 
+  it('gives a row its "+", beside its button, which opens the URL of its action', async () => {
+    const [runners, apps] = groupEntries;
+    const entries = [
+      { ...runners, action: { label: msg`Add a runner`, path: '/new' } },
+      { ...apps, action: { label: msg`Add an app`, path: '?add', permission: LIST_SECRETS } },
+    ];
+    render(AppSidebarFixture, { config: configWith({ entries, access: policy([]) }) });
+
+    const aside = within(secondSidebar());
+    const add = aside.getByRole('button', { name: 'Add a runner' });
+    expect(aside.getByRole('button', { name: 'Runners' })).not.toContainElement(add);
+    expect(aside.getByRole('button', { name: 'Runners' })).toHaveClass('pr-8');
+    expect(aside.queryByRole('button', { name: 'Add an app' })).not.toBeInTheDocument();
+    expect(aside.getByRole('button', { name: 'Apps' })).not.toHaveClass('pr-8');
+
+    await userEvent.click(add);
+
+    expect(navigator.navigate).toHaveBeenCalledExactlyOnceWith('/acme-corp/runners/new', undefined);
+  });
+
   it('renders the badge of an extension on each page', () => {
     const contributions: ShellContributions[] = [
       { linkParams: () => ({ workspaceSlug: 'acme-corp' }), navBadge: Badge },
@@ -1597,6 +1617,22 @@ describe('a section with noRailItem', () => {
       expect(danger).toHaveAttribute('data-active', 'true');
       expect(danger).toHaveClass('data-[active=true]:text-destructive');
       expect(danger).not.toHaveClass('data-[active=true]:text-sidebar-accent-foreground');
+    });
+
+    it('gives a row its "+", which opens its URL and closes the sheet', async () => {
+      navigator.restore();
+      navigator = installTestNavigator({ pathname: '/acme-corp/dashboard' });
+      const entries = [entry({ action: { label: msg`New secret`, path: '?add' } })];
+      render(AppSidebarSheetFixture, { config: configWith({ entries }) });
+      await userEvent.click(screen.getByRole('button', { name: 'Toggle Sidebar' }));
+
+      await userEvent.click(await screen.findByRole('button', { name: 'New secret' }));
+
+      expect(navigator.navigate).toHaveBeenCalledExactlyOnceWith(
+        '/acme-corp/secrets?add',
+        undefined,
+      );
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     });
 
     it('hides its links on the other pages', async () => {

@@ -18,7 +18,7 @@ its routes and its shell parts, and the runtime API the core installs at start-u
 | Group | Exports |
 |---|---|
 | Extension | `Extension` (the class decorator), `extensionOf`, `ExtensionManifest`, `ExtensionClass`, `installedExtensions`, `setInstalledExtensions` |
-| Module | `ScyllaModule`, `ModuleRoute`, `ModuleRoutes`, `NavLink`, `NavGroup`, `PageLoader`, `PageComponent`, `RouteMount`, `RouteParams`, `RouteShare` (the share button of the top bar), `RouteSource` |
+| Module | `ScyllaModule`, `ModuleRoute`, `ModuleRoutes`, `NavLink`, `NavLinkAction`, `NavGroup`, `PageLoader`, `PageComponent`, `RouteMount`, `RouteParams`, `RouteShare` (the share button of the top bar), `RouteSource` |
 | Shell parts of a module | `AccessPolicy`, `NavSectionDefinition`, `ShellContributions`, `SecondSidebarLink` (with its `SecondSidebarSection`, `SecondSidebarSectionAction` and `SecondSidebarStatus`), `QueryErrorHandler`, `QueryRetryPolicy`, `MountDefinition`, `LayoutComponent`, `RouteWrapper` |
 | Crumbs | `BreadcrumbFn`, `BreadcrumbParams`, `Crumb`, `TrailCrumb` |
 | Permission type | `Register` (augmented by one extension), `RoutePermission` |
@@ -82,7 +82,8 @@ export class AcmeAuthExtension {}
   field of `@Extension` itself, not of a module — it changes another extension's UI, which is
   not what any one module owns. A feature module declares `domain` and `routes`, with its
   sidebar links in `nav` (one link, or a list with one link per value of a parameter,
-  `NavLink.params`). The module that builds the frame (scylla-base: `ShellModule`) declares
+  `NavLink.params`). `NavLink.action` (`{ label, path, permission? }`) is the "+" at the end of the
+  row: `path` is added to the URL of the link (`/new`, `?add`). The module that builds the frame (scylla-base: `ShellModule`) declares
   `mounts`, `navSections`, `access`, `shell`, `onQueryError`, `onQueryRetry` and `fallback`.
 
 ## Widgets — letting one extension change another's UI
