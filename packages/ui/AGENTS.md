@@ -754,12 +754,16 @@ library "scylla :: ui" publishes its page Widget.
 - **A widget has a border and a faint fill**: `bg-muted/30`, no shadow. The fill parts the
   widget from the page in the two themes. Do not use `bg-card`: in the light theme, `--card` is
   the color of the page. Only the dashboard uses `Widget`, so the fill changes no other page.
-- **The header is one line of 20 px**: the icon, the title (an `h3`), `meta` and `aside` at the
-  end. `aside` holds a count, a state or actions. In the size `xs` the header is small (12 px
+- **The header is one line of 20 px** (`WidgetHeaderLine`): the icon, the title (an `h3`), `meta` and
+  `aside` at the end. The title takes its room first, then `aside`, then `meta`. A part with no room
+  goes away whole, never cut; a screen reader still reads it. Thus `aside` holds a count or a state,
+  not a control, and a status that matters is also in the content. A content with its own title
+  uses `WidgetHeaderLine` too. In the size `xs` the header is small (12 px
   text), and the content is centered under it. `bare` keeps the header for the screen readers
   only, for a content that shows its own title. A chart gives the names of its colors in `legend`,
-  not in `aside`: on the narrow grid they go under the title, which stays whole. There, a widget of
-  one column hides `meta` (`s`), and `aside` when the grid has less than 320 px (`xs`).
+  not in `aside`: with no room, they go under the title.
+- **`@container/widgets` is the grid.** An element with its own container (`@container/card`) names
+  the grid in its classes: `@max-3xl/widgets:`. A class with no name reads the nearest container.
 - **The padding is 24 px (16 px on a phone), 12 × 20 px for `xs`.** The corners are 16 px.
 - **The size of a phone is not the size of the design for `l`.** The design draws `l` 370 px
   high on a phone. Four rows of 80 px and three gaps give 356 px.

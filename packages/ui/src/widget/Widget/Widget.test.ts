@@ -50,19 +50,22 @@ describe('Widget', () => {
       expect(document.body).toHaveFocus();
     });
 
-    it.each(['xs', 's'] as const)('has the whole line in one narrow column: %s', size => {
+    it.each(['xs', 's', 'm', 'l'] as const)('takes its room before the two others: %s', size => {
       render(Widget, {
         size,
         title: 'Capacity',
         meta: 'runners',
-        aside: textSnippet('0 of 9 online'),
+        aside: textSnippet('0/9 online'),
         children: textSnippet('content'),
       });
 
-      expect(screen.getByText('runners')).toHaveClass('@max-3xl:hidden');
-      expect(screen.getByText('0 of 9 online').closest('header > div')).toHaveClass(
-        '@max-3xl:hidden',
-      );
+      // A part with no room wraps to a line that the clip hides: it is whole or absent, never cut.
+      const line = document.querySelector('[data-slot="widget-header-line"]');
+      expect(line).toHaveClass('flex-wrap', 'overflow-clip');
+      expect(screen.getByText('runners')).toHaveClass('whitespace-nowrap');
+      expect(screen.getByText('runners').parentElement).toHaveClass('flex-wrap', 'overflow-clip');
+      expect(document.querySelector('[data-part="widget-aside"]')).toHaveTextContent('0/9 online');
+      expect(screen.getByRole('heading')).toHaveClass('truncate');
     });
   });
 
@@ -87,7 +90,7 @@ describe('Widget', () => {
     expect(header).toHaveTextContent('Needs you open now 2 new');
   });
 
-  it('puts the legend of a chart under the title on the narrow grid: the title is whole', () => {
+  it('puts the legend of a chart under the title when it has no room: no color loses its name', () => {
     render(Widget, {
       size: 'm',
       title: 'Jobs per day',
@@ -95,11 +98,10 @@ describe('Widget', () => {
       children: textSnippet('content'),
     });
 
-    expect(screen.getByRole('heading').closest('header')).toHaveClass('@max-3xl:flex-col');
-    expect(document.querySelector('[data-part="widget-legend"]')).toHaveClass(
-      'ml-auto',
-      '@max-3xl:flex-wrap',
-    );
+    const line = document.querySelector('[data-slot="widget-header-line"]');
+    expect(line).toHaveClass('flex-wrap');
+    expect(line).not.toHaveClass('overflow-clip');
+    expect(document.querySelector('[data-part="widget-legend"]')).toHaveClass('flex-wrap');
   });
 
   it('takes the cells of its size on the two grids', () => {

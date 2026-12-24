@@ -1,4 +1,5 @@
 export { default as Widget } from './Widget/Widget.svelte';
+export { default as WidgetHeaderLine } from './Widget/WidgetHeaderLine.svelte';
 export { default as WidgetGrid } from './WidgetGrid.svelte';
 export { default as WidgetState } from './WidgetState/WidgetState.svelte';
 export type { WidgetStateAction, WidgetStateKind } from './WidgetState/widget-state.ts';

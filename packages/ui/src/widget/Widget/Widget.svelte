@@ -3,17 +3,18 @@
   import type { LucideIcon } from '../../icon.ts';
   import { Tooltip, TooltipContent, TooltipTrigger } from '../../primitives/index.ts';
   import { cn } from '../../utils/index.ts';
+  import WidgetHeaderLine from './WidgetHeaderLine.svelte';
   import { widgetSpanStyle, type WidgetSize } from '../widget-size.ts';
 
   interface Props {
     size: WidgetSize;
     title: string;
     icon?: LucideIcon;
-    /** A short text after the title: the period, the scope. */
+    /** A short text after the title: the period, the scope. With no room, it goes away whole. */
     meta?: string;
-    /** The right end of the header: a count, a state, or actions. */
+    /** The right end of the header: a count or a state, with no control. With no room, it goes away whole. */
     aside?: Snippet;
-    /** The names of the colors of a chart: at the end of the header, or under it on the narrow grid. */
+    /** The names of the colors of a chart, in place of `aside`. With no room, they go under the title. */
     legend?: Snippet;
     /** The header stays for the screen readers only: the content has its own title. */
     bare?: boolean;
@@ -53,9 +54,32 @@
     return () => observer.disconnect();
   };
   const compact = $derived(size === 'xs');
-  // One column of the narrow grid (a phone) has room for the title alone.
-  const oneColumn = $derived(size === 'xs' || size === 's');
 </script>
+
+{#snippet lead()}
+  {#if Icon}
+    <Icon aria-hidden="true" class={cn('shrink-0 text-primary', compact ? 'size-3.5' : 'size-4')} />
+  {/if}
+  <h3
+    id={titleId}
+    {@attach bare ? undefined : watchTitle}
+    class={cn('min-w-0 truncate', compact ? 'text-xs text-muted-foreground' : 'font-display text-base leading-5 font-medium', size === 's' && '@max-3xl:text-sm')}
+  >
+    {#if titleCut && !bare}
+      <Tooltip>
+        <TooltipTrigger>
+          {#snippet child({ props })}
+            <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+            <span {...props} tabindex="0" class="block truncate rounded-xs -outline-offset-2">{title}</span>
+          {/snippet}
+        </TooltipTrigger>
+        <TooltipContent>{title}</TooltipContent>
+      </Tooltip>
+    {:else}
+      {title}
+    {/if}
+  </h3>
+{/snippet}
 
 <section
   data-slot="widget"
@@ -70,62 +94,8 @@
   )}
 >
   <div class={cn('flex min-h-0 min-w-0 flex-col', compact ? 'flex-1 justify-center gap-1' : 'contents')}>
-    <header
-      class={cn(
-        'flex min-w-0 shrink-0 items-center gap-2',
-        compact ? 'h-4' : 'h-5',
-        legend && '@max-3xl:h-auto @max-3xl:flex-col @max-3xl:items-stretch @max-3xl:gap-1',
-        bare && 'sr-only',
-      )}
-    >
-      <div class={cn('contents', legend && '@max-3xl:flex @max-3xl:h-5 @max-3xl:items-center @max-3xl:gap-2')}>
-        {#if Icon}
-          <Icon aria-hidden="true" class={cn('shrink-0 text-primary', compact ? 'size-3.5' : 'size-4')} />
-        {/if}
-        <h3
-          id={titleId}
-          {@attach bare ? undefined : watchTitle}
-          class={cn('min-w-0 truncate', compact ? 'text-xs text-muted-foreground' : 'font-display text-base leading-5 font-medium', size === 's' && '@max-3xl:text-sm')}
-        >
-          {#if titleCut && !bare}
-            <Tooltip>
-              <TooltipTrigger>
-                {#snippet child({ props })}
-                  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-                  <span {...props} tabindex="0" class="block truncate rounded-xs -outline-offset-2">{title}</span>
-                {/snippet}
-              </TooltipTrigger>
-              <TooltipContent>{title}</TooltipContent>
-            </Tooltip>
-          {:else}
-            {title}
-          {/if}
-        </h3>
-        {#if meta}
-          <!-- It gives all its room before the title is cut. -->
-          <span class={cn('min-w-0 shrink-[9999] truncate text-xs text-muted-foreground', oneColumn && '@max-3xl:hidden')}>
-            {meta}
-          </span>
-        {/if}
-      </div>
-      {#if aside}
-        <div
-          class={cn(
-            'ml-auto flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground',
-            oneColumn && '@max-3xl:hidden',
-          )}
-        >
-          {@render aside()}
-        </div>
-      {/if}
-      {#if legend}
-        <div
-          data-part="widget-legend"
-          class="ml-auto flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground @max-3xl:ml-0 @max-3xl:flex-wrap @max-3xl:gap-x-3 @max-3xl:gap-y-0.5"
-        >
-          {@render legend()}
-        </div>
-      {/if}
+    <header class={cn('min-w-0 shrink-0', bare && 'sr-only')}>
+      <WidgetHeaderLine {lead} {meta} aside={legend ?? aside} height={compact ? 'h-4' : 'h-5'} wraps={!!legend} />
     </header>
     <div data-part="widget-content" class={cn('flex min-h-0 min-w-0 flex-col', !compact && 'flex-1')}>
       {@render children()}
