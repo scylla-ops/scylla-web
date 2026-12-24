@@ -70,7 +70,7 @@ describe('RolesList', () => {
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
     // The header, the label of a group, then the roles, at the heights of the real rows.
     const header = skeleton.querySelector<HTMLElement>('[data-part="roles-skeleton-header"]');
-    expect(header?.style.height).toBe('40px');
+    expect(header?.style.height).toBe('32px');
     const group = skeleton.querySelector<HTMLElement>('[data-part="roles-skeleton-group"]');
     expect(group?.style.height).toBe('36px');
     const rows = skeleton.querySelectorAll<HTMLElement>('[data-part="roles-skeleton-row"]');

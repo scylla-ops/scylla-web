@@ -18,7 +18,7 @@
 <!-- A plain row, not `TableRow`: the table fades in as one part, with its frame. -->
 <TableHeader>
   <tr data-slot="table-row">
-    <TableHead class="h-10 w-[38%] text-sm" aria-sort={ARIA_SORT[sort]}>
+    <TableHead class="w-[38%]" aria-sort={ARIA_SORT[sort]}>
       <button
         type="button"
         class="inline-flex items-center gap-1 text-foreground"
@@ -28,9 +28,9 @@
         <Icon class={cn('size-3.5', sort === 'none' && 'text-muted-foreground/60')} />
       </button>
     </TableHead>
-    <TableHead class="h-10 pl-0 text-sm">{t(rolesMessages.permissions)}</TableHead>
-    <TableHead class="h-10 w-[184px] pl-0 text-sm">{t(rolesMessages.holders)}</TableHead>
-    <TableHead class="h-10 w-8 pl-0">
+    <TableHead class="pl-0">{t(rolesMessages.permissions)}</TableHead>
+    <TableHead class="w-[184px] pl-0">{t(rolesMessages.holders)}</TableHead>
+    <TableHead class="w-8 pl-0">
       <span class="sr-only">{t(rolesMessages.columnActions)}</span>
     </TableHead>
   </tr>
