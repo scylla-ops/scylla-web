@@ -24,7 +24,8 @@
 <PageFrame width="column">
   <PageHeader title={t(messages.newProject)} description={t(messages.newProjectDescription)} />
 
-  <div class="flex flex-col gap-4 sm:flex-row">
+  <div class="@container">
+  <div class="flex flex-col gap-4 @lg:flex-row">
     <ProjectKindCard
       href={withNewProjectGroup(`${base}/regular`, groupId)}
       title={t(messages.regularTitle)}
@@ -48,5 +49,6 @@
         <ProviderMark kind="github" class="size-5" />
       {/snippet}
     </ProjectKindCard>
+  </div>
   </div>
 </PageFrame>

@@ -72,7 +72,7 @@
       </a>
       <PublisherLine publisher={pkg.publisher} />
     </div>
-    <VersionBadge number={latest.number} filled />
+    <VersionBadge number={latest.number} />
   </div>
   <p class="line-clamp-2 min-h-10 text-sm text-muted-foreground">{pkg.description}</p>
   <p class="truncate rounded-md bg-muted px-2 py-1 font-mono text-xs">{stepsLine(latest)}</p>

@@ -126,14 +126,14 @@
 </script>
 
 <!--
-  One row. Narrower than `2xl` (the editor is the container), the name takes a row of its own, and
+  One row. Narrower than `3xl` (the editor is the container), the name takes a row of its own, and
   the tabs and the actions go on the row below it.
 -->
 <div class="flex w-full flex-wrap items-center justify-between gap-3">
   <!-- The name comes first, at the very left: a long name grows to the right, the tabs follow it. -->
-  <div class="flex min-w-0 flex-1 items-center gap-3 @max-2xl:contents">
+  <div class="flex min-w-0 flex-1 items-center gap-3 @max-3xl:contents">
     <!-- An invalid script has no name to edit: `blueprintDisabled` says so. -->
-    <div class="min-w-0 @max-2xl:basis-full">
+    <div class="min-w-0 @max-3xl:basis-full">
       {#key pipelineName}
         <PipelineNameField
           name={pipelineName}
@@ -159,7 +159,7 @@
     </TabsList>
   </div>
 
-  <div class="flex shrink-0 items-center gap-3 @max-2xl:ml-auto @max-2xl:min-w-0 @max-2xl:shrink @max-2xl:flex-wrap @max-2xl:justify-end @max-sm:gap-2">
+  <div class="flex shrink-0 items-center gap-3 @max-3xl:ml-auto @max-3xl:min-w-0 @max-3xl:shrink @max-3xl:flex-wrap @max-3xl:justify-end @max-sm:gap-2">
     {#if missing}
       <!-- No status for a document that is not here. -->
     {:else if issue}

@@ -42,9 +42,9 @@
   const branchOptions = $derived(branchFilterOptions(refs));
 </script>
 
-<div role="group" aria-label={t(runMessages.filters)} class="flex flex-wrap items-center gap-2">
+<div role="group" aria-label={t(runMessages.filters)} class="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
   <SearchSelect
-    class="w-48"
+    class="w-full sm:w-48"
     aria-label={t(runMessages.branch)}
     placeholder={t(runMessages.allBranches)}
     options={branchOptions}
@@ -58,7 +58,7 @@
     value={filters.event ?? ALL_EVENTS}
     onValueChange={value => filters.setEvent(value === ALL_EVENTS ? null : (value as JobEvent))}
   >
-    <SelectTrigger aria-label={t(runMessages.event)} class="w-48">
+    <SelectTrigger aria-label={t(runMessages.event)} class="w-full sm:w-48">
       <SelectValue>
         {filters.event ? jobEventLabel(filters.event) : t(runMessages.allEvents)}
       </SelectValue>
@@ -73,7 +73,7 @@
     </SelectContent>
   </Select>
 
-  <div class="relative w-48">
+  <div class="relative w-full sm:w-48">
     <UserIcon
       class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
       aria-hidden="true"
@@ -89,7 +89,7 @@
     />
   </div>
 
-  <div class="relative w-40">
+  <div class="relative w-full sm:w-40">
     <GitPullRequestIcon
       class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
       aria-hidden="true"

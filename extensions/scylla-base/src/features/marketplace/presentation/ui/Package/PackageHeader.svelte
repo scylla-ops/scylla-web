@@ -38,7 +38,7 @@
 {/snippet}
 
 {#snippet badges()}
-  {#if latest}<VersionBadge number={latest.number} filled />{/if}
+  {#if latest}<VersionBadge number={latest.number} />{/if}
   {#if publisherBadge}
     <Badge variant="outline">{t(publisherBadge)}</Badge>
   {/if}

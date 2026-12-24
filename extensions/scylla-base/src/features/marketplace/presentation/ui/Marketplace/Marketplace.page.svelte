@@ -7,7 +7,7 @@
   import XIcon from '@lucide/svelte/icons/x';
   import { can, Permission } from '@platform/authz';
   import { scyllaNavigate } from '@platform/context';
-  import { EmptyState, enter, ErrorState, PageFrame, PageHeader } from '@scylla/ui';
+  import { CARD_GRID_CLASS, EmptyState, enter, ErrorState, PageFrame, PageHeader } from '@scylla/ui';
   import { Button, Tabs, TabsList, TabsTrigger } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { marketplaceMessages } from '@base/features/marketplace/presentation/messages/marketplace.messages.ts';
@@ -99,8 +99,7 @@
                 {/if}
               </div>
               {#if marketplace.shown.length}
-                <!-- Breakpoints are viewport-wide and the sidebars take ~29rem: late 2nd and 3rd columns. -->
-                <ul class="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
+                <ul class={CARD_GRID_CLASS}>
                   {#each marketplace.shown as pkg (pkg.id)}
                     <li><PackageCard {pkg} status={marketplace.statusOf(pkg.id)} /></li>
                   {/each}

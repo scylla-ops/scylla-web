@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CARD_GRID_CLASS } from '@scylla/ui';
   import { Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { marketplaceMessages } from '@base/features/marketplace/presentation/messages/marketplace.messages.ts';
@@ -21,7 +22,7 @@
       <div class="flex h-5 items-center"><Skeleton class="h-4 w-28" /></div>
       <div
         data-part="marketplace-skeleton-grid"
-        class="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3"
+        class={CARD_GRID_CLASS}
       >
         {#each Array.from({ length: 6 }) as _, index (index)}
           <Skeleton data-part="marketplace-skeleton-card" class="h-[182px] w-full rounded-xl" />

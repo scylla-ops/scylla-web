@@ -5,6 +5,7 @@ import { contextStore } from '@platform/context';
 import { getQueryClient } from '@scylla/core-sdk';
 import { addRow, expectAddRow } from '@test/add-row.ts';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
+import { CARD_GRID_CLASS } from '@scylla/ui';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { FragmentEntity } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
 import FragmentLibraryPage from './FragmentLibrary.page.svelte';
@@ -92,9 +93,9 @@ describe('FragmentLibraryPage', () => {
     expect(search).toHaveAttribute('aria-keyshortcuts', '/');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Fragments$/);
     const skeleton = screen.getByRole('status', { name: 'Loading…' });
-    const cards = skeleton.querySelectorAll('[data-slot="skeleton"].h-\\[182px\\]');
+    const cards = skeleton.querySelectorAll('[data-slot="skeleton"].h-\\[194px\\]');
     expect(cards).toHaveLength(6);
-    expect(cards[0]?.parentElement).toHaveClass('md:grid-cols-2', 'xl:grid-cols-3');
+    expect(cards[0]?.parentElement).toHaveClass(...CARD_GRID_CLASS.split(' '));
   });
 
   it('keeps the load error on screen while "Try again" runs, then shows the cards', async () => {

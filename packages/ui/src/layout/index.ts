@@ -1,3 +1,4 @@
+export { CARD_GRID_CLASS } from './card-grid.ts';
 export { default as ContextItem } from './ContextItem/ContextItem.svelte';
 export { default as DangerZone } from './DangerZone/DangerZone.svelte';
 export { default as FeatureHeader } from './FeatureHeader/FeatureHeader.svelte';

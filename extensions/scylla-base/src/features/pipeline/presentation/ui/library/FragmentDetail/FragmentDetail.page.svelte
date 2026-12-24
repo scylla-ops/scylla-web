@@ -76,15 +76,15 @@
             {#if fragment.publication}
               <PublicationCard {detail} publication={fragment.publication} />
             {/if}
-            {#if detail.canDelete}
-              <DeleteFragmentZone {detail} />
-            {/if}
           </div>
           <div class="flex min-w-0 flex-col gap-4">
             <FragmentVersions {detail} />
             <FragmentUsages {fragment} />
           </div>
         </div>
+        {#if detail.canDelete}
+          <DeleteFragmentZone {detail} />
+        {/if}
       {/key}
     </div>
   {/if}

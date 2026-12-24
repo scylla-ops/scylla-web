@@ -246,7 +246,7 @@
       </div>
     </div>
     <!-- On the right of its row, also when it wraps. -->
-    <div class="ml-auto flex shrink-0 items-center gap-3">
+    <div class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-3">
       <!-- The order stays in its place in the reorder mode, turned off: the mode needs the custom order. -->
       <Select type="single" value={order} onValueChange={pickOrder} disabled={reordering}>
         <SelectTrigger class="w-[220px] shrink-0 bg-background" aria-label={t(projectMessages.sortLabel)}>

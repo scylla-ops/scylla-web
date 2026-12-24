@@ -40,28 +40,30 @@
 >
   <div class="flex items-center gap-2.5">
     <FragmentIcon forked={fragment.source?.kind === 'forked'} />
-    <div class="flex min-w-0 flex-col">
-      <span class="flex min-w-0 items-center gap-2">
-        <!-- The name is the link: a keyboard reaches each fragment. -->
-        <a
-          href="library/{fragment.id}"
-          class="min-w-0 truncate font-semibold"
-          onclick={event => {
-            event.preventDefault();
-            event.stopPropagation();
-            open();
-          }}
-        >
-          {fragment.name}
-        </a>
-        <VersionBadge number={latest.number} filled={fragment.source?.kind !== 'forked'} />
+    <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+      <!-- The name is the link: a keyboard reaches each fragment. -->
+      <a
+        href="library/{fragment.id}"
+        class="min-w-0 truncate font-semibold"
+        data-hint={fragment.name}
+        onclick={event => {
+          event.preventDefault();
+          event.stopPropagation();
+          open();
+        }}
+      >
+        {fragment.name}
+      </a>
+      <!-- Under the name: in a narrow card the badges would take its whole room. -->
+      <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+        <VersionBadge number={latest.number} />
         {#if isNewFragment(fragment)}
           <Badge variant="tint" tone="primary">{t(libraryMessages.newFragment)}</Badge>
         {/if}
+        {#if fragment.source}
+          <SourceLine source={fragment.source} />
+        {/if}
       </span>
-      {#if fragment.source}
-        <SourceLine source={fragment.source} />
-      {/if}
     </div>
     {#if fragment.source?.kind !== 'linked'}
       <span class="ml-auto"><FavoriteButton {fragment} /></span>

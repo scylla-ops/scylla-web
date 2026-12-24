@@ -5,10 +5,7 @@
   import { cn } from '@scylla/ui/utils';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
   import { VersionBadge } from '@shared/presentation/ui';
-  import {
-    latestPackageVersion,
-    type MarketPackage,
-  } from '@base/features/marketplace/domain/entities/market-package.entity.ts';
+  import type { MarketPackage } from '@base/features/marketplace/domain/entities/market-package.entity.ts';
   import { marketplaceMessages } from '@base/features/marketplace/presentation/messages/marketplace.messages.ts';
 
   interface Props {
@@ -19,7 +16,6 @@
 
   let { pkg, limit }: Props = $props();
 
-  const latest = $derived(latestPackageVersion(pkg).number);
   const shown = $derived([...pkg.versions].reverse().slice(0, limit));
 </script>
 
@@ -29,7 +25,7 @@
     {#each shown as version (version.number)}
       {@const deprecated = pkg.deprecated.includes(version.number)}
       <li class={cn('flex items-start gap-2.5 text-xs', deprecated && 'opacity-60')}>
-        <span class="mt-px"><VersionBadge number={version.number} filled={version.number === latest} /></span>
+        <span class="mt-px"><VersionBadge number={version.number} /></span>
         <div class="min-w-0 flex-1">
           <p class="flex flex-wrap items-baseline gap-x-1.5">
             <span class="min-w-0 font-medium text-foreground">{version.author.name}</span>

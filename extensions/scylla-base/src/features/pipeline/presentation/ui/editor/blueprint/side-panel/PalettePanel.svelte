@@ -36,16 +36,21 @@
     onAdd,
     onAddFragment,
   }: Props = $props();
+
+  /** The narrowest panel shows the two labels whole. */
+  const TAB_CLASS = 'min-w-0 @max-[11.5rem]:flex-auto @max-[11.5rem]:px-1 @max-[11.5rem]:text-xs';
 </script>
 
 <!-- What the canvas can receive: the nodes of the catalog, or the fragments of the library. -->
 <Tabs value="nodes" class="flex h-full flex-col gap-0">
   <div class="flex flex-col gap-2.5 px-3 pt-3">
     <h2 class="px-1 text-sm">{t(blueprintMessages.addNode)}</h2>
-    <TabsList class="w-full">
-      <TabsTrigger value="nodes">{t(blueprintMessages.nodes)}</TabsTrigger>
-      <TabsTrigger value="library">{t(libraryMessages.library)}</TabsTrigger>
-    </TabsList>
+    <div class="@container">
+      <TabsList class="w-full">
+        <TabsTrigger class={TAB_CLASS} value="nodes">{t(blueprintMessages.nodes)}</TabsTrigger>
+        <TabsTrigger class={TAB_CLASS} value="library">{t(libraryMessages.library)}</TabsTrigger>
+      </TabsList>
+    </div>
   </div>
   <TabsContent value="nodes" class="min-h-0 flex-1">
     <NodePalette {entries} {onAdd} {drag} heading={false} />

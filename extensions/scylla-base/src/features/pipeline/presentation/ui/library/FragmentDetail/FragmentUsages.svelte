@@ -54,7 +54,7 @@
           {#if usage.version < latest}
             <Badge variant="outline">{t(libraryMessages.updateAvailable)}</Badge>
           {/if}
-          <VersionBadge number={usage.version} filled={usage.version === latest} />
+          <VersionBadge number={usage.version} />
         </li>
       {/each}
     </ul>

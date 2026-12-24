@@ -8,6 +8,7 @@
   import { can, Permission } from '@platform/authz';
   import { scyllaNavigate } from '@platform/context';
   import {
+    CARD_GRID_CLASS,
     EmptyState,
     enter,
     ErrorState,
@@ -61,9 +62,9 @@
     {#if library.isLoading}
       <div class="flex flex-col gap-6" role="status" aria-busy="true" aria-label={t(libraryMessages.loading)}>
         <Skeleton class="h-8 w-80 max-w-full rounded-lg" />
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div class={CARD_GRID_CLASS}>
           {#each Array.from({ length: 6 }) as _, index (index)}
-            <Skeleton class="h-[182px] w-full rounded-xl" />
+            <Skeleton class="h-[194px] w-full rounded-xl" />
           {/each}
         </div>
       </div>
@@ -108,8 +109,7 @@
             action={{ label: t(libraryMessages.clearSearch), icon: XIcon, onSelect: clearSearch }}
           />
         {:else}
-          <!-- Breakpoints are viewport-wide and the sidebar takes ~16rem: late 2nd and 3rd columns. -->
-          <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div class={CARD_GRID_CLASS}>
             {#each library.shown as fragment (fragment.id)}
               <FragmentCard {fragment} />
             {/each}

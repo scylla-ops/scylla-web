@@ -5,13 +5,11 @@
 
   interface Props {
     number: number;
-    /** Filled: the latest version, or the one that the reader links. */
-    filled?: boolean;
   }
 
-  let { number, filled = false }: Props = $props();
+  let { number }: Props = $props();
 </script>
 
-<Badge variant={filled ? 'default' : 'outline'}>
+<Badge variant="outline">
   {t(versionBadgeMessages.version(number))}
 </Badge>

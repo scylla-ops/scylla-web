@@ -68,7 +68,7 @@
     {#each rows as row (`${row.state}-${row.number}`)}
       {@const visibility = visibilityNote(row)}
       <li class={cn('flex items-start gap-2.5 text-xs', row.state === 'skipped' && 'opacity-60')}>
-        <span class="mt-px"><VersionBadge number={row.number} filled={row.latest} /></span>
+        <span class="mt-px"><VersionBadge number={row.number} /></span>
         <div class="min-w-0 flex-1">
           <p class="flex flex-wrap items-baseline gap-x-1.5">
             <span class="min-w-0 font-medium text-foreground">{row.author.name}</span>

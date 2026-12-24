@@ -1,7 +1,7 @@
 <script lang="ts">
   import PuzzleIcon from '@lucide/svelte/icons/puzzle';
   import { createQuery } from '@scylla/core-sdk';
-  import { EmptyState, ErrorState, FeatureHeader, PageFrame } from '@scylla/ui';
+  import { CARD_GRID_CLASS, EmptyState, ErrorState, FeatureHeader, PageFrame } from '@scylla/ui';
   import { Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
@@ -25,7 +25,7 @@
     <ErrorState {...failure} />
   {:else if extensionsQuery.isLoading}
     <div
-      class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+      class={CARD_GRID_CLASS}
       role="status"
       aria-busy="true"
       aria-label={t(extensionsMessages.loading)}
@@ -41,7 +41,7 @@
       description={t(extensionsMessages.noExtensionsHint)}
     />
   {:else}
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div class={CARD_GRID_CLASS}>
       {#each extensions as extension (extension.id)}
         <ExtensionCard {extension} />
       {/each}

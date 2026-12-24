@@ -134,7 +134,7 @@
         <h3 class="pb-2 text-xs text-muted-foreground">
           {t(libraryMessages.history)}
         </h3>
-        <VersionHistory versions={inspector.versions} current={inspector.link.version} compact />
+        <VersionHistory versions={inspector.versions} compact />
       </section>
     {/if}
   </div>
