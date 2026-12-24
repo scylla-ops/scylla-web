@@ -159,6 +159,9 @@ Sidebar: one entry only — section `workspace`, order `30`, icon `UsersRound`, 
   through the workspace is then simply not named. The project page waits for the
   workspace members and grants before it lists anyone, so no name flashes. A name in a
   sentence (a confirmation, a toast, a select) is `userName(user)`.
+- **On a phone, a member is a card** (`MEMBER_CARD_CLASS` of `components/member-card.ts`, `MemberRow`
+  with `asCard`): no table fits there. The card has the same actions as the row. The heights of the
+  loading cards are in the same file: a change of a card changes them.
 - **The actions of a member are a menu only** (`MembersTable`, on `RowActions`): See the access,
   and for a person who can manage, Change roles, then Remove. The menu has the name that the first
   column shows (`userName` of the profile). A row of the project page has one text button of 28 px:

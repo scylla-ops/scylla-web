@@ -259,6 +259,9 @@ module gives an access policy.
   of links, has the same fade. This fade is opacity only: the frame does not use `in:enter` of
   `packages/ui/AGENTS.md` for the content that replaces a skeleton, because its rise of 4 px moves
   the title of the second sidebar off the line of the top bar.
+- **A long word in a page breaks** (`wrap-break-word` on the scroll area of `ShellFrame`). It does not
+  make a grid or a flex row smaller: a column needs `grid-cols-1` or `min-w-0` too. The spec
+  `e2e/page-width.e2e.ts` opens the pages with names of one long word.
 - **The crumbs stay on one line, always in the bar.** The top bar has a fixed height, so a second
   line goes out of the window. A label is at most `max-w-48`, with an ellipsis. When the full path
   does not fit, the crumbs go into a fold button (`Ellipsis`, 24 px, a `DropdownMenu` of links in
@@ -271,7 +274,8 @@ module gives an access policy.
   (`MIN_CUT_CURRENT_PX`) and less than its full width, the row is the button alone, with no
   separator, and the current level is the last item of the menu (`aria-current="page"`, not a
   link). A row of 0 px is the same case. A trail with no root (a space) has no step that keeps
-  the root. The button is one item of the row, with its own separator, at the place of the first
+  the root. On a phone, a trail of more than two levels always has the button: "Copy link" is the
+  last item of its menu, and the top bar shows no share button. The button is one item of the row, with its own separator, at the place of the first
   hidden crumb. The row has one button at most (`trailEntries`): a crumb between two hidden ones
   goes into it too. `measureTrailFold` (`trail-fold.attachments.svelte.ts`) reads a hidden copy
   of the full row in the `nav` (`aria-hidden`, `inert`, `invisible absolute`, `w-max`): the width
@@ -331,7 +335,9 @@ module gives an access policy.
   (the dashboards set `false`, and `true` on "New dashboard"). `DoubleSidebar` calls each source once, when it mounts,
   thus a source can create a query: read it only while `shown` is the id of its item. The sheet of a
   phone shows them too, with the search field: `SheetModuleLinks` calls the sources once more and
-  shows the links of the item of the URL in a card after its section (`sheetHolderOf`). A link can
+  shows the links of the item of the URL in a card after its section (`sheetHolderOf`). The sheet
+  selects one link: the page, or the module link when it is on this link (`activePage` of
+  `AppSidebar`). A link can
   have a `section` (`SecondSidebarSection`: a key, a title,
   a pin `icon` or a folder `color`, `folded`, `onToggle`, an `action`): the next links of one section
   show under its title, which folds them (`morphHeight`, as the sections of the projects page)

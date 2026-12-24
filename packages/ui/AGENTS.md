@@ -167,7 +167,7 @@ they use the language of the browser or no language.
 | A filter or a search with no match | A compact `EmptyState` with the icon `SearchX`, a title "No … matches", and an action that clears the filter and the search (icon `X`, no permission). The handler of the action gives the focus to the search field: give the `SearchField` an `id` and focus the element of that id. In a table, the frame and the header stay: the state goes in the body (`DataTable` `empty`) |
 | A list or a table that loads | `ListSkeleton` (`rows`, `label`, "Loading…" by default; `variant="table"` with `rowHeight` and `cardsBelow` in px, `narrow`, and `rowClass` and `class` for its cards, else `rowClass` and `class`). See "Loading states" |
 | Class names | `cn()` |
-| Toasts | `toast` from `@scylla/ui/utils` (`svelte-sonner`) |
+| Toasts | `toast` from `@scylla/ui/utils` (`svelte-sonner`). Below 640 px they show at the top, 8 px from the edges: the main action of a phone is at the bottom |
 | Light/dark | `getTheme` / `currentTheme()` (reactive): the theme on screen. `getThemePreference` / `currentThemePreference()` / `setThemePreference(choice, origin?)`: the choice of the user (`light`, `dark` or `system`), from `@scylla/ui/stores` |
 | A store | `createStore` from `@scylla/ui/stores`; rune code reads it with `toRune(store)` |
 | Translating | `t()` from `@scylla/ui/i18n`, over a `*.messages.ts` |
@@ -493,6 +493,7 @@ What a port has to get right, all of it invisible to the compiler:
   the role when you port a primitive, and add it to *our* wrapper when it is missing.
 - **Use `SearchSelect` before the `Combobox` parts.** The people field of `AddMembersDialog` uses
   the parts, because it holds chips and free text. The parts have these traps:
+  - Below 640 px, `ComboboxContent` has the width of its field.
   - `Combobox.Input` does not open on a click. Open the list in `onclick`.
   - The default of `allowDeselect` is `true`. Set it to `false`, or a second pick clears the value.
   - Enter does not pick an option with an empty value. Give each option a value that is not empty.
@@ -751,14 +752,19 @@ library "scylla :: ui" publishes its page Widget.
 - **The header is one line of 20 px**: the icon, the title (an `h3`), `meta` and `aside` at the
   end. `aside` holds a count, a state or actions. In the size `xs` the header is small (12 px
   text), and the content is centered under it. `bare` keeps the header for the screen readers
-  only, for a content that shows its own title.
+  only, for a content that shows its own title. A chart gives the names of its colors in `legend`,
+  not in `aside`: on the narrow grid they go under the title, which stays whole. There, a widget of
+  one column hides `meta` (`s`), and `aside` when the grid has less than 320 px (`xs`).
 - **The padding is 24 px (16 px on a phone), 12 × 20 px for `xs`.** The corners are 16 px.
 - **The size of a phone is not the size of the design for `l`.** The design draws `l` 370 px
   high on a phone. Four rows of 80 px and three gaps give 356 px.
 - **`WidgetState` replaces the content, not the widget.** The header stays: the user still sees
   which widget it is. Each state has a generic title and description; a widget gives its own
   texts (`title`, `description`). The action (Retry, Choose data) does not show in the size
-  `xs`. `loading` is a `status` with a skeleton for each size.
+  `xs` of the wide grid. On the narrow grid, only `l` keeps the icon of the state, `xs` and `s` give
+  the description to a screen reader only, and `xs` shows its action: a retry is an icon beside the
+  title, another action ("Add a runner") takes the line. `loading` is a `status` with a skeleton
+  for each size.
 
 ## Charts
 
@@ -820,7 +826,10 @@ The same cell snippets render in both layouts. Each column says where it goes in
 `FeatureHeader` has its own phone layout, from the viewport (`max-width: 639px`): "New" is an
 icon (`newIcon`, `Plus` by default) with its label for screen readers only, and when something is
 selected, "Select all", "Clear" and Delete go into a bar fixed at the bottom of the screen
-(`data-part="feature-header-selection-bar"`). Without a selection there is no bar.
+(`data-part="feature-header-selection-bar"`). Without a selection there is no bar. The bar is one
+line. It stays above the pagination: `PageFrame fill` gives the height of its last line in
+`--page-footer`, and `--page-float`, the space that the scroll area of the list keeps at its end so
+that the bar covers no row.
 The confirmation of Delete names the count and the kind, from `label` and `pluralLabel` ("Delete 3
 secrets?"). It follows the selection while it is open, and closes when nothing is left. The message
 after it counts only what `onDeleteSelection` says it deleted (`BulkDeleteResult`). While the delete

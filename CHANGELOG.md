@@ -121,14 +121,29 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - The scroll bars, the date fields and the frame of the browser on a phone follow the theme.
 - The actions of "Add members", the cross of a dialog and the checkboxes are easier to click: 24 px
   at least.
-- A command of the search bar that opens a form, or the "+" of the sidebar, asks before it replaces a
-  draft with changes on the same page: a layout of a dashboard, a new pipeline. The draft went away
-  with no question. "Back" leaves the page at once after several presses on a "+".
+- A command of the search bar that opens a form, or the "+" of the sidebar, asks before it replaces
+  a draft with changes on the same page: a layout of a dashboard, a new pipeline. The draft went
+  away with no question. "Back" leaves the page at once after several presses on a "+".
 - "Save labels" of a pipeline stays on: with no change, it closes the panel.
 - "New group" of the search bar works after a search in the list of projects.
 - When the search bar cannot read a list, it says so in its window only, with no other message.
 - On a phone, a row of tabs or of segments that is too wide scrolls in itself, with a fade on the
   side that has more. The table of the permissions of a role keeps the name of the row in view.
+- On a phone, the members of a workspace and of a project show as cards, with their roles and their
+  menu in view. They were tables wider than the screen.
+- On a phone, the bar of a selection no longer covers the pages of a list: it is one line above
+  them.
+- On a phone, the messages show at the top, so they no longer cover the button that you use.
+- On a phone, the list of suggestions of a field has the width of the field, and no text field makes
+  the browser zoom in.
+- On a phone, the menu selects one link: the page that you see. It selected the section and the
+  page.
+- On a phone, the path of a page has more room, and "Copy link" is in its menu.
+- On a phone, a widget of the dashboard keeps its title, its message and its button whole. The table
+  of the pipelines keeps the name and the success rate.
+- On a phone, the search and the filters of the projects fit on two lines.
+- A name of one long word no longer pushes a page to the side, on a phone or in a narrow window.
+- A choice that is too long for its field ends with "…". It was cut in the middle of a letter.
 - A screen reader hears one loading on the roles of a workspace. It heard one for each section.
 - In the workspace selector, Escape in "Edit workspace" closes the dialog only, and the focus goes
   back to the selector.
