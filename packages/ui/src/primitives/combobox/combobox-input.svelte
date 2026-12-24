@@ -27,7 +27,7 @@
       data-slot="combobox-input"
       autocomplete="off"
       class={cn(
-        'placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground border-border h-8 w-full min-w-0 rounded-lg border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
+        'placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground border-border h-8 w-full min-w-0 text-ellipsis rounded-lg border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
         'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
         'aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive',
         className,
