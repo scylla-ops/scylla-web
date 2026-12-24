@@ -55,6 +55,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   and `leaveDocument`, a full load that asks first when the page has unsaved work.
 - `@scylla/ui`: `errors` of `FormDialog` (a refusal of the server under its field), `onChanged` of
   `ScyllaForm`, `unreachable` of `WidgetState`, and `toastPlaceStore`.
+- The sign-up page has the buttons of the identity providers, such as GitHub, as the sign-in page.
+- A link of a public site can name its button: `?from=home-hero` on `/sign-up`, `/login` or `/`. The
+  server keeps this name with the new account. It stays in the address of the page only: no cookie
+  and no storage. Without it, or with a wrong name, the sign-up is the same as before.
+- `@scylla/base-sdk`: `signUpSourceOf` and `withSignUpSource`, and `source` of `providerStartUrl`.
 
 ### Changed
 
@@ -264,6 +269,13 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - The count 0 of a filter is easy to read.
 - The profile of an account with no username can be saved.
 - A bad invitation link has a "Sign in" button.
+- "Rename" of a dashboard keeps its dialog and the name that you typed when the server refuses.
+- "Cancel" in the question "Replace the value" of a secret goes back to the value that you typed.
+- "Try again" on the page of the runners reads their figures too, not only the list.
+- A step with no script or no command is named before the save, in your language. The message of the
+  server was in English.
+- "Incorrect credentials" goes away at the next try. It stayed on the screen after the sign-in.
+- "Project created" has "Open the project": the new project was often under "Show more".
 
 ## [0.8.2] - 2026-12-23
 

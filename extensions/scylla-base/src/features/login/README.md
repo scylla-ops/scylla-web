@@ -56,6 +56,16 @@ because it can hold a token (an invitation link, for example): a fragment never 
 server or into a `Referer`. The login page accepts only a path of this app, so a crafted link
 cannot send the user to another site after the sign-in.
 
+## Which button of the site brought the person
+
+The operator wants to know which pages of the public site bring new accounts. Each button of the site
+adds its name to its link, `/sign-up?from=home-hero`, and the server keeps this name with the account.
+The name stays in the address of the page, from one public page to the next. It is the only place that
+survives a reload with no cookie and no storage, so the app follows nobody and needs no consent. A
+wrong name is ignored: it must never stop a sign-up. A sign-in does not send it, because it makes no
+new account. The sign-up page also offers the identity providers, so a person who comes from the site
+does not need the sign-in page to use GitHub.
+
 ## Letting another extension change this page
 
 A SaaS build wants its own flavour of the sign-in page: "Email" instead of "Email or username",

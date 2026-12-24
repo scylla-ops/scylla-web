@@ -22,6 +22,9 @@ signOut                              // the sign-out that the user chooses: a pa
 leaveSession                         // closeSession + context reset + the local keys of the account + a full load of /login
 loginPath(returnTo)                  // '/login#next=...': the sign-in page, then back to returnTo
 loginPathBackTo(location)            // loginPath of the current page; '/login' on /login itself
+signUpSourceOf(search)               // the origin of a sign-up (`?from=home-hero`), or undefined
+withSignUpSource(path, source)       // the path with this origin in its query, before the fragment
+providerStartUrl(api, slug, origin, returnPath, { link, source })   // the address that starts a provider
 type PasswordResetDelivery           // 'mail' | 'server-log' | 'unknown'; `user` uses it too
 loginQueries.terms()                 // the terms of the user of the session (GetMe): the auth guard and `user` read it
 TERMS_STATUS_QUERY_KEY               // ['me', 'terms']
@@ -40,6 +43,37 @@ takes a link of the same origin that does not have this value. This is also true
 
 A link that starts a sign-in (not a link to the account) also calls `arrival.leave` at the click:
 see "The arrival after a sign-in".
+
+`SignInProviders` shows these links on the sign-in page and on the sign-up page. On the sign-up page:
+
+- **`SignUpState.providers` follows the sign-up mode**: `open` always, `invite_only` only with an
+  invitation in the link, `closed` never. While the mode is not known, or when its read fails, there
+  is no button, and the form still works.
+- **A provider needs no tick of the box**: the notice is under the buttons, and the terms step asks
+  the acceptance after the first sign-in.
+- The way back is `/`, or the page of the invitation with `signed-up=1`: with `invite_only`, the
+  server accepts the invitation during the sign-up, and this flag then opens the workspace.
+- A provider can refuse the new accounts. The server does not tell it before: `/sign-in-error` does.
+
+## The origin of a sign-up
+
+A link of the public site names its button: `?from=home-hero` on `/sign-up`, `/login` or `/`. The
+server keeps the name with the new account (`mappers/sign-up-source.mapper.ts`).
+
+- **It lives in the address only**, from one public page to the next: their links use
+  `withSignUpSource`. A reload keeps it. Never put it in a cookie, in the storage of the browser or in
+  the marker of the arrival: it would need an entry in the tracker registry. It ends when the person
+  leaves the public pages.
+- **One value of 1 to 64 characters of `a-z`, `0-9` and `-`.** Another value, or two values, is no
+  origin: no message, and nothing goes to the server. Anyone can write it: never show it or log it.
+- **The guard moves it out of the return path**: `/?from=x` gives `/login?from=x#next=%2F`
+  (`loginPathBackTo`). Only for the path `/`: on another page, `from` belongs to this page, for example
+  the period of a runner.
+- **It goes with a new account only**: `signUpSource` of `SignUpInput`, and `from` of
+  `/auth/<slug>/start`. A sign-in with the form never sends it, and `providerStartUrl` drops it with
+  `link`.
+- `/verify-email`, `/reset-password` and `/sign-in-link` do not carry it: the account exists there.
+  After a refusal of a provider, `/sign-in-error` has no origin: the server does not give it back.
 
 ## A failed sign-in with a provider
 
@@ -73,7 +107,7 @@ The URL holds no data: the page reads the link with `GetPendingLink`.
 | `login(identifier, password)` | `void` |
 | `requestPasswordReset(email)` | `PasswordResetDelivery` |
 | `resetPassword(token, newPassword)` | `void` |
-| `signUp(input)` | `void`; `input.acceptedTermsVersion` is the version that the person accepted |
+| `signUp(input)` | `void`; `input.acceptedTermsVersion` is the version that the person accepted, `input.signUpSource` the origin |
 | `verifyEmail(token)` | `void`; FAILED_PRECONDITION: the link is unknown, used or expired |
 | `resendVerificationEmail(email)` | `void`; the same answer for each email; RESOURCE_EXHAUSTED: too many requests |
 | `listSignInMethods()` | `SignInMethods`: the providers, the sign-up mode and `mailSender` |
@@ -105,6 +139,7 @@ presentation/
   login.points.ts                    the extension points — see below
   sign-out.ts                        signOut, leaveSession
   mappers/return-path.mapper.ts      loginPath, loginPathBackTo, safeReturnPath, returnPathOf
+  mappers/sign-up-source.mapper.ts   signUpSourceOf, withSignUpSource, withoutSignUpSource
   messages/                          login, password-reset
   ui/login.state.svelte.ts           sign-in: the mutation, the dots of the mark, the start of the arrival
   ui/ArrivalOverlay/ArrivalOverlay.svelte   over each page (appOverlays): the curtain and the landing
@@ -117,6 +152,7 @@ presentation/
   ui/ResetPassword/ResetPassword.page.svelte
     reset-password.state.svelte.ts   the token of the link, the new password
   ui/SignUp/SignUp.page.svelte, ui/VerifyEmail/VerifyEmail.page.svelte
+  ui/SignInProviders/SignInProviders.svelte   the buttons of the providers and the notice of the terms
   ui/ResendVerification/ResendVerification.svelte   the sender of the mails, "Send the link again"
     resend-verification.state.svelte.ts             the sender (ListSignInMethods), the request
   messages/verification.messages.ts        the texts of a new link to verify an email
@@ -222,7 +258,7 @@ The sign-in with a provider is a full page load to the provider, then a full pag
 path. The tab keeps the arrival across the two loads with a marker in its session storage
 (`scylla.sign-in-arrival`, in the tracker registry): the time of the click and the return path.
 
-1. The click on a provider (`SignInProviders`, or "Try again" of `SignInError`) calls
+1. The click on a provider (`SignInProviders` of the sign-in and sign-up pages, or "Try again" of `SignInError`) calls
    `arrival.leave`: it writes the marker, and the dots wait until the tab leaves. A click with a
    modifier opens another tab: it changes nothing.
 2. At the start of the app, `ArrivalOverlay` calls `arrival.comeBack`. It reads the marker one time
@@ -254,7 +290,8 @@ sign-in, the login page goes to `returnTo` with `replace`, else to `/`.
 - The login page reads the fragment when the sign-in succeeds, and it does not remove it: a reload
   of the page keeps the return path.
 - `loginPathBackTo({ pathname, search, hash })` is `loginPath` of the current page. On `/login`
-  itself it gives `/login`, so a sign-out on the login page does not loop. For a path that
+  itself it gives `/login`, so a sign-out on the login page does not loop. It keeps the origin of a
+  sign-up in the query of `/login` (see "The origin of a sign-up"). For a path that
   `safeReturnPath` refuses, it also gives `/login`. The shell's `reportQueryError` uses it on
   `UNAUTHENTICATED`.
 
@@ -345,7 +382,7 @@ is on and needs an acceptance (fix 1, `GetLegalInfo`). There is no other source.
 - **A refusal is a state of the page.** `TERMS_NOT_ACCEPTED` (the terms changed) comes back as
   data with `termsRefusalOf`: the box is unticked, the text under it names the version of the
   ErrorInfo metadata, and the legal settings are read again. A tick removes the text.
-- **The provider buttons** of the sign-in page have a notice under them: a first sign-in with a
+- **The provider buttons** of the sign-in and sign-up pages have a notice under them: a first sign-in with a
   provider makes an account, and the terms step then asks the acceptance.
 - **The terms step** is a full page in `AuthGuard` (`shell/`), before the app: `loginQueries.terms`
   gives `acceptanceRequired`. A first acceptance shows the account of the session. A new version
