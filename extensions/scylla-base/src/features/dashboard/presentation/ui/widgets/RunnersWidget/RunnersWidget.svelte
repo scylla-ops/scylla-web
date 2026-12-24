@@ -23,6 +23,7 @@
   import { runnerLink, runnersLink, newRunnerLink } from '../widget-navigation.ts';
   import WidgetBody from '../parts/WidgetBody.svelte';
   import WidgetLink from '../parts/WidgetLink.svelte';
+  import { createFittingRows } from '../parts/fitting-rows.state.svelte.ts';
 
   interface Props {
     widgets: DashboardWidgets;
@@ -35,6 +36,7 @@
   let { widgets, size = 's', timeZone = 'UTC', editing }: Props = $props();
 
   const XS_SLOTS = 8;
+  const S_ROWS = 4;
   const HOT_CPU = 70;
   const BYTES_IN_MB = 1024 * 1024;
 
@@ -75,6 +77,9 @@
       ? Math.round((runner.lastSample.memoryUsedBytes / (runner.host.totalMemoryMb * BYTES_IN_MB)) * 100)
       : null;
 
+  const rows = createFittingRows({ height: 18, gap: 6 });
+  const tableRows = createFittingRows({ height: 24, gap: 0, header: 24 });
+
   const hourLabels = $derived.by(() => {
     const buckets = usage?.buckets ?? [];
     if (buckets.length < 2) return [];
@@ -112,7 +117,7 @@
       </TableRow>
     </TableHeader>
     <TableBody>
-      {#each runners as runner (runner.id)}
+      {#each runners.slice(0, tableRows.of(runners.length)) as runner (runner.id)}
         <TableRow class="h-6">
           <TableCell>{@render runnerIcon(runner)}</TableCell>
           <TableCell class="pr-2">
@@ -140,9 +145,15 @@
 
 {#snippet aside()}
   {#if capacity.total > 0}
-    <WidgetLink link={runnersLink()} title={t(linkMessages.openRunners)}>
-      {size === 'xs' ? t(messages.runnersOf(capacity.online, capacity.total)) : t(messages.onlineOf(capacity.online, capacity.total))}
-    </WidgetLink>
+    {#if size === 'xs'}
+      {t(messages.runnersOf(capacity.online, capacity.total))}
+    {:else if size === 's'}
+      {t(messages.onlineOf(capacity.online, capacity.total))}
+    {:else}
+      <WidgetLink link={runnersLink()} title={t(linkMessages.openRunners)}>
+        {t(messages.onlineOf(capacity.online, capacity.total))}
+      </WidgetLink>
+    {/if}
   {/if}
 {/snippet}
 
@@ -170,37 +181,48 @@
   >
     {#if size === 'xs'}
       <div data-part="capacity" class="flex h-7 min-w-0 items-center gap-1.5">
-        <span class="font-display text-xl font-medium tabular-nums">{capacity.busy}/{capacity.slots}</span>
-        <span class="text-xs whitespace-nowrap text-muted-foreground @max-lg:sr-only">{t(messages.slotsBusy)}</span>
+        <WidgetLink link={runnersLink()} title={t(linkMessages.openRunners)} class="font-display text-xl font-medium tabular-nums">
+          {capacity.busy}/{capacity.slots}
+        </WidgetLink>
+        <span class="shrink-0 text-xs whitespace-nowrap text-muted-foreground @max-lg:sr-only">{t(messages.slotsBusy)}</span>
+        {#if capacity.online === 0}
+          <span class="ml-auto truncate text-xs font-medium @min-lg:hidden">{t(messages.offline)}</span>
+        {/if}
         <!-- The slots with no room go away whole. -->
-        <span class="ml-auto flex h-3.5 min-w-0 shrink-0 gap-[3px] @max-lg:shrink @max-lg:flex-wrap @max-lg:overflow-hidden" aria-hidden="true">
+        <span class="ml-auto flex h-3.5 min-w-0 flex-wrap gap-[3px] overflow-hidden" aria-hidden="true">
           {#each capacity.states.filter(state => state !== 'offline').slice(0, XS_SLOTS) as state, index (index)}
             <ChartSlot {state} />
           {/each}
         </span>
       </div>
     {:else if size === 's'}
-      <div data-part="capacity" class="flex min-h-0 flex-col gap-3">
-        <p class="flex items-baseline gap-1.5">
-          <span class="font-display text-3xl leading-10 font-medium tabular-nums">{capacity.busy}</span>
-          <span class="text-base text-muted-foreground">{t(messages.ofSlotsBusy(capacity.slots))}</span>
+      <div data-part="capacity" class="flex min-h-0 flex-1 flex-col gap-3 @max-3xl:gap-2">
+        <p class="flex min-w-0 items-baseline gap-1.5">
+          <WidgetLink link={runnersLink()} title={t(linkMessages.openRunners)} class="font-display text-3xl leading-10 font-medium tabular-nums @max-3xl:text-2xl @max-3xl:leading-8">
+            {capacity.busy}
+          </WidgetLink>
+          <span class="truncate text-sm text-muted-foreground @max-3xl:text-xs">
+            {t(capacity.busy === 1 ? messages.oneOfSlotsBusy(capacity.slots) : messages.ofSlotsBusy(capacity.slots))}
+          </span>
         </p>
-        <ul class="flex flex-col gap-1.5">
-          {#each runners.slice(0, 4) as runner (runner.id)}
-            <li class="flex h-[18px] min-w-0 items-center gap-2">
-              {@render runnerIcon(runner)}
-              <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class={cn('truncate font-mono text-sm', !runner.connected && 'text-muted-foreground')}>
-                {runner.name}
-              </WidgetLink>
-              <span class="ml-auto flex shrink-0 gap-[3px]">
-                {#each slotsOf(runner).slice(0, 4) as state, index (index)}<ChartSlot {state} />{/each}
-              </span>
-            </li>
-          {/each}
-        </ul>
+        <div class="min-h-0 flex-1" {@attach rows.attach}>
+          <ul class="flex flex-col gap-1.5">
+            {#each runners.slice(0, rows.of(S_ROWS)) as runner (runner.id)}
+              <li class="flex h-[18px] min-w-0 items-center gap-2">
+                {@render runnerIcon(runner)}
+                <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class={cn('truncate font-mono text-sm', !runner.connected && 'text-muted-foreground')}>
+                  {runner.name}
+                </WidgetLink>
+                <span class="ml-auto flex shrink-0 gap-[3px]">
+                  {#each slotsOf(runner).slice(0, 4) as state, index (index)}<ChartSlot {state} />{/each}
+                </span>
+              </li>
+            {/each}
+          </ul>
+        </div>
       </div>
     {:else if size === 'm'}
-      <div data-part="capacity">{@render table()}</div>
+      <div data-part="capacity" class="min-h-0 flex-1" {@attach tableRows.attach}>{@render table()}</div>
     {:else}
       <div data-part="capacity" class="flex min-h-0 flex-1 flex-col gap-4">
         <dl class="flex gap-8">
@@ -219,9 +241,9 @@
             </div>
           {/if}
         </dl>
-        {@render table()}
+        <div class="min-h-0 flex-1" {@attach tableRows.attach}>{@render table()}</div>
         {#if usage}
-          <div class="mt-auto flex flex-col gap-1.5">
+          <div class="flex shrink-0 flex-col gap-1.5">
             <p class="flex items-center text-xs">
               <span>{t(messages.busyLastDay)}</span>
               <span class="ml-auto text-muted-foreground">{t(messages.averagePerHour(usage.capacity))}</span>

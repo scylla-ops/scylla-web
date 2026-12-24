@@ -219,6 +219,11 @@ narrower permission without moving that redirect target too.
   failed fire, missed time, offline runner), the open and the new counts, and the error of the
   node or of the job. A `PERMISSION_DENIED` shows Locked. The summary sentence counts the open
   items of the server.
+- **A status is never a color alone, and never only at the end of the header**: a small card has no
+  room there. `ProblemCount` gives an icon, the number and its word in the content of `xs` and `s`
+  (Webhooks, Schedules). An offline runner has a ring in place of a full dot, and says "offline".
+- **A row of a list is whole or absent.** `createFittingRows` (`parts/`) counts the rows that fit in
+  the free height of the card (Capacity, Pipelines, Schedules).
 - **An empty widget adds its first item, for a person who can** (`WidgetBody` `emptyAction`, the
   links of `widget-navigation.ts`): Capacity gives "Add a runner" (`create_app`), Pipelines gives
   "New pipeline" in the project of the scope (`create_pipeline`), or "New project" with no scope

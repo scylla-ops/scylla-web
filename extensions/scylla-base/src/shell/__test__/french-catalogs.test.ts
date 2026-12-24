@@ -149,7 +149,7 @@ describe('the French catalogs', () => {
       .map(entry => `${entry.catalog}: ${entry.text}`);
 
     expect(slots).toEqual([]);
-    expect(textOf('of {slots} slots busy', 'capacity')).toBe('créneaux occupés sur {slots}');
+    expect(textOf('slots busy', 'capacity')).toBe('créneaux occupés');
   });
 
   it('puts a no-break space before a colon', () => {

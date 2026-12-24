@@ -17,6 +17,7 @@
   import { viewPermissionName } from '@base/features/dashboard/presentation/presenters/permission-name.presenter.ts';
   import { linkMessages } from '@base/features/dashboard/presentation/messages/links.messages.ts';
   import { integrationsLink, triggersLink, type LinkTarget } from '../widget-navigation.ts';
+  import ProblemCount from '../parts/ProblemCount.svelte';
   import WidgetBody from '../parts/WidgetBody.svelte';
   import WidgetLink from '../parts/WidgetLink.svelte';
 
@@ -111,21 +112,29 @@
     {#each shown as row (row.id)}
       <li class="flex h-5 min-w-0 items-center gap-2">
         {@render mark(row)}
-        <WidgetLink link={row.link} title={row.link?.title ?? t(linkMessages.openTriggers)} class="shrink-0 text-sm font-medium">{row.name}</WidgetLink>
-        <span class="min-w-0 flex-1 truncate text-xs text-muted-foreground">{row.detail}</span>
-        <span class="flex h-1 w-[120px] shrink-0 gap-0.5" aria-hidden="true">
+        <WidgetLink link={row.link} title={row.link?.title ?? t(linkMessages.openTriggers)} class="min-w-0 truncate text-sm font-medium">{row.name}</WidgetLink>
+        <span class="min-w-0 flex-1 truncate text-xs text-muted-foreground @max-md:invisible">{row.detail}</span>
+        <span class="flex h-1 w-[120px] shrink-0 gap-0.5 @max-md:hidden" aria-hidden="true">
           <ChartSegment tone="passed" class="h-full rounded-full" style="width: {(row.delivered / most) * 100}%" />
           {#if row.failed > 0}
             <ChartSegment tone="failed" class="h-full rounded-full" style="width: {Math.max(4, (row.failed / most) * 100)}%" />
           {/if}
         </span>
         <span class="w-12 shrink-0 text-right text-xs font-medium tabular-nums">{formatNumber(row.delivered)}</span>
-        <span class={cn('flex w-16 shrink-0 items-center justify-end gap-1.5 text-xs whitespace-nowrap tabular-nums', row.failed > 0 ? 'text-foreground' : 'text-muted-foreground')}>
+        <span class={cn('flex w-20 shrink-0 items-center justify-end gap-1.5 text-xs whitespace-nowrap tabular-nums', row.failed > 0 ? 'text-foreground' : 'text-muted-foreground')}>
           {#if row.failed > 0}<ChartDot tone="failed" />{/if}{t(messages.failedCount(row.failed))}
         </span>
       </li>
     {/each}
   </ul>
+{/snippet}
+
+{#snippet failures()}
+  {#if stats && stats.failed > 0}
+    <span class="ml-auto shrink-0">
+      <ProblemCount count={formatNumber(stats.failed)} label={t(messages.failedCount(stats.failed))} word={size === 'xs' ? 'never' : 'room'} />
+    </span>
+  {/if}
 {/snippet}
 
 {#snippet aside()}
@@ -140,7 +149,7 @@
   title={t(messages.title)}
   icon={WebhookIcon as LucideIcon}
   meta={size === 'xs' ? undefined : t(messages.hours24)}
-  {aside}
+  aside={size === 'm' || size === 'l' ? aside : undefined}
 >
   <WidgetBody
     {size}
@@ -159,20 +168,25 @@
         <p data-part="webhooks" class="flex h-7 items-center gap-1.5">
           <span class="font-display text-xl font-medium tabular-nums">{formatNumber(stats.delivered)}</span>
           <span class="truncate text-xs text-muted-foreground">{t(messages.deliveredIn24h)}</span>
+          {@render failures()}
         </p>
       {:else if size === 's'}
         <div data-part="webhooks" class="flex min-h-0 flex-1 flex-col gap-2">
-          <p class="flex items-baseline gap-1.5">
-            <span class="font-display text-3xl leading-10 font-medium tabular-nums">{formatNumber(stats.delivered)}</span>
-            <span class="text-xs text-muted-foreground">{t(messages.delivered)}</span>
-          </p>
+          <div class="@container/card">
+            <p class="flex items-baseline gap-1.5">
+              <span class="font-display text-3xl leading-10 font-medium tabular-nums">{formatNumber(stats.delivered)}</span>
+              <span class="truncate text-xs text-muted-foreground">{t(messages.delivered)}</span>
+              {@render failures()}
+            </p>
+          </div>
           <ul class="flex flex-col gap-2">
             {#each shown as row (row.id)}
               <li class="flex h-5 min-w-0 items-center gap-2">
                 {@render mark(row)}
                 <WidgetLink link={row.link} title={row.link?.title ?? t(linkMessages.openTriggers)} class="truncate text-sm font-medium">{row.name}</WidgetLink>
                 <span class="ml-auto flex shrink-0 items-center gap-1.5 text-xs font-medium tabular-nums">
-                  {#if row.failed > 0}<ChartDot tone="failed" />{/if}{formatNumber(row.delivered)}
+                  {#if row.failed > 0}<ProblemCount count={formatNumber(row.failed)} label={t(messages.failedCount(row.failed))} word="never" />{/if}
+                  {formatNumber(row.delivered)}
                 </span>
               </li>
             {/each}

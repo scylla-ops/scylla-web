@@ -143,7 +143,7 @@
                 <p class="flex h-5 min-w-0 items-center gap-1.5">
                   <ChartDot tone="running" />
                   <WidgetLink link={jobLink(row)} title={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
-                  <span class="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums">{row.elapsed}<span class="@max-xl:hidden">{against(row)}</span></span>
+                  <span class="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums">{row.elapsed}<span class="@max-5xl:hidden">{against(row)}</span></span>
                 </p>
                 {@render meter(row)}
               </li>
@@ -200,7 +200,7 @@
           {@render section(t(messages.waitingSection(live.waiting.length)), t(messages.waits))}
           <ul class="flex flex-col gap-2">
             {#each waiting as row (row.jobId)}
-              <li class="flex h-6 min-w-0 items-center gap-1.5">
+              <li class="flex h-6 min-w-0 items-center gap-1.5 @max-3xl:nth-[n+3]:hidden">
                 <ChartDot tone="queued" />
                 <WidgetLink link={jobLink(row)} title={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
                 <span class="shrink-0 text-xs text-muted-foreground">{row.projectName}</span>

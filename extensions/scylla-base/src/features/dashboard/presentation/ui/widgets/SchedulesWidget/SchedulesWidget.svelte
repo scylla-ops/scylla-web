@@ -7,7 +7,7 @@
   import { createMutation } from '@scylla/core-sdk';
   import { ChartDot, ChartLegendItem, Widget, type ChartTone, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
-  import { t } from '@scylla/ui/i18n';
+  import { formatNumber, t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { skipReasonText, triggerMutations } from '@base/features/triggers';
@@ -21,6 +21,8 @@
   import { viewPermissionName } from '@base/features/dashboard/presentation/presenters/permission-name.presenter.ts';
   import { linkMessages } from '@base/features/dashboard/presentation/messages/links.messages.ts';
   import { jobLink, triggersLink } from '../widget-navigation.ts';
+  import { createFittingRows } from '../parts/fitting-rows.state.svelte.ts';
+  import ProblemCount from '../parts/ProblemCount.svelte';
   import WidgetBody from '../parts/WidgetBody.svelte';
   import WidgetLink from '../parts/WidgetLink.svelte';
 
@@ -38,6 +40,7 @@
   const DAY_MS = 24 * 60 * 60 * 1000;
   const ROWS = 4;
   const FIRE_ROWS = 5;
+  const rows = createFittingRows({ height: 20, gap: 6 });
   // A skipped fire is not a problem: a run of the trigger still waited for a runner.
   const TONES: Readonly<Record<FireState, ChartTone>> = { ok: 'passed', error: 'warning', missed: 'skipped', skipped: 'muted', none: 'muted' };
   const VERBS = { ok: messages.fired, error: messages.fireFailed, missed: messages.timeMissed, skipped: messages.fireSkipped, none: messages.fired } as const;
@@ -49,6 +52,7 @@
   const failed = $derived(triggers.reduce((sum, item) => sum + item.failedFires, 0));
   const missed = $derived(triggers.reduce((sum, item) => sum + item.missedTimes, 0));
   const problems = $derived(failed + missed);
+  const problemText = $derived(t(problems === 1 ? messages.oneProblem : messages.problems(problems)));
   const nextFires = $derived(
     triggers
       .flatMap(trigger => trigger.upcoming.map(at => ({ trigger, at })))
@@ -99,13 +103,13 @@
 
 {#snippet aside()}
   {#if problems > 0}
-    <span class="flex items-center gap-1.5 font-medium text-foreground"><ChartDot tone="failed" />{problems === 1 ? t(messages.oneProblem) : t(messages.problems(problems))}</span>
+    <span class="flex items-center gap-1.5 font-medium text-foreground"><ChartDot tone="failed" />{problemText}</span>
   {/if}
 {/snippet}
 
 {#snippet legend()}
   {#if problems > 0}
-    <div class="flex items-center gap-3">
+    <div class="flex flex-wrap items-center gap-x-3">
       {#if failed > 0}<ChartLegendItem tone="warning" label={t(messages.fireFailed)} value={failed} />{/if}
       {#if missed > 0}<ChartLegendItem tone="skipped" label={t(messages.timeMissed)} value={missed} />{/if}
     </div>
@@ -143,7 +147,7 @@
   title={size === 'xs' ? t(messages.nextFire) : t(messages.title)}
   icon={CalendarClockIcon as LucideIcon}
   meta={size === 'xs' ? undefined : t(messages.next24h)}
-  {aside}
+  aside={size === 'xs' ? undefined : aside}
 >
   <WidgetBody
     {size}
@@ -166,21 +170,30 @@
             {next.trigger.pipelineName}
           </WidgetLink>
         {/if}
+        {#if problems > 0}
+          <span class="ml-auto"><ProblemCount count={formatNumber(problems)} label={problemText} word="never" /></span>
+        {/if}
       </p>
     {:else if size === 's'}
       <div data-part="schedules" class="flex min-h-0 flex-1 flex-col gap-2">
-        <ul class="flex flex-col gap-1.5">
-          {#each nextByTrigger.slice(0, ROWS) as fire (fire.trigger.id)}
-            <li class="flex h-5 min-w-0 items-center gap-3">
-              <span class="shrink-0 font-mono text-xs tabular-nums">{clockIn(new Date(fire.at), timeZone)}</span>
-              <WidgetLink link={triggersLink(fire.trigger)} title={t(linkMessages.openTriggers)} class="truncate text-sm font-medium">
-                {fire.trigger.pipelineName}
-              </WidgetLink>
-              <span class="ml-auto shrink-0 text-xs text-muted-foreground @max-3xl:hidden">{t(messages.inTime(until(fire.at)))}</span>
-            </li>
-          {/each}
-        </ul>
-        <div class="mt-auto">{@render legend()}</div>
+        <div class="min-h-0 flex-1" {@attach rows.attach}>
+          <ul class="flex flex-col gap-1.5">
+            {#each nextByTrigger.slice(0, rows.of(ROWS)) as fire (fire.trigger.id)}
+              <li class="flex h-5 min-w-0 items-center gap-3">
+                <span class="shrink-0 font-mono text-xs tabular-nums">{clockIn(new Date(fire.at), timeZone)}</span>
+                <WidgetLink link={triggersLink(fire.trigger)} title={t(linkMessages.openTriggers)} class="truncate text-sm font-medium">
+                  {fire.trigger.pipelineName}
+                </WidgetLink>
+                <span class="ml-auto shrink-0 text-xs text-muted-foreground @max-3xl:hidden">{t(messages.inTime(until(fire.at)))}</span>
+              </li>
+            {/each}
+          </ul>
+        </div>
+        <div class="@max-3xl:hidden">{@render legend()}</div>
+        {#if problems > 0}
+          <!-- One narrow column has no room for the two reasons. -->
+          <span class="@3xl:hidden"><ProblemCount count={formatNumber(problems)} label={problemText} word="always" /></span>
+        {/if}
       </div>
     {:else if size === 'm'}
       <div data-part="schedules">{@render timeline()}</div>

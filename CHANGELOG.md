@@ -32,7 +32,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - Each list ends with a row that adds an item: pipelines, triggers, secrets, runners, apps, members,
   roles, users, tokens, credentials and open invitations. It goes away in a search, a filter or a
   selection. The library ends with a tile that leads to the marketplace.
-- An administrator creates a workspace from "Workspaces" of the administration, and stays on the page.
+- An administrator creates a workspace from "Workspaces" of the administration, and stays on the
+  page.
 - The menu of a project card starts with "New pipeline".
 - The search bar adds a user, a personal token, a group of projects and a dashboard, and connects
   GitHub. "invite" and "email" find "Add members".
@@ -49,24 +50,31 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - The pages of settings, of one entity and of a form have one width, 896 px, in the middle. The
   lists use the full width.
 - In the long forms (a trigger, a role, a project, a runner), the main action is at the end, in a
-  row that stays at the bottom of the view, on a phone too. A field with the focus stays above it. "Delete" of a role is in its menu.
+  row that stays at the bottom of the view, on a phone too. A field with the focus stays above it.
+  "Delete" of a role is in its menu.
 - The library and the marketplace have their search under the title.
+- Each column of a table is at the left, with its title: the dates of the jobs and the triggers were
+  in the middle. The table of the roles has the header of the other tables.
+- `@scylla/ui`, **Breaking**: `DataTable` has no `alignColumnsCenter` and no `alignRowsCenter`. A
+  column is at the left; `meta.align: 'right'` puts a figure at the right.
 - An empty list says who can add an item to a person who cannot: "Ask an admin of Acme."
 - A long title shows whole, on more than one line.
 - The badges have one shape and one look, on each page: a status, a role, a version, a count.
 - The text of a status is easier to read: it is dark on a light fill, and the color stays in the
   icon, the dot or the arrow. It had too little contrast in the light theme.
 - The labels of the sections, the menus and the details are in normal letters, not in capitals.
-- The texts have one scale of sizes. Most of the small texts of 9 to 11 px are 12 px now, for example
-  in the pipeline editor, the dashboard and the guided tours. The nodes of a graph do not change.
+- The texts have one scale of sizes. Most of the small texts of 9 to 11 px are 12 px now, for
+  example in the pipeline editor, the dashboard and the guided tours. The nodes of a graph do not
+  change.
 - `@scylla/ui`: `Badge` takes `variant="tint"` with a `tone`, and the sizes `sm`, `md` and `count`.
   The theme has `text-2xs`, and `text-3xl` is 32 px.
 
 ### Fixed
 
-- Another workspace, chosen or created while a dashboard or a pipeline has changes that are not saved,
-  asks before it leaves the page. The changes went away with no question. "Stay" keeps the page and
-  the workspace. "Accept" on an invitation of the notifications asks too, before it accepts.
+- Another workspace, chosen or created while a dashboard or a pipeline has changes that are not
+  saved, asks before it leaves the page. The changes went away with no question. "Stay" keeps the
+  page and the workspace. "Accept" on an invitation of the notifications asks too, before it
+  accepts.
 - A branch, a tag or a value of a condition typed in a trigger with no Enter is no longer lost on
   "Create": a push trigger then started on each branch. The same for a tag of a fragment and a label
   of a runner or of a pipeline. A text that the field refuses stops the submit and says why.
@@ -154,6 +162,14 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   still too long ends with "…", and shows whole when you point at it or give it the focus. The
   content of each widget stays inside its card. The table of the pipelines keeps the name and the
   success rate.
+- The widgets of the dashboard no longer cut a part of their header to a text with no sense, like
+  "14 d…": the title is first, and a part that has no room goes away. In a small widget, a failed
+  delivery, a problem of a schedule and an offline runner show with an icon or a word, not only with
+  a color. A list shows whole rows only, and the legend of "Success rate" shows whole words.
+- "Quick actions" of the dashboard shows whole labels: a small widget shows fewer actions.
+- In French, the panel that edits a dashboard shows "Enregistrer" on its main button, and the name
+  of the library shows whole beside its "New" mark.
+- A long count of holders of a role no longer goes over the arrow of its row.
 - On a phone, the search and the filters of the projects fit on two lines.
 - The long name of a pipeline that is cut in the card of its project shows whole when the pointer or
   the keyboard is on its row.

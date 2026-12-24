@@ -59,7 +59,7 @@
 <!-- `beside`: on the narrow grid, the value is at the right of a small ring. -->
 {#snippet ring(className: string, valueClass: string, beside = false)}
   {#if outcomes}
-    <div class={cn('relative shrink-0', beside && '@max-3xl:flex @max-3xl:items-center @max-3xl:gap-2')}>
+    <div class={cn('relative shrink-0', beside && '@max-3xl/widgets:flex @max-3xl/widgets:items-center @max-3xl/widgets:gap-2')}>
       <ChartRing
         arcs={[
           { value: outcomes.completed, tone: 'passed' },
@@ -72,7 +72,7 @@
       />
       <span aria-hidden="true" class={cn(
           'pointer-events-none absolute inset-0 flex items-center justify-center font-display font-medium tabular-nums',
-          beside && '@max-3xl:static',
+          beside && '@max-3xl/widgets:static',
           valueClass,
         )}>
         {rateText(rate)}
@@ -83,12 +83,12 @@
 
 {#snippet legend()}
   {#if outcomes}
-    <div class={cn('flex min-w-0 flex-col gap-1', size === 's' && '@max-3xl:gap-0')}>
+    <div class={cn('flex min-w-0 flex-col gap-1', size === 's' && '@max-3xl/widgets:gap-0')}>
       <ChartLegendItem tone="passed" label={t(messages.completed)} value={outcomes.completed} />
       <ChartLegendItem tone="failed" label={t(messages.failed)} value={outcomes.failed} />
       <ChartLegendItem tone="canceled" label={t(messages.orphaned)} value={outcomes.orphaned} />
       {#if outcomes.cancelled > 0}
-        <span class={cn('text-xs text-muted-foreground', size === 's' && '@max-3xl:sr-only')}>{t(rateMessages.cancelledApart(outcomes.cancelled))}</span>
+        <span class={cn('text-xs text-muted-foreground', size === 's' && '@max-3xl/widgets:sr-only')}>{t(rateMessages.cancelledApart(outcomes.cancelled))}</span>
       {/if}
     </div>
   {/if}
@@ -150,9 +150,11 @@
       </p>
     {:else if size === 's'}
       <div data-part="success-rate" class="flex min-h-0 flex-1 flex-col justify-between gap-2 @max-3xl:gap-1.5">
-        <div class="flex items-center gap-4 @max-3xl:flex-col @max-3xl:items-start @max-3xl:gap-1.5">
-          {@render ring('size-[100px] @max-3xl:size-9', 'text-2xl', true)}
-          {@render legend()}
+        <div class="@container/card">
+          <div class="flex items-center gap-4 @3xl/widgets:@max-[13rem]/card:gap-3 @max-3xl/widgets:flex-col @max-3xl/widgets:items-start @max-3xl/widgets:gap-1.5">
+            {@render ring('size-[100px] @3xl/widgets:@max-[13rem]/card:size-19 @max-3xl/widgets:size-9', 'text-2xl @3xl/widgets:@max-[13rem]/card:text-base @max-3xl/widgets:text-2xl', true)}
+            {@render legend()}
+          </div>
         </div>
         {@render changeLine('@max-3xl:sr-only')}
       </div>

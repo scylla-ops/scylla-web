@@ -46,7 +46,7 @@ msgstr "{busy, plural, one {{busy} job sur {slots}} other {{busy} jobs sur {slot
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/runner-widget.messages.ts:7
 msgctxt "runner widget"
 msgid "{busy} of {slots} slots"
-msgstr "{busy, plural, one {{busy} créneau sur {slots}} other {{busy} créneaux sur {slots}}}"
+msgstr "{busy, plural, one {{busy}/{slots} créneau} other {{busy}/{slots} créneaux}}"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:34
 msgid "{busy} of {total} job slots busy"
@@ -90,9 +90,9 @@ msgstr "{count, plural, one {{count} annulé, non compté} other {{count} annul�
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:11
 msgid "{count} changes · not saved"
-msgstr "{count, plural, one {{count} modification · non enregistrée} other {{count} modifications · non enregistrées}}"
+msgstr "{count} à enregistrer"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:17
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:20
 msgctxt "capacity"
 msgid "{count} CPU"
 msgstr "{count} CPU"
@@ -281,11 +281,6 @@ msgctxt "attention"
 msgid "{name} went offline {when}"
 msgstr "{name} s’est déconnecté {when}"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:8
-msgctxt "capacity"
-msgid "{online} of {total} online"
-msgstr "{online} sur {total} en ligne"
-
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:24
 msgid "{online} of {total} runners"
 msgstr "{online, plural, one {{online} runner sur {total}} other {{online} runners sur {total}}}"
@@ -298,6 +293,11 @@ msgstr "{online, plural, one {{online} runner sur {total}} other {{online} runne
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:23
 msgid "{online} of {total} runners online"
 msgstr "{online, plural, one {{online} runner en ligne sur {total}} other {{online} runners en ligne sur {total}}}"
+
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:8
+msgctxt "capacity"
+msgid "{online}/{total} online"
+msgstr "{online}/{total} en ligne"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:82
 msgid "{open} open · {fresh} new"
@@ -344,7 +344,7 @@ msgstr "{count, plural, one {+ {count} autre} other {+ {count} autres}}"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:12
 msgid "1 change · not saved"
-msgstr "1 modification · non enregistrée"
+msgstr "1 à enregistrer"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/schedules.messages.ts:9
 msgctxt "schedules"
@@ -519,7 +519,7 @@ msgctxt "live"
 msgid "attempt {attempt} of {max}"
 msgstr "essai {attempt} sur {max}"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:22
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:25
 msgctxt "capacity"
 msgid "average per hour · capacity {capacity}"
 msgstr "moyenne par heure · capacité {capacity}"
@@ -555,7 +555,7 @@ msgstr "Pic : {day} {hour} h · {runs, plural, one {{runs} exécution} other {{
 msgid "Busy job slots on all runners"
 msgstr "Créneaux occupés sur tous les runners"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:20
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:23
 msgctxt "capacity"
 msgid "Busy slots · last 24 h"
 msgstr "Créneaux occupés · 24 dernières h"
@@ -666,7 +666,7 @@ msgstr "connecté"
 msgid "copy of {name}"
 msgstr "copie de {name}"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:15
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:18
 msgctxt "capacity"
 msgid "CPU"
 msgstr "CPU"
@@ -822,7 +822,7 @@ msgstr "Modifier"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:5
 msgid "Edit dashboard"
-msgstr "Modifier le tableau de bord"
+msgstr "Modifier le tableau"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/pipeline-widget.messages.ts:28
 msgctxt "pipeline widget"
@@ -1312,7 +1312,7 @@ msgctxt "webhooks"
 msgid "No connection"
 msgstr "Aucune connexion"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:18
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:21
 msgctxt "capacity"
 msgid "no container runtime"
 msgstr "sans moteur de conteneurs"
@@ -1422,7 +1422,7 @@ msgstr "Aucune exécution pour l’instant"
 msgid "No runner"
 msgstr "Aucun runner"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:23
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:26
 msgctxt "capacity"
 msgid "No runner"
 msgstr "Aucun runner"
@@ -1504,10 +1504,15 @@ msgstr "Nombre + barres"
 msgid "numbers and charts"
 msgstr "chiffres et graphiques"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:10
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:11
 msgctxt "capacity"
 msgid "of {slots} slots busy"
-msgstr "créneaux occupés sur {slots}"
+msgstr "occupés sur {slots}"
+
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:12
+msgctxt "capacity, one busy slot"
+msgid "of {slots} slots busy"
+msgstr "occupé sur {slots}"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/pipelines.messages.ts:7
 msgctxt "pipelines"
@@ -1518,12 +1523,17 @@ msgstr "sur {total} au vert"
 msgid "of finished runs"
 msgstr "des exécutions terminées"
 
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:13
+msgctxt "capacity"
+msgid "offline"
+msgstr "hors ligne"
+
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/runner-widget.messages.ts:5
 msgctxt "runner widget"
 msgid "offline"
 msgstr "hors ligne"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:19
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:22
 msgctxt "capacity"
 msgid "offline for {time}"
 msgstr "hors ligne depuis {time}"
@@ -1778,7 +1788,7 @@ msgstr "file pleine à {limit} jobs en attente : les plus anciens ont été ann
 msgid "Quick actions"
 msgstr "Actions rapides"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:16
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:19
 msgctxt "capacity"
 msgid "RAM"
 msgstr "RAM"
@@ -1889,7 +1899,7 @@ msgstr "Exécution {id} · {state} depuis {duration}"
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/catalog.messages.ts:52
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets.messages.ts:6
 msgid "Run duration"
-msgstr "Durée des exécutions"
+msgstr "Durée d’exécution"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/catalog.messages.ts:50
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:42
@@ -1933,7 +1943,7 @@ msgctxt "attention"
 msgid "Runner"
 msgstr "Runner"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:13
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:16
 msgctxt "capacity"
 msgid "Runner"
 msgstr "Runner"
@@ -1960,7 +1970,7 @@ msgstr "Runners"
 msgid "runners online"
 msgstr "runners en ligne"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:11
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:14
 msgctxt "capacity"
 msgid "runners online"
 msgstr "runners en ligne"
@@ -2103,7 +2113,7 @@ msgstr "vu à l’instant"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:44
 msgid "Select “Edit dashboard”, then add your first widget."
-msgstr "Choisissez « Modifier le tableau de bord », puis ajoutez votre premier widget."
+msgstr "Choisissez « Modifier le tableau », puis ajoutez votre premier widget."
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/catalog.messages.ts:5
 msgid "Sentence"
@@ -2160,7 +2170,7 @@ msgstr "depuis {time}"
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/pipeline-widget.messages.ts:22
 msgctxt "pipeline widget"
 msgid "since last run"
-msgstr "depuis la dernière exécution"
+msgstr "depuis la dernière"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:85
 msgid "since your last visit"
@@ -2189,7 +2199,7 @@ msgctxt "schedules"
 msgid "skipped"
 msgstr "ignoré"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:14
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:17
 msgctxt "capacity"
 msgid "Slots"
 msgstr "Créneaux"
@@ -2483,7 +2493,7 @@ msgstr "par rapport aux {period} précédents"
 msgid "vs the previous period"
 msgstr "par rapport à la période précédente"
 
-#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:12
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/capacity.messages.ts:15
 msgctxt "capacity"
 msgid "wait for a runner (p50)"
 msgstr "attente d’un runner (p50)"

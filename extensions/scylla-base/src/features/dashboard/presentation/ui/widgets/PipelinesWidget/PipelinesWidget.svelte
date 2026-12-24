@@ -15,6 +15,7 @@
   import { firstPipelineLink, jobMarkLink, pipelineJobsLink } from '../widget-navigation.ts';
   import { viewPermissionName } from '@base/features/dashboard/presentation/presenters/permission-name.presenter.ts';
   import { linkMessages } from '@base/features/dashboard/presentation/messages/links.messages.ts';
+  import { createFittingRows } from '../parts/fitting-rows.state.svelte.ts';
   import WidgetBody from '../parts/WidgetBody.svelte';
   import WidgetLink from '../parts/WidgetLink.svelte';
   import PipelineTable from './PipelineTable.svelte';
@@ -38,6 +39,8 @@
   const green = $derived(widgets.pipelineItems.filter(item => item.health === 'green').length);
   const failing = $derived(rows.filter(row => row.tone === 'failed').slice(0, ROWS.s));
   const shown = $derived(rows.slice(0, ROWS[size]));
+  // The header has 22 px: the last row can take 8 px of the padding of the card.
+  const fitting = createFittingRows({ height: 26, gap: 0, header: 14 });
   const addFirst = $derived(firstPipelineLink(widgets.projectIds[0]));
 
   let sheetOpen = $state(false);
@@ -109,7 +112,9 @@
       </div>
     {:else}
       <div data-part="pipelines" class="flex min-h-0 flex-1 flex-col">
-        <PipelineTable rows={shown} />
+        <div class="min-h-0 flex-1" {@attach fitting.attach}>
+          <PipelineTable rows={shown.slice(0, fitting.of(shown.length))} />
+        </div>
         {#if size === 'l'}
           <div class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-2">
             <ChartLegendItem tone="passed" label={t(messages.green)} />

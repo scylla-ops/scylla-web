@@ -6,7 +6,7 @@
   import LoaderIcon from '@lucide/svelte/icons/loader';
   import PlayIcon from '@lucide/svelte/icons/play';
   import XIcon from '@lucide/svelte/icons/x';
-  import { ChartDot, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
+  import { ChartDot, ChartSegment, Widget, WidgetHeaderLine, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Badge, badgeVariants, Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
@@ -68,16 +68,15 @@
   const Icon = $derived(ICONS[view.tone as keyof typeof ICONS] ?? CircleDashedIcon);
 </script>
 
+{#snippet lead()}
+  <Icon aria-hidden="true" class={cn('size-4 shrink-0', view.toneText)} />
+  <WidgetLink link={pipelineJobsLink(summary)} title={t(linkMessages.openJobs)} class="min-w-0 truncate font-display text-base leading-6 font-medium">
+    {summary?.name}
+  </WidgetLink>
+{/snippet}
+
 {#snippet header(meta: string, aside: Snippet)}
-  <div class="flex h-6 min-w-0 shrink-0 items-center gap-2">
-    <Icon aria-hidden="true" class={cn('size-4 shrink-0', view.toneText)} />
-    <WidgetLink link={pipelineJobsLink(summary)} title={t(linkMessages.openJobs)} class="min-w-0 truncate font-display text-base font-medium">
-      {summary?.name}
-    </WidgetLink>
-    {#if meta}<span class="min-w-0 shrink-[9999] truncate text-xs text-muted-foreground">{meta}</span>{/if}
-    <!-- One narrow column has room for the name alone. -->
-    <span class={cn('ml-auto shrink-0', size === 's' && '@max-3xl:hidden')}>{@render aside()}</span>
-  </div>
+  <div class="shrink-0"><WidgetHeaderLine {lead} {meta} {aside} height="h-6" /></div>
 {/snippet}
 
 {#snippet project()}
@@ -144,7 +143,10 @@
             <Icon aria-hidden="true" class={cn('size-3.5 shrink-0', view.toneText)} />
             <WidgetLink link={pipelineJobsLink(summary)} title={t(linkMessages.openJobs)} class="truncate text-sm font-medium">{summary.name}</WidgetLink>
           </span>
-          <span class="truncate text-xs text-muted-foreground">{row.rate} · {t(messages.medianOf(row.median))}</span>
+          <!-- The median goes away whole when it has no room. -->
+          <span class="flex h-4 flex-wrap gap-x-1 overflow-clip text-xs text-muted-foreground">
+            <span class="shrink-0">{row.rate}</span><span class="shrink-0">· {t(messages.medianOf(row.median))}</span>
+          </span>
         </div>
       {:else if size === 's'}
         <div data-part="pipeline" class="flex min-h-0 flex-1 flex-col gap-2">

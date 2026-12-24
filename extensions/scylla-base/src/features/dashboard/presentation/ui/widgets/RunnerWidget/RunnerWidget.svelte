@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
   import ServerIcon from '@lucide/svelte/icons/server';
-  import { ChartSegment, ChartSlot, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
+  import { ChartSegment, ChartSlot, Widget, WidgetHeaderLine, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Badge, Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
@@ -42,8 +42,19 @@
   );
 </script>
 
+<!-- Two shapes, not only two colors: a full dot, and a ring for a runner that is offline. -->
 {#snippet dot()}
-  <span class={cn('size-2 shrink-0 rounded-full', runner?.connected ? 'bg-status-passed' : 'bg-muted-foreground/40')}></span>
+  <span
+    class={cn('size-2 shrink-0 rounded-full', runner?.connected ? 'bg-status-passed' : 'border-[1.5px] border-muted-foreground')}
+    title={t(runner?.connected ? messages.online : messages.offline)}
+  ></span>
+{/snippet}
+
+{#snippet lead()}
+  {@render dot()}
+  <WidgetLink link={runner ? runnerLink(runner.id) : null} title={t(linkMessages.openRunner)} class="min-w-0 truncate font-display text-base leading-5 font-medium">
+    {runner?.name}
+  </WidgetLink>
 {/snippet}
 
 {#snippet state()}
@@ -65,15 +76,7 @@
 {/snippet}
 
 {#snippet header(meta: string, aside: Snippet)}
-  <div class="flex h-5 min-w-0 shrink-0 items-center gap-2">
-    {@render dot()}
-    <WidgetLink link={runner ? runnerLink(runner.id) : null} title={t(linkMessages.openRunner)} class="min-w-0 truncate font-display text-base font-medium">
-      {runner?.name}
-    </WidgetLink>
-    {#if meta}<span class="min-w-0 shrink-[9999] truncate text-xs text-muted-foreground">{meta}</span>{/if}
-    <!-- One narrow column has room for the name: the dot gives the state. -->
-    <span class={cn('ml-auto shrink-0', size === 's' && '@max-3xl:sr-only')}>{@render aside()}</span>
-  </div>
+  <div class="shrink-0"><WidgetHeaderLine {lead} {meta} {aside} height="h-6" /></div>
 {/snippet}
 
 {#snippet open()}
@@ -140,7 +143,11 @@
             {@render dot()}
             <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class="truncate font-mono text-sm">{runner.name}</WidgetLink>
           </span>
-          <span class="truncate pl-4 text-xs text-muted-foreground">{t(messages.jobsOf(view.busy, view.slots.length))} · {seen}</span>
+          <!-- A runner that is offline says it first: it has no job. "seen now" goes away with no room. -->
+          <span class="flex h-4 flex-wrap gap-x-1 overflow-clip pl-4 text-xs text-muted-foreground">
+            {#if runner.connected}<span class="shrink-0">{t(messages.jobsOf(view.busy, view.slots.length))}</span><span class="shrink-0">· {seen}</span>
+            {:else}<span class="truncate">{seen || t(messages.offline)}</span>{/if}
+          </span>
         </div>
       {:else if size === 's'}
         <div data-part="runner" class="flex min-h-0 flex-1 flex-col gap-3 @max-3xl:gap-2">
@@ -152,7 +159,9 @@
           </div>
           <p class="flex min-w-0 items-center gap-2 text-xs">
             {@render slots()}
-            <span class="shrink-0 text-muted-foreground @max-3xl:shrink @max-3xl:truncate">{t(messages.jobsOf(view.busy, view.slots.length))}</span>
+            <span class="shrink-0 text-muted-foreground @max-3xl:shrink @max-3xl:truncate">
+              {runner.connected ? t(messages.jobsOf(view.busy, view.slots.length)) : seen || t(messages.offline)}
+            </span>
             {#if view.running[0]}
               <WidgetLink link={jobLink(view.running[0])} title={t(linkMessages.openJob)} class="ml-auto truncate font-medium @max-3xl:hidden">
                 {view.running[0].pipelineName}
@@ -171,7 +180,7 @@
               {:else}
                 <span class="text-sm text-muted-foreground">{t(messages.nothingRuns)}</span>
               {/each}
-              <span class="mt-1 flex items-center gap-2 text-xs text-muted-foreground">{@render slots()}{t(messages.slotsOf(view.busy, view.slots.length))}</span>
+              <span class="mt-1 flex items-center gap-2 text-xs whitespace-nowrap text-muted-foreground">{@render slots()}{t(messages.slotsOf(view.busy, view.slots.length))}</span>
               <span class="mt-auto @max-3xl:hidden">{@render chips()}</span>
             </div>
             <div class="flex min-w-0 flex-1 flex-col gap-3">

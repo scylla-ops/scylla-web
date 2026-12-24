@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/svelte';
 import { contextStore } from '@platform/context';
 import { render } from '@test/render.ts';
@@ -78,5 +78,35 @@ describe('RunnersWidget', () => {
     );
     expect(screen.getAllByRole('row')).toHaveLength(3);
     expect(screen.getByRole('link', { name: 'build-linux-01' })).toBeInTheDocument();
+  });
+
+  describe('the rows', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it.each([
+      [90, 4],
+      [80, 3],
+      [40, 1],
+    ])('shows only the rows that fit in %i px, never a row cut in two', (height, rows) => {
+      vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(height);
+      const many = Array.from({ length: 9 }, (_, index) => runner(`a${index}`, `runner-${index}`));
+
+      render(RunnersWidget, { widgets: widgets(many), size: 's' });
+
+      expect(screen.getAllByRole('listitem')).toHaveLength(rows);
+    });
+  });
+
+  it.each(['xs', 's'] as const)('opens the runners from the figure, which always shows (%s)', size => {
+    render(RunnersWidget, { widgets: widgets([runner('a1', 'build-linux-01')]), size });
+
+    expect(screen.getByTitle('Open the runners')).toHaveAttribute('href', '/acme/runners');
+    expect(document.querySelector('[data-part="widget-aside"] a')).toBeNull();
+  });
+
+  it('says that no runner is online in the smallest size', () => {
+    render(RunnersWidget, { widgets: widgets([runner('a1', 'mac-mini', false)]), size: 'xs' });
+
+    expect(document.querySelector('[data-part="capacity"]')).toHaveTextContent('offline');
   });
 });
