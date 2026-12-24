@@ -124,8 +124,9 @@
     <p class="min-w-0 flex-1 truncate text-xs text-muted-foreground">{t(messages.dashboards)}</p>
     <Tooltip>
       <TooltipTrigger
-        class="-my-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-[opacity,color,background-color] outline-hidden hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none pointer-fine:opacity-0 pointer-fine:group-hover/section:opacity-100"
+        class="-my-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-[opacity,color,background-color] outline-hidden hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none pointer-fine:opacity-0 pointer-fine:group-hover/section:opacity-100 disabled:pointer-events-none disabled:opacity-50!"
         data-part="dashboards-new"
+        disabled={!dashboards.known}
         onclick={() => dashboardView.setCreating(true)}
       >
         <PlusIcon class="size-3.5" aria-hidden="true" />
@@ -246,7 +247,8 @@
             <button
               {...props}
               type="button"
-              class={cn(row, 'relative hover:bg-accent')}
+              class={cn(row, 'relative hover:bg-accent disabled:pointer-events-none disabled:opacity-50')}
+              disabled={!dashboards.known}
               aria-label={newLevel === 'full' ? undefined : t(editorMessages.newDashboard)}
               data-level={newLevel}
               bind:clientWidth={newRowWidth}

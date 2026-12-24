@@ -1,3 +1,4 @@
+import { tick } from 'svelte';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
@@ -1056,6 +1057,20 @@ describe('The name of the dashboard for the top bar', () => {
       }).navigate;
       render(DashboardWithPanel);
     };
+
+    it('makes no new dashboard, also from the search bar: its editor would save nothing', async () => {
+      server.list = boom;
+      openWithPanel();
+      await screen.findByRole('alert');
+
+      const news = screen.getAllByRole('button', { name: 'New dashboard' });
+      expect(news).toHaveLength(2);
+      news.forEach(button => expect(button).toBeDisabled());
+      // `?newDashboard` opens the form only once the dashboards are there.
+      dashboardView.setCreating(true);
+      await tick();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
 
     it.each([
       ['the default dashboard', undefined],

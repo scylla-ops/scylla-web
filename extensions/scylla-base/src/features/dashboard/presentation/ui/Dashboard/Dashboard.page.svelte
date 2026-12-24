@@ -321,7 +321,7 @@
 />
 
 <NewDashboardDialog
-  open={dashboardView.creating}
+  open={dashboardView.creating && dashboards.known}
   current={dashboard ? { id: dashboard.id, name: dashboard.name } : null}
   onCreate={async (name, start, makeDefault) => {
     const created = await dashboards.create(name, start, makeDefault);
