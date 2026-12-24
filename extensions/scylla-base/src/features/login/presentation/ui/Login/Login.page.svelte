@@ -46,7 +46,7 @@
     </div>
   {/if}
   <LoginForm handleSubmit={state.submit} isPending={state.isPending} {source} />
-  <SignInProviders providers={methods.data?.providers ?? []} {returnPath} />
+  <SignInProviders providers={methods.data?.providers ?? []} {returnPath} {source} />
 
   {#snippet below()}
     {#if methods.data?.signUpMode === 'open'}

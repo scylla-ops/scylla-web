@@ -13,10 +13,12 @@
   import { LegalFooter } from '@platform/legal';
   import { signUpMessages } from '@base/features/login/presentation/messages/sign-up.messages.ts';
   import { termsMessages } from '@base/features/login/presentation/messages/terms.messages.ts';
+  import { arrival } from '../ArrivalOverlay/arrival.state.svelte.ts';
   import { linkSlot } from '@base/features/login/presentation/presenters/linked-text.presenter.ts';
   import { termsChangedText } from '@base/features/login/presentation/presenters/terms.presenter.ts';
   import LinkedText from '../LinkedText/LinkedText.svelte';
   import ResendVerification from '../ResendVerification/ResendVerification.svelte';
+  import SignInProviders from '../SignInProviders/SignInProviders.svelte';
   import TermsCheckbox from '../TermsCheckbox/TermsCheckbox.svelte';
 
   // Built during initialisation: it reads the invitation of the link, and its mutation needs an owner.
@@ -77,6 +79,7 @@
   footer={legalFooter}
   title={t(signUpMessages.title)}
   description={state.sentEmail || state.signInNote ? undefined : t(signUpMessages.description)}
+  mark={arrival.leaving ? 'waiting' : 'idle'}
 >
   {#if state.signInNote}
     <p role="status" class="mb-6 text-center text-sm">{t(state.signInNote)}</p>
@@ -118,6 +121,12 @@
         />
       </p>
     {/if}
+    <!-- The first sign-in with a provider makes the account: the terms step then asks the acceptance. -->
+    <SignInProviders
+      providers={state.providers}
+      returnPath={state.returnPath}
+      source={state.source}
+    />
   {/if}
 
   {#if !state.signInNote}

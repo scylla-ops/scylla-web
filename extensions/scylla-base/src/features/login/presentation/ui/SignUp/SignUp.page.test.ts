@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { toast } from '@scylla/ui/utils';
@@ -22,6 +22,11 @@ let client: ReturnType<typeof withQueryClient>['queryClient'];
 let navigator: ReturnType<typeof installTestNavigator>;
 let resendVerificationEmail: ReturnType<typeof vi.fn>;
 
+/** What `ListSignInMethods` answers. */
+let methods: { providers: unknown[]; signUpMode: string; mailSender: string } | Error;
+
+const GITHUB = { slug: 'github', displayName: 'GitHub', kind: 'github' };
+
 let readLegalInfo: ReturnType<typeof withLegalInfo>['info'];
 
 /** Opens the page. `legal`: the legal settings of each read; none by default. */
@@ -31,11 +36,9 @@ const openAt = async (url: string, ...legal: LegalAnswer[]) => {
   login = vi.fn().mockResolvedValue(undefined);
   navigator = installTestNavigator();
   resendVerificationEmail = vi.fn().mockResolvedValue(undefined);
-  const listSignInMethods = vi.fn().mockResolvedValue({
-    providers: [],
-    signUpMode: 'open',
-    mailSender: 'no-reply@scylla.example',
-  });
+  const listSignInMethods = vi.fn(() =>
+    methods instanceof Error ? Promise.reject(methods) : Promise.resolve(methods),
+  );
   const cache = withQueryClient();
   client = cache.queryClient;
   const served = withLegalInfo(legal[0] ?? legalInfo(), ...legal.slice(1));
@@ -52,6 +55,10 @@ const openAt = async (url: string, ...legal: LegalAnswer[]) => {
   render(SignUpPage);
   await focusSettled();
 };
+
+beforeEach(() => {
+  methods = { providers: [], signUpMode: 'open', mailSender: 'no-reply@scylla.example' };
+});
 
 afterEach(() => {
   teardown.forEach(restore => restore());
@@ -249,6 +256,135 @@ describe('SignUpPage', () => {
     expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toMatch(
       /^\/login\?from=home-hero#next=/,
     );
+  });
+
+  describe('the identity providers', () => {
+    const withMode = (signUpMode: string, providers: unknown[] = [GITHUB]) => {
+      methods = { providers, signUpMode, mailSender: '' };
+    };
+    const button = () => screen.findByRole('link', { name: 'Continue with GitHub' });
+    const startOf = (link: HTMLElement) =>
+      new URL(link.getAttribute('href') ?? '', window.location.origin);
+    /** The answer of the server is on the page. */
+    const methodsRead = () => waitFor(() => expect(client.isFetching()).toBe(0));
+
+    it.each([
+      ['open', '/sign-up'],
+      ['open', '/sign-up#invitation=inv-42'],
+      ['invite_only', '/sign-up#invitation=inv-42'],
+    ])('are there in the mode %s at %s', async (mode, url) => {
+      withMode(mode);
+      await openAt(url);
+
+      expect(await button()).toHaveAttribute('rel', 'external');
+      expect(screen.getByText('or')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Create the account' })).toBeInTheDocument();
+    });
+
+    it.each([
+      ['invite_only', '/sign-up'],
+      ['closed', '/sign-up'],
+      ['closed', '/sign-up#invitation=inv-42'],
+    ])('are not there in the mode %s at %s', async (mode, url) => {
+      withMode(mode);
+      await openAt(url);
+      await methodsRead();
+
+      expect(screen.queryByRole('link', { name: /Continue with/ })).not.toBeInTheDocument();
+      expect(screen.queryByText('or')).not.toBeInTheDocument();
+    });
+
+    it('show no separator when the server has none', async () => {
+      withMode('open', []);
+      await openAt('/sign-up');
+      await methodsRead();
+
+      expect(screen.queryByText('or')).not.toBeInTheDocument();
+    });
+
+    it('are not there when the server does not tell them, and the form still works', async () => {
+      methods = new ScyllaError('down', { code: 'INTERNAL' });
+      await openAt('/sign-up');
+      await methodsRead();
+
+      expect(screen.queryByRole('link', { name: /Continue with/ })).not.toBeInTheDocument();
+      await fill();
+      expect(await screen.findByRole('status')).toHaveTextContent('We sent a link');
+    });
+
+    it('go away with the form when a mail waits', async () => {
+      withMode('open');
+      await openAt('/sign-up');
+      await button();
+
+      await fill();
+
+      await screen.findByRole('status');
+      expect(screen.queryByRole('link', { name: /Continue with/ })).not.toBeInTheDocument();
+    });
+
+    it('start with the origin, and come back to the app', async () => {
+      withMode('open');
+      await openAt('/sign-up?from=home-hero');
+
+      const start = startOf(await button());
+      expect(start.pathname).toBe('/auth/github/start');
+      expect(start.searchParams.get('from')).toBe('home-hero');
+      expect(start.searchParams.get('return_to')).toBe(`${window.location.origin}/`);
+    });
+
+    it('come back to the invitation, with no origin when there is none', async () => {
+      withMode('invite_only');
+      await openAt('/sign-up#invitation=inv-42');
+
+      const start = startOf(await button());
+      expect(start.searchParams.has('from')).toBe(false);
+      expect(start.searchParams.get('return_to')).toBe(
+        `${window.location.origin}/accept-invitation#token=inv-42&signed-up=1`,
+      );
+    });
+
+    it.each([
+      [
+        'and the privacy policy',
+        termsToAcceptAt('2.0'),
+        'By continuing, you agree to the Terms of service and acknowledge the Privacy policy.',
+      ],
+      [
+        'alone',
+        legalInfo(legalDocument('terms', { version: '2.0', acceptanceRequired: true })),
+        'By continuing, you agree to the Terms of service.',
+      ],
+    ])('have the notice of the terms %s', async (_case, legal, text) => {
+      withMode('open');
+      await openAt('/sign-up', legal);
+
+      expect(await screen.findByText(/By continuing, you agree/)).toHaveTextContent(text);
+    });
+
+    it('keep the origin out of the storage of the browser, and make the dots of the mark wait', async () => {
+      withMode('open');
+      await openAt('/sign-up?from=home-hero');
+      const stayHere = (event: Event) => event.preventDefault();
+      window.addEventListener('click', stayHere);
+      teardown.push(() => {
+        window.removeEventListener('click', stayHere);
+        sessionStorage.clear();
+      });
+
+      await userEvent.click(await button());
+
+      expect(sessionStorage.getItem('scylla.sign-in-arrival')).toContain('"to":"/"');
+      expect(JSON.stringify([{ ...sessionStorage }, { ...localStorage }, document.cookie])).not.toContain(
+        'home-hero',
+      );
+      await waitFor(() =>
+        expect(document.querySelector('[data-slot="logo-mark"]')).toHaveAttribute(
+          'data-state',
+          'waiting',
+        ),
+      );
+    });
   });
 
   describe('when the terms need an acceptance', () => {

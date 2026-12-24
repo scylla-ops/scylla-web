@@ -292,7 +292,26 @@ describe('LoginPage', () => {
     const href = new URL(button.getAttribute('href') ?? '', window.location.origin);
     expect(href.pathname).toBe('/auth/github/start');
     expect(href.searchParams.get('return_to')).toBe(`${window.location.origin}/acme/projects`);
+    expect(href.searchParams.has('from')).toBe(false);
     expect(button).toHaveAttribute('rel', 'external');
+  });
+
+  it('gives the origin of a sign-up to the provider, and keeps it out of the way back', async () => {
+    setUp(
+      makeFakeRepository({
+        listSignInMethods: vi.fn().mockResolvedValue({
+          providers: [{ slug: 'github', displayName: 'GitHub', kind: 'github' }],
+          signUpMode: 'open',
+        }),
+      }).repository,
+    );
+    history.replaceState(null, '', '/login?from=home-hero#next=%2F');
+    render(LoginPage);
+
+    const button = await screen.findByRole('link', { name: 'Continue with GitHub' });
+    const { searchParams } = new URL(button.getAttribute('href') ?? '', window.location.origin);
+    expect(searchParams.get('from')).toBe('home-hero');
+    expect(searchParams.get('return_to')).toBe(`${window.location.origin}/`);
   });
 
   describe('the notice of the terms under the providers', () => {

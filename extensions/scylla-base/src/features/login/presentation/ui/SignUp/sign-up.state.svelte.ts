@@ -11,7 +11,9 @@ import { navigateTo } from '@platform/context';
 import { toast } from '@scylla/ui/utils';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { SignUpInput } from '@base/features/login/domain/repository/login.repository.ts';
+import type { SignInProvider } from '@base/features/login/domain/structs/sign-in-methods.struct.ts';
 import type { LoginModule } from '@base/features/login/login.module.ts';
+import { loginQueries } from '../../login.queries.ts';
 import { takeFromFragment } from '../../mappers/fragment-token.mapper.ts';
 import { loginPath } from '../../mappers/return-path.mapper.ts';
 import { signUpSourceOf, withSignUpSource } from '../../mappers/sign-up-source.mapper.ts';
@@ -39,9 +41,10 @@ export class SignUpState {
   private readonly invitationToken = takeFromFragment('invitation') ?? '';
 
   /** The button of the public site that brought the person (`?from=…`). It stays in the address. */
-  private readonly source = signUpSourceOf(window.location.search);
+  readonly source = signUpSourceOf(window.location.search);
 
   private readonly legal = createQuery(() => legalQueries.info());
+  private readonly methods = createQuery(() => loginQueries.signInMethods());
 
   #acceptedTerms = $state(false);
 
@@ -94,6 +97,20 @@ export class SignUpState {
   /** The page of the invitation, which opens the workspace that the new account joined. */
   private get joinedPath(): string {
     return `/accept-invitation#token=${encodeURIComponent(this.invitationToken)}&signed-up=1`;
+  }
+
+  /** The page after the sign-in with a provider. */
+  get returnPath(): string {
+    return this.invitationToken ? this.joinedPath : '/';
+  }
+
+  /** The providers that can make an account: none while the sign-up mode of the server is not known. */
+  get providers(): readonly SignInProvider[] {
+    const { data } = this.methods;
+    const accepts =
+      data?.signUpMode === 'open' ||
+      (data?.signUpMode === 'invite_only' && this.invitationToken !== '');
+    return accepts ? data.providers : [];
   }
 
   /** The legal settings did not load: nobody knows whether the terms need an acceptance. */

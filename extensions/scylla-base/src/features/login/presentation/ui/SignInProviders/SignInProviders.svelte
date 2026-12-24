@@ -19,9 +19,11 @@
     providers: readonly SignInProvider[];
     /** The page of this app after the sign-in. */
     returnPath: string;
+    /** The origin of a sign-up (`signUpSourceOf`), for the server. */
+    source?: string;
   }
 
-  let { providers, returnPath }: Props = $props();
+  let { providers, returnPath, source }: Props = $props();
 
   const apiUrl: string = import.meta.env.VITE_API_URL ?? '';
 
@@ -52,7 +54,7 @@
       <Button
         variant="outline"
         class="w-full"
-        href={providerStartUrl(apiUrl, provider.slug, window.location.origin, returnPath)}
+        href={providerStartUrl(apiUrl, provider.slug, window.location.origin, returnPath, { source })}
         rel="external"
         onclick={event => arrival.leave(event, returnPath)}
       >
