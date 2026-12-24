@@ -30,17 +30,17 @@
   {#if job}
     <!-- The key starts with its parts: the status has no motion of its own when the job comes. -->
     {#key job.id}
-      <Badge variant="outline" class="max-w-full gap-1 pr-1 font-mono text-xs">
-        <CopyableText value={job.id} copyLabel={t(jobsMessages.copyJobId)} />
+      <Badge variant="outline" class="h-7 max-w-full pr-0.5 font-mono">
+        <CopyableText value={job.id} copyLabel={t(jobsMessages.copyJobId)} copyButtonClass="size-6" />
       </Badge>
       <div class="min-w-0">
         <JobStatus {job} />
       </div>
     {/key}
   {:else if loading}
-    <!-- The badges of the id (38 px) and of the status (34 px): they wrap as the real ones. -->
-    <Skeleton class="h-[38px] w-[309px] max-w-full rounded-full" />
-    <Skeleton class="h-[34px] w-48 rounded-full" />
+    <!-- The badges of the id (28 px, for its button) and of the status (32 px): they wrap as the real ones. -->
+    <Skeleton class="h-7 w-[303px] max-w-full rounded-full" />
+    <Skeleton class="h-8 w-48 rounded-full" />
   {/if}
 {/snippet}
 
