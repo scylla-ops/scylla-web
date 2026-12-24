@@ -16,6 +16,7 @@
   import { JobRunMark } from '@shared/presentation/ui';
   import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { jobMarkLink } from '../widget-navigation.ts';
+  import TimeAxis from '../parts/TimeAxis.svelte';
   import WidgetBody from '../parts/WidgetBody.svelte';
 
   interface Props {
@@ -32,6 +33,9 @@
 
   const ended = $derived(widgets.dayJobs.filter(job => job.finishedAt));
   const ticks = $derived(timelineTicks(ended, now()));
+  const axis = $derived(
+    timelineAxis().map((label, index, all) => ({ label, at: (index / (all.length - 1)) * 100 })),
+  );
   const marks = $derived(jobMarks(ended, widgets.pipelines));
   const failed = $derived(ended.filter(job => job.status === 'failed').length);
   const running = $derived(widgets.liveJobs.filter(job => job.status === 'running').length);
@@ -102,11 +106,7 @@
           </div>
         {/if}
       </div>
-      <div class="flex justify-between font-mono text-xs text-muted-foreground">
-        {#each timelineAxis() as label, index (index)}
-          <span>{label}</span>
-        {/each}
-      </div>
+      <TimeAxis marks={axis} />
     </div>
   </WidgetBody>
 </Widget>

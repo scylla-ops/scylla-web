@@ -6,7 +6,9 @@
   import { formatNumber, t } from '@scylla/ui/i18n';
   import { formatUtcDay } from '@shared/utils/date-utils.ts';
   import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
   import { minutesMessages as messages } from '@base/features/dashboard/presentation/messages/minutes.messages.ts';
+  import { monthRows } from '@base/features/dashboard/presentation/presenters/month-rows.presenter.ts';
   import { dayIn } from '@base/features/dashboard/presentation/presenters/zoned-day.presenter.ts';
   import type { DashboardPeriodState } from '@base/features/dashboard/presentation/ui/dashboard-period.state.svelte.ts';
   import type { DashboardWidgets } from '../dashboard-widgets.state.svelte.ts';
@@ -51,11 +53,14 @@
       .map(group => ({
         id: group.id,
         name: [...widgets.pipelines.values()].find(item => item.projectId === group.id)?.projectName ?? group.id.slice(-8),
+        seconds: group.figures.runTime,
         minutes: Math.round(group.figures.runTime / 60),
       }))
       .filter(row => row.minutes > 0),
   );
   const mostProject = $derived(Math.max(1, ...projects.map(row => row.minutes)));
+  /** The rows always give the total: with one project more than the rows, the last row has the others. */
+  const listed = $derived(monthRows(projects, stats?.totals.runTime ?? 0, PROJECT_ROWS[size]));
 </script>
 
 {#snippet usedBlock(big: boolean)}
@@ -68,14 +73,14 @@
   </div>
 {/snippet}
 
-{#snippet byProject(limit: number)}
+{#snippet byProject()}
   <div class="flex min-w-0 flex-col gap-1.5">
     <p class="flex items-center text-xs text-muted-foreground">
       <span>{t(messages.byProject)}</span>
       <span class="ml-auto pl-2">{t(messages.minutesColumn)}</span>
     </p>
     <ul class="flex flex-col gap-1">
-      {#each projects.slice(0, limit) as row (row.id)}
+      {#each listed.rows as row (row.id)}
         <li class="flex h-5 items-center gap-3">
           <WidgetLink link={projectLink(row.id, row.name)} data-hint={t(linkMessages.openProject)} class="w-24 shrink-0 truncate text-sm font-medium @max-md:w-auto @max-md:min-w-0 @max-md:shrink @max-md:grow">
             {row.name}
@@ -86,6 +91,14 @@
           <span class="w-10 shrink-0 text-right text-xs font-medium tabular-nums">{formatNumber(row.minutes)}</span>
         </li>
       {/each}
+      {#if listed.others}
+        <li data-part="other-projects" class="flex h-5 items-center gap-3 text-xs">
+          <span class="min-w-0 flex-1 truncate text-muted-foreground">
+            {listed.others.count > 0 ? t(messages.moreProjects(listed.others.count)) : t(messages.otherProjects)}
+          </span>
+          <span class="w-10 shrink-0 text-right font-medium tabular-nums">{formatNumber(listed.others.minutes)}</span>
+        </li>
+      {/if}
     </ul>
   </div>
 {/snippet}
@@ -98,6 +111,7 @@
   {size}
   {editing}
   title={t(messages.title)}
+  shortTitle={t(widgetMessages.short.minutes)}
   icon={HourglassIcon as LucideIcon}
   meta={size === 'xs' ? undefined : month}
   aside={size === 'xs' ? aside : undefined}
@@ -130,7 +144,7 @@
     {:else if size === 'm'}
       <div data-part="run-minutes" class="flex min-h-0 flex-1 items-center gap-6">
         <div class="w-[200px] shrink-0 @max-md:w-auto">{@render usedBlock(true)}</div>
-        <div class="min-w-0 flex-1">{@render byProject(PROJECT_ROWS.m)}</div>
+        <div class="min-w-0 flex-1">{@render byProject()}</div>
       </div>
     {:else}
       <div data-part="run-minutes" class="flex min-h-0 flex-1 flex-col gap-3">
@@ -155,7 +169,7 @@
             <span>{formatUtcDay(lastDay)}</span>
           </div>
         </div>
-        <div class="mt-auto">{@render byProject(PROJECT_ROWS.l)}</div>
+        <div class="mt-auto">{@render byProject()}</div>
       </div>
     {/if}
   </WidgetBody>

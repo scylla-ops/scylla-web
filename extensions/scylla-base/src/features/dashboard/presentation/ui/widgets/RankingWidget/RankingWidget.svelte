@@ -9,6 +9,7 @@
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
   import { rankingMessages as messages } from '@base/features/dashboard/presentation/messages/ranking.messages.ts';
   import { periodMeta } from '@base/features/dashboard/presentation/presenters/job-figures.presenter.ts';
   import type { RankingMetric, RankingRow } from '@base/features/dashboard/presentation/presenters/ranking.presenter.ts';
@@ -68,6 +69,7 @@
   {size}
   {editing}
   title={metric === 'slowest' ? t(messages.slowest) : t(messages.failing)}
+  shortTitle={t(metric === 'slowest' ? widgetMessages.short.slowest : widgetMessages.short.failing)}
   icon={ListOrderedIcon as LucideIcon}
   meta={size === 'm' || size === 'l' ? meta : size === 's' ? unit : undefined}
   aside={size === 'm' || size === 'l' ? aside : undefined}

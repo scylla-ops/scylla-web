@@ -14,6 +14,7 @@ import {
   integrationsLink,
   jobLink,
   jobMarkLink,
+  moreJobsLink,
   newRunnerLink,
   pipelineJobsLink,
   projectLink,
@@ -116,6 +117,24 @@ afterEach(() => {
 });
 
 describe('the links of the widgets', () => {
+  it('leads from the jobs with no row to the nearest page that has them all', () => {
+    const place = { ...JOB, shortId: '1' };
+    const otherPipeline = { ...place, pipelineId: 'pipeline-2' };
+    const otherProject = { ...otherPipeline, projectId: 'project-2' };
+
+    expect(moreJobsLink([place, place])).toMatchObject({
+      href: expect.stringMatching(/\/pipelines\/pipeline-1\/jobs$/),
+    });
+    expect(moreJobsLink([place, otherPipeline])).toMatchObject({
+      href: expect.stringMatching(/\/projects\/project-1$/),
+    });
+    expect(moreJobsLink([place, otherProject])).toMatchObject({
+      href: expect.stringMatching(/\/projects$/),
+      title: 'Open the projects',
+    });
+    expect(moreJobsLink([])).toBeNull();
+  });
+
   it('opens a job, and the logs of a node of the job', () => {
     expect(jobLink(JOB)).toEqual({
       href: '/acme/projects/project-1/pipelines/pipeline-1/jobs/job-1',

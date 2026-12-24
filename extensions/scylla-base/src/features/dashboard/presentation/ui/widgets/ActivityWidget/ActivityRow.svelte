@@ -24,6 +24,9 @@
   }
 
   let { line, look, link, timeZone, wide = false }: Props = $props();
+
+  /** S has no room for the name and the action of a person: the avatar gives the person. */
+  const actionFirst = $derived(!wide && line.mark.kind === 'person' && !!line.detail);
 </script>
 
 <li class="flex h-[22px] min-w-0 items-center gap-2">
@@ -48,8 +51,12 @@
       <span class="flex size-4 items-center justify-center rounded-[4px] bg-muted text-muted-foreground"><PlugIcon class="size-3" /></span>
     {/if}
   </span>
-  <WidgetLink {link} class={cn('truncate text-sm font-medium', wide ? 'shrink-0' : 'max-w-[50%] shrink-0 @max-3xl:max-w-none @max-3xl:shrink')}>{line.title}</WidgetLink>
-  {#if wide && line.job}<span class="shrink-0 font-mono text-xs text-muted-foreground">{line.job}</span>{/if}
-  <span class={cn('truncate text-xs text-muted-foreground', !wide && '@max-3xl:hidden')}>{line.detail}</span>
+  {#if actionFirst}
+    <WidgetLink {link} class="truncate text-xs"><span class="sr-only">{line.title}</span> {line.detail}</WidgetLink>
+  {:else}
+    <WidgetLink {link} class={cn('truncate text-sm font-medium', wide ? 'shrink-0' : 'max-w-[50%] shrink-0 @max-3xl:max-w-none @max-3xl:shrink')}>{line.title}</WidgetLink>
+    {#if wide && line.job}<span class="shrink-0 font-mono text-xs text-muted-foreground">{line.job}</span>{/if}
+    <span class={cn('truncate text-xs text-muted-foreground', !wide && '@max-3xl:hidden')}>{line.detail}</span>
+  {/if}
   <span class="ml-auto shrink-0 pl-2 font-mono text-xs text-muted-foreground tabular-nums">{clockIn(new Date(line.at), timeZone)}</span>
 </li>

@@ -6,6 +6,7 @@
   import { intlLocale, t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
+  import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
   import { heatmapMessages as messages } from '@base/features/dashboard/presentation/messages/heatmap.messages.ts';
   import {
     busiestCell,
@@ -86,6 +87,7 @@
   {size}
   {editing}
   title={t(messages.title)}
+  shortTitle={t(widgetMessages.short.byHour)}
   icon={CalendarDaysIcon as LucideIcon}
   meta={size === 'm' || size === 'l' ? t(messages.lastDays(heatmap.days)) : undefined}
   aside={size === 'xs' ? undefined : aside}

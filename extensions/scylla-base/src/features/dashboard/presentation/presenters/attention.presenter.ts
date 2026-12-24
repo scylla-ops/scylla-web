@@ -24,9 +24,9 @@ export const ATTENTION_ORDER: readonly AttentionKind[] = [
 
 export const ATTENTION_TONES: Readonly<Record<AttentionKind, ChartTone>> = {
   'job-failed': 'failed',
-  'fire-failed': 'warning',
+  'fire-failed': 'failed',
   'job-orphaned': 'skipped',
-  'fire-missed': 'canceled',
+  'fire-missed': 'outline',
   'runner-offline': 'queued',
   'approval-waiting': 'info',
 };

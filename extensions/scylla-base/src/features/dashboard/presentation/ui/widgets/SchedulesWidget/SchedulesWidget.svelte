@@ -8,7 +8,6 @@
   import { ChartDot, ChartLegendItem, Widget, type ChartTone, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { formatNumber, t } from '@scylla/ui/i18n';
-  import { cn } from '@scylla/ui/utils';
   import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { skipReasonText, triggerMutations } from '@base/features/triggers';
   import { scheduleMessages as messages } from '@base/features/dashboard/presentation/messages/schedules.messages.ts';
@@ -23,6 +22,7 @@
   import { jobLink, triggersLink } from '../widget-navigation.ts';
   import { createFittingRows } from '../parts/fitting-rows.state.svelte.ts';
   import ProblemCount from '../parts/ProblemCount.svelte';
+  import TimeAxis from '../parts/TimeAxis.svelte';
   import WidgetBody from '../parts/WidgetBody.svelte';
   import WidgetLink from '../parts/WidgetLink.svelte';
 
@@ -42,7 +42,7 @@
   const FIRE_ROWS = 5;
   const rows = createFittingRows({ height: 20, gap: 6 });
   // A skipped fire is not a problem: a run of the trigger still waited for a runner.
-  const TONES: Readonly<Record<FireState, ChartTone>> = { ok: 'passed', error: 'warning', missed: 'skipped', skipped: 'muted', none: 'muted' };
+  const TONES: Readonly<Record<FireState, ChartTone>> = { ok: 'passed', error: 'failed', missed: 'outline', skipped: 'muted', none: 'muted' };
   const VERBS = { ok: messages.fired, error: messages.fireFailed, missed: messages.timeMissed, skipped: messages.fireSkipped, none: messages.fired } as const;
 
   const data = $derived(widgets.schedules.data);
@@ -67,7 +67,12 @@
   const firstProblem = $derived(triggers.find(item => item.lastState === 'error' || item.lastState === 'missed'));
   const names = $derived(new Map(triggers.map(item => [item.id, item.pipelineName])));
   const since = $derived(widgets.since ? clockIn(new Date(widgets.since), timeZone) : clockIn(new Date(start - DAY_MS), timeZone));
-  const axis = $derived([0, 6, 12, 18, 24].map(hours => (hours === 0 ? t(messages.now) : clockIn(new Date(start + hours * 3_600_000), timeZone))));
+  const axis = $derived(
+    [0, 6, 12, 18, 24].map(hours => ({
+      label: hours === 0 ? t(messages.now) : clockIn(new Date(start + hours * 3_600_000), timeZone),
+      at: (hours / 24) * 100,
+    })),
+  );
 
   const fireNow = createMutation(() => triggerMutations.fireNow(firstProblem?.pipelineId ?? ''));
 
@@ -106,8 +111,8 @@
 {#snippet legend()}
   {#if problems > 0}
     <div class="flex flex-wrap items-center gap-x-3">
-      {#if failed > 0}<ChartLegendItem tone="warning" label={t(messages.fireFailed)} value={failed} />{/if}
-      {#if missed > 0}<ChartLegendItem tone="skipped" label={t(messages.timeMissed)} value={missed} />{/if}
+      {#if failed > 0}<ChartLegendItem tone={TONES.error} label={t(messages.fireFailed)} value={failed} />{/if}
+      {#if missed > 0}<ChartLegendItem tone={TONES.missed} label={t(messages.timeMissed)} value={missed} />{/if}
     </div>
   {/if}
 {/snippet}
@@ -115,11 +120,7 @@
 {#snippet timeline()}
   <div class="grid grid-cols-[136px_minmax(0,1fr)] items-center gap-y-2 @max-3xl:gap-y-1.5">
     <span></span>
-    <div class="flex justify-between text-xs text-muted-foreground tabular-nums">
-      {#each axis as label, index (index)}
-        <span class={cn('whitespace-nowrap', index % 2 === 1 && '@max-xl:hidden', index === 2 && '@max-xs:hidden')}>{label}</span>
-      {/each}
-    </div>
+    <TimeAxis marks={axis} />
     {#each triggers.slice(0, ROWS) as trigger (trigger.id)}
       <span class="flex min-w-0 items-center gap-2 pr-2">
         <ChartDot tone={TONES[trigger.lastState]} />
@@ -141,6 +142,7 @@
   {size}
   {editing}
   title={size === 'xs' ? t(messages.nextFire) : t(messages.title)}
+  shortTitle={t(widgetMessages.short.nextFire)}
   icon={CalendarClockIcon as LucideIcon}
   meta={size === 'xs' ? undefined : t(messages.next24h)}
   aside={size === 'xs' ? undefined : aside}
@@ -173,7 +175,7 @@
       </p>
     {:else if size === 's'}
       <div data-part="schedules" class="flex min-h-0 flex-1 flex-col gap-2">
-        <div class="min-h-0 flex-1" {@attach rows.attach}>
+        <div class="@container min-h-0 flex-1" {@attach rows.attach}>
           <ul class="flex flex-col gap-1.5">
             {#each nextByTrigger.slice(0, rows.of(ROWS)) as fire (fire.trigger.id)}
               <li class="flex h-5 min-w-0 items-center gap-3">
@@ -181,7 +183,7 @@
                 <WidgetLink link={triggersLink(fire.trigger)} data-hint={t(linkMessages.openTriggers)} class="truncate text-sm font-medium">
                   {fire.trigger.pipelineName}
                 </WidgetLink>
-                <span class="ml-auto shrink-0 text-xs text-muted-foreground @max-3xl:hidden">{t(messages.inTime(until(fire.at)))}</span>
+                <span class="ml-auto shrink-0 text-xs text-muted-foreground @max-[15rem]:hidden">{t(messages.inTime(until(fire.at)))}</span>
               </li>
             {/each}
           </ul>

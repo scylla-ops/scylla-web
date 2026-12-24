@@ -106,6 +106,7 @@
   {size}
   {editing}
   title={t(widgetMessages.runDuration)}
+  shortTitle={t(widgetMessages.short.duration)}
   icon={TimerIcon as LucideIcon}
   meta={size === 'xs'
     ? undefined

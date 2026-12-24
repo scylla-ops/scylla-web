@@ -22,6 +22,7 @@
   import { viewPermissionName } from '@base/features/dashboard/presentation/presenters/permission-name.presenter.ts';
   import { linkMessages } from '@base/features/dashboard/presentation/messages/links.messages.ts';
   import { runnerLink, runnersLink, newRunnerLink } from '../widget-navigation.ts';
+  import TimeAxis from '../parts/TimeAxis.svelte';
   import WidgetBody from '../parts/WidgetBody.svelte';
   import WidgetLink from '../parts/WidgetLink.svelte';
   import { createFittingRows } from '../parts/fitting-rows.state.svelte.ts';
@@ -81,19 +82,16 @@
 
   const rows = createFittingRows({ height: 18, gap: 6 });
   const tableRows = createFittingRows({ height: 24, gap: 0, header: 24 });
-  const MIN_ROWS_WITH_MORE = 3;
-  /** The runners of a list with room for `fit` rows. When some stay out, the last row tells how many. */
-  const listed = (fit: number): { shown: AppEntity[]; more: number } => {
-    const cut = fit < runners.length && fit >= MIN_ROWS_WITH_MORE;
-    const shown = runners.slice(0, cut ? fit - 1 : fit);
-    return { shown, more: cut ? runners.length - shown.length : 0 };
-  };
 
   const hourLabels = $derived.by(() => {
     const buckets = usage?.buckets ?? [];
     if (buckets.length < 2) return [];
-    const step = Math.floor((buckets.length - 1) / 4);
-    return [0, step, step * 2, step * 3].map(index => clockIn(new Date(buckets[index].start), timeZone)).concat(t(widgetMessages.now));
+    return [0, 1, 2, 3]
+      .map(quarter => {
+        const index = Math.floor((buckets.length * quarter) / 4);
+        return { label: clockIn(new Date(buckets[index].start), timeZone), at: (index / buckets.length) * 100 };
+      })
+      .concat({ label: t(widgetMessages.now), at: 100 });
   });
 </script>
 
@@ -116,12 +114,12 @@
 
 {#snippet moreLink(count: number)}
   <WidgetLink link={runnersLink()} data-hint={t(linkMessages.openRunners)} class="text-xs text-muted-foreground">
-    {t(messages.moreRunners(count))}
+    {t(widgetMessages.moreRows(count))}
   </WidgetLink>
 {/snippet}
 
 {#snippet table()}
-  {@const list = listed(tableRows.of(runners.length))}
+  {@const list = tableRows.cut(runners)}
   <Table density="compact" data-part="capacity-table" class="table-fixed text-xs">
     <TableHeader>
       <TableRow>
@@ -223,7 +221,7 @@
         </span>
       </div>
     {:else if size === 's'}
-      {@const list = listed(rows.of(Math.min(S_ROWS, runners.length)))}
+      {@const list = rows.cut(runners, S_ROWS)}
       <div data-part="capacity" class="flex min-h-0 flex-1 flex-col gap-3 @max-3xl:gap-2">
         <p class="flex min-w-0 items-baseline gap-1.5">
           <WidgetLink link={runnersLink()} data-hint={t(linkMessages.openRunners)} class="font-display text-3xl leading-10 font-medium tabular-nums @max-3xl:text-2xl @max-3xl:leading-8">
@@ -289,9 +287,7 @@
               {/each}
             </div>
             {#if hourLabels.length}
-              <div class="flex justify-between text-xs text-muted-foreground tabular-nums">
-                {#each hourLabels as label, index (index)}<span>{label}</span>{/each}
-              </div>
+              <TimeAxis marks={hourLabels} />
             {/if}
           </div>
         {/if}

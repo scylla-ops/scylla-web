@@ -134,6 +134,7 @@ const projectPrefix = (projectId: string) => `${getWorkspacePrefix()}/projects/$
  * a new tab. The caller names the project: a link can go out of the active project.
  */
 export const scyllaHref = {
+  projects: (): string => `${getWorkspacePrefix()}/projects`,
   project: (projectId: string): string => projectPrefix(projectId),
   jobs: (projectId: string, pipelineId: string): string =>
     `${projectPrefix(projectId)}/pipelines/${pipelineId}/jobs`,

@@ -160,10 +160,11 @@
           {#if peak}
             <div class="flex min-w-0 flex-col gap-1">
               <dt class="sr-only">{t(messages.peakRuns(peak.count))}</dt>
-              <dd class="truncate text-3xl leading-none @max-3xl:text-2xl @max-3xl:leading-none font-medium tracking-tight">
+              <dd class="min-w-0 text-3xl leading-none @max-3xl:text-2xl @max-3xl:leading-none font-medium tracking-tight">
                 <WidgetLink
                   link={peakHref ? { href: peakHref } : null}
                   data-hint={bucketHint(peak.start, bucket, period.timeZone ?? 'UTC')}
+                  class="block truncate"
                 >
                   {bucketLabel(peak.start, bucket, period.timeZone ?? 'UTC')}
                 </WidgetLink>

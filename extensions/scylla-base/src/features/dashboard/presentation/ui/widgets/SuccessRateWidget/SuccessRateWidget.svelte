@@ -127,6 +127,7 @@
   {size}
   {editing}
   title={t(messages.successRate)}
+  shortTitle={t(messages.short.successRate)}
   icon={GaugeIcon as LucideIcon}
   meta={size === 'xs' ? undefined : periodMeta(period.period)}
   aside={size === 'xs' ? aside : undefined}

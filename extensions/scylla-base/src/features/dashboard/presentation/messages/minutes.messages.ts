@@ -1,4 +1,4 @@
-import { msg } from '@lingui/core/macro';
+import { msg, plural } from '@lingui/core/macro';
 
 /** The texts of "Run minutes". */
 export const minutesMessages = {
@@ -9,6 +9,9 @@ export const minutesMessages = {
   pace: (minutes: string, day: string) => msg({ context: 'minutes', message: `At this pace: about ${minutes}\u00a0min by ${day}` }),
   paceShort: (minutes: string) => msg({ context: 'minutes', message: `At this pace: ~${minutes}\u00a0min` }),
   byProject: msg({ context: 'minutes', message: 'By project' }),
+  moreProjects: (count: number) =>
+    msg({ context: 'minutes', message: plural(count, { one: '+ # other project', other: '+ # other projects' }) }),
+  otherProjects: msg({ context: 'minutes', message: 'Other projects' }),
   minutesColumn: msg({ context: 'minutes', message: 'minutes' }),
   nothing: msg({ context: 'minutes', message: 'No run this month' }),
 };

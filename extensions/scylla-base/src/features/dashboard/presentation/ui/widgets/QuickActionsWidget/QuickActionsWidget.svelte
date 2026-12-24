@@ -192,7 +192,13 @@
   </Popover>
 {/snippet}
 
-<Widget {size} {editing} title={t(messages.quickActions)} icon={ZapIcon as LucideIcon}>
+<Widget
+  {size}
+  {editing}
+  title={t(messages.quickActions)}
+  shortTitle={t(messages.short.actions)}
+  icon={ZapIcon as LucideIcon}
+>
   {#if actions.length === 0}
     <WidgetState state="locked" {size} description={t(messages.noActionAllowed)} />
   {:else}

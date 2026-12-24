@@ -24,6 +24,5 @@ export const capacityMessages = {
   averagePerHour: (capacity: number) =>
     msg({ context: 'capacity', message: `average per hour · capacity ${capacity}` }),
   /** The runners that the list has no room for. */
-  moreRunners: (count: number) => msg({ context: 'capacity', message: `+ ${count} more` }),
   noRunner: msg({ context: 'capacity', message: 'No runner' }),
 };

@@ -225,7 +225,14 @@ narrower permission without moving that redirect target too.
   room there. `ProblemCount` gives an icon, the number and its word in the content of `xs` and `s`
   (Webhooks, Schedules). An offline runner has a ring in place of a full dot, and says "offline".
 - **A row of a list is whole or absent.** `createFittingRows` (`parts/`) counts the rows that fit in
-  the free height of the card (Capacity, Pipelines, Schedules).
+  the free height of the card (Capacity, Pipelines, Schedules, Right now). When rows stay out, the
+  last line gives their number ("+3 more", `cut`): in Right now it leads to the nearest page that has
+  these jobs (`moreJobsLink`), because the workspace has no list of its jobs.
+- **The projects of Run minutes give the total of the month** (`monthRows`): the last row has the
+  projects that have no row.
+- **`TimeAxis` puts an hour on its place**, centered; the first and the last one stay inside. A row
+  of labels with equal gaps is not on the scale of its chart.
+- **A person of Activity `s` shows by the avatar only**: the line has the room for the action.
 - **An empty widget adds its first item, for a person who can** (`WidgetBody` `emptyAction`, the
   links of `widget-navigation.ts`): Capacity gives "Add a runner" (`create_app`), Pipelines gives
   "New pipeline" in the project of the scope (`create_pipeline`), or "New project" with no scope
@@ -258,7 +265,7 @@ narrower permission without moving that redirect target too.
 - **Each widget takes `size`.** The default layout of the design: Sentence `l`, Timeline `m`,
   Right now `m`, Needs you `l`, Success rate `s`, Runners `s`, Pipelines `m`, Runs `m`, then four
   `xs` (Run minutes, Run duration, Right now, Runners). An `xs` widget with its own title in the
-  content sets `bare`.
+  content sets `bare`. A title that a phone would cut in `xs` has a `shortTitle` (one word).
 - **A widget that the user cannot read shows Locked.** Success rate, Run duration, Right now
   and Activity need `LIST_JOBS_BY_WORKSPACE`, Pipelines needs `LIST_PIPELINES_BY_WORKSPACE`,
   Needs you needs both. The server gives `GetJobStats` and `ListPipelineSummaries` with the same

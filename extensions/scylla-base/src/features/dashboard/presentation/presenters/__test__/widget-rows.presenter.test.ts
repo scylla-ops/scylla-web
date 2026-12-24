@@ -7,6 +7,7 @@ import {
   attentionCounts,
   attentionItems,
   jobMarks,
+  fitLiveRows,
   liveJobs,
   pipelineRows,
   pipelinesById,
@@ -40,6 +41,24 @@ const job = (overrides: Partial<JobEntity> = {}): JobEntity => ({
   createdAt: '2026-11-17T09:58:00Z',
   updatedAt: '2026-11-17T09:58:00Z',
   ...overrides,
+});
+
+describe('fitLiveRows', () => {
+  /** 28 + 2 × 48 + 12 for two running jobs, 16 between the lists, 24 + 2 × 24 + 8 for two waiting. */
+  const ALL = 232;
+
+  it('gives each job a row when the widget has the room', () => {
+    expect(fitLiveRows(ALL, 2, 2)).toEqual({ running: 2, waiting: 2 });
+  });
+
+  it('takes rows from the longer list, and keeps the line that counts them', () => {
+    expect(fitLiveRows(ALL, 2, 9)).toEqual({ running: 2, waiting: 1 });
+    expect(fitLiveRows(ALL, 9, 1)).toEqual({ running: 2, waiting: 1 });
+  });
+
+  it('keeps one row of each list, whatever the room', () => {
+    expect(fitLiveRows(10, 9, 9)).toEqual({ running: 1, waiting: 1 });
+  });
 });
 
 describe('liveJobs', () => {

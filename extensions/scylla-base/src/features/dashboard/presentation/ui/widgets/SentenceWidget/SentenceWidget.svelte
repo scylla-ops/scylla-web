@@ -95,7 +95,8 @@
           <li class="flex min-w-0 items-center gap-3">
             <ChartDot tone="running" />
             <span class="shrink-0 font-medium">{t(messages.running(live.running.length))}</span>
-            <span class="truncate text-xs text-muted-foreground">
+            <!-- The text is cut here: the padding keeps the focus ring of a link whole. -->
+            <span class="-m-1 truncate p-1 text-xs text-muted-foreground">
               {#each firstOfEach as row, index (row.jobId)}{#if index > 0}<span class="px-1" aria-hidden="true">·</span>{/if}<WidgetLink link={jobLink(row)} data-hint={t(linkMessages.openJob)}>{row.pipelineName}</WidgetLink>{/each}
             </span>
           </li>

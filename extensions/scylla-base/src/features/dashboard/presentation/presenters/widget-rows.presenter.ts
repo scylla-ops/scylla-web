@@ -211,6 +211,35 @@ export const liveJobs = (
   return { running, waiting };
 };
 
+/** The heights of "Right now" in the size `l`, in px: a title, its rows, and the line of the others. */
+const LIVE_RUNNING = { title: 28, row: 48, gap: 12, more: 28 };
+const LIVE_WAITING = { title: 24, row: 24, gap: 8, more: 24 };
+const LIVE_SECTION_GAP = 16;
+
+const liveHeight = (part: typeof LIVE_RUNNING, shown: number, total: number): number =>
+  part.title + shown * part.row + (shown - 1) * part.gap + (shown < total ? part.more : 0);
+
+/**
+ * How many jobs that run and that wait fit in `room` px, one under the other. The longer list gives
+ * its rows first, and each keeps one.
+ */
+export const fitLiveRows = (
+  room: number,
+  running: number,
+  waiting: number,
+): { running: number; waiting: number } => {
+  const shown = { running: Math.max(1, running), waiting: Math.max(1, waiting) };
+  const height = () =>
+    liveHeight(LIVE_RUNNING, shown.running, running) +
+    LIVE_SECTION_GAP +
+    liveHeight(LIVE_WAITING, shown.waiting, waiting);
+  while (height() > room && Math.max(shown.running, shown.waiting) > 1) {
+    if (shown.waiting >= shown.running) shown.waiting -= 1;
+    else shown.running -= 1;
+  }
+  return shown;
+};
+
 /**
  * What needs the user now: each red pipeline whose last ended job failed or was orphaned, and
  * each job that waits for an approval. Newest first. An item goes away when its problem is fixed.
