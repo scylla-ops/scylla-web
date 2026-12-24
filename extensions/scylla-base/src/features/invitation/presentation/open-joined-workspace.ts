@@ -13,12 +13,15 @@ export const openJoinedWorkspace = async (workspaceId: string): Promise<void> =>
 
 /**
  * Opens the workspace that a new account joined with the sign-up of its invitation. The server
- * gives no id for it: a new account has its own workspace, and this one.
+ * gives no id for it: a new account has its own workspace, and this one. False, with no change of
+ * page: the workspaces do not tell which one, so this is not the account of the invitation.
  */
-export const openInvitedWorkspace = async (): Promise<void> => {
+export const openInvitedWorkspace = async (): Promise<boolean> => {
   const me = sessionUserId();
   const joined = (await myWorkspaces()).filter(item => item.owner && item.owner.id !== me);
-  open(joined.length === 1 ? joined[0] : undefined);
+  if (joined.length !== 1) return false;
+  open(joined[0]);
+  return true;
 };
 
 const myWorkspaces = async (): Promise<WorkspaceEntity[]> => {

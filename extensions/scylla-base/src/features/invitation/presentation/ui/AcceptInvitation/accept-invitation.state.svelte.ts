@@ -40,9 +40,8 @@ export class AcceptInvitationState {
       } catch (error) {
         const refusal = ScyllaError.from(error);
         if (!REFUSALS.has(refusal.code)) throw error;
-        if (!this.link.signedUp) return refusal.userMessage();
-        await openInvitedWorkspace();
-        return null;
+        if (this.link.signedUp && (await openInvitedWorkspace())) return null;
+        return refusal.userMessage();
       }
       await openJoinedWorkspace(workspaceId);
       return null;

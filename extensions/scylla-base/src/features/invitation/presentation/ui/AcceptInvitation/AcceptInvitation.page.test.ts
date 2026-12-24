@@ -103,6 +103,27 @@ describe('AcceptInvitationPage', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['no workspace', []],
+    ['more than one workspace', ['ws-2', 'ws-3']],
+  ])('says that the link is not valid after a sign-up when %s can be the one', async (_, ids) => {
+    localStorage.setItem('userId', 'me');
+    openAt('/accept-invitation#token=used&signed-up=1', {
+      refusal: new ScyllaError('not open', { code: 'INVALID_ARGUMENT' }),
+      workspaces: ids.map(id => ({
+        id,
+        name: id,
+        slug: id,
+        owner: { id: 'bob', username: 'bob' },
+      })),
+    });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This invitation is no longer valid',
+    );
+    expect(navigator.navigate).not.toHaveBeenCalled();
+  });
+
   it('says that a refused link is not valid', async () => {
     openAt('/accept-invitation#token=used', {
       refusal: new ScyllaError('the invitation is used', { code: 'FAILED_PRECONDITION' }),
