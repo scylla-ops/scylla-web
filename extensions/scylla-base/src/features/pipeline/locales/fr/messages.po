@@ -2293,7 +2293,7 @@ msgstr "Cette pipeline n'a encore aucun nœud."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/community.messages.ts:121
 msgid "This version cannot be published yet: see the checks below."
-msgstr "Cette version ne peut pas encore être publiée : consultez les vérifications ci-dessous."
+msgstr "Cette version ne peut pas encore être publiée : consultez les vérifications ci-dessous."
 
 #: extensions/scylla-base/src/features/pipeline/presentation/messages/node.messages.ts:37
 msgid "Timeout"

@@ -680,7 +680,7 @@ describe('The edit mode', () => {
       goTo(path);
       navigate = installTestNavigator({
         pathname: () => route.pathname,
-        params: route.params as Record<string, string>,
+        params: route.params,
       }).navigate;
       return render(DashboardWithPanel);
     };
