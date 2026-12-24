@@ -93,7 +93,7 @@
   {#if value === null}
     <span class="ml-auto text-muted-foreground">—</span>
   {:else}
-    <span class="flex h-1 w-12 shrink-0 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+    <span class="flex h-1 w-12 shrink-0 overflow-hidden rounded-full bg-muted @max-md:hidden" aria-hidden="true">
       <ChartSegment tone={warn ? 'warning' : 'passed'} class="h-full rounded-full" style="width: {Math.min(100, value)}%" />
     </span>
     <span class="ml-auto tabular-nums">{loadText(value)}</span>
@@ -106,9 +106,9 @@
       <TableRow>
         <TableHead class="w-6 pb-2"><span class="sr-only">{t(messages.runner)}</span></TableHead>
         <TableHead class="pb-2">{t(messages.runner)}</TableHead>
-        <TableHead class="w-[78px] pb-2">{t(messages.slots)}</TableHead>
-        <TableHead class="w-[92px] pb-2">{t(messages.cpu)}</TableHead>
-        <TableHead class="w-[84px] pb-2">{t(messages.ram)}</TableHead>
+        <TableHead class="w-[78px] pb-2 @max-md:w-[70px]">{t(messages.slots)}</TableHead>
+        <TableHead class="w-[92px] pb-2 @max-md:w-12">{t(messages.cpu)}</TableHead>
+        <TableHead class="w-[84px] pb-2 @max-md:w-10">{t(messages.ram)}</TableHead>
       </TableRow>
     </TableHeader>
     <TableBody>
@@ -117,10 +117,10 @@
           <TableCell>{@render runnerIcon(runner)}</TableCell>
           <TableCell class="pr-2">
             <span class="flex min-w-0 items-baseline gap-1.5">
-              <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class={cn('shrink-0 font-mono text-[13px]', !runner.connected && 'text-muted-foreground')}>
+              <WidgetLink link={runnerLink(runner.id)} title={t(linkMessages.openRunner)} class={cn('shrink-0 font-mono text-[13px] @max-md:shrink @max-md:truncate', !runner.connected && 'text-muted-foreground')}>
                 {runner.name}
               </WidgetLink>
-              <span class="truncate text-muted-foreground">
+              <span class="truncate text-muted-foreground @max-md:hidden">
                 {runner.connected ? hostLine(runner) : t(messages.offlineFor(shortAgo(runner.lastSeenAt)))}
               </span>
             </span>
@@ -171,8 +171,9 @@
     {#if size === 'xs'}
       <div data-part="capacity" class="flex h-7 min-w-0 items-center gap-1.5">
         <span class="font-display text-xl font-medium tabular-nums">{capacity.busy}/{capacity.slots}</span>
-        <span class="text-xs text-muted-foreground">{t(messages.slotsBusy)}</span>
-        <span class="ml-auto flex shrink-0 gap-[3px]" aria-hidden="true">
+        <span class="text-xs whitespace-nowrap text-muted-foreground @max-lg:sr-only">{t(messages.slotsBusy)}</span>
+        <!-- The slots with no room go away whole. -->
+        <span class="ml-auto flex h-3.5 min-w-0 shrink-0 gap-[3px] @max-lg:shrink @max-lg:flex-wrap @max-lg:overflow-hidden" aria-hidden="true">
           {#each capacity.states.filter(state => state !== 'offline').slice(0, XS_SLOTS) as state, index (index)}
             <ChartSlot {state} />
           {/each}

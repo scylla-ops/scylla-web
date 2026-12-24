@@ -127,18 +127,18 @@
   >
     {#if totals}
       {#if size === 'xs'}
-        <p data-part="run-duration" class="flex h-7 items-center gap-2">
-          <span class="font-display text-xl font-medium tabular-nums">{durationText(totals.p50Duration)}</span>
+        <p data-part="run-duration" class="flex h-7 flex-wrap items-center gap-x-2 overflow-hidden">
+          <span class="font-display text-xl leading-7 font-medium whitespace-nowrap tabular-nums">{durationText(totals.p50Duration)}</span>
           <ChangeBadge change={p50Change} />
         </p>
       {:else if size === 's'}
         <div data-part="run-duration" class="flex min-h-0 flex-1 flex-col gap-1">
-          <p class="flex items-center gap-2">
-            <span class="font-display text-[34px] leading-10 font-medium tabular-nums">{durationText(totals.p50Duration)}</span>
+          <p class="flex items-center gap-x-2 @max-3xl:flex-wrap">
+            <span class="font-display text-[34px] leading-10 font-medium whitespace-nowrap tabular-nums @max-3xl:text-xl @max-3xl:leading-6">{durationText(totals.p50Duration)}</span>
             <ChangeBadge change={p50Change} />
           </p>
           <p class="text-xs text-muted-foreground">{t(messages.p50p95(durationText(totals.p95Duration)))}</p>
-          {@render chart('mt-2 flex-1', true)}
+          {@render chart('mt-2 flex-1 @max-3xl:mt-0', true)}
         </div>
       {:else if size === 'm'}
         <div data-part="run-duration" class="flex min-h-0 flex-1 gap-6">
@@ -146,19 +146,20 @@
             <div class="flex flex-col gap-0.5">
               <span class="text-xs text-muted-foreground">{t(messages.p50Median)}</span>
               <p class="flex items-center gap-2">
-                <span class="font-display text-[34px] leading-10 font-medium tabular-nums">{durationText(totals.p50Duration)}</span>
+                <span class="font-display text-[34px] leading-10 font-medium whitespace-nowrap tabular-nums @max-3xl:text-2xl @max-3xl:leading-8">{durationText(totals.p50Duration)}</span>
                 <ChangeBadge change={p50Change} />
               </p>
             </div>
             <div class="flex flex-col gap-0.5">
               <span class="text-xs text-muted-foreground">{t(messages.p95)}</span>
               <p class="flex items-center gap-2">
-                <span class="font-display text-xl font-medium tabular-nums">{durationText(totals.p95Duration)}</span>
+                <span class="font-display text-xl font-medium whitespace-nowrap tabular-nums">{durationText(totals.p95Duration)}</span>
                 <ChangeBadge change={p95Change} />
               </p>
             </div>
           </div>
-          {@render chart('flex-1', true)}
+          <!-- A small phone has room for the values alone. -->
+          {@render chart('min-w-0 flex-1 @max-xs:hidden', true)}
         </div>
       {:else}
         <div data-part="run-duration" class="flex min-h-0 flex-1 flex-col gap-3">
@@ -173,7 +174,7 @@
             <div class="flex flex-col gap-0.5">
               <span class="text-xs text-muted-foreground">{t(messages.p95)}</span>
               <p class="flex items-center gap-2">
-                <span class="font-display text-xl font-medium tabular-nums">{durationText(totals.p95Duration)}</span>
+                <span class="font-display text-xl font-medium whitespace-nowrap tabular-nums">{durationText(totals.p95Duration)}</span>
                 <ChangeBadge change={p95Change} />
               </p>
             </div>

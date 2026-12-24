@@ -5,6 +5,7 @@
   import { ChartDot, ChartLegendItem, ChartSegment, Widget, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { cn } from '@scylla/ui/utils';
   import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import type { AttentionItem } from '@base/features/dashboard/domain/structs/attention.struct.ts';
   import { attentionMessages as messages } from '@base/features/dashboard/presentation/messages/attention.messages.ts';
@@ -91,13 +92,13 @@
   >
     {#if clear}
       {#if size === 'xs'}
-        <p data-part="needs-you" class="flex items-center gap-2 font-display text-xl leading-7 font-medium">
-          <CircleCheckIcon aria-hidden="true" class="size-4 text-primary" />
+        <p data-part="needs-you" class="flex items-center gap-2 font-display text-xl leading-7 font-medium whitespace-nowrap @max-lg:gap-1.5 @max-lg:text-base">
+          <CircleCheckIcon aria-hidden="true" class="size-4 shrink-0 text-primary" />
           {t(messages.allClear)}
         </p>
       {:else}
         <div data-part="needs-you" class="m-auto flex max-w-[400px] flex-col items-center gap-2 text-center">
-          <span class="flex size-9 items-center justify-center rounded-full bg-muted">
+          <span class={cn('flex size-9 items-center justify-center rounded-full bg-muted', size === 'm' && '@max-3xl:hidden')}>
             <CircleCheckIcon aria-hidden="true" class="size-[18px] text-primary" />
           </span>
           <p class="font-display text-[15px] font-medium">{t(messages.allClear)}</p>

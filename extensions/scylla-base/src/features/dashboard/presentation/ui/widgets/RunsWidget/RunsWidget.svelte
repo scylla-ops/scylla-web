@@ -182,7 +182,7 @@
     {:else}
       <div data-part="runs" class="flex min-h-0 flex-1 items-end gap-6">
         <div class="flex min-w-32 shrink-0 flex-col gap-1">
-          <p class="text-5xl font-medium tracking-tight tabular-nums">{countText(total)}</p>
+          <p class="text-5xl font-medium tracking-tight tabular-nums @max-3xl:text-3xl">{countText(total)}</p>
           <p class="text-xs text-muted-foreground">{perBucketText(total, bars.length, bucket)}</p>
           <div class="mt-1"><ChangeBadge {change} /></div>
         </div>

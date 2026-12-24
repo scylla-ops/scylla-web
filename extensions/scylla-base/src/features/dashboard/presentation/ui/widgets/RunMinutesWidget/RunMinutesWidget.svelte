@@ -71,15 +71,15 @@
   <div class="flex min-w-0 flex-col gap-1.5">
     <p class="flex items-center text-xs text-muted-foreground">
       <span>{t(messages.byProject)}</span>
-      <span class="ml-auto">{t(messages.minutesColumn)}</span>
+      <span class="ml-auto pl-2">{t(messages.minutesColumn)}</span>
     </p>
     <ul class="flex flex-col gap-1">
       {#each projects.slice(0, limit) as row (row.id)}
         <li class="flex h-5 items-center gap-3">
-          <WidgetLink link={projectLink(row.id, row.name)} title={t(linkMessages.openProject)} class="w-24 shrink-0 truncate text-sm font-medium">
+          <WidgetLink link={projectLink(row.id, row.name)} title={t(linkMessages.openProject)} class="w-24 shrink-0 truncate text-sm font-medium @max-md:w-auto @max-md:min-w-0 @max-md:shrink @max-md:grow">
             {row.name}
           </WidgetLink>
-          <span class="flex h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+          <span class="flex h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted @max-md:hidden" aria-hidden="true">
             <ChartSegment tone="passed" class="h-full rounded-full" style="width: {(row.minutes / mostProject) * 100}%" />
           </span>
           <span class="w-10 shrink-0 text-right text-xs font-medium tabular-nums">{formatNumber(row.minutes)}</span>
@@ -113,21 +113,21 @@
     emptyTitle={t(messages.nothing)}
   >
     {#if size === 'xs'}
-      <p data-part="run-minutes" class="flex h-7 items-center gap-1.5">
-        <span class="font-display text-xl font-medium tabular-nums">{t(messages.minutes(formatNumber(used)))}</span>
-        <span class="truncate text-xs text-muted-foreground">{t(messages.thisMonth)}</span>
+      <p data-part="run-minutes" class="flex h-7 flex-wrap items-center gap-x-1.5 overflow-hidden">
+        <span class="font-display text-xl leading-7 font-medium whitespace-nowrap tabular-nums">{t(messages.minutes(formatNumber(used)))}</span>
+        <span class="text-xs whitespace-nowrap text-muted-foreground">{t(messages.thisMonth)}</span>
       </p>
     {:else if size === 's'}
       <div data-part="run-minutes" class="flex min-h-0 flex-1 flex-col justify-between gap-2">
         {@render usedBlock(true)}
         <p class="flex items-center gap-2 text-xs text-muted-foreground">
           <ChartDot tone="muted" />
-          <span class="truncate">{t(messages.paceShort(formatNumber(pace)))}</span>
+          <span class="truncate @max-3xl:whitespace-normal">{t(messages.paceShort(formatNumber(pace)))}</span>
         </p>
       </div>
     {:else if size === 'm'}
       <div data-part="run-minutes" class="flex min-h-0 flex-1 items-center gap-6">
-        <div class="w-[200px] shrink-0">{@render usedBlock(true)}</div>
+        <div class="w-[200px] shrink-0 @max-md:w-auto">{@render usedBlock(true)}</div>
         <div class="min-w-0 flex-1">{@render byProject(PROJECT_ROWS.m)}</div>
       </div>
     {:else}

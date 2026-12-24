@@ -67,11 +67,12 @@
 {#snippet header(meta: string, aside: Snippet)}
   <div class="flex h-5 min-w-0 shrink-0 items-center gap-2">
     {@render dot()}
-    <WidgetLink link={runner ? runnerLink(runner.id) : null} title={t(linkMessages.openRunner)} class="shrink-0 font-display text-[15px] font-medium">
+    <WidgetLink link={runner ? runnerLink(runner.id) : null} title={t(linkMessages.openRunner)} class="min-w-0 truncate font-display text-[15px] font-medium">
       {runner?.name}
     </WidgetLink>
-    {#if meta}<span class="truncate text-xs text-muted-foreground">{meta}</span>{/if}
-    <span class="ml-auto shrink-0">{@render aside()}</span>
+    {#if meta}<span class="min-w-0 shrink-[9999] truncate text-xs text-muted-foreground">{meta}</span>{/if}
+    <!-- One narrow column has room for the name: the dot gives the state. -->
+    <span class={cn('ml-auto shrink-0', size === 's' && '@max-3xl:sr-only')}>{@render aside()}</span>
   </div>
 {/snippet}
 
@@ -142,18 +143,18 @@
           <span class="truncate pl-4 text-xs text-muted-foreground">{t(messages.jobsOf(view.busy, view.slots.length))} · {seen}</span>
         </div>
       {:else if size === 's'}
-        <div data-part="runner" class="flex min-h-0 flex-1 flex-col gap-3">
+        <div data-part="runner" class="flex min-h-0 flex-1 flex-col gap-3 @max-3xl:gap-2">
           {@render header('', state)}
-          <p class="truncate font-mono text-xs text-muted-foreground">{view.facts.join(' · ')}</p>
-          <div class="mt-auto flex flex-col gap-3">
+          <p class="truncate font-mono text-xs text-muted-foreground @max-3xl:hidden">{view.facts.join(' · ')}</p>
+          <div class="mt-auto flex flex-col gap-3 @max-3xl:gap-2">
             {@render meter(t(messages.cpu), view.load.cpu, (view.load.cpu ?? 0) >= HOT_CPU)}
             {@render meter(t(messages.ram), view.load.ram, false)}
           </div>
           <p class="flex min-w-0 items-center gap-2 text-xs">
             {@render slots()}
-            <span class="shrink-0 text-muted-foreground">{t(messages.jobsOf(view.busy, view.slots.length))}</span>
+            <span class="shrink-0 text-muted-foreground @max-3xl:shrink @max-3xl:truncate">{t(messages.jobsOf(view.busy, view.slots.length))}</span>
             {#if view.running[0]}
-              <WidgetLink link={jobLink(view.running[0])} title={t(linkMessages.openJob)} class="ml-auto truncate font-medium">
+              <WidgetLink link={jobLink(view.running[0])} title={t(linkMessages.openJob)} class="ml-auto truncate font-medium @max-3xl:hidden">
                 {view.running[0].pipelineName}
               </WidgetLink>
             {/if}
@@ -171,7 +172,7 @@
                 <span class="text-sm text-muted-foreground">{t(messages.nothingRuns)}</span>
               {/each}
               <span class="mt-1 flex items-center gap-2 text-xs text-muted-foreground">{@render slots()}{t(messages.slotsOf(view.busy, view.slots.length))}</span>
-              <span class="mt-auto">{@render chips()}</span>
+              <span class="mt-auto @max-3xl:hidden">{@render chips()}</span>
             </div>
             <div class="flex min-w-0 flex-1 flex-col gap-3">
               <LoadBars class="flex-1" label={t(messages.cpuDay)} value={view.load.cpu} bars={cpuBars} tone="passed" />

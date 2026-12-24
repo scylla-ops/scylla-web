@@ -125,7 +125,8 @@
 {#snippet face(action: Action, props: Record<string, unknown> = {})}
   {@const Icon = action.icon}
   {#if size === 'xs'}
-    <Button variant="outline" size="icon" class="size-8" aria-label={action.label} title={action.label} {...props}>
+    <!-- The narrow grid has room for four, a small phone for three. -->
+    <Button variant="outline" size="icon" class="size-8 @max-3xl:size-7 @max-3xl:nth-[n+5]:hidden @max-xs:nth-[n+4]:hidden" aria-label={action.label} title={action.label} {...props}>
       <Icon aria-hidden="true" />
     </Button>
   {:else}
@@ -135,7 +136,7 @@
       title={action.label}
       class={cn(
         'min-w-0 gap-1.5 px-2.5',
-        size === 's' ? 'h-7 w-full text-xs' : 'h-9 w-[calc((100%-16px)/3)] text-[13px]',
+        size === 's' ? 'h-7 w-full text-xs @max-3xl:h-6.5' : 'h-9 w-[calc((100%-16px)/3)] text-[13px]',
       )}
       {...props}
     >
@@ -192,8 +193,8 @@
       data-part="quick-actions"
       class={cn(
         'flex flex-1',
-        size === 'xs' && 'items-center gap-2',
-        size === 's' && 'flex-col gap-1.5',
+        size === 'xs' && 'items-center gap-2 @max-3xl:gap-1',
+        size === 's' && 'flex-col gap-1.5 @max-3xl:gap-1',
         size !== 'xs' && size !== 's' && 'flex-wrap content-center justify-center gap-2',
       )}
     >

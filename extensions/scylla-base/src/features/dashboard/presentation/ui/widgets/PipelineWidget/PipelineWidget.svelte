@@ -71,11 +71,12 @@
 {#snippet header(meta: string, aside: Snippet)}
   <div class="flex h-6 min-w-0 shrink-0 items-center gap-2">
     <Icon aria-hidden="true" class={cn('size-4 shrink-0', view.toneText)} />
-    <WidgetLink link={pipelineJobsLink(summary)} title={t(linkMessages.openJobs)} class="shrink-0 font-display text-[15px] font-medium">
+    <WidgetLink link={pipelineJobsLink(summary)} title={t(linkMessages.openJobs)} class="min-w-0 truncate font-display text-[15px] font-medium">
       {summary?.name}
     </WidgetLink>
-    {#if meta}<span class="truncate text-xs text-muted-foreground">{meta}</span>{/if}
-    <span class="ml-auto shrink-0">{@render aside()}</span>
+    {#if meta}<span class="min-w-0 shrink-[9999] truncate text-xs text-muted-foreground">{meta}</span>{/if}
+    <!-- One narrow column has room for the name alone. -->
+    <span class={cn('ml-auto shrink-0', size === 's' && '@max-3xl:hidden')}>{@render aside()}</span>
   </div>
 {/snippet}
 
@@ -102,8 +103,8 @@
 {/snippet}
 
 {#snippet figure(value: string, label: string)}
-  <div class="flex flex-col">
-    <span class="font-display text-[28px] leading-9 font-medium tabular-nums">{value}</span>
+  <div class="flex flex-col @max-3xl:nth-[4]:hidden @max-3xl:nth-[-n+2]:shrink-0">
+    <span class="font-display text-[28px] leading-9 font-medium whitespace-nowrap tabular-nums @max-3xl:text-xl @max-3xl:leading-7">{value}</span>
     <span class="text-xs text-muted-foreground">{label}</span>
   </div>
 {/snippet}
@@ -148,7 +149,7 @@
       {:else if size === 's'}
         <div data-part="pipeline" class="flex min-h-0 flex-1 flex-col gap-2">
           {@render header('', project)}
-          <WidgetLink link={lineRun ? view.jobLink(lineRun.id) : null} title={t(linkMessages.openJob)} class="truncate text-xs text-muted-foreground">
+          <WidgetLink link={lineRun ? view.jobLink(lineRun.id) : null} title={t(linkMessages.openJob)} class="truncate text-xs text-muted-foreground @max-3xl:hidden">
             {lastText}
           </WidgetLink>
           <p class="mt-auto flex items-baseline gap-2">
@@ -157,25 +158,25 @@
           </p>
           {@render strip('h-3', row.strip.length)}
           <p class="flex items-center gap-2 text-xs text-muted-foreground">
-            <span>{t(messages.medianOf(row.median))}</span>
-            <span class="ml-auto truncate">{onText}</span>
+            <span class="truncate">{t(messages.medianOf(row.median))}</span>
+            <span class="ml-auto truncate @max-3xl:hidden">{onText}</span>
           </p>
         </div>
       {:else}
-        <div data-part="pipeline" class="flex min-h-0 flex-1 flex-col gap-3">
+        <div data-part="pipeline" class="flex min-h-0 flex-1 flex-col gap-3 @max-3xl:gap-2">
           {@render header(`${summary.projectName} · ${row.trigger}`, runButton)}
-          <div class="flex gap-10">
+          <div class="flex gap-10 @max-3xl:gap-4">
             {@render figure(row.rate, t(messages.success))}
             {@render figure(row.median, t(messages.median))}
             {@render figure(view.runs === null ? '—' : String(view.runs), t(messages.runsIn(periodMeta(period.period))))}
             {@render figure(last ? shortAgo(last.at) : '—', t(messages.sinceLastRun))}
           </div>
           <div class="flex flex-col gap-1.5">
-            <span class="text-xs text-muted-foreground">{t(messages.lastRuns(row.strip.length))}</span>
+            <span class={cn('text-xs text-muted-foreground', size === 'm' && '@max-3xl:sr-only')}>{t(messages.lastRuns(row.strip.length))}</span>
             {@render strip('h-[18px]', row.strip.length)}
           </div>
           {#if view.stages.length > 0}
-            <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+            <div class={cn('flex min-w-0 flex-wrap items-center gap-1.5', size === 'm' && '@max-3xl:hidden')}>
               <WidgetLink link={view.newestId ? view.jobLink(view.newestId) : null} title={t(linkMessages.openJob)} class="font-mono text-xs text-muted-foreground">
                 {view.newestShortId}
               </WidgetLink>

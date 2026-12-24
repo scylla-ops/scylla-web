@@ -8,6 +8,7 @@
   import { ChartDot, ChartLegendItem, Widget, type ChartTone, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { cn } from '@scylla/ui/utils';
   import { isLoadFailed } from '@shared/presentation/presenters/load-failure.presenter.ts';
   import { skipReasonText, triggerMutations } from '@base/features/triggers';
   import { scheduleMessages as messages } from '@base/features/dashboard/presentation/messages/schedules.messages.ts';
@@ -115,7 +116,9 @@
   <div class="grid grid-cols-[136px_minmax(0,1fr)] items-center gap-y-2">
     <span></span>
     <div class="flex justify-between text-xs text-muted-foreground tabular-nums">
-      {#each axis as label, index (index)}<span>{label}</span>{/each}
+      {#each axis as label, index (index)}
+        <span class={cn('whitespace-nowrap', index % 2 === 1 && '@max-xl:hidden', index === 2 && '@max-xs:hidden')}>{label}</span>
+      {/each}
     </div>
     {#each triggers.slice(0, ROWS) as trigger (trigger.id)}
       <span class="flex min-w-0 items-center gap-2 pr-2">
@@ -158,7 +161,7 @@
       {@const next = nextFires[0]}
       <p data-part="schedules" class="flex h-7 min-w-0 items-center gap-2">
         {#if next}
-          <span class="font-display text-xl font-medium tabular-nums">{until(next.at)}</span>
+          <span class="font-display text-xl font-medium whitespace-nowrap tabular-nums">{until(next.at)}</span>
           <WidgetLink link={triggersLink(next.trigger)} title={t(linkMessages.openTriggers)} class="truncate text-xs text-muted-foreground">
             {next.trigger.pipelineName}
           </WidgetLink>
@@ -173,7 +176,7 @@
               <WidgetLink link={triggersLink(fire.trigger)} title={t(linkMessages.openTriggers)} class="truncate text-sm font-medium">
                 {fire.trigger.pipelineName}
               </WidgetLink>
-              <span class="ml-auto shrink-0 text-xs text-muted-foreground">{t(messages.inTime(until(fire.at)))}</span>
+              <span class="ml-auto shrink-0 text-xs text-muted-foreground @max-3xl:hidden">{t(messages.inTime(until(fire.at)))}</span>
             </li>
           {/each}
         </ul>

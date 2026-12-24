@@ -83,15 +83,16 @@
       {@const row = shown[0]}
       <div data-part="ranking" class="flex h-7 min-w-0 items-center gap-2">
         {@render name(row, 'flex-1 text-base')}
-        <span class="shrink-0 font-mono text-sm tabular-nums">{row.value}</span>
+        <span class="shrink-0 font-mono text-sm tabular-nums @max-3xl:font-sans @max-3xl:text-xs">{row.value}</span>
       </div>
     {:else if size === 's'}
       <ol data-part="ranking" class="flex min-h-0 flex-col gap-2.5">
         {#each shown as row (row.id)}
-          <li class="flex flex-col gap-1">
+          <!-- One narrow column has room for three. -->
+          <li class="flex flex-col gap-1 @max-3xl:nth-[n+4]:hidden">
             <span class="flex min-w-0 items-baseline gap-2">
               {@render name(row, 'flex-1')}
-              <span class="shrink-0 font-mono text-[13px] tabular-nums">{row.value}</span>
+              <span class="shrink-0 font-mono text-[13px] tabular-nums @max-3xl:font-sans @max-3xl:text-xs">{row.value}</span>
             </span>
             {@render bar(row, 'w-full')}
           </li>
@@ -102,10 +103,10 @@
         {#each shown as row (row.id)}
           <li class="flex h-7 min-w-0 items-center gap-3">
             <span class="w-4 shrink-0 text-xs text-muted-foreground tabular-nums">{row.rank}</span>
-            {@render name(row, 'w-[30%] shrink-0')}
-            {@render bar(row, 'min-w-8 flex-1')}
-            <span class="w-16 shrink-0 text-right font-mono text-[13px] tabular-nums">{row.value}</span>
-            <span class={cn('w-16 shrink-0 text-right text-xs tabular-nums', row.change && CHANGE_TONES[row.change.tone])}>
+            {@render name(row, 'w-[30%] shrink-0 @max-md:w-auto @max-md:shrink @max-md:grow')}
+            {@render bar(row, 'min-w-8 flex-1 @max-md:hidden')}
+            <span class="min-w-16 shrink-0 whitespace-nowrap text-right font-mono text-[13px] tabular-nums">{row.value}</span>
+            <span class={cn('w-16 shrink-0 text-right text-xs tabular-nums @max-md:w-12', row.change && CHANGE_TONES[row.change.tone])}>
               {row.change?.label ?? ''}
             </span>
           </li>

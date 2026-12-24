@@ -62,9 +62,9 @@
 
 {#snippet legend()}
   <span class="flex items-center gap-1.5">
-    <span>{t(messages.less)}</span>
+    <span class="@max-sm:sr-only">{t(messages.less)}</span>
     {#each LEGEND as level (level)}<ChartHeatCell {level} />{/each}
-    <span>{t(messages.more)}</span>
+    <span class="@max-sm:sr-only">{t(messages.more)}</span>
   </span>
 {/snippet}
 

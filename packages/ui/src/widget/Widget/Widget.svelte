@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { LucideIcon } from '../../icon.ts';
+  import { Tooltip, TooltipContent, TooltipTrigger } from '../../primitives/index.ts';
   import { cn } from '../../utils/index.ts';
   import { widgetSpanStyle, type WidgetSize } from '../widget-size.ts';
 
@@ -39,7 +40,21 @@
   }: Props = $props();
 
   const titleId = $props.id();
+
+  let titleCut = $state(false);
+  /** A cut title takes the focus and has a tooltip. A whole title is plain text. */
+  const watchTitle = (heading: HTMLElement) => {
+    const text = document.createRange();
+    const observer = new ResizeObserver(() => {
+      text.selectNodeContents(heading);
+      titleCut = text.getBoundingClientRect().width > heading.clientWidth + 0.5;
+    });
+    observer.observe(heading);
+    return () => observer.disconnect();
+  };
   const compact = $derived(size === 'xs');
+  // One column of the narrow grid (a phone) has room for the title alone.
+  const oneColumn = $derived(size === 'xs' || size === 's');
 </script>
 
 <section
@@ -69,13 +84,26 @@
         {/if}
         <h3
           id={titleId}
-          class={cn('truncate', compact ? 'text-xs text-muted-foreground' : 'font-display text-[15px] font-medium')}
+          {@attach bare ? undefined : watchTitle}
+          class={cn('min-w-0 truncate', compact ? 'text-xs text-muted-foreground' : 'font-display text-[15px] font-medium', size === 's' && '@max-3xl:text-sm')}
         >
-          {title}
+          {#if titleCut && !bare}
+            <Tooltip>
+              <TooltipTrigger>
+                {#snippet child({ props })}
+                  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+                  <span {...props} tabindex="0" class="block truncate rounded-xs -outline-offset-2">{title}</span>
+                {/snippet}
+              </TooltipTrigger>
+              <TooltipContent>{title}</TooltipContent>
+            </Tooltip>
+          {:else}
+            {title}
+          {/if}
         </h3>
         {#if meta}
-          <!-- One narrow column (a phone) has room for the title alone. -->
-          <span class={cn('truncate text-xs text-muted-foreground', size === 's' && '@max-3xl:hidden')}>
+          <!-- It gives all its room before the title is cut. -->
+          <span class={cn('min-w-0 shrink-[9999] truncate text-xs text-muted-foreground', oneColumn && '@max-3xl:hidden')}>
             {meta}
           </span>
         {/if}
@@ -84,7 +112,7 @@
         <div
           class={cn(
             'ml-auto flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground',
-            compact && '@max-xs:hidden',
+            oneColumn && '@max-3xl:hidden',
           )}
         >
           {@render aside()}
@@ -104,7 +132,7 @@
     </div>
   </div>
   {#if side && compact}
-    <div data-part="widget-side" class="flex shrink-0 items-center self-stretch">
+    <div data-part="widget-side" class="flex shrink-0 items-center self-stretch @max-lg:hidden">
       {@render side()}
     </div>
   {/if}

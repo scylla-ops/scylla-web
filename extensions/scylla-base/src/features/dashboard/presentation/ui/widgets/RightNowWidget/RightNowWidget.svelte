@@ -39,8 +39,8 @@
   const waiting = $derived(live.waiting.slice(0, ROWS[size]));
   const firstJobs = $derived([...live.running, ...live.waiting].slice(0, ROWS.s));
 
-  const times = (row: RunningRow) =>
-    row.overrun ? `${row.elapsed} · ${row.overrun}` : row.expected ? `${row.elapsed} · ~${row.expected}` : row.elapsed;
+  /** What the time of a run compares with. */
+  const against = (row: RunningRow) => (row.overrun ? ` · ${row.overrun}` : row.expected ? ` · ~${row.expected}` : '');
 
   const detail = (row: RunningRow) =>
     [
@@ -120,7 +120,8 @@
         {@render counts()}
         <ul class="flex flex-col gap-1.5">
           {#each firstJobs as row (row.jobId)}
-            <li class="flex h-5 min-w-0 items-center gap-1.5">
+            <!-- One narrow column has room for three. -->
+            <li class="flex h-5 min-w-0 items-center gap-1.5 @max-3xl:nth-[n+4]:hidden">
               <ChartDot tone={isRunning(row) ? 'running' : 'queued'} />
               <WidgetLink link={jobLink(row)} title={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
               <span class="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums">
@@ -142,7 +143,7 @@
                 <p class="flex h-5 min-w-0 items-center gap-1.5">
                   <ChartDot tone="running" />
                   <WidgetLink link={jobLink(row)} title={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
-                  <span class="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums">{times(row)}</span>
+                  <span class="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums">{row.elapsed}<span class="@max-xl:hidden">{against(row)}</span></span>
                 </p>
                 {@render meter(row)}
               </li>
@@ -182,7 +183,7 @@
                   <ChartDot tone="running" />
                   <WidgetLink link={jobLink(row)} title={t(linkMessages.openJob)} class="truncate text-sm font-medium">{row.pipelineName}</WidgetLink>
                   <span class="shrink-0 text-xs text-muted-foreground">{row.projectName}</span>
-                  <span class="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums">{times(row)}</span>
+                  <span class="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums">{row.elapsed}<span class="@max-xl:hidden">{against(row)}</span></span>
                 </p>
                 <p class="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
                   <span class="shrink-0 font-mono">{row.shortId}</span>

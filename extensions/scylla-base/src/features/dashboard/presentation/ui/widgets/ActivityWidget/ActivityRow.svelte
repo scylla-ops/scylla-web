@@ -48,8 +48,8 @@
       <span class="flex size-4 items-center justify-center rounded-[4px] bg-muted text-muted-foreground"><PlugIcon class="size-3" /></span>
     {/if}
   </span>
-  <WidgetLink {link} class={cn('shrink-0 truncate text-sm font-medium', !wide && 'max-w-[50%]')}>{line.title}</WidgetLink>
+  <WidgetLink {link} class={cn('truncate text-sm font-medium', wide ? 'shrink-0' : 'max-w-[50%] shrink-0 @max-3xl:max-w-none @max-3xl:shrink')}>{line.title}</WidgetLink>
   {#if wide && line.job}<span class="shrink-0 font-mono text-xs text-muted-foreground">{line.job}</span>{/if}
-  <span class="truncate text-xs text-muted-foreground">{line.detail}</span>
+  <span class={cn('truncate text-xs text-muted-foreground', !wide && '@max-3xl:hidden')}>{line.detail}</span>
   <span class="ml-auto shrink-0 pl-2 font-mono text-xs text-muted-foreground tabular-nums">{clockIn(new Date(line.at), timeZone)}</span>
 </li>
