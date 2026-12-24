@@ -51,8 +51,12 @@ see "The arrival after a sign-in".
   is no button, and the form still works.
 - **A provider needs no tick of the box**: the notice is under the buttons, and the terms step asks
   the acceptance after the first sign-in.
-- The way back is `/`, or the page of the invitation with `signed-up=1`: with `invite_only`, the
-  server accepts the invitation during the sign-up, and this flag then opens the workspace.
+- The way back is `/`, or the page of the invitation. It has `signed-up=1` with `invite_only` only:
+  the server accepts the invitation during the sign-up, and this flag then opens the workspace. With
+  `open`, the server does not accept it: the page does, and shows a refusal.
+- **Known limit, with `invite_only`**: a provider also signs in an account that exists, and the page
+  cannot know it. If the server then refuses the invitation (another email, a link that expired), the
+  flag hides the refusal, and the page can open another workspace that the person is a member of.
 - A provider can refuse the new accounts. The server does not tell it before: `/sign-in-error` does.
 
 ## The origin of a sign-up

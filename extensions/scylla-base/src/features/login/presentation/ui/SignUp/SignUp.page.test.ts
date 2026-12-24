@@ -333,15 +333,17 @@ describe('SignUpPage', () => {
       expect(start.searchParams.get('return_to')).toBe(`${window.location.origin}/`);
     });
 
-    it('come back to the invitation, with no origin when there is none', async () => {
-      withMode('invite_only');
+    // In `open`, the page of the invitation accepts it: a refusal must show there.
+    it.each([
+      ['open', '/accept-invitation#token=inv-42'],
+      ['invite_only', '/accept-invitation#token=inv-42&signed-up=1'],
+    ])('come back to the invitation in the mode %s, at %s', async (mode, path) => {
+      withMode(mode);
       await openAt('/sign-up#invitation=inv-42');
 
       const start = startOf(await button());
       expect(start.searchParams.has('from')).toBe(false);
-      expect(start.searchParams.get('return_to')).toBe(
-        `${window.location.origin}/accept-invitation#token=inv-42&signed-up=1`,
-      );
+      expect(start.searchParams.get('return_to')).toBe(window.location.origin + path);
     });
 
     it.each([

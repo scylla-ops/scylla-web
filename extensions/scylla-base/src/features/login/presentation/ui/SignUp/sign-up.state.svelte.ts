@@ -94,14 +94,23 @@ export class SignUpState {
     }
   }
 
-  /** The page of the invitation, which opens the workspace that the new account joined. */
-  private get joinedPath(): string {
-    return `/accept-invitation#token=${encodeURIComponent(this.invitationToken)}&signed-up=1`;
+  /** The page of the invitation, which accepts it. */
+  private get invitationPath(): string {
+    return `/accept-invitation#token=${encodeURIComponent(this.invitationToken)}`;
   }
 
-  /** The page after the sign-in with a provider. */
+  /** The page of the invitation, which opens the workspace that the new account joined. */
+  private get joinedPath(): string {
+    return `${this.invitationPath}&signed-up=1`;
+  }
+
+  /**
+   * The page after the sign-in with a provider. The server accepts the invitation during the
+   * sign-up in `invite_only` only. In `open`, the page accepts it, and must show a refusal.
+   */
   get returnPath(): string {
-    return this.invitationToken ? this.joinedPath : '/';
+    if (!this.invitationToken) return '/';
+    return this.methods.data?.signUpMode === 'invite_only' ? this.joinedPath : this.invitationPath;
   }
 
   /** The providers that can make an account: none while the sign-up mode of the server is not known. */
