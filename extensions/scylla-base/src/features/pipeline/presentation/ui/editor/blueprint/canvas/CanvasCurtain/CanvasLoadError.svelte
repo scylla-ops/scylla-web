@@ -17,7 +17,7 @@
   <div aria-hidden="true">
     <StatusShape state="failed" label={t(blueprintMessages.loadFailed)} />
   </div>
-  <h2 class="mt-1 text-lg text-destructive">{t(blueprintMessages.loadFailed)}</h2>
+  <h2 class="mt-1 text-base text-destructive">{t(blueprintMessages.loadFailed)}</h2>
   <p class="text-sm text-muted-foreground">{t(blueprintMessages.loadFailedHint)}</p>
   <Button variant="outline" size="sm" class="mt-1" onclick={onRetry}>
     <RotateCcwIcon />

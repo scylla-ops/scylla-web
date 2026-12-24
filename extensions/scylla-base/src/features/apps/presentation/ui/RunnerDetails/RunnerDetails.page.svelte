@@ -117,7 +117,7 @@
       <TabsList class="h-9 w-full sm:w-fit" aria-label={t(messages.tabsLabel)}>
         {#each page.tabs as tab (tab)}
           {@const Icon = TABS[tab].icon}
-          <TabsTrigger value={tab} class="px-1.5 max-sm:text-[13px] sm:px-3">
+          <TabsTrigger value={tab} class="px-1.5 max-sm:text-xs sm:px-3">
             <Icon class="max-sm:hidden" aria-hidden="true" />
             {t(TABS[tab].label)}
           </TabsTrigger>

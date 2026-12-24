@@ -62,7 +62,7 @@
     <span class="truncate text-sm font-medium">{name}</span>
     {#if !compact}
       {#each extras as extra (extra)}
-        <span class="shrink-0 font-mono text-[11px] text-muted-foreground">{extra}</span>
+        <span class="shrink-0 font-mono text-xs text-muted-foreground">{extra}</span>
       {/each}
     {/if}
   </span>

@@ -41,7 +41,7 @@
       {label}
       {#if shortcut}
         <kbd
-          class="rounded border border-border/60 px-1 font-mono text-[10px]"
+          class="rounded border border-border/60 px-1 font-mono text-xs"
           aria-label={t(jobLogMessages.shortcut(shortcut))}
         >
           {shortcut}

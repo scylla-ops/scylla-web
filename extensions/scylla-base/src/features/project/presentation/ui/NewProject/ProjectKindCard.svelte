@@ -28,7 +28,7 @@
     >
       {@render icon()}
     </div>
-    <h2 class="text-lg">{title}</h2>
+    <h2 class="text-base">{title}</h2>
     <p id="{id}-body" class="text-sm text-muted-foreground">{body}</p>
   </div>
   <div class="flex w-full flex-col items-center gap-2">

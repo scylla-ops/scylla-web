@@ -98,7 +98,7 @@
   const others = $derived(seesAll ? (othersQuery.data?.items ?? []) : []);
   const othersPending = $derived(seesAll && (othersQuery.isPending || searched !== filter.trim()));
   const flipMs = $derived(motionDuration(200));
-  const HEADING = 'px-2 pt-1.5 pb-0.5 text-[11px] font-medium text-muted-foreground';
+  const HEADING = 'px-2 pt-1.5 pb-0.5 text-xs font-medium text-muted-foreground';
 
   // The rows can arrive after the menu took the focus.
   const takeFocus: Attachment<HTMLInputElement> = element => element.focus();

@@ -86,7 +86,7 @@
   {#if group.percent > 8}
     <span
       class={cn(
-        'hidden text-[10px] font-semibold text-primary-foreground drop-shadow-sm select-none',
+        'hidden text-2xs font-semibold text-primary-foreground drop-shadow-sm select-none',
         COUNT_FITS[Math.min(String(group.count).length, COUNT_FITS.length) - 1],
       )}
     >

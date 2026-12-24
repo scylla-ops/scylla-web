@@ -34,10 +34,6 @@ const ALLOWED_SIZES: Readonly<Record<string, string>> = {
     'the same node, in the graph of a job',
   'extensions/scylla-base/src/shared/presentation/ui/data-display/IdentityAvatar/IdentityAvatar.svelte':
     'the letter of an avatar of 16 px',
-  // Not done yet.
-  'extensions/scylla-base/src/features/jobs/': 'to do',
-  'extensions/scylla-base/src/features/apps/': 'to do',
-  'extensions/scylla-base/src/features/workspace/': 'to do',
 };
 
 describe('the size of a text', () => {
@@ -49,6 +45,13 @@ describe('the size of a text', () => {
       found => !allowed.some(prefix => found.startsWith(prefix)),
     );
     expect(others).toEqual([]);
+  });
+
+  it('is 18 px in the title of a dialog only', () => {
+    const DIALOG = /\/(ScreenStack|dialog-title|alert-dialog-title)\.svelte: /;
+    expect(
+      classesThat(utility => utility === 'text-lg').filter(found => !DIALOG.test(found)),
+    ).toEqual([]);
   });
 
   it('has no exception that is not used', () => {
