@@ -55,7 +55,7 @@
         <div class="p-5">
           <h2>{t(rolesMessages.permissions)}</h2>
           <p class="mt-1 text-xs text-muted-foreground">
-            {#if areas}{permissionCount(role, areas)} · {/if}{t(rolesMessages.readOnlyHint)}
+            {#if areas}{`${permissionCount(role, areas)} · `}{/if}{t(rolesMessages.readOnlyHint)}
           </p>
         </div>
         <PermissionTable {areas} {failure} level={role.level} holder={role.holder} {selected} />

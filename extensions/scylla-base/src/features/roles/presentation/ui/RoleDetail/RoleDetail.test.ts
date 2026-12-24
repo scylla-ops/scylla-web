@@ -205,7 +205,7 @@ describe('RoleDetail', () => {
 
       arrive(areas);
       expect(await screen.findByRole('tab', { name: /^Workspace/ })).toBeInTheDocument();
-      expect(screen.getByText(/^1 of 2 ·/)).toBeInTheDocument();
+      expect(screen.getByText(/^1 of 2 · \S/)).toBeInTheDocument();
       expect(leaves(alert)).toBe(true);
     });
 
