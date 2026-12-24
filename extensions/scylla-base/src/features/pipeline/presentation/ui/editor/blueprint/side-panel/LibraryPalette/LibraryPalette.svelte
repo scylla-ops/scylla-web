@@ -88,10 +88,10 @@
   </div>
 
   <div class="flex flex-col gap-2 border-t px-4 py-3">
-    <p class="text-[11.5px] leading-relaxed text-muted-foreground">{t(libraryMessages.paletteHint)}</p>
+    <p class="text-xs leading-relaxed text-muted-foreground">{t(libraryMessages.paletteHint)}</p>
     <button
       type="button"
-      class="flex w-fit items-center gap-1.5 text-[12.5px] font-medium text-primary hover:underline"
+      class="flex w-fit items-center gap-1.5 text-xs font-medium text-primary hover:underline"
       onclick={() => scyllaNavigate.goToWorkspaceRoute('library')}
     >
       <LibraryBigIcon class="size-3.5" />

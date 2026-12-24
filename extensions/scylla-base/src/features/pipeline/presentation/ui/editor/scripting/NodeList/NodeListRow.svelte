@@ -73,7 +73,7 @@
   <button
     type="button"
     aria-current={active ? 'true' : undefined}
-    class="flex min-w-0 flex-1 flex-col gap-0.5 py-1.5 pr-1 pl-0.5 text-left font-mono text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    class="flex min-w-0 flex-1 flex-col gap-0.5 py-1.5 pr-1 pl-0.5 text-left font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
     onclick={() => onOpen(row.node.id)}
   >
     <span class="flex w-full items-center gap-2">
@@ -84,12 +84,12 @@
         <span class="sr-only">{t(scriptingMessages.nodeIssue)}</span>
       {/if}
       <!-- Shown before the id, read after it: the name of the button starts with the node. -->
-      <span class="-order-1 shrink-0 text-[11px] text-muted-foreground">
+      <span class="-order-1 shrink-0 text-xs text-muted-foreground">
         {kind}
       </span>
     </span>
     {#if row.node.deps.length > 0}
-      <span class="w-full truncate pl-5.5 text-[11px] text-muted-foreground">
+      <span class="w-full truncate pl-5.5 text-xs text-muted-foreground">
         <span aria-hidden="true">←</span>
         <span class="sr-only">{t(scriptingMessages.waitsFor)}</span>
         <!-- A need on the error output of a node is red. -->

@@ -35,7 +35,8 @@ const ALLOWED_SIZES: Readonly<Record<string, string>> = {
   'extensions/scylla-base/src/shared/presentation/ui/data-display/IdentityAvatar/IdentityAvatar.svelte':
     'the letter of an avatar of 16 px',
   // Not done yet.
-  'extensions/scylla-base/src/features/pipeline/': 'to do',
+  'extensions/scylla-base/src/features/pipeline/presentation/ui/file/': 'to do',
+  'extensions/scylla-base/src/features/pipeline/presentation/ui/library/': 'to do',
   'extensions/scylla-base/src/features/triggers/': 'to do',
   'extensions/scylla-base/src/features/jobs/': 'to do',
   'extensions/scylla-base/src/features/apps/': 'to do',

@@ -60,7 +60,7 @@
     {/each}
   </div>
 
-  <p class="border-t px-4 py-3 text-[11.5px] leading-relaxed text-muted-foreground">
+  <p class="border-t px-4 py-3 text-xs leading-relaxed text-muted-foreground">
     {t(blueprintMessages.paletteHint)}
   </p>
 </div>

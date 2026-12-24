@@ -37,7 +37,7 @@
       <NodeCommandFields {draft} />
       <div class="flex flex-col gap-2">
         <span class="text-sm font-medium">{t(scriptingMessages.commandPreview)}</span>
-        <code class="rounded-md border bg-muted/40 px-3 py-2 font-mono text-[13px] break-all">
+        <code class="rounded-md border bg-muted/40 px-3 py-2 font-mono text-sm break-all">
           {nodePreview(draft.value)}
         </code>
       </div>

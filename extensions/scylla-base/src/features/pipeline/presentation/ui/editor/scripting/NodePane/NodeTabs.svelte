@@ -46,7 +46,7 @@
       {@const active = tab === pane.active}
       <div
         class={cn(
-          'flex shrink-0 items-center border-r pr-1 font-mono text-[13px]',
+          'flex shrink-0 items-center border-r pr-1 font-mono text-sm',
           active ? 'bg-card text-foreground shadow-[inset_0_2px_0_var(--primary)]' : 'text-muted-foreground',
         )}
       >

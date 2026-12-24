@@ -15,11 +15,11 @@
 <!-- The content of a palette or menu row: the kind's icon, the name, what it runs. -->
 <CatalogIcon {entry} {compact} />
 <span class="flex min-w-0 flex-1 flex-col text-left">
-  <span class="truncate text-[13px] font-medium">{catalogText(entry.name)}</span>
+  <span class="truncate text-sm font-medium">{catalogText(entry.name)}</span>
   {#if !compact}
     <span
       class={cn(
-        'truncate text-[11.5px] text-muted-foreground',
+        'truncate text-xs text-muted-foreground',
         entry.group === 'templates' && 'font-mono',
       )}
     >

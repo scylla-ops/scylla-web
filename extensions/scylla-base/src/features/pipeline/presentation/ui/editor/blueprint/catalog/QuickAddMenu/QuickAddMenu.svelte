@@ -124,7 +124,7 @@
     </div>
 
     <div
-      class="flex items-center gap-3 border-t bg-sidebar px-3.5 py-2 text-[11.5px] text-muted-foreground"
+      class="flex items-center gap-3 border-t bg-sidebar px-3.5 py-2 text-xs text-muted-foreground"
     >
       <span><kbd class="font-mono">↑↓</kbd> {t(blueprintMessages.keyNavigate)}</span>
       <span><kbd class="font-mono">↵</kbd> {t(blueprintMessages.keyAdd)}</span>
