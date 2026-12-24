@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { getQueryClient } from '@scylla/core-sdk';
 import { PermissionScope, permissionsStore } from '@platform/authz';
 import type { RoleEntity } from '../../../../domain/entities/role.entity.ts';
-import { findTooltip, render, withQueryClient, withRegistry } from '@test/render.ts';
+import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import RolesList from '../RolesList.svelte';
 
@@ -116,11 +116,7 @@ describe('RolesList', () => {
     const line = screen.getAllByText('Workspace').find(one => one.closest('td'))!.parentElement!;
     expect(line).toHaveClass('truncate');
     expect(line).toHaveTextContent(text);
-    // jsdom has no layout: give the line a text wider than its box.
-    Object.defineProperty(line, 'scrollWidth', { configurable: true, value: 400 });
-    Object.defineProperty(line, 'clientWidth', { configurable: true, value: 200 });
-    await userEvent.hover(line);
-    expect(await findTooltip()).toHaveTextContent(text);
+    expect(line).toHaveAttribute('data-hint', text);
   });
 
   it('names its last column for the screen readers: no header cell is empty', async () => {
@@ -138,7 +134,7 @@ describe('RolesList', () => {
 
     const name = await screen.findByRole('button', { name: long });
     expect(name).toHaveClass('truncate');
-    expect(name).toHaveAttribute('title', long);
+    expect(name).toHaveAttribute('data-hint', long);
   });
 
   it('keeps the table and its header on a search with no match, then clears the filter and the search', async () => {

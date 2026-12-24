@@ -1,5 +1,6 @@
 export { default as CopyableText } from './CopyableText/CopyableText.svelte';
 export { default as DataTable } from './DataTable/DataTable.svelte';
+export { default as HintHost } from './Hint/HintHost.svelte';
 export { default as TruncatedText } from './TruncatedText/TruncatedText.svelte';
 export {
   buildGridTemplate,

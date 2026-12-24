@@ -6,7 +6,7 @@ import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import { installTestNavigator } from '@test/navigator.ts';
 import { sizeListSkeletons, skeletonCardHeights } from '@test/layout.ts';
-import { findFloating, render, withQueryClient, withRegistry } from '@test/render.ts';
+import { findFloating, render, withQueryClient, withRegistry, getByHint } from '@test/render.ts';
 import type { VcsConnectionEntity } from '@base/features/integrations/domain/entities/vcs-connection.entity.ts';
 import type { VcsProviderInfo } from '@base/features/integrations/domain/structs/vcs-provider.struct.ts';
 import IntegrationsPage from './Integrations.page.svelte';
@@ -305,7 +305,7 @@ describe('Integrations page', () => {
     const acme = await row('acme');
     expect(within(acme).getByText('Organization · connected 2 min. ago')).toBeInTheDocument();
     expect(within(acme).getByText('12 repositories')).toBeInTheDocument();
-    expect(within(acme).getByText('Webhooks').parentElement).not.toHaveAttribute('title');
+    expect(within(acme).getByText('Webhooks').parentElement).not.toHaveAttribute('data-hint');
     expect(within(acme).getByText('Active')).toBeInTheDocument();
     // The events are the second line of the repositories, not a column.
     expect(screen.queryByRole('columnheader', { name: 'Events' })).not.toBeInTheDocument();
@@ -315,7 +315,7 @@ describe('Integrations page', () => {
 
     const bot = await row('scylla-bot');
     expect(within(bot).getByText('8 projects')).toBeInTheDocument();
-    const events = within(bot).getByTitle('Scylla polls the repositories every 2 min');
+    const events = getByHint('Scylla polls the repositories every 2 min', bot);
     expect(within(events).getByText('Every 2 min')).toHaveClass('truncate');
     expect(within(bot).getByText(/^Expires on /)).toBeInTheDocument();
 
@@ -332,7 +332,7 @@ describe('Integrations page', () => {
 
     const caption = (await screen.findByText('acme'))
       .closest('tr')!
-      .querySelector('[data-slot="tooltip-trigger"]');
+      .querySelector('[data-hint=""]');
     expect(caption).toHaveTextContent('Organization · connected 2 min. ago');
     expect(caption).toHaveClass('truncate', 'in-[tr]:whitespace-nowrap');
   });
@@ -368,7 +368,7 @@ describe('Integrations page', () => {
 
     const expiry = await screen.findByText(/^Expires on /);
     expect(expiry).toHaveClass('max-w-full', 'in-[tr]:truncate');
-    expect(expiry).toHaveAttribute('title', expiry.textContent);
+    expect(expiry).toHaveAttribute('data-hint', expiry.textContent);
     expect(expiry.closest('[data-part="connection-state"]')).toHaveClass('max-w-full', 'min-w-0');
   });
 

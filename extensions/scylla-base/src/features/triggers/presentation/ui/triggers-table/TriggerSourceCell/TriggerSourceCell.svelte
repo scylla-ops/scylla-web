@@ -35,7 +35,6 @@
   <div class="flex w-full min-w-0 items-center gap-2">
     <CopyableText
       value={trigger.source.webhookUrl}
-      showFullOnHover
       copyLabel={t(triggersMessages.copyUrl)}
       class="min-w-0"
       copyButtonClass="in-[tr]:size-6"
@@ -80,12 +79,12 @@
     <div class="flex max-w-full min-w-0 items-center gap-1.5 text-sm">
       <span class="font-medium">{gitKindLabel(trigger.source.kind, provider)}</span>
       <span class="text-muted-foreground" aria-hidden="true">·</span>
-      <code class="truncate font-mono text-xs text-muted-foreground" title={summary}>
+      <code class="truncate font-mono text-xs text-muted-foreground" data-hint={summary}>
         {summary}
       </code>
     </div>
     {#if trigger.fromFile}
-      <span class="max-w-full truncate text-xs text-muted-foreground" title={origin}>
+      <span class="max-w-full truncate text-xs text-muted-foreground" data-hint={origin}>
         {origin}
       </span>
     {/if}

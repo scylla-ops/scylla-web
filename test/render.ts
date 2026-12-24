@@ -118,3 +118,23 @@ export const endTransitions = (): void => {
   };
   for (const { value } of stub.mock?.results ?? []) value?.finish?.();
 };
+
+/** The elements whose hint (`data-hint`) is this text: `HintHost` shows it, no test needs to hover. */
+export const getAllByHint = (hint: string, within: HTMLElement = document.body): HTMLElement[] => {
+  const found = [...within.querySelectorAll<HTMLElement>('[data-hint]')].filter(
+    element => element.dataset.hint === hint,
+  );
+  if (found.length === 0) throw new Error(`No element has the hint "${hint}".`);
+  return found;
+};
+
+export const getByHint = (hint: string, within?: HTMLElement): HTMLElement => {
+  const found = getAllByHint(hint, within);
+  if (found.length > 1) throw new Error(`${found.length} elements have the hint "${hint}".`);
+  return found[0];
+};
+
+export const queryByHint = (hint: string, within: HTMLElement = document.body): HTMLElement | null =>
+  [...within.querySelectorAll<HTMLElement>('[data-hint]')].find(
+    element => element.dataset.hint === hint,
+  ) ?? null;

@@ -43,7 +43,7 @@ src/
                            GhostItem, AddRow, Chip, GlyphAvatarEditor, GlyphAvatarDialog,
                            GlyphAvatarCredit
   data-display/            DataTable, Pagination, PaginationSlot, StatusShape, StatusTrail,
-                           CopyableText, TruncatedText, EntityIcon, ColorGlyph, CompactCard,
+                           CopyableText, TruncatedText, HintHost, EntityIcon, ColorGlyph, CompactCard,
                            ListRow, Tile, DropSlot
   feedback/                ScyllaDialog, ErrorState, EmptyState, ListSkeleton,
                            ConfirmOperationAlertDialog, SecretRevealDialog
@@ -176,6 +176,7 @@ they use the language of the browser or no language.
 | A widget with no data to draw (loading, error, empty, all clear, locked, missing) | `WidgetState` inside the `Widget`, with the same `size`. In the size `xs`, the title has up to two lines and the description is for the hint and a screen reader. Its `action` has a `RotateCw` icon by default; an empty state that adds the first item gives `icon: PlusIcon` |
 | A mark of a chart: a bar, a legend, a change, a ring | The `Chart*` parts. See "Charts" |
 | Panels the user can resize | `ResizablePaneGroup`, `ResizablePane`, `ResizableHandle` (`@scylla/ui/primitives`, on paneforge). See "`resizable`" below |
+| The whole text of a cut line, or what an icon means | `data-hint={text}` on the element, never a native `title`. An empty `data-hint` is the text of the element itself (`TruncatedText`). `HintHost`, mounted once in `App.svelte`, shows it: after 300 ms under the pointer, on a keyboard focus, after a tap. A hint equal to the visible text shows only when the text is cut. It is not a name: an icon alone also needs an `aria-label` or an `sr-only` text, and so does a reason that nothing else tells |
 | A card that opens on hover and holds links | `HoverCard`, `HoverCardTrigger`, `HoverCardContent` (bits-ui `LinkPreview`). A `Tooltip` holds text only: it must not hold a link. See "`hover-card`" below |
 
 ## Forms: the app checks the values, not the browser

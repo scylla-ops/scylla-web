@@ -14,7 +14,7 @@
     <Specimen label="full value"><CopyableText value={ID} /></Specimen>
     <Specimen label="truncate 8"><CopyableText value={ID} truncate={8} /></Specimen>
     <Specimen label="truncate 8, full on hover">
-      <CopyableText value={ID} truncate={8} showFullOnHover />
+      <CopyableText value={ID} truncate={8} />
     </Specimen>
     <Specimen label="display text"><CopyableText value={ID} display="build #128" /></Specimen>
     <Specimen label="hover" state="hover"><CopyableText value={ID} truncate={8} /></Specimen>
