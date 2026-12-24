@@ -112,7 +112,7 @@ they use the language of the browser or no language.
 | Need | Use |
 |---|---|
 | Row selection | `createSelection(key)` over the single `selectionStore` — **no per-feature selection store**. For the rows only: never for a bulk action |
-| Selection for a list header or a bulk action | `createFeatureSelection(key, () => ids, { deleteItem })` → `headerProps` for `FeatureHeader`. The getter gives **only the rows on the screen**. See "The life of a selection" |
+| Selection for a list header or a bulk action | `createFeatureSelection(key, () => ids, { deleteItem, reasonOf })` → `headerProps` for `FeatureHeader`. The getter gives **only the rows on the screen**. See "The life of a selection" |
 | The root of a page | `PageFrame`: the gaps, the space at the end (80 px), the width. `width="column"` (896 px, in the middle) for settings, one entity, a form; `fill` for a page with its own scroll area (an editor, the logs, the jobs). Never a hand-made root: `shell/__test__/page-frame.test.ts` of scylla-base fails on one |
 | The header of a page | `PageHeader` (`title`, `leading`, `badges`, `description`, `meta`, `secondary`, `pinned`). The same component in each state: `loading` draws the bars, and an error shows under it. The main action is the last one, at the right, in `pinned`: it stays there on a phone |
 | The main action of a page header | `PageAction` (`label`, `icon`, `allowed`, `deniedReason`, `variant`) in `pinned`. On a phone it is an icon with its name |
@@ -176,7 +176,7 @@ they use the language of the browser or no language.
 | A widget with no data to draw (loading, error, empty, all clear, locked, missing) | `WidgetState` inside the `Widget`, with the same `size`. In the size `xs`, the title has up to two lines and the description is for the hint and a screen reader. Its `action` has a `RotateCw` icon by default; an empty state that adds the first item gives `icon: PlusIcon` |
 | A mark of a chart: a bar, a legend, a change, a ring | The `Chart*` parts. See "Charts" |
 | Panels the user can resize | `ResizablePaneGroup`, `ResizablePane`, `ResizableHandle` (`@scylla/ui/primitives`, on paneforge). See "`resizable`" below |
-| The whole text of a cut line, or what an icon means | `data-hint={text}` on the element, never a native `title`. An empty `data-hint` is the text of the element itself (`TruncatedText`). `HintHost`, mounted once in `App.svelte`, shows it: after 300 ms under the pointer, on a keyboard focus, after a tap. A hint equal to the visible text shows only when the text is cut. It is not a name: an icon alone also needs an `aria-label` or an `sr-only` text, and so does a reason that nothing else tells |
+| The whole text of a cut line, or what an icon means | `data-hint={text}` on the element, never a native `title`. An empty `data-hint` is the text of the element itself (`TruncatedText`). `HintHost`, mounted once in `App.svelte`, shows it: after 300 ms under the pointer, on a keyboard focus, after a tap. A scroll closes it only when it moves the element. A hint equal to the visible text shows only when the text is cut. It is not a name: an icon alone also needs an `aria-label` or an `sr-only` text, and so does a reason that nothing else tells |
 | A card that opens on hover and holds links | `HoverCard`, `HoverCardTrigger`, `HoverCardContent` (bits-ui `LinkPreview`). A `Tooltip` holds text only: it must not hold a link. See "`hover-card`" below |
 
 ## Forms: the app checks the values, not the browser
@@ -845,7 +845,8 @@ line. It stays above the pagination: `PageFrame fill` gives the height of its la
 that the bar covers no row.
 The confirmation of Delete names the count and the kind, from `label` and `pluralLabel` ("Delete 3
 secrets?"). It follows the selection while it is open, and closes when nothing is left. The message
-after it counts only what `onDeleteSelection` says it deleted (`BulkDeleteResult`). While the delete
+after it counts only what `onDeleteSelection` says it deleted (`BulkDeleteResult`), and has the reasons
+of the refusals under the counts. While the delete
 runs, the red button stays in its place, off, with the reason. A dialog that closes takes no click,
 so `FeatureHeader` stops the second click of a double click on "Delete": it would go to the page.
 A mode that takes no selection turns "Select all" off in its place (`selectDisabled`), and "New"

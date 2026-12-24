@@ -234,6 +234,25 @@ describe('FeatureHeader', () => {
     expect(toastSuccess).not.toHaveBeenCalled();
   });
 
+  it('gives the reason of the refusals under the count, in the same message', async () => {
+    render(FeatureHeader, {
+      label: 'Secret',
+      selectedCount: 3,
+      onDeleteSelection: vi
+        .fn()
+        .mockResolvedValue({ deletedCount: 1, failedCount: 2, reasons: ['In use.', 'Not yours.'] }),
+    });
+
+    await userEvent.click(deleteButton());
+    await confirm();
+
+    await waitFor(() =>
+      expect(toastWarning).toHaveBeenCalledExactlyOnceWith('1 item deleted, 2 not deleted', {
+        description: 'In use. Not yours.',
+      }),
+    );
+  });
+
   it('does not toast when the delete call fails, and closes the dialog anyway', async () => {
     render(FeatureHeader, {
       label: 'Secret',

@@ -4,11 +4,11 @@
   import { loadProjectTitle } from '@base/features/project';
   import { Permission, can } from '@platform/authz';
   import { scyllaNavigate } from '@platform/context';
-  import { createMutation } from '@scylla/core-sdk';
   import { Button, Skeleton } from '@scylla/ui/primitives';
   import { FeatureHeader } from '@scylla/ui';
   import { createFeatureSelection } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
+  import { createBulkDelete } from '@shared/presentation/bulk-delete.state.ts';
   import { pipelineMutations } from '@base/features/pipeline/presentation/pipeline.queries.ts';
   import { pipelineMessages } from '@base/features/pipeline/presentation/messages/pipeline.messages.ts';
 
@@ -23,12 +23,10 @@
 
   let { numberOfPipelines, pipelineIds, projectId, repository }: Props = $props();
 
-  const deletePipeline = createMutation(() => pipelineMutations.remove());
+  const bulkDelete = createBulkDelete(() => pipelineMutations.remove());
 
   // A getter: the ids arrive later.
-  const selection = createFeatureSelection('pipelines', () => pipelineIds, {
-    deleteItem: id => deletePipeline.mutateAsync(id),
-  });
+  const selection = createFeatureSelection('pipelines', () => pipelineIds, bulkDelete);
 
   const canCreate = $derived(can(Permission.CREATE_PIPELINE));
   const canDelete = $derived(can(Permission.DELETE_PIPELINE));

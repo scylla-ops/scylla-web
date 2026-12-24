@@ -76,6 +76,8 @@ presentation/presenters/workspace-icon.presenter.ts  workspaceIconProps, the def
 presentation/presenters/search-marks.presenter.ts  searchWords, matchesWords, markParts: the words
                                      of a search (the case and the accents do not count), and the
                                      parts of a text that MarkedText underlines
+presentation/bulk-delete.state.ts    createBulkDelete: the bulk delete of a list, for
+                                     `createFeatureSelection`: one message, no toast for each item
 presentation/command-bar-request.state.svelte.ts  requestCommandBar, commandBarRequests: a part
                                      out of the top bar (a highlight of a release) opens the
                                      command bar; GlobalSearch of the shell reads the count

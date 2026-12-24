@@ -334,7 +334,11 @@ describe('the selection of the secrets', () => {
     const dialog = await screen.findByRole('alertdialog', { name: 'Delete 3 secrets?' });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
 
-    await waitFor(() => expect(toast.warning).toHaveBeenCalledWith('2 items deleted, 1 not deleted'));
+    await waitFor(() =>
+      expect(toast.warning).toHaveBeenCalledWith('2 items deleted, 1 not deleted', {
+        description: 'Something went wrong. Try again in a moment.',
+      }),
+    );
     await waitFor(() => expect(screen.queryByText('TOKEN')).not.toBeInTheDocument());
     expect(screen.getByText('KEY')).toBeInTheDocument();
     expect(selectionStore.getState().selectedIds.secrets).toEqual([]);

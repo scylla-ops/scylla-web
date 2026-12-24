@@ -24,4 +24,8 @@ export const createQueries = ((options: never, queryClient?: never) =>
   createSvelteQueries(options, queryClient ?? client)) as typeof createSvelteQueries;
 
 export { queryOptions, mutationOptions } from '@tanstack/svelte-query';
-export type { CreateQueryResult, CreateMutationResult } from '@tanstack/svelte-query';
+export type {
+  CreateMutationOptions,
+  CreateMutationResult,
+  CreateQueryResult,
+} from '@tanstack/svelte-query';

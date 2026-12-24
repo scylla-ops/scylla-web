@@ -84,6 +84,7 @@ export {
   createQuery,
   mutationOptions,
   queryOptions,
+  type CreateMutationOptions,
   type CreateMutationResult,
   type CreateQueryResult,
 } from './query/svelte-query.ts';

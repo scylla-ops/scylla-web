@@ -2,11 +2,11 @@
   import FolderPlusIcon from '@lucide/svelte/icons/folder-plus';
   import { can, Permission } from '@platform/authz';
   import { scyllaNavigate } from '@platform/context';
-  import { createMutation } from '@scylla/core-sdk';
   import { FeatureHeader } from '@scylla/ui';
   import { Button } from '@scylla/ui/primitives';
   import { createFeatureSelection } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
+  import { createBulkDelete } from '@shared/presentation/bulk-delete.state.ts';
   import type { ProjectCounts } from '@base/features/project/domain/structs/project-search.struct.ts';
   import { projectMutations } from '../project.queries.ts';
   import { projectMessages } from '../messages/project.messages.ts';
@@ -30,11 +30,9 @@
 
   let { counts, projectIds, phone, reordering, canManageGroups, onNewGroup }: Props = $props();
 
-  const deleteProject = createMutation(() => projectMutations.remove());
+  const bulkDelete = createBulkDelete(() => projectMutations.remove());
 
-  const selection = createFeatureSelection('projects', () => projectIds, {
-    deleteItem: id => deleteProject.mutateAsync(id),
-  });
+  const selection = createFeatureSelection('projects', () => projectIds, bulkDelete);
 
   // Creating is an workspace capability; deleting is checked per project.
   const canCreate = $derived(can(Permission.CREATE_PROJECT));

@@ -546,7 +546,8 @@ The components and helpers below are in `@scylla/ui` (entry points `@scylla/ui`,
   separator; confirmed by `ConfirmOperationAlertDialog`; on a settings page, in a `DangerZone`.
   See `packages/ui/AGENTS.md`, "Destructive actions". A conformance test enforces it.
 - **One message for each delete.** The mutation of an item that has a bulk delete shows no success
-  toast: `FeatureHeader` shows the count of a bulk delete, and a row action shows "Project deleted"
+  toast: `FeatureHeader` shows the count of a bulk delete, with the reason of the refusals
+  (`createBulkDelete` of `@shared`, never a mutation of its own), and a row action shows "Project deleted"
   after `mutateAsync` (a callback of `mutate` does not run when the row is off the page).
 - **Forms**: declarative `ScyllaForm` from `FormItem[]`; `FormDialog` wraps it in a dialog;
   `createFormState(() => items)` manages values/changes/reset/validation. Both are generic over

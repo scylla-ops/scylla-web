@@ -8,12 +8,16 @@ export interface FeatureSelectionOptions {
    * when the calls end.
    */
   deleteItem?: (id: string) => Promise<unknown>;
+  /** The text of a refusal of `deleteItem`, for the one message of a bulk delete. */
+  reasonOf?: (error: unknown) => string;
 }
 
 /** What a bulk delete did: one refused item does not stop the others. */
 export interface BulkDeleteResult {
   deletedCount: number;
   failedCount: number;
+  /** Why the server refused the items, each reason one time. */
+  reasons?: readonly string[];
 }
 
 export interface FeatureSelectionHeaderProps {
@@ -50,7 +54,7 @@ export interface FeatureSelection {
 export const createFeatureSelection = (
   key: string,
   allIds: () => string[],
-  { deleteItem }: FeatureSelectionOptions = {},
+  { deleteItem, reasonOf }: FeatureSelectionOptions = {},
 ): FeatureSelection => {
   const selection = createSelection(key);
   const read = toRune(selectionStore);
@@ -89,7 +93,10 @@ export const createFeatureSelection = (
     // it has another owner, or another page of the list, which has none of these rows.
     if (onScreen.some(id => rows.includes(id))) selectionStore.getState().keepOnly(key, owner, []);
     const deletedCount = results.filter(result => result.status === 'fulfilled').length;
-    return { deletedCount, failedCount: ids.length - deletedCount };
+    const refusals = results.filter(result => result.status === 'rejected');
+    const counts = { deletedCount, failedCount: refusals.length };
+    if (!reasonOf) return counts;
+    return { ...counts, reasons: [...new Set(refusals.map(({ reason }) => reasonOf(reason)))] };
   };
 
   return {

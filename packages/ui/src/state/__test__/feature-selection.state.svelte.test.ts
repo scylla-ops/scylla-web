@@ -118,6 +118,17 @@ describe('createFeatureSelection', () => {
     expect(deleteItem).toHaveBeenCalledTimes(3);
     expect(feature.selectedCount).toBe(0);
   });
+
+  it('gives each reason of the refusals one time', async () => {
+    const deleteItem = vi.fn((id: string) => Promise.reject(new Error(id === 'a' ? 'busy' : 'gone')));
+    const reasonOf = (error: unknown) => (error as Error).message;
+    const { feature } = listOf(ids, { deleteItem, reasonOf });
+    feature.selectAll();
+
+    const result = await feature.headerProps.onDeleteSelection?.();
+
+    expect(result).toEqual({ deletedCount: 0, failedCount: 3, reasons: ['busy', 'gone'] });
+  });
 });
 
 describe('the life of a selection', () => {

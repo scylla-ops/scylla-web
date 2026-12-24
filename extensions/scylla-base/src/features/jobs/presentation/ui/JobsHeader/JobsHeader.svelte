@@ -3,11 +3,11 @@
   import RefreshCwIcon from '@lucide/svelte/icons/refresh-cw';
   import { loadNoRunnersNotice } from '@base/features/apps';
   import { Permission, can } from '@platform/authz';
-  import { createMutation } from '@scylla/core-sdk';
   import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@scylla/ui/primitives';
   import { CopyableText, FeatureHeader } from '@scylla/ui';
   import { createFeatureSelection } from '@scylla/ui/state';
   import { t } from '@scylla/ui/i18n';
+  import { createBulkDelete } from '@shared/presentation/bulk-delete.state.ts';
   import { jobMutations } from '@base/features/jobs/presentation/jobs.queries.ts';
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
 
@@ -32,12 +32,10 @@
     onRun,
   }: Props = $props();
 
-  const deleteJob = createMutation(() => jobMutations.remove(pipelineId));
+  const bulkDelete = createBulkDelete(() => jobMutations.remove(pipelineId));
 
   // A getter: the ids arrive later.
-  const selection = createFeatureSelection('jobs', () => jobIds, {
-    deleteItem: id => deleteJob.mutateAsync(id),
-  });
+  const selection = createFeatureSelection('jobs', () => jobIds, bulkDelete);
 
   const canRun = $derived(can(Permission.RUN_PIPELINE));
   const canDelete = $derived(can(Permission.DELETE_JOB));

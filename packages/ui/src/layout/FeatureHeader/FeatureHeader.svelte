@@ -77,6 +77,9 @@
     pinnedActions,
   }: Props = $props();
 
+  /** The message stays short: the counts say how many items the others are. */
+  const MAX_REASONS = 2;
+
   /** The count of the confirmation: it stays in the title while the dialog closes. */
   const asking = createDialogTarget<number>();
 
@@ -123,12 +126,17 @@
     started = true;
     asking.close();
     try {
-      const { deletedCount, failedCount } = (await onDeleteSelection?.()) ?? {
+      const { deletedCount, failedCount, reasons = [] } = (await onDeleteSelection?.()) ?? {
         deletedCount: asked,
         failedCount: 0,
       };
-      if (failedCount === 0) toast.success(t(featureHeaderMessages.itemsDeleted(deletedCount)));
-      else toast.warning(t(featureHeaderMessages.itemsPartlyDeleted(deletedCount, failedCount)));
+      if (failedCount === 0) {
+        toast.success(t(featureHeaderMessages.itemsDeleted(deletedCount)));
+        return;
+      }
+      const counts = t(featureHeaderMessages.itemsPartlyDeleted(deletedCount, failedCount));
+      if (reasons.length === 0) toast.warning(counts);
+      else toast.warning(counts, { description: reasons.slice(0, MAX_REASONS).join(' ') });
     } catch {
       // The error toast comes from the global mutation handler.
     } finally {
