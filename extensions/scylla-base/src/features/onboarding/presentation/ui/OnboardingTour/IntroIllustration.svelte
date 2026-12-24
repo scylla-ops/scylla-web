@@ -55,7 +55,7 @@
             <useCase.icon class="size-4" />
           </span>
           <span class="text-xs font-semibold">{t(useCase.title)}</span>
-          <span class="font-mono text-[11px] text-muted-foreground">{useCase.run}</span>
+          <span class="font-mono text-2xs text-muted-foreground">{useCase.run}</span>
         </div>
       {/each}
     </div>
@@ -79,7 +79,7 @@
           <span class="flex items-center gap-1.5 text-xs font-semibold">
             <WorkflowIcon class="size-3.5 text-primary" />{node.id}
           </span>
-          <span class="font-mono text-[11px] text-muted-foreground">{node.run}</span>
+          <span class="font-mono text-2xs text-muted-foreground">{node.run}</span>
         </div>
       {/each}
     </div>

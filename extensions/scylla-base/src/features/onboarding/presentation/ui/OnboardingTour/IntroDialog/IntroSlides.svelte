@@ -35,7 +35,7 @@
   <span class="flex-1"></span>
   <button
     type="button"
-    class="text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+    class="text-sm text-muted-foreground transition-colors hover:text-foreground"
     onclick={onSkip}
   >
     {t(m.skip)}
@@ -55,7 +55,7 @@
           href={SCYLLA_DOCS_URL}
           target="_blank"
           rel="noreferrer"
-          class="self-start text-[13px] font-semibold text-primary hover:underline"
+          class="self-start text-sm font-semibold text-primary hover:underline"
         >
           {t(slide.docs)}
         </a>
@@ -99,7 +99,7 @@
       target="_blank"
       rel="noreferrer"
       data-part="intro-docs-footer"
-      class="hidden text-[13px] font-semibold whitespace-nowrap text-primary hover:underline sm:inline"
+      class="hidden text-sm font-semibold whitespace-nowrap text-primary hover:underline sm:inline"
     >
       {t(m.readTheDocs)}
     </a>

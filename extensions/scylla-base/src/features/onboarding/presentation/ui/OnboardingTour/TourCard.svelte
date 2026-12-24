@@ -59,7 +59,7 @@
     href={target.href}
     target="_blank"
     rel="noreferrer"
-    class="self-start text-[13px] font-semibold text-primary hover:underline"
+    class="self-start text-sm font-semibold text-primary hover:underline"
   >
     {t(target.label)}
   </a>
@@ -95,13 +95,13 @@
     <button
       type="button"
       onclick={onSkip}
-      class="shrink-0 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+      class="shrink-0 text-sm text-muted-foreground transition-colors hover:text-foreground"
     >
       {t(onboardingMessages.skip)}
     </button>
   </div>
   {#each body as paragraph, index (index)}
-    <p class="text-[13px] leading-snug text-muted-foreground">{paragraph}</p>
+    <p class="text-sm leading-snug text-muted-foreground">{paragraph}</p>
   {/each}
   {#if waiting}
     <p class="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -113,7 +113,7 @@
   {#if hint}
     <div class="flex flex-col gap-3" transition:slide={{ duration: motionDuration(200) }}>
       {#each hint.body as paragraph, index (index)}
-        <p class="text-[13px] leading-snug text-muted-foreground">{paragraph}</p>
+        <p class="text-sm leading-snug text-muted-foreground">{paragraph}</p>
       {/each}
       {#if hint.link}{@render docsLink(hint.link)}{/if}
     </div>
@@ -124,7 +124,7 @@
       class="flex flex-col gap-2 rounded-lg border border-warning/40 bg-warning/10 p-2.5"
       transition:slide={{ duration: motionDuration(200) }}
     >
-      <p class="flex gap-2 text-[13px] leading-snug text-foreground">
+      <p class="flex gap-2 text-sm leading-snug text-foreground">
         <TriangleAlertIcon class="mt-0.5 size-4 shrink-0 text-warning" />
         {notice.text}
       </p>
@@ -140,7 +140,7 @@
       <Button
         variant="outline"
         size="sm"
-        class="h-[30px] rounded-lg px-3 text-[13px]"
+        class="h-[30px] rounded-lg px-3 text-sm"
         disabled={!onPrevious}
         onclick={onPrevious}
       >
@@ -150,7 +150,7 @@
       {#if primary}
         <Button
           size="sm"
-          class="h-[30px] rounded-lg px-3.5 text-[13px] font-semibold"
+          class="h-[30px] rounded-lg px-3.5 text-sm font-semibold"
           disabled={primary.disabled}
           onclick={primary.onClick}
         >

@@ -82,7 +82,7 @@
               </span>
               <span class="flex min-w-0 flex-1 flex-col gap-0.5 max-sm:basis-40">
                 <span class="text-sm font-semibold">{t(tour.title)}</span>
-                <span class="text-[13px] text-muted-foreground">{t(tour.summary)}</span>
+                <span class="text-sm text-muted-foreground">{t(tour.summary)}</span>
               </span>
               <span class="ml-auto flex shrink-0 items-center justify-end gap-3 sm:w-56">
                 {#if done}
@@ -122,7 +122,7 @@
           <SparklesIcon class="size-4 text-primary" aria-hidden="true" />
         </span>
         <div class="flex flex-col gap-1">
-          <CardTitle><h2 class="text-[15px]">{t(m.welcomeScreen)}</h2></CardTitle>
+          <CardTitle><h2 class="text-base">{t(m.welcomeScreen)}</h2></CardTitle>
           <CardDescription>{t(m.welcomeScreenBody)}</CardDescription>
         </div>
       </CardHeader>
@@ -138,7 +138,7 @@
           <BookOpenIcon class="size-4 text-primary" aria-hidden="true" />
         </span>
         <div class="flex flex-col gap-1">
-          <CardTitle><h2 class="text-[15px]">{t(m.documentation)}</h2></CardTitle>
+          <CardTitle><h2 class="text-base">{t(m.documentation)}</h2></CardTitle>
           <CardDescription>{t(m.documentationBody)}</CardDescription>
         </div>
       </CardHeader>

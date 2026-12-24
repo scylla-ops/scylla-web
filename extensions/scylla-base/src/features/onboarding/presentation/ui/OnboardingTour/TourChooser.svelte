@@ -32,11 +32,11 @@
             <span class="font-semibold">{t(recommended.title)}</span>
             <Badge variant="tint" tone="primary">{t(m.recommended)}</Badge>
           </span>
-          <span class="text-[13px] text-muted-foreground">{t(recommended.summary)}</span>
+          <span class="text-sm text-muted-foreground">{t(recommended.summary)}</span>
         </div>
       </div>
       {#if recommended.id === 'agent'}
-        <p class="text-[13px] leading-snug text-muted-foreground">{t(m.recommendedWhy)}</p>
+        <p class="text-sm leading-snug text-muted-foreground">{t(m.recommendedWhy)}</p>
       {/if}
       <div class="flex items-center gap-2">
         <span class="text-xs text-muted-foreground">

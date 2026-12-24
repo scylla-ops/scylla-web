@@ -61,14 +61,14 @@
       </div>
     </div>
     <div class="flex flex-col gap-1">
-      <p class="text-[13px] leading-snug text-muted-foreground">{t(tour.summary)}</p>
+      <p class="text-sm leading-snug text-muted-foreground">{t(tour.summary)}</p>
       <p class="text-xs leading-snug text-muted-foreground">{t(m.offerLater)}</p>
     </div>
     <div class="flex items-center gap-2 pt-1">
       <Button
         variant="outline"
         size="sm"
-        class="h-[30px] rounded-lg px-3 text-[13px]"
+        class="h-[30px] rounded-lg px-3 text-sm"
         onclick={onDecline}
       >
         {t(m.notNow)}
@@ -76,7 +76,7 @@
       <span class="flex-1"></span>
       <Button
         size="sm"
-        class="h-[30px] rounded-lg px-3.5 text-[13px] font-semibold"
+        class="h-[30px] rounded-lg px-3.5 text-sm font-semibold"
         onclick={onStart}
       >
         {t(m.start)}
