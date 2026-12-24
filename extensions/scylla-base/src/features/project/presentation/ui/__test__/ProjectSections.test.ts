@@ -243,6 +243,7 @@ describe('the sections of the projects page', () => {
       await screen.findByRole('region', { name: 'Deploys' });
 
       expect(await openContextMenu(await cardOf('docs', 'No group'))).toEqual([
+        'New pipeline',
         'Pin',
         'Change the icon…',
         'Move to group',

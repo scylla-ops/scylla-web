@@ -85,6 +85,7 @@ const UNGATED_COMMANDS: Readonly<Record<string, string>> = {
       'It opens the release notes at one version: text of the build, the same for all users.',
     ]),
   ),
+  'user.create-token': 'It opens the page of the own personal tokens, which needs no grant.',
   'user.glyph-avatar': 'It opens the own profile photo, which needs no grant.',
 };
 
