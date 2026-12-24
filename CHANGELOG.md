@@ -121,6 +121,14 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - The scroll bars, the date fields and the frame of the browser on a phone follow the theme.
 - The actions of "Add members", the cross of a dialog and the checkboxes are easier to click: 24 px
   at least.
+- A command of the search bar that opens a form, or the "+" of the sidebar, asks before it replaces a
+  draft with changes on the same page: a layout of a dashboard, a new pipeline. The draft went away
+  with no question. "Back" leaves the page at once after several presses on a "+".
+- "Save labels" of a pipeline stays on: with no change, it closes the panel.
+- "New group" of the search bar works after a search in the list of projects.
+- When the search bar cannot read a list, it says so in its window only, with no other message.
+- On a phone, a row of tabs or of segments that is too wide scrolls in itself, with a fade on the
+  side that has more. The table of the permissions of a role keeps the name of the row in view.
 - A screen reader hears one loading on the roles of a workspace. It heard one for each section.
 - In the workspace selector, Escape in "Edit workspace" closes the dialog only, and the focus goes
   back to the selector.
