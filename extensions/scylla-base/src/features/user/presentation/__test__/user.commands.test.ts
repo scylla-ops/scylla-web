@@ -8,7 +8,7 @@ import { photoFocus } from '../ui/components/UserAvatarCard/photo-focus.state.sv
 
 const navigate = vi.hoisted(() => ({ goToWorkspaceRoute: vi.fn() }));
 vi.mock('@platform/context', async original => ({
-  ...(await original<typeof import('@platform/context')>()),
+  ...(await original<object>()),
   scyllaNavigate: navigate,
 }));
 
