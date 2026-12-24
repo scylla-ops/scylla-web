@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { expectNoLayoutShift } from '@test/layout.ts';
 import { focusSettled, render, withQueryClient, withRegistry } from '@test/render.ts';
@@ -145,6 +145,37 @@ describe('EditSecretDialog', () => {
     await cancelWarning();
     expect(await screen.findByLabelText('New value')).toHaveValue('postgres://new');
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['Escape', () => userEvent.keyboard('{Escape}')],
+    [
+      'a click outside',
+      async () => {
+        // Out of the box of the dialog, which jsdom puts at 0. The dialog reads the click 10 ms later.
+        await fireEvent.pointerDown(document.body, { clientX: 600, clientY: 600 });
+        await new Promise(resolve => setTimeout(resolve, 30));
+      },
+    ],
+  ])('keeps the value on %s, after the warning is cancelled', async (_case, leave) => {
+    const user = userEvent.setup();
+    setUp();
+    await focusSettled();
+    await user.type(screen.getByLabelText('New value'), 'postgres://new');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    const warning = await screen.findByRole('alertdialog');
+    await user.click(within(warning).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    await focusSettled();
+
+    await leave();
+    await focusSettled();
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('New value')).toHaveValue('postgres://new');
+
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
   it.each([

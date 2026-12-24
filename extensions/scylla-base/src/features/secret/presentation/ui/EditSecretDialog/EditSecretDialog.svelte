@@ -1,6 +1,14 @@
 <script lang="ts">
   import { createMutation } from '@scylla/core-sdk';
-  import { FormDialog, FormItemType, type FormItem, type FormValues } from '@scylla/ui';
+  import {
+    FormItemType,
+    ScyllaDialog,
+    ScyllaForm,
+    SubmitButton,
+    type FormItem,
+    type FormValues,
+  } from '@scylla/ui';
+  import { Button, DialogFooter } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import type { SecretEntity } from '@base/features/secret/domain/entities/secret.entity.ts';
   import {
@@ -59,16 +67,27 @@
   };
 </script>
 
-<FormDialog
+<!-- Not `FormDialog`: after the warning, the form opens again with the typed value, and Escape or a
+  click outside must not lose it. -->
+<ScyllaDialog
   open={open && !confirming}
   onOpenChange={next => {
     if (!next) finish();
   }}
   title={t(messages.title(secret?.name ?? ''))}
-  {items}
-  submitLabel={t(messages.save)}
-  onSubmit={handleSubmit}
-/>
+  dismissible={typed ? 'button' : true}
+>
+  <ScyllaForm {items} onSubmit={handleSubmit}>
+    {#snippet footer()}
+      <DialogFooter>
+        <Button type="button" variant="outline" data-dialog-dismiss onclick={finish}>
+          {t(messages.cancel)}
+        </Button>
+        <SubmitButton label={t(messages.save)} />
+      </DialogFooter>
+    {/snippet}
+  </ScyllaForm>
+</ScyllaDialog>
 
 <ReplaceSecretValueDialog
   open={confirming}
