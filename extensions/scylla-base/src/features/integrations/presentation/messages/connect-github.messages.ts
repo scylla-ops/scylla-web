@@ -21,7 +21,7 @@ export const connectGitHubMessages = {
   backToIntegrations: msg`Back to Integrations`,
 
   chooseTitle: msg`Choose a GitHub account`,
-  chooseBody: msg`The Scylla App is installed on these accounts. Connect one of them to this workspace, or install the App on another account.`,
+  chooseBody: msg`The Scylla App is installed on these accounts. Connect one of them to this workspace, or install the App on another account. Scylla shows only the repositories that you can access on GitHub.`,
   connect: msg`Connect`,
   connectAccount: (account: string) => msg`Connect ${account}`,
   installElsewhere: msg`Install on another account`,

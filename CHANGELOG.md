@@ -11,6 +11,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Changed
+
+- "Choose a GitHub account" and the list of the repositories of a GitHub connection say which
+  repositories show: those that the person who connected the account can access on GitHub.
+
 ## [0.8.3] - 2026-12-25
 
 The forms guide you to the end, the dashboard shows whole at each size, and Scylla is easy to use on

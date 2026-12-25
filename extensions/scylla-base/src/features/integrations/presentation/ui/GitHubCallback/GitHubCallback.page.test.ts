@@ -127,6 +127,9 @@ describe('GitHubCallbackPage', () => {
       await screen.findByRole('heading', { name: 'Choose a GitHub account' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Organization')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Scylla shows only the repositories that you can access on GitHub\.$/),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Connect scylla-ops' })).toHaveAttribute(
       'href',
       choice.installations[0]?.connectUrl,

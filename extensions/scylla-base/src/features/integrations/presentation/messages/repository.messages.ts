@@ -70,6 +70,7 @@ export const repositoryMessages = {
   connectionOption: (account: string, host: string) => msg`${account} · ${host}`,
   noConnection: msg`No Git provider is connected to this workspace. An admin of the workspace connects GitHub or GitLab in Integrations.`,
   findRepository: msg`Find a repository`,
+  onlyAccessible: msg`Only the repositories that the person who connected the account can access show here. To update the list, connect the account again.`,
   repositoryDetails: (visibility: string, branch: string) =>
     msg`${visibility} · default branch ${branch}`,
   repositoryRole: (details: string, role: string) => msg`${details} · ${role}`,
