@@ -35,7 +35,7 @@ export const repositoryMessages = {
   testNotServed: msg`This server can't test the webhook yet.`,
 
   repositoryNotVisibleGitHub: (name: string) =>
-    msg`Scylla can't see ${name}. Add it to the installation on GitHub.`,
+    msg`Scylla can't see ${name}. If the person who connected the account can't access it any more, a person with access must connect the account again. If the repository left the installation, add it on GitHub.`,
   repositoryNotVisibleGitLab: (name: string) =>
     msg`Scylla can't see ${name}. Add the service account to the project on GitLab.`,
   openIntegrations: msg`Open Integrations`,

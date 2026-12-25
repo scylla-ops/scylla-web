@@ -15,6 +15,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 - "Choose a GitHub account" and the list of the repositories of a GitHub connection say which
   repositories show: those that the person who connected the account can access on GitHub.
+- When Scylla can't see the GitHub repository of a project any more, the repository page tells how to
+  repair the link, and opens Integrations to connect the account again.
 
 ## [0.8.3] - 2026-12-25
 

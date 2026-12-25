@@ -925,13 +925,13 @@ msgstr "Scylla can't read the files of {branch} now."
 msgid "Scylla can't read the rules now."
 msgstr "Scylla can't read the rules now."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:38
-msgid "Scylla can't see {name}. Add it to the installation on GitHub."
-msgstr "Scylla can't see {name}. Add it to the installation on GitHub."
-
 #: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:40
 msgid "Scylla can't see {name}. Add the service account to the project on GitLab."
 msgstr "Scylla can't see {name}. Add the service account to the project on GitLab."
+
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:38
+msgid "Scylla can't see {name}. If the person who connected the account can't access it any more, a person with access must connect the account again. If the repository left the installation, add it on GitHub."
+msgstr "Scylla can't see {name}. If the person who connected the account can't access it any more, a person with access must connect the account again. If the repository left the installation, add it on GitHub."
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/connect-gitlab.messages.ts:20
 msgid "Scylla checks the token with GitLab before it saves it. Jobs never get this token."

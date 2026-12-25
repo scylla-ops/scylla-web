@@ -307,7 +307,7 @@ describe('Repository page', () => {
     expect(await screen.findByRole('heading', { name: 'No repository linked' })).toBeInTheDocument();
   });
 
-  it('sends a repository that GitHub hides to the installation of the connection', async () => {
+  it('sends a repository that GitHub hides to Integrations, and to the installation', async () => {
     setUp(EDITOR, {
       current: link({ state: 'needs_attention', stateReason: 'REPOSITORY_NOT_VISIBLE' }),
       workspaceConnections: [
@@ -320,8 +320,11 @@ describe('Repository page', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(
-      "Scylla can't see acme/api. Add it to the installation on GitHub.",
+      'a person with access must connect the account again. If the repository left the installation, add it on GitHub.',
     );
+    const integrations = within(alert).getByRole('link', { name: 'Open Integrations' });
+    expect(integrations).toHaveAttribute('href', '/acme/settings/integrations');
+    expect(integrations).not.toHaveAttribute('target');
     expect(await within(alert).findByRole('link', { name: /Configure on GitHub/ })).toHaveAttribute(
       'href',
       'https://github.com/organizations/acme/settings/installations/1',
