@@ -21,7 +21,11 @@ msgstr "30 days by default, or until you sign out"
 msgid "6 months"
 msgstr "6 months"
 
-#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:26
+#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:22
+msgid "Accepted on {site}"
+msgstr "Accepted on {site}"
+
+#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:27
 msgid "Analytics"
 msgstr "Analytics"
 
@@ -129,7 +133,7 @@ msgstr "Keeps your progress in the guided tour."
 msgid "Keeps your theme: light, dark or the theme of the system."
 msgstr "Keeps your theme: light, dark or the theme of the system."
 
-#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:35
+#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:36
 msgid "Let you talk to the support team from the app."
 msgstr "Let you talk to the support team from the app."
 
@@ -145,15 +149,15 @@ msgstr "Links a sign-in with GitHub, GitLab or OIDC to this browser, against a f
 msgid "Local storage"
 msgstr "Local storage"
 
-#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:27
+#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:28
 msgid "Marketing"
 msgstr "Marketing"
 
-#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:33
+#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:34
 msgid "Measure how people use the app, to make it better."
 msgstr "Measure how people use the app, to make it better."
 
-#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:34
+#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:35
 msgid "Measure the effect of the campaigns and show you offers that fit you."
 msgstr "Measure the effect of the campaigns and show you offers that fit you."
 
@@ -185,7 +189,7 @@ msgstr "Status"
 msgid "Strictly necessary"
 msgstr "Strictly necessary"
 
-#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:28
+#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:29
 msgid "Support"
 msgstr "Support"
 

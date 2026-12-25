@@ -21,6 +21,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   as before.
 - `@scylla/ui`: `labelEnd` on an item of `ScyllaForm`, a part at the end of the row of its label, and
   the id of an item in `autofocus`, the field that takes the focus when the form opens.
+- The cookie page can list a cookie that a person accepts on another site, with the name of that
+  site. The app then asks nothing for it. An extension gives such a tracker `consentGivenOn` in place
+  of `consent`.
 
 ## [0.8.4] - 2026-12-25
 

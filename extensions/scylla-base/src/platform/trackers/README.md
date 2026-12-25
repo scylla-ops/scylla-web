@@ -12,6 +12,7 @@ tracker, and the app reads it:
   tracker is exempt;
 - a tracker that is not exempt names its purpose (analytics, marketing, support), and turns the
   consent framework on (`platform/consent`): the banner, the cookie settings and their entries;
+- a tracker that the person accepts on another site names that site, and the app asks nothing;
 - a test fails when the code uses a cookie or a storage key that has no entry.
 
 An extension adds its own trackers with a patch of `trackersPoints.trackers`, from

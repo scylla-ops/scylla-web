@@ -19,6 +19,7 @@ export const trackersMessages = {
   lifetimeOf: (lifetime: string) => msg`Lifetime: ${lifetime}`,
   exempt: msg`Strictly necessary`,
   needsConsent: msg`Needs consent`,
+  acceptedOn: (site: string) => msg`Accepted on ${site}`,
 };
 
 /** The name of each purpose, in the banner, the cookie settings and the table. */

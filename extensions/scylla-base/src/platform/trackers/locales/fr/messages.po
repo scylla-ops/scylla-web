@@ -21,7 +21,11 @@ msgstr "30 jours par défaut, ou jusqu'à la déconnexion"
 msgid "6 months"
 msgstr "6 mois"
 
-#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:26
+#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:22
+msgid "Accepted on {site}"
+msgstr "Accepté sur {site}"
+
+#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:27
 msgid "Analytics"
 msgstr "Mesure d'audience"
 
@@ -129,7 +133,7 @@ msgstr "Garde votre progression dans la visite guidée."
 msgid "Keeps your theme: light, dark or the theme of the system."
 msgstr "Garde votre thème : clair, sombre ou celui du système."
 
-#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:35
+#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:36
 msgid "Let you talk to the support team from the app."
 msgstr "Vous permettent de parler à l'équipe de support depuis l'application."
 
@@ -145,15 +149,15 @@ msgstr "Lie une connexion avec GitHub, GitLab ou OIDC à ce navigateur, contre u
 msgid "Local storage"
 msgstr "Stockage local"
 
-#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:27
+#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:28
 msgid "Marketing"
 msgstr "Marketing"
 
-#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:33
+#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:34
 msgid "Measure how people use the app, to make it better."
 msgstr "Mesurent l'usage de l'application, pour l'améliorer."
 
-#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:34
+#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:35
 msgid "Measure the effect of the campaigns and show you offers that fit you."
 msgstr "Mesurent l'effet des campagnes et vous montrent des offres adaptées."
 
@@ -185,7 +189,7 @@ msgstr "Statut"
 msgid "Strictly necessary"
 msgstr "Strictement nécessaire"
 
-#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:28
+#: extensions/scylla-base/src/platform/trackers/presentation/messages/trackers.messages.ts:29
 msgid "Support"
 msgstr "Support"
 
