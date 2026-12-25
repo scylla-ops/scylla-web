@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { render, withRegistry, withQueryClient } from '@test/render.ts';
+import { expectNoLayoutShift, leaves } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { toast } from '@scylla/ui/utils';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
@@ -135,53 +136,306 @@ describe('LoginPage', () => {
     expect(toast.getActiveToasts()).toEqual([]);
   });
 
-  describe('an account that waits for the check of its email', () => {
-    const notVerified = new ScyllaError('verify your email first', {
-      code: 'FAILED_PRECONDITION',
-      reason: 'EMAIL_NOT_VERIFIED',
-    });
-    const withSender = {
-      login: vi.fn().mockRejectedValue(notVerified),
-      listSignInMethods: vi.fn().mockResolvedValue({
-        providers: [],
-        signUpMode: 'closed',
-        mailSender: 'no-reply@scylla.example',
-      }),
+  describe('after a refused sign-in', () => {
+    const invalid = () => new ScyllaError('bad credentials', { code: 'INVALID_CREDENTIALS' });
+    // The page does not depend on the code of the refusal.
+    const notVerified = () =>
+      new ScyllaError('verify your email first', {
+        code: 'FAILED_PRECONDITION',
+        reason: 'EMAIL_NOT_VERIFIED',
+      });
+
+    const open = (overrides: Partial<LoginRepository> = {}) => {
+      const { repository } = makeFakeRepository({
+        login: vi.fn().mockRejectedValue(invalid()),
+        listSignInMethods: vi.fn().mockResolvedValue({
+          providers: [{ slug: 'github', displayName: 'GitHub', kind: 'github' }],
+          signUpMode: 'open',
+          mailSender: 'no-reply@scylla.example',
+        }),
+        ...overrides,
+      });
+      setUp(repository);
+      return { repository, ...render(LoginPage) };
+    };
+    const newLink = () => screen.getByRole('button', { name: 'Send me a new link' });
+    const result = () => screen.getByRole('status');
+    const retry = async (identifier?: string) => {
+      const field = screen.getByLabelText('Email or username');
+      if (identifier) {
+        await userEvent.clear(field);
+        await userEvent.type(field, identifier);
+      }
+      await userEvent.click(signInButton());
+      await waitFor(() => expect(signInButton()).not.toHaveAttribute('aria-disabled'));
     };
 
-    it('says that the email is not verified, names the sender, and stays on the page', async () => {
-      setUp(makeFakeRepository(withSender).repository);
-      render(LoginPage);
+    beforeEach(() => {
+      // A part that goes leaves the page at once: jsdom never ends an `out:` transition.
+      window.matchMedia = vi.fn().mockReturnValue({ matches: true });
+    });
 
-      await signIn('ada@example.com', 'hunter22');
+    it('says what to do next, in one alert and with no toast', async () => {
+      open();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(
-        'Your email address is not verified yet.',
-      );
-      expect(
-        await screen.findByText(
-          'The mail comes from no-reply@scylla.example. Not in your inbox? Look in your spam or junk folder.',
-        ),
-      ).toBeInTheDocument();
-      expect(signInButton()).not.toHaveAttribute('aria-disabled');
+      await signIn('ada@example.com', 'wrong');
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent('Incorrect email or password.');
+      expect(alert).toHaveTextContent('New account? Open the link in our mail first.');
+      expect(alert).not.toContainElement(newLink());
+      expect(result()).toHaveTextContent(/^$/);
+      expect(toast.getActiveToasts()).toEqual([]);
       expect(testNavigator.navigate).not.toHaveBeenCalled();
       expect(arrival.phase).toBe('idle');
     });
 
-    it('sends the link again to the email of the sign-in', async () => {
-      const { repository } = makeFakeRepository(withSender);
-      setUp(repository);
-      render(LoginPage);
-      await signIn(' ada@example.com', 'hunter22');
+    it('shows the same page for each refusal code', async () => {
+      const pages: string[] = [];
+      for (const refusal of [invalid(), notVerified()]) {
+        const { container, unmount } = open({ login: vi.fn().mockRejectedValue(refusal) });
+        await screen.findByRole('link', { name: 'Continue with GitHub' });
+        await signIn('ada@example.com', 'hunter22');
+        await screen.findByRole('alert');
+        await waitFor(() => expect(signInButton()).not.toHaveAttribute('aria-disabled'));
+        await userEvent.click(newLink());
+        await waitFor(() => expect(result()).toHaveTextContent('If ada@example.com belongs'));
+        await waitFor(() => expect(newLink()).not.toHaveAttribute('aria-disabled'));
+        // The ids of the labels come from a counter of the app.
+        pages.push(container.innerHTML.replace(/bits-c\d+/g, 'bits'));
+        unmount();
+        teardown.forEach(restore => restore());
+      }
 
-      await userEvent.click(await screen.findByRole('button', { name: 'Send the link again' }));
+      expect(pages[1]).toBe(pages[0]);
+    });
+
+    it('moves nothing above the part when it opens', async () => {
+      const { container } = open();
+      await screen.findByRole('link', { name: 'Continue with GitHub' });
+      await userEvent.type(screen.getByLabelText('Email or username'), 'ada@example.com');
+      await userEvent.type(screen.getByLabelText('Password'), 'wrong');
+
+      await expectNoLayoutShift(
+        async () => {
+          await userEvent.click(signInButton());
+          await screen.findByRole('alert');
+          await waitFor(() => expect(signInButton()).not.toHaveAttribute('aria-disabled'));
+        },
+        [signInButton(), screen.getByLabelText('Password')],
+        { within: container.querySelector('form')! },
+      );
+    });
+
+    it('keeps the top of the column from the submit, before the part opens', async () => {
+      let refuse: () => void = () => undefined;
+      const login = vi.fn(
+        () => new Promise<void>((_, reject) => (refuse = () => reject(invalid()))),
+      );
+      open({ login });
+      // jsdom has no layout: the logo is 180 px under the top of its column.
+      const [logo] = screen.getAllByAltText('Scylla');
+      const column = logo.parentElement!;
+      logo.getBoundingClientRect = () => new DOMRect(0, 200, 100, 40);
+      column.getBoundingClientRect = () => new DOMRect(0, 20, 100, 700);
+      expect(column.style.paddingTop).toBe('');
+
+      await signIn('ada@example.com', 'wrong');
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(column.style.paddingTop).toBe('180px');
+      refuse();
+      await screen.findByRole('alert');
+      expect(column.style.paddingTop).toBe('180px');
+      expect(column.style.justifyContent).toBe('flex-start');
+    });
+
+    it('sends the link to the email of the sign-in, and does not tell whether an account uses it', async () => {
+      const { repository } = open();
+      await signIn(' ada@example.com', 'wrong');
+      await screen.findByRole('alert');
+
+      await expectNoLayoutShift(async () => {
+        await userEvent.click(newLink());
+        await waitFor(() => expect(result()).toHaveTextContent(/new link/));
+        await waitFor(() => expect(newLink()).not.toHaveAttribute('aria-disabled'));
+      }, [signInButton(), newLink()]);
+
+      expect(repository.resendVerificationEmail).toHaveBeenCalledExactlyOnceWith('ada@example.com');
+      expect(result()).toHaveTextContent(
+        "If ada@example.com belongs to an account that isn't active yet, we sent it a new link.",
+      );
+      expect(result()).toHaveTextContent('The mail comes from no-reply@scylla.example.');
+      expect(newLink()).toHaveFocus();
+    });
+
+    it('keeps the last result while the next request runs, then shows a new one', async () => {
+      let answer: () => void = () => undefined;
+      const resendVerificationEmail = vi
+        .fn()
+        .mockResolvedValueOnce(undefined)
+        .mockReturnValue(new Promise<void>(resolve => (answer = () => resolve())));
+      open({ resendVerificationEmail });
+      await signIn('ada@example.com', 'wrong');
+      await screen.findByRole('alert');
+      await userEvent.click(newLink());
+      const first = await screen.findByText(/^If ada@example.com/);
+
+      await userEvent.click(newLink());
+
+      await waitFor(() => expect(newLink()).toHaveAttribute('aria-busy', 'true'));
+      expect(first).toBeInTheDocument();
+      answer();
+      await waitFor(() => expect(first).not.toBeInTheDocument());
+      expect(result()).toHaveTextContent('If ada@example.com belongs');
+    });
+
+    it('says when there are too many requests', async () => {
+      const limited = new ScyllaError('slow down', { code: 'RESOURCE_EXHAUSTED' });
+      open({ resendVerificationEmail: vi.fn().mockRejectedValue(limited) });
+      await signIn('ada@example.com', 'wrong');
+      await screen.findByRole('alert');
+
+      await userEvent.click(newLink());
 
       await waitFor(() =>
-        expect(repository.resendVerificationEmail).toHaveBeenCalledWith('ada@example.com'),
+        expect(result()).toHaveTextContent('Too many attempts. Try again in a few minutes.'),
       );
-      expect(await screen.findByRole('status')).toHaveTextContent(
-        'We sent a new link to ada@example.com.',
+    });
+
+    it('removes the last result when a request fails', async () => {
+      const resendVerificationEmail = vi
+        .fn()
+        .mockResolvedValueOnce(undefined)
+        .mockRejectedValue(new ScyllaError('down', { code: 'UNAVAILABLE' }));
+      open({ resendVerificationEmail });
+      await signIn('ada@example.com', 'wrong');
+      await screen.findByRole('alert');
+      await userEvent.click(newLink());
+      await waitFor(() => expect(result()).toHaveTextContent('If ada@example.com belongs'));
+
+      await userEvent.click(newLink());
+
+      await waitFor(() => expect(result()).toHaveTextContent(/^$/));
+      await waitFor(() => expect(newLink()).not.toHaveAttribute('aria-disabled'));
+    });
+
+    it('stays open during the next try, and announces a second refusal', async () => {
+      const login = vi.fn().mockRejectedValueOnce(invalid());
+      let refuse: () => void = () => undefined;
+      login.mockReturnValue(new Promise<void>((_, reject) => (refuse = () => reject(invalid()))));
+      open({ login });
+      await signIn('ada@example.com', 'wrong');
+      const alert = await screen.findByRole('alert');
+      const texts = alert.firstElementChild;
+
+      await userEvent.click(signInButton());
+
+      await waitFor(() => expect(signInButton()).toHaveAttribute('aria-disabled', 'true'));
+      expect(alert.firstElementChild).toBe(texts);
+      refuse();
+      await waitFor(() => expect(alert.firstElementChild).not.toBe(texts));
+      expect(screen.getByRole('alert')).toBe(alert);
+      expect(alert.childElementCount).toBe(1);
+    });
+
+    it('keeps the result for the same identifier, and removes it for another one', async () => {
+      open();
+      await signIn('ada@example.com', 'wrong');
+      await screen.findByRole('alert');
+      await userEvent.click(newLink());
+      await waitFor(() => expect(result()).toHaveTextContent('If ada@example.com belongs'));
+
+      await retry();
+      expect(result()).toHaveTextContent('If ada@example.com belongs');
+
+      await retry('bob@example.com');
+      await waitFor(() => expect(result()).toHaveTextContent(/^$/));
+
+      await retry('ada@example.com');
+      expect(result()).toHaveTextContent(/^$/);
+    });
+
+    it('closes after an error that is not a refusal', async () => {
+      const login = vi
+        .fn()
+        .mockRejectedValueOnce(invalid())
+        .mockRejectedValue(new ScyllaError('down', { code: 'UNAVAILABLE' }));
+      open({ login });
+      await signIn('ada@example.com', 'wrong');
+      await screen.findByRole('alert');
+
+      await userEvent.click(signInButton());
+
+      await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+      expect(screen.queryByRole('button', { name: 'Send me a new link' })).not.toBeInTheDocument();
+    });
+
+    it('sends nothing from the button of a part that closes', async () => {
+      const login = vi
+        .fn()
+        .mockRejectedValueOnce(invalid())
+        .mockRejectedValue(new ScyllaError('down', { code: 'UNAVAILABLE' }));
+      const { repository } = open({ login });
+      const failed = vi.fn((event: ErrorEvent) => event.preventDefault());
+      window.addEventListener('error', failed);
+      teardown.push(() => window.removeEventListener('error', failed));
+      await signIn('ada@example.com', 'wrong');
+      await screen.findByRole('alert');
+      const button = newLink();
+      // With motion on, the part stays in the page while it closes.
+      window.matchMedia = vi.fn().mockReturnValue({ matches: false });
+      await userEvent.click(signInButton());
+      await waitFor(() => expect(leaves(button)).toBe(true));
+
+      button.click();
+
+      expect(button).toBeInTheDocument();
+      expect(failed).not.toHaveBeenCalled();
+      expect(repository.resendVerificationEmail).not.toHaveBeenCalled();
+    });
+
+    it('stays under the arrival after a success', async () => {
+      open({ login: vi.fn().mockRejectedValueOnce(invalid()).mockResolvedValue(undefined) });
+      await signIn('ada@example.com', 'wrong');
+      const alert = await screen.findByRole('alert');
+
+      await userEvent.click(signInButton());
+
+      await waitFor(() => expect(arrival.phase).not.toBe('idle'));
+      expect(alert).toBeInTheDocument();
+    });
+
+    it('asks for the email after a username, and gives the focus to its field in the click', async () => {
+      const { repository } = open();
+      await signIn('ravenne', 'wrong');
+      await screen.findByRole('alert');
+
+      // Not `userEvent`: a phone opens its keyboard only for a focus inside the click.
+      newLink().click();
+
+      const email = screen.getByLabelText('Email');
+      expect(email).toHaveFocus();
+      expect(repository.resendVerificationEmail).not.toHaveBeenCalled();
+      await userEvent.type(email, 'ada{Enter}');
+      await waitFor(() =>
+        expect(email).toHaveAccessibleDescription('Enter a valid email address.'),
       );
+      expect(email).toHaveFocus();
+      expect(repository.resendVerificationEmail).not.toHaveBeenCalled();
+      await userEvent.type(email, '@example.com{Enter}');
+      expect(newLink()).toHaveFocus();
+      await waitFor(() =>
+        expect(repository.resendVerificationEmail).toHaveBeenCalledExactlyOnceWith(
+          'ada@example.com',
+        ),
+      );
+      await waitFor(() => expect(result()).toHaveTextContent('If ada@example.com belongs'));
+
+      await retry('bob@example.com');
+      await waitFor(() => expect(screen.queryByLabelText('Email')).not.toBeInTheDocument());
+      expect(newLink()).toBeInTheDocument();
     });
   });
 

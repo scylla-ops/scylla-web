@@ -11,6 +11,18 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Added
+
+- After a refused sign-in, the page says what to do next under "Sign in", and "Send me a new link"
+  sends a new confirmation link. After a sign-in with a username, the button first asks for the email
+  address.
+- The text scope `login.texts` has two more texts: `refused` and `newAccount`.
+
+### Changed
+
+- A refused sign-in shows its message in the page, under "Sign in". The title, the fields and
+  "Sign in" keep their place when it opens.
+
 ## [0.8.5] - 2026-12-25
 
 The sign-in page opens with the email address that a person just confirmed or sent. This web app

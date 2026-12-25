@@ -9,14 +9,13 @@
     signUpSourceOf,
     withSignUpSource,
   } from '@base/features/login/presentation/mappers/sign-up-source.mapper.ts';
-  import AuthLayout from '@shared/presentation/ui/layout/AuthLayout.svelte';
+  import AuthLayout from '@shared/presentation/ui/layout/AuthLayout/AuthLayout.svelte';
   import { LegalFooter } from '@platform/legal';
   import LoginForm from '../LoginForm/LoginForm.svelte';
-  import ResendVerification from '../ResendVerification/ResendVerification.svelte';
   import SignInProviders from '../SignInProviders/SignInProviders.svelte';
+  import SignInRefusal from '../SignInRefusal/SignInRefusal.svelte';
   import { loginMessages } from '@base/features/login/presentation/messages/login.messages.ts';
   import { signUpMessages } from '@base/features/login/presentation/messages/sign-up.messages.ts';
-  import { verificationMessages } from '@base/features/login/presentation/messages/verification.messages.ts';
 
   // Built during initialisation: its mutation needs an owner.
   const state = new LoginState();
@@ -37,15 +36,12 @@
   description={t(loginMessages.description)}
   mark={state.mark}
   leaving={state.isLeaving}
+  holdTop={state.isSubmitted}
 >
-  <!-- A right password of an account that waits for the check of its email: no toast, a new link. -->
-  {#if state.emailNotVerified}
-    <div class="mb-6 flex flex-col items-center gap-3 rounded-md border p-4 text-center">
-      <p role="alert" class="text-sm font-medium">{t(verificationMessages.notVerified)}</p>
-      <ResendVerification email={state.unverifiedEmail} />
-    </div>
-  {/if}
   <LoginForm handleSubmit={state.submit} isPending={state.isPending} {source} />
+  {#if state.refusal}
+    <SignInRefusal refusal={state.refusal} />
+  {/if}
   <SignInProviders providers={methods.data?.providers ?? []} {returnPath} {source} />
 
   {#snippet below()}

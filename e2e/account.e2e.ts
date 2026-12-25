@@ -47,7 +47,7 @@ test('a wrong password shows the refusal and keeps the user on the sign-in page'
   await passwordField(page).fill(`${PASSWORD}-wrong`);
   await page.getByRole('button', { name: 'Sign in' }).click();
 
-  await expect(page.getByText('Incorrect credentials')).toBeVisible();
+  await expect(page.getByText('Incorrect email or password.')).toBeVisible();
   await expect(page).toHaveURL(/\/login/);
 });
 
@@ -79,7 +79,7 @@ test('after the confirmation of the account, the sign-in page asks for the passw
   for (const address of [email, encodeURIComponent(email)]) expect(kept).not.toContain(address);
   await page.keyboard.type(`${PASSWORD}-wrong`);
   await page.keyboard.press('Enter');
-  await expect(page.getByText('Incorrect credentials')).toBeVisible();
+  await expect(page.getByText('Incorrect email or password.')).toBeVisible();
   await expect(emailField(page)).toHaveValue(email);
   await expect(passwordField(page)).toBeFocused();
   await passwordField(page).fill(PASSWORD);

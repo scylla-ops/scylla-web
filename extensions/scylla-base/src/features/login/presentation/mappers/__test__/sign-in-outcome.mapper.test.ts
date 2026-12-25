@@ -16,6 +16,12 @@ describe('signInOutcomeOf', () => {
     );
   });
 
+  it('gives refused credentials as data', async () => {
+    const refusal = new ScyllaError('refused', { code: 'INVALID_CREDENTIALS' });
+
+    await expect(signInOutcomeOf(Promise.reject(refusal))).resolves.toBe('refused');
+  });
+
   it('throws any other error', async () => {
     await expect(signInOutcomeOf(refused('SIGN_UP_CLOSED'))).rejects.toMatchObject({
       reason: 'SIGN_UP_CLOSED',

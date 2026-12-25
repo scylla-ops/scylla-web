@@ -15,4 +15,7 @@ export const loginMessages = {
   passwordPlaceholder: msg`••••••••`,
   submit: msg`Sign in`,
   forgotPassword: msg`Forgot password?`,
+  // Under a refused sign-in. The two texts are the same for each account.
+  refused: msg`Incorrect email or password.`,
+  newAccount: msg`New account? Open the link in our mail first.`,
 };

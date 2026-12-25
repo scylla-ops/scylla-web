@@ -66,6 +66,12 @@ wrong name is ignored: it must never stop a sign-up. A sign-in does not send it,
 new account. The sign-up page also offers the identity providers, so a person who comes from the site
 does not need the sign-in page to use GitHub.
 
+## A refused sign-in
+
+The page gives the same answer for each account: the message, the next step of a new account, and a
+button that sends a new link. The server does not say more, and the page does not guess. The answer is
+under "Sign in", where the person looks after the click, and nothing above it moves.
+
 ## Letting another extension change this page
 
 A SaaS build wants its own flavour of the sign-in page: "Email" instead of "Email or username",
