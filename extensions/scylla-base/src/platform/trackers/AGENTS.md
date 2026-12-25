@@ -2,7 +2,7 @@
 
 The tracker registry: each cookie and each key of the browser storage (`localStorage`,
 `sessionStorage`) that the app reads or writes, with its purpose, its lifetime and whether it is
-exempt from consent. The cookie page (`/legal/cookies`) and the admin page "Legal and privacy"
+exempt from consent, or accepted on another site. The cookie page (`/legal/cookies`) and the admin page "Legal and privacy"
 show it.
 
 **Layer** `platform/` · alias `@platform/trackers`
@@ -35,11 +35,15 @@ TrackerTable                    Svelte: name, type, provider, purpose, lifetime,
 - **`exempt: true` only for a tracker that is strictly necessary** for the service that the user
   asked for: the session, the security of the sign-in, an interface choice of the user. Analytics,
   a session replay, a marketing pixel, a chat widget that sets cookies: `exempt: false`.
-- **An entry with `exempt: false` names its `consent` purpose** (`CONSENT_PURPOSES`). A new
+- **An entry with `exempt: false` that the app asks for names its `consent` purpose** (`CONSENT_PURPOSES`). A new
   purpose is a new value there, with its title and its description in `trackers.messages.ts`.
-- **One entry with `exempt: false` turns the consent framework on** (`platform/consent`): the
+- **One entry with a `consent` purpose turns the consent framework on** (`platform/consent`): the
   banner, the cookie settings and their entries. The admin page shows the state. Load the script
   of such a tracker only through `whenGranted(purpose, load)` of `@platform/consent`.
+- **A tracker that the person accepts on another site** (a cookie of the public site that the
+  server of the app reads) has `exempt: false` and `consentGivenOn`, the host name of that site, in
+  place of `consent`. It does not turn the consent framework on, and the table shows "Accepted on"
+  with the site. The app must not write such a tracker.
 - **A tracker of another origin also needs the content security policy of the server**
   (scylla-ce, `scylla-core/src/api/web/policy.rs`): the browser blocks each script, image or call
   to an origin that the policy does not name.
@@ -57,11 +61,12 @@ TrackerTable                    Svelte: name, type, provider, purpose, lifetime,
 ```
 index.ts
 domain/structs/tracker.struct.ts            Tracker, the rules of the banner
+domain/structs/__test__/                    a tracker accepted on another site asks nothing
 domain/structs/consent-purpose.struct.ts    CONSENT_PURPOSES
 presentation/trackers.points.ts             trackersPoints, registeredTrackers
 presentation/messages/trackers.messages.ts
 presentation/ui/trackers.registry.ts        SCYLLA_TRACKERS
-presentation/ui/TrackerTable/
+presentation/ui/TrackerTable/               the table and its test
 __test__/trackers.registry.test.ts          the registry and the code stay equal
 ```
 

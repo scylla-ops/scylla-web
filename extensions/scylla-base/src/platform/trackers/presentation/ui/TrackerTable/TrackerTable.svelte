@@ -54,6 +54,11 @@
           <TableCell>
             {#if tracker.exempt}
               <Badge variant="secondary">{t(messages.exempt)}</Badge>
+            {:else if 'consentGivenOn' in tracker}
+              <!-- The name of the site can be long: the badge takes two lines, so the table keeps its width. -->
+              <Badge variant="secondary" class="h-auto py-1 text-left whitespace-normal">
+                {t(messages.acceptedOn(tracker.consentGivenOn))}
+              </Badge>
             {:else}
               <Badge variant="warning">{t(messages.needsConsent)}</Badge>
             {/if}

@@ -21,7 +21,8 @@ interface TrackerFacts {
  * A cookie or a key of the browser storage that the app reads or writes on the device of the
  * user. Each one has an entry in the registry: the cookie page shows the list. A tracker that is
  * not exempt names the purpose that the person accepts or refuses, and turns the consent
- * framework on: the banner, the cookie settings and their entries.
+ * framework on: the banner, the cookie settings and their entries. A tracker with the consent of
+ * another site does not: the person accepts or refuses it there.
  */
 export type Tracker = TrackerFacts &
   (
@@ -34,16 +35,21 @@ export type Tracker = TrackerFacts &
         /** The purpose that the person accepts or refuses. Load the tracker only after a yes. */
         consent: ConsentPurpose;
       }
+    | {
+        exempt: false;
+        /** The host name of the site where the person accepts it: `www.example.com`. */
+        consentGivenOn: string;
+      }
   );
 
-/** A tracker that needs the consent of the user. */
-export type TrackerNeedingConsent = Extract<Tracker, { exempt: false }>;
+/** A tracker that needs the consent of the user in the app. */
+export type TrackerNeedingConsent = Extract<Tracker, { consent: ConsentPurpose }>;
 
-/** The trackers that need the consent of the user. */
+/** The trackers that need the consent of the user in the app. */
 export const trackersNeedingConsent = (trackers: readonly Tracker[]): TrackerNeedingConsent[] =>
-  trackers.filter((tracker): tracker is TrackerNeedingConsent => !tracker.exempt);
+  trackers.filter((tracker): tracker is TrackerNeedingConsent => 'consent' in tracker);
 
-/** The consent framework is on when one tracker is not exempt. */
+/** The consent framework is on when one tracker needs the consent of the user in the app. */
 export const consentBannerNeeded = (trackers: readonly Tracker[]): boolean =>
   trackersNeedingConsent(trackers).length > 0;
 
