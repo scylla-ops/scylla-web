@@ -11,7 +11,7 @@ import {
 
 const noteOf = (version: string) => RELEASE_NOTES.find(item => item.version === version)!;
 const announced = noteOf('0.8.3');
-const latest = noteOf('0.8.3');
+const latest = noteOf('0.8.4');
 
 afterEach(() => {
   i18n.activate('en');
@@ -26,12 +26,21 @@ describe('the announced release notes', () => {
   });
 });
 
-describe('the release notes of 0.8.3', () => {
-  it('are the latest version, a small one of its day', () => {
+describe('the release notes of 0.8.4', () => {
+  it('are the latest version, a small one that does not open the dialog again', () => {
     expect(LATEST_RELEASE).toBe(latest);
     expect(latest.date).toBe('2026-12-25');
     expect(latest.major).toBeUndefined();
-    expect(latest.highlights.map(item => item.id)).toEqual([
+    expect(latest.highlights.map(item => item.id)).toEqual(['repositories-follow-access']);
+    expect(latest.highlights.every(item => item.since === ANNOUNCED_VERSION)).toBe(true);
+  });
+});
+
+describe('the release notes of 0.8.3', () => {
+  it('are a small version of its day', () => {
+    expect(announced.date).toBe('2026-12-25');
+    expect(announced.major).toBeUndefined();
+    expect(announced.highlights.map(item => item.id)).toEqual([
       'guided-forms',
       'add-from-anywhere',
       'dashboard-every-size',
@@ -42,7 +51,7 @@ describe('the release notes of 0.8.3', () => {
   });
 
   it('have a flag of their own: the dialog opens again for a person who saw 0.8.0', () => {
-    expect(latest.highlights.every(item => item.since === '0.8.3')).toBe(true);
+    expect(announced.highlights.every(item => item.since === '0.8.3')).toBe(true);
   });
 });
 
@@ -53,7 +62,7 @@ describe('the release notes of 0.8.0 to 0.8.2', () => {
 });
 
 /** Each text of the versions of 0.8, by what it is. */
-const texts = ['0.8.0', '0.8.1', '0.8.2', '0.8.3']
+const texts = ['0.8.0', '0.8.1', '0.8.2', '0.8.3', '0.8.4']
   .map(noteOf)
   .flatMap(note => [
     [`the summary of ${note.version}`, [note.summary]] as const,

@@ -38,28 +38,32 @@ const catalogs = { en: catalogOf('en'), fr: catalogOf('fr') };
 const linksOf = (routes: readonly ModuleRoute[], parent: readonly string[] = []): AppNavLink[] =>
   routes.flatMap(route => {
     const path = [...parent, ...(route.path ?? '').split('/').filter(Boolean)];
-    const own = [route.nav ?? []].flat().filter(link => link.inCommandBar !== false).map((link): AppNavLink => {
-      const url = path
-        .map(part => (part.startsWith(':') && link.params?.[part.slice(1)]) || part)
-        .join('/');
-      const section = sections.find(({ id }) => id === link.section);
-      return {
-        href: `/${url}`,
-        url,
-        title: link.title,
-        keywords: link.keywords,
-        icon: link.icon,
-        section: { id: link.section, title: section?.title ?? link.title },
-        group: link.group?.title,
-      };
-    });
+    const own = [route.nav ?? []]
+      .flat()
+      .filter(link => link.inCommandBar !== false)
+      .map((link): AppNavLink => {
+        const url = path
+          .map(part => (part.startsWith(':') && link.params?.[part.slice(1)]) || part)
+          .join('/');
+        const section = sections.find(({ id }) => id === link.section);
+        return {
+          href: `/${url}`,
+          url,
+          title: link.title,
+          keywords: link.keywords,
+          icon: link.icon,
+          section: { id: link.section, title: section?.title ?? link.title },
+          group: link.group?.title,
+        };
+      });
     return [...own, ...linksOf(route.children ?? [], path)];
   });
 
-const links = modules.flatMap(({ routes = {} }) => Object.values(routes).flatMap(list => linksOf(list)));
+const links = modules.flatMap(({ routes = {} }) =>
+  Object.values(routes).flatMap(list => linksOf(list)),
+);
 
 const commands: CommandDefinition[] = modules.flatMap(module => module.commands ?? []);
-
 
 const rowsIn = (locale: SupportedLocale, context: { pipelineId?: string } = {}): CommandRow[] => {
   i18n.activate(locale);
@@ -100,7 +104,12 @@ const rowsIn = (locale: SupportedLocale, context: { pipelineId?: string } = {}):
     apps: [{ id: 'a1', name: 'prod-runner-eu', runner: true }],
     otherWorkspaces: [],
     members: [
-      { actorId: 'u1', actorKind: 'user', displayName: 'Sébastien Lucas', handle: 'sebastien.lucas' },
+      {
+        actorId: 'u1',
+        actorKind: 'user',
+        displayName: 'Sébastien Lucas',
+        handle: 'sebastien.lucas',
+      },
       { actorId: 'u2', actorKind: 'user', displayName: 'Marie Dubois', handle: 'marie' },
     ],
     workspaceRoles: [],
@@ -109,7 +118,6 @@ const rowsIn = (locale: SupportedLocale, context: { pipelineId?: string } = {}):
     workspaces: [{ id: 'w1', name: 'Acme', slug: 'acme' }],
   });
 };
-
 
 const shown = (rows: readonly CommandRow[], text: string): string[] =>
   resultItems(commandResults(rows, text, null, { recent: [], openProject: 'p1', here: 'project' }))
@@ -161,61 +169,121 @@ const DEPLOY = ['pipeline:l1', 'pipeline:l2'];
 
 /** [typed text, what must be in the first three rows]. */
 const ENGLISH: readonly (readonly [string, readonly string[]])[] = [
-  ['theem', THEMES], ['thme', THEMES], ['themee', THEMES],
-  ['drak', [COMMAND.dark]], ['dakr theme', [COMMAND.dark]], ['dark tehme', [COMMAND.dark]],
-  ['lihgt', [COMMAND.light]], ['ligth', [COMMAND.light]], ['ligt', [COMMAND.light]],
+  ['theem', THEMES],
+  ['thme', THEMES],
+  ['themee', THEMES],
+  ['drak', [COMMAND.dark]],
+  ['dakr theme', [COMMAND.dark]],
+  ['dark tehme', [COMMAND.dark]],
+  ['lihgt', [COMMAND.light]],
+  ['ligth', [COMMAND.light]],
+  ['ligt', [COMMAND.light]],
   ['sytem', [COMMAND.system]],
-  ['aperance', [PAGE.appearance]], ['apparance', [PAGE.appearance]], ['appearence', [PAGE.appearance]],
-  ['seting', SETTINGS], ['settigns', SETTINGS], ['stetings', SETTINGS], ['sttings', SETTINGS],
-  ['membres', MEMBERS], ['memebrs', MEMBERS], ['menbers', MEMBERS], ['mebers', MEMBERS],
-  ['rolse', ROLES], ['rols', ROLES],
-  ['runnres', [PAGE.runners]], ['rnuners', [PAGE.runners]], ['runnerz', [PAGE.runners]],
-  ['aps', [PAGE.apps]], ['appps', [PAGE.apps]],
+  ['aperance', [PAGE.appearance]],
+  ['apparance', [PAGE.appearance]],
+  ['appearence', [PAGE.appearance]],
+  ['seting', SETTINGS],
+  ['settigns', SETTINGS],
+  ['stetings', SETTINGS],
+  ['sttings', SETTINGS],
+  ['membres', MEMBERS],
+  ['memebrs', MEMBERS],
+  ['menbers', MEMBERS],
+  ['mebers', MEMBERS],
+  ['rolse', ROLES],
+  ['rols', ROLES],
+  ['runnres', [PAGE.runners]],
+  ['rnuners', [PAGE.runners]],
+  ['runnerz', [PAGE.runners]],
+  ['aps', [PAGE.apps]],
+  ['appps', [PAGE.apps]],
   ['secrest', [PAGE.secrets, COMMAND.newSecret, 'secret:p1:DATABASE_URL']],
-  ['secerts', [PAGE.secrets]], ['sercets', [PAGE.secrets]],
-  ['pipleines', [PAGE.pipelines]], ['piplines', [PAGE.pipelines]], ['pipeliens', [PAGE.pipelines]],
-  ['extnesions', [PAGE.extensions]], ['extentions', [PAGE.extensions]],
-  ['usres', [PAGE.users]], ['uers', [PAGE.users]],
-  ['tokns', [PAGE.tokens]], ['tokesn', [PAGE.tokens]],
+  ['secerts', [PAGE.secrets]],
+  ['sercets', [PAGE.secrets]],
+  ['pipleines', [PAGE.pipelines]],
+  ['piplines', [PAGE.pipelines]],
+  ['pipeliens', [PAGE.pipelines]],
+  ['extnesions', [PAGE.extensions]],
+  ['extentions', [PAGE.extensions]],
+  ['usres', [PAGE.users]],
+  ['uers', [PAGE.users]],
+  ['tokns', [PAGE.tokens]],
+  ['tokesn', [PAGE.tokens]],
   ['profiel', [PAGE.profile]],
-  ['secuirty', [PAGE.security]], ['securty', [PAGE.security]],
+  ['secuirty', [PAGE.security]],
+  ['securty', [PAGE.security]],
   ['dnager', [PAGE.danger]],
-  ['sign otu', [COMMAND.signOut]], ['signout', [COMMAND.signOut]], ['sing out', [COMMAND.signOut]],
+  ['sign otu', [COMMAND.signOut]],
+  ['signout', [COMMAND.signOut]],
+  ['sing out', [COMMAND.signOut]],
   ['logout', [COMMAND.signOut]],
-  ['new projcet', [COMMAND.newProject]], ['nwe project', [COMMAND.newProject]],
+  ['new projcet', [COMMAND.newProject]],
+  ['nwe project', [COMMAND.newProject]],
   ['creat project', [COMMAND.newProject]],
   ['new piepline', [COMMAND.newPipeline]],
   ['invte', [PAGE.members]],
   ['wrokspace', [COMMAND.newWorkspace, PAGE.general, 'workspace:w1']],
   ['frnech', [COMMAND.french]],
-  ['wbe api', ['project:p1']], ['webapi', ['project:p1']], ['web apu', ['project:p1']],
-  ['mobil app', ['project:p2']], ['moible', ['project:p2']],
-  ['infrastucture', ['project:p3']], ['infrasturcture', ['project:p3']],
-  ['delpoy', DEPLOY], ['deply', DEPLOY],
-  ['depoly web', ['pipeline:l1']], ['deploy mobile', ['pipeline:l2']],
-  ['biuld', ['pipeline:l3']], ['build wbe', ['pipeline:l3']], ['bw', ['pipeline:l3']],
-  ['nighlty', ['pipeline:l4']], ['nightly test', ['pipeline:l4']],
-  ['prdo runner', ['app:a1']], ['runer', ['app:a1', PAGE.runners]],
-  ['marie dubio', ['member:u2']], ['dubios', ['member:u2']],
-  ['databse url', ['secret:p1:DATABASE_URL']], ['database_ulr', ['secret:p1:DATABASE_URL']],
-  ['bakend services', ['group:g1']], ['backend srevices', ['group:g1']],
-  ['releas health', ['dashboard:d1']], ['release healht', ['dashboard:d1']],
-  ['lint chekcs', ['fragment:f1']], ['lnit checks', ['fragment:f1']],
+  ['wbe api', ['project:p1']],
+  ['webapi', ['project:p1']],
+  ['web apu', ['project:p1']],
+  ['mobil app', ['project:p2']],
+  ['moible', ['project:p2']],
+  ['infrastucture', ['project:p3']],
+  ['infrasturcture', ['project:p3']],
+  ['delpoy', DEPLOY],
+  ['deply', DEPLOY],
+  ['depoly web', ['pipeline:l1']],
+  ['deploy mobile', ['pipeline:l2']],
+  ['biuld', ['pipeline:l3']],
+  ['build wbe', ['pipeline:l3']],
+  ['bw', ['pipeline:l3']],
+  ['nighlty', ['pipeline:l4']],
+  ['nightly test', ['pipeline:l4']],
+  ['prdo runner', ['app:a1']],
+  ['runer', ['app:a1', PAGE.runners]],
+  ['marie dubio', ['member:u2']],
+  ['dubios', ['member:u2']],
+  ['databse url', ['secret:p1:DATABASE_URL']],
+  ['database_ulr', ['secret:p1:DATABASE_URL']],
+  ['bakend services', ['group:g1']],
+  ['backend srevices', ['group:g1']],
+  ['releas health', ['dashboard:d1']],
+  ['release healht', ['dashboard:d1']],
+  ['lint chekcs', ['fragment:f1']],
+  ['lnit checks', ['fragment:f1']],
 ];
 
 const FRENCH: readonly (readonly [string, readonly string[]])[] = [
-  ['thème', THEMES], ['theme', THEMES], ['tehme', THEMES],
-  ['somber', [COMMAND.dark]], ['sombr', [COMMAND.dark]], ['theme sombre', [COMMAND.dark]],
-  ['claire', [COMMAND.light]], ['calir', [COMMAND.light]],
-  ['parametres', SETTINGS], ['paramettres', SETTINGS], ['parmètres', SETTINGS], ['paramtres', SETTINGS],
-  ['membre', MEMBERS], ['mmebres', MEMBERS],
-  ['roles', ROLES], ['rloes', ROLES],
-  ['utilisateur', [PAGE.users]], ['utlisateurs', [PAGE.users]], ['utilistaeurs', [PAGE.users]],
-  ['securite', [PAGE.security]], ['sécurtié', [PAGE.security]],
-  ['apparence', [PAGE.appearance]], ['aparence', [PAGE.appearance]],
+  ['thème', THEMES],
+  ['theme', THEMES],
+  ['tehme', THEMES],
+  ['somber', [COMMAND.dark]],
+  ['sombr', [COMMAND.dark]],
+  ['theme sombre', [COMMAND.dark]],
+  ['claire', [COMMAND.light]],
+  ['calir', [COMMAND.light]],
+  ['parametres', SETTINGS],
+  ['paramettres', SETTINGS],
+  ['parmètres', SETTINGS],
+  ['paramtres', SETTINGS],
+  ['membre', MEMBERS],
+  ['mmebres', MEMBERS],
+  ['roles', ROLES],
+  ['rloes', ROLES],
+  ['utilisateur', [PAGE.users]],
+  ['utlisateurs', [PAGE.users]],
+  ['utilistaeurs', [PAGE.users]],
+  ['securite', [PAGE.security]],
+  ['sécurtié', [PAGE.security]],
+  ['apparence', [PAGE.appearance]],
+  ['aparence', [PAGE.appearance]],
   ['profile', [PAGE.profile]],
-  ['deconnecter', [COMMAND.signOut]], ['déconecter', [COMMAND.signOut]], ['se deconecte', [COMMAND.signOut]],
-  ['nouveau projte', [COMMAND.newProject]], ['nouvo projet', [COMMAND.newProject]],
+  ['deconnecter', [COMMAND.signOut]],
+  ['déconecter', [COMMAND.signOut]],
+  ['se deconecte', [COMMAND.signOut]],
+  ['nouveau projte', [COMMAND.newProject]],
+  ['nouvo projet', [COMMAND.newProject]],
   ['nouveau runer', [COMMAND.newRunner]],
   ['inviter un memrbe', [PAGE.members]],
   ['espace de travial', [COMMAND.newWorkspace, PAGE.general, 'workspace:w1']],
@@ -224,7 +292,9 @@ const FRENCH: readonly (readonly [string, readonly string[]])[] = [
   ['zone de dagner', [PAGE.danger]],
   ['parcourrir', [PAGE.browse]],
   ['anglias', [COMMAND.english]],
-  ['sebastien', ['member:u1']], ['sebatsien', ['member:u1']], ['lucas seb', ['member:u1']],
+  ['sebastien', ['member:u1']],
+  ['sebatsien', ['member:u1']],
+  ['lucas seb', ['member:u1']],
 ];
 
 /** Common words with no link to the app: few of them may give a row. */
@@ -239,7 +309,29 @@ const UNRELATED = `apple banana window garden river mountain coffee letter summe
   oatmeal pillow raincoat sandwich teapot utensil vinegar wardrobe billing facture kubernetes
   terraform graphql wallet`.split(/\s+/);
 
-const STOP_WORDS = new Set(['a', 'an', 'and', 'in', 'of', 'the', 'to', 'de', 'la', 'le', 'les', 'du', 'des', 'un', 'une', 'd', 'l', 'en', 'et', 'au', 'aux']);
+const STOP_WORDS = new Set([
+  'a',
+  'an',
+  'and',
+  'in',
+  'of',
+  'the',
+  'to',
+  'de',
+  'la',
+  'le',
+  'les',
+  'du',
+  'des',
+  'un',
+  'une',
+  'd',
+  'l',
+  'en',
+  'et',
+  'au',
+  'aux',
+]);
 
 const randomOf = (seed: number) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
@@ -271,8 +363,7 @@ const ERRORS: readonly ((word: string) => string)[] = [
   },
 ];
 
-const plain = (text: string) =>
-  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /** The share of the texts with errors that keep a row of the same name in the first three. */
 const measure = (locale: SupportedLocale, errors: number): number => {
@@ -291,7 +382,12 @@ const measure = (locale: SupportedLocale, errors: number): number => {
         for (let error = 0; error < errors; error++) typed = ERRORS[at(ERRORS.length)](typed);
         if (typed === word) continue;
         total++;
-        if (shown(rows, name.replace(word, typed)).slice(0, 3).some(id => sameName.has(id))) found++;
+        if (
+          shown(rows, name.replace(word, typed))
+            .slice(0, 3)
+            .some(id => sameName.has(id))
+        )
+          found++;
       }
     }
   }
@@ -333,23 +429,37 @@ describe('the command bar on the real labels', () => {
   describe('the fixed list of typing errors', () => {
     it.each(ENGLISH.map(([text, ids]) => [text, ids] as const))('English: %s', (text, ids) => {
       const first = shown(rowsIn('en'), text).slice(0, 3);
-      expect(first.filter(id => ids.includes(id)), first.join(', ')).not.toEqual([]);
+      expect(
+        first.filter(id => ids.includes(id)),
+        first.join(', '),
+      ).not.toEqual([]);
     });
 
     it.each(FRENCH.map(([text, ids]) => [text, ids] as const))('French: %s', (text, ids) => {
       const first = shown(rowsIn('fr'), text).slice(0, 3);
-      expect(first.filter(id => ids.includes(id)), first.join(', ')).not.toEqual([]);
+      expect(
+        first.filter(id => ids.includes(id)),
+        first.join(', '),
+      ).not.toEqual([]);
     });
   });
 
   describe('generated errors', () => {
-    it.each(['en', 'fr'] as const)('finds a word with 1 error: %s', locale => {
-      expect(measure(locale, 1)).toBeGreaterThanOrEqual(0.995);
-    }, GENERATED_TIMEOUT);
+    it.each(['en', 'fr'] as const)(
+      'finds a word with 1 error: %s',
+      locale => {
+        expect(measure(locale, 1)).toBeGreaterThanOrEqual(0.995);
+      },
+      GENERATED_TIMEOUT,
+    );
 
-    it.each(['en', 'fr'] as const)('finds a word with 2 errors: %s', locale => {
-      expect(measure(locale, 2)).toBeGreaterThanOrEqual(0.98);
-    }, GENERATED_TIMEOUT);
+    it.each(['en', 'fr'] as const)(
+      'finds a word with 2 errors: %s',
+      locale => {
+        expect(measure(locale, 2)).toBeGreaterThanOrEqual(0.98);
+      },
+      GENERATED_TIMEOUT,
+    );
   });
 
   it('gives few rows for words with no link to the app', () => {
@@ -368,7 +478,7 @@ describe('the command bar on the real labels', () => {
     const rows = rowsIn('en');
 
     expect(shown(rows, '0.8').slice(0, 4)).toEqual(
-      ['0.8.3', '0.8.2', '0.8.1', '0.8.0'].map(version),
+      ['0.8.4', '0.8.3', '0.8.2', '0.8.1'].map(version),
     );
     expect(shown(rows, '0.7').slice(0, 4)).toEqual(
       ['0.7.7', '0.7.6', '0.7.5', '0.7.4'].map(version),
@@ -413,4 +523,3 @@ describe('the command bar on the real labels', () => {
     expect(missing).toEqual([]);
   });
 });
-
