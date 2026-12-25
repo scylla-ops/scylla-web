@@ -367,8 +367,8 @@ describe('the command bar on the real labels', () => {
     const version = (id: string) => `command:onboarding.release-notes.${id}`;
     const rows = rowsIn('en');
 
-    expect(shown(rows, '0.8').slice(0, 3)).toEqual(
-      ['0.8.2', '0.8.1', '0.8.0'].map(version),
+    expect(shown(rows, '0.8').slice(0, 4)).toEqual(
+      ['0.8.3', '0.8.2', '0.8.1', '0.8.0'].map(version),
     );
     expect(shown(rows, '0.7').slice(0, 4)).toEqual(
       ['0.7.7', '0.7.6', '0.7.5', '0.7.4'].map(version),

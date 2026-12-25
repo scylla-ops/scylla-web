@@ -10,49 +10,60 @@ import {
 } from '../release-notes.ts';
 
 const noteOf = (version: string) => RELEASE_NOTES.find(item => item.version === version)!;
-const announced = noteOf('0.8.0');
-const latest = noteOf('0.8.2');
+const announced = noteOf('0.8.3');
+const latest = noteOf('0.8.3');
 
 afterEach(() => {
   i18n.activate('en');
 });
 
-describe('the release notes of 0.8.0', () => {
-  it('are the ones that the dialog announces', () => {
-    expect(ANNOUNCED_VERSION).toBe('0.8.0');
+describe('the announced release notes', () => {
+  it('are the ones of 0.8.3', () => {
+    expect(ANNOUNCED_VERSION).toBe('0.8.3');
     expect(announced).toBeDefined();
     expect(ANNOUNCED_RELEASE).toBe(announced);
     expect(announced.highlights.every(item => item.since === ANNOUNCED_VERSION)).toBe(true);
   });
 });
 
-describe('the release notes of 0.8.2', () => {
-  it('are the latest version, a minor one of its day', () => {
+describe('the release notes of 0.8.3', () => {
+  it('are the latest version, a small one of its day', () => {
     expect(LATEST_RELEASE).toBe(latest);
-    expect(latest.date).toBe('2026-12-23');
+    expect(latest.date).toBe('2026-12-25');
     expect(latest.major).toBeUndefined();
     expect(latest.highlights.map(item => item.id)).toEqual([
-      'context-menu',
-      'row-actions',
-      'clear-load-errors',
+      'guided-forms',
+      'add-from-anywhere',
+      'dashboard-every-size',
+      'phone-cards',
+      'unsaved-work',
+      'clear-focus',
     ]);
   });
 
-  it('keep the flag of 0.8.0, the version that the dialog announces', () => {
-    expect(latest.highlights.every(item => item.since === ANNOUNCED_VERSION)).toBe(true);
+  it('have a flag of their own: the dialog opens again for a person who saw 0.8.0', () => {
+    expect(latest.highlights.every(item => item.since === '0.8.3')).toBe(true);
+  });
+});
+
+describe('the release notes of 0.8.0 to 0.8.2', () => {
+  it.each(['0.8.0', '0.8.1', '0.8.2'])('keep the flag of 0.8.0: %s', version => {
+    expect(noteOf(version).highlights.every(item => item.since === '0.8.0')).toBe(true);
   });
 });
 
 /** Each text of the versions of 0.8, by what it is. */
-const texts = [announced, noteOf('0.8.1'), latest].flatMap(note => [
-  [`the summary of ${note.version}`, [note.summary]] as const,
-  ...note.highlights.map(
-    item => [`the highlight ${item.id}`, [item.title, item.description]] as const,
-  ),
-  ...note.groups.flatMap(group =>
-    group.changes.map(change => [`the line "${change.text.message}"`, [change.text]] as const),
-  ),
-]);
+const texts = ['0.8.0', '0.8.1', '0.8.2', '0.8.3']
+  .map(noteOf)
+  .flatMap(note => [
+    [`the summary of ${note.version}`, [note.summary]] as const,
+    ...note.highlights.map(
+      item => [`the highlight ${item.id}`, [item.title, item.description]] as const,
+    ),
+    ...note.groups.flatMap(group =>
+      group.changes.map(change => [`the line "${change.text.message}"`, [change.text]] as const),
+    ),
+  ]);
 
 describe('the texts of 0.8', () => {
   it.each(texts)('have a French translation: %s', (_, messages) => {

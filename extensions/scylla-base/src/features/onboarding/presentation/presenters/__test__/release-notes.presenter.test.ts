@@ -19,6 +19,7 @@ const view = (kind: string, query = '', hasLink = withLink) =>
 describe('the release notes', () => {
   it('list the versions from the newest, each with its day', () => {
     expect(RELEASE_NOTES.map(note => note.version)).toEqual([
+      '0.8.3',
       '0.8.2',
       '0.8.1',
       '0.8.0',
@@ -45,7 +46,7 @@ describe('the release notes', () => {
   });
 
   it('count the lines of each kind for the filter', () => {
-    expect(view('all').counts).toEqual({ all: 104, added: 41, changed: 31, fixed: 32 });
+    expect(view('all').counts).toEqual({ all: 135, added: 48, changed: 46, fixed: 41 });
   });
 });
 
@@ -54,7 +55,7 @@ describe('releaseNotesView', () => {
     const { versions } = view('all');
 
     expect(versions.every(item => item.shown === item.total)).toBe(true);
-    expect(versions.reduce((sum, item) => sum + item.highlights.length, 0)).toBe(41);
+    expect(versions.reduce((sum, item) => sum + item.highlights.length, 0)).toBe(47);
   });
 
   it('keeps only the lines of a kind, and no card', () => {
@@ -62,9 +63,9 @@ describe('releaseNotesView', () => {
 
     expect(versions.flatMap(item => item.highlights)).toEqual([]);
     const lines = versions.flatMap(item => item.groups.flatMap(group => group.changes));
-    expect(lines).toHaveLength(32);
+    expect(lines).toHaveLength(41);
     expect(lines.every(change => change.kind === 'fixed')).toBe(true);
-    expect(counts.all).toBe(104);
+    expect(counts.all).toBe(135);
   });
 
   it('keeps the cards and the lines that hold each word of the search', () => {
@@ -135,8 +136,8 @@ describe('the parts of the page', () => {
   it('names a version in the list of a phone by its day, or its results', () => {
     const [latest, previous] = view('all').versions;
 
-    expect(versionLabel(latest, { latest: true, searching: false })).toBe('0.8.2 · Latest');
-    expect(versionLabel(previous, { latest: false, searching: false })).toBe('0.8.1 · Dec 22');
+    expect(versionLabel(latest, { latest: true, searching: false })).toBe('0.8.3 · Latest');
+    expect(versionLabel(previous, { latest: false, searching: false })).toBe('0.8.2 · Dec 23');
     const searched = view('all', 'avatar').versions.find(item => item.results === 0)!;
     expect(versionLabel(searched, { latest: false, searching: true })).toMatch(/ · –$/);
   });

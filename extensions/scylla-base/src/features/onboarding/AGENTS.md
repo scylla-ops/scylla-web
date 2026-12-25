@@ -124,15 +124,15 @@ presentation/
 ## Release notes
 
 - **A new version is a new entry at the top of `RELEASE_NOTES`**: its day, title, summary, the
-  highlights (2 to 4 cards, 6 at most for a large version, as 0.7.2 and 0.8.0; a `cta` when a
+  highlights (2 to 4 cards, 6 at most for a large version, as 0.7.2, 0.8.0 and 0.8.3; a `cta` when a
   page or an action shows the feature) and the changes by area (`added`, `changed`, `fixed`). The
   text is the natural French product voice in the French catalog. The page, the index, the
   counts, the command bar and the dialog follow.
 - **A highlight keeps its `id` and its `since` for ever**: they are the key of its "seen" flag
   (`whats-new-seen:<since>:<id>`, in the shell). A highlight with `navUrl` puts a "New" badge on
   that sidebar link until the user opens it.
-- **The dialog opens again at launch only when `ANNOUNCED_VERSION` changes.** A minor version
-  keeps it (0.7.4 to 0.7.7 kept 0.7.3; 0.8.0 changed it): a person who dismissed the dialog sees
+- **The dialog opens again at launch only when `ANNOUNCED_VERSION` changes.** A small version
+  keeps it (0.7.4 to 0.7.7 kept 0.7.3; 0.8.0 and 0.8.3 changed it): a person who dismissed the dialog sees
   it again only from the user menu or the command bar, and the new highlights get no sidebar
   badge.
 - **The dialog that opens by itself shows `ANNOUNCED_RELEASE`**, also when a minor version is

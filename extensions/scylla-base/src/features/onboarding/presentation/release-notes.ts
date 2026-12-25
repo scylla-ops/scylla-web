@@ -3,6 +3,7 @@ import type { MessageDescriptor } from '@lingui/core';
 import Bell from '@lucide/svelte/icons/bell';
 import Blocks from '@lucide/svelte/icons/blocks';
 import CalendarClock from '@lucide/svelte/icons/calendar-clock';
+import CirclePlus from '@lucide/svelte/icons/circle-plus';
 import Command from '@lucide/svelte/icons/command';
 import Container from '@lucide/svelte/icons/container';
 import Feather from '@lucide/svelte/icons/feather';
@@ -13,6 +14,7 @@ import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 import LayoutTemplate from '@lucide/svelte/icons/layout-template';
 import LibraryBig from '@lucide/svelte/icons/library-big';
 import Link from '@lucide/svelte/icons/link';
+import ListChecks from '@lucide/svelte/icons/list-checks';
 import ListOrdered from '@lucide/svelte/icons/list-ordered';
 import Maximize2 from '@lucide/svelte/icons/maximize-2';
 import MousePointerClick from '@lucide/svelte/icons/mouse-pointer-click';
@@ -24,6 +26,8 @@ import Route from '@lucide/svelte/icons/route';
 import ScrollText from '@lucide/svelte/icons/scroll-text';
 import Search from '@lucide/svelte/icons/search';
 import Server from '@lucide/svelte/icons/server';
+import ShieldCheck from '@lucide/svelte/icons/shield-check';
+import Smartphone from '@lucide/svelte/icons/smartphone';
 import SmilePlus from '@lucide/svelte/icons/smile-plus';
 import Sparkles from '@lucide/svelte/icons/sparkles';
 import Split from '@lucide/svelte/icons/split';
@@ -37,12 +41,12 @@ import type { LucideIcon } from '@scylla/ui';
 
 /**
  * The version of the flag of the What's new dialog: bump it to open the dialog at the next launch.
- * A minor release keeps the flag of the last major one, so the dialog does not open again.
+ * A small release keeps the flag of the last announced one, so the dialog does not open again.
  */
-export const ANNOUNCED_VERSION = '0.8.0';
+export const ANNOUNCED_VERSION = '0.8.3';
 
 /** The versions that announced a highlight: the version of its "seen" flag. */
-export const HIGHLIGHT_VERSIONS = ['0.7.0', '0.7.2', '0.7.3', '0.8.0'] as const;
+export const HIGHLIGHT_VERSIONS = ['0.7.0', '0.7.2', '0.7.3', '0.8.0', '0.8.3'] as const;
 export type HighlightVersion = (typeof HIGHLIGHT_VERSIONS)[number];
 
 /** What the link of a highlight does: opens a page, or runs an action. */
@@ -114,6 +118,8 @@ const area = {
   selfHosting: msg({ context: 'release-notes', message: 'Self-hosting' }),
   navigation: msg({ context: 'release-notes', message: 'Navigation' }),
   accessibility: msg({ context: 'release-notes', message: 'Accessibility' }),
+  dashboard: msg({ context: 'release-notes', message: 'Dashboard' }),
+  phone: msg({ context: 'release-notes', message: 'On a phone' }),
 };
 
 const minorFixes = msg`Minor fixes and improvements`;
@@ -123,6 +129,7 @@ const cta = {
   projects: msg`Open the projects`,
   runners: msg`Open the runners`,
   commandBar: msg`Open the command bar`,
+  dashboard: msg`Open the dashboard`,
 };
 
 const target = {
@@ -131,10 +138,238 @@ const target = {
   runners: { kind: 'page', url: 'runners', permission: Permission.LIST_APPS_BY_WORKSPACE },
   profile: { kind: 'page', url: 'account/profile' },
   commandBar: { kind: 'action', id: 'open-command-bar' },
+  dashboard: { kind: 'page', url: 'dashboard', permission: Permission.READ_WORKSPACE },
 } satisfies Record<string, HighlightTarget>;
 
 /** The notes of each version, the newest first. The first one is the latest version. */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    version: '0.8.3',
+    date: '2026-12-25',
+    title: msg`Forms, dashboard and phone`,
+    summary: msg`Forms guide you to the end, the dashboard stays readable at every size, and Scylla is now comfortable to use on a phone.`,
+    highlights: [
+      {
+        id: 'guided-forms',
+        since: '0.8.3',
+        icon: ListChecks,
+        title: msg`Forms that guide you`,
+        description: msg`The main button is always active: a click shows what is missing and takes you to the right field.`,
+      },
+      {
+        id: 'add-from-anywhere',
+        since: '0.8.3',
+        icon: CirclePlus,
+        title: msg`Add, from anywhere`,
+        description: msg`A “+” in the sidebar and a row at the end of each list open the form directly.`,
+      },
+      {
+        id: 'dashboard-every-size',
+        since: '0.8.3',
+        icon: LayoutDashboard,
+        title: msg`A dashboard you can read at every size`,
+        description: msg`Each widget adapts to its place, and keeps its last data when a refresh fails.`,
+        cta: { label: cta.dashboard, target: target.dashboard },
+      },
+      {
+        id: 'phone-cards',
+        since: '0.8.3',
+        icon: Smartphone,
+        title: msg`Scylla on a phone`,
+        description: msg`Members, roles, apps and runners now show as cards, and no page scrolls sideways any more.`,
+      },
+      {
+        id: 'unsaved-work',
+        since: '0.8.3',
+        icon: ShieldCheck,
+        title: msg`Your work stays safe`,
+        description: msg`Changing workspace or signing out now asks first when some changes are not saved.`,
+      },
+      {
+        id: 'clear-focus',
+        since: '0.8.3',
+        icon: PersonWheelchairMobility,
+        title: msg`Even stronger accessibility`,
+        description: msg`A clearly visible focus, statuses with more contrast, and animations that follow the settings of your device.`,
+      },
+    ],
+    groups: [
+      {
+        area: area.interface,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`The main button of a form is always active. On a click, each field to fix says so, and the page goes to the first one.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`A name that already exists shows under its field, and the dialog keeps what you typed.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`A dialog closes with Escape or a click outside only while it is empty: what you type is no longer lost by mistake.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`Every page has the same header, with its main action in the same place.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`Messages, errors and confirmations are clearer: they say what happened, what will change and what you can do next.`,
+          },
+          {
+            kind: 'added',
+            text: msg`A name that is cut shows whole when you point at it, tap it or reach it with the keyboard.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`With no network, a page says so, then loads as soon as the connection is back.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`When a refresh fails, the page keeps what it shows and offers to try again.`,
+          },
+        ],
+      },
+      {
+        area: area.navigation,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`In the sidebar, Members, Roles, Runners, Apps, Pipelines and Secrets have a “+” that opens the form of a new item.`,
+          },
+          {
+            kind: 'added',
+            text: msg`Every list ends with a row to add an item. If you cannot, an empty list says who to ask.`,
+          },
+          {
+            kind: 'added',
+            text: msg`The command bar can add a user, a personal token, a project group or a dashboard, and connect GitHub.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`The name of a project shows in the breadcrumb and the sidebar as soon as it opens.`,
+          },
+        ],
+      },
+      {
+        area: area.dashboard,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`A small widget shows less information, but nothing is cut any more.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`When a widget cannot refresh, it keeps its last data and says so.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`A new dashboard opens in edit mode, with the panel to add widgets.`,
+          },
+        ],
+      },
+      {
+        area: area.pipelinesAndTriggers,
+        changes: [
+          {
+            kind: 'fixed',
+            text: msg`A branch, a tag or a condition typed without Enter is no longer lost when you create a trigger. Before, such a push trigger started on every branch.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`A step with no script or no command is reported before saving, in your language.`,
+          },
+        ],
+      },
+      {
+        area: area.jobsAndLogs,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`A log that does not load has a “Try again” button, and a live log that stops can be read again without losing its lines.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`Durations and ages are written the same way on every page.`,
+          },
+        ],
+      },
+      {
+        area: area.runners,
+        changes: [
+          {
+            kind: 'fixed',
+            text: msg`When the figures of a runner do not load, its page says so instead of showing “0 jobs”.`,
+          },
+        ],
+      },
+      {
+        area: area.accessAndAccounts,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`The sign-up page offers the same providers as the sign-in page, GitHub for example.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`Signing up from an invitation signs you in and opens the right workspace.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`A short network failure no longer hides the pages you have access to.`,
+          },
+        ],
+      },
+      {
+        area: area.administration,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`An admin creates a workspace directly from the Workspaces page of the administration.`,
+          },
+        ],
+      },
+      {
+        area: area.phone,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`Members, roles, apps, runners, tokens and keys show as cards, on a tablet too.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`Tabs and filters scroll on one line, and messages show at the top, away from the buttons.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`No page scrolls sideways any more, even with a very long name.`,
+          },
+        ],
+      },
+      {
+        area: area.accessibility,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`Keyboard focus shows as one solid ring on every button and every link.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`Status texts have more contrast, and the smallest texts are larger.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`With reduced motion, nothing turns, slides or jumps any more.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`Focus no longer goes back to the top of the page after a delete or a confirmation.`,
+          },
+        ],
+      },
+    ],
+  },
   {
     version: '0.8.2',
     date: '2026-12-23',
@@ -557,7 +792,10 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
         icon: ScrollText,
         title: msg`The release notes page`,
         description: msg`Help now lists the changes of each version. Filter them by type, search in them and copy the link of a version.`,
-        cta: { label: msg`Open the release notes`, target: { kind: 'page', url: 'help/changelog' } },
+        cta: {
+          label: msg`Open the release notes`,
+          target: { kind: 'page', url: 'help/changelog' },
+        },
       },
       {
         id: 'whats-new-latest',
@@ -901,10 +1139,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
         icon: LayoutDashboard,
         title: msg`Dashboards you can click`,
         description: msg`Click a pipeline, a run or a runner in a widget to open its page.`,
-        cta: {
-          label: msg`Open the dashboard`,
-          target: { kind: 'page', url: 'dashboard', permission: Permission.READ_WORKSPACE },
-        },
+        cta: { label: cta.dashboard, target: target.dashboard },
       },
       {
         id: 'copy-link',
