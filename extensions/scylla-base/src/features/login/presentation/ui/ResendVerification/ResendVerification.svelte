@@ -50,7 +50,7 @@
       <ScyllaForm
         {items}
         autofocus={false}
-        onSubmit={values => state.send(values.email)}
+        onSubmit={values => state.sendTyped(values.email)}
         isPending={state.isPending}
       >
         {#snippet footer({ isPending })}

@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import { knownAddress } from '../known-address.state.svelte.ts';
 import ResetPasswordPage from './ResetPassword.page.svelte';
 
 let teardown: Array<() => void> = [];
@@ -15,7 +16,7 @@ const openAt = (url: string, refusal?: ScyllaError) => {
   history.replaceState(null, '', url);
   resetPassword = refusal
     ? vi.fn().mockRejectedValue(refusal)
-    : vi.fn().mockResolvedValue(undefined);
+    : vi.fn().mockResolvedValue('ada@example.com');
   const cache = withQueryClient();
   teardown = [
     cache.restore,
@@ -31,6 +32,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  knownAddress.forget();
   teardown.forEach(restore => restore());
   history.replaceState(null, '', '/');
 });
@@ -80,6 +82,7 @@ describe('ResetPasswordPage', () => {
 
     expect(await screen.findByRole('status')).toHaveTextContent('Your password is changed.');
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+    expect(knownAddress.value).toBe('ada@example.com');
   });
 
   it('asks for a new link when the server refuses the token', async () => {
@@ -94,6 +97,7 @@ describe('ResetPasswordPage', () => {
       'href',
       '/forgot-password',
     );
+    expect(knownAddress.value).toBeUndefined();
   });
 
   it('shows the same error at once for a link with no token', () => {

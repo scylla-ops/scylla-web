@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { render, withQueryClient, withRegistry } from '@test/render.ts';
 import type { PasswordResetDelivery } from '@base/features/login/domain/structs/password-reset-delivery.struct.ts';
+import { knownAddress } from '../known-address.state.svelte.ts';
 import ForgotPasswordPage from './ForgotPassword.page.svelte';
 
 let teardown: Array<() => void> = [];
@@ -26,7 +27,10 @@ beforeEach(() => {
   teardown = [];
 });
 
-afterEach(() => teardown.forEach(restore => restore()));
+afterEach(() => {
+  knownAddress.forget();
+  teardown.forEach(restore => restore());
+});
 
 const requestFor = async (email: string) => {
   const user = userEvent.setup();
@@ -72,6 +76,21 @@ describe('ForgotPasswordPage', () => {
     );
     expect(requestPasswordReset).toHaveBeenCalledWith('ada@example.com');
     expect(screen.queryByLabelText('Email')).not.toBeInTheDocument();
+  });
+
+  it('remembers the address that the person sent, not a refused or a half-typed one', async () => {
+    setUp();
+    requestPasswordReset.mockRejectedValueOnce(new Error('down'));
+
+    await requestFor('ada@example.com');
+    await waitFor(() => expect(requestPasswordReset).toHaveBeenCalledOnce());
+    expect(knownAddress.value).toBeUndefined();
+
+    await waitFor(() => expect(screen.getByLabelText('Email')).toBeEnabled());
+    await userEvent.click(screen.getByRole('button', { name: 'Send the link' }));
+
+    await screen.findByRole('status');
+    expect(knownAddress.value).toBe('ada@example.com');
   });
 
   it('sends the user to the administrator when the link is in the server log', async () => {

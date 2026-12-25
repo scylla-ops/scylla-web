@@ -7,6 +7,7 @@ import type { LoginModule } from '@base/features/login/login.module.ts';
 import { returnPathOf } from '../mappers/return-path.mapper.ts';
 import { signInOutcomeOf, type SignInOutcome } from '../mappers/sign-in-outcome.mapper.ts';
 import { arrival } from './ArrivalOverlay/arrival.state.svelte.ts';
+import { knownAddress } from './known-address.state.svelte.ts';
 
 export interface Credentials {
   /** An email or a username. */
@@ -28,6 +29,7 @@ export class LoginState {
     // the screen.
     onSuccess: outcome => {
       if (outcome !== 'signed-in') return;
+      knownAddress.forget();
       arrival.begin(() => navigateTo(returnPathOf(window.location.hash) ?? '/', { replace: true }));
     },
     // No `onError`: the global handler toasts.
