@@ -145,6 +145,49 @@ const target = {
 /** The notes of each version, the newest first. The first one is the latest version. */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '0.8.6',
+    date: '2026-12-25',
+    title: minorFixes,
+    summary: msg`When a sign-in is refused, the page now says what to do next.`,
+    highlights: [
+      {
+        id: 'sign-in-next-step',
+        since: '0.8.3',
+        icon: MailCheck,
+        title: msg`The next step, on the sign-in page`,
+        description: msg`After a refused sign-in, the page says what to do. For a new account, one button sends you a new confirmation link.`,
+      },
+    ],
+    groups: [
+      {
+        area: area.accounts,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`After a refused sign-in, “Send me a new link” sends the confirmation link of a new account again.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`Your personal workspace is now created when you confirm your email address.`,
+          },
+        ],
+      },
+      {
+        area: area.gitProviders,
+        changes: [
+          {
+            kind: 'added',
+            text: msg`A notification asks the owners and the admins to connect a GitHub account again when Scylla could not confirm who has access to some linked repositories. It gives the deadline.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`The pushes and the tags of a repository now start their pipelines in order, even when GitHub takes time to answer.`,
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: '0.8.5',
     date: '2026-12-25',
     title: minorFixes,

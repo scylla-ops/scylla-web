@@ -11,15 +11,20 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+## [0.8.6] - 2026-12-25
+
+After a refused sign-in, the page says what to do next, and a notice asks to connect a GitHub
+account again. This web app works with a server of `scylla-ce` 0.8.6 to 0.8.0.
+
 ### Added
 
 - After a refused sign-in, the page says what to do next under "Sign in", and "Send me a new link"
-  sends a new confirmation link. After a sign-in with a username, the button first asks for the email
-  address.
+  sends a new confirmation link. After a sign-in with a username, the button first asks for the
+  email address.
 - The text scope `login.texts` has two more texts: `refused` and `newAccount`.
 - A notice asks the owners and the admins of a workspace to connect a GitHub account again when
   Scylla could not confirm who has access to some linked repositories. It gives the day, and opens
-  "Integrations". It needs the next version of `scylla-ce`.
+  "Integrations". It needs a server of `scylla-ce` 0.8.6.
 
 ### Changed
 
@@ -1464,7 +1469,8 @@ Changed.
 - The tab title shows the version of the app. It said 0.4: the title now comes from the
   version of `apps/web/package.json`.
 
-[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.8.5...HEAD
+[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.8.6...HEAD
+[0.8.6]: https://github.com/scylla-ops/scylla-web/compare/v0.8.5...v0.8.6
 [0.8.5]: https://github.com/scylla-ops/scylla-web/compare/v0.8.4...v0.8.5
 [0.8.4]: https://github.com/scylla-ops/scylla-web/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/scylla-ops/scylla-web/compare/v0.8.2...v0.8.3
