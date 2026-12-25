@@ -28,6 +28,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - `@scylla/ui`: a `ScyllaForm` of one field no longer says "All fields are required." above it, for
   example on the page "Forgot password?" or in the dialog that renames a dashboard. A screen reader
   still announces the field as required.
+- The notices of a Git connection write their day in the language of the interface, for example
+  "January 8, 2027".
 
 ## [0.8.5] - 2026-12-25
 

@@ -16,6 +16,7 @@ import type { MessageDescriptor } from '@lingui/core';
 import { roleLabel } from '@base/features/access';
 import { workspaceUrl } from '@platform/context';
 import { t } from '@scylla/ui/i18n';
+import { formatUtcDay } from '@shared/utils/date-utils.ts';
 import type { NotificationEntity } from '../../domain/entities/notification.entity.ts';
 import { notificationMessages as messages } from '../messages/notifications.messages.ts';
 import { notificationsPoints, type KindView } from '../notifications.points.ts';
@@ -29,6 +30,12 @@ const workspaceOf = (row: NotificationEntity): string =>
 const placeOf = (row: NotificationEntity): string => row.projectName || workspaceOf(row);
 const about = (row: NotificationEntity): boolean => row.reason === REASON_SUBJECT;
 const roleOf = (row: NotificationEntity): string => roleLabel(row.params.role ?? '');
+
+/** The day of a parameter (`2027-01-08`) in a sentence. A value that is not a day shows as it is. */
+const dayIn = (row: NotificationEntity, field: 'due_at' | 'expires_at'): string => {
+  const day = row.params[field] ?? '';
+  return Number.isNaN(Date.parse(day)) ? day : formatUtcDay(day, 'full');
+};
 
 /** The roles of a parameter, as names for the reader. A value that is not a list gives none. */
 const rolesIn = (row: NotificationEntity, field: 'added' | 'removed'): string[] => {
@@ -212,14 +219,14 @@ const CORE_KINDS: readonly KindView[] = [
   {
     kind: 'vcs.token_expiring',
     icon: ClockExclamationIcon,
-    text: row => messages.tokenExpiring(row.params.account ?? '', row.params.expires_at ?? ''),
+    text: row => messages.tokenExpiring(row.params.account ?? '', dayIn(row, 'expires_at')),
     detail: () => t(messages.tokenExpiringDetail),
     href: integrationsPage,
   },
   {
     kind: 'vcs.access_unproved',
     icon: ClockExclamationIcon,
-    text: row => messages.accessUnproved(row.params.account ?? '', row.params.due_at ?? ''),
+    text: row => messages.accessUnproved(row.params.account ?? '', dayIn(row, 'due_at')),
     href: integrationsPage,
   },
   {

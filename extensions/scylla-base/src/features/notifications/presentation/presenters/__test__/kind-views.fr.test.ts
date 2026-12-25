@@ -24,6 +24,18 @@ describe('the notifications in French', () => {
     expect(view.text).toBe('Sam vous a invité dans Acme en tant que Custom.');
   });
 
+  it('writes the day of a notice of a Git connection', () => {
+    const textOf = (kind: string, params: Record<string, string>) =>
+      viewOfRow(row({ kind, category: 'integrations', params }), null).text;
+
+    expect(textOf('vcs.token_expiring', { account: 'octo', expires_at: '2026-11-20' })).toBe(
+      'Le token GitLab de octo expire le 20 novembre 2026.',
+    );
+    expect(textOf('vcs.access_unproved', { account: 'octo', due_at: '2027-01-08' })).toBe(
+      "Reconnectez octo avant le 8 janvier 2027\u00a0: Scylla n'a pas pu confirmer qui a accès à certains dépôts liés.",
+    );
+  });
+
   it('gives the bell a plural form', () => {
     expect(bellLabel(1)).toBe('Notifications, 1 non lue');
     expect(bellLabel(4)).toBe('Notifications, 4 non lues');
