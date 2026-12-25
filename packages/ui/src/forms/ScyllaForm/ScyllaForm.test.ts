@@ -1,3 +1,4 @@
+import { createRawSnippet } from 'svelte';
 import { describe, it, expect, vi } from 'vitest';
 import { screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
@@ -38,6 +39,20 @@ describe('ScyllaForm', () => {
     render(ScyllaForm, { items: optional, onSubmit: vi.fn(), buttonLabel: 'Save' });
 
     expect(screen.queryByTestId('required-notice')).not.toBeInTheDocument();
+  });
+
+  it('says nothing before a single field, which stays marked as required', () => {
+    render(ScyllaForm, { items: items.slice(0, 1), onSubmit: vi.fn(), buttonLabel: 'Save' });
+
+    expect(screen.queryByTestId('required-notice')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Username')).toHaveAttribute('aria-required', 'true');
+  });
+
+  it.each(['leading', 'trailing'])('counts the field of a %s part', part => {
+    const color = createRawSnippet(() => ({ render: () => '<input aria-label="Color" />' }));
+    render(ScyllaForm, { items: items.slice(0, 1), onSubmit: vi.fn(), [part]: color });
+
+    expect(screen.getByTestId('required-notice')).toHaveTextContent('All fields are required.');
   });
 
   it('marks an optional field in its label, and a required one with aria-required', () => {

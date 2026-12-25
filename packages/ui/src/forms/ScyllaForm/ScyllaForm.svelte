@@ -87,9 +87,12 @@
   const isRequired = (item: FormItem<TId>): boolean => isFillable(item) && !item.optional;
   const isOptional = (item: FormItem<TId>): boolean => isFillable(item) && !!item.optional;
 
+  /** A part before or after the items holds a field too. */
+  const hasOneField = $derived(items.length === 1 && !leading && !trailing);
+
   /** Before the fields: whether they are all required, or which ones are not. */
   const requiredNotice = $derived.by(() => {
-    if (!items.some(isRequired)) return undefined;
+    if (hasOneField || !items.some(isRequired)) return undefined;
     return items.some(isOptional)
       ? messages.requiredExceptOptional
       : messages.allRequired;

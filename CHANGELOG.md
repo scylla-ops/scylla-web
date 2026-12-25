@@ -22,6 +22,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 - A refused sign-in shows its message in the page, under "Sign in". The title, the fields and
   "Sign in" keep their place when it opens.
+- `@scylla/ui`: a `ScyllaForm` of one field no longer says "All fields are required." above it, for
+  example on the page "Forgot password?" or in the dialog that renames a dashboard. A screen reader
+  still announces the field as required.
 
 ## [0.8.5] - 2026-12-25
 

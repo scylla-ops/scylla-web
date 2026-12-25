@@ -97,6 +97,15 @@ Second paragraph.`;
         class="w-full"
       />
     </Specimen>
+    <Specimen label="one field: no line about the required fields" class="w-full">
+      <ScyllaForm
+        items={ITEMS.slice(0, 1)}
+        onSubmit={() => {}}
+        buttonLabel="Invite"
+        autofocus={false}
+        class="w-full"
+      />
+    </Specimen>
     <Specimen label="text area: grows, drags, counter near the limit" class="w-full">
       <ScyllaForm items={DESCRIPTION} onSubmit={() => {}} buttonLabel="Save" autofocus={false} class="w-full" />
     </Specimen>

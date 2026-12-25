@@ -7,14 +7,14 @@ import RenameDialog from './RenameDialog.svelte';
 Element.prototype.getAnimations ??= () => [];
 
 describe('RenameDialog', () => {
-  it('is a form dialog: a labelled field with the name, the notice and a marked Cancel', async () => {
+  it('is a form dialog: a labelled required field with the name, and a marked Cancel', async () => {
     const onRename = vi.fn();
     render(RenameDialog, { open: true, name: 'Ops overview', onRename, onClose: vi.fn() });
     const dialog = await screen.findByRole('dialog', { name: 'Rename' });
     await focusSettled();
 
     expect(within(dialog).getByLabelText('Name')).toHaveValue('Ops overview');
-    expect(within(dialog).getByText('All fields are required.')).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Name')).toHaveAttribute('aria-required', 'true');
     expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveAttribute(
       'data-dialog-dismiss',
     );

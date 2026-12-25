@@ -998,11 +998,11 @@ describe('RunnerDetails', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Rename key' });
     await focusSettled();
 
-    expect(within(dialog).getByText('All fields are required.')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveAttribute(
       'data-dialog-dismiss',
     );
     const input = within(dialog).getByLabelText('Name');
+    expect(input).toHaveAttribute('aria-required', 'true');
     await user.clear(input);
     await user.type(input, '   ');
     await user.click(within(dialog).getByRole('button', { name: 'Rename' }));

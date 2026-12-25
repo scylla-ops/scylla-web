@@ -201,9 +201,11 @@ language. The checks are the app's, with translated messages:
   fields are required." or, with an optional field, "All fields are required, except those
   marked (optional).". An optional field shows "(optional)" in its label, and a required one has
   `aria-required="true"`. A field that the person cannot fill (`disabled`, `readonly`) is
-  neither, and a form with no required field shows no line. Never write "(optional)" in an
-  item's `label`: the form adds it. A test finds an optional field by its full label,
-  `getByLabelText('Bio (optional)')`.
+  neither, and a form with no required field shows no line. A form of one field shows no line
+  either (RGAA 11.10 does not ask for it): the field keeps its `aria-required`. A `leading` or a
+  `trailing` part counts as a field, and a field in the `footer` does not. Never write
+  "(optional)" in an item's `label`: the form adds it. A test finds an optional field by its full
+  label, `getByLabelText('Bio (optional)')`.
 - `validate(value, values)` on an item gives the message descriptor of a wrong value, or
   `undefined`. The form shows it under the field (`aria-invalid`, `aria-describedby`) when the
   field loses the focus or when a submit is tried, and does not call `onSubmit` while there is
