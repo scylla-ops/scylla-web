@@ -86,7 +86,7 @@ describe('WhatsNewDialog', () => {
 
     const dialog = await screen.findByRole('dialog', { name: latestTitle });
     expect(dialog).toHaveAccessibleDescription('Minor fixes and improvements · December 25, 2026');
-    expect(cardTitles(dialog)).toEqual(['Your repositories, your access']);
+    expect(cardTitles(dialog)).toEqual(['Your email, already filled in']);
     await userEvent.click(screen.getByRole('button', { name: 'Got it' }));
     await waitFor(() => expect(screen.queryByText(latestTitle)).not.toBeInTheDocument());
   });

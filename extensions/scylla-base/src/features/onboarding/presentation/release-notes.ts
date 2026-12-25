@@ -16,6 +16,7 @@ import LibraryBig from '@lucide/svelte/icons/library-big';
 import Link from '@lucide/svelte/icons/link';
 import ListChecks from '@lucide/svelte/icons/list-checks';
 import ListOrdered from '@lucide/svelte/icons/list-ordered';
+import MailCheck from '@lucide/svelte/icons/mail-check';
 import Maximize2 from '@lucide/svelte/icons/maximize-2';
 import MousePointerClick from '@lucide/svelte/icons/mouse-pointer-click';
 import Move from '@lucide/svelte/icons/move';
@@ -143,6 +144,40 @@ const target = {
 
 /** The notes of each version, the newest first. The first one is the latest version. */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    version: '0.8.5',
+    date: '2026-12-25',
+    title: minorFixes,
+    summary: msg`Signing in takes one step less: your email address is already filled in.`,
+    highlights: [
+      {
+        id: 'prefilled-sign-in',
+        since: '0.8.3',
+        icon: MailCheck,
+        title: msg`Your email, already filled in`,
+        description: msg`After you confirm your account or reset your password, the sign-in page opens with your email address. You only type your password.`,
+      },
+    ],
+    groups: [
+      {
+        area: area.accounts,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`The sign-in page now opens with your email address after the confirmation of your account, a password reset, a sign-up or the request of a new link.`,
+          },
+          {
+            kind: 'added',
+            text: msg`“Not you?”, next to the email address, empties the form to sign in with another account.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`After a wrong password, the cursor goes back to the password field.`,
+          },
+        ],
+      },
+    ],
+  },
   {
     version: '0.8.4',
     date: '2026-12-25',
