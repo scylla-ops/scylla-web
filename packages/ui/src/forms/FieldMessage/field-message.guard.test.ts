@@ -30,6 +30,7 @@ const NOT_A_FIELD_ERROR = new Set([
   'extensions/scylla-base/src/features/jobs/presentation/ui/jobs-log/JobLogViewer/JobLogViewer.svelte',
   'extensions/scylla-base/src/features/login/presentation/ui/ResendVerification/ResendVerification.svelte',
   'extensions/scylla-base/src/features/login/presentation/ui/ResetPassword/ResetPassword.page.svelte',
+  'extensions/scylla-base/src/features/login/presentation/ui/SignInRefusal/SignInRefusal.svelte',
   'extensions/scylla-base/src/features/login/presentation/ui/VerifyEmail/VerifyEmail.page.svelte',
   'extensions/scylla-base/src/features/membership/presentation/ui/components/ChangeRolesDialog/RoleChoiceRow.svelte',
   'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/PipelineEditorHeader/PipelineEditorHeader.svelte',

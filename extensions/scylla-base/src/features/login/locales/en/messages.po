@@ -155,6 +155,10 @@ msgstr "I accept the {terms}"
 msgid "I accept the {terms}, version {version}"
 msgstr "I accept the {terms}, version {version}"
 
+#: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:12
+msgid "If {email} belongs to an account that isn't active yet, we sent it a new link."
+msgstr "If {email} belongs to an account that isn't active yet, we sent it a new link."
+
 #: extensions/scylla-base/src/features/login/presentation/messages/password-reset.messages.ts:11
 msgid "If an account uses this email, the server made a link to reset the password. The link expires in one hour."
 msgstr "If an account uses this email, the server made a link to reset the password. The link expires in one hour."
@@ -167,13 +171,17 @@ msgstr "If an account uses this email, the server wrote a reset link in its log.
 msgid "If an account uses this email, we sent it a link to reset the password. The link expires in one hour."
 msgstr "If an account uses this email, we sent it a link to reset the password. The link expires in one hour."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:11
+#: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:14
 msgid "If an account with this email waits for its check, we sent it a new link."
 msgstr "If an account with this email waits for its check, we sent it a new link."
 
 #: extensions/scylla-base/src/features/login/infrastructure/default-login.repository.ts:27
 msgid "Incorrect credentials"
 msgstr "Incorrect credentials"
+
+#: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:19
+msgid "Incorrect email or password."
+msgstr "Incorrect email or password."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:23
 msgid "It is linked to another Scylla account. Sign in to that account, or disconnect it there first."
@@ -200,6 +208,10 @@ msgstr "name@example.com"
 msgid "name@example.com or username"
 msgstr "name@example.com or username"
 
+#: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:20
+msgid "New account? Open the link in our mail first."
+msgstr "New account? Open the link in our mail first."
+
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:16
 msgid "New accounts are not allowed here"
 msgstr "New accounts are not allowed here"
@@ -220,7 +232,7 @@ msgstr "No account yet? Create one"
 msgid "No verified email from {provider}"
 msgstr "No verified email from {provider}"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:8
+#: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:7
 msgid "Not in your inbox? Look in your spam or junk folder."
 msgstr "Not in your inbox? Look in your spam or junk folder."
 
@@ -281,11 +293,15 @@ msgstr "Scylla checked the answer and did not accept it. Tell your admin."
 msgid "Scylla does not answer"
 msgstr "Scylla does not answer"
 
+#: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:10
+msgid "Send me a new link"
+msgstr "Send me a new link"
+
 #: extensions/scylla-base/src/features/login/presentation/messages/password-reset.messages.ts:8
 msgid "Send the link"
 msgstr "Send the link"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:9
+#: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:8
 msgid "Send the link again"
 msgstr "Send the link again"
 
@@ -351,7 +367,7 @@ msgstr "Terms of service"
 msgid "The answer from {provider} is not valid"
 msgstr "The answer from {provider} is not valid"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:7
+#: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:6
 msgid "The mail comes from {sender}. Not in your inbox? Look in your spam or junk folder."
 msgstr "The mail comes from {sender}. Not in your inbox? Look in your spam or junk folder."
 
@@ -429,7 +445,7 @@ msgstr "This provider is not available"
 msgid "To connect {provider}, you must be signed in. Sign in, then start again from your account."
 msgstr "To connect {provider}, you must be signed in. Sign in, then start again from your account."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:12
+#: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:15
 msgid "Too many attempts. Try again in a few minutes."
 msgstr "Too many attempts. Try again in a few minutes."
 
@@ -470,7 +486,7 @@ msgstr "We couldn't load your sign-in request"
 msgid "We sent a link to {email}. Open it to activate your account."
 msgstr "We sent a link to {email}. Open it to activate your account."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:10
+#: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:13
 msgid "We sent a new link to {email}."
 msgstr "We sent a new link to {email}."
 
@@ -506,10 +522,6 @@ msgstr "Your account is ready. Sign in."
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:27
 msgid "Your account is turned off"
 msgstr "Your account is turned off"
-
-#: extensions/scylla-base/src/features/login/presentation/messages/verification.messages.ts:5
-msgid "Your email address is not verified yet. Open the link in the mail that we sent you to activate your account."
-msgstr "Your email address is not verified yet. Open the link in the mail that we sent you to activate your account."
 
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:23
 msgid "Your email address is verified. You can sign in."

@@ -152,6 +152,8 @@ presentation/
                                             the marker of a sign-in with a provider
     arrival.attachments.svelte.ts           the Web Animations of the curtain, the flight and the page
   ui/Login/Login.page.svelte, ui/LoginForm/LoginForm.svelte
+  ui/SignInRefusal/SignInRefusal.svelte     under a refused sign-in: the two texts, the new link
+    sign-in-refusal.state.svelte.ts         what the email field and the result are about
   ui/ForgotPassword/ForgotPassword.page.svelte
     forgot-password.state.svelte.ts  the request of a reset link
   ui/ResetPassword/ResetPassword.page.svelte
@@ -161,7 +163,7 @@ presentation/
   ui/ResendVerification/ResendVerification.svelte   the sender of the mails, "Send the link again"
     resend-verification.state.svelte.ts             the sender (ListSignInMethods), the request
   messages/verification.messages.ts        the texts of a new link to verify an email
-  mappers/sign-in-outcome.mapper.ts        EMAIL_NOT_VERIFIED of a sign-in as data
+  mappers/sign-in-outcome.mapper.ts        the refusal of a sign-in as data
   mappers/resend-outcome.mapper.ts         RESOURCE_EXHAUSTED of a new link as data
   messages/login.messages.ts               the sign-in strings (the `login.texts` point)
   messages/password-reset.messages.ts      the strings of the two reset pages
@@ -183,7 +185,7 @@ exported from this barrel and from `@scylla/base-sdk`.
 | Point | Kind | Context / type | Notes |
 |---|---|---|---|
 | `login.footer` | zone | `LoginZoneContext` (`{ isPending }`) | Below the form, opened with `<WidgetZone point={loginPoints.footer} context={{ isPending }} />`. No default content: a zone that only ever receives `after` components. **No `permission`** — the user has none yet on this page; see the rule below. |
-| `login.texts` | text scope | `typeof loginMessages` | `title`, `description`, `identifier`, `identifierPlaceholder`, `notYou`, `notYouLabel`, `password`, `passwordPlaceholder`, `submit`, `forgotPassword`. The page renders them with `t(loginMessages.x)`, as usual: `t` applies the overrides. Render the descriptor of `loginMessages` itself: a copy (`{ ...loginMessages.title }`) is a different object, and an override would not reach it. |
+| `login.texts` | text scope | `typeof loginMessages` | `title`, `description`, `identifier`, `identifierPlaceholder`, `notYou`, `notYouLabel`, `password`, `passwordPlaceholder`, `submit`, `forgotPassword`, `refused`, `newAccount`. The page renders them with `t(loginMessages.x)`, as usual: `t` applies the overrides. Render the descriptor of `loginMessages` itself: a copy (`{ ...loginMessages.title }`) is a different object, and an override would not reach it. |
 | `login.fields` | value | `readonly FormItem<'identifier' \| 'password'>[]` | The `ScyllaForm` fields of `LoginForm.svelte`. Keep the ids: `submit` reads `values.identifier` and `values.password`. |
 
 - **The field id is `identifier`, not `username`.** The backend's `LoginRequest.identifier`
@@ -208,7 +210,7 @@ exported from this barrel and from `@scylla/base-sdk`.
 The `public` mount puts them **outside** `AuthGuard`. They must stay there: mounting them
 anywhere else makes signing in, or resetting a password, require being signed in.
 
-The frame of these pages is `@shared/presentation/ui/layout/AuthLayout.svelte`. The page of an
+The frame of these pages is `@shared/presentation/ui/layout/AuthLayout/AuthLayout.svelte`. The page of an
 invitation uses it too.
 
 `reset-password` is the path of the link that the server makes
@@ -350,14 +352,22 @@ sends a link to `/verify-email#token=…`. A person who does not get the mail is
   sends a mail. The page then asks for a sign-in with the password of that account, and never says
   that the account exists. The mutation is reset at its end, because its variables hold the password.
 - **Each screen that waits for the mail has `ResendVerification`**: the sign-up page after the
-  submit (not after the sign-up of an invitation), the sign-in page
-  after EMAIL_NOT_VERIFIED, and the verify page with an expired or used link. It names the sender
-  of the mails (`mailSender` of `ListSignInMethods`) and the spam folder, and its button calls
-  `ResendVerificationEmail`. Without an `email` prop, it asks for the email.
+  submit (not after the sign-up of an invitation), and the verify page with an expired or used
+  link. It names the sender of the mails (`mailSender` of `ListSignInMethods`) and the spam folder,
+  and its button calls `ResendVerificationEmail`. Without an `email` prop, it asks for the email.
 - **The answer is the same for each email.** The text after a request with a typed email does not
   tell whether an account uses it.
-- **EMAIL_NOT_VERIFIED of a sign-in is a state of the page**, not a toast (`signInOutcomeOf`): the
-  form stays, and the box above it sends the link to the identifier of the sign-in.
+- **A refused sign-in is a state of the page**, not a toast (`signInOutcomeOf`): `SignInRefusal` opens
+  under the form. It depends on what the person typed and on the fact "refused", never on the account:
+  each refusal code gives the same texts, focus and motion. Its button shows for each refusal, also
+  when the sign-up is closed.
+- **The new link of `SignInRefusal` goes to the identifier of the sign-in.** For a username, the click
+  opens an email field in the place of the button. Its result says "If {email} belongs to…", because
+  the server does not tell more. It stays for the same identifier, and goes with another one.
+- **The part closes only after another error** (no network, an error of the server). It stays during
+  the next try, and under the arrival after a success.
+- **The page sets `holdTop` of `AuthLayout` at the first submit**: the parts above "Sign in" do not move
+  when the part opens.
 - **RESOURCE_EXHAUSTED of a new link is a state of the component** (`resendOutcomeOf`), so its
   text is in the language of the page.
 - A new sign-up with the email of an account that waits for its check also sends a new link: the

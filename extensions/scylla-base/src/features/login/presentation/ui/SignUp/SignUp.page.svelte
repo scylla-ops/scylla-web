@@ -9,7 +9,7 @@
     checkPasswordConfirmation,
   } from '@shared/utils/account-validation.ts';
   import { SignUpState } from './sign-up.state.svelte.ts';
-  import AuthLayout from '@shared/presentation/ui/layout/AuthLayout.svelte';
+  import AuthLayout from '@shared/presentation/ui/layout/AuthLayout/AuthLayout.svelte';
   import { LegalFooter } from '@platform/legal';
   import { signUpMessages } from '@base/features/login/presentation/messages/sign-up.messages.ts';
   import { termsMessages } from '@base/features/login/presentation/messages/terms.messages.ts';

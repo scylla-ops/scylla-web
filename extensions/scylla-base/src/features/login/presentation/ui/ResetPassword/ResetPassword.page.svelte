@@ -9,7 +9,7 @@
   import {
     ResetPasswordState,
   } from './reset-password.state.svelte.ts';
-  import AuthLayout from '@shared/presentation/ui/layout/AuthLayout.svelte';
+  import AuthLayout from '@shared/presentation/ui/layout/AuthLayout/AuthLayout.svelte';
   import { LegalFooter } from '@platform/legal';
   import { passwordResetMessages } from '@base/features/login/presentation/messages/password-reset.messages.ts';
 

@@ -3,8 +3,9 @@
   import LogoScylla from '@scylla/ui/assets/logo_scylla.svg';
   import LogoScyllaDark from '@scylla/ui/assets/logo_scylla_dark.svg';
   import { cn } from '@scylla/ui/utils';
-  import LogoMark from './LogoMark/LogoMark.svelte';
-  import type { LogoMarkState } from './LogoMark/logo-mark.ts';
+  import LogoMark from '../LogoMark/LogoMark.svelte';
+  import type { LogoMarkState } from '../LogoMark/logo-mark.ts';
+  import { holdColumnTop } from './auth-layout.attachments.svelte.ts';
 
   interface Props {
     title: string;
@@ -20,6 +21,8 @@
     mark?: LogoMarkState;
     /** The panel closes over the column: the column fades and drifts to the right. */
     leaving?: boolean;
+    /** The top of the column stays where it is: a part that opens moves only what is under it. */
+    holdTop?: boolean;
   }
 
   let {
@@ -31,15 +34,17 @@
     footer,
     mark = 'idle',
     leaving = false,
+    holdTop = false,
   }: Props = $props();
 </script>
 
 <!-- The frame of the public pages: the pages of `login` and the page of an invitation. -->
 <div class="flex min-h-svh">
-  <div
-    class="hidden w-2/5 shrink-0 items-center justify-center border-r border-sidebar-border bg-sidebar lg:flex"
-  >
-    <LogoMark state={mark} class="size-70" />
+  <div class="hidden w-2/5 shrink-0 border-r border-sidebar-border bg-sidebar lg:block">
+    <!-- The mark stays in the middle of the window when the page is taller. -->
+    <div class="sticky top-0 flex h-svh items-center justify-center">
+      <LogoMark state={mark} class="size-70" />
+    </div>
   </div>
 
   <div
@@ -49,7 +54,10 @@
       leaving && 'translate-x-12 opacity-0',
     )}
   >
-    <div class="flex w-full max-w-90 flex-1 flex-col items-center justify-center">
+    <div
+      class="flex w-full max-w-90 flex-1 flex-col items-center justify-center"
+      {@attach holdColumnTop(() => holdTop)}
+    >
       <!-- A dark variant swapped by CSS: `.dark` is set before the first paint, so no flash. -->
       <!-- The badge is on the right of the logo: the shift puts the mark and the wordmark on the axis. -->
       <img src={LogoScylla} alt="Scylla" class="mb-6 w-40 translate-x-[8.6%] dark:hidden" />

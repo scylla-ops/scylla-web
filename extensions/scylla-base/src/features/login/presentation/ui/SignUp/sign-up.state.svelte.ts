@@ -9,7 +9,7 @@ import {
 import { titledLoadFailureOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
 import { navigateTo } from '@platform/context';
 import { toast } from '@scylla/ui/utils';
-import { ScyllaError } from '@shared/utils/scylla-error.ts';
+import type { ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { SignUpInput } from '@base/features/login/domain/repository/login.repository.ts';
 import type { SignInProvider } from '@base/features/login/domain/structs/sign-in-methods.struct.ts';
 import type { LoginModule } from '@base/features/login/login.module.ts';
@@ -92,9 +92,9 @@ export class SignUpState {
     if (!invitationToken) return 'sent';
     try {
       const outcome = await signInOutcomeOf(this.repository.login(email, password));
-      return outcome === 'signed-in' ? 'signed-in' : 'sent';
-    } catch (error) {
-      return ScyllaError.from(error).code === 'INVALID_CREDENTIALS' ? 'refused' : 'ready';
+      return outcome === 'email-not-verified' ? 'sent' : outcome;
+    } catch {
+      return 'ready';
     }
   }
 

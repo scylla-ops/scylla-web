@@ -6,7 +6,7 @@
   import { Badge, Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { LegalFooter } from '@platform/legal';
-  import AuthLayout from '@shared/presentation/ui/layout/AuthLayout.svelte';
+  import AuthLayout from '@shared/presentation/ui/layout/AuthLayout/AuthLayout.svelte';
   import type { TermsStatus } from '@base/features/login/domain/structs/terms-status.struct.ts';
   import { termsMessages as m } from '@base/features/login/presentation/messages/terms.messages.ts';
   import { linkSlot } from '@base/features/login/presentation/presenters/linked-text.presenter.ts';

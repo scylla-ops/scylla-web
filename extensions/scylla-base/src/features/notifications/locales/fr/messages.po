@@ -109,6 +109,10 @@ msgstr "Catégorie"
 msgid "Clear filter"
 msgstr "Effacer le filtre"
 
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:111
+msgid "Connect {account} again before {date}: Scylla could not confirm who has access to some linked repositories."
+msgstr "Reconnectez {account} avant le {date} : Scylla n'a pas pu confirmer qui a accès à certains dépôts liés."
+
 #: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:56
 msgid "Decline"
 msgstr "Refuser"
@@ -179,7 +183,7 @@ msgstr "Marquer comme lue"
 msgid "Mark as unread"
 msgstr "Marquer comme non lue"
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:113
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:115
 msgid "More than {limit} jobs waited for a runner. Scylla cancelled the oldest ones."
 msgstr "Plus de {limit} jobs attendaient un runner. Scylla a annulé les plus anciens."
 
@@ -310,7 +314,7 @@ msgstr "Le token GitLab de {account} expire le {date}."
 msgid "The invitation to {workspace} ended. Ask {actor} for a new one."
 msgstr "L'invitation à {workspace} a pris fin. Demandez-en une nouvelle à {actor}."
 
-#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:111
+#: extensions/scylla-base/src/features/notifications/presentation/messages/notifications.messages.ts:113
 msgid "The queue of the pipeline {pipeline} in {place} is full."
 msgstr "La file d'attente de la pipeline {pipeline} dans {place} est pleine."
 

@@ -23,7 +23,7 @@
 
   let { handleSubmit, isPending = false, source }: Props = $props();
 
-  // Read one time: a new link sent from the box above the form must not change an open form.
+  // Read one time: a new link sent from the part under the form must not change an open form.
   const opensWithAddress = knownAddress.value !== undefined;
   let address = $state(knownAddress.value);
 

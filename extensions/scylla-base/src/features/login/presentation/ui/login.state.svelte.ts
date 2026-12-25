@@ -15,25 +15,52 @@ export interface Credentials {
   password: string;
 }
 
+/** The last refusal of the server. The page treats each reason in the same way. */
+export interface SignInRefusal {
+  /** The email or the username of the refused sign-in. */
+  identifier: string;
+  /** The number of refusals up to this one. */
+  count: number;
+  /** The first refusal in a row for this identifier. */
+  since: number;
+}
+
 /** Construct it during component initialisation: `createMutation` needs an owner. */
 export class LoginState {
   private readonly repository = getModuleDomain<typeof LoginModule.domain>('login')
     .loginRepository;
 
-  /** An account that waits for the check of its email is the page's own state, not a toast. */
+  #refusal = $state.raw<SignInRefusal>();
+  private refusals = 0;
+  #submitted = $state(false);
+
+  /** A refusal is the page's own state, not a toast. */
   private readonly mutation = createMutation<SignInOutcome, ScyllaError, Credentials>(() => ({
     mutationFn: ({ identifier, password }: Credentials) =>
       signInOutcomeOf(this.repository.login(identifier, password)),
     // The return path of `loginPath`, else `/`, which redirects to an workspace.
     // `replace` keeps this page out of the history. The arrival opens it when the panel covers
     // the screen.
-    onSuccess: outcome => {
-      if (outcome !== 'signed-in') return;
+    onSuccess: (outcome, { identifier }) => {
+      if (outcome !== 'signed-in') {
+        this.refuse(identifier.trim());
+        return;
+      }
       knownAddress.forget();
       arrival.begin(() => navigateTo(returnPathOf(window.location.hash) ?? '/', { replace: true }));
     },
-    // No `onError`: the global handler toasts.
+    // The global handler toasts. The refusal is about an older answer.
+    onError: () => {
+      this.#refusal = undefined;
+    },
   }));
+
+  private refuse(identifier: string): void {
+    const count = ++this.refusals;
+    const last = this.#refusal;
+    const since = last?.identifier === identifier ? last.since : count;
+    this.#refusal = { identifier, count, since };
+  }
 
   /** The server opened a session. */
   private get signedIn(): boolean {
@@ -45,18 +72,14 @@ export class LoginState {
     return this.mutation.isPending || this.signedIn;
   }
 
-  /** The password is right, but the account waits for the check of its email. */
-  get emailNotVerified(): boolean {
-    return this.mutation.data === 'email-not-verified';
+  /** It stays while the next sign-in runs, and after its success, until the app opens. */
+  get refusal(): SignInRefusal | undefined {
+    return this.#refusal;
   }
 
-  /**
-   * The email of the refused sign-in, to send the link again. `undefined` for a handle: the
-   * person then types the email.
-   */
-  get unverifiedEmail(): string | undefined {
-    const identifier = this.emailNotVerified ? this.mutation.variables?.identifier : undefined;
-    return identifier?.includes('@') ? identifier.trim() : undefined;
+  /** From the first submit: the parts above the button must not move at the answer. */
+  get isSubmitted(): boolean {
+    return this.#submitted;
   }
 
   /**
@@ -76,6 +99,7 @@ export class LoginState {
   submit = (identifier: string, password: string): void => {
     // The toasts are in the frame of the app: an old refusal would stay after the sign-in.
     toast.dismiss();
+    this.#submitted = true;
     this.mutation.mutate({ identifier, password });
   };
 }

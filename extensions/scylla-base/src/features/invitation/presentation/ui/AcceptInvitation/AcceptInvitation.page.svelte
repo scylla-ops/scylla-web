@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
-  import AuthLayout from '@shared/presentation/ui/layout/AuthLayout.svelte';
+  import AuthLayout from '@shared/presentation/ui/layout/AuthLayout/AuthLayout.svelte';
   import { LegalFooter } from '@platform/legal';
   import { AcceptInvitationState } from './accept-invitation.state.svelte.ts';
   import { invitationMessages } from '@base/features/invitation/presentation/messages/invitation.messages.ts';

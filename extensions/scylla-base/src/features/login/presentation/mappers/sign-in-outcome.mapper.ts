@@ -1,19 +1,20 @@
 import { ScyllaError } from '@shared/utils/scylla-error.ts';
 
-/** The end of a sign-in that the page shows: a session, or an account that waits for its check. */
-export type SignInOutcome = 'signed-in' | 'email-not-verified';
+/** The end of a sign-in: a session, an account that waits for its check, or a refusal. */
+export type SignInOutcome = 'signed-in' | 'email-not-verified' | 'refused';
 
 /**
- * For a sign-in whose EMAIL_NOT_VERIFIED refusal the page shows itself, with a button that sends
- * the link again: gives the refusal as data instead of throwing it to the global error toast. Any
- * other error throws.
+ * For a sign-in whose refusal the page shows itself: gives it as data instead of throwing it to the
+ * global error toast. Any other error throws.
  */
 export const signInOutcomeOf = async (call: Promise<void>): Promise<SignInOutcome> => {
   try {
     await call;
     return 'signed-in';
   } catch (error) {
-    if (ScyllaError.from(error).reason !== 'EMAIL_NOT_VERIFIED') throw error;
-    return 'email-not-verified';
+    const { code, reason } = ScyllaError.from(error);
+    if (reason === 'EMAIL_NOT_VERIFIED') return 'email-not-verified';
+    if (code === 'INVALID_CREDENTIALS') return 'refused';
+    throw error;
   }
 };

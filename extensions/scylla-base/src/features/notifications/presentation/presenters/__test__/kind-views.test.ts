@@ -27,6 +27,7 @@ describe('the kinds of the core', () => {
       'security.password_changed',
       'security.session_reuse',
       'token.created',
+      'vcs.access_unproved',
       'vcs.connection_broken',
       'vcs.token_expiring',
     ]);
@@ -49,7 +50,9 @@ describe('the full queue of a pipeline', () => {
     );
 
     expect(view.text).toBe('The queue of the pipeline build-api in backend is full.');
-    expect(view.detail).toBe('More than 30 jobs waited for a runner. Scylla cancelled the oldest ones.');
+    expect(view.detail).toBe(
+      'More than 30 jobs waited for a runner. Scylla cancelled the oldest ones.',
+    );
     expect(view.href).toBe('/acme/projects/project-1/pipelines/pipeline-1/jobs');
   });
 
@@ -109,9 +112,35 @@ describe('the notices of the Git connections', () => {
       null,
     );
 
-    expect(view.text).toBe('The GitLab token of scylla-bot expires on 2026-11-20.');
+    expect(view.text).toBe('The GitLab token of scylla-bot expires on November 20, 2026.');
     expect(view.detail).toBe('Replace the token before this date.');
     expect(view.reason).toBe('You are an admin of this workspace.');
+    expect(view.href).toBe('/acme/settings/integrations');
+  });
+
+  it('keeps a day that it cannot read', () => {
+    const params = { account: 'octo', due_at: 'soon' };
+    const view = viewOfRow(row({ kind: 'vcs.access_unproved', params }), null);
+
+    expect(view.text).toContain('Connect octo again before soon:');
+  });
+
+  it('tells which account to connect again and before which day, with the page of the connections', () => {
+    const view = viewOfRow(
+      row({
+        kind: 'vcs.access_unproved',
+        category: 'integrations',
+        reason: 'owner',
+        workspaceSlug: 'acme',
+        params: { provider: 'github', account: 'octo', due_at: '2027-01-08' },
+      }),
+      null,
+    );
+
+    expect(view.text).toBe(
+      'Connect octo again before January 8, 2027: Scylla could not confirm who has access to some linked repositories.',
+    );
+    expect(view.detail).toBeNull();
     expect(view.href).toBe('/acme/settings/integrations');
   });
 });

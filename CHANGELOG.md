@@ -11,6 +11,26 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Added
+
+- After a refused sign-in, the page says what to do next under "Sign in", and "Send me a new link"
+  sends a new confirmation link. After a sign-in with a username, the button first asks for the email
+  address.
+- The text scope `login.texts` has two more texts: `refused` and `newAccount`.
+- A notice asks the owners and the admins of a workspace to connect a GitHub account again when
+  Scylla could not confirm who has access to some linked repositories. It gives the day, and opens
+  "Integrations". It needs the next version of `scylla-ce`.
+
+### Changed
+
+- A refused sign-in shows its message in the page, under "Sign in". The title, the fields and
+  "Sign in" keep their place when it opens.
+- `@scylla/ui`: a `ScyllaForm` of one field no longer says "All fields are required." above it, for
+  example on the page "Forgot password?" or in the dialog that renames a dashboard. A screen reader
+  still announces the field as required.
+- The notices of a Git connection write their day in the language of the interface, for example
+  "January 8, 2027".
+
 ## [0.8.5] - 2026-12-25
 
 The sign-in page opens with the email address that a person just confirmed or sent. This web app

@@ -6,7 +6,7 @@
   import InfoIcon from '@lucide/svelte/icons/info';
   import LockIcon from '@lucide/svelte/icons/lock';
   import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
-  import AuthLayout from '@shared/presentation/ui/layout/AuthLayout.svelte';
+  import AuthLayout from '@shared/presentation/ui/layout/AuthLayout/AuthLayout.svelte';
   import { LegalFooter } from '@platform/legal';
   import { loginQueries } from '@base/features/login/presentation/login.queries.ts';
   import { providerStartUrl } from '@base/features/login/presentation/mappers/provider-start.mapper.ts';
