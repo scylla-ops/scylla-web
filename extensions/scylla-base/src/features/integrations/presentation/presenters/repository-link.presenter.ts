@@ -81,8 +81,14 @@ export const eventsLine = (link: RepositoryLink): EventsLine => {
 /** Where a person repairs a link that stopped. */
 export type LinkRepair = 'integrations' | 'configure';
 
-/** Why the link stopped, in words. `null` when the events line tells the reason, or none. */
-export const linkAlert = (link: RepositoryLink): { text: string; repair: LinkRepair } | null => {
+/** Why a link stopped, in words, and the places that repair it, the main one first. */
+export interface LinkAlert {
+  text: string;
+  repairs: readonly LinkRepair[];
+}
+
+/** `null` when the link is active, or when the events line tells the reason. */
+export const linkAlert = (link: RepositoryLink): LinkAlert | null => {
   if (link.state === 'active') return null;
   switch (link.stateReason) {
     case 'ROLE_TOO_LOW':
@@ -95,10 +101,10 @@ export const linkAlert = (link: RepositoryLink): { text: string; repair: LinkRep
             ? messages.repositoryNotVisibleGitHub(link.fullName)
             : messages.repositoryNotVisibleGitLab(link.fullName),
         ),
-        repair: 'configure',
+        repairs: link.provider === 'github' ? ['integrations', 'configure'] : ['configure'],
       };
     default:
-      return { text: stateReasonText(link), repair: 'integrations' };
+      return { text: stateReasonText(link), repairs: ['integrations'] };
   }
 };
 

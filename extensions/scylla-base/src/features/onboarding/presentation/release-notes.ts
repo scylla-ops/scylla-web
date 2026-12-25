@@ -144,6 +144,48 @@ const target = {
 /** The notes of each version, the newest first. The first one is the latest version. */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '0.8.4',
+    date: '2026-12-25',
+    title: minorFixes,
+    summary: msg`The repositories of a connected GitHub account now follow your access on GitHub.`,
+    highlights: [
+      {
+        id: 'repositories-follow-access',
+        since: '0.8.3',
+        icon: GitBranch,
+        title: msg`Your repositories, your access`,
+        description: msg`Connect a GitHub account: Scylla shows the repositories that you can access there, and no others. If a repository is missing, connect the account again.`,
+        cta: {
+          label: msg`Open the integrations`,
+          target: {
+            kind: 'page',
+            url: 'settings/integrations',
+            permission: Permission.VIEW_INTEGRATIONS,
+          },
+        },
+      },
+    ],
+    groups: [
+      {
+        area: area.gitProviders,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`Scylla now shows the repositories that the person who connected the account can access on GitHub, and checks this access before each checkout.`,
+          },
+          {
+            kind: 'changed',
+            text: msg`An account connected before this version keeps its links and its jobs, but its list shows only the linked repositories. To see the others again, connect the account again in Integrations.`,
+          },
+          {
+            kind: 'fixed',
+            text: msg`The page of a project now says how to repair a link that lost its repository.`,
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: '0.8.3',
     date: '2026-12-25',
     title: msg`Forms, dashboard and phone`,

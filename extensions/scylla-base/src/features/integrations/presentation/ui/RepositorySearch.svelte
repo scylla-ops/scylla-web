@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SearchField } from '@scylla/ui';
+  import { enter, SearchField } from '@scylla/ui';
   import {
     Label,
     Select,
@@ -46,3 +46,7 @@
     if (event.key === 'Enter') event.preventDefault();
   }}
 />
+
+{#if picker.connection?.provider === 'github'}
+  <p in:enter class="text-xs text-muted-foreground">{t(messages.onlyAccessible)}</p>
+{/if}

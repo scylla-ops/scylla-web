@@ -11,6 +11,18 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+## [0.8.4] - 2026-12-25
+
+The screens of a GitHub connection say which repositories show. This web app works with a server of
+`scylla-ce` 0.8.4, 0.8.3, 0.8.2, 0.8.1 or 0.8.0.
+
+### Changed
+
+- "Choose a GitHub account" and the list of the repositories of a GitHub connection say which
+  repositories show: those that the person who connected the account can access on GitHub.
+- When Scylla can't see the GitHub repository of a project any more, the repository page tells how to
+  repair the link, and opens Integrations to connect the account again.
+
 ## [0.8.3] - 2026-12-25
 
 The forms guide you to the end, the dashboard shows whole at each size, and Scylla is easy to use on
@@ -1413,7 +1425,8 @@ Changed.
 - The tab title shows the version of the app. It said 0.4: the title now comes from the
   version of `apps/web/package.json`.
 
-[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.8.3...HEAD
+[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.8.4...HEAD
+[0.8.4]: https://github.com/scylla-ops/scylla-web/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/scylla-ops/scylla-web/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/scylla-ops/scylla-web/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/scylla-ops/scylla-web/compare/v0.8.0...v0.8.1

@@ -105,7 +105,7 @@ describe('the release announcement', () => {
     expect(unseenRelease()).toBe(ANNOUNCED_RELEASE);
     expect(unseenRelease()?.version).toBe('0.8.3');
     expect(LATEST_RELEASE).toBe(RELEASE_NOTES[0]);
-    expect(LATEST_RELEASE.version).toBe('0.8.3');
+    expect(LATEST_RELEASE.version).toBe('0.8.4');
   });
 
   it('is null after the user dismisses it', () => {

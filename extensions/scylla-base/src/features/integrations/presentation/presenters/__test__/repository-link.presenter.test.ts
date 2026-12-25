@@ -119,23 +119,26 @@ describe('repository link presenter', () => {
     expect(eventsLine(stopped).action).toBeNull();
     expect(linkAlert(stopped)).toEqual({
       text: 'The GitHub App was uninstalled from acme. Reports, triggers and checkouts stopped.',
-      repair: 'integrations',
+      repairs: ['integrations'],
     });
     expect(linkAlert(link())).toBeNull();
   });
 
-  it('sends a repository that the connection cannot see to the installation on the provider', () => {
+  it('sends a repository that the connection cannot see to Integrations, then to the provider', () => {
     expect(
       linkAlert(link({ state: 'needs_attention', stateReason: 'REPOSITORY_NOT_VISIBLE' })),
     ).toEqual({
-      text: "Scylla can't see acme/api. Add it to the installation on GitHub.",
-      repair: 'configure',
+      text: "Scylla can't see acme/api. If the person who connected the account can't access it any more, a person with access must connect the account again. If the repository left the installation, add it on GitHub.",
+      repairs: ['integrations', 'configure'],
     });
     expect(
       linkAlert(
         link({ provider: 'gitlab', state: 'needs_attention', stateReason: 'REPOSITORY_NOT_VISIBLE' }),
-      )?.text,
-    ).toBe("Scylla can't see acme/api. Add the service account to the project on GitLab.");
+      ),
+    ).toEqual({
+      text: "Scylla can't see acme/api. Add the service account to the project on GitLab.",
+      repairs: ['configure'],
+    });
   });
 
   it('takes the names of the reports from the merge rules, one per pipeline', () => {

@@ -141,7 +141,8 @@ presentation/
                                        `?group=` of the page stays for « Back » and the GitHub
                                        install
   ui/repository-picker.state.svelte.ts the picker: connection, search, repositories, choice
-  ui/RepositorySearch.svelte           the connection select and the search field of the picker
+  ui/RepositorySearch.svelte           the connection select and the search field of the picker,
+                                       and whose repositories a GitHub connection shows
   ui/RepositoryOptions.svelte          the radio list of the repositories of the picker
   ui/GitProviders/                     the instance page: the creation form, the App block, the
                                        remove dialog, the post of the manifest to GitHub

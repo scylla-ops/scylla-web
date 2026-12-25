@@ -56,15 +56,15 @@ msgstr "{days, plural, one {The token expires in # day.} other {The token expire
 msgid "{details} · {connection}"
 msgstr "{details} · {connection}"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:75
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:76
 msgid "{details} · {role}"
 msgstr "{details} · {role}"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:77
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:78
 msgid "{details} · linked to another project"
 msgstr "{details} · linked to another project"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:76
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:77
 msgid "{details} · linked to the project {project}"
 msgstr "{details} · linked to the project {project}"
 
@@ -84,7 +84,7 @@ msgstr "{minutes, plural, one {Polling every minute} other {Polling every # min
 msgid "{minutes, plural, one {Scylla polls the repositories every minute} other {Scylla polls the repositories every # min}}"
 msgstr "{minutes, plural, one {Scylla polls the repositories every minute} other {Scylla polls the repositories every # min}}"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:91
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:92
 msgid "{name} is linked"
 msgstr "{name} is linked"
 
@@ -124,7 +124,7 @@ msgstr "{status} · {when}"
 msgid "{visibility} · connection {account} · {host}"
 msgstr "{visibility} · connection {account} · {host}"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:74
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:75
 msgid "{visibility} · default branch {branch}"
 msgstr "{visibility} · default branch {branch}"
 
@@ -357,7 +357,7 @@ msgstr "Default branch"
 msgid "Description"
 msgstr "Description"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:78
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:79
 msgid "Developer"
 msgstr "Developer"
 
@@ -597,11 +597,11 @@ msgstr "Link a repository"
 msgid "Link a repository to run pipelines on commits, check out the code and report the results on GitHub or GitLab."
 msgstr "Link a repository to run pipelines on commits, check out the code and report the results on GitHub or GitLab."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:88
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:89
 msgid "Link repository"
 msgstr "Link repository"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:79
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:80
 msgid "Maintainer"
 msgstr "Maintainer"
 
@@ -666,7 +666,7 @@ msgstr "No pipeline yet. Each pipeline gets its rule here."
 msgid "No repository linked"
 msgstr "No repository linked"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:84
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:85
 msgid "No repository matches."
 msgstr "No repository matches."
 
@@ -686,7 +686,7 @@ msgstr "Not available"
 msgid "Not available yet"
 msgstr "Not available yet"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:86
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:87
 msgid "Not in the list? Add the repository to the installation on GitHub."
 msgstr "Not in the list? Add the repository to the installation on GitHub."
 
@@ -694,7 +694,7 @@ msgstr "Not in the list? Add the repository to the installation on GitHub."
 msgid "Not in the list? Add the repository to the installation on GitHub. The list updates when you come back to this tab."
 msgstr "Not in the list? Add the repository to the installation on GitHub. The list updates when you come back to this tab."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:87
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:88
 msgid "Not in the list? Add the service account to the project on GitLab, with the role Developer or more."
 msgstr "Not in the list? Add the service account to the project on GitLab, with the role Developer or more."
 
@@ -746,6 +746,10 @@ msgstr "Only the admins of the workspace can connect a Git provider."
 msgid "Only the editors of the project can change the repository."
 msgstr "Only the editors of the project can change the repository."
 
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:73
+msgid "Only the repositories that the person who connected the account can access show here. To update the list, connect the account again."
+msgstr "Only the repositories that the person who connected the account can access show here. To update the list, connect the account again."
+
 #: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:20
 msgid "Open {name} on the provider"
 msgstr "Open {name} on the provider"
@@ -781,7 +785,7 @@ msgstr "Organization"
 msgid "Out of sync"
 msgstr "Out of sync"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:80
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:81
 msgctxt "gitlab-role"
 msgid "Owner"
 msgstr "Owner"
@@ -921,13 +925,13 @@ msgstr "Scylla can't read the files of {branch} now."
 msgid "Scylla can't read the rules now."
 msgstr "Scylla can't read the rules now."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:38
-msgid "Scylla can't see {name}. Add it to the installation on GitHub."
-msgstr "Scylla can't see {name}. Add it to the installation on GitHub."
-
 #: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:40
 msgid "Scylla can't see {name}. Add the service account to the project on GitLab."
 msgstr "Scylla can't see {name}. Add the service account to the project on GitLab."
+
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:38
+msgid "Scylla can't see {name}. If the person who connected the account can't access it any more, a person with access must connect the account again. If the repository left the installation, add it on GitHub."
+msgstr "Scylla can't see {name}. If the person who connected the account can't access it any more, a person with access must connect the account again. If the repository left the installation, add it on GitHub."
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/connect-gitlab.messages.ts:20
 msgid "Scylla checks the token with GitLab before it saves it. Jobs never get this token."
@@ -1033,11 +1037,11 @@ msgstr "The archived editor pipelines come back with their triggers. The file pi
 msgid "The checkout of the code before the first node."
 msgstr "The checkout of the code before the first node."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:83
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:84
 msgid "The connection can't see a repository."
 msgstr "The connection can't see a repository."
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:90
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:91
 msgid "The connection can't see this repository."
 msgstr "The connection can't see this repository."
 
@@ -1138,8 +1142,8 @@ msgid "The Scylla App asks for"
 msgstr "The Scylla App asks for"
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/connect-github.messages.ts:24
-msgid "The Scylla App is installed on these accounts. Connect one of them to this workspace, or install the App on another account."
-msgstr "The Scylla App is installed on these accounts. Connect one of them to this workspace, or install the App on another account."
+msgid "The Scylla App is installed on these accounts. Connect one of them to this workspace, or install the App on another account. Scylla shows only the repositories that you can access on GitHub."
+msgstr "The Scylla App is installed on these accounts. Connect one of them to this workspace, or install the App on another account. Scylla shows only the repositories that you can access on GitHub."
 
 #: extensions/scylla-base/src/features/integrations/presentation/messages/git-providers.messages.ts:41
 msgid "The server has no key for the secrets. Set SCYLLA_SECRET_KEY, then try again."
@@ -1187,7 +1191,7 @@ msgstr "This isn't a service account or a bot. Reports stop when the person leav
 msgid "this project"
 msgstr "this project"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:89
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:90
 msgid "This project already has a repository. Unlink it first."
 msgstr "This project already has a repository. Unlink it first."
 
@@ -1220,7 +1224,7 @@ msgstr "TOML · YAML · JSON"
 msgid "Try again"
 msgstr "Try again"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:85
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:86
 msgid "Type a name to find the other repositories."
 msgstr "Type a name to find the other repositories."
 
@@ -1274,7 +1278,7 @@ msgstr "Valid"
 msgid "View on {provider}"
 msgstr "View on {provider}"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:81
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:82
 msgid "We couldn't load the connections"
 msgstr "We couldn't load the connections"
 
@@ -1282,7 +1286,7 @@ msgstr "We couldn't load the connections"
 msgid "We couldn't load the Git providers"
 msgstr "We couldn't load the Git providers"
 
-#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:82
+#: extensions/scylla-base/src/features/integrations/presentation/messages/repository.messages.ts:83
 msgid "We couldn't load the repositories"
 msgstr "We couldn't load the repositories"
 

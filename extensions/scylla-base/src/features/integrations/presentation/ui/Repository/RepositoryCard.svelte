@@ -17,6 +17,7 @@
     eventsLine,
     linkAlert,
     linkSubtitle,
+    type LinkRepair,
   } from '@base/features/integrations/presentation/presenters/repository-link.presenter.ts';
   import ConnectionStateChip from '../Integrations/ConnectionStateChip.svelte';
   import ProviderTile from '../ProviderTile.svelte';
@@ -32,13 +33,10 @@
   const events = $derived(eventsLine(link));
   const alert = $derived(linkAlert(link));
   const EventsIcon = $derived(events.mode === 'webhook' ? WebhookIcon : RefreshCwIcon);
-  const repairUrl = $derived.by(() => {
-    if (alert?.repair === 'configure') return page.installationUrl;
-    if (alert?.repair === 'integrations' && page.canViewIntegrations && page.workspaceSlug) {
-      return integrationsUrl(page.workspaceSlug);
-    }
-    return '';
-  });
+  const repairUrl = (repair: LinkRepair): string => {
+    if (repair === 'configure') return page.installationUrl;
+    return page.canViewIntegrations && page.workspaceSlug ? integrationsUrl(page.workspaceSlug) : '';
+  };
   const smallOutline = cn(buttonVariants({ variant: 'outline', size: 'xs' }), 'shrink-0');
   // A phone puts the name of a row above its value.
   const ROW = 'flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3';
@@ -80,19 +78,22 @@
     >
       <TriangleAlertIcon class="size-4 shrink-0 text-warning" aria-hidden="true" />
       <p class="grow basis-48 text-sm">{alert.text}</p>
-      {#if repairUrl}
-        <a
-          href={repairUrl}
-          target={alert.repair === 'configure' ? '_blank' : undefined}
-          rel={alert.repair === 'configure' ? 'noopener noreferrer' : undefined}
-          class={smallOutline}
-        >
-          {t(alert.repair === 'configure' ? integrationsMessages.configureOnGitHub : messages.openIntegrations)}
-          {#if alert.repair === 'configure'}
-            <ExternalLinkIcon class="size-3" aria-hidden="true" />
-          {/if}
-        </a>
-      {/if}
+      {#each alert.repairs as repair (repair)}
+        {@const url = repairUrl(repair)}
+        {#if url}
+          <a
+            href={url}
+            target={repair === 'configure' ? '_blank' : undefined}
+            rel={repair === 'configure' ? 'noopener noreferrer' : undefined}
+            class={smallOutline}
+          >
+            {t(repair === 'configure' ? integrationsMessages.configureOnGitHub : messages.openIntegrations)}
+            {#if repair === 'configure'}
+              <ExternalLinkIcon class="size-3" aria-hidden="true" />
+            {/if}
+          </a>
+        {/if}
+      {/each}
     </div>
   {/if}
 

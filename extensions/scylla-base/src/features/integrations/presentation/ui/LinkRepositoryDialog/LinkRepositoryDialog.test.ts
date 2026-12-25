@@ -147,6 +147,19 @@ describe('Link a repository dialog', () => {
     );
   });
 
+  it('tells whose repositories a GitHub connection shows, and not for GitLab', async () => {
+    const only = /^Only the repositories that the person who connected the account can access/;
+    setUp();
+    await screen.findByRole('radio', { name: 'acme/api' });
+    expect(screen.getByText(only)).toBeInTheDocument();
+    cleanup();
+    teardown.forEach(restore => restore());
+
+    setUp({ workspaceConnections: [connection({ provider: 'gitlab', account: 'bot' })] });
+    await screen.findByRole('radio', { name: 'acme/api' });
+    expect(screen.queryByText(only)).not.toBeInTheDocument();
+  });
+
   it('asks for a repository when none is chosen, and shows it on the list', async () => {
     setUp();
     const api = await screen.findByRole('radio', { name: 'acme/api' });
