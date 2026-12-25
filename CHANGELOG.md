@@ -14,12 +14,12 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 ### Added
 
 - After a refused sign-in, the page says what to do next under "Sign in", and "Send me a new link"
-  sends a new confirmation link. After a sign-in with a username, the button first asks for the email
-  address.
+  sends a new confirmation link. After a sign-in with a username, the button first asks for the
+  email address.
 - The text scope `login.texts` has two more texts: `refused` and `newAccount`.
 - A notice asks the owners and the admins of a workspace to connect a GitHub account again when
   Scylla could not confirm who has access to some linked repositories. It gives the day, and opens
-  "Integrations". It needs the next version of `scylla-ce`.
+  "Integrations". It needs a server of `scylla-ce` 0.8.6.
 
 ### Changed
 

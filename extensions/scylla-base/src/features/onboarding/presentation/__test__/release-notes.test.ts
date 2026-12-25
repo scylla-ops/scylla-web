@@ -11,7 +11,7 @@ import {
 
 const noteOf = (version: string) => RELEASE_NOTES.find(item => item.version === version)!;
 const announced = noteOf('0.8.3');
-const latest = noteOf('0.8.5');
+const latest = noteOf('0.8.6');
 
 afterEach(() => {
   i18n.activate('en');
@@ -26,13 +26,22 @@ describe('the announced release notes', () => {
   });
 });
 
-describe('the release notes of 0.8.5', () => {
+describe('the release notes of 0.8.6', () => {
   it('are the latest version, a small one that does not open the dialog again', () => {
     expect(LATEST_RELEASE).toBe(latest);
     expect(latest.date).toBe('2026-12-25');
     expect(latest.major).toBeUndefined();
-    expect(latest.highlights.map(item => item.id)).toEqual(['prefilled-sign-in']);
+    expect(latest.highlights.map(item => item.id)).toEqual(['sign-in-next-step']);
     expect(latest.highlights.every(item => item.since === ANNOUNCED_VERSION)).toBe(true);
+  });
+});
+
+describe('the release notes of 0.8.5', () => {
+  it('keep the flag of 0.8.3', () => {
+    const { highlights } = noteOf('0.8.5');
+
+    expect(highlights.map(item => item.id)).toEqual(['prefilled-sign-in']);
+    expect(highlights.every(item => item.since === '0.8.3')).toBe(true);
   });
 });
 
@@ -71,7 +80,7 @@ describe('the release notes of 0.8.0 to 0.8.2', () => {
 });
 
 /** Each text of the versions of 0.8, by what it is. */
-const texts = ['0.8.0', '0.8.1', '0.8.2', '0.8.3', '0.8.4', '0.8.5']
+const texts = ['0.8.0', '0.8.1', '0.8.2', '0.8.3', '0.8.4', '0.8.5', '0.8.6']
   .map(noteOf)
   .flatMap(note => [
     [`the summary of ${note.version}`, [note.summary]] as const,
