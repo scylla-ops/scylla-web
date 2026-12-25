@@ -40,10 +40,11 @@ The inbox of the signed-in user (`scylla.notifications.v1.NotificationService`).
   (`rowMark`). The server leaves the icon out of a row about the reader with no open invitation,
   because an image id opens the image: the row then takes the icon from the workspaces of the
   reader, or shows none.
-- The notices of the Git connections (`vcs.connection_broken` with a `reason` code, and
-  `vcs.token_expiring` with the day `expires_at`) are in the category `integrations`. This category
-  has no link, so their rows stay in "Inbox". Their link opens `settings/integrations`. An admin
-  of the workspace gets them with the reason `workspace_admin`.
+- The notices of the Git connections (`vcs.connection_broken` with a `reason` code,
+  `vcs.token_expiring` with the day `expires_at`, and `vcs.access_unproved` with the day `due_at`)
+  are in the category `integrations`. This category has no link, so their rows stay in "Inbox".
+  Their link opens `settings/integrations`. An admin of the workspace gets them with the reason
+  `workspace_admin`.
 - `pipeline.queue_full` (category `jobs`, at most one row each hour for a pipeline) tells that
   the queue of a pipeline was full and that the server cancelled its oldest waiting jobs. Its
   parameters are `pipeline`, `pipeline_id` and `limit`; its link opens the jobs of the pipeline.

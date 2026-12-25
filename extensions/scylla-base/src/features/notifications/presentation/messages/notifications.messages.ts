@@ -107,6 +107,8 @@ export const notificationMessages = {
   tokenExpiring: (account: string, date: string) =>
     msg`The GitLab token of ${account} expires on ${date}.`,
   tokenExpiringDetail: msg`Replace the token before this date.`,
+  accessUnproved: (account: string, date: string) =>
+    msg`Connect ${account} again before ${date}: Scylla could not confirm who has access to some linked repositories.`,
   queueFull: (pipeline: string, place: string) =>
     msg`The queue of the pipeline ${pipeline} in ${place} is full.`,
   queueFullDetail: (limit: string) =>

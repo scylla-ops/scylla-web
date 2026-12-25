@@ -217,6 +217,12 @@ const CORE_KINDS: readonly KindView[] = [
     href: integrationsPage,
   },
   {
+    kind: 'vcs.access_unproved',
+    icon: ClockExclamationIcon,
+    text: row => messages.accessUnproved(row.params.account ?? '', row.params.due_at ?? ''),
+    href: integrationsPage,
+  },
+  {
     kind: 'pipeline.queue_full',
     icon: ListXIcon,
     text: row => messages.queueFull(row.params.pipeline ?? '', placeOf(row)),

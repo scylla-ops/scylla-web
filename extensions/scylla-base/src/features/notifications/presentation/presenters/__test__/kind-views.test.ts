@@ -27,6 +27,7 @@ describe('the kinds of the core', () => {
       'security.password_changed',
       'security.session_reuse',
       'token.created',
+      'vcs.access_unproved',
       'vcs.connection_broken',
       'vcs.token_expiring',
     ]);
@@ -112,6 +113,25 @@ describe('the notices of the Git connections', () => {
     expect(view.text).toBe('The GitLab token of scylla-bot expires on 2026-11-20.');
     expect(view.detail).toBe('Replace the token before this date.');
     expect(view.reason).toBe('You are an admin of this workspace.');
+    expect(view.href).toBe('/acme/settings/integrations');
+  });
+
+  it('tells which account to connect again and before which day, with the page of the connections', () => {
+    const view = viewOfRow(
+      row({
+        kind: 'vcs.access_unproved',
+        category: 'integrations',
+        reason: 'owner',
+        workspaceSlug: 'acme',
+        params: { provider: 'github', account: 'octo', due_at: '2027-01-08' },
+      }),
+      null,
+    );
+
+    expect(view.text).toBe(
+      'Connect octo again before 2027-01-08: Scylla could not confirm who has access to some linked repositories.',
+    );
+    expect(view.detail).toBeNull();
     expect(view.href).toBe('/acme/settings/integrations');
   });
 });

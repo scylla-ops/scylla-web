@@ -17,6 +17,9 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   sends a new confirmation link. After a sign-in with a username, the button first asks for the email
   address.
 - The text scope `login.texts` has two more texts: `refused` and `newAccount`.
+- A notice asks the owners and the admins of a workspace to connect a GitHub account again when
+  Scylla could not confirm who has access to some linked repositories. It gives the day, and opens
+  "Integrations". It needs the next version of `scylla-ce`.
 
 ### Changed
 
