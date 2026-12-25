@@ -110,9 +110,9 @@ The URL holds no data: the page reads the link with `GetPendingLink`.
 |---|---|
 | `login(identifier, password)` | `void` |
 | `requestPasswordReset(email)` | `PasswordResetDelivery` |
-| `resetPassword(token, newPassword)` | `void` |
+| `resetPassword(token, newPassword)` | the address that the link went to; `undefined` from a server that does not tell it |
 | `signUp(input)` | `void`; `input.acceptedTermsVersion` is the version that the person accepted, `input.signUpSource` the origin |
-| `verifyEmail(token)` | `void`; FAILED_PRECONDITION: the link is unknown, used or expired |
+| `verifyEmail(token)` | the address that the link went to; `undefined` from a server that does not tell it. FAILED_PRECONDITION: the link is unknown, used or expired |
 | `resendVerificationEmail(email)` | `void`; the same answer for each email; RESOURCE_EXHAUSTED: too many requests |
 | `listSignInMethods()` | `SignInMethods`: the providers, the sign-up mode and `mailSender` |
 | `termsStatus()` | `TermsStatus` (`GetMe`) |
@@ -146,6 +146,7 @@ presentation/
   mappers/sign-up-source.mapper.ts   signUpSourceOf, withSignUpSource, withoutSignUpSource
   messages/                          login, password-reset
   ui/login.state.svelte.ts           sign-in: the mutation, the dots of the mark, the start of the arrival
+  ui/known-address.state.svelte.ts   knownAddress: the address that the sign-in page fills in
   ui/ArrivalOverlay/ArrivalOverlay.svelte   over each page (appOverlays): the curtain and the landing
     arrival.state.svelte.ts                 arrival: the phases and their times, the wait for the app,
                                             the marker of a sign-in with a provider
@@ -182,7 +183,7 @@ exported from this barrel and from `@scylla/base-sdk`.
 | Point | Kind | Context / type | Notes |
 |---|---|---|---|
 | `login.footer` | zone | `LoginZoneContext` (`{ isPending }`) | Below the form, opened with `<WidgetZone point={loginPoints.footer} context={{ isPending }} />`. No default content: a zone that only ever receives `after` components. **No `permission`** — the user has none yet on this page; see the rule below. |
-| `login.texts` | text scope | `typeof loginMessages` | `title`, `description`, `identifier`, `identifierPlaceholder`, `password`, `passwordPlaceholder`, `submit`, `forgotPassword`. The page renders them with `t(loginMessages.x)`, as usual: `t` applies the overrides. Render the descriptor of `loginMessages` itself: a copy (`{ ...loginMessages.title }`) is a different object, and an override would not reach it. |
+| `login.texts` | text scope | `typeof loginMessages` | `title`, `description`, `identifier`, `identifierPlaceholder`, `notYou`, `notYouLabel`, `password`, `passwordPlaceholder`, `submit`, `forgotPassword`. The page renders them with `t(loginMessages.x)`, as usual: `t` applies the overrides. Render the descriptor of `loginMessages` itself: a copy (`{ ...loginMessages.title }`) is a different object, and an override would not reach it. |
 | `login.fields` | value | `readonly FormItem<'identifier' \| 'password'>[]` | The `ScyllaForm` fields of `LoginForm.svelte`. Keep the ids: `submit` reads `values.identifier` and `values.password`. |
 
 - **The field id is `identifier`, not `username`.** The backend's `LoginRequest.identifier`
@@ -298,6 +299,28 @@ sign-in, the login page goes to `returnTo` with `replace`, else to `/`.
   sign-up in the query of `/login` (see "The origin of a sign-up"). For a path that
   `safeReturnPath` refuses, it also gives `/login`. The shell's `reportQueryError` uses it on
   `UNAUTHENTICATED`.
+
+## The known address
+
+After the check of an email, the sign-in page opens with the address in its field and the focus in
+the password field. `knownAddress` (`ui/known-address.state.svelte.ts`) holds this address.
+
+- **A page remembers an address when the server confirmed it, or when the person sent it**: the check
+  of an email, a password reset, a sign-up that needs a sign-in, a request of a reset link, and a new
+  link to an email typed in `ResendVerification` (not a limited one). Never a half-typed address. A
+  refused link gives none.
+- **It lives in the memory of the tab only.** Never put it in the URL, in `history.state` (thus not in
+  the state of a navigation), in the storage of the browser, in a toast or in a log. A page load, a
+  sign-in and "Not you?" forget it.
+- `LoginForm` reads it one time, when it opens: a new address does not change an open form.
+- **"Not you?"** is at the end of the label (`labelEnd` of `ScyllaForm`), while the field holds the
+  address. It empties the two fields, because the password belongs to the refused address, and gives
+  the focus to the email in the click handler: a phone opens its keyboard only then.
+- With no known address (a direct visit, a server before `VerifyEmailResponse.email`), the page has
+  no button and the focus is in the email field.
+- After a refused sign-in, the focus goes back to the password when the call took it off the page: the
+  fields are off while the call runs, and a browser then gives the focus to `body`.
+- A test that can fill it calls `knownAddress.forget()` in its `afterEach`.
 
 ## The password reset
 

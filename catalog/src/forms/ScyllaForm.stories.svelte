@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { FormItemType, ScyllaForm, type FormItem } from '@scylla/ui';
+  import { FormItemType, ScyllaForm, type FormItem, type FormLabelPart } from '@scylla/ui';
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Specimen from '../Specimen.svelte';
 
@@ -71,6 +71,17 @@ Second paragraph.`;
   const { Story } = defineMeta({ title: 'Forms/ScyllaForm', component: ScyllaForm });
 </script>
 
+{#snippet startAgain({ isPending, restart }: FormLabelPart)}
+  <button
+    type="button"
+    disabled={isPending}
+    onclick={restart}
+    class="shrink-0 cursor-pointer text-sm leading-snug whitespace-nowrap text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+  >
+    Start again
+  </button>
+{/snippet}
+
 <Story name="Cases" asChild>
   <div class="grid max-w-4xl grid-cols-1 gap-10 md:grid-cols-2">
     <Specimen label="empty: press Invite to see the messages" class="w-full">
@@ -88,6 +99,15 @@ Second paragraph.`;
     </Specimen>
     <Specimen label="text area: grows, drags, counter near the limit" class="w-full">
       <ScyllaForm items={DESCRIPTION} onSubmit={() => {}} buttonLabel="Save" autofocus={false} class="w-full" />
+    </Specimen>
+    <Specimen label="a part at the end of a label" class="w-full">
+      <ScyllaForm
+        items={FILLED.map(item => (item.id === 'email' ? { ...item, labelEnd: startAgain } : item))}
+        onSubmit={() => {}}
+        buttonLabel="Invite"
+        autofocus={false}
+        class="w-full"
+      />
     </Specimen>
     <Specimen label="pending" class="w-full">
       <ScyllaForm items={FILLED} onSubmit={() => {}} isPending buttonLabel="Invite" autofocus={false} class="w-full" />

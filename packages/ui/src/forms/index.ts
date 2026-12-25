@@ -9,6 +9,7 @@ export {
   FormItemType,
   type FormItem,
   type FormItemBase,
+  type FormLabelPart,
   type FormValues,
   type SelectOption,
 } from './scylla-form.struct.ts';

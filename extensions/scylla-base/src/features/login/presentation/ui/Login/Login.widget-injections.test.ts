@@ -4,6 +4,7 @@ import { render, withRegistry, withQueryClient, withWidgetInjections } from '@te
 import { installTestNavigator } from '@test/navigator.ts';
 import type { LoginRepository } from '@base/features/login/domain/repository/login.repository.ts';
 import { loginPoints } from '@base/features/login/presentation/login.points.ts';
+import { knownAddress } from '../known-address.state.svelte.ts';
 import LoginPage from './Login.page.svelte';
 
 /**
@@ -24,7 +25,10 @@ beforeEach(() => {
   teardown = [];
 });
 
-afterEach(() => teardown.forEach(restore => restore()));
+afterEach(() => {
+  knownAddress.forget();
+  teardown.forEach(restore => restore());
+});
 
 const setUp = () => {
   const cache = withQueryClient();
@@ -50,6 +54,7 @@ const setUp = () => {
 describe('Login.page with widget injections', () => {
   it('shows the overridden label and placeholder, and patches the field', async () => {
     setUp();
+    knownAddress.remember('ada@example.com');
     teardown.push(
       withWidgetInjections({
         'email-login': [
@@ -77,6 +82,9 @@ describe('Login.page with widget injections', () => {
     const field = await screen.findByLabelText('Email');
     expect(field).toHaveAttribute('type', 'email');
     expect(field).toHaveAttribute('placeholder', 'you@example.com');
+    // The patch keeps the known address and the button that clears it.
+    expect(field).toHaveValue('ada@example.com');
+    expect(screen.getByRole('button', { name: 'Not you? Clear the address' })).toBeInTheDocument();
     expect(screen.getByText('Enter your email and your password.')).toBeInTheDocument();
   });
 

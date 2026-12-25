@@ -2,6 +2,7 @@ import { createMutation, getModuleDomain } from '@scylla/core-sdk';
 import { refusalOf, ScyllaError } from '@shared/utils/scylla-error.ts';
 import type { LoginModule } from '@base/features/login/login.module.ts';
 import { takeFromFragment } from '../../mappers/fragment-token.mapper.ts';
+import { knownAddress } from '../known-address.state.svelte.ts';
 
 export type VerifyEmailStep = 'verifying' | 'done' | 'invalid-link';
 
@@ -15,7 +16,7 @@ export class VerifyEmailState {
   private readonly mutation = createMutation<string | null, ScyllaError, string>(() => ({
     mutationFn: async (token: string) => {
       try {
-        return await refusalOf(this.repository.verifyEmail(token));
+        return await refusalOf(this.repository.verifyEmail(token).then(knownAddress.remember));
       } catch (error) {
         // The server answers INVALID_ARGUMENT for a link that is bad or used: the page says it.
         const refusal = ScyllaError.from(error);

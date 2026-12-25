@@ -13,6 +13,7 @@ import {
 } from '../../__test__/legal-info.fixture.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import { arrival } from '../ArrivalOverlay/arrival.state.svelte.ts';
+import { knownAddress } from '../known-address.state.svelte.ts';
 import SignUpPage from './SignUp.page.svelte';
 
 let teardown: Array<() => void> = [];
@@ -61,6 +62,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  knownAddress.forget();
   teardown.forEach(restore => restore());
   history.replaceState(null, '', '/');
 });
@@ -109,6 +111,7 @@ describe('SignUpPage', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(
       'We sent a link to ada@example.com. Open it to activate your account.',
     );
+    expect(knownAddress.value).toBe('ada@example.com');
   });
 
   it('names the sender of the mail, and sends the link again', async () => {
@@ -130,6 +133,7 @@ describe('SignUpPage', () => {
 
   it('signs in after the sign-up of an invitation, then opens its workspace, with no mail to wait for', async () => {
     await openAt('/sign-up#invitation=inv-42');
+    knownAddress.remember('old@example.com');
 
     await fill();
 
@@ -141,6 +145,7 @@ describe('SignUpPage', () => {
       ),
     );
     expect(screen.queryByText(/We sent a link/)).not.toBeInTheDocument();
+    expect(knownAddress.value).toBeUndefined();
   });
 
   it.each([
@@ -162,6 +167,7 @@ describe('SignUpPage', () => {
       '/accept-invitation#token=inv-42&signed-up=1',
     );
     expect(screen.queryByRole('button', { name: 'Send the link again' })).not.toBeInTheDocument();
+    expect(knownAddress.value).toBe('ada@example.com');
   });
 
   it('removes the message of a refusal at the next try', async () => {
@@ -170,6 +176,7 @@ describe('SignUpPage', () => {
     await fill();
     const submit = screen.getByRole('button', { name: 'Create the account' });
     await waitFor(() => expect(submit).not.toHaveAttribute('aria-disabled'));
+    expect(knownAddress.value).toBeUndefined();
     // What the global handler of the shell does with the refusal.
     toast.error('The server is not available');
 

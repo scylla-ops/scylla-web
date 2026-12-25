@@ -157,6 +157,28 @@ describe('DefaultLoginRepository', () => {
     expect(acceptance).toEqual({ version: '2.0', acceptedAt: '2026-11-18T11:06:40.000Z' });
   });
 
+  it('gives the address of the link that it used, for the two links', async () => {
+    const answer = () => unaryCall({ email: 'ada@example.com' });
+    const repository = new DefaultLoginRepository(
+      accounts({ verifyEmail: vi.fn(answer), resetPassword: vi.fn(answer) }),
+      profiles(),
+    );
+
+    expect(await repository.verifyEmail('tok-1')).toBe('ada@example.com');
+    expect(await repository.resetPassword('tok-2', 'hunter22')).toBe('ada@example.com');
+  });
+
+  it('gives no address when the server does not tell it', async () => {
+    const answer = () => unaryCall({ email: '' });
+    const repository = new DefaultLoginRepository(
+      accounts({ verifyEmail: vi.fn(answer), resetPassword: vi.fn(answer) }),
+      profiles(),
+    );
+
+    expect(await repository.verifyEmail('tok-1')).toBeUndefined();
+    expect(await repository.resetPassword('tok-2', 'hunter22')).toBeUndefined();
+  });
+
   it('passes the token and the new password through', async () => {
     const client = accounts();
 

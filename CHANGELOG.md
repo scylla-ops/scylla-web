@@ -11,6 +11,17 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Added
+
+- After the confirmation of an account, the sign-in page opens with your email address already in its
+  field, and the cursor in the password field. The same occurs after a password reset, a sign-up, a
+  request of a reset link or of a new confirmation link. "Not you?" empties the form. The address
+  stays in the memory of the tab: it is not in the URL and the browser does not keep it. With a
+  server of `scylla-ce` 0.8.4 or older, the field is empty after a confirmation or a password reset,
+  as before.
+- `@scylla/ui`: `labelEnd` on an item of `ScyllaForm`, a part at the end of the row of its label, and
+  the id of an item in `autofocus`, the field that takes the focus when the form opens.
+
 ## [0.8.4] - 2026-12-25
 
 The screens of a GitHub connection say which repositories show. This web app works with a server of

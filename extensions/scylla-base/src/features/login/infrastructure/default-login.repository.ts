@@ -89,8 +89,9 @@ export class DefaultLoginRepository implements LoginRepository {
       : { version, acceptedAt: new Date().toISOString() };
   }
 
-  public async verifyEmail(token: string): Promise<void> {
-    await this.accounts.verifyEmail({ token }).response;
+  public async verifyEmail(token: string): Promise<string | undefined> {
+    const { email } = await this.accounts.verifyEmail({ token }).response;
+    return email || undefined;
   }
 
   public async resendVerificationEmail(email: string): Promise<void> {
@@ -103,7 +104,8 @@ export class DefaultLoginRepository implements LoginRepository {
     return 'unknown';
   }
 
-  public async resetPassword(token: string, password: string): Promise<void> {
-    await this.accounts.resetPassword({ token, password }).response;
+  public async resetPassword(token: string, password: string): Promise<string | undefined> {
+    const { email } = await this.accounts.resetPassword({ token, password }).response;
+    return email || undefined;
   }
 }

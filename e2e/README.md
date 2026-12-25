@@ -32,6 +32,10 @@ Each spec makes its own users, so a run needs no reset of the database.
 
 ## The specs
 
+- `account.e2e.ts`: the sign-up with the link of the mail, the session after a reload, a wrong
+  password and the sign-out. After the confirmation of the account, the sign-in page has the address
+  and needs the password only, and the address is in no URL, history state, storage or cookie. "Not
+  you?" empties the form. A used link gives no address and offers a new link.
 - `focus-rings.e2e.ts`: no container cuts a focus ring, a border or a shadow, at 1280 and 375 px:
   the rail closed and open, the dialog "Add a widget", and the two screens of "Add an app". The
   measure is `clippedParts` of `clipped.ts`; it counts the outline of the browser, on a control

@@ -36,8 +36,11 @@ export interface LoginRepository {
   termsStatus(): Promise<TermsStatus>;
   /** FAILED_PRECONDITION with TERMS_NOT_ACCEPTED: `version` is not the current version. */
   acceptTerms(version: string): Promise<TermsAcceptance>;
-  /** FAILED_PRECONDITION: the link is unknown, used or expired. */
-  verifyEmail(token: string): Promise<void>;
+  /**
+   * Returns the address that the link went to: `undefined` from a server that does not tell it.
+   * FAILED_PRECONDITION: the link is unknown, used or expired.
+   */
+  verifyEmail(token: string): Promise<string | undefined>;
   /**
    * A new link to verify the email, when its account waits for the check. The same answer
    * whether an account uses the email or not. RESOURCE_EXHAUSTED: too many requests.
@@ -45,6 +48,9 @@ export interface LoginRepository {
   resendVerificationEmail(email: string): Promise<void>;
   /** The same answer whether an account uses the email or not. */
   requestPasswordReset(email: string): Promise<PasswordResetDelivery>;
-  /** FAILED_PRECONDITION: the link is unknown, used or expired, or the account is inactive. */
-  resetPassword(token: string, newPassword: string): Promise<void>;
+  /**
+   * Returns the address that the link went to: `undefined` from a server that does not tell it.
+   * FAILED_PRECONDITION: the link is unknown, used or expired, or the account is inactive.
+   */
+  resetPassword(token: string, newPassword: string): Promise<string | undefined>;
 }

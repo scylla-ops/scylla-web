@@ -23,6 +23,7 @@ import { signUpMessages } from '../../messages/sign-up.messages.ts';
 import { termsMessages } from '../../messages/terms.messages.ts';
 import { termsLinks, type TermsLinks } from '../../presenters/linked-text.presenter.ts';
 import { arrival } from '../ArrivalOverlay/arrival.state.svelte.ts';
+import { knownAddress } from '../known-address.state.svelte.ts';
 
 /**
  * The end of a sign-up: a mail waits for the person (`sent`), the account of an invitation has its
@@ -65,7 +66,10 @@ export class SignUpState {
       if ('end' in result) {
         this.#done = result;
         if (result.end === 'signed-in') {
+          knownAddress.forget();
           arrival.begin(() => navigateTo(this.joinedPath, { replace: true }));
+        } else {
+          knownAddress.remember(result.email);
         }
         return;
       }
