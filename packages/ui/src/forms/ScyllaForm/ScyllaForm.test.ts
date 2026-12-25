@@ -5,6 +5,7 @@ import { findFloating, render } from '@test/render.ts';
 // The fixture pins the id generic.
 import ScyllaForm from './ScyllaForm.props.fixture.svelte';
 import ScyllaFormFixture from './ScyllaForm.fixture.svelte';
+import ScyllaFormLabelEndFixture from './ScyllaFormLabelEnd.fixture.svelte';
 import ScyllaFormSelectFixture from './ScyllaFormSelect.fixture.svelte';
 import { items } from './form.fixture.ts';
 import { FormItemType } from '../scylla-form.struct.ts';
@@ -257,6 +258,49 @@ describe('ScyllaForm', () => {
     render(ScyllaForm, { items, onSubmit: vi.fn(), buttonLabel: 'Save', autofocus: false });
 
     expect(screen.getByLabelText('Username')).not.toHaveFocus();
+  });
+
+  it('gives the focus at the mount to the field that autofocus names, from the page that leaves', () => {
+    render(ScyllaFormLabelEndFixture);
+
+    expect(screen.getByLabelText('Street')).toHaveFocus();
+  });
+
+  it('gives the value of the field and the running call to the part at the end of its label', async () => {
+    const { rerender } = render(ScyllaFormLabelEndFixture);
+    const city = screen.getByLabelText('City');
+    expect(city).toHaveAccessibleName('City');
+    expect(screen.getByRole('button', { name: 'Clear Paris' })).toBeEnabled();
+
+    await userEvent.type(city, 's');
+    expect(screen.getByRole('button', { name: 'Clear Pariss' })).toBeEnabled();
+
+    await rerender({ isPending: true });
+    expect(screen.getByRole('button', { name: 'Clear Pariss' })).toBeDisabled();
+  });
+
+  it('starts again from the end of a label: no value, no message, the focus in its field', async () => {
+    render(ScyllaFormLabelEndFixture, { errors: { city: 'Unknown' } });
+    const city = screen.getByLabelText('City');
+    const street = screen.getByLabelText('Street');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(street).toHaveAccessibleDescription('Fill in this field.');
+    await userEvent.type(street, 'Rue');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(city).toHaveAccessibleDescription('Unknown');
+
+    await userEvent.click(screen.getByRole('button', { name: /^Clear/ }));
+
+    expect(city).toHaveValue('');
+    expect(city).toHaveFocus();
+    expect(street).toHaveValue('');
+    for (const field of [city, street]) expect(field).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('keeps the label alone in its field when nothing is at its end', () => {
+    render(ScyllaForm, { items, onSubmit: vi.fn(), buttonLabel: 'Save' });
+
+    expect(screen.getByText('Username').parentElement).toHaveAttribute('data-slot', 'field');
   });
 
   it('marks a select with no choice, and focuses it', async () => {

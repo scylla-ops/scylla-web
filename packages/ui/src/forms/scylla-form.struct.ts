@@ -1,4 +1,5 @@
 import type { MessageDescriptor } from '@lingui/core';
+import type { Snippet } from 'svelte';
 import type { HTMLInputAttributes } from 'svelte/elements';
 
 export enum FormItemType {
@@ -35,6 +36,19 @@ export type FormSelect = {
   options: SelectOption[];
 };
 
+/** What the part at the end of a label knows of its field and of the form. */
+export type FormLabelPart = {
+  /** The value of the field now. */
+  value: string;
+  isPending: boolean;
+  /**
+   * The form starts again: each field takes its `defaultValue`, no message shows, and this field
+   * takes the focus. Remove a `defaultValue` before the call. It is synchronous: a phone opens its
+   * keyboard only for a focus in the event of the person.
+   */
+  restart: () => void;
+};
+
 export type FormItemBase<TId extends string = string> = {
   label: string;
   placeholder?: string;
@@ -45,6 +59,8 @@ export type FormItemBase<TId extends string = string> = {
   defaultValue?: string;
   /** A hint under the field. */
   description?: string;
+  /** At the end of the row of the label, beside it: an action on the value. */
+  labelEnd?: Snippet<[FormLabelPart]>;
   /**
    * The message of a wrong value, or `undefined`. The form shows it when the field loses the
    * focus or when a submit is tried, and does not submit while there is one.

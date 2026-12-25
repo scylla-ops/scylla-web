@@ -1,5 +1,6 @@
 <script lang="ts" generics="TId extends string">
-  import type { Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
   import {
     Field,
     FieldGroup,
@@ -50,8 +51,11 @@
     errors?: Partial<Record<NoInfer<TId>, string>>;
     /** Each time a field takes a new value, or gets its first one back: does the form hold a change? */
     onChanged?: (changed: boolean) => void;
-    /** Off on a page with several forms. */
-    autofocus?: boolean;
+    /**
+     * The first field takes the focus at the mount. Off on a page with several forms. An id: this
+     * field takes it, also from the page that leaves.
+     */
+    autofocus?: boolean | NoInfer<TId>;
   }
 
   let {
@@ -99,6 +103,24 @@
   let element: HTMLFormElement;
   const part = $derived<FormPart>({ submitted: form.submitted, isPending });
 
+  const focusField = (root: HTMLElement, id: string, options?: FocusOptions): void =>
+    root.querySelector<HTMLElement>(`[id="${id}"]`)?.focus(options);
+
+  /**
+   * The `autofocus` of Svelte acts only while nothing has the focus. The page that leaves is still
+   * in the document, with the link that the person clicked.
+   */
+  const focusAtMount: Attachment<HTMLFormElement> = root =>
+    untrack(() => {
+      if (typeof autofocus === 'string') focusField(root, autofocus);
+    });
+
+  const restart = (id: TId): void => {
+    form.reset();
+    sent = null;
+    focusField(element, id, { preventScroll: true });
+  };
+
   const handleSubmit = (event: SubmitEvent) => {
     event.preventDefault();
     if (isPending) return;
@@ -116,8 +138,23 @@
   });
 </script>
 
+{#snippet label(item: FormItem<TId>, className?: string)}
+  <FieldLabel for={item.id} class={className}>
+    {item.label}
+    {#if isOptional(item)}
+      <span class="font-normal text-muted-foreground">{t(messages.optional)}</span>
+    {/if}
+  </FieldLabel>
+{/snippet}
+
 <!-- `novalidate`: the form checks its values itself, with translated messages. -->
-<form bind:this={element} novalidate onsubmit={handleSubmit} class="space-y-4">
+<form
+  bind:this={element}
+  novalidate
+  onsubmit={handleSubmit}
+  class="space-y-4"
+  {@attach focusAtMount}
+>
   <FieldGroup class={className}>
     {#if requiredNotice}
       <p class="text-xs text-muted-foreground" data-testid="required-notice">
@@ -129,12 +166,19 @@
       {@const error = errorOf(item.id)}
       {@const required = isRequired(item) ? 'true' : undefined}
       <Field class="gap-1">
-        <FieldLabel for={item.id}>
-          {item.label}
-          {#if isOptional(item)}
-            <span class="font-normal text-muted-foreground">{t(messages.optional)}</span>
-          {/if}
-        </FieldLabel>
+        {#if item.labelEnd}
+          <!-- Beside the label, not in it: the part is not in the name of the field. -->
+          <div class="flex items-baseline justify-between gap-3">
+            {@render label(item, 'min-w-0')}
+            {@render item.labelEnd({
+              value: form.values[item.id],
+              isPending,
+              restart: () => restart(item.id),
+            })}
+          </div>
+        {:else}
+          {@render label(item)}
+        {/if}
 
         {#if item.type === FormItemType.Input}
           {#if item.inputType === 'password'}
@@ -145,7 +189,7 @@
               disabled={isPending || item.disabled}
               placeholder={item.placeholder}
               class={item.class}
-              autofocus={autofocus && index === 0}
+              autofocus={autofocus === true && index === 0}
               aria-required={required}
               aria-invalid={error ? 'true' : undefined}
               aria-describedby={describedBy(item, error)}
@@ -162,7 +206,7 @@
               disabled={isPending || item.disabled}
               placeholder={item.placeholder}
               class={item.class}
-              autofocus={autofocus && index === 0}
+              autofocus={autofocus === true && index === 0}
               aria-required={required}
               aria-invalid={error ? 'true' : undefined}
               aria-describedby={describedBy(item, error)}
@@ -181,7 +225,7 @@
             maxlength={item.maxLength}
             minRows={item.minRows}
             maxRows={item.maxRows}
-            autofocus={autofocus && index === 0}
+            autofocus={autofocus === true && index === 0}
             aria-required={required}
             aria-invalid={error ? 'true' : undefined}
             aria-describedby={describedBy(item, error)}
