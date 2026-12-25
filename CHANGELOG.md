@@ -11,6 +11,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+## [0.8.5] - 2026-12-25
+
+The sign-in page opens with the email address that a person just confirmed or sent. This web app
+works with a server of `scylla-ce` 0.8.5, 0.8.4, 0.8.3, 0.8.2, 0.8.1 or 0.8.0.
+
 ### Added
 
 - After the confirmation of an account, the sign-in page opens with your email address already in its
@@ -1439,7 +1444,8 @@ Changed.
 - The tab title shows the version of the app. It said 0.4: the title now comes from the
   version of `apps/web/package.json`.
 
-[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.8.4...HEAD
+[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.8.5...HEAD
+[0.8.5]: https://github.com/scylla-ops/scylla-web/compare/v0.8.4...v0.8.5
 [0.8.4]: https://github.com/scylla-ops/scylla-web/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/scylla-ops/scylla-web/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/scylla-ops/scylla-web/compare/v0.8.1...v0.8.2
