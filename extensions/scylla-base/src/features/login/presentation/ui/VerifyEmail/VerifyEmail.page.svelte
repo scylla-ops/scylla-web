@@ -3,7 +3,7 @@
   import { Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { VerifyEmailState } from './verify-email.state.svelte.ts';
-  import AuthLayout from '@shared/presentation/ui/layout/AuthLayout.svelte';
+  import AuthLayout from '@shared/presentation/ui/layout/AuthLayout/AuthLayout.svelte';
   import { LegalFooter } from '@platform/legal';
   import { signUpMessages } from '@base/features/login/presentation/messages/sign-up.messages.ts';
   import { passwordResetMessages } from '@base/features/login/presentation/messages/password-reset.messages.ts';

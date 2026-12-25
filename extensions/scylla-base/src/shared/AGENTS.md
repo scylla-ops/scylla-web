@@ -82,7 +82,7 @@ presentation/bulk-delete.state.ts    createBulkDelete: the bulk delete of a list
 presentation/command-bar-request.state.svelte.ts  requestCommandBar, commandBarRequests: a part
                                      out of the top bar (a highlight of a release) opens the
                                      command bar; GlobalSearch of the shell reads the count
-presentation/ui/layout/AuthLayout.svelte  the frame of the public pages; import it by path
+presentation/ui/layout/AuthLayout/     AuthLayout: the frame of the public pages; import it by path
 presentation/ui/UnsavedChanges/       holdLeave: the page asks before the user leaves unsaved work; import it by path.
                                      UnsavedChanges: the same with its dialog, for a form that is a
                                      whole page (`dirty`: a value that is not saved)
@@ -212,7 +212,7 @@ box in `ACTION_GROUPS`.
 
 ## The frame of the public pages
 
-`AuthLayout` (`presentation/ui/layout/`) has a panel with the mark at `lg` and up, then a centered
+`AuthLayout` (`presentation/ui/layout/AuthLayout/`) has a panel with the mark at `lg` and up, then a centered
 column with the logo, the title, the optional description, the content and a `below` snippet. The
 pages of `login` and the page of an invitation use it.
 
@@ -220,6 +220,12 @@ The mark of the panel is `LogoMark`, an inline SVG: `mark` gives the state of it
 turns it (scylla-spin) and greys the dots, `lit` lights them clockwise. With reduced motion the
 grey dots pulse and do not turn. `leaving` fades the column and moves it right, under the curtain of
 the arrival (`features/login`).
+
+The column is centered, so a part that opens in it moves what is above by half of its height.
+`holdTop` keeps the top of the column where it is from the moment it is true: only what is under the
+part moves. A new width of the window centers the column again, then keeps this place
+(`auth-layout.attachments.svelte.ts`). The mark of the panel stays in the middle of the window when
+the page is taller.
 
 Import it by path. Do not add it to `@shared/presentation/ui`: that barrel holds `CopyBox`,
 `StatusBar` and `TokenForm`, and a public page would load them in its chunk.

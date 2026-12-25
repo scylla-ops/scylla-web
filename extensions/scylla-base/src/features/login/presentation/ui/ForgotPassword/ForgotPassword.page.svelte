@@ -8,7 +8,7 @@
   import {
     ForgotPasswordState,
   } from './forgot-password.state.svelte.ts';
-  import AuthLayout from '@shared/presentation/ui/layout/AuthLayout.svelte';
+  import AuthLayout from '@shared/presentation/ui/layout/AuthLayout/AuthLayout.svelte';
   import { LegalFooter } from '@platform/legal';
   import {
     signUpSourceOf,

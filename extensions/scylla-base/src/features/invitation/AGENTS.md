@@ -28,4 +28,4 @@ The invitations to a workspace, by email (`scylla.workspaces.v1.InvitationServic
   account accepts the invitation itself, then comes here with `signed-up`: the page opens the
   workspace that the person joined (`openInvitedWorkspace`), or says that the link is not valid when
   the workspaces of the account do not tell which one. It uses the frame of
-  the public pages, `@shared/presentation/ui/layout/AuthLayout.svelte`.
+  the public pages, `@shared/presentation/ui/layout/AuthLayout/AuthLayout.svelte`.
