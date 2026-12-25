@@ -17,7 +17,7 @@ msgstr ""
 msgid "{email} already has a Scylla account with a password. To add {provider} to it, enter the password of that account once."
 msgstr "{email} already has a Scylla account with a password. To add {provider} to it, enter the password of that account once."
 
-#: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:11
+#: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:15
 msgid "••••••••"
 msgstr "••••••••"
 
@@ -139,7 +139,7 @@ msgstr "Enter your name, your email and a password."
 msgid "Forgot password"
 msgstr "Forgot password"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:13
+#: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:17
 msgid "Forgot password?"
 msgstr "Forgot password?"
 
@@ -224,6 +224,14 @@ msgstr "No verified email from {provider}"
 msgid "Not in your inbox? Look in your spam or junk folder."
 msgstr "Not in your inbox? Look in your spam or junk folder."
 
+#: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:11
+msgid "Not you?"
+msgstr "Not you?"
+
+#: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:13
+msgid "Not you? Clear the address"
+msgstr "Not you? Clear the address"
+
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-in-error.messages.ts:40
 msgid "Nothing changed. Try again in a few minutes."
 msgstr "Nothing changed. Try again in a few minutes."
@@ -236,7 +244,7 @@ msgstr "One last step"
 msgid "or"
 msgstr "or"
 
-#: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:10
+#: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:14
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:10
 msgid "Password"
 msgstr "Password"
@@ -286,7 +294,7 @@ msgid "Session"
 msgstr "Session"
 
 #: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:4
-#: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:12
+#: extensions/scylla-base/src/features/login/presentation/messages/login.messages.ts:16
 #: extensions/scylla-base/src/features/login/presentation/messages/password-reset.messages.ts:20
 #: extensions/scylla-base/src/features/login/presentation/messages/sign-up.messages.ts:25
 msgid "Sign in"

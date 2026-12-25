@@ -14,6 +14,7 @@ import {
   withLegalInfo,
 } from '../../__test__/legal-info.fixture.ts';
 import { arrival } from '../ArrivalOverlay/arrival.state.svelte.ts';
+import { knownAddress } from '../known-address.state.svelte.ts';
 import LoginPage from './Login.page.svelte';
 
 const makeFakeRepository = (overrides: Partial<LoginRepository> = {}) => {
@@ -51,6 +52,7 @@ beforeEach(() => {
 
 afterEach(() => {
   arrival.reset();
+  knownAddress.forget();
   teardown.forEach(restore => restore());
   history.replaceState(null, '', '/');
 });
@@ -76,6 +78,28 @@ describe('LoginPage', () => {
     await waitFor(() =>
       expect(testNavigator.navigate).toHaveBeenCalledWith('/', { replace: true }),
     );
+  });
+
+  it('signs in with the password only when the address is known, then forgets the address', async () => {
+    const login = vi
+      .fn()
+      .mockRejectedValueOnce(new ScyllaError('bad credentials', { code: 'INVALID_CREDENTIALS' }))
+      .mockResolvedValue(undefined);
+    setUp(makeFakeRepository({ login }).repository);
+    knownAddress.remember('ada@example.com');
+    render(LoginPage);
+
+    await userEvent.type(screen.getByLabelText('Password'), 'hunter22');
+    await userEvent.click(signInButton());
+    await waitFor(() => expect(signInButton()).not.toHaveAttribute('aria-disabled'));
+    expect(screen.getByLabelText('Email or username')).toHaveValue('ada@example.com');
+    expect(knownAddress.value).toBe('ada@example.com');
+
+    await userEvent.click(signInButton());
+
+    await waitFor(() => expect(testNavigator.navigate).toHaveBeenCalled());
+    expect(login).toHaveBeenLastCalledWith('ada@example.com', 'hunter22');
+    expect(knownAddress.value).toBeUndefined();
   });
 
   it('stays on the page when the credentials are refused', async () => {
