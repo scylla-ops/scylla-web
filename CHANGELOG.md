@@ -11,6 +11,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+## [0.8.7] - 2026-12-26
+
+The release notes of the app present 0.8.7. This web app works with a server of `scylla-ce` 0.8.7
+to 0.8.0.
+
 ### Changed
 
 - The release notes of the app have an entry for 0.8.7.
@@ -1473,7 +1478,8 @@ Changed.
 - The tab title shows the version of the app. It said 0.4: the title now comes from the
   version of `apps/web/package.json`.
 
-[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.8.6...HEAD
+[Unreleased]: https://github.com/scylla-ops/scylla-web/compare/v0.8.7...HEAD
+[0.8.7]: https://github.com/scylla-ops/scylla-web/compare/v0.8.6...v0.8.7
 [0.8.6]: https://github.com/scylla-ops/scylla-web/compare/v0.8.5...v0.8.6
 [0.8.5]: https://github.com/scylla-ops/scylla-web/compare/v0.8.4...v0.8.5
 [0.8.4]: https://github.com/scylla-ops/scylla-web/compare/v0.8.3...v0.8.4
