@@ -11,6 +11,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Changed
+
+- The release notes of the app have an entry for 0.8.7.
+
 ## [0.8.6] - 2026-12-25
 
 After a refused sign-in, the page says what to do next, and a notice asks to connect a GitHub

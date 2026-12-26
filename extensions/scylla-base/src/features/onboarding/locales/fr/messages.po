@@ -13,15 +13,15 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:574
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:600
 msgid "“Add members” now names the role chosen on a project and counts the right permissions."
 msgstr "« Ajouter des membres » nomme désormais le rôle choisi sur un projet et compte les bonnes permissions."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:214
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:240
 msgid "“Not you?”, next to the email address, empties the form to sign in with another account."
 msgstr "« Ce n'est pas vous ? », à côté de l'adresse e-mail, vide le formulaire pour se connecter avec un autre compte."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1302
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1328
 msgid "“Send the link again” for an email address that is not verified yet."
 msgstr "« Renvoyer le lien » pour une adresse e-mail qui n'est pas encore vérifiée."
 
@@ -61,47 +61,51 @@ msgstr "{steps, plural, one {{steps} étape} other {{steps} étapes}} · environ
 msgid "{total, plural, one {# result} other {# results}} for “{query}” in {versions, plural, one {# version} other {# versions}}: {highlights, plural, one {# highlight} other {# highlights}} and {changes, plural, one {# change} other {# changes}}."
 msgstr "{total, plural, one {# résultat} other {# résultats}} pour « {query} » dans {versions, plural, one {# version} other {# versions}} : {highlights, plural, one {# point fort} other {# points forts}} et {changes, plural, one {# changement} other {# changements}}."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:284
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:310
 msgid "A “+” in the sidebar and a row at the end of each list open the form directly."
 msgstr "Un « + » dans la barre latérale et une ligne au bas de chaque liste ouvrent directement le formulaire."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:397
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:157
+msgid "A better protected account"
+msgstr "Un compte mieux protégé"
+
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:423
 msgid "A branch, a tag or a condition typed without Enter is no longer lost when you create a trigger. Before, such a push trigger started on every branch."
 msgstr "Une branche, un tag ou une condition saisis sans appuyer sur Entrée ne se perdent plus à la création d'un déclencheur. Avant, un tel déclencheur sur push se lançait sur toutes les branches."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:682
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:708
 msgid "A breadcrumb that shows the way"
 msgstr "Un fil d'Ariane qui montre le chemin"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1269
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1295
 msgid "A button in the top bar copies the link of the page in one click."
 msgstr "Un bouton dans la barre du haut copie le lien de la page en un clic."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1210
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1236
 msgid "A button shows or hides the password that you type."
 msgstr "Un bouton affiche ou masque le mot de passe saisi."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1252
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1278
 msgid "A clearer command bar"
 msgstr "Une barre de commandes plus claire"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:313
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:339
 msgid "A clearly visible focus, statuses with more contrast, and animations that follow the settings of your device."
 msgstr "Un focus bien visible, des statuts plus contrastés et des animations qui respectent les réglages de votre appareil."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1136
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1162
 msgid "A colored glyph or your own image for your projects, workspaces, runners and apps, and a photo or an avatar for you."
 msgstr "Un pictogramme coloré ou votre image pour vos projets, espaces, runners et apps, et une photo ou un avatar pour vous."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1408
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1434
 msgid "A command bar"
 msgstr "Une barre de commandes"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:893
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:919
 msgid "A compose file that runs the server with its database, SpiceDB and a daily backup."
 msgstr "Un fichier compose qui lance le serveur avec sa base, SpiceDB et une sauvegarde quotidienne."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:830
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:856
 msgid "A container node can no longer set a variable that the container runtime reads on the host, such as PATH, a proxy or DOCKER_*. A pipeline that sets one must change."
 msgstr "Un nœud conteneur ne peut plus définir une variable que le moteur de conteneurs lit sur l'hôte, comme PATH, un proxy ou DOCKER_*. Une pipeline qui en définit une doit être adaptée."
 
@@ -109,135 +113,135 @@ msgstr "Un nœud conteneur ne peut plus définir une variable que le moteur de c
 msgid "A cron runs on a schedule. A webhook gives you a URL to call from GitHub or a script."
 msgstr "Un cron se lance selon un horaire. Un webhook vous donne une URL à appeler depuis GitHub ou un script."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:979
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1005
 msgid "A cron that no longer piles up"
 msgstr "Un cron qui ne s'empile plus"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:290
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:316
 msgid "A dashboard you can read at every size"
 msgstr "Un tableau de bord lisible à toutes les tailles"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:330
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:356
 msgid "A dialog closes with Escape or a click outside only while it is empty: what you type is no longer lost by mistake."
 msgstr "Une fenêtre ne se ferme avec Échap ou un clic à côté que si elle est encore vide : votre saisie ne se perd plus par erreur."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:792
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:818
 msgid "A dialog that shows a token no longer closes on a stray key or a click outside."
 msgstr "Une fenêtre qui affiche un token ne se ferme plus sur une touche ou un clic à côté."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:788
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:814
 msgid "A dialog with steps keeps its height from one step to the next, and its buttons stay in place."
 msgstr "Une fenêtre à étapes garde sa hauteur d'une étape à l'autre, et ses boutons restent en place."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:590
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:616
 msgid "A Docker runner that survives its updates"
 msgstr "Un runner Docker qui survit à ses mises à jour"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1449
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1475
 msgid "A double sidebar that you can resize, new colors and fonts. Your theme follows you everywhere."
 msgstr "Double barre latérale redimensionnable, nouvelles couleurs et polices. Votre thème vous suit partout."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:938
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:964
 msgid "A filter by type of change, a search in the notes and a link to copy for each version."
 msgstr "Un filtre par type de changement, une recherche dans les notes et un lien à copier pour chaque version."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:813
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:839
 msgid "A form tells which fields are required, and a screen reader announces them."
 msgstr "Un formulaire indique ses champs obligatoires, et un lecteur d'écran les annonce."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:730
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:756
 msgid "A job shows the lines of the hooks of its runner in a step of their own."
 msgstr "Un job affiche les lignes des hooks de son runner dans une étape à part."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1213
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1239
 msgid "A job that waits for a runner shows as “pending”, no longer as “running”."
 msgstr "Un job qui attend un runner s'affiche « en attente », et non plus « en cours »."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1376
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1402
 msgid "A library of fragments"
 msgstr "Une bibliothèque de fragments"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:689
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:715
 msgid "A lighter navigation"
 msgstr "Une navigation allégée"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:519
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:545
 msgid "A list that does not load no longer looks empty: the page says so and offers to try again. What is already on the screen stays there."
 msgstr "Une liste qui ne se charge pas n'a plus l'air vide : la page le dit et propose de réessayer. Ce qui est déjà affiché reste à l'écran."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:410
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:436
 msgid "A log that does not load has a “Try again” button, and a live log that stops can be read again without losing its lines."
 msgstr "Un log qui ne se charge pas propose de réessayer, et un log en direct qui s'arrête peut être relu sans perdre ses lignes."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1191
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1217
 msgid "A Mail page sets the SMTP relay with no restart, with a test mail."
 msgstr "Une page Mail règle le relais SMTP sans redémarrage, avec un envoi de test."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:326
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:352
 msgid "A name that already exists shows under its field, and the dialog keeps what you typed."
 msgstr "Un nom déjà pris est signalé sous son champ, et la fenêtre garde ce que vous avez saisi."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:342
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:368
 msgid "A name that is cut shows whole when you point at it, tap it or reach it with the keyboard."
 msgstr "Un nom coupé s'affiche en entier au survol, au toucher ou au clavier."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:388
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:414
 msgid "A new dashboard opens in edit mode, with the panel to add widgets."
 msgstr "Un nouveau tableau de bord s'ouvre directement en édition, avec le panneau d'ajout de widgets."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1245
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1271
 msgid "A new log viewer"
 msgstr "Un nouveau viewer de logs"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1448
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1474
 msgid "A new look"
 msgstr "Un nouveau look"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1126
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1152
 msgid "A new Projects page"
 msgstr "Une nouvelle page Projets"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1120
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1146
 msgid "A new Projects page, an icon for each thing, a command bar that finds everything and a smoother interface."
 msgstr "Une nouvelle page Projets, une icône pour chaque chose, une barre de commandes qui trouve tout et une interface plus fluide."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1362
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1388
 msgid "A new server, a new API, a new runner and a new web app. Here is what changes for you."
 msgstr "Un nouveau serveur, une nouvelle API, un nouveau runner et une nouvelle app web. Voici ce qui change pour vous."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1076
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1102
 msgid "A node dropped on the canvas goes to the nearest free place, over no other node."
 msgstr "Un nœud déposé sur le canevas va à la place libre la plus proche, sans en chevaucher un autre."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:857
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:883
 msgid "A node dropped on the canvas no longer covers the node below it, and the Community server now has a public Docker image."
 msgstr "Un nœud déposé sur le canevas ne recouvre plus celui du dessous, et le serveur Community a désormais son image Docker publique."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:864
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:890
 msgid "A node with variables, ports or a detached row is taller. Once dropped, it now moves to the nearest free spot for its real size."
 msgstr "Un nœud avec des variables, des ports ou une ligne détachée est plus haut. Une fois déposé, il glisse désormais vers la place libre la plus proche, à sa vraie taille."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:180
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:206
 msgid "A notification asks the owners and the admins to connect a GitHub account again when Scylla could not confirm who has access to some linked repositories. It gives the deadline."
 msgstr "Une notification demande aux propriétaires et aux admins de reconnecter un compte GitHub quand Scylla n'a pas pu confirmer qui a accès à certains dépôts liés. Elle donne la date limite."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1001
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1027
 msgid "A notification tells you when the queue of a pipeline is full, at most once an hour."
 msgstr "Une notification vous prévient quand la file d'une pipeline est pleine, une fois par heure au plus."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:698
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:724
 msgid "A page that loads already has the shape of the page to come. An empty list offers its first action, and an error always offers Try again."
 msgstr "Une page en chargement a déjà la forme de la page à venir. Une liste vide propose sa première action, et une erreur offre toujours Réessayer."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:768
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:794
 msgid "A page that loads has the shape of the page to come: the frame of its table, its header and its cards."
 msgstr "Une page en chargement a la forme de la page à venir : le cadre de son tableau, son en-tête et ses cartes."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:780
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:806
 msgid "A page, a section or a card that cannot load offers Try again, and the error stays in place during the new try."
 msgstr "Une page, une section ou une carte qui ne charge pas propose Réessayer, et l'erreur reste en place pendant le nouvel essai."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:747
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:773
 msgid "A path that is too long folds into a \"…\" button that opens the hidden levels."
 msgstr "Un chemin trop long se replie dans un bouton « … » qui ouvre les niveaux masqués."
 
@@ -245,11 +249,11 @@ msgstr "Un chemin trop long se replie dans un bouton « … » qui ouvre les n
 msgid "A pipeline lists the steps to run. Click “New pipeline”."
 msgstr "Une pipeline liste les étapes à lancer. Cliquez sur « Nouvelle pipeline »."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:972
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:998
 msgid "A pipeline now keeps at most 30 waiting jobs. Past that, Scylla cancels the oldest ones and tells you."
 msgstr "Une pipeline garde désormais au plus 30 jobs en attente. Au-delà, Scylla annule les plus anciens et vous prévient."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1182
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1208
 msgid "A profile photo, imported from GitHub in one click, or a glyph avatar that you design."
 msgstr "Une photo de profil, reprise de GitHub en un clic, ou un avatar à glyphes à composer."
 
@@ -261,35 +265,35 @@ msgstr "Un projet et sa première pipeline."
 msgid "A project groups your pipelines and its members. Click “Projects” in the menu."
 msgstr "Un projet regroupe vos pipelines et ses membres. Cliquez sur « Projets » dans le menu."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:889
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:915
 msgid "A public Docker image of the Community server, for amd64 and arm64: ghcr.io/scylla-ops/scylla-ce."
 msgstr "Une image Docker publique du serveur Community, pour amd64 et arm64 : ghcr.io/scylla-ops/scylla-ce."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:997
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1023
 msgid "A queue of 30 jobs at most for each pipeline: the oldest ones are cancelled."
 msgstr "Une file d'attente de 30 jobs au plus par pipeline : les plus anciens sont annulés."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:907
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:933
 msgid "A release notes page in Help, and a What's new dialog that shows only the highlights of the latest version."
 msgstr "Une page de notes de version dans l'aide, et une fenêtre Nouveautés qui ne montre plus que les points forts de la dernière version."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:934
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:960
 msgid "A Release notes page in Help: the highlights of each version, then its new features, improvements and fixes."
 msgstr "Une page Notes de version dans l'aide : les points forts de chaque version, puis ses nouveautés, ses améliorations et ses correctifs."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:497
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:523
 msgid "A right click on a row now opens its actions. Every list works the same way, a scheduled trigger keeps its hour, and a page that does not load says so and offers to try again."
 msgstr "Un clic droit sur une ligne ouvre désormais ses actions. Toutes les listes fonctionnent de la même façon, un déclencheur planifié garde son heure, et une page qui ne se charge pas le dit et propose de réessayer."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:545
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:571
 msgid "A right click on a row, or Shift+F10, opens the menu of its actions, with Copy ID."
 msgstr "Un clic droit sur une ligne, ou Maj+F10, ouvre le menu de ses actions, avec Copier l'ID."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:955
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:981
 msgid "A runner behind a proxy no longer drops its connection every 30 minutes."
 msgstr "Un runner derrière un proxy ne perd désormais plus sa connexion toutes les 30 minutes."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:726
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:752
 msgid "A runner can suggest labels. An admin adds one in one click; until then, a suggested label places no job."
 msgstr "Un runner peut suggérer des étiquettes. Un admin en ajoute une en un clic ; d'ici là, une étiquette suggérée ne place aucun job."
 
@@ -301,43 +305,43 @@ msgstr "Un runner est une machine qui lance vos jobs. Cliquez sur « Ajouter un
 msgid "A runner is a machine that you connect to Scylla: a server, a laptop, a container. It picks the jobs of your pipelines and runs them."
 msgstr "Un runner est une machine que vous connectez à Scylla : un serveur, un portable, un conteneur. Il prend les jobs de vos pipelines et les lance."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:776
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:802
 msgid "A search with no match keeps the table and offers Clear filters."
 msgstr "Une recherche sans résultat garde le tableau et propose Effacer les filtres."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1169
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1195
 msgid "A search, the All, Failing and Running filters, and a sort, kept in the URL."
 msgstr "Une recherche, les filtres Tous, En échec et En cours, et un tri, gardés dans l'URL."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:553
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:579
 msgid "A selection ends with its list: Delete no longer acts on items that are not on the screen, and its confirmation says how many items it deletes."
 msgstr "Une sélection s'arrête avec sa liste : Supprimer n'agit plus sur des éléments absents de l'écran, et la confirmation dit combien d'éléments seront supprimés."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:440
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:466
 msgid "A short network failure no longer hides the pages you have access to."
 msgstr "Une courte coupure du réseau ne masque plus les pages auxquelles vous avez accès."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:924
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:950
 msgid "A shorter What's new"
 msgstr "Des nouveautés plus courtes"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1005
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1031
 msgid "A skipped cron fire shows as such, with its reason, in the list of triggers."
 msgstr "Un déclenchement cron sauté s'affiche comme tel, avec sa raison, dans la liste des déclencheurs."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:380
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:406
 msgid "A small widget shows less information, but nothing is cut any more."
 msgstr "Un petit widget affiche moins d'informations, mais plus rien n'est coupé."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1151
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1177
 msgid "A smoother interface"
 msgstr "Une interface plus fluide"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:401
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:427
 msgid "A step with no script or no command is reported before saving, in your language."
 msgstr "Une étape sans script ou sans commande est signalée avant l'enregistrement, dans votre langue."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:880
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:906
 msgid "A taller node (variables, ports or a detached row) dropped on the canvas no longer covers the node below it."
 msgstr "Un nœud plus haut (variables, ports ou ligne détachée) déposé sur le canevas ne recouvre plus le nœud du dessous."
 
@@ -356,7 +360,7 @@ msgctxt "release-notes"
 msgid "Accounts"
 msgstr "Comptes"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:511
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:537
 msgid "Actions in the same place"
 msgstr "Des actions toujours au même endroit"
 
@@ -365,7 +369,7 @@ msgid "Add a runner"
 msgstr "Ajouter un runner"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:151
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1045
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1071
 msgid "Add members"
 msgstr "Ajouter des membres"
 
@@ -377,7 +381,7 @@ msgstr "Ajoutez des personnes à l'espace de travail."
 msgid "Add the machine that runs your jobs."
 msgstr "Ajoutez la machine qui lance vos jobs."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:283
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:309
 msgid "Add, from anywhere"
 msgstr "Ajouter, depuis partout"
 
@@ -386,35 +390,35 @@ msgctxt "release-notes"
 msgid "Administration"
 msgstr "Administration"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1195
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1221
 msgid "Administration › Workspaces lists all the workspaces of the instance."
 msgstr "Administration › Espaces de travail liste tous les espaces de l'instance."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:167
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:193
 msgid "After a refused sign-in, “Send me a new link” sends the confirmation link of a new account again."
 msgstr "Après une connexion refusée, « Recevoir un nouveau lien » renvoie le lien de confirmation d'un nouveau compte."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:158
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:184
 msgid "After a refused sign-in, the page says what to do. For a new account, one button sends you a new confirmation link."
 msgstr "Après une connexion refusée, la page vous indique quoi faire. Pour un nouveau compte, un bouton vous envoie un nouveau lien de confirmation."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:218
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:244
 msgid "After a wrong password, the cursor goes back to the password field."
 msgstr "Après un mot de passe incorrect, le curseur revient dans le champ du mot de passe."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:201
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:227
 msgid "After you confirm your account or reset your password, the sign-in page opens with your email address. You only type your password."
 msgstr "Après la confirmation de votre compte ou un nouveau mot de passe, la page de connexion s'ouvre avec votre adresse e-mail. Il ne vous reste que le mot de passe à saisir."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:714
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:740
 msgid "Agents are now runners in the app, the commands and the Docker image (scylla-runner). The old names, the old URLs and the installs in place keep working."
 msgstr "Les agents sont désormais des runners dans l'app, les commandes et l'image Docker (scylla-runner). Les anciens noms, les anciennes URL et les installations en place continuent de fonctionner."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:667
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:693
 msgid "Agents become runners"
 msgstr "Les agents deviennent des runners"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:660
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:686
 msgid "Agents become runners, with a library to build your own. Navigation gets a full breadcrumb, and the whole interface has been polished, from loading pages to dialogs."
 msgstr "Les agents deviennent des runners, avec une bibliothèque pour créer le vôtre. La navigation gagne un fil d'Ariane complet, et toute l'interface a été peaufinée, des pages en chargement aux fenêtres."
 
@@ -423,35 +427,35 @@ msgctxt "release-notes"
 msgid "All"
 msgstr "Tout"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1417
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1443
 msgid "All your notifications behind the bell: invitations in one click and failed runs."
 msgstr "Toutes vos notifications derrière la cloche : invitations en un clic et exécutions en échec."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:256
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:282
 msgid "An account connected before this version keeps its links and its jobs, but its list shows only the linked repositories. To see the others again, connect the account again in Integrations."
 msgstr "Un compte connecté avant cette version garde ses liens et ses jobs, mais sa liste n'affiche que les dépôts déjà liés. Pour retrouver les autres, connectez à nouveau le compte dans Intégrations."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:449
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:475
 msgid "An admin creates a workspace directly from the Workspaces page of the administration."
 msgstr "Un admin crée un espace de travail directement depuis la page des espaces de l'administration."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1102
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1128
 msgid "An empty library offers to open a pipeline, and an empty Marketplace leads to the marketplace."
 msgstr "Une bibliothèque vide propose d'ouvrir une pipeline, et la Marketplace vide mène à la marketplace."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1178
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1204
 msgid "An icon for each project, workspace, runner and app: a glyph or an image."
 msgstr "Une icône pour chaque projet, espace de travail, runner et app : pictogramme ou image."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1416
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1442
 msgid "An inbox"
 msgstr "Une boîte de réception"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1475
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1501
 msgid "An Integrations page to connect GitHub, with the Scylla app, or GitLab.com."
 msgstr "Une page Intégrations pour connecter GitHub, avec l'app Scylla, ou GitLab.com."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1425
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1451
 msgid "Apps and runners"
 msgstr "Apps et runners"
 
@@ -463,11 +467,11 @@ msgstr "Automatiser une pipeline"
 msgid "Automate what you do by hand"
 msgstr "Automatisez ce que vous faites à la main"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1334
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1360
 msgid "Automatic labels (system, architecture, container) and the labels of your admins."
 msgstr "Des étiquettes automatiques (système, architecture, conteneur) et celles de vos admins."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1057
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1083
 msgid "Avatars that render better"
 msgstr "Des avatars mieux rendus"
 
@@ -475,7 +479,7 @@ msgstr "Des avatars mieux rendus"
 msgid "Back to top"
 msgstr "Revenir en haut"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1483
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1509
 msgid "Block the merge of a pull request until a pipeline passes."
 msgstr "Bloquez la fusion d'une pull request tant qu'une pipeline n'a pas réussi."
 
@@ -483,15 +487,15 @@ msgstr "Bloquez la fusion d'une pull request tant qu'une pipeline n'a pas réuss
 msgid "Build a pipeline your way"
 msgstr "Construisez une pipeline à votre façon"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:675
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:701
 msgid "Build your own runner"
 msgstr "Créez votre propre runner"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:705
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:731
 msgid "Buttons reach the RGAA contrast thresholds, forms tell which fields are required, and the focus ring always shows whole."
 msgstr "Les boutons atteignent les seuils de contraste du RGAA, les formulaires indiquent leurs champs obligatoires et l'anneau de focus s'affiche toujours en entier."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:306
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:332
 msgid "Changing workspace or signing out now asks first when some changes are not saved."
 msgstr "Changer d'espace ou se déconnecter demande désormais confirmation si des changements ne sont pas enregistrés."
 
@@ -507,7 +511,7 @@ msgstr "Choisissez ce que peut faire une personne ou une app."
 msgid "Choose when"
 msgstr "Choisir quand"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1317
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1343
 msgid "Choose where each pipeline runs, and know why a job waits."
 msgstr "Choisissez où tourne chaque pipeline, et sachez pourquoi un job attend."
 
@@ -544,7 +548,7 @@ msgstr "Cliquez sur « Créer un projet standard ». Vous dessinez ses pipelin
 msgid "Click ▶ to run the pipeline. Your runner picks the job."
 msgstr "Cliquez sur ▶ pour lancer la pipeline. Votre runner prend le job."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1261
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1287
 msgid "Click a pipeline, a run or a runner in a widget to open its page."
 msgstr "Cliquez sur une pipeline, une exécution ou un runner dans un widget pour ouvrir sa page."
 
@@ -564,23 +568,23 @@ msgstr "Cliquez sur la dernière exécution de la pipeline pour ouvrir son job."
 msgid "Click the project that holds the pipeline to run."
 msgstr "Cliquez sur le projet qui contient la pipeline à lancer."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1239
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1265
 msgid "Click the start node of a pipeline to see, add and edit its triggers."
 msgstr "Cliquez sur le nœud de départ d'une pipeline pour voir, ajouter et modifier ses déclencheurs."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1161
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1187
 msgid "Colored groups, pins and your own order, to change with drag and drop."
 msgstr "Groupes colorés, épingles et ordre personnalisé, à réorganiser par glisser-déposer."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1246
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1272
 msgid "Colors, search, jump to errors, link to a line, full screen and live follow."
 msgstr "Couleurs, recherche, saut direct aux erreurs, lien vers une ligne, plein écran et suivi en direct."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1369
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1395
 msgid "Conditions in your pipelines"
 msgstr "Des conditions dans vos pipelines"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:235
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:261
 msgid "Connect a GitHub account: Scylla shows the repositories that you can access there, and no others. If a repository is missing, connect the account again."
 msgstr "Connectez un compte GitHub : Scylla affiche les dépôts auxquels vous y avez accès, et aucun autre. S'il manque un dépôt, connectez à nouveau le compte."
 
@@ -588,7 +592,7 @@ msgstr "Connectez un compte GitHub : Scylla affiche les dépôts auxquels vous 
 msgid "Connect a runner"
 msgstr "Connecter un runner"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1426
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1452
 msgid "Connect a runner in three steps, and give your apps a token, a CI identity or a key pair."
 msgstr "Connectez un runner en trois étapes, et donnez à vos apps un token, une identité CI ou une paire de clés."
 
@@ -601,7 +605,7 @@ msgid "Copy the link of {version}"
 msgstr "Copier le lien de la {version}"
 
 #: extensions/scylla-base/src/features/onboarding/presentation/messages/onboarding.messages.ts:50
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1036
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1062
 msgid "Create a pipeline"
 msgstr "Créer une pipeline"
 
@@ -613,19 +617,19 @@ msgstr "Créez votre pipeline"
 msgid "Ctrl K (Cmd K on a Mac) or the search button opens the bar on every page. The arrows move, Enter opens, and Esc closes. The bar shows your last picks first, for each workspace."
 msgstr "Ctrl K (Cmd K sur Mac) ou le bouton de recherche ouvre la barre sur toutes les pages. Les flèches déplacent, Entrée ouvre et Échap ferme. La barre montre d'abord vos derniers choix, pour chaque espace de travail."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1143
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1169
 msgid "Ctrl K finds even more"
 msgstr "Ctrl K trouve encore plus"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1409
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1435
 msgid "Ctrl K finds everything, even with a typo, and acts with no need for the mouse."
 msgstr "Ctrl K pour tout retrouver, même avec une faute de frappe, et agir sans lâcher le clavier."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1253
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1279
 msgid "Ctrl K highlights what matches your search, and a short tour shows you how to use it."
 msgstr "Ctrl K surligne ce qui correspond à votre recherche, et une courte visite vous montre comment l'utiliser."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1492
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1518
 msgid "Custom roles, with a tab for each level and “Copy from a role”."
 msgstr "Des rôles sur mesure, avec un onglet par niveau et « Copier depuis un rôle »."
 
@@ -634,15 +638,15 @@ msgctxt "release-notes"
 msgid "Dashboard"
 msgstr "Tableau de bord"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1260
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1286
 msgid "Dashboards you can click"
 msgstr "Des tableaux de bord cliquables"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1513
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1539
 msgid "Dates, numbers and durations follow the language of the interface: “33 min ago”, “89%”."
 msgstr "Dates, nombres et durées suivent la langue de l'interface : « il y a 33 min », « 89 % »."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1089
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1115
 msgid "Deleting a runner shows the command that removes it from its machine, to copy in one click."
 msgstr "Supprimer un runner affiche la commande qui le retire de sa machine, à copier en un clic."
 
@@ -650,7 +654,7 @@ msgstr "Supprimer un runner affiche la commande qui le retire de sa machine, à 
 msgid "Deploy"
 msgstr "Déploiement"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:557
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:583
 msgid "Dialogs keep one size while their content loads, and long names no longer push their buttons out."
 msgstr "Les fenêtres gardent la même taille pendant leur chargement, et les noms longs ne poussent plus leurs boutons dehors."
 
@@ -675,11 +679,11 @@ msgstr "Dessinez-la en Blueprint ou écrivez-la en Scripting. Le modèle marche 
 msgid "Draw the steps in Blueprint, or write them in Scripting. Templates give you a pipeline that works from the start."
 msgstr "Dessinez les étapes en Blueprint, ou écrivez-les en Scripting. Les modèles vous donnent une pipeline qui marche dès le départ."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:414
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:440
 msgid "Durations and ages are written the same way on every page."
 msgstr "Les durées et les anciennetés s'écrivent de la même façon sur toutes les pages."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:772
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:798
 msgid "Each empty list shows the same empty state, with the action that adds the first item."
 msgstr "Chaque liste vide affiche le même état vide, avec l'action qui ajoute le premier élément."
 
@@ -695,47 +699,47 @@ msgstr "Chaque exécution donne un job : sa chronologie, ses logs en direct et 
 msgid "Each tour is short and uses your own workspace. You can come back to them at any time from Help & tours, in your profile menu."
 msgstr "Chaque visite est courte et utilise votre propre espace de travail. Vous pouvez y revenir à tout moment depuis Aide et visites, dans le menu de votre profil."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:942
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:968
 msgid "Each version is in the command palette."
 msgstr "Chaque version est désormais dans la palette de commandes."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:291
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:317
 msgid "Each widget adapts to its place, and keeps its last data when a refresh fails."
 msgstr "Chaque widget s'adapte à sa place et garde ses dernières données quand une actualisation échoue."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1059
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1085
 msgid "Edit my avatar"
 msgstr "Modifier mon avatar"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1137
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1163
 msgid "Edit my profile"
 msgstr "Modifier mon profil"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:518
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:544
 msgid "Errors that say what happened"
 msgstr "Des erreurs plus claires"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:312
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:338
 msgid "Even stronger accessibility"
 msgstr "Une accessibilité renforcée"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:363
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:389
 msgid "Every list ends with a row to add an item. If you cannot, an empty list says who to ask."
 msgstr "Chaque liste se termine par une ligne d'ajout. Si vous n'en avez pas le droit, une liste vide vous dit à qui vous adresser."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:625
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:651
 msgid "Every list has the same search field, first in its toolbar: press / to go to it, Escape or the clear button to empty it."
 msgstr "Toutes les listes ont désormais le même champ de recherche, en premier dans leur barre d'outils : / pour y aller, Échap ou le bouton d'effacement pour le vider."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:863
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:889
 msgid "Every node in its place"
 msgstr "Chaque nœud à sa place"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:334
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:360
 msgid "Every page has the same header, with its main action in the same place."
 msgstr "Toutes les pages ont le même en-tête, avec leur action principale au même endroit."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:549
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:575
 msgid "Every search field looks the same, in the dialogs and the menus too: Escape empties it first, then closes the window."
 msgstr "Tous les champs de recherche se ressemblent, dans les fenêtres et les menus aussi : Échap vide d'abord le champ, puis ferme la fenêtre."
 
@@ -747,7 +751,7 @@ msgstr "Tout ce qui change dans Scylla, version par version. Essayez chaque nouv
 msgid "Explore on my own"
 msgstr "Explorer seul"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1223
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1249
 msgid "File pipelines, triggers and logs"
 msgstr "Pipelines fichier, déclencheurs et logs"
 
@@ -759,7 +763,7 @@ msgstr "Trouvez une page, un projet, une pipeline, un runner ou une personne. Un
 msgid "Find anything fast"
 msgstr "Trouvez tout rapidement"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1393
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1419
 msgid "Find the fragments that other teams publish: linked to follow their updates, or copied."
 msgstr "Découvrez les fragments publiés par d'autres équipes : liés pour suivre leurs mises à jour, ou copiés."
 
@@ -782,11 +786,11 @@ msgctxt "release-notes-filter"
 msgid "Fixes"
 msgstr "Corrections"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:487
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:513
 msgid "Focus no longer goes back to the top of the page after a delete or a confirmation."
 msgstr "Le focus ne revient plus en haut de la page après une suppression ou une confirmation."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:561
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:587
 msgid "Focus rings and shadows are no longer cut at the edge of a list, a card or a menu."
 msgstr "Les anneaux de focus et les ombres ne sont plus coupés au bord d'une liste, d'une carte ou d'un menu."
 
@@ -794,23 +798,23 @@ msgstr "Les anneaux de focus et les ombres ne sont plus coupés au bord d'une li
 msgid "Follow every job"
 msgstr "Suivez chaque job"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:270
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:296
 msgid "Forms guide you to the end, the dashboard stays readable at every size, and Scylla is now comfortable to use on a phone."
 msgstr "Les formulaires vous guident jusqu'au bout, le tableau de bord reste lisible à toutes les tailles, et Scylla s'utilise enfin confortablement sur téléphone."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:276
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:302
 msgid "Forms that guide you"
 msgstr "Des formulaires qui vous guident"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:269
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:295
 msgid "Forms, dashboard and phone"
 msgstr "Formulaires, tableau de bord et mobile"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1165
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1191
 msgid "Four displays for each section: cards, compact cards, list or tiles."
 msgstr "Quatre affichages par section : cartes, cartes compactes, liste ou tuiles."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1433
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1459
 msgid "GitHub and GitLab"
 msgstr "GitHub et GitLab"
 
@@ -848,7 +852,7 @@ msgstr "Aller à une version"
 msgid "Go to: {label}"
 msgstr "Aller à : {label}"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1144
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1170
 msgid "Groups, dashboards, fragments, jobs, triggers, secrets and members: you find them all from the keyboard."
 msgstr "Groupes, tableaux de bord, fragments, jobs, déclencheurs, secrets et membres : tout se retrouve au clavier."
 
@@ -873,7 +877,7 @@ msgctxt "release-notes"
 msgid "Help"
 msgstr "Aide"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:914
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:940
 msgid "Help now lists the changes of each version. Filter them by type, search in them and copy the link of a version."
 msgstr "L'aide liste désormais les changements de chaque version. Filtrez-les par type, cherchez dedans et copiez le lien d'une version."
 
@@ -886,7 +890,7 @@ msgstr "Icônes et avatars"
 msgid "If the job does not start, make sure that the runner you connected is still online."
 msgstr "Si le job ne démarre pas, vérifiez que le runner connecté est toujours en ligne."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:980
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1006
 msgid "If the previous run still waits, the next fire is skipped, with its reason in your language."
 msgstr "Si l'exécution précédente attend encore, le déclenchement suivant est sauté, avec sa raison dans votre langue."
 
@@ -900,31 +904,31 @@ msgctxt "release-notes-filter"
 msgid "Improvements"
 msgstr "Améliorations"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:796
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:822
 msgid "In a long dialog, the field you type in no longer hides under the buttons."
 msgstr "Dans une longue fenêtre, le champ en cours de saisie ne se cache plus sous les boutons."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:751
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:777
 msgid "In a project, a row All projects goes back to the list."
 msgstr "Dans un projet, une ligne Tous les projets ramène à la liste."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:512
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:538
 msgid "In every list, a row shows its main action, then a menu with the others. The rows have the same height, and a narrow window shows cards."
 msgstr "Dans toutes les listes, une ligne montre son action principale, puis un menu avec les autres. Les lignes ont la même hauteur, et une fenêtre étroite affiche des cartes."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:629
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:655
 msgid "In Members and Users, a search with no match keeps the table and offers to clear the search."
 msgstr "Dans Membres et Utilisateurs, une recherche sans résultat garde le tableau et propose d'effacer la recherche."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:536
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:562
 msgid "In the list of jobs, the duration is under the creation time, and long statuses show in full."
 msgstr "Dans la liste des jobs, la durée s'affiche désormais sous l'heure de création, et les longs statuts se lisent en entier."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:532
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:558
 msgid "In the list of pipelines, Run stays on the row, and Edit, Duplicate, View Jobs and Triggers move to its menu."
 msgstr "Dans la liste des pipelines, Exécuter reste sur la ligne ; Modifier, Dupliquer, Voir les jobs et Déclencheurs passent dans son menu."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:359
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:385
 msgid "In the sidebar, Members, Roles, Runners, Apps, Pipelines and Secrets have a “+” that opens the form of a new item."
 msgstr "Dans la barre latérale, Membres, Rôles, Runners, Apps, Pipelines et Secrets ont un « + » qui ouvre directement le formulaire d'ajout."
 
@@ -937,7 +941,7 @@ msgctxt "release-notes"
 msgid "Interface"
 msgstr "Interface"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1496
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1522
 msgid "Invitations by email, to accept or decline in the inbox."
 msgstr "Des invitations par e-mail, à accepter ou refuser dans la boîte de réception."
 
@@ -978,19 +982,19 @@ msgstr "Les jobs dans la doc ›"
 msgid "Keep a secret"
 msgstr "Garder un secret"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:475
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:501
 msgid "Keyboard focus shows as one solid ring on every button and every link."
 msgstr "Au clavier, le focus s'affiche avec un contour bien net sur chaque bouton et chaque lien."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:606
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:632
 msgid "Keyboard focus stays in view"
 msgstr "Le focus clavier reste visible"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1324
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1350
 msgid "Label your runners and choose where each pipeline runs. A waiting job now tells you why."
 msgstr "Étiquetez vos runners et choisissez où tourne chaque pipeline. Un job en attente vous dit désormais pourquoi."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1323
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1349
 msgid "Labels for your runners"
 msgstr "Des étiquettes pour vos runners"
 
@@ -1016,7 +1020,7 @@ msgstr "Bibliothèque et membres"
 msgid "Line {line} · {count, plural, one {# version} other {# versions}}"
 msgstr "Ligne {line} · {count, plural, one {# version} other {# versions}}"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1434
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1460
 msgid "Link a repository, run a pipeline from a file of the repository and export it as TOML, YAML or JSON."
 msgstr "Liez un dépôt, lancez une pipeline depuis un fichier du dépôt et exportez en TOML, YAML ou JSON."
 
@@ -1028,19 +1032,19 @@ msgstr "Version majeure"
 msgid "Make a role"
 msgstr "Créer un rôle"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1135
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1161
 msgid "Make Scylla yours"
 msgstr "Scylla à votre image"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:299
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:325
 msgid "Members, roles, apps and runners now show as cards, and no page scrolls sideways any more."
 msgstr "Membres, rôles, apps et runners s'affichent désormais en cartes, et plus aucune page ne défile sur le côté."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:458
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:484
 msgid "Members, roles, apps, runners, tokens and keys show as cards, on a tablet too."
 msgstr "Membres, rôles, apps, runners, tokens et clés s'affichent en cartes, sur tablette aussi."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:338
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:364
 msgid "Messages, errors and confirmations are clearer: they say what happened, what will change and what you can do next."
 msgstr "Les messages, les erreurs et les confirmations sont plus clairs : ils disent ce qui s'est passé, ce qui va changer et ce que vous pouvez faire."
 
@@ -1116,7 +1120,7 @@ msgctxt "onboarding"
 msgid "Next"
 msgstr "Suivant"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:466
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:492
 msgid "No page scrolls sideways any more, even with a very long name."
 msgstr "Plus aucune page ne défile sur le côté, même avec un nom très long."
 
@@ -1141,15 +1145,15 @@ msgctxt "release-notes"
 msgid "On a phone"
 msgstr "Sur téléphone"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:637
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:663
 msgid "On a phone, the projects page and the jobs page of a pipeline no longer scroll sideways."
 msgstr "Sur téléphone, la page des projets et la page des jobs d'une pipeline ne défilent plus sur le côté."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1348
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1374
 msgid "One “Service unavailable” banner only, and the page loads again as soon as the server answers."
 msgstr "Une seule bannière « Service indisponible », et la page se recharge dès que le serveur répond."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:598
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:624
 msgid "One search field for every list"
 msgstr "Un seul champ de recherche pour toutes les listes"
 
@@ -1181,7 +1185,7 @@ msgstr "Ouvrir Runners"
 msgid "Open Secrets"
 msgstr "Ouvrir Secrets"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:988
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1014
 msgid "Open the administration"
 msgstr "Ouvrir l'administration"
 
@@ -1201,8 +1205,8 @@ msgstr "Ouvrir la doc"
 msgid "Open the inbox"
 msgstr "Ouvrir la boîte de réception"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:237
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1436
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:263
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1462
 msgid "Open the integrations"
 msgstr "Ouvrir les intégrations"
 
@@ -1210,11 +1214,11 @@ msgstr "Ouvrir les intégrations"
 msgid "Open the job"
 msgstr "Ouvrir le job"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1380
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1406
 msgid "Open the library"
 msgstr "Ouvrir la bibliothèque"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1396
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1422
 msgid "Open the marketplace"
 msgstr "Ouvrir la marketplace"
 
@@ -1230,7 +1234,7 @@ msgstr "Ouvrir le projet"
 msgid "Open the projects"
 msgstr "Ouvrir les projets"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:916
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:942
 msgid "Open the release notes"
 msgstr "Ouvrir les notes de version"
 
@@ -1254,7 +1258,7 @@ msgstr "Ouvrir votre runner"
 msgid "Owner, admin, member and viewer often do the job. Make a role only when they give too much or too little."
 msgstr "Propriétaire, admin, membre et lecteur suffisent souvent. Créez un rôle seulement quand ils donnent trop ou trop peu."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:697
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:723
 msgid "Pages that load without a jolt"
 msgstr "Des pages qui chargent sans à-coups"
 
@@ -1274,11 +1278,11 @@ msgstr "Choisissez un horaire à votre heure locale, puis cliquez sur « Créer
 msgid "Pick the permissions"
 msgstr "Choisir les permissions"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1034
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1060
 msgid "Pipeline templates"
 msgstr "Des modèles de pipeline"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1028
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1054
 msgid "Pipeline templates to start fast, simpler invitations and avatars that render better."
 msgstr "Des modèles de pipeline pour démarrer vite, des invitations plus simples et des avatars mieux rendus."
 
@@ -1296,7 +1300,7 @@ msgstr "Pipelines et déclencheurs"
 msgid "Pipelines in the docs ›"
 msgstr "Les pipelines dans la doc ›"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:504
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:530
 msgid "Pipelines, jobs, triggers, secrets, members, apps, runners, projects: a right click opens the menu of the row. On the keyboard, use Shift+F10 or the Menu key."
 msgstr "Pipelines, jobs, déclencheurs, secrets, membres, apps, runners, projets : un clic droit ouvre désormais le menu de la ligne. Au clavier, utilisez Maj+F10 ou la touche Menu."
 
@@ -1310,11 +1314,11 @@ msgctxt "release-notes"
 msgid "Projects"
 msgstr "Projets"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1119
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1145
 msgid "Projects, icons and avatars"
 msgstr "Projets, icônes et avatars"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:599
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:625
 msgid "Projects, runners, members, roles, the library: each list now has the same field, in the same place. Press / to go to it and Escape to clear it."
 msgstr "Projets, runners, membres, rôles, bibliothèque : chaque liste a désormais le même champ, au même endroit. Appuyez sur / pour y aller et sur Échap pour le vider."
 
@@ -1346,7 +1350,7 @@ msgstr "notes de version changelog nouveautés version mises à jour quoi de neu
 msgid "Restart"
 msgstr "Recommencer"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:503
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:529
 msgid "Right click on any row"
 msgstr "Le clic droit sur chaque ligne"
 
@@ -1358,11 +1362,11 @@ msgstr "Les rôles sont sous Accès. Cliquez sur « Rôles »."
 msgid "Roles in the docs ›"
 msgstr "Les rôles dans la doc ›"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1110
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1136
 msgid "Rotated or smaller glyph avatars fill their corners."
 msgstr "Les avatars à glyphes pivotés ou réduits remplissent leurs coins."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:826
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:852
 msgid "Rows per page under the list of the pipelines: Auto, 10, 25, 50 or 100."
 msgstr "Lignes par page sous la liste des pipelines : Auto, 10, 25, 50 ou 100."
 
@@ -1395,7 +1399,7 @@ msgstr "Lancez-la au bon moment"
 msgid "Run the command"
 msgstr "Lancez la commande"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:871
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:897
 msgid "Run the Community server with its public image, for amd64 and arm64, and the compose file of its repository."
 msgstr "Lancez le serveur Community avec son image publique, pour amd64 et arm64, et le fichier compose de son dépôt."
 
@@ -1412,7 +1416,7 @@ msgctxt "onboarding"
 msgid "Runner"
 msgstr "Runner"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1316
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1342
 msgctxt "release-title"
 msgid "Runner labels"
 msgstr "Étiquettes de runners"
@@ -1430,7 +1434,7 @@ msgstr "Les runners sont sous « Machines » dans le menu. Cliquez dessus, ou 
 msgid "Runners in the docs ›"
 msgstr "Les runners dans la doc ›"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:659
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:685
 msgid "Runners, navigation and polish"
 msgstr "Runners, navigation et finitions"
 
@@ -1438,31 +1442,31 @@ msgstr "Runners, navigation et finitions"
 msgid "Running…"
 msgstr "En cours…"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1284
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1310
 msgid "Save no longer leaves the pipeline editor."
 msgstr "Enregistrer ne quitte plus l'éditeur de pipeline."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:528
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:554
 msgid "Saving a scheduled trigger no longer moves its hour. An hour that already moved is not corrected: check your scheduled triggers, and set the hour again if needed."
 msgstr "Enregistrer un déclencheur planifié ne décale plus son heure. Une heure déjà décalée n'est pas corrigée : vérifiez vos déclencheurs planifiés et remettez la bonne heure si besoin."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:570
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:596
 msgid "Scylla asks for a confirmation before it revokes an invitation."
 msgstr "Scylla demande désormais une confirmation avant de révoquer une invitation."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:252
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:278
 msgid "Scylla now shows the repositories that the person who connected the account can access on GitHub, and checks this access before each checkout."
 msgstr "Scylla affiche désormais les dépôts auxquels la personne qui a connecté le compte a accès sur GitHub, et vérifie cet accès avant chaque checkout."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:298
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:324
 msgid "Scylla on a phone"
 msgstr "Scylla sur téléphone"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1230
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1256
 msgid "Scylla pipelines and file pipelines, together"
 msgstr "Pipelines Scylla et pipelines fichier, ensemble"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:897
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:923
 msgid "scylla-ce --version now gives the name of the server."
 msgstr "scylla-ce --version affiche maintenant le nom du serveur."
 
@@ -1495,7 +1499,7 @@ msgctxt "release-notes"
 msgid "Self-hosting"
 msgstr "Auto-hébergement"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1268
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1294
 msgid "Share any page"
 msgstr "Partagez n'importe quelle page"
 
@@ -1515,15 +1519,19 @@ msgstr "Revoir"
 msgid "Show all the types"
 msgstr "Voir tous les types"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:194
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:220
 msgid "Signing in takes one step less: your email address is already filled in."
 msgstr "Une étape de moins pour se connecter : votre adresse e-mail est déjà remplie."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:436
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:167
+msgid "Signing in with a password now follows stricter rules, to better protect your account."
+msgstr "La connexion par mot de passe suit désormais des règles plus strictes, pour mieux protéger votre compte."
+
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:462
 msgid "Signing up from an invitation signs you in and opens the right workspace."
 msgstr "S'inscrire depuis une invitation vous connecte et ouvre le bon espace de travail."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1042
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1068
 msgid "Simpler invitations"
 msgstr "Des invitations plus simples"
 
@@ -1557,7 +1565,7 @@ msgstr "Lancez une pipeline à la main, selon un horaire ou depuis un webhook."
 msgid "Start from the built-in roles"
 msgstr "Partez des rôles intégrés"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1254
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1280
 msgid "Start the tour"
 msgstr "Lancer la visite"
 
@@ -1573,19 +1581,19 @@ msgstr "Commencez par > pour les actions, comme une nouvelle pipeline ou un lanc
 msgid "Start with a guided tour"
 msgstr "Commencez par une visite guidée"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:479
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:505
 msgid "Status texts have more contrast, and the smallest texts are larger."
 msgstr "Les statuts sont plus contrastés, et les plus petits textes ont grandi."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1058
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1084
 msgid "Straight shapes keep their gradient, and a rotated or smaller avatar now fills its corners."
 msgstr "Les formes droites gardent leur dégradé, et un avatar pivoté ou réduit remplit enfin ses coins."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:704
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:730
 msgid "Stronger accessibility"
 msgstr "Une accessibilité renforcée"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:462
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:488
 msgid "Tabs and filters scroll on one line, and messages show at the top, away from the buttons."
 msgstr "Les onglets et les filtres défilent sur une seule ligne, et les messages s'affichent en haut, loin des boutons."
 
@@ -1593,59 +1601,63 @@ msgstr "Les onglets et les filtres défilent sur une seule ligne, et les message
 msgid "Tests at each push"
 msgstr "Tests à chaque push"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1035
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1061
 msgid "Tests at each push, a Docker image or a deploy: start from a template with its steps, its variables and its secrets."
 msgstr "Tests à chaque push, image Docker ou déploiement : partez d'un modèle avec ses étapes, ses variables et ses secrets."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:650
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:676
 msgid "The “People” field of “Add members” shows its focus ring."
 msgstr "Le champ « Personnes » de « Ajouter des membres » affiche son anneau de focus."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1509
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1535
 msgid "The actions that delete are red, and last in the menus."
 msgstr "Les actions qui suppriment sont en rouge, et en dernier dans les menus."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1106
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1132
 msgid "The Add members window takes a typed address with no wait."
 msgstr "La fenêtre Ajouter des membres accepte une adresse tapée sans attendre."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:986
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1012
 msgid "The administration at full width"
 msgstr "L'administration en pleine largeur"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:987
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1013
 msgid "The administration pages of the server now use the full width of the screen."
 msgstr "Les pages d'administration du serveur utilisent désormais toute la largeur de l'écran."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1018
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1044
 msgid "The administration pages take the full width of the screen."
 msgstr "Les pages d'administration occupent toute la largeur de l'écran."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:668
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:694
 msgid "The app, the commands and the Docker image now all say runner: scylla-runner. Your installs, your variables and your old links keep working."
 msgstr "L'app, les commandes et l'image Docker parlent désormais toutes de runner : scylla-runner. Vos installations, vos variables et vos anciens liens continuent de fonctionner."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:743
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:769
 msgid "The breadcrumb shows the full path of the page, and each level is a link."
 msgstr "Le fil d'Ariane affiche le chemin complet de la page, et chaque niveau est un lien."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1080
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1106
 msgid "The breadcrumb shows the new name of a renamed pipeline at once."
 msgstr "Le fil d'Ariane affiche aussitôt le nouveau nom d'une pipeline renommée."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:367
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:158
+msgid "The check of your password at sign-in now follows stricter rules. Nothing changes in the way you sign in."
+msgstr "La vérification de votre mot de passe à la connexion suit désormais des règles plus strictes. Rien ne change dans votre façon de vous connecter."
+
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:393
 msgid "The command bar can add a user, a personal token, a project group or a dashboard, and connect GitHub."
 msgstr "La barre de commandes permet d'ajouter un utilisateur, un token personnel, un groupe de projets ou un tableau de bord, et de connecter GitHub."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:870
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:896
 msgid "The Community server as a Docker image"
 msgstr "Le serveur Community en image Docker"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:809
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:835
 msgid "The contrast of the buttons reaches the RGAA thresholds in the two themes."
 msgstr "Le contraste des boutons atteint les seuils du RGAA dans les deux thèmes."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1352
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1378
 msgid "The deletion of an account with no password no longer asks for a password."
 msgstr "La suppression d'un compte sans mot de passe ne demande plus de mot de passe."
 
@@ -1653,51 +1665,51 @@ msgstr "La suppression d'un compte sans mot de passe ne demande plus de mot de p
 msgid "The details"
 msgstr "Le détail"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:925
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:951
 msgid "The dialog now shows only the highlights of the latest version, with a link to all the release notes."
 msgstr "La fenêtre ne montre désormais que les points forts de la dernière version, avec un lien vers toutes les notes de version."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:784
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:810
 msgid "The dialogs share one scale of widths and one row of buttons. On a phone, a dialog is a card with a margin on each side."
 msgstr "Les fenêtres partagent une même échelle de largeurs et une même rangée de boutons. Sur téléphone, une fenêtre est une carte avec une marge de chaque côté."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:591
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:617
 msgid "The Docker command of “Add a runner” now stores the key of the runner in its volume: a new container reconnects by itself."
 msgstr "La commande Docker de « Ajouter un runner » range désormais la clé du runner dans son volume : un nouveau conteneur se reconnecte tout seul."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:584
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:610
 msgid "The Docker command of a new runner now keeps the key of the runner across updates. Every list gets the same search field, and keyboard focus always stays in view."
 msgstr "La commande Docker d'un nouveau runner conserve désormais sa clé d'une mise à jour à l'autre. Toutes les listes ont le même champ de recherche, et le focus clavier reste toujours visible."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:616
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:642
 msgid "The Docker commands of “Add a runner” now mount the volume on /var/lib/scylla-agent, where the image keeps the key of the runner. A runner started with a command of 0.8.0 needs a new join code when its container is replaced."
 msgstr "Les commandes Docker de « Ajouter un runner » montent désormais le volume sur /var/lib/scylla-agent, là où l'image garde la clé du runner. Un runner lancé avec une commande de la 0.8.0 a besoin d'un nouveau code d'adhésion quand son conteneur est remplacé."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1282
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1308
 msgid "The editor takes a pipeline name with spaces, as the server does."
 msgstr "L'éditeur accepte un nom de pipeline avec des espaces, comme le serveur."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1466
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1492
 msgid "The export of a pipeline as TOML, YAML or JSON, to copy or to download."
 msgstr "L'export d'une pipeline en TOML, YAML ou JSON, à copier ou à télécharger."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1515
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1541
 msgid "The first click after a window closes works."
 msgstr "Le premier clic après la fermeture d'une fenêtre fonctionne."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:817
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:843
 msgid "The focus ring of a control always shows whole, also when the keyboard scrolls it into view."
 msgstr "L'anneau de focus d'un contrôle s'affiche toujours en entier, même quand le clavier le fait défiler."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1458
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1484
 msgid "The If, Switch and Merge nodes, and an error port on each node."
 msgstr "Les nœuds Si, Switch et Fusion, et un port d'erreur pour chaque nœud."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:843
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:869
 msgid "The image of the runner is now ghcr.io/scylla-ops/scylla-runner. install.sh --update replaces an old install, which stays joined to the server."
 msgstr "L'image du runner est désormais ghcr.io/scylla-ops/scylla-runner. install.sh --update remplace une ancienne installation, qui reste rattachée au serveur."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:755
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:781
 msgid "The instance administration has its breadcrumb too."
 msgstr "L'administration de l'instance a aussi son fil d'Ariane."
 
@@ -1705,47 +1717,47 @@ msgstr "L'administration de l'instance a aussi son fil d'Ariane."
 msgid "The key features of Scylla and the choice of a tour."
 msgstr "Les fonctions clés de Scylla et le choix d'une visite."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:759
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:785
 msgid "The labels of the sidebar come in one after the other when it opens."
 msgstr "Les libellés de la barre latérale arrivent l'un après l'autre à l'ouverture."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1093
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1119
 msgid "The Linux install tells that the script adds its user to the docker group."
 msgstr "L'installation sous Linux précise que le script ajoute son utilisateur au groupe docker."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1292
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1318
 msgid "The log keeps the colors of the terminal; E and Shift+E go from error to error, F opens the full screen."
 msgstr "Le log garde les couleurs du terminal ; E et Maj+E vont d'erreur en erreur, F passe en plein écran."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:739
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:765
 msgid "The logo is in the sidebar, and the band at the top of the window is gone."
 msgstr "Le logo est dans la barre latérale, et le bandeau en haut de la fenêtre disparaît."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:690
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:716
 msgid "The logo moves into the sidebar and the band at the top is gone. Labels come in one after the other when the sidebar opens, and each project has a way back to All projects."
 msgstr "Le logo rejoint la barre latérale et le bandeau du haut disparaît. Les libellés arrivent en cascade à l'ouverture, et chaque projet offre un retour vers Tous les projets."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:277
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:303
 msgid "The main button is always active: a click shows what is missing and takes you to the right field."
 msgstr "Le bouton principal est toujours actif : un clic montre ce qui manque et vous amène au bon champ."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:322
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:348
 msgid "The main button of a form is always active. On a click, each field to fix says so, and the page goes to the first one."
 msgstr "Le bouton principal d'un formulaire est toujours actif. Au clic, chaque champ à corriger le signale, et la page vous amène au premier."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1392
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1418
 msgid "The marketplace"
 msgstr "La marketplace"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:371
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:397
 msgid "The name of a project shows in the breadcrumb and the sidebar as soon as it opens."
 msgstr "Le nom d'un projet s'affiche dans le fil d'Ariane et la barre latérale dès son ouverture."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1361
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1387
 msgid "The new Scylla"
 msgstr "Le nouveau Scylla"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:157
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:183
 msgid "The next step, on the sign-in page"
 msgstr "La marche à suivre, sur la page de connexion"
 
@@ -1757,71 +1769,71 @@ msgstr "Les autres visites sont dans Aide et visites, et la doc vous en dit plus
 msgid "The other versions do not mention “{query}”."
 msgstr "Les autres versions ne parlent pas de « {query} »."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1306
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1332
 msgid "The page after the sign-up repeats the address that you typed and tells you to look in your spam."
 msgstr "La page après l'inscription rappelle l'adresse saisie et vous invite à regarder les spams."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:260
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:286
 msgid "The page of a project now says how to repair a link that lost its repository."
 msgstr "La page d'un projet explique désormais comment réparer un lien qui a perdu son dépôt."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1208
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1234
 msgid "The page of a runner has five tabs: Overview, Jobs, Activity, Settings and Machine."
 msgstr "La page d'un runner a cinq onglets : Aperçu, Jobs, Activité, Réglages et Machine."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:722
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:748
 msgid "The page of a runner shows its program and its version."
 msgstr "La page d'un runner affiche son programme et sa version."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1009
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1035
 msgid "The panel of the pipeline and the Schedules widget also show the skipped fires."
 msgstr "Le panneau de la pipeline et le widget Planifications montrent aussi les déclenchements sautés."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1345
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1371
 msgid "The pipeline editor works on a phone and on a tablet."
 msgstr "L'éditeur de pipeline est utilisable sur téléphone et sur tablette."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1462
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1488
 msgid "The place of the nodes is part of the pipeline: everyone sees the same canvas."
 msgstr "La place des nœuds fait partie de la pipeline : tout le monde voit le même canevas."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:834
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:860
 msgid "The push of an annotated tag starts its run on the commit of the tag."
 msgstr "Le push d'un tag annoté lance son exécution sur le commit du tag."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1479
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1505
 msgid "The Push, Pull request and Tag triggers, and conditions on the webhooks."
 msgstr "Les déclencheurs Push, Pull request et Tag, et des conditions sur les webhooks."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:184
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:210
 msgid "The pushes and the tags of a repository now start their pipelines in order, even when GitHub takes time to answer."
 msgstr "Les pushs et les tags d'un dépôt lancent désormais leurs pipelines dans l'ordre, même quand GitHub met du temps à répondre."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:913
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:939
 msgid "The release notes page"
 msgstr "La page des notes de version"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:228
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:254
 msgid "The repositories of a connected GitHub account now follow your access on GitHub."
 msgstr "Les dépôts d'un compte GitHub connecté suivent désormais vos accès sur GitHub."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1338
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1364
 msgid "The Runner labels button of the editor chooses the runners of a pipeline."
 msgstr "Le bouton Étiquettes de runner de l'éditeur choisit les runners d'une pipeline."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:676
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:702
 msgid "The scylla-runner-sdk library lets you write a runner in Rust, with hooks before and after each job. Its page shows its program, its version and the labels it suggests."
 msgstr "La bibliothèque scylla-runner-sdk permet d'écrire un runner en Rust, avec des hooks avant et après chaque job. Sa page affiche son programme, sa version et les étiquettes qu'il suggère."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:718
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:744
 msgid "The scylla-runner-sdk library: write a runner of your own in Rust, with hooks before and after each job and each node."
 msgstr "La bibliothèque scylla-runner-sdk : écrivez votre propre runner en Rust, avec des hooks avant et après chaque job et chaque nœud."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:210
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:236
 msgid "The sign-in page now opens with your email address after the confirmation of your account, a password reset, a sign-up or the request of a new link."
 msgstr "La page de connexion s'ouvre désormais avec votre adresse e-mail après la confirmation de votre compte, la réinitialisation du mot de passe, une inscription ou la demande d'un nouveau lien."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:432
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:458
 msgid "The sign-up page offers the same providers as the sign-in page, GitHub for example."
 msgstr "La page d'inscription propose les mêmes fournisseurs que la page de connexion, GitHub par exemple."
 
@@ -1829,15 +1841,15 @@ msgstr "La page d'inscription propose les mêmes fournisseurs que la page de con
 msgid "The steps of the pipelines of this project can now use the secret."
 msgstr "Les étapes des pipelines de ce projet peuvent maintenant utiliser le secret."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1072
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1098
 msgid "The Tests template opens the form of its push trigger at once."
 msgstr "Le modèle Tests ouvre directement le formulaire de son déclencheur sur push."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1068
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1094
 msgid "The Tests, Docker image and Deploy templates in New pipeline and in the command bar."
 msgstr "Les modèles Tests, Image Docker et Déploiement dans Nouvelle pipeline et la barre de commandes."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1294
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1320
 msgid "The text size of the log goes from 10 to 32 px."
 msgstr "La taille du texte du log se règle de 10 à 32 px."
 
@@ -1845,31 +1857,31 @@ msgstr "La taille du texte du log se règle de 10 à 32 px."
 msgid "The timeline and the live logs show what passed and what failed."
 msgstr "La chronologie et les logs en direct montrent ce qui passe et ce qui casse."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1215
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1241
 msgid "The title line of a job wraps on a small screen."
 msgstr "La ligne de titre d'un job passe à la ligne sur un petit écran."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:800
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:826
 msgid "The toolbars of the list pages wrap on a narrow screen instead of overlapping."
 msgstr "Les barres d'outils des listes passent à la ligne sur un écran étroit au lieu de se chevaucher."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:683
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:709
 msgid "The top bar now shows the full path: section, project, pipeline, job. Each level is a link, and a path that is too long folds into a menu."
 msgstr "La barre du haut affiche désormais le chemin complet : section, projet, pipeline, job. Chaque niveau est un lien, et un chemin trop long se replie dans un menu."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1278
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1304
 msgid "The Triggers panel shows the last and the next run of each trigger."
 msgstr "Le panneau Déclencheurs montre la dernière et la prochaine exécution de chaque déclencheur."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:847
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:873
 msgid "The upgrade from 0.7.7 keeps your data, and the runners of 0.7.7 keep working."
 msgstr "La mise à jour depuis la 0.7.7 conserve vos données, et les runners de la 0.7.7 continuent de fonctionner."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:946
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:972
 msgid "The What's new dialog shows only the highlights of the latest version, with a link to the release notes page."
 msgstr "La fenêtre Nouveautés ne montre plus que les points forts de la dernière version, avec un lien vers la page des notes de version."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1231
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1257
 msgid "They live side by side in one project, each with its badge. An admin can allow push, PR and tag."
 msgstr "Elles cohabitent dans un même projet, chacune avec son badge. Un admin peut autoriser push, PR et tag."
 
@@ -1909,7 +1921,7 @@ msgstr "Les déclencheurs appartiennent à une pipeline. Ouvrez le menu ⋯ de l
 msgid "Triggers belong to the pipelines of a project. Click the project to use."
 msgstr "Les déclencheurs appartiennent aux pipelines d'un projet. Cliquez sur le projet à utiliser."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1238
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1264
 msgid "Triggers from the start node"
 msgstr "Les déclencheurs depuis le nœud de départ"
 
@@ -1921,7 +1933,7 @@ msgstr "Les déclencheurs dans la doc ›"
 msgid "Try another word, or browse all the versions."
 msgstr "Essayez un autre mot, ou parcourez toutes les versions."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1377
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1403
 msgid "Turn a group of nodes into a fragment and use it again in all the pipelines of your workspace."
 msgstr "Transformez un groupe de nœuds en fragment et réutilisez-le dans toutes les pipelines de votre espace."
 
@@ -1937,7 +1949,7 @@ msgstr "Tapez un nom ou un e-mail, choisissez son rôle, puis cliquez sur « Aj
 msgid "Type a name to go on."
 msgstr "Saisissez un nom pour continuer."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1043
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1069
 msgid "Type an email address and invite at once: Enter, a comma, a space or a paste creates the invitation."
 msgstr "Tapez une adresse e-mail et invitez aussitôt : Entrée, virgule, espace ou collage créent l'invitation."
 
@@ -1945,7 +1957,7 @@ msgstr "Tapez une adresse e-mail et invitez aussitôt : Entrée, virgule, espac
 msgid "Type of change"
 msgstr "Type de changement"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:633
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:659
 msgid "Under a list, the Previous and Next buttons and the “Rows per page” picker no longer move from one page to the next."
 msgstr "Sous une liste, les boutons Précédent et Suivant et le sélecteur « Lignes par page » ne bougent plus d'une page à l'autre."
 
@@ -1977,7 +1989,7 @@ msgstr "Attendez le job"
 msgid "Waiting for the runner…"
 msgstr "En attente du runner…"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:971
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:997
 msgid "Waiting queues under control"
 msgstr "Des files d'attente maîtrisées"
 
@@ -1994,19 +2006,19 @@ msgstr "Bienvenue sur Scylla"
 msgid "Welcome to Scylla · {slide}/{total}"
 msgstr "Bienvenue sur Scylla · {slide}/{total}"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:350
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:376
 msgid "When a refresh fails, the page keeps what it shows and offers to try again."
 msgstr "Quand une actualisation échoue, la page garde ce qu'elle affiche et propose de réessayer."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:151
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:177
 msgid "When a sign-in is refused, the page now says what to do next."
 msgstr "Quand une connexion est refusée, la page vous indique désormais quoi faire."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:384
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:410
 msgid "When a widget cannot refresh, it keeps its last data and says so."
 msgstr "Quand un widget ne parvient pas à s'actualiser, il garde ses dernières données et le signale."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:423
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:449
 msgid "When the figures of a runner do not load, its page says so instead of showing “0 jobs”."
 msgstr "Quand les chiffres d'un runner ne se chargent pas, sa page le dit au lieu d'afficher « 0 job »."
 
@@ -2014,11 +2026,11 @@ msgstr "Quand les chiffres d'un runner ne se chargent pas, sa page le dit au lie
 msgid "Why a job does not start ›"
 msgstr "Pourquoi un job ne démarre pas ›"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1152
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1178
 msgid "Windows, tabs and sections open smoothly, and nothing jumps under your click anymore."
 msgstr "Fenêtres, onglets et sections s'ouvrent en douceur, et plus rien ne saute sous votre clic."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1204
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1230
 msgid "Windows, tabs, lists and sections move smoothly; Scylla follows your system setting."
 msgstr "Fenêtres, onglets, listes et sections s'animent en douceur ; Scylla suit votre réglage système."
 
@@ -2026,23 +2038,23 @@ msgstr "Fenêtres, onglets, listes et sections s'animent en douceur ; Scylla su
 msgid "With all the types: {count, plural, one {# result} other {# results}}."
 msgstr "Avec tous les types : {count, plural, one {# résultat} other {# résultats}}."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:346
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:372
 msgid "With no network, a page says so, then loads as soon as the connection is back."
 msgstr "Sans réseau, la page le dit, puis se charge dès que la connexion revient."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:483
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:509
 msgid "With reduced motion, nothing turns, slides or jumps any more."
 msgstr "Avec les animations réduites, plus rien ne tourne, ne glisse ni ne saute."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:607
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:633
 msgid "With Tab or the arrow keys, a control that a list or a dialog cuts at its edge now comes whole into view, with its focus ring."
 msgstr "Avec Tab ou les flèches, un contrôle coupé par le bord d'une liste ou d'une fenêtre revient désormais en entier à l'écran, avec son anneau de focus."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1370
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1396
 msgid "With the If, Switch and Merge nodes, a pipeline takes a different path based on a value or a result."
 msgstr "Avec les nœuds Si, Switch et Fusion, une pipeline prend un chemin différent selon une valeur ou un résultat."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:646
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:672
 msgid "With the keyboard, a control that a list, a table or a dialog cuts at its edge comes whole into view, with its focus ring. A click moves nothing."
 msgstr "Au clavier, un contrôle coupé par le bord d'une liste, d'un tableau ou d'une fenêtre revient en entier à l'écran, avec son anneau de focus. Un clic ne déplace rien."
 
@@ -2078,7 +2090,11 @@ msgstr "Vous avez tout lu depuis la {version}."
 msgid "You ran your first job 🎉"
 msgstr "Vous avez lancé votre premier job 🎉"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:200
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:151
+msgid "Your account is now better protected at sign-in."
+msgstr "Votre compte est désormais mieux protégé à la connexion."
+
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:226
 msgid "Your email, already filled in"
 msgstr "Votre e-mail, déjà rempli"
 
@@ -2086,7 +2102,7 @@ msgstr "Votre e-mail, déjà rempli"
 msgid "Your machines run the jobs"
 msgstr "Vos machines lancent les jobs"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:171
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:197
 msgid "Your personal workspace is now created when you confirm your email address."
 msgstr "Votre espace de travail personnel est désormais créé quand vous confirmez votre adresse e-mail."
 
@@ -2098,11 +2114,11 @@ msgstr "Votre pipeline est prête 🎉"
 msgid "Your project is ready. Click it to open it."
 msgstr "Votre projet est prêt. Cliquez dessus pour l'ouvrir."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1127
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1153
 msgid "Your projects as cards with their pipelines, in colored groups, pinned and put in order with drag and drop."
 msgstr "Vos projets en cartes avec leurs pipelines, rangés dans des groupes colorés, épinglés et réorganisés par glisser-déposer."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:234
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:260
 msgid "Your repositories, your access"
 msgstr "Vos dépôts, vos accès"
 
@@ -2130,7 +2146,7 @@ msgstr "Votre runner lance le job. « Suivant » se débloque quand il se term
 msgid "Your team"
 msgstr "Votre équipe"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1500
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1526
 msgid "Your theme, your language and your tours follow you on all your devices."
 msgstr "Votre thème, votre langue et vos visites vous suivent sur tous vos appareils."
 
@@ -2138,14 +2154,14 @@ msgstr "Votre thème, votre langue et vos visites vous suivent sur tous vos appa
 msgid "Your trigger is on"
 msgstr "Votre déclencheur est actif"
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1224
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:1250
 msgid "Your two kinds of pipelines in one project, triggers one click away and a new log viewer."
 msgstr "Vos deux sortes de pipelines dans un même projet, des déclencheurs au bout du clic et un nouveau viewer de logs."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:965
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:991
 msgid "Your waiting queues stay under control, cron triggers no longer pile up and the administration takes the full width."
 msgstr "Vos files d'attente restent sous contrôle, les crons ne s'empilent plus et l'administration prend toute la largeur."
 
-#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:305
+#: extensions/scylla-base/src/features/onboarding/presentation/release-notes.ts:331
 msgid "Your work stays safe"
 msgstr "Votre travail reste à l'abri"
