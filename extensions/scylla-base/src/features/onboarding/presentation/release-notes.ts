@@ -145,6 +145,32 @@ const target = {
 /** The notes of each version, the newest first. The first one is the latest version. */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '0.8.7',
+    date: '2026-12-26',
+    title: minorFixes,
+    summary: msg`Your account is now better protected at sign-in.`,
+    highlights: [
+      {
+        id: 'stricter-sign-in',
+        since: '0.8.3',
+        icon: ShieldCheck,
+        title: msg`A better protected account`,
+        description: msg`The check of your password at sign-in now follows stricter rules. Nothing changes in the way you sign in.`,
+      },
+    ],
+    groups: [
+      {
+        area: area.accounts,
+        changes: [
+          {
+            kind: 'changed',
+            text: msg`Signing in with a password now follows stricter rules, to better protect your account.`,
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: '0.8.6',
     date: '2026-12-25',
     title: minorFixes,
