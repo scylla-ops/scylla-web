@@ -1,5 +1,7 @@
 <script lang="ts">
   import {
+    Background,
+    BackgroundVariant,
     Controls,
     SvelteFlow,
     useSvelteFlow,
@@ -59,6 +61,8 @@
       if (event) fitted = false;
     }}
   >
+    <!-- The dots of the canvas of the editor. -->
+    <Background variant={BackgroundVariant.Dots} gap={16} size={1} class="bg-background!" />
     <Controls
       showLock={false}
       fitViewOptions={FIT_VIEW_OPTIONS}

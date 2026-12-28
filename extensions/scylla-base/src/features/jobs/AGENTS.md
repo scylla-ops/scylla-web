@@ -265,7 +265,10 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   `info`), never a generic server icon. The icon needs `READ_APP`, as the name: without it, the
   default icon.
 - **One node at a time.** The list (or the graph, as the display settings say) selects one node,
-  or the whole job; the viewer shows its lines. The checkout and a skipped node are entries too:
+  or the whole job; the viewer shows its lines. In the graph view (`JobGraphWorkspace`), the canvas
+  takes the whole width and the viewer is a panel: it opens on a click, or with a URL that has
+  `node` or `#L<line>`, and closes with its button or `Escape` (the URL loses `node`). The whole
+  job, the checkout and the runner are buttons above the canvas. The checkout and a skipped node are entries too:
   a skipped node shows why it did not run in place of its log.
 - **The viewer writes the clean text in CodeMirror, and the styles as marks.** `parseAnsiLine`
   keeps the color codes (8 colors; 256 and true colors take the nearest of the 8), bold, dim,
@@ -298,7 +301,7 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   list says "Not taken: the path did not reach it." or the text of a failure. There is no
   `NodeStatus` for it: the server says `SKIPPED` for both.
 - **The graph is read-only and follows the same query as the list** (`jobQueries.byId`, the
-  3-second poll). No drag, no link, no delete. Its nodes carry their size
+  3-second poll), on the dots of the canvas of the editor. No drag, no link, no delete. Its nodes carry their size
   (`initialWidth`, `initialHeight`), so the view fits at the load, before xyflow measures them, and
   `keepFitted` (`@scylla/ui`) fits again at a resize until the user moves the view. A node is a
   button: a click shows its log, and the node of the log has a ring. A job with no snapshot node

@@ -7,6 +7,7 @@
   import Maximize2Icon from '@lucide/svelte/icons/maximize-2';
   import Minimize2Icon from '@lucide/svelte/icons/minimize-2';
   import WrapTextIcon from '@lucide/svelte/icons/wrap-text';
+  import XIcon from '@lucide/svelte/icons/x';
   import type { Attachment } from 'svelte/attachments';
   import {
     Badge,
@@ -35,6 +36,7 @@
     fullscreen: boolean;
     onToggleFullscreen: () => void;
     onDownload: (raw: boolean) => void;
+    onClose?: () => void;
   }
 
   let {
@@ -46,6 +48,7 @@
     fullscreen,
     onToggleFullscreen,
     onDownload,
+    onClose,
   }: Props = $props();
 
   const errorCount = $derived(viewer.errors.items.length);
@@ -124,5 +127,8 @@
       shortcut={fullscreen ? 'Esc' : 'F'}
       onclick={onToggleFullscreen}
     />
+    {#if onClose}
+      <ToolbarButton icon={XIcon} label={t(messages.closeLog)} onclick={onClose} />
+    {/if}
   </div>
 </div>

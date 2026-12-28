@@ -315,7 +315,9 @@ describe('JobDetailsPage', () => {
       .getByText('Scylla cancelled this job before a runner took it')
       .closest('[role="status"]');
     expect(note).toHaveTextContent('Scylla deletes this job 24 hours after its end.');
-    expect(screen.queryByText('Dropped: the queue of the pipeline is full')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Dropped: the queue of the pipeline is full'),
+    ).not.toBeInTheDocument();
   });
 
   it('says why a node did not run in place of its log', async () => {
@@ -802,6 +804,29 @@ describe('JobDetailsPage', () => {
       await waitFor(() => expect(shownNode()).toBe('test'));
       expect(lastUrl()).toBe(`${PATHNAME}?node=test`);
       expect(graphNode('test')).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('opens the log panel on a click only, and closes it', async () => {
+      await renderPage(conditional());
+      await showGraph();
+      expect(screen.queryByTestId('job-log-viewer')).not.toBeInTheDocument();
+
+      await userEvent.click(graphNode('test'));
+      await userEvent.click(await screen.findByRole('button', { name: 'Close the log' }));
+
+      expect(screen.queryByTestId('job-log-viewer')).not.toBeInTheDocument();
+      expect(lastUrl()).toBe(PATHNAME);
+      expect(graphNode('test')).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('opens the whole job log from the button above the graph', async () => {
+      await renderPage(conditional());
+      await showGraph();
+
+      await userEvent.click(screen.getByRole('button', { name: /Whole job/ }));
+
+      expect(lastUrl()).toBe(`${PATHNAME}?node=all`);
+      expect(screen.getByTestId('job-log-viewer')).toBeInTheDocument();
     });
 
     it('says above the log that a node was not taken, or where its failure went', async () => {

@@ -33,6 +33,8 @@
     note?: Snippet;
     /** In place of the log: why the node has none (it did not run). */
     unavailable?: string;
+    /** The log is a panel: it can close. */
+    onClose?: () => void;
   }
 
   let {
@@ -46,6 +48,7 @@
     fileName,
     note,
     unavailable,
+    onClose,
   }: Props = $props();
 
   const viewer = createJobLogViewer({
@@ -78,7 +81,7 @@
     nextError: viewer.nextError,
     previousError: viewer.previousError,
     toggleFullscreen: () => onFullscreenChange(!fullscreen),
-    exitFullscreen: fullscreen ? () => onFullscreenChange(false) : undefined,
+    exitFullscreen: fullscreen ? () => onFullscreenChange(false) : onClose,
   }))}
 >
   <LogToolbar
@@ -90,6 +93,7 @@
     {fullscreen}
     onToggleFullscreen={() => onFullscreenChange(!fullscreen)}
     onDownload={raw => downloadLog(viewer.lines, raw, fileName)}
+    {onClose}
   />
   {@render note?.()}
 

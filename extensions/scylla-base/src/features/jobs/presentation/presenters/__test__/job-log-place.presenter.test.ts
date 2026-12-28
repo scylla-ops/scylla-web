@@ -6,15 +6,20 @@ const NODES = ['.checkout', 'build', 'test', 'deploy'];
 
 describe('readJobLogPlace', () => {
   it('shows the whole job in a window when the URL tells nothing', () => {
-    expect(readJobLogPlace('', NODES)).toEqual({ nodeId: null, fullscreen: false });
+    expect(readJobLogPlace('', NODES)).toEqual({ nodeId: null, fullscreen: false, open: false });
   });
 
   it('reads the node and the full screen', () => {
     expect(readJobLogPlace('?node=test&fullscreen=1', NODES)).toEqual({
       nodeId: 'test',
       fullscreen: true,
+      open: true,
     });
-    expect(readJobLogPlace('?node=all', NODES)).toEqual({ nodeId: null, fullscreen: false });
+    expect(readJobLogPlace('?node=all', NODES)).toEqual({
+      nodeId: null,
+      fullscreen: false,
+      open: true,
+    });
   });
 
   it('shows the whole job for a node that the job does not have', () => {
@@ -36,6 +41,7 @@ describe('readJobLogPlace', () => {
     expect(readJobLogPlace('?node=build&fullscreen=1#L12', NODES)).toEqual({
       nodeId: 'build',
       fullscreen: true,
+      open: true,
     });
   });
 });
@@ -56,6 +62,6 @@ describe('jobLogSearch', () => {
 
   it('gives back a query string that reads as the same place', () => {
     const search = jobLogSearch('', { nodeId: 'deploy', fullscreen: true });
-    expect(readJobLogPlace(search, NODES)).toEqual({ nodeId: 'deploy', fullscreen: true });
+    expect(readJobLogPlace(search, NODES)).toEqual({ nodeId: 'deploy', fullscreen: true, open: true });
   });
 });
