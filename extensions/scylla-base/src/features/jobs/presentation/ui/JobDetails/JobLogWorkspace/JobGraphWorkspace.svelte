@@ -127,7 +127,7 @@
                 </span>
               {/if}
               <div class="min-w-0 flex-1">
-                <h2 class="truncate text-sm leading-tight font-semibold">{selected.name}</h2>
+                <h2 class="truncate text-sm leading-tight">{selected.name}</h2>
                 <p class="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <StatusShape
                     state={toStatusState(selected.state)}
