@@ -69,7 +69,7 @@ msgstr "Garde les dernières couleurs libres que vous avez choisies pour une ic�
 msgid "Keeps the number of rows per page that you chose for the list of the pipelines."
 msgstr "Garde le nombre de lignes par page que vous avez choisi pour la liste des pipelines."
 
-#: extensions/scylla-base/src/platform/trackers/presentation/ui/trackers.registry.ts:241
+#: extensions/scylla-base/src/platform/trackers/presentation/ui/trackers.registry.ts:250
 msgid "Keeps the page to go back to after the install of the GitHub App."
 msgstr "Garde la page où revenir après l'installation de l'application GitHub."
 
@@ -89,7 +89,7 @@ msgstr "Garde les sections que vous avez repliées sur la page des projets."
 msgid "Keeps the style of the nodes in the pipeline editor."
 msgstr "Garde le style des nœuds dans l'éditeur de pipeline."
 
-#: extensions/scylla-base/src/platform/trackers/presentation/ui/trackers.registry.ts:232
+#: extensions/scylla-base/src/platform/trackers/presentation/ui/trackers.registry.ts:241
 msgid "Keeps the time of your last visit to the dashboards."
 msgstr "Garde l'heure de votre dernière visite des tableaux de bord."
 
@@ -98,6 +98,10 @@ msgid "Keeps the width of the list of nodes on the page of a job."
 msgstr "Garde la largeur de la liste des nœuds sur la page d'un job."
 
 #: extensions/scylla-base/src/platform/trackers/presentation/ui/trackers.registry.ts:205
+msgid "Keeps the width of the log panel beside the graph of a job."
+msgstr "Conserve la largeur du panneau du journal à côté du graphe d'un job."
+
+#: extensions/scylla-base/src/platform/trackers/presentation/ui/trackers.registry.ts:214
 msgid "Keeps the width of the second sidebar."
 msgstr "Garde la largeur de la seconde barre latérale."
 
@@ -117,11 +121,11 @@ msgstr "Vous garde connecté : il contient le jeton de la session de ce navigat
 msgid "Keeps your choice for the trackers that need your consent, so the app does not ask again. The app sets it only when it has such a tracker."
 msgstr "Garde votre choix pour les traceurs qui demandent votre consentement, pour que l'application ne vous le redemande pas. L'application ne le crée que si elle a un tel traceur."
 
-#: extensions/scylla-base/src/platform/trackers/presentation/ui/trackers.registry.ts:223
+#: extensions/scylla-base/src/platform/trackers/presentation/ui/trackers.registry.ts:232
 msgid "Keeps your default dashboard."
 msgstr "Garde votre tableau de bord par défaut."
 
-#: extensions/scylla-base/src/platform/trackers/presentation/ui/trackers.registry.ts:214
+#: extensions/scylla-base/src/platform/trackers/presentation/ui/trackers.registry.ts:223
 msgid "Keeps your last entries in the command bar."
 msgstr "Garde vos dernières entrées dans la barre de commandes."
 
@@ -177,7 +181,7 @@ msgstr "Finalité"
 msgid "Session storage"
 msgstr "Stockage de session"
 
-#: extensions/scylla-base/src/platform/trackers/presentation/ui/trackers.registry.ts:250
+#: extensions/scylla-base/src/platform/trackers/presentation/ui/trackers.registry.ts:259
 msgid "Starts the arrival animation when a sign-in with GitHub, GitLab or OIDC sends you back to the app."
 msgstr "Lance l'animation d'arrivée quand une connexion avec GitHub, GitLab ou OIDC vous renvoie dans l'application."
 
@@ -193,7 +197,7 @@ msgstr "Strictement nécessaire"
 msgid "Support"
 msgstr "Support"
 
-#: extensions/scylla-base/src/platform/trackers/presentation/ui/trackers.registry.ts:251
+#: extensions/scylla-base/src/platform/trackers/presentation/ui/trackers.registry.ts:260
 msgid "Until the app opens again in this tab"
 msgstr "Jusqu'à la prochaine ouverture de l'application dans cet onglet"
 
@@ -201,7 +205,7 @@ msgstr "Jusqu'à la prochaine ouverture de l'application dans cet onglet"
 msgid "Until you clear the site data"
 msgstr "Jusqu'à l'effacement des données du site"
 
-#: extensions/scylla-base/src/platform/trackers/presentation/ui/trackers.registry.ts:242
+#: extensions/scylla-base/src/platform/trackers/presentation/ui/trackers.registry.ts:251
 msgid "Until you close the tab"
 msgstr "Jusqu'à la fermeture de l'onglet"
 

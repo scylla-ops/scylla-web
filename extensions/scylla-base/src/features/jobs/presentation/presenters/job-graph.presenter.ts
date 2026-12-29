@@ -1,4 +1,9 @@
-import type { Edge, Node, XYPosition } from '@xyflow/svelte';
+import { MarkerType, type Edge, type Node, type XYPosition } from '@xyflow/svelte';
+import { t } from '@scylla/ui/i18n';
+import {
+  scriptPreview,
+  type NodeKind,
+} from '@shared/presentation/presenters/node-kind.presenter.ts';
 import type {
   JobEntity,
   JobNode,
@@ -11,11 +16,15 @@ import {
   type NeedState,
   type SkipReason,
 } from './job-path.presenter.ts';
+import { jobLogMessages } from '../messages/job-log.messages.ts';
 
-/** The node of the graph: a row with its state and its id, then a row for each named port. */
-export const JOB_NODE = { width: 208, height: 36, portRow: 16 } as const;
-const COLUMN_GAP = 56;
-const ROW_GAP = 20;
+/** The sizes of the cards of the editor: a head, a line of code, then a row for each named port. */
+export const JOB_NODE = { width: 220, startWidth: 180, head: 54, code: 34, portRow: 20 } as const;
+const COLUMN_GAP = 72;
+const ROW_GAP = 40;
+
+/** The card of the whole job, before its first nodes. The id of a node has no `#`. */
+export const START_NODE_ID = '#job';
 
 /** A source handle: no port, a port of a switch (`chosen` when it opened), or `error`. */
 export interface JobNodeOutput {
@@ -33,6 +42,25 @@ export type JobGraphNodeData = {
 };
 
 export type JobFlowNode = Node<JobGraphNodeData, 'jobNode'>;
+export type JobStartFlowNode = Node<{ status: JobEntity['status'] }, 'startNode'>;
+
+/** A step newer than this build shows as a command, with no code. */
+export const nodeKindOf = ({ kind, step }: JobNode): NodeKind => {
+  if (kind !== 'run') return kind;
+  return step?.shell ? 'script' : 'exec';
+};
+
+/** The name of the kind, as the editor gives it: `bash` and `sh` are names, not words. */
+export const nodeKindLabel = ({ kind, step }: JobNode): string => {
+  if (kind === 'run') return step?.shell ?? t(jobLogMessages.kindCommand);
+  return t(kind === 'switch' ? jobLogMessages.kindSwitch : jobLogMessages.kindMerge);
+};
+
+/** One line of what the node runs. */
+export const nodeCode = ({ step }: JobNode): string => {
+  if (!step) return '';
+  return step.shell ? scriptPreview(step.code) : step.code;
+};
 
 /** A switch shows each port; a node that runs a step shows `error` when a need names it. */
 const outputsOf = (
@@ -45,9 +73,10 @@ const outputsOf = (
   return node.kind === 'run' && errorUsed ? [{}, { port: ERROR_PORT, error: true }] : [{}];
 };
 
-/** The named ports are rows under the head of the node. */
-export const jobNodeHeight = (outputs: JobNodeOutput[]) =>
-  JOB_NODE.height + outputs.filter(output => output.port).length * JOB_NODE.portRow;
+const heightOf = ({ node, outputs }: JobGraphNodeData) =>
+  JOB_NODE.head +
+  (nodeCode(node) ? JOB_NODE.code : 0) +
+  outputs.filter(output => output.port).length * JOB_NODE.portRow;
 
 /** How many nodes run before each one, on the longest path. A loop is cut where it closes. */
 const depthsOf = (nodes: JobNode[]): Map<string, number> => {
@@ -82,7 +111,8 @@ const portRank = (node: JobNode, byId: Map<string, JobNode>): number => {
 
 /**
  * The automatic layout of the editor: one column for each stage, the nodes of a stage one below
- * the other in the order of the snapshot, the targets of a switch in the order of its ports.
+ * the other in the order of the snapshot, the targets of a switch in the order of its ports, and
+ * the card of the job in the middle of the tallest column.
  */
 const layout = (nodes: JobNode[], heights: Map<string, number>): Map<string, XYPosition> => {
   const depths = depthsOf(nodes);
@@ -94,6 +124,7 @@ const layout = (nodes: JobNode[], heights: Map<string, number>): Map<string, XYP
   }
 
   const positions = new Map<string, XYPosition>();
+  let tallest = 0;
   for (const [depth, column] of columns) {
     const ranks = column.map(node => portRank(node, byId));
     const slots = column.flatMap((_, index) => (ranks[index] >= 0 ? [index] : []));
@@ -103,23 +134,38 @@ const layout = (nodes: JobNode[], heights: Map<string, number>): Map<string, XYP
 
     let y = 0;
     for (const node of ordered) {
-      positions.set(node.id, { x: depth * (JOB_NODE.width + COLUMN_GAP), y });
-      y += (heights.get(node.id) ?? JOB_NODE.height) + ROW_GAP;
+      positions.set(node.id, { x: (depth + 1) * (JOB_NODE.width + COLUMN_GAP), y });
+      y += (heights.get(node.id) ?? JOB_NODE.head) + ROW_GAP;
     }
+    tallest = Math.max(tallest, y - ROW_GAP);
   }
+  positions.set(START_NODE_ID, { x: 0, y: (tallest - JOB_NODE.head) / 2 });
   return positions;
 };
 
 /** An open need is solid; a closed one is grey and dashed; one that waits is light. */
-const EDGE_STYLES: Record<NeedState, string> = {
-  open: 'stroke: var(--foreground); stroke-opacity: 0.6; stroke-width: 1.5;',
-  closed:
-    'stroke: var(--muted-foreground); stroke-opacity: 0.45; stroke-width: 1.5; stroke-dasharray: 5 4;',
-  waiting: 'stroke: var(--input); stroke-width: 1.5;',
+const EDGE_COLORS: Record<NeedState, string> = {
+  open: 'var(--muted-foreground)',
+  closed: 'var(--input)',
+  waiting: 'var(--input)',
+};
+
+/** An edge of the editor, in the colour of its state. */
+const edgeLook = (state: NeedState, error = false) => {
+  const color = error ? 'var(--destructive)' : EDGE_COLORS[state];
+  return {
+    type: 'smoothstep',
+    pathOptions: { borderRadius: 14 },
+    markerEnd: { type: MarkerType.ArrowClosed, color, width: 16, height: 16 },
+    style: `stroke: ${color}; stroke-width: 1.5;${state === 'closed' ? ' stroke-dasharray: 5 4;' : ''}`,
+  };
 };
 
 /** The graph of the job: its nodes in the state of their last run, and the path that it took. */
-export const jobGraph = (job: JobEntity): { nodes: JobFlowNode[]; edges: Edge[] } => {
+export const jobGraph = (
+  job: JobEntity,
+): { nodes: (JobStartFlowNode | JobFlowNode)[]; edges: Edge[] } => {
+  if (!job.nodes.length) return { nodes: [], edges: [] };
   const path = jobPath(job.nodes, job.nodeExecutions);
   const executions = new Map(job.nodeExecutions.map(execution => [execution.id, execution]));
   const ids = new Set(job.nodes.map(node => node.id));
@@ -129,43 +175,61 @@ export const jobGraph = (job: JobEntity): { nodes: JobFlowNode[]; edges: Edge[] 
     ),
   );
 
-  const data = job.nodes.map(
-    (node): JobGraphNodeData => ({
-      node,
-      execution: executions.get(node.id),
-      reason: path.skipped.get(node.id),
-      outputs: outputsOf(node, executions.get(node.id), errorUsed.has(node.id)),
-    }),
-  );
-  const heights = new Map(data.map(({ node, outputs }) => [node.id, jobNodeHeight(outputs)]));
+  const data = job.nodes.map((node): JobGraphNodeData => ({
+    node,
+    execution: executions.get(node.id),
+    reason: path.skipped.get(node.id),
+    outputs: outputsOf(node, executions.get(node.id), errorUsed.has(node.id)),
+  }));
+  const heights = new Map(data.map(entry => [entry.node.id, heightOf(entry)]));
   const positions = layout(job.nodes, heights);
 
   return {
     // The known size: the view fits the graph at the load, before xyflow measures the nodes.
-    nodes: data.map(entry => ({
-      id: entry.node.id,
-      type: 'jobNode',
-      position: positions.get(entry.node.id) ?? { x: 0, y: 0 },
-      initialWidth: JOB_NODE.width,
-      initialHeight: heights.get(entry.node.id),
-      data: entry,
-    })),
-    edges: job.nodes.flatMap(node =>
-      node.deps
-        .filter(need => need.node !== node.id && ids.has(need.node))
-        .map(need => {
-          const state = path.needs.get(needKey(node.id, need)) ?? 'waiting';
-          const error = need.port === ERROR_PORT && state === 'open';
-          return {
-            id: needKey(node.id, need),
-            source: need.node,
+    nodes: [
+      {
+        id: START_NODE_ID,
+        type: 'startNode' as const,
+        position: positions.get(START_NODE_ID) ?? { x: 0, y: 0 },
+        initialWidth: JOB_NODE.startWidth,
+        initialHeight: JOB_NODE.head,
+        data: { status: job.status },
+      },
+      ...data.map(entry => ({
+        id: entry.node.id,
+        type: 'jobNode' as const,
+        position: positions.get(entry.node.id) ?? { x: 0, y: 0 },
+        initialWidth: JOB_NODE.width,
+        initialHeight: heights.get(entry.node.id),
+        data: entry,
+      })),
+    ],
+    edges: job.nodes.flatMap((node): Edge[] => {
+      const needs = node.deps.filter(need => need.node !== node.id && ids.has(need.node));
+      if (!needs.length) {
+        const state = job.startedAt ? 'open' : 'waiting';
+        return [
+          {
+            id: `${START_NODE_ID}->${node.id}`,
+            source: START_NODE_ID,
             target: node.id,
-            ...(need.port ? { sourceHandle: need.port } : {}),
-            type: 'smoothstep',
             data: { state },
-            style: error ? 'stroke: var(--destructive); stroke-width: 1.5;' : EDGE_STYLES[state],
-          };
-        }),
-    ),
+            ...edgeLook(state),
+          },
+        ];
+      }
+      return needs.map(need => {
+        const state = path.needs.get(needKey(node.id, need)) ?? 'waiting';
+        const error = need.port === ERROR_PORT && state === 'open';
+        return {
+          id: needKey(node.id, need),
+          source: need.node,
+          target: node.id,
+          ...(need.port ? { sourceHandle: need.port } : {}),
+          data: { state },
+          ...edgeLook(state, error),
+        };
+      });
+    }),
   };
 };

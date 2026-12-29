@@ -1,7 +1,14 @@
-// @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import type { JobEntity, JobNode } from '@base/features/jobs/domain/entities/job.entity.ts';
-import { JOB_NODE, jobGraph } from '../job-graph.presenter.ts';
+import {
+  JOB_NODE,
+  START_NODE_ID,
+  jobGraph,
+  nodeCode,
+  nodeKindLabel,
+  nodeKindOf,
+  type JobFlowNode,
+} from '../job-graph.presenter.ts';
 
 const node = (id: string, deps: JobNode['deps'] = [], kind: JobNode['kind'] = 'run'): JobNode => ({
   id,
@@ -19,6 +26,10 @@ const job = (nodes: JobNode[], executions: JobEntity['nodeExecutions'] = []): Jo
   createdAt: '',
   updatedAt: '',
 });
+
+/** The cards of the nodes, without the card of the whole job. */
+const cards = (graph: ReturnType<typeof jobGraph>) =>
+  graph.nodes.filter((flowNode): flowNode is JobFlowNode => flowNode.type === 'jobNode');
 
 describe('jobGraph', () => {
   const nodes = [
@@ -56,7 +67,7 @@ describe('jobGraph', () => {
   });
 
   it('marks the chosen ports of a switch, and shows the error port of a node that a need names', () => {
-    const { nodes: flow } = jobGraph(job(nodes, [ran('completed', 'is-main', ['true'])]));
+    const flow = cards(jobGraph(job(nodes, [ran('completed', 'is-main', ['true'])])));
     const byId = Object.fromEntries(flow.map(flowNode => [flowNode.id, flowNode.data]));
 
     expect(byId['is-main'].outputs).toEqual([
@@ -68,12 +79,14 @@ describe('jobGraph', () => {
   });
 
   it('says why a skipped node did not run', () => {
-    const { nodes: flow } = jobGraph(
-      job(nodes, [
-        ran('completed', 'build'),
-        ran('completed', 'is-main', []),
-        ran('skipped', 'deploy'),
-      ]),
+    const flow = cards(
+      jobGraph(
+        job(nodes, [
+          ran('completed', 'build'),
+          ran('completed', 'is-main', []),
+          ran('skipped', 'deploy'),
+        ]),
+      ),
     );
     expect(flow.find(flowNode => flowNode.id === 'deploy')?.data.reason).toBe('not-taken');
   });
@@ -91,15 +104,47 @@ describe('jobGraph', () => {
     const chain = Array.from({ length: 256 }, (_, i) =>
       node(`n${i}`, i % 16 === 0 ? [] : [{ node: `n${i - 1}` }]),
     );
-    const { nodes: flow, edges } = jobGraph(job(chain));
+    const graph = jobGraph(job(chain));
+    const flow = cards(graph);
 
     expect(flow).toHaveLength(256);
-    expect(edges).toHaveLength(240);
+    // 240 needs, and the 16 first nodes after the card of the job.
+    expect(graph.edges).toHaveLength(256);
     expect(new Set(flow.map(({ position }) => `${position.x},${position.y}`)).size).toBe(256);
-    expect(Math.max(...flow.map(({ position }) => position.x))).toBe(15 * (JOB_NODE.width + 56));
+    expect(Math.max(...flow.map(({ position }) => position.x))).toBe(16 * (JOB_NODE.width + 72));
+  });
+
+  it('starts from the card of the job, which the nodes with no need follow', () => {
+    const { nodes: flow, edges } = jobGraph(job(nodes));
+
+    expect(flow[0]).toMatchObject({ id: START_NODE_ID, data: { status: 'completed' } });
+    expect(edges.filter(edge => edge.source === START_NODE_ID).map(edge => edge.target)).toEqual([
+      'build',
+    ]);
   });
 
   it('draws a job with no snapshot node as an empty graph', () => {
     expect(jobGraph(job([]))).toEqual({ nodes: [], edges: [] });
+  });
+});
+
+describe('the kind and the code of a node', () => {
+  const script = {
+    ...node('lint'),
+    step: { shell: 'bash' as const, code: '#!/bin/bash\nset -e\npnpm lint' },
+  };
+  const command = { ...node('build'), step: { code: 'pnpm build' } };
+
+  it('tells a script from a command, as the editor does', () => {
+    expect([script, command, node('join', [], 'merge')].map(nodeKindOf)).toEqual([
+      'script',
+      'exec',
+      'merge',
+    ]);
+    expect([script, command].map(nodeKindLabel)).toEqual(['bash', 'command']);
+  });
+
+  it('shows the first line that says what the script does', () => {
+    expect([script, command, node('newer')].map(nodeCode)).toEqual(['pnpm lint', 'pnpm build', '']);
   });
 });

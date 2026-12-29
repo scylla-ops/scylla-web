@@ -2,6 +2,11 @@ import type { LucideIcon } from '@scylla/ui';
 import { t } from '@scylla/ui/i18n';
 import { cn } from '@scylla/ui/utils';
 import {
+  KIND_TONES,
+  nodeIcon,
+  scriptPreview,
+} from '@shared/presentation/presenters/node-kind.presenter.ts';
+import {
   nodeIssue,
   portsOf,
   runsStep,
@@ -16,22 +21,11 @@ import {
 import { pipelineMessages } from '../messages/pipeline.messages.ts';
 import { nodeMessages } from '../messages/node.messages.ts';
 import { nodeIssueText } from './node-issue.presenter.ts';
-import { KIND_TONES, nodeIcon } from './node-kind.presenter.ts';
-
-/** A shebang, a comment or a `set -e` says nothing about what the node does. */
-const isNoise = (line: string) => line.startsWith('#') || /^set\s/.test(line);
 
 /** One line that tells what the node runs: the command, or the first meaningful script line. A switch and a merge run nothing. */
 export const nodePreview = (definition: NodeDefinition): string => {
   if (definition.kind === 'exec') return [definition.command, ...definition.args].join(' ').trim();
-  if (definition.kind !== 'script') return '';
-
-  return (
-    definition.script
-      .split('\n')
-      .map(line => line.trim())
-      .find(line => line !== '' && !isNoise(line)) ?? ''
-  );
+  return definition.kind === 'script' ? scriptPreview(definition.script) : '';
 };
 
 export const envCounts = (definition: NodeDefinition) => {

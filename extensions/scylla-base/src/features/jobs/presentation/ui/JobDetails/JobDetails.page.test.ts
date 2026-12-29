@@ -819,7 +819,7 @@ describe('JobDetailsPage', () => {
       expect(graphNode('test')).toHaveAttribute('aria-pressed', 'false');
     });
 
-    it('opens the whole job log from the button above the graph', async () => {
+    it('opens the whole job log from the start node of the graph', async () => {
       await renderPage(conditional());
       await showGraph();
 

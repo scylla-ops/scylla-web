@@ -6,7 +6,7 @@
   import { detectParameters } from '@base/features/pipeline/domain/entities/fragment.entity.ts';
   import type { PipelineNodeEntity } from '@base/features/pipeline/domain/entities/pipeline-node.entity.ts';
   import { libraryMessages } from '@base/features/pipeline/presentation/messages/library.messages.ts';
-  import { nodeIcon } from '@base/features/pipeline/presentation/presenters/node-kind.presenter.ts';
+  import { nodeIcon } from '@shared/presentation/presenters/node-kind.presenter.ts';
   import ParameterKey from '@base/features/pipeline/presentation/ui/library/ParameterKey.svelte';
   import { FragmentIcon } from '@shared/presentation/ui';
 

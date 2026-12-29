@@ -175,7 +175,6 @@ presentation/
                                              git-events, starter (.messages.ts)
   presenters/                                domain data → what a view shows (plain TS, tested)
     node-summary.presenter.ts                summarize (what a node shows), nodePreview, envCounts
-    node-kind.presenter.ts                   icon and colours of each kind of node
     node-issue.presenter.ts                  the text of what stops a node (nodeIdIssueText, nodeIssueText)
     switch-form.presenter.ts                 the tests in two groups, the kinds of a value
     node-list.presenter.ts                   the rows, stages and links of the node list

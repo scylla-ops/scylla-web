@@ -91,8 +91,9 @@
       open={place.open}
       onSelect={place.select}
       {display}
-      compact={layout.isCompact}
-      panel={viewer}
+      onClose={place.close}
+      stacked={layout.isCompact}
+      log={viewer}
     />
   {:else if layout.isCompact}
     <JobNodeSelect

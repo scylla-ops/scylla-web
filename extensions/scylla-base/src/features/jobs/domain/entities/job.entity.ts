@@ -176,6 +176,14 @@ export interface JobNode {
   deps: JobNeed[];
   /** The ports of a switch: its cases in order, then `otherwise`. */
   ports: string[];
+  /** What a run node runs. Unset for another node, and for a step newer than this build. */
+  step?: JobNodeStep;
+}
+
+/** A script with its shell, or a command with its arguments (no shell). */
+export interface JobNodeStep {
+  shell?: 'sh' | 'bash';
+  code: string;
 }
 
 /** `unknown`: an outcome newer than this build. */

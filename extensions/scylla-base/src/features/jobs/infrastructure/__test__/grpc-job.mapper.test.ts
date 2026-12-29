@@ -10,7 +10,7 @@ import {
   type NodeRun,
   UnfitReason,
 } from '@base/generated/scylla/pipelines/v1/job.ts';
-import type { Node } from '@base/generated/scylla/pipelines/v1/pipeline.ts';
+import { type Node, Shell } from '@base/generated/scylla/pipelines/v1/pipeline.ts';
 import {
   ApprovalState,
   SourceEvent,
@@ -410,12 +410,16 @@ describe('the snapshot of the nodes', () => {
             step: { oneofKind: 'merge', merge: {} },
           },
           { ...node('newer'), step: { oneofKind: undefined } },
+          {
+            ...node('lint'),
+            step: { oneofKind: 'script', script: { shell: Shell.BASH, source: 'pnpm lint' } },
+          },
         ],
       }),
     );
 
     expect(nodes).toEqual([
-      { id: 'test', kind: 'run', deps: [], ports: [] },
+      { id: 'test', kind: 'run', deps: [], ports: [], step: { code: 'true' } },
       { id: 'is-main', kind: 'switch', deps: [{ node: 'test' }], ports: ['true', 'false'] },
       {
         id: 'join',
@@ -427,6 +431,13 @@ describe('the snapshot of the nodes', () => {
         ports: [],
       },
       { id: 'newer', kind: 'run', deps: [], ports: [] },
+      {
+        id: 'lint',
+        kind: 'run',
+        deps: [],
+        ports: [],
+        step: { shell: 'bash', code: 'pnpm lint' },
+      },
     ]);
   });
 });

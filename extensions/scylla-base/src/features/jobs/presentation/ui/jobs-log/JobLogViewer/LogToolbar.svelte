@@ -7,7 +7,6 @@
   import Maximize2Icon from '@lucide/svelte/icons/maximize-2';
   import Minimize2Icon from '@lucide/svelte/icons/minimize-2';
   import WrapTextIcon from '@lucide/svelte/icons/wrap-text';
-  import XIcon from '@lucide/svelte/icons/x';
   import type { Attachment } from 'svelte/attachments';
   import {
     Badge,
@@ -29,14 +28,14 @@
   interface Props {
     viewer: JobLogViewerState;
     display: LogDisplay;
-    title: string;
+    /** Unset: the side panel shows it. */
+    title?: string;
     /** The job runs: new lines can come. */
     isLive: boolean;
     searchField: Attachment<HTMLInputElement>;
     fullscreen: boolean;
     onToggleFullscreen: () => void;
     onDownload: (raw: boolean) => void;
-    onClose?: () => void;
   }
 
   let {
@@ -48,7 +47,6 @@
     fullscreen,
     onToggleFullscreen,
     onDownload,
-    onClose,
   }: Props = $props();
 
   const errorCount = $derived(viewer.errors.items.length);
@@ -56,7 +54,9 @@
 
 <!-- The title of the log, its search, its errors, then the actions of the viewer. -->
 <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border bg-card px-3 py-1.5">
-  <h2 class="min-w-0 max-w-48 truncate text-sm text-foreground">{title}</h2>
+  {#if title}
+    <h2 class="min-w-0 max-w-48 truncate text-sm text-foreground">{title}</h2>
+  {/if}
 
   <LogSearch {viewer} field={searchField} />
 
@@ -127,8 +127,5 @@
       shortcut={fullscreen ? 'Esc' : 'F'}
       onclick={onToggleFullscreen}
     />
-    {#if onClose}
-      <ToolbarButton icon={XIcon} label={t(messages.closeLog)} onclick={onClose} />
-    {/if}
   </div>
 </div>

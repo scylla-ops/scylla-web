@@ -123,7 +123,7 @@ presentation/
     JobApprovalBlock.svelte                Approve and run / Reject of a job from a fork
     InvalidFileAlert.svelte                the errors of an invalid pipeline file
     UnfitRunnersAlert.svelte                the online runners that cannot get the code of a waiting job
-    JobGraph/                              the read-only xyflow graph, its node view, its context
+    JobGraph/                              the read-only xyflow graph, its cards (a node, the whole job), its context
   ui/jobs-table/JobSource/           the Source cell, two lines: author and title, then SHA with
                                      the report icon, ref, PRs
   messages/jobs.messages.ts                every string — `lingui extract` cannot read `.svelte`
@@ -266,9 +266,10 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   default icon.
 - **One node at a time.** The list (or the graph, as the display settings say) selects one node,
   or the whole job; the viewer shows its lines. In the graph view (`JobGraphWorkspace`), the canvas
-  takes the whole width and the viewer is a panel: it opens on a click, or with a URL that has
-  `node` or `#L<line>`, and closes with its button or `Escape` (the URL loses `node`). The whole
-  job, the checkout and the runner are buttons above the canvas. The checkout and a skipped node are entries too:
+  and the side panel of the log share one frame, as in the editor of `pipeline`: the panel is right
+  of the canvas, or under it in a narrow page. It opens on a click, or with a URL that has `node` or
+  `#L<line>`, and closes with its button, `Escape` or a click on the empty canvas (the URL loses
+  `node`). The start node is the whole job; the checkout and the runner are buttons on the canvas. The checkout and a skipped node are entries too:
   a skipped node shows why it did not run in place of its log.
 - **The viewer writes the clean text in CodeMirror, and the styles as marks.** `parseAnsiLine`
   keeps the color codes (8 colors; 256 and true colors take the nearest of the 8), bold, dim,
@@ -281,7 +282,8 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   a menu or a dialog, or with Ctrl, Cmd or Alt. Each one also has a labeled button.
 - **The display settings** (ANSI, wrap, timestamps, line numbers, size, list or graph) are in
   `localStorage` under `scylla.job-log.display`, and the width of the list under
-  `paneforge:scylla.job.log-split`. Both are in the tracker registry.
+  `paneforge:scylla.job.log-split`, the size of the log panel of the graph under
+  `paneforge:scylla.job.graph-log`. They are in the tracker registry.
 - **The line numbers are links**, out of the tab order: CodeMirror hides its gutters from
   assistive technology. A plain click writes `#L<line>` in the URL and marks the line.
 - **New strings go in `messages/jobs.messages.ts` (or `job-log.messages.ts` for the viewer), never
@@ -290,9 +292,12 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
 - **This module never imports `pipeline`.** `pipeline` imports `jobs` (the keys, `loadJobsPage`,
   `jobsByPipelinesQueries`), and `pnpm depcruise:cycles` refuses the module cycle, also for a
   type. So the graph of a job has its own snapshot type (`JobNode`: id, kind, needs, the ports of
-  a switch), its own proto mapping (`grpc-job.mapper.ts`) and its own column layout
+  a switch, the code of a step), its own proto mapping (`grpc-job.mapper.ts`) and its own column layout
   (`job-graph.presenter.ts`), with the rule of the editor: one column per stage, the targets of a
-  switch in the order of its ports.
+  switch in the order of its ports. The cards have the look of the detailed style of the editor:
+  the icons, the colours and the line of code come from `node-kind.presenter.ts` of `@shared`, which
+  the two use. When you change `PipelineNodeDetailed`, `MergeNode` or `StartNodeDetailed` of
+  `pipeline`, change `JobGraphNode` and `JobStartNode` also.
 - **The path of a job follows the run rule of the runner** (`jobPath`). A need with no port opens
   when its node completed, a port of a switch when the switch chose it (`ports` of the run), `error`
   when a node that runs a step failed after its last attempt; a cancelled node opens nothing, and a
@@ -303,7 +308,8 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
 - **The graph is read-only and follows the same query as the list** (`jobQueries.byId`, the
   3-second poll), on the dots of the canvas of the editor. No drag, no link, no delete. Its nodes carry their size
   (`initialWidth`, `initialHeight`), so the view fits at the load, before xyflow measures them, and
-  `keepFitted` (`@scylla/ui`) fits again at a resize until the user moves the view. A node is a
+  `keepFitted` (`@scylla/ui`) fits again at a resize until the user moves the view. Beside an open
+  log, the view frames the node of the log and the nodes linked to it: the whole graph is too small. A node is a
   button: a click shows its log, and the node of the log has a ring. A job with no snapshot node
   shows no graph, and the list has no List / Graph switch.
 - **`data-tour` attributes are anchors of the onboarding tour** (`job-details` on the job page). Keep them on the same

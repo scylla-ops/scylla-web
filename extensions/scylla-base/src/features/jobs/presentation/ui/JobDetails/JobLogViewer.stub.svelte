@@ -10,10 +10,9 @@
     fileName: string;
     note?: Snippet;
     unavailable?: string;
-    onClose?: () => void;
   }
 
-  let { nodeId, title, isLive, fullscreen, onFullscreenChange, fileName, note, unavailable, onClose }: Props =
+  let { nodeId, title, isLive, fullscreen, onFullscreenChange, fileName, note, unavailable }: Props =
     $props();
 </script>
 
@@ -27,7 +26,4 @@
   <button type="button" onclick={() => onFullscreenChange(!fullscreen)}>
     {fullscreen ? 'Exit full screen' : 'Full screen'}
   </button>
-  {#if onClose}
-    <button type="button" onclick={onClose}>Close the log</button>
-  {/if}
 </section>

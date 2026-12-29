@@ -77,6 +77,9 @@ presentation/presenters/workspace-icon.presenter.ts  workspaceIconProps, the def
 presentation/presenters/search-marks.presenter.ts  searchWords, matchesWords, markParts: the words
                                      of a search (the case and the accents do not count), and the
                                      parts of a text that MarkedText underlines
+presentation/presenters/node-kind.presenter.ts  NodeKind, nodeIcon, KIND_TONES, scriptPreview: the icon,
+                                     the colours and the line of code of a node, in the editor of
+                                     `pipeline` and in the graph of a job
 presentation/bulk-delete.state.ts    createBulkDelete: the bulk delete of a list, for
                                      `createFeatureSelection`: one message, no toast for each item
 presentation/command-bar-request.state.svelte.ts  requestCommandBar, commandBarRequests: a part
