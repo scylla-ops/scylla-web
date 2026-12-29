@@ -298,6 +298,10 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   the icons, the colours and the line of code come from `node-kind.presenter.ts` of `@shared`, which
   the two use. When you change `PipelineNodeDetailed`, `MergeNode` or `StartNodeDetailed` of
   `pipeline`, change `JobGraphNode` and `JobStartNode` also.
+- **The run gives its colour to a card of the graph** (`runLookOf`): green for a node that passed, red
+  for a failed one, yellow for a running one, with a light that turns round it (`RunningBorder`) and
+  an edge that moves. The card shows the state and the duration in the place of the kind. A node
+  that did not run keeps the border of the editor. With reduced motion, nothing moves.
 - **The path of a job follows the run rule of the runner** (`jobPath`). A need with no port opens
   when its node completed, a port of a switch when the switch chose it (`ports` of the run), `error`
   when a node that runs a step failed after its last attempt; a cancelled node opens nothing, and a

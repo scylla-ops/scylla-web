@@ -8,26 +8,34 @@
   import { getStatusConfig } from '@shared/utils/status-config.ts';
   import {
     JOB_NODE,
+    runLookOf,
     type JobStartFlowNode,
   } from '@base/features/jobs/presentation/presenters/job-graph.presenter.ts';
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
   import { getJobGraph, JOB_HANDLE } from './job-graph.context.ts';
+  import RunningBorder from './RunningBorder.svelte';
 
   let { data }: NodeProps<JobStartFlowNode> = $props();
 
   const graph = getJobGraph();
   const config = $derived(getStatusConfig(data.status));
   const selected = $derived(graph.isSelected(null));
+  const look = $derived(runLookOf(data.status));
 </script>
 
-<!-- The whole job, as the start node of the editor: a click opens the log of all the nodes. -->
+<!-- The whole job, as the start node of the editor, in the colour of its run: a click opens the log of all the nodes. -->
 <div
   class={cn(
-    'rounded-[10px] border border-primary/45 bg-card shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-primary',
-    selected && 'ring-[3px] ring-primary/20',
+    'relative rounded-[10px] border bg-card shadow-xs transition-[border-color,box-shadow] duration-150 hover:shadow-md',
+    look
+      ? cn(look.border, selected ? look.ring : look.halo)
+      : cn('border-primary/45 hover:border-primary', selected && 'ring-[3px] ring-primary/20'),
   )}
   style="width: {JOB_NODE.startWidth}px;"
 >
+  {#if data.status === 'running'}
+    <RunningBorder />
+  {/if}
   <button
     type="button"
     aria-pressed={selected}
@@ -47,6 +55,6 @@
     type="source"
     position={Position.Right}
     isConnectable={false}
-    class={cn(JOB_HANDLE, 'border-primary!')}
+    class={cn(JOB_HANDLE, look?.handle ?? 'border-primary!')}
   />
 </div>

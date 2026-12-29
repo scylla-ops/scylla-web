@@ -92,7 +92,8 @@ storm. `pipeline` and the pages here run them with `createQueries`, sharing one 
 
 A pipeline with a switch, a merge or an error port does not run each node: the job takes a path.
 The details page draws it in place of the list of the nodes, as a read-only graph of the nodes of the
-pipeline at the start of the job: a closed need is grey and dashed, a node that the path did not
+pipeline at the start of the job: a node has the colour of its state (green, red, or
+yellow with a light that turns while it runs), a closed need is grey and dashed, a node that the path did not
 reach is faded with a dashed border, and the chosen ports of a switch are marked. The list says
 the same in words: the ports that a switch chose, "Not taken" for a node that the path did not
 reach, and the nodes of the error branch of a failure.

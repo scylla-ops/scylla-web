@@ -4,17 +4,19 @@
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
   import { KIND_TONES, nodeIcon } from '@shared/presentation/presenters/node-kind.presenter.ts';
+  import { formatDuration } from '@shared/utils/date-utils.ts';
   import { toStatusState } from '@shared/utils/job-status.utils.ts';
   import { getStatusConfig } from '@shared/utils/status-config.ts';
   import {
     JOB_NODE,
     nodeCode,
-    nodeKindLabel,
     nodeKindOf,
+    runLookOf,
     type JobFlowNode,
   } from '@base/features/jobs/presentation/presenters/job-graph.presenter.ts';
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
   import { getJobGraph, JOB_HANDLE } from './job-graph.context.ts';
+  import RunningBorder from './RunningBorder.svelte';
 
   let { id, data }: NodeProps<JobFlowNode> = $props();
 
@@ -25,11 +27,13 @@
   const kind = $derived(nodeKindOf(data.node));
   const Icon = $derived(nodeIcon(kind));
   const tone = $derived(KIND_TONES[kind]);
+  const look = $derived(runLookOf(state));
+  const duration = $derived(graph.durationOf(id));
   const code = $derived(nodeCode(data.node));
   const selected = $derived(graph.isSelected(id));
   const merge = $derived(kind === 'merge');
   const ports = $derived(data.outputs.filter(output => output.port));
-  const handle = $derived(cn(JOB_HANDLE, selected ? tone.handle : 'border-input!'));
+  const handle = $derived(cn(JOB_HANDLE, look?.handle ?? (selected ? tone.handle : 'border-input!')));
 
   /** The rows of the ports end at the padding of the card (12 px): each handle is at its row. */
   const portTop = (row: number) =>
@@ -47,22 +51,27 @@
 {/snippet}
 
 <!--
-  A card of the editor (a pill for a merge), with the state of the run at the right; red when the
-  node failed, dashed and faded when the path did not reach it. The node is a button that opens the
+  A card of the editor (a pill for a merge) in the colour of its run: green when the node passed, red
+  when it failed, yellow with a light that turns while it runs; dashed and faded when the path did
+  not reach it. The node is a button that opens the
   log; the handles stay outside it.
 -->
 <div
   class={cn(
-    'relative border bg-card shadow-xs transition-[border-color,box-shadow] duration-150',
+    'relative border bg-card shadow-xs transition-[border-color,box-shadow] duration-150 hover:shadow-md',
     merge ? 'rounded-full' : 'rounded-[10px]',
     notTaken && 'border-dashed',
-    state === 'failed' && 'border-destructive',
-    selected
-      ? cn('ring-[3px]', state === 'failed' ? 'ring-destructive/20' : cn(tone.border, tone.ring))
-      : state !== 'failed' && 'hover:border-input',
+    look
+      ? cn(look.border, selected ? look.ring : look.halo)
+      : selected
+        ? cn('ring-[3px]', tone.border, tone.ring)
+        : 'hover:border-input',
   )}
   style={merge ? undefined : `width: ${JOB_NODE.width}px;`}
 >
+  {#if state === 'running'}
+    <RunningBorder />
+  {/if}
   <Handle type="target" position={Position.Left} isConnectable={false} class={handle} />
   <button
     type="button"
@@ -84,8 +93,10 @@
         {@render icon('size-7 rounded-lg', 'size-4')}
         <span class="flex min-w-0 flex-1 flex-col">
           <span class="truncate text-[13px] leading-tight font-semibold">{id}</span>
-          <span class="truncate text-[11px] text-muted-foreground">
-            {nodeKindLabel(data.node)} · {notTaken ? t(jobsMessages.notTaken) : t(config.label)}
+          <span class="truncate text-[11px] text-muted-foreground tabular-nums">
+            {notTaken ? t(jobsMessages.notTaken) : t(config.label)}{duration === null
+              ? ''
+              : ` · ${formatDuration(duration)}`}
           </span>
         </span>
         {@render shape()}
@@ -122,8 +133,8 @@
       isConnectable={false}
       class={cn(
         handle,
-        output.error && 'border-destructive! bg-destructive!',
-        output.chosen && 'border-foreground! bg-foreground!',
+        output.error && 'border-status-failed! bg-status-failed!',
+        output.chosen && 'border-status-passed! bg-status-passed!',
       )}
       style={output.port ? portTop(ports.indexOf(output)) : undefined}
     />

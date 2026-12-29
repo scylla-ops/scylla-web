@@ -113,6 +113,12 @@
     --xy-controls-button-border-color: var(--border);
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .graph :global(.svelte-flow__edge.animated path) {
+      animation: none;
+    }
+  }
+
   .graph :global(.svelte-flow__attribution) {
     background: transparent;
   }

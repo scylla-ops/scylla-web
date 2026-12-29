@@ -66,6 +66,7 @@
         {job}
         selectedId={open ? selectedId : undefined}
         onSelectNode={onSelect}
+        durationOf={id => items.find(item => item.id === id)?.duration ?? null}
         onPaneClick={() => {
           if (open) onClose();
         }}

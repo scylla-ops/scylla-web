@@ -17,17 +17,20 @@
     selectedId: string | null | undefined;
     /** A click on a node: the page opens its log. */
     onSelectNode: (nodeId: string | null) => void;
+    /** The seconds that a node ran. */
+    durationOf: (nodeId: string) => number | null;
     /** A click on the empty canvas. */
     onPaneClick: () => void;
     /** The panels over the canvas. */
     children?: Snippet;
   }
 
-  let { job, selectedId, onSelectNode, onPaneClick, children }: Props = $props();
+  let { job, selectedId, onSelectNode, durationOf, onPaneClick, children }: Props = $props();
 
   setJobGraph({
     select: nodeId => onSelectNode(nodeId),
     isSelected: nodeId => nodeId === selectedId,
+    durationOf: nodeId => durationOf(nodeId),
   });
 
   // The same query as the list: each poll draws the job again.

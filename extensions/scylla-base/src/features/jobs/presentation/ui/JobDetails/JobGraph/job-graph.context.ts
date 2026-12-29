@@ -6,6 +6,8 @@ export interface JobGraphContext {
   select: (nodeId: string | null) => void;
   /** Whether the log of the node, or of the whole job, is open. */
   isSelected: (nodeId: string | null) => boolean;
+  /** The seconds that the node ran. It moves with the clock. */
+  durationOf: (nodeId: string) => number | null;
 }
 
 export const [getJobGraph, setJobGraph] = createContext<JobGraphContext>();

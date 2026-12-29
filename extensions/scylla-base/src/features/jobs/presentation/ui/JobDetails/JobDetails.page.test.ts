@@ -795,6 +795,26 @@ describe('JobDetailsPage', () => {
       expect(graphNode('build').parentElement).not.toHaveClass('border-dashed');
     });
 
+    it('gives a node the colour of its run, and a light that turns to a running one only', async () => {
+      const { nodeExecutions } = conditional();
+      await renderPage(
+        conditional({
+          status: 'running',
+          nodeExecutions: nodeExecutions.map(execution =>
+            execution.id === 'notify' ? { ...execution, state: 'running' } : execution,
+          ),
+        }),
+      );
+      await showGraph();
+
+      const light = (id: string) =>
+        graphNode(id).parentElement!.querySelector('[data-slot="running-border"]');
+      expect(graphNode('build').parentElement).toHaveClass('border-status-passed');
+      expect(graphNode('test').parentElement).toHaveClass('border-status-failed');
+      expect(light('notify')).toBeInTheDocument();
+      expect(light('build')).not.toBeInTheDocument();
+    });
+
     it('opens the log of a node clicked in the graph, and marks it', async () => {
       await renderPage(conditional());
       await showGraph();

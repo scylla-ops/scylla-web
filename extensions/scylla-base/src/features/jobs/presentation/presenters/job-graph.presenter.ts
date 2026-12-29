@@ -143,17 +143,56 @@ const layout = (nodes: JobNode[], heights: Map<string, number>): Map<string, XYP
   return positions;
 };
 
-/** An open need is solid; a closed one is grey and dashed; one that waits is light. */
+export interface RunLook {
+  border: string;
+  /** The light halo round the card. */
+  halo: string;
+  /** The ring of the card of the open log. */
+  ring: string;
+  handle: string;
+}
+
+/** The card of each state that a run gives. A node that did not run keeps the card of the editor. */
+const RUN_LOOKS: Partial<Record<string, RunLook>> = {
+  completed: {
+    border: 'border-status-passed',
+    halo: 'ring-2 ring-status-passed/15',
+    ring: 'ring-4 ring-status-passed/35',
+    handle: 'border-status-passed!',
+  },
+  failed: {
+    border: 'border-status-failed',
+    halo: 'ring-2 ring-status-failed/20',
+    ring: 'ring-4 ring-status-failed/35',
+    handle: 'border-status-failed!',
+  },
+  running: {
+    border: 'border-status-running/60',
+    halo: 'ring-2 ring-status-running/20',
+    ring: 'ring-4 ring-status-running/35',
+    handle: 'border-status-running!',
+  },
+};
+
+export const runLookOf = (state: string): RunLook | undefined => RUN_LOOKS[state];
+
+/** An open need is solid and green; a closed one is grey and dashed; one that waits is light. */
 const EDGE_COLORS: Record<NeedState, string> = {
-  open: 'var(--muted-foreground)',
+  open: 'var(--status-passed)',
   closed: 'var(--input)',
   waiting: 'var(--input)',
 };
 
-/** An edge of the editor, in the colour of its state. */
-const edgeLook = (state: NeedState, error = false) => {
-  const color = error ? 'var(--destructive)' : EDGE_COLORS[state];
+/** An edge of the editor, in the colour of its state. The one that a running node took moves. */
+const edgeLook = (state: NeedState, { error = false, running = false } = {}) => {
+  const animated = running && state === 'open';
+  const color = animated
+    ? 'var(--status-running)'
+    : error
+      ? 'var(--status-failed)'
+      : EDGE_COLORS[state];
   return {
+    animated,
     type: 'smoothstep',
     pathOptions: { borderRadius: 14 },
     markerEnd: { type: MarkerType.ArrowClosed, color, width: 16, height: 16 },
@@ -205,6 +244,7 @@ export const jobGraph = (
       })),
     ],
     edges: job.nodes.flatMap((node): Edge[] => {
+      const running = executions.get(node.id)?.state === 'running';
       const needs = node.deps.filter(need => need.node !== node.id && ids.has(need.node));
       if (!needs.length) {
         const state = job.startedAt ? 'open' : 'waiting';
@@ -214,7 +254,7 @@ export const jobGraph = (
             source: START_NODE_ID,
             target: node.id,
             data: { state },
-            ...edgeLook(state),
+            ...edgeLook(state, { running }),
           },
         ];
       }
@@ -227,7 +267,7 @@ export const jobGraph = (
           target: node.id,
           ...(need.port ? { sourceHandle: need.port } : {}),
           data: { state },
-          ...edgeLook(state, error),
+          ...edgeLook(state, { error, running }),
         };
       });
     }),

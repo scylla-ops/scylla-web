@@ -39,7 +39,7 @@ describe('jobGraph', () => {
     node('deploy', [{ node: 'is-main', port: 'true' }]),
     node('notify', [{ node: 'build', port: 'error' }]),
   ];
-  const ran = (state: 'completed' | 'skipped', id: string, ports: string[] = []) => ({
+  const ran = (state: 'completed' | 'skipped' | 'running', id: string, ports: string[] = []) => ({
     id,
     state,
     attempts: 1,
@@ -64,6 +64,18 @@ describe('jobGraph', () => {
     expect(deploy.style).toContain('stroke-dasharray');
     expect(cleanup).toMatchObject({ sourceHandle: 'false', data: { state: 'open' } });
     expect(cleanup.style).not.toContain('stroke-dasharray');
+  });
+
+  it('moves only the edge that a running node took', () => {
+    const { edges } = jobGraph(
+      job(nodes, [
+        ran('completed', 'build'),
+        ran('completed', 'is-main', ['false']),
+        ran('running', 'cleanup'),
+      ]),
+    );
+
+    expect(edges.filter(edge => edge.animated).map(edge => edge.target)).toEqual(['cleanup']);
   });
 
   it('marks the chosen ports of a switch, and shows the error port of a node that a need names', () => {
