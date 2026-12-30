@@ -323,7 +323,7 @@ describe('the selection of the projects', () => {
       expect(found).not.toBeNull();
       return found!;
     });
-    await userEvent.click(within(card).getByRole('checkbox', { name: 'Select' }));
+    await userEvent.click(within(card).getByRole('checkbox', { name: /^Select / }));
   };
   const selected = () => selectionStore.getState().selectedIds.projects ?? [];
   const clear = () => screen.queryByRole('button', { name: 'Clear' });

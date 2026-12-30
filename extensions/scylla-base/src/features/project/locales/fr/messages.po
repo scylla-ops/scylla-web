@@ -343,7 +343,7 @@ msgstr "Chargement…"
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:92
 msgid "Menu of {name}"
-msgstr ""
+msgstr "Menu de {name}"
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:105
 msgid "Move down"
@@ -572,7 +572,7 @@ msgstr "Sélectionner"
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:17
 msgid "Select {name}"
-msgstr ""
+msgstr "Sélectionner {name}"
 
 #: extensions/scylla-base/src/features/project/presentation/messages/project.messages.ts:5
 msgid "Select a workspace from the sidebar to view its projects"
