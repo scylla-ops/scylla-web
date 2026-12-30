@@ -188,6 +188,10 @@ msgstr "Dark theme {ratio}:1: set as a solid tile, light glyph ({glyph}:1)"
 msgid "Dark theme {ratio}:1: the color on its tint"
 msgstr "Dark theme {ratio}:1: the color on its tint"
 
+#: packages/ui/src/widget/ChartData/chart-data.messages.ts:6
+msgid "Data of {title}"
+msgstr "Data of {title}"
+
 #: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:7
 msgid "Delete"
 msgstr "Delete"
@@ -460,6 +464,14 @@ msgstr "Share link"
 #: packages/ui/src/controls/PasswordInput/password-input.messages.ts:4
 msgid "Show password"
 msgstr "Show password"
+
+#: packages/ui/src/widget/ChartData/chart-data.messages.ts:4
+msgid "Show the data as a table"
+msgstr "Show the data as a table"
+
+#: packages/ui/src/widget/ChartData/chart-data.messages.ts:5
+msgid "Show the data of {title} as a table"
+msgstr "Show the data of {title} as a table"
 
 #: packages/ui/src/controls/SearchSelect/search-select.messages.ts:6
 msgid "Show the options"

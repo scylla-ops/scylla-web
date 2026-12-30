@@ -82,6 +82,21 @@ describe('createStatusShape', () => {
     expect(distanceToForm(shape, 'failed')).toBeLessThan(0.001);
   });
 
+  it('stops the marbles of a run when the person reduces the motion, and starts them again', () => {
+    const shape = createStatusShape({ form: 'running', color: GREEN });
+    run(shape, 2);
+
+    shape.setReduced(true);
+    run(shape, 1);
+    const still = shape.positions();
+    run(shape, 1);
+    expect(shape.positions()).toEqual(still);
+
+    shape.setReduced(false);
+    run(shape, 0.5);
+    expect(shape.positions()).not.toEqual(still);
+  });
+
   it('draws an opaque form in the middle of the surface and leaves its corners clear', () => {
     const shape = createStatusShape({ form: 'passed', color: GREEN });
     const surface = { width: 40, height: 40, data: new Uint8ClampedArray(40 * 40 * 4) };

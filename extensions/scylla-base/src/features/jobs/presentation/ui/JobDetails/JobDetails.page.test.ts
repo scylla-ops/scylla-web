@@ -767,7 +767,7 @@ describe('JobDetailsPage', () => {
 
     const graph = () => screen.queryByRole('region', { name: 'Graph of the job' });
     const graphNode = (id: string) =>
-      within(graph()!).getByRole('button', { name: `Open the logs of ${id}` });
+      within(graph()!).getByRole('button', { name: new RegExp(`^Open the logs of ${id}, `) });
     const showGraph = () => userEvent.click(screen.getByRole('radio', { name: 'Graph' }));
 
     it('shows the list first, and the graph in its place on demand, as a saved choice', async () => {
@@ -791,6 +791,14 @@ describe('JobDetailsPage', () => {
       expect(graphNode('deploy').parentElement).toHaveClass('border-dashed');
       expect(graphNode('deploy')).toHaveTextContent('Not taken');
       expect(graphNode('build').parentElement).not.toHaveClass('border-dashed');
+    });
+
+    it('says the state of each node of the graph in its name, as the list does', async () => {
+      await renderPage(conditional());
+      await showGraph();
+
+      expect(graphNode('test')).toHaveAccessibleName('Open the logs of test, Failed');
+      expect(graphNode('deploy')).toHaveAccessibleName('Open the logs of deploy, Not taken');
     });
 
     it('opens the log of a node clicked in the graph, and marks it', async () => {

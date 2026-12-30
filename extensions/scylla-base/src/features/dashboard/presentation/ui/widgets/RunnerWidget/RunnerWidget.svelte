@@ -3,7 +3,7 @@
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
   import ServerIcon from '@lucide/svelte/icons/server';
   import { isOffline } from '@scylla/core-sdk';
-  import { ChartSegment, ChartSlot, Widget, WidgetHeaderLine, type LucideIcon, type WidgetSize } from '@scylla/ui';
+  import { ChartDataButton, ChartSegment, ChartSlot, Widget, WidgetHeaderLine, type LucideIcon, type WidgetSize } from '@scylla/ui';
   import { Badge, Button } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
@@ -17,6 +17,7 @@
   import type { DashboardWidgets } from '../dashboard-widgets.state.svelte.ts';
   import { linkMessages } from '@base/features/dashboard/presentation/messages/links.messages.ts';
   import { runnerLink, jobLink, jobMarkLink } from '../widget-navigation.ts';
+  import { loadData } from '@base/features/dashboard/presentation/presenters/chart-data.presenter.ts';
   import WidgetBody from '../parts/WidgetBody.svelte';
   import WidgetLink from '../parts/WidgetLink.svelte';
   import { createRunnerWidget } from './runner-widget.state.svelte.ts';
@@ -38,6 +39,9 @@
   const runner = $derived(view.runner);
   const cpuBars = $derived(view.bars.map(bar => bar.cpu));
   const ramBars = $derived(view.bars.map(bar => bar.ram));
+  const chartData = $derived(
+    (size === 'm' || size === 'l') && view.bars.length > 0 ? loadData(view.bars, period.timeZone ?? 'UTC') : undefined,
+  );
   const seen = $derived(
     runner?.connected ? t(messages.seenNow) : runner?.lastSeenAt ? t(messages.offlineFor(formatAge(runner.lastSeenAt))) : '',
   );
@@ -80,6 +84,11 @@
 
 {#snippet header(meta: string, end: { aside?: Snippet; action?: Snippet })}
   <div class="shrink-0"><WidgetHeaderLine {lead} {meta} {...end} height="h-6" /></div>
+{/snippet}
+
+{#snippet actions()}
+  {#if runner && chartData}<ChartDataButton title={runner.name} data={chartData} />{/if}
+  {#if size === 'l'}{@render open()}{/if}
 {/snippet}
 
 {#snippet open()}
@@ -175,7 +184,7 @@
         </div>
       {:else if size === 'm'}
         <div data-part="runner" class="flex min-h-0 flex-1 flex-col gap-3">
-          {@render header(view.facts.join(' · '), { aside: state })}
+          {@render header(view.facts.join(' · '), { aside: state, action: chartData ? actions : undefined })}
           <div class="flex min-h-0 flex-1 gap-6">
             <div class="flex w-[148px] shrink-0 flex-col gap-1.5">
               <span class="text-xs text-muted-foreground">{t(messages.running)}</span>
@@ -195,7 +204,7 @@
         </div>
       {:else}
         <div data-part="runner" class="flex min-h-0 flex-1 flex-col gap-3">
-          {@render header(view.facts.join(' · '), { action: open })}
+          {@render header(view.facts.join(' · '), { action: actions })}
           <div class="flex gap-10">
             {@render figure(view.figures ? String(view.figures.jobs) : NO_VALUE, t(messages.jobsIn(periodMeta(period.period))))}
             {@render figure(view.figures?.success ?? NO_VALUE, t(messages.success))}

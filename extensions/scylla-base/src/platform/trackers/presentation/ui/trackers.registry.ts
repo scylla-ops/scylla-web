@@ -63,6 +63,15 @@ export const SCYLLA_TRACKERS: readonly Tracker[] = [
     exempt: true,
   },
   {
+    name: 'scylla-motion',
+    type: 'local-storage',
+    provider: 'Scylla',
+    owner: 'scylla-web/packages/ui/src/stores/motion.store.ts',
+    purpose: msg`Keeps your choice to reduce the motion of the app, or to follow the setting of the system.`,
+    lifetime: lifetimes.untilCleared,
+    exempt: true,
+  },
+  {
     name: 'scylla-locale',
     type: 'local-storage',
     provider: 'Scylla',

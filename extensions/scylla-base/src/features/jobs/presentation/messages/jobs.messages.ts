@@ -85,7 +85,8 @@ export const jobsMessages = {
   noPortChosen: msg`No case matched: the switch opened no port.`,
   errorBranch: (nodes: string) => msg`The failure went to the error output: ${nodes}.`,
   jobGraph: msg`Graph of the job`,
-  openLogsOf: (id: string) => msg`Open the logs of ${id}`,
+  /** The name of a node of the graph: it replaces the text of the node, thus it says the state. */
+  openLogsOf: (id: string, status: string) => msg`Open the logs of ${id}, ${status}`,
   runner: msg`Runner`,
   runnerStep: msg`runner`,
   tryAgain: msg`Try again`,

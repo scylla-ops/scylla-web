@@ -271,8 +271,15 @@ scylla-base is the only place that changes the theme. The store also writes the 
 `color-scheme` for the parts that the browser draws. `index.html` repeats both for the first paint:
 `styles.test.ts` compares them.
 
+The motion store (`stores/motion.store.ts`) keeps the choice of the user (`system`, `reduce`) under
+the key `scylla-motion`. `reduce` sets `data-motion="reduce"` on `<html>`. **Reduced motion thus has
+two sources**, the OS and the app. In a class, use `motion-reduce:` or `motion-safe:`; in
+`styles.css`, `@variant motion-reduce`; in JavaScript, `prefersReducedMotion()`: each one reads the
+two sources. In the `<style>` of a component, a bare `@media (prefers-reduced-motion: reduce)` needs
+a second rule with `:global([data-motion='reduce'])`. `styles.test.ts` checks `styles.css`.
+
 `motion/` holds the transitions. `prefersReducedMotion()` is not optional decoration: the
-`@media (prefers-reduced-motion: reduce)` block in `styles.css` neutralises CSS animations and each
+`@variant motion-reduce` rules of `styles.css` neutralise CSS animations and each
 transition that moves (`transition-transform`, `transition-all`, `transition-[height,scale]`), but a
 Svelte transition writes inline styles from JavaScript and that query never sees it — every
 transition here asks and collapses its duration to zero. `springEasing({ bounce, duration })`
@@ -687,7 +694,8 @@ slash. Its accessible name is `label`; `data-state` gives the state to a test.
   screen.
 - **The raster is the hot path**: typed arrays and plain loops, run for each pixel of the box
   around the dots, each frame. Keep it so.
-- `prefers-reduced-motion`: every change is instant, nothing breathes or runs.
+- Reduced motion (the OS or the app): every change is instant, nothing breathes or runs. A change of
+  the setting applies to the shapes on the page (`setReduced`).
 - jsdom has no canvas: `test/setup.ts` gives no 2D context, and the shape keeps its name only.
 
 ## `ShareLinkButton`
@@ -781,6 +789,10 @@ library "scylla :: ui" publishes its page Widget.
   only, for a content that shows its own title. `shortTitle` is one word that replaces the title in
   `xs` on the narrow grid; the name of the widget stays `title`. A chart gives the names of its colors in `legend`,
   not in `aside`: with no room, they go under the title.
+- **A widget with a chart gives its values as a table** (`data`, a `ChartData`): the marks show them
+  on a hover only, or not at all. A button at the end of the header opens the table in a dialog. In
+  the size `xs`, the header has no room: the small chart (`side`) is the button. A `bare` widget puts
+  a `ChartDataButton` in its own header. Give `data` only while the chart shows.
 - **`@container/widgets` is the grid.** An element with its own container (`@container/card`) names
   the grid in its classes: `@max-3xl/widgets:`. A class with no name reads the nearest container.
 - **The padding is 24 px (16 px on a phone), 12 × 20 px for `xs`.** The corners are 16 px.

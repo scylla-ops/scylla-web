@@ -4,12 +4,13 @@
   import { cn } from '../../utils/index.ts';
   import { SIDEBAR_MOTION } from './sidebar-variants.ts';
 
-  type Props = HTMLAttributes<HTMLElement> & { children?: Snippet };
+  type Props = HTMLAttributes<HTMLDivElement> & { children?: Snippet };
 
   let { class: className, children, ...rest }: Props = $props();
 </script>
 
-<main
+<!-- A `div`: the page inside it has the one `main` of the document (`PageTransition`). -->
+<div
   data-slot="sidebar-inset"
   class={cn(
     'bg-background relative flex w-full flex-1 flex-col transition-[margin]',
@@ -20,4 +21,4 @@
   {...rest}
 >
   {@render children?.()}
-</main>
+</div>

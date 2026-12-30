@@ -14,6 +14,7 @@
   import AccountSecurity from './AccountSecurity.svelte';
   import PersonalTokensSection from '../PersonalTokens/PersonalTokensSection.svelte';
   import SettingsSection from '@base/features/user/presentation/ui/components/SettingsSection.svelte';
+  import MotionSwitch from '@base/features/user/presentation/ui/components/MotionSwitch/MotionSwitch.svelte';
   import ThemePicker from '@base/features/user/presentation/ui/components/ThemePicker/ThemePicker.svelte';
   import UserAvatarCard from '@base/features/user/presentation/ui/components/UserAvatarCard/UserAvatarCard.svelte';
   import UserProfileForm from '@base/features/user/presentation/ui/components/UserProfileForm/UserProfileForm.svelte';
@@ -79,6 +80,12 @@
                 description={t(userMessages.appearanceDescription)}
               >
                 <ThemePicker />
+              </SettingsSection>
+              <SettingsSection
+                title={t(userMessages.motion)}
+                description={t(userMessages.motionDescription)}
+              >
+                <MotionSwitch />
               </SettingsSection>
             {:else if current.id === 'security'}
               <AccountSecurity {page} />

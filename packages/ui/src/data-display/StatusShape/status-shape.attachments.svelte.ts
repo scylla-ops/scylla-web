@@ -1,6 +1,7 @@
 import { untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 import { prefersReducedMotion } from '../../motion/reduced-motion.ts';
+import { currentMotionPreference } from '../../stores/motion.store.ts';
 import { currentTheme } from '../../stores/theme.store.ts';
 import type { StatusState } from '../status-state.ts';
 import { createStatusShape, type Rgb } from './status-shape.engine.ts';
@@ -76,6 +77,12 @@ export const renderStatusShape =
       if (next === theme) return;
       theme = next;
       untrack(() => shape.recolor(colorOf(options().state)));
+    });
+
+    // The person can stop the motion of the app while the shape is on screen.
+    $effect(() => {
+      currentMotionPreference();
+      untrack(() => shape.setReduced(prefersReducedMotion()));
     });
 
     // A shape off screen keeps moving, but is not drawn.

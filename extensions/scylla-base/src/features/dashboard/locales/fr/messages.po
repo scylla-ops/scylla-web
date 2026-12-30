@@ -551,6 +551,11 @@ msgctxt "capacity"
 msgid "Busy slots · last 24 h"
 msgstr "Créneaux occupés · 24 dernières h"
 
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/chart-data.messages.ts:9
+msgctxt "chart data"
+msgid "Busy slots (average)"
+msgstr "Créneaux occupés (moyenne)"
+
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/activity.messages.ts:41
 msgctxt "activity"
 msgid "by {name}"
@@ -671,6 +676,11 @@ msgctxt "capacity"
 msgid "CPU"
 msgstr "CPU"
 
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/chart-data.messages.ts:10
+msgctxt "chart data"
+msgid "CPU"
+msgstr "CPU"
+
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/runner-widget.messages.ts:10
 msgctxt "runner widget"
 msgid "CPU"
@@ -729,6 +739,11 @@ msgstr "Tableaux de bord"
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/editor.messages.ts:49
 msgid "Data"
 msgstr "Données"
+
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/chart-data.messages.ts:6
+msgctxt "chart data"
+msgid "Day"
+msgstr "Jour"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/catalog.messages.ts:26
 msgid "Days × hours"
@@ -992,6 +1007,11 @@ msgstr "Santé"
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/catalog.messages.ts:25
 msgid "Heatmap"
 msgstr "Carte de chaleur"
+
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/chart-data.messages.ts:5
+msgctxt "chart data"
+msgid "Hour"
+msgstr "Heure"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/schedules.messages.ts:10
 msgctxt "schedules"
@@ -1824,6 +1844,11 @@ msgctxt "capacity"
 msgid "RAM"
 msgstr "RAM"
 
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/chart-data.messages.ts:11
+msgctxt "chart data"
+msgid "RAM"
+msgstr "RAM"
+
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/runner-widget.messages.ts:11
 msgctxt "runner widget"
 msgid "RAM"
@@ -1934,6 +1959,11 @@ msgstr "Durée d'exécution"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/catalog.messages.ts:50
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/widgets-view.messages.ts:46
+msgid "Run minutes"
+msgstr "Minutes d'exécution"
+
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/chart-data.messages.ts:8
+msgctxt "chart data"
 msgid "Run minutes"
 msgstr "Minutes d'exécution"
 
@@ -2594,6 +2624,11 @@ msgstr "déclencheur webhook · {pipeline}"
 msgctxt "webhooks"
 msgid "Webhooks"
 msgstr "Webhooks"
+
+#: extensions/scylla-base/src/features/dashboard/presentation/messages/chart-data.messages.ts:7
+msgctxt "chart data"
+msgid "Week"
+msgstr "Semaine"
 
 #: extensions/scylla-base/src/features/dashboard/presentation/messages/catalog.messages.ts:40
 msgid "What needs you"

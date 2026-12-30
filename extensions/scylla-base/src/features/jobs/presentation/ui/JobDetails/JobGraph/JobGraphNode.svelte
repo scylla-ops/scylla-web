@@ -19,6 +19,7 @@
   const state = $derived(data.execution?.state ?? 'pending');
   const config = $derived(getStatusConfig(state));
   const notTaken = $derived(data.reason === 'not-taken');
+  const statusText = $derived(notTaken ? t(jobsMessages.notTaken) : t(config.label));
   const ports = $derived(data.outputs.filter(output => output.port));
   const handle = 'size-2! border-[1.5px]! border-muted-foreground/60! bg-card!';
 
@@ -45,7 +46,7 @@
   <Handle type="target" position={Position.Left} isConnectable={false} class={handle} />
   <button
     type="button"
-    aria-label={t(jobsMessages.openLogsOf(id))}
+    aria-label={t(jobsMessages.openLogsOf(id, statusText))}
     aria-pressed={graph.isSelected(id)}
     class="nodrag nopan flex w-full cursor-pointer flex-col rounded-lg text-left"
     onclick={() => graph.select(id)}
@@ -56,7 +57,7 @@
         {id}
       </span>
       <span class="shrink-0 text-[10.5px]">
-        {notTaken ? t(jobsMessages.notTaken) : t(config.label)}
+        {statusText}
       </span>
     </span>
     {#each ports as output (output.port)}

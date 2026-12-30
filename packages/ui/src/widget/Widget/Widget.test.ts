@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { screen } from '@testing-library/svelte';
+import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { findTooltip, render, textSnippet } from '@test/render.ts';
 import Widget from './Widget.svelte';
@@ -141,5 +141,60 @@ describe('Widget', () => {
     expect(region.style.getPropertyValue('--widget-rows')).toBe('4');
     expect(region.style.getPropertyValue('--widget-columns-wide')).toBe('4');
     expect(region.style.getPropertyValue('--widget-rows-wide')).toBe('4');
+  });
+
+  describe('the data of its chart', () => {
+    const data = {
+      columns: ['Day', 'Completed', 'Failed'],
+      rows: [
+        { key: '2026-12-01', label: 'Mon 1 Dec', cells: ['12', '2'] },
+        { key: '2026-12-02', label: 'Tue 2 Dec', cells: ['9', '0'] },
+      ],
+      description: 'Last 14 days',
+    };
+
+    it('opens the values of the chart in a table, from a button that the keyboard reaches', async () => {
+      const user = userEvent.setup();
+      render(Widget, { size: 'm', title: 'Runs', data, children: textSnippet('bars') });
+
+      await user.tab();
+      const button = screen.getByRole('button', { name: 'Show the data of Runs as a table' });
+      expect(button).toHaveFocus();
+      await user.keyboard('{Enter}');
+
+      const table = await screen.findByRole('table', { name: 'Data of Runs' });
+      expect(screen.getByRole('dialog', { name: 'Data of Runs' })).toHaveAccessibleDescription(
+        'Last 14 days',
+      );
+      expect(
+        [...table.querySelectorAll('th[scope="col"]')].map(header => header.textContent.trim()),
+      ).toEqual(['Day', 'Completed', 'Failed']);
+      expect(screen.getByRole('rowheader', { name: 'Mon 1 Dec' })).toBeInTheDocument();
+      const first = within(screen.getAllByRole('row')[1]);
+      expect(first.getAllByRole('cell').map(cell => cell.textContent.trim())).toEqual(['12', '2']);
+    });
+
+    it('opens the table from the small chart in xs, where the header has no room', async () => {
+      const user = userEvent.setup();
+      render(Widget, {
+        size: 'xs',
+        title: 'Runs',
+        data,
+        side: textSnippet('bars'),
+        children: textSnippet('1'),
+      });
+
+      await user.click(screen.getByRole('button', { name: 'Show the data of Runs as a table' }));
+      expect(await screen.findByRole('table', { name: 'Data of Runs' })).toBeInTheDocument();
+    });
+
+    it('has no button in xs with no small chart, nor with a header that does not show', () => {
+      const { unmount } = render(Widget, { size: 'xs', title: 'Runs', data, children: textSnippet('1') });
+      expect(screen.queryByRole('button', { name: /as a table/ })).not.toBeInTheDocument();
+      unmount();
+
+      render(Widget, { size: 'm', title: 'Runs', bare: true, data, children: textSnippet('1') });
+      expect(screen.queryByRole('button', { name: /as a table/ })).not.toBeInTheDocument();
+    });
   });
 });

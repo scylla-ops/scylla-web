@@ -95,7 +95,8 @@ infrastructure/
   default-user.repository.ts         UserServiceClient → UserEntity
   grpc-user.mapper.ts                user, requests, access, session, delivery
 presentation/
-  user.commands.ts                   for the search bar: the theme, the glyph avatar, "Add user" (its dialog),
+  user.commands.ts                   for the search bar: the theme, the motion, the glyph avatar, "Add user"
+                                     (its dialog),
                                      "New personal token" (account/tokens?add)
   user.queries.ts                    the reads, the writes, `canListUsers`
   messages/user.messages.ts                every string the screens show
@@ -135,7 +136,7 @@ presentation/
                                      `openProfilePhoto` and `openGlyphAvatar`),
                                      UserAccessList/, SessionList,
                                      SessionRow/ (both pages),
-                                     ThemePicker/ (own page only)
+                                     ThemePicker/, MotionSwitch/ (own page only)
   presenters/user-agent.presenter.ts parseUserAgent: browser, system and kind of a session
   presenters/session-row.presenter.ts   the title and the activity of a session
   presenters/user-access.presenter.ts   the access of a user, grouped by workspace
@@ -252,6 +253,9 @@ user who has no workspace.
   copy, and `shell/presentation/layout/user-preferences.ts` sends the choice to the server
   (`platform/user-state`). The thumbnails use fixed colors (`theme-preview.ts`), copied from
   the tokens of `@scylla/ui/styles.css`: keep them in step.
+- **Motion is the only motion control of the app.** `MotionSwitch` calls `setMotionPreference` of
+  `@scylla/ui/stores`. Off means "follow the system", not "always animate". Like the theme, it has
+  no RPC: `user-preferences.ts` sends the choice to the server.
 - Passwords are write-only: no read returns one. Never log, store or display one.
 - **Sessions.** Both pages show the list in the Sessions section, then "Sign out everywhere
   else" (own page) or "Sign out everywhere" (another user). The current session has the badge

@@ -264,7 +264,7 @@ msgstr "Graphe"
 msgid "Graph of the job"
 msgstr "Graphe du job"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:95
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:96
 msgid "ID copied"
 msgstr "ID copié"
 
@@ -344,7 +344,7 @@ msgstr "Numéros de ligne"
 msgid "List"
 msgstr "Liste"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:96
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:97
 msgid "Loading…"
 msgstr "Chargement…"
 
@@ -444,9 +444,9 @@ msgstr "Non pris : le chemin ne l'a pas atteint"
 msgid "Only an editor of the project can approve this run."
 msgstr "Seul un éditeur du projet peut approuver cette exécution."
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:88
-msgid "Open the logs of {id}"
-msgstr "Ouvrir les journaux de {id}"
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:89
+msgid "Open the logs of {id}, {status}"
+msgstr "Ouvrir les journaux de {id}, {status}"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:87
 msgid "Pending"
@@ -593,11 +593,11 @@ msgstr "Exécution"
 msgid "Run your pipeline to create the first job"
 msgstr "Exécutez votre pipeline pour créer le premier job"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:90
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:91
 msgid "runner"
 msgstr "runner"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:89
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:90
 msgid "Runner"
 msgstr "Runner"
 
@@ -695,7 +695,7 @@ msgstr "L'échec est allé vers la sortie d'erreur : {nodes}."
 msgid "The job failed"
 msgstr "Le job a échoué"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:92
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:93
 msgid "The live log was interrupted. The lines above are still valid."
 msgstr "Le suivi en direct a été interrompu. Les lignes ci-dessus restent valables."
 
@@ -739,7 +739,7 @@ msgstr "Trop de jobs de cette pipeline attendaient un runner, et ce job était l
 msgid "Trigger of Scylla"
 msgstr "Déclencheur de Scylla"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:91
+#: extensions/scylla-base/src/features/jobs/presentation/messages/jobs.messages.ts:92
 msgid "Try again"
 msgstr "Réessayer"
 

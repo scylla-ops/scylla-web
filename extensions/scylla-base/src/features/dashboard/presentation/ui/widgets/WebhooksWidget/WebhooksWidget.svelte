@@ -14,6 +14,7 @@
   import { webhookMessages as messages } from '@base/features/dashboard/presentation/messages/webhooks.messages.ts';
   import { widgetMessages } from '@base/features/dashboard/presentation/messages/widgets.messages.ts';
   import { clockIn } from '@base/features/dashboard/presentation/presenters/zoned-day.presenter.ts';
+  import { deliveriesData } from '@base/features/dashboard/presentation/presenters/chart-data.presenter.ts';
   import type { DashboardWidgets } from '../dashboard-widgets.state.svelte.ts';
   import { viewPermissionName } from '@base/features/dashboard/presentation/presenters/permission-name.presenter.ts';
   import { linkMessages } from '@base/features/dashboard/presentation/messages/links.messages.ts';
@@ -74,6 +75,9 @@
     [...(stats?.connections ?? []), ...(stats?.triggers ?? [])]
       .filter(item => item.lastReceivedAt)
       .sort((a, b) => b.lastReceivedAt.localeCompare(a.lastReceivedAt))[0],
+  );
+  const chartData = $derived(
+    stats && stats.hours.length > 0 ? deliveriesData(stats.hours, timeZone) : undefined,
   );
   const highest = $derived(Math.max(1, ...(stats?.hours ?? []).map(hour => hour.delivered + hour.failed)));
   const hourLabels = $derived.by(() => {
@@ -148,6 +152,7 @@
   {size}
   {editing}
   title={t(messages.title)}
+  data={chartData}
   icon={WebhookIcon as LucideIcon}
   meta={size === 'xs' ? undefined : t(messages.hours24)}
   aside={size === 'm' || size === 'l' ? aside : undefined}

@@ -92,6 +92,9 @@ export const userMessages = {
 
   appearance: msg`Appearance`,
   appearanceDescription: msg`How Scylla looks on this device. System follows the setting of your operating system.`,
+  motion: msg`Motion`,
+  motionDescription: msg`The animations of the app: a job that runs, a live log, a page that opens. Reduce motion stops them, also when your operating system plays them.`,
+  reduceMotion: msg`Reduce motion`,
   themeLight: msg({ context: 'theme', message: 'Light' }),
   themeDark: msg({ context: 'theme', message: 'Dark' }),
   themeSystem: msg({ context: 'theme', message: 'System' }),
