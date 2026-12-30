@@ -54,7 +54,8 @@
       leaving && 'translate-x-12 opacity-0',
     )}
   >
-    <div
+    <!-- The one `main` of a public page: the router renders it with no frame. -->
+    <main
       class="flex w-full max-w-90 flex-1 flex-col items-center justify-center"
       {@attach holdColumnTop(() => holdTop)}
     >
@@ -78,7 +79,7 @@
       <div class="w-full">{@render children()}</div>
 
       {@render below?.()}
-    </div>
+    </main>
 
     {@render footer?.()}
   </div>

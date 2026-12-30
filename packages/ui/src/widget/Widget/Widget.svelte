@@ -3,6 +3,8 @@
   import type { LucideIcon } from '../../icon.ts';
   import { Tooltip, TooltipContent, TooltipTrigger } from '../../primitives/index.ts';
   import { cn } from '../../utils/index.ts';
+  import ChartDataButton from '../ChartData/ChartDataButton.svelte';
+  import type { ChartData } from '../ChartData/chart-data.ts';
   import WidgetHeaderLine from './WidgetHeaderLine.svelte';
   import { widgetSpanStyle, type WidgetSize } from '../widget-size.ts';
 
@@ -18,6 +20,12 @@
     aside?: Snippet;
     /** A control at the right end of the header: it always shows, and a long title is cut. */
     action?: Snippet;
+    /**
+     * The values of the chart that the content draws, as a table: a button at the end of the header
+     * opens it. Give it while the chart shows. In `xs`, the header has no room: `side` is the
+     * button. A `bare` widget puts a `ChartDataButton` in its own header.
+     */
+    data?: ChartData;
     /** The names of the colors of a chart, in place of `aside`. With no room, they go under the title. */
     legend?: Snippet;
     /** The header stays for the screen readers only: the content has its own title. */
@@ -38,6 +46,7 @@
     meta,
     aside,
     action,
+    data,
     legend,
     bare = false,
     editing,
@@ -60,6 +69,7 @@
     return () => observer.disconnect();
   };
   const compact = $derived(size === 'xs');
+  const shownData = $derived(compact || bare ? undefined : data);
   const short = $derived(compact && shortTitle && shortTitle !== title ? shortTitle : undefined);
 </script>
 
@@ -69,6 +79,13 @@
   {:else}
     {title}
   {/if}
+{/snippet}
+
+{#snippet actions()}
+  {#if shownData}
+    <ChartDataButton {title} data={shownData} />
+  {/if}
+  {@render action?.()}
 {/snippet}
 
 {#snippet lead()}
@@ -111,7 +128,7 @@
 >
   <div class={cn('flex min-h-0 min-w-0 flex-col', compact ? 'flex-1 justify-center gap-1' : 'contents')}>
     <header class={cn('min-w-0 shrink-0', bare && 'sr-only')}>
-      <WidgetHeaderLine {lead} {meta} aside={legend ?? aside} {action} height={compact ? 'h-4' : 'h-5'} wraps={!!legend} />
+      <WidgetHeaderLine {lead} {meta} aside={legend ?? aside} action={shownData || action ? actions : undefined} height={compact ? 'h-4' : 'h-5'} wraps={!!legend} />
     </header>
     <div data-part="widget-content" class={cn('flex min-h-0 min-w-0 flex-col', !compact && 'flex-1')}>
       {@render children()}
@@ -119,7 +136,11 @@
   </div>
   {#if side && compact}
     <div data-part="widget-side" class="flex shrink-0 items-center self-stretch @max-lg:hidden">
-      {@render side()}
+      {#if data}
+        <ChartDataButton {title} {data}>{@render side()}</ChartDataButton>
+      {:else}
+        {@render side()}
+      {/if}
     </div>
   {/if}
   {#if editing}

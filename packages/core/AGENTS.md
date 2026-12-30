@@ -205,6 +205,12 @@ module gives an access policy.
 - **The shell renders, it does not decide.** Every link comes from the `nav` of a route, every
   section from `navSections`, every part of the frame from a module's `shell`. No business
   word appears in `shell/`.
+- **The landmarks of the frame.** The first control of the frame is the link "Skip to content": it
+  moves the focus to the scroll area (`id="main-content"`). `PageTransition` gives the one `<main>`
+  of the page; `SidebarInset` is a `<div>`, so the `<header>` of the top bar stays outside `<main>`.
+  Do not add a second `<main>`. The rail is a `nav` with the name "Sections". The second sidebar
+  is a `nav` with the name of its section, or a `complementary` region when a module gives its panel.
+  It is one element whose `role` changes: a different element would stop its fades.
 - **The frame keeps free the band that an overlay covers.** `ShellFrame` sets the largest
   `shell.bottomInset` in `--shell-bottom-inset` on its scroll area, and the bottom padding of
   this area is at least that value. With no such overlay, it stays 8 px (32 px from `md`). The

@@ -188,6 +188,10 @@ msgstr "Thème sombre {ratio}:1 : ajusté en tuile pleine, glyphe clair ({glyph
 msgid "Dark theme {ratio}:1: the color on its tint"
 msgstr "Thème sombre {ratio}:1 : la couleur sur sa teinte"
 
+#: packages/ui/src/widget/ChartData/chart-data.messages.ts:6
+msgid "Data of {title}"
+msgstr "Données de {title}"
+
 #: packages/ui/src/layout/FeatureHeader/feature-header.messages.ts:7
 msgid "Delete"
 msgstr "Supprimer"
@@ -460,6 +464,14 @@ msgstr "Partager le lien"
 #: packages/ui/src/controls/PasswordInput/password-input.messages.ts:4
 msgid "Show password"
 msgstr "Afficher le mot de passe"
+
+#: packages/ui/src/widget/ChartData/chart-data.messages.ts:4
+msgid "Show the data as a table"
+msgstr "Afficher les données dans un tableau"
+
+#: packages/ui/src/widget/ChartData/chart-data.messages.ts:5
+msgid "Show the data of {title} as a table"
+msgstr "Afficher les données de {title} dans un tableau"
 
 #: packages/ui/src/controls/SearchSelect/search-select.messages.ts:6
 msgid "Show the options"

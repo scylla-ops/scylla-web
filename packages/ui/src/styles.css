@@ -10,6 +10,25 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Reduced motion has two sources: the setting of the OS, and the setting of the app
+   (`data-motion="reduce"` on `<html>`, `stores/motion.store.ts`). Each `motion-reduce:` class and
+   each `@variant motion-reduce` of this file reads both. */
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+  &:where([data-motion='reduce'] *) {
+    @slot;
+  }
+}
+@custom-variant motion-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(:where([data-motion='reduce'] *)) {
+      @slot;
+    }
+  }
+}
+
 :root {
   /* The parts that the browser draws: the scroll bars, the icon of a date field, the autofill. */
   color-scheme: light;
@@ -399,9 +418,9 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .skeleton,
-  .skeleton-frame {
+.skeleton,
+.skeleton-frame {
+  @variant motion-reduce {
     animation: skeleton-in 0s linear 250ms forwards;
   }
 }
@@ -443,37 +462,43 @@
   transition: filter 200ms ease;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  /* `animate-in` covers the tw-animate-css enter animations (route changes,
-     dialogs, tooltips); the attribute selector covers the arbitrary-value form
-     `animate-[name_duration_…]` the named keyframes above are used through. */
-  .animate-spin,
-  .animate-bounce,
-  .animate-ping,
-  .animate-pulse,
-  .animate-in,
-  .animate-out,
-  [class*=':animate-spin'],
-  [class*=':animate-bounce'],
-  [class*=':animate-ping'],
-  [class*=':animate-pulse'],
-  [class*=':animate-in'],
-  [class*=':animate-out'],
-  [class*='animate-['] {
+/* `animate-in` covers the tw-animate-css enter animations (route changes,
+   dialogs, tooltips); the attribute selector covers the arbitrary-value form
+   `animate-[name_duration_…]` the named keyframes above are used through. */
+.animate-spin,
+.animate-bounce,
+.animate-ping,
+.animate-pulse,
+.animate-in,
+.animate-out,
+[class*=':animate-spin'],
+[class*=':animate-bounce'],
+[class*=':animate-ping'],
+[class*=':animate-pulse'],
+[class*=':animate-in'],
+[class*=':animate-out'],
+[class*='animate-['] {
+  @variant motion-reduce {
     animation: none !important;
   }
-  /* A chevron, a card or a bar changes at once, also with `transition-[height,scale]`. A color, a
-     shadow and a fade do not move. */
-  .transition-transform {
+}
+/* A chevron, a card or a bar changes at once, also with `transition-[height,scale]`. A color, a
+   shadow and a fade do not move. */
+.transition-transform {
+  @variant motion-reduce {
     transition: none !important;
   }
-  .transition-all,
-  [class*='transition-['] {
+}
+.transition-all,
+[class*='transition-['] {
+  @variant motion-reduce {
     transition-property:
       color, background-color, border-color, fill, stroke, box-shadow, opacity !important;
   }
-  .secret-blur,
-  .secret-shown {
+}
+.secret-blur,
+.secret-shown {
+  @variant motion-reduce {
     transition: none !important;
   }
 }
@@ -630,16 +655,18 @@ html:has([data-slot='sidebar-wrapper']) {
   --og-rim-w: 240px;
 }
 /* The glow shows and fades: it does not change size. */
-@media (prefers-reduced-motion: reduce) {
-  .overscroll-glow {
+.overscroll-glow {
+  @variant motion-reduce {
     background-size:
       var(--og-w) calc(var(--og-h) * 0.75),
       min(calc(var(--og-rim-w) * 0.8), 90%) var(--og-rim-h),
       var(--og-w) calc(var(--og-h) * 0.75),
       min(calc(var(--og-rim-w) * 0.8), 90%) var(--og-rim-h);
   }
-  .overscroll-glow,
-  .overscroll-glow[data-overscroll='rise'] {
+}
+.overscroll-glow,
+.overscroll-glow[data-overscroll='rise'] {
+  @variant motion-reduce {
     transition-duration: 150ms;
   }
 }

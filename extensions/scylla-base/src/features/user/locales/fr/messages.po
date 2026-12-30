@@ -13,11 +13,11 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:118
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:121
 msgid "{browser} on {system}"
 msgstr "{browser} sur {system}"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:125
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:128
 msgid "{count, plural, =0 {No session to sign out.} one {# session signed out.} other {# sessions signed out.}}"
 msgstr "{count, plural, =0 {Aucune session à déconnecter.} one {# session déconnectée.} other {# sessions déconnectées.}}"
 
@@ -41,7 +41,7 @@ msgstr "Une figure dans les couleurs de votre choix"
 msgid "A handle that other people see."
 msgstr "Un identifiant que les autres personnes voient."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:99
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:102
 msgid "A new password signs out your other sessions."
 msgstr "Un nouveau mot de passe déconnecte vos autres sessions."
 
@@ -49,15 +49,15 @@ msgstr "Un nouveau mot de passe déconnecte vos autres sessions."
 msgid "A personal token never gets more than your roles. If you lose a role, the token loses it too."
 msgstr "Un token personnel n'a jamais plus que vos rôles. Si vous perdez un rôle, le token le perd aussi."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:150
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:153
 msgid "A reset link was made."
 msgstr "Un lien de réinitialisation a été créé."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:148
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:151
 msgid "A reset link was sent to {email}."
 msgstr "Un lien de réinitialisation a été envoyé à {email}."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:127
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:130
 msgid "About"
 msgstr "À propos"
 
@@ -71,11 +71,11 @@ msgstr "Acceptées le {date}"
 msgid "Account"
 msgstr "Compte"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:160
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:163
 msgid "Account deactivated"
 msgstr "Compte désactivé"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:161
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:164
 msgid "Account reactivated"
 msgstr "Compte réactivé"
 
@@ -92,12 +92,12 @@ msgstr "Actions"
 msgid "Active"
 msgstr "Actif"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:121
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:124
 msgid "Active now"
 msgstr "Active maintenant"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:6
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:58
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:62
 msgid "Add user"
 msgstr "Ajouter un utilisateur"
 
@@ -117,7 +117,11 @@ msgstr "Un admin de {workspace} les a désactivés. Vos tokens ne peuvent pas at
 msgid "An instance admin turned off personal tokens, so yours don't work for now. For automation, use an app."
 msgstr "Un admin de l'instance a désactivé les tokens personnels : les vôtres ne fonctionnent pas pour l'instant. Pour automatiser, utilisez une app."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:119
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:91
+msgid "animation accessibility still stop"
+msgstr "animation accessibilité immobile arrêter"
+
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:122
 msgid "API client"
 msgstr "Client API"
 
@@ -129,7 +133,7 @@ msgstr "clé api jeton personnel"
 msgid "Appearance"
 msgstr "Apparence"
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:84
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:100
 msgid "auto os device"
 msgstr "auto appareil"
 
@@ -141,7 +145,7 @@ msgstr "Avatar"
 msgid "Back to your account"
 msgstr "Retour à votre compte"
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:82
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:98
 msgid "bright day white"
 msgstr "clair jour blanc"
 
@@ -150,7 +154,7 @@ msgid "Call the API (HTTP/JSON):"
 msgstr "Appeler l'API (HTTP/JSON) :"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:33
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:138
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:141
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -162,7 +166,7 @@ msgstr "Changer les rôles d'instance"
 msgid "Change the email"
 msgstr "Changer l'e-mail"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:103
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:106
 msgid "Change the password"
 msgstr "Changer le mot de passe"
 
@@ -206,7 +210,7 @@ msgstr "Copier"
 msgid "Copy it now: Scylla keeps only a hash. It acts as you until {day}."
 msgstr "Copiez-le maintenant : Scylla ne garde qu'un hash. Il agit en votre nom jusqu'au {day}."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:144
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:147
 msgid "Copy the user ID"
 msgstr "Copier l'identifiant utilisateur"
 
@@ -214,11 +218,11 @@ msgstr "Copier l'identifiant utilisateur"
 msgid "Create a new user"
 msgstr "Créer un nouvel utilisateur"
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:68
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:72
 msgid "create add api key"
 msgstr "créer ajouter clé api"
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:59
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:63
 msgid "create new account person instance"
 msgstr "créer nouveau compte personne instance"
 
@@ -234,7 +238,7 @@ msgstr "Créer l'utilisateur"
 msgid "Created at"
 msgstr "Créé le"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:142
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:145
 msgid "Created on {date}"
 msgstr "Créé le {date}"
 
@@ -242,32 +246,32 @@ msgstr "Créé le {date}"
 msgid "Creating…"
 msgstr "Création…"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:101
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:104
 msgid "Current password"
 msgstr "Mot de passe actuel"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:135
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:138
 msgid "Danger zone"
 msgstr "Zone de danger"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:96
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:99
 msgctxt "theme"
 msgid "Dark"
 msgstr "Sombre"
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:83
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:99
 msgid "Dark theme"
 msgstr "Thème sombre"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:158
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:161
 msgid "Deactivate"
 msgstr "Désactiver"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:152
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:155
 msgid "Deactivate account"
 msgstr "Désactiver le compte"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:154
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:157
 msgid "Deactivate this account?"
 msgstr "Désactiver ce compte ?"
 
@@ -279,15 +283,15 @@ msgstr "Désactivé"
 msgid "delete account"
 msgstr "supprimer le compte"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:136
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:139
 msgid "Delete my account"
 msgstr "Supprimer mon compte"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:163
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:166
 msgid "Delete the user “{name}”?"
 msgstr "Supprimer l'utilisateur « {name} » ?"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:162
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:165
 msgid "Delete user"
 msgstr "Supprimer l'utilisateur"
 
@@ -327,7 +331,7 @@ msgstr "Modifier"
 msgid "Edit the avatar"
 msgstr "Modifier l'avatar"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:130
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:133
 msgid "Edition"
 msgstr "Édition"
 
@@ -359,15 +363,15 @@ msgstr "Filtrer les utilisateurs"
 msgid "Get a copy of the data of your account, in a format that other tools can read."
 msgstr "Obtenez une copie des données de votre compte, dans un format que d'autres outils savent lire."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:129
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:132
 msgid "Give these versions when you report a problem."
 msgstr "Donnez ces versions quand vous signalez un problème."
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:49
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:53
 msgid "glyph dicebear profile photo picture figure"
 msgstr "glyphe dicebear profil photo image figure"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:146
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:149
 msgid "Help this user sign in again, or stop the sign-in."
 msgstr "Aidez cet utilisateur à se connecter de nouveau, ou bloquez la connexion."
 
@@ -415,7 +419,7 @@ msgstr "Rôles d'instance de {name}"
 msgid "Kind of profile photo"
 msgstr "Type de photo de profil"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:122
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:125
 msgid "Last active {time}"
 msgstr "Dernière activité {time}"
 
@@ -435,12 +439,12 @@ msgstr "Dernière utilisation : {when}"
 msgid "Let your scripts and tools act on your behalf, with your roles."
 msgstr "Permettez à vos scripts et outils d'agir en votre nom, avec vos rôles."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:95
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:98
 msgctxt "theme"
 msgid "Light"
 msgstr "Clair"
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:82
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:98
 msgid "Light theme"
 msgstr "Thème clair"
 
@@ -460,7 +464,7 @@ msgstr "Associer {provider}"
 msgid "Linked {date}"
 msgstr "Associée le {date}"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:165
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:168
 msgid "Loading…"
 msgstr "Chargement…"
 
@@ -475,6 +479,11 @@ msgstr "Rendre admin de l'instance"
 #: extensions/scylla-base/src/features/user/presentation/messages/avatar.messages.ts:6
 msgid "Members of your workspaces see it: the member lists, the authors of the jobs, the account bar."
 msgstr "Visible par les membres de vos espaces : liste des membres, auteurs des jobs, barre du compte."
+
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:95
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:89
+msgid "Motion"
+msgstr "Animations"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:44
 msgid "name@example.com"
@@ -493,12 +502,12 @@ msgstr "Nouvel e-mail"
 msgid "New export"
 msgstr "Nouvel export"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:102
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:105
 msgid "New password"
 msgstr "Nouveau mot de passe"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/personal-tokens.messages.ts:28
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:67
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:71
 msgid "New personal token"
 msgstr "Nouveau token personnel"
 
@@ -510,11 +519,11 @@ msgstr "Nouveau token"
 msgid "New user"
 msgstr "Nouvel utilisateur"
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:83
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:99
 msgid "night black"
 msgstr "nuit noir"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:115
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:118
 msgid "No active session."
 msgstr "Aucune session active."
 
@@ -571,11 +580,11 @@ msgstr "Mot de passe"
 msgid "password 2fa"
 msgstr "mot de passe 2fa"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:105
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:108
 msgid "Password changed. Your other sessions are signed out."
 msgstr "Mot de passe changé. Vos autres sessions sont déconnectées."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:106
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:109
 msgid "Password set. Your other sessions are signed out."
 msgstr "Mot de passe défini. Vos autres sessions sont déconnectées."
 
@@ -627,15 +636,15 @@ msgstr "Profil"
 msgid "Profile photo"
 msgstr "Photo de profil"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:159
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:162
 msgid "Reactivate"
 msgstr "Réactiver"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:153
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:156
 msgid "Reactivate account"
 msgstr "Réactiver le compte"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:156
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:159
 msgid "Reactivate this account?"
 msgstr "Réactiver ce compte ?"
 
@@ -646,6 +655,11 @@ msgstr "Lire"
 #: extensions/scylla-base/src/features/user/presentation/messages/privacy.messages.ts:33
 msgid "Read the privacy policy"
 msgstr "Lire la politique de confidentialité"
+
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:97
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:90
+msgid "Reduce motion"
+msgstr "Réduire les animations"
 
 #: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:90
 msgid "Remove instance admin"
@@ -679,7 +693,7 @@ msgstr "Les scripts qui utilisent ce token cesseront immédiatement de fonctionn
 msgid "Search users"
 msgstr "Rechercher un utilisateur"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:145
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:148
 msgid "Security"
 msgstr "Sécurité"
 
@@ -687,7 +701,7 @@ msgstr "Sécurité"
 msgid "See what this app keeps in your browser"
 msgstr "Voir ce que cette application garde dans votre navigateur"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:147
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:150
 msgid "Send a reset link"
 msgstr "Envoyer un lien de réinitialisation"
 
@@ -695,15 +709,15 @@ msgstr "Envoyer un lien de réinitialisation"
 msgid "Send the link"
 msgstr "Envoyer le lien"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:132
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:135
 msgid "Server"
 msgstr "Serveur"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:111
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:114
 msgid "Sessions"
 msgstr "Sessions"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:104
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:107
 msgid "Set a password"
 msgstr "Définir un mot de passe"
 
@@ -711,19 +725,19 @@ msgstr "Définir un mot de passe"
 msgid "Shown once"
 msgstr "Affiché une fois"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:134
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:137
 msgid "Sign out"
 msgstr "Se déconnecter"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:123
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:126
 msgid "Sign out {device}"
 msgstr "Se déconnecter de {device}"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:151
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:154
 msgid "Sign out everywhere"
 msgstr "Déconnecter partout"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:114
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:117
 msgid "Sign out everywhere else"
 msgstr "Déconnecter partout ailleurs"
 
@@ -735,12 +749,12 @@ msgstr "Statut"
 msgid "Step {step} of 2"
 msgstr "Étape {step} sur 2"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:97
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:100
 msgctxt "theme"
 msgid "System"
 msgstr "Système"
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:84
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:100
 msgid "System theme"
 msgstr "Thème du système"
 
@@ -760,11 +774,15 @@ msgstr "Conditions générales d'utilisation · version {version}"
 msgid "The {provider} photo could not be imported. Try again later."
 msgstr "Impossible d'importer la photo {provider}. Réessayez plus tard."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:113
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:96
+msgid "The animations of the app: a job that runs, a live log, a page that opens. Reduce motion stops them, also when your operating system plays them."
+msgstr "Les animations de l'application : un job en cours, un journal en direct, une page qui s'ouvre. « Réduire les animations » les arrête, même si votre système d'exploitation les autorise."
+
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:116
 msgid "The devices and apps where this user is signed in."
 msgstr "Les appareils et les applications où cet utilisateur est connecté."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:112
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:115
 msgid "The devices and apps where your account is signed in."
 msgstr "Les appareils et les applications où votre compte est connecté."
 
@@ -788,7 +806,7 @@ msgstr "Le mot de passe et les fournisseurs d'identité de votre compte. Le dern
 msgid "The proof that you accepted the terms (account id, a hash of your email, version, method and date) stays for 5 years after the deletion"
 msgstr "La preuve que vous avez accepté les conditions (identifiant du compte, empreinte de votre adresse e-mail, version, méthode et date) est conservée 5 ans après la suppression"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:149
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:152
 msgid "The reset link is in the server log."
 msgstr "Le lien de réinitialisation est dans le journal du serveur."
 
@@ -796,11 +814,11 @@ msgstr "Le lien de réinitialisation est dans le journal du serveur."
 msgid "The server could not make the copy. Try again."
 msgstr "Le serveur n'a pas pu faire la copie. Réessayez."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:157
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:160
 msgid "The user can sign in again."
 msgstr "L'utilisateur peut de nouveau se connecter."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:155
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:158
 msgid "The user is signed out everywhere and cannot sign in until an administrator reactivates the account."
 msgstr "L'utilisateur est déconnecté partout et ne peut plus se connecter tant qu'un administrateur ne réactive pas le compte."
 
@@ -816,7 +834,7 @@ msgstr "Le travail que vous avez fait dans un espace de travail reste dans cet e
 msgid "The workspaces that you share stay with their other owners"
 msgstr "Les espaces de travail que vous partagez restent à leurs autres propriétaires"
 
-#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:26
+#: extensions/scylla-base/src/features/user/presentation/user.commands.ts:30
 msgid "Theme"
 msgstr "Thème"
 
@@ -824,11 +842,11 @@ msgstr "Thème"
 msgid "theme look colors"
 msgstr "thème couleurs"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:164
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:167
 msgid "This deletes the account, its sessions and every role it holds. You can't undo this."
 msgstr "Le compte, ses sessions et tous ses rôles seront supprimés. Cette action est définitive."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:137
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:140
 msgid "This deletes your account, its sessions and its roles. You can't undo this."
 msgstr "Votre compte, ses sessions et ses rôles seront supprimés. Cette action est définitive."
 
@@ -836,7 +854,7 @@ msgstr "Votre compte, ses sessions et ses rôles seront supprimés. Cette action
 msgid "This link is no longer valid. Request a new one from your account."
 msgstr "Ce lien n'est plus valide. Demandez-en un nouveau depuis votre compte."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:117
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:120
 msgid "This session"
 msgstr "Cette session"
 
@@ -844,7 +862,7 @@ msgstr "Cette session"
 msgid "This takes a few seconds. Stay on this page."
 msgstr "Cela prend quelques secondes. Restez sur cette page."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:141
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:144
 msgid "This user does not exist."
 msgstr "Cet utilisateur n'existe pas."
 
@@ -877,7 +895,7 @@ msgstr "Essayez un autre filtre ou une autre recherche."
 msgid "Turned off"
 msgstr "Désactivé"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:120
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:123
 msgid "Unknown device"
 msgstr "Appareil inconnu"
 
@@ -906,7 +924,7 @@ msgstr "Utiliser vos initiales à la place ?"
 msgid "User"
 msgstr "Utilisateur"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:143
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:146
 msgid "User ID"
 msgstr "Identifiant utilisateur"
 
@@ -924,7 +942,7 @@ msgstr "Utilisateurs"
 msgid "version edition server"
 msgstr "version édition serveur"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:128
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:131
 msgid "Versions"
 msgstr "Versions"
 
@@ -932,7 +950,7 @@ msgstr "Versions"
 msgid "Ways to sign in"
 msgstr "Méthodes de connexion"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:109
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:112
 msgid "We couldn't check whether your account has a password."
 msgstr "Impossible de vérifier si votre compte a un mot de passe."
 
@@ -944,11 +962,11 @@ msgstr "Impossible de charger les tokens personnels"
 msgid "We couldn't load the roles"
 msgstr "Impossible de charger les rôles"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:116
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:119
 msgid "We couldn't load the sessions"
 msgstr "Impossible de charger les sessions"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:140
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:143
 msgid "We couldn't load the user"
 msgstr "Impossible de charger l'utilisateur"
 
@@ -956,7 +974,7 @@ msgstr "Impossible de charger l'utilisateur"
 msgid "We couldn't load the users"
 msgstr "Impossible de charger les utilisateurs"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:108
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:111
 msgid "We couldn't load the ways to sign in"
 msgstr "Impossible de charger les méthodes de connexion"
 
@@ -964,7 +982,7 @@ msgstr "Impossible de charger les méthodes de connexion"
 msgid "We couldn't load your account"
 msgstr "Impossible de charger votre compte"
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:131
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:134
 msgid "Web app"
 msgstr "Application web"
 
@@ -1000,7 +1018,7 @@ msgstr "Vous n'avez pas la permission de créer des utilisateurs."
 msgid "You don't have permission to delete users."
 msgstr "Vous n'avez pas la permission de supprimer des utilisateurs."
 
-#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:100
+#: extensions/scylla-base/src/features/user/presentation/messages/user.messages.ts:103
 msgid "You sign in with a provider. Set a password to also sign in with your email. This signs out your other sessions."
 msgstr "Vous vous connectez avec un fournisseur. Définissez un mot de passe pour vous connecter aussi avec votre e-mail. Cela déconnecte vos autres sessions."
 

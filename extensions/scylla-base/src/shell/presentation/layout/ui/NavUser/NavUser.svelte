@@ -238,7 +238,10 @@
         onValueChange={value => void chooseLocale(value as SupportedLocale)}
       >
         {#each LOCALES as option (option.locale)}
-          <DropdownMenuRadioItem value={option.locale}>{option.label}</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value={option.locale}>
+            <!-- Each name is in its own language (RGAA 8.7). -->
+            <span lang={option.locale}>{option.label}</span>
+          </DropdownMenuRadioItem>
         {/each}
       </DropdownMenuRadioGroup>
       <DropdownMenuSeparator />

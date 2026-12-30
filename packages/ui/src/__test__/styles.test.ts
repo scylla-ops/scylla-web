@@ -40,10 +40,22 @@ const sources = (): string[] => {
 };
 
 describe('with reduced motion', () => {
-  const block =
-    [...STYLES.matchAll(/@media \(prefers-reduced-motion: reduce\) \{\n([\s\S]*?)\n\}/g)]
-      .map(([, body]) => body)
-      .find(body => body.includes('.animate-ping')) ?? '';
+  /** The rules that hold a `@variant motion-reduce`, each as `selector { declarations }`. */
+  const block = [
+    ...STYLES.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(
+      /([^{};]+)\{\s*@variant motion-reduce \{([^}]*)\}\s*\}/g,
+    ),
+  ]
+    .map(([, selector, body]) => `${selector.trim()} {${body}}`)
+    .join('\n');
+
+  it('reads the setting of the OS and the setting of the app, in each rule and class', () => {
+    const variant = /@custom-variant motion-reduce \{([\s\S]*?)\n\}/.exec(STYLES)?.[1];
+    expect(variant).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(variant).toContain("[data-motion='reduce']");
+    // A bare media query would not see the setting of the app.
+    expect(STYLES.match(/@media \(prefers-reduced-motion: reduce\)/g)).toHaveLength(1);
+  });
 
   it('stops each animation that a class of the app starts', () => {
     const names = sources().flatMap(source =>

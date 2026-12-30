@@ -24,6 +24,7 @@
   import { viewPermissionName } from '@base/features/dashboard/presentation/presenters/permission-name.presenter.ts';
   import { linkMessages } from '@base/features/dashboard/presentation/messages/links.messages.ts';
   import { pipelineJobsLink } from '../widget-navigation.ts';
+  import { durationsData } from '@base/features/dashboard/presentation/presenters/chart-data.presenter.ts';
   import WidgetBody from '../parts/WidgetBody.svelte';
   import WidgetLink from '../parts/WidgetLink.svelte';
 
@@ -52,6 +53,11 @@
   const p50Change = $derived(durationChange(totals?.p50Duration ?? null, previous?.p50Duration ?? null));
   const p95Change = $derived(durationChange(totals?.p95Duration ?? null, previous?.p95Duration ?? null));
   const empty = $derived(!totals || totals.p50Duration === null);
+  const chartData = $derived(
+    stats && !empty
+      ? durationsData(stats.buckets, period.rangeAt().bucket, period.timeZone ?? 'UTC')
+      : undefined,
+  );
 
   const secondsDelta = (now: number | null, before: number | null): ChangeView | null => {
     if (now === null || before === null) return null;
@@ -114,6 +120,7 @@
       ? periodMeta(period.period)
       : t(messages.p50AndP95(periodMeta(period.period)))}
   aside={size === 'xs' ? aside : undefined}
+  data={chartData}
   side={empty ? undefined : side}
 >
   <WidgetBody

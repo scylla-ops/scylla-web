@@ -85,6 +85,19 @@
     }
   }
 
+  /* The same, for the reduced motion of the app (`motion.store.ts` of `@scylla/ui`). */
+  :global([data-motion='reduce']) svg[data-state='waiting'] circle {
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+
+  :global([data-motion='reduce']) svg[data-state='lit'] circle {
+    transition-delay: 0ms;
+  }
+
+  :global([data-motion='reduce']) svg[data-state='lit'] {
+    animation: none;
+  }
+
   @keyframes pulse {
     0%,
     100% {

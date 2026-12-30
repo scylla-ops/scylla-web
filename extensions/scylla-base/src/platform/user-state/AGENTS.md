@@ -42,6 +42,7 @@ userState.forget()             removes what this browser holds for a deleted acc
 | Key | Value | Owner | Merge | Upload |
 |---|---|---|---|---|
 | `theme` | `light`, `dark`, `system` | `shell/presentation/layout/user-preferences.ts` | no | yes |
+| `motion` | `system`, `reduce` | `shell/presentation/layout/user-preferences.ts` | no | yes |
 | `locale` | `en`, `fr` | `shell/presentation/layout/user-preferences.ts` | no | no |
 | `last-workspace` | `{ id }` | `shell/presentation/router/last-workspace.ts` | no | no |
 | `whats-new-seen` | `{ version, seen }` | `shell/presentation/layout/whats-new.state.svelte.ts` | union | yes |

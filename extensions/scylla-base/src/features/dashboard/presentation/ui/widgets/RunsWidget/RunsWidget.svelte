@@ -24,6 +24,7 @@
   import BucketAxis from '../parts/BucketAxis.svelte';
   import ChangeBadge from '../parts/ChangeBadge.svelte';
   import { viewPermissionName } from '@base/features/dashboard/presentation/presenters/permission-name.presenter.ts';
+  import { outcomesData } from '@base/features/dashboard/presentation/presenters/chart-data.presenter.ts';
   import WidgetBody from '../parts/WidgetBody.svelte';
   import WidgetLink from '../parts/WidgetLink.svelte';
 
@@ -89,6 +90,9 @@
       };
     }),
   );
+  const chartData = $derived(
+    stats && total > 0 ? outcomesData(stats.buckets, bucket, period.timeZone ?? 'UTC') : undefined,
+  );
 </script>
 
 {#snippet legend()}
@@ -129,6 +133,7 @@
   title={t(TITLES[bucket])}
   icon={ChartColumnIcon as LucideIcon}
   meta={periodMeta(period.period)}
+  data={chartData}
   legend={size === 'l' ? undefined : legend}
 >
   <WidgetBody

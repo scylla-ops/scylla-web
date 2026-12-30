@@ -44,4 +44,9 @@
       display: none;
     }
   }
+
+  /* The reduced motion of the app (`motion.store.ts` of `@scylla/ui`). */
+  :global([data-motion='reduce']) .running-border {
+    display: none;
+  }
 </style>

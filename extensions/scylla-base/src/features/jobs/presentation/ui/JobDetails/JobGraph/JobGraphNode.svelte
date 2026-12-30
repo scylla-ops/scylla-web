@@ -24,6 +24,7 @@
   const state = $derived(data.execution?.state ?? 'pending');
   const config = $derived(getStatusConfig(state));
   const notTaken = $derived(data.reason === 'not-taken');
+  const statusText = $derived(notTaken ? t(jobsMessages.notTaken) : t(config.label));
   const kind = $derived(nodeKindOf(data.node));
   const Icon = $derived(nodeIcon(kind));
   const tone = $derived(KIND_TONES[kind]);
@@ -75,7 +76,7 @@
   <Handle type="target" position={Position.Left} isConnectable={false} class={handle} />
   <button
     type="button"
-    aria-label={t(jobsMessages.openLogsOf(id))}
+    aria-label={t(jobsMessages.openLogsOf(id, statusText))}
     aria-pressed={selected}
     class={cn(
       'nodrag nopan flex w-full cursor-pointer rounded-[inherit] text-left',
@@ -94,7 +95,7 @@
         <span class="flex min-w-0 flex-1 flex-col">
           <span class="truncate text-[13px] leading-tight font-semibold">{id}</span>
           <span class="truncate text-[11px] text-muted-foreground tabular-nums">
-            {notTaken ? t(jobsMessages.notTaken) : t(config.label)}{duration === null
+            {statusText}{duration === null
               ? ''
               : ` · ${formatDuration(duration)}`}
           </span>

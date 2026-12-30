@@ -25,6 +25,8 @@ export interface StatusShape {
   setForm(next: ShapeForm, color: Rgb): void;
   /** The same form in another color (a change of theme). */
   recolor(color: Rgb): void;
+  /** The reduced motion of the person changed: the dots stop or start to move. */
+  setReduced(reduced: boolean): void;
   /** Advances the simulation by `dt` seconds. Keep `dt` small: the springs are stiff. */
   step(dt: number): void;
   /** Draws into the surface; gives the box it wrote: the rest of the surface is to clear. */
@@ -161,7 +163,8 @@ const spinAt = (i: number, t: number, at: number): number => {
   return smooth(t / 0.8) * (theta - base);
 };
 
-export const createStatusShape = ({ form: initial, color, reduced = false, seed = 7 }: StatusShapeOptions): StatusShape => {
+export const createStatusShape = ({ form: initial, color, reduced: reducedAtStart = false, seed = 7 }: StatusShapeOptions): StatusShape => {
+  let reduced = reducedAtStart;
   const rnd = random(seed);
   let form: ShapeForm = initial;
   let now = 0;
@@ -492,6 +495,9 @@ export const createStatusShape = ({ form: initial, color, reduced = false, seed 
     },
     setForm,
     recolor,
+    setReduced: (next: boolean) => {
+      reduced = next;
+    },
     step,
     draw,
     positions: () => dots.map(d => {

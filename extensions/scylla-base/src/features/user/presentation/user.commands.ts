@@ -1,5 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import type { MessageDescriptor } from '@lingui/core';
+import CirclePauseIcon from '@lucide/svelte/icons/circle-pause';
 import KeyRoundIcon from '@lucide/svelte/icons/key-round';
 import MonitorIcon from '@lucide/svelte/icons/monitor';
 import MoonIcon from '@lucide/svelte/icons/moon';
@@ -14,9 +15,12 @@ import {
   type ActionCommand,
   type ChoiceCommand,
   type CreateCommand,
+  type ToggleCommand,
 } from '@scylla/core-sdk';
 import {
+  currentMotionPreference,
   currentThemePreference,
+  setMotionPreference,
   setThemePreference,
   type ThemePreference,
 } from '@scylla/ui/stores';
@@ -78,10 +82,23 @@ const createCommands: readonly CreateCommand[] = [
   },
 ];
 
+/** Off: the app follows the setting of the operating system. */
+const reduceMotion: ToggleCommand = {
+  id: 'user.reduce-motion',
+  kind: 'toggle',
+  type: msg`Motion`,
+  title: msg`Reduce motion`,
+  keywords: msg`animation accessibility still stop`,
+  icon: CirclePauseIcon,
+  on: () => currentMotionPreference() === 'reduce',
+  set: on => setMotionPreference(on ? 'reduce' : 'system'),
+};
+
 export const userCommands = [
   theme('light', msg`Light theme`, msg`bright day white`, SunIcon),
   theme('dark', msg`Dark theme`, msg`night black`, MoonIcon),
   theme('system', msg`System theme`, msg`auto os device`, MonitorIcon),
+  reduceMotion,
   glyphAvatar,
   ...createCommands,
 ];
