@@ -13,6 +13,8 @@ export const projectMessages = {
 
   edit: msg`Edit`,
   select: msg`Select`,
+  /** The name of the checkbox of a card: one name for each project (RGAA 11.9). */
+  selectProject: (name: string) => msg`Select ${name}`,
   noDescription: msg`No description`,
 
   projectName: msg`Project name`,
@@ -87,6 +89,7 @@ export const projectMessages = {
   shownOf: (shown: number, total: number) =>
     msg`${shown} of ${plural(total, { one: '# project', other: '# projects' })}`,
   projectMenu: msg`Project menu`,
+  projectMenuOf: (name: string) => msg`Menu of ${name}`,
   delete: msg`Delete`,
   deleteTitle: (name: string) => msg`Delete the project “${name}”?`,
   deleteBody: msg`You can't undo this.`,

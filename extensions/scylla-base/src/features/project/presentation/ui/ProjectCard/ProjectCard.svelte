@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { scyllaNavigate } from '@platform/context';
+  import { scyllaHref, scyllaNavigate } from '@platform/context';
   import { WidgetZone } from '@scylla/core-sdk';
   import { Card, CardTitle } from '@scylla/ui/primitives';
   import { createSelection } from '@scylla/ui/state';
@@ -40,6 +40,13 @@
     if (reordering || (event.target as Element | null)?.closest('a, button')) return;
     scyllaNavigate.goToProject(project.id, project.name);
   };
+
+  /** The name is the link of the card: the keyboard reaches it (RGAA 7.3), a middle click opens a tab. */
+  const openFromLink = (event: MouseEvent) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (!reordering) scyllaNavigate.goToProject(project.id, project.name);
+  };
 </script>
 
 <Card
@@ -58,7 +65,14 @@
       <ProjectIcon icon={project.icon} size={36} />
       <div class="flex min-w-0 flex-1 flex-col gap-0.5">
         <CardTitle class="min-w-0 truncate text-base" data-hint={project.name}>
-          {project.name}
+          <a
+            href={scyllaHref.project(project.id)}
+            class="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            tabindex={reordering ? -1 : undefined}
+            onclick={openFromLink}
+          >
+            {project.name}
+          </a>
         </CardTitle>
         <!-- Under the name: in a narrow card the badge would take its whole room. -->
         <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">

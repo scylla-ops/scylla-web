@@ -250,7 +250,7 @@
       onclick={(event: MouseEvent) => event.stopPropagation()}
     >
       <EllipsisIcon class="size-4" aria-hidden="true" />
-      <span class="sr-only">{t(projectMessages.projectMenu)}</span>
+      <span class="sr-only">{t(projectMessages.projectMenuOf(project.name))}</span>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="w-60">
       {#if canCreatePipeline}
