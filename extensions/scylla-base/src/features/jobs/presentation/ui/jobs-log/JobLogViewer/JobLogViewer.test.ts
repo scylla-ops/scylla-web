@@ -186,6 +186,25 @@ describe('JobLogViewer', () => {
     expect(screen.queryByRole('link', { name: 'Line 1', hidden: true })).not.toBeInTheDocument();
   });
 
+  it('copies the error lines of the log, and only them', async () => {
+    const user = userEvent.setup();
+    install(() =>
+      streamOf([
+        logLine('compile'),
+        logLine('error: cannot find crate'),
+        logLine('scylla-runner: attempt 1 failed: exit code 1'),
+      ]),
+    );
+
+    render(JobLogViewer, {});
+    await linesShown('attempt 1 failed');
+    await user.click(screen.getByRole('button', { name: 'Copy the errors' }));
+
+    expect(await globalThis.navigator.clipboard.readText()).toBe(
+      'error: cannot find crate\nscylla-runner: attempt 1 failed: exit code 1',
+    );
+  });
+
   it('counts the errors of the log, and goes from one to the next with E and Shift+E', async () => {
     install(() =>
       streamOf([

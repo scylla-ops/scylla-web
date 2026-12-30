@@ -2,6 +2,7 @@ import { untrack } from 'svelte';
 import { EditorView } from '@codemirror/view';
 import { currentPathname, currentSearch, navigateTo } from '@platform/context';
 import { intlLocale, t } from '@scylla/ui/i18n';
+import { copyToClipboard } from '@scylla/ui/utils';
 import {
   errorLineIndexes,
   findLogMatches,
@@ -175,6 +176,8 @@ export const createJobLogViewer = ({ tail, nodeId, settings }: JobLogViewerOptio
     },
 
     errors,
+    copyErrors: () =>
+      copyToClipboard(errors.items.map(index => source.lines[index].text).join('\n')),
     nextError: () => {
       const line = errors.next();
       if (line !== null) reveal(line + 1);
