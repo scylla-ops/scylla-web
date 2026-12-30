@@ -545,6 +545,16 @@ describe('LoginPage', () => {
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
   });
 
+  it('puts the form in the one main landmark of the page, with no frame around it', () => {
+    const { repository } = makeFakeRepository();
+    setUp(repository);
+    render(LoginPage);
+
+    expect(screen.getByRole('main')).toContainElement(
+      screen.getByRole('heading', { name: 'Sign in' }),
+    );
+  });
+
   it('signs in with an email as the identifier', async () => {
     const { repository, login } = makeFakeRepository();
     setUp(repository);

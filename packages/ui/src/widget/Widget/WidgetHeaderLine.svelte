@@ -60,7 +60,7 @@
 {#if action}
   <div class="flex w-full min-w-0 items-center gap-2">
     <div class="min-w-0 flex-1">{@render line()}</div>
-    <div data-part="widget-action" class="flex shrink-0 items-center text-xs whitespace-nowrap">
+    <div data-part="widget-action" class="flex shrink-0 items-center gap-2 text-xs whitespace-nowrap">
       {@render action()}
     </div>
   </div>

@@ -17,6 +17,7 @@
   } from '@base/features/dashboard/presentation/presenters/heatmap.presenter.ts';
   import type { DashboardPeriodState } from '@base/features/dashboard/presentation/ui/dashboard-period.state.svelte.ts';
   import type { DashboardWidgets } from '../dashboard-widgets.state.svelte.ts';
+  import { weekGridData } from '@base/features/dashboard/presentation/presenters/chart-data.presenter.ts';
   import WidgetBody from '../parts/WidgetBody.svelte';
   import { createHeatmap } from './heatmap.state.svelte.ts';
 
@@ -36,6 +37,7 @@
   const levels = $derived(small ? heatLevels(pairHours(heatmap.grid)) : heatmap.levels);
   const names = $derived(weekdayNames(intlLocale(), size === 's' ? 'narrow' : 'short'));
   const busiest = $derived(busiestCell(heatmap.grid));
+  const chartData = $derived(busiest ? weekGridData(heatmap.grid) : undefined);
   const axis = $derived(size === 's' ? [0, 12, 24] : [0, 6, 12, 18, 24]);
   const labelPx = $derived(size === 's' ? 16 : 36);
 </script>
@@ -91,6 +93,7 @@
   icon={CalendarDaysIcon as LucideIcon}
   meta={size === 'm' || size === 'l' ? t(messages.lastDays(heatmap.days)) : undefined}
   aside={size === 'xs' ? undefined : aside}
+  data={chartData}
   side={busiest ? side : undefined}
 >
   <WidgetBody

@@ -53,7 +53,7 @@ const renderCard = (entity: ProjectEntity = project(), batch?: string[]) => {
   return render(ProjectCard, { project: entity, batch });
 };
 
-const openMenu = () => userEvent.click(screen.getByRole('button', { name: 'Project menu' }));
+const openMenu = () => userEvent.click(screen.getByRole('button', { name: 'Menu of web' }));
 
 beforeEach(() => {
   toastSuccess.mockClear();
@@ -93,7 +93,7 @@ describe('ProjectCard', () => {
   it('has no menu without UPDATE_PROJECT and DELETE_PROJECT on this project', () => {
     permissionsStore.setState({ permissions: { scopes: [] } });
     renderCard();
-    expect(screen.queryByRole('button', { name: 'Project menu' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Menu of web' })).toBeNull();
   });
 
   it('opens the edit dialog from its menu, without navigating', async () => {
@@ -193,10 +193,23 @@ describe('ProjectCard', () => {
     );
     renderCard();
 
-    expect(await fireEvent.contextMenu(await screen.findByRole('link'))).toBe(true);
+    expect(await fireEvent.contextMenu(await screen.findByRole('link', { name: /^Pipelines of web/ }))).toBe(true);
+    expect(await fireEvent.contextMenu(screen.getByRole('link', { name: 'web' }))).toBe(true);
     expect(screen.queryByRole('menu', { hidden: true })).toBeNull();
 
-    expect(await openContextMenu(screen.getByText('web'))).toEqual(['New pipeline', 'Change the icon…', 'Edit project', 'Delete']);
+    expect(await openContextMenu(screen.getByText('the web app'))).toEqual(['New pipeline', 'Change the icon…', 'Edit project', 'Delete']);
+  });
+
+  it('gives its name as a link to the project, which the keyboard opens', async () => {
+    renderCard(project({ id: 'project-9' }));
+    const link = screen.getByRole('link', { name: 'web' });
+    expect(link).toHaveAttribute('href', '/acme/projects/project-9');
+
+    link.focus();
+    await userEvent.keyboard('{Enter}');
+
+    expect(testNavigator.navigate).toHaveBeenCalledTimes(1);
+    expect(contextStore.getState().project.id).toBe('project-9');
   });
 
   it('checking the selection checkbox toggles selection without navigating', async () => {
@@ -237,7 +250,7 @@ describe('"New pipeline" in the menus of the card', () => {
       });
     allow('project-2');
     const { unmount } = renderCard();
-    expect(screen.queryByRole('button', { name: 'Project menu' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Menu of web' })).toBeNull();
     unmount();
 
     allow('project-1');

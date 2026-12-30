@@ -84,7 +84,7 @@ const boxOf = (field: HTMLElement) =>
   field.closest('[data-slot="search-field"]')?.parentElement ?? null;
 
 const secondSidebar = () => {
-  const aside = document.querySelector<HTMLElement>('aside[data-slot="sidebar"]');
+  const aside = document.querySelector<HTMLElement>('[data-slot="sidebar"]:is([role="navigation"], [role="complementary"])');
   if (!aside) throw new Error('no second sidebar');
   return aside;
 };
@@ -437,6 +437,12 @@ describe('the second sidebar', () => {
     expect(aside.getByRole('button', { name: /Apps/ })).toHaveAttribute('aria-current', 'page');
   });
 
+  it('is a navigation landmark with the name of its section', () => {
+    render(AppSidebarFixture, { config: configWith({ entries: groupEntries }) });
+
+    expect(screen.getByRole('navigation', { name: 'Machines' })).toBe(secondSidebar());
+  });
+
   it('shows the heading of a page above its link', () => {
     const entries = groupEntries.map((item, index) =>
       index === 1 ? { ...item, heading: msg`Quick filters` } : item,
@@ -498,7 +504,7 @@ describe('the second sidebar', () => {
     navigator = installTestNavigator({ pathname: '/acme-corp/other' });
     render(AppSidebarFixture, { config: configWith({ entries: groupEntries }) });
 
-    expect(document.querySelector('aside[data-slot="sidebar"]')).toBeNull();
+    expect(document.querySelector('[data-slot="sidebar"]:is([role="navigation"], [role="complementary"])')).toBeNull();
     expect(railOf()).toBeInTheDocument();
     expect(
       document.querySelector<HTMLElement>('[data-slot="sidebar-container"]')?.style.width,
@@ -942,7 +948,7 @@ describe('the second sidebar', () => {
         const runner = await screen.findByRole('button', { name: 'runner-1' });
         const list = runner.closest('ul[class*="overflow-y-auto"]');
         const aside = list?.parentElement?.parentElement;
-        expect(aside?.matches('aside[data-slot="sidebar"]')).toBe(true);
+        expect(aside?.matches('[data-slot="sidebar"]:is([role="navigation"], [role="complementary"])')).toBe(true);
         // The list keeps the place of its rows, with 4 px of room on each side for their rings.
         expect(aside).toHaveClass('[&>div>ul]:-mx-1', '[&>div>ul]:px-1');
         expect(vi.mocked(Element.prototype.animate).mock.contexts).not.toContain(list?.parentElement);

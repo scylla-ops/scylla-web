@@ -18,6 +18,7 @@
   import { viewPermissionName } from '@base/features/dashboard/presentation/presenters/permission-name.presenter.ts';
   import { linkMessages } from '@base/features/dashboard/presentation/messages/links.messages.ts';
   import { pipelineJobsLink } from '../widget-navigation.ts';
+  import { outcomesData } from '@base/features/dashboard/presentation/presenters/chart-data.presenter.ts';
   import WidgetBody from '../parts/WidgetBody.svelte';
   import WidgetLink from '../parts/WidgetLink.svelte';
 
@@ -41,6 +42,9 @@
   const empty = $derived(!outcomes || (decidedJobs(outcomes) === 0 && outcomes.cancelled === 0));
   const timeZone = $derived(period.timeZone ?? 'UTC');
   const range = $derived(period.rangeAt());
+  const chartData = $derived(
+    stats && !empty && (size === 'm' || size === 'l') ? outcomesData(stats.buckets, range.bucket, timeZone) : undefined,
+  );
 
   const failures = $derived(
     (widgets.failingPipelines.data?.groups ?? [])
@@ -131,6 +135,7 @@
   icon={GaugeIcon as LucideIcon}
   meta={size === 'xs' ? undefined : periodMeta(period.period)}
   aside={size === 'xs' ? aside : undefined}
+  data={chartData}
   side={empty ? undefined : side}
 >
   <WidgetBody

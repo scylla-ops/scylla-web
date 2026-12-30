@@ -43,7 +43,7 @@
           <span {...props} class="flex size-4 shrink-0 items-center justify-center">
             <Checkbox
               checked={isSelected}
-              aria-label={t(projectMessages.select)}
+              aria-label={t(projectMessages.selectProject(project.name))}
               class="relative cursor-pointer transition-all hover:border-primary max-md:after:absolute max-md:after:-inset-[15px]"
               onclick={event => event.stopPropagation()}
               onCheckedChange={() => selection.select(project.id)}

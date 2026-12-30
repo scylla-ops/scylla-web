@@ -67,11 +67,16 @@
           onValueChange={value => void setAppLocale(value as SupportedLocale)}
         >
           <SelectTrigger size="sm" class="w-28" aria-label={t(messages.language)}>
-            {LOCALES.find(option => option.locale === activeLocale())?.label}
+            <!-- Each name is in its own language (RGAA 8.7). -->
+            <span lang={activeLocale()}>
+              {LOCALES.find(option => option.locale === activeLocale())?.label}
+            </span>
           </SelectTrigger>
           <SelectContent>
             {#each LOCALES as option (option.locale)}
-              <SelectItem value={option.locale} label={option.label}>{option.label}</SelectItem>
+              <SelectItem value={option.locale} label={option.label}>
+                <span lang={option.locale}>{option.label}</span>
+              </SelectItem>
             {/each}
           </SelectContent>
         </Select>

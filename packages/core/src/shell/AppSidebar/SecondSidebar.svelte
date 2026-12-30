@@ -157,8 +157,12 @@
   />
 {/snippet}
 
-<aside
+<!-- The links of a section are a navigation landmark, named by the section; a panel is not. One
+     element for the two: a new element would play no fade on a change of section. -->
+<div
   {id}
+  role={Panel ? 'complementary' : 'navigation'}
+  aria-label={Panel ? undefined : content?.title}
   data-slot="sidebar"
   class={cn('flex flex-col border-r border-sidebar-border bg-second-sidebar pb-2', className)}
 >
@@ -310,4 +314,4 @@
       {/if}
     </div>
   {/key}
-</aside>
+</div>

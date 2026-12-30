@@ -21,9 +21,17 @@ msgstr "Une erreur a arrêté la page. Le reste de l'application fonctionne touj
 msgid "Resize sidebar"
 msgstr "Redimensionner la barre latérale"
 
+#: packages/core/src/shell/shell.messages.ts:8
+msgid "Sections"
+msgstr "Sections"
+
 #: packages/core/src/shell/shell.messages.ts:6
 msgid "Show hidden levels"
 msgstr "Afficher les niveaux masqués"
+
+#: packages/core/src/shell/shell.messages.ts:7
+msgid "Skip to content"
+msgstr "Aller au contenu"
 
 #: packages/core/src/routing/view/RouterView/route-entry.messages.ts:6
 msgid "This will load as soon as you're back online."

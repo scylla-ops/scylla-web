@@ -111,6 +111,7 @@
 {/snippet}
 
 <nav
+  aria-label={t(shellMessages.sections)}
   data-sidebar="sidebar"
   data-slot="sidebar-rail-panel"
   data-state={open ? 'expanded' : 'collapsed'}

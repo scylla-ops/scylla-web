@@ -21,9 +21,17 @@ msgstr "An error stopped the page. The rest of the app still works."
 msgid "Resize sidebar"
 msgstr "Resize sidebar"
 
+#: packages/core/src/shell/shell.messages.ts:8
+msgid "Sections"
+msgstr "Sections"
+
 #: packages/core/src/shell/shell.messages.ts:6
 msgid "Show hidden levels"
 msgstr "Show hidden levels"
+
+#: packages/core/src/shell/shell.messages.ts:7
+msgid "Skip to content"
+msgstr "Skip to content"
 
 #: packages/core/src/routing/view/RouterView/route-entry.messages.ts:6
 msgid "This will load as soon as you're back online."

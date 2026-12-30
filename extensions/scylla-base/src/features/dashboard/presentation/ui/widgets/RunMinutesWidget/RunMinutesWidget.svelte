@@ -15,6 +15,7 @@
   import { viewPermissionName } from '@base/features/dashboard/presentation/presenters/permission-name.presenter.ts';
   import { linkMessages } from '@base/features/dashboard/presentation/messages/links.messages.ts';
   import { projectLink } from '../widget-navigation.ts';
+  import { minutesData } from '@base/features/dashboard/presentation/presenters/chart-data.presenter.ts';
   import WidgetBody from '../parts/WidgetBody.svelte';
   import WidgetLink from '../parts/WidgetLink.svelte';
 
@@ -47,6 +48,8 @@
       return { day: index + 1, minutes: bucket ? bucket.figures.runTime / 60 : 0, future: index + 1 > dayOfMonth };
     }),
   );
+  /** The large size alone draws the days. */
+  const chartData = $derived(size === 'l' && stats && used > 0 ? minutesData(days, today.slice(0, 7)) : undefined);
   const busiestDay = $derived(Math.max(1, ...days.map(day => day.minutes)));
   const projects = $derived(
     (stats?.groups ?? [])
@@ -114,6 +117,7 @@
   shortTitle={t(widgetMessages.short.minutes)}
   icon={HourglassIcon as LucideIcon}
   meta={size === 'xs' ? undefined : month}
+  data={chartData}
   aside={size === 'xs' ? aside : undefined}
 >
   <WidgetBody

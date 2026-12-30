@@ -49,11 +49,41 @@ describe('ShellFrame', () => {
   it('renders the page in the inset, beside the sidebars', () => {
     const { container } = render(ShellFrameFixture);
 
-    expect(screen.getByText('page content').closest('main')).toHaveAttribute(
-      'data-slot',
-      'sidebar-inset',
-    );
+    expect(
+      screen.getByText('page content').closest('[data-slot="sidebar-inset"]'),
+    ).toBeInTheDocument();
     expect(container.querySelector('[data-slot="sidebar-container"]')).toBeInTheDocument();
+  });
+
+  it('has no main landmark of its own, so the page gives the one main of the document', () => {
+    render(ShellFrameFixture);
+
+    expect(screen.queryByRole('main')).not.toBeInTheDocument();
+  });
+
+  it('keeps the top bar out of the page area: its header is a banner landmark', () => {
+    render(ShellFrameFixture);
+
+    expect(screen.getByRole('banner')).not.toContainElement(screen.getByText('page content'));
+  });
+
+  it('names the navigation landmarks of the rail and of the second sidebar', () => {
+    render(ShellFrameFixture);
+
+    expect(screen.getByRole('navigation', { name: 'Sections' })).toBeInTheDocument();
+  });
+
+  it('starts with a link that skips the sidebars and gives the focus to the page area', async () => {
+    const user = userEvent.setup();
+    render(ShellFrameFixture);
+
+    await user.tab();
+    const skip = screen.getByRole('link', { name: 'Skip to content' });
+    expect(skip).toHaveFocus();
+
+    await user.keyboard('{Enter}');
+    expect(screen.getByText('page content').parentElement).toHaveFocus();
+    expect(window.location.hash).toBe('');
   });
 
   it('has one toggle on a large screen: the separator of the rail', () => {
@@ -218,7 +248,7 @@ describe('ShellFrame', () => {
       );
     const trailNav = () => document.querySelector<HTMLElement>('[data-slot="breadcrumb"]');
     const currentRow = () =>
-      document.querySelector('aside[data-slot="sidebar"] [aria-current="page"]');
+      document.querySelector('[data-slot="sidebar"]:is([role="navigation"], [role="complementary"]) [aria-current="page"]');
 
     it('start at the rail item, then the selected row of the second sidebar, as links on a deeper page', () => {
       onPage('/acme/runners/1', runnerTrail);
@@ -278,7 +308,7 @@ describe('ShellFrame', () => {
     it('are not on a page with no rail item, and the bar keeps its height', () => {
       onPage('/acme/lost', [crumb('Lost', '/acme/lost')]);
 
-      expect(document.querySelector('aside[data-slot="sidebar"]')).toBeNull();
+      expect(document.querySelector('[data-slot="sidebar"]:is([role="navigation"], [role="complementary"])')).toBeNull();
       expect(trailNav()).toBeNull();
       expect(screen.getByRole('banner')).toHaveClass('h-14', 'md:h-17');
     });
@@ -380,7 +410,7 @@ describe('ShellFrame', () => {
 
         expect(ellipsis()).toHaveLength(1);
         expect(labels()).toEqual(['#j1']);
-        const aside = document.querySelector<HTMLElement>('aside[data-slot="sidebar"]');
+        const aside = document.querySelector<HTMLElement>('[data-slot="sidebar"]:is([role="navigation"], [role="complementary"])');
         expect(
           within(aside as HTMLElement).getByRole('heading', { name: 'storefront' }),
         ).toBeInTheDocument();
@@ -444,10 +474,15 @@ describe('ShellFrame', () => {
     it('renders the page in the inset, beside the column', () => {
       render(ShellFrameFixture, { space: 'admin' });
 
-      expect(screen.getByText('page content').closest('main')).toHaveAttribute(
-        'data-slot',
-        'sidebar-inset',
-      );
+      expect(
+        screen.getByText('page content').closest('[data-slot="sidebar-inset"]'),
+      ).toBeInTheDocument();
+    });
+
+    it('has the skip link of the frame too', () => {
+      render(ShellFrameFixture, { space: 'admin' });
+
+      expect(screen.getByRole('link', { name: 'Skip to content' })).toBeInTheDocument();
     });
 
     it('plays no fade in its column when the access becomes ready', async () => {
@@ -474,7 +509,7 @@ describe('ShellFrame', () => {
       await tick();
 
       expect(within(column).getByRole('button', { name: 'Users' })).toBeInTheDocument();
-      const wrapper = column.querySelector('aside[data-slot="sidebar"] > div');
+      const wrapper = column.querySelector('[data-slot="sidebar"]:is([role="navigation"], [role="complementary"]) > div');
       expect(vi.mocked(Element.prototype.animate).mock.contexts).not.toContain(wrapper);
     });
 

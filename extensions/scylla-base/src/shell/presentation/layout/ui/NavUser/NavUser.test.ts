@@ -234,6 +234,18 @@ describe('NavUser', () => {
     choices.forEach(choice => expect(choice).toHaveClass('cursor-pointer'));
   });
 
+  it('marks the name of each language with its language, whatever the language of the app', async () => {
+    setUp(() => Promise.resolve(me));
+
+    await userEvent.setup().click(await screen.findByRole('button', { name: /Ravenne Lee/ }));
+
+    const radios = screen.getAllByRole('menuitemradio', { hidden: true });
+    expect(radios.map(radio => radio.querySelector('[lang]')?.getAttribute('lang'))).toEqual([
+      'en',
+      'fr',
+    ]);
+  });
+
   it('opens each legal document that is on in a new tab, from a submenu', async () => {
     setUp(() => Promise.resolve(me), twoLegalDocuments);
     const user = userEvent.setup();

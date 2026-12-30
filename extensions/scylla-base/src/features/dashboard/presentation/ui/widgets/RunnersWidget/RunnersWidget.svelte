@@ -23,6 +23,7 @@
   import { linkMessages } from '@base/features/dashboard/presentation/messages/links.messages.ts';
   import { runnerLink, runnersLink, newRunnerLink } from '../widget-navigation.ts';
   import TimeAxis from '../parts/TimeAxis.svelte';
+  import { slotUsageData } from '@base/features/dashboard/presentation/presenters/chart-data.presenter.ts';
   import WidgetBody from '../parts/WidgetBody.svelte';
   import WidgetLink from '../parts/WidgetLink.svelte';
   import { createFittingRows } from '../parts/fitting-rows.state.svelte.ts';
@@ -49,6 +50,10 @@
   );
   const capacity = $derived(capacityOf(runners));
   const usage = $derived(widgets.slotUsage.data);
+  /** The large size alone draws the last day. */
+  const chartData = $derived(
+    size === 'l' && usage && capacity.total > 0 ? slotUsageData(usage.buckets, timeZone) : undefined,
+  );
   const hot = $derived(Math.max(1, (usage?.capacity ?? capacity.slots) - 1));
   const highest = $derived(Math.max(1, usage?.capacity ?? 0, ...(usage?.buckets ?? []).map(item => item.average)));
   const wait = $derived(widgets.stats.data?.totals.p50Queue ?? null);
@@ -187,6 +192,7 @@
   icon={ServerIcon as LucideIcon}
   meta={size === 'xs' ? undefined : t(messages.runners)}
   aside={size === 'xs' || size === 's' ? aside : undefined}
+  data={chartData}
   action={(size === 'm' || size === 'l') && capacity.total > 0 ? action : undefined}
 >
   <WidgetBody

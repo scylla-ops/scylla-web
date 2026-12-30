@@ -142,6 +142,8 @@ presentation/
   presenters/heatmap.presenter.ts       the days of the heatmap, the week grid, the levels — pure, tested
   presenters/runner-widget.presenter.ts  the slots, the load and the strip of one runner — pure, tested
   presenters/pipeline-widget.presenter.ts   the last run, the state and the nodes of one pipeline — pure, tested
+  presenters/chart-data.presenter.ts    the values of each chart as a table — pure, tested
+  messages/chart-data.messages.ts       the headers of these tables
   ui/DashboardEditor/TargetPicker.svelte    the runner or the pipeline of a dedicated widget
   ui/widgets/parts/                     WidgetBody (the states), BucketAxis, ChangeBadge, WidgetLink
                                         (a link, or plain text when it has no page), BarTip
@@ -290,6 +292,9 @@ narrower permission without moving that redirect target too.
   least 2 % above 0. A bucket with no run, or an hour with no sample, shows a dashed track and no
   fill: it is not a real 0 %. The tooltip of a day with no run says "No run". The figure of a load
   is `loadText`: the percent of the language of the UI ("45%", "45 %" in French).
+- **A chart has a table of its values.** A new widget with a chart gives `data` to `Widget`, from
+  `chart-data.presenter.ts`, in the sizes that draw the chart. Runner has its own header, so it puts
+  a `ChartDataButton` there. Timeline needs no table: each of its marks is a `JobRunMark` with a name.
 - **The legends of Success rate and of Last 24 hours use the same words**: the outcomes of all
   the jobs, in the plural ("Completed", "completed"; "Terminés", "terminés"). The context `legend`
   separates them from the outcome of one job (context `one job`).

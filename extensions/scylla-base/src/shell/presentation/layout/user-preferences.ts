@@ -1,8 +1,14 @@
 import { chooseAppLocale, getCurrentLocale, type SupportedLocale } from '@scylla/ui/i18n';
 import {
+  getMotionPreference,
   getThemePreference,
+  isMotionPreference,
+  MOTION_STORAGE_KEY,
+  setMotionPreference,
   setThemePreference,
+  subscribeToMotion,
   subscribeToTheme,
+  type MotionPreference,
   type ThemePreference,
 } from '@scylla/ui/stores';
 import { userState } from '@platform/user-state';
@@ -26,6 +32,19 @@ const theme = userState.define<ThemePreference>({
 
 // The store also notifies at a change of the OS: `save` sends nothing when the choice is the same.
 subscribeToTheme(() => theme.save(getThemePreference()));
+
+const motion = userState.define<MotionPreference>({
+  key: 'motion',
+  decode: value => (isMotionPreference(value) ? value : null),
+  // The raw key: with no key the store follows the OS, and that is not a choice of the person.
+  readLocal: () => {
+    const stored = localStorage.getItem(MOTION_STORAGE_KEY);
+    return isMotionPreference(stored) ? stored : null;
+  },
+  writeLocal: (_, value) => setMotionPreference(value),
+});
+
+subscribeToMotion(() => motion.save(getMotionPreference()));
 
 const locale = userState.define<SupportedLocale>({
   key: 'locale',

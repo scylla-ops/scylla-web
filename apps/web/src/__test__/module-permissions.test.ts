@@ -74,6 +74,7 @@ const UNGATED_COMMANDS: Readonly<Record<string, string>> = {
   'user.theme-light': 'A preference of this device: it calls no backend.',
   'user.theme-dark': 'A preference of this device: it calls no backend.',
   'user.theme-system': 'A preference of this device: it calls no backend.',
+  'user.reduce-motion': 'A preference of the interface of the caller, which needs no grant.',
   'login.sign-out': 'It ends the own session, which needs no grant.',
   'notifications.open': 'The inbox of the caller, which needs no grant.',
   'notifications.mark-all-read': 'It acts on the inbox of the caller, which needs no grant.',

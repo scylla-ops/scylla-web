@@ -77,6 +77,11 @@
     }
   }
 
+  /* The reduced motion of the app (`motion.store.ts` of `@scylla/ui`). */
+  :global([data-motion='reduce']) .dot {
+    animation: none;
+  }
+
   @keyframes relay {
     0%,
     50%,

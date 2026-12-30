@@ -119,6 +119,11 @@
     }
   }
 
+  /* The reduced motion of the app (`motion.store.ts` of `@scylla/ui`). */
+  :global([data-motion='reduce']) .graph :global(.svelte-flow__edge.animated path) {
+    animation: none;
+  }
+
   .graph :global(.svelte-flow__attribution) {
     background: transparent;
   }

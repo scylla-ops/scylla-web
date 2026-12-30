@@ -147,7 +147,7 @@ const openMenuOf = async (name: string, sectionName: string) => {
   });
   // A menu that closed gives the pointer back to the page at the end of its motion.
   await waitFor(() => expect(document.body.style.pointerEvents).not.toBe('none'));
-  await userEvent.click(within(card).getByRole('button', { name: 'Project menu' }));
+  await userEvent.click(within(card).getByRole('button', { name: `Menu of ${name}` }));
 };
 
 describe('the sections of the projects page', () => {
@@ -302,7 +302,7 @@ describe('the sections of the projects page', () => {
 
     expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument();
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Project menu' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Menu of / })).not.toBeInTheDocument();
     // The buttons of the header stay in their place, turned off.
     expect(screen.getByRole('button', { name: 'Select all' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'New project' })).toHaveAttribute(
@@ -850,8 +850,8 @@ describe('the calls to action of the sections', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Reorder' }));
 
-    expect(within(section('Deploys')).queryAllByRole('link')).toEqual([]);
-    expect(within(section('No group')).queryAllByRole('link')).toEqual([]);
+    expect(within(section('Deploys')).queryAllByRole('link', { name: /^New project/ })).toEqual([]);
+    expect(within(section('No group')).queryAllByRole('link', { name: /^New project/ })).toEqual([]);
   });
 
   it('offers no new project to a person who cannot create one', async () => {
@@ -859,8 +859,8 @@ describe('the calls to action of the sections', () => {
     render(ProjectList, { workspaceId: 'org-1' });
     await screen.findByRole('region', { name: 'Deploys' });
 
-    expect(within(section('Deploys')).queryAllByRole('link')).toEqual([]);
-    expect(within(section('No group')).queryAllByRole('link')).toEqual([]);
+    expect(within(section('Deploys')).queryAllByRole('link', { name: /^New project/ })).toEqual([]);
+    expect(within(section('No group')).queryAllByRole('link', { name: /^New project/ })).toEqual([]);
     await userEvent.click(within(section('Deploys')).getByRole('button', { name: 'Group menu' }));
     await findFloating('menuitem', 'Rename');
     expect(screen.queryByRole('menuitem', { name: 'New project here', hidden: true })).toBeNull();
@@ -1263,7 +1263,7 @@ describe('the selection of the sections', () => {
     userEvent.click(
       within(
         section(sectionName).querySelector<HTMLElement>(`[data-project-id="id-${name}"]`)!,
-      ).getByRole('checkbox', { name: 'Select' }),
+      ).getByRole('checkbox', { name: `Select ${name}` }),
     );
 
   beforeEach(() => selectionStore.setState({ selectedIds: {} }));

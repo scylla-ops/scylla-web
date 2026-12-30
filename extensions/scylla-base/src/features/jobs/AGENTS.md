@@ -310,6 +310,8 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   port, or a need on a node not taken, closed its path, else `stopped` (another node failed): the
   list says "Not taken: the path did not reach it." or the text of a failure. There is no
   `NodeStatus` for it: the server says `SKIPPED` for both.
+- **A node of the graph says its status in its name** (`openLogsOf(id, status)`): the color and the
+  icon alone do not reach a screen reader.
 - **The graph is read-only and follows the same query as the list** (`jobQueries.byId`, the
   3-second poll), on the dots of the canvas of the editor. No drag, no link, no delete. Its nodes carry their size
   (`initialWidth`, `initialHeight`), so the view fits at the load, before xyflow measures them, and
