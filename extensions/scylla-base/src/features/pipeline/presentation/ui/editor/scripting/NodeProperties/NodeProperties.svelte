@@ -18,7 +18,7 @@
   import {
     KIND_TONES,
     nodeIcon,
-  } from '@base/features/pipeline/presentation/presenters/node-kind.presenter.ts';
+  } from '@shared/presentation/presenters/node-kind.presenter.ts';
   import NodeEnvFields from '@base/features/pipeline/presentation/ui/editor/node/NodeEnvFields.svelte';
   import NodeErrorOutputField from '@base/features/pipeline/presentation/ui/editor/node/NodeErrorOutputField.svelte';
   import NodeIdField from '@base/features/pipeline/presentation/ui/editor/node/NodeIdField.svelte';

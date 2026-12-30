@@ -198,6 +198,15 @@ export const SCYLLA_TRACKERS: readonly Tracker[] = [
     exempt: true,
   },
   {
+    name: 'paneforge:scylla.job.graph-log',
+    type: 'local-storage',
+    provider: 'Scylla',
+    owner: `${BASE}/features/jobs/presentation/ui/JobDetails/JobLogWorkspace/JobGraphWorkspace.svelte`,
+    purpose: msg`Keeps the width of the log panel beside the graph of a job.`,
+    lifetime: lifetimes.untilCleared,
+    exempt: true,
+  },
+  {
     name: 'scylla.shell.second-sidebar-width',
     type: 'local-storage',
     provider: 'Scylla',

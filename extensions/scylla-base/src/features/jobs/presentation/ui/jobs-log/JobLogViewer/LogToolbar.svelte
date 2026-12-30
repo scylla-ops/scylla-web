@@ -28,7 +28,8 @@
   interface Props {
     viewer: JobLogViewerState;
     display: LogDisplay;
-    title: string;
+    /** Unset: the side panel shows it. */
+    title?: string;
     /** The job runs: new lines can come. */
     isLive: boolean;
     searchField: Attachment<HTMLInputElement>;
@@ -53,7 +54,9 @@
 
 <!-- The title of the log, its search, its errors, then the actions of the viewer. -->
 <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border bg-card px-3 py-1.5">
-  <h2 class="min-w-0 max-w-48 truncate text-sm text-foreground">{title}</h2>
+  {#if title}
+    <h2 class="min-w-0 max-w-48 truncate text-sm text-foreground">{title}</h2>
+  {/if}
 
   <LogSearch {viewer} field={searchField} />
 

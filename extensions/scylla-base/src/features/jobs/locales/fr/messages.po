@@ -13,19 +13,19 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:11
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:14
 msgid "{count, plural, one {# error} other {# errors}}"
 msgstr "{count, plural, one {# erreur} other {# erreurs}}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:48
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:53
 msgid "{count, plural, one {# line} other {# lines}}"
 msgstr "{count, plural, one {# ligne} other {# lignes}}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:19
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:24
 msgid "{count, plural, one {# match} other {# matches}}"
 msgstr "{count, plural, one {# résultat} other {# résultats}}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:49
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:54
 msgid "{count, plural, one {# new line} other {# new lines}}"
 msgstr "{count, plural, one {# nouvelle ligne} other {# nouvelles lignes}}"
 
@@ -41,7 +41,7 @@ msgstr "{count, plural, one {{count} nœud {status}} other {{count} nœuds {stat
 msgid "{count} / {total} nodes ({percent}%)"
 msgstr "{total, plural, one {{count} / {total} nœud ({percent} %)} other {{count} / {total} nœuds ({percent} %)}}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:18
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:23
 msgid "{index} of {count}"
 msgstr "{index} sur {count}"
 
@@ -57,7 +57,7 @@ msgstr "{state} envoyé à {time}"
 msgid "Actions"
 msgstr "Actions"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:29
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:34
 msgid "ANSI colors"
 msgstr "Couleurs ANSI"
 
@@ -117,6 +117,14 @@ msgstr "Check run sur {sha}."
 msgid "checkout"
 msgstr "checkout"
 
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:17
+msgid "Close the log"
+msgstr "Fermer le journal"
+
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:10
+msgid "command"
+msgstr "commande"
+
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:9
 msgid "Commit"
 msgstr "Commit"
@@ -151,7 +159,7 @@ msgctxt "run-time"
 msgid "Created"
 msgstr "Création"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:38
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:43
 msgid "Decrease the text size"
 msgstr "Réduire la taille du texte"
 
@@ -167,11 +175,11 @@ msgstr "Supprimer ce job ?"
 msgid "Details"
 msgstr "Détails"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:28
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:33
 msgid "Display settings"
 msgstr "Paramètres d'affichage"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:40
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:45
 msgid "Download the log"
 msgstr "Télécharger le journal"
 
@@ -183,7 +191,7 @@ msgstr "Durée"
 msgid "Duration: {duration}"
 msgstr "Durée : {duration}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:50
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:55
 msgid "Ended"
 msgstr "Terminé"
 
@@ -191,11 +199,11 @@ msgstr "Terminé"
 msgid "Error"
 msgstr "Erreur"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:24
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:29
 msgid "Error {index} of {count}"
 msgstr "Erreur {index} sur {count}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:21
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:26
 msgid "Errors"
 msgstr "Erreurs"
 
@@ -203,7 +211,7 @@ msgstr "Erreurs"
 msgid "Event"
 msgstr "Événement"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:44
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:49
 msgid "Exit full screen"
 msgstr "Quitter le plein écran"
 
@@ -228,7 +236,7 @@ msgstr "Terminé : {time}"
 msgid "Fix the connection"
 msgstr "Réparer la connexion"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:25
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:30
 msgid "Follow the end of the log"
 msgstr "Suivre la fin du journal"
 
@@ -236,7 +244,7 @@ msgstr "Suivre la fin du journal"
 msgid "Fork"
 msgstr "Fork"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:43
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:48
 msgid "Full screen"
 msgstr "Plein écran"
 
@@ -252,7 +260,7 @@ msgstr "Statut GitHub {context}"
 msgid "GitLab status {context}"
 msgstr "Statut GitLab {context}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:26
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:31
 msgid "Go to the end of the log"
 msgstr "Aller à la fin du journal"
 
@@ -272,7 +280,7 @@ msgstr "ID copié"
 msgid "In progress"
 msgstr "En cours"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:39
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:44
 msgid "Increase the text size"
 msgstr "Augmenter la taille du texte"
 
@@ -324,7 +332,7 @@ msgstr "Job introuvable"
 msgid "Jobs"
 msgstr "Jobs"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:36
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:41
 msgid "L"
 msgstr "L"
 
@@ -332,11 +340,11 @@ msgstr "L"
 msgid "Labels"
 msgstr "Étiquettes"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:47
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:52
 msgid "Line {line}"
 msgstr "Ligne {line}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:32
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:37
 msgid "Line numbers"
 msgstr "Numéros de ligne"
 
@@ -352,13 +360,17 @@ msgstr "Chargement…"
 msgid "Log of {name}"
 msgstr "Journal de {name}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:35
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:40
 msgid "M"
 msgstr "M"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:28
 msgid "Manual run on {ref}"
 msgstr "Exécution manuelle sur {ref}"
+
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:12
+msgid "merge"
+msgstr "fusion"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:24
 msgid "Merge request {label}"
@@ -372,11 +384,11 @@ msgstr "Merge request {label} depuis un fork"
 msgid "MR"
 msgstr "MR"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:23
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:28
 msgid "Next error"
 msgstr "Erreur suivante"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:17
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:22
 msgid "Next match"
 msgstr "Résultat suivant"
 
@@ -392,7 +404,7 @@ msgstr "Aucun job trouvé"
 msgid "No log was written"
 msgstr "Aucun log n'a été écrit"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:20
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:25
 msgid "No match"
 msgstr "Aucun résultat"
 
@@ -416,7 +428,7 @@ msgstr "Nœud {nodeId}"
 msgid "Node executions"
 msgstr "Exécutions de nœuds"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:10
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:13
 msgid "Node of the log"
 msgstr "Nœud du journal"
 
@@ -464,7 +476,7 @@ msgstr "L'identifiant de pipeline est manquant"
 msgid "Pipeline ID:"
 msgstr "ID de pipeline :"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:41
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:46
 msgid "Plain text"
 msgstr "Texte brut"
 
@@ -476,11 +488,11 @@ msgstr "Ports choisis : {ports}"
 msgid "PR"
 msgstr "PR"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:22
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:27
 msgid "Previous error"
 msgstr "Erreur précédente"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:16
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:21
 msgid "Previous match"
 msgstr "Résultat précédent"
 
@@ -504,7 +516,7 @@ msgstr "Push du tag {tag}"
 msgid "queued: waiting for a runner"
 msgstr "en file : en attente d'un runner"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:42
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:47
 msgid "Raw, with the ANSI codes"
 msgstr "Brut, avec les codes ANSI"
 
@@ -564,9 +576,13 @@ msgstr "Le rapport attend un nouvel essai"
 msgid "Reports are off."
 msgstr "Les rapports sont désactivés."
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:12
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:15
 msgid "Resize the list of nodes"
 msgstr "Redimensionner la liste des nœuds"
+
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:16
+msgid "Resize the log panel"
+msgstr "Redimensionner le panneau du journal"
 
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:68
 msgid "Retry in {seconds} s · attempt {attempt} of {maxAttempts}"
@@ -605,7 +621,7 @@ msgstr "Runner"
 msgid "runner disconnected mid-run"
 msgstr "runner déconnecté en cours d'exécution"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:34
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:39
 msgid "S"
 msgstr "S"
 
@@ -613,11 +629,11 @@ msgstr "S"
 msgid "Scylla cancelled this job before a runner took it"
 msgstr "Scylla a annulé ce job avant qu'un runner le prenne"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:15
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:20
 msgid "Search"
 msgstr "Rechercher"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:14
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:19
 msgid "Search the log"
 msgstr "Rechercher dans le journal"
 
@@ -629,7 +645,7 @@ msgstr "Secrets"
 msgid "Sending…"
 msgstr "Envoi…"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:45
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:50
 msgid "Shortcut: {key}"
 msgstr "Raccourci : {key}"
 
@@ -637,7 +653,7 @@ msgstr "Raccourci : {key}"
 msgid "Show the nodes as"
 msgstr "Afficher les nœuds en"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:37
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:42
 msgid "Size in px"
 msgstr "Taille en px"
 
@@ -675,15 +691,19 @@ msgstr "Flux de sortie en direct"
 msgid "Success"
 msgstr "Réussi"
 
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:11
+msgid "switch"
+msgstr "switch"
+
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-git.messages.ts:8
 msgid "Tag"
 msgstr "Tag"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:33
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:38
 msgid "Text size"
 msgstr "Taille du texte"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:30
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:35
 msgid "The colors of the tools. Off: plain text."
 msgstr "Les couleurs des outils. Désactivé : texte brut."
 
@@ -727,7 +747,7 @@ msgstr "Cette exécution n'a pas de commit."
 msgid "Timeline"
 msgstr "Chronologie"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:31
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:36
 msgid "Timestamps"
 msgstr "Horodatages"
 
@@ -779,7 +799,7 @@ msgstr "Voir sur GitLab"
 msgid "waiting for a project editor"
 msgstr "en attente d'un éditeur du projet"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:51
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:56
 msgid "Waiting for the first lines…"
 msgstr "En attente des premières lignes…"
 
@@ -807,7 +827,7 @@ msgstr "Job entier"
 msgid "withheld"
 msgstr "retenus"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:27
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-log.messages.ts:32
 msgid "Wrap the lines"
 msgstr "Retour à la ligne"
 

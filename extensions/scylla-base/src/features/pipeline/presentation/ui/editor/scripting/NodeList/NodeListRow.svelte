@@ -19,7 +19,7 @@
   import {
     KIND_TONES,
     nodeIcon,
-  } from '@base/features/pipeline/presentation/presenters/node-kind.presenter.ts';
+  } from '@shared/presentation/presenters/node-kind.presenter.ts';
   import { nodeMessages } from '@base/features/pipeline/presentation/messages/node.messages.ts';
   import { dependencyText } from '@base/features/pipeline/presentation/mappers/pipeline-document.mapper.ts';
   import { ERROR_PORT } from '@base/features/pipeline/domain/structs/port-name.struct.ts';

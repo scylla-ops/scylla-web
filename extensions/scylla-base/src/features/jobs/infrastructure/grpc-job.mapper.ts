@@ -7,6 +7,7 @@ import type {
   JobFilter,
   JobNode,
   JobNodeExecution,
+  JobNodeStep,
   JobLog,
   JobSource,
   NodeExecutionState,
@@ -36,7 +37,7 @@ import {
   type UnfitAgent as GrpcUnfitRunner,
   UnfitReason,
 } from '@base/generated/scylla/pipelines/v1/job.ts';
-import type { Node } from '@base/generated/scylla/pipelines/v1/pipeline.ts';
+import { type Node, Shell } from '@base/generated/scylla/pipelines/v1/pipeline.ts';
 import { pageOf, type PaginatedList, type PaginationParams } from '@scylla/ui/structs';
 import {
   idValue,
@@ -165,6 +166,12 @@ function nodeExecutionsOf(job: Job): JobNodeExecution[] {
   });
 }
 
+function stepOf(step: Node['step']): JobNodeStep | undefined {
+  if (step.oneofKind === 'exec') return { code: step.exec.argv.join(' ') };
+  if (step.oneofKind !== 'script') return undefined;
+  return { shell: step.script.shell === Shell.BASH ? 'bash' : 'sh', code: step.script.source };
+}
+
 /** The graph of a node of the snapshot. A step newer than this build is drawn as a run node. */
 function jobNodeOf({ id, needs, step }: Node): JobNode {
   const deps = needs.map(({ node, port }) => (port ? { node, port } : { node }));
@@ -173,7 +180,9 @@ function jobNodeOf({ id, needs, step }: Node): JobNode {
     const ports = [...cases.map(({ port }) => port), ...(otherwise ? [otherwise] : [])];
     return { id, kind: 'switch', deps, ports };
   }
-  return { id, kind: step.oneofKind === 'merge' ? 'merge' : 'run', deps, ports: [] };
+  if (step.oneofKind === 'merge') return { id, kind: 'merge', deps, ports: [] };
+  const run = stepOf(step);
+  return { id, kind: 'run', deps, ports: [], ...(run && { step: run }) };
 }
 
 /** A provider that this build does not know: the job shows no source. */

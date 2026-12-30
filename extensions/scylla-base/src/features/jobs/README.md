@@ -91,9 +91,10 @@ storm. `pipeline` and the pages here run them with `createQueries`, sharing one 
 ## The path of a job
 
 A pipeline with a switch, a merge or an error port does not run each node: the job takes a path.
-The details page draws it above the list of the nodes, as a read-only graph of the nodes of the
-pipeline at the start of the job: a closed need is grey and dashed, a node that the path did not
-reach is grey with a dashed border, and the chosen ports of a switch are marked. The list says
+The details page draws it in place of the list of the nodes, as a read-only graph of the nodes of the
+pipeline at the start of the job: a node has the colour of its state (green, red, or
+yellow with a light that turns while it runs), a closed need is grey and dashed, a node that the path did not
+reach is faded with a dashed border, and the chosen ports of a switch are marked. The list says
 the same in words: the ports that a switch chose, "Not taken" for a node that the path did not
 reach, and the nodes of the error branch of a failure.
 
@@ -103,7 +104,8 @@ skipped because a node failed, or because its path was closed; only the second i
 
 The graph has its own types, mapping and layout, apart from the editor in `pipeline`:
 `pipeline` imports this module, and a module cycle is refused, so `jobs` cannot import it back.
-It keeps the rule of the editor for the columns, so a pipeline looks the same in both.
+It keeps the columns, the cards and the side panel of the editor, so a pipeline looks the same in
+both. The icons and the colours of the nodes are in `shared`, which the two modules import.
 
 ## Query keys are part of the contract
 

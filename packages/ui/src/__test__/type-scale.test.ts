@@ -36,8 +36,8 @@ const classesThat = (matches: (utility: string) => boolean) =>
 const ALLOWED_SIZES: Readonly<Record<string, string>> = {
   'extensions/scylla-base/src/features/pipeline/presentation/ui/editor/blueprint/canvas/':
     'a node has a computed size, and its zoom scales its text',
-  'extensions/scylla-base/src/features/jobs/presentation/ui/JobDetails/JobGraph/JobGraphNode.svelte':
-    'the same node, in the graph of a job',
+  'extensions/scylla-base/src/features/jobs/presentation/ui/JobDetails/JobGraph/':
+    'the same nodes, in the graph of a job',
   'extensions/scylla-base/src/shared/presentation/ui/data-display/IdentityAvatar/IdentityAvatar.svelte':
     'the letter of an avatar of 16 px',
 };

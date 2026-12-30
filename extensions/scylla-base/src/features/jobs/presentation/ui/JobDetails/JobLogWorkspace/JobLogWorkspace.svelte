@@ -10,6 +10,7 @@
   import JobLogViewer from '@base/features/jobs/presentation/ui/jobs-log/JobLogViewer/JobLogViewer.svelte';
   import type { JobLogPlaceState } from '../job-log-place.state.svelte.ts';
   import NodePathNote from '../NodePathNote.svelte';
+  import JobGraphWorkspace from './JobGraphWorkspace.svelte';
   import { createJobLogWorkspace, JOB_LOG_SPLIT_MIN_WIDTH_PX } from './job-log-workspace.state.svelte.ts';
   import JobNodeList from './JobNodeList.svelte';
   import JobNodeSelect from './JobNodeSelect.svelte';
@@ -27,6 +28,9 @@
     () => place.nodeId,
   );
   const layout = createCompactContainer(JOB_LOG_SPLIT_MIN_WIDTH_PX);
+
+  // A job from before the snapshot of the nodes has no graph.
+  const graphView = $derived(display.current.nodeView === 'graph' && job.nodes.length > 0);
 </script>
 
 {#snippet note()}
@@ -51,6 +55,7 @@
     fileName={workspace.fileName}
     {note}
     unavailable={workspace.unavailable}
+    onClose={graphView ? place.close : undefined}
   />
 {/snippet}
 
@@ -67,8 +72,8 @@
 {/snippet}
 
 <!--
-  The nodes beside the log, which takes the rest of the room; only the log scrolls. In full
-  screen, the same view covers the app with the nodes as a rail. Paneforge keeps the width of the
+  The nodes beside the log, which takes the rest of the room, or the graph with the log in a
+  panel; only the log scrolls. In full screen, the same view covers the app with the nodes as a rail. Paneforge keeps the width of the
   list in `paneforge:scylla.job.log-split` (tracker registry).
 -->
 <div
@@ -78,7 +83,19 @@
     place.fullscreen && 'fixed inset-0 z-50 bg-background p-3',
   )}
 >
-  {#if layout.isCompact}
+  {#if graphView}
+    <JobGraphWorkspace
+      {job}
+      items={workspace.items}
+      selectedId={workspace.nodeId}
+      open={place.open}
+      onSelect={place.select}
+      {display}
+      onClose={place.close}
+      stacked={layout.isCompact}
+      log={viewer}
+    />
+  {:else if layout.isCompact}
     <JobNodeSelect
       items={workspace.items}
       selectedId={workspace.nodeId}

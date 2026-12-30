@@ -11,6 +11,8 @@ export interface JobLogPlace {
   /** The node of the log, or `null` for the whole job. */
   nodeId: string | null;
   fullscreen: boolean;
+  /** Whether the URL asks for a log: the graph view then shows its panel. */
+  open: boolean;
 }
 
 /**
@@ -24,26 +26,35 @@ export const readJobLogPlace = (search: string, nodeIds: readonly string[]): Job
   const node = params.get(NODE_PARAM);
 
   if (node !== null) {
-    return { nodeId: nodeIds.includes(node) ? node : null, fullscreen };
+    return { nodeId: nodeIds.includes(node) ? node : null, fullscreen, open: true };
   }
 
-  const legacy = (params.get(LEGACY_NODES_PARAM) ?? '').split(',');
-  return { nodeId: nodeIds.find(id => legacy.includes(id)) ?? null, fullscreen };
+  const legacy = params.get(LEGACY_NODES_PARAM);
+  const ids = (legacy ?? '').split(',');
+  return {
+    nodeId: nodeIds.find(id => ids.includes(id)) ?? null,
+    fullscreen,
+    open: legacy !== null,
+  };
 };
 
 /**
- * The query string after a change of the log: the node (`null` for the whole job) and the full
- * screen. The other parameters stay, an old `nodes` goes. With its leading `?`, or empty.
+ * The query string after a change of the log: the node (`null` for the whole job), the close of
+ * the panel and the full screen. The other parameters stay, an old `nodes` goes. With its leading `?`, or empty.
  */
 export const jobLogSearch = (
   search: string,
-  change: { nodeId?: string | null; fullscreen?: boolean },
+  change: { nodeId?: string | null; fullscreen?: boolean; close?: boolean },
 ): string => {
   const params = new URLSearchParams(search);
 
   if (change.nodeId !== undefined) {
     params.delete(LEGACY_NODES_PARAM);
     params.set(NODE_PARAM, change.nodeId ?? ALL_NODES);
+  }
+  if (change.close) {
+    params.delete(LEGACY_NODES_PARAM);
+    params.delete(NODE_PARAM);
   }
   if (change.fullscreen !== undefined) {
     if (change.fullscreen) params.set(FULLSCREEN_PARAM, '1');

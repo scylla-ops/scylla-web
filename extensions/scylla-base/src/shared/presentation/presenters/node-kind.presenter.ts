@@ -8,7 +8,9 @@ import RocketIcon from '@lucide/svelte/icons/rocket';
 import SplitIcon from '@lucide/svelte/icons/split';
 import TerminalIcon from '@lucide/svelte/icons/terminal';
 import type { LucideIcon } from '@scylla/ui';
-import type { NodeKind } from '@base/features/pipeline/domain/entities/pipeline-node.entity.ts';
+
+/** What a node of a pipeline is: the editor and the graph of a job draw it the same. */
+export type NodeKind = 'script' | 'exec' | 'switch' | 'merge';
 
 /** The icon hints a template may give. An unknown hint falls back to the kind of the node. */
 const HINTED: Record<string, LucideIcon> = {
@@ -63,3 +65,13 @@ export const KIND_TONES: Record<
     handle: 'border-chart-3!',
   },
 };
+
+/** A shebang, a comment or a `set -e` says nothing about what the node does. */
+const isNoise = (line: string) => line.startsWith('#') || /^set\s/.test(line);
+
+/** The first line of a script that says what it does. */
+export const scriptPreview = (script: string): string =>
+  script
+    .split('\n')
+    .map(line => line.trim())
+    .find(line => line !== '' && !isNoise(line)) ?? '';

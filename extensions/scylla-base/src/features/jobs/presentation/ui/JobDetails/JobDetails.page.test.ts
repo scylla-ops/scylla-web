@@ -315,7 +315,9 @@ describe('JobDetailsPage', () => {
       .getByText('Scylla cancelled this job before a runner took it')
       .closest('[role="status"]');
     expect(note).toHaveTextContent('Scylla deletes this job 24 hours after its end.');
-    expect(screen.queryByText('Dropped: the queue of the pipeline is full')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Dropped: the queue of the pipeline is full'),
+    ).not.toBeInTheDocument();
   });
 
   it('says why a node did not run in place of its log', async () => {
@@ -793,6 +795,26 @@ describe('JobDetailsPage', () => {
       expect(graphNode('build').parentElement).not.toHaveClass('border-dashed');
     });
 
+    it('gives a node the colour of its run, and a light that turns to a running one only', async () => {
+      const { nodeExecutions } = conditional();
+      await renderPage(
+        conditional({
+          status: 'running',
+          nodeExecutions: nodeExecutions.map(execution =>
+            execution.id === 'notify' ? { ...execution, state: 'running' } : execution,
+          ),
+        }),
+      );
+      await showGraph();
+
+      const light = (id: string) =>
+        graphNode(id).parentElement!.querySelector('[data-slot="running-border"]');
+      expect(graphNode('build').parentElement).toHaveClass('border-status-passed');
+      expect(graphNode('test').parentElement).toHaveClass('border-status-failed');
+      expect(light('notify')).toBeInTheDocument();
+      expect(light('build')).not.toBeInTheDocument();
+    });
+
     it('opens the log of a node clicked in the graph, and marks it', async () => {
       await renderPage(conditional());
       await showGraph();
@@ -802,6 +824,29 @@ describe('JobDetailsPage', () => {
       await waitFor(() => expect(shownNode()).toBe('test'));
       expect(lastUrl()).toBe(`${PATHNAME}?node=test`);
       expect(graphNode('test')).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('opens the log panel on a click only, and closes it', async () => {
+      await renderPage(conditional());
+      await showGraph();
+      expect(screen.queryByTestId('job-log-viewer')).not.toBeInTheDocument();
+
+      await userEvent.click(graphNode('test'));
+      await userEvent.click(await screen.findByRole('button', { name: 'Close the log' }));
+
+      expect(screen.queryByTestId('job-log-viewer')).not.toBeInTheDocument();
+      expect(lastUrl()).toBe(PATHNAME);
+      expect(graphNode('test')).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('opens the whole job log from the start node of the graph', async () => {
+      await renderPage(conditional());
+      await showGraph();
+
+      await userEvent.click(screen.getByRole('button', { name: /Whole job/ }));
+
+      expect(lastUrl()).toBe(`${PATHNAME}?node=all`);
+      expect(screen.getByTestId('job-log-viewer')).toBeInTheDocument();
     });
 
     it('says above the log that a node was not taken, or where its failure went', async () => {

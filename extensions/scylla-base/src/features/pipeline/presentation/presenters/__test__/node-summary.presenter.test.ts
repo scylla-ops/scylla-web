@@ -3,7 +3,7 @@ import type {
   PipelineNodeEntity,
   NodeDefinition,
 } from '@base/features/pipeline/domain/entities/pipeline-node.entity.ts';
-import { nodeIcon } from '../node-kind.presenter.ts';
+import { nodeIcon } from '@shared/presentation/presenters/node-kind.presenter.ts';
 import { envCounts, nodePreview, summarize } from '../node-summary.presenter.ts';
 
 const script = (body: string): NodeDefinition => ({

@@ -1,17 +1,22 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from '@xyflow/svelte';
   import { StatusShape } from '@scylla/ui';
-  import { BADGE_TINTS } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { cn } from '@scylla/ui/utils';
+  import { KIND_TONES, nodeIcon } from '@shared/presentation/presenters/node-kind.presenter.ts';
+  import { formatDuration } from '@shared/utils/date-utils.ts';
   import { toStatusState } from '@shared/utils/job-status.utils.ts';
   import { getStatusConfig } from '@shared/utils/status-config.ts';
   import {
     JOB_NODE,
+    nodeCode,
+    nodeKindOf,
+    runLookOf,
     type JobFlowNode,
   } from '@base/features/jobs/presentation/presenters/job-graph.presenter.ts';
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
-  import { getJobGraph } from './job-graph.context.ts';
+  import { getJobGraph, JOB_HANDLE } from './job-graph.context.ts';
+  import RunningBorder from './RunningBorder.svelte';
 
   let { id, data }: NodeProps<JobFlowNode> = $props();
 
@@ -19,58 +24,106 @@
   const state = $derived(data.execution?.state ?? 'pending');
   const config = $derived(getStatusConfig(state));
   const notTaken = $derived(data.reason === 'not-taken');
+  const kind = $derived(nodeKindOf(data.node));
+  const Icon = $derived(nodeIcon(kind));
+  const tone = $derived(KIND_TONES[kind]);
+  const look = $derived(runLookOf(state));
+  const duration = $derived(graph.durationOf(id));
+  const code = $derived(nodeCode(data.node));
+  const selected = $derived(graph.isSelected(id));
+  const merge = $derived(kind === 'merge');
   const ports = $derived(data.outputs.filter(output => output.port));
-  const handle = 'size-2! border-[1.5px]! border-muted-foreground/60! bg-card!';
+  const handle = $derived(cn(JOB_HANDLE, look?.handle ?? (selected ? tone.handle : 'border-input!')));
 
-  /** A plain output in the middle of the head, a port in the middle of its row. */
-  const topOf = (row: number) =>
-    row < 0 ? JOB_NODE.height / 2 : JOB_NODE.height + (row + 0.5) * JOB_NODE.portRow;
+  /** The rows of the ports end at the padding of the card (12 px): each handle is at its row. */
+  const portTop = (row: number) =>
+    `top: calc(100% - ${12 + (ports.length - row - 0.5) * JOB_NODE.portRow}px);`;
 </script>
 
+{#snippet shape()}
+  <StatusShape state={toStatusState(state)} label={t(config.label)} size={16} />
+{/snippet}
+
+{#snippet icon(size: string, glyph: string)}
+  <span class={cn('flex shrink-0 items-center justify-center', size, tone.tile, tone.text)}>
+    <Icon class={glyph} />
+  </span>
+{/snippet}
+
 <!--
-  A node in the colour of its state, as the list shows it; grey and dashed when the path did not
-  reach it. Each named port is a row with its handle on the right; a chosen port is filled. The
-  node is a button that opens the logs; the handles stay outside it.
+  A card of the editor (a pill for a merge) in the colour of its run: green when the node passed, red
+  when it failed, yellow with a light that turns while it runs; dashed and faded when the path did
+  not reach it. The node is a button that opens the
+  log; the handles stay outside it.
 -->
 <div
   class={cn(
-    'rounded-lg border shadow-xs',
-    notTaken
-      ? 'border-dashed border-muted-foreground/50 bg-muted text-muted-foreground'
-      : cn('border-border text-foreground', BADGE_TINTS[config.tone]),
-    graph.isSelected(id) && 'ring-2 ring-primary ring-offset-1 ring-offset-card',
+    'relative border bg-card shadow-xs transition-[border-color,box-shadow] duration-150 hover:shadow-md',
+    merge ? 'rounded-full' : 'rounded-[10px]',
+    notTaken && 'border-dashed',
+    look
+      ? cn(look.border, selected ? look.ring : look.halo)
+      : selected
+        ? cn('ring-[3px]', tone.border, tone.ring)
+        : 'hover:border-input',
   )}
-  style="width: {JOB_NODE.width}px;"
+  style={merge ? undefined : `width: ${JOB_NODE.width}px;`}
 >
+  {#if state === 'running'}
+    <RunningBorder />
+  {/if}
   <Handle type="target" position={Position.Left} isConnectable={false} class={handle} />
   <button
     type="button"
     aria-label={t(jobsMessages.openLogsOf(id))}
-    aria-pressed={graph.isSelected(id)}
-    class="nodrag nopan flex w-full cursor-pointer flex-col rounded-lg text-left"
+    aria-pressed={selected}
+    class={cn(
+      'nodrag nopan flex w-full cursor-pointer rounded-[inherit] text-left',
+      merge ? 'items-center gap-2 py-1.5 pr-3 pl-1.5' : 'flex-col p-3',
+      notTaken && 'opacity-60',
+    )}
     onclick={() => graph.select(id)}
   >
-    <span class="flex items-center gap-2 px-2.5" style="height: {JOB_NODE.height}px;">
-      <StatusShape state={toStatusState(state)} label={t(config.label)} size={16} />
-      <span class="min-w-0 flex-1 truncate font-mono text-[12.5px] font-medium text-foreground">
-        {id}
+    {#if merge}
+      {@render icon('size-6 rounded-full', 'size-3.5')}
+      <span class="max-w-32 truncate text-[12.5px] font-medium">{id}</span>
+      {@render shape()}
+    {:else}
+      <span class="flex w-full items-center gap-2.5">
+        {@render icon('size-7 rounded-lg', 'size-4')}
+        <span class="flex min-w-0 flex-1 flex-col">
+          <span class="truncate text-[13px] leading-tight font-semibold">{id}</span>
+          <span class="truncate text-[11px] text-muted-foreground tabular-nums">
+            {notTaken ? t(jobsMessages.notTaken) : t(config.label)}{duration === null
+              ? ''
+              : ` · ${formatDuration(duration)}`}
+          </span>
+        </span>
+        {@render shape()}
       </span>
-      <span class="shrink-0 text-[10.5px]">
-        {notTaken ? t(jobsMessages.notTaken) : t(config.label)}
-      </span>
-    </span>
-    {#each ports as output (output.port)}
-      <span
-        class={cn(
-          'flex items-center justify-end pr-2.5 font-mono text-[10.5px]',
-          output.error && 'text-destructive',
-          !output.error && (output.chosen ? 'font-semibold text-foreground' : 'text-muted-foreground'),
-        )}
-        style="height: {JOB_NODE.portRow}px;"
-      >
-        {output.port}
-      </span>
-    {/each}
+      {#if code}
+        <span class="mt-2 block w-full truncate rounded-md bg-muted px-2 py-1 font-mono text-[11.5px]">
+          {code}
+        </span>
+      {/if}
+      {#if ports.length}
+        <span class={cn('flex w-full flex-col', kind === 'switch' && 'mt-2')}>
+          {#each ports as output (output.port)}
+            <span
+              class={cn(
+                'flex items-center justify-end font-mono text-[11px]',
+                output.error && 'text-destructive',
+                !output.error &&
+                  (output.chosen ? 'font-semibold text-foreground' : 'text-muted-foreground'),
+              )}
+              style="height: {JOB_NODE.portRow}px;"
+            >
+              <span class="truncate">{output.port}</span>
+            </span>
+          {/each}
+        </span>
+      {/if}
+    {/if}
   </button>
   {#each data.outputs as output (output.port ?? '')}
     <Handle
@@ -80,10 +133,10 @@
       isConnectable={false}
       class={cn(
         handle,
-        output.error && 'border-destructive! bg-destructive!',
-        output.chosen && 'border-foreground! bg-foreground!',
+        output.error && 'border-status-failed! bg-status-failed!',
+        output.chosen && 'border-status-passed! bg-status-passed!',
       )}
-      style="top: {topOf(output.port ? ports.indexOf(output) : -1)}px;"
+      style={output.port ? portTop(ports.indexOf(output)) : undefined}
     />
   {/each}
 </div>

@@ -6,6 +6,7 @@
   import { EmptyState, ErrorState, renderCodeMirror } from '@scylla/ui';
   import { Skeleton } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
+  import { cn } from '@scylla/ui/utils';
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
   import { jobLogMessages } from '@base/features/jobs/presentation/messages/job-log.messages.ts';
   import { errorTextOf } from '@shared/presentation/presenters/load-failure.presenter.ts';
@@ -33,6 +34,8 @@
     note?: Snippet;
     /** In place of the log: why the node has none (it did not run). */
     unavailable?: string;
+    /** The log is in a side panel, which has the frame, the title and the close button: `Escape` closes it. */
+    onClose?: () => void;
   }
 
   let {
@@ -46,6 +49,7 @@
     fileName,
     note,
     unavailable,
+    onClose,
   }: Props = $props();
 
   const viewer = createJobLogViewer({
@@ -72,19 +76,22 @@
 -->
 <section
   aria-label={t(jobLogMessages.logOf(title))}
-  class="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-(--code-editor-bg) shadow-sm"
+  class={cn(
+    'flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-(--code-editor-bg)',
+    !onClose && 'rounded-xl border border-border shadow-sm',
+  )}
   {@attach listenToLogShortcuts(() => ({
     search: () => searchInput?.focus(),
     nextError: viewer.nextError,
     previousError: viewer.previousError,
     toggleFullscreen: () => onFullscreenChange(!fullscreen),
-    exitFullscreen: fullscreen ? () => onFullscreenChange(false) : undefined,
+    exitFullscreen: fullscreen ? () => onFullscreenChange(false) : onClose,
   }))}
 >
   <LogToolbar
     {viewer}
     {display}
-    {title}
+    title={onClose ? undefined : title}
     {isLive}
     {searchField}
     {fullscreen}
