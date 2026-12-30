@@ -26,6 +26,7 @@ export const jobLogMessages = {
   errors: msg`Errors`,
   previousError: msg`Previous error`,
   nextError: msg`Next error`,
+  copyErrors: msg`Copy the errors`,
   errorOf: (index: number, count: number) => msg`Error ${index} of ${count}`,
   follow: msg`Follow the end of the log`,
   goToEnd: msg`Go to the end of the log`,

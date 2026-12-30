@@ -3,6 +3,7 @@
   import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
   import ChevronUpIcon from '@lucide/svelte/icons/chevron-up';
   import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
+  import CopyIcon from '@lucide/svelte/icons/copy';
   import DownloadIcon from '@lucide/svelte/icons/download';
   import Maximize2Icon from '@lucide/svelte/icons/maximize-2';
   import Minimize2Icon from '@lucide/svelte/icons/minimize-2';
@@ -80,6 +81,7 @@
         shortcut="E"
         onclick={viewer.nextError}
       />
+      <ToolbarButton icon={CopyIcon} label={t(messages.copyErrors)} onclick={viewer.copyErrors} />
     </div>
   {/if}
 

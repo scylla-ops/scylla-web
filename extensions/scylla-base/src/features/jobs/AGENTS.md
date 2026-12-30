@@ -277,7 +277,8 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   removes a character. The marks (colors, errors, search, the line of the link) are built for the
   visible lines only. With the ANSI colors off, the search and the errors still show.
 - **An error line** matches an error pattern (`log-lines.presenter.ts`), or is red on `stderr`.
-  `E` and `Shift+E` go from one to the next, as the buttons of the toolbar do.
+  `E` and `Shift+E` go from one to the next, as the buttons of the toolbar do. "Copy the errors"
+  writes the clean text of these lines to the clipboard.
 - **The shortcuts** (`/`, `E`, `Shift+E`, `F`, `Escape`) do nothing while the focus is in a field,
   a menu or a dialog, or with Ctrl, Cmd or Alt. Each one also has a labeled button.
 - **The display settings** (ANSI, wrap, timestamps, line numbers, size, list or graph) are in
