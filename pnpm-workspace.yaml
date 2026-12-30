@@ -10,3 +10,8 @@ allowBuilds:
   '@swc/core': true
   esbuild: true
   msw: true
+
+# One copy of Svelte: Dependabot moves the root range only, and the peer ranges of the
+# workspace packages then keep the old copy (two `Snippet` types, svelte-check fails).
+overrides:
+  svelte: $svelte
