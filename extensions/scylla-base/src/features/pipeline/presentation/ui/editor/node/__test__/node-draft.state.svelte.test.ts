@@ -105,6 +105,21 @@ describe('createNodeDraft', () => {
     );
   });
 
+  it('keeps an empty argument that came with the node, and drops an added row left empty', () => {
+    withDraft(
+      { id: 'commit', deps: [], kind: 'exec', command: 'git', args: ['-m', ''], env: [] },
+      (draft, onChange) => {
+        draft.addArg();
+        expect(draft.args).toEqual(['-m', '', '']);
+
+        draft.workingDir = 'web';
+        expect(onChange).toHaveBeenLastCalledWith(
+          expect.objectContaining({ workingDir: 'web', args: ['-m', ''] }),
+        );
+      },
+    );
+  });
+
   it('keeps a typed secret reference when the kind of a variable switches back', () => {
     withDraft(scriptNode, draft => {
       draft.setEnv(0, { kind: 'literal', value: 'x' });

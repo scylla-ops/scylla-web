@@ -53,7 +53,8 @@ export const createNodeDraft = ({ node, onChange, onRename }: NodeDraftParams) =
   let script = $state(node.kind === 'script' ? node.script : '');
   let shell = $state<Shell>(node.kind === 'script' ? node.shell : 'bash');
   let command = $state(node.kind === 'exec' ? node.command : '');
-  let args = $state<string[]>(node.kind === 'exec' ? [...node.args] : []);
+  // `null`: a row that the user left blank. An empty string came with the node, and it stays.
+  let args = $state<(string | null)[]>(node.kind === 'exec' ? [...node.args] : []);
   let workingDir = $state(step?.workingDir ?? '');
   let envRows = $state<EnvRow[]>(node.kind === 'merge' ? [] : node.env.map(toEnvRow));
   let timeoutSeconds = $state(step?.timeoutSeconds?.toString() ?? '');
@@ -85,8 +86,7 @@ export const createNodeDraft = ({ node, onChange, onRename }: NodeDraftParams) =
 
     return mode === 'script'
       ? { ...base, kind: 'script', script, shell }
-      : // Blank rows are unfilled lines, not empty arguments.
-        { ...base, kind: 'exec', command: command.trim(), args: args.filter(arg => arg !== '') };
+      : { ...base, kind: 'exec', command: command.trim(), args: args.filter(arg => arg !== null) };
   });
 
   const issue = $derived(nodeRunIssue(value));
@@ -185,14 +185,14 @@ export const createNodeDraft = ({ node, onChange, onRename }: NodeDraftParams) =
 
     // An argument is its position: indexed, like its `{#each}` key.
     get args() {
-      return args;
+      return args.map(arg => arg ?? '');
     },
     setArg(index: number, next: string) {
-      args = args.map((arg, i) => (i === index ? next : arg));
+      args = args.map((arg, i) => (i === index ? next || null : arg));
       commit();
     },
     addArg() {
-      args = [...args, ''];
+      args = [...args, null];
     },
     removeArg(index: number) {
       args = args.filter((_, i) => i !== index);
