@@ -5,7 +5,7 @@ import type { IJobServiceClient } from '@base/generated/scylla/pipelines/v1/job_
 import type { IAccessServiceClient } from '@base/generated/scylla/access/v1/access_service.client.ts';
 import type { IAgentServiceClient } from '@base/generated/scylla/agents/v1/agent_service.client.ts';
 import type { ICapabilityServiceClient } from '@base/generated/scylla/capabilities/v1/capability_service.client.ts';
-import { AgentCompatibility, type App, CiProvider } from '@base/generated/scylla/apps/v1/app.ts';
+import { AgentCompatibility, type App, CiProvider, type Host } from '@base/generated/scylla/apps/v1/app.ts';
 import { TokenExpiry, TokenPreset } from '@base/generated/scylla/auth/v1/api_token.ts';
 import { JobStatus } from '@base/generated/scylla/pipelines/v1/job.ts';
 import { JobView } from '@base/generated/scylla/pipelines/v1/job_service.ts';
@@ -25,6 +25,7 @@ const wireApp = (overrides: Partial<App> = {}): App => ({
   createdBy: { value: 'u-1' },
   createdAt: TS,
   runningJobs: 0,
+  capacity: 0,
   compatibility: AgentCompatibility.UNSPECIFIED,
   missingFeatures: [],
   labels: [],
@@ -70,6 +71,9 @@ const clients = () => {
     ),
     setAppLabels: vi.fn(({ labels }: { labels: string[] }) =>
       unaryCall({ app: wireApp({ labels }) }),
+    ),
+    setAppCapacity: vi.fn(({ capacity }: { capacity: number }) =>
+      unaryCall({ app: wireApp({ capacity }) }),
     ),
     createAppToken: vi.fn(() =>
       unaryCall({
@@ -191,6 +195,7 @@ describe('grpcApp.toDomain', () => {
       createdBy: 'u-1',
       createdAt: ISO,
       runningJobs: 0,
+      capacity: 0,
       disabledAt: '',
       compatibility: 'unknown',
       missingFeatures: [],
@@ -251,6 +256,31 @@ describe('grpcApp.toDomain', () => {
     );
 
     expect(app.host).toMatchObject({ cpuCount: null, totalMemoryMb: 2048, capacity: 2 });
+  });
+
+  it('keeps the jobs at once in use apart from the number of the machine', () => {
+    const host: Host = {
+      version: '1.0.0',
+      os: 'linux',
+      arch: 'x86_64',
+      hostname: 'ci-1',
+      cpuCount: 2,
+      memoryBytes: 0n,
+      capacity: 4,
+      containerRuntime: '',
+      features: [],
+      protocol: 2,
+      build: '',
+      program: '',
+      programVersion: '',
+      suggestedLabels: [],
+    };
+
+    const app = toDomain(wireApp({ capacity: 2, host }));
+    expect(app.capacity).toBe(2);
+    expect(app.host?.capacity).toBe(4);
+    // A server before `App.capacity` gives 0: the number of the machine is the one in use.
+    expect(toDomain(wireApp({ capacity: 0, host })).capacity).toBe(4);
   });
 
   it('gives the program, its version and the suggested labels of a runner', () => {
@@ -320,6 +350,15 @@ describe('DefaultAppsRepository', () => {
       labels: ['deploy', 'gpu'],
     });
     expect(app.labels).toEqual(['deploy', 'gpu']);
+  });
+
+  it('changes the jobs at once of a runner, and gives the app back', async () => {
+    const { apps, repository } = clients();
+
+    const app = await repository.setCapacity('app-1', 3);
+
+    expect(apps.setAppCapacity).toHaveBeenCalledWith({ appId: { value: 'app-1' }, capacity: 3 });
+    expect(app.capacity).toBe(3);
   });
 
   it('reads every page, with the filter on the runners', async () => {

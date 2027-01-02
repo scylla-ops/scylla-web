@@ -111,6 +111,11 @@ export class DefaultAppsRepository implements AppsRepository {
     return requireApp(response.app);
   }
 
+  public async setCapacity(appId: string, capacity: number): Promise<AppEntity> {
+    const response = await this.client.setAppCapacity({ appId: wrapId(appId), capacity }).response;
+    return requireApp(response.app);
+  }
+
   public async setIcon(appId: string, change: CustomIconChange): Promise<AppEntity> {
     const response = await this.client.setAppIcon({
       appId: wrapId(appId),

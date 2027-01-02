@@ -13,6 +13,8 @@ export type FormInput = {
   inputType: 'text' | 'password' | 'email' | 'tel';
   pattern?: string;
   autocomplete?: HTMLInputAttributes['autocomplete'];
+  /** The keys of a phone: `numeric` for a whole number, with `inputType: 'text'`. */
+  inputmode?: HTMLInputAttributes['inputmode'];
   readonly?: boolean;
 };
 

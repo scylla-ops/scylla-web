@@ -94,6 +94,8 @@ export enum Permission {
   SET_APP_ICON = 81,
   /** Open the list of each workspace of the instance, in the administration. */
   LIST_ALL_WORKSPACES = 82,
+  /** Change the jobs at once of a runner: the admins of the workspace, not its creator. */
+  SET_APP_CAPACITY = 83,
 }
 
 const SYSTEM_LEVEL = new Set<Permission>([
@@ -139,6 +141,7 @@ const WORKSPACE_LEVEL = new Set<Permission>([
   Permission.REVOKE_APP_KEY,
   Permission.SET_APP_LABELS,
   Permission.SET_APP_ICON,
+  Permission.SET_APP_CAPACITY,
   Permission.LIST_APPS_BY_WORKSPACE,
   Permission.CREATE_RUNNER,
   Permission.LIST_RUNNERS,

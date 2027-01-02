@@ -30,7 +30,7 @@ const percentOf = (bytes: number, totalMb: number | null | undefined): number | 
   totalMb ? Math.min(100, Math.round((bytes / (totalMb * BYTES_IN_MB)) * 100)) : null;
 
 export const runnerSlots = (runner: AppEntity): SlotState[] => {
-  const slots = Math.max(1, runner.host?.capacity ?? 1);
+  const slots = Math.max(1, runner.capacity);
   if (!runner.connected) return ['offline'];
   const busy = Math.min(slots, runner.runningJobs);
   return Array.from({ length: slots }, (_, index) => (index < busy ? 'busy' : 'free'));

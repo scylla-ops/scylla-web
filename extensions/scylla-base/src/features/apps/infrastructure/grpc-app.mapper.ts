@@ -71,6 +71,7 @@ const COMPATIBILITY: Partial<Record<GrpcRunnerCompatibility, RunnerCompatibility
 
 export function toDomain(app: App): AppEntity {
   const icon = iconToDomain(app.icon);
+  const host = hostToDomain(app.host);
   return {
     id: idValue(app.id),
     workspaceId: idValue(app.workspaceId),
@@ -78,7 +79,7 @@ export function toDomain(app: App): AppEntity {
     runner: app.runner,
     connected: app.connected,
     lastSeenAt: timestampToIso(app.lastSeenAt),
-    host: hostToDomain(app.host),
+    host,
     lastSample: app.lastSample
       ? {
           at: timestampToIso(app.lastSample.at),
@@ -89,6 +90,8 @@ export function toDomain(app: App): AppEntity {
     createdBy: idValue(app.createdBy),
     createdAt: timestampToIso(app.createdAt),
     runningJobs: app.runningJobs,
+    // An older server gives only the number of the machine.
+    capacity: app.capacity || host?.capacity || 0,
     disabledAt: timestampToIso(app.disabledAt),
     compatibility: COMPATIBILITY[app.compatibility] ?? 'unknown',
     missingFeatures: [...app.missingFeatures],

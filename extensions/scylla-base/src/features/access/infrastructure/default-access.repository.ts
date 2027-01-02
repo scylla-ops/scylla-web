@@ -13,15 +13,22 @@ import type {
   AccessSource,
   Member,
   ObjectRef as GrpcObjectRef,
+  PermissionAnswer,
 } from '@base/generated/scylla/access/v1/access_service.ts';
 import { Timestamp } from '@base/generated/google/protobuf/timestamp.ts';
 import { imageUrl } from '@platform/grpc';
 import { actorLookToDomain } from '@shared/infrastructure/grpc/icon.mapper.ts';
 import { idValue, wrapId } from '@shared/infrastructure/grpc/wrappers.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 
 const PAGE_SIZE = 100;
 /** The server answers at most 50 names in one call. */
 const MAX_CHECKS = 50;
+/**
+ * The names that a server 0.8 does not know. It refuses a whole call with one of them, and the user
+ * would lose each permission. Remove them with the support of this server.
+ */
+const NAMES_SINCE_0_9: ReadonlySet<string> = new Set(['set_app_capacity']);
 
 const toGrpc = ({ kind, id }: ObjectRef): GrpcObjectRef => ({ kind, id: wrapId(id) });
 
@@ -112,12 +119,24 @@ export class DefaultAccessRepository implements AccessRepository {
   public async check(object: ObjectRef, names: string[]): Promise<Set<string>> {
     const allowed = new Set<string>();
     for (let start = 0; start < names.length; start += MAX_CHECKS) {
-      const { answers } = await this.client.checkPermissions({
-        object: toGrpc(object),
-        permissions: names.slice(start, start + MAX_CHECKS),
-      }).response;
+      const answers = await this.answersOf(object, names.slice(start, start + MAX_CHECKS));
       for (const answer of answers) if (answer.allowed) allowed.add(answer.permission);
     }
     return allowed;
+  }
+
+  /** An older server refuses a name that it does not know: then the caller does not have it. */
+  private async answersOf(object: ObjectRef, permissions: string[]): Promise<PermissionAnswer[]> {
+    const ask = async (asked: string[]) =>
+      (await this.client.checkPermissions({ object: toGrpc(object), permissions: asked }).response)
+        .answers;
+    try {
+      return await ask(permissions);
+    } catch (error) {
+      const known = permissions.filter(name => !NAMES_SINCE_0_9.has(name));
+      const refused = ScyllaError.from(error).code === 'INVALID_ARGUMENT';
+      if (!refused || known.length === permissions.length) throw error;
+      return ask(known);
+    }
   }
 }

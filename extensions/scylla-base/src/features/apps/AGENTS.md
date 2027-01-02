@@ -140,8 +140,8 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   Activity (`RunnerActivity/`): one card with the presets, the timeline, the stats row and the jobs
   per day. Settings (`RunnerSettings/`): the access (Change: `runnerChanges` in
   `runner-access.struct.ts` gives the grants before the revokes; `appMutations.changeAccess` sends
-  them one by one), the labels, the icon, the jobs at once (read-only: the machine sets it with
-  `--capacity`), Disable or Enable, and the delete zone (type the name). Machine
+  them one by one), the labels, the icon, the jobs at once (`RunnerCapacityCard`), Disable or
+  Enable, and the delete zone (type the name). Machine
   (`RunnerMachine/`): the machine card, the keys (rename, revoke, new join code) and the uninstall
   commands. An empty state gives the next step: Finish setup, Give access, or Open the projects.
   A runner that never said hello shows a connect card with "Finish setup", which opens
@@ -169,6 +169,15 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   label that the runner already has (`suggestedLabelsOf`). With `SET_APP_LABELS`, one button adds a
   suggestion through `setLabels` (the current labels plus the new one). A suggestion places no job.
   The list shows both kinds in a Labels column, the labels of an admin first.
+  The jobs at once: `capacity` of the app is the number in use, the one that each screen shows.
+  `host.capacity` is the number that the machine gave in its last hello: only the capacity card and
+  its dialog show it. The two are different only when an admin set a number here, thus there is no
+  flag. "Go back to N" sends the number of the machine with the same mutation (`setCapacity`). Only
+  `SET_APP_CAPACITY` (`set_app_capacity`, the admins of the workspace, not the creator of the runner)
+  gives the buttons. `runnerCapacityOf` reads the typed number (1 to `MAX_RUNNER_CAPACITY`). A lower
+  number stops no job: the card "Now" (`RunnerNowCard`) then shows more jobs than slots. An older
+  server gives no `capacity`: the mapper takes `host.capacity`. `setCapacity` also invalidates the
+  slot usage of the dashboard, which holds the total of the slots.
   The icon card (`components/AppIconCard/`, under the labels card) shows only with
   `SET_APP_ICON` (`set_app_icon`, the admins of the workspace). It opens the `IconPicker` of the
   projects, with the default icon of a runner (`bot` on `info`) and the recent colors of
@@ -262,7 +271,8 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   it.
 - Apps: `listApps`, `getApp`, `createApp` (a runner gets `runner` on the workspace, or on each of
   `projectIds`), `deleteApp`, `disableApp`, `enableApp`, `setLabels` (the labels of an admin; an
-  empty list removes them), `setIcon` (the icon of an admin: a glyph in a color, an image, or the
+  empty list removes them), `setCapacity` (the jobs at once of a runner), `setIcon` (the icon of an
+  admin: a glyph in a color, an image, or the
   default icon again). The key of a query on one app must end
   with its id: `appMutations.remove` removes these queries, because the server refuses each read
   on a deleted app and the refusal shows a toast.

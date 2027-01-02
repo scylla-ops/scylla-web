@@ -141,16 +141,20 @@ describe('the commands of an installed runner', () => {
     const volume = /-v scylla-runner:(\S+)/;
 
     expect(volume.exec(first)?.[1]).toBe('/var/lib/scylla-agent');
-    expect(volume.exec(dockerUpdateCommand(IMAGE))?.[1]).toBe('/var/lib/scylla-agent');
+    expect(volume.exec(dockerUpdateCommand(IMAGE, 1))?.[1]).toBe('/var/lib/scylla-agent');
   });
 
   it('keeps the volume of the key when a container changes, and removes it at the end', () => {
-    expect(dockerUpdateCommand(IMAGE)).toBe(
+    expect(dockerUpdateCommand(IMAGE, 1)).toBe(
       'docker rm -f scylla-runner\n' +
         'docker run -d --name scylla-runner --restart unless-stopped ' +
         `-v scylla-runner:/var/lib/scylla-agent ${IMAGE}`,
     );
     expect(DOCKER_UNINSTALL_COMMAND).toContain('docker volume rm scylla-runner');
+  });
+
+  it('keeps the jobs at once of the machine when a container changes', () => {
+    expect(dockerUpdateCommand(IMAGE, 4)).toContain(' -e SCYLLA_RUNNER_CAPACITY=4 -v ');
   });
 });
 

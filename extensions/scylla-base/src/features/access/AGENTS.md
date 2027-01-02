@@ -16,7 +16,9 @@ The fixed roles of the server and the permissions of the caller.
   `AccessService.CheckPermissions` call each for the platform, the active workspace and the
   active project. `domain/structs/permission-map.struct.ts` maps each `Permission` of the UI to
   the permission names of the server, for each kind of object. A name that the definition of a
-  kind does not have is refused by the server: keep each list exact.
+  kind does not have is refused by the server: keep each list exact. A name that a supported older
+  server does not know goes in `NAMES_SINCE_0_9` of `default-access.repository.ts`: after the
+  refusal, the repository asks again without it. If not, the user loses each permission there.
 - Only the last read writes the store, and it writes the workspace and the project that it read for.
   A failure that can pass keeps the permissions of the same person on the same objects (`kept`); any
   other failure empties them (`none`). After a role change with one of the two, a warning toast says

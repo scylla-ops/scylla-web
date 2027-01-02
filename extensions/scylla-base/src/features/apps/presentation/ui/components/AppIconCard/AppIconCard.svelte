@@ -36,7 +36,8 @@
 </script>
 
 <Card>
-  <CardHeader>
+  <!-- The title is as low as the one of a card with a button in its header, beside it. -->
+  <CardHeader class="pt-1.5">
     <CardTitle><h2>{title}</h2></CardTitle>
     <CardDescription>
       {t(app.runner ? messages.iconDescription : appPageMessages.iconDescription)}

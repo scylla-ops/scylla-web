@@ -38,6 +38,7 @@ const runner = (id: string, name: string, patch: Record<string, unknown> = {}) =
   host: host(`${name}.acme.lan`),
   createdAt: '2026-01-01T00:00:00.000Z',
   runningJobs: 0,
+  capacity: 2,
   disabledAt: '',
   compatibility: 'compatible',
   missingFeatures: [],

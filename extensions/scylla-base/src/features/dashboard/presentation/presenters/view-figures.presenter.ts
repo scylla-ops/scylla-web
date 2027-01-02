@@ -116,7 +116,7 @@ export const capacityOf = (runners: readonly AppEntity[]): Capacity => {
   const enabled = runners.filter(runner => !runner.disabledAt);
   const states: Capacity['states'] = [];
   for (const runner of enabled) {
-    const slots = Math.max(1, runner.host?.capacity ?? 1);
+    const slots = Math.max(1, runner.capacity);
     const busy = runner.connected ? Math.min(slots, runner.runningJobs) : 0;
     for (let index = 0; index < slots; index += 1) {
       states.push(!runner.connected ? 'offline' : index < busy ? 'busy' : 'free');
@@ -127,7 +127,7 @@ export const capacityOf = (runners: readonly AppEntity[]): Capacity => {
     online: online.length,
     total: enabled.length,
     busy: states.filter(state => state === 'busy').length,
-    slots: online.reduce((sum, runner) => sum + Math.max(1, runner.host?.capacity ?? 1), 0),
+    slots: online.reduce((sum, runner) => sum + Math.max(1, runner.capacity), 0),
     states,
     offline: enabled.find(runner => !runner.connected)?.name ?? null,
   };

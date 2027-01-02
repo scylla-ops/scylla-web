@@ -238,6 +238,9 @@ export const appQueries = {
     }),
 };
 
+/** Must match the key of `slotUsageQueries` of `dashboard`: not imported, to keep the graph acyclic. */
+const SLOT_USAGE_ROOT = ['dashboard', 'slot-usage'] as const;
+
 const invalidateApps = () => getQueryClient().invalidateQueries({ queryKey: APPS_QUERY_ROOT });
 
 /**
@@ -344,6 +347,20 @@ export const appMutations = {
       onSuccess: () => {
         toast.success(i18n._(appsMessages.labelsChanged));
         return invalidateApps();
+      },
+    }),
+
+  /** Changes the jobs at once of a runner. */
+  setCapacity: () =>
+    mutationOptions({
+      mutationFn: ({ appId, capacity }: { appId: string; capacity: number }) =>
+        repository().setCapacity(appId, capacity),
+      onSuccess: (_app, { capacity }) => {
+        toast.success(i18n._(appsMessages.capacityChanged(capacity)));
+        return Promise.all([
+          invalidateApps(),
+          getQueryClient().invalidateQueries({ queryKey: SLOT_USAGE_ROOT }),
+        ]);
       },
     }),
 

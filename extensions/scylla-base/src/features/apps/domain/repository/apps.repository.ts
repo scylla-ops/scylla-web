@@ -61,6 +61,8 @@ export interface AppsRepository {
   enableApp(appId: string): Promise<AppEntity>;
   /** Replaces the labels that an admin gives to the app. An empty list removes them. */
   setLabels(appId: string, labels: readonly string[]): Promise<AppEntity>;
+  /** Changes the jobs at once of a runner, with no restart. No running job stops. */
+  setCapacity(appId: string, capacity: number): Promise<AppEntity>;
   /** The icon of an admin: a glyph in a color, an image, or the default icon again. */
   setIcon(appId: string, change: CustomIconChange): Promise<AppEntity>;
   /** The secret comes one time. */
