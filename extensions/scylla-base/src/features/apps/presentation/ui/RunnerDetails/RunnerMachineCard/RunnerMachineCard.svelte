@@ -111,7 +111,7 @@
           messages.memory,
           host.totalMemoryMb === null ? NO_VALUE : memoryText(host.totalMemoryMb),
         )}
-        {@render fact(messages.jobsAtOnce, String(host.capacity))}
+        {@render fact(messages.jobsAtOnce, String(runner.capacity))}
         <dt class="text-muted-foreground">{t(messages.runtime)}</dt>
         <dd class="flex items-center justify-end">
           {#if host.containerRuntime}

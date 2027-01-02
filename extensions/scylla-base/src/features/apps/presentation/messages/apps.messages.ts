@@ -18,6 +18,7 @@ export const appsMessages = {
   keyRenamed: msg`Key renamed`,
   accessChanged: msg`Access changed`,
   labelsChanged: msg`Labels changed`,
+  capacityChanged: (capacity: number) => msg`Jobs at once: ${capacity}`,
   iconChanged: msg`Icon changed`,
   iconNotSaved: (reason: string) => msg`The app is created, but its icon is not saved: ${reason}`,
   runnerIconNotSaved: (reason: string) =>

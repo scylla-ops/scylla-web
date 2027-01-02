@@ -25,6 +25,8 @@ export interface AppEntity {
   createdAt: string;
   /** The jobs that the runner holds now: taken and not ended. */
   runningJobs: number;
+  /** The jobs at once that the server applies. 0 before the first hello, and for another app. */
+  capacity: number;
   /** Empty while the app is enabled. A disabled app gets no token and no job. */
   disabledAt: string;
   /** How the runner fits the server, from the protocol of its last hello. */
@@ -84,7 +86,7 @@ export interface AppHost {
   /** `null` when the runner could not read it. */
   cpuCount: number | null;
   totalMemoryMb: number | null;
-  /** The jobs that the runner runs at once. */
+  /** The jobs at once that the machine gave in its last hello. `AppEntity.capacity` is the limit. */
   capacity: number;
   /** `docker` or `podman`, or empty: then the nodes with a container do not go to it. */
   containerRuntime: string;

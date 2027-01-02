@@ -48,6 +48,7 @@ const runner = (patch: Record<string, unknown> = {}) => ({
   createdBy: 'u-admin',
   createdAt: '2026-10-12T00:00:00.000Z',
   runningJobs: 2,
+  capacity: 2,
   disabledAt: '',
   compatibility: 'compatible',
   missingFeatures: [],

@@ -20,7 +20,7 @@ const runner = (id: string, name: string, connected = true): AppEntity => ({
     hostname: `${name}.acme.lan`,
     cpuCount: 8,
     totalMemoryMb: 16384,
-    capacity: 2,
+    capacity: 4,
     containerRuntime: 'docker',
     protocol: 2,
     build: '',
@@ -32,6 +32,7 @@ const runner = (id: string, name: string, connected = true): AppEntity => ({
   createdBy: 'rem',
   createdAt: '2026-01-01T00:00:00.000Z',
   runningJobs: 1,
+  capacity: 2,
   disabledAt: '',
   compatibility: 'compatible',
   missingFeatures: [],
@@ -78,6 +79,13 @@ describe('RunnersWidget', () => {
     );
     expect(screen.getAllByRole('row')).toHaveLength(3);
     expect(screen.getByRole('link', { name: 'build-linux-01' })).toBeInTheDocument();
+  });
+
+  it('draws the slots of the number in use, and not of the number of the machine', () => {
+    render(RunnersWidget, { widgets: widgets([runner('a1', 'build-linux-01')]), size: 'm' });
+
+    const row = screen.getByRole('link', { name: 'build-linux-01' }).closest('tr')!;
+    expect(row.querySelectorAll('[data-slot="chart-slot"]')).toHaveLength(2);
   });
 
   describe('the rows', () => {

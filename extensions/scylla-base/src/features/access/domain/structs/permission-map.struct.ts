@@ -98,6 +98,7 @@ const MAP: Partial<Record<Permission, Names>> = {
   [Permission.REVOKE_APP_KEY]: { workspace: 'revoke_app_key' },
   [Permission.SET_APP_LABELS]: { workspace: 'set_app_labels' },
   [Permission.SET_APP_ICON]: { workspace: 'set_app_icon' },
+  [Permission.SET_APP_CAPACITY]: { workspace: 'set_app_capacity' },
   [Permission.LIST_APPS_BY_WORKSPACE]: { workspace: 'list_apps' },
   [Permission.CREATE_RUNNER]: { workspace: 'create_app' },
   [Permission.LIST_RUNNERS]: { workspace: 'list_apps' },

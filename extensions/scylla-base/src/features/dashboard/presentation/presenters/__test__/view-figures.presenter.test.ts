@@ -23,7 +23,8 @@ const runner = (overrides: Partial<AppEntity>): AppEntity =>
     connected: true,
     runningJobs: 0,
     disabledAt: '',
-    host: { capacity: 2 },
+    capacity: 2,
+    host: { capacity: 4 },
     ...overrides,
   }) as AppEntity;
 
@@ -31,7 +32,7 @@ const job = (overrides: Partial<JobEntity>): JobEntity =>
   ({ id: 'job', pipelineId: 'p', status: 'completed', createdAt: '', updatedAt: '', nodes: [], nodeExecutions: [], ...overrides });
 
 describe('view figures', () => {
-  it('counts the slots of the connected runners, and marks the slots of the others offline', () => {
+  it('counts the slots in use of the connected runners, and marks the slots of the others offline', () => {
     const capacity = capacityOf([
       runner({ id: 'a', runningJobs: 1 }),
       runner({ id: 'b', name: 'runner-us-1', connected: false }),

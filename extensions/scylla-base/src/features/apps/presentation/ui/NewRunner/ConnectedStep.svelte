@@ -25,7 +25,7 @@
       `${host.os}/${host.arch}`,
       host.cpuCount ? `${host.cpuCount} CPU` : '',
       host.totalMemoryMb ? memoryText(host.totalMemoryMb) : '',
-      t(messages.jobsAtOnce(host.capacity)),
+      t(messages.jobsAtOnce(app.capacity)),
       host.containerRuntime,
     ].filter(Boolean);
   });

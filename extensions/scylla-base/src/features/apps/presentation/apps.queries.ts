@@ -347,6 +347,17 @@ export const appMutations = {
       },
     }),
 
+  /** Changes the jobs at once of a runner. */
+  setCapacity: () =>
+    mutationOptions({
+      mutationFn: ({ appId, capacity }: { appId: string; capacity: number }) =>
+        repository().setCapacity(appId, capacity),
+      onSuccess: (_app, { capacity }) => {
+        toast.success(i18n._(appsMessages.capacityChanged(capacity)));
+        return invalidateApps();
+      },
+    }),
+
   setIcon: () =>
     mutationOptions({
       mutationFn: ({ appId, icon }: { appId: string; icon: CustomIconChange }) =>

@@ -14,13 +14,14 @@ const runner = (overrides: Partial<AppEntity> = {}): AppEntity =>
     runningJobs: 1,
     disabledAt: '',
     lastSeenAt: '2026-11-20T09:00:00Z',
-    host: { capacity: 3, totalMemoryMb: 1000 },
+    capacity: 3,
+    host: { capacity: 5, totalMemoryMb: 1000 },
     lastSample: { at: '2026-11-20T09:00:00Z', cpuPercent: 71.6, memoryUsedBytes: 480 * MB },
     ...overrides,
   }) as AppEntity;
 
 describe('the widget of one runner', () => {
-  it('gives a slot for each job of the capacity, and one offline slot when not connected', () => {
+  it('gives a slot for each job of the number in use, not of the machine, and one offline slot when not connected', () => {
     expect(runnerSlots(runner())).toEqual(['busy', 'free', 'free']);
     expect(runnerSlots(runner({ connected: false }))).toEqual(['offline']);
   });

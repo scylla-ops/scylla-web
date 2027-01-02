@@ -55,7 +55,7 @@
   const addRunner = $derived(newRunnerLink());
 
   const slotsOf = (runner: AppEntity): ('busy' | 'free' | 'offline')[] => {
-    const slots = Math.max(1, runner.host?.capacity ?? 1);
+    const slots = Math.max(1, runner.capacity);
     const busy = runner.connected ? Math.min(slots, runner.runningJobs) : 0;
     return Array.from({ length: runner.connected ? slots : 1 }, (_, index) =>
       !runner.connected ? 'offline' : index < busy ? 'busy' : 'free',
