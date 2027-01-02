@@ -11,6 +11,9 @@ import ScyllaFormSelectFixture from './ScyllaFormSelect.fixture.svelte';
 import { items } from './form.fixture.ts';
 import { FormItemType } from '../scylla-form.struct.ts';
 
+/** The form moves the focus after a `tick`. */
+const settled = () => new Promise(resolve => setTimeout(resolve));
+
 describe('ScyllaForm', () => {
   it('renders a label and an input for each item', () => {
     render(ScyllaForm, { items, onSubmit: vi.fn(), buttonLabel: 'Save' });
@@ -134,6 +137,62 @@ describe('ScyllaForm', () => {
     container.querySelector('form')?.requestSubmit();
 
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  describe('the focus after a call that Enter started', () => {
+    /** Enter in the username, then the call takes the focus off the field, as a browser does. */
+    const submitWithEnter = async () => {
+      const view = render(ScyllaForm, { items, onSubmit: vi.fn(), buttonLabel: 'Save', errors: {} });
+      const username = screen.getByLabelText('Username');
+      await userEvent.type(username, 'ravenne{Enter}');
+      await view.rerender({ isPending: true });
+      // jsdom keeps the focus on a field that goes off, and its `blur` does nothing.
+      const save = screen.getByRole('button', { name: 'Save' });
+      save.focus();
+      save.blur();
+      expect(document.body).toHaveFocus();
+      return { ...view, username };
+    };
+
+    it('goes back to the field when the form stays with no wrong field', async () => {
+      const { username, rerender } = await submitWithEnter();
+
+      await rerender({ isPending: false });
+
+      await vi.waitFor(() => expect(username).toHaveFocus());
+    });
+
+    it('goes to the field that the server refuses, not to the one of Enter', async () => {
+      const { rerender } = await submitWithEnter();
+
+      await rerender({ isPending: false, errors: { bio: 'Taken' } });
+
+      const bio = screen.getByLabelText('Bio (optional)');
+      await vi.waitFor(() => expect(bio).toHaveFocus());
+      await settled();
+      expect(bio).toHaveFocus();
+    });
+
+    it('stays where the person moved it', async () => {
+      const { rerender } = await submitWithEnter();
+      const save = screen.getByRole('button', { name: 'Save' });
+      save.focus();
+
+      await rerender({ isPending: false });
+      await settled();
+
+      expect(save).toHaveFocus();
+    });
+
+    it('does not go back into a dialog that closes', async () => {
+      const { container, rerender } = await submitWithEnter();
+      container.setAttribute('data-state', 'closed');
+
+      await rerender({ isPending: false });
+      await settled();
+
+      expect(document.body).toHaveFocus();
+    });
   });
 
   it('autofocuses the first item only', () => {

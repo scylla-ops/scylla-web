@@ -1,5 +1,5 @@
 <script lang="ts" generics="TId extends string">
-  import { untrack, type Snippet } from 'svelte';
+  import { tick, untrack, type Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import {
     Field,
@@ -124,11 +124,15 @@
     focusField(element, id, { preventScroll: true });
   };
 
+  /** What had the focus at the last submit: the field, after Enter. */
+  let submittedFrom: Element | null = null;
+
   const handleSubmit = (event: SubmitEvent) => {
     event.preventDefault();
     if (isPending) return;
     // First `validate`: it shows the messages, also when only the extra part is wrong.
     if (form.validate() && extraValid) {
+      submittedFrom = document.activeElement;
       sent = form.values;
       onSubmit(form.values);
     } else void focusFirstInvalid(element);
@@ -138,6 +142,21 @@
   const refused = $derived(!isPending && items.some(item => sent && errors?.[item.id]));
   $effect(() => {
     if (refused) void focusFirstInvalid(element);
+  });
+
+  /**
+   * A browser takes the focus off a field that goes off: with no refused field, it goes back to the
+   * field of the submit. Not when the focus is elsewhere, also by the page of the form (after the
+   * `tick`), and not in a dialog that closes.
+   */
+  const returnFocus = async (): Promise<void> => {
+    await tick();
+    if (refused || document.activeElement !== document.body) return;
+    if (!(submittedFrom instanceof HTMLElement) || submittedFrom.closest('[data-state="closed"]')) return;
+    submittedFrom.focus({ preventScroll: true });
+  };
+  $effect(() => {
+    if (!isPending) void returnFocus();
   });
 </script>
 
