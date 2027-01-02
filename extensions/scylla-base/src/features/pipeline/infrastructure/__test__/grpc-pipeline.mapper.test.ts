@@ -108,7 +108,7 @@ describe('grpcPipeline.toDomain', () => {
     expect(() => nodeOf(execNode({ step: { oneofKind: undefined } }))).toThrow(/update Scylla/);
   });
 
-  it('reads the needs, the work folder, the timeout, the retries and the image', () => {
+  it('reads the needs, the work folder, the timeout, the retries, the image and the files', () => {
     expect(
       nodeOf(
         execNode({
@@ -120,6 +120,7 @@ describe('grpcPipeline.toDomain', () => {
           timeoutSeconds: 60,
           retries: 2,
           container: { image: 'rust:1.97' },
+          artifacts: { paths: ['dist', 'reports/**'] },
         }),
       ),
     ).toMatchObject({
@@ -128,12 +129,13 @@ describe('grpcPipeline.toDomain', () => {
       timeoutSeconds: 60,
       retries: 2,
       image: 'rust:1.97',
+      artifacts: ['dist', 'reports/**'],
     });
   });
 
-  it('leaves out the defaults of the server: no folder, no timeout, no retry, no image', () => {
-    const node = nodeOf(execNode());
-    for (const key of ['workingDir', 'timeoutSeconds', 'retries', 'image']) {
+  it('leaves out the defaults of the server: no folder, no timeout, no retry, no image, no files', () => {
+    const node = nodeOf(execNode({ artifacts: { paths: [] } }));
+    for (const key of ['workingDir', 'timeoutSeconds', 'retries', 'image', 'artifacts']) {
       expect(node).not.toHaveProperty(key);
     }
   });
@@ -177,8 +179,16 @@ describe('grpcPipeline.nodeFromDomain', () => {
       env: [],
       timeoutSeconds: 0,
       retries: 0,
+      // Set with no path: with no field, the server would keep the old paths.
+      artifacts: { paths: [] },
       step: { oneofKind: 'exec', exec: { argv: ['make', 'all'] } },
     });
+  });
+
+  it('sends the paths of the files of the node', () => {
+    expect(
+      grpcPipeline.nodeFromDomain({ ...exec, artifacts: ['dist', 'reports/**'] }),
+    ).toMatchObject({ artifacts: { paths: ['dist', 'reports/**'] } });
   });
 
   it('sends the image in a container, and the timeout and the retries', () => {
@@ -217,7 +227,14 @@ describe('grpcPipeline.nodeFromDomain', () => {
   });
 
   it('gives back the same node after a round trip', () => {
-    const node = { ...exec, workingDir: 'web', image: 'node:22', retries: 2, timeoutSeconds: 9 };
+    const node = {
+      ...exec,
+      workingDir: 'web',
+      image: 'node:22',
+      retries: 2,
+      timeoutSeconds: 9,
+      artifacts: ['dist'],
+    };
     expect(nodeOf(grpcPipeline.nodeFromDomain(node))).toEqual(node);
   });
 });

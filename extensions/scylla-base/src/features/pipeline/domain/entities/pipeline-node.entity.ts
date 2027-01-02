@@ -35,6 +35,11 @@ interface StepFields {
   retries?: number;
   /** The image of the container of the node, e.g. `rust:1.97`. None runs it on the runner. */
   image?: string;
+  /**
+   * The files that the server keeps at the end of the node: files, folders or patterns, from the
+   * folder of the job. None: the node keeps no file.
+   */
+  artifacts?: string[];
 }
 
 export interface ExecPipelineNodeEntity extends PipelineNodeBase, StepFields {
@@ -167,6 +172,7 @@ export const definitionOf = (node: PipelineNodeEntity): NodeDefinition => {
     timeoutSeconds: node.timeoutSeconds,
     retries: node.retries,
     ...(node.image ? { image: node.image } : {}),
+    ...(node.artifacts?.length ? { artifacts: node.artifacts } : {}),
   };
   return node.kind === 'script'
     ? { ...base, kind: 'script', script: node.script, shell: node.shell }

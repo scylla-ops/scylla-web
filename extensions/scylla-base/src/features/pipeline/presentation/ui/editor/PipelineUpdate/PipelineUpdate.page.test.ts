@@ -341,7 +341,7 @@ describe('PipelineUpdatePage', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
-  describe('a save of a pipeline whose nodes run in a container', () => {
+  describe('a save of a pipeline whose nodes run in a container and keep files', () => {
     const full = [
       {
         id: 'build',
@@ -351,6 +351,7 @@ describe('PipelineUpdatePage', () => {
         timeoutSeconds: 60,
         retries: 2,
         image: 'node:24',
+        artifacts: ['dist', 'reports/**'],
         kind: 'script',
         shell: 'bash',
         script: 'make',

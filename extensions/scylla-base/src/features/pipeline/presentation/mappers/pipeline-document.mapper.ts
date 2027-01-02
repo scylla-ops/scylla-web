@@ -128,6 +128,12 @@ const kindOf = (node: Record<string, unknown>): PipelineNodeEntity['kind'] => {
   return node.merge && typeof node.merge === 'object' ? 'merge' : 'exec';
 };
 
+/** An empty list is none: the server refuses it. */
+const parseArtifacts = (value: unknown): { artifacts?: string[] } => {
+  const artifacts = Array.isArray(value) ? value.filter(path => typeof path === 'string') : [];
+  return artifacts.length ? { artifacts } : {};
+};
+
 const parseNode = (node: Record<string, unknown>): PipelineNodeEntity => {
   const id = typeof node.id === 'string' ? node.id : '';
   const deps = Array.isArray(node.deps)
@@ -161,6 +167,7 @@ const parseNode = (node: Record<string, unknown>): PipelineNodeEntity => {
     // Serializing writes `0` for no retry: it reads back as none.
     retries: parseCount(node.retries) || undefined,
     ...(typeof node.image === 'string' && node.image ? { image: node.image } : {}),
+    ...parseArtifacts(node.artifacts),
   };
 
   if (kind === 'script') {
@@ -203,6 +210,7 @@ const serializeNode = (node: PipelineNodeEntity): Record<string, unknown> => {
     timeoutSeconds: node.timeoutSeconds ?? null,
     retries: node.retries ?? 0,
     ...(node.image ? { image: node.image } : {}),
+    ...(node.artifacts?.length ? { artifacts: node.artifacts } : {}),
   };
 
   if (node.kind === 'script') {

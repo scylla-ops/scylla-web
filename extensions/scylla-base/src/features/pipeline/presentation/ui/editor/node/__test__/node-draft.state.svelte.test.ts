@@ -67,6 +67,18 @@ describe('createNodeDraft', () => {
     });
   });
 
+  it('keeps the files of the node through each edit, also when its kind changes', () => {
+    withDraft({ ...scriptNode, artifacts: ['dist'] }, (draft, onChange) => {
+      draft.workingDir = 'web';
+      expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ artifacts: ['dist'] }));
+
+      draft.mode = 'exec';
+      expect(onChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({ kind: 'exec', artifacts: ['dist'] }),
+      );
+    });
+  });
+
   it('applies an edit that leaves the node unable to run too, and says why', () => {
     withDraft(scriptNode, (draft, onChange) => {
       draft.mode = 'exec';

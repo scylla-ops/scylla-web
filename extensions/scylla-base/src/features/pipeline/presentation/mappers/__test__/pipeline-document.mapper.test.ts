@@ -239,6 +239,25 @@ describe('withNodes', () => {
     expect((document?.nodes as object[])[2]).not.toHaveProperty('image');
   });
 
+  it('round-trips the files that a node keeps, and writes no key with no path', () => {
+    const artifacts = ['target/release/app', 'reports/**'];
+    const nodes: PipelineNodeEntity[] = [
+      { id: 'a', deps: [], env: [], artifacts, kind: 'exec', command: 'make', args: [] },
+      { id: 'b', deps: [], env: [], kind: 'script', script: 'x', shell: 'sh' },
+    ];
+
+    const document = parseScript(withNodes(null, nodes, 'p')).document;
+
+    expect(document).toMatchObject({ nodes: [{ artifacts }, {}] });
+    expect(nodesOf(document)).toEqual(nodes);
+    expect((document?.nodes as object[])[1]).not.toHaveProperty('artifacts');
+  });
+
+  it.each([7, null, 'dist', []])('reads the files %j as none', artifacts => {
+    const [node] = nodesOf(documentOf({ nodes: [{ id: 'a', command: 'x', artifacts }] }));
+    expect(node).not.toHaveProperty('artifacts');
+  });
+
   it.each([7, null, ''])('reads the image %j as none', image => {
     const [node] = nodesOf(documentOf({ nodes: [{ id: 'a', command: 'x', image }] }));
     expect(node).not.toHaveProperty('image');
