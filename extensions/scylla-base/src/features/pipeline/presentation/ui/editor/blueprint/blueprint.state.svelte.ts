@@ -97,7 +97,7 @@ export const createBlueprint = (params: BlueprintParams) => {
   let flowNodes = $state.raw<FlowNode[]>([]);
   let edges = $state.raw<FlowEdge[]>([]);
   let inspectedId = $state<string | null>(null);
-  /** Bumped when an "Undo" puts a node back: the inspector builds its draft again. */
+  /** Bumped when an "Undo" or the text changes the inspected node: the inspector builds its draft again. */
   let revision = $state(0);
   const errorOutputs = new SvelteSet<string>();
   /** Nodes put at a point (a drop, a pick) that xyflow has not measured yet. */
@@ -138,15 +138,20 @@ export const createBlueprint = (params: BlueprintParams) => {
     edges = flow.edges;
   };
 
-  // Writes only `nodes` and `edges`, so it never re-triggers itself.
+  // It tracks nothing that it writes, so it never re-triggers itself.
   $effect(() => {
     const nodes = params.nodes();
     const links = params.links?.() ?? [];
     const name = params.pipelineName();
     if (keyOf(nodes, links, name) === lastEmitted) return;
 
+    const before = untrack(inspectedDefinition);
     rebuild(nodes, links, name);
     lastEmitted = keyOf(nodes, links, name);
+    // An old draft would put back the old values at its next edit.
+    untrack(() => {
+      if (inspectedDefinition() !== before) revision += 1;
+    });
   });
 
   /**
@@ -162,6 +167,11 @@ export const createBlueprint = (params: BlueprintParams) => {
       (flowNode): flowNode is PipelineFlowNode => flowNode.id === inspectedId && !!nodeOf(flowNode),
     ),
   );
+
+  const inspectedDefinition = () => {
+    const node = inspected && nodeOf(inspected);
+    return node && JSON.stringify(definitionOf(node));
+  };
 
   const inspectedBlock = $derived(
     flowNodes.find(

@@ -596,7 +596,8 @@ the page.
   (the script tab), the graph is built again: a node that is still there keeps its position and
   its selection, and only a new one is laid out. The document must also read back what it
   writes (`nodesOf(withNodes(nodes))` equals `nodes`, with an empty `workingDir` read as none):
-  else each edit is taken for an outside change.
+  else each edit is taken for an outside change. An outside change of the inspected node bumps
+  `revision`: the inspector builds its draft again, and its next edit keeps the change.
 - **A palette entry is dragged with the pointer, not with HTML drag and drop.** The browser
   draws the pointer of an HTML drag (with a "+" or a globe on macOS) and cannot hide it or
   change the dragged picture on the way. `dragToCanvas` (`palette-drag.attachments.ts`)

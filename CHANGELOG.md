@@ -35,6 +35,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - The pipeline editor keeps the container image of each node. Before, a save in the editor removed
   it, and the node then ran on the runner and not in its container. The full document in the tab
   "Scripting" shows the image in the key `image`.
+- After a change of a node in the tab "Scripting", the panel of this node in the tab "Blueprint" shows
+  the new values. Before, the next edit in the panel put the old values back.
 
 ## [0.8.7] - 2026-12-26
 

@@ -592,6 +592,24 @@ describe('the blueprint over the document', () => {
       expect(doc.nodes[1].deps).toEqual([{ node: 'compile', port: 'error' }]);
     }, toDocument({ name: 'nightly', projectId: 'p', nodes }));
   });
+
+  it('builds the draft of the inspected node again when the text changes the node, and only then', () => {
+    withEditor((state, doc) => {
+      state.inspect('build');
+      const revision = state.revision;
+
+      state.updateNode('build', { kind: 'script', shell: 'sh', script: 'make all', env: [] });
+      flushSync();
+      doc.setName('weekly');
+      flushSync();
+      expect(state.revision).toBe(revision);
+
+      doc.setScript(doc.script.replace('"kind"', '"image": "node:24", "kind"'));
+      flushSync();
+      expect(state.inspected?.data.node).toMatchObject({ image: 'node:24' });
+      expect(state.revision).toBe(revision + 1);
+    });
+  });
 });
 
 describe('the places of the canvas', () => {
