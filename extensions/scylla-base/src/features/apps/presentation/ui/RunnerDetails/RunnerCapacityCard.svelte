@@ -101,9 +101,12 @@
         {t(messages.capacitySetHere(machine))}
       {/if}
     </p>
-    <p class="text-xs text-muted-foreground">
-      {t(canChange ? messages.capacityHint : messages.capacityHintReader)}
-    </p>
+    <!-- Before the first connection, nobody has a number to change. -->
+    {#if machine !== null}
+      <p class="text-xs text-muted-foreground">
+        {t(canChange ? messages.capacityHint : messages.capacityHintReader)}
+      </p>
+    {/if}
   </CardContent>
 </Card>
 

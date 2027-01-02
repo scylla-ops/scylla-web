@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'svelte-sonner';
 import { getQueryClient } from '@scylla/core-sdk';
+import { keepFocusInPage } from '@scylla/ui';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
 import {
@@ -966,8 +967,9 @@ describe('RunnerDetails', () => {
       expect(card.queryByRole('button', { name: /^Go back/ })).toBeNull();
     });
 
-    it('goes back to the number of the machine in one click', async () => {
+    it('goes back to the number of the machine in one click, and keeps the focus in the card', async () => {
       setUp(setHere(), ADMIN, DEFAULT_KEYS, true, SETTINGS);
+      teardown.push(keepFocusInPage(document));
       const user = userEvent.setup();
 
       const card = await capacityCard();
@@ -980,6 +982,9 @@ describe('RunnerDetails', () => {
       expect(await card.findByText('The machine gives this number.')).toBeInTheDocument();
       expect(card.queryByRole('button', { name: /^Go back/ })).toBeNull();
       expect(toast.success).toHaveBeenCalledWith('Jobs at once: 4');
+      await waitFor(() =>
+        expect(document.activeElement?.closest('[data-slot="card"]')).toContainElement(card.getByText('4')),
+      );
     });
 
     it('sends one call for two clicks on the way back', async () => {
@@ -1073,6 +1078,7 @@ describe('RunnerDetails', () => {
 
       const card = await capacityCard();
       expect(card.getByText('After the first connection')).toBeInTheDocument();
+      expect(card.queryByText(/change it here/i)).toBeNull();
       expect(card.queryByText('0')).toBeNull();
       expect(card.queryByRole('button')).toBeNull();
     });
