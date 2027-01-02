@@ -27,6 +27,10 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   tells when the runner takes its next job.
 - The command that updates a runner in Docker keeps the jobs at once of the machine.
 
+### Fixed
+
+- On a narrow phone (320 px), the slots of the card "Now" of a runner stay in the card.
+
 ## [0.8.7] - 2026-12-26
 
 The release notes of the app present 0.8.7. This web app works with a server of `scylla-ce` 0.8.7

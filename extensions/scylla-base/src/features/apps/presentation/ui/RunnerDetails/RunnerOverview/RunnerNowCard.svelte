@@ -51,7 +51,7 @@
   <CardContent class="flex flex-col gap-3">
     {#if capacity > 0}
       <div class="flex flex-wrap items-center gap-3">
-        <span class="flex items-center gap-1" aria-hidden="true">
+        <span class="flex flex-wrap items-center gap-1" aria-hidden="true">
           {#each slots as slot (slot)}
             <ChartSlot
               state={slotState(slot)}
