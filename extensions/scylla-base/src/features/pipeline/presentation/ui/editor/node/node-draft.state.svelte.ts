@@ -79,6 +79,8 @@ export const createNodeDraft = ({ node, onChange, onRename }: NodeDraftParams) =
       env,
       timeoutSeconds: timeout,
       retries: retryCount || undefined,
+      // No field edits it: the node keeps its container.
+      ...(step?.image ? { image: step.image } : {}),
     };
 
     return mode === 'script'

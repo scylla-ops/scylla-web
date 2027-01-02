@@ -55,6 +55,18 @@ describe('createNodeDraft', () => {
     });
   });
 
+  it('keeps the image of the node through each edit, also when its kind changes', () => {
+    withDraft({ ...scriptNode, image: 'node:24' }, (draft, onChange) => {
+      draft.workingDir = 'web';
+      expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ image: 'node:24' }));
+
+      draft.mode = 'exec';
+      expect(onChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({ kind: 'exec', image: 'node:24' }),
+      );
+    });
+  });
+
   it('applies an edit that leaves the node unable to run too, and says why', () => {
     withDraft(scriptNode, (draft, onChange) => {
       draft.mode = 'exec';
