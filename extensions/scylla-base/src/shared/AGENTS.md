@@ -22,7 +22,7 @@ utils/
                                      (exported by @scylla/base-sdk)
   account-validation.ts              checkEmail, checkNewPassword, checkPasswordConfirmation,
                                      checkUsername, checkDisplayName (exported by @scylla/base-sdk)
-  date-utils.ts, slug.ts, status-config.ts, job-status.utils.ts, toast-messages.ts
+  date-utils.ts, byte-size.ts, slug.ts, status-config.ts, job-status.utils.ts, toast-messages.ts
 domain/structs/job-status.struct.ts  JobStatus, isActiveStatus, isFinishedStatus: the status of a
                                      job, which `jobs` and `apps` both read (`jobs` re-exports it)
 domain/structs/api-token.struct.ts   ApiToken, TokenLimits, TokenPreset, TokenExpiry, expiryStateOf:

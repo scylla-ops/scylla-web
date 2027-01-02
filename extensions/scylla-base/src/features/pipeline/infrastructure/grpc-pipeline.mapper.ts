@@ -185,6 +185,7 @@ export function nodeToDomain(node: Node): PipelineNodeEntity {
     ...(node.timeoutSeconds ? { timeoutSeconds: node.timeoutSeconds } : {}),
     ...(node.retries ? { retries: node.retries } : {}),
     ...(node.container?.image ? { image: node.container.image } : {}),
+    ...(node.artifacts?.paths.length ? { artifacts: [...node.artifacts.paths] } : {}),
   };
 
   if (step.oneofKind === 'script') {
@@ -202,7 +203,7 @@ export function nodeToDomain(node: Node): PipelineNodeEntity {
   throw new UnknownArmError(`Node "${base.id}"`);
 }
 
-/** A switch and a merge have no process: no folder, no limit, no container. */
+/** A switch and a merge have no process: no folder, no limit, no container, no files. */
 export function nodeFromDomain(node: PipelineNodeEntity): Node {
   const needs = node.deps.map(({ node, port }) => ({ node, port: port ?? '' }));
   if (node.kind === 'switch' || node.kind === 'merge')
@@ -227,6 +228,8 @@ export function nodeFromDomain(node: PipelineNodeEntity): Node {
     timeoutSeconds: node.timeoutSeconds ?? 0,
     retries: node.retries ?? 0,
     ...(node.image ? { container: { image: node.image } } : {}),
+    // Always set: with no field, the server keeps the paths that it has.
+    artifacts: { paths: node.artifacts ?? [] },
     step:
       node.kind === 'script'
         ? { oneofKind: 'script', script: { source: node.script, shell: shellToProto(node.shell) } }

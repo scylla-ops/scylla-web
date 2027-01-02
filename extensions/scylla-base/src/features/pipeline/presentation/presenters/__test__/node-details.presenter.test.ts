@@ -18,8 +18,10 @@ describe('nodeDetails', () => {
       timeoutSeconds: 1200,
       retries: 2,
       image: 'node:24',
+      artifacts: ['dist', 'reports/**'],
     });
 
+    expect(details.artifacts).toEqual(['dist', 'reports/**']);
     expect(details.code).toEqual({ title: 'Script · bash', text: 'pnpm test' });
     expect(details.rows).toEqual([
       { label: 'Working directory', value: 'web', code: true },
@@ -43,6 +45,7 @@ describe('nodeDetails', () => {
       env: [],
     });
 
+    expect(details.artifacts).toEqual([]);
     expect(details.code).toEqual({
       title: 'Command',
       text: `cargo build --features 'a b' 'it'"'"'s'`,
@@ -98,6 +101,7 @@ describe('nodeDetails', () => {
     expect(nodeDetails({ id: 'join', deps: [{ node: 'a' }], kind: 'merge' })).toEqual({
       code: undefined,
       rows: [],
+      artifacts: [],
       env: [],
       cases: [],
     });

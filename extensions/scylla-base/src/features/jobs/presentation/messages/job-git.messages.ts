@@ -53,7 +53,9 @@ export const jobGitMessages = {
 
   waitingForEditor: msg`waiting for a project editor`,
   noRunnerWithCheckout: msg`no runner with Git and checkout support is online`,
+  noRunnerWithFiles: msg`no runner that can send files is online`,
   unfitTitle: msg`These runners are online but can't check out this job's code`,
+  unfitFilesTitle: msg`These runners are online but can't send this job's files`,
   unfitUpdate: msg`Update the runner`,
   unfitInstallGit: msg`Install Git on its machine`,
   unfitUnknown: msg`Cannot run this job`,

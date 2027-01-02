@@ -51,6 +51,7 @@ beforeEach(() => {
     cancel: vi.fn().mockResolvedValue(undefined),
     approve: vi.fn().mockResolvedValue(job({ status: 'pending' })),
     reject: vi.fn().mockResolvedValue(job({ status: 'cancelled' })),
+    getFilesUrl: vi.fn(),
     tailLogs: vi.fn(),
   };
 
@@ -330,6 +331,18 @@ describe('jobMutations.cancel', () => {
 });
 
 describe('jobMutations.approve and reject', () => {
+  it('keeps the files of the job: the answer of a decision does not have them', () => {
+    const files = { mode: 'fork' as const, limitBytes: 0, nodes: [] };
+    getQueryClient().setQueryData(JOB_QUERY_KEY('job-1'), job({ files }));
+
+    runOnSuccess(jobMutations.approve('pipeline-1'), job({ status: 'pending' }), 'job-1');
+
+    expect(getQueryClient().getQueryData(JOB_QUERY_KEY('job-1'))).toMatchObject({
+      status: 'pending',
+      files,
+    });
+  });
+
   it('decide on the job by its id', async () => {
     await expect(runMutationFn(jobMutations.approve('pipeline-1'), 'job-1')).resolves.toMatchObject(
       { status: 'pending' },

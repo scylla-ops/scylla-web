@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { NodeDraft } from '@base/features/pipeline/presentation/ui/editor/node/node-draft.state.svelte.ts';
+  import NodeArtifactsField from '@base/features/pipeline/presentation/ui/editor/node/NodeArtifactsField/NodeArtifactsField.svelte';
   import NodeCommandFields from '@base/features/pipeline/presentation/ui/editor/node/NodeCommandFields.svelte';
   import NodeKindPicker from '@base/features/pipeline/presentation/ui/editor/node/NodeKindPicker.svelte';
   import NodeScriptField from '@base/features/pipeline/presentation/ui/editor/node/NodeScriptField.svelte';
@@ -25,4 +26,5 @@
 
   <NodeWorkingDirField {draft} />
   <NodeTimeoutRetriesFields {draft} />
+  <NodeArtifactsField {draft} />
 </div>

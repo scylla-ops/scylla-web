@@ -512,7 +512,7 @@ msgstr "Le nom affiché doit contenir 100 caractères au maximum."
 msgid "The identity provider gives no email address"
 msgstr "Le fournisseur d'identité ne donne pas d'adresse e-mail"
 
-#: extensions/scylla-base/src/shared/utils/error-reasons.ts:42
+#: extensions/scylla-base/src/shared/utils/error-reasons.ts:43
 msgid "The job has not ended yet"
 msgstr "Le job n'est pas encore terminé"
 
@@ -568,11 +568,15 @@ msgstr "Le nom d'utilisateur est trop long : 255 octets au maximum."
 msgid "The workspace needs at least one other owner"
 msgstr "L'espace de travail a besoin d'au moins un autre propriétaire"
 
+#: extensions/scylla-base/src/shared/utils/error-reasons.ts:42
+msgid "These files are no longer on the server."
+msgstr "Ces fichiers ne sont plus sur le serveur."
+
 #: extensions/scylla-base/src/shared/utils/error-reasons.ts:11
 msgid "This account already signs in with this provider"
 msgstr "Ce compte se connecte déjà avec ce fournisseur"
 
-#: extensions/scylla-base/src/shared/utils/error-reasons.ts:43
+#: extensions/scylla-base/src/shared/utils/error-reasons.ts:44
 msgid "This app is not a runner"
 msgstr "Cette app n'est pas un runner"
 

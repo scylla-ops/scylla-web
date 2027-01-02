@@ -324,7 +324,7 @@ describe('JobsTable', () => {
 
       await userEvent.click(within(dialog).getByRole('button', { name: answer }));
 
-      expect(text).toContain('Job job-1 and its logs will be deleted.');
+      expect(text).toContain('Job job-1, its logs and its files will be deleted.');
       expect(dialog.textContent).toBe(text);
       await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
     });

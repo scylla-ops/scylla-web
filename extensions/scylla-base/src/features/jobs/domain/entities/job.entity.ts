@@ -32,11 +32,15 @@ export interface JobEntity {
    */
   runnerLabels?: string[];
   /**
-   * Why a pending job waits, as a stable code: `NO_AGENT_WITH_CHECKOUT`, or
-   * `NO_AGENT_WITH_LABELS` when no online runner has each label of `runnerLabels`.
+   * Why a pending job waits, as a stable code: `NO_AGENT_WITH_CHECKOUT`, `NO_AGENT_WITH_ARTIFACTS`
+   * when no online runner can send the files of a node, or `NO_AGENT_WITH_LABELS` when none has
+   * each label of `runnerLabels`.
    */
   waitingReason?: string;
-  /** With `NO_AGENT_WITH_CHECKOUT`: the online runners that cannot get the code. Unset if none. */
+  /**
+   * With `NO_AGENT_WITH_CHECKOUT` or `NO_AGENT_WITH_ARTIFACTS`: the online runners that cannot get
+   * the code or send the files. Unset if none.
+   */
   unfitRunners?: UnfitRunner[];
   /** The trigger that started the job. Unset for a job that a person, the API or a rerun started. */
   triggerId?: string;
@@ -45,6 +49,36 @@ export interface JobEntity {
    * pipeline waited past the limit of the instance. Unset for another job.
    */
   cancelReason?: string;
+  /** The files that the nodes keep. Unset when no node declares files, and in the lists of jobs. */
+  files?: JobFiles;
+}
+
+/**
+ * The files of the nodes of a job. `off`: the instance keeps no file. `fork`: the job comes from a
+ * fork, whose files are not kept.
+ */
+export interface JobFiles {
+  mode: 'on' | 'off' | 'fork';
+  /** The largest sum of the zips of the job. */
+  limitBytes: number;
+  /** What the server recorded. A node with no entry has nothing recorded. */
+  nodes: NodeFiles[];
+}
+
+/** `unknown`: an outcome newer than this build. */
+export type FilesOutcome =
+  'kept' | 'no-file' | 'expired' | 'removed-for-space' | 'too-large' | 'storage-full' | 'unknown';
+
+/** The zip of the files of a node. */
+export interface NodeFiles {
+  nodeId: string;
+  outcome: FilesOutcome;
+  sizeBytes: number;
+  /** When the server deletes a kept zip. Unset while the job runs. */
+  expiresAt?: string;
+  deletedAt?: string;
+  /** The declared paths with no file. */
+  missingPaths: string[];
 }
 
 /**
@@ -178,6 +212,8 @@ export interface JobNode {
   ports: string[];
   /** What a run node runs. Unset for another node, and for a step newer than this build. */
   step?: JobNodeStep;
+  /** The node declares files to keep. */
+  keepsFiles?: true;
 }
 
 /** A script with its shell, or a command with its arguments (no shell). */

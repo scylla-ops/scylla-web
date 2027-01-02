@@ -53,6 +53,7 @@ beforeEach(() => {
     cancel: vi.fn(),
     approve: vi.fn(),
     reject: vi.fn(),
+    getFilesUrl: vi.fn(),
     tailLogs: vi.fn(),
   };
   setDependencyRegistry({ jobs: { jobsRepository: repository } });

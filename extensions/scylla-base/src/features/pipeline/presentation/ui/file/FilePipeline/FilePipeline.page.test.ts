@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { Permission, PermissionScope, permissionsStore } from '@platform/authz';
 import { contextStore } from '@platform/context';
@@ -70,6 +70,7 @@ const test: PipelineNodeEntity = {
   timeoutSeconds: 1200,
   retries: 2,
   image: 'node:24',
+  artifacts: ['dist', 'reports/**'],
 };
 
 let teardown: Array<() => void> = [];
@@ -173,6 +174,11 @@ describe('FilePipelinePage', () => {
     expect(screen.getByText('Timeout').nextElementSibling).toHaveTextContent('20 min');
     expect(screen.getByText('Retries').nextElementSibling).toHaveTextContent('2');
     expect(screen.getByText('NPM_TOKEN').nextElementSibling).toHaveTextContent('npm-token');
+    const files = screen.getByText('Files to keep').closest('section')!;
+    expect(within(files).getAllByRole('listitem').map(item => item.textContent)).toEqual([
+      'dist',
+      'reports/**',
+    ]);
     expect(screen.getByText('Read only. Change this node in the file of the repository.')).toBeInTheDocument();
     // Nothing edits the node.
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();

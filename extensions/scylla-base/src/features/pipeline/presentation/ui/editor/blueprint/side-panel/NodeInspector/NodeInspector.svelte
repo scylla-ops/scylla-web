@@ -86,11 +86,11 @@
 
   const Icon = $derived(nodeIcon(draft.mode, iconHintOf?.(draft.value)));
   const tone = $derived(KIND_TONES[draft.mode]);
-  // A command or a script says its issue as it is typed; the pipeline says the others.
+  // The id, the code and the paths say their issue as they are typed; the pipeline says the others.
   const alert = $derived(
     draft.issue
       ? t(NODE_ISSUE_MESSAGES[draft.issue])
-      : issue && issue.kind !== 'id' && issue.kind !== 'run'
+      : issue && !['id', 'run', 'artifacts'].includes(issue.kind)
         ? nodeIssueText(issue)
         : null,
   );

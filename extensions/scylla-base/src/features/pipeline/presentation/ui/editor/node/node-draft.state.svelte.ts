@@ -9,6 +9,7 @@ import {
   toEnvRow,
   type EnvRow,
 } from '@base/features/pipeline/presentation/mappers/env-row.mapper.ts';
+import { artifactPathIssues } from '@base/features/pipeline/domain/structs/artifact-path.struct.ts';
 import { nodeIdIssue, toNodeId } from '@base/features/pipeline/domain/structs/node-id.struct.ts';
 import { nodeRunIssue } from '@base/features/pipeline/domain/entities/pipeline-node.entity.ts';
 import { createSwitchDraft, type PortChange } from './switch-draft.state.svelte.ts';
@@ -56,6 +57,8 @@ export const createNodeDraft = ({ node, onChange, onRename }: NodeDraftParams) =
   // `null`: a row that the user left blank. An empty string came with the node, and it stays.
   let args = $state<(string | null)[]>(node.kind === 'exec' ? [...node.args] : []);
   let workingDir = $state(step?.workingDir ?? '');
+  // As typed: a blank row is not saved, and a wrong path is, so that the save stops at it.
+  let artifactPaths = $state<string[]>([...(step?.artifacts ?? [])]);
   let envRows = $state<EnvRow[]>(node.kind === 'merge' ? [] : node.env.map(toEnvRow));
   let timeoutSeconds = $state(step?.timeoutSeconds?.toString() ?? '');
   let retries = $state(String(step?.retries ?? 0));
@@ -75,6 +78,7 @@ export const createNodeDraft = ({ node, onChange, onRename }: NodeDraftParams) =
     if (mode === 'merge') return { kind: 'merge' };
     if (mode === 'switch') return { env, kind: 'switch', ...switchDraft.value };
 
+    const artifacts = artifactPaths.map(path => path.trim()).filter(Boolean);
     const base = {
       workingDir: workingDir.trim() || undefined,
       env,
@@ -82,6 +86,8 @@ export const createNodeDraft = ({ node, onChange, onRename }: NodeDraftParams) =
       retries: retryCount || undefined,
       // No field edits it: the node keeps its container.
       ...(step?.image ? { image: step.image } : {}),
+      // The server refuses an empty list.
+      ...(artifacts.length ? { artifacts } : {}),
     };
 
     return mode === 'script'
@@ -196,6 +202,23 @@ export const createNodeDraft = ({ node, onChange, onRename }: NodeDraftParams) =
     },
     removeArg(index: number) {
       args = args.filter((_, i) => i !== index);
+      commit();
+    },
+
+    // A path is its position, as an argument is.
+    get artifactRows() {
+      const issues = artifactPathIssues(artifactPaths);
+      return artifactPaths.map((path, i) => ({ path, issue: path.trim() ? issues[i] : null }));
+    },
+    setArtifact(index: number, next: string) {
+      artifactPaths = artifactPaths.map((path, i) => (i === index ? next : path));
+      commit();
+    },
+    addArtifact() {
+      artifactPaths = [...artifactPaths, ''];
+    },
+    removeArtifact(index: number) {
+      artifactPaths = artifactPaths.filter((_, i) => i !== index);
       commit();
     },
 

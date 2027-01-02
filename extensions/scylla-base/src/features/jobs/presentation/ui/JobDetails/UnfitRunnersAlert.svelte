@@ -6,12 +6,14 @@
   import { jobGitMessages as messages } from '@base/features/jobs/presentation/messages/job-git.messages.ts';
 
   interface Props {
+    /** What these runners cannot do for the job. */
+    title: string;
     runners: UnfitRunner[];
     /** The link of a runner page. Absent: the user may not open it, and the name is plain text. */
     runnerHref?: (id: string) => string;
   }
 
-  let { runners, runnerHref }: Props = $props();
+  let { title, runners, runnerHref }: Props = $props();
 
   const FIX: Record<UnfitRunner['reason'], MessageDescriptor> = {
     'update-runner': messages.unfitUpdate,
@@ -27,7 +29,7 @@
 >
   <TriangleAlertIcon class="size-4 shrink-0 text-warning" aria-hidden="true" />
   <div class="flex min-w-0 flex-col gap-1">
-    <p class="text-sm font-medium text-foreground">{t(messages.unfitTitle)}</p>
+    <p class="text-sm font-medium text-foreground">{title}</p>
     <ul class="flex flex-col gap-0.5">
       {#each runners as runner (runner.id)}
         <li class="flex flex-wrap items-center gap-x-2 text-xs text-foreground">

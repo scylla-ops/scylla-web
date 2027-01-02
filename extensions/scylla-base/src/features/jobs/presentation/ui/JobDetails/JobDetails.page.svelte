@@ -8,6 +8,7 @@
   import { isFinishedStatus } from '@shared/domain/structs/job-status.struct.ts';
   import { jobMutations, jobQueries } from '@base/features/jobs/presentation/jobs.queries.ts';
   import { createLogDisplay } from '@base/features/jobs/presentation/ui/jobs-log/log-display-settings.state.svelte.ts';
+  import { declaresFiles } from '@base/features/jobs/presentation/presenters/job-files.presenter.ts';
   import { nodeIdOf } from '@base/features/jobs/presentation/presenters/job-timeline.presenter.ts';
   import {
     RUNNER_STEP_ID,
@@ -17,6 +18,7 @@
   import { createJobLogPlace } from './job-log-place.state.svelte.ts';
   import JobAlerts from './JobAlerts.svelte';
   import JobDetailsSkeleton from './JobDetailsSkeleton.svelte';
+  import JobFiles from './JobFiles/JobFiles.svelte';
   import JobHeader from './JobHeader.svelte';
   import JobLogWorkspace from './JobLogWorkspace/JobLogWorkspace.svelte';
 
@@ -84,9 +86,12 @@
             isDeciding={approve.isPending || reject.isPending}
           />
           {#if canViewLogs}
+            <JobFiles {job} />
             <JobLogWorkspace {job} {place} {display} />
           {:else}
-            <p class="text-sm italic text-muted-foreground">{t(jobsMessages.logsDenied)}</p>
+            <p class="text-sm italic text-muted-foreground">{t(
+                declaresFiles(job) ? jobsMessages.logsAndFilesDenied : jobsMessages.logsDenied,
+              )}</p>
           {/if}
         {/key}
       </div>

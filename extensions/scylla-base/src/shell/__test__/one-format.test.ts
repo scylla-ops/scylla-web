@@ -11,7 +11,7 @@ const DATE_UTILS = 'shared/utils/date-utils.ts';
 /** The units of a size, not of a time. */
 const SIZE_UNITS = [
   'features/apps/presentation/presenters/runner-figures.presenter.ts',
-  'features/user/presentation/presenters/data-export.presenter.ts',
+  'shared/utils/byte-size.ts',
 ];
 
 const sources = readdirSync(SRC, { recursive: true, encoding: 'utf8' })

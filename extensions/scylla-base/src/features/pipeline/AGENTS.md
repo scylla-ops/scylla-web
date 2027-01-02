@@ -134,6 +134,8 @@ domain/
                                              canPublishVersion), the parameters (detectParameters,
                                              missingParameters, carryValues), instantiate (pure, tested)
   structs/node-id.struct.ts                  NodeId: the id rule of the server (nodeIdIssue, toNodeId)
+  structs/artifact-path.struct.ts            artifactPathIssue, artifactPathIssues, MAX_ARTIFACT_PATHS:
+                                             the rule of the server for the files that a node keeps
   structs/port-name.struct.ts                PortName, ERROR_PORT: the rule of NodeId, with no trim
   structs/pipeline-name.struct.ts            PipelineNameIssue, pipelineNameIssue
   structs/pipeline-layout.struct.ts          NodePlace, PipelineLayout, the limits of the server, mergeLayouts
@@ -262,6 +264,7 @@ presentation/
         NodeIdField, NodeKindPicker, NodeScriptField, NodeCommandFields, NodeWorkingDirField,
         NodeTimeoutRetriesFields, NodeEnvFields, NodeErrorOutputField
                                              one field (or one group of fields) each, on a NodeDraft
+        NodeArtifactsField/                  the files that a node keeps (and its test, its fixture)
         NodeSwitchFields/                    the form of a switch: SwitchCase, SwitchRule,
                                              SwitchOperand, PortNameField (and its test, its fixture)
       scripting/                             the scripting tab: the nodes one by one, or the full document
@@ -671,8 +674,15 @@ the page.
 - **Each field of a node goes through the document and the node draft.** A field that one of them
   does not copy is lost at the first save, with no message. So a new field of `PipelineNodeEntity`
   goes in `parseNode`, `serializeNode`, `definitionOf` and the `value` of the draft, also when no
-  view edits it. `image` is such a field: only the full document edits it, and the document has no
-  `image` key when the node has none.
+  view edits it. `image` is such a field: only the full document edits it. The document has no key for
+  `image` and `artifacts` when the node has none. `nodeFromDomain` always sends the field `artifacts` of a node
+  that runs a step: with no field, the server keeps the paths that it has.
+- **A wrong path of a file to keep stays in the draft** (`NodeArtifactsField`). `nodeIssue` gives the kind
+  `artifacts`, so the save stops, and the message is under the path: the alert of the panel leaves this
+  kind out. Never filter a wrong path: it would go with no message. Only a blank row is not saved. The
+  second of two equal paths is wrong (`dist` and `./dist/` are one path for the server). The server
+  checks what the client does not: a pattern that does not compile, and more than 20 paths typed in the
+  full document.
 - `blueprint-flow.mapper.ts` is the single translation between the flow graph and
   `PipelineNodeEntity[]`. Both directions live there; do not inline conversion in a component.
   The position of a node comes from the saved layout, else from `blueprint-layout.presenter.ts`.
@@ -802,7 +812,7 @@ the page.
   when a node that runs a step failed after its last attempt. Compare two needs with
   `sameDependency`, never with `===`. A node can need one node on two ports (`test` and
   `test:error`: always after `test`), never on the same pair two times (`hasRepeats`).
-- **A switch and a merge run no step.** `workingDir`, `timeoutSeconds`, `retries` and `image` are
+- **A switch and a merge run no step.** `workingDir`, `timeoutSeconds`, `retries`, `image` and `artifacts` are
   on `exec` and `script` only; a merge has no env either. Narrow with `runsStep(node)` before you
   read them. `NodeKindPicker` moves a node between a command and a script only: a switch or a
   merge comes from the palette (the group "Flow": If, Switch, Merge) and stays what it is.

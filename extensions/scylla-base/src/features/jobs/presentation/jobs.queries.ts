@@ -6,6 +6,7 @@ import { pageOf, type PaginationParams, type PaginatedList } from '@scylla/ui/st
 import type { JobEntity, JobFilter, NewestJobsQuery } from '../domain/entities/job.entity.ts';
 import type { JobStats, JobStatsQuery } from '../domain/structs/job-stats.struct.ts';
 import { isActiveStatus } from '@shared/domain/structs/job-status.struct.ts';
+import { ScyllaError } from '@shared/utils/scylla-error.ts';
 import { jobsMessages } from './messages/jobs.messages.ts';
 import { summarizeJobs } from './presenters/jobs-summary.presenter.ts';
 import type { JobsModule } from '../jobs.module.ts';
@@ -196,7 +197,11 @@ export const asJobFeed = (data: PaginatedList<JobEntity> | undefined) => {
 
 /** The answer of an approval is the job after it: no read is needed to show it. */
 const decided = (pipelineId: string, job: JobEntity) => {
-  getQueryClient().setQueryData(JOB_QUERY_KEY(job.id), job);
+  // Only the read of one job gives its files, and a decision does not change them.
+  getQueryClient().setQueryData<JobEntity>(JOB_QUERY_KEY(job.id), before => ({
+    ...job,
+    files: job.files ?? before?.files,
+  }));
   void getQueryClient().invalidateQueries({ queryKey: JOBS_QUERY_KEY(pipelineId) });
 };
 
@@ -237,6 +242,24 @@ export const jobMutations = {
     mutationOptions({
       mutationFn: (jobId: string) => repository().reject(jobId),
       onSuccess: (job: JobEntity) => decided(pipelineId, job),
+    }),
+
+  /** Downloads the zip of a node. The browser shows the progress. */
+  downloadFiles: (jobId: string) =>
+    mutationOptions({
+      mutationFn: (nodeId: string) => repository().getFilesUrl(jobId, nodeId),
+      onSuccess: (url: string) => {
+        const link = document.createElement('a');
+        link.href = url;
+        // No name: the server gives it.
+        link.download = '';
+        link.click();
+      },
+      // The zip went in the meantime: the job tells why.
+      onError: (error: unknown) => {
+        if (ScyllaError.from(error).reason !== 'ARTIFACT_GONE') return;
+        void getQueryClient().invalidateQueries({ queryKey: JOB_QUERY_KEY(jobId) });
+      },
     }),
 
   rerun: (pipelineId: string) =>

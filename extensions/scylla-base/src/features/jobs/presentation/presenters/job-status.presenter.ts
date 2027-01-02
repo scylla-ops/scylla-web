@@ -20,6 +20,7 @@ export const statusHintOf = (job: JobEntity): MessageDescriptor | null => {
   switch (job.status) {
     case 'pending':
       if (job.waitingReason === 'NO_AGENT_WITH_CHECKOUT') return jobGitMessages.noRunnerWithCheckout;
+      if (job.waitingReason === 'NO_AGENT_WITH_ARTIFACTS') return jobGitMessages.noRunnerWithFiles;
       if (job.waitingReason === 'NO_AGENT_WITH_LABELS' && job.runnerLabels?.length)
         return jobsMessages.noRunnerWithLabels(job.runnerLabels.length, job.runnerLabels.join(', '));
       return jobsMessages.queuedHint;

@@ -341,7 +341,7 @@ describe('PipelineUpdatePage', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
-  describe('a save of a pipeline whose nodes run in a container', () => {
+  describe('a save of a pipeline whose nodes run in a container and keep files', () => {
     const full = [
       {
         id: 'build',
@@ -351,6 +351,7 @@ describe('PipelineUpdatePage', () => {
         timeoutSeconds: 60,
         retries: 2,
         image: 'node:24',
+        artifacts: ['dist', 'reports/**'],
         kind: 'script',
         shell: 'bash',
         script: 'make',
@@ -380,6 +381,32 @@ describe('PipelineUpdatePage', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
       expect(savedNodes()).toEqual([{ ...full[0], workingDir: 'web/app' }, full[1]]);
+    });
+
+    it('does not save a wrong path of a file to keep, and sends the paths once it is right', async () => {
+      const savedNodes = openFull();
+      await screen.findByDisplayValue('nightly');
+      const save = () => screen.getByRole('button', { name: 'Save' });
+
+      await userEvent.click(screen.getByRole('tab', { name: 'Scripting' }));
+      await userEvent.click(await screen.findByRole('button', { name: 'Add a path' }));
+      await userEvent.keyboard('/tmp/app');
+
+      expect(save()).toBeDisabled();
+      // The only alert is the one of the header: the field says the reason, not the panel.
+      expect(screen.getByRole('alert')).toHaveTextContent('Fix these nodes before you save: build');
+      await userEvent.click(save());
+      expect(savedNodes()).toBeUndefined();
+
+      const added = screen.getByRole('textbox', { name: 'Path 3' });
+      await userEvent.clear(added);
+      await userEvent.type(added, 'tmp/app');
+      await userEvent.click(save());
+
+      expect(savedNodes()).toEqual([
+        { ...full[0], artifacts: ['dist', 'reports/**', 'tmp/app'] },
+        full[1],
+      ]);
     });
   });
 
