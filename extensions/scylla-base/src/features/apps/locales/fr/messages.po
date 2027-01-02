@@ -751,7 +751,7 @@ msgstr "Pour votre utilisateur. Démarre à chaque connexion."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:198
 msgid "From 1 to {max}. The machine gives {machine}."
-msgstr "De 1 à {max}. La machine donne {machine}."
+msgstr "De 1 à {max}. Le nombre de la machine est {machine}."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:103
 msgid "From an admin"
@@ -1571,7 +1571,7 @@ msgstr "Service ScyllaRunner. Démarre avec la machine."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:191
 msgid "Set here. The machine gives {machine}."
-msgstr "Choisi ici. La machine donne {machine}."
+msgstr "Choisi ici. Le nombre de la machine est {machine}."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/apps.messages.ts:31
 msgid "Set up a runner"
@@ -1696,7 +1696,7 @@ msgstr "La dernière utilisation n'est pas connue."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/runner-page.messages.ts:190
 msgid "The machine gives this number."
-msgstr "La machine donne ce nombre."
+msgstr "Ce nombre vient de la machine."
 
 #: extensions/scylla-base/src/features/apps/presentation/messages/add-runner.messages.ts:70
 msgid "The machine joined. Waiting for its connection."
