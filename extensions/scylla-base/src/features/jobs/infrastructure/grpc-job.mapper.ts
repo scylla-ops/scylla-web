@@ -1,9 +1,11 @@
 import type {
   ApprovalState,
+  FilesOutcome,
   JobApproval,
   JobCheckout,
   JobEntity,
   JobEvent,
+  JobFiles,
   JobFilter,
   JobNode,
   JobNodeExecution,
@@ -27,8 +29,11 @@ import {
 import { VcsProvider } from '@base/generated/scylla/integrations/v1/vcs.ts';
 import type { JobStatus } from '@shared/domain/structs/job-status.struct.ts';
 import {
+  ArtifactOutcome,
+  ArtifactsMode,
   type CheckoutRun,
   type Job,
+  type JobArtifacts,
   JobStatus as GrpcJobStatus,
   type LogLine,
   LogStream,
@@ -173,7 +178,7 @@ function stepOf(step: Node['step']): JobNodeStep | undefined {
 }
 
 /** The graph of a node of the snapshot. A step newer than this build is drawn as a run node. */
-function jobNodeOf({ id, needs, step }: Node): JobNode {
+function jobNodeOf({ id, needs, step, artifacts }: Node): JobNode {
   const deps = needs.map(({ node, port }) => (port ? { node, port } : { node }));
   if (step.oneofKind === 'switch') {
     const { cases, otherwise } = step.switch;
@@ -182,8 +187,45 @@ function jobNodeOf({ id, needs, step }: Node): JobNode {
   }
   if (step.oneofKind === 'merge') return { id, kind: 'merge', deps, ports: [] };
   const run = stepOf(step);
-  return { id, kind: 'run', deps, ports: [], ...(run && { step: run }) };
+  return {
+    id,
+    kind: 'run',
+    deps,
+    ports: [],
+    ...(run && { step: run }),
+    ...(artifacts?.paths.length ? { keepsFiles: true } : {}),
+  };
 }
+
+/** An outcome newer than this build: `unknown`. */
+const FILES_OUTCOMES: Partial<Record<ArtifactOutcome, FilesOutcome>> = {
+  [ArtifactOutcome.KEPT]: 'kept',
+  [ArtifactOutcome.NO_FILE]: 'no-file',
+  [ArtifactOutcome.EXPIRED]: 'expired',
+  [ArtifactOutcome.REMOVED_FOR_SPACE]: 'removed-for-space',
+  [ArtifactOutcome.TOO_LARGE]: 'too-large',
+  [ArtifactOutcome.STORAGE_FULL]: 'storage-full',
+};
+
+/** A mode newer than this build is `on`: each row then tells what the server recorded. */
+const FILES_MODES: Partial<Record<ArtifactsMode, JobFiles['mode']>> = {
+  [ArtifactsMode.OFF]: 'off',
+  [ArtifactsMode.FORK]: 'fork',
+};
+
+const filesToDomain = (artifacts: JobArtifacts | undefined): JobFiles | undefined =>
+  artifacts && {
+    mode: FILES_MODES[artifacts.mode] ?? 'on',
+    limitBytes: Number(artifacts.jobLimitBytes),
+    nodes: artifacts.nodes.map(node => ({
+      nodeId: node.nodeId,
+      outcome: FILES_OUTCOMES[node.outcome] ?? 'unknown',
+      sizeBytes: Number(node.sizeBytes),
+      expiresAt: timestampToIsoOpt(node.expiresAt),
+      deletedAt: timestampToIsoOpt(node.deletedAt),
+      missingPaths: [...node.missingPaths],
+    })),
+  };
 
 /** A provider that this build does not know: the job shows no source. */
 function sourceToDomain(source: GrpcJobSource | undefined): JobSource | undefined {
@@ -289,6 +331,7 @@ export function toDomain(job: Job): JobEntity {
     cancelReason: job.cancelReason || undefined,
     unfitRunners: job.unfitAgents.length > 0 ? job.unfitAgents.map(unfitRunnerToDomain) : undefined,
     triggerId: job.triggerId ? idValue(job.triggerId) : undefined,
+    files: filesToDomain(job.artifacts),
   };
 }
 

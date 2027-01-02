@@ -37,6 +37,8 @@ export interface JobsRepository {
   approve(jobId: string): Promise<JobEntity>;
   /** A job from a fork that waits is cancelled. Gives the job after the change. */
   reject(jobId: string): Promise<JobEntity>;
+  /** The URL that downloads the zip of a node, with no session. It stops after 5 minutes. */
+  getFilesUrl(jobId: string, nodeId: string): Promise<string>;
   /** The lines since the start, then the live lines until the job ends. */
   tailLogs(jobId: string, nodeId?: string): JobLogStream;
 }

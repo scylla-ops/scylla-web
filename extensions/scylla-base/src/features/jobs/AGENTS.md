@@ -65,6 +65,7 @@ Never add: `jobs.module.ts`, and never export a `.svelte` component from this ba
 | `cancel(jobId)` | `void` |
 | `approve(jobId)` / `reject(jobId)` | `JobEntity` — the job from a fork after the decision |
 | `getLogs(...)` | `JobLog[]` |
+| `getFilesUrl(jobId, nodeId)` | `string`: the link that downloads the zip of a node, for 5 minutes |
 | `tailLogs(jobId, nodeId?)` | **`JobLogStream` — synchronous, not a Promise** |
 
 `tailLogs` is the one non-`Promise` method in the codebase: it opens a server stream and returns
@@ -91,7 +92,8 @@ domain/
                                      JobNodeExecution (with the ports that a switch opened),
                                      NodeExecutionState, JobLog, JobLogStream, and the Git
                                      context: JobSource, JobApproval, PipelineFileRef,
-                                     PipelineFileError, JobCheckout
+                                     PipelineFileError, JobCheckout; the files that the nodes keep:
+                                     JobFiles, NodeFiles, FilesOutcome
   repository/jobs.repository.ts
 infrastructure/
   default-jobs.repository.ts       JobServiceClient → JobEntity; tailLogs maps the stream
@@ -122,7 +124,10 @@ presentation/
     JobReportsBand.svelte                  the group Report: a chip for each report, its state, its retry
     JobApprovalBlock.svelte                Approve and run / Reject of a job from a fork
     InvalidFileAlert.svelte                the errors of an invalid pipeline file
-    UnfitRunnersAlert.svelte                the online runners that cannot get the code of a waiting job
+    UnfitRunnersAlert.svelte                the online runners that cannot get the code of a waiting job,
+                                           or send its files
+    JobFiles/                              the files that the nodes keep: one row for each node that
+                                           declares some, with its download (JobFilesRow)
     JobGraph/                              the read-only xyflow graph, its cards (a node, the whole job), its context
   ui/jobs-table/JobSource/           the Source cell, two lines: author and title, then SHA with
                                      the report icon, ref, PRs
@@ -137,6 +142,8 @@ presentation/
                                          waiting reason, approval, cancel reason)
   presenters/job-steps.presenter.ts      the steps of the page: the checkout, the runner lines,
                                          then the nodes
+  messages/job-files.messages.ts           the strings of the files that the nodes keep
+  presenters/job-files.presenter.ts      jobFilesRows: what the server kept of each node, or why not
   presenters/job-file.presenter.ts       `path:line:column` of a file error
   presenters/jobs-summary.presenter.ts   JobsSummary, summarizeJobs
   presenters/job-timeline.presenter.ts   segment geometry, pure and tested in node
@@ -367,6 +374,15 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   `version` of the reports: at the end of the job, it reads them again at once, and keeps the old
   reports on the screen until the new read. Without the version, the poll stops at the end on a
   read from before the end, and the row stays "In progress" until a reload.
+- **The files of a job come with the job** (`job.files`), only from `getById`: a list and the answer
+  of an approval do not have them, so `decided` keeps the ones of the cache. The block is between
+  the alerts and the log, for a person who can read the logs. Its rows come from the snapshot of the
+  nodes (`keepsFiles`), so they are there from the first render and only their text changes. A node
+  with nothing recorded, or with an outcome that this build does not know, gets its text from the
+  state of its run. `off` and `fork` are facts of the job when it ran: one sentence for the block.
+- **A download asks for a link, then the browser takes the file** (`jobMutations.downloadFiles`). The
+  server gives the name of the file. With `ARTIFACT_GONE` (a text in `error-reasons.ts`), the job is
+  read again, and the row tells why the zip went.
 - **The Source column shows only when a job of the list has a commit**, on any page: a change of page
   does not add or remove a column, and does not turn the table into cards. The skeleton cannot know
   it before the data: `Jobs.page.svelte` remembers, for the session, the pipelines whose list had

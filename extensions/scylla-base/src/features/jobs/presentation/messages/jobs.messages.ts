@@ -39,7 +39,7 @@ export const jobsMessages = {
 
   deleteJobTitle: msg`Delete this job?`,
   deleteJobBody: (jobId: string) =>
-    msg`Job ${jobId} and its logs will be deleted. You can't undo this.`,
+    msg`Job ${jobId}, its logs and its files will be deleted. You can't undo this.`,
 
   noNodes: msg`No nodes`,
   nodeLabel: (nodeId: string) => msg`Node ${nodeId}`,
@@ -72,6 +72,7 @@ export const jobsMessages = {
   finishedTime: msg({ context: 'run-time', message: 'Finished' }),
 
   logsDenied: msg`You don't have permission to view this job's logs`,
+  logsAndFilesDenied: msg`You don't have permission to view this job's logs and files`,
   streamingLive: msg`Streaming live output`,
   nodeExecutions: msg`Node executions`,
   wholeJob: msg`Whole job`,

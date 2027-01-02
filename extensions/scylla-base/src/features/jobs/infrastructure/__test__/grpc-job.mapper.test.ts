@@ -2,6 +2,8 @@
 import { describe, it, expect } from 'vitest';
 import * as grpcJob from '../grpc-job.mapper.ts';
 import {
+  ArtifactOutcome,
+  ArtifactsMode,
   JobOrigin,
   JobStatus,
   LogStream,
@@ -115,6 +117,76 @@ describe('grpcJob.toDomain', () => {
     [99 as JobStatus, 'unknown'],
   ])('maps the status %i to "%s"', (status, expected) => {
     expect(grpcJob.toDomain(baseJob({ status })).status).toBe(expected);
+  });
+
+  describe('the files of the nodes', () => {
+    it('tells which nodes declare files, and none for an empty list', () => {
+      const domain = grpcJob.toDomain(
+        baseJob({
+          nodes: [
+            { ...node('a'), artifacts: { paths: ['dist'] } },
+            { ...node('b'), artifacts: { paths: [] } },
+            node('c'),
+          ],
+        }),
+      );
+
+      expect(domain.nodes.map(({ keepsFiles }) => keepsFiles)).toEqual([true, undefined, undefined]);
+      expect(domain.files).toBeUndefined();
+    });
+
+    it('reads what the server recorded for each node', () => {
+      const entry = {
+        nodeId: 'a',
+        outcome: ArtifactOutcome.KEPT,
+        sizeBytes: 14_300_000n,
+        expiresAt: LATER,
+        missingPaths: ['coverage/**'],
+      };
+      const files = grpcJob.toDomain(
+        baseJob({
+          artifacts: { mode: ArtifactsMode.ON, jobLimitBytes: 1_000_000_000n, nodes: [entry] },
+        }),
+      ).files;
+
+      expect(files).toEqual({
+        mode: 'on',
+        limitBytes: 1_000_000_000,
+        nodes: [
+          {
+            nodeId: 'a',
+            outcome: 'kept',
+            sizeBytes: 14_300_000,
+            expiresAt: LATER_ISO,
+            missingPaths: ['coverage/**'],
+          },
+        ],
+      });
+    });
+
+    it.each([
+      [ArtifactOutcome.KEPT, 'kept'],
+      [ArtifactOutcome.NO_FILE, 'no-file'],
+      [ArtifactOutcome.EXPIRED, 'expired'],
+      [ArtifactOutcome.REMOVED_FOR_SPACE, 'removed-for-space'],
+      [ArtifactOutcome.TOO_LARGE, 'too-large'],
+      [ArtifactOutcome.STORAGE_FULL, 'storage-full'],
+      [99 as ArtifactOutcome, 'unknown'],
+    ])('maps the outcome %i to "%s"', (outcome, expected) => {
+      const nodes = [{ nodeId: 'a', outcome, sizeBytes: 0n, missingPaths: [] }];
+      const artifacts = { mode: ArtifactsMode.ON, jobLimitBytes: 0n, nodes };
+      expect(grpcJob.toDomain(baseJob({ artifacts })).files?.nodes[0].outcome).toBe(expected);
+    });
+
+    it.each([
+      [ArtifactsMode.ON, 'on'],
+      [ArtifactsMode.OFF, 'off'],
+      [ArtifactsMode.FORK, 'fork'],
+      [99 as ArtifactsMode, 'on'],
+    ])('maps the mode %i to "%s"', (mode, expected) => {
+      const artifacts = { mode, jobLimitBytes: 0n, nodes: [] };
+      expect(grpcJob.toDomain(baseJob({ artifacts })).files?.mode).toBe(expected);
+    });
   });
 
   describe('the Git context', () => {

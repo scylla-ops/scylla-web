@@ -156,6 +156,21 @@ describe('DefaultJobsRepository lists', () => {
 });
 
 describe('DefaultJobsRepository actions', () => {
+  it('gives the URL of the zip of a node, on the server of the API', async () => {
+    const client = {
+      createArtifactLink: vi.fn(() => unaryCall({ path: '/artifacts/a-1?expires=1&signature=ab' })),
+    };
+    const repository = new DefaultJobsRepository(client as unknown as IJobServiceClient);
+
+    await expect(repository.getFilesUrl('job-1', 'build')).resolves.toMatch(
+      /\/artifacts\/a-1\?expires=1&signature=ab$/,
+    );
+    expect(client.createArtifactLink).toHaveBeenCalledWith({
+      jobId: { value: 'job-1' },
+      nodeId: 'build',
+    });
+  });
+
   it('gives the id of the new job of a rerun, and cancels a job', async () => {
     const client = {
       rerunJob: vi.fn(() => unaryCall({ job: job('job-2', 3) })),

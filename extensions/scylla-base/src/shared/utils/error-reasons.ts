@@ -39,6 +39,7 @@ const MESSAGES: Record<string, (metadata: Readonly<Record<string, string>>) => s
   SECRET_KEY_MISSING: () => t`The server has no key to encrypt secrets`,
   FRAGMENT_NAME_IN_USE: () => t`The library already has a fragment with this name`,
   TRIGGER_NAME_IN_USE: () => t`Another trigger of the pipeline already uses this name`,
+  ARTIFACT_GONE: () => t`These files are no longer on the server.`,
   JOB_NOT_ENDED: () => t`The job has not ended yet`,
   NOT_A_RUNNER: () => t`This app is not a runner`,
 };

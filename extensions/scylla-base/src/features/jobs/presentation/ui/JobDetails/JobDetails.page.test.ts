@@ -439,6 +439,72 @@ describe('JobDetailsPage', () => {
     expect(screen.getByText('Install Git on its machine')).toBeInTheDocument();
   });
 
+  it('tells that the online runners cannot send the files that a waiting job keeps', async () => {
+    await renderPage(
+      job({
+        status: 'pending',
+        startedAt: undefined,
+        finishedAt: undefined,
+        waitingReason: 'NO_AGENT_WITH_ARTIFACTS',
+        unfitRunners: [
+          { id: 'a-old', name: 'build-old', version: '0.8.7', reason: 'update-runner' },
+        ],
+      }),
+    );
+
+    expect(
+      screen.getByText("These runners are online but can't send this job's files"),
+    ).toBeInTheDocument();
+    expect(screen.getByText('no runner that can send files is online')).toBeInTheDocument();
+    expect(screen.getByText('Update the runner')).toBeInTheDocument();
+  });
+
+  describe('the files of the job', () => {
+    const withFiles = (overrides: Partial<JobEntity> = {}) =>
+      job({
+        nodes: [{ id: 'build', kind: 'run', deps: [], ports: [], keepsFiles: true }],
+        files: { mode: 'on', limitBytes: 1, nodes: [] },
+        ...overrides,
+      });
+
+    it('are above the log', async () => {
+      await renderPage(withFiles({ status: 'running', finishedAt: undefined }));
+
+      const files = screen.getByRole('region', { name: 'Files' });
+      expect(files).toHaveTextContent('build');
+      expect(
+        files.compareDocumentPosition(screen.getByTestId('job-log-viewer')) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it('have no block when no node declares files', async () => {
+      await renderPage(job());
+
+      expect(screen.queryByRole('region', { name: 'Files' })).not.toBeInTheDocument();
+    });
+
+    it('do not show to a person who cannot read the logs, and the page says it', async () => {
+      permissionsStore.setState({
+        permissions: {
+          scopes: [
+            {
+              scope: PermissionScope.SYSTEM,
+              scopeId: '',
+              access: { kind: 'restricted', permissions: [Permission.READ_JOB] },
+            },
+          ],
+        },
+      });
+      await renderPage(withFiles());
+
+      expect(screen.queryByRole('region', { name: 'Files' })).not.toBeInTheDocument();
+      expect(
+        screen.getByText("You don't have permission to view this job's logs and files"),
+      ).toBeInTheDocument();
+    });
+  });
+
   it('shows the labels that a waiting job asks in its details, and why it waits', async () => {
     await renderPage(
       job({

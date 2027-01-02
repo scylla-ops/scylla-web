@@ -5,6 +5,7 @@
   import { t } from '@scylla/ui/i18n';
   import { cancelReasonOf } from '@shared/presentation/presenters/job-run.presenter.ts';
   import type { JobEntity } from '@base/features/jobs/domain/entities/job.entity.ts';
+  import { jobGitMessages } from '@base/features/jobs/presentation/messages/job-git.messages.ts';
   import { jobsMessages } from '@base/features/jobs/presentation/messages/jobs.messages.ts';
   import { hasInvalidFile } from '@base/features/jobs/presentation/presenters/job-status.presenter.ts';
   import { createJobRunner } from './job-runner.state.svelte.ts';
@@ -39,7 +40,15 @@
 {/if}
 
 {#if job.status === 'pending' && job.unfitRunners}
-  <UnfitRunnersAlert runners={job.unfitRunners} runnerHref={runner.hrefOf} />
+  <UnfitRunnersAlert
+    title={t(
+      job.waitingReason === 'NO_AGENT_WITH_ARTIFACTS'
+        ? jobGitMessages.unfitFilesTitle
+        : jobGitMessages.unfitTitle,
+    )}
+    runners={job.unfitRunners}
+    runnerHref={runner.hrefOf}
+  />
 {/if}
 
 {#if hasInvalidFile(job) && job.fileErrors}

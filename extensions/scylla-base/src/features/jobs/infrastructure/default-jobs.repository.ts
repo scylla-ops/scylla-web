@@ -13,6 +13,7 @@ import { Timestamp } from '@base/generated/google/protobuf/timestamp.ts';
 import type { IJobServiceClient } from '@base/generated/scylla/pipelines/v1/job_service.client.ts';
 import { JobView } from '@base/generated/scylla/pipelines/v1/job_service.ts';
 import type { Job } from '@base/generated/scylla/pipelines/v1/job.ts';
+import { serverUrl } from '@platform/grpc';
 import { idValue, required, wrapId } from '@shared/infrastructure/grpc/wrappers.ts';
 import { DEFAULT_PAGE_SIZE, type PaginationParams, type PaginatedList } from '@scylla/ui/structs';
 import * as grpcJob from './grpc-job.mapper.ts';
@@ -127,6 +128,11 @@ export class DefaultJobsRepository implements JobsRepository {
   public async reject(jobId: string): Promise<JobEntity> {
     const { job } = await this.client.rejectJob({ jobId: wrapId(jobId) }).response;
     return grpcJob.toDomain(required(job, 'job'));
+  }
+
+  public async getFilesUrl(jobId: string, nodeId: string): Promise<string> {
+    const { path } = await this.client.createArtifactLink({ jobId: wrapId(jobId), nodeId }).response;
+    return serverUrl(required(path, 'path'));
   }
 
   /** A failure ends `logs` with a throw; `cancel` aborts the call. */

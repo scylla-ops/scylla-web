@@ -17,6 +17,11 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   with no restart. The card tells if the number comes from the machine, and "Go back to N" gives the
   number of the machine again. It needs a server of `scylla-ce` 0.9.0. With an older server, the card
   shows the number of the machine, with no button.
+- The page of a job shows the files that its nodes keep, above the log: the size, the last day, the
+  paths with no file, and a button that downloads the zip. When there is no zip, the page tells why.
+  A waiting job names the runners that are too old to send files. It needs a server of `scylla-ce`
+  0.9.0 that keeps files.
+- The page of a file pipeline shows the files that a node keeps.
 - `@scylla/ui`: an input item of a `ScyllaForm` takes `inputmode`.
 
 ### Changed
@@ -36,6 +41,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   it, and the node then ran on the runner and not in its container. The full document in the tab
   "Scripting" shows the image in the key `image`. An empty argument of a command also stays when
   another field of the node changes.
+- A save in the pipeline editor keeps the files that a node declares. The full document in the tab
+  "Scripting" shows them in the key `artifacts`.
 - After a change of a node in the tab "Scripting", the panel of this node in the tab "Blueprint" shows
   the new values. Before, the next edit in the panel put the old values back.
 
