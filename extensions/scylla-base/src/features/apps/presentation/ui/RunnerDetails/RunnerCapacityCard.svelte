@@ -30,6 +30,14 @@
   /** "Go back" runs: the dialog has the same call. */
   const goingBack = $derived(change.isPending && !open);
 
+  /** From the click: `isPending` comes in a later task, and a double click can be faster. */
+  let sending = false;
+  const goBack = (capacity: number) => {
+    if (sending) return;
+    sending = true;
+    change.mutate({ appId: runner.id, capacity }, { onSettled: () => (sending = false) });
+  };
+
   const items = $derived<readonly FormItem<'capacity'>[]>([
     {
       id: 'capacity',
@@ -86,7 +94,7 @@
           variant="outline"
           size="sm"
           pending={goingBack}
-          onclick={() => change.mutate({ appId: runner.id, capacity: machine })}
+          onclick={() => goBack(machine)}
         >
           {t(messages.backToMachine(machine))}
         </Button>

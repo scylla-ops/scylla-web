@@ -1000,6 +1000,24 @@ describe('RunnerDetails', () => {
       expect(apps.setCapacity).toHaveBeenCalledTimes(1);
     });
 
+    it('sends one call for two clicks on the way back in the same instant, and can try again', async () => {
+      setUp(setHere(), ADMIN, DEFAULT_KEYS, true, SETTINGS);
+      let fail = (_: Error) => {};
+      apps.setCapacity.mockReturnValue(new Promise((_, reject) => (fail = reject)));
+
+      const back = (await capacityCard()).getByRole('button', { name: 'Go back to 4' });
+      // Two clicks before the page renders again: the button is not off yet.
+      back.click();
+      back.click();
+      await waitFor(() => expect(back).toHaveAttribute('aria-disabled', 'true'));
+      expect(apps.setCapacity).toHaveBeenCalledTimes(1);
+
+      fail(new ScyllaError('no', { code: 'UNAVAILABLE' }));
+      await waitFor(() => expect(back).not.toHaveAttribute('aria-disabled'));
+      back.click();
+      await waitFor(() => expect(apps.setCapacity).toHaveBeenCalledTimes(2));
+    });
+
     it('changes the number in a dialog that opens on the number in use', async () => {
       setUp(setHere(), ADMIN, DEFAULT_KEYS, true, SETTINGS);
       const user = userEvent.setup();
