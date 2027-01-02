@@ -122,6 +122,30 @@ describe('NodeInspector', () => {
     );
   });
 
+  it('edits the files to keep of a node that runs a step, and of no other', async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderInspector({ artifacts: ['dist'] });
+
+    await user.click(screen.getByRole('button', { name: 'Add a path' }));
+    await user.keyboard('reports/**');
+    expect(handlers.onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ artifacts: ['dist', 'reports/**'] }),
+    );
+
+    unmount();
+    renderInspector(ifNode);
+    expect(screen.queryByRole('group', { name: 'Files to keep' })).not.toBeInTheDocument();
+  });
+
+  it('shows the files to keep with no way to change them in a read-only panel', () => {
+    renderInspector({ artifacts: ['dist'] }, false, { readOnly: true });
+
+    expect(screen.getByRole('textbox', { name: 'Path 1' })).toHaveValue('dist');
+    expect(screen.getByRole('textbox', { name: 'Path 1' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Remove path 1' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add a path' })).toBeDisabled();
+  });
+
   it('shows the range and does not apply a value out of range', async () => {
     const user = userEvent.setup();
     renderInspector();

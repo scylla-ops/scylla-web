@@ -101,6 +101,7 @@ const repeatedProblem = (): NonNullable<NodeSummary['problem']> => ({
 
 const PROBLEM_LABELS = {
   id: nodeMessages.invalidId,
+  artifacts: nodeMessages.invalidPath,
   switch: nodeMessages.invalidSwitch,
   need: nodeMessages.invalidLink,
 };

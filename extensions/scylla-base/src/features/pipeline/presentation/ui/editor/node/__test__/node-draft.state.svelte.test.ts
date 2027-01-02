@@ -132,6 +132,38 @@ describe('createNodeDraft', () => {
     );
   });
 
+  it('adds, changes and removes the paths of the files to keep', () => {
+    withDraft({ ...scriptNode, artifacts: ['dist'] }, (draft, onChange) => {
+      draft.addArtifact();
+      expect(onChange).not.toHaveBeenCalled();
+
+      draft.setArtifact(1, ' reports/** ');
+      expect(draft.artifactRows[1]).toEqual({ path: ' reports/** ', issue: null });
+      draft.addArtifact();
+      expect(draft.artifactRows[2]).toEqual({ path: '', issue: null });
+      expect(onChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({ artifacts: ['dist', 'reports/**'] }),
+      );
+
+      draft.removeArtifact(2);
+      draft.removeArtifact(1);
+      draft.removeArtifact(0);
+      expect(onChange.mock.lastCall?.[0]).not.toHaveProperty('artifacts');
+    });
+  });
+
+  it('keeps a wrong path in the node, so that the save stops at it', () => {
+    withDraft(scriptNode, (draft, onChange) => {
+      draft.addArtifact();
+      draft.setArtifact(0, '/tmp/report.xml');
+
+      expect(draft.artifactRows).toEqual([{ path: '/tmp/report.xml', issue: 'absolute' }]);
+      expect(onChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({ artifacts: ['/tmp/report.xml'] }),
+      );
+    });
+  });
+
   it('keeps a typed secret reference when the kind of a variable switches back', () => {
     withDraft(scriptNode, draft => {
       draft.setEnv(0, { kind: 'literal', value: 'x' });

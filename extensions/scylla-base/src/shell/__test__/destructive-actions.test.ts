@@ -26,6 +26,7 @@ const HAND_MADE = /(?:^|[\s'"`:])!?(?:text|bg)-destructive\b/;
 const NOT_DESTRUCTIVE: Readonly<Record<string, string>> = {
   removeArgument: 'Removes a row of a form that is not saved yet.',
   removeVariable: 'Removes a row of a form that is not saved yet.',
+  removePath: 'Removes a row of a form that is not saved yet.',
   removeInput: 'Removes a row of a form that is not saved yet.',
   removeRow: 'Removes a row of a form that is not sent yet.',
   removeChip: 'Removes a person from a list that is not sent yet.',

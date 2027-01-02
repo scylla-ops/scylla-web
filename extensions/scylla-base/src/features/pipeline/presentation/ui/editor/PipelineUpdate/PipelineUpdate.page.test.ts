@@ -382,6 +382,32 @@ describe('PipelineUpdatePage', () => {
 
       expect(savedNodes()).toEqual([{ ...full[0], workingDir: 'web/app' }, full[1]]);
     });
+
+    it('does not save a wrong path of a file to keep, and sends the paths once it is right', async () => {
+      const savedNodes = openFull();
+      await screen.findByDisplayValue('nightly');
+      const save = () => screen.getByRole('button', { name: 'Save' });
+
+      await userEvent.click(screen.getByRole('tab', { name: 'Scripting' }));
+      await userEvent.click(await screen.findByRole('button', { name: 'Add a path' }));
+      await userEvent.keyboard('/tmp/app');
+
+      expect(save()).toBeDisabled();
+      // The only alert is the one of the header: the field says the reason, not the panel.
+      expect(screen.getByRole('alert')).toHaveTextContent('Fix these nodes before you save: build');
+      await userEvent.click(save());
+      expect(savedNodes()).toBeUndefined();
+
+      const added = screen.getByRole('textbox', { name: 'Path 3' });
+      await userEvent.clear(added);
+      await userEvent.type(added, 'tmp/app');
+      await userEvent.click(save());
+
+      expect(savedNodes()).toEqual([
+        { ...full[0], artifacts: ['dist', 'reports/**', 'tmp/app'] },
+        full[1],
+      ]);
+    });
   });
 
   it('keeps the leave guard after a failed save, and tells the conflict in the words of the app', async () => {

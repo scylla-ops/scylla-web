@@ -22,6 +22,8 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   A waiting job names the runners that are too old to send files. It needs a server of `scylla-ce`
   0.9.0 that keeps files.
 - The page of a file pipeline shows the files that a node keeps.
+- The pipeline editor adds, changes and removes the files that a node keeps, in the panel of the node.
+  A path that leaves the folder of the job shows why, and the save waits for the correction.
 - `@scylla/ui`: an input item of a `ScyllaForm` takes `inputmode`.
 
 ### Changed

@@ -6,6 +6,7 @@ import type {
   NodeRunIssue,
   SwitchIssue,
 } from '@base/features/pipeline/domain/entities/pipeline-node.entity.ts';
+import type { ArtifactPathIssue } from '@base/features/pipeline/domain/structs/artifact-path.struct.ts';
 import type { NodeIdIssue } from '@base/features/pipeline/domain/structs/node-id.struct.ts';
 import {
   ERROR_PORT,
@@ -32,6 +33,12 @@ export const nodeIdIssueText = (issue: NodeIdIssue): string => {
 export const NODE_ISSUE_MESSAGES: Record<NodeRunIssue, MessageDescriptor> = {
   'missing-command': nodeMessages.missingCommand,
   'empty-script': nodeMessages.emptyScript,
+};
+
+export const ARTIFACT_PATH_MESSAGES: Record<ArtifactPathIssue, MessageDescriptor> = {
+  absolute: nodeMessages.pathAbsolute,
+  parent: nodeMessages.pathParent,
+  invalid: nodeMessages.pathInvalid,
 };
 
 const switchIssueText = (issue: SwitchIssue): string => {
@@ -86,6 +93,8 @@ export const nodeIssueText = (issue: NodeIssue): string => {
       return nodeIdIssueText(issue.issue);
     case 'run':
       return t(NODE_ISSUE_MESSAGES[issue.issue]);
+    case 'artifacts':
+      return t(ARTIFACT_PATH_MESSAGES[issue.issue]);
     case 'switch':
       return switchIssueText(issue.issue);
     case 'need':

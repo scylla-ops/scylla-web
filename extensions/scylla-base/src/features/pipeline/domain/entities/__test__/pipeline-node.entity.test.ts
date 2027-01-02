@@ -213,6 +213,13 @@ describe('nodeIssue', () => {
     });
   });
 
+  it('says the first path of a file to keep that the server refuses', () => {
+    const artifacts = ['dist', '../app', '/tmp'];
+    expect(
+      nodeIssue({ id: 'a', deps: [], env: [], kind: 'exec', command: 'make', args: [], artifacts }),
+    ).toEqual({ kind: 'artifacts', index: 1, issue: 'parent' });
+  });
+
   it('refuses a merge with no need, and the same need two times', () => {
     expect(nodeIssue({ id: 'm', deps: [], kind: 'merge' })).toEqual({
       kind: 'need',

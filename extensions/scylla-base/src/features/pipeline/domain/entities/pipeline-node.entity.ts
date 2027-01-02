@@ -1,3 +1,4 @@
+import { artifactPathIssue, type ArtifactPathIssue } from '../structs/artifact-path.struct.ts';
 import { nodeIdIssue, type NodeId, type NodeIdIssue } from '../structs/node-id.struct.ts';
 import {
   ERROR_PORT,
@@ -215,6 +216,8 @@ export type NeedIssue =
 export type NodeIssue =
   | { kind: 'id'; issue: NodeIdIssue }
   | { kind: 'run'; issue: NodeRunIssue }
+  /** The first path that the server refuses, and its index in `artifacts`. */
+  | { kind: 'artifacts'; index: number; issue: ArtifactPathIssue }
   | { kind: 'switch'; issue: SwitchIssue }
   | { kind: 'need'; issue: NeedIssue };
 
@@ -282,12 +285,23 @@ export const needIssue = (node: PipelineNodeEntity): NeedIssue | null => {
   return repeated ? { kind: 'repeated', need: repeated } : null;
 };
 
+const artifactsIssue = (node: PipelineNodeEntity): NodeIssue | null => {
+  if (!runsStep(node)) return null;
+  for (const [index, path] of (node.artifacts ?? []).entries()) {
+    const issue = artifactPathIssue(path);
+    if (issue) return { kind: 'artifacts', index, issue };
+  }
+  return null;
+};
+
 /** What the node alone shows. `nodeIssues` of the pipeline adds what the other nodes decide. */
 export const nodeIssue = (node: PipelineNodeEntity): NodeIssue | null => {
   const idIssue = nodeIdIssue(node.id);
   if (idIssue) return { kind: 'id', issue: idIssue };
   const issue = nodeRunIssue(node);
   if (issue) return { kind: 'run', issue };
+  const artifacts = artifactsIssue(node);
+  if (artifacts) return artifacts;
   const switchProblem = node.kind === 'switch' ? switchIssue(node) : null;
   if (switchProblem) return { kind: 'switch', issue: switchProblem };
   const need = needIssue(node);

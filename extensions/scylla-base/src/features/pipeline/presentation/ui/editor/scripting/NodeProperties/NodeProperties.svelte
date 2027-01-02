@@ -19,6 +19,7 @@
     KIND_TONES,
     nodeIcon,
   } from '@shared/presentation/presenters/node-kind.presenter.ts';
+  import NodeArtifactsField from '@base/features/pipeline/presentation/ui/editor/node/NodeArtifactsField/NodeArtifactsField.svelte';
   import NodeEnvFields from '@base/features/pipeline/presentation/ui/editor/node/NodeEnvFields.svelte';
   import NodeErrorOutputField from '@base/features/pipeline/presentation/ui/editor/node/NodeErrorOutputField.svelte';
   import NodeIdField from '@base/features/pipeline/presentation/ui/editor/node/NodeIdField.svelte';
@@ -41,11 +42,11 @@
   const Icon = $derived(nodeIcon(draft.mode));
   const tone = $derived(KIND_TONES[draft.mode]);
   const issue = $derived(scripting.issueOf(node.id));
-  // A command or a script says its issue as it is typed; the pipeline says the others.
+  // The id, the code and the paths say their issue as they are typed; the pipeline says the others.
   const alert = $derived(
     draft.issue
       ? t(NODE_ISSUE_MESSAGES[draft.issue])
-      : issue && issue.kind !== 'id' && issue.kind !== 'run'
+      : issue && !['id', 'run', 'artifacts'].includes(issue.kind)
         ? nodeIssueText(issue)
         : null,
   );
@@ -65,6 +66,7 @@
       <NodeKindPicker {draft} />
       <NodeWorkingDirField {draft} />
       <NodeTimeoutRetriesFields {draft} />
+      <NodeArtifactsField {draft} />
       <NodeErrorOutputField
         checked={scripting.hasErrorOutput(node.id)}
         onCheckedChange={on => scripting.setErrorOutput(node.id, on)}

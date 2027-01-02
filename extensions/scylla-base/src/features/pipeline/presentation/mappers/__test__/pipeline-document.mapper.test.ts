@@ -253,7 +253,7 @@ describe('withNodes', () => {
     expect((document?.nodes as object[])[1]).not.toHaveProperty('artifacts');
   });
 
-  it.each([7, null, 'dist', []])('reads the files %j as none', artifacts => {
+  it.each([7, null, 'dist', [], [' ']])('reads the files %j as none', artifacts => {
     const [node] = nodesOf(documentOf({ nodes: [{ id: 'a', command: 'x', artifacts }] }));
     expect(node).not.toHaveProperty('artifacts');
   });

@@ -128,9 +128,9 @@ const kindOf = (node: Record<string, unknown>): PipelineNodeEntity['kind'] => {
   return node.merge && typeof node.merge === 'object' ? 'merge' : 'exec';
 };
 
-/** An empty list is none: the server refuses it. */
+/** A blank path is a row left empty, and an empty list is none: the server refuses the two. */
 const parseArtifacts = (value: unknown): { artifacts?: string[] } => {
-  const artifacts = Array.isArray(value) ? value.filter(path => typeof path === 'string') : [];
+  const artifacts = Array.isArray(value) ? value.filter(path => typeof path === 'string' && path.trim()) : [];
   return artifacts.length ? { artifacts } : {};
 };
 
