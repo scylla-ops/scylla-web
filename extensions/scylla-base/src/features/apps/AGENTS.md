@@ -176,7 +176,8 @@ under the folding item "Machines" of the sidebar (a `NavGroup`).
   `SET_APP_CAPACITY` (`set_app_capacity`, the admins of the workspace, not the creator of the runner)
   gives the buttons. `runnerCapacityOf` reads the typed number (1 to `MAX_RUNNER_CAPACITY`). A lower
   number stops no job: the card "Now" (`RunnerNowCard`) then shows more jobs than slots. An older
-  server gives no `capacity`: the mapper takes `host.capacity`.
+  server gives no `capacity`: the mapper takes `host.capacity`. `setCapacity` also invalidates the
+  slot usage of the dashboard, which holds the total of the slots.
   The icon card (`components/AppIconCard/`, under the labels card) shows only with
   `SET_APP_ICON` (`set_app_icon`, the admins of the workspace). It opens the `IconPicker` of the
   projects, with the default icon of a runner (`bot` on `info`) and the recent colors of
